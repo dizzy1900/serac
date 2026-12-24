@@ -401,7 +401,7 @@ Prompt 2.
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 30 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
-| Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
+| Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration — and there is nothing to compare: the event record holds an arrival time for one of the four transects (`syabrubesi`, 13 min) and no member reaches it. 45 of 230 members reach `rasuwagadhi-gyirong`, where the record holds no arrival time** | no |
 
 ### M5 — avoided loss and alerting
@@ -625,6 +625,22 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 47. **The damming index is not a probability.** A deposit-to-channel-depth ratio through a
     logistic whose midpoint and scale were chosen, not estimated. No landslide-dam inventory
     exists for this corridor.
+
+    **Three inputs were wrong until 2026-12-24.** Channel depth was the river's own descent over
+    the 1.5 km upstream, so a bare slope with no channel at all scored up to 450 m; it is now the
+    height of the lower bank, measured across the valley. Lake volume assumed a 1 % bed slope on
+    reaches of 1–31 %; it is now the actual bed filled to the crest. The breach peak used
+    `0.0026 (V H)^0.79`, which matches no published regression; it is now Costa's (1985) relation
+    for landslide dams, published with its 90 % prediction interval, about a factor of ten either
+    side. At km 7.9 the peak went from 352,244 m³/s to about 8,700 (810 to 95,000), and the seven
+    central peaks fell by factors of 2 to 40. The old report is kept in
+    `reports/runout/superseded/`.
+
+    Still open: `reports/runout/CASCADE_V0.md` **rests on deposits from the uncorrected v0.2.0
+    solver** and on the seven sites the old rule chose, because the member profiles are not in
+    this repository. Channel depth depends on how far out a bank is looked for: at 600 m instead
+    of 150 m the indices fall by a factor of 4 to 12. And `RunoutSurrogate` does not yet pass the
+    valley geometry to the damming rules, so `CascadeForecast.damming` is `null`.
 48. **The corridor `(x, y) → (s, n)` frame is invalid outside 38.8 % of the buffer mask at
     30 m.** That set is published as `CorridorTerrain.frame_valid` rather than averaged in;
     chainage binning needs only `s` and is unaffected, but any future use of `n` must respect
@@ -656,7 +672,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     not a warning authority in any jurisdiction and has no dissemination path.
 54. **Totals are comonotonic**, summing interval endpoints with endpoints. That is the widest
     honest bound for parameters that move together; it is not a convolution of independent
-    uncertainties and must not be read as a loss distribution.
+    uncertainties and must not be read as a loss distribution. Until 2026-12-24 the *avoided*
+    loss broke this rule: it subtracted opposite ends of the baseline and warned intervals, so a
+    warning with no lead time was credited with up to 98.8 of a 100 million bridge. It is now the
+    baseline loss times the avoidable share, and exactly zero without lead time. No published
+    figure was affected, because 0 of 14 assets have ever been costed (gap 50).
 55. **`validate-e2e` passes while the chain produces nothing.** An early stop is the outcome to
     record rather than a harness failure. The suite's own warnings say so, and so does
     `reports/MODEL_CARD_cascade.md`; a green gate here is not a working system.
