@@ -137,9 +137,10 @@ Splits are by `run_id` and disjoint: True
 
 87.4% of this corridor's thalweg is below 4.57 degrees (median 0.42 degrees, 499 binned segments at 30 m), so a Voellmy Coulomb coefficient above 0.08 cannot sustain motion over most of it — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
-`terrain.json`, never written here. A single-phase Voellmy rheology
-therefore stops far short of the ~100 km the 26 August 2026 cascade is reported to have
-travelled. The comparison against the transect arrival times the **event record** holds — one of
-the four transects; the other three carry `arrival_time_min: null` and the record's reason for
-refusing the figures that circulate for them — and the full mismatch distribution, are in
-`langtang_sanity.md`; nothing was adjusted as a result of it.
+`terrain.json`, never written here. It does not explain the frozen
+ensemble's short reach on its own: `reports/runout_range/REPORT.md` finds that the solver loses
+momentum into dry channel banks, and that single-phase flow does travel the corridor once that is
+removed and `mu` is low enough. The comparison against the transect arrival times the **event
+record** holds — one of the four transects; the other three carry `arrival_time_min: null` and
+the record's reason for refusing the figures that circulate for them — and the full mismatch
+distribution, are in `langtang_sanity.md`; nothing was adjusted as a result of it.

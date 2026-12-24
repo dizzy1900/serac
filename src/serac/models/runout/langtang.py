@@ -585,9 +585,11 @@ Three structural properties of the model bear directly on these numbers, and all
 known before the comparison ran:
 
 1. **{RELEASE_AT_REST_ASSUMPTION}** Arrival times are therefore biased late at every transect.
-2. **{SINGLE_PHASE_LIMITATION}** The observed cascade travelled roughly 100 km, which a
-   water-dominated flood wave does readily and a Coulomb-plus-turbulent avalanche rheology does
-   not: {thalweg}, whatever else is varied ({thalweg_source}).
+2. **{SINGLE_PHASE_LIMITATION}** The observed cascade travelled roughly 100 km.
+   On slope alone, {thalweg} ({thalweg_source}).
+   That does not rule out single-phase flow at lower coefficients: `reports/runout_range/REPORT.md`
+   finds it does travel the corridor once a momentum loss at dry channel banks is removed. That
+   loss is present in the solver that produced this ensemble, and it makes arrivals later still.
 3. **{RESOLUTION_LIMITATION}**
 
 The operator-splitting error measured in `reports/runout/verification.json` adds a further
