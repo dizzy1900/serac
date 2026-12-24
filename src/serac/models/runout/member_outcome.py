@@ -30,6 +30,7 @@ BOOL = NDArray[np.bool_]
 
 THRESHOLDS_M: tuple[float, float, float] = (0.02, ARRIVAL_DEPTH_M, 2.0)
 FRONT_INTERVAL_S = 60.0
+HYDROGRAPH_INTERVAL_S = 30.0
 FAILED = "failed"
 
 
@@ -48,6 +49,9 @@ class CorridorRecorder:
     peak_discharge_m3s: F64 = field(init=False)
     front_s: list[float] = field(init=False, default_factory=list)
     front_m: list[float] = field(init=False, default_factory=list)
+    hydrograph_s: list[float] = field(init=False, default_factory=list)
+    hydrograph_m3s: list[list[float]] = field(init=False, default_factory=list)
+    """One row per time, one column per transect."""
     last_clip_s: float = field(init=False, default=float("nan"))
 
     def __post_init__(self) -> None:
@@ -66,6 +70,7 @@ class CorridorRecorder:
 
     def __call__(self, t: float, dt: float, h: F64, u: F64, v: F64) -> None:
         speed = np.hypot(u, v)
+        discharge = []
         if float(speed.max()) >= self.velocity_cap_m_s * (1.0 - 1e-9):
             self.last_clip_s = t
         for j, cells in enumerate(self._slabs):
@@ -77,9 +82,11 @@ class CorridorRecorder:
             self.peak_depth_m[j] = max(self.peak_depth_m[j], top)
             # volume flux averaged over the length of the slab
             flux = float((depth * speed.ravel()[cells]).sum()) * self.cell_area_m2
-            self.peak_discharge_m3s[j] = max(
-                self.peak_discharge_m3s[j], flux / (2.0 * SLAB_HALF_WIDTH_M)
-            )
+            discharge.append(flux / (2.0 * SLAB_HALF_WIDTH_M))
+            self.peak_discharge_m3s[j] = max(self.peak_discharge_m3s[j], discharge[j])
+        if not self.hydrograph_s or t - self.hydrograph_s[-1] >= HYDROGRAPH_INTERVAL_S:
+            self.hydrograph_s.append(t)
+            self.hydrograph_m3s.append(discharge)
         if not self.front_s or t - self.front_s[-1] >= FRONT_INTERVAL_S:
             self._front(t, h)
 

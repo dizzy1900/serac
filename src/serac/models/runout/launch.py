@@ -1,0 +1,617 @@
+"""Start the v2 ensemble, or say why not.
+
+`launch` checks conditions L1 to L10 of `reports/runout_v2/PREREGISTRATION.md` (section 5.6) and
+refuses while any one of them does not hold. There is no override. A condition is worked out here
+from the tree, the launch record in section 10, the event record, and two files that do not exist
+until somebody has done the work behind them:
+
+* `launch_evidence.json` -- **measurements** of solver v0.4, of its compiled kernel and of the
+  timing pilot. Numbers only. `launch_evidence_template` lists what is needed.
+* `owner_decisions.json` -- the three answers of section 9, and the name of the person who gave
+  them. This program cannot tell who wrote the file. It checks that a name is there and that the
+  answers agree with the design, and no program may write it.
+
+Members run one at a time in this process. There is no worker pool. `limit` lets a caller hold the
+machine for one member at a time, and a finished member is never run twice.
+"""
+
+from __future__ import annotations
+
+import functools
+import hashlib
+import json
+import math
+import re
+import shutil
+import subprocess
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from serac.models.runout.calibration_v2 import VERIFICATION_BLOCK, write_reference
+from serac.models.runout.calibration_v2 import write as write_calibration
+from serac.models.runout.design_v2 import (
+    BLOCKS,
+    DESIGN_V2_DIR,
+    DESIGN_V2_FILENAME,
+    HORIZON_S,
+    LIBRARY_RESOLUTION_M,
+    PRIORS,
+    UNSOURCED,
+    Block,
+    block,
+    block_indices,
+    design_hash,
+    design_text,
+    member,
+    member_values,
+    regime_of,
+)
+from serac.models.runout.library import (
+    LIBRARY_MANIFEST,
+    MAIN_BLOCK,
+    Library,
+    LibraryManifest,
+    solver_source_sha256,
+)
+from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
+from serac.models.runout.preregistration import (
+    PREREGISTRATION_FILENAME,
+    PREREGISTRATION_SHA256,
+    blanked_sha256,
+    launch_record,
+)
+
+EVIDENCE_FILENAME = "launch_evidence.json"
+DECISIONS_FILENAME = "owner_decisions.json"
+EVENT_RECORD = Path("data/events/langtang-lhende-2026.json")
+
+FIRST_SOLVER = (0, 4, 0)
+PILOT_MEMBERS = tuple(range(8))
+MAX_CORE_HOURS = 40.0
+MAX_BYTES = 512 * 1024**2
+MIN_FREE_BYTES = 2 * 1024**3
+GRID30_COST = 10.0
+"""The upper end of the planned cost of a 30 m member, in 60 m members (section 5.5)."""
+GRID30_BYTES = 4.0
+
+STATISTICS_FILES = (
+    "models/runout/orderstats.py",
+    "models/runout/design_v2.py",
+    "models/runout/library.py",
+    "models/runout/member_outcome.py",
+    "models/runout/member_run.py",
+    "models/runout/ensemble_forecast.py",
+    "models/runout/calibration_v2.py",
+    "validation/runout_v2.py",
+)
+"""What L8 freezes: everything between a solver field and a verdict."""
+
+LEFT_OUT_VOLUMES = {
+    ("park-2026-eartharxiv", 2.0e8): "a seismic force equivalent quoted second hand",
+    ("ait-2026-beyond-a-flash-flood", 2.334e8): "adopted for a model run, not peer reviewed",
+}
+"""The public estimates that section 5.1 names as left out. No others may be."""
+
+
+class LaunchRefusedError(RuntimeError):
+    """A pre-registered condition does not hold, so no member is run."""
+
+
+@dataclass(frozen=True)
+class Condition:
+    """One condition: whether it holds, and what was found."""
+
+    name: str
+    holds: bool
+    found: str
+
+
+def statistics_source_sha256() -> str:
+    """One hash over the source of the forecast statistics and of the gates (L8)."""
+    package = Path(__file__).resolve().parents[2]
+    digest = hashlib.sha256()
+    for name in STATISTICS_FILES:
+        digest.update(f"{name}\0".encode())
+        digest.update((package / name).read_bytes())
+    return digest.hexdigest()
+
+
+def launch_evidence_template() -> dict[str, Any]:
+    """The measurements L2 to L5 need. Every value is null until somebody has measured it."""
+    return {
+        "solver_version": None,
+        "solver_source_sha256": None,
+        "solver_verification": {
+            "creep_cells_in_six_hours": None,
+            "mass_error": None,
+            "dry_bank_channel_speed_ratio": None,
+            "diagonal_channel_loss": None,
+        },
+        "missed_criteria_effect_on_arrival": {},
+        "kernel_against_solver": [
+            {"index": None, "reach_difference_m": None, "arrival_relative_difference": None}
+        ],
+        "pilot": [
+            {"index": i, "core_s": None, "size_bytes": None, "release_entry_m": None}
+            for i in PILOT_MEMBERS
+        ],
+    }
+
+
+# -- the conditions --------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Situation:
+    repo: Path
+    directory: Path
+    text: str
+    record: dict[str, str]
+    evidence: dict[str, Any]
+    decisions: dict[str, Any]
+
+
+def _json(path: Path) -> dict[str, Any]:
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
+def _number(value: Any) -> float:
+    """NaN for anything that is not a finite number, so that every comparison with it fails."""
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        return math.nan
+    return float(value)
+
+
+def _git(repo: Path, *arguments: str) -> tuple[int, str]:
+    done = subprocess.run(
+        ["git", "-C", str(repo), *arguments], capture_output=True, text=True, check=False
+    )
+    return done.returncode, done.stdout.strip()
+
+
+def _is_committed(repo: Path, path: Path) -> bool:
+    relative = path.relative_to(repo).as_posix()
+    tracked, _ = _git(repo, "ls-files", "--error-unmatch", relative)
+    changed, _ = _git(repo, "diff", "--quiet", "HEAD", "--", relative)
+    return tracked == 0 and changed == 0
+
+
+def _preregistration(at: _Situation) -> Condition:
+    same = blanked_sha256(at.text) == PREREGISTRATION_SHA256
+    path = at.directory / DESIGN_V2_FILENAME
+    design = path.exists() and path.read_text(encoding="utf-8") == design_text()
+    named = at.record.get("sha256 of this file at the commit that added it") == (
+        PREREGISTRATION_SHA256
+    )
+    hashes = (
+        at.record.get("Design hash, library") == design_hash(MAIN_BLOCK)
+        and at.record.get("Design hash, verification block") == design_hash(VERIFICATION_BLOCK)
+        and bool(at.record.get("Corridor elevation model sha256"))
+        and bool(at.record.get("Launch date (UTC)"))
+    )
+    committed = _is_committed(at.repo, at.directory / PREREGISTRATION_FILENAME)
+    return Condition(
+        "record",
+        same and design and named and hashes and committed,
+        f"pre-registration unchanged: {same}; design file matches the code: {design}; launch "
+        f"record names this file: {named}, the design hashes, terrain and date: {hashes}; "
+        f"committed: {committed}",
+    )
+
+
+def _l1(at: _Situation) -> Condition:
+    numbers = tuple(int(n) for n in re.findall(r"\d+", SOLVER_VERSION))
+    recent = numbers >= FIRST_SOLVER and SOLVER_VERSION not in SUPERSEDED_SOLVER_VERSIONS
+    version = at.record.get("SOLVER_VERSION")
+    source = next((v for k, v in at.record.items() if k.startswith("Solver source sha256")), None)
+    return Condition(
+        "L1",
+        recent and version == SOLVER_VERSION and source == solver_source_sha256(),
+        f"the tree has solver v{SOLVER_VERSION} and v0.4.0 or later is needed; the launch record "
+        f"names v{version or '(blank)'} with source {source or '(blank)'}",
+    )
+
+
+def _measured_on_this_solver(at: _Situation) -> bool:
+    return (
+        at.evidence.get("solver_version") == SOLVER_VERSION
+        and at.evidence.get("solver_source_sha256") == solver_source_sha256()
+    )
+
+
+def _l2(at: _Situation) -> Condition:
+    measured = at.evidence.get("solver_verification") or {}
+    effects = at.evidence.get("missed_criteria_effect_on_arrival") or {}
+    met = {
+        "creep_cells_in_six_hours": _number(measured.get("creep_cells_in_six_hours")) < 1.0,
+        "mass_error": abs(_number(measured.get("mass_error"))) <= 1e-9,
+        "dry_bank_channel_speed_ratio": _number(measured.get("dry_bank_channel_speed_ratio"))
+        >= 0.95,
+        "diagonal_channel_loss": math.isfinite(_number(measured.get("diagonal_channel_loss"))),
+    }
+    unexplained = [
+        name
+        for name, ok in met.items()
+        if not ok
+        and not (
+            math.isfinite(_number(measured.get(name))) and math.isfinite(_number(effects.get(name)))
+        )
+    ]
+    noted = any(k.startswith("v0.4 verification criteria missed") for k in at.record)
+    return Condition(
+        "L2",
+        _measured_on_this_solver(at) and not unexplained and noted,
+        f"{sum(met.values())} of {len(met)} criteria met; missed without a measured effect on "
+        f"arrival, or not measured: {unexplained or 'none'}; written in the launch record: {noted}",
+    )
+
+
+def _pilot(at: _Situation) -> dict[int, dict[str, Any]]:
+    rows = at.evidence.get("pilot") or []
+    return {r["index"]: r for r in rows if isinstance(r, dict) and r.get("index") in PILOT_MEMBERS}
+
+
+def _l3(at: _Situation) -> Condition:
+    pilot = _pilot(at)
+    known = [i for i, r in pilot.items() if math.isfinite(_number(r.get("release_entry_m")))]
+    return Condition(
+        "L3",
+        _measured_on_this_solver(at) and len(known) == len(PILOT_MEMBERS),
+        f"{len(known)} of {len(PILOT_MEMBERS)} pilot members record where the release enters the "
+        "channel",
+    )
+
+
+def _l4(at: _Situation) -> Condition:
+    rows = [r for r in at.evidence.get("kernel_against_solver") or [] if isinstance(r, dict)]
+    good = {
+        r.get("index")
+        for r in rows
+        if abs(_number(r.get("reach_difference_m"))) <= LIBRARY_RESOLUTION_M
+        and abs(_number(r.get("arrival_relative_difference"))) <= 0.01
+    }
+    return Condition(
+        "L4",
+        _measured_on_this_solver(at) and len(good) >= 8 and len(good) == len(rows),
+        f"the compiled kernel agrees with the solver on {len(good)} of {len(rows)} members; at "
+        "least 8 are needed, and all of those compared",
+    )
+
+
+def projection(pilot: Iterable[dict[str, Any]]) -> tuple[float, float]:
+    """`(core-hours, bytes)` of the whole design, from the pilot members.
+
+    The mean of each regime is weighted by how many members of the design are in it. If the pilot
+    has none of one regime, its dearest member stands in.
+    """
+    rows = list(pilot)
+    core = {r["index"]: _number(r.get("core_s")) for r in rows}
+    size = {r["index"]: _number(r.get("size_bytes")) for r in rows}
+    if not rows:
+        return math.nan, math.nan
+    regime = {i: regime_of(member_values(block(MAIN_BLOCK).seed, i)["mu"]) for i in core}
+
+    def cost(values: dict[int, float], name: str) -> float:
+        inside = [v for i, v in values.items() if regime[i] == name]
+        return float(np.mean(inside)) if inside else max(values.values())
+
+    hours = total = 0.0
+    for which in BLOCKS:
+        settings = member(which, block_indices(which)[0])[2]
+        fine = settings.resolution_m < LIBRARY_RESOLUTION_M
+        slower = GRID30_COST if fine else 0.45 / settings.cfl
+        for index in block_indices(which):
+            name = regime_of(member_values(which.seed, index)["mu"])
+            hours += slower * cost(core, name) / 3600.0
+            total += (GRID30_BYTES if fine else 1.0) * cost(size, name)
+    return hours, total
+
+
+def _l5(at: _Situation) -> Condition:
+    pilot = _pilot(at)
+    hours, size = projection(pilot.values())
+    noted = any(k.startswith("Timing pilot") for k in at.record)
+    return Condition(
+        "L5",
+        _measured_on_this_solver(at)
+        and len(pilot) == len(PILOT_MEMBERS)
+        and hours <= MAX_CORE_HOURS
+        and size <= MAX_BYTES
+        and noted,
+        f"{len(pilot)} of {len(PILOT_MEMBERS)} pilot members timed; they project {hours:.1f} "
+        f"core-hours (at most {MAX_CORE_HOURS:g}) and {size / 1024**2:.0f} MB (at most "
+        f"{MAX_BYTES / 1024**2:.0f}); written in the launch record: {noted}",
+    )
+
+
+def _l6(at: _Situation) -> Condition:
+    record = _json(at.repo / EVENT_RECORD)
+    prior = {p.name: p for p in PRIORS}
+    problems = []
+    volume = (record.get("field_notes") or {}).get("source_volume_m3") or {}
+    estimates = volume.get("public_estimates") or []
+    if not estimates:
+        problems.append("it lists no attributed volume estimates")
+    span = prior["release_volume_m3"]
+    if estimates and min(_number(e.get("low")) for e in estimates) != span.low:
+        problems.append(f"no estimate starts at the lower bound {span.low:.3g} m3")
+    for e in estimates:
+        inside = span.contains(_number(e.get("low"))) and span.contains(_number(e.get("high")))
+        if not inside and (e.get("source_ref"), e.get("low")) not in LEFT_OUT_VOLUMES:
+            problems.append(
+                f"{e.get('source_ref')} gives {e.get('low'):.4g} to {e.get('high'):.4g} m3, "
+                "outside the range and not named as left out"
+            )
+    rock, ice = record.get("rock_fraction") or {}, prior["ice_fraction"]
+    if not (
+        math.isclose(1.0 - _number(rock.get("high")), ice.low, abs_tol=1e-9)
+        and math.isclose(1.0 - _number(rock.get("low")), ice.high, abs_tol=1e-9)
+    ):
+        problems.append(f"its rock fraction does not give ice {ice.low} to {ice.high}")
+    return Condition(
+        "L6", not problems, f"{EVENT_RECORD}: {'; '.join(problems) or 'every bound confirmed'}"
+    )
+
+
+def _l7(at: _Situation) -> Condition:
+    silent = [p.name for p in PRIORS if not p.source or not p.source_note]
+    unsourced = [p.name for p in PRIORS if UNSOURCED in p.source]
+    return Condition(
+        "L7",
+        not silent,
+        f"recorded in the design as unsourced, with a note: {unsourced}; without either: "
+        f"{silent or 'none'}",
+    )
+
+
+def _l8(at: _Situation) -> Condition:
+    recorded = next(
+        (v for k, v in at.record.items() if k.startswith("Forecast statistics and gates")), None
+    )
+    commit = at.record.get("Launch commit", "")
+    known = bool(re.fullmatch(r"[0-9a-f]{7,40}", commit))
+    merged = known and _git(at.repo, "merge-base", "--is-ancestor", commit, "HEAD")[0] == 0
+    same = known and _git(at.repo, "diff", "--quiet", commit, "--", "src")[0] == 0
+    return Condition(
+        "L8",
+        recorded == statistics_source_sha256() and merged and same,
+        f"statistics and gates in the tree: {statistics_source_sha256()}; launch record: "
+        f"{recorded or '(blank)'}; launch commit {commit or '(blank)'} is in the history: "
+        f"{merged}, and src is unchanged since: {same}",
+    )
+
+
+def _l9(at: _Situation) -> Condition:
+    decisions = at.decisions
+    volume = next(p for p in PRIORS if p.name == "release_volume_m3")
+    problems = []
+    if not str(decisions.get("decided_by") or "").strip():
+        problems.append("nobody is named as having decided")
+    if not decisions.get("decided_on"):
+        problems.append("no date")
+    if not isinstance(decisions.get("contract_change_accepted"), bool):
+        problems.append("question 1, the contract change, is open")
+    if not isinstance(decisions.get("iou_and_mae_stay_promotion_criteria"), bool):
+        problems.append("question 2, G-iou and G-mae, is open")
+    chosen = decisions.get("release_volume_m3")
+    if chosen != [volume.low, volume.high]:
+        problems.append(
+            f"question 3, the volume range: decided {chosen}, the design has "
+            f"{volume.low:.3g} to {volume.high:.3g} m3"
+        )
+    return Condition("L9", not problems, "; ".join(problems) or "all three answered")
+
+
+def _l10(at: _Situation) -> Condition:
+    free = shutil.disk_usage(at.repo).free
+    return Condition("L10", free >= MIN_FREE_BYTES, f"{free / 1024**3:.1f} GB free, 2 needed")
+
+
+CONDITIONS: tuple[Callable[[_Situation], Condition], ...] = (
+    _preregistration,
+    _l1,
+    _l2,
+    _l3,
+    _l4,
+    _l5,
+    _l6,
+    _l7,
+    _l8,
+    _l9,
+    _l10,
+)
+
+NEEDS_PILOT = ("L3", "L5")
+"""What a pilot measures cannot be asked of the pilot itself."""
+
+
+def check_conditions(repo: Path) -> list[Condition]:
+    """Every launch condition, whether or not an earlier one already failed."""
+    directory = repo / DESIGN_V2_DIR
+    path = directory / PREREGISTRATION_FILENAME
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    at = _Situation(
+        repo=repo,
+        directory=directory,
+        text=text,
+        record=launch_record(text),
+        evidence=_json(directory / EVIDENCE_FILENAME),
+        decisions=_json(directory / DECISIONS_FILENAME),
+    )
+    return [condition(at) for condition in CONDITIONS]
+
+
+def _library_is_committed(repo: Path) -> Condition:
+    """The verification block is run only against a library that can no longer change."""
+    directory = repo / DESIGN_V2_DIR
+    manifest_path = directory / LIBRARY_MANIFEST
+    text = (directory / PREREGISTRATION_FILENAME).read_text(encoding="utf-8")
+    recorded = next(
+        (v for k, v in launch_record(text).items() if k.startswith("Library outcome table")), None
+    )
+    found, committed = None, False
+    if manifest_path.exists():
+        manifest = LibraryManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+        table = directory / manifest.blocks[MAIN_BLOCK].file
+        found = hashlib.sha256(table.read_bytes()).hexdigest()
+        committed = _is_committed(repo, table) and _is_committed(repo, manifest_path)
+    return Condition(
+        "library committed",
+        found is not None and found == recorded and committed,
+        f"library table {found or 'missing'}; launch record {recorded or '(blank)'}; committed: "
+        f"{committed}",
+    )
+
+
+def require_launch(repo: Path, block_name: str, *, pilot: bool = False) -> None:
+    """Raise `LaunchRefusedError`, naming every condition that does not hold."""
+    conditions = check_conditions(repo)
+    if pilot:
+        if block_name != MAIN_BLOCK:
+            raise LaunchRefusedError(f"the pilot is members of {MAIN_BLOCK!r}, not {block_name!r}")
+        conditions = [c for c in conditions if c.name not in NEEDS_PILOT]
+    if block_name == VERIFICATION_BLOCK:
+        conditions.append(_library_is_committed(repo))
+    failed = [c for c in conditions if not c.holds]
+    if failed:
+        lines = "\n".join(f"  {c.name}: {c.found}" for c in failed)
+        raise LaunchRefusedError(
+            f"no member is run: {len(failed)} of {len(conditions)} pre-registered conditions do "
+            f"not hold\n{lines}"
+        )
+
+
+# -- running ---------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Progress:
+    """Where a block stands."""
+
+    block: str
+    done: int
+    total: int
+    core_hours: float
+    size_bytes: int
+
+
+def _store(repo: Path, which: Block) -> Any:
+    return _store_at(repo, member(which, block_indices(which)[0])[2].resolution_m)
+
+
+@functools.lru_cache(maxsize=2)
+def _store_at(repo: Path, resolution: float) -> Any:
+    from serac.models.runout.corridor import load_frame, transect_chainages
+    from serac.models.runout.library import TransectRef
+    from serac.models.runout.member_run import MemberStore
+    from serac.models.runout.terrain import DEFAULT_AOI, corridor_terrain
+
+    terrain = corridor_terrain(repo, resolution_m=resolution)
+    aoi = repo / "data" / "aoi" / DEFAULT_AOI
+    placed = transect_chainages(aoi, load_frame(aoi, terrain.grid.epsg))
+    transects = [
+        TransectRef(transect_id=t.transect_id, chainage_m=t.frame_chainage_m)
+        for t in sorted(placed, key=lambda t: t.frame_chainage_m)
+    ]
+    return MemberStore(repo, terrain, transects, aoi_id=DEFAULT_AOI)
+
+
+def launch(
+    repo: Path, block_name: str, *, limit: int | None = None, pilot: bool = False
+) -> Progress:
+    """Run up to `limit` unfinished members of a block, one after another.
+
+    Refuses unless every condition holds. Stops at 40 core-hours over all blocks together.
+    """
+    require_launch(repo, block_name, pilot=pilot)
+    which = block(block_name)
+    store = _store(repo, which)
+    wanted = list(PILOT_MEMBERS) if pilot else block_indices(which)
+    return _run(store, which, wanted, limit=limit)
+
+
+def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = None) -> Progress:
+    spent = sum(float(_json(path)["core_s"]) for path in store.root.glob("*/*/run.json"))
+    done = started = size = 0
+    for index in wanted:
+        stored = store.load(which, index)
+        if stored is None:
+            if limit is not None and started >= limit:
+                continue
+            if spent >= MAX_CORE_HOURS * 3600.0:
+                raise LaunchRefusedError(
+                    f"{spent / 3600.0:.1f} core-hours spent and the budget is {MAX_CORE_HOURS:g}; "
+                    "the rest goes to a job manifest (section 5.5)"
+                )
+            stored = store.run(which, index)
+            started += 1
+            spent += stored.core_s
+        done += 1
+        size += stored.size_bytes
+    return Progress(which.name, done, len(wanted), spent / 3600.0, size)
+
+
+def assemble(repo: Path, directory: Path | None = None) -> Path:
+    """Write the library from every block that is complete.
+
+    The library table is a function of the library block alone, so its sha256 does not move when
+    the paired blocks are added later. The calibration report is written once the verification
+    block is there.
+    """
+    from serac.models.runout.ensemble_forecast import EnsembleForecaster
+    from serac.models.runout.library import grid_sensitivity
+    from serac.models.runout.member_outcome import stack
+
+    directory = directory or repo / DESIGN_V2_DIR
+    tables = {}
+    main_store: Any = None
+    for which in BLOCKS:
+        store = _store(repo, which)
+        rows = [store.load(which, i) for i in block_indices(which)]
+        if all(r is not None for r in rows):
+            tables[which.name] = stack([r.row for r in rows])
+        if which.name == MAIN_BLOCK:
+            main_store = store
+    if MAIN_BLOCK not in tables:
+        raise LaunchRefusedError("the library block is not complete, so there is no library")
+    chainage = np.asarray(main_store.terrain.chainage_m)[main_store.terrain.domain_mask]
+    length = float(chainage.max())
+    n_bins = tables[MAIN_BLOCK].max_depth_bins_m.shape[1]
+    grid = (
+        grid_sensitivity(tables[MAIN_BLOCK], tables["grid30"], main_store.ids)
+        if "grid30" in tables
+        else {}
+    )
+    library = Library(
+        manifest=LibraryManifest.model_validate(
+            {
+                "provenance": main_store.provenance,
+                "solver_version": SOLVER_VERSION,
+                "solver_source_sha256": solver_source_sha256(),
+                "design_hash": design_hash(MAIN_BLOCK),
+                "aoi_id": main_store.aoi_id,
+                "resolution_m": LIBRARY_RESOLUTION_M,
+                "horizon_s": HORIZON_S,
+                "velocity_cap_m_s": member(block(MAIN_BLOCK), 0)[2].max_velocity_m_s,
+                "corridor_length_m": length,
+                "transects": [t.model_dump() for t in main_store.transects],
+                "bin_chainage_m": ((np.arange(n_bins) + 0.5) * length / n_bins).tolist(),
+                "grid": {k: v.model_dump() for k, v in grid.items()},
+            }
+        ),
+        members=tables[MAIN_BLOCK],
+    )
+    directory.mkdir(parents=True, exist_ok=True)
+    write_reference(EnsembleForecaster(library), directory)
+    library.save(directory, {k: v for k, v in tables.items() if k != MAIN_BLOCK})
+    if VERIFICATION_BLOCK in tables:
+        write_calibration(directory)
+    return directory / LIBRARY_MANIFEST

@@ -1,0 +1,290 @@
+"""Run one member of the v2 design and keep what section 5.4 of the pre-registration asks for.
+
+Under `data/interim/runout_v2/v<solver>/<block>/<run_id>/`:
+
+* `outcome.parquet` -- the member's one row of the outcome table.
+* `run.json` -- parameters, settings, solver version and source hash, terrain hash, mass balance,
+  the front every 60 s, and a 30 s hydrograph at each transect.
+* the four rasters v0 wrote.
+
+Each file gets a ledger entry. A member whose inputs have not changed is not run again. A member
+that raises is recorded as `failed` and is never dropped.
+
+Nothing here decides whether a member may be run. `serac.models.runout.launch` does.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pyarrow.parquet as pq
+
+from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.models.runout.design_v2 import Block, member, member_values
+from serac.models.runout.library import MemberTable, TransectRef, solver_source_sha256
+from serac.models.runout.member_outcome import CorridorRecorder, MemberRun, outcome
+from serac.models.runout.params import (
+    NOT_RAVAFLOW,
+    SOLVER_NAME,
+    SOLVER_VERSION,
+    SolverSettings,
+    VoellmyParameters,
+    stable_hash,
+)
+from serac.models.runout.release import emplace_release
+from serac.models.runout.runner import (
+    CORRIDOR_BINS,
+    RUNOUT_LICENCE,
+    reduce_to_corridor,
+    terrain_fingerprint,
+    write_raster,
+)
+from serac.models.runout.solver import VoellmySolver
+from serac.models.runout.terrain import CorridorTerrain
+
+OUTCOME_FILENAME = "outcome.parquet"
+RUN_FILENAME = "run.json"
+
+
+@dataclass(frozen=True)
+class StoredMember:
+    """One finished member on disk."""
+
+    row: MemberTable
+    core_s: float
+    size_bytes: int
+    cached: bool
+
+
+class MemberStore:
+    """Runs members and keeps them by input hash."""
+
+    provenance = Provenance.derived
+
+    def __init__(
+        self,
+        repo: Path,
+        terrain: CorridorTerrain,
+        transects: Sequence[TransectRef],
+        *,
+        aoi_id: str,
+        data_dir: Path | None = None,
+    ) -> None:
+        self.repo = repo
+        self.terrain = terrain
+        self.transects = list(transects)
+        self.aoi_id = aoi_id
+        data = data_dir or repo / "data"
+        self.root = data / "interim" / "runout_v2" / f"v{SOLVER_VERSION}"
+        self.ledger = JsonlManifestLedger(data / "manifest.jsonl")
+        self.terrain_hash = terrain_fingerprint(terrain)
+        self.source = solver_source_sha256()
+
+    @property
+    def ids(self) -> list[str]:
+        return [t.transect_id for t in self.transects]
+
+    def input_hash(self, parameters: VoellmyParameters, settings: SolverSettings) -> str:
+        return stable_hash(
+            {
+                "solver_version": SOLVER_VERSION,
+                "solver_source": self.source,
+                "terrain": self.terrain_hash,
+                "transects": [t.model_dump(mode="json") for t in self.transects],
+                "parameters": parameters.model_dump(mode="json"),
+                "settings": settings.model_dump(mode="json"),
+            }
+        )
+
+    def load(self, which: Block, index: int) -> StoredMember | None:
+        """The member if it is on disk with exactly these inputs."""
+        run_id, parameters, settings = member(which, index)
+        return self._load(which.name, run_id, self.input_hash(parameters, settings))
+
+    def _load(self, block_name: str, run_id: str, input_hash: str) -> StoredMember | None:
+        directory = self.root / block_name / run_id
+        path = directory / RUN_FILENAME
+        if not path.exists():
+            return None
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if document["input_hash"] != input_hash:
+            return None
+        return StoredMember(
+            row=MemberTable.from_arrow(pq.read_table(directory / OUTCOME_FILENAME), self.ids),
+            core_s=float(document["core_s"]),
+            size_bytes=sum(p.stat().st_size for p in directory.iterdir()),
+            cached=True,
+        )
+
+    def run(self, which: Block, index: int) -> StoredMember:
+        """Run member `index` of a block, or return it if it is already there."""
+        run_id, parameters, settings = member(which, index)
+        return self.run_with(
+            which.name,
+            run_id,
+            parameters,
+            settings,
+            seed=which.seed,
+            index=index,
+            drawn=member_values(which.seed, index),
+        )
+
+    def run_with(
+        self,
+        block_name: str,
+        run_id: str,
+        parameters: VoellmyParameters,
+        settings: SolverSettings,
+        *,
+        seed: int,
+        index: int,
+        drawn: dict[str, float],
+    ) -> StoredMember:
+        input_hash = self.input_hash(parameters, settings)
+        stored = self._load(block_name, run_id, input_hash)
+        if stored is not None:
+            return stored
+        directory = self.root / block_name / run_id
+        shutil.rmtree(directory, ignore_errors=True)
+        directory.mkdir(parents=True)
+
+        started, clock = datetime.now(tz=UTC), time.process_time()
+        document: dict[str, Any] = {
+            "run_id": run_id,
+            "seed": seed,
+            "index": index,
+            "input_hash": input_hash,
+            "solver": {"name": SOLVER_NAME, "version": SOLVER_VERSION, "source": self.source},
+            "terrain_hash": self.terrain_hash,
+            "parameters": parameters.model_dump(mode="json"),
+            "settings": settings.model_dump(mode="json"),
+            "started_utc": started.isoformat(),
+            "assumptions": [NOT_RAVAFLOW],
+        }
+        run: MemberRun | None = None
+        try:
+            run, details = self._solve(directory, parameters, settings)
+            document |= details
+        except (ArithmeticError, ValueError, RuntimeError) as exc:
+            document["error"] = f"{type(exc).__name__}: {exc}"
+        row = outcome(
+            run,
+            seed=seed,
+            index=index,
+            parameters=drawn,
+            horizon_s=settings.max_time_s,
+            resolution_m=settings.resolution_m,
+            n_transects=len(self.transects),
+            n_bins=CORRIDOR_BINS,
+        )
+        document["status"] = dict(zip(self.ids, row.status[0].tolist(), strict=True))
+        document["end_status"] = str(row.end_status[0])
+        document["core_s"] = time.process_time() - clock
+        pq.write_table(row.to_arrow(self.ids), directory / OUTCOME_FILENAME, compression="zstd")
+        # last, because its presence is what marks the member as finished
+        (directory / RUN_FILENAME).write_text(
+            json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        self._ledger(block_name, run_id, directory, input_hash)
+        return StoredMember(
+            row=row,
+            core_s=document["core_s"],
+            size_bytes=sum(p.stat().st_size for p in directory.iterdir()),
+            cached=False,
+        )
+
+    def _solve(
+        self, directory: Path, parameters: VoellmyParameters, settings: SolverSettings
+    ) -> tuple[MemberRun, dict[str, Any]]:
+        terrain = self.terrain
+        release = emplace_release(terrain, parameters)
+        recorder = CorridorRecorder(
+            chainage_m=np.asarray(terrain.chainage_m, dtype=np.float64),
+            domain_mask=terrain.domain_mask,
+            cell_area_m2=terrain.cell_area_m2,
+            transect_chainage_m=[t.chainage_m for t in self.transects],
+            velocity_cap_m_s=settings.max_velocity_m_s,
+        )
+        solver = VoellmySolver(
+            bed=np.asarray(terrain.elevation, dtype=np.float64),
+            domain_mask=terrain.domain_mask,
+            outflow_mask=terrain.outflow_mask,
+            erodible_depth=np.asarray(terrain.erodible_depth, dtype=np.float64),
+            parameters=parameters,
+            settings=settings,
+        )
+        result = solver.run(release.depth, observers=[recorder])
+        profile = reduce_to_corridor(terrain, result)
+        for name, data in (
+            ("max_depth", result.max_depth),
+            ("max_speed", result.max_speed),
+            ("arrival_time", result.arrival_time_s),
+            ("deposit_depth", result.deposit_depth),
+        ):
+            write_raster(directory / f"{name}.tif", np.asarray(data, dtype=np.float64), terrain)
+        balance = result.mass_balance
+        run = MemberRun(
+            first_s=recorder.first_s,
+            peak_depth_m=recorder.peak_depth_m,
+            peak_discharge_m3s=recorder.peak_discharge_m3s,
+            front_s=np.asarray(recorder.front_s),
+            front_m=np.asarray(recorder.front_m),
+            last_clip_s=recorder.last_clip_s,
+            end_time_s=result.time_s,
+            emptied=not bool((np.asarray(result.deposit_depth) > settings.dry_depth_m).any()),
+            max_depth_bins_m=profile.max_depth_m,
+            deposit_bins_m=profile.deposit_depth_m,
+            bin_chainage_m=profile.chainage_m,
+            outflow_m3=result.outflow_volume_m3,
+            mass_error=float(balance["relative_error"]),
+            release_entry_m=release.chainage_max_m,
+        )
+        return run, {
+            "mass_balance": balance,
+            "numerical_flags": result.flags.as_dict(),
+            "steps": result.steps,
+            "simulated_time_s": result.time_s,
+            "release": {
+                "mean_depth_m": release.mean_depth_m,
+                "shortfall_fraction": release.shortfall_fraction,
+                "chainage_max_m": release.chainage_max_m,
+            },
+            "front_s": recorder.front_s,
+            "front_m": recorder.front_m,
+            "hydrograph_s": recorder.hydrograph_s,
+            "hydrograph_m3s": dict(
+                zip(self.ids, np.asarray(recorder.hydrograph_m3s).T.tolist(), strict=True)
+            ),
+        }
+
+    def _ledger(self, block_name: str, run_id: str, directory: Path, input_hash: str) -> None:
+        now = datetime.now(tz=UTC)
+        for path in sorted(directory.iterdir()):
+            self.ledger.append(
+                ManifestEntry(
+                    source=DataSource.simulation_output,
+                    product_id=f"runout_v2/v{SOLVER_VERSION}/{block_name}/{run_id}/{path.name}",
+                    product_level=f"{SOLVER_NAME} v{SOLVER_VERSION}",
+                    aoi_id=self.aoi_id,
+                    path=path.relative_to(self.repo).as_posix(),
+                    sha256=sha256_of_file(path),
+                    size_bytes=path.stat().st_size,
+                    retrieved_at=now,
+                    licence=RUNOUT_LICENCE,
+                    provenance=Provenance.derived,
+                    status=ManifestStatus.fetched,
+                    adapter="runout_swe_voellmy",
+                    adapter_version=SOLVER_VERSION,
+                    params={"input_hash": input_hash, "terrain_hash": self.terrain_hash},
+                    notes=NOT_RAVAFLOW,
+                )
+            )

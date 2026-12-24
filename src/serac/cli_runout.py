@@ -234,6 +234,47 @@ def langtang_command(
     typer.echo(f"report: {path}")
 
 
+@app.command("launch-v2")
+def launch_v2_command(
+    repo: RepoOpt = Path("."),
+    block: Annotated[str, typer.Option(help="Block of the design to run.")] = "library",
+    limit: Annotated[
+        int | None, typer.Option(help="Run at most this many unfinished members.")
+    ] = None,
+    pilot: Annotated[bool, typer.Option(help="Time library members 0 to 7 only.")] = False,
+    check: Annotated[bool, typer.Option(help="Report the conditions and run nothing.")] = False,
+) -> None:
+    """Run the pre-registered v2 ensemble. Refuses until every launch condition holds."""
+    from serac.models.runout.launch import LaunchRefusedError, check_conditions, launch
+
+    if check:
+        conditions = check_conditions(repo)
+        for c in conditions:
+            typer.echo(f"{'holds ' if c.holds else 'NOT MET'} {c.name}: {c.found}")
+        raise typer.Exit(0 if all(c.holds for c in conditions) else 1)
+    try:
+        progress = launch(repo, block, limit=limit, pilot=pilot)
+    except LaunchRefusedError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(
+        f"{progress.block}: {progress.done} of {progress.total} members, "
+        f"{progress.core_hours:.2f} core-hours, {progress.size_bytes / 1024**2:.0f} MB"
+    )
+
+
+@app.command("assemble-v2")
+def assemble_v2_command(repo: RepoOpt = Path(".")) -> None:
+    """Write the v2 library, and the calibration report, from the finished blocks."""
+    from serac.models.runout.launch import LaunchRefusedError, assemble
+
+    try:
+        typer.echo(str(assemble(repo)))
+    except LaunchRefusedError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+
+
 @app.command("validate")
 def validate_command(
     repo: RepoOpt = Path("."),
