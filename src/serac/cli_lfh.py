@@ -68,6 +68,7 @@ REPRODUCTION_OPTION = typer.Option([], "--reproduction", help="Target ids valida
 SUPERSEDE_OPTION = typer.Option(
     False, "--supersede", help="Archive the existing seal and record a new one."
 )
+NOTES_OPTION = typer.Option(None, "--notes", help="What the reproductions showed, as recorded.")
 ROLE_OPTION = typer.Option("all", "--role", help="reproduction | new_event | all")
 TARGET_ARGUMENT = typer.Argument(..., help="Target id from data/references/lfh_published.json")
 FIXTURE_CACHE = Path("data/fixtures/greens/lfh")
@@ -301,8 +302,9 @@ def seal(
     repo: Path = REPO_OPTION,
     reproductions: list[str] = REPRODUCTION_OPTION,
     supersede: bool = SUPERSEDE_OPTION,
+    notes: str | None = NOTES_OPTION,
 ) -> None:
-    """Record the config hash and git sha the reproductions were validated under."""
+    """Record the config hash and git sha the reproductions were run under."""
     if (repo / SEAL_PATH).exists() and not supersede:
         typer.echo(f"already sealed: {SEAL_PATH}. Use --supersede to archive it and seal again")
         raise typer.Exit(code=1)
@@ -311,7 +313,8 @@ def seal(
     record = seal_config(
         config,
         git_sha=git_sha(repo),
-        reproductions=list(reproductions) or _passing(repo),
+        reproductions=list(reproductions) or _computed(repo),
+        notes=notes,
         supersedes=previous,
     )
     path = write_seal(record, repo)
@@ -319,13 +322,16 @@ def seal(
     typer.echo(f"  reproductions: {', '.join(record.reproductions) or 'none recorded'}")
 
 
-def _passing(repo: Path) -> list[str]:
-    """Reproduction targets whose run JSON exists, so `seal` can default sensibly."""
+def _computed(repo: Path) -> list[str]:
+    """Reproduction targets whose committed run computed. A refusal is not listed."""
     out: list[str] = []
     references = load_references(repo)
     for target in references.reproductions:
         path = repo / "reports" / "m2" / f"{target.target_id}.json"
-        if path.exists():
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload["force_history"]["status"] == "computed":
             out.append(target.target_id)
     return out
 

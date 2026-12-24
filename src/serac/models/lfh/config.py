@@ -305,7 +305,8 @@ class Seal(BaseModel):
     git_sha: str | None = None
     config: LfhConfig
     reproductions: list[str] = Field(
-        default_factory=list, description="Event ids validated under this config before sealing."
+        default_factory=list,
+        description="Published events that computed under this config before sealing.",
     )
     supersedes_config_hash: str | None = Field(
         default=None,
@@ -314,8 +315,9 @@ class Seal(BaseModel):
     )
     notes: str = Field(
         default=(
-            "Sealed after the published reproductions passed and before Langtang 2026 and "
-            "Blatten 2025 were run. Any later change to the config invalidates the seal."
+            "Sealed before Langtang 2026 and Blatten 2025 were run under this config. "
+            "`reproductions` lists the published events that computed; it does not say they "
+            "met the gate's criteria. Any later change to the config invalidates the seal."
         ),
         min_length=1,
     )
