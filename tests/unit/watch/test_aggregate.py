@@ -429,10 +429,11 @@ def test_a_v1_cube_is_refused_rather_than_scored(tmp_path: Path, cube: UnitCube)
     import xarray as xr
 
     from serac.models.watch.aggregate import watch_cube_path
-    from serac.models.watch.backtest import load_series
+    from serac.models.watch.backtest import cube_path_number, load_series
 
     path = watch_cube_path(tmp_path, "test-aoi")
-    write_watch_cube(cube, path, provenance={"aoi_id": "test-aoi"})
+    write_watch_cube(cube, path, provenance={"aoi_id": "test-aoi", "path_number": 129})
+    assert cube_path_number(tmp_path, "test-aoi") == 129
     assert set(load_series(tmp_path, "test-aoi")) == {"su-1", "su-2"}
     dataset = xr.open_zarr(path, consolidated=False).load()
     dataset.rename({"spatial_coherence": "temporal_coherence"}).to_zarr(

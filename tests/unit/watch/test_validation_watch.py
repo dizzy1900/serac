@@ -112,7 +112,17 @@ def _commit_prereg(repo: Path, text: str = "thresholds 2.0 / 3.0\n") -> None:
     _git(repo, "commit", "-qm", "prereg")
 
 
-V2_TEXT = "Written after the v1 outcomes were known. The v1 reports are superseded.\n"
+V2_TEXT = (
+    "Written after the v1 outcomes were known. The v1 reports are superseded.\n\n"
+    "Registered track: `chamoli-rishiganga` path **129**\n"
+    "Registered track: `lhende-khola-trishuli` path **121**\n"
+)
+
+
+def _v2_payload(path_number: int | None) -> str:
+    payload = json.loads(json.dumps(BACKTEST_PAYLOAD))
+    payload["summary"] |= {"aoi_id": "chamoli-rishiganga", "path_number": path_number}
+    return json.dumps(payload)
 
 
 def _commit_backtest(repo: Path, *, v2_text: str | None = V2_TEXT) -> None:
@@ -443,7 +453,7 @@ def test_a_v2_backtest_must_come_after_the_v2_rules_and_freeze_them(repo: Path) 
     _commit_backtest(repo)
     assert _named(run_suite(repo), "v2_backtest_status").severity is Severity.info  # type: ignore[attr-defined]
 
-    _write(repo, V2_BACKTEST_JSON, json.dumps(BACKTEST_PAYLOAD))
+    _write(repo, V2_BACKTEST_JSON, _v2_payload(129))
     uncommitted = _named(run_suite(repo), "v2_rules_precede_v2_backtest")
     assert not uncommitted.ok  # type: ignore[attr-defined]
     _git(repo, "add", "-A")
@@ -475,6 +485,37 @@ def test_invalidated_claims_may_not_survive_in_the_ledger(repo: Path, claim: str
     _commit_backtest(repo)
     check = _named(run_suite(repo), "no_invalidated_v1_claim_stated_as_current")
     assert check.ok is ok, check.details  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(("path_number", "ok"), [(129, True), (56, False), (None, False)])
+def test_a_v2_backtest_must_have_run_on_the_registered_track(
+    repo: Path, path_number: int | None, ok: bool
+) -> None:
+    """A fresh listing can make `select-track` prefer another path; commit order cannot see it."""
+    _commit_prereg(repo)
+    _commit_backtest(repo)
+    _write(repo, V2_BACKTEST_JSON, _v2_payload(path_number))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "v2 backtest")
+    result = run_suite(repo)
+    check = _named(result, "v2_backtest_ran_on_the_registered_track")
+    assert check.ok is ok, check.details  # type: ignore[attr-defined]
+    assert result.passed is ok
+
+
+def test_the_v2_rules_and_the_planner_must_name_the_same_tracks(repo: Path) -> None:
+    _commit_prereg(repo)
+    _commit_backtest(repo, v2_text=V2_TEXT.replace("**121**", "**19**"))
+    check = _named(run_suite(repo), "v2_registered_tracks_match_the_planner")
+    assert not check.ok  # type: ignore[attr-defined]
+    assert "lhende-khola-trishuli" in check.details  # type: ignore[attr-defined]
+
+
+def test_v1_track_selections_are_labelled_superseded(repo: Path) -> None:
+    _commit_prereg(repo)
+    _commit_backtest(repo)
+    details = _named(run_suite(repo), "track_selection_x").details  # type: ignore[attr-defined]
+    assert details.startswith("v1, superseded")
 
 
 def test_the_cube_causality_test_must_exist(repo: Path) -> None:

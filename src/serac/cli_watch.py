@@ -196,7 +196,8 @@ def plan_network_cmd(
     start: Annotated[str, typer.Option("--from")],
     end: Annotated[str, typer.Option("--to")],
     path_number: Annotated[
-        int | None, typer.Option("--path", help="Defaults to the selected track.")
+        int | None,
+        typer.Option("--path", help="Defaults to the registered track, then the selected one."),
     ] = None,
     n_conn: Annotated[int, typer.Option("--n-conn")] = 2,
     max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = 36.0,

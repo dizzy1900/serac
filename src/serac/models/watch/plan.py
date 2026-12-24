@@ -10,7 +10,7 @@ import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from shapely.geometry import Polygon, box, shape
@@ -37,6 +37,17 @@ from serac.models.watch.track_select import (
     bursts_from_features,
     stable_burst_ids,
 )
+
+REGISTERED_PATHS: Final[dict[str, int]] = {
+    "chamoli-rishiganga": 129,
+    "lhende-khola-trishuli": 121,
+}
+"""The track each AOI's v2 re-analysis is registered on, `PREREGISTRATION_v2.md` R2.
+
+It comes before a fresh `select-track` report, because the catalogue keeps growing and the rule
+would then choose again after the rules were fixed. `validate-watch` checks that the document
+says the same and that a v2 backtest ran on it.
+"""
 
 RETAINED_RASTERS_PER_PAIR = 2
 """`_unw_phase` and `_corr` per pair; the geometry rasters are kept once for the whole stack."""
@@ -124,14 +135,19 @@ def build_network_plan(
     max_bt_days: float,
     looks: str,
 ) -> NetworkPlan:
-    """Assemble the plan from the committed track selection and the cached burst listing."""
+    """Assemble the plan from the cached burst listing.
+
+    Without `path_number` it takes the registered track, or the selected one for an AOI that has
+    none registered.
+    """
     selection_path = watch_reports_dir(reports_dir) / f"track_selection_{aoi_id}.json"
     if not selection_path.exists():
         raise SeracError(
             f"no track selection at {selection_path}; run `serac watch select-track` first"
         )
     selection = json.loads(selection_path.read_text(encoding="utf-8"))
-    chosen = path_number if path_number is not None else selection.get("selected_path")
+    default = REGISTERED_PATHS.get(aoi_id, selection.get("selected_path"))
+    chosen = path_number if path_number is not None else default
     if chosen is None:
         raise SeracError(
             "the frozen rule selected no track; pass --path explicitly and say so in the report"

@@ -99,6 +99,16 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
     return out
 
 
+def cube_path_number(data_dir: Path, aoi_id: str) -> int | None:
+    """The relative orbit the cube was built from, so a backtest records what it ran on."""
+    import xarray as xr
+
+    value = xr.open_zarr(watch_cube_path(data_dir, aoi_id), consolidated=False).attrs.get(
+        "path_number"
+    )
+    return None if value is None else int(value)
+
+
 # -- post-hoc labelling (reporting only) ---------------------------------------------------
 
 
@@ -323,6 +333,7 @@ def run_backtest(
     summary: dict[str, Any] = {
         "aoi_id": aoi_id,
         "event_id": event_id,
+        "path_number": cube_path_number(data_dir, aoi_id),
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "failure_time_utc": failure.isoformat(),
         "n_steps": len(rows),

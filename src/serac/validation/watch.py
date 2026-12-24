@@ -21,7 +21,8 @@ produced them was defective. `check_v1_superseded` therefore also requires that
 
 * `PREREGISTRATION_v2.md` says so, and says it was written knowing the v1 outcomes;
 * the v1 reports have not been touched since it was committed;
-* a v2 backtest, once there is one, was committed after the last change to it;
+* a v2 backtest, once there is one, was committed after the last change to it, and ran on the
+  track it registers;
 * the model card and `RELEASE_STATUS.md` state no invalidated v1 claim as if it were current.
 """
 
@@ -33,6 +34,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from serac.models.watch.plan import REGISTERED_PATHS
 from serac.validation.result import Severity, Suite, SuiteResult
 
 PREREGISTRATION_PATH = "reports/watch/PREREGISTRATION.md"
@@ -51,6 +53,9 @@ V1_EVIDENCE = (
 )
 """Git pathspecs. `:(glob)` semantics are applied in `check_v1_superseded`, so `*` stops at `/`
 and nothing under `reports/watch/v2/` is included."""
+
+REGISTERED_TRACK = re.compile(r"Registered track: `([a-z0-9-]+)` path \*\*(\d+)\*\*")
+"""How `PREREGISTRATION_v2.md` states the track of each AOI's re-analysis."""
 
 CUBE_CAUSALITY_TEST = "tests/unit/watch/test_aggregate.py"
 CUBE_CAUSALITY_TEST_NAME = "test_a_cube_built_from_a_truncated_stack_is_the_start_of_the_full_cube"
@@ -273,6 +278,29 @@ def check_v1_superseded(suite: Suite, repo: Path) -> None:
         not offenders,
         "none found" if not offenders else "; ".join(offenders[:10]),
     )
+    registered = {
+        aoi: int(number)
+        for aoi, number in REGISTERED_TRACK.findall(
+            path.read_text(encoding="utf-8") if path.exists() else ""
+        )
+    }
+    suite.check(
+        "v2_registered_tracks_match_the_planner",
+        registered == REGISTERED_PATHS,
+        f"{PREREGISTRATION_V2_PATH} registers {registered}; `plan-network` takes "
+        f"{REGISTERED_PATHS}",
+    )
+    present = [p for p in V2_BACKTESTS if (repo / p).exists()]
+    for relative in present:
+        summary = json.loads((repo / relative).read_text(encoding="utf-8")).get("summary", {})
+        expected = registered.get(str(summary.get("aoi_id")))
+        suite.check(
+            "v2_backtest_ran_on_the_registered_track"
+            if relative == V2_BACKTEST_JSON
+            else "v2_langtang_backtest_ran_on_the_registered_track",
+            expected is not None and summary.get("path_number") == expected,
+            f"{relative} ran on path {summary.get('path_number')}; registered: {expected}",
+        )
     if commit is None or _is_shallow(repo):
         return
 
@@ -285,7 +313,6 @@ def check_v1_superseded(suite: Suite, repo: Path) -> None:
         if code == 0 and not changed
         else f"changed since {commit[:12]}: {', '.join(changed.split()) or 'git diff failed'}",
     )
-    present = [p for p in V2_BACKTESTS if (repo / p).exists()]
     suite.info(
         "v2_backtest_status",
         f"present: {', '.join(present)}"
@@ -620,7 +647,7 @@ def check_provenance(suite: Suite, repo: Path) -> None:
         payload = json.loads(path.read_text(encoding="utf-8"))
         suite.info(
             f"track_selection_{payload.get('aoi_id')}",
-            f"path {payload.get('selected_path')}; rule sha256 "
+            f"v1, superseded: path {payload.get('selected_path')}; rule sha256 "
             f"{str(payload.get('rule_sha256'))[:12]}; {payload.get('selected_reason')}",
         )
 
