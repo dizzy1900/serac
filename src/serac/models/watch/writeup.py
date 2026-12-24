@@ -37,7 +37,8 @@ def _fmt(value: Any, suffix: str = "") -> str:
 def _tier_timeline(steps: list[dict[str, Any]]) -> str:
     """One row per step: tier, score, and how many other units were at watch."""
     lines = [
-        "| step | tier | score | LOS velocity (mm/yr) | units at watch | other units at watch |",
+        "| step | tier | score | downslope-equivalent velocity (mm/yr) | units at watch | "
+        "other units at watch |",
         "|---|---|---|---|---|---|",
     ]
     for s in steps:
@@ -153,37 +154,35 @@ def _observability_paragraph(summary: dict[str, Any]) -> str:
     return head + "\n" + "".join(detail)
 
 
-UNPREREGISTERED_THRESHOLDS = """\
-**These two thresholds are not pre-registered.** `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` and
-`MIN_PIXELS_PER_UNIT = 5` (`models/watch/aggregate.py`) decide whether a unit is measurable at
-all, and they are more decisive for the result below than any parameter that *was*
-pre-registered. `PREREGISTRATION.md` section 2 fixes `MIN_COHERENCE = 0.30`, which is a
-different, unit-level statistic applied after aggregation.
+STATUS_OF_V2 = """\
+**This is a re-analysis, not a blind test.** It supersedes the v1 backtest in `reports/watch/`,
+which defective code produced. The corrected rules are in `reports/watch/PREREGISTRATION_v2.md`,
+and they were written after the outcome of v1, and of the event itself, was known."""
 
-They were introduced with the aggregation code in commit `0eb2b4e` — after the pre-registration
-was committed and before any backtest ran — and `git log -S` shows neither has been edited
-since, so this is not post-hoc tuning. But 0.40 sits **above** the pre-registered 0.30, in the
-direction that makes fewer units measurable, and a reader is entitled to know that the
-sentence "the thresholds were pre-registered" does not cover the thresholds that generated
-this result. The sweep below shows how much rests on the choice."""
+CAUSALITY_SCOPE = """\
+At each step every slope unit was scored using only cube values dated at or before that step,
+and whether a pixel or a unit counts as measured at an epoch depends only on interferograms that
+end by then. `tests/unit/watch/test_anomaly.py` and `tests/unit/watch/test_aggregate.py` check
+those two statements by truncating the inputs.
+
+**The backtest as a whole is not causal.** The displacements come from one network inversion over
+the whole archive, the troposphere and ramp fits use a mask from that inversion, and the
+reference point was chosen with it, so later acquisitions can still move earlier values. Only one
+inversion per step would remove that."""
+
+MEASURABILITY_RULE = """\
+A pixel counts at an epoch when its mean spatial coherence over the trailing 180 days is at least
+`MIN_COHERENCE = 0.30`, and a unit needs `MIN_PIXELS_PER_UNIT = 5` such pixels. A unit is then
+`insufficient_data` if the median coherence of all its imaged pixels over the same window is
+below 0.30. The 0.30 was fixed before v1; applying it per pixel, and the 5, were registered for
+v2 **after** v1 had shown how much the v1 cut (0.40 on a full-archive statistic, never
+pre-registered) decided."""
 
 
-def _sensitivity_table(context: dict[str, Any]) -> str:
-    rows = context.get("measurability_sensitivity") or []
-    if not rows:
-        return "_The measurability sweep could not be computed._"
-    lines = [
-        "| coherence threshold | units measurable | of total | source-zone units measurable |",
-        "|---|---|---|---|",
-    ]
-    for row in rows:
-        mark = " **(in use)**" if row["in_use"] else ""
-        lines.append(
-            f"| {row['coherence_threshold']:.2f}{mark} | {row['units_measurable']:,} | "
-            f"{row['fraction_measurable']:.1%} | "
-            f"{row['source_zone_units_measurable']} / {row['source_zone_units_total']} |"
-        )
-    return "\n".join(lines)
+def _track_phrase(context: dict[str, Any]) -> str:
+    plan = context.get("network_plan") or {}
+    direction = str(plan.get("flight_direction") or "unknown-direction").lower()
+    return f"one {direction} track (path {plan.get('path_number')})"
 
 
 def _elevation_paragraph(summary: dict[str, Any]) -> str:
@@ -236,7 +235,7 @@ def backtest_markdown(payload: dict[str, Any], context: dict[str, Any]) -> str:
         )
         verdict = (
             "**This is an observability result, not a statement about precursors.** This "
-            "configuration — one ascending track, 80 m pixels, C-band, a height-correlation "
+            f"configuration — {_track_phrase(context)}, 80 m pixels, C-band, a height-correlation "
             "tropospheric correction — could not measure the slope that failed, whether or not "
             "it was moving. Reporting it as 'no precursor detected' would be wrong, and "
             "reporting it as a failure of the tier would be wrong too: the tier was never in a "
@@ -262,9 +261,9 @@ def backtest_markdown(payload: dict[str, Any], context: dict[str, Any]) -> str:
 
     return f"""# Chamoli 2021 — pseudo-prospective backtest of the slope-watch tier
 
-Generated {summary.get("generated_at")} from `reports/watch/backtest_chamoli.json`.
-Thresholds and protocol were fixed in `reports/watch/PREREGISTRATION.md`, committed before any
-interferogram had been delivered. `make validate-watch` checks that ancestry against git.
+Generated {summary.get("generated_at")} from `reports/watch/v2/backtest_chamoli.json`.
+
+{STATUS_OF_V2}
 
 > {NOT_A_PREDICTION}
 
@@ -282,9 +281,9 @@ interferogram had been delivered. `make validate-watch` checks that ancestry aga
 
 Monthly steps on the first of each month from {summary.get("first_step")} to
 {summary.get("last_step")}, the last step preceding the failure at
-{summary.get("failure_time_utc")}. At each step every slope unit was scored using **only**
-acquisitions at or before that step; `tests/unit/watch/test_anomaly.py` proves this by
-appending future samples, truncating them again and asserting the scores are unchanged.
+{summary.get("failure_time_utc")}.
+
+{CAUSALITY_SCOPE}
 
 The failed unit was identified **after** all scoring, by the rule pre-registered in section 7:
 {summary.get("labelling", {}).get("rule")}.
@@ -314,30 +313,17 @@ Tier of the labelled unit across the walk-forward:
 
 {_source_zone_table(summary)}
 
-## Why so little was measurable
+## What decides whether a unit is measurable
 
-### 1. Decorrelation across the whole AOI, not only at altitude
+{MEASURABILITY_RULE}
 
-MintPy temporal coherence over the interferogram network, against the HyP3 DEM, counting only
-pixels with strictly positive coherence (MintPy writes an exact 0.0 for unimaged pixels and
-those are not a coherence measurement):
+MintPy temporal coherence over the whole archive, by elevation, counting only pixels with
+strictly positive coherence (MintPy writes an exact 0.0 for unimaged pixels). This is a
+description of the stack; no tier uses it:
 
 {_coherence_table(context)}
 
-Read this carefully, because the obvious reading is wrong. The dominant fact is **AOI-wide**
-decorrelation, not an elevation gradient: the median differs little between the lowest and
-highest bands, and the fraction of pixels clearing the threshold is small everywhere. Altitude
-sharpens an already severe problem rather than creating it.
-
-### 2. Where the source zone actually sits
-
 {_elevation_paragraph(summary)}
-
-### 3. How much rests on an un-pre-registered threshold
-
-{UNPREREGISTERED_THRESHOLDS}
-
-{_sensitivity_table(context)}
 
 ## Step-by-step
 
@@ -349,8 +335,9 @@ See `reports/MODEL_CARD_watch.md` for the full list. The ones that matter most h
 
 - Tropospheric correction is `height_correlation`, not GACOS or ERA5, so turbulent wet delay
   survives into the velocities. This is the most likely source of a spurious Watch.
-- One ascending track. Downslope motion on west-facing slopes projects onto the line of sight
-  with a factor near zero, so those units are reported `insufficient_data`, not `quiet`.
+- The backtest has {_track_phrase(context)}. Downslope motion on slopes facing the satellite
+  projects onto the line of sight with a factor near zero, so those units are reported
+  `insufficient_data`, not `quiet`.
 - C-band decorrelates over snow and ice within days, which is the surface of a rock-ice
   avalanche source zone.
 - A brittle crystalline failure need not have measurable tertiary creep at all. A `quiet` tier
@@ -444,8 +431,12 @@ def langtang_markdown(
 
     return f"""# Langtang / Lhende Khola 2026 — slope-watch result
 
-Generated {summary.get("generated_at")}. Same code, same pre-registered thresholds and the same
-protocol as the Chamoli backtest; only the AOI and the window differ.
+Generated {summary.get("generated_at")}. Same code, same thresholds and the same protocol as the
+Chamoli backtest; only the AOI and the window differ.
+
+{STATUS_OF_V2}
+
+{CAUSALITY_SCOPE}
 
 > {NOT_A_PREDICTION}
 
@@ -501,21 +492,17 @@ measurable.
 | did it ever reach Watch | {summary.get("reached_watch")} |
 | did it ever reach Elevated | {summary.get("reached_elevated")} |
 
-## Why so little was measurable
+## What decides whether a unit is measurable
 
-MintPy temporal coherence against the HyP3 DEM, counting only pixels with strictly positive
-coherence — MintPy's exact 0.0 for pixels outside the burst footprint is not a coherence
-measurement, and on this AOI that is most of the grid:
+{MEASURABILITY_RULE}
+
+MintPy temporal coherence over the whole archive, by elevation, counting only pixels with
+strictly positive coherence — MintPy's exact 0.0 for pixels outside the burst footprint is not a
+coherence measurement. This is a description of the stack; no tier uses it:
 
 {_coherence_table(context)}
 
 {_elevation_paragraph(summary)}
-
-### How much rests on an un-pre-registered threshold
-
-{UNPREREGISTERED_THRESHOLDS}
-
-{_sensitivity_table(context)}
 
 ## The source zone, unit by unit
 

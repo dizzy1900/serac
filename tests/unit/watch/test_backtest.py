@@ -13,6 +13,7 @@ from serac.models.watch.backtest import (
     observability_breakdown,
     summarise_steps,
 )
+from serac.models.watch.writeup import backtest_markdown, langtang_markdown
 
 RNG = np.random.default_rng(99)
 
@@ -133,3 +134,31 @@ def test_observability_separates_never_observable_units_from_quiet_ones() -> Non
 
 def test_observability_of_an_empty_walk_forward_is_not_a_crash() -> None:
     assert observability_breakdown([]) == {"n_steps": 0}
+
+
+# -- the generated write-ups ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("direction", ["ASCENDING", "DESCENDING"])
+def test_the_writeups_do_not_repeat_the_v1_claims(direction: str) -> None:
+    """The prose is a template, so a false sentence in it would be printed over any result."""
+    summary = {
+        "labelled_unit": "su-1",
+        "n_steps": 3,
+        "steps_by_target_tier": {"insufficient_data": 3},
+        "final_step_reason": "low_los_sensitivity",
+        "median_insufficient_units_per_step": 1.0,
+    }
+    payload = {"summary": summary, "steps": []}
+    context = {"network_plan": {"flight_direction": direction, "path_number": 7}}
+    for text in (
+        backtest_markdown(payload, context),
+        langtang_markdown(payload, {"n_units": 1}, context),
+    ):
+        flat = " ".join(text.split())
+        assert "This is a re-analysis, not a blind test" in flat
+        assert "The backtest as a whole is not causal" in flat
+        assert "PREREGISTRATION_v2.md" in flat
+        assert "proves" not in flat
+        assert "MIN_PIXEL_TEMPORAL_COHERENCE" not in flat
+    assert f"one {direction.lower()} track (path 7)" in backtest_markdown(payload, context)
