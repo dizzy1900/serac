@@ -1,0 +1,225 @@
+{
+  "aoi_id": null,
+  "bulked_volume_m3": null,
+  "dammed_river": null,
+  "event_group": "piz-cengalo-bondo-2017",
+  "event_id": "piz-cengalo-bondo-2017",
+  "failure_type": "bedrock_rock_ice_avalanche",
+  "fall_height_m": {
+    "best": 1700.0,
+    "disputed": false,
+    "estimates": [],
+    "high": 1700.0,
+    "low": 1700.0,
+    "notes": "Rock avalanche: 'the vertical drop of 1.7 km'",
+    "source_refs": [
+      "mergili-2020"
+    ],
+    "unit": "m"
+  },
+  "fatalities": {
+    "best": 8.0,
+    "disputed": false,
+    "estimates": [],
+    "high": 8.0,
+    "low": 8.0,
+    "notes": "'There were eight fatalities, concerning hikers in Val Bondasca'",
+    "source_refs": [
+      "mergili-2020"
+    ],
+    "unit": "persons"
+  },
+  "field_notes": {
+    "bulked_volume_m3": {
+      "notes": "Mergili et al. (2020) discuss volumes of the debris-flow surges, which have not been entered.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "dammed_river": {
+      "notes": "Not established in the source retrieved on 2026-12-24.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "peak_velocity_ms": {
+      "notes": "No measured front velocity has been entered. Simulated velocities in Mergili et al. (2020) are not observations.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "rock_fraction": {
+      "notes": "The detached mass was rock. Mergili et al. (2020) give 770,000 m3 of glacier ice taken up on the way in the text and 6×10^5 m3 in the abstract; no fraction of the released mass is stated.",
+      "public_estimates": [],
+      "reason": "no_peer_reviewed_estimate"
+    },
+    "seismic": {
+      "notes": "The paper says the seismic signals ceased 90 s after release; no catalogue entry was retrieved.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "source_elevation_m": {
+      "notes": "The paper gives the summit (3368 m) but no elevation for the release was read.",
+      "public_estimates": [],
+      "reason": "no_peer_reviewed_estimate"
+    }
+  },
+  "infrastructure_impacts": [
+    {
+      "asset_id": null,
+      "asset_name": "Bondo (village)",
+      "asset_type": "settlement",
+      "description": "'severely damaged Bondo' (Mergili et al. 2020)",
+      "impact": "damaged",
+      "source_refs": [
+        "mergili-2020"
+      ]
+    }
+  ],
+  "initially_reported_as": null,
+  "name": "Piz Cengalo rock avalanche and Bondo debris flows, Val Bondasca, Switzerland",
+  "notes": "A rock avalanche that took up glacier ice and turned into a channelised debris flow. runout_km and fall_height_m describe the rock avalanche alone; the debris flow went on to Bondo, 6.5 km from the source. An event of the hindcast benchmark.",
+  "peak_velocity_ms": null,
+  "precursors_observed": [
+    {
+      "description": "Mergili et al. (2020): scarp displacements of 'a few centimetres per year between 2012 and 2015' accelerated afterwards; 'In early August 2017, increased rockfall activity and deformation rates alerted the authorities'; a major rockfall on 21 August 2017. No lead time is recorded because no warning was read.",
+      "kind": "displacement_acceleration_and_rockfall",
+      "lead_time_days": null,
+      "observed_utc": null,
+      "source_refs": [
+        "mergili-2020"
+      ]
+    }
+  ],
+  "record": {
+    "created_by": "benchmark harness author (Claude Code session 2026-12-24)",
+    "created_utc": "2026-12-24T22:32:24Z",
+    "review_utc": null,
+    "reviewed_by": null
+  },
+  "related_seismic": [],
+  "rock_fraction": null,
+  "role": "reference",
+  "runout_km": {
+    "best": 3.4,
+    "disputed": false,
+    "estimates": [],
+    "high": 3.4,
+    "low": 3.4,
+    "notes": "Rock avalanche: 'derived from the travel distance of 3.4 km and the vertical drop of 1.7 km'",
+    "source_refs": [
+      "mergili-2020"
+    ],
+    "unit": "km"
+  },
+  "schema_version": "0.1.0",
+  "secondary_surge": true,
+  "seismic": null,
+  "source_elevation_m": null,
+  "source_location": {
+    "basis": "OpenStreetMap peak node for Pizzo Cengalo; the release was on the northeastern face below it (Mergili et al. 2020)",
+    "lat": 46.294907,
+    "lon": 9.601956,
+    "source_refs": [
+      "osm-piz-cengalo",
+      "mergili-2020"
+    ],
+    "uncertainty_radius_m": 1000.0
+  },
+  "source_volume_m3": {
+    "best": 3270000.0,
+    "disputed": false,
+    "estimates": [
+      {
+        "high": 3270000.0,
+        "low": 3270000.0,
+        "qualifier": "'a detached rock volume of 3.27×10^6 m3'",
+        "source_ref": "mergili-2020",
+        "unit": "m3"
+      },
+      {
+        "high": 3150000.0,
+        "low": 3150000.0,
+        "qualifier": "'the value of 3.15×10^6 m3 reported by Amann et al. (2018)', read in Mergili et al. (2020)",
+        "source_ref": "mergili-2020",
+        "unit": "m3"
+      },
+      {
+        "high": 3000000.0,
+        "low": 3000000.0,
+        "qualifier": "'around 3×10^6 m3 of granitoid rock' (abstract)",
+        "source_ref": "mergili-2020",
+        "unit": "m3"
+      }
+    ],
+    "high": 3270000.0,
+    "low": 3000000.0,
+    "notes": "Rock only, by differencing a 2011 laser survey and a 2017 surface model; the authors neglect smaller rockfalls before and after.",
+    "source_refs": [
+      "mergili-2020"
+    ],
+    "unit": "m3"
+  },
+  "sources": [
+    {
+      "accessed_utc": "2026-12-24T22:30:21.000323Z",
+      "authors": [
+        "Mergili, Martin",
+        "Jaboyedoff, Michel",
+        "Pullarello, José",
+        "Pudasaini, Shiva P."
+      ],
+      "claims_supported": [
+        "time",
+        "failure_type",
+        "source_volume_m3",
+        "runout_km",
+        "fall_height_m",
+        "fatalities",
+        "infrastructure_impacts",
+        "secondary_surge"
+      ],
+      "content_type": "text/html",
+      "doi": "10.5194/nhess-20-505-2020",
+      "excerpt": "a detached rock volume of 3.27×10^6 m3, which is slightly more than the value of 3.15×10^6 m3 reported by Amann et al. (2018)",
+      "id": "mergili-2020",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "Copernicus GmbH",
+      "related_url": null,
+      "sha256": "ee7a1abceae766d5c30f9d432b191418e42766e62f6eb0c9fe1da1066cd9d83b",
+      "stored_copy": null,
+      "title": "Back calculation of the 2017 Piz Cengalo–Bondo landslide cascade with r.avaflow: what we can do and what we can learn",
+      "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html",
+      "year": 2020
+    },
+    {
+      "accessed_utc": "2026-12-24T21:48:56.818064Z",
+      "authors": [],
+      "claims_supported": [
+        "source_location"
+      ],
+      "content_type": "application/json",
+      "doi": null,
+      "excerpt": null,
+      "id": "osm-piz-cengalo",
+      "kind": "dataset",
+      "licence": "ODbL-1.0",
+      "peer_reviewed": false,
+      "publisher": "OpenStreetMap contributors",
+      "related_url": null,
+      "sha256": "c9f7c2e091889db4cf404e6f0ca54b05e1c7683d6b2a0ddb3108f6c2e912f71e",
+      "stored_copy": null,
+      "title": "OpenStreetMap Nominatim result for 'Piz Cengalo'",
+      "url": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=Piz%20Cengalo",
+      "year": null
+    }
+  ],
+  "time": {
+    "basis": "A photograph caption in Mergili et al. (2020): '23 September 2017 at 09:30 LT, 20 s after release'. The caption's month is a misprint, since the text dates the event 23 August 2017. Local time was UTC+2. The 600 s is serac's allowance.",
+    "datetime_utc": "2017-08-23T07:30:00Z",
+    "source_refs": [
+      "mergili-2020"
+    ],
+    "uncertainty_s": 600.0
+  },
+  "transect_observations": []
+}

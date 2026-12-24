@@ -6,7 +6,18 @@
   "event_id": "blatten-2025",
   "failure_type": "bedrock_rock_ice_avalanche",
   "fall_height_m": null,
-  "fatalities": null,
+  "fatalities": {
+    "best": 1.0,
+    "disputed": false,
+    "estimates": [],
+    "high": 1.0,
+    "low": 1.0,
+    "notes": "'resulted in one fatality' (Kang et al. 2026)",
+    "source_refs": [
+      "kang-2026"
+    ],
+    "unit": "persons"
+  },
   "field_notes": {
     "bulked_volume_m3": {
       "notes": "EGU26-6599 gives a deposit thickness of up to 32 m on the village but no deposit volume.",
@@ -18,18 +29,8 @@
       "public_estimates": [],
       "reason": "no_peer_reviewed_estimate"
     },
-    "fatalities": {
-      "notes": "Federal Council communication of 6 June 2025: 'Eine Person gilt weiterhin als vermisst' (one person still missing); no confirmed fatality count was read in the retrieved text.",
-      "public_estimates": [],
-      "reason": "no_peer_reviewed_estimate"
-    },
     "peak_velocity_ms": {
       "notes": "No avalanche velocity was read in the retrieved text (the EGU26-3801 velocities are pre-failure glacier velocities, recorded as a precursor).",
-      "public_estimates": [],
-      "reason": "no_peer_reviewed_estimate"
-    },
-    "rock_fraction": {
-      "notes": "Described as 'ice and rock' (EGU26-3801) / 'debris-ice avalanche' (EGU26-6599); no ratio stated.",
       "public_estimates": [],
       "reason": "no_peer_reviewed_estimate"
     },
@@ -166,7 +167,18 @@
     "reviewed_by": null
   },
   "related_seismic": [],
-  "rock_fraction": null,
+  "rock_fraction": {
+    "best": 0.677,
+    "disputed": false,
+    "estimates": [],
+    "high": 0.677,
+    "low": 0.677,
+    "notes": "Computed by serac from the two volumes stated by Kang et al. (2026): 'including ≈ 3.0 × 10^6 m3 of ice' of ≈ 9.3 × 10^6 m3. The rock here includes debris that had fallen onto the glacier in the days before.",
+    "source_refs": [
+      "kang-2026"
+    ],
+    "unit": "1"
+  },
   "role": "evacuation_counterfactual",
   "runout_km": null,
   "schema_version": "0.1.0",
@@ -206,7 +218,7 @@
     "uncertainty_radius_m": 1500.0
   },
   "source_volume_m3": {
-    "best": null,
+    "best": 9300000.0,
     "disputed": false,
     "estimates": [
       {
@@ -222,14 +234,22 @@
         "qualifier": "'a volume of approximately 10 million cubic meters'",
         "source_ref": "egu26-6599",
         "unit": "m3"
+      },
+      {
+        "high": 9300000.0,
+        "low": 9300000.0,
+        "qualifier": "'The main collapse on 28 May mobilized ≈ 9.3 × 10^6 m3 of material'",
+        "source_ref": "kang-2026",
+        "unit": "m3"
       }
     ],
     "high": 10000000.0,
     "low": 9000000.0,
-    "notes": "Both figures come from EGU 2026 conference abstracts, which do not qualify for a best value; no peer-reviewed volume was read",
+    "notes": "best is the peer-reviewed figure of Kang et al. (2026), which gives no uncertainty; the range is set by two EGU 2026 conference abstracts.",
     "source_refs": [
       "egu26-3801",
-      "egu26-6599"
+      "egu26-6599",
+      "kang-2026"
     ],
     "unit": "m3"
   },
@@ -255,6 +275,7 @@
       "licence": "© Canton du Valais; cited-only",
       "peer_reviewed": false,
       "publisher": null,
+      "related_url": null,
       "sha256": "15e79f5b13ab5cd3e97ac9758245b6ce2c8810aa34be8c9fb3762020dd08477e",
       "stored_copy": null,
       "title": "Communication et médias",
@@ -286,6 +307,7 @@
       "licence": "© Swiss Confederation; cited-only",
       "peer_reviewed": false,
       "publisher": null,
+      "related_url": null,
       "sha256": "e2d4f2aaabd007b5c56c8f8e9966bf305aa0ee67d16100842d491d372ffe0a2e",
       "stored_copy": null,
       "title": "Zeichen der Solidarität: Bundesrat beantragt Soforthilfe für Gemeinde Blatten",
@@ -311,6 +333,7 @@
       "licence": "all-rights-reserved; cited-only",
       "peer_reviewed": false,
       "publisher": null,
+      "related_url": null,
       "sha256": "131806a192a18f781bb1673cdf3af74b317bbd87f91e8eae0a8eff3272c64ace",
       "stored_copy": null,
       "title": "Schuttmassen begraben grossen Teil von Blatten VS unter sich",
@@ -339,6 +362,7 @@
       "licence": "all-rights-reserved; cited-only",
       "peer_reviewed": false,
       "publisher": null,
+      "related_url": null,
       "sha256": "531d4c2a3292c9305abc4d665cdac93f08383bdb92fdadb4e73524e955bc8c7d",
       "stored_copy": null,
       "title": "Die Naturkatastrophe in Blatten – eine Chronologie",
@@ -368,6 +392,7 @@
       "licence": "CC-BY-4.0",
       "peer_reviewed": false,
       "publisher": "Copernicus GmbH",
+      "related_url": null,
       "sha256": "f8236d9296495b47288c1948509af26bfda4b3c580892de16ad5b9e0486e01c9",
       "stored_copy": "data/raw/sources/blatten-2025/egu26-3801.html",
       "title": "Monitoring of the \"Kleines Nesthorn\" and of the Birch Glacier before and during the rock avalanche in Blatten",
@@ -396,6 +421,7 @@
       "licence": "CC-BY-4.0",
       "peer_reviewed": false,
       "publisher": "Copernicus GmbH",
+      "related_url": null,
       "sha256": "3a08bfda6d0aa0d857961ca5690544c301e32fcff0e9d4c5155b63374d9b09e7",
       "stored_copy": "data/raw/sources/blatten-2025/egu26-6599.html",
       "title": "Anatomy of the Blatten rock-collapse debris-ice avalanche (28 May 2025): Insights from a local Quaternary geologist",
@@ -424,6 +450,7 @@
       "licence": "CC-BY-4.0 (Crossref licence record; abstract read from Crossref metadata)",
       "peer_reviewed": true,
       "publisher": "Wiley",
+      "related_url": null,
       "sha256": "3d83fda2ce490c22b299b8d5df4b44e1ccee7fad1a64d68e9579c261e04aefb0",
       "stored_copy": null,
       "title": "A growing threat of multi‐hazard cascades highlighted by the Birch Glacier collapse and Blatten landslide in the Swiss Alps",
@@ -444,11 +471,52 @@
       "licence": "ODbL-1.0",
       "peer_reviewed": false,
       "publisher": null,
+      "related_url": null,
       "sha256": "28c7cfd7cb7cde0d080f3b1691171d01f30c7c8b297e7c7c09f79daf16c7e649",
       "stored_copy": "data/raw/sources/blatten-2025/osm-kleines-nesthorn.json",
       "title": "OpenStreetMap Nominatim search result: Kleines Nesthorn peak, Blatten, Valais (node 11537863918)",
       "url": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Kleines%20Nesthorn",
       "year": null
+    },
+    {
+      "accessed_utc": "2026-12-24T22:29:56.892560Z",
+      "authors": [
+        "Kang, Jiahui",
+        "Lucas, Antoine",
+        "Mangeney, Anne",
+        "Gaume, Johan",
+        "Allstadt, Kate",
+        "Hibert, Clément",
+        "Toney, Liam",
+        "Vicari, Hervé",
+        "Dietze, Michael",
+        "Jacquemart, Mylène",
+        "Peruzzetto, Marc",
+        "Blatny, Lars",
+        "Kyburz, Michael L.",
+        "Rimpot, Joachim",
+        "Farinotti, Daniel",
+        "Walter, Fabian"
+      ],
+      "claims_supported": [
+        "source_volume_m3",
+        "rock_fraction",
+        "fatalities"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.1038/s43247-026-03983-1",
+      "excerpt": "The main collapse on 28 May mobilized ≈ 9.3 × 10^6 m3 of material, including ≈ 3.0 × 10^6 m3 of ice",
+      "id": "kang-2026",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
+      "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+      "stored_copy": null,
+      "title": "Frictional weakening in the highly mobile 2025 Blatten rock and ice avalanche in Switzerland",
+      "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view",
+      "year": 2026
     }
   ],
   "time": {
