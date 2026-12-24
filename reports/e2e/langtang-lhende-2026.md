@@ -1,6 +1,6 @@
 # End-to-end replay: Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026
 
-`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-09-10T18:43:07.639701+00:00.
+`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-24T20:53:52.533814+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0444,
+      "compute_seconds_total": 0.1087,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0444,
+      "compute_seconds_total": 0.0972,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -96,7 +96,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 0.431
+  "wall_clock_s": 1.275
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
@@ -266,16 +266,15 @@ Hazard input       : serac-swe-voellmy-ensemble-prior v0.2.0, provenance=simulat
                      This is the FROZEN ENSEMBLE'S DESIGN PRIOR, not a forecast of this event.
 Exposure           : REAL — 14 asset(s) from data/aoi/lhende-khola-trishuli/exposed_assets.geojson, each feature sourced
 Transects          : REAL — 4 (rasuwagadhi-gyirong, syabrubesi, betrawati, galchhi)
-Damage functions   : ASSUMPTION — parametric, no cited source (serac.cascade.damage)
+Damage functions   : ASSUMPTION — parametric; only the settlement curve is published
 Replacement values : ASSUMPTION where derived; ABSENT for every non-hydropower asset
 Warning benefit    : ASSUMPTION — stated ramps, no effectiveness study fetched
-Lives in warned zone: NULL — no sourced population for any settlement in this AOI
+Lives in warned zone: NULL — resident ranges only, no best value, no transients
 ------------------------------------------------------------------------------
 NO VALIDATED FORECAST EXISTS FOR THIS EVENT. serac has no model validated against events (RELEASE_STATUS.md), and for this event the chain produced no forecast at all.
 RESULT: costed 0 of 14 asset(s); 14 undetermined (NOT zero).
 Missing from the exposure layer:
   - 14 of 14 exposed asset(s) carry no replacement value: the AOI exposure layer has no monetary field, so a value can only come from the caller or, for hydropower, be derived from installed capacity under a stated assumption.
-  - 3 of 3 settlement(s) carry population=null (timure, syabrubesi, betrawati); no qualifying population source was fetched, so lives in a warned zone cannot be counted.
   - 2 asset(s) name no transect (sanjen-hep, sanjen-upper-hep), so no forecast arrival can be attached to them.
 ==============================================================================
 ```
@@ -320,21 +319,21 @@ Missing from the exposure layer:
 
 ### Assumptions
 
-1. ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. Every damage function, replacement value and warning-benefit parameter in serac.cascade.damage is a stated parametric assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.
-2. ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.5-4 million USD per installed MW (2026 prices), with no central value because no qualifying source supports one. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no asset-specific input for them (no span, no building count, no population), and a class-average figure applied to an asset serac knows nothing about would be a fabricated number. Those assets come back as 'undetermined', never as zero.
-3. Lives in the warned zone are reported as null, not zero. Every settlement in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carries population=null, because no qualifying source for a resident or transient population was fetched; the same is true of the border post and the bridge. serac therefore cannot count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.
+1. ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement curve comes from a debris flow in South Tyrol and the hydropower cost range from two per-megawatt figures; every other parameter in serac.cascade.damage is a stated assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.
+2. ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The default bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (see HYDROPOWER_COST_SOURCES); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.
+3. Lives in the warned zone are reported as null, not zero. The settlements in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carry resident population ranges, but these are ward census counts, map-frame grids or press surveys with no best value, and nothing was found for travellers, traders and workers at the border post, the bridge or the hydropower sites. serac also has no sourced estimate of how many people a warning would move. It therefore does not count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.
 4. ASSUMPTION: damage function 'hydropower-headworks-v0' for hydropower_plant is 1-exp(-(d/d0)^1.2) with d0 in [1, 6] m (central 2.5 m). No source: run-of-river headworks (weir, intake, desilting basin) sit in the channel, so they are loaded by the first metre of a debris-laden flow; the small d0 reflects that, and the interval is wide because no fragility study for Himalayan run-of-river intakes was fetched
 5. ASSUMPTION: damage function 'hydropower-powerhouse-v0' for hydropower_plant is 1-exp(-(d/d0)^1.5) with d0 in [2, 12] m (central 5 m). No source: powerhouses sit on a terrace above the normal channel and are built as reinforced concrete, so they tolerate more depth than the headworks before total loss; the steeper shape reflects the step from 'wet' to 'flooded to the machine hall'
 6. ASSUMPTION: damage function 'bridge-v0' for bridge is 1-exp(-(d/d0)^2) with d0 in [1.5, 9] m (central 4 m). No source: a bridge is largely unaffected until the flow loads the deck or scours a pier, then fails over a narrow depth band; the shape exponent of 2 encodes that threshold behaviour. Deck clearance is the physically right variable and is not in the AOI record for any bridge here, so depth above the channel bed is used instead
-7. ASSUMPTION: damage function 'settlement-v0' for settlement is 1-exp(-(d/d0)^1) with d0 in [2, 10] m (central 5 m). No source: aggregate building stock, mixed construction; a gentler exponent because a settlement is a mixture of structures that fail at different depths rather than a single structure with a single threshold
-8. ASSUMPTION: damage function 'built-other-v0' for border_post/road/other is 1-exp(-(d/d0)^1) with d0 in [2, 10] m (central 5 m). No source: a catch-all for built assets with no class-specific reasoning; identical in form to the settlement function, which is itself an assumption, so this is an assumption about an assumption and should be replaced before any figure derived from it is used
+7. Damage function 'settlement-papathoma-koehle-2012' for settlement: 1-exp(-(d/d0)^2.974) with d0 in [1.99885, 1.99885] m, sourced from https://homepage.univie.ac.at/thomas.glade/Publications/Papathoma-KoehleEtAl2012.pdf. ASSUMPTION: the curve was fitted to 51 buildings hit by the 1987 Martell debris flow (South Tyrol, R2 0.835) and is applied here to Himalayan building stock. Its input is deposit height at a building, not flow depth in the channel, and few of its data exceed 2 m. The paper prints no parameter uncertainty, so d0 is a single value and the loss interval for a settlement reflects depth uncertainty only
+8. ASSUMPTION: damage function 'built-other-v0' for border_post/road/other is 1-exp(-(d/d0)^1) with d0 in [2, 10] m (central 5 m). No source: a catch-all for built assets with no class-specific reasoning and no source; it should be replaced before any figure derived from it is used
 9. ASSUMPTION: a run-of-river hydropower plant's replacement value is split 35% to hydropower-headworks-v0, 65% to hydropower-powerhouse-v0. No cost breakdown was fetched.
 10. ASSUMPTION: for border_post, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Treated as a settlement; serac holds no asset-specific basis for anything else. No study of protective action effectiveness on this corridor was fetched.
 11. ASSUMPTION: for bridge, a warning avoids between 0% and 2% of the physical loss, ramping linearly from 5 min of lead time to 30 min. A bridge cannot be protected by a warning at all; the only avoidable physical loss is whatever is standing on it. The life-safety benefit of closing it is real and is not a monetary saving, so it does not appear in this share. No study of protective action effectiveness on this corridor was fetched.
 12. ASSUMPTION: for hydropower_plant, a warning avoids between 2% and 15% of the physical loss, ramping linearly from 10 min of lead time to 60 min. A warning cannot move a weir, a waterway or a powerhouse. What it can do is trip the units, close gates, de-energise the switchyard, evacuate the machine hall and move vehicles and mobile plant, which protects a small share of the capital value and much of the restart cost. The share is small on purpose. No study of protective action effectiveness on this corridor was fetched.
 13. ASSUMPTION: for other, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Catch-all; replace before using any figure derived from it. No study of protective action effectiveness on this corridor was fetched.
 14. ASSUMPTION: for road, a warning avoids between 0% and 2% of the physical loss, ramping linearly from 5 min of lead time to 30 min. Treated as a bridge: the asset itself cannot be protected by a warning. No study of protective action effectiveness on this corridor was fetched.
-15. ASSUMPTION: for settlement, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Buildings cannot be moved. Movable contents, livestock and vehicles can, and that is the whole of the monetary benefit. The benefit that matters for a settlement is lives, which serac cannot count here because no sourced population figure exists for any settlement in this AOI. No study of protective action effectiveness on this corridor was fetched.
+15. ASSUMPTION: for settlement, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Buildings cannot be moved. Movable contents, livestock and vehicles can, and that is the whole of the monetary benefit. The benefit that matters for a settlement is lives, which serac does not count: see LIVES_UNCOUNTABLE. No study of protective action effectiveness on this corridor was fetched.
 16. This is the frozen runout ensemble's design prior, not a forecast of this event. The release volume, ice fraction, release band and friction parameters are Latin-hypercube samples from a design frozen before any comparison was made; nothing here is conditioned on the 26 August 2026 event, because M2 refused and no release volume for it exists.
 17. Every Range carries best=null: a design prior has no central estimate.
 18. No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.

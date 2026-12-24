@@ -148,7 +148,7 @@ def test_assets_are_located_and_linked(lhende: BuiltAoi) -> None:
     assert by_id["sanjen-hep"].transect_id is None  # tributary, > 5 km from the centreline
     assert lhende.asset_accuracy_m["sanjen-hep"] == 3000.0
     # settlements cite the OSM dataset automatically
-    assert by_id["timure"].source_refs == [lhende.spec.osm_source_id]
+    assert lhende.spec.osm_source_id in by_id["timure"].source_refs
     for a in lhende.assets:
         assert a.capacity_mw is None or a.capacity_mw.unit == "MW"
     assert len(by_id) == len(lhende.spec.assets)
