@@ -78,13 +78,16 @@ in it, and it is **not** the full Audusse scheme.
   steeper than `mu`, the mass flux is zero. Without this the flux drains a resting pile at up to
   `h c / 2` per face whatever `mu` is: a 5 m slab on a 20% slope with `mu = 0.3` slid 3.7 km in
   30 min at zero reported speed, at every cell size from 90 to 15 m.
-* **Gravity and pressure as a centred surface-gradient source**, `-g cos(theta) h grad(h + b)`,
-  not as a flux. A neighbour that is dry and higher, or outside the mask, is clamped to the cell's
-  own level. One that is wet but stands on ground above this cell's water pulls on the share
-  `min(h_nb, h) / h` of the column, so a film on a cliff cannot throw the channel below it. This
-  source is exactly zero for a lake at rest, and exactly `g sin(theta)` for a uniform sheet on a
-  uniform slope. The *full* Audusse scheme, pressure included, clips the drive at `g h^2 / 2`, and
-  under-drives a slope whose bed drops by more than the flow depth per cell.
+* **Gravity and pressure as a surface-gradient source**, `-g cos(theta) h grad(h + b)`, not as a
+  flux. The gradient is the least-squares fit to the neighbours that touch the cell's water:
+  centred in the open, one-sided beside a wall. A neighbour that is dry and higher, or outside the
+  mask, takes no part; up to v0.3.0 it was counted as level with the cell, so every cell along a
+  bank had half its drive and a channel at 45 degrees ran at 0.87 of its speed. One that is wet
+  but stands on ground above this cell's water pulls on the share `min(h_nb, h) / h` of the
+  column, so a film on a cliff cannot throw the channel below it. This source is exactly zero for
+  a lake at rest, and exactly `g sin(theta)` for a uniform sheet on a uniform slope. The *full*
+  Audusse scheme, pressure included, clips the drive at `g h^2 / 2`, and under-drives a slope whose
+  bed drops by more than the flow depth per cell.
 * **`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis**, and no
   slope where they disagree in sign. Standing rock beside the flow is a side boundary and neither
   tilts the floor nor changes the normal stress. It depends on the ground alone and is computed
@@ -132,7 +135,7 @@ in `RunResult.outflow_volume_m3` so the mass balance still closes.
   the ground rises by more than the depth per cell this stops a flow early: 5 m of frictionless
   flow at 30 m/s climbs a 10% slope to 38, 49, 60, 71 and 76 m at 90, 60, 30, 15 and 7.5 m cells.
 * **Total energy can rise** where water goes over a cliff inside one cell, by up to 16% of what
-  that water can release (3 m over 150 m into an 8 m pool). The gravity source is centred, not
+  that water can release (3 m over 150 m into an 8 m pool). The gravity source is not
   energy-conserving.
 * **A channel narrower than about two cells, oblique to the grid, is not representable.** Cells
   that touch only at a corner exchange nothing.
@@ -429,26 +432,26 @@ class VoellmySolver:
         return self._cfl_step(fastest, h > self.s.dry_depth_m)
 
     def _surface_gradient(self, h: F64, w: F64, bed: F64, usable: BOOL) -> tuple[F64, F64]:
-        """Centred `grad(h + b)` with dry and walled neighbours clamped to the cell's own level.
+        """Least-squares `grad(h + b)` over the neighbours that touch this cell's water.
 
         `usable` marks the wet cells of the domain. A neighbour that holds no water and stands
-        higher than this cell exerts no pressure on it. Without that a lake with dry banks feels a
-        gradient towards the bank and climbs it, and `test_lake_at_rest_with_dry_banks` fails. A
-        neighbour that stands higher and holds a little water pulls by the share `_hold` gives.
+        higher than this cell is a wall: it takes no part, and the slope is read from the other
+        side alone. Counting it as level instead halves the drive of every cell along a bank.
+        With walls on both sides of an axis there is no slope along it, which is what keeps a lake
+        with dry banks at rest. A neighbour that stands higher and holds a little water pulls by
+        the share `_hold` gives.
         """
         gradients: list[F64] = []
         for axis in (1, 0):
             left, right = _sides(w.ndim, axis)
             step = w[right] - w[left]
-            gradient = np.zeros_like(w)
-            gradient[left] = step * np.where(
-                step <= 0.0, 1.0, _hold(h, w, bed, usable, left, right)
-            )
-            gradient[right] += step * np.where(
-                step >= 0.0, 1.0, _hold(h, w, bed, usable, right, left)
-            )
-            gradient /= 2.0 * self.dx
-            gradients.append(gradient)
+            total = np.zeros_like(w)
+            count = np.zeros_like(w)
+            total[left] = step * np.where(step <= 0.0, 1.0, _hold(h, w, bed, usable, left, right))
+            total[right] += step * np.where(step >= 0.0, 1.0, _hold(h, w, bed, usable, right, left))
+            count[left] = (step <= 0.0) | usable[right]
+            count[right] += (step >= 0.0) | usable[left]
+            gradients.append(total / (np.maximum(count, 1.0) * self.dx))
         return gradients[0], gradients[1]
 
     def _friction(
