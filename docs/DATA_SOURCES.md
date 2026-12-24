@@ -230,9 +230,9 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | on demand (synthesis, not an archive) |
 | Latency | seconds to minutes per request |
 | Credentials | none |
-| Adapter | `src/serac/adapters/seismic/syngine.py` (`SyngineGreensLibrary` behind the `GreensLibrary` port), plus `serac lfh fixtures` for the committed convention probes |
+| Adapter | `src/serac/adapters/seismic/syngine.py` (`SyngineGreensLibrary` behind the `GreensLibrary` port) for unit forces; `src/serac/adapters/seismic/syngine_tensor.py` (`SyngineTensorLibrary`) for moment-tensor sources, used only by the M2 path calibration; plus `serac lfh fixtures` for the committed convention probes |
 | Ledger source | `iris_syngine` |
-| Fixture | `data/fixtures/greens/lfh/prem_a_20s/` (the committed, byte-stable library M2 inverts against) and `data/fixtures/greens/convention/` (`az90_probe.npz`, `rotation.npz`, `symmetry.npz` — the per-azimuth probes that pin the force convention in `tests/unit/adapters/test_greens_convention.py`) |
+| Fixture | `data/fixtures/greens/lfh/prem_a_20s/` (the committed, byte-stable library M2 inverts against) and `data/fixtures/greens/convention/` (`az90_probe.npz`, `rotation.npz`, `symmetry.npz` — the per-azimuth probes that pin the force convention in `tests/unit/adapters/test_greens_convention.py` — and `tensor_couples.npz`, which pins the moment-tensor convention against force couples in `tests/unit/adapters/test_syngine_tensor.py`) |
 | Ledger state | 419 rows, all `fetched`: 405 under `data/interim/greens/prem_a_20s/` and 14 committed fixtures |
 | Provenance | **`derived`, never `synthetic`** (ADR-0016). Green's functions are physics evaluated from a published 1-D Earth model (PREM, `prem_a_20s`) by AxiSEM/Instaseis — modelled, reproducible from stated inputs, and not a fabricated stand-in. Every row carries `params.modelled = true` |
 | Known gaps | the M2 cold-latency figure depends on this third-party service being reachable (`RELEASE_STATUS.md` known gap 29); Green's functions are never published on the bus |

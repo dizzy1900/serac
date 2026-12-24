@@ -149,6 +149,7 @@ why 1 sps LH? channels suffice, and that is what keeps the whole set under a meg
 | `lfh/band_equivalence/` | ~290 kB | Raw BH? and archived LH? from the same sensors (II.NIL, KC.MRZ1) over the Langtang window: the evidence that decimated BH? matches LH? | `real`, `fdsn_waveforms` |
 | `greens/lfh/prem_a_20s/*.json.gz` | 271 kB | 15 modelled Green's sets for offline re-inversion at a recorded best-fitting location: ten for Bingham Canyon, which `validate-lfh` re-runs, and those for Taan Fiord, which it re-ran until that event refused (2026-12-24); three serve both | **`derived`**, `iris_syngine`, `modelled: true` |
 | `greens/convention/*.npz` | 106 kB | Syngine responses pinning the force convention, the azimuthal rotation and the geocentric-latitude correction | **`derived`**, `iris_syngine` |
+| `greens/convention/tensor_couples.npz` | 95 kB | Syngine moment-tensor responses at one receiver, the time-integrated finite-difference force couples they must equal, one strike/dip/rake response and the ten elementary traces that rebuild them (`tests/unit/adapters/test_syngine_tensor.py`) | **`derived`**, `iris_syngine` |
 | `esec/esec_catalogue.xml.gz` | 52 kB | The full 319-entry EarthScope Exotic Seismic Events Catalog, which carries the published Bingham, Taan and Lamplugh masses | `real`, `esec_spud` |
 
 Three notes worth keeping:
