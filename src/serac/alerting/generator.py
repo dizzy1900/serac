@@ -16,10 +16,16 @@ told what it was told:
 * `scope` follows `status`: only an `Actual` message is `Public`. Test and Exercise messages
   are `Private`, addressed to the serac operators list, because an exercise that reaches the
   public is not an exercise.
-* `urgency` comes from the earliest modelled arrival, `certainty` from the confidence tier,
-  and `severity` from the largest modelled peak stage through `SEVERITY_BY_STAGE_M` -- a
-  threshold table that is an **assumption**, not a calibrated relation, and says so in
-  `serac:severity_rule`.
+* `urgency`, `onset` and `expires` come from the modelled arrival windows **as seen from the
+  send time** (`timing_for`), never from origin: a warning sent 185 minutes into a 190-minute
+  travel time is `Immediate`. `expires` is never earlier than the latest arrival the message
+  warns about.
+* A forecast whose arrivals have all passed is *stale*. It can never be `Actual`: `build_alert`
+  refuses. As a Test or Exercise it is sent with `urgency=Past`, `responseType=None`, a
+  `PAST FORECAST` headline and a `serac:stale_forecast` parameter.
+* `certainty` comes from the confidence tier, and `severity` from the largest modelled peak
+  stage through `SEVERITY_BY_STAGE_M` -- a threshold table that is an **assumption**, not a
+  calibrated relation, and says so in `serac:severity_rule`.
 * `area` is emitted only when the forecast has a footprint or reaches a transect. A footprint
   becomes a CAP `polygon` (CAP orders vertices `lat,lon`, GeoJSON stores `lon,lat`); reached
   transects become `geocode` entries. **No geometry is invented**: a forecast with neither
@@ -60,10 +66,17 @@ from serac.errors import SeracError
 from serac.validation.cap import CapValidator
 
 GENERATOR_NAME = "serac.alerting.generator"
-GENERATOR_VERSION = "0.1.0"
+GENERATOR_VERSION = "0.2.0"
 DEFAULT_SENDER = "cap@serac.invalid"
 OPERATOR_ADDRESSES = "serac-operators"
 DEFAULT_EXPIRES_AFTER = timedelta(hours=6)
+EXPIRY_MARGIN = timedelta(hours=1)
+"""How long an alert outlives the latest arrival it warns about. **An assumption**: a round
+number that keeps the message in force while the flow passes, not a modelled duration."""
+
+UNDATED_FORECAST_VALID_FOR = DEFAULT_EXPIRES_AFTER
+"""How long after origin a forecast that reaches no transect stays current. Nothing in such a
+forecast dates the hazard, so age is the only thing that can retire it."""
 
 STATUS_BY_TIER: dict[ConfidenceTier, CAPStatus] = {
     ConfidenceTier.unqualified: "Test",
@@ -102,7 +115,11 @@ CERTAINTY_BY_TIER: dict[ConfidenceTier, CAPCertainty] = {
 not observe, and CAP 1.2 defines `Observed` as "determined to have occurred"."""
 
 IMMEDIATE_WITHIN_MIN = 30.0
-EXPECTED_WITHIN_MIN = 180.0
+"""Minutes from sending to the earliest arrival below which urgency is `Immediate`. CAP 1.2
+puts no number on "immediately", so this one is an assumption."""
+
+EXPECTED_WITHIN_MIN = 60.0
+"""CAP 1.2 section 3.2.2 defines `Expected` as action "soon (within next hour)"."""
 
 RESPONSE_BY_STATUS: dict[CAPStatus, list[CAPResponseType]] = {
     "Test": ["None"],
@@ -177,22 +194,158 @@ def severity_for(forecast: CascadeForecast) -> tuple[CAPSeverity, str]:
     return "Unknown", f"peak stage {largest:.2f} m fell through the threshold table"
 
 
-def urgency_for(forecast: CascadeForecast) -> tuple[CAPUrgency, str]:
-    """Urgency from the earliest modelled arrival after `origin_time_utc`."""
-    arrivals = [a.arrival_time_min.low for a in forecast.transect_arrivals]
-    if not arrivals:
-        return "Unknown", "the forecast reaches no transect, so no arrival time bounds urgency"
-    earliest = min(arrivals)
-    if earliest <= IMMEDIATE_WITHIN_MIN:
-        band = "Immediate"
-    elif earliest <= EXPECTED_WITHIN_MIN:
-        band = "Expected"
-    else:
-        band = "Future"
-    urgency: CAPUrgency = band  # type: ignore[assignment]
-    return urgency, (
-        f"earliest modelled arrival {earliest:.1f} min after origin (5th percentile) -> {band}"
+@dataclass(frozen=True)
+class ArrivalWindow:
+    """One modelled arrival as an absolute interval: a primary flow or a secondary surge."""
+
+    label: str
+    start: datetime
+    end: datetime
+
+
+@dataclass(frozen=True)
+class AlertTiming:
+    """Every time-dependent field of the message, derived together from one send time."""
+
+    urgency: CAPUrgency
+    urgency_rule: str
+    onset: datetime | None
+    expires: datetime
+    expiry_rule: str
+    stale_reason: str | None
+    """Why the forecast no longer describes anything to come; None while it is current."""
+
+
+def arrival_windows(forecast: CascadeForecast) -> tuple[list[ArrivalWindow], list[str]]:
+    """Every arrival the forecast warns about, and the surges it does not date.
+
+    A secondary surge is timed from the breach, and the breach from the formation of the dam,
+    which the forecast does not date. **Assumption**: the dam forms no earlier than origin and
+    no later than the latest primary arrival, so the surge window runs from origin plus the
+    shortest delays to that arrival plus the longest. A surge with no modelled breach time,
+    or no primary arrival to bound the dam's formation, is returned by name instead.
+    """
+    origin = forecast.origin_time_utc
+    windows = [
+        ArrivalWindow(
+            arrival.transect_id,
+            origin + timedelta(minutes=arrival.arrival_time_min.low),
+            origin + timedelta(minutes=arrival.arrival_time_min.high),
+        )
+        for arrival in forecast.transect_arrivals
+    ]
+    damming = forecast.damming
+    if damming is None or not damming.secondary_surges:
+        return windows, []
+    surges = [f"secondary surge at {s.transect_id}" for s in damming.secondary_surges]
+    breach = damming.breach_time_after_formation_min
+    if breach is None or not windows:
+        return windows, surges
+    latest_primary = max(w.end for w in windows)
+    windows += [
+        ArrivalWindow(
+            label,
+            origin + timedelta(minutes=breach.low + surge.arrival_after_breach_min.low),
+            latest_primary + timedelta(minutes=breach.high + surge.arrival_after_breach_min.high),
+        )
+        for label, surge in zip(surges, damming.secondary_surges, strict=True)
+    ]
+    return windows, []
+
+
+def timing_for(
+    forecast: CascadeForecast,
+    sent: datetime,
+    expires_after: timedelta = DEFAULT_EXPIRES_AFTER,
+) -> AlertTiming:
+    """Urgency, onset and expiry as a recipient reading the message at `sent` needs them.
+
+    Urgency follows CAP 1.2 section 3.2.2: `Immediate`, act immediately; `Expected`, act soon,
+    within the next hour; `Future`, act in the near future; `Past`, action no longer required.
+    The time left to act is bounded by the earliest arrival still to come.
+    """
+    windows, undated = arrival_windows(forecast)
+    pending = [w for w in windows if w.end >= sent]
+    default_expiry = sent + expires_after
+    undated_note = (
+        f"; {', '.join(undated)} cannot be dated from this forecast, so it bounds neither "
+        "urgency nor expiry"
+        if undated
+        else ""
     )
+
+    if pending:
+        earliest = min(pending, key=lambda w: w.start)
+        latest = max(pending, key=lambda w: w.end)
+        minutes = (earliest.start - sent).total_seconds() / 60.0
+        band: CAPUrgency
+        if minutes <= IMMEDIATE_WITHIN_MIN:
+            band = "Immediate"
+        elif minutes <= EXPECTED_WITHIN_MIN:
+            band = "Expected"
+        else:
+            band = "Future"
+        when = (
+            f"{minutes:.1f} min after this message was sent"
+            if minutes > 0
+            else f"already possible: its window opened {-minutes:.1f} min before sending"
+        )
+        covering = latest.end + EXPIRY_MARGIN
+        return AlertTiming(
+            urgency=band,
+            urgency_rule=(
+                f"earliest arrival still to come ({earliest.label}, 5th percentile) is {when} "
+                f"-> {band} (Immediate <= {IMMEDIATE_WITHIN_MIN:g} min, Expected <= "
+                f"{EXPECTED_WITHIN_MIN:g} min){undated_note}"
+            ),
+            onset=max(earliest.start, sent),
+            expires=max(default_expiry, covering),
+            expiry_rule=(
+                f"the later of sent + {expires_after} and the latest arrival warned about "
+                f"({latest.label}, {latest.end.isoformat()}) + {EXPIRY_MARGIN}{undated_note}"
+            ),
+            stale_reason=None,
+        )
+
+    expiry_rule = f"sent + {expires_after}; no arrival still to come bounds it{undated_note}"
+    if windows:
+        last = max(windows, key=lambda w: w.end)
+        reason = (
+            f"every dated arrival had already passed when this message was sent: the last, "
+            f"{last.label}, ended {last.end.isoformat()}, "
+            f"{(sent - last.end).total_seconds() / 60.0:.1f} min earlier{undated_note}"
+        )
+        # `Past` tells a recipient that nothing more is coming. An undated surge forbids that.
+        return AlertTiming(
+            urgency="Unknown" if undated else "Past",
+            urgency_rule=reason,
+            onset=min(w.start for w in windows),
+            expires=default_expiry,
+            expiry_rule=expiry_rule,
+            stale_reason=reason,
+        )
+
+    age = sent - forecast.origin_time_utc
+    no_arrival = "the forecast reaches no transect, so no arrival time bounds urgency"
+    return AlertTiming(
+        urgency="Unknown",
+        urgency_rule=no_arrival + undated_note,
+        onset=None,
+        expires=default_expiry,
+        expiry_rule=expiry_rule,
+        stale_reason=(
+            f"{no_arrival}, and the forecast is too old to stand on its own: sent {age} after "
+            f"origin against a limit of {UNDATED_FORECAST_VALID_FOR}"
+            if age > UNDATED_FORECAST_VALID_FOR
+            else None
+        ),
+    )
+
+
+def urgency_for(forecast: CascadeForecast, sent: datetime) -> tuple[CAPUrgency, str]:
+    """Urgency of the earliest arrival still to come at `sent`, and the rule that gave it."""
+    timing = timing_for(forecast, sent)
+    return timing.urgency, timing.urgency_rule
 
 
 def area_for(forecast: CascadeForecast, aoi_name: str | None = None) -> tuple[CAPArea | None, str]:
@@ -314,8 +467,10 @@ class AlertBuild:
     status_rule: str
     severity_rule: str
     urgency_rule: str
+    expiry_rule: str
     area_rule: str
     signed: bool
+    stale_reason: str | None = None
 
 
 def build_alert(
@@ -329,12 +484,25 @@ def build_alert(
     validator: CapValidator | None = None,
     xsd_path: Path | None = None,
 ) -> AlertBuild:
-    """Render, XSD-validate and optionally sign one CAP alert for one forecast."""
+    """Render, XSD-validate and optionally sign one CAP alert for one forecast.
+
+    `sent` is when the message goes out, not when the forecast was issued: urgency, onset,
+    expiry and lead time are all measured from it. A forecast with nothing left to warn about
+    is refused as an `Actual` alert and marked as past in any other.
+    """
     if sent.tzinfo is None:
         raise CapGenerationError("sent must be a timezone-aware datetime")
+    if sent < forecast.origin_time_utc:
+        raise CapGenerationError(
+            f"sent {sent.isoformat()} precedes origin_time_utc "
+            f"{forecast.origin_time_utc.isoformat()}: nothing can be warned about before it "
+            "happened, so one of the two clocks is wrong"
+        )
+    if expires_after <= timedelta(0):
+        raise CapGenerationError(f"expires_after must be positive, got {expires_after}")
     status, status_rule = status_for(forecast)
     severity, severity_rule = severity_for(forecast)
-    urgency, urgency_rule = urgency_for(forecast)
+    timing = timing_for(forecast, sent, expires_after)
     certainty = CERTAINTY_BY_TIER[forecast.confidence_tier]
     area, area_rule = area_for(forecast, aoi_name)
     if status == "Actual" and area is None:
@@ -346,6 +514,11 @@ def build_alert(
         raise CapGenerationError(
             "refusing to build an Actual alert with no area: "
             f"{area_rule} A public alert must name where it applies."
+        )
+    if status == "Actual" and timing.stale_reason is not None:
+        raise CapGenerationError(
+            f"refusing to build an Actual alert from a stale forecast: {timing.stale_reason}. "
+            "Issue a new forecast."
         )
 
     parameters: list[CAPKeyValue] = [
@@ -364,7 +537,8 @@ def build_alert(
         CAPKeyValue(value_name="serac:confidence_tier", value=str(forecast.confidence_tier)),
         CAPKeyValue(value_name="serac:status_rule", value=status_rule),
         CAPKeyValue(value_name="serac:severity_rule", value=severity_rule),
-        CAPKeyValue(value_name="serac:urgency_rule", value=urgency_rule),
+        CAPKeyValue(value_name="serac:urgency_rule", value=timing.urgency_rule),
+        CAPKeyValue(value_name="serac:expiry_rule", value=timing.expiry_rule),
         CAPKeyValue(value_name="serac:area_rule", value=area_rule),
         CAPKeyValue(value_name="serac:origin_time_utc", value=forecast.origin_time_utc.isoformat()),
         CAPKeyValue(value_name="serac:source_volume_m3", value=_triple(forecast.source_volume_m3)),
@@ -381,6 +555,8 @@ def build_alert(
         )
     else:
         parameters.append(CAPKeyValue(value_name="serac:source_location", value="null"))
+    if timing.stale_reason is not None:
+        parameters.append(CAPKeyValue(value_name="serac:stale_forecast", value=timing.stale_reason))
     parameters += _arrival_parameters(forecast, sent)
     parameters += _damming_parameters(forecast)
     if area is None:
@@ -390,22 +566,21 @@ def build_alert(
             CAPKeyValue(value_name=f"serac:forecast_assumption:{index:02d}", value=assumption)
         )
 
-    onset = _onset(forecast)
     info = CAPInfo(
         language="en-US",
         category=["Geo", "Safety"],
         event="High-mountain rock-ice avalanche cascade forecast",
-        response_type=RESPONSE_BY_STATUS[status],
-        urgency=urgency,
+        response_type=RESPONSE_BY_STATUS[status] if timing.stale_reason is None else ["None"],
+        urgency=timing.urgency,
         severity=severity,
         certainty=certainty,
         event_code=[CAPKeyValue(value_name="serac:stage", value="cascade-forecast")],
         effective=sent,
-        onset=onset,
-        expires=sent + expires_after,
+        onset=timing.onset,
+        expires=timing.expires,
         sender_name="serac",
-        headline=_headline(forecast, status),
-        description=_description(forecast, status, status_rule),
+        headline=_headline(forecast, status, timing),
+        description=_description(forecast, status, status_rule, timing, sent),
         instruction=_instruction(status),
         parameter=parameters,
         area=[area] if area is not None else [],
@@ -443,9 +618,11 @@ def build_alert(
         message=message.model_copy(update={"xml": xml.decode("utf-8")}),
         status_rule=status_rule,
         severity_rule=severity_rule,
-        urgency_rule=urgency_rule,
+        urgency_rule=timing.urgency_rule,
+        expiry_rule=timing.expiry_rule,
         area_rule=area_rule,
         signed=signed,
+        stale_reason=timing.stale_reason,
     )
 
 
@@ -474,15 +651,10 @@ def _damming_parameters(forecast: CascadeForecast) -> list[CAPKeyValue]:
     return out
 
 
-def _onset(forecast: CascadeForecast) -> datetime | None:
-    arrivals = [a.arrival_time_min.low for a in forecast.transect_arrivals]
-    if not arrivals:
-        return None
-    return forecast.origin_time_utc + timedelta(minutes=min(arrivals))
-
-
-def _headline(forecast: CascadeForecast, status: CAPStatus) -> str:
+def _headline(forecast: CascadeForecast, status: CAPStatus, timing: AlertTiming) -> str:
     prefix = "TEST: " if status == "Test" else ("EXERCISE: " if status == "Exercise" else "")
+    if timing.stale_reason is not None:
+        prefix += "PAST FORECAST: "
     reached = len(forecast.transect_arrivals)
     body = (
         f"cascade forecast {forecast.forecast_id}: {reached} transect(s) reached, "
@@ -491,8 +663,15 @@ def _headline(forecast: CascadeForecast, status: CAPStatus) -> str:
     return (prefix + body)[:160]
 
 
-def _description(forecast: CascadeForecast, status: CAPStatus, status_rule: str) -> str:
-    lines = [
+def _description(
+    forecast: CascadeForecast,
+    status: CAPStatus,
+    status_rule: str,
+    timing: AlertTiming,
+    sent: datetime,
+) -> str:
+    lines = [] if timing.stale_reason is None else [f"PAST FORECAST: {timing.stale_reason}."]
+    lines += [
         f"Modelled rock-ice avalanche cascade in AOI {forecast.aoi_id}, "
         f"origin {forecast.origin_time_utc.isoformat()}.",
         f"Model {forecast.model.name} v{forecast.model.version} "
@@ -502,6 +681,7 @@ def _description(forecast: CascadeForecast, status: CAPStatus, status_rule: str)
     if forecast.transect_arrivals:
         for arrival in forecast.transect_arrivals:
             window = arrival.arrival_time_min
+            over = forecast.origin_time_utc + timedelta(minutes=window.high) < sent
             lines.append(
                 f"  {arrival.transect_id}: arrival {window.low:.1f}-{window.high:.1f} min after "
                 "origin"
@@ -510,6 +690,7 @@ def _description(forecast: CascadeForecast, status: CAPStatus, status_rule: str)
                     if arrival.peak_stage_m is not None
                     else ""
                 )
+                + (" (already passed when this message was sent)" if over else "")
             )
     else:
         lines.append(

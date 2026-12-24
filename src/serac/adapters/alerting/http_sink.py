@@ -1,6 +1,6 @@
 """POST a CAP message to an operator-supplied endpoint. Off unless somebody turns it on.
 
-Three interlocks, because an alerting system that can send by accident is worse than one that
+Four interlocks, because an alerting system that can send by accident is worse than one that
 cannot send at all:
 
 1. **No default endpoint.** `HttpAlertSink(endpoint=...)` is required and must be an absolute
@@ -13,6 +13,9 @@ cannot send at all:
 3. **Tests cannot reach the network.** `requests` is imported inside `deliver`, and the
    offline suite runs under pytest-socket, so a test that enabled this sink by accident fails
    mechanically rather than posting somewhere.
+4. **An expired or past message is not transmitted.** A message is an archive once `expires`
+   has gone by or its `urgency` is `Past`; re-sending one would put an old warning in front of
+   somebody as if it were current.
 
 Transport failures are returned, never raised: a POST that timed out is a fact the replay
 report should carry, not an exception that loses the message.
@@ -20,12 +23,13 @@ report should carry, not an exception that loses the message.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from serac.alerting.signing import is_signed
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
+from serac.ports.clock import Clock, WallClock
 
 CAP_CONTENT_TYPE = "application/cap+xml"
 DEFAULT_TIMEOUT_S = 10.0
@@ -33,6 +37,21 @@ NOT_ENABLED_DETAIL = (
     "HTTP sink constructed but not enabled; nothing was sent. Pass enabled=True (the CLI's "
     "--send) to transmit."
 )
+
+
+def not_current_reason(message: CAPMessage, now: datetime) -> str | None:
+    """Why this message no longer warns about anything, or None while some block of it does."""
+    if not message.info:
+        return None
+    reasons: list[str] = []
+    for info in message.info:
+        if info.expires is not None and info.expires <= now:
+            reasons.append(f"it expired at {info.expires.isoformat()}")
+        elif info.urgency == "Past":
+            reasons.append("its urgency is Past: the arrivals it describes are over")
+        else:
+            return None
+    return "; ".join(reasons)
 
 
 class HttpAlertSink(AlertSink):
@@ -48,6 +67,7 @@ class HttpAlertSink(AlertSink):
         timeout_s: float = DEFAULT_TIMEOUT_S,
         headers: dict[str, str] | None = None,
         session: Any | None = None,
+        clock: Clock | None = None,
     ) -> None:
         if not endpoint or not endpoint.startswith(("http://", "https://")):
             raise AlertSinkError(
@@ -59,10 +79,11 @@ class HttpAlertSink(AlertSink):
         self.timeout_s = timeout_s
         self.headers = {"Content-Type": CAP_CONTENT_TYPE, **(headers or {})}
         self.session = session
+        self.clock = clock or WallClock()
         self.posted = 0
 
     def deliver(self, message: CAPMessage) -> AlertDelivery:
-        attempted = datetime.now(tz=UTC)
+        attempted = self.clock.now()
         signed = is_signed(message.xml) if message.xml else False
         if not message.xml:
             return AlertDelivery(
@@ -81,6 +102,17 @@ class HttpAlertSink(AlertSink):
                 target=self.endpoint,
                 attempted_utc=attempted,
                 detail=NOT_ENABLED_DETAIL,
+                signed=signed,
+            )
+        outdated = not_current_reason(message, attempted)
+        if outdated is not None:
+            return AlertDelivery(
+                sink=self.name,
+                identifier=message.identifier,
+                delivered=False,
+                target=self.endpoint,
+                attempted_utc=attempted,
+                detail=f"refused to transmit: {outdated}. Nothing was sent.",
                 signed=signed,
             )
         poster = self.session

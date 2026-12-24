@@ -18,6 +18,7 @@ and `secrets/`. Distribute the **public** PEM to anyone who must verify serac's 
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -26,7 +27,7 @@ import typer
 from serac.adapters.alerting.file_sink import FileAlertSink
 from serac.adapters.alerting.http_sink import HttpAlertSink
 from serac.alerting.example import check_forecast
-from serac.alerting.generator import build_alert
+from serac.alerting.generator import CapGenerationError, build_alert
 from serac.alerting.keys import (
     PUBLIC_KEY_ENV,
     SIGNING_KEY_ENV,
@@ -120,7 +121,8 @@ def cap(
     ] = False,
 ) -> None:
     """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink."""
-    forecast = _load_forecast(forecast_json)
+    sent = datetime.now(tz=UTC)
+    forecast = _load_forecast(forecast_json, now=sent)
     key = None
     if sign:
         location = resolve_key_location(private_path=signing_key)
@@ -131,13 +133,22 @@ def cap(
             raise typer.Exit(2)
         key = load_private_key(location.private_path)
     validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
-    build = build_alert(forecast, sent=forecast.issued_utc, validator=validator, private_key=key)
+    # The real clock, never the forecast's own issue time: a forecast read back from a file may
+    # be minutes or years old, and its urgency, expiry and lead time depend on how old.
+    try:
+        build = build_alert(forecast, sent=sent, validator=validator, private_key=key)
+    except CapGenerationError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED)
+        raise typer.Exit(2) from exc
     typer.echo(f"identifier : {build.message.identifier}")
     typer.echo(f"status     : {build.message.status}  ({build.status_rule})")
     typer.echo(f"severity   : {build.message.info[0].severity}  ({build.severity_rule})")
     typer.echo(f"urgency    : {build.message.info[0].urgency}  ({build.urgency_rule})")
+    typer.echo(f"expires    : {build.message.info[0].expires}  ({build.expiry_rule})")
     typer.echo(f"area       : {build.area_rule}")
     typer.echo(f"signed     : {build.signed}")
+    if build.stale_reason is not None:
+        typer.secho(f"stale      : {build.stale_reason}", fg=typer.colors.YELLOW)
 
     target = _sink(sink, out_dir or (repo / "reports" / "e2e" / "cap"), endpoint, send)
     delivery = target.deliver(build.message)
@@ -146,6 +157,8 @@ def cap(
     )
     if delivery.target:
         typer.echo(f"             -> {delivery.target}")
+    if send and not delivery.delivered:
+        raise typer.Exit(1)
 
 
 def _sink(kind: str, directory: Path, endpoint: str | None, send: bool) -> AlertSink:
@@ -194,12 +207,12 @@ def verify(
         raise typer.Exit(1)
 
 
-def _load_forecast(path: Path | None) -> CascadeForecast:
+def _load_forecast(path: Path | None, *, now: datetime) -> CascadeForecast:
     if path is None:
         typer.secho(
             "no --forecast given: using the FICTIONAL check forecast from "
             "serac.alerting.example. It describes no real place or event.",
             fg=typer.colors.YELLOW,
         )
-        return check_forecast()
+        return check_forecast(origin_time_utc=now)
     return CascadeForecast.model_validate(json.loads(path.read_text(encoding="utf-8")))

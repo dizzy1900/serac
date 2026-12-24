@@ -157,7 +157,9 @@ a `parameter` so a recipient can see why they were told what they were told.
 |---|---|
 | `status` | `unqualified → Test`, `low → Exercise`, `medium → Exercise`, `high → Actual`. A `stub`-provenance forecast is forced to `Test` regardless. `Actual` is reserved for `high`, which no serac model reaches. |
 | `scope` | follows `status`: only `Actual` is `Public`; `Test` and `Exercise` are `Private`, addressed to the operators list. |
-| `urgency` | earliest modelled arrival: ≤ 30 min `Immediate`, ≤ 180 min `Expected`, else `Future`; `Unknown` when no transect is reached. |
+| `urgency` | earliest modelled arrival still to come, **measured from the send time**: ≤ 30 min (an assumption) or window already open `Immediate`, ≤ 60 min `Expected` (CAP 1.2: "within next hour"), else `Future`; `Past` once every arrival has passed; `Unknown` when no transect is reached, or when only a surge with no modelled breach time remains. |
+| `onset`, `expires` | `onset` is the earliest arrival still to come, never before `sent`. `expires` is the later of `sent` + 6 h and the latest arrival warned about, secondary surges included, + 1 h (an assumption). |
+| stale forecast | nothing left to arrive: refused as `Actual`; as Test or Exercise it carries `urgency` `Past`, `responseType` `None`, a `PAST FORECAST` headline and `serac:stale_forecast`, and the HTTP sink will not transmit it. |
 | `severity` | largest modelled peak stage through a threshold table (5 / 2 / 0.5 m). **An assumption**, stated as such in `serac:severity_rule`. `Unknown` when no stage was modelled. |
 | `certainty` | from the tier. `Observed` is never emitted: serac forecasts, it does not observe. |
 | `area` | emitted only when the forecast has a footprint or reaches a transect. A footprint becomes a CAP `polygon` (`lat,lon`; interior rings are dropped because CAP cannot express a hole); reached transects become `geocode` entries. **No geometry is invented.** |

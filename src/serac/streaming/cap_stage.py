@@ -11,7 +11,9 @@ polygon, or severity is invented from a detection. That is the same no-geometry 
 `serac.alerting.generator.area_for`.
 
 A `CascadeForecast` payload is handed to `build_alert` so `STATUS_BY_TIER` applies. High/Actual
-remains unreachable from current models; this stage does not change that table.
+remains unreachable from current models; this stage does not change that table. `sent` is the
+stage's clock, so a forecast that reaches it after its arrivals have passed is refused as an
+Actual alert and marked past in any other.
 
 `CapStub` stays in the tree. Select it with `--cap stub` when a fixture pins stub XML.
 """
@@ -287,6 +289,7 @@ class CapStage(Stage):
             built = build_alert(
                 forecast,
                 sent=self.clock.now(),
+                expires_after=self.expires_after,
                 private_key=self.private_key,
                 validator=self.validator,
             )

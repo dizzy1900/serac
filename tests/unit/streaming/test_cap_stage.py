@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from serac.adapters.bus.in_memory import InMemoryBus
 from serac.adapters.cap.cap12 import CAP_NS, render
-from serac.alerting.example import check_forecast
+from serac.alerting.example import CHECK_TIME, check_forecast
 from serac.alerting.generator import DEFAULT_SENDER, STATUS_BY_TIER
 from serac.alerting.keys import SIGNING_KEY_ENV, generate_keypair, write_private_key
 from serac.alerting.signing import is_signed, verify_cap_signature
@@ -139,7 +139,7 @@ def test_status_by_tier_is_unchanged() -> None:
 
 
 def test_a_forecast_payload_uses_build_alert_and_status_by_tier(xsd: Path) -> None:
-    clock = VirtualClock(T0)
+    clock = VirtualClock(CHECK_TIME)
     stage = CapStage(xsd_path=xsd, clock=clock, load_key_from_env=False)
     stub_forecast = check_forecast()
     stub_message = stage.build(stub_forecast)
@@ -152,6 +152,11 @@ def test_a_forecast_payload_uses_build_alert_and_status_by_tier(xsd: Path) -> No
     assert actual.scope == "Public"
     assert actual.info[0].area  # fictional check fixture has a footprint; not invented here
     assert CapValidator(xsd).is_valid(actual.xml or "")
+
+    # The same forecast reaching the stage 26 years later has nothing left to warn about.
+    late = CapStage(xsd_path=xsd, clock=VirtualClock(T0), load_key_from_env=False)
+    with pytest.raises(CapStageError, match="stale forecast"):
+        late.build(high)
 
 
 def test_naive_sent_is_refused(xsd: Path) -> None:

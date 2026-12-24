@@ -25,8 +25,10 @@ from serac.alerting.generator import (
     status_for,
     urgency_for,
 )
-from serac.domain.forecast import ConfidenceTier, ModelProvenance
+from serac.domain.cap import CAPInfo
+from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
 from serac.ports.alert_sink import AlertSinkError
+from serac.ports.clock import VirtualClock
 from serac.validation.cap import CapValidator
 
 
@@ -103,7 +105,7 @@ def test_severity_is_unknown_when_no_stage_was_modelled() -> None:
 
 def test_urgency_is_unknown_when_no_transect_is_reached() -> None:
     forecast = check_forecast().model_copy(update={"transect_arrivals": []})
-    urgency, rule = urgency_for(forecast)
+    urgency, rule = urgency_for(forecast, forecast.origin_time_utc)
     assert urgency == "Unknown"
     assert "reaches no transect" in rule
 
@@ -159,6 +161,158 @@ def test_a_naive_sent_time_is_refused(validator: CapValidator) -> None:
 
     with pytest.raises(CapGenerationError, match="timezone-aware"):
         build_alert(check_forecast(), sent=datetime(2000, 1, 1), validator=validator)
+
+
+# -- timing: everything is measured from the send time (CAP 1.2 urgency, onset, expires) ---------
+
+
+def _arriving(
+    *windows_min: tuple[float, float],
+    tier: ConfidenceTier = ConfidenceTier.high,
+    damming: dict[str, Any] | None = None,
+) -> CascadeForecast:
+    """The fictional check forecast with its arrival windows replaced (minutes after origin)."""
+    payload = check_forecast(provenance=ModelProvenance.surrogate, confidence_tier=tier).model_dump(
+        mode="json"
+    )
+    template = payload["transect_arrivals"][0]
+    payload["transect_arrivals"] = [
+        {
+            **template,
+            "transect_id": f"fictional-transect-{index}",
+            "arrival_time_min": {
+                **template["arrival_time_min"],
+                "low": low,
+                "best": None,
+                "high": high,
+            },
+        }
+        for index, (low, high) in enumerate(windows_min)
+    ]
+    payload["damming"] = damming
+    return CascadeForecast.model_validate(payload)
+
+
+def _damming(*, breach_known: bool) -> dict[str, Any]:
+    """The check fixture's dam: breach 30-240 min after formation, surge 5-20 min after that."""
+    estimate = check_forecast().damming
+    assert estimate is not None
+    payload = estimate.model_dump(mode="json")
+    if not breach_known:
+        payload["breach_time_after_formation_min"] = None
+    return payload
+
+
+def _info(
+    forecast: CascadeForecast, after_origin_min: float, validator: CapValidator, **kwargs: Any
+) -> CAPInfo:
+    sent = forecast.origin_time_utc + timedelta(minutes=after_origin_min)
+    return build_alert(forecast, sent=sent, validator=validator, **kwargs).message.info[0]
+
+
+@pytest.mark.parametrize(
+    ("sent_after_origin_min", "expected"),
+    [
+        (0.0, "Future"),  # 190 min away
+        (100.0, "Future"),  # 90 min away: CAP 1.2 says Expected is "within next hour"
+        (140.0, "Expected"),  # 50 min away
+        (185.0, "Immediate"),  # 5 min away: this said Future when measured from origin
+        (195.0, "Immediate"),  # inside the window: the flow may be arriving now
+    ],
+)
+def test_urgency_is_measured_from_the_send_time(
+    sent_after_origin_min: float, expected: str, validator: CapValidator
+) -> None:
+    info = _info(_arriving((190.0, 200.0)), sent_after_origin_min, validator)
+    assert info.urgency == expected
+
+
+@pytest.mark.parametrize("sent_after_origin_min", [31.0, 1826 * 24 * 60.0])
+def test_an_actual_alert_whose_arrivals_have_all_passed_is_refused(
+    sent_after_origin_min: float, validator: CapValidator
+) -> None:
+    with pytest.raises(CapGenerationError, match="already passed"):
+        _info(_arriving((10.0, 30.0)), sent_after_origin_min, validator)
+
+
+def test_a_past_exercise_is_marked_past_everywhere_a_reader_would_look(
+    validator: CapValidator,
+) -> None:
+    info = _info(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 120.0, validator)
+    assert info.urgency == "Past"
+    assert info.response_type == ["None"]
+    assert "PAST FORECAST" in (info.headline or "")
+    assert "already passed" in (info.description or "")
+    assert "serac:stale_forecast" in {p.value_name for p in info.parameter}
+
+
+def test_a_current_forecast_is_not_marked_stale(validator: CapValidator) -> None:
+    info = _info(_arriving((10.0, 30.0)), 0.0, validator)
+    assert "PAST" not in (info.headline or "")
+    assert "serac:stale_forecast" not in {p.value_name for p in info.parameter}
+
+
+def test_an_alert_outlives_the_latest_arrival_it_warns_about(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0), (420.0, 500.0))
+    info = _info(forecast, 3.0, validator)
+    assert info.expires is not None
+    assert info.expires > forecast.origin_time_utc + timedelta(minutes=500)
+    short = _info(forecast, 3.0, validator, expires_after=timedelta(minutes=5))
+    assert short.expires is not None
+    assert short.expires > forecast.origin_time_utc + timedelta(minutes=500)
+
+
+def test_an_alert_outlives_the_secondary_surge_it_warns_about(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 300.0), damming=_damming(breach_known=True))
+    info = _info(forecast, 0.0, validator)
+    assert info.expires is not None
+    # 300 min latest primary arrival + 240 min to breach + 20 min to the transect.
+    assert info.expires > forecast.origin_time_utc + timedelta(minutes=560)
+
+
+def test_a_pending_secondary_surge_keeps_the_alert_current(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0), damming=_damming(breach_known=True))
+    info = _info(forecast, 60.0, validator)
+    assert info.urgency == "Immediate", "a breach may already have happened"
+
+
+def test_a_surge_with_no_breach_time_is_never_reported_as_past(validator: CapValidator) -> None:
+    """`Past` tells a recipient nothing more is coming. An undatable surge forbids saying so."""
+    windows = {"damming": _damming(breach_known=False)}
+    exercise = _arriving((10.0, 30.0), tier=ConfidenceTier.low, **windows)
+    info = _info(exercise, 120.0, validator)
+    assert info.urgency == "Unknown"
+    assert "serac:stale_forecast" in {p.value_name for p in info.parameter}
+    with pytest.raises(CapGenerationError, match="secondary surge"):
+        _info(_arriving((10.0, 30.0), **windows), 120.0, validator)
+
+
+def test_onset_is_the_earliest_arrival_still_to_come(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0), (100.0, 120.0))
+    origin = forecast.origin_time_utc
+    assert _info(forecast, 0.0, validator).onset == origin + timedelta(minutes=10)
+    later = _info(forecast, 60.0, validator)
+    assert later.onset == origin + timedelta(minutes=100)
+    assert later.urgency == "Expected"
+    # Inside a window the event may have begun, so onset is now rather than back-dated.
+    assert _info(forecast, 110.0, validator).onset == origin + timedelta(minutes=110)
+
+
+def test_a_message_sent_before_the_event_is_refused(validator: CapValidator) -> None:
+    for tier in (ConfidenceTier.low, ConfidenceTier.high):
+        with pytest.raises(CapGenerationError, match="precedes origin_time_utc"):
+            _info(_arriving((10.0, 30.0), tier=tier), -1440.0, validator)
+
+
+def test_an_old_forecast_with_no_arrival_time_is_stale_not_current(
+    validator: CapValidator,
+) -> None:
+    """With no transect reached nothing dates the hazard, so age alone must stop an Actual."""
+    assert _info(_arriving(), 60.0, validator).urgency == "Unknown"
+    with pytest.raises(CapGenerationError, match="too old"):
+        _info(_arriving(), 1826 * 24 * 60.0, validator)
+    old = _info(_arriving(tier=ConfidenceTier.low), 1826 * 24 * 60.0, validator)
+    assert "PAST FORECAST" in (old.headline or "")
 
 
 # -- sinks ---------------------------------------------------------------------------------------
@@ -232,7 +386,8 @@ def test_http_sink_posts_when_enabled_and_reports_transport_failures(
             return Response()
 
     session = OkSession()
-    sink = HttpAlertSink("https://example.invalid/cap", enabled=True, session=session)
+    clock = VirtualClock(build.message.sent)
+    sink = HttpAlertSink("https://example.invalid/cap", enabled=True, session=session, clock=clock)
     delivery = sink.deliver(build.message)
     assert delivery.delivered and delivery.detail == "HTTP 202"
     assert session.calls[0]["headers"]["Content-Type"] == "application/cap+xml"
@@ -242,10 +397,40 @@ def test_http_sink_posts_when_enabled_and_reports_transport_failures(
             raise TimeoutError("no route")
 
     failed = HttpAlertSink(
-        "https://example.invalid/cap", enabled=True, session=FailingSession()
+        "https://example.invalid/cap", enabled=True, session=FailingSession(), clock=clock
     ).deliver(build.message)
     assert not failed.delivered
     assert "TimeoutError" in failed.detail
+
+
+def test_http_sink_refuses_an_expired_or_past_message(validator: CapValidator) -> None:
+    """The last interlock: an archived message must not go out just because someone re-sent it."""
+
+    class ExplodingSession:
+        def post(self, *args: Any, **kwargs: Any) -> Any:  # pragma: no cover - must not run
+            raise AssertionError("an expired or past message must not be posted")
+
+    current = _arriving((10.0, 30.0), tier=ConfidenceTier.low)
+    fresh = build_alert(current, sent=current.origin_time_utc, validator=validator).message
+    expires = fresh.info[0].expires
+    assert expires is not None
+    late = VirtualClock(expires)
+    expired = HttpAlertSink(
+        "https://example.invalid/cap", enabled=True, session=ExplodingSession(), clock=late
+    ).deliver(fresh)
+    assert not expired.delivered
+    assert "expired" in expired.detail
+
+    sent = current.origin_time_utc + timedelta(minutes=120)
+    past = build_alert(current, sent=sent, validator=validator).message
+    refused = HttpAlertSink(
+        "https://example.invalid/cap",
+        enabled=True,
+        session=ExplodingSession(),
+        clock=VirtualClock(sent),
+    ).deliver(past)
+    assert not refused.delivered
+    assert "Past" in refused.detail
 
 
 def test_a_public_alert_with_no_area_is_refused() -> None:

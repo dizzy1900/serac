@@ -8,8 +8,12 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
+import pytest
+import requests
 from typer.testing import CliRunner
 
 from serac.cli_alerting import app as alerting_app
@@ -95,6 +99,85 @@ def test_the_http_sink_needs_an_endpoint(tmp_path: Path, repo_root: Path) -> Non
     )
     assert result.exit_code == 2
     assert "no default" in result.output
+
+
+def _write_forecast(path: Path, origin: datetime) -> Path:
+    """A low-tier (Exercise) copy of the fictional check forecast with a chosen origin."""
+    from serac.alerting.example import check_forecast
+    from serac.domain.forecast import ConfidenceTier, ModelProvenance
+
+    forecast = check_forecast(
+        provenance=ModelProvenance.surrogate, confidence_tier=ConfidenceTier.low
+    ).model_copy(update={"origin_time_utc": origin, "issued_utc": origin, "damming": None})
+    path.write_text(forecast.model_dump_json(), encoding="utf-8")
+    return path
+
+
+def _recording_post(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    posted: list[str] = []
+
+    class Response:
+        status_code = 202
+
+    def post(url: str, **kwargs: Any) -> Response:
+        posted.append(kwargs["data"].decode("utf-8"))
+        return Response()
+
+    monkeypatch.setattr(requests, "post", post)
+    return posted
+
+
+def _send(repo_root: Path, forecast: Path) -> list[str]:
+    return [
+        "cap",
+        "--repo",
+        str(repo_root),
+        "--forecast",
+        str(forecast),
+        "--sink",
+        "http",
+        "--endpoint",
+        "https://example.invalid/cap",
+        "--send",
+    ]
+
+
+def test_cap_never_back_dates_or_transmits_an_old_forecast(
+    tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`sent` was the forecast's own issue time, so a forecast from 2000 went out as current."""
+    posted = _recording_post(monkeypatch)
+    old = _write_forecast(tmp_path / "old.json", datetime(2000, 1, 1, tzinfo=UTC))
+    result = runner.invoke(alerting_app, _send(repo_root, old))
+    assert posted == [], "a forecast whose arrivals passed years ago was transmitted"
+    assert result.exit_code != 0
+    assert "urgency    : Past" in result.output
+
+
+def test_cap_transmits_a_current_forecast_stamped_with_the_real_send_time(
+    tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    posted = _recording_post(monkeypatch)
+    before = datetime.now(tz=UTC)
+    origin = before - timedelta(minutes=5)
+    fresh = _write_forecast(tmp_path / "fresh.json", origin)
+    result = runner.invoke(alerting_app, _send(repo_root, fresh))
+    assert result.exit_code == 0, result.output
+    assert len(posted) == 1
+    sent = datetime.fromisoformat(posted[0].split("<sent>")[1].split("</sent>")[0])
+    assert sent >= before.replace(microsecond=0), "sent is the forecast's issue time, not now"
+
+
+def test_cap_refuses_a_forecast_from_the_future_without_a_traceback(
+    tmp_path: Path, repo_root: Path
+) -> None:
+    ahead = _write_forecast(tmp_path / "ahead.json", datetime.now(tz=UTC) + timedelta(days=1))
+    result = runner.invoke(
+        alerting_app,
+        ["cap", "--repo", str(repo_root), "--forecast", str(ahead), "--out-dir", str(tmp_path)],
+    )
+    assert result.exit_code == 2
+    assert "precedes origin_time_utc" in result.output
 
 
 def test_cascade_e2e_prints_where_the_chain_stops(tmp_path: Path, repo_root: Path) -> None:
