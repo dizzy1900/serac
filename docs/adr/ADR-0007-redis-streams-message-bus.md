@@ -16,13 +16,22 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 
 - Port `src/serac/ports/bus.py`: synchronous `MessageBus` with `publish`, `ensure_group`,
   `read` (consumer groups), `ack`, `pending`, `close`.
+- Recovery (amended 2026-12-24): `read` never returns a message twice, so until this
+  amendment nothing read a pending entry back and a crashed stage lost its batch. The port now
+  has `pending_entries` and `claim`, and every `StageRunner.step` starts by taking back what its
+  own consumer name left pending, plus what other consumers have held idle for 60 s. A consumer
+  name therefore belongs to one live process per group.
+- Dead letters (same amendment): a message delivered 5 times without acknowledgement, or
+  trimmed by `MAXLEN` while pending, goes to `<topic>.dead` with its reason (`dead_letter`,
+  `dead_letters`). Both limits are assumptions, not measured figures. Nothing consumes that
+  stream automatically: the CLI reports the count and an operator has to look.
 - Wire format: a JSON `Envelope` (`message_id, topic, schema_name, schema_version,
   producer, produced_at_utc, stream_time_utc, causation_id, replay_run_id, payload`), bytes
   base64-encoded, payload validated by schema name through a codec registry that rejects
   major-version mismatches.
 - Adapters: `InMemoryBus` (round-trips through the codec on publish; deterministic
   single-thread `Pipeline.drain` for tests and replay) and `RedisStreamsBus`
-  (XADD / XREADGROUP / XACK / XPENDING).
+  (XADD / XREADGROUP / XACK / XPENDING / XCLAIM).
 - `RedisStreamsBus` is unit-tested against `fakeredis` so the offline suite covers it. The
   live-server test carries the `redis` marker and is skipped without a reachable
   `SERAC_REDIS_URL`.
@@ -30,7 +39,8 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 ## Consequences
 
 - Swapping the broker means one new adapter and no change to stages.
-- Live Redis behaviour (blocking reads, pending-entry recovery) is **unverified** on the
+- Delivery is at-least-once, so a stage may see a message twice and may publish twice.
+- Live Redis behaviour (blocking reads, XCLAIM recovery, dead-lettering) is **unverified** on the
   dev machine; `RELEASE_STATUS.md` records `tested-online: no` until `make smoke-online`
   runs against `infra/docker/compose.yaml`.
 - Synchronous by design: stage code stays simple and replay stays deterministic.

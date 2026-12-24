@@ -677,7 +677,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 58. **SeedLink endpoint unverified.** `geofon.gfz.de:18000` is configuration, not a verified
     endpoint. No live SeedLink stream has ever reached this code.
 59. **Redis Streams untested against a live server.** `RedisStreamsBus` is unit-tested with
-    fakeredis only; the `redis`-marked test has never run.
+    fakeredis only; the `redis`-marked test has never run. That includes the crash recovery and
+    dead-lettering added on 2026-12-24 (ADR-0007): before it, a stage killed mid-batch never got
+    the rest of the batch back. Messages in `<topic>.dead` wait for an operator; nothing reads
+    them automatically.
 60. **Docker Compose has never been run.** This entry previously read "no Docker is installed
     on the dev machine"; that stopped being true on 2026-09-04, when the deployment image was
     built and run there (Docker Engine 29.7.2). `compose.yaml` itself has still never been

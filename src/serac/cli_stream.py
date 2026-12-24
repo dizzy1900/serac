@@ -74,6 +74,12 @@ def _run_stage(stage: Stage, bus: MessageBus, max_seconds: float | None) -> None
     finally:
         bus.close()
     typer.echo(f"{stage.name}: processed {processed}, published {runner.published}")
+    if runner.dead_lettered:
+        typer.secho(
+            f"{stage.name}: {runner.dead_lettered} message(s) DEAD-LETTERED after "
+            f"{runner.max_deliveries} deliveries; see {stage.input_topic}.dead",
+            fg=typer.colors.RED,
+        )
 
 
 @run_app.command("seedlink")

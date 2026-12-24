@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from serac.adapters.bus.in_memory import InMemoryBus
 from serac.adapters.bus.redis_streams import RedisStreamsBus
 from serac.domain import topics
-from serac.domain.codec import CodecError, wrap
+from serac.domain.codec import CodecError, decode, wrap
 from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace
 from serac.ports.bus import BusError, MessageBus
@@ -130,6 +130,60 @@ def test_partial_ack_and_unknown_ids(bus: MessageBus) -> None:
     assert bus.ack(topics.WAVEFORMS, "g", []) == 0
 
 
+def test_a_pending_delivery_can_be_listed_and_claimed(bus: MessageBus) -> None:
+    bus.ensure_group(topics.WAVEFORMS, "g")
+    ids = [bus.publish(envelope(c)) for c in chunks(3)]
+    bus.read(topics.WAVEFORMS, "g", "c0")
+    bus.ack(topics.WAVEFORMS, "g", [ids[1]])
+
+    entries = bus.pending_entries(topics.WAVEFORMS, "g")
+    assert [(e.message_id, e.consumer, e.delivery_count) for e in entries] == [
+        (ids[0], "c0", 1),
+        (ids[2], "c0", 1),
+    ]
+    assert bus.pending_entries(topics.WAVEFORMS, "g", consumer="other") == []
+    assert len(bus.pending_entries(topics.WAVEFORMS, "g", count=1)) == 1
+
+    again = bus.claim(topics.WAVEFORMS, "g", "c0", ids[0])
+    assert again is not None
+    assert again.message_id == ids[0]
+    assert again.delivery_count == 2
+    assert again.envelope.payload == chunks(3)[0]
+    # Claiming one message leaves the others' delivery counts alone.
+    counts = {e.message_id: e.delivery_count for e in bus.pending_entries(topics.WAVEFORMS, "g")}
+    assert counts == {ids[0]: 2, ids[2]: 1}
+
+
+def test_claim_respects_idle_time_and_acknowledgement(bus: MessageBus) -> None:
+    bus.ensure_group(topics.WAVEFORMS, "g")
+    message_id = bus.publish(envelope(chunks(1)[0]))
+    bus.read(topics.WAVEFORMS, "g", "c0")
+    assert bus.pending_entries(topics.WAVEFORMS, "g", min_idle_ms=60_000) == []
+    assert bus.claim(topics.WAVEFORMS, "g", "c1", message_id, min_idle_ms=60_000) is None
+    taken = bus.claim(topics.WAVEFORMS, "g", "c1", message_id)
+    assert taken is not None
+    assert [e.consumer for e in bus.pending_entries(topics.WAVEFORMS, "g")] == ["c1"]
+    bus.ack(topics.WAVEFORMS, "g", [message_id])
+    assert bus.claim(topics.WAVEFORMS, "g", "c1", message_id) is None
+
+
+def test_a_dead_letter_is_kept_with_its_reason_and_leaves_pending(bus: MessageBus) -> None:
+    bus.ensure_group(topics.WAVEFORMS, "g")
+    message_id = bus.publish(envelope(chunks(1)[0]))
+    bus.read(topics.WAVEFORMS, "g", "c0")
+    bus.dead_letter(topics.WAVEFORMS, "g", message_id, reason="cannot be processed")
+    assert bus.pending(topics.WAVEFORMS, "g") == 0
+    letters = bus.dead_letters(topics.WAVEFORMS)
+    assert [(x.message_id, x.group, x.reason) for x in letters] == [
+        (message_id, "g", "cannot be processed")
+    ]
+    assert letters[0].raw is not None
+    assert decode(letters[0].raw).payload == chunks(1)[0]
+    # The topic itself is untouched: another group still sees the message.
+    bus.ensure_group(topics.WAVEFORMS, "h")
+    assert len(bus.read(topics.WAVEFORMS, "h", "c0")) == 1
+
+
 def test_topics_are_isolated(bus: MessageBus) -> None:
     bus.ensure_group(topics.WAVEFORMS, "g")
     bus.ensure_group(topics.DETECTIONS, "g")
@@ -224,3 +278,18 @@ class TestRedisSpecifics:
         client.xadd(topics.WAVEFORMS, {b"other": b"x"})
         with pytest.raises(BusError, match="no envelope field"):
             bus.read(topics.WAVEFORMS, "g", "c0")
+
+    def test_a_pending_entry_trimmed_from_the_stream_is_reported_not_forgotten(self) -> None:
+        """MAXLEN can drop an entry nobody finished. Redis would then discard it silently."""
+        client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+        bus = RedisStreamsBus(client)
+        bus.ensure_group(topics.WAVEFORMS, "g")
+        message_id = bus.publish(envelope(chunks(1)[0]))
+        bus.read(topics.WAVEFORMS, "g", "c0")
+        client.xdel(topics.WAVEFORMS, message_id)
+        assert bus.claim(topics.WAVEFORMS, "g", "c0", message_id) is None
+        letters = bus.dead_letters(topics.WAVEFORMS)
+        assert [x.message_id for x in letters] == [message_id]
+        assert letters[0].raw is None
+        assert "trimmed" in letters[0].reason
+        assert bus.pending(topics.WAVEFORMS, "g") == 0
