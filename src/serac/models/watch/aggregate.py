@@ -5,9 +5,10 @@ consumer reading one variable can tell where it came from without reading the re
 
 Two aggregation choices worth stating:
 
-* **Median, not mean.** A slope unit at 80 m pixels holds a few dozen to a few hundred pixels,
-  and an unwrapping error in one of them is a whole 2-pi cycle. The median absorbs that; the
-  mean does not.
+* **Median of level-referenced pixels, not mean.** A slope unit at 80 m pixels holds a few dozen
+  to a few hundred pixels, and an unwrapping error in one of them is a whole 2-pi cycle. The
+  median absorbs that; the mean does not. Each pixel is first referred to its own recent level,
+  so that pixels coming and going do not move the unit (`level_referenced_median`).
 * **Membership decided at each epoch, from the past.** A pixel contributes at epoch `t` only if
   its mean spatial coherence over the trailing 180 days clears `MIN_COHERENCE`. A unit with too
   few such pixels gets NaN for that epoch rather than a median over three noisy pixels, which
@@ -75,6 +76,14 @@ MIN_PIXEL_TEMPORAL_COHERENCE: Final[float] = 0.40
 `measurability_sensitivity` still use it; the cube does not."""
 
 MIN_PIXELS_PER_UNIT: Final[int] = 5
+
+LEVEL_EPOCHS: Final[int] = 15
+"""Contributing epochs a pixel's level is averaged over: 180 days at the 12-day revisit.
+
+Registered for v2 (PREREGISTRATION_v2.md, R5) from simulated ground, before any v2 run. Fewer
+epochs leave more noise in the level; many more let it lag where the pixels of a unit move at
+different rates. `reports/watch/v2/noise_study.json` has the comparison."""
+
 EPOCH: Final[datetime] = datetime(2014, 1, 1, tzinfo=UTC)
 RADIANS_TO_MM_C_BAND: Final[float] = -55.465763 / (4.0 * np.pi)
 """Sentinel-1 C-band: wavelength 55.465763 mm, and MintPy hands back metres already, so this
@@ -204,28 +213,46 @@ def epoch_coherence(
     return EpochCoherence(at_epoch=at_epoch, trailing=trailing, n_pairs_used=n_pairs)
 
 
-def chain_linked_median(values: FloatArray, member: NDArray[np.bool_]) -> FloatArray:
-    """Median over `member` pixels at each epoch, without steps when the membership changes.
+def level_referenced_median(
+    values: FloatArray, member: NDArray[np.bool_], *, level_epochs: int = LEVEL_EPOCHS
+) -> tuple[FloatArray, NDArray[np.int32]]:
+    """Unit displacement at each epoch, and how many pixels it was taken over.
 
     Pixels of one unit sit at different levels, so when one joins or leaves, the plain median
-    jumps although nothing moved. Each epoch is therefore linked to the last measured one through
-    the pixels that are members *now*: `d(k) = d(j) + median_k(x(k)) - median_k(x(j))`. While the
-    membership is constant the terms telescope and this is the plain median. Epochs with fewer
-    than `MIN_PIXELS_PER_UNIT` members are NaN and are linked across.
+    jumps although nothing moved. Each pixel is therefore compared with its own level: its mean
+    departure from the unit over the last `level_epochs` epochs at which it contributed. The
+    unit's displacement is the median of `value - level` over the pixels that contribute now and
+    already have a level. A pixel that joins gets its level from that epoch and counts from the
+    next one.
+
+    Linking each epoch to the one before (what this replaced, before any v2 run) also removes
+    the jump, but adds the noise of one epoch for good at every change of the pixel set. That is
+    a random walk, and it is largest on slopes that lose pixels to snow every winter. Averaging
+    the level over about 180 days, and remembering it while the pixel is away, avoids it.
+
+    Epochs with fewer than `MIN_PIXELS_PER_UNIT` such pixels are NaN. If every pixel with a level
+    is lost before others have one, nothing connects the two and the unit stays unmeasured until
+    enough of the first ones return. Only earlier epochs are used.
     """
-    n_time = values.shape[0]
+    n_time, n_pixels = values.shape
     out = np.full(n_time, np.nan)
-    last: int | None = None
+    used = np.zeros(n_time, dtype=np.int32)
+    recent = np.zeros((level_epochs, n_pixels), dtype=np.float64)
+    seen = np.zeros(n_pixels, dtype=np.int64)
+    started = False
     for k in range(n_time):
         now = member[k] & np.isfinite(values[k])
-        if last is not None:
-            now &= np.isfinite(values[last])
-        if int(now.sum()) < MIN_PIXELS_PER_UNIT:
+        usable = now & (seen > 0) if started else now
+        if int(usable.sum()) < MIN_PIXELS_PER_UNIT:
             continue
-        level = float(np.median(values[k, now]))
-        out[k] = level if last is None else out[last] + level - np.median(values[last, now])
-        last = k
-    return out
+        level = recent[:, usable].sum(axis=0) / np.clip(seen[usable], 1, level_epochs)
+        out[k] = float(np.median(values[k, usable] - level))
+        used[k] = int(usable.sum())
+        started = True
+        joined = np.flatnonzero(now)
+        recent[seen[joined] % level_epochs, joined] = values[k, joined] - out[k]
+        seen[joined] += 1
+    return out, used
 
 
 def build_unit_cube(
@@ -260,8 +287,12 @@ def build_unit_cube(
         for i in range(n_time):
             series_mm[i] = np.asarray(series[i], dtype=np.float64)[pixels] * 1000.0  # metres
     coherence = epoch_coherence(ifgram_stack_h5, times, pixels)
+    # MintPy writes exact zeros for a pixel it had nothing to invert for, and its tropospheric and
+    # ramp corrections keep them. Zero at every epoch so far is therefore "no data", not "still".
+    # That also drops the reference pixel, which is zero by definition and not by measurement.
+    inverted = np.logical_or.accumulate(np.nan_to_num(series_mm) != 0.0, axis=0)
     with np.errstate(invalid="ignore"):
-        good_pixel = coherence.trailing >= MIN_COHERENCE
+        member = (coherence.trailing >= MIN_COHERENCE) & inverted & np.isfinite(series_mm)
 
     ordered = [unit_ids[k] for k in sorted(unit_ids)]
     n_units = len(ordered)
@@ -290,9 +321,7 @@ def build_unit_cube(
             # that is what makes the unit-level MIN_COHERENCE rule able to fail.
             coh[i, k] = float(np.median(seen))
             loss[i, k] = float((seen < MIN_COHERENCE).mean())
-        member = good_pixel[:, columns] & np.isfinite(series_mm[:, columns])
-        valid[i] = member.sum(axis=1)
-        los[i] = chain_linked_median(series_mm[:, columns], member)
+        los[i], valid[i] = level_referenced_median(series_mm[:, columns], member[:, columns])
 
     sensitivity = np.array(
         [los_sensitivity_signed.get(u, np.nan) for u in ordered], dtype=np.float64
@@ -335,7 +364,8 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
                     "units": "mm",
                     "positive": "towards the satellite",
                     "processing": (
-                        "chain-linked median over unit pixels whose trailing "
+                        f"median over unit pixels, each less its mean level over its last "
+                        f"{LEVEL_EPOCHS} contributing epochs, among pixels whose trailing "
                         f"{TRAILING_WINDOW_DAYS:.0f}-day mean spatial coherence is >= "
                         f"{MIN_COHERENCE}; NaN where fewer than {MIN_PIXELS_PER_UNIT} qualify"
                     ),
@@ -552,6 +582,7 @@ def _unit_sensitivity(
 
 
 __all__ = [
+    "LEVEL_EPOCHS",
     "MIN_PIXELS_PER_UNIT",
     "MIN_PIXEL_TEMPORAL_COHERENCE",
     "UnitCube",

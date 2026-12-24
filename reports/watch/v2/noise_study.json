@@ -1,0 +1,362 @@
+{
+  "title": "Simulated noise behaviour of the M3 aggregation and score",
+  "provenance": "synthetic",
+  "notes": "Random series with assumed noise. The study compares rules with each other; it describes no real slope and gives no performance figure.",
+  "generated_at": "2026-12-24T22:48:50.035692+00:00",
+  "generated_by": "scripts/watch_noise_study.py",
+  "assumptions": {
+    "pixels_per_unit": 40,
+    "epochs": 170,
+    "revisit_days": 12,
+    "pixel_noise_mm": 3.0,
+    "dropout": "60 % of the affected pixels, each winter, for 1 to 4 months"
+  },
+  "trailing_velocity_mm_yr": {
+    "static, no dropout": {
+      "plain_median": {
+        "mean": -0.1,
+        "sd": 1.6
+      },
+      "chained_median": {
+        "mean": -0.1,
+        "sd": 1.6
+      },
+      "level_5_epochs": {
+        "mean": 0.0,
+        "sd": 1.3
+      },
+      "level_15_epochs_adopted": {
+        "mean": 0.0,
+        "sd": 1.0
+      },
+      "level_30_epochs": {
+        "mean": 0.1,
+        "sd": 0.9
+      },
+      "level_all_epochs": {
+        "mean": 0.0,
+        "sd": 1.0
+      }
+    },
+    "static, winter dropout, equal levels": {
+      "plain_median": {
+        "mean": 0.0,
+        "sd": 1.2
+      },
+      "chained_median": {
+        "mean": 0.2,
+        "sd": 2.1
+      },
+      "level_5_epochs": {
+        "mean": 0.0,
+        "sd": 1.5
+      },
+      "level_15_epochs_adopted": {
+        "mean": 0.0,
+        "sd": 1.2
+      },
+      "level_30_epochs": {
+        "mean": 0.0,
+        "sd": 1.1
+      },
+      "level_all_epochs": {
+        "mean": 0.0,
+        "sd": 1.2
+      }
+    },
+    "static, winter dropout, levels sd 10 mm": {
+      "plain_median": {
+        "mean": -0.1,
+        "sd": 3.6
+      },
+      "chained_median": {
+        "mean": -0.0,
+        "sd": 5.0
+      },
+      "level_5_epochs": {
+        "mean": 0.0,
+        "sd": 1.5
+      },
+      "level_15_epochs_adopted": {
+        "mean": 0.0,
+        "sd": 1.2
+      },
+      "level_30_epochs": {
+        "mean": 0.0,
+        "sd": 1.1
+      },
+      "level_all_epochs": {
+        "mean": 0.0,
+        "sd": 1.2
+      }
+    },
+    "static, winter dropout, levels sd 30 mm": {
+      "plain_median": {
+        "mean": -0.4,
+        "sd": 10.2
+      },
+      "chained_median": {
+        "mean": 0.8,
+        "sd": 9.8
+      },
+      "level_5_epochs": {
+        "mean": 0.0,
+        "sd": 1.5
+      },
+      "level_15_epochs_adopted": {
+        "mean": 0.0,
+        "sd": 1.2
+      },
+      "level_30_epochs": {
+        "mean": 0.0,
+        "sd": 1.1
+      },
+      "level_all_epochs": {
+        "mean": 0.0,
+        "sd": 1.2
+      }
+    },
+    "pixel rates sd 10 mm/yr, random dropout": {
+      "plain_median": {
+        "mean": -0.5,
+        "sd": 16.7
+      },
+      "chained_median": {
+        "mean": 0.4,
+        "sd": 9.9
+      },
+      "level_5_epochs": {
+        "mean": -0.0,
+        "sd": 2.4
+      },
+      "level_15_epochs_adopted": {
+        "mean": -0.0,
+        "sd": 2.4
+      },
+      "level_30_epochs": {
+        "mean": 0.1,
+        "sd": 2.9
+      },
+      "level_all_epochs": {
+        "mean": 0.2,
+        "sd": 9.6
+      }
+    },
+    "pixel rates sd 10 mm/yr, faster half drops": {
+      "plain_median": {
+        "mean": 0.4,
+        "sd": 23.3
+      },
+      "chained_median": {
+        "mean": -1.6,
+        "sd": 9.5
+      },
+      "level_5_epochs": {
+        "mean": -0.1,
+        "sd": 2.4
+      },
+      "level_15_epochs_adopted": {
+        "mean": -0.1,
+        "sd": 2.4
+      },
+      "level_30_epochs": {
+        "mean": -0.2,
+        "sd": 3.4
+      },
+      "level_all_epochs": {
+        "mean": -0.2,
+        "sd": 11.9
+      }
+    },
+    "all pixels start moving at 80 mm/yr": {
+      "plain_median": {
+        "mean": 79.9,
+        "sd": 3.6
+      },
+      "chained_median": {
+        "mean": 80.0,
+        "sd": 5.0
+      },
+      "level_5_epochs": {
+        "mean": 80.0,
+        "sd": 1.5
+      },
+      "level_15_epochs_adopted": {
+        "mean": 80.0,
+        "sd": 1.2
+      },
+      "level_30_epochs": {
+        "mean": 80.0,
+        "sd": 1.1
+      },
+      "level_all_epochs": {
+        "mean": 80.0,
+        "sd": 1.2
+      }
+    },
+    "75 % of pixels start moving at 80 mm/yr": {
+      "plain_median": {
+        "mean": 80.2,
+        "sd": 5.5
+      },
+      "chained_median": {
+        "mean": 80.1,
+        "sd": 6.5
+      },
+      "level_5_epochs": {
+        "mean": 68.1,
+        "sd": 2.6
+      },
+      "level_15_epochs_adopted": {
+        "mean": 75.7,
+        "sd": 1.8
+      },
+      "level_30_epochs": {
+        "mean": 77.9,
+        "sd": 1.7
+      },
+      "level_all_epochs": {
+        "mean": 79.8,
+        "sd": 1.6
+      }
+    },
+    "60 % start moving at 80 mm/yr, only they drop": {
+      "plain_median": {
+        "mean": 72.3,
+        "sd": 153.1
+      },
+      "chained_median": {
+        "mean": 66.1,
+        "sd": 19.3
+      },
+      "level_5_epochs": {
+        "mean": 49.5,
+        "sd": 5.0
+      },
+      "level_15_epochs_adopted": {
+        "mean": 63.3,
+        "sd": 16.5
+      },
+      "level_30_epochs": {
+        "mean": 71.7,
+        "sd": 47.1
+      },
+      "level_all_epochs": {
+        "mean": 75.7,
+        "sd": 139.6
+      }
+    }
+  },
+  "false_alarms_on_static_ground": {
+    "levels sd 0 mm, plain_median": {
+      "watch_rate_dropout_units": 0.0025,
+      "watch_rate_steady_units": 0.0016
+    },
+    "levels sd 0 mm, chained_median": {
+      "watch_rate_dropout_units": 0.0152,
+      "watch_rate_steady_units": 0.0012
+    },
+    "levels sd 0 mm, level_15_epochs_adopted": {
+      "watch_rate_dropout_units": 0.0038,
+      "watch_rate_steady_units": 0.0015
+    },
+    "levels sd 10 mm, plain_median": {
+      "watch_rate_dropout_units": 0.0164,
+      "watch_rate_steady_units": 0.001
+    },
+    "levels sd 10 mm, chained_median": {
+      "watch_rate_dropout_units": 0.0301,
+      "watch_rate_steady_units": 0.0007
+    },
+    "levels sd 10 mm, level_15_epochs_adopted": {
+      "watch_rate_dropout_units": 0.0038,
+      "watch_rate_steady_units": 0.0015
+    },
+    "levels sd 30 mm, plain_median": {
+      "watch_rate_dropout_units": 0.0318,
+      "watch_rate_steady_units": 0.0009
+    },
+    "levels sd 30 mm, chained_median": {
+      "watch_rate_dropout_units": 0.0402,
+      "watch_rate_steady_units": 0.001
+    },
+    "levels sd 30 mm, level_15_epochs_adopted": {
+      "watch_rate_dropout_units": 0.0038,
+      "watch_rate_steady_units": 0.0015
+    }
+  },
+  "missed_detections_under_shared_los_noise": [
+    {
+      "rate_change_mm_yr": 20.0,
+      "shared_los_noise_mm": 0.0,
+      "share_reaching_watch": 0.95,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 20.0,
+      "shared_los_noise_mm": 2.0,
+      "share_reaching_watch": 0.8,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 20.0,
+      "shared_los_noise_mm": 5.0,
+      "share_reaching_watch": 0.3,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 20.0,
+      "shared_los_noise_mm": 10.0,
+      "share_reaching_watch": 0.05,
+      "share_reaching_elevated": 0.95
+    },
+    {
+      "rate_change_mm_yr": 40.0,
+      "shared_los_noise_mm": 0.0,
+      "share_reaching_watch": 1.0,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 40.0,
+      "shared_los_noise_mm": 2.0,
+      "share_reaching_watch": 1.0,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 40.0,
+      "shared_los_noise_mm": 5.0,
+      "share_reaching_watch": 0.85,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 40.0,
+      "shared_los_noise_mm": 10.0,
+      "share_reaching_watch": 0.55,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 80.0,
+      "shared_los_noise_mm": 0.0,
+      "share_reaching_watch": 1.0,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 80.0,
+      "shared_los_noise_mm": 2.0,
+      "share_reaching_watch": 1.0,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 80.0,
+      "shared_los_noise_mm": 5.0,
+      "share_reaching_watch": 1.0,
+      "share_reaching_elevated": 1.0
+    },
+    {
+      "rate_change_mm_yr": 80.0,
+      "shared_los_noise_mm": 10.0,
+      "share_reaching_watch": 0.8,
+      "share_reaching_elevated": 1.0
+    }
+  ]
+}

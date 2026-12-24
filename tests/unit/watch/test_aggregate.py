@@ -15,12 +15,13 @@ from serac.models.watch.aggregate import (
     TIMESERIES_PREFERENCE,
     UnitCube,
     build_unit_cube,
-    chain_linked_median,
     days_since_epoch,
     epoch_plus,
+    level_referenced_median,
     select_timeseries,
     write_watch_cube,
 )
+from serac.models.watch.anomaly import Tier, UnitSeries, trailing_slope, walk_forward
 
 SHAPE = (4, 5)
 LABELS = np.repeat(np.array([1, 1, 2, 2], dtype=np.int32)[:, None], 5, axis=1)
@@ -91,11 +92,13 @@ def test_a_unit_with_no_coherent_pixel_is_nan_not_zero(cube: UnitCube) -> None:
 
 def test_pixel_counts_distinguish_not_measured_from_measured_as_zero(tmp_path: Path) -> None:
     corr = np.where(LABELS == 1, 0.8, 0.1)
-    still = _cube(tmp_path, np.zeros((3, *SHAPE)), [(0, 1, corr), (1, 2, corr)])
-    assert still.n_pixels_valid[0, 1] == 10
-    assert still.los_mm[0, 1] == pytest.approx(0.0)  # measured, and it is zero
-    assert still.n_pixels_valid[1, 1] == 0
-    assert np.isnan(still.los_mm[1, 1])  # not measured
+    series = np.zeros((4, *SHAPE))
+    series[1] = 0.001  # 1 mm out and back
+    still = _cube(tmp_path, series, [(0, 1, corr), (1, 2, corr), (2, 3, corr)])
+    assert still.n_pixels_valid[0, 2] == 10
+    assert still.los_mm[0, 2] == pytest.approx(0.0)  # measured, and it is zero
+    assert still.n_pixels_valid[1, 2] == 0
+    assert np.isnan(still.los_mm[1, 2])  # not measured
 
 
 def test_coherence_loss_is_the_fraction_below_the_anomaly_floor(cube: UnitCube) -> None:
@@ -164,14 +167,15 @@ def test_the_unit_coherence_can_fall_below_the_floor_while_pixels_still_qualify(
     corr[0, :] = [0.8, 0.8, 0.8, 0.8, 0.1]
     corr[1, 0] = 0.8
     corr[1, 1] = 0.1
-    out = _cube(tmp_path, np.zeros((3, *SHAPE)), [(0, 1, corr), (1, 2, corr)])
+    series = np.full((3, *SHAPE), 0.001)
+    out = _cube(tmp_path, series, [(0, 1, corr), (1, 2, corr)])
     assert out.n_pixels_valid[0, 1] == 5
     assert out.coherence[0, 1] == pytest.approx(0.45)
     corr[1, 0] = 0.05
     corr[0, 0] = 0.31
     corr[0, 4] = 0.31
     corr[1, 1:] = 0.05
-    lower = _cube(tmp_path / "b", np.zeros((3, *SHAPE)), [(0, 1, corr), (1, 2, corr)])
+    lower = _cube(tmp_path / "b", series, [(0, 1, corr), (1, 2, corr)])
     assert lower.n_pixels_valid[0, 1] == 5
     assert lower.coherence[0, 1] == pytest.approx(0.18)  # below the 0.30 floor
     assert lower.coherence_loss[0, 1] == pytest.approx(0.5)
@@ -192,19 +196,118 @@ def test_a_changing_pixel_set_does_not_step_the_series() -> None:
     member = np.ones((9, 12), dtype=bool)
     member[:3, 6:] = False
     member[6:, :6] = False
-    assert chain_linked_median(values, member).tolist() == [0.0] * 9
+    assert level_referenced_median(values, member)[0].tolist() == [0.0] * 9
     moving = values + np.arange(9)[:, None] * 2.0
-    assert chain_linked_median(moving, member).tolist() == [2.0 * k for k in range(9)]
+    assert level_referenced_median(moving, member)[0].tolist() == [2.0 * k for k in range(9)]
 
 
-def test_with_a_constant_pixel_set_the_series_is_the_plain_median() -> None:
-    values = np.random.default_rng(3).normal(size=(20, 11))
-    member = np.ones((20, 11), dtype=bool)
-    member[8] = False  # an epoch with no measurement is bridged, not filled
-    out = chain_linked_median(values, member)
-    assert np.isnan(out[8])
-    keep = np.arange(20) != 8
-    assert np.allclose(out[keep], np.median(values, axis=1)[keep])
+def test_pixels_whose_level_is_unknown_do_not_restart_the_series() -> None:
+    """The six known pixels vanish before six others appear: nothing ties the two levels."""
+    values = np.tile(np.repeat([0.0, 100.0], 6), (9, 1))
+    member = np.zeros((9, 12), dtype=bool)
+    member[:4, :6] = True
+    member[5:8, 6:] = True
+    member[8, :6] = True
+    series, used = level_referenced_median(values, member)
+    assert series[[0, 1, 2, 3, 8]].tolist() == [0.0] * 5
+    assert np.isnan(series[4:8]).all()
+    assert used.tolist() == [6, 6, 6, 6, 0, 0, 0, 0, 6]
+
+
+# -- noise: what a changing pixel set may not do to ground that is not moving ------------------
+
+N_EPOCHS, N_PIXELS = 170, 40
+T_DAYS = np.arange(N_EPOCHS) * 12.0
+
+
+def _static_ground(rng: np.random.Generator, level_sd_mm: float) -> np.ndarray:
+    """SYNTHETIC. 3 mm of white noise per pixel and epoch on pixels at fixed, unequal levels."""
+    levels = rng.normal(0.0, level_sd_mm, N_PIXELS)
+    return rng.normal(0.0, 3.0, (N_EPOCHS, N_PIXELS)) + levels
+
+
+def _winter_dropout(rng: np.random.Generator) -> np.ndarray:
+    """Each winter 60 % of the pixels decorrelate for one to four months, as under snow."""
+    member = np.ones((N_EPOCHS, N_PIXELS), dtype=bool)
+    for year in range(N_EPOCHS // 30 + 1):
+        for pixel in np.flatnonzero(rng.random(N_PIXELS) < 0.6):
+            start = year * 30 + 6 + int(rng.integers(0, 8))
+            member[start : start + int(rng.integers(3, 11)), pixel] = False
+    return member
+
+
+@pytest.mark.parametrize("level_sd_mm", [0.0, 10.0, 30.0])
+def test_winter_dropout_adds_little_velocity_noise_to_static_ground(level_sd_mm: float) -> None:
+    """Chaining each epoch to the one before added a permanent error at every change of the
+    pixel set, a random walk: 2 to 4 times the velocity noise of the same ground without
+    dropout. The plain median does as badly once the pixels sit at unequal levels."""
+    steady, dropping = [], []
+    for seed in range(40):
+        rng = np.random.default_rng(seed)
+        values = _static_ground(rng, level_sd_mm)
+        full = np.ones_like(values, dtype=bool)
+        for member, out in ((full, steady), (_winter_dropout(rng), dropping)):
+            series, _ = level_referenced_median(values, member)
+            for end in T_DAYS[[-1, -10, -20, -30]]:
+                velocity = trailing_slope(T_DAYS, series, end=float(end))
+                assert velocity is not None
+                out.append(velocity)
+    assert np.std(dropping) < 1.3 * np.std(steady)
+
+
+def test_snow_affected_units_are_not_put_at_watch_more_often_than_steady_ones() -> None:
+    """End to end through the scoring. High source zones lose pixels every winter, so noise
+    that follows dropout would put false alarms exactly where the events are. The chained
+    median gave the dropout units about 3 % Watch per unit-step, against 0.1 % for the others."""
+    steps = list(np.arange(760.0, float(T_DAYS[-1]), 30.4))
+    rng = np.random.default_rng(11)
+    units = {}
+    for i in range(160):
+        member = _winter_dropout(rng) if i < 60 else np.ones((N_EPOCHS, N_PIXELS), dtype=bool)
+        series, _ = level_referenced_median(_static_ground(rng, 10.0), member)
+        sensitivity = float(rng.choice([-1, 1]) * rng.uniform(0.35, 0.95))
+        units[f"su-{i:03d}"] = UnitSeries(
+            f"su-{i:03d}", T_DAYS, series, np.full(N_EPOCHS, 0.6), sensitivity
+        )
+    scored = [s for step in walk_forward(units, steps) for s in step.values() if s.reason is None]
+    dropout = [s.tier is Tier.watch for s in scored if int(s.unit_id[3:]) < 60]
+    steady = [s.tier is Tier.watch for s in scored if int(s.unit_id[3:]) >= 60]
+    assert len(dropout) > 1500
+    assert np.mean(dropout) < 0.006
+    assert np.mean(dropout) < np.mean(steady) + 0.004
+
+
+def test_a_unit_that_starts_moving_is_followed_through_dropout() -> None:
+    rng = np.random.default_rng(5)
+    onset = np.clip(T_DAYS - 1000.0, 0.0, None) / 365.25 * 80.0
+    series, _ = level_referenced_median(
+        _static_ground(rng, 10.0) + onset[:, None], _winter_dropout(rng)
+    )
+    velocity = trailing_slope(T_DAYS, series, end=float(T_DAYS[-1]))
+    assert velocity == pytest.approx(80.0, abs=5.0)
+
+
+def test_a_pixel_mintpy_never_inverted_is_not_a_displacement_of_zero(tmp_path: Path) -> None:
+    """MintPy writes exact zeros where it had nothing to invert, and keeps them through the
+    corrections. Twelve of unit 1's pixels are coherent but were never inverted."""
+    n = 6
+    shape = (4, 10)
+    labels = np.repeat(np.array([1, 1, 2, 2], dtype=np.int32)[:, None], 10, axis=1)
+    series = np.tile(np.arange(n)[:, None, None] * 0.010, (1, *shape))
+    series[:, :2, :6] = 0.0
+    corr = np.full(shape, 0.8)
+    out = build_unit_cube(
+        timeseries_h5=_write_timeseries(tmp_path / "t.h5", series),
+        ifgram_stack_h5=_write_stack(
+            tmp_path / "i.h5", [(i, i + 1, corr) for i in range(n - 1)], n
+        ),
+        labels=labels,
+        unit_ids=UNIT_IDS,
+        los_sensitivity_signed={"su-1": 0.8, "su-2": 0.8},
+    )
+    assert out.los_mm[0, 1:].tolist() == pytest.approx([10.0, 20.0, 30.0, 40.0, 50.0])
+    assert out.n_pixels_valid[0, 1:].tolist() == [8] * 5
+    assert out.n_pixels_valid[1, 1:].tolist() == [20] * 5
 
 
 def test_a_grid_mismatch_is_an_error_not_a_silent_crop(tmp_path: Path) -> None:
