@@ -144,7 +144,11 @@ def track_pair(
     step_px: int = DEFAULT_STEP_PX,
     max_shift_px: int = DEFAULT_MAX_SHIFT_PX,
 ) -> list[ChipMatch]:
-    """Track a whole scene pair on a regular chip grid."""
+    """Track a whole scene pair on a regular chip grid.
+
+    A chip with any unimaged (NaN) pixel in either scene is skipped, not matched: scenes must
+    arrive with their no-data as NaN (`optical_io.read_tracking_band`), never as zeros.
+    """
     if reference.shape != secondary.shape:
         raise ValueError("scenes must share a shape")
     rows, cols = reference.shape
@@ -172,8 +176,8 @@ class NoiseFloor:
     p95_abs_displacement_m: float
     n_stable_chips: int
     definition: str = (
-        "median |displacement| over chips whose centre has slope < 10 degrees, is not inside an "
-        "RGI 7.0 glacier outline, and is not water"
+        "median |displacement| over chips imaged in both scenes and matched with peak quality "
+        ">= 0.10, whose centre has slope < 10 degrees and is not inside an RGI 7.0 glacier outline"
     )
 
     HEAVY_TAIL_RATIO: float = 5.0
@@ -186,12 +190,11 @@ class NoiseFloor:
     def degenerate(self) -> bool:
         """Is the median floor exactly zero, making the significance test vacuous?
 
-        On stable ground the correlation peak lands on the zero-shift sample and the sub-pixel
-        fit returns exactly 0, so more than half the stable chips can be exactly zero and the
-        median floor collapses to 0.0 — at which point "displacement exceeds the floor" is true
-        of every non-zero measurement. Observed on the Langtang scenes. The pre-registered rule
-        is left alone and this flag is reported instead; the p95 in the same record is the
-        statistic a reader should use.
+        At 0.0 "displacement exceeds the floor" is true of every non-zero measurement. The v1
+        Langtang pairs carried this flag because chips with no imagery were counted as chips
+        that had not moved; a real match essentially never lands on exactly zero. With no-data
+        skipped and failed matches dropped the flag should not fire, so if it does, look for
+        missing data before believing the ground is that still.
         """
         return not (
             np.isfinite(self.median_abs_displacement_m) and self.median_abs_displacement_m > 0.0
@@ -219,13 +222,24 @@ class NoiseFloor:
 
 
 def measure_noise_floor(
-    matches: list[ChipMatch], stable: NDArray[np.bool_], pixel_m: float
+    matches: list[ChipMatch],
+    stable: NDArray[np.bool_],
+    pixel_m: float,
+    *,
+    min_quality: float = MIN_PEAK_QUALITY,
 ) -> NoiseFloor:
-    """The floor for one pair. Raises nothing: an empty stable sample gives a NaN floor."""
+    """The floor for one pair. Raises nothing: an empty stable sample gives a NaN floor.
+
+    Failed matches are dropped on the same `min_quality` as `aggregate_to_units` uses, because
+    `match_chip` reports a failure as (0, 0, 0) and that is not a displacement of zero.
+    """
     values = [
         float(np.hypot(m.dx_px, m.dy_px) * pixel_m)
         for m in matches
-        if 0 <= m.row < stable.shape[0] and 0 <= m.col < stable.shape[1] and stable[m.row, m.col]
+        if m.quality >= min_quality
+        and 0 <= m.row < stable.shape[0]
+        and 0 <= m.col < stable.shape[1]
+        and stable[m.row, m.col]
     ]
     if not values:
         return NoiseFloor(float("nan"), float("nan"), 0)
@@ -347,7 +361,8 @@ def run_optical_tracking(
                 "days": round(
                     (secondary.acquired_at - reference.acquired_at).total_seconds() / 86_400.0, 1
                 ),
-                "n_chips": len(matches),
+                "n_chips_imaged": len(matches),
+                "n_chips_matched": sum(1 for m in matches if m.quality >= MIN_PEAK_QUALITY),
                 "noise_floor_m": None
                 if not np.isfinite(floor.median_abs_displacement_m)
                 else round(floor.median_abs_displacement_m, 3),
@@ -380,10 +395,9 @@ def _floor_caveat(floor: NoiseFloor) -> str | None:
     """How badly the pre-registered median floor misdescribes this pair, if at all."""
     if floor.degenerate:
         return (
-            "the stable-ground median is 0.0 m, so the pre-registered significance test "
-            "(displacement > median) is satisfied by every non-zero measurement and means "
-            "nothing for this pair; use the p95 in this record instead. The threshold is left "
-            "as pre-registered rather than moved to fit this observation."
+            "the stable-ground median is 0.0 m or could not be measured, so the significance "
+            "test (displacement > median) means nothing for this pair; check for missing data "
+            "in the stable-ground sample before reading anything else in this record"
         )
     if floor.heavy_tailed:
         return (
