@@ -58,19 +58,26 @@ in it, and it is **not** the full Audusse scheme.
 * **HLL flux for the advective part only.** At the face between cells `L` and `R`, with normal and
   transverse velocities `un`, `ut` and `c = sqrt(g h cos(theta))`:
 
-      sill = max(b_L, b_R)
-      h*_L = clip(h_L + b_L - sill, 0, h_L),   h*_R = clip(h_R + b_R - sill, 0, h_R)
+      step = b_R - b_L - slope
+      h*_L = max(0, h_L - max(0, step)),       h*_R = max(0, h_R - max(0, -step))
       S- = min(0, un_L - c_L, un_R - c_R),     S+ = max(0, un_L + c_L, un_R + c_R)
       F(q) = [ S+ q*_L un_L - S- q*_R un_R + S- S+ ( q*_R - q*_L ) ] / (S+ - S-)
       q* = h* (1, un, ut)
 
-  `h*` is the interface depth of Audusse, Bouchut, Bristeau, Klein & Perthame (2004): the part of
-  each side's water that stands above the higher of the two beds. It appears in **every** term.
-  That is what makes a dry bank above the water a wall: both `h*` vanish there, so no mass, no
-  normal momentum and no transverse momentum crosses. Up to v0.2.0 only the mass viscosity saw
-  the bank; the centred terms and the momentum viscosity used the raw `h`, and a channel between
-  dry banks leaked its momentum into them (0.10 of the analytic speed at one cell wide).
-
+  With `slope = 0`, `h*` is the interface depth of Audusse, Bouchut, Bristeau, Klein & Perthame
+  (2004): the part of each side's water that stands above the higher of the two beds. It appears
+  in **every** term. That is what makes a dry bank above the water a wall: both `h*` vanish there,
+  so no mass, no normal momentum and no transverse momentum crosses.
+* **A slope is not a flight of steps.** `slope` is the part of the bed's fall that the falls either
+  side share (the smallest of the three, zero where they differ in sign), as far as the surface
+  falls with it, between two wet cells. Taking the whole fall as a step is a known limitation of
+  hydrostatic reconstruction where the bed drops by more than the depth per cell (Delestre et al.
+  2012, doi:10.1016/j.crma.2012.08.004). Up to v0.3.0 it moved mass 5 to 45% faster than `h U` in
+  subcritical flow, and froze it on any adverse slope: a 2 m slug sent up a 5% plane at 10 m/s did
+  not move at 60 m cells while reporting its ballistic speed. Taking the slope out first is the
+  remedy of Chen & Noelle (2017, doi:10.1137/15M1053074) and Xia et al. (2017,
+  doi:10.1002/2016WR020055); the form here is simpler than either. Beside a cell at rest `slope` is
+  at most `mu dx`, what friction can hold, so a pile that is too steep still settles.
   Supercritical flow (`un > c`) gives exactly `h*_L un_L`. The Rusanov flux used before HLL kept a
   viscosity `(|U| + c) / 2` there too, and on a bed stepping down by more than the flow depth per
   cell that carried mass `c / (2 |U|)` faster than `h U`: 17 to 43% at 60 m cells on 10-20% slopes.
@@ -121,15 +128,9 @@ one cell wide) it is set to zero. The single exception is `outflow_mask`, the do
 corridor: those cells are emptied at the end of every step, and the removed volume is accumulated
 in `RunResult.outflow_volume_m3` so the mass balance still closes.
 
-**Known limits of the scheme.** The first three are strict xfails, with their measured size, in
-`tests/unit/models/test_runout_solver_channels.py`:
+**Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
+`tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **Mass outruns `h u` in subcritical flow down a stepped bed.** Where the bed drops by more than
-  the depth per cell, each face is a free overfall to the scheme and passes `h (U + c) / 2`. At
-  Froude number 0.55 on a 5% slope the excess is 45, 43, 32 and 16% at 90, 60, 30 and 15 m, so it
-  does not shrink in proportion to `dx` until the drop per cell is below the depth. Flow close to
-  its yield slope is subcritical; reach there is over-stated. Agreement between 90, 60 and 30 m
-  runs is not evidence of convergence in such reaches.
 * **Run-up is hydrostatic, on any adverse slope and not only at a bank.** A cell passes nothing
   uphill until its *level* tops the next bed; velocity head counts only once it has piled up. Where
   the ground rises by more than the depth per cell this stops a flow early: 5 m of frictionless
@@ -297,11 +298,53 @@ def _sides(ndim: int, axis: int) -> tuple[tuple[slice, ...], tuple[slice, ...]]:
     return tuple(sl), tuple(sr)
 
 
-def _reconstructed_depths(h: F64, w: F64, bed: F64, open_face: BOOL, axis: int) -> tuple[F64, F64]:
-    """Audusse interface depths: how much of each side's water stands above the higher bed.
+def _planar_step(bed: F64, open_face: BOOL, axis: int) -> F64:
+    """The part of the bed step at each face along `axis` that is slope rather than step.
 
-    `w` is `h + bed`. Both are zero at a closed face, and at a dry bank above the water, which is
-    what lets one flux formula serve open water, an advancing front and a gorge wall:
+    The smallest of the step and its two neighbours along the axis, or zero where they disagree in
+    sign: the whole step on a plane, nothing at a sill, a cliff edge or the foot of a wall. A
+    neighbouring face that is closed, or off the grid, has no say.
+    """
+    left, right = _sides(bed.ndim, axis)
+    step = np.where(open_face, bed[right] - bed[left], 0.0)
+    first, second = _sides(bed.ndim, axis)
+    before, after = step.copy(), step.copy()
+    before[second] = np.where(open_face[first], step[first], step[second])
+    after[first] = np.where(open_face[second], step[second], step[first])
+    size = np.minimum(np.abs(step), np.minimum(np.abs(before), np.abs(after)))
+    agree = (step * before > 0.0) & (step * after > 0.0)
+    planar: F64 = np.where(agree, np.copysign(size, step), 0.0)
+    return planar
+
+
+def _slope_part(planar: F64, w: F64, wet: BOOL, at_rest: BOOL, held_fall: float, axis: int) -> F64:
+    """How much of `planar` the water itself follows: no more than its surface falls.
+
+    Zero unless both cells are wet and the surface falls the way the bed does. Beside a cell at
+    rest it is also no more than `held_fall`, the fall friction can hold. The rest of the fall then
+    counts as a step, the face passes water in proportion to it, and a pile that is too steep
+    settles to what friction holds. Without that it creeps towards the yield slope for ever.
+    """
+    left, right = _sides(w.ndim, axis)
+    fall = w[right] - w[left]
+    follows = np.abs(fall)
+    resting = at_rest[left] | at_rest[right]
+    follows = np.where(resting, np.minimum(follows, held_fall), follows)
+    follows = np.minimum(follows, np.abs(planar))
+    follows *= (planar * fall > 0.0) & wet[left] & wet[right]
+    part: F64 = np.copysign(follows, planar)
+    return part
+
+
+def _reconstructed_depths(
+    h: F64, bed: F64, open_face: BOOL, axis: int, slope: F64 | float = 0.0
+) -> tuple[F64, F64]:
+    """Interface depths: how much of each side's water stands above the step between the two beds.
+
+    The step is the difference between the beds less `slope`, the part of it the water runs down
+    (`_slope_part`); with `slope = 0` these are the depths of Audusse et al. (2004). Both are zero
+    at a closed face, and at a dry bank above the water, which is what lets one flux formula serve
+    open water, an advancing front and a gorge wall:
 
     * neighbour dry and *above* the water (a bank): neither side has water above the sill;
     * neighbour dry and *below* the water (the advancing front): the wet side keeps its full
@@ -309,11 +352,10 @@ def _reconstructed_depths(h: F64, w: F64, bed: F64, open_face: BOOL, axis: int) 
     * a lake at rest: equal depths on both sides whatever the two beds are, so no viscosity.
     """
     left, right = _sides(h.ndim, axis)
-    sill = np.maximum(bed[left], bed[right])
-    sill[~open_face] = np.inf
-    hl = np.minimum(w[left] - sill, h[left])
-    hr = np.minimum(w[right] - sill, h[right])
-    return np.maximum(hl, 0.0, out=hl), np.maximum(hr, 0.0, out=hr)
+    step = bed[right] - bed[left] - slope
+    hl = np.maximum(h[left] - np.maximum(step, 0.0), 0.0)
+    hr = np.maximum(h[right] - np.maximum(-step, 0.0), 0.0)
+    return hl * open_face, hr * open_face
 
 
 def _hll_flux(
@@ -412,6 +454,12 @@ class VoellmySolver:
         highest = float(np.max(self.bed, where=self.mask, initial=0.0))
         self.wall_bed = np.where(self.mask, self.bed, highest + 1.0e6)
         self.cos_theta = _bed_cos_theta(self.bed, self.mask, self.dx)
+        self.open_faces: list[BOOL] = []
+        self.planar_steps: list[F64] = []
+        for axis in (0, 1):
+            left, right = _sides(2, axis)
+            self.open_faces.append(self.mask[left] & self.mask[right])
+            self.planar_steps.append(_planar_step(self.wall_bed, self.open_faces[axis], axis))
 
     # -- one step -------------------------------------------------------------------------------
 
@@ -563,6 +611,13 @@ class VoellmySolver:
                 outflow = self.outflow[window]
                 has_outflow = bool(outflow.any())
                 cos_theta = self.cos_theta[window]
+                rows, cols = window
+                between = (
+                    (slice(rows.start, rows.stop - 1), cols),
+                    (rows, slice(cols.start, cols.stop - 1)),
+                )
+                open_faces = [self.open_faces[axis][between[axis]] for axis in (0, 1)]
+                planar_steps = [self.planar_steps[axis][between[axis]] for axis in (0, 1)]
             steps_since_refresh += 1
 
             u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
@@ -593,7 +648,8 @@ class VoellmySolver:
                 left, right = _sides(h.ndim, axis)
                 normal, transverse = (v, u) if axis == 0 else (u, v)
                 # a wall on either side closes the face entirely
-                hl, hr = _reconstructed_depths(h, surface, wall_bed, mask[left] & mask[right], axis)
+                slope = _slope_part(planar_steps[axis], surface, wet, at_rest, yield_step, axis)
+                hl, hr = _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope)
                 f_h, f_n, f_t = _hll_flux(
                     hl,
                     normal[left],
