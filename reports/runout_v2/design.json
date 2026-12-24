@@ -1,0 +1,165 @@
+{
+  "blocks": [
+    {
+      "name": "library",
+      "purpose": "the forecast",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 640,
+      "zero_entrainment": false
+    },
+    {
+      "name": "verification",
+      "purpose": "fresh draws, run only after the library's sha256 is committed",
+      "regime_a_only": false,
+      "seed": 20261225,
+      "settings": {},
+      "size": 128,
+      "zero_entrainment": false
+    },
+    {
+      "name": "grid30",
+      "purpose": "grid sensitivity, paired",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {
+        "resolution_m": 30.0
+      },
+      "size": 32,
+      "zero_entrainment": false
+    },
+    {
+      "name": "no_entrainment",
+      "purpose": "effect of the entrainment closure, paired",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 32,
+      "zero_entrainment": true
+    },
+    {
+      "name": "half_cfl",
+      "purpose": "time-step sensitivity, paired",
+      "regime_a_only": true,
+      "seed": 20261224,
+      "settings": {
+        "cfl": 0.225
+      },
+      "size": 8,
+      "zero_entrainment": false
+    },
+    {
+      "name": "dry_5mm",
+      "purpose": "dry-depth sensitivity, paired",
+      "regime_a_only": true,
+      "seed": 20261224,
+      "settings": {
+        "dry_depth_m": 0.005
+      },
+      "size": 8,
+      "zero_entrainment": false
+    },
+    {
+      "name": "repeat",
+      "purpose": "determinism",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 4,
+      "zero_entrainment": false
+    }
+  ],
+  "critical_shear_pa": 500.0,
+  "design_hashes": {
+    "dry_5mm": "400c21e33254e92971fa0ecbc5ca0fadb0b45c6a77f5eea930c492706b1ad142",
+    "grid30": "0d14ad7318adb9ebb8dccf2e0519084a6050d1374b9a74d96fa00f4c84fca07b",
+    "half_cfl": "a7aca7724aaef00c0d59f106cf21a4562f05e07a18aeed4ef13312c51b111971",
+    "library": "0bb2f365c8fd0060400ffc482a8f0e0040de574a68310c60e2b139764f8618c2",
+    "no_entrainment": "86b0dddd99885bd5ff47adc742ce806c30eae05c471c2b73ba21c7dd026d3062",
+    "repeat": "302a2a0d09b4e17d505eb755c198d94b34c86bcc130a9275b8c8c8bc72d41d2d",
+    "verification": "594b628da645aa8275c695d97c51013aaef0a8c54af7b59875dcf43ff98bb277"
+  },
+  "design_version": "2.0.0",
+  "extension": {
+    "max_extra": 640,
+    "step": 128
+  },
+  "priors": [
+    {
+      "high": 0.3,
+      "log": true,
+      "low": 0.001,
+      "name": "mu",
+      "source": "regime A: doi:10.31223/x5250r, doi:10.31223/x5rr8v; regime B: unsourced",
+      "source_note": "Both preprints inferred the values below 0.02 from this event's arrival times. The floor of 0.001 and the range from 0.02 to 0.30 have no source in this repository.",
+      "unit": "1"
+    },
+    {
+      "high": 6500.0,
+      "log": true,
+      "low": 500.0,
+      "name": "xi_m_s2",
+      "source": "upper part: doi:10.31223/x5250r, doi:10.31223/x5rr8v; lower bound: unsourced",
+      "source_note": "Also inferred from this event.",
+      "unit": "m/s2"
+    },
+    {
+      "high": 160000000.0,
+      "log": true,
+      "low": 10000000.0,
+      "name": "release_volume_m3",
+      "source": "doi:10.1007/s10346-026-02886-8, doi:10.31223/x5250r, doi:10.21203/rs.3.rs-11386405/v1, doi:10.31223/x5rr8v, doi:10.21203/rs.3.rs-11990148/v1, doi:10.53055/icimod.1150, doi:10.64123/mijce.v3.i1.1",
+      "source_note": "This event's own attributed estimates. The range awaits the owner's decision (preregistration, section 9, question 3).",
+      "unit": "m3"
+    },
+    {
+      "high": 0.35,
+      "log": false,
+      "low": 0.1,
+      "name": "ice_fraction",
+      "source": "data/events/langtang-lhende-2026.json (rock_fraction)",
+      "source_note": "Enters this solver only through the bulk density.",
+      "unit": "1"
+    },
+    {
+      "high": 0.03,
+      "log": true,
+      "low": 0.0001,
+      "name": "entrainment_coefficient",
+      "source": "unsourced",
+      "source_note": "No measured coefficient exists for this closure. A paired block at zero measures its effect.",
+      "unit": "1"
+    },
+    {
+      "high": 4600.0,
+      "log": false,
+      "low": 3600.0,
+      "name": "release_band_base_m",
+      "source": "modelling device, as in the v0 design",
+      "source_note": "Not an observation of where the release started.",
+      "unit": "m"
+    },
+    {
+      "high": 1200.0,
+      "log": false,
+      "low": 400.0,
+      "name": "release_band_width_m",
+      "source": "modelling device, as in the v0 design",
+      "source_note": "Not an observation of how wide the release was.",
+      "unit": "m"
+    }
+  ],
+  "regime_split_mu": 0.02,
+  "sampling": "independent draws; member j is PCG64(SeedSequence([seed, j]))",
+  "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 21600.0,
+    "output_interval_s": 30.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 0.0
+  },
+  "status": "Not launched. No member of this design has been run. The solver version and the launch date are blanks in PREREGISTRATION.md, section 10.",
+  "total_runs": 852
+}
