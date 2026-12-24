@@ -7,6 +7,7 @@ never written under `data/`, so none of this depends on the fetched corridor DEM
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,12 @@ from serac.models.runout.cascade import (
     find_constrictions,
     index_to_probability,
     secondary_surge,
+)
+from serac.models.runout.driver import (
+    SolverVersionMismatchError,
+    ensemble_solver_version,
+    iter_index,
+    run_ensemble,
 )
 from serac.models.runout.ensemble import (
     EnsembleDesign,
@@ -185,6 +192,45 @@ def test_design_hash_survives_a_round_trip_through_the_freeze(tmp_path: Path) ->
     assert design.design_hash in text
     assert SOLVER_VERSION in text
     assert "NOT r.avaflow" in text
+
+
+def test_the_committed_design_still_verifies_under_its_own_solver_version() -> None:
+    """Replacing the solver must not make the old evidence unreadable or change its identity."""
+    design = design_from_payload(read_frozen_design(Path("reports/runout")))
+    frozen = Path("reports/runout/ENSEMBLE_FROZEN.md").read_text(encoding="utf-8")
+
+    assert design.solver_version == "0.2.0"
+    assert design.design_hash in frozen
+    rows = iter_index(Path("reports/runout/ensemble_index.jsonl"))
+    assert ensemble_solver_version(rows) == design.solver_version
+
+
+def test_a_design_for_another_solver_can_be_neither_frozen_nor_run(tmp_path: Path) -> None:
+    foreign = replace(_design(), solver_version="0.0.9")
+    with pytest.raises(ValueError, match="cannot freeze"):
+        write_frozen(foreign, tmp_path, "notes")
+    with pytest.raises(SolverVersionMismatchError, match="freeze a new design"):
+        run_ensemble(tmp_path, foreign, reports_dir=tmp_path)
+
+
+def test_an_index_from_another_solver_is_not_resumed(tmp_path: Path) -> None:
+    """The v0.2.0 rows carry no version field, only a path, and must be recognised by it.
+
+    Without this the driver finds every index present, runs nothing, and reports the old members
+    as a finished ensemble of the new solver.
+    """
+    rows = [
+        {"index": i, "run_id": f"m{i}", "valid": True, "directory": f"data/x/v0.0.9/m{i}"}
+        for i in range(12)
+    ]
+    path = tmp_path / "ensemble_index.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+    with pytest.raises(SolverVersionMismatchError, match=r"0\.0\.9"):
+        run_ensemble(tmp_path, _design(), reports_dir=tmp_path)
+    assert ensemble_solver_version(rows) == "0.0.9"
+    with pytest.raises(SolverVersionMismatchError):
+        ensemble_solver_version([*rows, {"solver_version": SOLVER_VERSION}])
 
 
 def test_frozen_report_uses_no_forbidden_vocabulary(tmp_path: Path) -> None:

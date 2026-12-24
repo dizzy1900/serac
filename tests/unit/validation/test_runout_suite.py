@@ -9,8 +9,9 @@ from typing import Any
 
 import pytest
 
-from serac.models.runout.ensemble import EnsembleDesign, write_frozen
-from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.ensemble import EnsembleDesign, design_from_payload, write_frozen
+from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
+from serac.validation.result import EXIT_CRITERION_UNMET, EXIT_ERROR
 from serac.validation.runout import run_suite
 
 
@@ -108,6 +109,73 @@ def test_a_changed_solver_version_fails_the_gate(repo: Path) -> None:
     result = run_suite(repo, reports_dir=reports)
 
     assert _check(result, "frozen_solver_version_matches").failed
+
+
+def _freeze_as(repo: Path, version: str) -> Path:
+    """Make the fixture's ensemble one that `version` froze: consistent, but not current."""
+    reports = repo / "reports" / "runout"
+    path = reports / "ensemble_design.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    old_hash = design_from_payload(payload).design_hash
+    payload["solver_version"] = version
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    frozen = reports / "ENSEMBLE_FROZEN.md"
+    frozen.write_text(
+        frozen.read_text(encoding="utf-8")
+        .replace(old_hash, design_from_payload(payload).design_hash)
+        .replace(SOLVER_VERSION, version),
+        encoding="utf-8",
+    )
+    (reports / "ensemble_summary.json").write_text(
+        json.dumps(_summary(frozen_solver_version=version)), encoding="utf-8"
+    )
+    for name in ("langtang_sanity.md", "../MODEL_CARD_runout.md"):
+        doc = reports / name
+        doc.write_text(
+            doc.read_text(encoding="utf-8") + f"\nSUPERSEDED: the ensemble is v{version}.\n",
+            encoding="utf-8",
+        )
+    return reports
+
+
+def test_a_superseded_ensemble_is_an_unmet_criterion_not_a_pass(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its hash still verifies and its results are labelled, and the suite is still red."""
+    monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
+
+    result = run_suite(repo, reports_dir=_freeze_as(repo, "0.0.9"))
+
+    assert _check(result, "frozen_design_hash_matches").ok
+    assert _check(result, "superseded_results_are_labelled").ok
+    assert not result.passed
+    assert result.unmet_criteria == [
+        "frozen_solver_version_matches",
+        "ensemble_solver_version_matches",
+    ]
+    assert result.exit_code == EXIT_CRITERION_UNMET
+    assert "A written-down defect." in _check(result, "frozen_solver_version_matches").details
+
+
+def test_an_unexplained_solver_mismatch_is_an_error(repo: Path) -> None:
+    """Only a version whose defect is written down may be reported as merely unmet."""
+    result = run_suite(repo, reports_dir=_freeze_as(repo, "0.0.9"))
+
+    assert result.exit_code == EXIT_ERROR
+
+
+def test_superseded_results_that_do_not_say_so_fail_the_gate(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
+    reports = _freeze_as(repo, "0.0.9")
+    path = reports / "langtang_sanity.md"
+    path.write_text(path.read_text(encoding="utf-8").replace("SUPERSEDED", ""), encoding="utf-8")
+
+    result = run_suite(repo, reports_dir=reports)
+
+    assert _check(result, "superseded_results_are_labelled").failed
+    assert result.exit_code == EXIT_ERROR
 
 
 @pytest.mark.parametrize("word", ["calibrated", "tuning", "best-fit", "fitted to"])

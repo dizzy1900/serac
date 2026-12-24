@@ -25,8 +25,12 @@ from serac.models.runout.cascade import (
     secondary_surge,
 )
 from serac.models.runout.corridor import load_frame, transect_chainages
-from serac.models.runout.driver import INDEX_FILENAME, iter_index
-from serac.models.runout.params import NOT_RAVAFLOW, RESOLUTION_LIMITATION
+from serac.models.runout.driver import INDEX_FILENAME, ensemble_solver_version, iter_index
+from serac.models.runout.params import (
+    RESOLUTION_LIMITATION,
+    not_ravaflow,
+    superseded_notice,
+)
 
 REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 REPORTS = REPO / "reports" / "runout"
@@ -38,6 +42,10 @@ def main() -> None:
     valid = [r for r in rows if r.get("valid")]
     if not valid:
         raise SystemExit("no valid members")
+    solver_version = ensemble_solver_version(valid)
+    disclaimer = not_ravaflow(solver_version)
+    superseded = superseded_notice(solver_version)
+    banner = f"\n> **{superseded}**\n" if superseded else ""
 
     deposits: list[np.ndarray] = []
     chainage: np.ndarray | None = None
@@ -96,7 +104,8 @@ def main() -> None:
             "single member. The index is evaluated at the median and the breach and surge at the "
             "95th percentile, so the surge numbers are an upper case rather than a central one."
         ),
-        "disclaimer": NOT_RAVAFLOW,
+        "disclaimer": disclaimer,
+        "solver_version": solver_version,
         "resolution_limitation": RESOLUTION_LIMITATION,
         "sites": sites,
     }
@@ -123,8 +132,8 @@ def main() -> None:
 
     text = f"""# Cascade rules v0 — damming, breach, secondary surge
 
-> {NOT_RAVAFLOW}
-
+> {disclaimer}
+{banner}
 **Read this before using any number below.** {RESOLUTION_LIMITATION}
 
 These are a dimensionless index and a set of parametric relations, not an engineering estimate

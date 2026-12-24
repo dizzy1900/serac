@@ -147,13 +147,17 @@ def run_command(
     ] = None,
 ) -> None:
     """Run the frozen ensemble. Resume-safe: members already in the index are skipped."""
-    from serac.models.runout.driver import run_ensemble
+    from serac.models.runout.driver import SolverVersionMismatchError, run_ensemble
 
     reports = _reports(repo, reports_dir)
     design = design_from_payload(read_frozen_design(reports))
-    index = run_ensemble(
-        repo, design, aoi_id=aoi, reports_dir=reports, workers=workers, limit=limit
-    )
+    try:
+        index = run_ensemble(
+            repo, design, aoi_id=aoi, reports_dir=reports, workers=workers, limit=limit
+        )
+    except SolverVersionMismatchError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     typer.echo(f"index: {index}")
 
 

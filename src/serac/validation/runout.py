@@ -2,9 +2,11 @@
 
 Checks, in the order they matter:
 
-1. **Frozen hashes.** The ensemble design hash and `SOLVER_VERSION` recorded in
-   `ENSEMBLE_FROZEN.md` are recomputed and compared. If either has moved, the ensemble on disk
-   was not produced by the design that is documented, and everything downstream is void.
+1. **Frozen hashes.** The ensemble design hash is recomputed from the frozen design, including
+   the solver version frozen in it, and compared. If it has moved, the ensemble on disk was not
+   produced by the design that is documented, and everything downstream is void. Separately, that
+   solver version is compared with the one in the tree. A solver replaced on purpose is reported as
+   an **unmet criterion** until a new ensemble exists, and its results must say SUPERSEDED.
 2. **No calibration language.** A forbidden-vocabulary grep over `reports/runout/*.md`. The
    Langtang comparison must never be written up as calibration, tuning or fitting.
 3. **The disclaimer.** `NOT r.avaflow` must appear in the model card, in every runout report,
@@ -44,7 +46,11 @@ from serac.models.runout.langtang import (
     render,
 )
 from serac.models.runout.observed import record_path, verify_targets_against_record
-from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION
+from serac.models.runout.params import (
+    NOT_RAVAFLOW,
+    SOLVER_VERSION,
+    SUPERSEDED_SOLVER_VERSIONS,
+)
 from serac.models.runout.summary import SUMMARY_FILENAME
 from serac.models.runout.training import (
     ARRIVAL_MAE_GATE_S,
@@ -70,6 +76,48 @@ def _load(path: Path) -> dict[str, Any] | None:
     except ValueError:
         return None
     return loaded
+
+
+def _check_ensemble_version(suite: Suite, name: str, recorded: str | None) -> None:
+    """Was the ensemble on disk produced by the solver in the tree?
+
+    No is always a failure. It is an *unmet criterion* when the solver was replaced on purpose and
+    `SUPERSEDED_SOLVER_VERSIONS` says why: nothing is broken, and there is no current ensemble. Any
+    other mismatch, including a version that was never recorded, is an error.
+    """
+    if recorded == SOLVER_VERSION:
+        suite.check(name, True, f"ensemble and solver are both v{SOLVER_VERSION}")
+    elif recorded in SUPERSEDED_SOLVER_VERSIONS:
+        suite.criterion(
+            name,
+            False,
+            f"no ensemble exists for the current solver v{SOLVER_VERSION}. The one on disk is "
+            f"v{recorded}, superseded: {SUPERSEDED_SOLVER_VERSIONS[recorded]} Unmet until a new "
+            "ensemble is frozen and run; the gates below score the superseded one.",
+        )
+    else:
+        suite.check(
+            name, False, f"ensemble built with {recorded!r}, current solver {SOLVER_VERSION!r}"
+        )
+
+
+def _check_superseded_labels(suite: Suite, frozen: str, reports: Path, card: Path) -> None:
+    """Results from an older solver may stay in the tree only while they say what they are."""
+    unlabelled = [
+        path.name
+        for path in (*sorted(reports.glob("*.md")), card)
+        if path.exists() and f"v{frozen}" not in path.read_text(encoding="utf-8")
+    ]
+    for path in (reports / SANITY_FILENAME, reports / "SUMMARY.md", card):
+        if path.exists() and "SUPERSEDED" not in path.read_text(encoding="utf-8"):
+            unlabelled.append(f"{path.name} (no SUPERSEDED notice)")
+    suite.check(
+        "superseded_results_are_labelled",
+        not unlabelled,
+        f"every runout report and the model card name v{frozen}, and the summaries say SUPERSEDED"
+        if not unlabelled
+        else f"v{frozen} results not labelled in: {', '.join(unlabelled)}",
+    )
 
 
 def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteResult:
@@ -98,11 +146,10 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"recomputed {design.design_hash}; "
             f"{'found' if found else 'NOT found'} in {FROZEN_FILENAME}",
         )
-        suite.check(
-            "frozen_solver_version_matches",
-            str(payload.get("solver_version")) == SOLVER_VERSION,
-            f"frozen {payload.get('solver_version')} vs current {SOLVER_VERSION}",
-        )
+        frozen_version = str(payload.get("solver_version"))
+        _check_ensemble_version(suite, "frozen_solver_version_matches", frozen_version)
+        if frozen_version != SOLVER_VERSION:
+            _check_superseded_labels(suite, frozen_version, reports, repo / MODEL_CARD)
         suite.info(
             "frozen_members", f"{payload.get('n_members')} members, seed {payload.get('seed')}"
         )
@@ -207,11 +254,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         # A *missing* version used to satisfy this check, so an ensemble summary that had
         # simply never recorded one passed the version gate.
         recorded_version = summary.get("frozen_solver_version")
-        suite.check(
-            "ensemble_solver_version_matches",
-            recorded_version == SOLVER_VERSION,
-            f"ensemble built with {recorded_version!r}, current {SOLVER_VERSION!r}",
-        )
+        _check_ensemble_version(suite, "ensemble_solver_version_matches", recorded_version)
     index_path = reports / INDEX_FILENAME
     suite.warn("ensemble_index_present", index_path.exists(), str(index_path))
 

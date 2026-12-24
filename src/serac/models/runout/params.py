@@ -19,13 +19,41 @@ SOLVER_VERSION = "0.2.0"
 
 RUNOUT_CONTRACT_VERSION = "0.1.0"
 
-NOT_RAVAFLOW = (
-    "NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy "
-    f"v{SOLVER_VERSION}, a single-phase depth-averaged Voellmy-Salm solver implemented in this "
-    "repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); "
-    "cross-validation against r.avaflow is outstanding."
-)
-"""The disclaimer that must appear in the model card, every runout report and every forecast."""
+SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {}
+"""Solver versions whose committed results are kept as evidence, and what is wrong with each.
+
+A version belongs here only once its defect is written down. `validate-runout` reports a frozen
+ensemble from one of these as an unmet criterion, and one from any other foreign version as
+broken."""
+
+
+def not_ravaflow(solver_version: str) -> str:
+    """The disclaimer, naming the solver version that produced the numbers it stands beside."""
+    return (
+        "NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy "
+        f"v{solver_version}, a single-phase depth-averaged Voellmy-Salm solver implemented in this "
+        "repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); "
+        "cross-validation against r.avaflow is outstanding."
+    )
+
+
+NOT_RAVAFLOW = not_ravaflow(SOLVER_VERSION)
+"""The disclaimer for output of the solver in this tree. Anything read back from an artifact must
+use `not_ravaflow` with the version recorded there instead."""
+
+
+def superseded_notice(solver_version: str) -> str | None:
+    """What to say beside results from `solver_version`, or None if it is the current solver."""
+    if solver_version == SOLVER_VERSION:
+        return None
+    return (
+        f"SUPERSEDED: produced by serac-swe-voellmy v{solver_version}, not by the current solver "
+        f"(v{SOLVER_VERSION}), and not re-run. "
+        + SUPERSEDED_SOLVER_VERSIONS.get(
+            solver_version, "What changed between the two is not recorded for this version."
+        )
+    )
+
 
 SINGLE_PHASE_LIMITATION = (
     "Single-phase: the solver cannot represent two- or three-phase physics or phase separation "

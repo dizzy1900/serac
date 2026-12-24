@@ -37,15 +37,31 @@ def fmt(value: Any, digits: int = 2) -> str:
 
 
 def main() -> None:
+    from serac.models.runout.langtang import verification_path
+    from serac.models.runout.params import superseded_notice
     from serac.models.runout.terrain import thalweg_sentence
 
     thalweg_sentence_text = thalweg_sentence(REPORTS)
     timing = load("timing.json") or {}
-    verification = load("verification.json") or {}
     summary = load("ensemble_summary.json") or {}
     metrics = load("surrogate_metrics.json") or {}
     convergence = load("grid_convergence.json") or {}
     design = load("ensemble_design.json") or {}
+    # The verification of the solver that ran the ensemble, not of the one now in the tree.
+    solver_version = design["solver_version"]
+    verification = load(verification_path(REPORTS, solver_version).name) or {}
+    superseded = superseded_notice(solver_version)
+    banner = f"\n> **{superseded}**\n" if superseded else ""
+    reach_paragraph = (
+        f"Every member behind this file came from solver v{solver_version}, whose "
+        "confined-channel errors are\nnumerical. How far those members travelled is therefore "
+        "**not** evidence that single-phase\nphysics stops short of the ~100 km the 26 August "
+        "2026 cascade is reported to have travelled. An\nearlier version of this section said it "
+        "was. The question is open until the ensemble is re-run."
+        if superseded
+        else "How far the members travelled depends on the solver's numerics and the conditioned "
+        "terrain\nas well as on the rheology."
+    )
 
     # `timing.json` keys are `per_resolution` (the fresh study, one parameter vector) and
     # `pre_ensemble_measurements.runs` (the mu-varying runs the ensemble was sized against).
@@ -120,7 +136,6 @@ def main() -> None:
     lake_dev = lake.get("max_surface_deviation_m", float("nan"))
     lake_speed = lake.get("max_speed_m_s", float("nan"))
     lake_steps = lake.get("steps", 0)
-    solver_version = design.get("solver_version", "0.1.0")
     bytes_mb = summary.get("bytes_on_disk", 0) / 1e6
     cap_gb = summary.get("bytes_cap", 0) / 1e9
 
@@ -175,7 +190,7 @@ def main() -> None:
 > Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained; see
 > `infra/docker/ravaflow/README.md` for the acquisition record with dates and URLs.
 > **Cross-validation against r.avaflow is outstanding.**
-
+{banner}
 Generated {datetime.now(tz=UTC).date().isoformat()} from the machine-readable records in this
 directory. Nothing here is retyped by hand.
 
@@ -282,13 +297,15 @@ Splits are by `run_id` and disjoint: {metrics.get("splits_disjoint_by_run_id")}
 |---|---|---|---|
 {transect_rows or "| (not trained) | — | — | — |"}
 
-## 6. The finding that dominates everything above
+## 6. What the corridor's slope does and does not show
 
 {thalweg_sentence_text} — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
-`terrain.json`, never written here. A single-phase Voellmy rheology
-therefore stops far short of the ~100 km the 26 August 2026 cascade is reported to have
-travelled. The comparison against the transect arrival times the **event record** holds — one of
+`terrain.json`, never written here.
+
+{reach_paragraph}
+
+The comparison against the transect arrival times the **event record** holds — one of
 the four transects; the other three carry `arrival_time_min: null` and the record's reason for
 refusing the figures that circulate for them — and the full mismatch distribution, are in
 `langtang_sanity.md`; nothing was adjusted as a result of it.

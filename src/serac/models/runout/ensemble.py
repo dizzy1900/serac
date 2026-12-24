@@ -109,6 +109,9 @@ class EnsembleDesign:
     settings_template: dict[str, Any]
     dimensions: tuple[ParameterRange, ...] = DIMENSIONS
     critical_shear_pa: float = CRITICAL_SHEAR_PA
+    solver_version: str = SOLVER_VERSION
+    """The solver the design was frozen for. A design read back from disk keeps its own, so its
+    hash can still be recomputed after the solver has moved on."""
 
     def __post_init__(self) -> None:
         total = sum(count for _, count in self.resolutions)
@@ -119,7 +122,7 @@ class EnsembleDesign:
     def payload(self) -> dict[str, Any]:
         return {
             "solver": SOLVER_NAME,
-            "solver_version": SOLVER_VERSION,
+            "solver_version": self.solver_version,
             "n_members": self.n_members,
             "seed": self.seed,
             "resolutions": [list(r) for r in self.resolutions],
@@ -196,6 +199,11 @@ class EnsembleDesign:
 
 def write_frozen(design: EnsembleDesign, reports_dir: Path, notes: str) -> Path:
     """Write `ENSEMBLE_FROZEN.md` and the machine-readable design beside it."""
+    if design.solver_version != SOLVER_VERSION:
+        raise ValueError(
+            f"cannot freeze a design for solver v{design.solver_version}: this tree holds "
+            f"v{SOLVER_VERSION}, so no member of it could be run"
+        )
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / DESIGN_FILENAME).write_text(
         json.dumps(design.payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -292,4 +300,5 @@ def design_from_payload(payload: dict[str, Any]) -> EnsembleDesign:
             for d in payload["dimensions"]
         ),
         critical_shear_pa=float(payload["critical_shear_pa"]),
+        solver_version=str(payload.get("solver_version")),
     )

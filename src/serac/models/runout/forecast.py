@@ -46,11 +46,11 @@ from serac.models.runout.conformal import (
     apply_correction,
 )
 from serac.models.runout.params import (
-    NOT_RAVAFLOW,
     RESOLUTION_LIMITATION,
     SINGLE_PHASE_LIMITATION,
     SOLVER_NAME,
-    SOLVER_VERSION,
+    not_ravaflow,
+    superseded_notice,
 )
 from serac.models.runout.release import (
     RELEASE_AT_REST_ASSUMPTION,
@@ -72,7 +72,6 @@ MODEL_SOURCE_REF = "serac-swe-voellmy-surrogate-v0"
 """The `Range.source_refs` entry naming the model run rather than a document."""
 
 FORECAST_ASSUMPTIONS: tuple[str, ...] = (
-    NOT_RAVAFLOW,
     SINGLE_PHASE_LIMITATION,
     RESOLUTION_LIMITATION,
     CONDITIONING_ASSUMPTION,
@@ -116,6 +115,15 @@ def _range(low: float, best: float, high: float, unit: str, *, notes: str | None
         source_refs=[MODEL_SOURCE_REF],
         notes=notes,
     )
+
+
+def _weights(state: dict[str, Any]) -> dict[str, Any]:
+    """A saved `state_dict` without the `_metadata` entry the committed checkpoint carries.
+
+    It was written before `training._clone_state` learned to drop that key, and torch refuses the
+    whole dictionary over it, so the frozen surrogate could not be loaded at all.
+    """
+    return {key: value for key, value in state.items() if key != "_metadata"}
 
 
 @dataclass(frozen=True)
@@ -185,6 +193,7 @@ class RunoutSurrogate:
         transect_ids: list[str],
         chainage_m: NDArray[np.float64],
         bed_min_m: NDArray[np.float64],
+        solver_version: str,
         design_hash: str = "",
         device: str = "cpu",
     ) -> None:
@@ -198,6 +207,9 @@ class RunoutSurrogate:
         self.chainage_m = chainage_m
         self.bed_min_m = bed_min_m
         self.design_hash = design_hash
+        self.solver_version = solver_version
+        """The solver this surrogate imitates: the one its ensemble was run with, which is not
+        necessarily the one in the tree."""
         self.device = torch.device(device)
         self._static_t = torch.as_tensor(static, device=self.device)
 
@@ -214,11 +226,11 @@ class RunoutSurrogate:
         blob = torch.load(checkpoint, map_location=device, weights_only=False)
         config = blob["fno_config"]
         fno = CorridorFNO(n_parameters=config["n_parameters"], n_static=config["n_static"])
-        fno.load_state_dict(blob["fno"])
+        fno.load_state_dict(_weights(blob["fno"]))
         regressor = TransectRegressor(
             n_parameters=config["n_parameters"], n_transects=len(blob["transect_ids"])
         )
-        regressor.load_state_dict(blob["regressor"])
+        regressor.load_state_dict(_weights(blob["regressor"]))
         surrogate = cls(
             fno,
             regressor,
@@ -229,6 +241,8 @@ class RunoutSurrogate:
             transect_ids=list(blob["transect_ids"]),
             chainage_m=chainage_m,
             bed_min_m=bed_min_m,
+            # No default: a checkpoint that does not say which solver it imitates is unusable.
+            solver_version=str(blob["solver_version"]),
             design_hash=design_hash,
             device=device,
         )
@@ -316,6 +330,7 @@ class RunoutSurrogate:
         runout = self._runout_range(prediction, reach_threshold)
         arrivals = self._transect_arrivals(prediction, reach_threshold)
         damming = self._damming(prediction)
+        superseded = superseded_notice(self.solver_version)
 
         return CascadeForecast(
             forecast_id=forecast_id,
@@ -336,10 +351,12 @@ class RunoutSurrogate:
             ),
             confidence_tier=ConfidenceTier.low,
             assumptions=[
+                not_ravaflow(self.solver_version),
+                *([superseded] if superseded else []),
                 *FORECAST_ASSUMPTIONS,
                 (
                     f"Surrogate {self.name} v{self.version} trained on the frozen ensemble of "
-                    f"{SOLVER_NAME} v{SOLVER_VERSION}"
+                    f"{SOLVER_NAME} v{self.solver_version}"
                     + (f" (design hash {self.design_hash})" if self.design_hash else "")
                     + "; see reports/runout/surrogate_metrics.json for the measured gates."
                 ),
