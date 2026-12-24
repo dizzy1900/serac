@@ -140,6 +140,24 @@ def test_synthetic_pair_layers(repo_root: Path, entries: list[ManifestEntry]) ->
     assert vel.attrs["units"] == "m/yr"
 
 
+def test_los_velocity_is_documented_with_the_sign_hyp3_delivers(
+    repo_root: Path, entries: list[ManifestEntry]
+) -> None:
+    """HyP3's `los_disp` is positive towards the satellite (hyp3-docs, InSAR product guide).
+
+    The values are passed through, so this is purely what a consumer is told; telling them the
+    opposite turns subsidence into uplift. The watch cube uses the same convention.
+    """
+    grid = grid_from_bbox("chamoli-rishiganga", 32644, WINDOW_BBOX)
+    builder = S1LosVelocityLayerBuilder(repo_root)
+    for layer in (builder.build(grid, entries, (T0, T1)), builder.build_empty(grid)):
+        assert layer.attrs["positive"] == "towards the satellite"
+        assert "positive towards the satellite" in layer.attrs["processing"]
+        assert "away from the satellite as delivered" not in layer.attrs["processing"]
+    coherence = S1CoherenceLayerBuilder(repo_root).build(grid, entries, (T0, T1))
+    assert "positive" not in coherence.attrs
+
+
 def test_s1_layers_empty_outside_window(repo_root: Path, entries: list[ManifestEntry]) -> None:
     grid = grid_from_bbox("chamoli-rishiganga", 32644, WINDOW_BBOX)
     window = (datetime(2021, 3, 1, tzinfo=UTC), datetime(2021, 4, 1, tzinfo=UTC))
