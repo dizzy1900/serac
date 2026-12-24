@@ -7,6 +7,10 @@
 - Wall clock: 302.2 s
 - Status: **computed**
 
+> **Exploratory, not validated.** Added by hand after the run. The sealed configuration computes
+> only two of the three published reproductions its gate requires. The two mass estimators below
+> disagree by a factor of 5.9 and the terrain solve failed. This mass must not feed M4 or M5.
+
 ## Station geometry
 
 10 stations / 30 channels, azimuthal gap 101 deg, distance 0.61-1.69 deg, median pre-event SNR 1.80.

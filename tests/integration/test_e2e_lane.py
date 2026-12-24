@@ -114,7 +114,7 @@ def test_the_reports_carry_the_refusal_and_the_stopping_point(
     payload = json.loads((tmp_path / "langtang-lhende-2026.json").read_text(encoding="utf-8"))
 
     assert "The chain stops at the `detection` stage" in markdown
-    assert "REFUSED: only 3 station(s) contributed" in markdown
+    assert "explains only 0.164 of the data variance" in markdown
     assert "**no cascade forecast and no CAP alert**" in markdown
     assert "INPUT PROVENANCE" in markdown
     assert payload["stopped_at"] == result.stopped_at

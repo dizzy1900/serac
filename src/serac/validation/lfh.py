@@ -20,7 +20,7 @@ The suite is built around the ways this component could look validated without b
 * **Tuning between the reproductions and the new events.** The seal's config hash must match
   the hash every run recorded.
 
-A refusal is not a failure here. Chamoli, Langtang and Blatten all refuse, for reasons the
+A refusal is not a failure here. Taan Fiord, Chamoli and Langtang all refuse, for reasons the
 suite checks are *stated*; what would fail the suite is a refusal that quietly carried a
 location or a mass anyway.
 """
@@ -519,7 +519,12 @@ def _check_peak_force_sanity(
     suite.check(
         "lfh.peak_force_magnitude_sanity",
         not problems,
-        "; ".join(problems) or f"{checked} published peak force(s) within a factor of two",
+        "; ".join(problems)
+        or (
+            f"{checked} published peak force(s) within a factor of two"
+            if checked
+            else "no computed run to compare; see lfh.peak_force_within_stated_uncertainty"
+        ),
         Severity.warning,
     )
 
@@ -537,15 +542,18 @@ def _check_runout_bearing(
     """
     problems: list[str] = []
     evidence: list[str] = []
+    uncomputed: list[str] = []
     for target in references.targets:
         published = target.published_runout_bearing_deg
         if published is None:
             continue
         payload = _load_run(repo, target.target_id, m2_dir)
         if payload is None:
+            uncomputed.append(target.target_id)
             continue
         history = payload["force_history"]
         if history["status"] != "computed" or history.get("force_azimuth_deg") is None:
+            uncomputed.append(target.target_id)
             continue
         azimuth = history["force_azimuth_deg"]
         low, mid, high = (
@@ -572,6 +580,13 @@ def _check_runout_bearing(
                 f"{target.target_id}: inverted bearing is {separation:.0f} deg from the "
                 "published one"
             )
+    if uncomputed and not evidence:
+        # Nothing compared is not agreement. Without this the check is green when the only
+        # event with a published bearing refuses.
+        problems.append(
+            f"the published bearing of {', '.join(uncomputed)} could not be compared: "
+            "no computed run"
+        )
     suite.check(
         "lfh.runout_bearing_matches_published",
         not problems,
@@ -892,8 +907,10 @@ def _check_new_events(
     )
 
 
-#: Which target the offline re-inversion runs on, and how far its peak force may drift.
-OFFLINE_TARGET = "taan-fiord-2015"
+#: Which target the offline re-inversion runs on. It was Taan Fiord until 2026-12-24, when Taan
+#: Fiord refused on the multiband inputs and so recorded no location to re-invert at. That
+#: refusal is reported by the reproduction criteria, not here.
+OFFLINE_TARGET = "bingham-canyon-2013-1"
 
 
 def _check_offline_reinversion(

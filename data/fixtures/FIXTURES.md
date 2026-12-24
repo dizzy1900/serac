@@ -147,7 +147,7 @@ why 1 sps LH? channels suffice, and that is what keeps the whole set under a meg
 | `lfh/multiband/<target>/*.mseed` | ~1.1 MB total | What the inversion reads since 2026-12-24 (ADR-0018): 1 sps, 10 stations per event. LH? as archived; BH?/HH? low-passed and decimated from 20-100 sps, with the source rate and sample checksum in the manifest and ledger | LH? `real`; decimated BH?/HH? **`derived`** |
 | `lfh/multiband/<target>/manifest.json` | small | As above, plus `rejected`: every station tried and not used, with the reason | — |
 | `lfh/band_equivalence/` | ~290 kB | Raw BH? and archived LH? from the same sensors (II.NIL, KC.MRZ1) over the Langtang window: the evidence that decimated BH? matches LH? | `real`, `fdsn_waveforms` |
-| `greens/lfh/prem_a_20s/*.json.gz` | 144 kB | The eight modelled Green's sets needed to re-invert Taan Fiord at its recorded best-fitting location, so `validate-lfh` can re-run the physics offline | **`derived`**, `iris_syngine`, `modelled: true` |
+| `greens/lfh/prem_a_20s/*.json.gz` | 271 kB | 15 modelled Green's sets for offline re-inversion at a recorded best-fitting location: ten for Bingham Canyon, which `validate-lfh` re-runs, and those for Taan Fiord, which it re-ran until that event refused (2026-12-24); three serve both | **`derived`**, `iris_syngine`, `modelled: true` |
 | `greens/convention/*.npz` | 106 kB | Syngine responses pinning the force convention, the azimuthal rotation and the geocentric-latitude correction | **`derived`**, `iris_syngine` |
 | `esec/esec_catalogue.xml.gz` | 52 kB | The full 319-entry EarthScope Exotic Seismic Events Catalog, which carries the published Bingham, Taan and Lamplugh masses | `real`, `esec_spud` |
 
@@ -157,8 +157,8 @@ Three notes worth keeping:
   in those records were filled with zeros by the fetcher of the day; the G.WUS files for
   Langtang hold 260-286 s of such zeros.
 - The **full** Green's requirement for a run is 0.8-2.5 MB per event (grid nodes x stations x
-  bootstrap depths), which is far too much to commit. Only the single-location subset for one
-  event is committed; the rest lives under the gitignored, DVC-tracked `data/interim/greens/`
+  bootstrap depths), which is far too much to commit. Only single-location subsets for two
+  events are committed; the rest lives under the gitignored, DVC-tracked `data/interim/greens/`
   and is rebuilt in about 40 s by `serac lfh greens build`.
 - The ESEC endpoint is intermittent. It served 1.05 MB and began returning 404 on its own
   trailing-slash redirect within the hour, which is exactly why the bytes are committed here
