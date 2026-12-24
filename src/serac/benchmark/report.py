@@ -6,6 +6,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
+NAMES = ("B1", "B2", "B3", "B4", "B5")
 UNITS = {"reach_km": "km", "arrival_s": "s", "area_km2": "km2"}
 
 
@@ -38,7 +39,7 @@ def render_baselines(table: Mapping[str, Any]) -> str:
             unit = UNITS[rows["quantity"]]
             low, high = rows["observed"]
             star = " (primary)" if endpoint == entry["primary_endpoint"] else ""
-            for name in ("B1", "B2", "B3", "B4", "B5"):
+            for name in NAMES:
                 if name not in rows:
                     continue
                 row = rows[name]
@@ -52,6 +53,31 @@ def render_baselines(table: Mapping[str, Any]) -> str:
                     f"{name} | {_number(row['median'])}{note} | {interval} | "
                     f"{row['score_ln']:.2f} | {miss} |"
                 )
+    contested = [
+        (site, endpoint, label, one)
+        for site, entry in table.items()
+        for endpoint, rows in entry["endpoints"].items()
+        for label, one in rows.get("by_reading", {}).items()
+    ]
+    if contested:
+        lines += [
+            "",
+            "## Contested observations, one reading at a time",
+            "",
+            "The table above uses the span of all readings. A rule that comes out differently "
+            "under two of these is reported as inconclusive (`AMENDMENTS.md`, A2).",
+            "",
+            "| Site | Endpoint | Reading | Observed | Scores |",
+            "|---|---|---|---|---|",
+        ]
+    for site, endpoint, label, one in contested:
+        unit = UNITS[table[site]["endpoints"][endpoint]["quantity"]]
+        low, high = one["observed"]
+        scores = ", ".join(f"{n} {one[n]['score_ln']:.2f}" for n in NAMES if n in one)
+        lines.append(
+            f"| {site} | {endpoint} | {label} | {_number(low)} to {_number(high)} {unit} | "
+            f"{scores} |"
+        )
     lines += [
         "",
         "## What a perfect model could score",
@@ -67,7 +93,7 @@ def render_baselines(table: Mapping[str, Any]) -> str:
     for site, entry in table.items():
         rows = entry["endpoints"][entry["primary_endpoint"]]
         name, score = min(
-            ((n, row["score_ln"]) for n, row in rows.items() if isinstance(row, dict)),
+            ((n, rows[n]["score_ln"]) for n in NAMES if n in rows),
             key=lambda pair: pair[1],
         )
         least = entry["best_possible_score_ln"]

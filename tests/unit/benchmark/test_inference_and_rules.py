@@ -252,6 +252,38 @@ def test_r4_to_r7(protocol: dict[str, Any]) -> None:
     assert rules.r7_footprint(None, 2.0, 0.2, 0.5, protocol).verdict == "failed"
 
 
+def test_a_rule_that_turns_on_a_contested_reading_is_inconclusive(protocol: dict[str, Any]) -> None:
+    late = Forecast.of(np.array([700.0]), None, 0.2)
+
+    def r5(low: float, high: float) -> rules.Outcome:
+        return rules.r5_no_late_surprises([rules.ArrivalCheck("T", late, low, high)], protocol)
+
+    wide, early, image = r5(279, 765), r5(279, 410), r5(602, 765)
+    assert rules.settle({"": wide}) is wide
+    # the span alone would pass, because its far end excuses the forecast
+    assert wide.verdict == "passed" and early.verdict == "failed"
+    mixed = rules.settle({"": wide, "seismic": early, "image": image})
+    assert mixed.verdict == "inconclusive" and "depends on which reading" in mixed.says
+    assert mixed.detail["by_reading"] == {"seismic": "failed", "image": "passed"}
+    assert rules.settle({"": early, "a": early, "b": early}).verdict == "failed"
+    assert rules.settle({"": wide, "a": image, "b": image}).verdict == "passed"
+
+
+def test_a_contested_observation_spans_its_readings_and_no_more() -> None:
+    document = observation(8, 20).model_dump(mode="json")
+    one = {"basis": "published", "sources": [SOURCE], "notes": "synthetic"}
+    first = {"label": "first", "low": 8, "high": 9, **one}
+    second = {"label": "second", "low": 15, "high": 20, **one}
+    both = Observation.model_validate({**document, "readings": [first, second]})
+    alone = both.alone()
+    assert {k: (o.low, o.high) for k, o in alone.items()} == {"first": (8, 9), "second": (15, 20)}
+    assert not any(o.readings for o in alone.values()) and observation(8, 20).alone() == {}
+    with pytest.raises(ValueError, match="spans its readings"):
+        Observation.model_validate({**document, "high": 25, "readings": [first, second]})
+    with pytest.raises(ValueError, match="two or more"):
+        Observation.model_validate({**document, "high": 9, "readings": [first]})
+
+
 def test_r8(protocol: dict[str, Any]) -> None:
     forecast = Forecast.of(np.array([345.0]), None, 0.2)
     checks = [rules.ArrivalCheck("LAN:a", forecast, 280.0, 410.0)] * 4

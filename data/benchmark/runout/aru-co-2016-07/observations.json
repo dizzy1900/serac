@@ -3,13 +3,14 @@
   "endpoints": [
     {
       "area_of": "deposit",
-      "high": 9.4,
+      "high": 9.0,
       "id": "deposit_area_on_land",
       "in_likelihood": false,
-      "low": 8.0,
+      "low": 7.3,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Amended (A7). Neither paper says its figure is for land only. Measured by this project on a Sentinel-2 image of 21 July 2016: 9.2 to 9.4 km2 of ice debris in all, 0.73 km2 of it below the lake level, so 8.5 to 8.6 km2 on land.",
       "quantity": "area_km2",
+      "readings": [],
       "region_id": null,
       "role": "primary",
       "shape": "interval",
@@ -27,11 +28,32 @@
           "quote": "now covers 9.4 km2",
           "sha256": "bac3f49e23887192d79237d37f6fdf87e2bd3ec78b91e73b46e412b165f09341",
           "url": "https://byrd.osu.edu/sites/default/files/2020-12/Tian_et_al_J_Glaciology_2016.pdf"
+        },
+        {
+          "doi": null,
+          "key": "s2-aru-20160721-B03",
+          "quote": null,
+          "sha256": "f28f7cb68f8acac96b51a065937b40bf27c2aa2c0973e3f1efd1ae83ffe19340",
+          "url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B03_10m.tif"
+        },
+        {
+          "doi": null,
+          "key": "s2-aru-20160721-B08",
+          "quote": null,
+          "sha256": "34bcbf782e9d7fbc2fc2ced38244cf20594945e7b6e16dc59f424098562f2eb6",
+          "url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B08_10m.tif"
+        },
+        {
+          "doi": null,
+          "key": "s2-aru-20160721-B11",
+          "quote": null,
+          "sha256": "8ea8a92b7a932dd7d578a7852318938a8d7c24ef67486ced65437f3b60b65553",
+          "url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R20m/T44SPC_20160721T051652_B11_20m.tif"
         }
       ],
       "transect_id": null,
-      "uncertainty_basis": "published",
-      "uncertainty_note": "the spread between two papers",
+      "uncertainty_basis": "measured",
+      "uncertainty_note": "8 to 9 km2 less the 0.73 km2 that lay on the lake, up to 9 km2 in case the authors had already left that out",
       "value_basis": "published"
     },
     {
@@ -41,8 +63,9 @@
       "in_likelihood": true,
       "low": 120.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "The 2 to 3 min is stated for both Aru avalanches together. The 4 to 5 min is to reaching the lake.",
       "quantity": "duration_s",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -76,6 +99,7 @@
       "lower_bound_only": true,
       "notes": "The paper gives 8.2 km in all.",
       "quantity": "reach_km",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "at_least",

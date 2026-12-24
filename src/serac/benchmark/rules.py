@@ -210,6 +210,24 @@ def r8_target(
     )
 
 
+def settle(cases: Mapping[str, Outcome]) -> Outcome:
+    """One verdict from the same rule checked under every reading of a contested observation.
+
+    `cases[""]` is the outcome with every interval as recorded. A rule passes only if it passes
+    in every case and fails only if it fails in every case. Otherwise the answer depends on which
+    source is right, and that is what is reported.
+    """
+    recorded = cases[""]
+    verdicts = {name: o.verdict for name, o in cases.items()}
+    if len(cases) == 1:
+        return recorded
+    detail = {**recorded.detail, "by_reading": {n: v.value for n, v in verdicts.items() if n}}
+    if len(set(verdicts.values())) == 1:
+        return Outcome(recorded.rule, recorded.verdict, recorded.says, detail)
+    says = "depends on which reading of a contested observation is right; as recorded: "
+    return Outcome(recorded.rule, Verdict.inconclusive, says + recorded.says, detail)
+
+
 def _all_sites(given: Mapping[str, Any], protocol: Mapping[str, Any]) -> None:
     if set(given) != set(protocol["sites"]):
         raise ValueError(f"every site must be present, run or not; got {sorted(given)}")

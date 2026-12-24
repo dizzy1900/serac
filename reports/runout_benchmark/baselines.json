@@ -4,20 +4,20 @@
   "sites": {
     "ARU": {
       "b2_fit": {
-        "intercept": 4.226766,
-        "median_tangent": 0.140525,
+        "intercept": 4.257276,
+        "median_tangent": 0.139502,
         "observed_tangent": 0.097561,
-        "residual_sd_ln": 0.396108,
-        "slope": -0.343173
+        "residual_sd_ln": 0.390839,
+        "slope": -0.34527
       },
       "b5_other_site_speeds_m_s": [
-        43.0,
-        46.2,
-        46.6,
-        30.0,
-        49.1
+        54.9,
+        42.9,
+        38.7,
+        32.0,
+        49.8
       ],
-      "best_possible_score_ln": 0.051028,
+      "best_possible_score_ln": 0.053932,
       "endpoints": {
         "deposit_area_on_land": {
           "B3": {
@@ -26,11 +26,11 @@
             "median": 3.4155,
             "miss": true,
             "probability_of_observed_interval": 0.0,
-            "score_ln": 0.933919
+            "score_ln": 0.867876
           },
           "observed": [
-            8.0,
-            9.4
+            7.3,
+            9.0
           ],
           "quantity": "area_km2"
         }
@@ -40,40 +40,40 @@
     },
     "BLA": {
       "b2_fit": {
-        "intercept": 4.489282,
-        "median_tangent": 0.255691,
+        "intercept": 4.499108,
+        "median_tangent": 0.25474,
         "observed_tangent": 0.329381,
-        "residual_sd_ln": 0.414185,
-        "slope": -0.364779
+        "residual_sd_ln": 0.407063,
+        "slope": -0.365623
       },
       "b5_other_site_speeds_m_s": [
         35.0,
-        46.2,
-        46.6,
-        30.0,
-        49.1
+        42.9,
+        38.7,
+        32.0,
+        49.8
       ],
       "best_possible_score_ln": 0.023384,
       "endpoints": {
         "arrival_valley_floor": {
           "B4": {
             "high90": null,
-            "low90": 37.24194,
-            "median": 44.831272,
+            "low90": 37.289144,
+            "median": 44.797134,
             "miss": false,
-            "probability_of_observed_interval": 0.056807,
-            "score_ln": 0.292966
+            "probability_of_observed_interval": 0.603256,
+            "score_ln": 0.204243
           },
           "B5": {
-            "high90": 118.5781,
-            "low90": 43.741482,
-            "median": 72.021944,
+            "high90": 112.41118,
+            "low90": 49.587941,
+            "median": 74.68637,
             "miss": false,
-            "probability_of_observed_interval": 0.41791,
-            "score_ln": 0.075627
+            "probability_of_observed_interval": 0.612935,
+            "score_ln": 0.175083
           },
           "observed": [
-            60.0,
+            41.0,
             80.0
           ],
           "quantity": "arrival_s"
@@ -112,13 +112,13 @@
             "score_ln": 0.146011
           },
           "B2": {
-            "beyond_path_share": 0.064224,
+            "beyond_path_share": 0.062415,
             "high90": 25.02796,
-            "low90": 0.293422,
-            "median": 6.325751,
+            "low90": 0.320203,
+            "median": 6.359741,
             "miss": false,
             "probability_of_observed_interval": 0.004071,
-            "score_ln": 0.22057
+            "score_ln": 0.219609
           },
           "observed": [
             4.732,
@@ -132,62 +132,62 @@
     },
     "BON": {
       "b2_fit": {
-        "intercept": 3.063868,
-        "median_tangent": 0.309659,
+        "intercept": 3.132739,
+        "median_tangent": 0.314231,
         "observed_tangent": 0.5,
-        "residual_sd_ln": 0.396251,
-        "slope": -0.282754
+        "residual_sd_ln": 0.392249,
+        "slope": -0.286886
       },
       "b5_other_site_speeds_m_s": [
         35.0,
-        43.0,
-        46.6,
-        30.0,
-        49.1
+        54.9,
+        38.7,
+        32.0,
+        49.8
       ],
       "best_possible_score_ln": 0.024585,
       "endpoints": {
         "arrival_pra": {
           "B4": {
             "high90": null,
-            "low90": 57.772782,
-            "median": 85.637108,
+            "low90": 57.903611,
+            "median": 86.651266,
             "miss": false,
             "probability_of_observed_interval": 0.000814,
-            "score_ln": 0.668082
+            "score_ln": 0.69854
           },
           "B5": {
-            "high90": 244.225548,
-            "low90": 91.622014,
-            "median": 149.576562,
+            "high90": 250.485277,
+            "low90": 84.569301,
+            "median": 145.508308,
             "miss": false,
-            "probability_of_observed_interval": 0.089552,
-            "score_ln": 0.384569
+            "probability_of_observed_interval": 0.041791,
+            "score_ln": 0.48129
           },
           "observed": [
-            210.0,
-            300.0
+            240.0,
+            318.0
           ],
           "quantity": "arrival_s"
         },
         "reach_rock_avalanche": {
           "B1": {
             "beyond_path_share": 0.0,
-            "high90": 7.748551,
-            "low90": 7.748551,
-            "median": 7.748551,
+            "high90": 7.732473,
+            "low90": 7.732473,
+            "median": 7.732473,
             "miss": true,
             "probability_of_observed_interval": 0.0,
-            "score_ln": 0.853736
+            "score_ln": 0.851659
           },
           "B2": {
-            "beyond_path_share": 0.159204,
+            "beyond_path_share": 0.156038,
             "high90": 19.58504,
             "low90": 0.0,
-            "median": 7.847529,
+            "median": 7.733357,
             "miss": false,
-            "probability_of_observed_interval": 0.014021,
-            "score_ln": 0.491755
+            "probability_of_observed_interval": 0.014473,
+            "score_ln": 0.481291
           },
           "observed": [
             3.2,
@@ -201,87 +201,225 @@
     },
     "CHA": {
       "b2_fit": {
-        "intercept": 4.929079,
-        "median_tangent": 0.185759,
+        "intercept": 4.938576,
+        "median_tangent": 0.184847,
         "observed_tangent": 0.155332,
-        "residual_sd_ln": 0.422644,
-        "slope": -0.386517
+        "residual_sd_ln": 0.416863,
+        "slope": -0.387359
       },
       "b5_other_site_speeds_m_s": [
         35.0,
-        43.0,
-        46.2,
-        30.0,
-        49.1
+        54.9,
+        42.9,
+        32.0,
+        49.8
       ],
-      "best_possible_score_ln": 0.074547,
+      "best_possible_score_ln": 0.17426,
       "endpoints": {
         "arrival_T2": {
           "B4": {
             "high90": null,
-            "low90": 70.292701,
-            "median": 84.81829,
+            "low90": 70.342556,
+            "median": 84.673013,
             "miss": false,
-            "probability_of_observed_interval": 0.090909,
-            "score_ln": 0.438496
+            "probability_of_observed_interval": 0.090276,
+            "score_ln": 0.858579
           },
           "B5": {
-            "high90": 394.005554,
-            "low90": 148.217928,
-            "median": 241.578425,
+            "high90": 394.099738,
+            "low90": 133.958036,
+            "median": 229.667698,
             "miss": false,
-            "probability_of_observed_interval": 0.414925,
-            "score_ln": 0.302672
+            "probability_of_observed_interval": 0.975124,
+            "score_ln": 0.357504
+          },
+          "by_reading": {
+            "satellite_image": {
+              "B4": {
+                "high90": null,
+                "low90": 70.342556,
+                "median": 84.673013,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 1.108049
+              },
+              "B5": {
+                "high90": 394.099738,
+                "low90": 133.958036,
+                "median": 229.667698,
+                "miss": true,
+                "probability_of_observed_interval": 0.036816,
+                "score_ln": 0.574562
+              },
+              "observed": [
+                399.0,
+                574.0
+              ]
+            },
+            "seismic": {
+              "B4": {
+                "high90": null,
+                "low90": 70.342556,
+                "median": 84.673013,
+                "miss": false,
+                "probability_of_observed_interval": 0.090276,
+                "score_ln": 0.440625
+              },
+              "B5": {
+                "high90": 394.099738,
+                "low90": 133.958036,
+                "median": 229.667698,
+                "miss": false,
+                "probability_of_observed_interval": 0.486567,
+                "score_ln": 0.262993
+              },
+              "observed": [
+                99.0,
+                230.0
+              ]
+            }
           },
           "observed": [
             99.0,
-            230.0
+            574.0
           ],
           "quantity": "arrival_s"
         },
         "arrival_T3": {
           "B4": {
             "high90": null,
-            "low90": 95.619433,
-            "median": 125.897344,
+            "low90": 95.704873,
+            "median": 125.520129,
             "miss": false,
             "probability_of_observed_interval": 0.0,
-            "score_ln": 0.629431
+            "score_ln": 0.79894
           },
           "B5": {
-            "high90": 619.218987,
-            "low90": 233.249802,
-            "median": 379.695719,
+            "high90": 618.99547,
+            "low90": 210.809083,
+            "median": 361.094359,
             "miss": false,
-            "probability_of_observed_interval": 0.496517,
-            "score_ln": 0.097456
+            "probability_of_observed_interval": 0.795025,
+            "score_ln": 0.267604
+          },
+          "by_reading": {
+            "satellite_image": {
+              "B4": {
+                "high90": null,
+                "low90": 95.704873,
+                "median": 125.520129,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.897068
+              },
+              "B5": {
+                "high90": 618.99547,
+                "low90": 210.809083,
+                "median": 361.094359,
+                "miss": false,
+                "probability_of_observed_interval": 0.035821,
+                "score_ln": 0.470359
+              },
+              "observed": [
+                602.0,
+                765.0
+              ]
+            },
+            "seismic": {
+              "B4": {
+                "high90": null,
+                "low90": 95.704873,
+                "median": 125.520129,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.631076
+              },
+              "B5": {
+                "high90": 618.99547,
+                "low90": 210.809083,
+                "median": 361.094359,
+                "miss": false,
+                "probability_of_observed_interval": 0.491542,
+                "score_ln": 0.090782
+              },
+              "observed": [
+                279.0,
+                410.0
+              ]
+            }
           },
           "observed": [
             279.0,
-            410.0
+            765.0
           ],
           "quantity": "arrival_s"
         },
         "arrival_T4": {
           "B4": {
             "high90": null,
-            "low90": 135.183628,
+            "low90": 135.366745,
             "median": null,
             "miss": false,
             "probability_of_observed_interval": 0.0,
-            "score_ln": 0.847061
+            "score_ln": 0.840075
           },
           "B5": {
-            "high90": 962.685384,
-            "low90": 367.785751,
-            "median": 595.272782,
+            "high90": 968.294655,
+            "low90": 330.896022,
+            "median": 566.343763,
             "miss": false,
-            "probability_of_observed_interval": 0.039801,
-            "score_ln": 0.321932
+            "probability_of_observed_interval": 0.071642,
+            "score_ln": 0.621694
+          },
+          "by_reading": {
+            "satellite_image": {
+              "B4": {
+                "high90": null,
+                "low90": 135.366745,
+                "median": null,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.842075
+              },
+              "B5": {
+                "high90": 968.294655,
+                "low90": 330.896022,
+                "median": 566.343763,
+                "miss": false,
+                "probability_of_observed_interval": 0.046766,
+                "score_ln": 0.655371
+              },
+              "observed": [
+                961.0,
+                1663.0
+              ]
+            },
+            "seismic": {
+              "B4": {
+                "high90": null,
+                "low90": 135.366745,
+                "median": null,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.845374
+              },
+              "B5": {
+                "high90": 968.294655,
+                "low90": 330.896022,
+                "median": 566.343763,
+                "miss": false,
+                "probability_of_observed_interval": 0.034826,
+                "score_ln": 0.356268
+              },
+              "observed": [
+                879.0,
+                1010.0
+              ]
+            }
           },
           "observed": [
             879.0,
-            1010.0
+            1663.0
           ],
           "quantity": "arrival_s"
         },
@@ -298,20 +436,20 @@
     },
     "FLA": {
       "b2_fit": {
-        "intercept": 5.227346,
-        "median_tangent": 0.226505,
+        "intercept": 5.227554,
+        "median_tangent": 0.225433,
         "observed_tangent": 0.133333,
-        "residual_sd_ln": 0.331318,
-        "slope": -0.400688
+        "residual_sd_ln": 0.325274,
+        "slope": -0.400984
       },
       "b5_other_site_speeds_m_s": [
         35.0,
-        43.0,
-        46.2,
-        46.6,
-        49.1
+        54.9,
+        42.9,
+        38.7,
+        49.8
       ],
-      "best_possible_score_ln": 0.07271,
+      "best_possible_score_ln": 0.108249,
       "endpoints": {
         "fan_area_2015": {
           "B3": {
@@ -320,10 +458,10 @@
             "median": 0.0,
             "miss": true,
             "probability_of_observed_interval": 0.0,
-            "score_ln": 1.623105
+            "score_ln": 1.644661
           },
           "observed": [
-            6.4,
+            5.0,
             9.6
           ],
           "quantity": "area_km2"
@@ -334,20 +472,20 @@
     },
     "KOL": {
       "b2_fit": {
-        "intercept": 7.781626,
-        "median_tangent": 0.064791,
-        "observed_tangent": 0.16,
-        "residual_sd_ln": 0.220889,
-        "slope": -0.565787
+        "intercept": 7.702336,
+        "median_tangent": 0.065194,
+        "observed_tangent": 0.157895,
+        "residual_sd_ln": 0.220903,
+        "slope": -0.561188
       },
       "b5_other_site_speeds_m_s": [
         35.0,
-        43.0,
-        46.2,
-        46.6,
-        30.0
+        54.9,
+        42.9,
+        38.7,
+        32.0
       ],
-      "best_possible_score_ln": 0.025481,
+      "best_possible_score_ln": 0.027008,
       "endpoints": {
         "reach": {
           "B1": {
@@ -357,20 +495,20 @@
             "median": 10.957144,
             "miss": true,
             "probability_of_observed_interval": 0.0,
-            "score_ln": 0.536935
+            "score_ln": 0.549985
           },
           "B2": {
-            "beyond_path_share": 0.864767,
+            "beyond_path_share": 0.862053,
             "high90": 36.27666,
-            "low90": 24.642846,
+            "low90": 24.526946,
             "median": 36.27666,
             "miss": true,
-            "probability_of_observed_interval": 0.005427,
-            "score_ln": 0.577819
+            "probability_of_observed_interval": 0.007237,
+            "score_ln": 0.564336
           },
           "observed": [
             18.0,
-            19.5
+            20.0
           ],
           "quantity": "reach_km"
         }

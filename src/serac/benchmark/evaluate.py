@@ -60,6 +60,7 @@ from serac.benchmark.rules import (
     r5_no_late_surprises,
     r6_arrival_accuracy,
     r7_footprint,
+    settle,
 )
 from serac.benchmark.runner import FreezeError, Runner
 from serac.benchmark.scoring import (
@@ -87,6 +88,8 @@ BOOL = NDArray[np.bool_]
 
 TRIMLINE_SPACING_M = 100.0
 FOOTPRINT_CELLS = 2.0
+BASELINES = ("B1", "B2", "B3", "B4", "B5")
+"""B6 is M4 itself with flat friction, so it is not a competitor in R3."""
 ARRIVAL_RULE_ENDPOINTS = {"CHA": "arrival_T3", "BON": "arrival_pra"}
 
 
@@ -168,20 +171,19 @@ def score_baselines(
     for obs in observed.endpoints:
         if obs.role is Role.descriptive or obs.shape is Shape.at_least:
             continue
-        rows: dict[str, Any] = {}
+        forecasts: dict[str, list[Forecast]] = {}
+        off_path: dict[str, float] = {}
         if obs.quantity is Quantity.reach_km:
             reach, beyond = bl.b1_reach_km(path, volume)
-            rows["B1"] = score_scalar(obs, [Forecast.of(np.array([reach]))])
-            rows["B1"]["beyond_path_share"] = float(beyond)
             b2 = bl.b2_reach_km(path, inputs.release, fit)
-            rows["B2"] = score_scalar(obs, [b2.forecast])
-            rows["B2"]["beyond_path_share"] = b2.beyond_path_share
+            forecasts = {"B1": [Forecast.of(np.array([reach]))], "B2": [b2.forecast]}
+            off_path = {"B1": float(beyond), "B2": b2.beyond_path_share}
         elif obs.quantity is Quantity.arrival_s and obs.transect_id is not None:
             at = _transect_readings(inputs, obs.transect_id)
-            rows["B4"] = score_scalar(
-                obs, [bl.b4_arrival_s(path, inputs.release, fit, s) for s in at]
-            )
-            rows["B5"] = score_scalar(obs, [bl.b5_arrival_s(speeds, s) for s in at])
+            forecasts = {
+                "B4": [bl.b4_arrival_s(path, inputs.release, fit, s) for s in at],
+                "B5": [bl.b5_arrival_s(speeds, s) for s in at],
+            }
         elif obs.quantity is Quantity.area_km2:
             land = np.isfinite(dem)
             if inputs.sink is not None:
@@ -191,9 +193,21 @@ def score_baselines(
                 if ceiling is not None:
                     land &= dem <= ceiling
             area = float((flooded & land).sum()) * window.cell**2 / 1e6
-            rows["B3"] = score_scalar(obs, [Forecast.of(np.array([area]))])
-        if rows:
-            out[obs.id] = {"observed": [obs.low, obs.high], "quantity": obs.quantity.value, **rows}
+            forecasts = {"B3": [Forecast.of(np.array([area]))]}
+        if not forecasts:
+            continue
+        rows: dict[str, Any] = {name: score_scalar(obs, f) for name, f in forecasts.items()}
+        for name, share in off_path.items():
+            rows[name]["beyond_path_share"] = share
+        out[obs.id] = {"observed": [obs.low, obs.high], "quantity": obs.quantity.value, **rows}
+        if obs.readings:
+            out[obs.id]["by_reading"] = {
+                label: {
+                    "observed": [one.low, one.high],
+                    **{name: score_scalar(one, f) for name, f in forecasts.items()},
+                }
+                for label, one in obs.alone().items()
+            }
     if mapped:
         chance = flooded.astype(np.float64)
         out["footprint"] = {"B3": _footprint_score(root, event, chance, dem.shape, window)}
@@ -228,6 +242,11 @@ def best_possible_score(observation: Observation, sigma_ln: float, transect: Any
         )
         for f in np.exp(np.linspace(-0.3, 0.3, 25))
     )
+
+
+def baseline_scores(rows: Mapping[str, Any]) -> dict[str, float]:
+    """The scores of the baselines in one endpoint's entry of the table."""
+    return {name: float(rows[name]["score_ln"]) for name in BASELINES if name in rows}
 
 
 def _transect_readings(inputs: EventInputs, transect_id: str) -> F64:
@@ -398,6 +417,87 @@ class _SiteRun:
     predicted: dict[str, F64]
 
 
+@dataclass(frozen=True)
+class _Judged:
+    """What rules R2 to R6 are told about one site, under one reading of its observations."""
+
+    model: float | None
+    flat: float | None
+    miss: bool | None
+    baselines: dict[str, float]
+    check: ArrivalCheck | None
+
+
+def _judge(
+    event: Event,
+    table: Mapping[str, Any],
+    forecast: Mapping[str, Any] | None,
+    *,
+    resolved: bool,
+    contested: str = "",
+    label: str = "",
+) -> _Judged:
+    """One site as the rules see it, with `contested` taken at its reading `label`, if given."""
+
+    def of(rows: Mapping[str, Any], endpoint: str) -> Mapping[str, Any]:
+        found: Mapping[str, Any] = rows[endpoint]
+        return found["by_reading"][label] if endpoint == contested else found
+
+    key, primary = event.inputs.site, event.observed.primary.id
+    check = None
+    if key in ARRIVAL_RULE_ENDPOINTS:
+        obs = event.observed.endpoint(ARRIVAL_RULE_ENDPOINTS[key])
+        pooled = None if forecast is None else forecast["_pooled"].get(obs.id)
+        seen = obs.alone()[label] if obs.id == contested else obs
+        check = ArrivalCheck(f"{key}:{obs.transect_id}", pooled, *seen.plausible())
+    scored = resolved and forecast is not None
+    return _Judged(
+        of(forecast["endpoints"], primary)["score_ln"] if scored and forecast else None,
+        of(forecast["flat"], primary)["score_ln"] if scored and forecast else None,
+        of(forecast["endpoints"], primary)["miss"] if scored and forecast else None,
+        baseline_scores(of(table, primary)),
+        check,
+    )
+
+
+def _readings_of_site(
+    event: Event, table: Mapping[str, Any], forecast: Mapping[str, Any] | None, *, resolved: bool
+) -> dict[str, _Judged]:
+    """The site as recorded, under "", and once for each reading of an endpoint the rules use."""
+    out = {"": _judge(event, table, forecast, resolved=resolved)}
+    used = {event.observed.primary.id, ARRIVAL_RULE_ENDPOINTS.get(event.inputs.site, "")} - {""}
+    for endpoint in sorted(used):
+        for label in event.observed.endpoint(endpoint).alone():
+            out[f"{event.inputs.site}:{endpoint}:{label}"] = _judge(
+                event, table, forecast, resolved=resolved, contested=endpoint, label=label
+            )
+    return out
+
+
+def _settled(
+    judged: Mapping[str, Mapping[str, _Judged]], protocol: Mapping[str, Any]
+) -> list[Outcome]:
+    """R2 to R6 as recorded and with each contested endpoint at each reading, one at a time."""
+    recorded = {site: cases[""] for site, cases in judged.items()}
+    cases = {"": recorded}
+    for site, readings in judged.items():
+        cases |= {name: {**recorded, site: one} for name, one in readings.items() if name}
+
+    def rules(sites: Mapping[str, _Judged]) -> list[Outcome]:
+        model = {site: j.model for site, j in sites.items()}
+        checks = [c for site in ARRIVAL_RULE_ENDPOINTS if (c := sites[site].check) is not None]
+        return [
+            r2_calibration({site: j.miss for site, j in sites.items()}, protocol),
+            r3_skill(model, {site: j.baselines for site, j in sites.items()}, protocol),
+            r4_learning(model, {site: j.flat for site, j in sites.items()}, protocol),
+            r5_no_late_surprises(checks, protocol),
+            r6_arrival_accuracy(checks, protocol),
+        ]
+
+    by_case = {name: rules(sites) for name, sites in cases.items()}
+    return [settle({name: o[k] for name, o in by_case.items()}) for k in range(len(by_case[""]))]
+
+
 class Evaluation:
     """Everything after the forecast members exist, for one wet depth and one volume tier."""
 
@@ -528,13 +628,9 @@ class Evaluation:
         }
         sites: dict[str, Any] = {}
         outcomes: list[Outcome] = []
-        model: dict[str, float | None] = dict.fromkeys(self.events)
-        flat: dict[str, float | None] = dict.fromkeys(self.events)
-        misses: dict[str, bool | None] = dict.fromkeys(self.events)
-        base: dict[str, dict[str, float]] = {}
+        judged: dict[str, dict[str, _Judged]] = {}
         foot: dict[str, float | None] = {}
         foot_b3: dict[str, float] = {}
-        checks: dict[str, ArrivalCheck] = {}
         for key, event in sorted(self.events.items()):
             primary = event.observed.primary
             table = score_baselines(
@@ -543,11 +639,6 @@ class Evaluation:
                 training_fit(self.events, key),
                 training_speeds(self.events, key),
             )
-            base[key] = {
-                name: row["score_ln"]
-                for name, row in table[primary.id].items()
-                if isinstance(row, dict)
-            }
             for name, column in (("score_km2", "BLA"), ("score_pairs", "CHA")):
                 if key == column and "footprint" in table and name in table["footprint"]["B3"]:
                     foot_b3[key] = table["footprint"]["B3"][name]
@@ -555,6 +646,7 @@ class Evaluation:
             sites[key] = entry
             if key not in self.runs:
                 entry["not_run"] = self.blocked[key]
+                judged[key] = _readings_of_site(event, table, None, resolved=False)
                 continue
             run = self.runs[key]
             posterior = population_posterior(
@@ -572,41 +664,21 @@ class Evaluation:
             r1 = r1_validity(key, validity, self.protocol)
             outcomes.append(r1)
             unresolved = r1.verdict is Verdict.failed and "unresolved" in r1.says
-            scored = forecast["endpoints"][primary.id]
-            if not unresolved:
-                model[key] = scored["score_ln"]
-                misses[key] = scored["miss"]
-                flat[key] = forecast["flat"][primary.id]["score_ln"]
-            if key in ARRIVAL_RULE_ENDPOINTS:
-                obs = event.observed.endpoint(ARRIVAL_RULE_ENDPOINTS[key])
-                checks[key] = ArrivalCheck(
-                    f"{key}:{obs.transect_id}",
-                    forecast["_pooled"].get(obs.id),
-                    *obs.plausible(),
-                )
+            judged[key] = _readings_of_site(event, table, forecast, resolved=not unresolved)
             foot[key] = (forecast.get("footprint") or {}).get(
                 "score_km2" if key == "BLA" else "score_pairs"
             )
             entry.pop("_pooled")
-        for key, endpoint in ARRIVAL_RULE_ENDPOINTS.items():
-            if key not in checks:
-                obs = self.events[key].observed.endpoint(endpoint)
-                checks[key] = ArrivalCheck(f"{key}:{obs.transect_id}", None, *obs.plausible())
-        ordered = [checks[key] for key in ARRIVAL_RULE_ENDPOINTS]
-        outcomes += [
-            r2_calibration(misses, self.protocol),
-            r3_skill(model, base, self.protocol),
-            r4_learning(model, flat, self.protocol),
-            r5_no_late_surprises(ordered, self.protocol),
-            r6_arrival_accuracy(ordered, self.protocol),
+        outcomes += _settled(judged, self.protocol)
+        outcomes.append(
             r7_footprint(
                 foot.get("BLA"),
                 foot_b3.get("BLA", math.nan),
                 foot.get("CHA"),
                 foot_b3.get("CHA", math.nan),
                 self.protocol,
-            ),
-        ]
+            )
+        )
         return {
             "solver_version": self.runner.solver_version,
             "tier": self.tier.value,
@@ -646,6 +718,10 @@ class Evaluation:
             for name, w in (("endpoints", weights), ("flat", flat)):
                 readings = [Forecast.of(x[:, k], w, run.sigma[obs.id]) for k in range(x.shape[1])]
                 out[name][obs.id] = score_scalar(obs, readings)
+                if obs.readings:
+                    out[name][obs.id]["by_reading"] = {
+                        label: score_scalar(one, readings) for label, one in obs.alone().items()
+                    }
             out["_pooled"][obs.id] = Forecast.of(
                 x.ravel(), np.repeat(weights / x.shape[1], x.shape[1]), run.sigma[obs.id]
             )

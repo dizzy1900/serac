@@ -23,6 +23,7 @@
       "lower_bound_only": false,
       "notes": "Last point of the traced path inside the mapped boundary.",
       "quantity": "reach_km",
+      "readings": [],
       "region_id": null,
       "role": "primary",
       "shape": "interval",
@@ -49,6 +50,7 @@
       "lower_bound_only": false,
       "notes": "The polygon itself covers 2.80 km2, source and path included.",
       "quantity": "area_km2",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -71,10 +73,11 @@
       "high": 80.0,
       "id": "arrival_valley_floor",
       "in_likelihood": true,
-      "low": 60.0,
+      "low": 41.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Amended (A5). Both times are phases of the force the whole mass put on the ground. The front reaches a place no later than the centre of mass, by an amount the paper does not give.",
       "quantity": "arrival_s",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -85,11 +88,18 @@
           "quote": "valley-floor collision (III, 70 s)",
           "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
           "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        },
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "the force azimuth abruptly rotates",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
         }
       ],
       "transect_id": "valley_floor",
       "uncertainty_basis": "design",
-      "uncertainty_note": "none stated; plus or minus 10 s",
+      "uncertainty_note": "from the gorge entry (51 s) less 10 s to the collision (70 s) plus 10 s; the 10 s is a design choice",
       "value_basis": "published"
     },
     {
@@ -99,8 +109,9 @@
       "in_likelihood": false,
       "low": 200.0,
       "lower_bound_only": true,
-      "notes": null,
+      "notes": "The paper does not say whether the 200 m is vertical or along the slope.",
       "quantity": "run_up_m",
+      "readings": [],
       "region_id": null,
       "role": "descriptive",
       "shape": "at_least",
@@ -181,14 +192,21 @@
   },
   "mean_front_speed_m_s": {
     "basis": "measured",
-    "high": 51.3,
+    "high": 75.1,
     "low": 34.8,
-    "notes": "Chainage of the valley floor over the time of the collision.",
+    "notes": "Chainage of the valley floor over the interval used for its arrival.",
     "sources": [
       {
         "doi": "10.1038/s43247-026-03983-1",
         "key": "kang",
         "quote": "valley-floor collision (III, 70 s)",
+        "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+        "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+      },
+      {
+        "doi": "10.1038/s43247-026-03983-1",
+        "key": "kang",
+        "quote": "the force azimuth abruptly rotates",
         "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
         "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
       },

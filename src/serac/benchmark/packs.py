@@ -318,8 +318,26 @@ class Shape(StrEnum):
     """Only a lower bound is known. Never scored with the ranked probability score."""
 
 
+class Reading(BaseModel):
+    """One of several values the sources give for a quantity they do not agree on."""
+
+    model_config = _CONFIG
+
+    label: str = Field(pattern=r"^[a-z0-9_]+$")
+    low: float = Field(gt=0)
+    high: float = Field(gt=0)
+    basis: Basis
+    sources: list[Source] = Field(min_length=1)
+    notes: str = Field(min_length=1)
+
+
 class Observation(BaseModel):
-    """One observed quantity with the uncertainty used for it."""
+    """One observed quantity with the uncertainty used for it.
+
+    `readings` is filled when sources contradict each other and nothing at hand settles which is
+    right. `low` and `high` then span all of them. The rules that read the endpoint are checked
+    with the span and with each reading alone (`rules.settle`).
+    """
 
     model_config = _CONFIG
 
@@ -341,12 +359,22 @@ class Observation(BaseModel):
         description="the flow went on past this point, so the figure bounds the true one below",
     )
     sources: list[Source] = Field(min_length=1)
+    readings: list[Reading] = Field(default_factory=list)
     notes: str | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Self:
         if self.low > self.high:
             raise ValueError(f"{self.id}: low={self.low} exceeds high={self.high}")
+        if self.readings:
+            labels = {r.label for r in self.readings}
+            if len(labels) < 2 or len(labels) < len(self.readings):
+                raise ValueError(f"{self.id}: a contested value needs two or more named readings")
+            if any(r.low > r.high for r in self.readings):
+                raise ValueError(f"{self.id}: a reading runs backwards")
+            span = min(r.low for r in self.readings), max(r.high for r in self.readings)
+            if span != (self.low, self.high) or self.shape is not Shape.interval:
+                raise ValueError(f"{self.id}: a contested value spans its readings, {span}")
         if self.shape is Shape.normal and self.low == self.high:
             raise ValueError(f"{self.id}: a normal observation needs a non-zero error")
         if (self.quantity is Quantity.arrival_s) != (self.transect_id is not None):
@@ -366,6 +394,13 @@ class Observation(BaseModel):
     @property
     def middle(self) -> float:
         return 0.5 * (self.low + self.high)
+
+    def alone(self) -> dict[str, Observation]:
+        """The observation as it would stand if one reading were the right one, for each."""
+        return {
+            r.label: self.model_copy(update={"low": r.low, "high": r.high, "readings": []})
+            for r in self.readings
+        }
 
     def quadrature(self, points: int = 41) -> F64:
         """Equally weighted values standing for the observation's own uncertainty."""

@@ -30,6 +30,8 @@ lists them.
 - Chainage is horizontal distance along `path.csv`, averaged over 200 m. It is shorter than the
   chainage quoted in the protocol for Chamoli, which came from a staircase line
   (`reports/runout_benchmark/AMENDMENTS.md`, C2).
+- An observation with `readings` is contested: its sources disagree and nothing at hand settles it.
+  `low` and `high` span all readings, and the rules are checked under each one (A2).
 - Terrain windows are on a UTM or national grid, north up, rounded to 1/16 m except at Blatten.
 - `aru-co-2016-09` is the shakedown event. It has no observations file, because it is never scored.
 

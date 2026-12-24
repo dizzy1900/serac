@@ -64,9 +64,16 @@
     "volume_m3": {
       "basis": "published",
       "high": 3270000.0,
-      "low": 3150000.0,
-      "notes": "Rock only. Roughly 0.6 million m3 of glacier ice was taken up on the way.",
+      "low": 2980000.0,
+      "notes": "Rock only. 3.00 +/- 0.02 (repeated laser scans) to 3.27 million m3 (differenced surface models); the two surveys differ by more than the error either states. Roughly 0.6 million m3 of glacier ice was taken up on the way.",
       "sources": [
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-dora-pdf",
+          "quote": "of 3.00 × 106 ± 0.02 m3 collapsed at the Pizzo Cengalo NE face",
+          "sha256": "a5b269796287a9ac63e62aca7035cc2631ca2adc630687919a08a0dbf4c89c5f",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:22029/PDF/view"
+        },
         {
           "doi": "10.5194/nhess-20-505-2020",
           "key": "mergili2020",

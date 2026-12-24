@@ -3,13 +3,14 @@
   "endpoints": [
     {
       "area_of": null,
-      "high": 19.5,
+      "high": 20.0,
       "id": "reach",
       "in_likelihood": false,
       "low": 18.0,
       "lower_bound_only": false,
-      "notes": "Huggel et al. 2005 also write \"for 20 km\"; that figure is outside the registered interval and is not used.",
+      "notes": "Amended (A6): Huggel et al. give 20 km to the same gorge entrance. The same paper puts the ice dam 17 km from the face.",
       "quantity": "reach_km",
+      "readings": [],
       "region_id": null,
       "role": "primary",
       "shape": "interval",
@@ -34,11 +35,18 @@
           "quote": "Total 19500 385.62",
           "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
           "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        },
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "down the Genaldon valley for 20 km",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
         }
       ],
       "transect_id": null,
       "uncertainty_basis": "published",
-      "uncertainty_note": "the spread between three papers",
+      "uncertainty_note": "the spread between four papers",
       "value_basis": "published"
     },
     {
@@ -48,8 +56,9 @@
       "in_likelihood": true,
       "low": 355.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "The 385.62 s was fitted to the 385 s on the seismogram, so the two are not independent.",
       "quantity": "duration_s",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -95,7 +104,7 @@
     },
     "length_km": {
       "basis": "published",
-      "high": 19.5,
+      "high": 20.0,
       "low": 18.0,
       "notes": null,
       "sources": [
@@ -112,6 +121,13 @@
           "quote": "Total 19500 385.62",
           "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
           "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        },
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "down the Genaldon valley for 20 km",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
         }
       ],
       "unit": "km"
@@ -151,7 +167,7 @@
   },
   "mean_front_speed_m_s": {
     "basis": "measured",
-    "high": 54.9,
+    "high": 56.3,
     "low": 43.4,
     "notes": "Reach over the duration of the strong phase.",
     "sources": [
@@ -161,6 +177,13 @@
         "quote": "Total 19500 385.62",
         "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
         "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+      },
+      {
+        "doi": "10.5194/nhess-5-173-2005",
+        "key": "huggel2005",
+        "quote": "down the Genaldon valley for 20 km",
+        "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+        "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
       }
     ],
     "unit": "m/s"

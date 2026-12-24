@@ -88,7 +88,13 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
                 "high": 75.0,
             }
             if site == "CHA":
-                observed["endpoints"] = [arrival]
+                # two synthetic readings that no forecast can satisfy at once
+                common = {"basis": "published", "sources": primary["sources"], "notes": "synthetic"}
+                readings = [
+                    {"label": "early", "low": 10.0, "high": 12.0, **common},
+                    {"label": "late", "low": 55.0, "high": 75.0, **common},
+                ]
+                observed["endpoints"] = [{**arrival, "low": 10.0, "readings": readings}]
             elif site == "BON":
                 observed["endpoints"].append({**arrival, "role": "secondary"})
             (folder / "inputs.json").write_text(json.dumps(inputs))
@@ -160,6 +166,14 @@ def test_the_run_hashes_forecasts_before_scores_and_then_judges(admitted: Path) 
     assert set(report["sites"]) == set(runner.protocol["sites"])
     for entry in report["sites"].values():
         assert entry["endpoints"] and entry["baselines"]
+    # the contested site is judged at each reading; the warning is late under only one of them
+    by_rule = {rule["rule"]: rule for rule in report["rules"]}
+    names = {"CHA:arrival_T3:early", "CHA:arrival_T3:late"}
+    assert all(set(by_rule[f"R{n}"]["by_reading"]) == names for n in range(2, 7))
+    assert by_rule["R5"]["verdict"] == "inconclusive"
+    assert by_rule["R5"]["by_reading"]["CHA:arrival_T3:early"] == "failed"
+    scores = report["sites"]["CHA"]["endpoints"]["arrival_T3"]["by_reading"]
+    assert scores["early"]["score_ln"] > scores["late"]["score_ln"]
 
     # a member altered after it was hashed is noticed
     stale = done["blatten-2025"][0]

@@ -6,10 +6,11 @@
       "high": 9.6,
       "id": "fan_area_2015",
       "in_likelihood": false,
-      "low": 6.4,
+      "low": 5.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Amended (A8). Measured by this project on Landsat 8 images of 14 June and 2 September 2015: 5.0 to 6.7 km2 of bare debris on the fan, which misses thin deposits under standing vegetation and includes the channel that was bare before. An article by the same first author has almost 3,700 acres (15.0 km2) without saying it is the fan; the images rule that out for the fan alone.",
       "quantity": "area_km2",
+      "readings": [],
       "region_id": "fan",
       "role": "primary",
       "shape": "interval",
@@ -20,22 +21,58 @@
           "quote": "spread debris over 8 km2 of the alluvial fan",
           "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
           "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        },
+        {
+          "doi": null,
+          "key": "nps-aps-18-1-3",
+          "quote": "almost 3,700 acres",
+          "sha256": "29b463dfb250e99d9732761872dc714c08c20d1ee93e54f4d9f32e86678af7d3",
+          "url": "https://www.nps.gov/articles/aps-18-1-3.htm"
+        },
+        {
+          "doi": null,
+          "key": "l8-flat-20150614-red",
+          "quote": null,
+          "sha256": "487cf8214fe058d6fbbbe37747e3e7a9801048168829c4a7efca93ca9a4e559b",
+          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B4.TIF"
+        },
+        {
+          "doi": null,
+          "key": "l8-flat-20150614-nir",
+          "quote": null,
+          "sha256": "f0b8a7ff3933efcb3bef03285fd26f60a7a840d6bdf2b57dd56afad12a3410c4",
+          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B5.TIF"
+        },
+        {
+          "doi": null,
+          "key": "l8-flat-20150902-red",
+          "quote": null,
+          "sha256": "63a211cb4f43a4e29949b3fb4bb1222449cbb964342b4f6733a5499cfa66e981",
+          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B4.TIF"
+        },
+        {
+          "doi": null,
+          "key": "l8-flat-20150902-nir",
+          "quote": null,
+          "sha256": "e1a0470637e8d516d95a09bb77e2a64f9d297a32fb24c4b3f027c459bf6d8a93",
+          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B5.TIF"
         }
       ],
       "transect_id": null,
-      "uncertainty_basis": "design",
-      "uncertainty_note": "8 km2 with none stated; plus or minus 20% until a blind outline replaces it",
+      "uncertainty_basis": "measured",
+      "uncertainty_note": "upper end 8 km2 plus 20% (design); lower end the least area found on a satellite image",
       "value_basis": "published"
     },
     {
       "area_of": null,
-      "high": 36.0,
+      "high": 40.0,
       "id": "mean_speed",
       "in_likelihood": true,
       "low": 24.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Amended (A8). Supplement, Fig. S8: about 33 and 40 m/s from the seismic record of 2015, read by eye.",
       "quantity": "speed_m_s",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -46,11 +83,18 @@
           "quote": "30 m/s for both events",
           "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
           "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        },
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020-supp",
+          "quote": null,
+          "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+          "url": "https://ndownloader.figshare.com/files/22263624"
         }
       ],
       "transect_id": null,
       "uncertainty_basis": "design",
-      "uncertainty_note": "about 30 m/s with none stated; plus or minus 20%",
+      "uncertainty_note": "about 30 m/s with none stated, less 20% (design), up to the higher of two points read off a figure of the supplement",
       "value_basis": "published"
     },
     {
@@ -60,8 +104,9 @@
       "in_likelihood": false,
       "low": 12.0,
       "lower_bound_only": true,
-      "notes": null,
+      "notes": "12 km is the distance to the river.",
       "quantity": "reach_km",
+      "readings": [],
       "region_id": null,
       "role": "secondary",
       "shape": "at_least",
@@ -88,9 +133,10 @@
       "lower_bound_only": false,
       "notes": null,
       "quantity": "run_up_m",
+      "readings": [],
       "region_id": null,
       "role": "descriptive",
-      "shape": "interval",
+      "shape": "at_least",
       "sources": [
         {
           "doi": "10.1130/G47211.1",
@@ -98,11 +144,18 @@
           "quote": "ran an average of 76 m up the back of West Hill",
           "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
           "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        },
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020-supp",
+          "quote": null,
+          "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+          "url": "https://ndownloader.figshare.com/files/22263624"
         }
       ],
       "transect_id": null,
       "uncertainty_basis": "published",
-      "uncertainty_note": "an average; none stated; descriptive until gate G9 holds",
+      "uncertainty_note": "an average, and a lower bound because the supplement says the flow went over the hill; descriptive until gate G9 holds",
       "value_basis": "published"
     }
   ],
@@ -168,9 +221,9 @@
   },
   "mean_front_speed_m_s": {
     "basis": "published",
-    "high": 30.0,
-    "low": 30.0,
-    "notes": "Stated as \"around\".",
+    "high": 40.0,
+    "low": 24.0,
+    "notes": "The interval used for the mean speed.",
     "sources": [
       {
         "doi": "10.1130/G47211.1",
@@ -178,6 +231,13 @@
         "quote": "30 m/s for both events",
         "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
         "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+      },
+      {
+        "doi": "10.1130/G47211.1",
+        "key": "jacquemart2020-supp",
+        "quote": null,
+        "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+        "url": "https://ndownloader.figshare.com/files/22263624"
       }
     ],
     "unit": "m/s"

@@ -7,7 +7,7 @@ treatment, because the score only asks how much probability lies below each thre
 The threshold window runs from 0.2 to 5 times the observation. If it moved with every value an
 uncertain observation might take, a forecaster could gain by shifting probability to where the
 window would be, and the score would no longer be proper. It is therefore fixed once per
-endpoint, on the geometric middle of the observed interval (AMENDMENTS.md, C1).
+endpoint, on the geometric middle of the observed interval (AMENDMENTS.md, C3).
 """
 
 from __future__ import annotations

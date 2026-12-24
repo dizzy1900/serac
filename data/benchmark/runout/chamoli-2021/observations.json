@@ -3,13 +3,82 @@
   "endpoints": [
     {
       "area_of": null,
-      "high": 410.0,
+      "high": 765.0,
       "id": "arrival_T3",
       "in_likelihood": false,
       "low": 279.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Contested (AMENDMENTS.md, A2). The image shows a dust and debris cloud, whose tip need not be the front of the flow on the ground.",
       "quantity": "arrival_s",
+      "readings": [
+        {
+          "basis": "published",
+          "high": 410.0,
+          "label": "seismic",
+          "low": 279.0,
+          "notes": "Seismic pick, printed to the minute, plus or minus 60 s; counted from a release between 04:51:10 and 04:51:21 UTC.",
+          "sources": [
+            {
+              "doi": "10.1038/s41598-022-07491-y",
+              "key": "tiwari",
+              "quote": "04:57 UTC (10:27 a.m. IST)",
+              "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+              "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "between 4:51:13 and 4:51:21 UTC",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            },
+            {
+              "doi": "10.1038/s41598-022-07491-y",
+              "key": "tiwari",
+              "quote": "(04:51.10 UTC)",
+              "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+              "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+            }
+          ]
+        },
+        {
+          "basis": "measured",
+          "high": 765.0,
+          "label": "satellite_image",
+          "low": 602.0,
+          "notes": "The front tip in the 05:01:51 UTC image lies at chainage 14.57 km (read off Fig. 13a by this project), 630 to 641 s after release. Moved to the ends of the T3 span at the published front speeds: 0.69 km back at 25 m/s and 1.98 km on at 16 m/s.",
+          "sources": [
+            {
+              "doi": "10.3390/rs14040949",
+              "key": "bhardwaj2022",
+              "quote": "image taken at 5:01:51 GMT (Figure 13), shows the SF2 front at the exact bend before Raini village",
+              "sha256": "1d7de4e9c078cadec453454bfe3c1da82e1f06c6bcdeda8f27b2cd1c0c81ce5c",
+              "url": "https://www.mdpi.com/2072-4292/14/4/949"
+            },
+            {
+              "doi": "10.3390/rs14040949",
+              "key": "bhardwaj-fig13",
+              "quote": null,
+              "sha256": "5fe798aa0fcd689ed75e4a2a1524c72ccf0b223986ba5c68360efe075296145c",
+              "url": "https://www.mdpi.com/remotesensing/remotesensing-14-00949/article_deploy/html/images/remotesensing-14-00949-g013.png"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "reconstructed from these videos is ~25 m s-1 near the Rishiganga hydropower project",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "upstream of the Tapovan project (another ~10 km downriver), the velocity decreased to ~16 m",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            }
+          ]
+        }
+      ],
       "region_id": null,
       "role": "primary",
       "shape": "interval",
@@ -38,18 +107,87 @@
       ],
       "transect_id": "T3",
       "uncertainty_basis": "design",
-      "uncertainty_note": "clock time printed to the minute, plus or minus 60 s; counted from release, uniform 04:51:10 to 04:51:21 UTC",
+      "uncertainty_note": "two published readings disagree and neither can be ruled out here; the interval spans both",
       "value_basis": "published"
     },
     {
       "area_of": null,
-      "high": 230.0,
+      "high": 574.0,
       "id": "arrival_T2",
       "in_likelihood": false,
       "low": 99.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Contested (AMENDMENTS.md, A2). The image shows a dust and debris cloud, whose tip need not be the front of the flow on the ground.",
       "quantity": "arrival_s",
+      "readings": [
+        {
+          "basis": "published",
+          "high": 230.0,
+          "label": "seismic",
+          "low": 99.0,
+          "notes": "Seismic pick, printed to the minute, plus or minus 60 s; counted from a release between 04:51:10 and 04:51:21 UTC.",
+          "sources": [
+            {
+              "doi": "10.1038/s41598-022-07491-y",
+              "key": "tiwari",
+              "quote": "4:54 UTC",
+              "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+              "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "between 4:51:13 and 4:51:21 UTC",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            },
+            {
+              "doi": "10.1038/s41598-022-07491-y",
+              "key": "tiwari",
+              "quote": "(04:51.10 UTC)",
+              "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+              "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+            }
+          ]
+        },
+        {
+          "basis": "measured",
+          "high": 574.0,
+          "label": "satellite_image",
+          "low": 399.0,
+          "notes": "The front tip in the 05:01:51 UTC image lies at chainage 14.57 km (read off Fig. 13a by this project), 630 to 641 s after release. Moved back to the T2 span at the published front speeds: 5.76 km at 25 m/s and 4.03 km at 60 m/s.",
+          "sources": [
+            {
+              "doi": "10.3390/rs14040949",
+              "key": "bhardwaj2022",
+              "quote": "image taken at 5:01:51 GMT (Figure 13), shows the SF2 front at the exact bend before Raini village",
+              "sha256": "1d7de4e9c078cadec453454bfe3c1da82e1f06c6bcdeda8f27b2cd1c0c81ce5c",
+              "url": "https://www.mdpi.com/2072-4292/14/4/949"
+            },
+            {
+              "doi": "10.3390/rs14040949",
+              "key": "bhardwaj-fig13",
+              "quote": null,
+              "sha256": "5fe798aa0fcd689ed75e4a2a1524c72ccf0b223986ba5c68360efe075296145c",
+              "url": "https://www.mdpi.com/remotesensing/remotesensing-14-00949/article_deploy/html/images/remotesensing-14-00949-g013.png"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "reconstructed from these videos is ~25 m s-1 near the Rishiganga hydropower project",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "mean speed of the rock and ice avalanche of between 57 and 60",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            }
+          ]
+        }
+      ],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -78,18 +216,87 @@
       ],
       "transect_id": "T2",
       "uncertainty_basis": "design",
-      "uncertainty_note": "clock time printed to the minute, plus or minus 60 s; counted from release, uniform 04:51:10 to 04:51:21 UTC",
+      "uncertainty_note": "two published readings disagree and neither can be ruled out here; the interval spans both",
       "value_basis": "published"
     },
     {
       "area_of": null,
-      "high": 1010.0,
+      "high": 1663.0,
       "id": "arrival_T4",
       "in_likelihood": false,
       "low": 879.0,
       "lower_bound_only": false,
-      "notes": null,
+      "notes": "Contested (AMENDMENTS.md, A2). The image shows a dust and debris cloud, whose tip need not be the front of the flow on the ground.",
       "quantity": "arrival_s",
+      "readings": [
+        {
+          "basis": "published",
+          "high": 1010.0,
+          "label": "seismic",
+          "low": 879.0,
+          "notes": "Seismic pick, printed to the minute, plus or minus 60 s; counted from a release between 04:51:10 and 04:51:21 UTC.",
+          "sources": [
+            {
+              "doi": "10.1038/s41598-022-07491-y",
+              "key": "tiwari",
+              "quote": "05:07 UTC (10:37 a.m. IST)",
+              "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+              "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "between 4:51:13 and 4:51:21 UTC",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            },
+            {
+              "doi": "10.1038/s41598-022-07491-y",
+              "key": "tiwari",
+              "quote": "(04:51.10 UTC)",
+              "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+              "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+            }
+          ]
+        },
+        {
+          "basis": "measured",
+          "high": 1663.0,
+          "label": "satellite_image",
+          "low": 961.0,
+          "notes": "The front tip in the 05:01:51 UTC image lies at chainage 14.57 km (read off Fig. 13a by this project), 630 to 641 s after release. Moved on to the T4 span at the published front speeds: 8.28 km at 25 m/s and 10.22 km at 10 m/s.",
+          "sources": [
+            {
+              "doi": "10.3390/rs14040949",
+              "key": "bhardwaj2022",
+              "quote": "image taken at 5:01:51 GMT (Figure 13), shows the SF2 front at the exact bend before Raini village",
+              "sha256": "1d7de4e9c078cadec453454bfe3c1da82e1f06c6bcdeda8f27b2cd1c0c81ce5c",
+              "url": "https://www.mdpi.com/2072-4292/14/4/949"
+            },
+            {
+              "doi": "10.3390/rs14040949",
+              "key": "bhardwaj-fig13",
+              "quote": null,
+              "sha256": "5fe798aa0fcd689ed75e4a2a1524c72ccf0b223986ba5c68360efe075296145c",
+              "url": "https://www.mdpi.com/remotesensing/remotesensing-14-00949/article_deploy/html/images/remotesensing-14-00949-g013.png"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "reconstructed from these videos is ~25 m s-1 near the Rishiganga hydropower project",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            },
+            {
+              "doi": "10.1126/science.abh4455",
+              "key": "shugar",
+              "quote": "km downstream) was ~10 m s-1",
+              "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+              "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+            }
+          ]
+        }
+      ],
       "region_id": null,
       "role": "secondary",
       "shape": "interval",
@@ -118,7 +325,7 @@
       ],
       "transect_id": "T4",
       "uncertainty_basis": "design",
-      "uncertainty_note": "clock time printed to the minute, plus or minus 60 s; counted from release, uniform 04:51:10 to 04:51:21 UTC",
+      "uncertainty_note": "two published readings disagree and neither can be ruled out here; the interval spans both",
       "value_basis": "published"
     }
   ],
@@ -178,8 +385,8 @@
   "mean_front_speed_m_s": {
     "basis": "measured",
     "high": 59.3,
-    "low": 33.9,
-    "notes": "Chainage of T3 over its arrival time.",
+    "low": 18.1,
+    "notes": "Chainage of T3 over its arrival time, which is contested, so the range spans both readings.",
     "sources": [
       {
         "doi": "10.1038/s41598-022-07491-y",
@@ -194,6 +401,20 @@
         "quote": null,
         "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
         "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+      },
+      {
+        "doi": "10.3390/rs14040949",
+        "key": "bhardwaj2022",
+        "quote": "image taken at 5:01:51 GMT (Figure 13), shows the SF2 front at the exact bend before Raini village",
+        "sha256": "1d7de4e9c078cadec453454bfe3c1da82e1f06c6bcdeda8f27b2cd1c0c81ce5c",
+        "url": "https://www.mdpi.com/2072-4292/14/4/949"
+      },
+      {
+        "doi": "10.1126/science.abh4455",
+        "key": "shugar",
+        "quote": "upstream of the Tapovan project (another ~10 km downriver), the velocity decreased to ~16 m",
+        "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+        "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
       }
     ],
     "unit": "m/s"
