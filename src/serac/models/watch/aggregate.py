@@ -8,16 +8,27 @@ Two aggregation choices worth stating:
 * **Median, not mean.** A slope unit at 80 m pixels holds a few dozen to a few hundred pixels,
   and an unwrapping error in one of them is a whole 2-pi cycle. The median absorbs that; the
   mean does not.
-* **Coherence-weighted membership.** A pixel joins its unit's series only if its own temporal
-  coherence clears `MIN_PIXEL_TEMPORAL_COHERENCE`. A unit with too few surviving pixels gets
-  NaN for that epoch rather than a median over three noisy pixels, which is why
-  `n_pixels_valid` is stored alongside every value: "no measurement" and "a measurement of
-  zero" are different and stay different.
+* **Membership decided at each epoch, from the past.** A pixel contributes at epoch `t` only if
+  its mean spatial coherence over the trailing 180 days clears `MIN_COHERENCE`. A unit with too
+  few such pixels gets NaN for that epoch rather than a median over three noisy pixels, which
+  is why `n_pixels_valid` is stored alongside every value: "no measurement" and "a measurement
+  of zero" are different and stay different.
 
-`coherence_loss` is the fraction of a unit's pixels whose interferometric coherence for that
-epoch's nearest pair fell below the anomaly model's `MIN_COHERENCE`. It is a *data-quality*
-variable, not a deformation variable, and it is what tells the Langtang write-up whether a
-quiet unit was actually observed.
+**Why not MintPy's temporal coherence.** v1 used it for both the pixel mask and the unit's
+coherence. It is one number per pixel fitted over the *whole* archive, so a slope that
+decorrelated in the last year was erased from every earlier year too, and a walk-forward step in
+2023 was decided partly by interferograms from 2026. It is also constant in time, so the
+pre-registered trailing-window coherence rule never had anything to act on. Everything here now
+comes from the coherence of the individual pairs (`epoch_coherence`).
+
+**What still looks ahead**, and is not fixed by this module: the displacements themselves come
+from one network inversion over the whole archive, MintPy's troposphere and ramp fits use a mask
+from that inversion, and the reference point was chosen with it. Removing that needs one
+inversion per walk-forward step. See `reports/watch/PREREGISTRATION_v2.md`.
+
+`coherence_loss` is the fraction of a unit's imaged pixels whose spatial coherence at that epoch
+fell below the anomaly model's `MIN_COHERENCE`. It is a *data-quality* variable, not a
+deformation variable.
 """
 
 from __future__ import annotations
@@ -34,10 +45,9 @@ from numpy.typing import NDArray
 
 from serac.errors import SeracError
 from serac.models.watch import ANALYSIS, watch_reports_dir
-from serac.models.watch.anomaly import MIN_COHERENCE
+from serac.models.watch.anomaly import MIN_COHERENCE, TRAILING_WINDOW_DAYS
 
 TIMESERIES_PREFERENCE: Final[tuple[str, ...]] = (
-    "timeseries_tropHgt_ramp_demErr.h5",
     "timeseries_tropHgt_ramp.h5",
     "timeseries_tropHgt.h5",
     "timeseries.h5",
@@ -45,19 +55,25 @@ TIMESERIES_PREFERENCE: Final[tuple[str, ...]] = (
 """Most-corrected time series first.
 
 MintPy writes one file per correction stage and leaves the raw `timeseries.h5` in place, so
-reading `timeseries.h5` silently discards the tropospheric correction, the ramp removal and
-the DEM-error correction — every correction the pipeline was configured to apply. The file
-actually used is recorded in the cube attributes and in the report.
+reading `timeseries.h5` silently discards the tropospheric correction and the ramp removal. The
+file actually used is recorded in the cube attributes and in the report.
+
+`timeseries_tropHgt_ramp_demErr.h5` is one stage further and is left out on purpose. The DEM
+error is a single coefficient per pixel fitted against the perpendicular baselines of the whole
+archive, so subtracting it moves early displacements by an amount learnt from later ones. The
+two corrections kept are fitted date by date.
 """
 
 CORRECTIONS_APPLIED: Final[dict[str, str]] = {
     "timeseries.h5": "none (network inversion only)",
     "timeseries_tropHgt.h5": "height-correlation tropospheric delay",
     "timeseries_tropHgt_ramp.h5": "height-correlation troposphere, linear ramp",
-    "timeseries_tropHgt_ramp_demErr.h5": ("height-correlation troposphere, linear ramp, DEM error"),
 }
 
 MIN_PIXEL_TEMPORAL_COHERENCE: Final[float] = 0.40
+"""v1's pixel cut. Only the diagnostics `coherence_by_elevation` and
+`measurability_sensitivity` still use it; the cube does not."""
+
 MIN_PIXELS_PER_UNIT: Final[int] = 5
 EPOCH: Final[datetime] = datetime(2014, 1, 1, tzinfo=UTC)
 RADIANS_TO_MM_C_BAND: Final[float] = -55.465763 / (4.0 * np.pi)
@@ -126,34 +142,128 @@ def _dates(path: Path) -> list[datetime]:
     return out
 
 
+@dataclass(frozen=True)
+class EpochCoherence:
+    """Spatial coherence of the labelled pixels at each acquisition, `(time, pixel)`."""
+
+    at_epoch: NDArray[np.float32]
+    trailing: NDArray[np.float32]
+    n_pairs_used: int
+
+
+def epoch_coherence(
+    ifgram_stack_h5: Path, times: Sequence[datetime], pixels: NDArray[np.bool_]
+) -> EpochCoherence:
+    """Mean `_corr` of the pairs that *end* on each acquisition, and its trailing mean.
+
+    A pair is attributed to its later date, which is when it first exists: nothing at epoch `t`
+    can then depend on an acquisition after `t`. Pairs longer than the trailing window (the
+    annual anchors) are left out, because a year of decorrelation describes the year and not the
+    acquisition. The first acquisition ends no pair and is NaN. Zero is MintPy's fill for ground
+    that was not imaged, never a measured coherence.
+    """
+    import h5py  # type: ignore[import-not-found,import-untyped,unused-ignore]
+
+    index = {t.strftime("%Y%m%d"): i for i, t in enumerate(times)}
+    total = np.zeros((len(times), int(pixels.sum())), dtype=np.float32)
+    count = np.zeros_like(total, dtype=np.int16)
+    n_pairs = 0
+    with h5py.File(ifgram_stack_h5, "r") as fh:
+        for name in ("coherence", "date"):
+            if name not in fh:
+                raise SeracError(f"{ifgram_stack_h5} has no `{name}` dataset")
+        keep = np.asarray(fh["dropIfgram"][()], dtype=bool) if "dropIfgram" in fh else None
+        for k, row in enumerate(fh["date"][()]):
+            # MintPy's `dropIfgram` is True for the interferograms that are kept.
+            if keep is not None and not keep[k]:
+                continue
+            first, last = sorted(d.decode() if isinstance(d, bytes) else str(d) for d in row)
+            span = datetime.strptime(last, "%Y%m%d") - datetime.strptime(first, "%Y%m%d")
+            if span.days > TRAILING_WINDOW_DAYS or last not in index:
+                continue
+            values = np.asarray(fh["coherence"][k], dtype=np.float32)
+            if values.shape != pixels.shape:
+                raise SeracError(
+                    f"coherence grid {values.shape} does not match the label grid {pixels.shape}"
+                )
+            values = values[pixels]
+            imaged = np.isfinite(values) & (values > 0.0)
+            total[index[last]] += np.where(imaged, values, 0.0)
+            count[index[last]] += imaged
+            n_pairs += 1
+    with np.errstate(invalid="ignore"):
+        at_epoch = np.where(count > 0, total / count, np.nan).astype(np.float32)
+    trailing = np.full_like(at_epoch, np.nan)
+    days = np.array([days_since_epoch(t) for t in times])
+    for i, day in enumerate(days):
+        window = at_epoch[(days > day - TRAILING_WINDOW_DAYS) & (days <= day)]
+        seen = np.isfinite(window)
+        n = seen.sum(axis=0)
+        with np.errstate(invalid="ignore"):
+            trailing[i] = np.where(n > 0, np.where(seen, window, 0.0).sum(axis=0) / n, np.nan)
+    return EpochCoherence(at_epoch=at_epoch, trailing=trailing, n_pairs_used=n_pairs)
+
+
+def chain_linked_median(values: FloatArray, member: NDArray[np.bool_]) -> FloatArray:
+    """Median over `member` pixels at each epoch, without steps when the membership changes.
+
+    Pixels of one unit sit at different levels, so when one joins or leaves, the plain median
+    jumps although nothing moved. Each epoch is therefore linked to the last measured one through
+    the pixels that are members *now*: `d(k) = d(j) + median_k(x(k)) - median_k(x(j))`. While the
+    membership is constant the terms telescope and this is the plain median. Epochs with fewer
+    than `MIN_PIXELS_PER_UNIT` members are NaN and are linked across.
+    """
+    n_time = values.shape[0]
+    out = np.full(n_time, np.nan)
+    last: int | None = None
+    for k in range(n_time):
+        now = member[k] & np.isfinite(values[k])
+        if last is not None:
+            now &= np.isfinite(values[last])
+        if int(now.sum()) < MIN_PIXELS_PER_UNIT:
+            continue
+        level = float(np.median(values[k, now]))
+        out[k] = level if last is None else out[last] + level - np.median(values[last, now])
+        last = k
+    return out
+
+
 def build_unit_cube(
     *,
     timeseries_h5: Path,
-    temporal_coherence_h5: Path,
+    ifgram_stack_h5: Path,
     labels: NDArray[np.int32],
     unit_ids: dict[int, str],
     los_sensitivity_signed: dict[str, float],
-    average_spatial_coherence: FloatArray | None = None,
 ) -> UnitCube:
-    """Median LOS displacement per unit per epoch, plus coherence and validity counts."""
-    series = _read_h5(timeseries_h5, "timeseries")
-    if series is None:
-        raise SeracError(f"{timeseries_h5} has no `timeseries` dataset")
-    times = _dates(timeseries_h5)
-    temporal_coherence = _read_h5(temporal_coherence_h5, "temporalCoherence")
-    if temporal_coherence is None:
-        raise SeracError(f"{temporal_coherence_h5} has no `temporalCoherence` dataset")
+    """Median LOS displacement per unit per epoch, plus coherence and validity counts.
 
-    series_mm = np.asarray(series, dtype=np.float64) * 1000.0  # MintPy timeseries is in metres
-    n_time = series_mm.shape[0]
-    if series_mm.shape[1:] != labels.shape:
-        raise SeracError(
-            f"timeseries grid {series_mm.shape[1:]} does not match the slope-unit label grid "
-            f"{labels.shape}; the crop grid and the AOI grid have diverged"
-        )
+    Given the displacements, every value at epoch `t` depends on pairs ending at or before `t`
+    only; `test_aggregate.py` checks that by truncating the stack.
+    """
+    import h5py  # type: ignore[import-not-found,import-untyped,unused-ignore]
+
+    times = _dates(timeseries_h5)
+    n_time = len(times)
+    pixels = np.isin(labels, list(unit_ids))
+    # Read epoch by epoch and keep labelled pixels only: the full stacks are gigabytes.
+    with h5py.File(timeseries_h5, "r") as fh:
+        if "timeseries" not in fh:
+            raise SeracError(f"{timeseries_h5} has no `timeseries` dataset")
+        series = fh["timeseries"]
+        if series.shape[1:] != labels.shape:
+            raise SeracError(
+                f"timeseries grid {series.shape[1:]} does not match the slope-unit label grid "
+                f"{labels.shape}; the crop grid and the AOI grid have diverged"
+            )
+        series_mm = np.empty((n_time, int(pixels.sum())), dtype=np.float64)
+        for i in range(n_time):
+            series_mm[i] = np.asarray(series[i], dtype=np.float64)[pixels] * 1000.0  # metres
+    coherence = epoch_coherence(ifgram_stack_h5, times, pixels)
+    with np.errstate(invalid="ignore"):
+        good_pixel = coherence.trailing >= MIN_COHERENCE
 
     ordered = [unit_ids[k] for k in sorted(unit_ids)]
-    index = {unit_ids[k]: i for i, k in enumerate(sorted(unit_ids))}
     n_units = len(ordered)
     los = np.full((n_units, n_time), np.nan, dtype=np.float64)
     coh = np.full((n_units, n_time), np.nan, dtype=np.float64)
@@ -162,46 +272,27 @@ def build_unit_cube(
     totals = np.zeros(n_units, dtype=np.int32)
     inside = np.zeros(n_units, dtype=np.bool_)
 
-    good_pixel = np.isfinite(temporal_coherence) & (
-        temporal_coherence >= MIN_PIXEL_TEMPORAL_COHERENCE
-    )
-    spatial = (
-        average_spatial_coherence
-        if average_spatial_coherence is not None
-        else np.asarray(temporal_coherence, dtype=np.float64)
-    )
-    for label in sorted(unit_ids):
-        i = index[unit_ids[label]]
-        mask = labels == label
-        totals[i] = int(mask.sum())
-        if totals[i] == 0:
+    flat_labels = labels[pixels]
+    for i, label in enumerate(sorted(unit_ids)):
+        columns = np.flatnonzero(flat_labels == label)
+        totals[i] = columns.size
+        if columns.size == 0:
             continue
-        usable = mask & good_pixel
-        # Outside the processed burst footprint the crops are NaN, and MintPy turns that into
-        # an exact 0.0 rather than a NaN — 74% of the Langtang grid. Testing `isfinite` alone
-        # would call every one of those pixels "inside the footprint" and then report the unit
-        # as having too few samples, which mislabels an out-of-swath unit as a decorrelated one.
-        inside[i] = bool(
-            (np.isfinite(temporal_coherence[mask]) & (temporal_coherence[mask] > 0.0)).any()
-        )
-        n_usable = int(usable.sum())
-        unit_spatial = spatial[mask]
-        unit_spatial = unit_spatial[np.isfinite(unit_spatial)]
-        loss_fraction = (
-            float((unit_spatial < MIN_COHERENCE).mean()) if unit_spatial.size else np.nan
-        )
-        if n_usable < MIN_PIXELS_PER_UNIT:
-            loss[i, :] = loss_fraction
-            continue
-        window = series_mm[:, usable]
-        finite = np.isfinite(window)
-        counts = finite.sum(axis=1).astype(np.int32)
-        with np.errstate(invalid="ignore"):
-            medians = np.nanmedian(np.where(finite, window, np.nan), axis=1)
-        los[i, :] = np.where(counts >= MIN_PIXELS_PER_UNIT, medians, np.nan)
-        valid[i, :] = counts
-        coh[i, :] = float(np.median(temporal_coherence[usable]))
-        loss[i, :] = loss_fraction
+        own = coherence.at_epoch[:, columns]
+        imaged = np.isfinite(own)
+        # Outside the processed burst footprint the crops are NaN and MintPy writes exact zeros
+        # (74% of the Langtang v1 grid). A unit with no imaged pixel at any epoch is outside the
+        # footprint, which is a different statement from "decorrelated".
+        inside[i] = bool(imaged.any())
+        for k in np.flatnonzero(imaged.any(axis=1)):
+            seen = own[k, imaged[k]]
+            # Over every imaged pixel, not over the ones that already passed the coherence cut:
+            # that is what makes the unit-level MIN_COHERENCE rule able to fail.
+            coh[i, k] = float(np.median(seen))
+            loss[i, k] = float((seen < MIN_COHERENCE).mean())
+        member = good_pixel[:, columns] & np.isfinite(series_mm[:, columns])
+        valid[i] = member.sum(axis=1)
+        los[i] = chain_linked_median(series_mm[:, columns], member)
 
     sensitivity = np.array(
         [los_sensitivity_signed.get(u, np.nan) for u in ordered], dtype=np.float64
@@ -244,23 +335,30 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
                     "units": "mm",
                     "positive": "towards the satellite",
                     "processing": (
-                        "median over unit pixels with temporal coherence >= "
-                        f"{MIN_PIXEL_TEMPORAL_COHERENCE}; NaN where fewer than "
-                        f"{MIN_PIXELS_PER_UNIT} pixels are valid"
+                        "chain-linked median over unit pixels whose trailing "
+                        f"{TRAILING_WINDOW_DAYS:.0f}-day mean spatial coherence is >= "
+                        f"{MIN_COHERENCE}; NaN where fewer than {MIN_PIXELS_PER_UNIT} qualify"
+                    ),
+                    "causality": (
+                        "pixel membership uses pairs ending at or before each epoch; the "
+                        "displacements come from one inversion of the whole archive and do not"
                     ),
                     "tropospheric_correction": provenance.get("tropospheric_correction"),
                     "timeseries_file": provenance.get("timeseries_file"),
                     "corrections_applied": provenance.get("corrections_applied"),
                 },
             ),
-            "temporal_coherence": (
+            "spatial_coherence": (
                 ("unit", "time"),
                 cube.coherence,
                 {
                     **common,
-                    "long_name": "median MintPy temporal coherence of the unit's usable pixels",
+                    "long_name": "median spatial coherence over the unit's imaged pixels",
                     "units": "1",
-                    "processing": "constant in time; MintPy reports one value per pixel",
+                    "processing": (
+                        "per epoch: mean HyP3 corr of the pairs ending on that date, pairs "
+                        f"longer than {TRAILING_WINDOW_DAYS:.0f} days excluded"
+                    ),
                 },
             ),
             "n_pixels_valid": (
@@ -278,11 +376,9 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
                 cube.coherence_loss,
                 {
                     **common,
-                    "long_name": (
-                        "fraction of the unit's pixels below the anomaly model's coherence floor"
-                    ),
+                    "long_name": ("fraction of the unit's imaged pixels below the coherence floor"),
                     "units": "1",
-                    "processing": f"fraction of pixels with coherence < {MIN_COHERENCE}",
+                    "processing": f"per epoch: spatial_coherence < {MIN_COHERENCE}",
                     "note": "a data-quality variable, not a deformation variable",
                 },
             ),
@@ -374,11 +470,10 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
 
     cube = build_unit_cube(
         timeseries_h5=timeseries,
-        temporal_coherence_h5=work / "temporalCoherence.h5",
+        ifgram_stack_h5=work / "inputs" / "ifgramStack.h5",
         labels=labels,
         unit_ids=unit_ids,
         los_sensitivity_signed=sensitivity,
-        average_spatial_coherence=_avg_spatial_coherence(work),
     )
     out = write_watch_cube(
         cube,
@@ -437,14 +532,6 @@ def _resample_labels(
         resampling=Resampling.nearest,
     )
     return destination
-
-
-def _avg_spatial_coherence(work: Path) -> FloatArray | None:
-    path = work / "avgSpatialCoh.h5"
-    if not path.exists():
-        return None
-    data = _read_h5(path, "coherence")
-    return None if data is None else np.asarray(data, dtype=np.float64)
 
 
 def _unit_sensitivity(
@@ -555,15 +642,12 @@ def coherence_by_elevation(
 
 
 SENSITIVITY_THRESHOLDS: Final[tuple[float, ...]] = (0.20, 0.30, 0.40, 0.50, 0.60)
-"""Coherence thresholds the measurability sweep reports, bracketing the value in use.
+"""Thresholds of the v1 measurability sweep, bracketing the 0.40 v1 used.
 
-`MIN_PIXEL_TEMPORAL_COHERENCE` and `MIN_PIXELS_PER_UNIT` are **not** pre-registered. They are
-aggregation thresholds introduced with the aggregation code, after `PREREGISTRATION.md` was
-committed and before any backtest ran, and never edited since — but the pre-registration fixes
-`MIN_COHERENCE = 0.30` on a different, unit-level statistic, so "the thresholds were
-pre-registered" is not true of the two that decide measurability. 0.40 also sits above 0.30 in
-the direction that yields the more convenient answer. This sweep exists so a reader can see
-exactly how much of the observability result rests on that choice.
+In v1 `MIN_PIXEL_TEMPORAL_COHERENCE` and `MIN_PIXELS_PER_UNIT` decided measurability and neither
+was pre-registered. v2 replaces the first with the pre-registered `MIN_COHERENCE` on a causal
+statistic and registers the second. The sweep is kept because it is how v1's reported
+sensitivity table was made; it does not describe the v2 cube.
 """
 
 
@@ -577,8 +661,8 @@ def measurability_sensitivity(
     """How many units clear `min_pixels` coherent pixels, as the coherence threshold varies.
 
     Recomputed from the delivered temporal-coherence raster and the slope-unit labels, so it
-    costs seconds and does not re-run MintPy. It answers one question only: is the finding that
-    almost nothing was measurable an artefact of the 0.40 cut?
+    costs seconds and does not re-run MintPy. It applies v1's rule (full-archive temporal
+    coherence), not the rule the cube uses now.
     """
     import geopandas as gpd
     import rasterio
@@ -626,7 +710,7 @@ def measurability_sensitivity(
                 "fraction_measurable": round(measurable / max(int(present.size), 1), 4),
                 "source_zone_units_measurable": zone_measurable,
                 "source_zone_units_total": len(zone_ids),
-                "in_use": bool(abs(threshold - MIN_PIXEL_TEMPORAL_COHERENCE) < 1e-9),
+                "v1_value": bool(abs(threshold - MIN_PIXEL_TEMPORAL_COHERENCE) < 1e-9),
             }
         )
     return out

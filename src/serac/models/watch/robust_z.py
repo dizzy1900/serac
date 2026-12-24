@@ -5,7 +5,7 @@ the scoring rule. Spatial z uses every unit present in the cube view; history is
 over sample times at or before `as_of`.
 
 Required layers are the watch-cube variables the v0 model actually reads
-(`los_displacement`, `temporal_coherence`), not the EO feature-cube names. Sensitivity and
+(`los_displacement`, `spatial_coherence`), not the EO feature-cube names. Sensitivity and
 footprint come from the view's static fields. The EO feature cube is v1's input.
 """
 
@@ -29,7 +29,7 @@ from serac.ports.watch import (
 )
 
 ROBUST_Z_NAME = "robust-z-v0"
-V0_REQUIRED_LAYERS: tuple[str, ...] = ("los_displacement", "temporal_coherence")
+V0_REQUIRED_LAYERS: tuple[str, ...] = ("los_displacement", "spatial_coherence")
 LOS_SENSITIVITY_FIELD = "los_sensitivity_signed"
 INSIDE_FOOTPRINT_FIELD = "inside_footprint"
 
@@ -121,7 +121,7 @@ class RobustZWatch(WatchAnomalyModel):
 
 def _unit_series_from_view(cube_view: FeatureCubeView, unit_id: str) -> UnitSeries:
     displacement = cube_view.series(unit_id, "los_displacement")
-    coherence = cube_view.series(unit_id, "temporal_coherence")
+    coherence = cube_view.series(unit_id, "spatial_coherence")
     times, los_mm, coh = _align(displacement, coherence)
     sensitivity = cube_view.static_value(unit_id, LOS_SENSITIVITY_FIELD)
     inside = cube_view.flag(unit_id, INSIDE_FOOTPRINT_FIELD)

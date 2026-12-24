@@ -64,6 +64,11 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
     if not path.exists():
         raise SeracError(f"no watch cube at {path}; run `serac watch aggregate` first")
     dataset = xr.open_zarr(path, consolidated=False)
+    if "spatial_coherence" not in dataset:
+        raise SeracError(
+            f"{path} has no `spatial_coherence`: it was built by the v1 aggregation, whose "
+            "full-archive temporal coherence is not causal; run `serac watch aggregate` again"
+        )
     times = [
         datetime.fromisoformat(str(np.datetime_as_string(t, unit="s"))).replace(tzinfo=UTC)
         for t in dataset["time"].values
@@ -71,7 +76,7 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
     t_days = np.array([days_since_epoch(t) for t in times], dtype=np.float64)
     units = [str(u) for u in dataset["unit"].values]
     los = np.asarray(dataset["los_displacement"].values, dtype=np.float64)
-    coherence = np.asarray(dataset["temporal_coherence"].values, dtype=np.float64)
+    coherence = np.asarray(dataset["spatial_coherence"].values, dtype=np.float64)
     sensitivity = np.asarray(dataset["los_sensitivity_signed"].values, dtype=np.float64)
     inside = np.asarray(dataset["inside_footprint"].values, dtype=bool)
     out: dict[str, UnitSeries] = {}

@@ -36,4 +36,4 @@ def watch_interim_dir(data_dir: Path) -> Path:
     return data_dir / "interim" / "watch" / ANALYSIS
 
 
-WATCH_VERSION = "0.1.0"
+WATCH_VERSION = "0.2.0"

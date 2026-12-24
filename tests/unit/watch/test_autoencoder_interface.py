@@ -86,7 +86,7 @@ def _view_from_series(series_by_unit: dict[str, UnitSeries]) -> InMemoryCubeView
         times = tuple(epoch_plus(float(t)) for t in series.t_days)
         layers[unit_id] = {
             "los_displacement": _layer(times, tuple(float(v) for v in series.los_mm)),
-            "temporal_coherence": _layer(times, tuple(float(v) for v in series.coherence)),
+            "spatial_coherence": _layer(times, tuple(float(v) for v in series.coherence)),
         }
         static[unit_id] = {"los_sensitivity_signed": series.los_sensitivity_signed}
         flags[unit_id] = {"inside_footprint": series.inside_footprint}
@@ -98,7 +98,7 @@ def test_both_v0_and_v1_implement_the_port() -> None:
     v1: WatchAnomalyModel = CubeAutoencoderWatch()
     assert isinstance(v0, WatchAnomalyModel)
     assert isinstance(v1, WatchAnomalyModel)
-    assert v0.required_layers == ("los_displacement", "temporal_coherence")
+    assert v0.required_layers == ("los_displacement", "spatial_coherence")
     assert v1.required_layers == DEFAULT_AUTOENCODER_LAYERS
     assert v0.info().is_fitted is True
     assert v1.info().is_fitted is False
