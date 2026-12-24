@@ -422,8 +422,13 @@ def corridor_terrain(
     aoi_id: str = DEFAULT_AOI,
     resolution_m: float = 30.0,
     half_width_m: float = 1500.0,
+    dem: tuple[Path, str] | None = None,
 ) -> CorridorTerrain:
-    """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry."""
+    """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry.
+
+    `dem` is a `(path, sha256)` for a DEM kept outside `data/raw/`; by default the ledgered crop
+    is looked up with `find_corridor_dem`.
+    """
     from serac.models.runout.corridor import load_frame
     from serac.pipelines.grid import grid_path, load_grid
 
@@ -439,7 +444,7 @@ def corridor_terrain(
     mask = rasterise_mask(grid, geoms)
     grid = crop_grid_to_mask(grid, mask)
     frame = load_frame(aoi_dir, grid.epsg, half_width_m=half_width_m)
-    dem_path, dem_sha = find_corridor_dem(repo, aoi_id)
+    dem_path, dem_sha = dem or find_corridor_dem(repo, aoi_id)
     return build_terrain(
         dem_path=dem_path,
         dem_sha256=dem_sha,

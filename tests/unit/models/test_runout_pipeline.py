@@ -33,6 +33,7 @@ from serac.models.runout.langtang import FORBIDDEN_VOCABULARY
 from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION, VoellmyParameters
 from serac.models.runout.release import emplace_release
 from serac.models.runout.terrain import CorridorTerrain, priority_flood_fill
+from serac.models.runout.valley import LakeBasin
 
 
 def _ramp_terrain(tmp_path: Path) -> CorridorTerrain:
@@ -278,10 +279,28 @@ def test_runner_ledgers_every_artifact_as_derived_simulation_output(tmp_path: Pa
 # -- cascade rules v0 ---------------------------------------------------------------------------
 
 
-def test_damming_index_is_a_ratio_with_a_stated_band() -> None:
-    site = Constriction(
-        chainage_m=20_000.0, channel_depth_m=40.0, channel_width_m=60.0, bed_elevation_m=1500.0
+def _site(*, chainage_m: float, channel_depth_m: float) -> Constriction:
+    """A site over a synthetic trench: one river row on a 1 % slope between 200 m walls."""
+    chainage = np.broadcast_to(chainage_m - 30.0 * np.arange(300)[::-1], (3, 300))
+    elevation = 1000.0 - 0.01 * chainage
+    elevation[[0, 2]] += 200.0
+    return Constriction(
+        chainage_m=chainage_m,
+        channel_depth_m=channel_depth_m,
+        valley_depth_m=200.0,
+        basin=LakeBasin(
+            elevation_m=elevation,
+            domain_mask=np.ones(elevation.shape, dtype=bool),
+            chainage_m=chainage,
+            cell_area_m2=900.0,
+            seed=(1, 299),
+            dam_chainage_m=chainage_m,
+        ),
     )
+
+
+def test_damming_index_is_a_ratio_with_a_stated_band() -> None:
+    site = _site(chainage_m=20_000.0, channel_depth_m=40.0)
     indicator = damming_index(site, deposit_depth_m=20.0)
 
     assert indicator.index == pytest.approx(0.5)
@@ -299,18 +318,16 @@ def test_damming_probability_is_monotone_and_bounded() -> None:
 
 
 def test_breach_hydrograph_area_equals_the_impounded_volume() -> None:
-    site = Constriction(
-        chainage_m=30_000.0, channel_depth_m=50.0, channel_width_m=80.0, bed_elevation_m=1200.0
-    )
+    site = _site(chainage_m=30_000.0, channel_depth_m=50.0)
     indicator = damming_index(site, deposit_depth_m=45.0)
     hydrograph = breach_hydrograph(indicator)
 
-    area = 0.5 * hydrograph.peak_discharge_m3s * hydrograph.total_time_s
+    area = 0.5 * hydrograph.central_peak_m3s * hydrograph.total_time_s
     assert area == pytest.approx(indicator.lake_volume_m3, rel=1e-9)
     assert hydrograph.discharge_at(0.0) == 0.0
     assert hydrograph.discharge_at(hydrograph.total_time_s) == 0.0
     assert hydrograph.discharge_at(hydrograph.rise_time_s) == pytest.approx(
-        hydrograph.peak_discharge_m3s
+        hydrograph.peak_discharge_m3s.best
     )
     assert any(
         "not routed" in a or "not a breach model" in a.lower() for a in hydrograph.assumptions
@@ -318,9 +335,7 @@ def test_breach_hydrograph_area_equals_the_impounded_volume() -> None:
 
 
 def test_secondary_surge_refuses_to_travel_upstream() -> None:
-    site = Constriction(
-        chainage_m=40_000.0, channel_depth_m=30.0, channel_width_m=60.0, bed_elevation_m=900.0
-    )
+    site = _site(chainage_m=40_000.0, channel_depth_m=30.0)
     indicator = damming_index(site, deposit_depth_m=25.0)
     hydrograph = breach_hydrograph(indicator)
 
@@ -335,6 +350,8 @@ def test_find_constrictions_skips_reaches_the_dem_cannot_resolve() -> None:
     chainage = np.arange(0.0, 100_000.0, 250.0)
     flat = np.full_like(chainage, 500.0)
     assert find_constrictions(chainage, flat) == []
+    # a descending bed says nothing about banks either: this one used to report 75 m channels
+    assert find_constrictions(chainage, 5000.0 - 0.05 * chainage) == []
 
 
 # -- the disclaimer travels ----------------------------------------------------------------------
