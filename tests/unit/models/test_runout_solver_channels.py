@@ -28,6 +28,8 @@ from serac.models.runout.params import GRAVITY, SolverSettings, VoellmyParameter
 from serac.models.runout.solver import (
     RunResult,
     VoellmySolver,
+    _reconstructed_depths,
+    _rusanov_flux,
     ritter_solution,
     terminal_velocity,
 )
@@ -44,13 +46,6 @@ TAU = U_T / (GRAVITY * (math.sin(THETA) - MU * math.cos(THETA)))
 
 FRICTIONLESS = {"mu": 1e-9, "xi": 1e12}
 WIDTHS = (1, 2, 4, 10)
-
-FAILS_ON_V020 = pytest.mark.xfail(
-    strict=True, reason="known defect in serac-swe-voellmy v0.2.0 (bank flux or cos theta)"
-)
-UNMET = pytest.mark.xfail(
-    strict=True, reason="unmet: the viscous mass flux moves water that has no velocity"
-)
 
 Probe = Callable[[float, float, np.ndarray, np.ndarray, np.ndarray], Any]
 
@@ -153,7 +148,6 @@ def test_v01_walled_channel_reaches_the_terminal_speed(cells: int) -> None:
     assert channel_speed(cells, "wall", bank=0.0) == pytest.approx(1.0, abs=0.05)
 
 
-@FAILS_ON_V020
 @pytest.mark.parametrize("cells", WIDTHS)
 def test_v02_channel_between_dry_banks_reaches_the_terminal_speed(cells: int) -> None:
     """A dry bank above the total head (18 m) is a wall: same speed, whatever the width."""
@@ -177,7 +171,7 @@ def test_v03_spin_up_follows_the_analytic_tanh() -> None:
         assert speed == pytest.approx(U_T * math.tanh(t / TAU), rel=0.04), f"t = {multiple} tau"
 
 
-@pytest.mark.parametrize("kind", ["wall", pytest.param("open", marks=FAILS_ON_V020)])
+@pytest.mark.parametrize("kind", ["wall", "open"])
 def test_v04_terminal_speed_converges_at_fixed_channel_width(kind: str) -> None:
     """240 m wide at 120, 60, 30 m cells: the error is time-step truncation, so it halves."""
     bank = 0.0 if kind == "wall" else 150.0
@@ -187,13 +181,11 @@ def test_v04_terminal_speed_converges_at_fixed_channel_width(kind: str) -> None:
     assert errors[-1] < 0.03, errors
 
 
-@FAILS_ON_V020
 def test_v06_bank_height_does_not_matter_once_it_is_above_the_head() -> None:
     speeds = [channel_speed(4, "open", bank=bank) for bank in (20.0, 50.0, 150.0)]
     assert np.ptp(speeds) < 1e-3, speeds
 
 
-@FAILS_ON_V020
 def test_v07_a_sub_threshold_film_on_the_banks_changes_nothing() -> None:
     """The bank rule must turn on whether mass can cross, not on whether `h == 0`."""
     clean, filmed = (channel_speed(4, "open", film=film) for film in (0.0, 0.01))
@@ -215,7 +207,6 @@ def _masked_bed_run(outside: Callable[[np.ndarray], np.ndarray]) -> tuple[np.nda
     return result.final_depth, u, v
 
 
-@FAILS_ON_V020
 @pytest.mark.parametrize("outside", ["+150", "-150", "random"])
 def test_v08_the_bed_outside_the_mask_cannot_enter_the_solution(outside: str) -> None:
     """Bit for bit. v0.2.0 read cos(theta) straight across the wall and lost sqrt(cos) of speed."""
@@ -300,7 +291,6 @@ def test_v05_oblique_walled_channel(angle_deg: float) -> None:
     assert speed > 0.71
 
 
-@FAILS_ON_V020
 @pytest.mark.parametrize("angle_deg", [45.0, 26.565])
 def test_v05_oblique_channel_between_dry_banks(angle_deg: float) -> None:
     """Same speed as walls, and nothing stands on a bank 150 m above an 18 m head.
@@ -316,14 +306,12 @@ def test_v05_oblique_channel_between_dry_banks(angle_deg: float) -> None:
     assert on_bank < 1e-6
 
 
-@FAILS_ON_V020
 def test_a_narrow_oblique_channel_keeps_its_water() -> None:
     """120 m at 26.6 degrees on 60 m cells. Too narrow to assert a speed; not too narrow to leak."""
     _, on_bank = oblique_channel(26.565, 120.0, "open")
     assert on_bank < 1e-6
 
 
-@FAILS_ON_V020
 def test_an_oblique_channel_converges_at_fixed_width() -> None:
     """170 m at 45 degrees between dry banks, 60, 30 and 15 m cells."""
     errors = [1.0 - oblique_channel(45.0, 170.0, "open", dx=dx)[0] for dx in (60.0, 30.0, 15.0)]
@@ -331,7 +319,6 @@ def test_an_oblique_channel_converges_at_fixed_width() -> None:
         assert coarse / fine > 1.3, errors
 
 
-@FAILS_ON_V020
 @pytest.mark.parametrize("side_slope", [0.2, 0.45, 0.7])
 def test_a_v_shaped_gorge_carries_at_least_the_fully_mixed_speed(side_slope: float) -> None:
     """Level water 30 m deep in a V, the shape the corridor is actually made of.
@@ -389,7 +376,7 @@ def test_v10_lake_at_rest_beside_high_ground(name: str) -> None:
 
 
 @pytest.mark.parametrize("cells", [1, 4])
-@pytest.mark.parametrize("kind", ["wall", pytest.param("open", marks=FAILS_ON_V020)])
+@pytest.mark.parametrize("kind", ["wall", "open"])
 def test_v11_a_bank_no_mass_crosses_takes_no_momentum(kind: str, cells: int) -> None:
     """Frictionless, flat, no end reached: the x-momentum integral cannot change.
 
@@ -446,7 +433,6 @@ def bore_against_a_step(step: float, dx: float) -> tuple[float, float, float]:
     return share, float(h[foot]) / REFLECTED_DEPTH, float(bore_speed / analytic)
 
 
-@FAILS_ON_V020
 @pytest.mark.parametrize("dx", [20.0, 10.0])
 def test_v12_a_bore_reflects_off_a_step_higher_than_it_can_reach(dx: float) -> None:
     climbed, foot_depth, bore_speed = bore_against_a_step(1.4 * REFLECTED_DEPTH, dx)
@@ -489,8 +475,8 @@ def ritter_in_a_channel(kind: str, outside: float, n: int = 200, axis: str = "x"
     ("kind", "outside"),
     [
         ("wall", 0.0),
-        pytest.param("wall", 50.0, marks=FAILS_ON_V020),
-        pytest.param("open", 50.0, marks=FAILS_ON_V020),
+        ("wall", 50.0),
+        ("open", 50.0),
     ],
 )
 def test_v14_ritter_dam_break_inside_a_gorge(kind: str, outside: float, axis: str) -> None:
@@ -569,9 +555,22 @@ def centroid_drift(slope: float, dx: float) -> float:
     return float((centroid[-1] - (h0 * x).sum() / h0.sum()) / travelled - 1.0)
 
 
-@pytest.mark.parametrize("slope", [0.0, pytest.param(SLOPE, marks=UNMET)])
+@pytest.mark.parametrize(
+    "slope",
+    [
+        0.0,
+        pytest.param(
+            SLOPE,
+            marks=pytest.mark.xfail(
+                strict=True,
+                reason="unmet: mass outruns h u by 9.3% at 60 m and 4.6% at 30 m on a 3% slope "
+                "(v0.2.0: 21.4% and 10.8%)",
+            ),
+        ),
+    ],
+)
 def test_v16_the_centre_of_mass_moves_at_momentum_over_mass(slope: float) -> None:
-    """Exact for a compact slug on any bed; v0.2.0 moves mass 21% too fast on a 3% slope."""
+    """Exact for a compact slug on any bed. On a slope the viscous mass flux adds to `h u`."""
     drifts = [centroid_drift(slope, dx) for dx in (60.0, 30.0)]
     assert abs(drifts[0]) < 0.05, drifts
     assert abs(drifts[1]) < 0.65 * abs(drifts[0]), drifts
@@ -603,7 +602,7 @@ def outflow_rate(slope: float) -> tuple[float, float]:
     return rate, abs(result.mass_balance["relative_error"])
 
 
-@pytest.mark.parametrize("slope", [0.0, pytest.param(SLOPE, marks=UNMET)])
+@pytest.mark.parametrize("slope", [0.0, SLOPE])
 def test_v17_the_outlet_passes_the_uniform_flow_discharge(slope: float) -> None:
     """Closure is an identity and cannot see a wrong flux; the rate can."""
     rate, _ = outflow_rate(slope)
@@ -616,7 +615,11 @@ def test_v17_the_mass_balance_closes(slope: float) -> None:
     assert closure < 1e-10
 
 
-@UNMET
+@pytest.mark.xfail(
+    strict=True,
+    reason="unmet: depth changes by 51% of the pile height at 20 m and 43% at 10 m, at zero "
+    "reported speed; identical on v0.2.0",
+)
 def test_v18_a_pile_below_yield_stays_put() -> None:
     """Surface slope 0.05 under mu = 0.15 cannot move, so the depth cannot change."""
     changes = []
@@ -628,6 +631,48 @@ def test_v18_a_pile_below_yield_stays_put() -> None:
         changes.append(float(np.abs(result.final_depth - h0).max()) / 8.0)
     assert changes[0] < 0.05, changes
     assert changes[1] <= 0.5 * changes[0], changes
+
+
+def test_no_flux_crosses_a_face_with_a_dry_bank_above_the_water() -> None:
+    """Mass, normal momentum and transverse momentum, whichever way the water is moving."""
+    h = np.array([[8.0, 0.0]])
+    bed = np.array([[0.0, 8.0]])  # level with the water: the lowest bank that must hold
+    left, right = _reconstructed_depths(h, h + bed, bed, np.ones((1, 1), dtype=bool), axis=1)
+    zero = np.zeros((1, 1))
+    for normal, transverse in itertools.product((-12.0, 0.0, 12.0), repeat=2):
+        flux = _rusanov_flux(left, zero + normal, zero + transverse, right, zero, zero, zero + 25.0)
+        assert all(float(component[0, 0]) == 0.0 for component in flux)
+
+    # one centimetre lower and the same face is open again
+    bed = np.array([[0.0, 7.99]])
+    left, _ = _reconstructed_depths(h, h + bed, bed, np.ones((1, 1), dtype=bool), axis=1)
+    assert float(left[0, 0]) == pytest.approx(0.01)
+
+
+def test_the_flux_cannot_drain_a_cell_at_half_the_cfl_limit() -> None:
+    """The positivity bound itself, so the limiter is a backstop rather than part of the scheme.
+
+    One axis drains at most `s h dt / dx`, so two axes at CFL 0.5 drain at most `h`.
+    """
+    rng = np.random.default_rng(2)
+    n = 20_000
+    h, bed = rng.uniform(0.0, 20.0, (n, 3)), rng.uniform(-15.0, 15.0, (n, 3))
+    un, ut = rng.uniform(-30.0, 30.0, (n, 3)), rng.uniform(-30.0, 30.0, (n, 3))
+    h[rng.random((n, 3)) < 0.3] = 0.0
+    un[h == 0.0] = 0.0
+    signal = np.hypot(un, ut) + np.sqrt(GRAVITY * h)
+    left, right = _reconstructed_depths(h, h + bed, bed, np.ones((n, 2), dtype=bool), axis=1)
+    f_h, _, _ = _rusanov_flux(
+        left,
+        un[:, :2],
+        ut[:, :2],
+        right,
+        un[:, 1:],
+        ut[:, 1:],
+        np.maximum(signal[:, :2], signal[:, 1:]),
+    )
+    drained = np.maximum(f_h[:, 1], 0.0) + np.maximum(-f_h[:, 0], 0.0)
+    assert np.all(drained <= signal.max(axis=1) * h[:, 1] * (1.0 + 1e-12))
 
 
 def test_depth_stays_non_negative_on_rough_steep_ground() -> None:

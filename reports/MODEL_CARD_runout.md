@@ -1,27 +1,35 @@
 # Model card — M4 runout: `serac-swe-voellmy` v0 and its neural surrogate
 
 > **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`
-> v0.2.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
+> v0.3.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
 > repository. r.avaflow could not be obtained — no official GRASS addon (404), no canonical
 > public repository, and avaflow.org's download behind a registration wall. The acquisition
 > attempt is recorded with dates and URLs in `infra/docker/ravaflow/README.md`.
 > **Cross-validation against r.avaflow is outstanding.** There is no independent simulator
 > against which to separate this model's structural biases from implementation error.
 
+> **SUPERSEDED RESULTS.** The solver is v0.3.0. The frozen ensemble, the surrogate trained on it,
+> the convergence study, the damming numbers and the Langtang comparison were all produced by
+> solver v0.2.0, which got confined channels wrong. **None of them has been re-run.** They are kept
+> as evidence of what v0.2.0 did and are not output of the current solver. `validate-runout`
+> reports the missing ensemble as an unmet criterion, and is red until a new one exists.
+
 | | |
 |---|---|
 | Component | M4 — L3 cascade runout |
-| Simulator | `serac-swe-voellmy` **v0.2.0** (`src/serac/models/runout/solver.py`) |
-| Surrogate | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0 |
+| Simulator | `serac-swe-voellmy` **v0.3.0** (`src/serac/models/runout/solver.py`) |
+| Surrogate | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0; **trained on solver v0.2.0** |
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
-| Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`) |
+| Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`); **all from solver v0.2.0** |
 | Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.2.0 |
 
 **The ensemble is not 230 equivalent 30 m runs.** 222 of the 230 members ran on the 60 m grid,
 because a 30 m member costs 9-11x a 60 m one and this machine was shared. The convergence study
 below is what justifies that: at one parameter vector, 60 m and 30 m agree to **13 m of reach
-(0.09%)** with inundation IoU **1.0** at 1 m. The split, the measured costs and the reasoning are
+(0.09%)** with inundation IoU **1.0** at 1 m. That study used solver v0.2.0, whose error in the
+gorge is present at both resolutions, so agreement between them does not show that either was
+right. The split, the measured costs and the reasoning are
 in `reports/runout/ENSEMBLE_FROZEN.md`.
 
 ## Intended use
@@ -62,10 +70,10 @@ replaced an approach that looked more standard on paper:
    reconstruction under-drove a 20 degree slope **by a factor of 7**, because at 20 m cells the
    bed drops 7.3 m against a 2 m flow depth and the reconstruction clips the driving force at
    `0.5 g h^2`.
-3. **A conservative positivity limiter** scales each donor cell's outgoing fluxes. Without it,
-   four faces could each drain ~0.8 h in a step and the negative-depth repair fabricated **32%
-   of the mass** on the entrainment test. Fabricated volume is now 3.7e-13 m³ and is accounted
-   as a *source* in the mass balance rather than hidden in the residual.
+3. **Every flux term uses the interface depth**, the part of each cell's water standing above the
+   higher of the two beds. A dry bank above the water is then a wall. This is new in v0.3.0; what
+   v0.2.0 did instead is in the change log. With it, depth stays non-negative for CFL up to 0.5,
+   and the conservative limiter v0.2.0 relied on is only a backstop.
 
 ### Verification — measured, not asserted
 
@@ -76,30 +84,46 @@ replaced an approach that looked more standard on paper:
 | Lake at rest with dry banks | dry cells stay dry to < 1e-10 m |
 | Ritter dam break, n=100 / 200 / 400 | L1 relative error 10.44% / 7.32% / 4.72% |
 | Ritter under refinement | L1 falls monotonically: 115.0 → 77.3 → 50.8 m² |
-| Voellmy terminal velocity | **8.657% low at the production CFL of 0.45**; converges first order in dt: 7.591% at 0.4, 3.506% at 0.2, 1.666% at 0.1, 0.807% at 0.05 |
+| Voellmy terminal velocity | **9.797% low at the production CFL of 0.45**; converges first order in dt: 8.623% at 0.4, 4.163% at 0.2, 2.048% at 0.1, 1.015% at 0.05 |
+| Straight channel between dry banks, 60 to 600 m wide, 60 m cells | 0.974 of the analytic speed at every width (solver v0.2.0: 0.10 to 0.83) |
+| Same channel closed by the mask, bed outside level or raised 150 m | 0.974 at every width (solver v0.2.0: down to 0.765) |
+| Channel oblique to the grid, 60 m cells | dry banks equal mask walls: 0.852 at 45° and 240 m wide; 0.816 at 26.6° and 240 m; **0.693 at 26.6° and 120 m** |
+| Bore against a step it cannot reach | nothing crosses; foot depth within 0.3% |
+| Mass speed against the reported velocity, 3% slope | **criterion not met at 60 m cells**: centroid drifts 9.3% fast against a 5% bound, 4.6% at 30 m (solver v0.2.0: 21.4%, 10.8%). Strict xfail |
+| Pile below its yield slope | **criterion not met**: it flattens although the reported velocity is zero. Strict xfail, unchanged from solver v0.2.0 |
 | Entrainment | conserves mass exactly; cannot over-draw the bed; costs momentum |
 | Mask walls | no leakage; volume conserved to 1e-12 |
 | Outflow | mass balance closes to < 1e-10 |
 
-**Known bias:** at the production CFL of 0.45 the modelled terminal velocity sits **8.7% below**
+These are v0.3.0's, from `reports/runout/verification_v0.3.0.json`. The ones for solver v0.2.0 are in
+`reports/runout/verification.json`. Every case is an idealised one with a known answer. None is an
+event, and none says how far the solver runs on this corridor.
+
+**Known bias:** at the production CFL of 0.45 the modelled terminal velocity sits **9.8% below**
 the analytic Voellmy value, because gravity and friction are applied as separate
 operators within a step. That is a first-order splitting error, it halves whenever the step
-does, and it makes every modelled arrival time *late*. Earlier drafts of this card quoted 7.6%
-here, which is the **CFL 0.4** entry — understating the model's own late-arrival bias by more
-than a percentage point. 0.45 is now measured directly and asserted in
-`test_voellmy_terminal_velocity_converges_first_order_in_dt`. It is reported as measured; no
-parameter was changed to reduce it.
+does, and it makes every modelled arrival time *late*. It is asserted in
+`test_voellmy_terminal_velocity_converges_first_order_in_dt`, and no parameter was changed to
+reduce it. It was 8.7% in solver v0.2.0. The splitting did not change: v0.3.0 removes a spurious
+fast cell elsewhere in the test domain, so the same CFL number now allows a longer step.
 
 ## What this model cannot represent
 
 * **Two- and three-phase physics, and phase separation between rock, ice and fluid.** The solver
   is single-phase. Ice fraction enters only through the mixture density; it cannot produce a
-  fluid-rich front running ahead of a solid-rich body, which is the mechanism behind the long
-  fast runout of real rock-ice cascades. Ice melt, pore-pressure evolution and fluidisation are
+  fluid-rich front running ahead of a solid-rich body, a mechanism proposed for the long fast
+  runout of real rock-ice cascades. How much of the shortfall below this explains is not known. Ice melt, pore-pressure evolution and fluidisation are
   subsumed into the Voellmy coefficients, not resolved.
 * **The sub-60 m gorge.** The Bhote Koshi gorge is under 60 m wide in places, so it spans fewer
   than two cells at 30 m. Superelevation, run-up on valley walls and channel blocking are
   unresolved. This is stated again next to the damming numbers, not only here.
+* **Channels under about two cells wide that run oblique to the grid.** Cells that touch only at a
+  corner exchange nothing, so such a channel is a chain of disconnected pools to this solver.
+* **The corridor bed as conditioned.** Depression filling drains the bed through eight neighbours;
+  the solver moves mass through four faces. A cell that drains only diagonally is a dam to it.
+  This is a defect of the terrain step, not yet fixed, and it has to be before any corridor re-run
+  can be interpreted.
+* **Run-up from velocity.** A bank passes nothing until the water level itself reaches its top.
 * **The detachment and the fall.** The release is emplaced *at rest* at the head of the
   committed centreline. The Langtang source zone sits about 4.5 km east of it, roughly 1,300 m
   higher; that fall contributes no initial kinetic energy, so arrival times are biased late.
@@ -152,7 +176,7 @@ ensemble runs at 60 m and 30 m only and 90 m appears solely in the convergence s
   out-of-corridor validity and its intervals do not include structural error in the solver, the
   DEM or the corridor geometry — only its own spread over the ensemble.
 
-## The result that matters most
+## How flat the corridor is, and what that does not show
 
 **87.4% of this corridor's thalweg is below 4.57 degrees** — the slope at which a Voellmy
 Coulomb coefficient of 0.08 stops being able to drive the flow — with a median slope of 0.42
@@ -166,13 +190,53 @@ An earlier draft of this card said "92% below 6.8 degrees". That figure was real
 measured at the **mu = 0.12** threshold, was never committed anywhere, and was attached to a
 sentence arguing about mu = 0.08 — so it overstated in the direction that strengthens the
 card's own conclusion. Every write-up now renders the number from the committed measurement.
-A single-phase Voellmy rheology stops far short of the ~100 km the 26 August 2026 cascade is
-reported to have travelled. That is a finding about the rheology, reported in
-`reports/runout/langtang_sanity.md` as a comparison against the arrival times
-`data/events/langtang-lhende-2026.json` holds — one transect of four, the rest `null` — and
-**not** used to adjust anything.
+
+**What this does not show.** Earlier versions of this card went on to say that a single-phase
+Voellmy rheology therefore stops far short of the ~100 km the 26 August 2026 cascade is reported
+to have travelled, and called that a finding about the rheology. **That conclusion is unsupported
+and is withdrawn until the ensemble is re-run.** The members behind it (longest reach 28.72 km) came
+from solver v0.2.0, which slowed flow in narrow channels by up to a factor of ten, on a bed with
+dams the solver cannot drain, with `mu` sampled no lower than 0.02 and every run cut at 3600 s of
+simulated time. The slope figure bears only on coefficients above 0.08.
+
+The opposite is not shown either. No corridor run has been made with v0.3.0, and nothing here says
+it reaches further, or agrees better with what was observed. The comparison against the arrival
+times `data/events/langtang-lhende-2026.json` holds — one transect of four, the rest `null` — is in
+`reports/runout/langtang_sanity.md`, describes solver v0.2.0, and was **not** used to adjust
+anything, the choice of the new scheme included.
 
 ## Change log
+
+### v0.3.0 — flow between banks
+
+Two defects, both in flow beside high ground. Decision and alternatives: `docs/adr/ADR-0018-runout-interface-depths-and-superseded-ensembles.md`.
+
+1. **Momentum leaked into dry banks.** The flux used the interface depth only in the viscous part of
+   the mass equation. The rest used the full depth of the wet cell, so each step passed part of the
+   channel's momentum to the dry bank, where it was discarded.
+2. **Bank slope was used as bed slope.** `cos(theta)` came from a central difference across the
+   channel wall, or across the mask edge, so a cell beside a cliff was given the cliff's angle. That
+   reduced the gravity and the terminal speed along the channel.
+
+On a 3% slope, 8 m deep, 60 m cells, as a fraction of the analytic speed:
+
+| Channel width | Solver v0.2.0, dry banks | v0.3.0, dry banks |
+|---|---|---|
+| 60 m | 0.100 | 0.974 |
+| 120 m | 0.140 | 0.974 |
+| 240 m | 0.523 | 0.974 |
+| 600 m | 0.832 | 0.974 |
+
+v0.2.0 also moved mass faster than its own reported velocity on open slopes, and let 2 to 4% of the
+mass up onto dry banks in oblique channels. Those errors lengthen runout while the two above shorten
+it. **The net effect on the frozen ensemble is therefore unknown in size and in sign.**
+
+What this invalidates as statements about the model: reach, arrival times, stages and damming
+indices of all 230 members, the convergence study, and everything the surrogate learned from them.
+The surrogate's skill scores remain what they were, a measure of how well it imitates v0.2.0.
+
+Not re-run: the ensemble, the surrogate, the convergence study, the timing study, the damming
+report and the Langtang comparison.
 
 ### v0.2.0 — the stopping criterion
 

@@ -2,6 +2,8 @@
 
 > NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy v0.2.0, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); cross-validation against r.avaflow is outstanding.
 
+> **SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. It also moved mass too fast on open slopes. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.**
+
 **This is a comparison, not an adjustment.** The ensemble design was frozen before this
 comparison ran (design hash `ce679a8f93002433a4ca8d8e4608e53208fba023ea1ac4943777f28484dae183`, solver
 `0.2.0`), no parameter was changed as a result of it, and no member
@@ -64,7 +66,7 @@ known before the comparison ran:
 
 1. **The release is emplaced at rest on the corridor cells inside the release elevation band. The detachment scar, the free fall from the Langtang Lirung flank and the fragmentation that precede entry into the Lhende Khola are outside the model domain, so roughly 1,300 m of drop contributes no initial kinetic energy and modelled arrival times are biased late.** Arrival times are therefore biased late at every transect.
 2. **Single-phase: the solver cannot represent two- or three-phase physics or phase separation between rock, ice and fluid. Ice melt, pore-pressure evolution and fluidisation are subsumed into the Voellmy coefficients, not resolved.** The observed cascade travelled roughly 100 km. The bed
-   constrains a Coulomb rheology: 87.4% of this corridor's thalweg is below 4.57 degrees (median 0.42 degrees, 499 binned segments at 30 m), so a Voellmy Coulomb coefficient above 0.08 cannot sustain motion over most of it (measured, reports/runout/terrain.json). How far these members travelled depends on the solver's numerics and on the conditioned terrain as well as on the rheology.
+   constrains a Coulomb rheology: 87.4% of this corridor's thalweg is below 4.57 degrees (median 0.42 degrees, 499 binned segments at 30 m), so a Voellmy Coulomb coefficient above 0.08 cannot sustain motion over most of it (measured, reports/runout/terrain.json). These members came from solver v0.2.0, whose confined-channel errors are numerical, so where they stopped is not evidence about single-phase physics. That question is open until the ensemble is re-run.
 3. **30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates.**
 
 The operator-splitting error measured in `reports/runout/verification.json` adds a further

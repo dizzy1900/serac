@@ -6,7 +6,9 @@
 > `infra/docker/ravaflow/README.md` for the acquisition record with dates and URLs.
 > **Cross-validation against r.avaflow is outstanding.**
 
-Generated 2026-09-04 from the machine-readable records in this
+> **SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. It also moved mass too fast on open slopes. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.**
+
+Generated 2026-12-24 from the machine-readable records in this
 directory. Nothing here is retyped by hand.
 
 ## 1. Solver verification
@@ -133,13 +135,18 @@ Splits are by `run_id` and disjoint: True
 | `syabrubesi` | 0 | — | — |
 
 
-## 6. The finding that dominates everything above
+## 6. What the corridor's slope does and does not show
 
 87.4% of this corridor's thalweg is below 4.57 degrees (median 0.42 degrees, 499 binned segments at 30 m), so a Voellmy Coulomb coefficient above 0.08 cannot sustain motion over most of it — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
-`terrain.json`, never written here. A single-phase Voellmy rheology
-therefore stops far short of the ~100 km the 26 August 2026 cascade is reported to have
-travelled. The comparison against the transect arrival times the **event record** holds — one of
+`terrain.json`, never written here.
+
+Every member behind this file came from solver v0.2.0, whose confined-channel errors are
+numerical. How far those members travelled is therefore **not** evidence that single-phase
+physics stops short of the ~100 km the 26 August 2026 cascade is reported to have travelled. An
+earlier version of this section said it was. The question is open until the ensemble is re-run.
+
+The comparison against the transect arrival times the **event record** holds — one of
 the four transects; the other three carry `arrival_time_min: null` and the record's reason for
 refusing the figures that circulate for them — and the full mismatch distribution, are in
 `langtang_sanity.md`; nothing was adjusted as a result of it.

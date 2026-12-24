@@ -7,7 +7,8 @@ actually been run and passed on `main`.
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and ten pass. `validate-discriminator` fails on an unmet criterion of the brief:
+first failure — and eight pass. `validate-lfh` and `validate-runout` each have two unmet criteria,
+described under the table below. `validate-discriminator` fails on an unmet criterion of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
@@ -48,16 +49,19 @@ Consequences, all intended:
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
-| `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
+| **`validate-runout`** | **31** | **FAIL — 2 unmet criteria** (the solver is v0.3.0 and the only ensemble is v0.2.0's), 1 warning: arrival coverage 0.794 |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **405** | |
+| **total** | **406** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
 criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the same day, when
 `watch-anomaly-score` became the 23rd contract; CI's `--allow-unmet` names its two unmet criteria
 alongside the discriminator's, and fails if either stops being unmet.
+`validate-runout` 30 -> 31 and pass -> FAIL was measured on 2026-12-24, when the solver moved to
+v0.3.0 (gap 74). Its two criteria are **not** in CI's `--allow-unmet` list, so that step is red.
+Adding them there, or running a new ensemble, is a decision for the owner and has not been taken.
 
 `make test` passes: **1,483 offline tests** as of 2026-09-10, network blocked (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
@@ -397,12 +401,12 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.2.0 solver (**NOT r.avaflow**) | yes (card) | yes | yes (9 verification cases: mass 1.8e-16, lake-at-rest exact, Ritter L1 falls monotonically) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.3.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018) | yes | yes (mass 1.8e-16, lake-at-rest exact, Ritter L1 falls monotonically, channels between dry banks at 0.974 of the analytic speed from one cell to ten; **2 verification criteria unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
-| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 30 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
+| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.3.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
-| Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration — and there is nothing to compare: the event record holds an arrival time for one of the four transects (`syabrubesi`, 13 min) and no member reaches it. 45 of 230 members reach `rasuwagadhi-gyirong`, where the record holds no arrival time** | no |
+| Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration — and there is nothing to compare: the event record holds an arrival time for one of the four transects (`syabrubesi`, 13 min) and no member reaches it. 45 of 230 members reach `rasuwagadhi-gyirong`, where the record holds no arrival time** | no |
 
 ### M5 — avoided loss and alerting
 
@@ -594,29 +598,37 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.2.0, NOT r.avaflow.** r.avaflow could not be
+39. **The solver is `serac-swe-voellmy` v0.3.0, NOT r.avaflow.** r.avaflow could not be
     obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
     a registration wall. The acquisition attempt is recorded with dates and URLs in
     `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
     outstanding**, so structural bias and implementation error cannot be separated.
-40. **The corridor stops the flow, and that is the dominant finding.** 87.4 % of the thalweg
+40. **Why the frozen ensemble stops short is not known.** Corrected 2026-12-24: this entry used
+    to say the corridor stops the flow and that this was the dominant finding. The members came
+    from solver v0.2.0, whose errors in confined channels are numerical (gap 74), on a bed the
+    solver cannot fully drain (gap 75), with `mu` sampled no lower than 0.02 and runs cut at
+    3600 s. That single-phase physics is the limit is unsupported until the ensemble is re-run;
+    so is the opposite. The slope measurement stands and bears only on `mu` above 0.08: 87.4 % of the thalweg
     lies below **4.57°** — the slope at which a Voellmy Coulomb coefficient of 0.08 stops being
     able to drive the flow — with a median of 0.42° over 499 binned segments at 30 m. Ensemble
     reach: median 13.88 km, max 28.72 km, against a 100 km corridor whose furthest transect is
     at 97.0 km.
 41. **The ensemble is not 230 equivalent 30 m runs.** 222 of 230 members ran at 60 m because a
     30 m member costs 9–11×. The 60 → 30 m convergence study justifies it (13 m of reach,
-    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector.
+    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector, run with solver v0.2.0, whose
+    error in the gorge is present at both resolutions.
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
     members at one transect**; three of four transects scored nothing at all.
 43. **The solver's arrival times are biased late, twice over.** Operator splitting puts modelled
-    terminal velocity **8.7 % below** the analytic Voellmy value at the production CFL of 0.45;
+    terminal velocity **9.8 % below** the analytic Voellmy value at the production CFL of 0.45
+    (8.7 % in v0.2.0, which took shorter steps at the same CFL);
     and the release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m**
     of fall from the Langtang Lirung flank contributes no initial kinetic energy.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
-    cannot produce a fluid-rich front running ahead of a solid-rich body, which is the mechanism
-    behind the long fast runout of real rock-ice cascades.
+    cannot produce a fluid-rich front running ahead of a solid-rich body, a mechanism proposed for
+    the long fast runout of real rock-ice cascades. This limit is real, but it has not been shown to
+    be why the frozen ensemble stops short (gap 40).
 45. **`erodible_depth` is a parametric mantle, not a measurement.** 5 m maximum, tapered above
     35° slope. No sediment-thickness survey exists for this corridor.
 46. **The sub-60 m gorge is unresolved.** The Bhote Koshi gorge is under 60 m wide in places, so
@@ -866,3 +878,27 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the prose cannot drift from the gated payload by hand. The comparison now has one target
     (`syabrubesi`, 13 min) that **no member reaches**, which is a weaker result than the one the
     report used to state; `reports/runout/langtang_sanity.md` says so.
+
+74. **Every committed M4 result comes from a solver that got confined channels wrong.** Found and
+    fixed in the solver 2026-12-24; **the results are not re-run.** `serac-swe-voellmy` v0.2.0
+    passed momentum from a channel into its dry banks and discarded it there, and took the slope of
+    a channel wall for the slope of the bed. In a straight channel on a 60 m grid the flow ran at
+    0.10 of the analytic Voellmy speed at 60 m wide, 0.14 at 120 m, 0.52 at 240 m and 0.83 at 600 m.
+    v0.3.0 gives 0.974 at every width. v0.2.0 also moved mass too fast on open slopes, so the errors
+    oppose each other and neither the size nor the sign of the change in reach is known. Affected:
+    the 230-member ensemble, the surrogate, the convergence study, the damming report, the
+    Langtang comparison, and the committed e2e record's runout prior. All of them stay readable and
+    name v0.2.0; `validate-runout` is red until an ensemble for the current solver exists. The
+    v0.2.0 verification had no case with banks, which is why it passed. ADR-0018.
+75. **The corridor bed has dams the solver cannot drain.** `priority_flood_fill` in
+    `src/serac/models/runout/terrain.py` conditions the bed to drain through eight neighbours; the
+    solver moves mass through four faces. Where the only outlet is diagonal, flow must pond to the
+    sill. v0.2.0 leaked across such sills through the defect of gap 74, so with v0.3.0 the reach on
+    this bed could shrink. **This must be fixed before any corridor re-run, or the re-run cannot be
+    interpreted.** Its size is not given here: the corridor DEM was not on disk to measure it.
+76. **v0.3.0 misses two of its own verification criteria.** Both are strict expected failures in
+    `tests/unit/models/test_runout_solver_channels.py`. On a 3 % slope mass moves 9.3 % faster than
+    the reported velocity at 60 m cells, against a 5 % bound (4.6 % at 30 m; v0.2.0 was at 21.4 %
+    and 10.8 %). And a pile below its yield slope flattens although it is reported at rest, exactly
+    as in v0.2.0, so deposit shapes, and the damming index built on them, are smoothed. Both come
+    from the viscosity of a first-order flux and need a less diffusive one.

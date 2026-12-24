@@ -11,13 +11,16 @@ operator's choice of Voellmy coefficients, through the friction.
 Governing equations
 -------------------
 Conservative depth-averaged shallow-water equations over a fixed bed `b(x, y)`, with the
-Voellmy-Salm basal resistance and a bed-entrainment source, in Cartesian map coordinates:
+Voellmy-Salm basal resistance and a bed-entrainment source, on Cartesian map coordinates:
 
-    d(h)/dt      + d(hu)/dx           + d(hv)/dy           = E
-    d(hu)/dt     + d(hu^2 + gh^2/2)/dx + d(huv)/dy         = -g h db/dx + h Sfx - u E
-    d(hv)/dt     + d(huv)/dx           + d(hv^2 + gh^2/2)/dy = -g h db/dy + h Sfy - v E
+    d(h)/dt  + d(hu)/dx   + d(hv)/dy   = E
+    d(hu)/dt + d(hu^2)/dx + d(huv)/dy  = -g cos(theta) h d(h + b)/dx + h Sfx - u E
+    d(hv)/dt + d(huv)/dx  + d(hv^2)/dy = -g cos(theta) h d(h + b)/dy + h Sfy - v E
 
-`h` is flow depth (m), `(u, v)` the depth-averaged velocity (m/s), `g` gravity. The last term
+`h` is flow depth (m), `(u, v)` the depth-averaged velocity (m/s), `g` gravity. Pressure and
+gravity are one term, and it carries `cos(theta)`: on a uniform slope it is then the slope-parallel
+`g sin(theta)`, not the `g tan(theta)` of the plain map-coordinate equations (which differ by 11%
+in terminal speed at 30 degrees and not measurably at 3%). The last term
 in each momentum equation is the momentum cost of entraining bed material that is at rest:
 entrained mass arrives with zero velocity, so it decelerates the flow. That term is what makes
 entrainment a brake rather than free acceleration, and it is exercised by
@@ -48,33 +51,73 @@ and the erodible-depth layer itself are assumptions carried into every forecast'
 Numerical scheme
 ----------------
 First-order explicit finite volume on the uniform map-space grid, unsplit (fluxes in both
-directions accumulated from the same state), with:
+directions accumulated from the same state). It is **not** an HLL scheme and **not** the full
+Audusse scheme; earlier versions of this docstring said it was both.
 
-* **HLL flux** (Harten, Lax & van Leer 1983) with the Einfeldt wave-speed estimates, so the
-  scheme is positivity-preserving in depth and handles the transonic rarefaction of a dam break
-  without an entropy fix.
-* **Hydrostatic reconstruction** (Audusse, Bouchut, Bristeau, Klein & Perthame 2004) at every
-  interface. This is what makes the scheme *well-balanced*: a lake at rest over arbitrary
-  topography stays exactly at rest to machine precision, which is asserted by
-  `test_lake_at_rest_is_steady` and is not true of a naive centred bed-slope source.
+* **Rusanov (local Lax-Friedrichs) flux for the advective part only.** At the face between cells
+  `L` and `R`, with normal and transverse velocities `un`, `ut` and `s` the larger of the two
+  cells' `|U| + sqrt(g h cos(theta))`:
+
+      sill = max(b_L, b_R)
+      h*_L = clip(h_L + b_L - sill, 0, h_L),   h*_R = clip(h_R + b_R - sill, 0, h_R)
+      F(q) = ( q*_L un_L + q*_R un_R ) / 2  -  s ( q*_R - q*_L ) / 2,   q* = h* (1, un, ut)
+
+  `h*` is the interface depth of Audusse, Bouchut, Bristeau, Klein & Perthame (2004): the part of
+  each side's water that stands above the higher of the two beds. It appears in **every** term.
+  That is what makes a dry bank above the water a wall: both `h*` vanish there, so no mass, no
+  normal momentum and no transverse momentum crosses. Up to v0.2.0 only the mass viscosity saw
+  the bank; the centred terms and the momentum viscosity used the raw `h`, and a channel between
+  dry banks leaked its momentum into them (0.10 of the analytic speed at one cell wide).
+* **Gravity and pressure as a centred surface-gradient source**, `-g cos(theta) h grad(h + b)`,
+  not as a flux. A neighbour that is dry and higher, or outside the mask, is clamped to the cell's
+  own level. This source is exactly zero for a lake at rest, and exactly `g sin(theta)` for a
+  uniform sheet on a uniform slope. The *full* Audusse scheme, pressure included, clips the drive
+  at `g h^2 / 2`, and under-drives a slope whose bed drops by more than the flow depth per cell.
+* **`cos(theta)` of the bed the flow is on**, recomputed every step. The slope along each axis is
+  the mean bed rise to the neighbours that are wet, or that stand no higher than this cell's
+  water; standing rock above the water is a side boundary and neither tilts the floor nor changes
+  the normal stress. Up to v0.2.0 it was a central difference over all neighbours, so a cell
+  beside a 150 m wall or a masked cliff was given that cliff's slope and lost `sqrt(cos)` of its
+  terminal speed (23% in a two-cell channel).
+* **Well-balanced and positivity-preserving.** A lake at rest over arbitrary ground stays exactly
+  at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). Since
+  `|un| <= s`, the two faces of one axis drain at most `s h dt / dx`, so depth stays non-negative
+  for `C <= 0.5`; `SolverSettings` allows more, and `dt` has a floor, so a conservative limiter
+  stands behind it.
 * **Wetting and drying** via a `dry_depth_m` threshold: velocities are reconstructed as
   `hu / h` only where `h > dry_depth_m`, and are zero elsewhere, so a thin film cannot produce
   an unbounded velocity and a vanishing CFL step.
-* **Semi-implicit friction** applied after the flux update as a *stopping* operator,
+* **Friction** applied after the flux update as a *stopping* operator,
   `U <- U * max(0, 1 - dt * a / |U|)`, which cannot reverse the flow however large `dt * a` is.
-  Momentum-conserving to the extent that friction is a sink; energy is not tracked.
-* **CFL condition** `dt = C * dx / max(|U| + sqrt(g h))` over wet cells, `C <= 0.9`, default
-  0.45 for two dimensions. `dt` is recomputed every step from the current state.
+  It is split from gravity, which costs O(dt) of the terminal velocity (measured in
+  `test_voellmy_terminal_velocity_converges_first_order_in_dt`).
+* **CFL condition** `dt = C * dx / max(|U| + sqrt(g h cos(theta)))` over wet cells, default
+  `C = 0.45`. `dt` is recomputed every step from the current state.
 
-**Boundaries.** Every cell outside `domain_mask` is a reflective wall: the interface flux
-between a wet cell and a wall cell is the solid-wall flux, so mass cannot leak through the
-mask. The single exception is `outflow_mask`, the downstream end of the corridor, where a
-zero-gradient (free) outflow removes mass from the domain; the removed volume is accumulated in
-`RunResult.outflow_volume_m3` so the mass balance still closes.
+**Boundaries.** Every cell outside `domain_mask` is a closed, free-slip wall: no flux crosses the
+face and the wall exerts no pressure gradient, so mass cannot leak through the mask, and nothing
+about the bed outside it can enter the solution. Momentum aimed at a wall is *not* reflected; it is
+spent as the water piles up. The single exception is `outflow_mask`, the downstream end of the
+corridor: those cells are emptied at the end of every step, and the removed volume is accumulated
+in `RunResult.outflow_volume_m3` so the mass balance still closes.
 
-Order of accuracy is **one**. A second-order MUSCL reconstruction would sharpen the front but
-doubles the cost and complicates the well-balancing; the measured Ritter convergence rate is
-reported in `reports/runout/verification.json` rather than claimed.
+**Known limits of the scheme.** The first two are strict xfails, with their measured size, in
+`tests/unit/models/test_runout_solver_channels.py`:
+
+* **Mass outruns `h u` on a slope.** The viscous mass flux acts on `h*_R - h*_L`, which is not
+  zero for uniform flow down a stepped bed. The excess is first order in `dx`.
+* **A pile below yield still flattens**, at zero reported velocity, by the same viscosity.
+* **Run-up is hydrostatic.** A bank passes nothing until the *level* reaches it; velocity head
+  counts only once it has piled up.
+* **A channel narrower than about two cells, oblique to the grid, is not representable.** Cells
+  that touch only at a corner exchange nothing.
+
+* **A vertical step has no grid-independent slope.** `cos(theta)` of a cell beside a drop falls as
+  `dx` does, so the discharge of a dam break onto a sill keeps falling under refinement (0.88, 0.82,
+  0.76 of an energy-conserving estimate at 20, 10 and 5 m). Reported, not gated.
+
+Order of accuracy is **one**. The measured Ritter convergence rate is asserted in the tests rather
+than claimed here.
 """
 
 from __future__ import annotations
@@ -225,62 +268,38 @@ def _sides(ndim: int, axis: int) -> tuple[tuple[slice, ...], tuple[slice, ...]]:
     return tuple(sl), tuple(sr)
 
 
-def _effective_surface(h: F64, bed: F64, wet: BOOL, axis: int) -> tuple[F64, F64]:
-    """Free-surface levels on each side of every interface, with the dry-neighbour clamp.
+def _reconstructed_depths(h: F64, w: F64, bed: F64, open_face: BOOL, axis: int) -> tuple[F64, F64]:
+    """Audusse interface depths: how much of each side's water stands above the higher bed.
 
-    A dry neighbour's surface is its bed, which may sit far above the water. Used raw that
-    produces two failures at once: a lake with dry banks feels a spurious pressure gradient and
-    climbs them, and the numerical viscosity drives mass out of a cell that has none. The rule
-    is one line -- a **dry** side's surface is clamped to the wet side's -- and it is what makes
-    both `test_lake_at_rest_with_dry_banks_stays_dry` and the mass balance hold:
+    `w` is `h + bed`. Both are zero at a closed face, and at a dry bank above the water, which is
+    what lets one flux formula serve open water, an advancing front and a gorge wall:
 
-    * dry neighbour *above* the water (a bank, or a wall at bed + 1e6): clamped to the wet
-      side's level, so there is no gradient and no viscous flux -- the flow cannot see over
-      the lip;
-    * dry neighbour *below* the water (the advancing front): its bed is already below the wet
-      level, the clamp does nothing, and the flow runs downhill as it should.
+    * neighbour dry and *above* the water (a bank): neither side has water above the sill;
+    * neighbour dry and *below* the water (the advancing front): the wet side keeps its full
+      depth and runs downhill;
+    * a lake at rest: equal depths on both sides whatever the two beds are, so no viscosity.
     """
     left, right = _sides(h.ndim, axis)
-    w = h + bed
-    wl = w[left].copy()
-    wr = w[right].copy()
-    dry_l = ~wet[left]
-    dry_r = ~wet[right]
-    wl = np.where(dry_l, np.minimum(wl, wr), wl)
-    wr = np.where(dry_r, np.minimum(wr, wl), wr)
-    return wl, wr
+    sill = np.maximum(bed[left], bed[right])
+    sill[~open_face] = np.inf
+    hl = np.minimum(w[left] - sill, h[left])
+    hr = np.minimum(w[right] - sill, h[right])
+    return np.maximum(hl, 0.0, out=hl), np.maximum(hr, 0.0, out=hr)
 
 
 def _rusanov_flux(
-    hl: F64,
-    hul: F64,
-    hvl: F64,
-    ul: F64,
-    hr: F64,
-    hur: F64,
-    hvr: F64,
-    ur: F64,
-    wl: F64,
-    wr: F64,
-    speed: F64,
+    hl: F64, unl: F64, utl: F64, hr: F64, unr: F64, utr: F64, speed: F64
 ) -> tuple[F64, F64, F64]:
-    """Well-balanced Rusanov flux for the **advective** part only.
+    """Rusanov flux of `(h, h un, h ut)` for the **advective** part only.
 
-    The pressure gradient is not in the flux -- it is the `-g cos(theta) h grad(w)` source --
-    so this carries advection plus a local Lax-Friedrichs viscosity. The viscosity on the mass
-    equation acts on the **free surface** `w`, not on the depth: acting on depth would diffuse
-    a lake at rest over an uneven bed, which is the classic way well-balancing is lost.
-    `speed` is the local maximum wave speed at the interface.
+    `hl`, `hr` are the *reconstructed* depths and `speed` the local maximum wave speed. The
+    pressure gradient is not here: it is the `-g cos(theta) h grad(h + b)` source.
     """
-    # The surface difference is bounded by the water actually available on the draining side.
-    # Unbounded, a wet cell facing a 50 m bed drop sees a viscous flux far larger than its own
-    # depth, goes negative, and the repair fabricates mass -- 58% of it on the entrainment test.
-    # Clipped this way the viscous mass flux is at most 0.5 * CFL * h of the draining cell.
-    delta = np.clip(wr - wl, -hl, hr)
-    f_h = 0.5 * (hl * ul + hr * ur) - 0.5 * speed * delta
-    f_hu = 0.5 * (hul * ul + hur * ur) - 0.5 * speed * (hur - hul)
-    f_hv = 0.5 * (hvl * ul + hvr * ur) - 0.5 * speed * (hvr - hvl)
-    return f_h, f_hu, f_hv
+    half = 0.5 * speed
+    # F = q_L (un_L + s) / 2 + q_R (un_R - s) / 2: the same flux, written as what each side gives
+    give_l = hl * (0.5 * unl + half)
+    give_r = hr * (0.5 * unr - half)
+    return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr
 
 
 def _accumulate(dst: F64, flux: F64, axis: int, scale: float, *, sign_left: float = -1.0) -> None:
@@ -293,12 +312,34 @@ def _accumulate(dst: F64, flux: F64, axis: int, scale: float, *, sign_left: floa
     dst[tuple(sr)] -= sign_left * scale * flux
 
 
-def _bed_slope(bed: F64, mask: BOOL, dx: float) -> tuple[F64, F64]:
-    """Central-difference bed slope with walls reflected, used only for the friction angle."""
-    b = np.where(mask, bed, np.nan)
-    filled = np.where(np.isfinite(b), b, bed)
-    dzdy, dzdx = np.gradient(filled, dx)
-    return dzdx, dzdy
+def _flow_cos_theta(w: F64, bed: F64, wet: BOOL, mask: BOOL, dx: float) -> F64:
+    """`cos(theta)` of the bed the flow is on, from the neighbours that are part of that bed.
+
+    A neighbour counts if it is inside the mask and is either wet or no higher than this cell's
+    water level `w`. That is the rule `_surface_gradient` uses for which neighbours the water can
+    feel. On a uniform slope this is the central difference; beside a gorge wall it is the slope of
+    the floor. A cell with no such neighbour along an axis has no slope along it.
+    """
+    square = np.zeros_like(w)
+    for axis in (0, 1):
+        left, right = _sides(w.ndim, axis)
+        rise = bed[right] - bed[left]
+        w_left, w_right = w[left], w[right]
+        # does the right cell belong to the left cell's bed, and the reverse
+        up = mask[right] & (wet[right] | (w_right <= w_left))
+        down = mask[left] & (wet[left] | (w_left <= w_right))
+        total = np.zeros_like(w)
+        total[left] = rise * up
+        total[right] += rise * down
+        both = np.zeros(w.shape, dtype=bool)
+        inner: list[slice] = [slice(None)] * w.ndim
+        inner[axis] = slice(1, -1)
+        both[tuple(inner)] = up[right] & down[left]
+        total[both] *= 0.5
+        total *= 1.0 / dx
+        square += total * total
+    cosine: F64 = 1.0 / np.sqrt(1.0 + square)
+    return cosine
 
 
 class VoellmySolver:
@@ -329,58 +370,53 @@ class VoellmySolver:
         self.g = gravity
         self.dx = float(settings.resolution_m)
         self.cell_area = self.dx * self.dx
-        dzdx, dzdy = _bed_slope(self.bed, self.mask, self.dx)
-        self.slope_tan = np.hypot(dzdx, dzdy)
-        self.cos_theta = 1.0 / np.sqrt(1.0 + self.slope_tan**2)
-        # Walls are a bed 1e6 m high: the dry-neighbour clamp in `_effective_surface` then
-        # gives them zero gradient and zero viscous flux, i.e. a reflective wall.
-        self.wall_bed = np.where(self.mask, self.bed, self.bed + 1.0e6)
-        self.wave_coeff: F64 = self.g * self.cos_theta
+        # A closed cell is ground no water in the domain can overtop. The level is one constant, so
+        # the bed outside the mask cannot reach the solution even through rounding.
+        highest = float(np.max(self.bed, where=self.mask, initial=0.0))
+        self.wall_bed = np.where(self.mask, self.bed, highest + 1.0e6)
+        self.cos_theta = _flow_cos_theta(
+            self.wall_bed, self.wall_bed, self.mask, self.mask, self.dx
+        )
+        """`cos(theta)` with every cell of the domain taken as wet. Only the default for calling
+        `timestep`, `entrainment_depth` or `_friction` directly: `run` recomputes it each step
+        from the cells the flow occupies."""
 
     # -- one step -------------------------------------------------------------------------------
 
-    def timestep(self, h: F64, u: F64, v: F64, cos_theta: F64 | None = None) -> float:
-        cos_theta = self.cos_theta if cos_theta is None else cos_theta
-        wet = h > self.s.dry_depth_m
-        if not wet.any():
-            return self.s.max_time_s
-        speed = np.hypot(u, v) + np.sqrt(self.g * cos_theta * np.maximum(h, 0.0))
-        fastest = float(speed[wet].max())
+    def _wave_speed(self, h: F64, u: F64, v: F64, cos_theta: F64) -> F64:
+        """`|U| + sqrt(g h cos(theta))`, the fastest signal leaving each cell."""
+        speed: F64 = np.hypot(u, v) + np.sqrt(self.g * cos_theta * np.maximum(h, 0.0))
+        return speed
+
+    def _cfl_step(self, wave_speed: F64, wet: BOOL) -> float:
+        fastest = float(np.max(wave_speed, where=wet, initial=0.0))
         if fastest <= 1e-12:
             return self.s.max_time_s
         return self.s.cfl * self.dx / fastest
 
-    def _surface_gradient(self, h: F64, wet: BOOL, wall_bed: F64, mask: BOOL) -> tuple[F64, F64]:
+    def timestep(self, h: F64, u: F64, v: F64, cos_theta: F64 | None = None) -> float:
+        cos_theta = self.cos_theta if cos_theta is None else cos_theta
+        return self._cfl_step(self._wave_speed(h, u, v, cos_theta), h > self.s.dry_depth_m)
+
+    def _surface_gradient(self, w: F64, usable: BOOL) -> tuple[F64, F64]:
         """Centred `grad(h + b)` with dry and walled neighbours clamped to the cell's own level.
 
-        The clamp is the same rule as `_effective_surface`: a neighbour that holds no water and
-        stands higher than this cell exerts no pressure on it. Without it a lake with dry banks
-        feels a gradient towards the bank and climbs it, and `test_lake_at_rest_with_dry_banks`
-        fails.
+        `usable` marks the wet cells of the domain. A neighbour that holds no water and stands
+        higher than this cell exerts no pressure on it. Without that a lake with dry banks feels a
+        gradient towards the bank and climbs it, and `test_lake_at_rest_with_dry_banks` fails.
         """
-        w = h + wall_bed
-        usable = wet & mask
-        dwdx = np.zeros_like(h)
-        dwdy = np.zeros_like(h)
-        for axis, out in ((1, dwdx), (0, dwdy)):
-            lo = np.roll(w, 1, axis=axis)
-            hi = np.roll(w, -1, axis=axis)
-            lo_ok = np.roll(usable, 1, axis=axis)
-            hi_ok = np.roll(usable, -1, axis=axis)
-            edge_lo = np.zeros_like(usable)
-            edge_hi = np.zeros_like(usable)
-            first: list[slice] = [slice(None)] * h.ndim
-            last: list[slice] = [slice(None)] * h.ndim
-            first[axis] = slice(0, 1)
-            last[axis] = slice(-1, None)
-            edge_lo[tuple(first)] = True
-            edge_hi[tuple(last)] = True
-            lo = np.where(lo_ok & ~edge_lo, lo, np.minimum(lo, w))
-            hi = np.where(hi_ok & ~edge_hi, hi, np.minimum(hi, w))
-            lo = np.where(edge_lo, w, lo)
-            hi = np.where(edge_hi, w, hi)
-            out[...] = (hi - lo) / (2.0 * self.dx)
-        return dwdx, dwdy
+        gradients: list[F64] = []
+        for axis in (1, 0):
+            left, right = _sides(w.ndim, axis)
+            lower = np.minimum(w[left], w[right])
+            hi = w.copy()
+            lo = w.copy()
+            hi[left] = np.where(usable[right], w[right], lower)
+            lo[right] = np.where(usable[left], w[left], lower)
+            hi -= lo
+            hi /= 2.0 * self.dx
+            gradients.append(hi)
+        return gradients[0], gradients[1]
 
     def _friction(
         self, h: F64, u: F64, v: F64, dt: float, cos_theta: F64 | None = None
@@ -485,14 +521,16 @@ class VoellmySolver:
                 erodible = erodible_full[window]
                 mask = self.mask[window]
                 wall_bed = self.wall_bed[window]
-                cos_theta = self.cos_theta[window]
                 outflow = self.outflow[window]
                 has_outflow = bool(outflow.any())
-                wave_coeff = self.wave_coeff[window]
             steps_since_refresh += 1
 
             u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
-            dt = self.timestep(h, u, v, cos_theta)
+            wet = (h > self.s.dry_depth_m) & mask
+            surface = h + wall_bed
+            cos_theta = _flow_cos_theta(surface, wall_bed, wet, mask, self.dx)
+            cell_speed = self._wave_speed(h, u, v, cos_theta)
+            dt = self._cfl_step(cell_speed, wet)
             if dt < self.s.min_dt_s:
                 dt = self.s.min_dt_s
                 flags.dt_floor_steps += 1
@@ -504,63 +542,54 @@ class VoellmySolver:
             dhu = np.zeros_like(h)
             dhv = np.zeros_like(h)
             scale = dt / self.dx
-            wet = h > self.s.dry_depth_m
-            cell_speed = np.hypot(u, v) + np.sqrt(wave_coeff * np.maximum(h, 0.0))
 
             faces: list[tuple[int, F64, F64, F64]] = []
             for axis in (0, 1):
                 # axis 0 indexes rows (y, north-up), axis 1 indexes columns (x)
                 left, right = _sides(h.ndim, axis)
-                normal = v if axis == 0 else u
-                h_normal = hv if axis == 0 else hu
-                h_transverse = hu if axis == 0 else hv
-                wl, wr = _effective_surface(h, wall_bed, wet, axis)
-                face_speed = np.maximum(cell_speed[left], cell_speed[right])
-                f_h, f_n, f_t = _rusanov_flux(
-                    h[left],
-                    h_normal[left],
-                    h_transverse[left],
-                    normal[left],
-                    h[right],
-                    h_normal[right],
-                    h_transverse[right],
-                    normal[right],
-                    wl,
-                    wr,
-                    face_speed,
-                )
-                # a wall on either side blocks the interface entirely
-                open_face = mask[left] & mask[right]
+                normal, transverse = (v, u) if axis == 0 else (u, v)
+                # a wall on either side closes the face entirely
+                hl, hr = _reconstructed_depths(h, surface, wall_bed, mask[left] & mask[right], axis)
                 faces.append(
                     (
                         axis,
-                        np.where(open_face, f_h, 0.0),
-                        np.where(open_face, f_n, 0.0),
-                        np.where(open_face, f_t, 0.0),
+                        *_rusanov_flux(
+                            hl,
+                            normal[left],
+                            transverse[left],
+                            hr,
+                            normal[right],
+                            transverse[right],
+                            np.maximum(cell_speed[left], cell_speed[right]),
+                        ),
                     )
                 )
 
-            # Conservative positivity limiter (Zalesak-style). A cell has four faces and each
-            # can drain up to ~0.8 h in a step, so the raw fluxes can empty it past zero; the
-            # clamp-to-zero repair then fabricates mass -- 32% of the total on the entrainment
-            # test. Here each donor cell's outgoing fluxes are scaled by one factor so it can
-            # give away at most what it holds. The same scaled flux is used on both sides of
-            # every face, so the scheme stays exactly conservative.
+            # Conservative positivity limiter (Zalesak-style). The reconstructed flux cannot empty
+            # a cell at CFL <= 0.5, so this is idle in production; it stands behind CFL settings
+            # above that and behind the `min_dt_s` floor. Each donor cell's outgoing fluxes are
+            # scaled by one factor so it gives away at most what it holds, and the same scaled
+            # flux is used on both sides of every face, so the scheme stays exactly conservative.
             outgoing = np.zeros_like(h)
             for axis, f_h, _, _ in faces:
                 left, right = _sides(h.ndim, axis)
-                outgoing[left] += np.maximum(f_h, 0.0) * scale
-                outgoing[right] += np.maximum(-f_h, 0.0) * scale
+                drained = scale * f_h
+                outgoing[left] += np.maximum(drained, 0.0)
+                outgoing[right] -= np.minimum(drained, 0.0)
             available = np.maximum(h, 0.0)
-            limiter = np.where(outgoing > available, available / np.maximum(outgoing, 1e-300), 1.0)
-            np.clip(limiter, 0.0, 1.0, out=limiter)
+            over_drawn = outgoing > available
+            if over_drawn.any():
+                limiter = np.where(over_drawn, available / np.maximum(outgoing, 1e-300), 1.0)
+                for axis, *fluxes in faces:
+                    left, right = _sides(h.ndim, axis)
+                    donor = np.where(fluxes[0] >= 0.0, limiter[left], limiter[right])
+                    for flux in fluxes:
+                        flux *= donor
 
             for axis, f_h, f_n, f_t in faces:
-                left, right = _sides(h.ndim, axis)
-                donor = np.where(f_h >= 0.0, limiter[left], limiter[right])
-                _accumulate(dh, f_h * donor, axis, scale)
-                _accumulate(dhv if axis == 0 else dhu, f_n * donor, axis, scale)
-                _accumulate(dhu if axis == 0 else dhv, f_t * donor, axis, scale)
+                _accumulate(dh, f_h, axis, scale)
+                _accumulate(dhv if axis == 0 else dhu, f_n, axis, scale)
+                _accumulate(dhu if axis == 0 else dhv, f_t, axis, scale)
 
             # Pressure and gravity together, as the slope-aligned surface-gradient source
             # -g cos(theta) h grad(h + b). Exactly zero for a flat free surface at rest, and
@@ -568,7 +597,7 @@ class VoellmySolver:
             # Voellmy terminal velocity comes out right. Map-space hydrostatic reconstruction
             # was tried first and under-drove a 20 deg slope by a factor of 7, because at 20 m
             # cells the bed drops 7.3 m per cell against a 2 m flow depth.
-            dwdx, dwdy = self._surface_gradient(h, wet, wall_bed, mask)
+            dwdx, dwdy = self._surface_gradient(surface, wet)
             drive = self.g * cos_theta * h
             dhu -= dt * drive * dwdx
             dhv -= dt * drive * dwdy

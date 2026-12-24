@@ -4,6 +4,13 @@ Written for a reader who assumes this is oversold and is looking for the catch. 
 below is read from a committed artefact under `reports/`; where a number could not be sourced,
 it is not here. Nothing in this document is a performance claim.
 
+> **Correction, 2026-12-24 — M4.** This document said the runout ensemble stopped short because the
+> rheology is wrong for the corridor. That conclusion is **withdrawn as unsupported**. The ensemble
+> came from solver v0.2.0, which slowed flow in narrow channels by up to a factor of ten for
+> numerical reasons (`RELEASE_STATUS.md` gaps 74 and 75). The solver is fixed in v0.3.0 and the
+> ensemble has not been re-run, so whether single-phase physics is the limit is open. The affected
+> passages are corrected below. The reach figures are unchanged and describe v0.2.0.
+
 ---
 
 ## 1. The result
@@ -16,7 +23,7 @@ event — Langtang Lirung / Lhende Khola, 26 August 2026 — for four unrelated 
 | **M1** discriminator | Classified `tectonic` (0.464) over `mass_movement` (0.447). Fired in neither streaming mode. | 2 of 12 selected receivers had response-removed data in the open archives eight days on |
 | **M2** force-history inversion | **Refused.** No location, no mass, no force history. | 3 contributing stations against a minimum of 5; **317° azimuthal gap** |
 | **M3** slope watch | **Mixed, not a null.** 5 of 48 source-zone units measurable at 38 of 122 steps; 4 stayed Quiet, 1 reached Elevated. | 72 % of the AOI outside a single Sentinel-1 burst footprint |
-| **M4** runout | 45 of 230 ensemble members reach the first transect; **0 of 230** reach the other three. | 87.4 % of the corridor thalweg lies below **4.57°** |
+| **M4** runout | 45 of 230 ensemble members reach the first transect; **0 of 230** reach the other three. | Not established (corrected 2026-12-24): a solver defect, the sampled ranges and the rheology are not separated |
 | **M5** avoided loss / CAP | Chain stops at detection. **No forecast, no CAP message.** Table costs **0 of 14** assets. | No input from M1, M2 or M4 |
 
 These are four different walls. They do not share a fix, they do not share a cause, and none of
@@ -57,18 +64,17 @@ threshold was deliberately **not** lowered to admit it, because moving a data-qu
 after discovering it excludes your headline event is post-hoc tuning. Whatever a classifier can
 do, it cannot do it without records.
 
-### The method failed (one of the four)
+### The method failed (one of the four) — cause corrected 2026-12-24
 
-**M4 — the rheology is wrong for this cascade.** This one is not a data problem and should not
-be excused as one. A single-phase depth-averaged Voellmy-Salm rheology cannot travel this
-corridor: **87.4 % of the thalweg lies below 4.57°** (median 0.42° over 499 binned segments at
-30 m), the slope below which a Coulomb coefficient of 0.08 stops being able to drive the flow —
-and 0.08 is well inside the published range for rock-ice avalanches and debris flows. Ensemble
-reach is median 13.88 km, max 28.72 km, against a corridor whose furthest transect is at
-97.0 km and a real cascade reported to have travelled ~100 km. More members, a finer grid or a
-better surrogate would change none of that. What is needed is multi-phase physics that can put a
-fluid-rich front ahead of a solid-rich body — which is exactly what this solver states it cannot
-represent.
+**M4 — the ensemble stopped short, and why is not known.** Ensemble reach is median 13.88 km, max
+28.72 km, against a corridor whose furthest transect is at 97.0 km and a real cascade reported to
+have travelled ~100 km. This section used to conclude that a single-phase Voellmy-Salm rheology
+cannot travel the corridor, and that more members or a finer grid would change nothing. The solver
+that produced those members was wrong in narrow channels, so they cannot support that. What
+stands is the terrain measurement: **87.4 % of the thalweg lies below 4.57°** (median 0.42° over
+499 binned segments at 30 m), the slope below which a Coulomb coefficient of 0.08 stops being able
+to drive the flow. It bears on coefficients above 0.08 only. The solver also cannot put a fluid-rich
+front ahead of a solid-rich body. Whether that matters more than the numerics needs a re-run.
 
 ### And one that is neither: a physics floor
 
@@ -209,7 +215,7 @@ direction** — which is the only condition under which a second scoring is defe
 ## 5. What surprised me
 
 **The binding constraint was almost never the model.** Four components, four independent walls,
-and only one of them (M4's rheology) is a modelling choice. Going in, the expectation was that
+and only one of them (M4) is the model itself. Going in, the expectation was that
 v0 baselines would be weak. They are — but their weakness is not what stopped anything.
 
 **Langtang's InSAR archive is well correlated.** The expected story for a Himalayan rock-ice
@@ -220,10 +226,10 @@ the median barely moves between the 0–3,000 m band at 0.134 and the 5,000–5,
 inverts the intuition about which fix matters — for this corridor, a second track buys more than
 a longer wavelength would.
 
-**The corridor's own slope, not the source volume, decides reach.** The Latin hypercube swept
-release volume over 5–300 × 10⁶ m³. It did not matter: 87.4 % of the thalweg is too flat for the
-rheology, so no volume in that range travels the corridor. A parameter sweep can only explore
-what the physics admits.
+**The source volume did not decide reach.** The Latin hypercube swept release volume over
+5–300 × 10⁶ m³ and no member got past 28.72 km. This paragraph used to credit the corridor's slope.
+Corrected 2026-12-24: the solver's channel defect was in every member, so the sweep cannot say what
+the physics admits.
 
 **The anti-tuning seal did not trip on a behaviour-changing bug fix.** It hashes named constants
 — feature names, window parameters, split rules, hyperparameters — and not code. The float32 fix
@@ -304,8 +310,9 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 
 1. **A mass estimate exists for at least one recent High Mountain Asia event.** Today: none. M2
    refused all three it was given.
-2. **A rheology that can carry the flow ~100 km down this corridor exists in the tree.** Today:
-   single-phase Voellmy stops at ≤ 28.72 km, and the corridor's slope distribution says it must.
+2. **A runout model shown to carry the flow ~100 km down this corridor exists in the tree.** Today:
+   none. The v0.2.0 ensemble stops at ≤ 28.72 km for reasons not separated, and v0.3.0 has not been
+   run on the corridor.
 3. **The detector fires on the motivating event.** Today: neither streaming mode fires, and the
    sealed model orders the classes the wrong way round on the receivers that exist.
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is
@@ -333,10 +340,10 @@ Restated, and extended by what Prompt 2 measured.
 3. **That M1 would have prevented the "M4.4 earthquake" misreport.** On the evidence that
    existed, it puts `tectonic` above `mass_movement` and fires in neither streaming mode.
 4. **That a passing gate means a working system.** `validate-e2e` passes while the chain
-   produces no forecast and no CAP message at all. `validate-runout` passes on a solver with no
-   independent cross-validation.
+   produces no forecast and no CAP message at all. `validate-runout` passed for
+   months on a solver that was wrong in narrow channels.
 5. **That flow depths or arrival times come from r.avaflow.** They come from
-   `serac-swe-voellmy` v0.2.0, implemented here, single-phase, uncross-validated.
+   `serac-swe-voellmy` (v0.2.0 for every committed result), implemented here, single-phase, uncross-validated.
 6. **That the ≤ 180 s detachment-to-CAP latency is proven.** No end-to-end latency has ever been
    measured, because no CAP message was ever produced. The 187.6 s and 217.1 s figures in the
    reports are counterfactuals assembled from per-stage measurements and are never delivered

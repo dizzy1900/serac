@@ -1,0 +1,138 @@
+{
+  "confined_channels": {
+    "bore_on_a_step_it_cannot_reach": {
+      "10 m": {
+        "bore_speed_ratio": 1.0021,
+        "foot_depth_ratio": 1.0005,
+        "share_of_inflow_on_step": 0.0
+      },
+      "20 m": {
+        "bore_speed_ratio": 1.0021,
+        "foot_depth_ratio": 0.9978,
+        "share_of_inflow_on_step": 0.0
+      }
+    },
+    "oblique": {
+      "26.565 deg, 120 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.6933
+      },
+      "26.565 deg, 120 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.6933
+      },
+      "26.565 deg, 240 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.8159
+      },
+      "26.565 deg, 240 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.8159
+      },
+      "45 deg, 240 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.8519
+      },
+      "45 deg, 240 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.8519
+      }
+    },
+    "ritter_l1_relative_200_cells": {
+      "dry banks +50 m": 0.07324,
+      "mask walls, bed outside +50 m": 0.07324,
+      "mask walls, level bed outside": 0.07324
+    },
+    "setup": "slope 3%, depth 8 m, mu 0.005, xi 1000 m/s2, 60 m cells, from rest, 200 s",
+    "straight_dry_banks_150_m": {
+      "120 m": 0.9742,
+      "240 m": 0.9742,
+      "60 m": 0.9742,
+      "600 m": 0.9742
+    },
+    "straight_mask_walls_bed_outside_raised_150_m": {
+      "120 m": 0.9742,
+      "240 m": 0.9742,
+      "60 m": 0.9742,
+      "600 m": 0.9742
+    },
+    "straight_mask_walls_level_bed_outside": {
+      "120 m": 0.9742,
+      "240 m": 0.9742,
+      "60 m": 0.9742,
+      "600 m": 0.9742
+    }
+  },
+  "dam_break_over_a_sill": {
+    "discharge_ratio": {
+      "10 m": 0.8197,
+      "20 m": 0.8764,
+      "5 m": 0.759
+    },
+    "note": "diagnostic, not a gate: discharge over an energy-conserving estimate"
+  },
+  "generated_utc": "2026-12-24T20:25:06.987895+00:00",
+  "generator": "scripts/runout_verification_report.py",
+  "lake_at_rest": {
+    "max_speed_m_s": 0.0,
+    "max_surface_deviation_m": 0.0,
+    "steps": 137
+  },
+  "mass_conservation_closed_domain": {
+    "absolute_relative_error": 1.7656795303782794e-16,
+    "expected_m3": 20603.84540059946,
+    "final_m3": 20603.845400599457,
+    "signed_relative_error": -1.7656795303782794e-16
+  },
+  "mass_transport": {
+    "centroid_drift_by_slope_and_cell": {
+      "slope 0": {
+        "30 m": 0.0127,
+        "60 m": 0.0237
+      },
+      "slope 0.03": {
+        "30 m": 0.0455,
+        "60 m": 0.0926
+      }
+    },
+    "criterion_met": false,
+    "note": "Unmet on the 3% slope at 60 m cells (test_v16, strict xfail): the viscous mass flux adds to h u. First order in the cell size. A pile below its yield slope also flattens at zero reported speed (test_v18, strict xfail).",
+    "outlet_discharge_ratio_by_slope": {
+      "slope 0": 1.0016,
+      "slope 0.03": 1.048
+    }
+  },
+  "note": "Every case here except dam_break_over_a_sill is also asserted in tests/unit/models/test_runout_solver.py or test_runout_solver_channels.py; this file records the numbers, the tests gate them.",
+  "production_cfl": 0.45,
+  "ritter_dam_break": [
+    {
+      "cells": 100,
+      "dx_m": 10.0,
+      "l1_m2": 114.9972,
+      "l1_relative": 0.10436
+    },
+    {
+      "cells": 200,
+      "dx_m": 5.0,
+      "l1_m2": 77.2839,
+      "l1_relative": 0.07324
+    },
+    {
+      "cells": 400,
+      "dx_m": 2.5,
+      "l1_m2": 50.8491,
+      "l1_relative": 0.04715
+    }
+  ],
+  "solver": "serac-swe-voellmy",
+  "solver_version": "0.3.0",
+  "voellmy_terminal_velocity_at_production_cfl": 0.09797,
+  "voellmy_terminal_velocity_note": "Gravity and friction are applied as separate operators within a step, so the balance is recovered only to first order in dt. At the production CFL of 0.45 the settled speed sits 9.8% below the analytic value, which biases every modelled arrival time late. Reported, not removed.",
+  "voellmy_terminal_velocity_relative_error_by_cfl": {
+    "0.05": 0.01015,
+    "0.1": 0.02048,
+    "0.2": 0.04163,
+    "0.4": 0.08623,
+    "0.45": 0.09797
+  }
+}

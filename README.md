@@ -80,7 +80,7 @@ Known gap 68).
 |---|---|
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | ADR-0001 … ADR-0016, one per stack decision |
+| `docs/adr/` | ADR-0001 … ADR-0018, one per stack decision |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the nine seeded events |

@@ -232,6 +232,11 @@ def _uniform_slope_solver(
 
 def _terminal_velocity_error(cfl: float) -> float:
     """Relative error of the settled centre speed against the analytic Voellmy value."""
+    return _terminal_velocity_run(cfl)[0]
+
+
+def _terminal_velocity_run(cfl: float) -> tuple[float, float]:
+    """`(relative error of the settled centre speed, mean step in seconds)`."""
     slope_deg, depth, mu, xi = 20.0, 2.0, 0.2, 800.0
     slope = math.radians(slope_deg)
     expected = terminal_velocity(depth, slope, mu, xi)
@@ -255,16 +260,18 @@ def _terminal_velocity_error(cfl: float) -> float:
     )
     centre = n_cells // 2
     samples: list[float] = []
+    steps: list[float] = []
 
     def observe(t: float, dt: float, h: np.ndarray, u: np.ndarray, v: np.ndarray) -> None:
         samples.append(float(np.hypot(u, v)[1, centre]))
+        steps.append(dt)
 
     # launched exactly at the analytic terminal velocity, so this measures drift, not spin-up
     solver.run(
         np.full(shape, depth), initial_hu=np.full(shape, depth * expected), observers=[observe]
     )
     settled = np.array(samples[len(samples) // 4 :])
-    return float(abs(settled.mean() - expected) / expected)
+    return float(abs(settled.mean() - expected) / expected), float(np.mean(steps))
 
 
 def test_voellmy_terminal_velocity_converges_first_order_in_dt() -> None:
@@ -273,23 +280,30 @@ def test_voellmy_terminal_velocity_converges_first_order_in_dt() -> None:
     Gravity and friction are applied as separate operators inside a step, so the balance is only
     recovered to O(dt), and the error halves every time the step does. **0.45 is the production
     CFL** and is measured here rather than inferred from the 0.4 entry: an earlier draft quoted
-    the 0.4 error (7.59%) as though it were the production figure, understating the model's own
-    late-arrival bias. The measured value at 0.45 is about 8.7%. That is a real bias in the
-    ensemble's arrival times, not a rounding detail, and it is recorded in the model card and in
-    `reports/runout/verification.json` rather than tuned away.
+    the 0.4 error as though it were the production figure, understating the model's own
+    late-arrival bias. The measured value at 0.45 is about 9.8% (8.7% on v0.2.0, whose spurious
+    fast cells at the ends of the sheet held the global step 22% shorter at the same CFL). It is
+    recorded in the model card and in `reports/runout/verification_v0.3.0.json`, not tuned away.
+
+    **The last assertion was restated when the solver changed to v0.3.0.** It used to read
+    "under 1% at CFL 0.05", which on v0.2.0 meant a step of 0.039 s. The error is a function of
+    the step, and v0.3.0 takes a longer one at that CFL (0.0504 s, 1.015%). The bound is still 1%,
+    and is now checked at the step it was set at, where v0.2.0 gave 0.81%.
     """
     errors = {cfl: _terminal_velocity_error(cfl) for cfl in (PRODUCTION_CFL, 0.4, 0.2, 0.1, 0.05)}
 
     assert errors[PRODUCTION_CFL] > errors[0.4], "the coarser production step must be the worse one"
     assert 0.07 < errors[PRODUCTION_CFL] < 0.10, (
-        f"production-CFL error {errors[PRODUCTION_CFL]:.3%} is outside the recorded 8.7% band"
+        f"production-CFL error {errors[PRODUCTION_CFL]:.3%} is outside the recorded 7-10% band"
     )
     ordered = [errors[c] for c in (0.4, 0.2, 0.1, 0.05)]
     for coarse, fine in itertools.pairwise(ordered):
         assert fine < coarse, f"terminal velocity error did not fall with dt: {errors}"
         ratio = coarse / max(fine, 1e-12)
         assert 1.6 < ratio < 2.6, f"expected first order, got ratio {ratio:.2f}: {errors}"
-    assert errors[0.05] < 0.01, f"error at CFL 0.05 is {errors[0.05]:.3%}, expected under 1%"
+    error, step = _terminal_velocity_run(0.0393)
+    assert step == pytest.approx(0.0393, rel=0.01), "this bound belongs to v0.2.0's CFL 0.05 step"
+    assert error < 0.01, f"error at a step of {step:.4f} s is {error:.3%}, expected under 1%"
 
 
 def test_uniform_flow_spins_up_towards_the_terminal_velocity() -> None:
