@@ -13,6 +13,7 @@ from serac.models.watch.track_select import BurstScene, rule_digest, select_trac
 
 START = datetime(2020, 1, 1, tzinfo=UTC)
 END = START + timedelta(days=1452)
+AOI_BBOX = (79.2, 29.9, 79.6, 30.9)
 
 
 def _west_facing_hillside(slope_deg: float) -> GriddedDem:
@@ -57,6 +58,7 @@ def test_only_the_track_a_steep_slope_faces_loses_it_to_layover(
         bursts,
         _west_facing_hillside(slope_deg),
         aoi_id="fictional",
+        aoi_bbox=AOI_BBOX,
         window_start=START,
         window_end=END,
     )
@@ -66,6 +68,42 @@ def test_only_the_track_a_steep_slope_faces_loses_it_to_layover(
     assert descending.layover_fraction == 0.0
     assert descending.shadow_fraction == 0.0
     assert selection.selected_path == 2
+
+
+def _swath_burst(number: int, subswath: str, when: datetime, lon0: float) -> BurstScene:
+    lat = 30.0 + 0.2 * number
+    footprint = [
+        (lon0, lat),
+        (lon0 + 0.8, lat),
+        (lon0 + 0.835, lat + 0.2),
+        (lon0 + 0.035, lat + 0.2),
+    ]
+    burst_id = f"019_{number}_{subswath}"
+    return BurstScene(19, "DESCENDING", subswath, burst_id, when, footprint, "VV")
+
+
+def test_a_track_is_scored_at_the_subswaths_that_would_be_processed() -> None:
+    """HyP3 takes four bursts here, and all four that cover this AOI best are in IW1.
+
+    The listing also holds IW2 bursts that clip its edge. Averaging the two nominal angles
+    scores a geometry nobody will process: at Langtang that put path 19 at 35.6 instead of 32.9
+    degrees, and that was all of its lead over path 121.
+    """
+    dates = [START + timedelta(days=12 * i) for i in range(122)]
+    bursts = [_swath_burst(n, "IW1", d, 79.0) for d in dates for n in range(4)]
+    bursts += [_swath_burst(n, "IW2", d, 79.55) for d in dates for n in range(4)]
+    selection = select_track(
+        bursts,
+        _west_facing_hillside(30.0),
+        aoi_id="fictional",
+        aoi_bbox=AOI_BBOX,
+        window_start=START,
+        window_end=END,
+    )
+    (track,) = selection.candidates
+    assert track.subswaths == ["IW1", "IW2"]
+    assert track.processed_subswaths == ["IW1"]
+    assert track.incidence_deg == pytest.approx(32.9)
 
 
 def test_the_frozen_rule_text_is_unchanged() -> None:

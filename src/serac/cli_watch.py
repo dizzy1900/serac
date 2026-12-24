@@ -137,7 +137,12 @@ def select_track_cmd(
     bursts = bursts_from_features(features)
     dem = aoi_dem(data, aoi_dir, aoi)
     selection = select_track(
-        bursts, dem, aoi_id=aoi, window_start=window_start, window_end=window_end
+        bursts,
+        dem,
+        aoi_id=aoi,
+        aoi_bbox=bbox,
+        window_start=window_start,
+        window_end=window_end,
     )
 
     table = Table(title=f"track selection — {aoi} {start}..{end}")

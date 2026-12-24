@@ -61,9 +61,10 @@ Nominal incidence angles
 `IW_NOMINAL_INCIDENCE_DEG` holds mid-swath incidence angles for the three Sentinel-1 IW
 subswaths. They are nominal design values used for *track selection only*, before any product
 exists; once HyP3 delivers a pair, the per-pixel ``lv_theta`` raster is authoritative and is
-what the time-series code uses. Track selection is a ranking, and a nominal mid-swath angle is
-accurate to a couple of degrees, which does not reorder tracks — but the choice is disclosed
-in the selection report all the same.
+what the time-series code uses. A nominal mid-swath angle is accurate to a few degrees (v1's
+path 121 was delivered at 45.8 against a nominal 43.1), and that **can reorder tracks**: at
+Langtang it moves a score by more than the gap between the first two. A track is scored at the
+mean angle of the subswaths that would be processed, not of every subswath in the listing.
 """
 
 from __future__ import annotations
@@ -85,7 +86,8 @@ IW_NOMINAL_INCIDENCE_DEG: Final[dict[str, float]] = {
 
 INCIDENCE_BASIS: Final[str] = (
     "nominal mid-swath Sentinel-1 IW incidence angle (IW1 32.9, IW2 38.3, IW3 43.1 degrees); "
-    "used for track ranking only, superseded per pixel by the HyP3 lv_theta raster"
+    "mean over the subswaths of the bursts that would be processed; used for track ranking "
+    "only, superseded per pixel by the HyP3 lv_theta raster"
 )
 
 

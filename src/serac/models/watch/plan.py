@@ -31,23 +31,12 @@ from serac.models.watch.network import (
     plan_pairs,
 )
 from serac.models.watch.raster import load_grid_spec
-from serac.models.watch.track_select import BurstScene, bursts_from_features
-
-BURST_PRESENCE_FRACTION = 0.90
-"""A burst must appear in this fraction of the track's passes to be part of the stable set.
-
-Below it, requiring the burst would throw away most of the archive; the alternative — letting
-the burst set vary per pair — would make the product extent depend on delivery order.
-"""
-
-PROCESSED_POLARIZATION = "VV"
-"""Co-polarised VV only.
-
-Dual-polarisation Sentinel-1 acquisitions deliver each burst twice, and HyP3 refuses a job
-whose granules mix polarisations. VV is the co-polarised channel with the higher backscatter
-and the better coherence over rock and ice, and it is the channel acquired on every pass here,
-whereas VH is not.
-"""
+from serac.models.watch.track_select import (
+    PROCESSED_POLARIZATION,
+    BurstScene,
+    bursts_from_features,
+    stable_burst_ids,
+)
 
 RETAINED_RASTERS_PER_PAIR = 2
 """`_unw_phase` and `_corr` per pair; the geometry rasters are kept once for the whole stack."""
@@ -116,31 +105,11 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def stable_burst_ids(
-    bursts: list[BurstScene], *, aoi_bbox: tuple[float, float, float, float], max_bursts: int
-) -> list[str]:
-    """The burst set to process: present in nearly every pass, ranked by AOI overlap.
-
-    Ranking by the area each burst shares with the AOI, rather than by burst number, means a
-    burst that only clips a corner is the one dropped when the count has to be capped to stay
-    inside HyP3's one-credit tier.
-    """
-    passes: set[str] = {b.acquisition.strftime("%Y-%m-%dT%H") for b in bursts}
-    counts: dict[str, set[str]] = {}
-    overlap: dict[str, float] = {}
-    aoi = box(*aoi_bbox)
-    for b in bursts:
-        key = b.full_burst_id
-        counts.setdefault(key, set()).add(b.acquisition.strftime("%Y-%m-%dT%H"))
-        if key not in overlap:
-            try:
-                overlap[key] = float(Polygon(b.footprint).intersection(aoi).area)
-            except Exception:
-                overlap[key] = 0.0
-    threshold = BURST_PRESENCE_FRACTION * max(len(passes), 1)
-    stable = [k for k, v in counts.items() if len(v) >= threshold and overlap.get(k, 0.0) > 0.0]
-    stable.sort(key=lambda k: (-overlap[k], k))
-    return sorted(stable[:max_bursts])
+def aoi_bbox_4326(data_dir: Path, aoi_id: str) -> tuple[float, float, float, float]:
+    """The AOI's cube extent in longitude and latitude, from its committed definition."""
+    raw = json.loads((data_dir / "aoi" / aoi_id / "aoi.json").read_text(encoding="utf-8"))
+    west, south, east, north = (float(v) for v in raw["cube_extent_bbox_4326"])
+    return west, south, east, north
 
 
 def build_network_plan(
@@ -176,15 +145,7 @@ def build_network_plan(
     if not bursts:
         raise SeracError(f"the burst listing holds no granules for path {chosen}")
 
-    raw_bbox = json.loads((data_dir / "aoi" / aoi_id / "aoi.json").read_text())[
-        "cube_extent_bbox_4326"
-    ]
-    aoi_bbox: tuple[float, float, float, float] = (
-        float(raw_bbox[0]),
-        float(raw_bbox[1]),
-        float(raw_bbox[2]),
-        float(raw_bbox[3]),
-    )
+    aoi_bbox = aoi_bbox_4326(data_dir, aoi_id)
     max_bursts = MULTI_BURST_ONE_CREDIT_MAX[looks]
     burst_ids = stable_burst_ids(bursts, aoi_bbox=aoi_bbox, max_bursts=max_bursts)
     if not burst_ids:
