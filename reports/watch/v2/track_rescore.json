@@ -1,0 +1,226 @@
+{
+  "title": "v1 track candidates re-scored with the corrected layover/shadow masks",
+  "generated_at": "2026-12-24T20:35:54.092067+00:00",
+  "status": "re-analysis; selects a track for v2 and overwrites no v1 report",
+  "rule_sha256": "d6c159600c5b71f0b1d1cfff177b6e61c99bd321fa23ce5520c6f70db299df06",
+  "method": {
+    "committed_listing": "heading, incidence, coverage and eligibility of every candidate taken unchanged from reports/watch/track_selection_<aoi>.json (the v1 burst listing itself is not in git, RELEASE_STATUS gap 71); layover, shadow and sensitivity recomputed with serac.models.watch.geometry over the slope >= 25 degree mask",
+    "refetched_listing": "select_track run in full on an ASF SLC-BURST metadata listing fetched 2026-12-24 for the same bbox and window; no product was ordered or downloaded",
+    "dem": "Copernicus GLO-30 public COG windows re-read for this check and warped with load_gridded_dem; the bytes differ from the v1 crop, so the steep mask differs by at most 0.011 % of its pixels"
+  },
+  "aois": {
+    "chamoli-rishiganga": {
+      "dem_sha256": "ce480aab42dc776a69a75a971a73cc333272ca4734d7ffea7c7108d6bfd661d2",
+      "slope_mask_pixels_v1": 842933,
+      "slope_mask_pixels": 842881,
+      "selected_path_v1": 56,
+      "selected_path_committed_listing": 129,
+      "candidates_committed_listing": [
+        {
+          "path_number": 56,
+          "flight_direction": "ASCENDING",
+          "subswaths": [
+            "IW1"
+          ],
+          "eligible_v1": true,
+          "eligible": true,
+          "layover_fraction_v1": 0.098559,
+          "layover_fraction": 0.2333,
+          "shadow_fraction_v1": 0.009805,
+          "shadow_fraction": 0.0015,
+          "score_v1": 0.389135,
+          "score": 0.333899
+        },
+        {
+          "path_number": 63,
+          "flight_direction": "DESCENDING",
+          "subswaths": [
+            "IW1"
+          ],
+          "eligible_v1": false,
+          "eligible": false,
+          "layover_fraction_v1": 0.228913,
+          "layover_fraction": 0.1171,
+          "shadow_fraction_v1": 0.002737,
+          "shadow_fraction": 0.0094,
+          "score_v1": 0.0,
+          "score": 0.0
+        },
+        {
+          "path_number": 129,
+          "flight_direction": "ASCENDING",
+          "subswaths": [
+            "IW3"
+          ],
+          "eligible_v1": true,
+          "eligible": true,
+          "layover_fraction_v1": 0.020734,
+          "layover_fraction": 0.0931,
+          "shadow_fraction_v1": 0.058021,
+          "shadow_fraction": 0.0112,
+          "score_v1": 0.374306,
+          "score": 0.363873
+        },
+        {
+          "path_number": 165,
+          "flight_direction": "DESCENDING",
+          "subswaths": [
+            "IW3"
+          ],
+          "eligible_v1": false,
+          "eligible": false,
+          "layover_fraction_v1": 0.089139,
+          "layover_fraction": 0.0294,
+          "shadow_fraction_v1": 0.016865,
+          "shadow_fraction": 0.0556,
+          "score_v1": 0.0,
+          "score": 0.0
+        }
+      ],
+      "selected_path_refetched_listing": 129,
+      "refetched_listing_sha256": "ff9c87e2e4c59cb65423388f040d8ea2fc5fdd0611ab53f8e67aa1813be2886b",
+      "candidates_refetched_listing": [
+        {
+          "path_number": 56,
+          "n_scenes": 135,
+          "max_gap_days": 48.0,
+          "coverage": 0.869099,
+          "score": 0.333899,
+          "eligible": true
+        },
+        {
+          "path_number": 63,
+          "n_scenes": 128,
+          "max_gap_days": 96.0,
+          "coverage": 0.824034,
+          "score": 0.0,
+          "eligible": false
+        },
+        {
+          "path_number": 129,
+          "n_scenes": 138,
+          "max_gap_days": 48.0,
+          "coverage": 0.888412,
+          "score": 0.363871,
+          "eligible": true
+        },
+        {
+          "path_number": 165,
+          "n_scenes": 139,
+          "max_gap_days": 132.0,
+          "coverage": 0.89485,
+          "score": 0.0,
+          "eligible": false
+        }
+      ]
+    },
+    "lhende-khola-trishuli": {
+      "dem_sha256": "f6175268f6b4cb46db67e27ded300947512831028f532545608530e4c19d3be0",
+      "slope_mask_pixels_v1": 3211916,
+      "slope_mask_pixels": 3211577,
+      "selected_path_v1": 121,
+      "selected_path_committed_listing": 19,
+      "candidates_committed_listing": [
+        {
+          "path_number": 19,
+          "flight_direction": "DESCENDING",
+          "subswaths": [
+            "IW1",
+            "IW2"
+          ],
+          "eligible_v1": true,
+          "eligible": true,
+          "layover_fraction_v1": 0.097294,
+          "layover_fraction": 0.0761,
+          "shadow_fraction_v1": 0.004735,
+          "shadow_fraction": 0.0057,
+          "score_v1": 0.44176,
+          "score": 0.451838
+        },
+        {
+          "path_number": 85,
+          "flight_direction": "ASCENDING",
+          "subswaths": [
+            "IW1",
+            "IW2"
+          ],
+          "eligible_v1": true,
+          "eligible": true,
+          "layover_fraction_v1": 0.067275,
+          "layover_fraction": 0.1076,
+          "shadow_fraction_v1": 0.006885,
+          "shadow_fraction": 0.0041,
+          "score_v1": 0.420244,
+          "score": 0.403141
+        },
+        {
+          "path_number": 121,
+          "flight_direction": "DESCENDING",
+          "subswaths": [
+            "IW3"
+          ],
+          "eligible_v1": true,
+          "eligible": true,
+          "layover_fraction_v1": 0.037252,
+          "layover_fraction": 0.0288,
+          "shadow_fraction_v1": 0.016788,
+          "shadow_fraction": 0.0215,
+          "score_v1": 0.447517,
+          "score": 0.449374
+        },
+        {
+          "path_number": 160,
+          "flight_direction": "ASCENDING",
+          "subswaths": [
+            "IW1",
+            "IW2"
+          ],
+          "eligible_v1": false,
+          "eligible": false,
+          "layover_fraction_v1": 0.067275,
+          "layover_fraction": 0.1076,
+          "shadow_fraction_v1": 0.006885,
+          "shadow_fraction": 0.0041,
+          "score_v1": 0.0,
+          "score": 0.0
+        }
+      ],
+      "selected_path_refetched_listing": 121,
+      "refetched_listing_sha256": "bc0fbd71fce2b3b55a00714a4d8131971b4a2f5bfa456ac82e5a80bf9faf9bb3",
+      "candidates_refetched_listing": [
+        {
+          "path_number": 19,
+          "n_scenes": 138,
+          "max_gap_days": 36.0,
+          "coverage": 0.975265,
+          "score": 0.451837,
+          "eligible": true
+        },
+        {
+          "path_number": 85,
+          "n_scenes": 138,
+          "max_gap_days": 24.0,
+          "coverage": 0.975265,
+          "score": 0.403141,
+          "eligible": true
+        },
+        {
+          "path_number": 121,
+          "n_scenes": 137,
+          "max_gap_days": 36.0,
+          "coverage": 0.968198,
+          "score": 0.452678,
+          "eligible": true
+        },
+        {
+          "path_number": 160,
+          "n_scenes": 1,
+          "max_gap_days": 1609.515,
+          "coverage": 0.007067,
+          "score": 0.0,
+          "eligible": false
+        }
+      ]
+    }
+  }
+}

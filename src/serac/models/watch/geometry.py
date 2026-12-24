@@ -45,10 +45,16 @@ gives a positive east component. Both correct.
 apparent-dip formula ``delta = atan(tan(theta) cos(beta - alpha))``. Taking ``beta = phi``
 (near range towards far range):
 
-* ``delta > 0`` — the ground falls away from the sensor, so the slope faces the sensor and is
-  foreshortened. **Layover** when ``delta >= i``.
-* ``delta < 0`` — the ground rises away from the sensor (a back slope). **Shadow** when
-  ``-delta >= 90 - i``.
+* ``delta < 0`` — the ground **rises** with distance from the sensor, so the slope faces the
+  sensor and is foreshortened. Stepping one metre outwards adds ``sin(i)`` of slant range and
+  the climb removes ``tan(-delta) cos(i)``, so range stops increasing — **layover** — when
+  ``-delta >= i``.
+* ``delta > 0`` — the ground falls away with distance: a back slope. The surface normal is 90
+  degrees or more from the line of sight — **shadow** — when ``delta >= 90 - i``.
+
+Until 2026-12-24 these two cases were swapped, which flagged slopes facing *away* from the
+satellite as layover. The committed v1 track selections were made with that error; see
+`reports/watch/PREREGISTRATION_v2.md`.
 
 Nominal incidence angles
 ------------------------
@@ -183,8 +189,8 @@ def layover_shadow_masks(
     ridge. It therefore under-counts, which is stated wherever the fraction is reported.
     """
     dip = apparent_dip_deg(slope_deg, aspect_deg, look_azimuth_deg(heading_deg))
-    layover = dip >= incidence_deg
-    shadow = -dip >= (90.0 - incidence_deg)
+    layover = -dip >= incidence_deg
+    shadow = dip >= (90.0 - incidence_deg)
     return np.asarray(layover, dtype=np.bool_), np.asarray(shadow, dtype=np.bool_)
 
 
