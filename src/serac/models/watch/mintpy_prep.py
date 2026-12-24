@@ -114,6 +114,12 @@ def _read_band(path: Path) -> NDArray[np.float32]:
     return clean
 
 
+def read_crop(pair_dir: Path, suffix: str) -> NDArray[np.float64] | None:
+    """One of a pair's crops with no-data as 0.0, as the converted binaries carry it."""
+    path = next(iter(pair_dir.glob(f"*{suffix}")), None)
+    return None if path is None else _read_band(path).astype(np.float64)
+
+
 def write_bil_pair(amplitude: NDArray[np.float32], value: NDArray[np.float32], dest: Path) -> Path:
     """Two-band BIL float32: amplitude in band 1, the quantity in band 2."""
     if amplitude.shape != value.shape:

@@ -11,10 +11,20 @@ re-runs. `reports/watch/PREREGISTRATION.md` section 6 fixes the rule instead:
 > temporal coherence; break ties by lowest row index, then lowest column index.
 
 Temporal coherence only exists after `invert_network`, and `reference_point` runs before it, so
-this is done in **two passes**: pass 1 runs the app with MintPy's own reference to produce
-`temporalCoherence.h5`, the rule is then applied to that raster, and pass 2 re-runs the whole
-app in a separate directory with `mintpy.reference.yx` pinned. Pass 2 is the product. The grid
-here is 369 x 421 pixels, so running twice costs minutes, not hours.
+this is done in **two passes**: pass 1 produces `temporalCoherence.h5`, the rule is then applied
+to that raster, and pass 2 re-runs the whole app in a separate directory with
+`mintpy.reference.yx` pinned. Pass 2 is the product.
+
+Pass 1 needs a reference too, and in v1 it was left to MintPy. That defeated the rule twice:
+MintPy draws its default with `random.choice`, and `ifgram_inversion` then writes 1.0 into the
+temporal coherence *of the reference pixel*, so wherever the random pixel happened to be
+eligible, the rule "highest temporal coherence" returned it. The published Langtang reference has
+coherence exactly 1.0 for that reason. Now pass 1 is pinned by `choose_bootstrap_reference`, a
+rule on the input coherence, and its pixel is removed before the pre-registered rule is applied
+(`exclude_reference_pixel`): its 1.0 is a definition, not a measurement.
+
+Both choices read the whole stack, so the reference point is **not causal**. A backtest step
+uses a pixel picked with interferograms from after that step.
 
 **The tropospheric correction.** GACOS needs an email round trip and ERA5 needs a CDS key that
 this environment does not have, so the correction is MintPy's `height_correlation`. That is a
@@ -31,6 +41,7 @@ import json
 import shutil
 import subprocess
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -139,6 +150,13 @@ class MintPyConfig(BaseModel):
         ).hexdigest()
 
 
+BOOTSTRAP_RULE: Final[str] = (
+    "highest mean spatial coherence over all pairs, among pixels with coherence and unwrapped "
+    "phase in every pair, slope < 15 deg, and no layover or shadow on the selected track; ties "
+    "broken by lowest row then lowest column"
+)
+
+
 @dataclass(frozen=True)
 class ReferencePoint:
     """The pixel the time series is referenced to, and the evidence for choosing it."""
@@ -205,6 +223,57 @@ def choose_reference_point(
         n_candidates=n,
         rule=REFERENCE_RULE,
     )
+
+
+def exclude_reference_pixel(
+    temporal_coherence: np.ndarray, attributes: Mapping[str, Any], pinned: tuple[int, int]
+) -> np.ndarray:
+    """Blank the pixel whose temporal coherence MintPy set to 1.0 by construction.
+
+    Refuses when the raster's own `REF_Y`/`REF_X` are not the pinned pixel: some other pixel
+    would then be carrying the artificial 1.0 and would win the rule.
+    """
+    found = (attributes.get("REF_Y"), attributes.get("REF_X"))
+    if None in found or (int(found[0]), int(found[1])) != pinned:  # type: ignore[arg-type]
+        raise SeracError(
+            f"pass 1 was pinned to reference {pinned} but temporalCoherence.h5 records {found}"
+        )
+    out: np.ndarray = temporal_coherence.astype(np.float64).copy()
+    out[pinned] = np.nan
+    return out
+
+
+def choose_bootstrap_reference(
+    pair_dirs: Sequence[Path], slope_deg: np.ndarray, layover_or_shadow: np.ndarray
+) -> dict[str, Any]:
+    """`BOOTSTRAP_RULE` applied to the delivered `_corr` and `_unw_phase` crops."""
+    from serac.models.watch.mintpy_prep import COR_SUFFIX, UNW_SUFFIX, read_crop
+
+    total = np.zeros(slope_deg.shape, dtype=np.float64)
+    eligible = (slope_deg < REFERENCE_MAX_SLOPE_DEG) & ~layover_or_shadow
+    n_pairs = 0
+    for pair in pair_dirs:
+        corr = read_crop(pair, COR_SUFFIX)
+        phase = read_crop(pair, UNW_SUFFIX)
+        if corr is None or phase is None:
+            continue
+        eligible &= (corr > 0.0) & (phase != 0.0)
+        total += corr
+        n_pairs += 1
+    if n_pairs == 0 or not eligible.any():
+        raise SeracError(
+            f"no pixel satisfies the pass-1 reference rule over {n_pairs} pairs: {BOOTSTRAP_RULE}"
+        )
+    mean = np.where(eligible, total / n_pairs, -np.inf)
+    row, col = divmod(int(np.argmax(mean)), mean.shape[1])
+    return {
+        "row": row,
+        "col": col,
+        "mean_spatial_coherence": round(float(mean[row, col]), 6),
+        "n_candidates": int(eligible.sum()),
+        "n_pairs": n_pairs,
+        "rule": BOOTSTRAP_RULE,
+    }
 
 
 def mintpy_dir(data_dir: Path, aoi_id: str, pass_name: str = "pass2") -> Path:
@@ -293,7 +362,13 @@ def run_smallbaseline(
 ) -> dict[str, Any]:
     """Two-pass `smallbaselineApp` with the pre-registered reference point. Writes the report."""
     from serac.models.watch.geometry import layover_shadow_masks, slope_aspect
-    from serac.models.watch.mintpy_prep import prepare_stack
+    from serac.models.watch.mintpy_prep import (
+        DEM_SUFFIX,
+        LV_THETA_SUFFIX,
+        prepare_stack,
+        product_dirs,
+        read_crop,
+    )
     from serac.models.watch.plan import load_network_plan
 
     plan = load_network_plan(data_dir, aoi_id)
@@ -301,9 +376,9 @@ def run_smallbaseline(
     prepared = prepare_stack(data_dir, aoi_id, plan.path_number)
     pass1_dir = mintpy_dir(data_dir, aoi_id, "pass1")
     pass2_dir = mintpy_dir(data_dir, aoi_id, "pass2")
-    bootstrap = build_config(data_dir, aoi_id, plan.path_number, reference_yx=None)
 
     if dry_run:
+        bootstrap = build_config(data_dir, aoi_id, plan.path_number, reference_yx=None)
         pass1_dir.mkdir(parents=True, exist_ok=True)
         (pass1_dir / "serac_smallbaselineApp.cfg").write_text(bootstrap.render(), encoding="utf-8")
         return {
@@ -318,6 +393,30 @@ def run_smallbaseline(
     if shutil.which("smallbaselineApp.py") is None:
         raise SeracError("smallbaselineApp.py is not on PATH; install the `insar` extra")
 
+    pairs = product_dirs(data_dir, aoi_id, plan.path_number)
+    dem_raster = read_crop(pairs[0], DEM_SUFFIX)
+    elevation_rad = read_crop(pairs[0], LV_THETA_SUFFIX)
+    if dem_raster is None or elevation_rad is None or not dem_raster.any():
+        raise SeracError(f"{pairs[0]} has no DEM or look-vector crop")
+    no_dem = dem_raster == 0.0
+    slope, aspect = slope_aspect(
+        np.where(no_dem, float(np.median(dem_raster[~no_dem])), dem_raster),
+        plan.watch_grid.resolution_m,
+        plan.watch_grid.resolution_m,
+    )
+    imaged = elevation_rad != 0.0
+    mean_incidence = (
+        float(np.mean(90.0 - np.degrees(elevation_rad[imaged])))
+        if imaged.any()
+        else _nominal_incidence(plan)
+    )
+    heading = _heading_from_products(data_dir, aoi_id, plan.path_number)
+    layover, shadow = layover_shadow_masks(slope, aspect, mean_incidence, heading)
+    blocked = layover | shadow | no_dem
+
+    first = choose_bootstrap_reference(pairs, slope, blocked)
+    first_yx = (int(first["row"]), int(first["col"]))
+    bootstrap = build_config(data_dir, aoi_id, plan.path_number, reference_yx=first_yx)
     pass1 = _run_app(bootstrap, pass1_dir, timeout_s=timeout_s)
     if pass1["returncode"] != 0:
         return _write_report(
@@ -334,24 +433,12 @@ def run_smallbaseline(
             },
         )
 
-    coherence, _ = _read_h5(pass1_dir / "temporalCoherence.h5", "temporalCoherence")
-    dem_raster, _ = _read_h5(pass1_dir / "inputs" / "geometryGeo.h5", "height")
-    if dem_raster is None:
-        dem_raster, _ = _read_h5(pass1_dir / "inputs" / "geometryRadar.h5", "height")
-    if coherence is None or dem_raster is None:
-        raise SeracError("pass 1 produced no temporalCoherence.h5 / geometry height raster")
-    slope, aspect = slope_aspect(
-        np.nan_to_num(dem_raster.astype(np.float64), nan=float(np.nanmedian(dem_raster))),
-        plan.watch_grid.resolution_m,
-        plan.watch_grid.resolution_m,
+    coherence, attributes = _read_h5(pass1_dir / "temporalCoherence.h5", "temporalCoherence")
+    if coherence is None:
+        raise SeracError("pass 1 produced no temporalCoherence.h5")
+    reference = choose_reference_point(
+        exclude_reference_pixel(coherence, attributes, first_yx), slope, blocked
     )
-    incidence, _ = _read_h5(pass1_dir / "inputs" / "geometryGeo.h5", "incidenceAngle")
-    mean_incidence = (
-        float(np.nanmean(incidence)) if incidence is not None else _nominal_incidence(plan)
-    )
-    heading = _heading_from_products(data_dir, aoi_id, plan.path_number)
-    layover, shadow = layover_shadow_masks(slope, aspect, mean_incidence, heading)
-    reference = choose_reference_point(coherence.astype(np.float64), slope, layover | shadow)
 
     final = build_config(
         data_dir, aoi_id, plan.path_number, reference_yx=(reference.row, reference.col)
@@ -371,6 +458,8 @@ def run_smallbaseline(
         "mean_incidence_deg": round(mean_incidence, 3),
         "heading_deg": round(heading, 3),
         "reference_point": reference.as_dict(),
+        "pass1_reference_point": first,
+        "reference_point_uses_future_data": True,
         "config_sha256": final.digest(),
         "config_path": pass2["config_path"],
         "pass1": {k: v for k, v in pass1.items() if k not in ("stdout_tail", "stderr_tail")},

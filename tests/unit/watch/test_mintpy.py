@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import random
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
+import h5py
 import numpy as np
 import pytest
 import rasterio
@@ -18,6 +23,7 @@ from serac.models.watch.mintpy_run import (
     TROPO_CAVEAT,
     MintPyConfig,
     choose_reference_point,
+    exclude_reference_pixel,
 )
 
 
@@ -122,6 +128,117 @@ def test_non_finite_coherence_is_not_eligible() -> None:
 def test_mismatched_input_shapes_are_rejected() -> None:
     with pytest.raises(ValueError, match="share a shape"):
         choose_reference_point(np.zeros((3, 3)), np.zeros((4, 4)), np.zeros((3, 3), dtype=bool))
+
+
+PATH_NUMBER = 129
+GRID = SimpleNamespace(resolution_m=80.0)
+
+
+def _write_tif(path: Path, data: np.ndarray) -> None:
+    profile = {
+        "driver": "GTiff",
+        "dtype": "float32",
+        "count": 1,
+        "width": data.shape[1],
+        "height": data.shape[0],
+        "crs": CRS.from_epsg(32644),
+        "transform": Affine(80.0, 0.0, 358_480.0, 0.0, -80.0, 3_386_560.0),
+        "nodata": float("nan"),
+    }
+    with rasterio.open(path, "w", **profile) as dst:
+        dst.write(data.astype(np.float32), 1)
+
+
+def _write_fictional_stack(data_dir: Path, aoi_id: str, shape: tuple[int, int]) -> None:
+    """Three pairs over flat ground. (5, 6) is the most coherent pixel imaged in every pair;
+    (1, 1) is more coherent still but is missing from one pair."""
+    for i, pair in enumerate(("20200106_20200118", "20200118_20200130", "20200130_20200211")):
+        product = f"S1_{PATH_NUMBER:03d}_{pair}"
+        root = data_dir / "raw" / "hyp3_burst_insar" / aoi_id / product
+        root.mkdir(parents=True)
+        corr = np.full(shape, 0.6)
+        corr[5, 6] = 0.9
+        corr[1, 1] = 0.99
+        phase = np.full(shape, 1.5)
+        if i == 1:
+            corr[1, 1] = np.nan
+            phase[1, 1] = np.nan
+        _write_tif(root / f"{product}_unw_phase.tif", phase)
+        _write_tif(root / f"{product}_corr.tif", corr)
+        _write_tif(root / f"{product}_dem.tif", np.full(shape, 4000.0))
+        _write_tif(root / f"{product}_lv_theta.tif", np.full(shape, np.radians(50.0)))
+        (root / f"{product}.txt").write_text("Heading: -10.0\n", encoding="utf-8")
+
+
+def test_the_second_reference_point_is_never_just_the_first_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """MintPy sets the temporal coherence of its own reference pixel to exactly 1.0.
+
+    Left alone it picks that pixel with `random.choice`, and "the most coherent pixel" is then
+    whatever it drew: the published Langtang reference, (414, 608) at coherence 1.0. The double
+    below does both things, so on the old code pass 2 inherits a random pixel.
+    """
+    import serac.models.watch.mintpy_prep as prep
+    import serac.models.watch.mintpy_run as run
+    import serac.models.watch.plan as plan_module
+
+    shape = (12, 14)
+    aoi = "fictional"
+    _write_fictional_stack(tmp_path, aoi, shape)
+    plan = SimpleNamespace(
+        path_number=PATH_NUMBER, watch_grid=GRID, pairs=[], crop_grid={}, burst_ids=["1_IW2"]
+    )
+    monkeypatch.setattr(plan_module, "load_network_plan", lambda *_: plan)
+    monkeypatch.setattr(prep, "prepare_stack", lambda *_a, **_k: {})
+    monkeypatch.setattr(run.shutil, "which", lambda _: "/bin/true")
+    options: list[dict[str, str]] = []
+
+    def fake_mintpy(config: MintPyConfig, work_dir: Path, *, timeout_s: float) -> dict[str, Any]:
+        options.append(config.as_options())
+        pinned = config.reference_yx
+        ref = pinned or (random.randrange(shape[0]), random.randrange(shape[1]))
+        coherence = np.full(shape, 0.88)
+        coherence[9, 3] = 0.97
+        coherence[ref] = 1.0
+        (work_dir / "inputs").mkdir(parents=True, exist_ok=True)
+        with h5py.File(work_dir / "temporalCoherence.h5", "w") as fh:
+            fh["temporalCoherence"] = coherence
+            fh.attrs["REF_Y"], fh.attrs["REF_X"] = str(ref[0]), str(ref[1])
+        with h5py.File(work_dir / "inputs" / "geometryGeo.h5", "w") as fh:
+            fh["height"] = np.full(shape, 4000.0)
+            fh["incidenceAngle"] = np.full(shape, 40.0)
+        return {
+            "returncode": 0,
+            "elapsed_s": 0.0,
+            "config_path": "",
+            "stdout_tail": "",
+            "stderr_tail": "",
+        }
+
+    monkeypatch.setattr(run, "_run_app", fake_mintpy)
+    reports = tmp_path / "reports"
+    for _ in range(3):
+        payload = run.run_smallbaseline(data_dir=tmp_path, reports_dir=reports, aoi_id=aoi)
+        assert (payload["reference_point"]["row"], payload["reference_point"]["col"]) == (9, 3)
+        assert payload["reference_point"]["temporal_coherence"] == pytest.approx(0.97)
+    pass1, pass2 = options[0], options[1]
+    assert pass1["mintpy.reference.yx"] == "5, 6"
+    assert pass2["mintpy.reference.yx"] == "9, 3"
+    record = json.loads((reports / "watch/v2/mintpy_fictional.json").read_text(encoding="utf-8"))
+    assert record["pass1_reference_point"]["row"] == 5
+
+
+def test_a_pass_one_that_ignored_the_pinned_reference_is_refused() -> None:
+    coherence = np.full((4, 4), 0.9)
+    coherence[2, 2] = 1.0
+    cleaned = exclude_reference_pixel(coherence, {"REF_Y": "2", "REF_X": "2"}, (2, 2))
+    assert np.isnan(cleaned[2, 2])
+    assert np.isfinite(cleaned).sum() == 15
+    with pytest.raises(SeracError, match="reference"):
+        exclude_reference_pixel(coherence, {"REF_Y": "1", "REF_X": "2"}, (2, 2))
+    with pytest.raises(SeracError, match="reference"):
+        exclude_reference_pixel(coherence, {}, (2, 2))
 
 
 # -- ROI_PAC conversion ---------------------------------------------------------------------
