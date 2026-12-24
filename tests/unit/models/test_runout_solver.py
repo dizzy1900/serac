@@ -8,7 +8,6 @@ uniform slope, and entrainment conserving mass while decelerating the flow.
 
 from __future__ import annotations
 
-import itertools
 import math
 
 import numpy as np
@@ -274,36 +273,20 @@ def _terminal_velocity_run(cfl: float) -> tuple[float, float]:
     return float(abs(settled.mean() - expected) / expected), float(np.mean(steps))
 
 
-def test_voellmy_terminal_velocity_converges_first_order_in_dt() -> None:
-    """A sheet launched at the analytic terminal velocity holds it, to first order in `dt`.
+def test_voellmy_terminal_velocity_does_not_depend_on_the_time_step() -> None:
+    """A sheet launched at the analytic terminal velocity holds it, at any `dt`.
 
-    Gravity and friction are applied as separate operators inside a step, so the balance is only
-    recovered to O(dt), and the error halves every time the step does. **0.45 is the production
-    CFL** and is measured here rather than inferred from the 0.4 entry: an earlier draft quoted
-    the 0.4 error as though it were the production figure, understating the model's own
-    late-arrival bias. The measured value at 0.45 is about 9.8% (8.7% on v0.2.0, whose spurious
-    fast cells at the ends of the sheet held the global step 22% shorter at the same CFL). It is
-    recorded in the model card and in `reports/runout/verification_v0.3.0.json`, not tuned away.
-
-    **The last assertion was restated when the solver changed to v0.3.0.** It used to read
-    "under 1% at CFL 0.05", which on v0.2.0 meant a step of 0.039 s. The error is a function of
-    the step, and v0.3.0 takes a longer one at that CFL (0.0504 s, 1.015%). The bound is still 1%,
-    and is now checked at the step it was set at, where v0.2.0 gave 0.81%.
+    **Restated when friction became implicit (v0.3.0).** This test used to require an error of 7
+    to 10% at the production CFL of 0.45, halving with the step, and recorded it as a known bias.
+    Explicit friction settles exactly `dt g sin(theta)` low, which is 8.7% (v0.2.0) for this
+    sheet, but stops a thinner one on a coarser grid altogether
+    (`test_thin_flow_on_a_steep_slope_holds_the_terminal_speed`). Solving the turbulent term
+    implicitly makes the analytic speed a fixed point of the step, so there is no order left to
+    measure: the old band is replaced by a bound seventy times tighter than its lower edge.
     """
-    errors = {cfl: _terminal_velocity_error(cfl) for cfl in (PRODUCTION_CFL, 0.4, 0.2, 0.1, 0.05)}
-
-    assert errors[PRODUCTION_CFL] > errors[0.4], "the coarser production step must be the worse one"
-    assert 0.07 < errors[PRODUCTION_CFL] < 0.10, (
-        f"production-CFL error {errors[PRODUCTION_CFL]:.3%} is outside the recorded 7-10% band"
-    )
-    ordered = [errors[c] for c in (0.4, 0.2, 0.1, 0.05)]
-    for coarse, fine in itertools.pairwise(ordered):
-        assert fine < coarse, f"terminal velocity error did not fall with dt: {errors}"
-        ratio = coarse / max(fine, 1e-12)
-        assert 1.6 < ratio < 2.6, f"expected first order, got ratio {ratio:.2f}: {errors}"
-    error, step = _terminal_velocity_run(0.0393)
-    assert step == pytest.approx(0.0393, rel=0.01), "this bound belongs to v0.2.0's CFL 0.05 step"
-    assert error < 0.01, f"error at a step of {step:.4f} s is {error:.3%}, expected under 1%"
+    for cfl in (PRODUCTION_CFL, 0.4, 0.2, 0.1, 0.05):
+        error, step = _terminal_velocity_run(cfl)
+        assert error < 1e-3, f"error at CFL {cfl:g} (step {step:.4f} s) is {error:.3%}"
 
 
 def test_uniform_flow_spins_up_towards_the_terminal_velocity() -> None:

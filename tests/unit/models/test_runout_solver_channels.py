@@ -5,9 +5,10 @@ v0.2.0 passed every one while losing most of its speed in any channel with dry b
 here put a flow *beside* something it cannot enter, which is the corridor's normal situation.
 
 Expected values are derived from the governing equations in the solver docstring, not from the
-solver, and were fixed (with their tolerances) before the corrected scheme was written. `Vnn` is
-the case number in that specification. Only the coefficient of the O(dx/W) staircase allowance in
-V05 is empirical, and it says so.
+solver. `Vnn` is the case number in a specification whose tolerances were fixed before the
+corrected scheme was written; cases without a number were added after an adversarial review of the
+first draft of v0.3.0. Only the coefficient of the O(dx/W) staircase allowance in V05 is empirical,
+and it says so. V04 and V15 were restated when friction became implicit; each says what changed.
 
 A case the scheme does not meet is a **strict** xfail carrying the measured number: it is an
 unmet criterion on record, not a loosened tolerance, and it turns the suite red if it ever starts
@@ -28,8 +29,8 @@ from serac.models.runout.params import GRAVITY, SolverSettings, VoellmyParameter
 from serac.models.runout.solver import (
     RunResult,
     VoellmySolver,
+    _hll_flux,
     _reconstructed_depths,
-    _rusanov_flux,
     ritter_solution,
     terminal_velocity,
 )
@@ -173,12 +174,17 @@ def test_v03_spin_up_follows_the_analytic_tanh() -> None:
 
 @pytest.mark.parametrize("kind", ["wall", "open"])
 def test_v04_terminal_speed_converges_at_fixed_channel_width(kind: str) -> None:
-    """240 m wide at 120, 60, 30 m cells: the error is time-step truncation, so it halves."""
+    """240 m wide at 120, 60, 30 m cells: the error is time-step truncation, so it halves.
+
+    Restated: the reference was `U_T`. The run stops at 3.5 TAU, where the exact speed is 0.2%
+    short of it; that was invisible beside the old 2.6% friction error and is now the larger part.
+    """
     bank = 0.0 if kind == "wall" else 150.0
-    errors = [1.0 - channel_speed(int(240 / dx), kind, dx=dx, bank=bank) for dx in (120, 60, 30)]
+    exact = math.tanh(200.0 / TAU)
+    errors = [exact - channel_speed(int(240 / dx), kind, dx=dx, bank=bank) for dx in (120, 60, 30)]
     for coarse, fine in itertools.pairwise(errors):
         assert coarse / fine > 1.5, errors
-    assert errors[-1] < 0.03, errors
+    assert abs(errors[-1]) < 0.001, errors
 
 
 def test_v06_bank_height_does_not_matter_once_it_is_above_the_head() -> None:
@@ -524,7 +530,12 @@ def test_v15_coulomb_stopping_time_and_distance(diagonal: bool) -> None:
     )
     t, dt, speeds = (np.array(column) for column in zip(*trace, strict=True))
     distance = (0.5 * (speeds + np.r_[speed, speeds[:-1]]) * dt).sum()
-    assert t[speeds > 1e-9][-1] == pytest.approx(speed / decel, rel=0.03)
+    # Restated: this compared the last step still moving with the stopping time, which only
+    # resolves it to one step, and a step is 0.9 s here. The stop has to fall inside the step that
+    # makes it, and the speed before it has to be the analytic one.
+    last = int(np.flatnonzero(speeds > 1e-9)[-1])
+    assert t[last] < speed / decel <= t[last + 1]
+    assert speeds[: last + 1] == pytest.approx(speed - decel * t[: last + 1], abs=1e-3 * speed)
     assert distance == pytest.approx(speed**2 / (2.0 * decel), rel=0.03)
     assert speeds[-1] == 0.0
 
@@ -532,18 +543,23 @@ def test_v15_coulomb_stopping_time_and_distance(diagonal: bool) -> None:
 # -- does mass move at the speed the solver reports? ----------------------------------------------
 
 
-def centroid_drift(slope: float, dx: float) -> float:
+def centroid_drift(
+    slope: float, dx: float, *, depth: float = DEPTH, mu: float = MU, xi: float = XI
+) -> float:
     """Centroid displacement over the time integral of `sum(hu) / sum(h)`, minus one."""
     nx = int(6000 / dx)
     x = (np.arange(nx) + 0.5) * dx
     bed = np.repeat(((6000.0 - x) * slope)[None, :], 3, axis=0)
-    h0 = np.where((x > 1200.0) & (x < 2700.0), DEPTH, 0.0) * np.ones((3, 1))
+    h0 = np.where((x > 1200.0) & (x < 2700.0), depth, 0.0) * np.ones((3, 1))
+    launch = terminal_velocity(depth, math.atan(slope), mu, xi) if slope else U_T
     _, _, _, trace = march(
         bed,
         h0,
         t_end=60.0,
         dx=dx,
-        hu=h0 * U_T,
+        hu=h0 * launch,
+        mu=mu,
+        xi=xi,
         probe=lambda t, dt, h, u, v: (
             dt,
             float((h * x).sum() / h.sum()),
@@ -551,29 +567,96 @@ def centroid_drift(slope: float, dx: float) -> float:
         ),
     )
     dt, centroid, speed = (np.array(column) for column in zip(*trace, strict=True))
-    travelled = (0.5 * (np.r_[U_T, speed[:-1]] + speed) * dt).sum()
+    travelled = (0.5 * (np.r_[launch, speed[:-1]] + speed) * dt).sum()
     return float((centroid[-1] - (h0 * x).sum() / h0.sum()) / travelled - 1.0)
 
 
-@pytest.mark.parametrize(
-    "slope",
-    [
-        0.0,
-        pytest.param(
-            SLOPE,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="unmet: mass outruns h u by 9.3% at 60 m and 4.6% at 30 m on a 3% slope "
-                "(v0.2.0: 21.4% and 10.8%)",
-            ),
-        ),
-    ],
-)
+SUPERCRITICAL: dict[float, dict[str, float]] = {
+    0.0: {},
+    0.03: {},
+    0.1: {"mu": 0.05, "xi": 300.0},
+    0.2: {"mu": 0.1, "xi": 500.0},
+}
+"""Slope to friction. The bed drops 1.8, 6 and 12 m per 60 m cell under 8 m of flow."""
+
+SUBCRITICAL: dict[str, float] = {"slope": 0.05, "depth": 2.0, "mu": 0.04, "xi": 300.0}
+"""Froude number 0.55, with the bed dropping 3 m per 60 m cell under 2 m of flow."""
+
+
+@pytest.mark.parametrize("slope", list(SUPERCRITICAL))
 def test_v16_the_centre_of_mass_moves_at_momentum_over_mass(slope: float) -> None:
-    """Exact for a compact slug on any bed. On a slope the viscous mass flux adds to `h u`."""
-    drifts = [centroid_drift(slope, dx) for dx in (60.0, 30.0)]
+    """Exact for a compact slug on any bed. A flux with a viscosity of its own adds to `h u`."""
+    drifts = [centroid_drift(slope, dx, **SUPERCRITICAL[slope]) for dx in (60.0, 30.0)]
     assert abs(drifts[0]) < 0.05, drifts
     assert abs(drifts[1]) < 0.65 * abs(drifts[0]), drifts
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="unmet: in subcritical flow over a bed that drops by more than the depth per cell, "
+    "mass outruns h u by 43% at 60 m and 32% at 30 m",
+)
+def test_v16_in_subcritical_flow_down_a_stepped_bed() -> None:
+    """Each face is a free overfall to the scheme, so it passes `h (U + c) / 2` instead of `h U`."""
+    drifts = [centroid_drift(dx=dx, **SUBCRITICAL) for dx in (60.0, 30.0)]
+    assert abs(drifts[0]) < 0.05, drifts
+    assert abs(drifts[1]) < 0.65 * abs(drifts[0]), drifts
+
+
+def front_speed(slope: float, dx: float) -> float:
+    """Speed of the front between 4.5 and 7.5 km over the analytic terminal speed."""
+    nx = int(9000 / dx)
+    x = (np.arange(nx) + 0.5) * dx
+    friction = {"mu": MU, "xi": XI, **SUPERCRITICAL[slope]}
+    speed = terminal_velocity(DEPTH, math.atan(slope), **friction)
+    h0 = np.where(x < 3000.0, DEPTH, 0.0) * np.ones((3, 1))
+    bed = np.repeat(((9000.0 - x) * slope)[None, :], 3, axis=0)
+    result, _, _, _ = march(bed, h0, t_end=8000.0 / speed, dx=dx, hu=h0 * speed, **friction)
+    first, second = np.searchsorted(x, (4500.0, 7500.0))
+    arrival = result.arrival_time_s[1]
+    return float((x[second] - x[first]) / (arrival[second] - arrival[first]) / speed)
+
+
+@pytest.mark.parametrize("dx", [90.0, 60.0])
+@pytest.mark.parametrize("slope", [0.03, 0.1, 0.2])
+def test_a_front_travels_at_the_terminal_speed(slope: float, dx: float) -> None:
+    """The arrival time is what the model is used for. Checked at the ensemble's cell sizes."""
+    assert front_speed(slope, dx) == pytest.approx(1.0, abs=0.03)
+
+
+THIN_FLOWS = [
+    # slope, depth, mu, xi
+    (0.1, 2.0, 0.05, 500.0),
+    (0.2, 2.0, 0.1, 500.0),
+    (0.3, 3.0, 0.2, 500.0),
+]
+
+
+def sheet_speed(slope: float, depth: float, mu: float, xi: float, dx: float) -> float:
+    """Speed of a sheet launched at the terminal speed, over that speed, away from both ends."""
+    nx = 100
+    x = (np.arange(nx) + 0.5) * dx
+    bed = np.repeat(((nx * dx - x) * slope)[None, :], 3, axis=0)
+    outflow = np.zeros(bed.shape, dtype=bool)
+    outflow[:, -1] = True
+    h0 = np.full(bed.shape, depth)
+    speed = terminal_velocity(depth, math.atan(slope), mu, xi)
+    _, u, _, _ = march(
+        bed, h0, t_end=0.25 * nx * dx / speed, dx=dx, hu=h0 * speed, mu=mu, xi=xi, outflow=outflow
+    )
+    return float(u[1, 60] / speed)
+
+
+@pytest.mark.parametrize("dx", [90.0, 60.0])
+@pytest.mark.parametrize(("slope", "depth", "mu", "xi"), THIN_FLOWS)
+def test_thin_flow_on_a_steep_slope_holds_the_terminal_speed(
+    slope: float, depth: float, mu: float, xi: float, dx: float
+) -> None:
+    """Explicit friction settled `dt g sin(theta)` low, and `dt` grows as the flow slows.
+
+    That fed on itself: up to the first draft of v0.3.0 these six ran at 0.00 to 0.58.
+    """
+    assert sheet_speed(slope, depth, mu, xi, dx) == pytest.approx(1.0, abs=0.01)
 
 
 def outflow_rate(slope: float) -> tuple[float, float]:
@@ -615,11 +698,6 @@ def test_v17_the_mass_balance_closes(slope: float) -> None:
     assert closure < 1e-10
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="unmet: depth changes by 51% of the pile height at 20 m and 43% at 10 m, at zero "
-    "reported speed; identical on v0.2.0",
-)
 def test_v18_a_pile_below_yield_stays_put() -> None:
     """Surface slope 0.05 under mu = 0.15 cannot move, so the depth cannot change."""
     changes = []
@@ -633,6 +711,204 @@ def test_v18_a_pile_below_yield_stays_put() -> None:
     assert changes[1] <= 0.5 * changes[0], changes
 
 
+def slab_creep(dx: float) -> tuple[float, float]:
+    """`(centroid travel, front travel)` in metres, 30 min after a 5 m slab is left at rest on a
+    20% slope with mu = 0.3."""
+    nx = int(9000 / dx)
+    x = (np.arange(nx) + 0.5) * dx
+    bed = np.repeat(((9000.0 - x) * 0.2)[None, :], 3, axis=0)
+    h0 = np.where((x > 900.0) & (x < 1500.0), 5.0, 0.0) * np.ones((3, 1))
+    result, _, _, _ = march(bed, h0, t_end=1800.0, dx=dx, mu=0.3)
+    h, start = result.final_depth[1], h0[1]
+    travel = (h * x).sum() / h.sum() - (start * x).sum() / start.sum()
+    return float(travel), float(x[h > 0.02].max() - x[start > 0.02].max())
+
+
+@pytest.mark.parametrize("dx", [90.0, 60.0, 30.0])
+def test_v18_a_slab_below_yield_stays_put_on_a_slope(dx: float) -> None:
+    """V18 has a flat bed, and cannot see that the slab used to slide 3.7 km at zero speed.
+
+    At 30 m the slab's 5 m front face is itself steeper than mu, so it slumps by one cell.
+    """
+    centroid, front = slab_creep(dx)
+    assert abs(centroid) < 2.0
+    assert front <= dx
+
+
+def test_a_column_steeper_than_its_friction_collapses() -> None:
+    """The other half: a rule that holds everything at rest would fail here.
+
+    One cell, 10 m high and 20 m wide, on the flat. The centred gradient in it is zero, so nothing
+    but its faces can see that its sides stand at 0.5 against mu = 0.1.
+    """
+    h0 = np.zeros((9, 9))
+    h0[4, 4] = 10.0
+    result, _, _, _ = march(np.zeros(h0.shape), h0, t_end=60.0, dx=20.0, mu=0.1)
+    assert result.final_depth.max() < 4.0
+
+
+def test_a_flow_that_stops_stays_where_it_stopped() -> None:
+    """20 m of flow runs off a 20% slope onto a 5% one with mu = 0.1. Reach must not be a clock."""
+    reaches = []
+    for dx in (90.0, 60.0):
+        nx = int(15000 / dx)
+        x = (np.arange(nx) + 0.5) * dx
+        profile = np.where(x < 3000.0, (3000.0 - x) * 0.2 + 600.0, (15000.0 - x) * 0.05)
+        h0 = np.where((x > 300.0) & (x < 1500.0), 20.0, 0.0) * np.ones((3, 1))
+        result, u, _, trace = march(
+            np.repeat(profile[None, :], 3, axis=0),
+            h0,
+            t_end=3600.0,
+            dx=dx,
+            mu=0.1,
+            xi=500.0,
+            probe=lambda t, dt, h, u, v: (t, h[1].copy()),
+        )
+        earlier = next(depth for t, depth in trace if t >= 1800.0)
+        assert np.abs(u).max() == 0.0
+        # the 20% slope is above yield, so the film left on it is still draining; the deposit is not
+        below_yield = x > 3000.0
+        assert np.array_equal(earlier[below_yield], result.final_depth[1][below_yield])
+        reaches.append(float(x[result.final_depth[1] > 0.5].max()))
+    assert abs(reaches[0] - reaches[1]) <= 90.0, reaches
+
+
+# -- high ground that holds a little water ---------------------------------------------------------
+
+
+@pytest.mark.parametrize("cells", [1, 4])
+@pytest.mark.parametrize("film", [0.03, 0.3, 1.0])
+def test_a_film_high_on_a_bank_does_not_throw_the_channel(cells: int, film: float) -> None:
+    """V07 with a film above the dry threshold, 150 m up one bank of an 8 m deep channel.
+
+    The bound is all the energy the film could release, spent on moving the channel sideways. The
+    first draft of v0.3.0 reached 11 to 40 m/s, up to four times it: 3 cm of water pulled on the
+    whole column as if its surface rose 150 m.
+    """
+    nx, dx = 30, 60.0
+    x = (np.arange(nx) + 0.5) * dx
+    channel = np.zeros((cells + 4, nx), dtype=bool)
+    channel[2 : 2 + cells] = True
+    bed = np.where(channel, 0.0, 150.0) + ((nx * dx - x) * SLOPE)[None, :]
+    h0 = np.where(channel, DEPTH, 0.0)
+    h0[2 + cells] = film
+    outflow = np.zeros_like(channel)
+    outflow[:, -1] = True
+    inside = (slice(2, 2 + cells), slice(5, 25))
+    _, _, _, sideways = march(
+        bed,
+        h0,
+        t_end=30.0,
+        outflow=outflow,
+        hu=np.where(channel, DEPTH * U_T, 0.0),
+        probe=lambda t, dt, h, u, v: float(np.abs(v[inside]).max()),
+    )
+    assert max(sideways) < math.sqrt(2.0 * GRAVITY * 150.0 * film / (DEPTH * cells))
+
+
+def film_over_a_cliff(pool: float, film: float) -> tuple[float, float]:
+    """`(peak kinetic energy, peak rise of total energy)` over the energy the film can release.
+
+    A closed frictionless box: a still pool below a 150 m cliff with a film at its edge.
+    """
+    bed = np.zeros((3, 20))
+    bed[:, :3] = 150.0
+    h0 = np.full(bed.shape, pool)
+    h0[:, :3] = 0.0
+    h0[:, 2] = film
+
+    def potential(h: np.ndarray) -> float:
+        return float((GRAVITY * h * (bed + h / 2.0)).sum())
+
+    settled = np.where(bed == 0.0, h0.sum() / (bed == 0.0).sum(), 0.0)
+    available = potential(h0) - potential(settled)
+    _, _, _, trace = march(
+        bed,
+        h0,
+        t_end=60.0,
+        probe=lambda t, dt, h, u, v: (potential(h), float((0.5 * h * (u * u + v * v)).sum())),
+        **FRICTIONLESS,
+    )
+    energy = np.array(trace)
+    rise = energy.sum(axis=1).max() - potential(h0)
+    return float(energy[:, 1].max() / available), float(rise / available)
+
+
+@pytest.mark.parametrize("pool", [8.0, 40.0])
+@pytest.mark.parametrize("film", [0.03, 0.3, 1.0, 3.0])
+def test_a_film_cannot_set_more_in_motion_than_it_can_pay_for(pool: float, film: float) -> None:
+    """The first draft of v0.3.0 reached 53 and 97 times the available energy with 3 cm."""
+    kinetic, _ = film_over_a_cliff(pool, film)
+    assert kinetic < 1.0
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="unmet: total energy rises by up to 7% of what a 1 m film can release going over a "
+    "150 m cliff into 8 m of water, and by 16% for a 3 m film",
+)
+def test_total_energy_never_rises_in_a_closed_box() -> None:
+    """The centred gravity source is not energy-conserving where the bed drops a cliff per cell."""
+    for film in (1.0, 3.0):
+        _, rise = film_over_a_cliff(8.0, film)
+        assert rise < 1e-6, (film, rise)
+
+
+@pytest.mark.parametrize("kind", ["wall", "open"])
+def test_momentum_across_a_one_cell_channel_is_spent(kind: str) -> None:
+    """Nothing can move across it, so a velocity across it is not motion. It used to stay for ever,
+    counted in the speed that sets friction, entrainment and the time step."""
+    channel = np.zeros((5, 20), dtype=bool)
+    channel[2] = True
+    bed = np.where(channel, 0.0, 150.0)
+    h0 = np.where(channel, DEPTH, 0.0)
+    mask = channel if kind == "wall" else None
+    _, u, v, _ = march(bed, h0, t_end=60.0, mask=mask, hv=h0 * 10.0, **FRICTIONLESS)
+    assert np.abs(v).max() == 0.0
+    assert np.abs(u).max() < 1e-9
+
+
+def adverse_run_up(slope: float, dx: float) -> float:
+    """Height (m) reached by 5 m of frictionless flow at 30 m/s climbing a plane slope."""
+    nx = int(4500 / dx)
+    x = (np.arange(nx) + 0.5) * dx
+    bed = np.repeat(np.maximum((x - 2000.0) * slope, 0.0)[None, :], 3, axis=0)
+    h0 = np.where((x > 500.0) & (x < 1500.0), 5.0, 0.0) * np.ones((3, 1))
+    result, _, _, _ = march(bed, h0, t_end=100.0, dx=dx, hu=h0 * 30.0, **FRICTIONLESS)
+    return float(bed[1][result.max_depth[1] > 0.02].max())
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="unmet: on a 10% adverse slope run-up is 49.0 m at 60 m cells and 70.8 m at 15 m",
+)
+def test_run_up_does_not_depend_on_the_cell_size() -> None:
+    """The front enters the next cell only once its level tops that cell's bed, 6 m up here."""
+    assert adverse_run_up(0.1, 60.0) == pytest.approx(adverse_run_up(0.1, 15.0), rel=0.1)
+
+
+@pytest.mark.parametrize("froude", [0.0, 0.3, 0.6, 1.0, 1.2, 2.0, 4.0])
+def test_noise_on_a_uniform_flow_decays(froude: float) -> None:
+    """The flux has little viscosity left in fast flow, and the pressure term beside it is centred,
+    so stability is checked at both limits rather than assumed. The window sees neither end."""
+    nx, dx = 400, 60.0
+    celerity = math.sqrt(GRAVITY * DEPTH)
+    speed = froude * celerity
+    h0 = DEPTH + 0.1 * np.random.default_rng(1).uniform(-1.0, 1.0, (8, nx))
+    result, u, v, _ = march(
+        np.zeros(h0.shape),
+        h0,
+        t_end=120 * dx / (speed + celerity),
+        dx=dx,
+        hu=h0 * speed,
+        cfl=0.5,
+        **FRICTIONLESS,
+    )
+    window = (slice(None), slice(180, 260))
+    assert result.final_depth[window].std() < 0.1 * h0[window].std()
+    assert u[window].std() < 0.01 and v[window].std() < 0.01
+
+
 def test_no_flux_crosses_a_face_with_a_dry_bank_above_the_water() -> None:
     """Mass, normal momentum and transverse momentum, whichever way the water is moving."""
     h = np.array([[8.0, 0.0]])
@@ -640,7 +916,9 @@ def test_no_flux_crosses_a_face_with_a_dry_bank_above_the_water() -> None:
     left, right = _reconstructed_depths(h, h + bed, bed, np.ones((1, 1), dtype=bool), axis=1)
     zero = np.zeros((1, 1))
     for normal, transverse in itertools.product((-12.0, 0.0, 12.0), repeat=2):
-        flux = _rusanov_flux(left, zero + normal, zero + transverse, right, zero, zero, zero + 25.0)
+        flux = _hll_flux(
+            left, zero + normal, zero + transverse, zero + 9.0, right, zero, zero, zero
+        )
         assert all(float(component[0, 0]) == 0.0 for component in flux)
 
     # one centimetre lower and the same face is open again
@@ -660,28 +938,34 @@ def test_the_flux_cannot_drain_a_cell_at_half_the_cfl_limit() -> None:
     un, ut = rng.uniform(-30.0, 30.0, (n, 3)), rng.uniform(-30.0, 30.0, (n, 3))
     h[rng.random((n, 3)) < 0.3] = 0.0
     un[h == 0.0] = 0.0
-    signal = np.hypot(un, ut) + np.sqrt(GRAVITY * h)
+    celerity = np.sqrt(GRAVITY * h)
+    signal = np.hypot(un, ut) + celerity
     left, right = _reconstructed_depths(h, h + bed, bed, np.ones((n, 2), dtype=bool), axis=1)
-    f_h, _, _ = _rusanov_flux(
+    f_h, _, _ = _hll_flux(
         left,
         un[:, :2],
         ut[:, :2],
+        celerity[:, :2],
         right,
         un[:, 1:],
         ut[:, 1:],
-        np.maximum(signal[:, :2], signal[:, 1:]),
+        celerity[:, 1:],
     )
     drained = np.maximum(f_h[:, 1], 0.0) + np.maximum(-f_h[:, 0], 0.0)
     assert np.all(drained <= signal.max(axis=1) * h[:, 1] * (1.0 + 1e-12))
 
 
-def test_depth_stays_non_negative_on_rough_steep_ground() -> None:
-    """A 5-40 m release collapsing over 0-60 m of cell-to-cell relief creates no mass."""
+@pytest.mark.parametrize("cfl", [0.45, 0.9])
+def test_depth_stays_non_negative_on_rough_steep_ground(cfl: float) -> None:
+    """A 5-40 m release collapsing over 0-60 m of cell-to-cell relief creates no mass.
+
+    At 0.45 the flux guarantees it; at 0.9, which `SolverSettings` allows, the limiter has to.
+    """
     rng = np.random.default_rng(5)
     bed = rng.uniform(0.0, 60.0, (40, 40)) + 10.0 * np.arange(40)[None, :]
     h0 = np.zeros((40, 40))
     h0[10:30, 25:36] = rng.uniform(5.0, 40.0, (20, 11))
-    result, _, _, _ = march(bed, h0, t_end=200.0, dx=30.0, mu=0.05, xi=800.0)
+    result, _, _, _ = march(bed, h0, t_end=200.0, dx=30.0, mu=0.05, xi=800.0, cfl=cfl)
     assert result.final_depth.min() >= 0.0
     assert result.flags.repaired_volume_m3 / float(h0.sum() * 900.0) < 1e-12
     assert abs(result.mass_balance["relative_error"]) < 1e-12

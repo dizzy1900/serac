@@ -4,7 +4,9 @@ Writes `reports/runout/verification_v<SOLVER_VERSION>.json`. One file per versio
 unversioned `verification.json` is v0.2.0's, belongs to the frozen ensemble that solver ran, and is
 never rewritten. Every case here is asserted in `tests/unit/models/test_runout_solver.py` or
 `tests/unit/models/test_runout_solver_channels.py`; this script records the numbers, the tests
-gate them. The dam break over a sill is the exception: it is a diagnostic and nothing gates it.
+gate them. The dam break over a sill is the exception: it is a diagnostic and nothing gates it, and
+it misses the tolerance its specification asked for. Cases the solver does not meet are recorded
+with `criterion_met: false`; the tests carry them as strict expected failures.
 """
 
 from __future__ import annotations
@@ -27,14 +29,22 @@ from test_runout_solver import (
 from test_runout_solver_channels import (
     FRICTIONLESS,
     REFLECTED_DEPTH,
+    SUBCRITICAL,
+    SUPERCRITICAL,
+    THIN_FLOWS,
     WIDTHS,
+    adverse_run_up,
     bore_against_a_step,
     centroid_drift,
     channel_speed,
+    film_over_a_cliff,
+    front_speed,
     march,
     oblique_channel,
     outflow_rate,
     ritter_in_a_channel,
+    sheet_speed,
+    slab_creep,
 )
 
 from serac.models.runout.langtang import verification_path
@@ -196,24 +206,104 @@ def confined_channels() -> dict[str, object]:
     }
 
 
+SILL_V0_2_0 = {"20 m": 1.142, "10 m": 1.0628, "5 m": 0.9918, "2.5 m": 0.918}
+"""The same case on solver v0.2.0, measured 2026-12-24 from its source at f84ba19."""
+
+
+def sill() -> dict[str, object]:
+    ratio = {f"{dx:g} m": round(dam_break_over_a_sill(dx), 4) for dx in (20.0, 10.0, 5.0, 2.5)}
+    return {
+        "discharge_ratio": ratio,
+        "discharge_ratio_solver_v0.2.0": SILL_V0_2_0,
+        "tolerance_at_10_m": 0.15,
+        "tolerance_met": abs(ratio["10 m"] - 1.0) <= 0.15,
+        "note": (
+            "Diagnostic, not a gate: discharge over an energy-conserving estimate. The "
+            "specification asked for 15% at 10 m and an error that does not grow under "
+            "refinement. Neither is met, and v0.2.0 was closer at 10 m and finer."
+        ),
+    }
+
+
 def mass_transport() -> dict[str, object]:
-    """Where mass moves faster than the reported velocity. Zero is exact; 0.05 is the criterion."""
+    """Does mass move at the speed the solver reports, and only then? Zero is exact."""
     return {
         "centroid_drift_by_slope_and_cell": {
             f"slope {slope:g}": {
-                f"{dx:g} m": round(centroid_drift(slope, dx), 4) for dx in (60, 30)
+                f"{dx:g} m": round(centroid_drift(slope, dx, **friction), 4) for dx in (90, 60, 30)
             }
-            for slope in (0.0, 0.03)
+            for slope, friction in SUPERCRITICAL.items()
+        },
+        "centroid_drift_subcritical": {
+            "setup": "slope 5%, depth 2 m, mu 0.04, xi 300 m/s2: Froude number 0.55",
+            "by_cell": {
+                f"{dx:g} m": round(centroid_drift(dx=dx, **SUBCRITICAL), 4)
+                for dx in (90, 60, 30, 15)
+            },
+            "criterion": 0.05,
+            "criterion_met": False,
+        },
+        "front_speed_over_terminal_speed": {
+            f"slope {slope:g}": {f"{dx:g} m": round(front_speed(slope, dx), 4) for dx in (90, 60)}
+            for slope in (0.03, 0.1, 0.2)
         },
         "outlet_discharge_ratio_by_slope": {
             f"slope {slope:g}": round(outflow_rate(slope)[0], 4) for slope in (0.0, 0.03)
         },
-        "criterion_met": False,
-        "note": (
-            "Unmet on the 3% slope at 60 m cells (test_v16, strict xfail): the viscous mass flux "
-            "adds to h u. First order in the cell size. A pile below its yield slope also "
-            "flattens at zero reported speed (test_v18, strict xfail)."
-        ),
+        "slab_below_yield_after_30_min": {
+            "setup": "5 m slab at rest on a 20% slope, mu 0.3; the exact answer is no motion",
+            "by_cell": {
+                f"{dx:g} m": dict(
+                    zip(
+                        ("centroid_travel_m", "front_travel_m"),
+                        (round(value, 2) for value in slab_creep(dx)),
+                        strict=True,
+                    )
+                )
+                for dx in (90.0, 60.0, 30.0)
+            },
+        },
+    }
+
+
+def thin_flow() -> dict[str, float]:
+    """Sheets launched at the analytic terminal speed: what fraction of it they hold."""
+    return {
+        f"slope {slope:g}, h {depth:g} m, mu {mu:g}, xi {xi:g}, {dx:g} m cells": round(
+            sheet_speed(slope, depth, mu, xi, dx), 4
+        )
+        for slope, depth, mu, xi in THIN_FLOWS
+        for dx in (90.0, 60.0)
+    }
+
+
+def energy_and_run_up() -> dict[str, object]:
+    cliff = {}
+    for pool in (8.0, 40.0):
+        for film in (0.03, 0.3, 1.0, 3.0):
+            kinetic, rise = film_over_a_cliff(pool, film)
+            cliff[f"pool {pool:g} m, film {film:g} m"] = {
+                "peak_kinetic_over_available": round(kinetic, 3),
+                "peak_total_energy_rise_over_available": round(rise, 3),
+            }
+    return {
+        "film_over_a_150_m_cliff": {
+            "cases": cliff,
+            "criterion": "total energy never rises in a closed frictionless box",
+            "criterion_met": False,
+        },
+        "run_up_on_an_adverse_slope_m": {
+            "setup": "5 m of frictionless flow at 30 m/s climbing a plane",
+            "by_slope_and_cell": {
+                f"slope {slope:g}": {
+                    f"{dx:g} m": round(adverse_run_up(slope, dx), 1)
+                    for dx in (90.0, 60.0, 30.0, 15.0, 7.5)
+                }
+                for slope in (0.05, 0.1, 0.3)
+            },
+            "criterion": "60 m cells within 10% of 15 m cells",
+            "criterion_met": False,
+        },
     }
 
 
@@ -234,21 +324,16 @@ def main() -> None:
         "ritter_dam_break": [ritter(n) for n in (100, 200, 400)],
         "confined_channels": confined_channels(),
         "mass_transport": mass_transport(),
-        "dam_break_over_a_sill": {
-            "note": "diagnostic, not a gate: discharge over an energy-conserving estimate",
-            "discharge_ratio": {
-                f"{dx:g} m": round(dam_break_over_a_sill(dx), 4) for dx in (20.0, 10.0, 5.0)
-            },
-        },
+        "thin_flow_speed_over_terminal_speed": thin_flow(),
+        "energy_and_run_up": energy_and_run_up(),
+        "dam_break_over_a_sill": sill(),
         "production_cfl": PRODUCTION_CFL,
         "voellmy_terminal_velocity_relative_error_by_cfl": errors,
         "voellmy_terminal_velocity_at_production_cfl": errors[f"{PRODUCTION_CFL:g}"],
         "voellmy_terminal_velocity_note": (
-            "Gravity and friction are applied as separate operators within a step, so the "
-            f"balance is recovered only to first order in dt. At the production CFL of "
-            f"{PRODUCTION_CFL:g} the settled speed sits "
-            f"{errors[f'{PRODUCTION_CFL:g}'] * 100:.1f}% below the analytic value, which biases "
-            "every modelled arrival time late. Reported, not removed."
+            "The turbulent resistance is implicit, so the analytic terminal speed is a fixed "
+            "point of the step at any dt. Solver v0.2.0 applied it explicitly and sat 8.7% low "
+            "on this sheet at the production CFL, and far lower on thinner flow."
         ),
     }
     path = verification_path(REPO / "reports" / "runout", SOLVER_VERSION)
