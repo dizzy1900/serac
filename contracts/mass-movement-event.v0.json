@@ -864,6 +864,9 @@
             }
           ],
           "properties": {
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "m3"
             }
@@ -911,6 +914,9 @@
             }
           ],
           "properties": {
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "m"
             }
@@ -931,6 +937,9 @@
             }
           ],
           "properties": {
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "persons"
             }
@@ -995,6 +1004,9 @@
             }
           ],
           "properties": {
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "m/s"
             }
@@ -1032,6 +1044,12 @@
             }
           ],
           "properties": {
+            "high": {
+              "maximum": 1
+            },
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "fraction"
             }
@@ -1055,6 +1073,9 @@
             }
           ],
           "properties": {
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "km"
             }
@@ -1128,6 +1149,9 @@
             }
           ],
           "properties": {
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "m3"
             }

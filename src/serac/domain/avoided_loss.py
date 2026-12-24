@@ -95,7 +95,7 @@ class ExposureItem(BaseModel):
     asset_type: AssetType
     transect_id: Slug | None = None
     replacement_value: MoneyRange | None = None
-    population: Annotated[Range, RangeUnit("persons")] | None = None
+    population: Annotated[Range, RangeUnit("persons", minimum=0)] | None = None
 
 
 class AvoidedLossRequest(BaseModel):

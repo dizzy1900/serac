@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Annotated, Any, get_args, get_origin
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from serac.alerting.example import check_forecast, check_request
 from serac.domain.avoided_loss import AssetScenarioLoss, AvoidedLossRequest
@@ -130,3 +130,34 @@ def test_the_published_event_and_request_schemas_refuse_the_wrong_unit(repo_root
     assert schema_errors(request_schema, request) == []
     request["scenarios"][1]["lead_time_min"]["unit"] = "h"
     assert schema_errors(request_schema, request)
+
+
+@pytest.mark.parametrize(
+    ("path", "change"),
+    [
+        (("damming", "probability"), {"best": None, "high": 7.0}),
+        (("damming", "probability"), {"best": None, "low": -0.1}),
+        (("source_volume_m3",), {"best": None, "low": -5.0}),
+        (("runout_km",), {"best": None, "low": -9.0}),
+    ],
+)
+def test_an_impossible_bound_is_refused_by_the_model_and_the_schema(
+    repo_root: Path, path: tuple[str, ...], change: dict[str, Any]
+) -> None:
+    payload = check_forecast().model_dump(mode="json")
+    field = payload
+    for key in path:
+        field = field[key]
+    field.update(change)
+    with pytest.raises(ValidationError):
+        CascadeForecast.model_validate(payload)
+    assert schema_errors(_forecast_schema(repo_root), payload)
+
+
+def test_a_rock_fraction_above_one_is_refused(repo_root: Path) -> None:
+    path = repo_root / "data" / "events" / "chamoli-2021.json"
+    event = json.loads(path.read_text("utf-8"))
+    event["rock_fraction"] = {**event["fall_height_m"], "unit": "fraction", "estimates": []}
+    event["rock_fraction"].update(low=0.5, best=None, high=1.2)
+    with pytest.raises(ValidationError, match="must not be above 1 fraction"):
+        MassMovementEvent.model_validate(event)

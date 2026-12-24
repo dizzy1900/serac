@@ -106,9 +106,9 @@ def test_the_forecast_scalars_carry_their_unit(make_range: RangeFactory) -> None
 def test_damming_probability_bounds(make_range: RangeFactory) -> None:
     with pytest.raises(ValidationError, match="unit must be 'probability'"):
         DammingEstimate(probability=make_range(low=0.1, high=0.5, unit="fraction"))
-    with pytest.raises(ValidationError, match=r"within \[0, 1\]"):
+    with pytest.raises(ValidationError, match="must not be above 1 probability"):
         DammingEstimate(probability=make_range(low=0.1, high=1.5, unit="probability"))
-    with pytest.raises(ValidationError, match=r"within \[0, 1\]"):
+    with pytest.raises(ValidationError, match="must not be below 0 probability"):
         DammingEstimate(probability=make_range(low=-0.1, high=0.5, unit="probability"))
     dam = DammingEstimate(
         probability=make_range(low=0.1, high=0.5, unit="probability"),

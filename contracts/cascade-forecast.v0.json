@@ -141,6 +141,12 @@
             }
           ],
           "properties": {
+            "high": {
+              "maximum": 1
+            },
+            "low": {
+              "minimum": 0
+            },
             "unit": {
               "const": "probability"
             }
@@ -714,6 +720,9 @@
         }
       ],
       "properties": {
+        "low": {
+          "minimum": 0
+        },
         "unit": {
           "const": "km"
         }
@@ -737,6 +746,9 @@
         }
       ],
       "properties": {
+        "low": {
+          "minimum": 0
+        },
         "unit": {
           "const": "m3"
         }

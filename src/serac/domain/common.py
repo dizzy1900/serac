@@ -203,11 +203,16 @@ class RangeUnit:
     minimum: float | None = None
     """Smallest admissible `low`, for a quantity that cannot be negative by definition."""
 
+    maximum: float | None = None
+    """Largest admissible `high`, for a fraction or a probability."""
+
     def _check(self, value: Range) -> Range:
         if value.unit != self.unit:
             raise ValueError(f"unit must be {self.unit!r}, got {value.unit!r}")
         if self.minimum is not None and value.low < self.minimum:
             raise ValueError(f"must not be below {self.minimum:g} {self.unit}, got {value.low}")
+        if self.maximum is not None and value.high > self.maximum:
+            raise ValueError(f"must not be above {self.maximum:g} {self.unit}, got {value.high}")
         return value
 
     def __get_pydantic_core_schema__(
@@ -221,6 +226,8 @@ class RangeUnit:
         properties: dict[str, Any] = {"unit": {"const": self.unit}}
         if self.minimum is not None:
             properties["low"] = {"minimum": self.minimum}
+        if self.maximum is not None:
+            properties["high"] = {"maximum": self.maximum}
         return {"allOf": [handler(schema)], "properties": properties}
 
 

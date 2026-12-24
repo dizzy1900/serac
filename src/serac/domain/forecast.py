@@ -8,10 +8,11 @@ name the model run (or fixture) that produced it, never a document.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Self
 
-from pydantic import AwareDatetime, BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_validator
 
 from serac.domain.common import DOMAIN_CONFIG, SEMVER_PATTERN, Range, RangeUnit, Slug
 from serac.domain.geometry import MultiPolygon, Point, Polygon
@@ -83,19 +84,12 @@ class DammingEstimate(BaseModel):
 
     model_config = DOMAIN_CONFIG
 
-    probability: Annotated[Range, RangeUnit("probability")]
+    probability: Annotated[Range, RangeUnit("probability", minimum=0, maximum=1)]
     dam_location: Point | None = None
     dam_height_m: Annotated[Range, RangeUnit("m")] | None = None
     lake_volume_m3: Annotated[Range, RangeUnit("m3")] | None = None
     breach_time_after_formation_min: Annotated[Range, RangeUnit("min", minimum=0)] | None = None
     secondary_surges: list[SecondarySurge] = Field(default_factory=list)
-
-    @model_validator(mode="after")
-    def _probability_bounds(self) -> Self:
-        p = self.probability
-        if p.low < 0.0 or p.high > 1.0:
-            raise ValueError("probability: bounds must lie within [0, 1]")
-        return self
 
 
 class CascadeForecast(BaseModel):
@@ -111,14 +105,21 @@ class CascadeForecast(BaseModel):
     issued_utc: AwareDatetime
     origin_time_utc: AwareDatetime
     source_location: Point | None = None
-    source_volume_m3: Annotated[Range, RangeUnit("m3")]
-    runout_km: Annotated[Range, RangeUnit("km")]
+    source_volume_m3: Annotated[Range, RangeUnit("m3", minimum=0)]
+    runout_km: Annotated[Range, RangeUnit("km", minimum=0)]
     footprint: Polygon | MultiPolygon | None = None
     transect_arrivals: list[TransectArrival] = Field(default_factory=list)
     damming: DammingEstimate | None = None
     model: ForecastModel
     confidence_tier: ConfidenceTier
     assumptions: list[str] = Field(default_factory=list)
+
+    @field_validator("issued_utc", "origin_time_utc")
+    @classmethod
+    def _in_utc(cls, value: datetime) -> datetime:
+        """Arrivals are minutes added to origin. In a zone with daylight saving that is wall-clock
+        arithmetic, and an arrival that crosses the change comes out an hour wrong."""
+        return value.astimezone(UTC)
 
     @model_validator(mode="after")
     def _consistency(self) -> Self:

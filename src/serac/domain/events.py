@@ -175,13 +175,13 @@ class MassMovementEvent(BaseModel):
     source_location: SourceLocation
 
     source_elevation_m: Annotated[Range, RangeUnit("m")] | None = None
-    fall_height_m: Annotated[Range, RangeUnit("m")] | None = None
-    source_volume_m3: Annotated[Range, RangeUnit("m3")] | None = None
-    rock_fraction: Annotated[Range, RangeUnit("fraction")] | None = None
-    bulked_volume_m3: Annotated[Range, RangeUnit("m3")] | None = None
-    runout_km: Annotated[Range, RangeUnit("km")] | None = None
-    peak_velocity_ms: Annotated[Range, RangeUnit("m/s")] | None = None
-    fatalities: Annotated[Range, RangeUnit("persons")] | None = None
+    fall_height_m: Annotated[Range, RangeUnit("m", minimum=0)] | None = None
+    source_volume_m3: Annotated[Range, RangeUnit("m3", minimum=0)] | None = None
+    rock_fraction: Annotated[Range, RangeUnit("fraction", minimum=0, maximum=1)] | None = None
+    bulked_volume_m3: Annotated[Range, RangeUnit("m3", minimum=0)] | None = None
+    runout_km: Annotated[Range, RangeUnit("km", minimum=0)] | None = None
+    peak_velocity_ms: Annotated[Range, RangeUnit("m/s", minimum=0)] | None = None
+    fatalities: Annotated[Range, RangeUnit("persons", minimum=0)] | None = None
 
     seismic: SeismicAttribution | None = None
     related_seismic: list[SeismicAttribution] = Field(default_factory=list)
