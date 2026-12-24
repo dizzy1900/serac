@@ -48,10 +48,10 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
   Paths 63 and 165 still fail the 90-day gap rule. v1 ran the wrong track here.
 - **The gap rule sees dates, not usable pairs.** It counts a date when any burst was listed; the
   network needs all of them. v1's Chamoli network on path 56 had a 96-day hole (2016-04-13 to
-  2016-07-18) where the rule saw at most 48 days. On the two registered tracks the network's largest gaps are
-  48 and 36 days, the same as the rule's. The rule is not changed.
-- **Langtang: the rule does not decide between 121 and 19.** Coverage and terrain are the same in
-  every row; the viewing angle changes the order:
+  2016-07-18) where the rule saw at most 48 days. On the two registered tracks the network's
+  largest gaps are 48 and 36 days, the same as the rule's. The rule is not changed.
+- **Langtang: the rule does not decide between 121 and 19.** The terrain, and each path's scene
+  count, are fixed; the viewing angle alone changes the order:
 
 | path | incidence used | score |
 |---|---|---|
@@ -61,8 +61,9 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
 | 121 | 45.8, and the heading, as HyP3 delivered them in v1 | 0.4457 |
 
   At processed subswaths the rule selects **121**, the track v1 ran, on the committed listing and
-  on the 2026-12-24 one (0.4527 against 0.4457). With path 121 at its delivered geometry the two tie. **v1's Langtang
-  track was not wrong**; its results are invalid for the reasons in R3 to R6 and R8.
+  on the 2026-12-24 one (0.4527 against 0.4457). With path 121 at its delivered geometry the two
+  tie. **v1's Langtang track was not wrong**; its results are invalid for the reasons in R3 to R6
+  and R8.
 - **How the tie is settled.** Path 121, because almost all of its interferograms already exist. If
   path 19 is ever run as well, both results are reported, and no conclusion about Langtang may rest
   on which one was used. The code keeps one network, cube and report per AOI, so a second track
@@ -105,9 +106,8 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
   - A pixel whose MintPy series has been exactly zero at every epoch so far does not contribute.
     MintPy writes that where it had nothing to invert. It also drops the reference pixel.
   - A unit needs `MIN_PIXELS_PER_UNIT = 5` contributing pixels, or it has no value at `t`.
-  - The unit's coherence at `t` is the median over **all** its imaged pixels that
-    R8 leaves, and v1's rule that its
-    180-day median must reach 0.30 applies to that.
+  - The unit's coherence at `t` is the median over **all** its imaged pixels that R8 leaves, and v1's
+    rule that its 180-day median must reach 0.30 applies to that.
   - The unit's displacement at `t` is the median, over contributing pixels, of the pixel's value less
     its own level. The level is the pixel's mean departure from the unit over its last
     `LEVEL_EPOCHS = 15` contributing epochs, about 180 days. A pixel without a level yet gets one at
@@ -201,8 +201,8 @@ Langtang, at most about 5 and 25 hours at v1's pass-2 timings (334 s and 725 s),
 ## What is already known about v2 before running it
 
 - **The labelled Chamoli unit cannot be scored.** `su-05207` faces west (271 degrees) and path 129 is
-  also ascending. At the nominal geometry its LOS sensitivity is about +0.11, against -0.07 on path
-  56 and a floor of 0.30, so v2's headline for Chamoli will again be `insufficient_data`.
+  also ascending. At the nominal geometry its LOS sensitivity is about +0.11, against -0.06 on path
+  56 (-0.07 as delivered) and a floor of 0.30, so v2's headline for Chamoli will again be `insufficient_data`.
 - **More of that source zone is below the floor, not less**: 319 of 780 units on path 129, against
   231 on path 56. The two descending tracks that would see it have acquisition gaps of 96 and 132
   days and are not eligible. A new Chamoli run can change the false-alarm counts and the
