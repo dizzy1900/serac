@@ -41,6 +41,24 @@ Problems that came to light while adding them:
 - `serac lfh seal --supersede` keeps the earlier seal unchanged beside the new one, and the new
   one records the hash it replaced.
 
+## Amendment, 2026-12-24: the amplitude cut works in both directions
+
+This rule was added **after seeing the reproductions fail**. It was not fixed in advance.
+
+On the multiband inputs Bingham Canyon computed, but Taan Fiord (variance reduction 0.169) and
+Lamplugh (0.116), which had both computed on LH-only inputs, refused on the 0.20 floor. Adding
+stations one at a time showed why. Decimated stations in general cost little. ZQ.GAGA, whose HH2
+peaks at a few thousandths of the median, took Lamplugh from 0.60 to 0.12. `amplitude_outlier_factor`
+(20) dropped channels that were too loud and kept ones that were too quiet, and 1/RMS weighting
+hands a near-dead channel control of the fit.
+
+The same factor and the same peak-amplitude measure now apply in both directions. No new number
+was introduced. CN.YUK4, whose horizontals hold Taan Fiord down in the same way at about 0.07 of
+the median, is **not** caught, and the factor was not moved to catch it. The four reproductions
+were re-run once under the change, and the failed runs are kept beside the superseded seal.
+
+The underlying weakness is the 1/RMS weighting itself. It is left for a later version.
+
 ## Consequences
 
 Decimated BH? matches archived LH? from the same sensor at r > 0.999 with under 4 % misfit at

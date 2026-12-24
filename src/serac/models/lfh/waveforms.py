@@ -508,6 +508,12 @@ def select_channels(
                 f"{channel.amplitude / median:.0f}x the median; dropped as a glitch"
             )
             continue
+        if median > 0 and channel.amplitude * limits.amplitude_outlier_factor < median:
+            notes.append(
+                f"{channel.key}: peak amplitude {channel.amplitude:.3e} m is "
+                f"{channel.amplitude / median:.4f} of the median; dropped as near-dead"
+            )
+            continue
         kept.append(channel)
 
     by_station: dict[str, list[StationChannel]] = {}

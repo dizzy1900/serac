@@ -164,6 +164,17 @@ def test_a_glitch_is_dropped_and_said_so() -> None:
     assert any("glitch" in note for note in notes)
 
 
+def test_a_near_dead_channel_is_dropped_and_a_merely_quiet_one_is_kept() -> None:
+    """ZQ.GAGA HH2 at Lamplugh: 1/RMS weights let one such channel drive the fit to zero."""
+    normal = [_channel(f"S{i}", azimuth=i * 60.0) for i in range(6)]
+    dead = _channel("DEAD", azimuth=30.0, amplitude=1e-6 / 200)
+    quiet = _channel("QUIET", azimuth=90.0, amplitude=1e-6 / 8)
+    selected, notes = select_channels([*normal, dead, quiet], LfhConfig())
+    stations = {c.station_key for c in selected}
+    assert "XX.DEAD" not in stations and "XX.QUIET" in stations
+    assert any("near-dead" in note for note in notes)
+
+
 def test_channels_outside_the_distance_window_are_dropped() -> None:
     config = LfhConfig()
     selected, notes = select_channels(

@@ -24,7 +24,9 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 
 from serac.ports.greens import EarthModel
 
-LFH_CONFIG_VERSION = "0.2.0"
+#: 0.2.1 differs from 0.2.0 only in what `amplitude_outlier_factor` does (both directions, not
+#: loud channels alone). The version is in the hash, so runs from before the change do not match.
+LFH_CONFIG_VERSION = "0.2.1"
 
 #: Where the seal lives. The path is part of the contract with `validate-lfh`.
 SEAL_PATH = Path("reports/m2/seal.json")
@@ -141,7 +143,9 @@ class StationConfig(BaseModel):
     #: A location from a five-station, 250-degree-gap network is a fabricated number.
     min_stations: int = Field(default=5, ge=1)
     max_azimuthal_gap_deg: float = Field(default=200.0, gt=0, le=360)
-    #: Traces whose band-passed amplitude is this many times the median are dropped as glitches.
+    #: Traces whose band-passed amplitude is this many times above or below the median are
+    #: dropped. The lower side was added on 2026-12-24 **after** the multiband reproductions
+    #: failed: weights are one over the RMS, so a near-dead channel dominated the fit (ADR-0018).
     amplitude_outlier_factor: float = Field(default=20.0, gt=1)
     #: The model must explain at least this fraction of the data variance, or serac refuses.
     #:
