@@ -385,35 +385,43 @@ DEM_PRODUCT_ID = "glo30_crop_lhende-khola-trishuli"
 
 
 def find_corridor_dem(repo: Path, aoi_id: str = DEFAULT_AOI) -> tuple[Path, str]:
-    """The largest `fetched` GLO-30 crop for `aoi_id` in the ledger, as `(path, sha256)`.
+    """The largest `fetched` GLO-30 crop for `aoi_id` on disk, as `(path, sha256)`.
 
     Largest, because the committed fixture crop covers only the source zone; the corridor crop
     fetched by `serac ingest dem` with the AOI bbox is an order of magnitude bigger. Raising
     here rather than falling back to the fixture is deliberate: a silently-source-zone-only
     corridor would produce runs that stop after 3 km.
+
+    The checksum is of the bytes on disk, which some row must record. The ledger holds two rows
+    for the Lhende crop's path, one per buffer width, and taking the larger row's word for it
+    would stamp the 2,000 m crop's checksum on terrain built from the 1,000 m crop.
     """
-    from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
+    from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
     from serac.domain.manifest import DataSource, ManifestStatus
 
     ledger = JsonlManifestLedger(repo / "data" / "manifest.jsonl")
-    best: tuple[int, Path, str] | None = None
+    recorded: dict[Path, set[str]] = {}
     for entry in ledger.entries():
         if entry.source != DataSource.dem_glo30 or entry.status != ManifestStatus.fetched:
             continue
         if entry.aoi_id != aoi_id or entry.path is None or entry.sha256 is None:
             continue
         path = repo / entry.path
-        if not path.exists():
-            continue
-        size = entry.size_bytes or 0
-        if best is None or size > best[0]:
-            best = (size, path, entry.sha256)
-    if best is None:
+        if path.exists():
+            recorded.setdefault(path, set()).add(entry.sha256)
+    if not recorded:
         raise FileNotFoundError(
             f"no fetched GLO-30 crop for {aoi_id} in data/manifest.jsonl; run "
             f"`serac runout terrain --fetch` (or `serac ingest dem --aoi {aoi_id} --bbox ...`)"
         )
-    return best[1], best[2]
+    largest = max(recorded, key=lambda p: p.stat().st_size)
+    sha256 = sha256_of_file(largest)
+    if sha256 not in recorded[largest]:
+        raise ValueError(
+            f"{largest} hashes to {sha256}, which no row of data/manifest.jsonl records; "
+            "refusing to build terrain from a DEM of unknown provenance"
+        )
+    return largest, sha256
 
 
 def corridor_terrain(
