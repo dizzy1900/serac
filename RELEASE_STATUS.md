@@ -32,10 +32,12 @@ Consequences, all intended:
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the two
-  criteria above, so CI is green while they stay unmet and **fails on any other unmet criterion
-  or any broken suite**. What CI proves is that the harness runs and its results have not moved;
-  it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming four
+  criteria, two of `validate-lfh` and two of `validate-discriminator`, and **fails on any other
+  unmet criterion or any broken suite**. The two of `validate-runout` (gap 74) are not named, so the
+  gate step is red from the commit that brings solver v0.3.0 in until the owner decides otherwise.
+  What CI proves is that the harness runs and its results have not moved; it is not evidence that
+  any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
 
@@ -401,7 +403,7 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.3.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018) | yes | yes (mass 1.8e-16, lake-at-rest exact, Ritter L1 falls monotonically, channels between dry banks at 0.974 of the analytic speed from one cell to ten; **2 verification criteria unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.3.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **3 verification criteria unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.3.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -620,11 +622,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
     members at one transect**; three of four transects scored nothing at all.
-43. **The solver's arrival times are biased late, twice over.** Operator splitting puts modelled
-    terminal velocity **9.8 % below** the analytic Voellmy value at the production CFL of 0.45
-    (8.7 % in v0.2.0, which took shorter steps at the same CFL);
-    and the release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m**
-    of fall from the Langtang Lirung flank contributes no initial kinetic energy.
+43. **The solver's arrival times are biased, and not all in one direction.** The release is emplaced
+    *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the Langtang Lirung
+    flank contributes no initial kinetic energy: late. Mass outruns the reported velocity in
+    subcritical flow (gap 76): early. This entry used to say "biased late, twice over", citing a
+    terminal velocity 8.7 to 9.8 % low from operator splitting. v0.3.0 has no such error, and in
+    v0.2.0 it was outweighed in every front that was timed (8 m deep, 3-20 % slopes): all were early.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
     cannot produce a fluid-rich front running ahead of a solid-rich body, a mechanism proposed for
     the long fast runout of real rock-ice cascades. This limit is real, but it has not been shown to
@@ -884,7 +887,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     passed momentum from a channel into its dry banks and discarded it there, and took the slope of
     a channel wall for the slope of the bed. In a straight channel on a 60 m grid the flow ran at
     0.10 of the analytic Voellmy speed at 60 m wide, 0.14 at 120 m, 0.52 at 240 m and 0.83 at 600 m.
-    v0.3.0 gives 0.974 at every width. v0.2.0 also moved mass too fast on open slopes, so the errors
+    v0.3.0 gives 0.998 at every width. Three more defects were found the same day by a review of the
+    first draft of v0.3.0, and all three were in v0.2.0: explicit friction stalled thin flow on
+    10-30 % slopes at 60-90 m cells; mass moved 21 to 70 % faster than the reported velocity on
+    3-20 % slopes; and **material that had stopped kept sliding downhill at zero reported speed**,
+    3.7 km in 30 min for a 5 m slab with friction above gravity, so the reach of a stopped member
+    depends partly on when its run ended. The errors
     oppose each other and neither the size nor the sign of the change in reach is known. Affected:
     the 230-member ensemble, the surrogate, the convergence study, the damming report, the
     Langtang comparison, and the committed e2e record's runout prior. All of them stay readable and
@@ -896,9 +904,18 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     sill. v0.2.0 leaked across such sills through the defect of gap 74, so with v0.3.0 the reach on
     this bed could shrink. **This must be fixed before any corridor re-run, or the re-run cannot be
     interpreted.** Its size is not given here: the corridor DEM was not on disk to measure it.
-76. **v0.3.0 misses two of its own verification criteria.** Both are strict expected failures in
-    `tests/unit/models/test_runout_solver_channels.py`. On a 3 % slope mass moves 9.3 % faster than
-    the reported velocity at 60 m cells, against a 5 % bound (4.6 % at 30 m; v0.2.0 was at 21.4 %
-    and 10.8 %). And a pile below its yield slope flattens although it is reported at rest, exactly
-    as in v0.2.0, so deposit shapes, and the damming index built on them, are smoothed. Both come
-    from the viscosity of a first-order flux and need a less diffusive one.
+76. **v0.3.0 misses three of its own verification criteria and one diagnostic tolerance.** The three
+    are strict expected failures in `tests/unit/models/test_runout_solver_channels.py`.
+    (a) In subcritical flow over a bed that drops by more than the flow depth per cell, mass moves
+    45, 43, 32 and 16 % faster than the reported velocity at 90, 60, 30 and 15 m cells (5 % slope,
+    Froude number 0.55), against a 5 % bound. **A 90/60/30 m study cannot show convergence there.**
+    In supercritical flow on 3-20 % slopes the excess is 0.2 % or less at 60 m.
+    (b) Total energy rises by up to 16 % of what a 3 m film can release going over a 150 m cliff in
+    one cell.
+    (c) Run-up on ground that rises by more than the depth per cell is too low and depends on the
+    cell: 49 m at 60 m against 71 m at 15 m on a 10 % slope. A flow can stop early there.
+    The diagnostic is V13, a dam break onto a sill: its discharge is 0.78 of an energy-conserving
+    estimate at 10 m cells, against a 15 % tolerance, and falls to 0.63 at 2.5 m. v0.2.0 was closer
+    (1.06 and 0.92). (a) and (c) bear on reach and arrival time, so they qualify any corridor re-run,
+    as gap 75 does. Two criteria this entry listed for the first draft of v0.3.0 are now met: mass
+    speed on a 3 % slope, and a pile below its yield slope staying put.
