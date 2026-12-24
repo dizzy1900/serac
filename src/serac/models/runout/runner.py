@@ -36,6 +36,7 @@ from numpy.typing import NDArray
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.models.runout.bed_check import fingerprint
 from serac.models.runout.params import (
     NOT_RAVAFLOW,
     RESOLUTION_LIMITATION,
@@ -81,21 +82,11 @@ BASE_ASSUMPTIONS: tuple[str, ...] = (
 
 
 def terrain_fingerprint(terrain: CorridorTerrain) -> str:
-    """Hash of everything about the ground that can move a number."""
-    return stable_hash(
-        {
-            "dem_sha256": terrain.dem_sha256,
-            "grid": terrain.grid.model_dump(mode="json"),
-            "active_cells": terrain.active_cells,
-            "outflow_cells": int(terrain.outflow_mask.sum()),
-            "fill_volume_m3": round(terrain.fill_volume_m3, 6),
-            "erodible_volume_m3": round(
-                float(np.asarray(terrain.erodible_depth)[terrain.domain_mask].sum())
-                * terrain.cell_area_m2,
-                6,
-            ),
-        }
-    )
+    """Hash of everything about the ground that can move a number: the arrays themselves.
+
+    It used to hash the fill volume and the cell counts, which two different beds can share.
+    """
+    return fingerprint(terrain)
 
 
 def member_hash(
