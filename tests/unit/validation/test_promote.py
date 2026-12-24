@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from serac.cli import app
 from serac.validation.promote import (
     APPROVAL_ENV_VAR,
+    REQUIRED_CHECKS,
     REQUIRED_SUITES,
     PromotionRecord,
     PromotionRefusedError,
@@ -58,7 +59,13 @@ def _reports(repo: Path, failing: str | None = None, skip: str | None = None) ->
         ok = name != failing
         write_report(
             SuiteResult(
-                suite=name, started_at=now, finished_at=now, checks=[Check(name="c", ok=ok)]
+                suite=name,
+                started_at=now,
+                finished_at=now,
+                checks=[
+                    Check(name="c", ok=ok),
+                    *(Check(name=required, ok=True) for required in REQUIRED_CHECKS.get(name, ())),
+                ],
             ),
             reports,
         )
@@ -96,6 +103,24 @@ def test_promote_refuses_failed_or_missing_suite(repo: Path) -> None:
     reports = _reports(repo, skip=SUITES[1])
     stamp = make_stamp(repo, reports)
     assert stamp.missing == [SUITES[1]]
+
+
+def test_promote_refuses_a_passing_suite_that_dropped_a_criterion(repo: Path) -> None:
+    """A suite whose evidence was deleted reports fewer checks and still says `passed`."""
+    reports = _reports(repo)
+    now = datetime.now(tz=UTC)
+    write_report(
+        SuiteResult(
+            suite="runout", started_at=now, finished_at=now, checks=[Check(name="c", ok=True)]
+        ),
+        reports,
+    )
+    stamp = make_stamp(repo, reports)
+    assert not stamp.passed
+    assert "runout:inundation_iou_gate" in stamp.missing
+    write_stamp(stamp, reports)
+    with pytest.raises(PromotionRefusedError, match="inundation_iou_gate"):
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
 
 
 def test_promote_refuses_dirty_tree_and_stale_sha(repo: Path) -> None:

@@ -78,6 +78,47 @@ REQUIRED_SUITES: tuple[str, ...] = (
 )
 
 
+REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {
+    "discriminator": (
+        "forced_groups_detected[loro_hma]",
+        "forced_groups_detected[time_forward]",
+        "f1_beats_the_trivial_baseline[loro_hma]",
+        "f1_beats_the_trivial_baseline[time_forward]",
+        "shipped_default_f1_at_least_the_alternative",
+    ),
+    "lfh": (
+        "lfh.reproductions_overlap",
+        "lfh.reproductions_within_stated_uncertainty",
+        "lfh.duration_within_stated_uncertainty",
+    ),
+    "runout": (
+        "frozen_design_hash_matches",
+        "ensemble_has_enough_valid_members",
+        "splits_disjoint_by_run_id",
+        "inundation_iou_gate",
+        "arrival_time_mae_gate",
+        "inference_latency_gate",
+        "depth_interval_coverage",
+    ),
+    "watch": (
+        "no_failure_date_field_in_schemas_or_reports",
+        "insufficient_data_honoured",
+    ),
+}
+"""Checks a suite must report, met or not, for its result to count.
+
+A suite that cannot find its evidence tends to warn and skip, so deleting a report removes the
+criterion it fed and the suite still says `passed`. `passed` only means that nothing which ran
+failed; this table is what says the criteria of the brief ran.
+"""
+
+
+def missing_required_checks(result: SuiteResult) -> list[str]:
+    """The required checks this result says nothing about."""
+    reported = {c.name for c in result.checks}
+    return [name for name in REQUIRED_CHECKS.get(result.suite, ()) if name not in reported]
+
+
 class Stamp(BaseModel):
     """What `validate-serac` proved, and on which tree."""
 
@@ -87,7 +128,7 @@ class Stamp(BaseModel):
     git_sha: str | None
     tree_clean: bool | None
     suites: dict[str, str]  # suite -> "passed" | "failed"
-    missing: list[str]
+    missing: list[str]  # suites not run, and "suite:check" for a required check not reported
     passed: bool
 
 
@@ -133,6 +174,7 @@ def make_stamp(repo: Path, reports_dir: Path, required: tuple[str, ...] = REQUIR
             continue
         result: SuiteResult = load_report(path)
         suites[name] = result.status
+        missing += [f"{name}:{check}" for check in missing_required_checks(result)]
     passed = not missing and all(v == "passed" for v in suites.values())
     return Stamp(
         stamped_at=datetime.now(tz=UTC),
@@ -197,7 +239,7 @@ def promotion_blockers(repo: Path, stamp: Stamp | None, approved_by: str | None)
         blockers.append("no validation stamp: run `make validate-serac` first")
     else:
         if stamp.missing:
-            blockers.append(f"suites not run: {', '.join(stamp.missing)}")
+            blockers.append(f"suites or criteria not run: {', '.join(stamp.missing)}")
         failed = sorted(k for k, v in stamp.suites.items() if v != "passed")
         if failed:
             blockers.append(f"suites failed: {', '.join(failed)}")

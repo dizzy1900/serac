@@ -18,6 +18,7 @@ import pytest
 from typer.testing import CliRunner
 
 from serac.cli import app
+from serac.validation.promote import REQUIRED_CHECKS
 from serac.validation.result import (
     EXIT_CRITERION_UNMET,
     EXIT_ERROR,
@@ -44,6 +45,12 @@ def _error(name: str = "broken") -> Check:
 
 def _unmet(name: str = "target_not_reached") -> Check:
     return Check(name=name, ok=False, severity=Severity.criterion_unmet, details="")
+
+
+def _complete(suite: str, *extra: Check) -> SuiteResult:
+    """A passing result that carries every criterion the aggregate insists the suite reports."""
+    required = [_ok(name) for name in REQUIRED_CHECKS.get(suite, ())]
+    return _result(suite, _ok(), *required, *extra)
 
 
 class TestExitCode:
@@ -86,7 +93,7 @@ def fake_suites(monkeypatch: pytest.MonkeyPatch) -> FakeSuites:
     def _loader(name: str) -> Callable[..., SuiteResult]:
         def _run(repo: Path, **_: object) -> SuiteResult:
             suites.ran.append(name)
-            return suites.canned.get(name, _result(name, _ok()))
+            return suites.canned.get(name, _complete(name))
 
         return _run
 
@@ -145,7 +152,7 @@ class TestRunAll:
         from serac.validation.promote import REQUIRED_SUITES
 
         name = REQUIRED_SUITES[1]
-        fake_suites[name] = _result(name, _unmet("something_new"))
+        fake_suites[name] = _result(name, _unmet("something_new"), _ok("known_gap"))
         code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
         assert code == EXIT_CRITERION_UNMET
         assert "something_new" in output
@@ -163,9 +170,31 @@ class TestRunAll:
     def test_a_resolved_criterion_is_announced_not_ignored(
         self, tmp_path: Path, fake_suites: FakeSuites
     ) -> None:
+        from serac.validation.promote import REQUIRED_SUITES
+
+        name = REQUIRED_SUITES[1]
+        fake_suites[name] = _complete(name, _ok("known_gap"))
         code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
         assert code == 0
         assert "no longer unmet" in output
+
+    def test_a_criterion_that_vanished_is_not_announced_as_met(
+        self, tmp_path: Path, fake_suites: FakeSuites
+    ) -> None:
+        """Deleting the evidence used to print the same good news as meeting the criterion."""
+        code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
+        assert code == EXIT_ERROR
+        assert "no longer unmet" not in output
+        assert "known_gap" in output and "was not reported by any suite" in output
+
+    def test_a_suite_that_drops_a_criterion_of_the_brief_is_broken(
+        self, tmp_path: Path, fake_suites: FakeSuites
+    ) -> None:
+        """`runout` with its metrics deleted passes with nine fewer checks. Not here."""
+        fake_suites["runout"] = _result("runout", _ok())
+        code, output = _invoke(tmp_path)
+        assert code == EXIT_ERROR
+        assert "inundation_iou_gate" in output
 
     def test_the_discriminator_is_a_required_suite(self) -> None:
         # Excluded, a passing stamp -- and therefore `make promote` -- would be reachable

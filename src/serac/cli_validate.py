@@ -18,6 +18,7 @@ from serac.validation.promote import (
     REQUIRED_SUITES,
     PromotionRefusedError,
     make_stamp,
+    missing_required_checks,
     promote,
     write_stamp,
 )
@@ -185,10 +186,15 @@ def run_all(
     """
     broken: list[str] = []
     unmet: dict[str, list[str]] = {}
+    vanished: dict[str, list[str]] = {}
+    reported: set[str] = set()
     for name in REQUIRED_SUITES:
         result = _load_runner(name)(repo)
         write_report(result, reports_dir)
         print_result(result)
+        reported |= {c.name for c in result.checks}
+        if absent := missing_required_checks(result):
+            vanished[name] = absent
         if result.passed:
             continue
         if result.exit_code == EXIT_CRITERION_UNMET:
@@ -202,7 +208,16 @@ def run_all(
 
     allowed = {n.strip() for n in (allow_unmet or "").split(",") if n.strip()}
     seen = {name for criteria in unmet.values() for name in criteria}
-    for resolved in sorted(allowed - seen):
+    for name in sorted(allowed - reported):
+        # Not good news: a criterion nobody evaluated has not been met.
+        typer.echo(
+            f"{name} is in --allow-unmet but was not reported by any suite. Its evidence is "
+            "missing or the check was renamed; either way it is not known to be met.",
+            err=True,
+        )
+    for name, absent in vanished.items():
+        typer.echo(f"criterion not reported by {name}: {', '.join(absent)}", err=True)
+    for resolved in sorted((allowed - seen) & reported):
         # Good news, and it must not pass unnoticed: the write-up still says it is unmet.
         typer.echo(
             f"{resolved} is no longer unmet; drop it from --allow-unmet and update the "
@@ -212,6 +227,9 @@ def run_all(
     if broken:
         typer.echo(f"validate-serac: FAILED. Broken: {', '.join(broken)}", err=True)
         typer.echo("  Every suite ran; see reports/validation/ for each one.", err=True)
+        raise typer.Exit(code=EXIT_ERROR)
+    if vanished or allowed - reported:
+        typer.echo("validate-serac: FAILED. A criterion was not evaluated at all.", err=True)
         raise typer.Exit(code=EXIT_ERROR)
     if unmet:
         typer.echo("validate-serac: every suite ran and none is broken.")
