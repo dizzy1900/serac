@@ -599,24 +599,32 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     a registration wall. The acquisition attempt is recorded with dates and URLs in
     `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
     outstanding**, so structural bias and implementation error cannot be separated.
-40. **The corridor stops the flow, and that is the dominant finding.** 87.4 % of the thalweg
+40. **The frozen ensemble stops short because of its ranges and a solver error, not because
+    single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
+    the corridor stops the flow. `mu` was sampled no lower than 0.02, runs ended at 3600 s, and the
+    solver brakes confined flow (gap 74). Neither widening the ranges nor fixing the flux is enough
+    alone: see `reports/runout_range/REPORT.md`. The slope measurement stands, but only bears on
+    coefficients above 0.08. 87.4 % of the thalweg
     lies below **4.57°** — the slope at which a Voellmy Coulomb coefficient of 0.08 stops being
     able to drive the flow — with a median of 0.42° over 499 binned segments at 30 m. Ensemble
     reach: median 13.88 km, max 28.72 km, against a 100 km corridor whose furthest transect is
     at 97.0 km.
 41. **The ensemble is not 230 equivalent 30 m runs.** 222 of 230 members ran at 60 m because a
     30 m member costs 9–11×. The 60 → 30 m convergence study justifies it (13 m of reach,
-    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector.
+    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector. It also cannot see gap 74,
+    because the gorge is still only one or two cells wide at 30 m.
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
     members at one transect**; three of four transects scored nothing at all.
-43. **The solver's arrival times are biased late, twice over.** Operator splitting puts modelled
+43. **The solver's arrival times are biased late, three times over.** In confined reaches gap 74
+    is the largest. Operator splitting puts modelled
     terminal velocity **8.7 % below** the analytic Voellmy value at the production CFL of 0.45;
     and the release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m**
     of fall from the Langtang Lirung flank contributes no initial kinetic energy.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
-    cannot produce a fluid-rich front running ahead of a solid-rich body, which is the mechanism
-    behind the long fast runout of real rock-ice cascades.
+    cannot produce a fluid-rich front running ahead of a solid-rich body, and it takes mobility as
+    an input (`mu`) instead of predicting it. It is not the reason the frozen ensemble stops short
+    (gap 74).
 45. **`erodible_depth` is a parametric mantle, not a measurement.** 5 m maximum, tapered above
     35° slope. No sediment-thickness survey exists for this corridor.
 46. **The sub-60 m gorge is unresolved.** The Bhote Koshi gorge is under 60 m wide in places, so
@@ -866,3 +874,19 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the prose cannot drift from the gated payload by hand. The comparison now has one target
     (`syabrubesi`, 13 min) that **no member reaches**, which is a weaker result than the one the
     report used to state; `reports/runout/langtang_sanity.md` says so.
+74. **The M4 solver brakes flow in a narrow channel.** Found 2026-12-24. `serac-swe-voellmy`
+    v0.2.0 applies its Rusanov viscosity to momentum on every open face, including the face
+    between a wet cell and a dry, higher bank. No mass crosses, but momentum does, and the dry
+    cell discards it. In a straight 60 m channel at 60 m resolution the flow runs at about 7 % of
+    the analytic Voellmy speed; with the sides closed by the domain mask it runs at about 98 %. The
+    frozen 230-member ensemble and the surrogate trained on it both carry this error.
+    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure that
+    will flag the fix. A second, smaller error has the same sign: gravity is scaled by the cosine of
+    the full bed slope, cross-channel part included, so cells beside a steep bank are driven too
+    weakly. With 150 m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason
+    alone. It cancels in a channel one cell wide, so the new test does not cover it, and on this
+    corridor it moves arrivals by about 5 % at most. A third error has the opposite sign: the mass
+    viscosity acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s
+    for 1 m of depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed here:** a fix
+    changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run and a new
+    frozen ensemble. Until then the 10,000-member job is a no-go.
