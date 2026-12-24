@@ -14,11 +14,18 @@
 > as evidence of what v0.2.0 did and are not output of the current solver. `validate-runout`
 > reports the missing ensemble as an unmet criterion, and is red until a new one exists.
 
+> **THE SURROGATE IS RETIRED.** `RunoutSurrogate.predict()` refuses a checkpoint of another solver
+> version, which is the only kind there is. Its 5th-percentile depth is 0 m everywhere, because that
+> unit died in training, and its interval is the network's own error at a friction nobody will know.
+> Forecasts are to come from ranking the members of a stored ensemble (ADR-0019,
+> `reports/runout_v2/PREREGISTRATION.md`). That code has been tried on synthetic members only. **There
+> is no ensemble for it, and so no runout forecast.**
+
 | | |
 |---|---|
 | Component | M4 — L3 cascade runout |
 | Simulator | `serac-swe-voellmy` **v0.3.0** (`src/serac/models/runout/solver.py`) |
-| Surrogate | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0; **trained on solver v0.2.0** |
+| Surrogate (retired) | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0; **trained on solver v0.2.0** |
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
 | Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`); **all from solver v0.2.0** |
@@ -313,6 +320,10 @@ and alerting layers are the corrected ones. It is two-sided: an interval that ov
 narrowed rather than left needlessly wide. It is a statistical correction of the surrogate's
 interval against held-out ensemble members; it uses no observation of any event, Langtang
 included.
+
+Until 2026-12-24 `infer` applied such a correction along the wrong axis: it changed the
+first three chainage bins and left every other interval alone. No committed number was affected, because no
+committed checkpoint carries one.
 
 **No correction has been estimated from the frozen ensemble.** The member directories are not in
 this repository, so the numbers above are unchanged and the gate still fails; the next rebuild

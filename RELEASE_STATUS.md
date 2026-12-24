@@ -7,7 +7,7 @@ actually been run and passed on `main`.
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and eight pass. `validate-lfh` and `validate-runout` each have two unmet criteria,
+first failure — and eight pass. `validate-lfh` has two unmet criteria and `validate-runout` five,
 described under the table below. `validate-discriminator` fails on an unmet criterion of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
@@ -34,7 +34,7 @@ Consequences, all intended:
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
   validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming four
   criteria, two of `validate-lfh` and two of `validate-discriminator`, and **fails on any other
-  unmet criterion or any broken suite**. The two of `validate-runout` (gap 74) are not named, so the
+  unmet criterion or any broken suite**. The five of `validate-runout` (gaps 42, 74) are not named, so the
   gate step is red from the commit that brings solver v0.3.0 in until the owner decides otherwise.
   What CI proves is that the harness runs and its results have not moved; it is not evidence that
   any model works. Until the Prompt 2 components merged, CI ran no
@@ -51,10 +51,10 @@ Consequences, all intended:
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
-| **`validate-runout`** | **31** | **FAIL — 2 unmet criteria** (the solver is v0.3.0 and the only ensemble is v0.2.0's), 1 warning: arrival coverage 0.794 |
+| **`validate-runout`** | **37** | **FAIL — 5 unmet criteria** (the solver is v0.3.0 and the only ensemble and surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 1 warning: no v2 ensemble, so its statistical gates are unscored |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **406** | |
+| **total** | **412** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -62,7 +62,8 @@ criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the s
 `watch-anomaly-score` became the 23rd contract; CI's `--allow-unmet` names its two unmet criteria
 alongside the discriminator's, and fails if either stops being unmet.
 `validate-runout` 30 -> 31 and pass -> FAIL was measured on 2026-12-24, when the solver moved to
-v0.3.0 (gap 74). Its two criteria are **not** in CI's `--allow-unmet` list, so that step is red.
+v0.3.0 (gap 74), and 31 -> 37 with 2 -> 5 unmet criteria later that day, when the suite stopped
+believing the pass flags stored in the metrics file (gap 77). Its criteria are **not** in CI's `--allow-unmet` list, so that step is red.
 Adding them there, or running a new ensemble, is a decision for the owner and has not been taken.
 
 `make test` passes: **1,483 offline tests** as of 2026-09-10, network blocked (1,466 before the
@@ -406,7 +407,8 @@ Prompt 2.
 | `serac-swe-voellmy` v0.3.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **3 verification criteria unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.3.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
+| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 77)** | no |
+| Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 77) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration — and there is nothing to compare: the event record holds an arrival time for one of the four transects (`syabrubesi`, 13 min) and no member reaches it. 45 of 230 members reach `rasuwagadhi-gyirong`, where the record holds no arrival time** | no |
 
@@ -621,7 +623,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     error in the gorge is present at both resolutions.
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
-    members at one transect**; three of four transects scored nothing at all.
+    members at one transect**; three of four transects scored nothing at all. Since 2026-12-24 the
+    miss is an unmet criterion and no longer a warning, and so is the missing record of how often
+    each side of an interval is missed. The lower depth bound is 0 m everywhere: it is a dead unit,
+    never missed, and two-sided coverage of 0.914 passed with it.
 43. **The solver's arrival times are biased, and not all in one direction.** The release is emplaced
     *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the Langtang Lirung
     flank contributes no initial kinetic energy: late. Mass outruns the reported velocity in
@@ -919,3 +924,24 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (1.06 and 0.92). (a) and (c) bear on reach and arrival time, so they qualify any corridor re-run,
     as gap 75 does. Two criteria this entry listed for the first draft of v0.3.0 are now met: mass
     speed on a 3 % slope, and a pile below its yield slope staying put.
+77. **There is no usable runout forecast.** The v0 surrogate had four defects: a lower depth bound of
+    0 m everywhere, checkpoints written with a key that torch's strict loader refuses, an interval
+    correction written along the wrong axis, and a default grid of 30 m that nothing had been scored
+    at. The last three are fixed, the first cannot be without training again, and the surrogate is
+    retired: `RunoutSurrogate.predict()` refuses a checkpoint of another solver unless overridden,
+    and that is every checkpoint there is. `validate-runout` had seen none of it, because it read
+    `gate_pass` flags out of the file it was judging. It now works from the numbers.
+    Its replacement (ADR-0019) selects and ranks members of a stored ensemble. It is built and tested
+    on synthetic members with known answers, and **has no ensemble to read**. `serac runout launch-v2`
+    refuses to start one until eleven pre-registered conditions hold; `--check` lists them. Still
+    open: solver v0.4 and a compiled kernel for it, the three owner decisions of section 9 of
+    `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
+    of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
+    range and is not on its list of estimates left out.
+    Limits that will remain once it has run: an interval is the simulator's spread and holds **no
+    allowance for model error**, so its early bound is not a safe earliest time for a real flow. After
+    an arrival is observed upstream, few of 640 members match: about 12, 8 and 5 at the three
+    transects below in the synthetic trial. Such an interval is the range of those members and not a
+    5 % bound, and the gate on it (G-twin) has little power. The reach probability of a transect has
+    no field in the contract, and the alert generator reads every listed transect as one the flow will
+    reach.
