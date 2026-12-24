@@ -27,6 +27,7 @@ from serac.domain.manifest import DataSource
 from serac.models.runout.cascade import (
     BREACH_ASSUMPTION,
     DAMMING_V0_LABEL,
+    MIN_CHANNEL_DEPTH_M,
     breach_hydrograph,
     constriction_at,
     damming_index,
@@ -93,7 +94,10 @@ def fmt(value: float) -> str:
 
 def fmt_range(peak: dict[str, Any]) -> str:
     mark = " *" if "Extrapolated" in peak["notes"] else ""
-    return f"{fmt(peak['best'])} ({fmt(peak['low'])} to {fmt(peak['high'])}){mark}"
+    low, best, high = (fmt(peak[k]) for k in ("low", "best", "high"))
+    if "lower bound" in peak["notes"]:
+        return f"at least {best} (at least {low} to at least {high}){mark}"
+    return f"{best} ({low} to {high}){mark}"
 
 
 def main() -> None:
@@ -145,10 +149,26 @@ def main() -> None:
     centres = np.asarray(sorted(deposits), dtype=np.float64)
     relief = {w: valley.bank_relief_at(centres, w) for w in BANK_SENSITIVITY_M}
     sites: list[dict[str, Any]] = []
+    unmeasured: list[dict[str, Any]] = []
     for i, s in enumerate(centres):
         median, p95 = deposits[float(s)]
         site = constriction_at(valley, float(s))
-        if site is None or p95 <= 0.0:
+        if site is None:
+            unmeasured.append(
+                {
+                    "chainage_m": round(float(s), 1),
+                    "channel_depth_m": None,
+                    "deposit_depth_median_m": median,
+                    "deposit_depth_p95_m": p95,
+                    "damming_index": None,
+                    "notes": (
+                        f"The DEM resolves no bank of {MIN_CHANNEL_DEPTH_M:g} m or more here, so "
+                        "there is no channel depth to divide by."
+                    ),
+                }
+            )
+            continue
+        if p95 == 0.0:
             continue
         central = damming_index(site, median)
         upper = damming_index(site, p95)
@@ -162,7 +182,11 @@ def main() -> None:
             {
                 "bank_half_width_m": width,
                 "channel_depth_m": round(float(relief[width][i]), 1),
-                "damming_index_at_p95_deposit": round(p95 / float(relief[width][i]), 4),
+                "damming_index_at_p95_deposit": (
+                    round(p95 / float(relief[width][i]), 4)
+                    if relief[width][i] >= MIN_CHANNEL_DEPTH_M
+                    else None
+                ),
             }
             for width in BANK_SENSITIVITY_M
         ]
@@ -200,6 +224,7 @@ def main() -> None:
         "resolution_limitation": RESOLUTION_LIMITATION,
         "dem_sha256": dem_sha256,
         "sites": sites,
+        "unmeasured_sites": unmeasured,
         "most_confined_reaches": [
             {
                 "chainage_m": round(c.chainage_m, 1),
@@ -222,13 +247,20 @@ def main() -> None:
         f"{s['at_p95_deposit']['dam_height_m']:.0f} | "
         f"{s['at_p95_deposit']['lake_volume_m3'] / 1e6:.3g}"
         f"{' (at least)' if s['at_p95_deposit']['lake_truncated'] else ''} | "
-        f"{fmt_range(s['breach_at_p95_deposit']['peak_discharge_m3s'])} |"
+        f"{fmt_range(s['breach_at_p95_deposit']['peak_discharge_m3s'])} | "
+        f"{fmt(s['breach_at_p95_deposit']['constructed_dam_envelope_m3s'])}"
+        f"{' (at least)' if s['breach_at_p95_deposit']['lake_is_lower_bound'] else ''} |"
         for s in sites
     )
     sensitivity_rows = "\n".join(
         f"| {s['chainage_m'] / 1000:.1f} | "
         + " | ".join(
-            f"{c['channel_depth_m']:.0f} m, {c['damming_index_at_p95_deposit']:.2f}"
+            f"{c['channel_depth_m']:.0f} m, "
+            + (
+                "null"
+                if c["damming_index_at_p95_deposit"] is None
+                else f"{c['damming_index_at_p95_deposit']:.2f}"
+            )
             for c in s["bank_width_sensitivity"]
         )
         + " |"
@@ -239,11 +271,31 @@ def main() -> None:
         f"{o['channel_depth_m']:.0f} → {s['channel_depth_m']:.0f} | "
         f"{o['damming_index_at_p95_deposit']:.2f} → {s['at_p95_deposit']['damming_index']:.2f} | "
         f"{o['breach_at_p95_deposit']['lake_volume_m3'] / 1e6:.3g} → "
+        f"{'at least ' if s['at_p95_deposit']['lake_truncated'] else ''}"
         f"{s['at_p95_deposit']['lake_volume_m3'] / 1e6:.3g} | "
         f"{fmt(o['breach_at_p95_deposit']['peak_discharge_m3s'])} → "
+        f"{'at least ' if s['breach_at_p95_deposit']['lake_is_lower_bound'] else ''}"
         f"{fmt(s['breach_at_p95_deposit']['peak_discharge_m3s']['best'])} |"
         for s in sites
         if (o := old_sites.get(s["chainage_m"])) is not None
+    )
+    over_envelope = sum(
+        s["breach_at_p95_deposit"]["peak_discharge_m3s"]["high"]
+        > s["breach_at_p95_deposit"]["constructed_dam_envelope_m3s"]
+        for s in sites
+    )
+    taller = [
+        f"{s['chainage_m'] / 1000:.1f}"
+        for s in sites
+        if (o := old_sites.get(s["chainage_m"])) is not None
+        and s["at_p95_deposit"]["dam_height_m"] > o["breach_at_p95_deposit"]["dam_height_m"] + 1.0
+    ]
+    unmeasured_text = (
+        "\nNo damming number is given at km "
+        + ", ".join(f"{u['chainage_m'] / 1000:.1f}" for u in unmeasured)
+        + f": the DEM resolves no bank of {MIN_CHANNEL_DEPTH_M:g} m or more there.\n"
+        if unmeasured
+        else ""
     )
     confined_rows = "\n".join(
         f"| {c.chainage_m / 1000:.1f} | {c.channel_depth_m:.0f} |" for c in confined
@@ -294,13 +346,25 @@ a central one.
 Breach peaks are the regression's central value with its 90 % prediction interval, to two
 significant figures. The interval covers the scatter of the regression only, not the uncertainty
 in the deposit, the dam height or the lake. `p50` and `p95` are the deposit depths and the damming
-index at each. "At least" marks a lake that reaches the edge of the modelled corridor. `*` marks a
-peak for a dam and lake smaller or larger than any behind the regression.
+index at each. `*` marks a peak for a dam and lake smaller or larger than any behind the
+regression.
 
-| km | Channel (m) | p50 (m) | p95 (m) | Index p50 | p95 | Dam (m) | Lake (10^6 m3) | Peak (m3/s) |
-|---|---|---|---|---|---|---|---|---|
-{site_rows or "| (none found) | — | — | — | — | — | — | — | — |"}
+**"At least" marks a lake that reaches the edge of the modelled corridor.** Its volume is a lower
+bound, and so are the peak, both ends of the peak's range, and the drain times in the JSON. The top
+of that range is not an upper bound.
 
+"Envelope" is Costa's (1985) equation 9, the most that any of 29 constructed dams released for the
+same height and volume. Where lives are at risk Costa recommends such envelope curves rather than
+the regression. The top of the interval is above the envelope at {over_envelope} of {len(sites)}
+sites. It is not cut there, because the nine landslide dams behind it do not support a tighter
+bound.
+
+Depths and heights are in m, lakes in 10^6 m3, peaks and envelopes in m3/s.
+
+| km | Channel | p50 | p95 | Index p50 | Index p95 | Dam | Lake | Peak | Envelope |
+|---|---|---|---|---|---|---|---|---|---|
+{site_rows or "| (none found) | — | — | — | — | — | — | — | — | — |"}
+{unmeasured_text}
 ## How much the bank search distance matters
 
 Channel depth, and the index at the 95th-percentile deposit, looking for a bank within 150, 300
@@ -319,7 +383,8 @@ depth within 600 m.
 
 ## Secondary-surge arrivals from the three most upstream sites
 
-Minutes after the breach begins, not after the detachment.
+Minutes after the breach begins, not after the detachment. Celerity is 1.5 √(g H) with H the dam
+height, so a taller dam gives an earlier arrival. "At least" applies to the peak only.
 
 | Dam at (km) | Transect | Travel (min) | Celerity (m/s) | Peak (m3/s) |
 |---|---|---|---|---|
@@ -332,6 +397,10 @@ The version of 2026-09-03 is kept at `reports/runout/{SUPERSEDED}` and
 descent over the 1.5 km upstream, computed every lake as if the bed sloped at 1 %, and took breach
 peaks from two constants that match no published regression. All values are at the 95th-percentile
 deposit; the deposits themselves are the same.
+
+Dam height used to be capped at that channel depth and is now capped at the valley's depth within
+600 m. The dam is taller than before at km {", ".join(taller) or "(none)"}, so secondary surges from
+there also travel faster than in the old report.
 
 | Chainage (km) | Channel (m) | Index | Lake (10^6 m3) | Breach peak (m3/s) |
 |---|---|---|---|---|

@@ -76,7 +76,12 @@ class LakeBasin:
     dam_chainage_m: float
 
     def fill(self, crest_elevation_m: float) -> LakeFill:
-        """Flood every upstream cell that lies below the crest and connects to the dam."""
+        """Flood every upstream cell that lies below the crest and connects to the dam.
+
+        An unknown crest is refused: no cell lies below NaN, so it would read as an empty lake.
+        """
+        if not math.isfinite(crest_elevation_m):
+            raise ValueError(f"the crest elevation must be finite, got {crest_elevation_m}")
         height, width = self.elevation_m.shape
         if not self.elevation_m[self.seed] < crest_elevation_m:
             return LakeFill(volume_m3=0.0, backwater_m=0.0, truncated=False)

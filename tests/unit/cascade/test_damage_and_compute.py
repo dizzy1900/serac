@@ -21,6 +21,7 @@ from serac.cascade.damage import (
     ASSUMPTION_MARKER,
     BRIDGE,
     DAMAGE_FUNCTIONS,
+    HYDROPOWER_COMPONENT_SHARE,
     HYDROPOWER_HEADWORKS,
     HYDROPOWER_POWERHOUSE,
     SETTLEMENT,
@@ -260,29 +261,33 @@ def test_a_warning_never_avoids_more_than_its_stated_share(asset_type: AssetType
 def test_avoided_bounds_are_the_extremes_over_shared_draws(asset_type: AssetType) -> None:
     """Value, depth, damage curve, lead time and share are each drawn once, for both cases.
 
-    The published interval must contain every such difference, and be no wider than their
-    extremes. The lead-time span straddles the ramp, so the share itself is uncertain.
+    The damage comes from the curves themselves, not from the interval the engine reports. The
+    published interval must contain every such difference, and be no wider than their extremes.
+    The lead-time span straddles the ramp, so the share itself is uncertain.
     """
     request = _one_asset_request(
         asset_type, (8.0, 40.0), depth_m=(1.0, 6.0), value_usd=(40.0e6, 100.0e6)
     )
-    result = compute_avoided_loss(request)
-    row = result.by_asset[1]
-    published = row.avoided_vs_baseline
+    published = compute_avoided_loss(request).by_asset[1].avoided_vs_baseline
     assert published is not None
-    assert row.damage_fraction_low is not None
-    assert row.damage_fraction_high is not None
 
     benefit = WARNING_BENEFITS[asset_type]
-    weights = (0.0, 0.25, 0.5, 0.75, 1.0)
+    # a hydropower plant is a weighted sum of its components; every other type has one curve
+    components = [
+        (f, HYDROPOWER_COMPONENT_SHARE.get(f.id, 1.0)) for f in damage_function_for(asset_type)
+    ]
+    assert sum(share for _, share in components) == pytest.approx(1.0)
     differences = []
-    for v, d, t, k in itertools.product(weights, repeat=4):
+    for v, d, c, t, k in itertools.product((0.0, 0.5, 1.0), repeat=5):
         value = 40.0e6 + v * 60.0e6
-        damage = row.damage_fraction_low + d * (row.damage_fraction_high - row.damage_fraction_low)
+        damage = 0.0
+        for curve, component_share in components:
+            d0 = curve.d0_low_damage_m + c * (curve.d0_high_damage_m - curve.d0_low_damage_m)
+            damage += component_share * curve.fraction(1.0 + d * 5.0, d0)
         share_low, share_high = benefit.avoidable_share(8.0 + t * 32.0)
-        share = share_low + k * (share_high - share_low)
         baseline = value * damage
-        differences.append(baseline - baseline * (1.0 - share))
+        warned = baseline * (1.0 - (share_low + k * (share_high - share_low)))
+        differences.append(baseline - warned)
     assert published.low == pytest.approx(min(differences), abs=1e-3)
     assert published.high == pytest.approx(max(differences), rel=1e-9)
 

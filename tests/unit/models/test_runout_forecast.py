@@ -129,7 +129,10 @@ def test_assumptions_carry_the_disclaimer_and_the_named_limitations(
 def test_damming_probability_is_bounded_and_labelled_v0(surrogate: RunoutSurrogate) -> None:
     forecast = _forecast(surrogate)
     if forecast.damming is None:
-        pytest.skip("no constriction found on the synthetic corridor")
+        pytest.skip(
+            "RunoutSurrogate does not pass the valley geometry to the damming rules yet "
+            "(RELEASE_STATUS.md, Known gaps 47)"
+        )
 
     probability = forecast.damming.probability
     assert probability.unit == "probability"

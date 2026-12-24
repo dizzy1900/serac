@@ -310,6 +310,16 @@ def test_damming_index_is_a_ratio_with_a_stated_band() -> None:
     assert indicator.as_dict()["label"] == DAMMING_V0_LABEL
 
 
+def test_the_surge_assumption_names_the_depth_the_celerity_uses() -> None:
+    """The dam is higher than the near bank here, so the two depths give different speeds."""
+    site = _site(chainage_m=20_000.0, channel_depth_m=20.0)
+    indicator = damming_index(site, deposit_depth_m=60.0)
+    surge = secondary_surge(indicator, breach_hydrograph(indicator), to_chainage_m=30_000.0)
+    assert surge is not None
+    assert surge.celerity_m_s == pytest.approx(1.5 * (9.80665 * 60.0) ** 0.5)
+    assert "celerity derived from the dam height" in surge.assumptions[0]
+
+
 def test_damming_probability_is_monotone_and_bounded() -> None:
     values = [index_to_probability(i) for i in (0.0, 0.5, 1.0, 2.0, 5.0)]
     assert values == sorted(values)
@@ -346,7 +356,7 @@ def test_secondary_surge_refuses_to_travel_upstream() -> None:
     assert any("not a solved flood routing" in a for a in downstream.assumptions)
 
 
-def test_find_constrictions_skips_reaches_the_dem_cannot_resolve() -> None:
+def test_a_bed_profile_alone_yields_no_damming_site() -> None:
     chainage = np.arange(0.0, 100_000.0, 250.0)
     flat = np.full_like(chainage, 500.0)
     assert find_constrictions(chainage, flat) == []

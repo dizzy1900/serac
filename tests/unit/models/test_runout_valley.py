@@ -13,16 +13,20 @@ import pytest
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.cascade import (
+    BREACH_ASSUMPTION,
     COSTA_LANDSLIDE_A,
     COSTA_LANDSLIDE_CASES,
     COSTA_LANDSLIDE_K,
+    MIN_CHANNEL_DEPTH_M,
     Constriction,
+    assess,
     breach_hydrograph,
     breach_peak_discharge,
     breach_peak_envelope_m3s,
     constriction_at,
     damming_index,
     find_constrictions,
+    secondary_surge,
 )
 from serac.models.runout.corridor import CorridorFrame
 from serac.models.runout.terrain import CorridorTerrain
@@ -117,6 +121,36 @@ def test_channel_depth_is_the_lower_bank_whatever_the_slope(slope: float) -> Non
         assert site.channel_depth_m == pytest.approx(40.0, abs=1e-2)
 
 
+def test_a_channel_the_dem_cannot_resolve_is_never_a_site() -> None:
+    """A 3 m bank is below the DEM's own noise; dividing by it gives an index of any size."""
+    bed = 4000.0 - 0.02 * CHAINAGE
+    shallow = _valley(0.02, left_bank_m=3.0, right_bank_m=80.0)
+    assert np.nanmax(shallow.bank_relief_at(CHAINAGE)) == pytest.approx(3.0, abs=1e-2)
+    assert find_constrictions(CHAINAGE, bed, valley=shallow) == []
+    assert constriction_at(shallow, 4500.0) is None
+    assert constriction_at(_valley(0.02), 4500.0) is None
+
+    resolved = _valley(0.02, left_bank_m=MIN_CHANNEL_DEPTH_M + 1.0, right_bank_m=80.0)
+    assert find_constrictions(CHAINAGE, bed, valley=resolved)
+    with pytest.raises(ValueError, match="channel depth"):
+        Constriction(
+            chainage_m=4500.0, channel_depth_m=0.0, valley_depth_m=0.0, basin=_site(resolved).basin
+        )
+
+
+@pytest.mark.parametrize("deposit", [math.nan, math.inf, -5.0])
+def test_an_unmeasured_deposit_is_refused_rather_than_read_as_no_lake(deposit: float) -> None:
+    """NaN used to come back as a zero lake and a zero peak: "nothing to release"."""
+    valley = _valley(0.02, left_bank_m=100.0, right_bank_m=100.0)
+    site = _site(valley)
+    with pytest.raises(ValueError, match="deposit"):
+        damming_index(site, deposit)
+    with pytest.raises(ValueError, match="deposit"):
+        assess(CHAINAGE, 4000.0 - 0.02 * CHAINAGE, np.full_like(CHAINAGE, deposit), valley=valley)
+    with pytest.raises(ValueError, match="crest"):
+        site.basin.fill(math.nan)
+
+
 # -- lake volume ---------------------------------------------------------------------------------
 
 
@@ -155,6 +189,38 @@ def test_a_lake_that_reaches_the_edge_of_the_corridor_says_so() -> None:
     assert damming_index(_site(valley), 20.0).lake_truncated
 
 
+def test_a_peak_from_a_truncated_lake_says_it_is_a_floor_wherever_it_goes() -> None:
+    """The peak rises with the volume, so a lower-bound lake makes every figure a floor."""
+    truncated = damming_index(_site(_valley(0.001, left_bank_m=100.0, right_bank_m=100.0)), 20.0)
+    hydrograph = breach_hydrograph(truncated)
+    surge = secondary_surge(truncated, hydrograph, 60_000.0)
+    assert surge is not None
+    assert hydrograph.lake_is_lower_bound
+    assert hydrograph.as_dict()["lake_is_lower_bound"] is True
+    for peak in (hydrograph.peak_discharge_m3s, surge.peak_discharge_m3s):
+        assert "lower bound" in (peak.notes or "")
+        assert "not an upper bound" in (peak.notes or "")
+
+    closed = damming_index(_site(_valley(0.02, left_bank_m=100.0, right_bank_m=100.0)), 20.0)
+    whole = breach_hydrograph(closed)
+    assert whole.as_dict()["lake_is_lower_bound"] is False
+    assert "lower bound" not in (whole.peak_discharge_m3s.notes or "")
+
+
+def test_every_end_of_the_peak_and_drain_time_rises_with_the_lake() -> None:
+    """What makes "floor" true for the low, central and high values and for the drain times."""
+    volumes = np.geomspace(1.0e3, 1.0e10, 60)
+    for height in (5.0, 50.0, 187.0):
+        peaks = [breach_peak_discharge(height, v) for v in volumes]
+        for ends in (
+            [p.low for p in peaks],
+            [p.best or 0.0 for p in peaks],
+            [p.high for p in peaks],
+        ):
+            assert np.all(np.diff(ends) > 0.0)
+            assert np.all(np.diff(2.0 * volumes / np.asarray(ends)) > 0.0)
+
+
 # -- breach peak ---------------------------------------------------------------------------------
 
 
@@ -176,10 +242,11 @@ def test_the_regression_is_the_one_its_own_table_gives() -> None:
         # Mayunmarca, Peru, 1974: Costa (1985) table 6, one of the nine fitted cases
         (170.0, 670.0e6, 10_000.0),
         # Tangjiashan, China, 2008: lowest crest 82 m, lake on 7 June, observed peak.
-        # Fan et al. (2012), doi:10.5194/nhess-12-3031-2012. Not in the fit
+        # Fan et al. (2012), doi:10.5194/nhess-12-3031-2012. Not in the fit. Breached through
+        # an excavated spillway, so this is a mitigated peak
         (82.0, 2.47e8, 6_500.0),
         # Xiaogangjian, China, 2008: Chang & Zhang (2010), doi:10.5194/nhess-10-933-2010.
-        # Not in the fit
+        # Not in the fit. Breached through a blasted channel, so also a mitigated peak
         (70.0, 12.0e6, 3_000.0),
     ],
 )
@@ -192,6 +259,20 @@ def test_the_peak_range_contains_documented_landslide_dam_failures(
     assert peak.best is not None
     assert observed_m3s / 3.0 < peak.best < observed_m3s * 3.0
     assert observed_m3s < breach_peak_envelope_m3s(height_m, volume_m3)
+
+
+def test_both_relations_return_hand_computed_values() -> None:
+    """H 50 m and V 2 million m3 give H V = 100, so a slip in the volume unit cannot pass.
+
+    100^0.43 = 7.2444 and 100^0.44 = 7.5858.
+    """
+    assert breach_peak_discharge(50.0, 2.0e6).best == pytest.approx(181.0 * 7.2444, rel=1e-4)
+    assert breach_peak_envelope_m3s(50.0, 2.0e6) == pytest.approx(1150.0 * 7.5858, rel=1e-4)
+
+
+def test_the_breach_assumption_states_what_costa_recommends_the_equation_for() -> None:
+    assert "reconstructing past peaks" in BREACH_ASSUMPTION
+    assert "envelope" in BREACH_ASSUMPTION
 
 
 def test_the_central_peak_stays_below_the_published_envelope() -> None:

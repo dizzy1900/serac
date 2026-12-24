@@ -62,13 +62,16 @@ BREACH_ASSUMPTION = (
     "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, "
     "doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in "
     "m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction "
-    "interval about a factor of ten either side; rise time one third of the total, no routing, "
-    "no sediment, no progressive erosion. It is a shape, not a breach model."
+    "interval about a factor of ten either side. Costa offers that equation for reconstructing "
+    "past peaks; where lives are at risk he recommends the envelope curves of historic failures, "
+    "and the top of this interval can lie above his envelope for constructed dams. Rise time "
+    "is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, "
+    "not a breach model."
 )
 SURGE_ASSUMPTION = (
     "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave "
-    "celerity derived from the channel depth. It is not a solved flood routing and ignores "
-    "attenuation, tributary inflow and channel storage."
+    "celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood "
+    "routing and ignores attenuation, tributary inflow and channel storage."
 )
 
 BREACH_SOURCE_REF = "costa-1985-usgs-ofr-85-560"
@@ -107,6 +110,11 @@ STUDENT_T_90_DF7 = 1.8946
 MIN_CHANNEL_DEPTH_M = 5.0
 """Below this the 30 m DEM is not resolving a channel at all and the index is not reported."""
 
+LOWER_BOUND_LAKE_NOTE = (
+    "The lake reaches the edge of the modelled corridor, so its volume is a lower bound and so "
+    "is every value here: the high end is not an upper bound."
+)
+
 
 @dataclass(frozen=True)
 class Constriction:
@@ -119,6 +127,16 @@ class Constriction:
     """The same, within `VALLEY_HALF_WIDTH_M`: no dam can hold water above this."""
     basin: LakeBasin
     """The terrain a dam here would flood."""
+
+    def __post_init__(self) -> None:
+        # the index divides by this depth, so an unresolved channel can never become a site
+        if not (
+            math.isfinite(self.channel_depth_m) and self.channel_depth_m >= MIN_CHANNEL_DEPTH_M
+        ):
+            raise ValueError(
+                f"channel depth {self.channel_depth_m} m is below the {MIN_CHANNEL_DEPTH_M:g} m "
+                "the DEM can resolve"
+            )
 
     @property
     def bed_elevation_m(self) -> float:
@@ -174,7 +192,8 @@ def find_constrictions(
 
     Channel depth is the height of the lower bank above the river, measured across the valley.
     Without `valley` there is nothing to measure it from and no site is returned: a bed profile
-    only records how far the river itself descends. Bins shallower than `MIN_CHANNEL_DEPTH_M`
+    only records how far the river itself descends. An empty list then means "geometry not
+    supplied", not "no confined reach". Bins shallower than `MIN_CHANNEL_DEPTH_M`
     are dropped, because the DEM is not resolving a channel there.
     """
     if valley is None or np.isfinite(bed_min_m).sum() < 5:
@@ -194,12 +213,14 @@ def find_constrictions(
 
 
 def constriction_at(valley: ValleyGeometry, chainage_m: float) -> Constriction | None:
-    """The damming site at a given chainage, or None where the terrain cannot be measured."""
+    """The damming site at a given chainage, or None where the DEM does not resolve a channel."""
     at = np.asarray([chainage_m], dtype=np.float64)
     channel = float(valley.bank_relief_at(at)[0])
     depth = float(valley.bank_relief_at(at, VALLEY_HALF_WIDTH_M)[0])
     basin = valley.basin_at(chainage_m)
-    if basin is None or not (math.isfinite(channel) and math.isfinite(depth)):
+    if basin is None or not math.isfinite(depth):
+        return None
+    if not channel >= MIN_CHANNEL_DEPTH_M:  # also true of NaN
         return None
     return Constriction(
         chainage_m=chainage_m, channel_depth_m=channel, valley_depth_m=depth, basin=basin
@@ -214,8 +235,13 @@ def damming_index(
     `uncertainty` is a **stated** fractional band on the index, not a fitted one: it exists so
     that a downstream `Range` cannot be built as a point value, and its width reflects that
     both the deposit and the channel depth come from the same 30 m surface.
+
+    An unknown deposit is refused rather than passed on: it would come out as an empty lake and
+    a breach peak of zero, which reads as "no hazard".
     """
-    ratio = deposit_depth_m / max(constriction.channel_depth_m, 1e-6)
+    if not (math.isfinite(deposit_depth_m) and deposit_depth_m >= 0.0):
+        raise ValueError(f"the deposit depth must be finite and >= 0, got {deposit_depth_m} m")
+    ratio = deposit_depth_m / constriction.channel_depth_m
     # the valley side goes on rising past the near bank, so only its full depth caps the crest
     dam_height = min(deposit_depth_m, constriction.valley_depth_m)
     lake = constriction.basin.fill(constriction.bed_elevation_m + dam_height)
@@ -248,7 +274,9 @@ def breach_peak_envelope_m3s(dam_height_m: float, lake_volume_m3: float) -> floa
     return COSTA_ENVELOPE_K * math.pow(dam_height_m * lake_volume_m3 / 1.0e6, COSTA_ENVELOPE_A)
 
 
-def breach_peak_discharge(dam_height_m: float, lake_volume_m3: float) -> Range:
+def breach_peak_discharge(
+    dam_height_m: float, lake_volume_m3: float, *, lake_is_lower_bound: bool = False
+) -> Range:
     """Peak outflow of a failed landslide dam, as the regression's 90 % prediction interval.
 
     `best` is Costa's (1985) equation 22. The interval comes from the scatter of the nine dams
@@ -256,6 +284,9 @@ def breach_peak_discharge(dam_height_m: float, lake_volume_m3: float) -> Range:
     is about a factor of ten either side. Its top can pass the constructed-dam envelope
     (`breach_peak_envelope_m3s`) and is deliberately not cut there, because nine dams do not
     support a tighter bound.
+
+    Every end of the range rises with the volume. When the volume is only a lower bound, so are
+    all three values, and the notes say that `high` is not an upper bound.
     """
     if dam_height_m <= 0.0 or lake_volume_m3 <= 0.0:
         return Range(
@@ -282,6 +313,8 @@ def breach_peak_discharge(dam_height_m: float, lake_volume_m3: float) -> Range:
     )
     if not factors.min() <= x <= factors.max():
         notes += " Extrapolated: height x volume lies outside the fitted dams."
+    if lake_is_lower_bound:
+        notes += f" {LOWER_BOUND_LAKE_NOTE}"
     return Range(
         low=best * math.exp(-half_width),
         high=best * math.exp(half_width),
@@ -306,6 +339,8 @@ class BreachHydrograph:
     total_time_range_s: tuple[float, float]
     lake_volume_m3: float
     dam_height_m: float
+    lake_is_lower_bound: bool
+    """The lake was cut off at the corridor edge: volume, peak and times are all lower bounds."""
 
     @property
     def central_peak_m3s(self) -> float:
@@ -337,6 +372,7 @@ class BreachHydrograph:
             "total_time_s": round(self.total_time_s, 1),
             "total_time_range_s": [round(t, 1) for t in self.total_time_range_s],
             "lake_volume_m3": round(self.lake_volume_m3, 1),
+            "lake_is_lower_bound": self.lake_is_lower_bound,
             "dam_height_m": round(self.dam_height_m, 2),
             "assumptions": self.assumptions,
         }
@@ -356,7 +392,9 @@ def _range_dict(value: Range) -> dict[str, Any]:
 def breach_hydrograph(indicator: DammingIndicator) -> BreachHydrograph:
     """Triangular wave: its area is the impounded volume, its peak `breach_peak_discharge`."""
     volume = indicator.lake_volume_m3
-    peak = breach_peak_discharge(indicator.dam_height_m, volume)
+    peak = breach_peak_discharge(
+        indicator.dam_height_m, volume, lake_is_lower_bound=indicator.lake_truncated
+    )
     if peak.best is None or peak.low <= 0.0:
         times = (0.0, 0.0, 0.0)
     else:
@@ -369,6 +407,7 @@ def breach_hydrograph(indicator: DammingIndicator) -> BreachHydrograph:
         total_time_range_s=(times[0], times[2]),
         lake_volume_m3=volume,
         dam_height_m=indicator.dam_height_m,
+        lake_is_lower_bound=indicator.lake_truncated,
     )
 
 
@@ -438,7 +477,7 @@ def assess(
     for constriction in find_constrictions(chainage_m, bed_min_m, valley=valley, n_sites=n_sites):
         idx = int(np.argmin(np.abs(chainage_m - constriction.chainage_m)))
         deposit = float(deposit_depth_m[idx])
-        if deposit <= 0.0:
+        if deposit == 0.0:
             continue
         indicator = damming_index(constriction, deposit)
         hydrograph = breach_hydrograph(indicator)
