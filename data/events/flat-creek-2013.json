@@ -87,7 +87,7 @@
     "estimates": [],
     "high": 11.0,
     "low": 11.0,
-    "notes": "'detached and traveled 11 km downstream'",
+    "notes": "'detached and traveled 11 km downstream'. The same paper says the flow reached the White River, 12 km away, and does not reconcile the two.",
     "source_refs": [
       "jacquemart-2020"
     ],
@@ -192,15 +192,46 @@
       "title": "Sudden large-volume detachments of low-angle mountain glaciers - more frequent than thought? (Table 1)",
       "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021-t01.xlsx",
       "year": 2021
+    },
+    {
+      "accessed_utc": "2026-12-24T22:30:28Z",
+      "authors": [
+        "Jacquemart, Mylène",
+        "Loso, Michael",
+        "Leopold, Matthias",
+        "Welty, Ethan",
+        "Berthier, Etienne",
+        "Hansen, Jasmine S.S.",
+        "Sykes, John",
+        "Tiampo, Kristy"
+      ],
+      "claims_supported": [
+        "time"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.1130/G47211.1",
+      "excerpt": "Seismic record of all events at Flat Creek in local Alaska time",
+      "id": "jacquemart-2020-supplement",
+      "kind": "peer_reviewed",
+      "licence": "licence not checked; cited-only",
+      "peer_reviewed": true,
+      "publisher": "Geological Society of America",
+      "related_url": null,
+      "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+      "stored_copy": null,
+      "title": "Supplemental material for: What drives large-scale glacier detachments? Insights from Flat Creek glacier, St. Elias Mountains, Alaska",
+      "url": "https://ndownloader.figshare.com/files/22263624",
+      "year": 2020
     }
   ],
   "time": {
-    "basis": "calendar date stated by Jacquemart et al. (2020); no clock time read, so the instant is the start of that day",
-    "datetime_utc": "2013-08-05T00:00:00Z",
+    "basis": "10:59:47 on 5 August local time (UTC-8): the start of the trace in Fig. S9 of the supplement to Jacquemart et al. (2020), not a picked onset. The shaking builds one to two minutes into it, hence 180 s.",
+    "datetime_utc": "2013-08-05T18:59:47Z",
     "source_refs": [
+      "jacquemart-2020-supplement",
       "jacquemart-2020"
     ],
-    "uncertainty_s": 86400.0
+    "uncertainty_s": 180.0
   },
   "transect_observations": []
 }

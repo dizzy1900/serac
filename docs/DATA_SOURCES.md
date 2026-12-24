@@ -356,7 +356,7 @@ or fails; it never synthesises discharges.
 | Cadence | n/a |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py` |
+| Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py`. Five rows of 2026-12-24 (`http get, generic user agent`) list papers fetched outside this command; their hashes are of the bytes received |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
 | Ledger state | 60 rows: 18 `fetched`, 42 `listed` (metadata resolved, bytes deliberately not stored) |

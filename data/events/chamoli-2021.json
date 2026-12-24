@@ -596,6 +596,27 @@
       "title": "Potential seismic precursors and surficial dynamics of a deadly Himalayan disaster: an early warning approach (full text)",
       "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML",
       "year": 2022
+    },
+    {
+      "accessed_utc": "2026-12-24T22:28:08Z",
+      "authors": [],
+      "claims_supported": [
+        "transect_observations[0].arrival_time_min"
+      ],
+      "content_type": "text/html",
+      "doi": "10.3390/rs14040949",
+      "excerpt": "image taken at 5:01:51 GMT (Figure 13), shows the SF2 front at the exact bend before Raini village",
+      "id": "bhardwaj-2022",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "MDPI AG",
+      "related_url": null,
+      "sha256": "1d7de4e9c078cadec453454bfe3c1da82e1f06c6bcdeda8f27b2cd1c0c81ce5c",
+      "stored_copy": null,
+      "title": "Reconstruction and Characterisation of Past and the Most Recent Slope Failure Events at the 2021 Rock-Ice Avalanche Site in Chamoli, Indian Himalaya",
+      "url": "https://www.mdpi.com/2072-4292/14/4/949",
+      "year": 2022
     }
   ],
   "time": {
@@ -612,13 +633,37 @@
     {
       "arrival_time_min": {
         "best": null,
-        "disputed": false,
-        "estimates": [],
-        "high": 6.7,
+        "disputed": true,
+        "estimates": [
+          {
+            "high": 6.7,
+            "low": 4.7,
+            "qualifier": "04:57 UTC, from seismograms; one minute allowed either way",
+            "source_ref": "tiwari-2022-fulltext",
+            "unit": "min"
+          },
+          {
+            "high": 10.7,
+            "low": 9.7,
+            "qualifier": "front at Raini in the satellite image of 5:01 UTC; the whole minute is allowed",
+            "source_ref": "shugar-2021-manuscript",
+            "unit": "min"
+          },
+          {
+            "high": 10.6,
+            "low": 10.5,
+            "qualifier": "image of 05:01:51 UTC 'shows the SF2 front at the exact bend before Raini village', so the arrival is no earlier on this reading",
+            "source_ref": "bhardwaj-2022",
+            "unit": "min"
+          }
+        ],
+        "high": 10.7,
         "low": 4.7,
-        "notes": "Tiwari et al. (2022) read 04:57 UTC from seismograms. Minutes after the 04:51:18 UTC onset used by this record. The clock time is printed to the minute, so the range allows one minute either way; that allowance is serac's, not theirs.",
+        "notes": "Contested. Minutes after the 04:51:18 UTC onset used by this record. The seismic reading and the satellite image differ by about five minutes. The image shows a dust and debris cloud, whose tip need not be the front of the flow.",
         "source_refs": [
-          "tiwari-2022-fulltext"
+          "tiwari-2022-fulltext",
+          "shugar-2021-manuscript",
+          "bhardwaj-2022"
         ],
         "unit": "min"
       },
@@ -637,7 +682,7 @@
         "estimates": [],
         "high": 16.7,
         "low": 14.7,
-        "notes": "Tiwari et al. (2022) read 05:07 UTC from seismograms. Minutes after the 04:51:18 UTC onset used by this record. The clock time is printed to the minute, so the range allows one minute either way; that allowance is serac's, not theirs.",
+        "notes": "Tiwari et al. (2022) read 05:07 UTC from seismograms. Minutes after the 04:51:18 UTC onset used by this record. The clock time is printed to the minute, so the range allows one minute either way; that allowance is serac's, not theirs. The same paper's time for Raini is contested by a satellite image, so this one may be early too.",
         "source_refs": [
           "tiwari-2022-fulltext"
         ],
