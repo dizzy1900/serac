@@ -550,6 +550,14 @@ def render(payload: dict[str, Any]) -> str:
         "conditioned terrain as well as on the rheology."
     )
 
+    transport_caveat = (
+        "Against that, mass moved faster than the reported velocity, so their net effect on these "
+        "arrivals is not known (`RELEASE_STATUS.md` gap 74)."
+        if superseded
+        else "Mass can also move faster than the reported velocity in subcritical flow "
+        "(`RELEASE_STATUS.md` gap 76), so their net effect on arrivals is not known."
+    )
+
     return f"""# Langtang 2026 — comparison against the recorded transect arrivals
 
 > {not_ravaflow(solver_version)}
@@ -614,9 +622,10 @@ known before the comparison ran:
    constrains a Coulomb rheology: {thalweg} ({thalweg_source}). {reach_caveat}
 3. **{RESOLUTION_LIMITATION}**
 
-The operator-splitting error measured in `{verification}` adds a further
-known bias: at the production CFL of {production_cfl:g} the modelled terminal velocity sits
-{splitting_bias:.1%} below the analytic Voellmy value, which makes arrivals later still.
+Two errors of the scheme itself act on arrivals in opposite directions. The operator-splitting error
+measured in `{verification}` put the modelled terminal velocity {splitting_bias:.1%} below the
+analytic Voellmy value at the production CFL of {production_cfl:g}, on the one slope and depth it
+was measured at. {transport_caveat}
 
 r.avaflow cross-validation remains outstanding, so there is no independent simulator against
 which to separate these structural biases from implementation error.

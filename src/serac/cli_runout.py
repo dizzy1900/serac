@@ -76,16 +76,21 @@ def study_command(
     max_time_s: Annotated[float, typer.Option(help="Simulated seconds per member.")] = 7200.0,
 ) -> None:
     """Timing and grid convergence. Run this **before** sizing the ensemble."""
+    from serac.models.runout.driver import SolverVersionMismatchError
     from serac.models.runout.study import run_study
 
     values = tuple(float(v) for v in resolutions.split(","))
-    timing, convergence = run_study(
-        repo,
-        resolutions=values,
-        aoi_id=aoi,
-        reports_dir=_reports(repo, reports_dir),
-        max_time_s=max_time_s,
-    )
+    try:
+        timing, convergence = run_study(
+            repo,
+            resolutions=values,
+            aoi_id=aoi,
+            reports_dir=_reports(repo, reports_dir),
+            max_time_s=max_time_s,
+        )
+    except SolverVersionMismatchError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     typer.echo(f"timing:      {timing}")
     typer.echo(f"convergence: {convergence}")
 

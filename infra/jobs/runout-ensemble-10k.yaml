@@ -9,7 +9,7 @@ metadata:
   name: runout-ensemble-10k
   component: M4
   solver: serac-swe-voellmy
-  solver_version: "0.1.0"
+  solver_version: "0.3.0"
   disclaimer: >-
     NOT r.avaflow. This job runs the in-repo single-phase Voellmy-Salm substitute; see
     infra/docker/ravaflow/README.md. Cross-validation against r.avaflow is outstanding.
@@ -74,6 +74,8 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
+    - "BLOCKED until the corridor bed drains through cell faces (RELEASE_STATUS.md Known gap 75): a run on the present terrain cannot be interpreted."
+    - "BLOCKED until an ensemble design is frozen for solver_version above; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."

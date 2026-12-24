@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.cascade import (
@@ -30,6 +31,7 @@ from serac.models.runout.driver import (
     run_ensemble,
 )
 from serac.models.runout.ensemble import (
+    DESIGN_FILENAME,
     EnsembleDesign,
     design_from_payload,
     latin_hypercube,
@@ -39,6 +41,7 @@ from serac.models.runout.ensemble import (
 from serac.models.runout.langtang import FORBIDDEN_VOCABULARY
 from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION, VoellmyParameters
 from serac.models.runout.release import emplace_release
+from serac.models.runout.study import CONVERGENCE_FILENAME, TIMING_FILENAME, run_study
 from serac.models.runout.terrain import CorridorTerrain, priority_flood_fill
 
 
@@ -231,6 +234,28 @@ def test_an_index_from_another_solver_is_not_resumed(tmp_path: Path) -> None:
     assert ensemble_solver_version(rows) == "0.0.9"
     with pytest.raises(SolverVersionMismatchError):
         ensemble_solver_version([*rows, {"solver_version": SOLVER_VERSION}])
+
+
+def test_the_study_does_not_overwrite_another_solvers_evidence(tmp_path: Path) -> None:
+    """`serac runout study` writes to reports/runout by default, where v0.2.0's study is."""
+    write_frozen(_design(), tmp_path, "notes")
+    path = tmp_path / DESIGN_FILENAME
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["solver_version"] = "0.0.9"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(SolverVersionMismatchError, match=r"v0\.0\.9"):
+        run_study(tmp_path, reports_dir=tmp_path)
+    assert not (tmp_path / TIMING_FILENAME).exists()
+    assert not (tmp_path / CONVERGENCE_FILENAME).exists()
+
+
+def test_the_scaled_ensemble_manifest_names_the_current_solver() -> None:
+    """It named v0.1.0 through two solver changes."""
+    manifest = yaml.safe_load(
+        Path("infra/jobs/runout-ensemble-10k.yaml").read_text(encoding="utf-8")
+    )
+    assert manifest["metadata"]["solver_version"] == SOLVER_VERSION
 
 
 def test_frozen_report_uses_no_forbidden_vocabulary(tmp_path: Path) -> None:

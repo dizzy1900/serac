@@ -1,0 +1,60 @@
+"""What every runout forecast states about itself.
+
+Kept apart from `forecast.py`, which imports torch, so that `validate-runout` can read the very text
+a forecast carries without opening a checkpoint. That gate must not run a torch kernel:
+`validate-discriminator` runs LightGBM in the same process first, each library brings its own OpenMP
+runtime, and on macOS the first threaded torch kernel after that waits for ever.
+"""
+
+from __future__ import annotations
+
+from serac.models.runout.cascade import DAMMING_V0_LABEL
+from serac.models.runout.params import (
+    RESOLUTION_LIMITATION,
+    SINGLE_PHASE_LIMITATION,
+    SOLVER_NAME,
+    not_ravaflow,
+    superseded_notice,
+)
+from serac.models.runout.release import (
+    RELEASE_AT_REST_ASSUMPTION,
+    RELEASE_BAND_ASSUMPTION,
+)
+from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, ERODIBLE_ASSUMPTION
+
+FORECAST_ASSUMPTIONS: tuple[str, ...] = (
+    SINGLE_PHASE_LIMITATION,
+    RESOLUTION_LIMITATION,
+    CONDITIONING_ASSUMPTION,
+    ERODIBLE_ASSUMPTION,
+    RELEASE_AT_REST_ASSUMPTION,
+    RELEASE_BAND_ASSUMPTION,
+    (
+        "Intervals are the 5th and 95th percentile heads of the surrogate, trained with the "
+        "pinball loss on the frozen ensemble. They are the model's own spread over that "
+        "ensemble and do not include structural error in the solver, the DEM or the corridor "
+        "geometry."
+    ),
+    (
+        f"Damming numbers are {DAMMING_V0_LABEL}: a dimensionless deposit-to-channel-depth "
+        "index mapped through a stated, uncalibrated logistic. They are not a probability "
+        "derived from an inventory of landslide dams, because no such inventory exists for "
+        "this corridor."
+    ),
+)
+
+
+def forecast_assumptions(*, solver_version: str, surrogate: str, design_hash: str) -> list[str]:
+    """`assumptions[]` of a forecast from a surrogate trained on `solver_version`."""
+    superseded = superseded_notice(solver_version)
+    return [
+        not_ravaflow(solver_version),
+        *([superseded] if superseded else []),
+        *FORECAST_ASSUMPTIONS,
+        (
+            f"Surrogate {surrogate} trained on the frozen ensemble of "
+            f"{SOLVER_NAME} v{solver_version}"
+            + (f" (design hash {design_hash})" if design_hash else "")
+            + "; see reports/runout/surrogate_metrics.json for the measured gates."
+        ),
+    ]

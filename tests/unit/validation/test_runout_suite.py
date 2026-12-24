@@ -164,18 +164,69 @@ def test_an_unexplained_solver_mismatch_is_an_error(repo: Path) -> None:
     assert result.exit_code == EXIT_ERROR
 
 
+@pytest.mark.parametrize("report", ["langtang_sanity.md", "SUMMARY.md", "CASCADE_V0.md"])
 def test_superseded_results_that_do_not_say_so_fail_the_gate(
-    repo: Path, monkeypatch: pytest.MonkeyPatch
+    repo: Path, monkeypatch: pytest.MonkeyPatch, report: str
 ) -> None:
+    """`CASCADE_V0.md` tabulated v0.2.0 breach peaks, named v0.2.0, and never said it was wrong."""
     monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
     reports = _freeze_as(repo, "0.0.9")
-    path = reports / "langtang_sanity.md"
-    path.write_text(path.read_text(encoding="utf-8").replace("SUPERSEDED", ""), encoding="utf-8")
+    (reports / report).write_text(
+        "NOT r.avaflow. This is a comparison, not an adjustment. Design hash `abc`, v0.0.9.\n",
+        encoding="utf-8",
+    )
 
     result = run_suite(repo, reports_dir=reports)
 
-    assert _check(result, "superseded_results_are_labelled").failed
+    labelled = _check(result, "superseded_results_are_labelled")
+    assert labelled.failed
+    assert f"{report} (no SUPERSEDED notice)" in labelled.details
     assert result.exit_code == EXIT_ERROR
+
+
+def test_the_disclaimer_is_read_from_what_a_forecast_would_state(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It used to compare two constants, one of which forecasts had stopped carrying."""
+    name = "forecast_assumptions_disclaim_ravaflow"
+    reports = repo / "reports" / "runout"
+    (reports / "surrogate_metrics.json").write_text(
+        json.dumps(_metrics(solver={"name": "serac-swe-voellmy", "version": "0.2.0"})),
+        encoding="utf-8",
+    )
+    passing = _check(run_suite(repo, reports_dir=reports), name)
+    assert passing.ok and "v0.2.0" in passing.details
+
+    module = "serac.models.runout.assumptions"
+    monkeypatch.setattr(f"{module}.superseded_notice", lambda version: None)
+    assert "SUPERSEDED" in _check(run_suite(repo, reports_dir=reports), name).details
+
+    monkeypatch.setattr(f"{module}.not_ravaflow", lambda version: "r.avaflow")
+    assert _check(run_suite(repo, reports_dir=reports), name).failed
+
+
+def test_the_suite_never_opens_a_checkpoint(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`serac validate all` hung for good on macOS when it did: LightGBM has run by then, and its
+    OpenMP runtime and torch's do not coexist. Tests pin one thread, so they cannot show the hang.
+    """
+
+    def refuse(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("validate-runout must not run torch")
+
+    monkeypatch.setattr("torch.load", refuse)
+    result = run_suite(repo_root)
+    assert _check(result, "forecast_assumptions_disclaim_ravaflow").ok
+
+
+def test_metrics_that_name_no_solver_leave_the_disclaimer_unchecked(repo: Path) -> None:
+    check = _check(
+        run_suite(repo, reports_dir=repo / "reports" / "runout"),
+        "forecast_assumptions_disclaim_ravaflow",
+    )
+    assert not check.ok
+    assert check.severity == "warning"
 
 
 @pytest.mark.parametrize("word", ["calibrated", "tuning", "best-fit", "fitted to"])

@@ -106,6 +106,7 @@ def main() -> None:
         ),
         "disclaimer": disclaimer,
         "solver_version": solver_version,
+        "superseded": superseded,
         "resolution_limitation": RESOLUTION_LIMITATION,
         "sites": sites,
     }

@@ -1,6 +1,6 @@
 # End-to-end replay: Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026
 
-`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-24T20:29:26.404421+00:00.
+`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-24T20:58:09.194842+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.1323,
+      "compute_seconds_total": 0.1639,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.1397,
+      "compute_seconds_total": 0.1916,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -96,7 +96,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 1.55
+  "wall_clock_s": 2.796
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
@@ -233,7 +233,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 ```
 > This is the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is a sampling design, NOT an estimate of the 26 August 2026 release, because M2 refused and no release volume for that event exists.
 > Read from a whitelist of member keys; the press-comparison fields in this artifact are never read (serac.cascade.evidence.FORBIDDEN_SANITY_KEYS).
-> SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. It also moved mass too fast on open slopes. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.
+> SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.
 
 ### `detection-case-study` — M1 discriminator single-window case study
 
@@ -337,7 +337,7 @@ Missing from the exposure layer:
 14. ASSUMPTION: for road, a warning avoids between 0% and 2% of the physical loss, ramping linearly from 5 min of lead time to 30 min. Treated as a bridge: the asset itself cannot be protected by a warning. No study of protective action effectiveness on this corridor was fetched.
 15. ASSUMPTION: for settlement, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Buildings cannot be moved. Movable contents, livestock and vehicles can, and that is the whole of the monetary benefit. The benefit that matters for a settlement is lives, which serac cannot count here because no sourced population figure exists for any settlement in this AOI. No study of protective action effectiveness on this corridor was fetched.
 16. This is the frozen runout ensemble's design prior, not a forecast of this event. The release volume, ice fraction, release band and friction parameters are Latin-hypercube samples from a design frozen before any comparison was made; nothing here is conditioned on the 26 August 2026 event, because M2 refused and no release volume for it exists.
-17. SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. It also moved mass too fast on open slopes. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.
+17. SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.
 18. Every Range carries best=null: a design prior has no central estimate.
 19. No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.
 20. No peak stage at any transect: see above. The avoided-loss engine therefore cannot evaluate a damage function and reports every asset as undetermined.

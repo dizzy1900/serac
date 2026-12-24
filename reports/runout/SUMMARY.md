@@ -6,7 +6,7 @@
 > `infra/docker/ravaflow/README.md` for the acquisition record with dates and URLs.
 > **Cross-validation against r.avaflow is outstanding.**
 
-> **SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. It also moved mass too fast on open slopes. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.**
+> **SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.3.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.**
 
 Generated 2026-12-24 from the machine-readable records in this
 directory. Nothing here is retyped by hand.
@@ -36,10 +36,11 @@ directory. Nothing here is retyped by hand.
 | 0.1 | 1.666% |
 | 0.05 | 0.807% |
 
-The scheme applies gravity and friction as separate operators within a step, so the balance is
-recovered only to first order in `dt`. At the production CFL of 0.45 the modelled
-terminal velocity sits **8.7% below** the analytic value, which makes every
-modelled arrival time late. It is reported here rather than removed.
+At the production CFL of 0.45 the modelled terminal velocity sits
+**8.7% below** the analytic value for this sheet (20 degrees, 2 m deep, 20 m cells).
+On thinner flow or coarser cells the shortfall of this solver was far larger, up to a complete
+stall. Mass also moved faster than the reported velocity, so the sign of the error in an arrival
+time is not known (`RELEASE_STATUS.md` gap 74).
 
 ## 2. Measured cost, and how the ensemble was sized
 

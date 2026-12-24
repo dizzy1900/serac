@@ -23,7 +23,9 @@ from typing import Any
 import numpy as np
 
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
-from serac.models.runout.params import SolverSettings, VoellmyParameters
+from serac.models.runout.driver import SolverVersionMismatchError
+from serac.models.runout.ensemble import DESIGN_FILENAME, read_frozen_design
+from serac.models.runout.params import SOLVER_VERSION, SolverSettings, VoellmyParameters
 from serac.models.runout.release import emplace_release
 from serac.models.runout.runner import CorridorProfile, reduce_to_corridor
 from serac.models.runout.solver import VoellmySolver
@@ -169,8 +171,19 @@ def run_study(
     reports_dir: Path | None = None,
     max_time_s: float = 7200.0,
 ) -> tuple[Path, Path]:
-    """Run the timing and grid-convergence study; write both reports; return their paths."""
+    """Run the timing and grid-convergence study; write both reports; return their paths.
+
+    Refuses a directory whose frozen design belongs to another solver version: the study there is
+    that ensemble's evidence, and `SUMMARY.md` labels it with that version.
+    """
     reports = reports_dir or (repo / "reports" / "runout")
+    if (reports / DESIGN_FILENAME).exists():
+        frozen = str(read_frozen_design(reports).get("solver_version"))
+        if frozen != SOLVER_VERSION:
+            raise SolverVersionMismatchError(
+                f"{reports} holds the study of solver v{frozen} and this tree holds "
+                f"v{SOLVER_VERSION}; run into a new --reports-dir"
+            )
     reports.mkdir(parents=True, exist_ok=True)
 
     results = [run_one(repo, r, aoi_id=aoi_id, max_time_s=max_time_s) for r in resolutions]
@@ -179,6 +192,7 @@ def run_study(
 
     timing = {
         "generated_utc": datetime.now(tz=UTC).isoformat(),
+        "solver_version": SOLVER_VERSION,
         "parameters": STUDY_PARAMETERS.model_dump(mode="json"),
         "max_time_s": max_time_s,
         "note": (
@@ -194,6 +208,7 @@ def run_study(
 
     convergence = {
         "generated_utc": datetime.now(tz=UTC).isoformat(),
+        "solver_version": SOLVER_VERSION,
         "parameters": STUDY_PARAMETERS.model_dump(mode="json"),
         "transects": [
             {

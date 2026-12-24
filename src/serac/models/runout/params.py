@@ -23,9 +23,11 @@ SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {
     "0.2.0": (
         "v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so "
         "flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of "
-        "the analytic speed on a 60 m grid. It also moved mass too fast on open slopes. The "
-        "errors oppose each other, so neither the size nor the sign of the change in reach or "
-        "arrival time is known."
+        "the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. "
+        "Against that, mass moved faster than the reported speed on open slopes, and material "
+        "below its yield slope went on sliding downhill at zero reported speed until the run "
+        "ended. The errors oppose each other, so neither the size nor the sign of the change in "
+        "reach or arrival time is known."
     ),
 }
 """Solver versions whose committed results are kept as evidence, and what is wrong with each.

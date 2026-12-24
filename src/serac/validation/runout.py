@@ -32,6 +32,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from serac.models.runout.assumptions import forecast_assumptions
 from serac.models.runout.driver import INDEX_FILENAME
 from serac.models.runout.ensemble import (
     DESIGN_FILENAME,
@@ -47,7 +48,6 @@ from serac.models.runout.langtang import (
 )
 from serac.models.runout.observed import record_path, verify_targets_against_record
 from serac.models.runout.params import (
-    NOT_RAVAFLOW,
     SOLVER_VERSION,
     SUPERSEDED_SOLVER_VERSIONS,
 )
@@ -66,6 +66,10 @@ MODEL_CARD = Path("reports") / "MODEL_CARD_runout.md"
 RUNOUT_REPORTS = Path("reports") / "runout"
 DISCLAIMER_MARKER = "NOT r.avaflow"
 MIN_VALID_MEMBERS = 200
+
+SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
+"""Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
+not edit", and holds no result to supersede (ADR-0018)."""
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -108,15 +112,42 @@ def _check_superseded_labels(suite: Suite, frozen: str, reports: Path, card: Pat
         for path in (*sorted(reports.glob("*.md")), card)
         if path.exists() and f"v{frozen}" not in path.read_text(encoding="utf-8")
     ]
-    for path in (reports / SANITY_FILENAME, reports / "SUMMARY.md", card):
+    for path in (*(reports / name for name in SUPERSEDABLE_REPORTS), card):
         if path.exists() and "SUPERSEDED" not in path.read_text(encoding="utf-8"):
             unlabelled.append(f"{path.name} (no SUPERSEDED notice)")
     suite.check(
         "superseded_results_are_labelled",
         not unlabelled,
-        f"every runout report and the model card name v{frozen}, and the summaries say SUPERSEDED"
+        f"every runout report and the model card name v{frozen}, and those with results say "
+        "SUPERSEDED"
         if not unlabelled
         else f"v{frozen} results not labelled in: {', '.join(unlabelled)}",
+    )
+
+
+def _check_forecast_assumptions(suite: Suite, metrics: dict[str, Any] | None) -> None:
+    """Read what a forecast from the recorded surrogate would state, from the code that states it.
+
+    The solver version comes from the metrics, not the checkpoint: opening that runs torch, which
+    deadlocks here (`serac.models.runout.assumptions`). A unit test covers the checkpoint itself.
+    """
+    name = "forecast_assumptions_disclaim_ravaflow"
+    version = str(((metrics or {}).get("solver") or {}).get("version") or "")
+    if not version:
+        suite.warn(name, False, f"{METRICS_FILENAME} names no solver version; nothing to inspect")
+        return
+    stated = forecast_assumptions(solver_version=version, surrogate="surrogate", design_hash="")
+    problems = []
+    if not any(DISCLAIMER_MARKER in text and f"v{version}" in text for text in stated):
+        problems.append(f"no {DISCLAIMER_MARKER!r} naming solver v{version}")
+    if version != SOLVER_VERSION and not any("SUPERSEDED" in text for text in stated):
+        problems.append(f"v{version} is not the current solver and nothing says SUPERSEDED")
+    suite.check(
+        name,
+        not problems,
+        f"forecasts disclaim r.avaflow and name solver v{version}, which the surrogate learned from"
+        if not problems
+        else "; ".join(problems),
     )
 
 
@@ -223,11 +254,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         if not missing_disclaimer
         else f"missing in: {', '.join(missing_disclaimer)}",
     )
-    suite.check(
-        "forecast_assumptions_disclaim_ravaflow",
-        DISCLAIMER_MARKER in NOT_RAVAFLOW,
-        "every emitted CascadeForecast carries NOT_RAVAFLOW in assumptions[]",
-    )
+    _check_forecast_assumptions(suite, _load(reports / METRICS_FILENAME))
 
     # -- 4/5. ensemble --------------------------------------------------------------------------
     summary = _load(reports / SUMMARY_FILENAME)

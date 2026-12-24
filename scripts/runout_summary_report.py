@@ -95,6 +95,14 @@ def main() -> None:
         for k, v in sorted(tv.items(), key=lambda kv: -float(kv[0]))
     )
 
+    terminal_note = (
+        "On thinner flow or coarser cells the shortfall of this solver was far larger, up to a "
+        "complete\nstall. Mass also moved faster than the reported velocity, so the sign of the "
+        "error in an arrival\ntime is not known (`RELEASE_STATUS.md` gap 74)."
+        if superseded
+        else "What the scheme still gets wrong is in `RELEASE_STATUS.md` gap 76."
+    )
+
     reach = summary.get("reach_km", {})
     counts = summary.get("resolution_counts") or {}
     resolution_split = (
@@ -213,10 +221,9 @@ directory. Nothing here is retyped by hand.
 |---|---|
 {tv_rows}
 
-The scheme applies gravity and friction as separate operators within a step, so the balance is
-recovered only to first order in `dt`. At the production CFL of {production_cfl:g} the modelled
-terminal velocity sits **{splitting_bias:.1%} below** the analytic value, which makes every
-modelled arrival time late. It is reported here rather than removed.
+At the production CFL of {production_cfl:g} the modelled terminal velocity sits
+**{splitting_bias:.1%} below** the analytic value for this sheet (20 degrees, 2 m deep, 20 m cells).
+{terminal_note}
 
 ## 2. Measured cost, and how the ensemble was sized
 

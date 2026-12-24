@@ -33,6 +33,7 @@ from serac.domain.forecast import (
     ModelProvenance,
     TransectArrival,
 )
+from serac.models.runout.assumptions import forecast_assumptions
 from serac.models.runout.cascade import (
     DAMMING_V0_LABEL,
     Constriction,
@@ -45,17 +46,7 @@ from serac.models.runout.conformal import (
     ConformalMode,
     apply_correction,
 )
-from serac.models.runout.params import (
-    RESOLUTION_LIMITATION,
-    SINGLE_PHASE_LIMITATION,
-    SOLVER_NAME,
-    not_ravaflow,
-    superseded_notice,
-)
-from serac.models.runout.release import (
-    RELEASE_AT_REST_ASSUMPTION,
-    RELEASE_BAND_ASSUMPTION,
-)
+from serac.models.runout.params import RESOLUTION_LIMITATION, SOLVER_NAME
 from serac.models.runout.surrogate import (
     DEPTH_THRESHOLD_M,
     SURROGATE_VERSION,
@@ -64,33 +55,11 @@ from serac.models.runout.surrogate import (
     TransectRegressor,
     parameter_vector,
 )
-from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, ERODIBLE_ASSUMPTION
 
 F32 = NDArray[np.float32]
 
 MODEL_SOURCE_REF = "serac-swe-voellmy-surrogate-v0"
 """The `Range.source_refs` entry naming the model run rather than a document."""
-
-FORECAST_ASSUMPTIONS: tuple[str, ...] = (
-    SINGLE_PHASE_LIMITATION,
-    RESOLUTION_LIMITATION,
-    CONDITIONING_ASSUMPTION,
-    ERODIBLE_ASSUMPTION,
-    RELEASE_AT_REST_ASSUMPTION,
-    RELEASE_BAND_ASSUMPTION,
-    (
-        "Intervals are the 5th and 95th percentile heads of the surrogate, trained with the "
-        "pinball loss on the frozen ensemble. They are the model's own spread over that "
-        "ensemble and do not include structural error in the solver, the DEM or the corridor "
-        "geometry."
-    ),
-    (
-        f"Damming numbers are {DAMMING_V0_LABEL}: a dimensionless deposit-to-channel-depth "
-        "index mapped through a stated, uncalibrated logistic. They are not a probability "
-        "derived from an inventory of landslide dams, because no such inventory exists for "
-        "this corridor."
-    ),
-)
 
 
 def _range(low: float, best: float, high: float, unit: str, *, notes: str | None = None) -> Range:
@@ -330,7 +299,6 @@ class RunoutSurrogate:
         runout = self._runout_range(prediction, reach_threshold)
         arrivals = self._transect_arrivals(prediction, reach_threshold)
         damming = self._damming(prediction)
-        superseded = superseded_notice(self.solver_version)
 
         return CascadeForecast(
             forecast_id=forecast_id,
@@ -350,17 +318,15 @@ class RunoutSurrogate:
                 run_id=None,
             ),
             confidence_tier=ConfidenceTier.low,
-            assumptions=[
-                not_ravaflow(self.solver_version),
-                *([superseded] if superseded else []),
-                *FORECAST_ASSUMPTIONS,
-                (
-                    f"Surrogate {self.name} v{self.version} trained on the frozen ensemble of "
-                    f"{SOLVER_NAME} v{self.solver_version}"
-                    + (f" (design hash {self.design_hash})" if self.design_hash else "")
-                    + "; see reports/runout/surrogate_metrics.json for the measured gates."
-                ),
-            ],
+            assumptions=self.assumptions(),
+        )
+
+    def assumptions(self) -> list[str]:
+        """What every forecast from this checkpoint states."""
+        return forecast_assumptions(
+            solver_version=self.solver_version,
+            surrogate=f"{self.name} v{self.version}",
+            design_hash=self.design_hash,
         )
 
     def _runout_range(self, prediction: SurrogatePrediction, threshold: float) -> Range:
