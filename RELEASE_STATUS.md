@@ -41,28 +41,29 @@ Consequences, all intended:
 | Suite | Checks | Result |
 |---|---|---|
 | `validate-events` | 65 | pass |
-| `validate-aoi` | 100 | pass (3 warnings: hand-digitised geometry) |
+| `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 517 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
-| `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
+| `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **407** | |
+| **total** | **412** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
 criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the same day, when
 `watch-anomaly-score` became the 23rd contract; CI's `--allow-unmet` names its two unmet criteria
 alongside the discriminator's, and fails if either stops being unmet. `validate-events` 64 -> 65
-(the null target volume must be explained) and `validate-ingest` 15 -> 16 (gap 75) were measured
-on 2026-12-24; the four unmet criteria are the same four.
+(the null target volume must be explained), `validate-ingest` 15 -> 16 (gap 75), `validate-aoi`
+100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
+(surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four.
 
-`make test` passes: **1,564 offline tests** as of 2026-12-24, network blocked, with one strict
-expected failure (gap 74). It was 1,483 on 2026-09-10 (1,466 before the
+`make test` passes: **1,833 offline tests** as of 2026-12-24, network blocked, with one strict
+expected failure (gap 74). It was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
 the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
@@ -129,7 +130,8 @@ The ten majors, in the order I would take them:
    still not an alert system. `--cap stub` keeps `CapStub` selectable, and the committed
    `reports/replay/` artefacts were not re-recorded, so they still describe stub runs. Signing
    is opportunistic: the lane signs only when `SERAC_CAP_SIGNING_KEY` names a key that loads, and
-   a key that is configured but unreadable is treated as absent (unsigned output, no error).
+   since 2026-12-24 a key that is configured but unusable logs an error and the lane's banner says
+   `UNSIGNED`. The messages still go to the bus unsigned.
 5. ~~**The avoided-loss engine does not honour its own `0.1.0` contract**, including the per-asset
    losses the response type declares.~~ **Closed 2026-09-10.** Three things were wrong and they
    compounded. A computation that *ran* reported `status=not_implemented`, so a working engine
@@ -332,7 +334,7 @@ Prompt 2.
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
 | Event library (11 records / 9 items) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 64 checks) | sources fetched live 2026-09-03 | n/a | no |
-| AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 100 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
+| AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 104 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
 | Sentinel-2 CDSE adapter | yes | yes | yes (fakes) | search only | no | no |
@@ -403,7 +405,7 @@ Prompt 2.
 |---|---|---|---|---|---|---|
 | `serac-swe-voellmy` v0.2.0 solver (**NOT r.avaflow**) | yes (card) | yes | yes (9 verification cases: mass 1.8e-16, lake-at-rest exact, Ritter L1 falls monotonically) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
-| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 30 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 31 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
 | Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
@@ -694,7 +696,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     fakeredis only; the `redis`-marked test has never run. That includes the crash recovery and
     dead-lettering added on 2026-12-24 (ADR-0007): before it, a stage killed mid-batch never got
     the rest of the batch back. Messages in `<topic>.dead` wait for an operator; nothing reads
-    them automatically.
+    them automatically. Messages trimmed before a stage read them are counted and reported but
+    cannot be recovered, and that count relies on stream counters that only fakeredis has supplied
+    so far.
 60. **Docker Compose has never been run.** This entry previously read "no Docker is installed
     on the dev machine"; that stopped being true on 2026-09-04, when the deployment image was
     built and run there (Docker Engine 29.7.2). `compose.yaml` itself has still never been
@@ -918,3 +922,19 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     AOI now give the publishers' own addresses, which served the same bytes on 2026-12-24, and a test
     rejects signed links there. The ledger rows are append-only and were not changed: use
     `params.requested_url` in them. **Still open:** the command would record such a link again.
+77. **What a cascade alert says rests on assumptions, and nobody outside serac has read one.**
+    Found 2026-12-24 by an adversarial review; the rules now in force are ADR-0020. Three numbers
+    are assumed: a place stays in force for 1 h after its arrival window closes, 30 min are allowed
+    for getting clear of the river, and the stage thresholds behind severity are round numbers.
+    **Still open:** (a) nothing in the streaming lane sends an `Update` or a `Cancel`; an operator
+    has to run `serac alerting cap --supersedes` or `serac alerting cancel`. (b) No model says when
+    a landslide dam would breach, so its surge block has no time. (c) The surrogate gives no
+    inundation footprint, and an `Actual` alert is refused without one. (d) Times are UTC and places
+    are serac ids: no AOI record holds a time zone or local names. (e) Text is English only.
+    (f) Software that shows only the first `info` block loses the surge warning when it expires.
+78. **Range bounds are checked for some quantities only.** Found 2026-12-24. Probabilities,
+    fractions, volumes at source, runout, velocity and counts of people are now bounded, in the
+    models and in the exported schemas. **Still open:** stages, discharges, dam dimensions and lake
+    volumes may be negative, because the surrogate's lower quantiles have not been shown to stay
+    above zero and refusing the forecast would be worse. The schemas do not check that the unit
+    inside `estimates[]` matches the field, and `ExposedAsset` ranges carry no unit rule at all.
