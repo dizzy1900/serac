@@ -153,8 +153,21 @@ ensemble runs at 60 m and 30 m only and 90 m appears solely in the convergence s
 | Lake volume | The actual bed upstream filled level to the crest, within the modelled corridor |
 | Breach peak | Costa (1985, doi:10.3133/ofr85560) eq. 22 for landslide dams, `Qmax = 181 (H V)^0.43`, with `Qmax` in m³/s, `H` in m and `V` in 10⁶ m³. Published as the 90 % prediction interval of its nine cases, about a factor of ten either side |
 
-The breach interval contains the observed peaks of two landslide dams outside the fit, Tangjiashan
-2008 (6,500 m³/s) and Xiaogangjian 2008 (3,000 m³/s). It covers the regression's scatter only.
+The breach interval contains the observed peaks of two landslide dams outside the fit: Tangjiashan
+2008, 6,500 m³/s (Fan et al. 2012, doi:10.5194/nhess-12-3031-2012), and Xiaogangjian 2008,
+3,000 m³/s (Chang and Zhang 2010, doi:10.5194/nhess-10-933-2010). Both failed through man-made
+channels, one excavated and one blasted, so both are mitigated peaks and a weak test of the upper
+end.
+
+What the interval does not say:
+
+* It covers the regression's scatter only, not the uncertainty in the deposit, dam or lake.
+* Costa offers eq. 22 for reconstructing past peaks. Where lives are at risk he recommends envelope
+  curves of historic failures. The top of the interval lies above his envelope for constructed dams
+  (eq. 9) at all seven committed sites, and the report prints that envelope beside each peak.
+* Where the lake reaches the edge of the modelled corridor, its volume is a lower bound, and so are
+  the peak, both ends of its range and the drain times. This is the case at km 7.9, the largest
+  committed peak: at least 8,700 m³/s (range at least 810 to at least 95,000).
 
 **Corrected 2026-12-24.** Channel depth used to be the river's own descent, lake volume assumed a
 1 % slope, and the breach constants (0.0026, 0.79) matched no published regression. Central breach
@@ -162,7 +175,8 @@ peaks fell by factors of 2 to 40; the old report is in `reports/runout/supersede
 
 **Not corrected.** The committed report still takes its deposit depths from solver v0.2.0, at the
 seven sites the old rule chose. `RunoutSurrogate` does not yet pass the valley geometry to these
-rules, so `CascadeForecast.damming` is `null` for now.
+rules, so `CascadeForecast.damming` is always `null` for now. That means "not assessed", not "no
+damming expected".
 
 ## Failure modes
 

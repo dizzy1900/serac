@@ -2,7 +2,7 @@
   "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
   "deposit_source": "`reports/runout/superseded/cascade_v0_2026-09-03.json`",
   "disclaimer": "NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy v0.2.0, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); cross-validation against r.avaflow is outstanding.",
-  "generated_utc": "2026-12-24T20:52:43.362041+00:00",
+  "generated_utc": "2026-12-24T21:37:56.040087+00:00",
   "label": "cascade rules v0",
   "members_used": 230,
   "most_confined_reaches": [
@@ -139,13 +139,14 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 321.7,
         "dam_height_m": 6.03,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": false,
         "lake_volume_m3": 9170.2,
         "peak_discharge_m3s": {
           "best": 52.1,
@@ -173,8 +174,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 11.534,
@@ -196,8 +197,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 11.534,
@@ -219,8 +220,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 11.534,
@@ -242,8 +243,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 11.534,
@@ -322,13 +323,14 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 9094.0,
         "dam_height_m": 61.16,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": false,
         "lake_volume_m3": 1797023.2,
         "peak_discharge_m3s": {
           "best": 1365.6,
@@ -356,8 +358,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 36.736,
@@ -379,8 +381,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 36.736,
@@ -402,8 +404,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 36.736,
@@ -425,8 +427,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 36.736,
@@ -505,19 +507,20 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 60791.8,
         "dam_height_m": 187.12,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": true,
         "lake_volume_m3": 44067004.5,
         "peak_discharge_m3s": {
           "best": 8743.1,
           "high": 94549.9,
           "low": 808.5,
-          "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6).",
+          "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6). The lake reaches the edge of the modelled corridor, so its volume is a lower bound and so is every value here: the high end is not an upper bound.",
           "source_refs": [
             "costa-1985-usgs-ofr-85-560"
           ],
@@ -539,8 +542,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 64.256,
@@ -550,7 +553,7 @@
             "best": 8743.1,
             "high": 94549.9,
             "low": 808.5,
-            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6).",
+            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6). The lake reaches the edge of the modelled corridor, so its volume is a lower bound and so is every value here: the high end is not an upper bound.",
             "source_refs": [
               "costa-1985-usgs-ofr-85-560"
             ],
@@ -562,8 +565,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 64.256,
@@ -573,7 +576,7 @@
             "best": 8743.1,
             "high": 94549.9,
             "low": 808.5,
-            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6).",
+            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6). The lake reaches the edge of the modelled corridor, so its volume is a lower bound and so is every value here: the high end is not an upper bound.",
             "source_refs": [
               "costa-1985-usgs-ofr-85-560"
             ],
@@ -585,8 +588,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 64.256,
@@ -596,7 +599,7 @@
             "best": 8743.1,
             "high": 94549.9,
             "low": 808.5,
-            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6).",
+            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6). The lake reaches the edge of the modelled corridor, so its volume is a lower bound and so is every value here: the high end is not an upper bound.",
             "source_refs": [
               "costa-1985-usgs-ofr-85-560"
             ],
@@ -608,8 +611,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 64.256,
@@ -619,7 +622,7 @@
             "best": 8743.1,
             "high": 94549.9,
             "low": 808.5,
-            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6).",
+            "notes": "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine cases (table 6). The lake reaches the edge of the modelled corridor, so its volume is a lower bound and so is every value here: the high end is not an upper bound.",
             "source_refs": [
               "costa-1985-usgs-ofr-85-560"
             ],
@@ -688,13 +691,14 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 38583.0,
         "dam_height_m": 133.06,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": false,
         "lake_volume_m3": 22051242.2,
         "peak_discharge_m3s": {
           "best": 5606.6,
@@ -722,8 +726,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 54.186,
@@ -745,8 +749,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 54.186,
@@ -768,8 +772,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 54.186,
@@ -791,8 +795,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 54.186,
@@ -871,13 +875,14 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 25738.3,
         "dam_height_m": 98.63,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": false,
         "lake_volume_m3": 11854607.1,
         "peak_discharge_m3s": {
           "best": 3774.7,
@@ -905,8 +910,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 46.651,
@@ -928,8 +933,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 46.651,
@@ -951,8 +956,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 46.651,
@@ -974,8 +979,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 46.651,
@@ -1054,13 +1059,14 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 9414.8,
         "dam_height_m": 37.06,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": false,
         "lake_volume_m3": 3209248.6,
         "peak_discharge_m3s": {
           "best": 1412.7,
@@ -1088,8 +1094,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 28.594,
@@ -1111,8 +1117,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 28.594,
@@ -1134,8 +1140,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 28.594,
@@ -1157,8 +1163,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 28.594,
@@ -1237,13 +1243,14 @@
       ],
       "breach_at_p95_deposit": {
         "assumptions": [
-          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+          "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
           "The dam stands as high as the deposit is deep, as if that depth crossed the whole valley. Lake volume is the bed upstream of the dam filled level to the crest, on the 30 m DEM and within the modelled corridor. It ignores any deposit already lying upstream, which would take up storage, and it assumes the lake fills to the crest before the dam fails.",
           "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
         ],
         "constructed_dam_envelope_m3s": 19202.7,
         "dam_height_m": 71.25,
         "label": "cascade rules v0",
+        "lake_is_lower_bound": false,
         "lake_volume_m3": 8432972.7,
         "peak_discharge_m3s": {
           "best": 2835.0,
@@ -1271,8 +1278,8 @@
       "secondary_surges": [
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 39.651,
@@ -1294,8 +1301,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 39.651,
@@ -1317,8 +1324,8 @@
         },
         {
           "assumptions": [
-            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the channel depth. It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
-            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side; rise time one third of the total, no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
+            "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood routing and ignores attenuation, tributary inflow and channel storage.",
+            "Breach hydrograph v0 is a parametric triangular wave: peak discharge from Costa (1985, doi:10.3133/ofr85560) equation 22 for landslide dams, Qmax = 181 (H V)^0.43 with Qmax in m3/s, dam height H in m and lake volume V in 10^6 m3, published as a 90 % prediction interval about a factor of ten either side. Costa offers that equation for reconstructing past peaks; where lives are at risk he recommends the envelope curves of historic failures, and the top of this interval can lie above his envelope for constructed dams. Rise time is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, not a breach model.",
             "30 m DEM: the Bhote Koshi gorge is under 60 m wide in places, so it spans fewer than two cells. Superelevation, run-up on valley walls and channel blocking are unresolved; damming numbers derived from deposit depth against channel geometry are order-of-magnitude indicators, not engineering estimates."
           ],
           "celerity_m_s": 39.651,
@@ -1343,5 +1350,6 @@
     }
   ],
   "supersedes": "reports/runout/superseded/cascade_v0_2026-09-03.json",
-  "uncorrected_solver": "The deposit depths come from the frozen ensemble of serac-swe-voellmy v0.2.0, which leaks momentum from a channel into its dry banks. They have not been corrected. The channel depths, lake geometry and breach relation below are corrected, but every damming index, dam height, lake volume, breach peak and surge still rests on those deposits and will change when the ensemble is re-run."
+  "uncorrected_solver": "The deposit depths come from the frozen ensemble of serac-swe-voellmy v0.2.0, which leaks momentum from a channel into its dry banks. They have not been corrected. The channel depths, lake geometry and breach relation below are corrected, but every damming index, dam height, lake volume, breach peak and surge still rests on those deposits and will change when the ensemble is re-run.",
+  "unmeasured_sites": []
 }

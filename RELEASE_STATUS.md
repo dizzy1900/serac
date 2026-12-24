@@ -632,15 +632,25 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     reaches of 1–31 %; it is now the actual bed filled to the crest. The breach peak used
     `0.0026 (V H)^0.79`, which matches no published regression; it is now Costa's (1985) relation
     for landslide dams, published with its 90 % prediction interval, about a factor of ten either
-    side. At km 7.9 the peak went from 352,244 m³/s to about 8,700 (810 to 95,000), and the seven
-    central peaks fell by factors of 2 to 40. The old report is kept in
-    `reports/runout/superseded/`.
+    side. At km 7.9 the peak went from 352,244 m³/s to **at least** 8,700 (range at least 810 to
+    at least 95,000): the lake there reaches the edge of the modelled corridor, so its volume is a
+    lower bound, and so are the peak, both ends of its range and the drain times. The seven central
+    peaks fell by factors of 2 to 40. The old report is kept in `reports/runout/superseded/`.
+
+    Costa offers that equation for reconstructing past peaks. Where lives are at risk he recommends
+    envelope curves, and the top of the interval lies above his constructed-dam envelope at all
+    seven sites. The report prints the envelope beside each peak.
 
     Still open: `reports/runout/CASCADE_V0.md` **rests on deposits from the uncorrected v0.2.0
     solver** and on the seven sites the old rule chose, because the member profiles are not in
     this repository. Channel depth depends on how far out a bank is looked for: at 600 m instead
-    of 150 m the indices fall by a factor of 4 to 12. And `RunoutSurrogate` does not yet pass the
-    valley geometry to the damming rules, so `CascadeForecast.damming` is `null`.
+    of 150 m the indices fall by a factor of 4 to 12.
+
+    **No forecast carries a damming number at present.** `RunoutSurrogate` does not yet pass the
+    valley geometry to the damming rules, so `CascadeForecast.damming` is always `null` and CAP
+    says `serac:damming = null`. That means "not assessed", not "no damming expected", although the
+    forecast's assumptions still describe a damming number. The one test of that number is skipped
+    for this reason.
 48. **The corridor `(x, y) → (s, n)` frame is invalid outside 38.8 % of the buffer mask at
     30 m.** That set is published as `CorridorTerrain.frame_valid` rather than averaged in;
     chainage binning needs only `s` and is unaffected, but any future use of `n` must respect
