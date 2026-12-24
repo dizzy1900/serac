@@ -11,7 +11,7 @@ result was obtained honestly:
 3. The Langtang result is written, positive or null.
 4. No schema and no report contains a failure-date or calibrated-probability field.
 5. Insufficient data is honoured: units that could not be measured are reported as
-   `insufficient_data`, never as `quiet`.
+   `insufficient_data`, never as `quiet`. Missing evidence fails its check; it is not skipped.
 6. The causality test exists and passed.
 7. The model card carries the "not a time-of-failure predictor" disclaimer.
 """
@@ -21,6 +21,8 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -29,28 +31,70 @@ from serac.validation.result import Severity, Suite, SuiteResult
 PREREGISTRATION_PATH = "reports/watch/PREREGISTRATION.md"
 BACKTEST_JSON = "reports/watch/backtest_chamoli.json"
 BACKTEST_MD = "reports/watch/backtest_chamoli.md"
+LANGTANG_JSON = "reports/watch/backtest_langtang.json"
 LANGTANG_MD = "reports/watch/backtest_langtang.md"
 MODEL_CARD = "reports/MODEL_CARD_watch.md"
 CAUSALITY_TEST = "tests/unit/watch/test_anomaly.py"
 CAUSALITY_TEST_NAME = "test_appending_future_samples_then_truncating_leaves_scores_identical"
 
-FORBIDDEN_FIELD_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\bfailure_date\b"),
-    re.compile(r"\bfailure_time_predicted\b"),
-    re.compile(r"\bpredicted_failure\w*\b"),
-    re.compile(r"\btime_to_failure\b"),
-    re.compile(r"\bdays_to_failure\b"),
-    re.compile(r"\bfailure_probability\b"),
-    re.compile(r"\bprobability_of_failure\b"),
-    re.compile(r"\bp_failure\b"),
-    re.compile(r"\bexpected_failure\w*\b"),
-)
-"""Field and phrase names that would imply a predicted date or a calibrated probability.
+_EVENT = r"(?:failures?|collapses?)"
+_NAME_PART_END = r"(?:_|$)"
 
-`failure_time_utc` is deliberately **not** here: the backtest records the observed time of a
-past event, which is a fact, not a prediction. The patterns above are the ones that would
-describe a serac output.
+FORBIDDEN_FIELD_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(rf"(?:^|_){body}{_NAME_PART_END}")
+    for body in (
+        # failure_date_utc, failure_probability_30d, collapse_eta
+        rf"{_EVENT}_(?:date|day|eta|prob|probability|likelihood|chance|forecast|prediction)",
+        # time_to_failure_days, days_until_collapse, date_of_failure, probability_of_failure
+        rf"(?:time|dates?|days?|hours?|minutes?|weeks?|months?|years?)_(?:to|until|till|of)_{_EVENT}",
+        rf"(?:prob|probability|likelihood|chance)_(?:of_)?{_EVENT}",
+        # predicted_failure_window, estimated_failure_date, forecast_failure_time_utc, p_failure
+        rf"(?:predicted|expected|estimated|projected|forecast|forecasted|p)_{_EVENT}",
+        # failure_time_predicted, failure_time_p50_utc; `failure_time_utc` is allowed below
+        rf"{_EVENT}_time_(?!utc$)\w+",
+    )
+)
+"""Field names that would imply a predicted date or a calibrated probability.
+
+Matched against one identifier at a time, normalised to lower snake case (`identifiers_in`),
+and on whole name parts rather than on the whole name: this repository puts units and zones on
+the end (`_utc`, `_days`, `_p50`), and a pattern that insisted the name stop at `failure_date`
+let `failure_date_utc` through.
+
+`failure_time_utc` is deliberately allowed: the backtest records the observed time of a past
+event, which is a fact, not a prediction. The patterns are the ones that would describe a
+serac output.
 """
+
+_IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*")
+_CAMEL_HUMP = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+
+
+def _snake(name: str) -> str:
+    return _CAMEL_HUMP.sub("_", name).replace("-", "_").replace(" ", "_").lower()
+
+
+def _json_keys(value: Any) -> Iterator[str]:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield str(key)
+            yield from _json_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _json_keys(item)
+
+
+def forbidden_names(text: str, *, is_json: bool = False) -> list[str]:
+    """Every identifier in `text` whose name promises a failure date or a probability.
+
+    JSON keys are also read as whole names, so a hyphenated or spaced key is caught. Prose is
+    not: the model card has to be able to write "not a time-of-failure predictor".
+    """
+    names = dict.fromkeys(m.group(0) for m in _IDENTIFIER.finditer(text))
+    if is_json:
+        names |= dict.fromkeys(_json_keys(json.loads(text)))
+    return [n for n in names if any(p.search(_snake(n)) for p in FORBIDDEN_FIELD_PATTERNS)]
+
 
 SCANNED_GLOBS = (
     "reports/watch/*.json",
@@ -185,17 +229,20 @@ def check_no_failure_date_anywhere(suite: Suite, repo: Path) -> None:
         for path in sorted(repo.glob(pattern)):
             scanned += 1
             text = path.read_text(encoding="utf-8", errors="replace")
-            for needle in FORBIDDEN_FIELD_PATTERNS:
-                for match in needle.finditer(text):
-                    offenders.append(f"{path.relative_to(repo)}: {match.group(0)}")
+            offenders += [
+                f"{path.relative_to(repo)}: {name}"
+                for name in forbidden_names(text, is_json=path.suffix == ".json")
+            ]
     suite.check(
         "no_failure_date_field_in_schemas_or_reports",
-        not offenders,
+        scanned > 0 and not offenders,
         f"scanned {scanned} file(s); "
         + (
-            "none carry a predicted-date or calibrated-probability field"
-            if not offenders
-            else "offenders: " + "; ".join(offenders[:10])
+            "offenders: " + "; ".join(offenders[:10])
+            if offenders
+            else "none carry a predicted-date or calibrated-probability field"
+            if scanned
+            else "nothing was looked at, which is not the same as finding nothing"
         ),
     )
 
@@ -241,10 +288,47 @@ def check_backtest(suite: Suite, repo: Path) -> dict[str, Any] | None:
     return payload
 
 
-def check_insufficient_data_honoured(suite: Suite, payload: dict[str, Any] | None) -> None:
-    """A unit that could not be measured must be `insufficient_data`, never `quiet`."""
+def _tier_problems(steps: list[dict[str, Any]], counts: dict[str, int]) -> list[str]:
+    """Every way the recorded tiers contradict what the steps say was measured.
+
+    The measurement decides, not the reason: a check keyed on the reason alone is satisfied by
+    deleting the reason, which is how an unmeasured step would come to be reported as quiet.
+    """
     from serac.models.watch.anomaly import Tier
 
+    insufficient = Tier.insufficient_data.value
+    unmeasured = [
+        s for s in steps if s.get("target_score") is None or s.get("target_velocity_mm_yr") is None
+    ]
+    findings = (
+        (
+            [s for s in unmeasured if s.get("target_tier") != insufficient],
+            "have no score or no velocity but a measurable tier",
+        ),
+        (
+            [s for s in steps if s.get("target_reason") and s.get("target_tier") != insufficient],
+            "report a reason but a measurable tier",
+        ),
+        (
+            [
+                s
+                for s in steps
+                if s.get("target_tier") == insufficient and not s.get("target_reason")
+            ],
+            "are insufficient_data with no reason",
+        ),
+    )
+    problems = [
+        f"{len(bad)} step(s) {what} (first: {bad[0].get('step')})" for bad, what in findings if bad
+    ]
+    tallied = Counter(str(s.get("target_tier")) for s in steps)
+    if dict(tallied) != {k: v for k, v in counts.items() if v}:
+        problems.append(f"steps_by_target_tier says {counts}, the steps say {dict(tallied)}")
+    return problems
+
+
+def check_insufficient_data_honoured(suite: Suite, payload: dict[str, Any] | None) -> None:
+    """A unit that could not be measured must be `insufficient_data`, never `quiet`."""
     if payload is None:
         suite.check("insufficient_data_honoured", False, "no backtest to inspect")
         return
@@ -252,19 +336,16 @@ def check_insufficient_data_honoured(suite: Suite, payload: dict[str, Any] | Non
     if not steps:
         suite.check("insufficient_data_honoured", False, "the backtest recorded no steps")
         return
-    bad = [
-        s
-        for s in steps
-        if s.get("target_reason") and s.get("target_tier") != Tier.insufficient_data.value
-    ]
+    counts = payload.get("summary", {}).get("steps_by_target_tier", {})
+    problems = _tier_problems(steps, counts)
     suite.check(
         "insufficient_data_honoured",
-        not bad,
-        "every step carrying an insufficiency reason is tiered insufficient_data"
-        if not bad
-        else f"{len(bad)} step(s) report a reason but a measurable tier",
+        not problems,
+        "every step without a score and a velocity is tiered insufficient_data with a reason, "
+        "and the tier histogram matches the steps"
+        if not problems
+        else "; ".join(problems),
     )
-    counts = payload.get("summary", {}).get("steps_by_target_tier", {})
     suite.info("target_tier_histogram", json.dumps(counts, sort_keys=True))
 
 
@@ -392,15 +473,22 @@ def check_source_zone_quantifiers(suite: Suite, repo: Path) -> None:
     """
     for relative, name in (
         (BACKTEST_JSON, "chamoli"),
-        ("reports/watch/backtest_langtang.json", "langtang"),
+        (LANGTANG_JSON, "langtang"),
     ):
         path = repo / relative
-        if not path.exists():
-            continue
-        summary = json.loads(path.read_text(encoding="utf-8")).get("summary", {})
+        summary = (
+            json.loads(path.read_text(encoding="utf-8")).get("summary", {}) if path.exists() else {}
+        )
         rows = summary.get("source_zone_neighbourhood") or []
         counts = summary.get("source_zone_summary") or {}
         if not rows:
+            suite.check(
+                f"source_zone_ever_measurable_count_{name}",
+                False,
+                f"{relative} "
+                + ("has no source-zone rows" if path.exists() else "is missing")
+                + ", so the count its write-up quotes cannot be recomputed",
+            )
             continue
         recomputed = sum(1 for r in rows if int(r.get("steps_measurable", 0)) > 0)
         reported = int(counts.get("units_ever_measurable", -1))

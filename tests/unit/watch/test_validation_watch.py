@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -20,9 +21,12 @@ from serac.validation.watch import (
     LANGTANG_MD,
     MODEL_CARD,
     PREREGISTRATION_PATH,
+    check_insufficient_data_honoured,
     check_no_failure_date_anywhere,
     run_suite,
 )
+
+LANGTANG_JSON = "reports/watch/backtest_langtang.json"
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -44,17 +48,41 @@ BACKTEST_PAYLOAD = {
         "concurrent_other_watch_units_at_first_watch": 2,
         "median_watch_units_per_step": 1.0,
         "steps_by_target_tier": {"quiet": 1, "elevated": 1, "watch": 1},
+        "source_zone_neighbourhood": [
+            {"unit_id": "a", "steps_measurable": 3, "steps_total": 3},
+        ],
+        "source_zone_summary": {"units_ever_measurable": 1},
         "disclaimer": (
             "The tier is ordinal. It is not a calibrated failure probability and it is never a "
             "prediction of a failure date."
         ),
     },
     "steps": [
-        {"step": "2020-11-01", "target_tier": "quiet", "target_reason": None},
-        {"step": "2020-12-01", "target_tier": "elevated", "target_reason": None},
-        {"step": "2021-01-01", "target_tier": "watch", "target_reason": None},
+        {
+            "step": step,
+            "target_tier": tier,
+            "target_reason": None,
+            "target_score": score,
+            "target_velocity_mm_yr": velocity,
+        }
+        for step, tier, score, velocity in (
+            ("2020-11-01", "quiet", 0.4, 3.0),
+            ("2020-12-01", "elevated", 2.2, 9.0),
+            ("2021-01-01", "watch", 3.5, 21.0),
+        )
     ],
 }
+
+LANGTANG_PAYLOAD = {
+    "summary": {
+        "source_zone_neighbourhood": [
+            {"unit_id": "a", "steps_measurable": 1, "steps_total": 3},
+            {"unit_id": "b", "steps_measurable": 0, "steps_total": 3},
+        ],
+        "source_zone_summary": {"units_ever_measurable": 1},
+    }
+}
+"""Stands in for `reports/watch/backtest_langtang.json`: shape only, no real unit."""
 
 
 @pytest.fixture
@@ -79,6 +107,7 @@ def repo(tmp_path: Path) -> Path:
         "## We could not have seen it\n\n## There was no precursor\n"
         "MIN_PIXEL_TEMPORAL_COHERENCE is not pre-registered.\n",
     )
+    _write(root, LANGTANG_JSON, json.dumps(LANGTANG_PAYLOAD))
     _write(root, BACKTEST_MD, "backtest\nMIN_PIXEL_TEMPORAL_COHERENCE is not pre-registered.\n")
     _write(root, "tests/unit/watch/test_no_hindsight.py", "x\n")
     _write(
@@ -190,7 +219,30 @@ def test_the_suite_fails_without_the_model_card_disclaimer(repo: Path) -> None:
 
 @pytest.mark.parametrize(
     "offender",
-    ["failure_date", "days_to_failure", "failure_probability", "predicted_failure_window"],
+    [
+        "failure_date",
+        "days_to_failure",
+        "failure_probability",
+        "predicted_failure_window",
+        # The repository's own naming convention puts a unit or a zone on the end, and a
+        # trailing word boundary in the pattern let every one of these through.
+        "failure_date_utc",
+        "time_to_failure_days",
+        "days_to_failure_p50",
+        "failure_probability_30d",
+        "estimated_failure_date",
+        "failure_eta_utc",
+        "p_failure_30d",
+        "failureDate",
+        "failure-date-utc",
+        "time_of_failure_utc",
+        "forecast_failure_time_utc",
+        "failure_time_forecast_utc",
+        "failure_time_p50_utc",
+        "collapse_date_utc",
+        "days_until_collapse",
+        "collapse_probability",
+    ],
 )
 def test_a_predicted_date_or_probability_field_fails_the_gate(
     tmp_path: Path, offender: str
@@ -214,6 +266,115 @@ def test_recording_the_observed_time_of_a_past_event_is_allowed(tmp_path: Path) 
     suite = Suite("watch", tmp_path)
     check_no_failure_date_anywhere(suite, tmp_path)
     assert suite.checks[0].ok
+
+
+@pytest.mark.parametrize(
+    "innocent",
+    ["failure_type", "n_pairs_failed", "hanging_glacier_collapse", "failed_pass", "p_failed_reads"],
+)
+def test_ordinary_field_names_do_not_trip_the_gate(tmp_path: Path, innocent: str) -> None:
+    (tmp_path / "reports" / "watch").mkdir(parents=True)
+    (tmp_path / "reports" / "watch" / "x.json").write_text(json.dumps({innocent: 1}))
+    suite = Suite("watch", tmp_path)
+    check_no_failure_date_anywhere(suite, tmp_path)
+    assert suite.checks[0].ok, suite.checks[0].details
+
+
+def test_a_forbidden_schema_property_fails_the_gate(tmp_path: Path) -> None:
+    (tmp_path / "contracts").mkdir()
+    (tmp_path / "contracts" / "slope-watch-state.v0.json").write_text(
+        json.dumps({"properties": {"tier": {}, "time_to_failure_days": {"type": "number"}}})
+    )
+    suite = Suite("watch", tmp_path)
+    check_no_failure_date_anywhere(suite, tmp_path)
+    assert not suite.checks[0].ok
+
+
+def test_scanning_nothing_is_not_a_clean_scan(tmp_path: Path) -> None:
+    suite = Suite("watch", tmp_path)
+    check_no_failure_date_anywhere(suite, tmp_path)
+    assert not suite.checks[0].ok
+    assert "0 file(s)" in suite.checks[0].details
+
+
+# -- unmeasured is never reported as quiet ----------------------------------------------------
+
+
+def _insufficient(payload: dict[str, Any]) -> tuple[bool, str]:
+    suite = Suite("watch")
+    check_insufficient_data_honoured(suite, payload)
+    check = next(c for c in suite.checks if c.name == "insufficient_data_honoured")
+    return check.ok, check.details
+
+
+def _unmeasured_payload() -> dict[str, Any]:
+    return {
+        "summary": {"steps_by_target_tier": {"insufficient_data": 2}},
+        "steps": [
+            {
+                "step": step,
+                "target_tier": "insufficient_data",
+                "target_reason": "low_los_sensitivity",
+                "target_score": None,
+                "target_velocity_mm_yr": None,
+            }
+            for step in ("2020-11-01", "2020-12-01")
+        ],
+    }
+
+
+def test_an_honest_unmeasured_backtest_passes() -> None:
+    ok, details = _insufficient(_unmeasured_payload())
+    assert ok, details
+
+
+def test_relabelling_unmeasured_steps_quiet_fails_even_without_a_reason() -> None:
+    """Dropping the reason used to remove the row from the check that guards it."""
+    payload = _unmeasured_payload()
+    for step in payload["steps"]:
+        step.update(target_tier="quiet", target_reason=None)
+    payload["summary"]["steps_by_target_tier"] = {"quiet": 2}
+    ok, details = _insufficient(payload)
+    assert not ok
+    assert "no score" in details
+
+
+@pytest.mark.parametrize("missing", ["target_score", "target_velocity_mm_yr"])
+def test_a_step_that_omits_its_measurement_is_unmeasured(missing: str) -> None:
+    payload = json.loads(json.dumps(BACKTEST_PAYLOAD))
+    del payload["steps"][0][missing]
+    ok, _ = _insufficient(payload)
+    assert not ok
+
+
+def test_an_insufficient_step_must_say_why() -> None:
+    payload = _unmeasured_payload()
+    payload["steps"][0]["target_reason"] = None
+    ok, details = _insufficient(payload)
+    assert not ok
+    assert "no reason" in details
+
+
+def test_the_tier_histogram_must_agree_with_the_steps() -> None:
+    payload = _unmeasured_payload()
+    payload["summary"]["steps_by_target_tier"] = {"quiet": 1, "insufficient_data": 1}
+    ok, details = _insufficient(payload)
+    assert not ok
+    assert "steps_by_target_tier" in details
+
+
+@pytest.mark.parametrize("empty", [False, True])
+def test_a_missing_langtang_backtest_fails_its_check(repo: Path, empty: bool) -> None:
+    """The recomputed source-zone count used to disappear along with the file it reads."""
+    if empty:
+        _write(repo, LANGTANG_JSON, json.dumps({"summary": {}}))
+    else:
+        (repo / LANGTANG_JSON).unlink()
+    _commit_prereg(repo)
+    _commit_backtest(repo)
+    result = run_suite(repo)
+    assert not _named(result, "source_zone_ever_measurable_count_langtang").ok  # type: ignore[attr-defined]
+    assert not result.passed
 
 
 # -- negative labels ------------------------------------------------------------------------
@@ -308,6 +469,7 @@ def test_a_source_zone_count_that_matches_its_rows_passes(tmp_path: Path) -> Non
     ]
     (tmp_path / "reports" / "watch").mkdir(parents=True)
     (tmp_path / BACKTEST_JSON).write_text(json.dumps(_zone_payload(rows, 1)), encoding="utf-8")
+    (tmp_path / LANGTANG_JSON).write_text(json.dumps(LANGTANG_PAYLOAD), encoding="utf-8")
     suite = Suite("watch", tmp_path)
     check_source_zone_quantifiers(suite, tmp_path)
     assert all(c.ok for c in suite.checks)
