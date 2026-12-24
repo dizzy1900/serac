@@ -102,6 +102,12 @@ between a threshold and a saturation lead time. All assumptions.
 | settlement | 0–5% | 10 → 60 | movable contents, livestock, vehicles. Buildings cannot be moved; the benefit that matters is lives, which serac cannot count. |
 | border_post / road / other | 0–5% | 5–10 → 30–60 | catch-alls; replace before using any figure derived from them. |
 
+Avoided loss is the baseline loss times this share, with the same draw of value and damage in both
+cases: `low × low share` to `high × high share`. With lead time at or below the threshold it is
+exactly zero. Until 2026-12-24 the engine subtracted opposite ends of the two loss intervals
+instead, which credited a useless warning with nearly the whole asset. No committed figure was
+affected, because no asset has been costed.
+
 ## What the chain actually did
 
 `reports/e2e/*.md` carry the full timeline. In summary, on the committed repository:
