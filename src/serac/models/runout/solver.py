@@ -56,7 +56,7 @@ directions accumulated from the same state). The advective part is an HLL flux; 
 in it, and it is **not** the full Audusse scheme.
 
 * **HLL flux for the advective part only.** At the face between cells `L` and `R`, with normal and
-  transverse velocities `un`, `ut` and `c = sqrt(g h cos(theta))`:
+  transverse velocities `un`, `ut` and `c = sqrt(g h* cos(theta))`:
 
       step = b_R - b_L - slope
       h*_L = clip(h_L - max(0, step) + max(0, un_L)^2 / (2 g cos(theta)), 0, h_L)
@@ -73,6 +73,10 @@ in it, and it is **not** the full Audusse scheme.
   is added to the water level before it is compared with the step. Without it a flow has to pile up
   until its *level* tops the next bed, so on a 10% slope 5 m of water at 30 m/s lifted its centre
   of mass by 0.40 of its velocity head at 60 m cells and 0.70 at 15 m.
+  The wave speeds are those of the water that crosses, `h*`, not of the whole column. That raises
+  the discharge over a sill to 0.89, 0.86, 0.85 and 0.84 of the critical-flow value at 20, 10, 5
+  and 2.5 m cells. It also lets more energy in where water goes over a cliff (below); the sill was
+  preferred because a drainage fill leaves a lip at the end of every flat.
 * **A slope is not a flight of steps.** `slope` is the part of the bed's fall that the falls either
   side share (the smallest of the three, zero where they differ in sign), as far as the surface
   falls with it, between two wet cells. Taking the whole fall as a step is a known limitation of
@@ -139,16 +143,13 @@ in `RunResult.outflow_volume_m3` so the mass balance still closes.
 * **The tip of a run-up depends on the cell size.** 5 m of frictionless flow at 30 m/s puts its tip
   at 109 m on a 10% slope at 60 m cells and at 88.75 m at 15 m; a shoreline cannot pass 98.7 m. The
   tip is one thin cell. The centre of mass rises to within 10% of its velocity head from 60 to 15 m.
-* **Total energy can rise** where water goes over a cliff inside one cell, by up to 16% of what
-  that water can release (3 m over 150 m into an 8 m pool). The gravity source is not
+* **Total energy can rise** where water goes over a cliff inside one cell, by 18 to 25% of what
+  that water can release (0.03 to 3 m over 150 m into an 8 m pool; 1 to 16% in v0.3.0). The gravity source is not
   energy-conserving.
 * **A channel narrower than about two cells, oblique to the grid, is not representable.** Cells
   that touch only at a corner exchange nothing.
-* **A vertical step has no grid-independent slope.** `cos(theta)` of a cell beside a drop falls as
-  `dx` does, so the discharge of a dam break onto a sill keeps falling under refinement: 0.82,
-  0.78, 0.72 and 0.63 of an energy-conserving estimate at 20, 10, 5 and 2.5 m. The specification
-  asked for 15% at 10 m; this misses it, and v0.2.0 (1.14, 1.06, 0.99, 0.92) did not. Reported, not
-  gated, and the scheme was not changed for it.
+* **Discharge over a sill does not converge to the critical-flow value.** 0.89, 0.86, 0.85 and 0.84
+  of it at 20, 10, 5 and 2.5 m, against a specified 15%: met at 20 and 10 m, missed below.
 
 Order of accuracy is **one**. The measured Ritter convergence rate is asserted in the tests rather
 than claimed here.
@@ -373,9 +374,8 @@ def _hll_flux(
 ) -> tuple[F64, F64, F64]:
     """HLL flux of `(h, h un, h ut)` for the **advective** part only.
 
-    `hl`, `hr` are the *reconstructed* depths, `cl`, `cr` the wave speeds `sqrt(g h cos(theta))` of
-    the cells either side. The pressure gradient is not here: it is the
-    `-g cos(theta) h grad(h + b)` source.
+    `hl`, `hr` are the *reconstructed* depths and `cl`, `cr` the speeds of long waves on them. The
+    pressure gradient is not here: it is the `-g cos(theta) h grad(h + b)` source.
     """
     slow = np.minimum(np.minimum(unl - cl, unr - cr), 0.0)
     fast = np.maximum(np.maximum(unl + cl, unr + cr), 0.0)
@@ -669,11 +669,11 @@ class VoellmySolver:
                     hl,
                     normal[left],
                     transverse[left],
-                    celerity[left],
+                    np.sqrt(weight[left] * hl),
                     hr,
                     normal[right],
                     transverse[right],
-                    celerity[right],
+                    np.sqrt(weight[right] * hr),
                 )
                 # What friction holds does not flow. The velocity is zero on both sides, so all a
                 # face like this could pass is the viscosity's own mass flux, which no force drives

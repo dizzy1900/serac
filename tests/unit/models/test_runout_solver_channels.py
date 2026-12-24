@@ -871,8 +871,8 @@ def test_a_film_cannot_set_more_in_motion_than_it_can_pay_for(pool: float, film:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="unmet: total energy rises by up to 7% of what a 1 m film can release going over a "
-    "150 m cliff into 8 m of water, and by 16% for a 3 m film",
+    reason="unmet: total energy rises by 20% of what a 1 m film can release going over a "
+    "150 m cliff into 8 m of water, and by 25% for a 3 m film",
 )
 def test_total_energy_never_rises_in_a_closed_box() -> None:
     """The centred gravity source is not energy-conserving where the bed drops a cliff per cell."""
@@ -910,7 +910,7 @@ def adverse_run_up(slope: float, dx: float) -> float:
     reason="unmet: on a 10% adverse slope run-up is 109.0 m at 60 m cells and 88.75 m at 15 m",
 )
 def test_run_up_does_not_depend_on_the_cell_size() -> None:
-    """The tip is one thin cell whose whole velocity head counts, so a coarse cell carries it high."""
+    """The tip is one thin cell. All of its velocity head counts, so a coarse one rises higher."""
     assert adverse_run_up(0.1, 60.0) == pytest.approx(adverse_run_up(0.1, 15.0), rel=0.1)
 
 
