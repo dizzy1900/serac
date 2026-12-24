@@ -85,12 +85,14 @@ in it, and it is **not** the full Audusse scheme.
   source is exactly zero for a lake at rest, and exactly `g sin(theta)` for a uniform sheet on a
   uniform slope. The *full* Audusse scheme, pressure included, clips the drive at `g h^2 / 2`, and
   under-drives a slope whose bed drops by more than the flow depth per cell.
-* **`cos(theta)` of the bed the flow is on**, recomputed every step. The slope along each axis is
-  the mean bed rise to the neighbours that are wet (with the same share), or that stand no higher
-  than this cell's water; standing rock above the water is a side boundary and neither tilts the
-  floor nor changes the normal stress. Up to v0.2.0 it was a central difference over all
-  neighbours, so a cell beside a 150 m wall or a masked cliff was given that cliff's slope and lost
-  `sqrt(cos)` of its terminal speed (23% in a two-cell channel).
+* **`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis**, and no
+  slope where they disagree in sign. Standing rock beside the flow is a side boundary and neither
+  tilts the floor nor changes the normal stress. It depends on the ground alone and is computed
+  once. v0.2.0 took a central difference, so a cell beside a 150 m wall lost `sqrt(cos)` of its
+  terminal speed; v0.3.0 weighted the neighbours by the water they hold, so any film on one bank
+  gave the channel `cos(theta) = 0.37`.
+* **The drive never exceeds `g`.** The surface-gradient source uses `min(cos(theta), cos(surface))`:
+  with the bed's `cos` alone, a surface that falls 150 m into the next cell pulls at more than `g`.
 * **Well-balanced and positivity-preserving.** A lake at rest over arbitrary ground stays exactly
   at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). The two
   faces of one axis drain at most `(|U| + c) h dt / dx`, so depth stays non-negative for
@@ -353,29 +355,23 @@ def _hold(h: F64, w: F64, bed: F64, wet: BOOL, me: tuple[slice, ...], nb: tuple[
     return hold
 
 
-def _flow_cos_theta(h: F64, w: F64, bed: F64, wet: BOOL, mask: BOOL, dx: float) -> F64:
-    """`cos(theta)` of the bed the flow is on, from the neighbours that are part of that bed.
+def _bed_cos_theta(bed: F64, mask: BOOL, dx: float) -> F64:
+    """`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis.
 
-    A neighbour counts if it is inside the mask and is either wet, with the weight of `_hold`, or
-    no higher than this cell's water level `w`. On a uniform slope this is the central difference;
-    beside a gorge wall it is the slope of the floor. A cell with no such neighbour along an axis
-    has no slope along it.
+    Zero slope where they disagree in sign, and where one side is outside the mask. On a uniform
+    slope this is the slope; at the foot of a gorge wall, or beside a masked cliff, it is the slope
+    of the floor. It depends on the ground alone, so no film on a bank can change it.
     """
-    square = np.zeros_like(w)
+    square = np.zeros_like(bed)
     for axis in (0, 1):
-        left, right = _sides(w.ndim, axis)
-        rise = bed[right] - bed[left]
-        # does the right cell belong to the left cell's bed, and the reverse
-        up = np.where(w[right] <= w[left], 1.0, _hold(h, w, bed, wet, left, right)) * mask[right]
-        down = np.where(w[left] <= w[right], 1.0, _hold(h, w, bed, wet, right, left)) * mask[left]
-        total = np.zeros_like(w)
-        weight = np.zeros_like(w)
-        total[left] = rise * up
-        total[right] += rise * down
-        weight[left] = up
-        weight[right] += down
-        slope = total / (np.where(weight > 0.0, weight, 1.0) * dx)
-        square += slope * slope
+        left, right = _sides(bed.ndim, axis)
+        rise = np.where(mask[left] & mask[right], (bed[right] - bed[left]) / dx, 0.0)
+        ahead = np.zeros_like(bed)
+        behind = np.zeros_like(bed)
+        ahead[left] = rise
+        behind[right] = rise
+        gentler = np.minimum(np.abs(ahead), np.abs(behind))
+        square += np.where(ahead * behind > 0.0, gentler * gentler, 0.0)
     cosine: F64 = 1.0 / np.sqrt(1.0 + square)
     return cosine
 
@@ -412,12 +408,7 @@ class VoellmySolver:
         # the bed outside the mask cannot reach the solution even through rounding.
         highest = float(np.max(self.bed, where=self.mask, initial=0.0))
         self.wall_bed = np.where(self.mask, self.bed, highest + 1.0e6)
-        self.cos_theta = _flow_cos_theta(
-            np.ones_like(self.bed), self.wall_bed, self.wall_bed, self.mask, self.mask, self.dx
-        )
-        """`cos(theta)` with every cell of the domain taken as wet. Only the default for calling
-        `timestep`, `entrainment_depth` or `_friction` directly: `run` recomputes it each step
-        from the cells the flow occupies."""
+        self.cos_theta = _bed_cos_theta(self.bed, self.mask, self.dx)
 
     # -- one step -------------------------------------------------------------------------------
 
@@ -568,12 +559,12 @@ class VoellmySolver:
                 wall_bed = self.wall_bed[window]
                 outflow = self.outflow[window]
                 has_outflow = bool(outflow.any())
+                cos_theta = self.cos_theta[window]
             steps_since_refresh += 1
 
             u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
             wet = (h > self.s.dry_depth_m) & mask
             surface = h + wall_bed
-            cos_theta = _flow_cos_theta(h, surface, wall_bed, wet, mask, self.dx)
             celerity = self._celerity(h, cos_theta)
             dt = self._cfl_step(np.hypot(u, v) + celerity, wet)
             if dt < self.s.min_dt_s:
@@ -656,7 +647,10 @@ class VoellmySolver:
             # was tried first and under-drove a 20 deg slope by a factor of 7, because at 20 m
             # cells the bed drops 7.3 m per cell against a 2 m flow depth.
             dwdx, dwdy = self._surface_gradient(h, surface, wall_bed, wet)
-            drive = self.g * cos_theta * h
+            # The pull along the flow is g sin(theta) of the steeper of bed and surface, so it never
+            # exceeds g: at a cliff the surface is far steeper than the bed either side of it
+            surface_cos = 1.0 / np.sqrt(1.0 + (dwdx * dwdx + dwdy * dwdy))
+            drive = self.g * np.minimum(cos_theta, surface_cos) * h
             dhu -= dt * drive * dwdx
             dhv -= dt * drive * dwdy
 
