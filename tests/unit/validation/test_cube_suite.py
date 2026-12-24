@@ -212,6 +212,14 @@ def test_committed_grid_mismatch_is_reported(repo_root: Path, built: Path, tmp_p
     assert "cube.grid_matches_committed" not in failed(good)
 
 
+def test_missing_schemas_or_committed_grid_do_not_pass_quietly(built: Path, tmp_path: Path) -> None:
+    """Both used to vanish into an `ok` line when the file they compare against was absent."""
+    result = run_suite(tmp_path, built / "cube.zarr", schemas_dir=tmp_path / "absent")
+    assert "cube.stac_schema_valid" in failed(result)
+    grid = next(c for c in result.checks if c.name == "cube.grid_matches_committed")
+    assert not grid.ok and "not checked" in grid.details
+
+
 def test_report_written_is_valid_json(built: Path) -> None:
     report = json.loads((built / "reports" / "chamoli-rishiganga.json").read_text("utf-8"))
     assert report["n_times"] == 4 and report["contains_synthetic"] is True
