@@ -1,0 +1,170 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": "deposit",
+      "high": 9.4,
+      "id": "deposit_area_on_land",
+      "in_likelihood": false,
+      "low": 8.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "area_km2",
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "The ice debris covered 8-9km2",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        },
+        {
+          "doi": "10.1017/jog.2016.122",
+          "key": "tian2016",
+          "quote": "now covers 9.4 km2",
+          "sha256": "bac3f49e23887192d79237d37f6fdf87e2bd3ec78b91e73b46e412b165f09341",
+          "url": "https://byrd.osu.edu/sites/default/files/2020-12/Tian_et_al_J_Glaciology_2016.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "the spread between two papers",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 300.0,
+      "id": "duration",
+      "in_likelihood": true,
+      "low": 120.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "duration_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "fast (2-3min duration",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        },
+        {
+          "doi": "10.1017/jog.2016.122",
+          "key": "tian2016",
+          "quote": "rushed down within 4–5 min",
+          "sha256": "bac3f49e23887192d79237d37f6fdf87e2bd3ec78b91e73b46e412b165f09341",
+          "url": "https://byrd.osu.edu/sites/default/files/2020-12/Tian_et_al_J_Glaciology_2016.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "seismic duration to eyewitness duration",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 7.81,
+      "id": "reaches_lake",
+      "in_likelihood": false,
+      "low": 7.81,
+      "lower_bound_only": true,
+      "notes": "The paper gives 8.2 km in all.",
+      "quantity": "reach_km",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "at_least",
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "reached the Aru Co lake",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "it entered the lake; the shore on the pre-event surface is the least it reached",
+      "value_basis": "measured"
+    }
+  ],
+  "event_id": "aru-co-2016-07",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 800.0,
+      "low": 800.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "its vertical path of 800m",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 8.2,
+      "low": 8.2,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "The avalanche horizontal distance of 8.2km",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": "It entered the lake.",
+    "stopped_naturally": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 70000000.0,
+      "low": 66000000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "volumes of 68±2 and 83±2Mm3",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "published",
+    "high": 40.0,
+    "low": 30.0,
+    "notes": null,
+    "sources": [
+      {
+        "doi": "10.1038/s41561-017-0039-7",
+        "key": "kaab2018",
+        "quote": "30-40m s-1 mean speed",
+        "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+        "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "outline": null,
+  "provenance": "real",
+  "site": "ARU"
+}

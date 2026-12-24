@@ -1,0 +1,225 @@
+{
+  "deposit": {
+    "committed": true,
+    "error_m": 1.0,
+    "error_share": 0.2,
+    "path": "data/benchmark/runout/blatten-2025/deposit.tif",
+    "sha256": "03cf50d6c81d0a27cfa18db1c391302536a023436916f0ea1f9f4097839ebc67",
+    "source": {
+      "doi": "10.5281/zenodo.21511788",
+      "key": "zen21511788",
+      "quote": null,
+      "sha256": "9732a99dbeba55ffe7220e74fc42eac73d83a3635cd876921ef082196b5bb8b4",
+      "url": "https://zenodo.org/api/records/21511788/files"
+    }
+  },
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 4.764,
+      "id": "reach_down_valley",
+      "in_likelihood": false,
+      "low": 4.732,
+      "lower_bound_only": false,
+      "notes": "Last point of the traced path inside the mapped boundary.",
+      "quantity": "reach_km",
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "a2d98dc1406a28aff820c962f84d6a129bbb0e8db51f0f67614927de11a6b641",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "two cells of 8 m",
+      "value_basis": "measured"
+    },
+    {
+      "area_of": "footprint",
+      "high": 2.99,
+      "id": "footprint_area",
+      "in_likelihood": true,
+      "low": 2.61,
+      "lower_bound_only": false,
+      "notes": "The polygon itself covers 2.80 km2, source and path included.",
+      "quantity": "area_km2",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "a2d98dc1406a28aff820c962f84d6a129bbb0e8db51f0f67614927de11a6b641",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "the mapped boundary moved in and out by two cells",
+      "value_basis": "measured"
+    },
+    {
+      "area_of": null,
+      "high": 80.0,
+      "id": "arrival_valley_floor",
+      "in_likelihood": true,
+      "low": 60.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "arrival_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "valley-floor collision (III, 70 s)",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "transect_id": "valley_floor",
+      "uncertainty_basis": "design",
+      "uncertainty_note": "none stated; plus or minus 10 s",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 200.0,
+      "id": "run_up",
+      "in_likelihood": false,
+      "low": 200.0,
+      "lower_bound_only": true,
+      "notes": null,
+      "quantity": "run_up_m",
+      "region_id": null,
+      "role": "descriptive",
+      "shape": "at_least",
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "ran more than 200 m up the Weissenried counterslope",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "stated as a lower bound; descriptive until gate G9 holds",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "blatten-2025",
+  "fall": {
+    "drop_m": {
+      "basis": "measured",
+      "high": 1563.9,
+      "low": 1563.9,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        },
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "a2d98dc1406a28aff820c962f84d6a129bbb0e8db51f0f67614927de11a6b641",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "measured",
+      "high": 4.748,
+      "low": 4.748,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "a2d98dc1406a28aff820c962f84d6a129bbb0e8db51f0f67614927de11a6b641",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": null,
+    "stopped_naturally": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 9300000.0,
+      "low": 9300000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "an estimated volume of 9.3 × 106 m",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "measured",
+    "high": 51.3,
+    "low": 34.8,
+    "notes": "Chainage of the valley floor over the time of the collision.",
+    "sources": [
+      {
+        "doi": "10.1038/s43247-026-03983-1",
+        "key": "kang",
+        "quote": "valley-floor collision (III, 70 s)",
+        "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+        "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+      },
+      {
+        "doi": "10.5281/zenodo.21511788",
+        "key": "zen21511788",
+        "quote": null,
+        "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+        "url": "https://zenodo.org/api/records/21511788/files"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [
+    "The gorge entry (51 s) and second run-up (92 s) are phases of a seismic force history with no place given in words; they are not scored."
+  ],
+  "outline": {
+    "committed": true,
+    "epsg": 2056,
+    "kind": "polygon",
+    "notes": null,
+    "path": "data/benchmark/runout/blatten-2025/outline.geojson",
+    "sha256": "4d44a478062ba9b5dfdf850aa958b6c974f0a1a5e92d8a31d43b4b217cf0ea6f",
+    "source": {
+      "doi": "10.5281/zenodo.21511788",
+      "key": "zen21511788",
+      "quote": null,
+      "sha256": "a2d98dc1406a28aff820c962f84d6a129bbb0e8db51f0f67614927de11a6b641",
+      "url": "https://zenodo.org/api/records/21511788/files"
+    }
+  },
+  "provenance": "real",
+  "site": "BLA"
+}

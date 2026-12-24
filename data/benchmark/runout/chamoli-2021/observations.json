@@ -1,0 +1,222 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 410.0,
+      "id": "arrival_T3",
+      "in_likelihood": false,
+      "low": 279.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "arrival_s",
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41598-022-07491-y",
+          "key": "tiwari",
+          "quote": "04:57 UTC (10:27 a.m. IST)",
+          "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+        },
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "between 4:51:13 and 4:51:21 UTC",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        },
+        {
+          "doi": "10.1038/s41598-022-07491-y",
+          "key": "tiwari",
+          "quote": "(04:51.10 UTC)",
+          "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+        }
+      ],
+      "transect_id": "T3",
+      "uncertainty_basis": "design",
+      "uncertainty_note": "clock time printed to the minute, plus or minus 60 s; counted from release, uniform 04:51:10 to 04:51:21 UTC",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 230.0,
+      "id": "arrival_T2",
+      "in_likelihood": false,
+      "low": 99.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "arrival_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41598-022-07491-y",
+          "key": "tiwari",
+          "quote": "4:54 UTC",
+          "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+        },
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "between 4:51:13 and 4:51:21 UTC",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        },
+        {
+          "doi": "10.1038/s41598-022-07491-y",
+          "key": "tiwari",
+          "quote": "(04:51.10 UTC)",
+          "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+        }
+      ],
+      "transect_id": "T2",
+      "uncertainty_basis": "design",
+      "uncertainty_note": "clock time printed to the minute, plus or minus 60 s; counted from release, uniform 04:51:10 to 04:51:21 UTC",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 1010.0,
+      "id": "arrival_T4",
+      "in_likelihood": false,
+      "low": 879.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "arrival_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41598-022-07491-y",
+          "key": "tiwari",
+          "quote": "05:07 UTC (10:37 a.m. IST)",
+          "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+        },
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "between 4:51:13 and 4:51:21 UTC",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        },
+        {
+          "doi": "10.1038/s41598-022-07491-y",
+          "key": "tiwari",
+          "quote": "(04:51.10 UTC)",
+          "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+        }
+      ],
+      "transect_id": "T4",
+      "uncertainty_basis": "design",
+      "uncertainty_note": "clock time printed to the minute, plus or minus 60 s; counted from release, uniform 04:51:10 to 04:51:21 UTC",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "chamoli-2021",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 3700.0,
+      "low": 3700.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "~3700 m vertical drop to the Tapovan HPP",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "measured",
+      "high": 24.79,
+      "low": 22.85,
+      "notes": "Chainage of the Tapovan dam on the smoothed path. The paper gives H/L = 0.16 there.",
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.4751059",
+          "key": "ravaflow",
+          "quote": null,
+          "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+          "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": "The flow went on past Tapovan, so H/L is an upper bound for the event.",
+    "stopped_naturally": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 27300000.0,
+      "low": 26500000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "95% confidence interval: 26.5-27.3x106 m3",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "measured",
+    "high": 59.3,
+    "low": 33.9,
+    "notes": "Chainage of T3 over its arrival time.",
+    "sources": [
+      {
+        "doi": "10.1038/s41598-022-07491-y",
+        "key": "tiwari",
+        "quote": "04:57 UTC (10:27 a.m. IST)",
+        "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML"
+      },
+      {
+        "doi": "10.5281/zenodo.4751059",
+        "key": "ravaflow",
+        "quote": null,
+        "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+        "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [
+    "Section speeds and run-up heights are descriptive and are left in the protocol text.",
+    "A second paper gives about 27 minutes from the confluence to Tapovan against ten here (bhardwaj2022)."
+  ],
+  "outline": {
+    "committed": false,
+    "epsg": 32644,
+    "kind": "trimlines",
+    "notes": "117 trimlines; no licence is stated, so they are never committed",
+    "path": "data/raw/runout_benchmark/chamoli-2021/ch_trimlines.shp",
+    "sha256": "e4658ef011b50977daa13a97b469d6c804a801af831c89f32b9d82ae0403d936",
+    "source": {
+      "doi": "10.5281/zenodo.4751059",
+      "key": "ravaflow",
+      "quote": null,
+      "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+      "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+    }
+  },
+  "provenance": "real",
+  "site": "CHA"
+}

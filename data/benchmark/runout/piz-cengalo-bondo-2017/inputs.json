@@ -1,0 +1,145 @@
+{
+  "baseline_terrain": null,
+  "blockers": [
+    "source outline not digitised"
+  ],
+  "event_date": "2017-08-23",
+  "event_id": "piz-cengalo-bondo-2017",
+  "flow_path": {
+    "epsg": 32632,
+    "length_km": 19.585,
+    "path": "data/benchmark/runout/piz-cengalo-bondo-2017/path.csv",
+    "sha256": "4fa4b8b14873cd72cc85d8e1e8f08d76347c1bc14b77df1438c42bbda2ee248c",
+    "start_cell": [
+      281,
+      519
+    ],
+    "start_rule": "highest cell within 300 m of the mapped summit that drains north into Val Bondasca",
+    "traced_on": "Copernicus DEM GLO-30"
+  },
+  "name": "Piz Cengalo-Bondo rock avalanche",
+  "notes": [
+    "The gorge of the Bondasca is about one 30 m cell wide.",
+    "swissALTI3D for this valley is dated 2019 and 2023, after the event, and is barred."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": null,
+    "missing": "No open source outline exists as data. Section 7 requires one digitised from open pre- and post-event imagery by someone with no access to model output.",
+    "outline_path": null,
+    "rock_fraction": {
+      "basis": "published",
+      "high": 1.0,
+      "low": 1.0,
+      "notes": "The release is rock; the ice was entrained.",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "detached rock volume of 3.27×106 m3",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "1"
+    },
+    "top_elevation_m": {
+      "basis": "measured",
+      "high": 3210.625,
+      "low": 3210.625,
+      "notes": "Terrain at the start of the path. The head of the scar is not given in the text read.",
+      "sources": [
+        {
+          "doi": null,
+          "key": "copdem",
+          "quote": null,
+          "sha256": "e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b",
+          "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 3270000.0,
+      "low": 3150000.0,
+      "notes": "Rock only. Roughly 0.6 million m3 of glacier ice was taken up on the way.",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "more than the value of 3.15×106 m3 reported by Amann",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        },
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "detached rock volume of 3.27×106 m3",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "BON",
+  "terrain": {
+    "acquired_from": "2011-01-01",
+    "acquired_source": {
+      "doi": null,
+      "key": "copdem",
+      "quote": "acquired by the TanDEM-X mission between 2011 and 2015",
+      "sha256": "e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+    },
+    "acquired_to": "2015-12-31",
+    "bounds": [
+      530760.0,
+      5123010.0,
+      550890.0,
+      5135370.0
+    ],
+    "cell_m": 30.0,
+    "committed": true,
+    "epsg": 32632,
+    "includes_release": true,
+    "licence": "Copernicus DEM licence, attribution required: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "notes": "Warped to UTM at 30 m and rounded to 1/16 m.",
+    "path": "data/benchmark/runout/piz-cengalo-bondo-2017/terrain_glo30.tif",
+    "product": "Copernicus DEM GLO-30",
+    "resampling": "bilinear",
+    "sha256": "3fae3cd4db819a7d5956aa5733ce135e02dab1c45e4a06d0f7b13995f35662a4",
+    "urls": [
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif"
+    ],
+    "vertical_datum": "EGM2008"
+  },
+  "time_limit_s": 1800.0,
+  "transects": [
+    {
+      "chainage_km": {
+        "basis": "design",
+        "high": 6.5,
+        "low": 5.5,
+        "notes": "One kilometre above Bondo, which the paper puts 7.0 km from the source; plus or minus 0.5 km.",
+        "sources": [
+          {
+            "doi": "10.5194/nhess-20-505-2020",
+            "key": "mergili2020",
+            "quote": "the hamlet of Prä, approximately 1 km upstream from Bondo",
+            "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+            "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "pra",
+      "name": "Debris-flow sensor near Prä"
+    }
+  ]
+}

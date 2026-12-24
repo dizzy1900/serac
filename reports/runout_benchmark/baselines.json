@@ -1,0 +1,382 @@
+{
+  "score_units": "ln",
+  "simulated": false,
+  "sites": {
+    "ARU": {
+      "b2_fit": {
+        "intercept": 4.226766,
+        "median_tangent": 0.140525,
+        "observed_tangent": 0.097561,
+        "residual_sd_ln": 0.396108,
+        "slope": -0.343173
+      },
+      "b5_other_site_speeds_m_s": [
+        43.0,
+        46.2,
+        46.6,
+        30.0,
+        49.1
+      ],
+      "best_possible_score_ln": 0.051028,
+      "endpoints": {
+        "deposit_area_on_land": {
+          "B3": {
+            "high90": 3.4155,
+            "low90": 3.4155,
+            "median": 3.4155,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.933919
+          },
+          "observed": [
+            8.0,
+            9.4
+          ],
+          "quantity": "area_km2"
+        }
+      },
+      "event_id": "aru-co-2016-07",
+      "primary_endpoint": "deposit_area_on_land"
+    },
+    "BLA": {
+      "b2_fit": {
+        "intercept": 4.489282,
+        "median_tangent": 0.255691,
+        "observed_tangent": 0.329381,
+        "residual_sd_ln": 0.414185,
+        "slope": -0.364779
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        46.2,
+        46.6,
+        30.0,
+        49.1
+      ],
+      "best_possible_score_ln": 0.023384,
+      "endpoints": {
+        "arrival_valley_floor": {
+          "B4": {
+            "high90": null,
+            "low90": 37.24194,
+            "median": 44.831272,
+            "miss": false,
+            "probability_of_observed_interval": 0.056807,
+            "score_ln": 0.292966
+          },
+          "B5": {
+            "high90": 118.5781,
+            "low90": 43.741482,
+            "median": 72.021944,
+            "miss": false,
+            "probability_of_observed_interval": 0.41791,
+            "score_ln": 0.075627
+          },
+          "observed": [
+            60.0,
+            80.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "footprint": {
+          "B3": {
+            "forecast_km2": 0.91264,
+            "observed_km2": 2.79872,
+            "score_km2": 2.400053,
+            "score_km2_if_nothing_forecast": 2.798823
+          }
+        },
+        "footprint_area": {
+          "B3": {
+            "high90": 0.91264,
+            "low90": 0.91264,
+            "median": 0.91264,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 1.120265
+          },
+          "observed": [
+            2.61,
+            2.99
+          ],
+          "quantity": "area_km2"
+        },
+        "reach_down_valley": {
+          "B1": {
+            "beyond_path_share": 0.0,
+            "high90": 5.49442,
+            "low90": 5.49442,
+            "median": 5.49442,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.146011
+          },
+          "B2": {
+            "beyond_path_share": 0.064224,
+            "high90": 25.02796,
+            "low90": 0.293422,
+            "median": 6.325751,
+            "miss": false,
+            "probability_of_observed_interval": 0.004071,
+            "score_ln": 0.22057
+          },
+          "observed": [
+            4.732,
+            4.764
+          ],
+          "quantity": "reach_km"
+        }
+      },
+      "event_id": "blatten-2025",
+      "primary_endpoint": "reach_down_valley"
+    },
+    "BON": {
+      "b2_fit": {
+        "intercept": 3.063868,
+        "median_tangent": 0.309659,
+        "observed_tangent": 0.5,
+        "residual_sd_ln": 0.396251,
+        "slope": -0.282754
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        43.0,
+        46.6,
+        30.0,
+        49.1
+      ],
+      "best_possible_score_ln": 0.024585,
+      "endpoints": {
+        "arrival_pra": {
+          "B4": {
+            "high90": null,
+            "low90": 57.772782,
+            "median": 85.637108,
+            "miss": false,
+            "probability_of_observed_interval": 0.000814,
+            "score_ln": 0.668082
+          },
+          "B5": {
+            "high90": 244.225548,
+            "low90": 91.622014,
+            "median": 149.576562,
+            "miss": false,
+            "probability_of_observed_interval": 0.089552,
+            "score_ln": 0.384569
+          },
+          "observed": [
+            210.0,
+            300.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "reach_rock_avalanche": {
+          "B1": {
+            "beyond_path_share": 0.0,
+            "high90": 7.748551,
+            "low90": 7.748551,
+            "median": 7.748551,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.853736
+          },
+          "B2": {
+            "beyond_path_share": 0.159204,
+            "high90": 19.58504,
+            "low90": 0.0,
+            "median": 7.847529,
+            "miss": false,
+            "probability_of_observed_interval": 0.014021,
+            "score_ln": 0.491755
+          },
+          "observed": [
+            3.2,
+            3.4
+          ],
+          "quantity": "reach_km"
+        }
+      },
+      "event_id": "piz-cengalo-bondo-2017",
+      "primary_endpoint": "reach_rock_avalanche"
+    },
+    "CHA": {
+      "b2_fit": {
+        "intercept": 4.929079,
+        "median_tangent": 0.185759,
+        "observed_tangent": 0.155332,
+        "residual_sd_ln": 0.422644,
+        "slope": -0.386517
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        43.0,
+        46.2,
+        30.0,
+        49.1
+      ],
+      "best_possible_score_ln": 0.074547,
+      "endpoints": {
+        "arrival_T2": {
+          "B4": {
+            "high90": null,
+            "low90": 70.292701,
+            "median": 84.81829,
+            "miss": false,
+            "probability_of_observed_interval": 0.090909,
+            "score_ln": 0.438496
+          },
+          "B5": {
+            "high90": 394.005554,
+            "low90": 148.217928,
+            "median": 241.578425,
+            "miss": false,
+            "probability_of_observed_interval": 0.414925,
+            "score_ln": 0.302672
+          },
+          "observed": [
+            99.0,
+            230.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "arrival_T3": {
+          "B4": {
+            "high90": null,
+            "low90": 95.619433,
+            "median": 125.897344,
+            "miss": false,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.629431
+          },
+          "B5": {
+            "high90": 619.218987,
+            "low90": 233.249802,
+            "median": 379.695719,
+            "miss": false,
+            "probability_of_observed_interval": 0.496517,
+            "score_ln": 0.097456
+          },
+          "observed": [
+            279.0,
+            410.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "arrival_T4": {
+          "B4": {
+            "high90": null,
+            "low90": 135.183628,
+            "median": null,
+            "miss": false,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.847061
+          },
+          "B5": {
+            "high90": 962.685384,
+            "low90": 367.785751,
+            "median": 595.272782,
+            "miss": false,
+            "probability_of_observed_interval": 0.039801,
+            "score_ln": 0.321932
+          },
+          "observed": [
+            879.0,
+            1010.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "footprint": {
+          "B3": {
+            "coin_flip": 0.25,
+            "pairs": 423,
+            "score_pairs": 0.5
+          }
+        }
+      },
+      "event_id": "chamoli-2021",
+      "primary_endpoint": "arrival_T3"
+    },
+    "FLA": {
+      "b2_fit": {
+        "intercept": 5.227346,
+        "median_tangent": 0.226505,
+        "observed_tangent": 0.133333,
+        "residual_sd_ln": 0.331318,
+        "slope": -0.400688
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        43.0,
+        46.2,
+        46.6,
+        49.1
+      ],
+      "best_possible_score_ln": 0.07271,
+      "endpoints": {
+        "fan_area_2015": {
+          "B3": {
+            "high90": 0.0,
+            "low90": 0.0,
+            "median": 0.0,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 1.623105
+          },
+          "observed": [
+            6.4,
+            9.6
+          ],
+          "quantity": "area_km2"
+        }
+      },
+      "event_id": "flat-creek-2015",
+      "primary_endpoint": "fan_area_2015"
+    },
+    "KOL": {
+      "b2_fit": {
+        "intercept": 7.781626,
+        "median_tangent": 0.064791,
+        "observed_tangent": 0.16,
+        "residual_sd_ln": 0.220889,
+        "slope": -0.565787
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        43.0,
+        46.2,
+        46.6,
+        30.0
+      ],
+      "best_possible_score_ln": 0.025481,
+      "endpoints": {
+        "reach": {
+          "B1": {
+            "beyond_path_share": 0.0,
+            "high90": 10.957144,
+            "low90": 10.957144,
+            "median": 10.957144,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.536935
+          },
+          "B2": {
+            "beyond_path_share": 0.864767,
+            "high90": 36.27666,
+            "low90": 24.642846,
+            "median": 36.27666,
+            "miss": true,
+            "probability_of_observed_interval": 0.005427,
+            "score_ln": 0.577819
+          },
+          "observed": [
+            18.0,
+            19.5
+          ],
+          "quantity": "reach_km"
+        }
+      },
+      "event_id": "kolka-karmadon-2002",
+      "primary_endpoint": "reach"
+    }
+  }
+}

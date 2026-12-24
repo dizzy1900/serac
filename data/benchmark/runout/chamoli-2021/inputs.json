@@ -1,0 +1,220 @@
+{
+  "baseline_terrain": {
+    "acquired_from": "2011-01-01",
+    "acquired_source": {
+      "doi": null,
+      "key": "copdem",
+      "quote": "acquired by the TanDEM-X mission between 2011 and 2015",
+      "sha256": "e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+    },
+    "acquired_to": "2015-12-31",
+    "bounds": [
+      363480.0,
+      3357060.0,
+      384990.0,
+      3386160.0
+    ],
+    "cell_m": 30.0,
+    "committed": true,
+    "epsg": 32644,
+    "includes_release": true,
+    "licence": "Copernicus DEM licence, attribution required: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "notes": "Warped to UTM at 30 m and rounded to 1/16 m.",
+    "path": "data/benchmark/runout/chamoli-2021/terrain_glo30.tif",
+    "product": "Copernicus DEM GLO-30",
+    "resampling": "bilinear",
+    "sha256": "ef0127d2d4b11a7ca1b73d9031b0c7d03747e478d4ec553fde0d1ce447952ba1",
+    "urls": [
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E079_00_DEM/Copernicus_DSM_COG_10_N30_00_E079_00_DEM.tif"
+    ],
+    "vertical_datum": "EGM2008"
+  },
+  "blockers": [],
+  "event_date": "2021-02-07",
+  "event_id": "chamoli-2021",
+  "flow_path": {
+    "epsg": 32644,
+    "length_km": 32.242,
+    "path": "data/benchmark/runout/chamoli-2021/path.csv",
+    "sha256": "276b225f48be7d1a3ab7bd66f5b521fa4374cecf53f6a38bf4df884aaf82ac99",
+    "start_cell": [
+      842,
+      479
+    ],
+    "start_rule": "highest cell of the published release grid",
+    "traced_on": "Copernicus DEM GLO-30, because the registered corridor terrain may not be redistributed"
+  },
+  "name": "Chamoli rock-ice avalanche",
+  "notes": [
+    "Terrain, release grid and trimlines come from a package with no stated licence and are not committed; without them this event cannot be simulated or its footprint scored, but every baseline that does not use the trimlines can be run."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": {
+      "committed": false,
+      "integrated_volume_m3": 26966893.0,
+      "path": "data/raw/runout_benchmark/chamoli-2021/ravaflow_release20.tif",
+      "sha256": "1122d17013acdd2af3e168bce0ba125d03e2989e1b0d57699983538bf3ab33bb",
+      "slope_normal": false,
+      "source": {
+        "doi": "10.5281/zenodo.4751059",
+        "key": "ravaflow",
+        "quote": null,
+        "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+        "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+      }
+    },
+    "missing": null,
+    "outline_path": null,
+    "rock_fraction": {
+      "basis": "published",
+      "high": 0.8,
+      "low": 0.8,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "the collapsed mass comprised ~80% rock and ~20% glacier ice by volume",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        }
+      ],
+      "unit": "1"
+    },
+    "top_elevation_m": {
+      "basis": "measured",
+      "high": 5563.1,
+      "low": 5563.1,
+      "notes": "Ellipsoidal height of the highest release cell at 20 m.",
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.4751059",
+          "key": "ravaflow",
+          "quote": null,
+          "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+          "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 27104085.0,
+      "low": 26695915.0,
+      "notes": "Mean 26.9 million m3 plus and minus one standard deviation, from the stated 95% interval.",
+      "sources": [
+        {
+          "doi": "10.1126/science.abh4455",
+          "key": "shugar",
+          "quote": "95% confidence interval: 26.5-27.3x106 m3",
+          "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "CHA",
+  "terrain": {
+    "acquired_from": "2015-08-28",
+    "acquired_source": {
+      "doi": "10.5281/zenodo.4554647",
+      "key": "zen4554647",
+      "quote": "acquired between August 28, 2015 and October 5, 2015",
+      "sha256": "0b26eab06d3457e72ee0b16ccd3807d1da996434e08f4e753c959d2e80ff7852",
+      "url": "https://zenodo.org/api/records/4554647"
+    },
+    "acquired_to": "2015-10-05",
+    "bounds": [
+      365800.0,
+      3358700.0,
+      383400.0,
+      3376900.0
+    ],
+    "cell_m": 20.0,
+    "committed": false,
+    "epsg": 32644,
+    "includes_release": true,
+    "licence": "No licence stated in the record; listed as restricted by DataCite. Local use only, never committed",
+    "notes": "Block means of 10 x 10 cells of 2 m. 82% of the grid is empty: it is a corridor.",
+    "path": "data/raw/runout_benchmark/chamoli-2021/ravaflow_elev20.tif",
+    "product": "WorldView 2 m stereo composite, corridor grid ch_elev of the r.avaflow package",
+    "resampling": "average",
+    "sha256": "b90b8fbdf4f2d5a85d82f3ddd9eb33232ffd25915a019bd4c3b276119096e93d",
+    "urls": [
+      "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+    ],
+    "vertical_datum": "height above the ellipsoid; never mixed with GLO-30"
+  },
+  "time_limit_s": 1800.0,
+  "transects": [
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 10.54,
+        "low": 8.81,
+        "notes": "Registered as 10 to 12 km on the profile line supplied with the r.avaflow package. That line is a 2 m staircase and runs about 14% long; the same places are given here along the smoothed path.",
+        "sources": [
+          {
+            "doi": "10.5281/zenodo.4751059",
+            "key": "ravaflow",
+            "quote": null,
+            "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+            "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "T2",
+      "name": "Ronti Gad and Rishiganga confluence"
+    },
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 16.55,
+        "low": 13.88,
+        "notes": "Registered as 16 to 19.1 km on the profile line supplied with the r.avaflow package. That line is a 2 m staircase and runs about 14% long; the same places are given here along the smoothed path.",
+        "sources": [
+          {
+            "doi": "10.5281/zenodo.4751059",
+            "key": "ravaflow",
+            "quote": null,
+            "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+            "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "T3",
+      "name": "Rishiganga project and Dhauliganga confluence"
+    },
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 24.79,
+        "low": 22.85,
+        "notes": "Registered as 26.5 to 28.9 km on the profile line supplied with the r.avaflow package. That line is a 2 m staircase and runs about 14% long; the same places are given here along the smoothed path.",
+        "sources": [
+          {
+            "doi": "10.5281/zenodo.4751059",
+            "key": "ravaflow",
+            "quote": null,
+            "sha256": "122b8f04556057a40d0b62195ae26a3c5dd84014df8b713685e6e6047f9748cd",
+            "url": "https://zenodo.org/api/records/4751059/files/r.avaflow%20simulation%20package%20Chamoli.zip/content"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "T4",
+      "name": "Tapovan dam"
+    }
+  ]
+}

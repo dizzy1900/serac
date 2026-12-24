@@ -1,0 +1,130 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 11.0,
+      "id": "reaches_river",
+      "in_likelihood": false,
+      "low": 11.0,
+      "lower_bound_only": true,
+      "notes": null,
+      "quantity": "reach_km",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "at_least",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "detached and traveled 11 km",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "it reached the river, which bounds the reach below",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 36.0,
+      "id": "mean_speed",
+      "in_likelihood": false,
+      "low": 24.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "speed_m_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "30 m/s for both events",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "about 30 m/s with none stated; plus or minus 20%",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "flat-creek-2013",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 1220.0,
+      "low": 1220.0,
+      "notes": "2,270 m less 1,050 m.",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "White River at 1050 m asl",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 11.0,
+      "low": 11.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "detached and traveled 11 km",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": null,
+    "stopped_naturally": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 11200000.0,
+      "low": 6800000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "6.8 ± 0.2 × 106 m3 to 11.2 ± 0.7 × 106 m3",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "published",
+    "high": 30.0,
+    "low": 30.0,
+    "notes": null,
+    "sources": [
+      {
+        "doi": "10.1130/G47211.1",
+        "key": "jacquemart2020",
+        "quote": "30 m/s for both events",
+        "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+        "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "outline": null,
+  "provenance": "real",
+  "site": "FLA"
+}

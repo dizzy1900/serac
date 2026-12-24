@@ -1,0 +1,28 @@
+# Fetch ledger, harness pass, 2026-12-24.
+# Part 1: members of blatten_clean.zip (Zenodo 21511788, CC-BY-4.0, publisher md5 42b10bfec306f791a479aa020fef1a09). PREREGISTRATION.md
+# section 17 says these hashes were already in a ledger; they were not, and are added here.
+# member	bytes	sha256	unpacked (UTC)
+merged_boundary.gpkg	102400	a2d98dc1406a28aff820c962f84d6a129bbb0e8db51f0f67614927de11a6b641	2026-12-24T20:52:08Z
+deposit_all_5m.tiff	2002996	9732a99dbeba55ffe7220e74fc42eac73d83a3635cd876921ef082196b5bb8b4	2026-12-24T20:52:29Z
+fig1_rock_scar.shp	412	53e7b3733884026515a5b05d17792461f6f92dbb84e2ec143713e333673658d6	2026-12-24T20:52:11Z
+fig1_glacier_scar.shp	428	531992a4068cc951c9924bcb91560d784dd21a4028d557fcb1a3c5da0ebcbe21	2026-12-24T20:52:16Z
+DEM_swissalt3d2024_cropped.tif	20660854	5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad	2026-12-24T20:52:47Z
+m.d	3462237	6db5ede1e20a397d19c137ce92d2e2d7d611b1094c226f55f7fd51cc6bab31e1	2026-12-24T20:52:53Z
+z.d	3462237	cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713	2026-12-24T20:52:56Z
+README_Blatten.md	3016	cb1c15a37598250d6ae238159ddb6de7c30e85c775904a4ab5aa402ffdd556b8	2026-12-24T20:52:05Z
+# Part 2: requests. key	HTTP status and content type	bytes	sha256 of the bytes received	retrieved (UTC)	URL
+nasadem-cmr	200 application/vnd.nasa.cmr.umm_results+json	36176	64b1e1cf1dce2e0f17ddf643fd96d47bf430949456b8bd2575d2e52b61cd2845	2026-12-24T22:09:36Z	https://cmr.earthdata.nasa.gov/search/collections.umm_json?short_name=NASADEM_HGT&version=001
+nasadem-pc-stac	200 application/json	3212	00d6599cc5e5e6be9f170e628e8bcc4548748cc27129356fe9cfcc0a5332483a	2026-12-24T22:08:05Z	https://planetarycomputer.microsoft.com/api/stac/v1/collections/nasadem
+nasa-data-use-policy	403 text/html	919	d3a235aafc760cb59a0730cd54174c0c619edc30f6fc1e4f901ab73ee3e0b410	2026-12-24T22:09:43Z	https://earthdata.nasa.gov/earth-observation-data/data-use-policy
+lpdaac-nasadem	503 text/html	190	b429e25e7813a9e2b90dcec11d9cb5287751246128dd6c76a7349774829c5554	2026-12-24T22:09:52Z	https://lpdaac.usgs.gov/products/nasadem_hgtv001/
+lpdaac-policies	503 text/html	190	b429e25e7813a9e2b90dcec11d9cb5287751246128dd6c76a7349774829c5554	2026-12-24T22:09:53Z	https://lpdaac.usgs.gov/data/data-citation-and-policies/
+# Part 3: terrain windows. Read block by block from cloud-optimised files, so there is no hash of a whole remote file; the
+# hash is of the grid each read became.
+# event	grid	sha256 of the grid	read (UTC)	URL
+aru-co-2016-07	data/benchmark/runout/aru-co-2016-07/terrain_glo30.tif	8826326693af9b16f8d7d60e5e005e320926b3d0edbbfd74e755544a78d39dd3	2026-12-24T21:46:53Z	https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E082_00_DEM/Copernicus_DSM_COG_10_N34_00_E082_00_DEM.tif
+aru-co-2016-07	data/benchmark/runout/aru-co-2016-07/terrain_glo30.tif	8826326693af9b16f8d7d60e5e005e320926b3d0edbbfd74e755544a78d39dd3	2026-12-24T21:46:53Z	https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E082_00_DEM/Copernicus_DSM_COG_10_N33_00_E082_00_DEM.tif
+chamoli-2021	data/benchmark/runout/chamoli-2021/terrain_glo30.tif	ef0127d2d4b11a7ca1b73d9031b0c7d03747e478d4ec553fde0d1ce447952ba1	2026-12-24T21:46:49Z	https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E079_00_DEM/Copernicus_DSM_COG_10_N30_00_E079_00_DEM.tif
+flat-creek-2013	data/benchmark/runout/flat-creek-2013/terrain_arcticdem.tif	58b3826523f445352b7915d2c0d149205750f8db090bde3e861646ff7a44d941	2026-12-24T21:47:39Z	https://pgc-opendata-dems.s3.us-west-2.amazonaws.com/arcticdem/strips/s2s041/2m/n61w142/SETSM_s2s041_W1W2_20111021_1020010015481C00_103001000F918300_2m_lsf_seg1_dem.tif
+flat-creek-2015	data/benchmark/runout/flat-creek-2015/terrain_arcticdem.tif	ecbaf9aced5501667ef54bd48ac4638fcbc74875ed3b2622b23d9c296bb6c31f	2026-12-24T21:47:13Z	https://pgc-opendata-dems.s3.us-west-2.amazonaws.com/arcticdem/strips/s2s041/2m/n61w142/SETSM_s2s041_WV01_20141012_102001003598ED00_1020010034404900_2m_lsf_seg1_dem.tif
+kolka-karmadon-2002	data/raw/runout_benchmark/kolka-karmadon-2002/terrain_nasadem.tif	3b72e7b2636c05e0f70878f855d613c740da5612ef8670c6c9dca989aaf9471f	2026-12-24T22:41:39Z	https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n42e044.tif
+piz-cengalo-bondo-2017	data/benchmark/runout/piz-cengalo-bondo-2017/terrain_glo30.tif	3fae3cd4db819a7d5956aa5733ce135e02dab1c45e4a06d0f7b13995f35662a4	2026-12-24T21:46:51Z	https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif

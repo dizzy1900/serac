@@ -1,0 +1,145 @@
+{
+  "baseline_terrain": null,
+  "blockers": [],
+  "event_date": "2025-05-28",
+  "event_id": "blatten-2025",
+  "flow_path": {
+    "epsg": 2056,
+    "length_km": 25.028,
+    "path": "data/benchmark/runout/blatten-2025/path.csv",
+    "sha256": "48893dca1ecf271d126024c2aa73196d9c2322e8f10d1f97b3df6ff70dd806a8",
+    "start_cell": null,
+    "start_rule": "highest cell of the published release grid",
+    "traced_on": "the 8 m base grid z.d as far as its edge at 5.2 km, then Copernicus DEM GLO-30 shifted to meet it"
+  },
+  "name": "Blatten rock-ice avalanche",
+  "notes": [
+    "About 3.5 million m3 of rock fell onto the glacier before the collapse. The published release exceeds the difference between the 2024 surface and the failure surface by 6.7 million m3 in the release area, so that load is in the release grid."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": {
+      "committed": true,
+      "integrated_volume_m3": 9358021.0,
+      "path": "data/benchmark/runout/blatten-2025/release_normal.tif",
+      "sha256": "111b05b421e2bd5610b92102d41488d892749efd183b955eb65bfc72ecceca16",
+      "slope_normal": true,
+      "source": {
+        "doi": "10.5281/zenodo.21511788",
+        "key": "zen21511788",
+        "quote": null,
+        "sha256": "6db5ede1e20a397d19c137ce92d2e2d7d611b1094c226f55f7fd51cc6bab31e1",
+        "url": "https://zenodo.org/api/records/21511788/files"
+      }
+    },
+    "missing": null,
+    "outline_path": null,
+    "rock_fraction": {
+      "basis": "published",
+      "high": 0.677,
+      "low": 0.677,
+      "notes": "One minus 3.0/9.3.",
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "including≈ 3.0 × 106 m3 of ice",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "unit": "1"
+    },
+    "top_elevation_m": {
+      "basis": "measured",
+      "high": 2970.3,
+      "low": 2970.3,
+      "notes": "Failure surface at the highest release cell; the published grid releases the glacier and the rock lying on it, below the rock scar.",
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "design",
+      "high": 10230000.0,
+      "low": 8370000.0,
+      "notes": "9.3 million m3 as published; no uncertainty is stated, so plus or minus 10%.",
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "an estimated volume of 9.3 × 106 m",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "BLA",
+  "terrain": {
+    "acquired_from": "2024-01-01",
+    "acquired_source": {
+      "doi": "10.1038/s43247-026-03983-1",
+      "key": "kang",
+      "quote": "Pre-event (2024) aerial view",
+      "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+      "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+    },
+    "acquired_to": "2024-12-31",
+    "bounds": [
+      2626999.0,
+      1138401.0,
+      2631103.0,
+      1141577.0
+    ],
+    "cell_m": 8.0,
+    "committed": true,
+    "epsg": 2056,
+    "includes_release": false,
+    "licence": "CC-BY-4.0",
+    "notes": "Georeferenced by matching to the 2024 swissALTI3D crop in the same record: rows run south to north, 8 m nodes, 1,390.94 m added, residual 0.70 m (NMAD). Inside the rock and glacier scars the grid lies 20 to 46 m below the 2024 surface, and under the deposit it matches it: it is the failure surface with the release removed, and the scar can only have come from a survey made after the collapse.",
+    "path": "data/benchmark/runout/blatten-2025/terrain.tif",
+    "product": "SHALTOP base grid z.d of Kang et al. 2026",
+    "resampling": "none",
+    "sha256": "1ef6fcc34eaa70eefde04c48b74179e959c8f67f3d46ab11e654f07ce4f1a112",
+    "urls": [
+      "https://zenodo.org/api/records/21511788/files"
+    ],
+    "vertical_datum": "LN02 to within the fitted offset"
+  },
+  "time_limit_s": 600.0,
+  "transects": [
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 3.08,
+        "low": 2.78,
+        "notes": "Sharpest 400 m bend of the traced path, plus or minus 150 m (design).",
+        "sources": [
+          {
+            "doi": "10.5281/zenodo.21511788",
+            "key": "zen21511788",
+            "quote": null,
+            "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+            "url": "https://zenodo.org/api/records/21511788/files"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "valley_floor",
+      "name": "Foot of the slope, where the path turns into the Lonza valley"
+    }
+  ]
+}

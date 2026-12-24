@@ -1,0 +1,112 @@
+{
+  "baseline_terrain": null,
+  "blockers": [
+    "source outline not digitised"
+  ],
+  "event_date": "2002-09-20",
+  "event_id": "kolka-karmadon-2002",
+  "flow_path": {
+    "epsg": 32638,
+    "length_km": 36.277,
+    "path": "data/raw/runout_benchmark/kolka-karmadon-2002/path.csv",
+    "sha256": "690f4e879f29243daf5f633c5ce7f723ed9aa23291e4a490705360fd499f03e7",
+    "start_cell": [
+      1035,
+      182
+    ],
+    "start_rule": "cell at or above 4,300 m nearest the published position of the glacier",
+    "traced_on": "NASADEM"
+  },
+  "name": "Kolka-Karmadon rock-ice avalanche",
+  "notes": [],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": null,
+    "missing": "No open source outline exists as data. Section 7 requires one digitised from open pre- and post-event imagery by someone with no access to model output.",
+    "outline_path": null,
+    "rock_fraction": null,
+    "top_elevation_m": {
+      "basis": "published",
+      "high": 4300.0,
+      "low": 4300.0,
+      "notes": "Head of the initial slide, from which chainage is counted; the modelled release starts lower, on the glacier.",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "NNE wall at around 4300 m a.s.l.",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 137000000.0,
+      "low": 100000000.0,
+      "notes": "The whole mobilised mass, released on the glacier, as fixed in section 5.",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "volume of about 100×106 m3",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        },
+        {
+          "doi": "10.5194/tc-15-1751-2021",
+          "key": "kaab2021",
+          "quote": "released 130×106 m3 of ice and rock",
+          "sha256": "e773658abcba2d32b3f9bf9358855ce5327a0322c77555f5d98c7b812961a55b",
+          "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.html"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": null,
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "KOL",
+  "terrain": {
+    "acquired_from": "2000-02-11",
+    "acquired_source": {
+      "doi": null,
+      "key": "nasadem-cmr",
+      "quote": "\"BeginningDateTime\":\"2000-02-11T00:00:00.000Z\"",
+      "sha256": "64b1e1cf1dce2e0f17ddf643fd96d47bf430949456b8bd2575d2e52b61cd2845",
+      "url": "https://cmr.earthdata.nasa.gov/search/collections.umm_json?short_name=NASADEM_HGT&version=001"
+    },
+    "acquired_to": "2000-02-21",
+    "bounds": [
+      447540.0,
+      4725330.0,
+      469050.0,
+      4760910.0
+    ],
+    "cell_m": 30.0,
+    "committed": false,
+    "epsg": 32638,
+    "includes_release": true,
+    "licence": "NASA data use policy (https://earthdata.nasa.gov/earth-observation-data/data-use-policy) as linked by the CMR record; the page refused the request on 2026-12-24, so its terms were not read and the grid is not committed",
+    "notes": "Warped to UTM at 30 m and rounded to 1/16 m; cut at 43 N, where the tile ends.",
+    "path": "data/raw/runout_benchmark/kolka-karmadon-2002/terrain_nasadem.tif",
+    "product": "NASADEM_HGT v001 (SRTM)",
+    "resampling": "bilinear",
+    "sha256": "3b72e7b2636c05e0f70878f855d613c740da5612ef8670c6c9dca989aaf9471f",
+    "urls": [
+      "https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n42e044.tif"
+    ],
+    "vertical_datum": "EGM96"
+  },
+  "time_limit_s": 1200.0,
+  "transects": []
+}

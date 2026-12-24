@@ -1,0 +1,41 @@
+# Event packs for the runout benchmark
+
+One folder per event of the pre-registered hindcast
+(`reports/runout_benchmark/PREREGISTRATION.md`). They are read by `serac.benchmark`.
+
+| File | What it holds | Who may read it |
+|---|---|---|
+| `inputs.json` | Pre-event terrain, release, path, the places scored | the forecast runner |
+| `observations.json` | What happened, with the words and the hash each figure rests on | only the scoring step |
+| `path.csv` | Steepest-descent path from the top of the release, on pre-event terrain | both |
+| `terrain*.tif` | The terrain window, where its licence allows it to be here | both |
+
+Every number is marked `published`, `measured` (by this project, from a downloaded open file) or
+`design` (a choice of the protocol, evidence of nothing). An unknown is `null`.
+
+## What is missing, and why
+
+| Event | Missing | Reason |
+|---|---|---|
+| `chamoli-2021` | Corridor terrain, release grid, trimlines | The r.avaflow package states no licence. Fetch Zenodo record 4751059 and regrid; the hashes are in `inputs.json` |
+| `kolka-karmadon-2002` | NASADEM terrain, and the path traced on it | NASA's terms could not be read (the page refused the request), so neither is committed. `serac benchmark fetch-terrain kolka-karmadon-2002` rebuilds both and checks their hashes |
+| `piz-cengalo-bondo-2017`, `kolka-karmadon-2002`, `aru-co-2016-*`, `flat-creek-*` | Source outline | None is open as data. It has to be digitised by someone who has not seen model output |
+| `flat-creek-2013` | The registered IFSAR terrain | Not fetched |
+
+An event with a blocker is refused by the runner and counts as a miss. `serac benchmark status`
+lists them.
+
+## Conventions
+
+- Chainage is horizontal distance along `path.csv`, averaged over 200 m. It is shorter than the
+  chainage quoted in the protocol for Chamoli, which came from a staircase line
+  (`reports/runout_benchmark/AMENDMENTS.md`, C2).
+- Terrain windows are on a UTM or national grid, north up, rounded to 1/16 m except at Blatten.
+- `aru-co-2016-09` is the shakedown event. It has no observations file, because it is never scored.
+
+## Attribution
+
+Copernicus GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
+and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights
+reserved. Blatten grids and outline: Kang et al. 2026, Zenodo 21511788, CC-BY-4.0, regridded.
+Flat Creek: ArcticDEM strips, Polar Geospatial Center, CC-BY-4.0, averaged to 20 m.

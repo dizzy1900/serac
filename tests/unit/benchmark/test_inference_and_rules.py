@@ -1,0 +1,260 @@
+"""The weighting against brute force, the twin test, and the rules at their edges."""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from scipy import stats
+
+from serac.benchmark import rules
+from serac.benchmark.inference import (
+    Box,
+    Evidence,
+    Members,
+    PopulationGrid,
+    Tier,
+    design_members,
+    effective_sample_size,
+    flat_weights,
+    forecast_weights,
+    ln_likelihood,
+    ln_site_surface,
+    ln_volume_prior,
+    population_posterior,
+    stage2_members,
+    top_up,
+)
+from serac.benchmark.packs import Basis, Interval, Observation, Release
+from serac.benchmark.protocol import load_protocol
+from serac.benchmark.scoring import Forecast
+from serac.benchmark.twin import twin_test
+
+SOURCE = {"key": "s", "url": "https://example.org", "sha256": "0" * 64, "quote": "synthetic"}
+
+
+@pytest.fixture(scope="module")
+def protocol(repo_root: Path) -> dict[str, Any]:
+    return load_protocol(repo_root)
+
+
+@pytest.fixture(scope="module")
+def box(protocol: dict[str, Any]) -> Box:
+    return Box.from_protocol(protocol)
+
+
+@pytest.fixture(scope="module")
+def release() -> Release:
+    return Release(
+        volume_m3=Interval(low=0.5e6, high=1.5e6, unit="m3", basis=Basis.design),
+        rock_fraction=None,
+        top_elevation_m=Interval(low=0, high=0, unit="m", basis=Basis.design),
+        missing="synthetic",
+    )
+
+
+def observation(low: float, high: float, shape: str = "interval") -> Observation:
+    document = {
+        "id": "reach",
+        "quantity": "reach_km",
+        "role": "primary",
+        "shape": shape,
+        "low": low,
+        "high": high,
+        "value_basis": "published",
+        "uncertainty_basis": "design",
+        "uncertainty_note": "synthetic",
+        "sources": [SOURCE],
+    }
+    return Observation.model_validate(document)
+
+
+def test_the_design_is_one_sequence_and_a_shorter_run_is_its_beginning(box: Box) -> None:
+    full, short = design_members(box, 192, 20261224), design_members(box, 64, 20261224)
+    for name in ("ln_mu", "ln_xi", "entrainment", "ln_volume_factor"):
+        assert (getattr(full, name)[:64] == getattr(short, name)).all()
+    assert (full.entrainment == 0).mean() == pytest.approx(0.25, abs=0.02)
+    assert np.exp(full.ln_mu).min() >= 0.001 and np.exp(full.ln_mu).max() <= 0.7
+    positive = full.entrainment[full.entrainment > 0]
+    assert positive.min() >= 1e-4 and positive.max() <= 3e-2
+
+
+def test_likelihood_of_an_interval_is_the_blurred_mass_inside_it() -> None:
+    got = ln_likelihood(observation(8, 12), np.array([[10.0], [math.inf], [0.0]]), 0.1)
+    mass = stats.norm.cdf(math.log(1.2) / 0.1) - stats.norm.cdf(math.log(0.8) / 0.1)
+    assert got[0] == pytest.approx(math.log(mass / math.log(1.5)))
+    assert got[1] == got[2] == -math.inf
+    bound = ln_likelihood(observation(10, 10, "at_least"), np.array([[10.0], [math.inf]]), 0.1)
+    assert bound == pytest.approx([math.log(0.5), 0.0])
+
+
+@pytest.mark.parametrize("tier", list(Tier))
+def test_volume_priors_are_densities(release: Release, tier: Tier) -> None:
+    x = np.linspace(-math.log(4), math.log(4), 200_001)
+    density = np.exp(ln_volume_prior(release, tier, x))
+    assert float(np.sum(density) * (x[1] - x[0])) == pytest.approx(1.0, abs=1e-3)
+
+
+def test_the_matrix_product_equals_the_sum_it_replaces(
+    protocol: dict[str, Any], box: Box, release: Release
+) -> None:
+    members = design_members(box, 16, 1)
+    ln_like = -0.5 * ((members.ln_mu + 2.0) / 0.5) ** 2
+    small = {
+        **protocol,
+        "inference": {
+            **protocol["inference"],
+            "grid_points": {
+                "location_ln_mu": 3,
+                "scale_ln_mu": 2,
+                "location_ln_xi": 2,
+                "scale_ln_xi": 2,
+            },
+        },
+    }
+    grid = PopulationGrid.from_protocol(small, box)
+    surface = np.exp(ln_site_surface(grid, Evidence(members, ln_like, release)))
+
+    def t_density(x: float, m: float, s: float, bounds: tuple[float, float]) -> float:
+        inside = stats.t.cdf((bounds[1] - m) / s, 4) - stats.t.cdf((bounds[0] - m) / s, 4)
+        return float(stats.t.pdf((x - m) / s, 4) / s / inside)
+
+    volume = np.exp(ln_volume_prior(release, Tier.A, members.ln_volume_factor))
+    brute = np.zeros((6, 4))
+    for g in range(6):
+        for h in range(4):
+            for i in range(16):
+                brute[g, h] += (
+                    math.exp(ln_like[i])
+                    * volume[i]
+                    * t_density(
+                        members.ln_mu[i],
+                        grid.location_mu[g // 2],
+                        grid.scale_mu[g % 2],
+                        box.ln_mu,
+                    )
+                    * t_density(
+                        members.ln_xi[i],
+                        grid.location_xi[h // 2],
+                        grid.scale_xi[h % 2],
+                        box.ln_xi,
+                    )
+                )
+    assert surface / surface.max() == pytest.approx(brute / brute.max())
+
+
+def test_five_agreeing_sites_move_the_forecast_and_flat_weights_do_not(
+    protocol: dict[str, Any], box: Box, release: Release
+) -> None:
+    grid = PopulationGrid.from_protocol(protocol, box)
+    stage1 = design_members(box, 128, 20261224)
+    truth = math.log(0.1)
+
+    def like(members: Members) -> np.ndarray:
+        return np.asarray(-0.5 * ((members.ln_mu - truth) / 0.1) ** 2)
+
+    members = stage2_members(box, stage1, like(stage1), 64, 20261224)
+    assert members.size == 192
+    assert abs(np.median(members.ln_mu[128:]) - truth) < 0.5
+    surface = ln_site_surface(grid, Evidence(members, like(members), release))
+    posterior = population_posterior(grid, [surface] * 5)
+    learned = forecast_weights(grid, posterior, stage1, release)
+    flat = flat_weights(box, stage1, release)
+    assert abs(float(learned @ stage1.ln_mu) - truth) < 0.4
+    assert abs(float(flat @ stage1.ln_mu) - np.mean(box.ln_mu)) < 0.6
+    before = effective_sample_size(learned)
+    once = top_up(box, grid, posterior, stage1, release, batches=1, batch_size=64, seed=20261224)
+    twice = top_up(box, grid, posterior, stage1, release, batches=2, batch_size=64, seed=20261224)
+    assert (twice.ln_mu[: once.size] == once.ln_mu).all(), "a second batch repeats the first"
+    after = effective_sample_size(forecast_weights(grid, posterior, twice, release))
+    assert after > 100 > before
+
+
+def test_the_harness_recovers_a_known_answer(protocol: dict[str, Any]) -> None:
+    """A short run of G13's harness half; the 200-benchmark run is `twin_harness.json`."""
+    grid = {"location_ln_mu": 20, "scale_ln_mu": 12, "location_ln_xi": 12, "scale_ln_xi": 8}
+    coarse = {**protocol, "inference": {**protocol["inference"], "grid_points": grid}}
+    result = twin_test(coarse, benchmarks=30, seed=5)
+    assert 0.80 <= result.coverage <= 0.98  # 180 forecasts: 0.90 give or take three errors
+    assert result.mean_skill_over_flat > 0
+
+
+# -- rules -----------------------------------------------------------------------------------------
+
+SITES = ("CHA", "BLA", "BON", "KOL", "ARU", "FLA")
+
+
+def by_site(*values: Any) -> dict[str, Any]:
+    return dict(zip(SITES, values, strict=True))
+
+
+def test_r1_names_what_is_wrong(protocol: dict[str, Any]) -> None:
+    good = rules.Validity(60, 0.0, 0.0, True, 0.05)
+    assert rules.r1_validity("BLA", good, protocol).verdict == "passed"
+    carried = rules.Validity(60, 0.0, 0.0, True, 0.15)
+    assert rules.r1_validity("BLA", carried, protocol).verdict == "inconclusive"
+    coarse = rules.r1_validity("BLA", rules.Validity(60, 0.0, 0.0, True, -0.21), protocol)
+    assert coarse.verdict == "failed" and "unresolved" in coarse.says
+    still = rules.Validity(60, 0.0, 0.2, True, 0.0)
+    assert rules.r1_validity("BLA", still, protocol).verdict == "failed"
+    arrival = rules.Validity(60, 0.0, 0.2, False, 0.0)
+    assert rules.r1_validity("CHA", arrival, protocol).verdict == "passed"
+
+
+def test_r2_counts_a_site_that_was_not_run_as_a_miss(protocol: dict[str, Any]) -> None:
+    def verdict(*misses: bool | None) -> str:
+        return rules.r2_calibration(by_site(*misses), protocol).verdict
+
+    assert verdict(True, False, False, False, False, False) == "passed"
+    assert verdict(True, None, False, False, False, False) == "inconclusive"
+    assert verdict(True, None, None, False, False, False) == "failed"
+    with pytest.raises(ValueError, match="every site"):
+        rules.r2_calibration({"CHA": False}, protocol)
+
+
+def test_r3_needs_every_site_and_every_baseline(protocol: dict[str, Any]) -> None:
+    base = {site: {"B1": 0.5, "B2": 0.4} for site in SITES}
+
+    def outcome(*scores: float | None) -> rules.Outcome:
+        return rules.r3_skill(by_site(*scores), base, protocol)
+
+    assert outcome(*[0.2] * 6).verdict == "passed"
+    assert outcome(*[0.39] * 6).verdict == "inconclusive"  # six wins, mean skill under 0.10
+    assert outcome(*[0.2] * 5, 0.45).says == "suggestive"  # beats B1 but not B2
+    assert outcome(*[0.2] * 5, None).detail["wins"] == sorted(SITES[:5])
+    assert outcome(*[0.2] * 2, *[None] * 4).verdict == "failed"
+
+
+def test_r4_to_r7(protocol: dict[str, Any]) -> None:
+    flat = by_site(*[0.4] * 6)
+    assert rules.r4_learning(by_site(*[0.3] * 4, 0.41, 0.41), flat, protocol).verdict == "passed"
+    assert rules.r4_learning(by_site(*[0.3] * 3, *[None] * 3), flat, protocol).verdict == "failed"
+
+    def check(median: float, sigma: float) -> rules.ArrivalCheck:
+        forecast = Forecast.of(np.array([median]), None, sigma)
+        return rules.ArrivalCheck("CHA:T3", forecast, 280.0, 410.0)
+
+    assert rules.r5_no_late_surprises([check(400, 0.2)], protocol).verdict == "passed"
+    assert rules.r5_no_late_surprises([check(700, 0.2)], protocol).verdict == "failed"
+    assert rules.r6_arrival_accuracy([check(500, 0.2)], protocol).verdict == "passed"
+    assert rules.r6_arrival_accuracy([check(600, 0.2)], protocol).verdict == "failed"
+    assert "too wide" in rules.r6_arrival_accuracy([check(345, 0.5)], protocol).says
+    missing = rules.ArrivalCheck("CHA:T3", None, 280.0, 410.0)
+    assert rules.r5_no_late_surprises([missing], protocol).verdict == "failed"
+    assert rules.r6_arrival_accuracy([missing], protocol).verdict == "failed"
+
+    assert rules.r7_footprint(1.0, 2.0, 0.2, 0.5, protocol).verdict == "passed"
+    assert rules.r7_footprint(1.0, 2.0, 0.26, 0.5, protocol).verdict == "failed"
+    assert rules.r7_footprint(2.1, 2.0, 0.2, 0.5, protocol).verdict == "failed"
+    assert rules.r7_footprint(None, 2.0, 0.2, 0.5, protocol).verdict == "failed"
+
+
+def test_r8(protocol: dict[str, Any]) -> None:
+    forecast = Forecast.of(np.array([345.0]), None, 0.2)
+    checks = [rules.ArrivalCheck("LAN:a", forecast, 280.0, 410.0)] * 4
+    assert rules.r8_target(0.06, checks, [True, False, False, False], protocol).verdict == "passed"
+    assert rules.r8_target(0.04, checks, [False] * 4, protocol).verdict == "failed"
+    assert rules.r8_target(0.06, checks, [True, True, False, False], protocol).verdict == "failed"

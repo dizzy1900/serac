@@ -35,6 +35,7 @@ def copy_tree(repo_root: Path, tmp_path: Path) -> Path:
     # artefact under data/, so the copied tree needs it or `committed_files_present` fails on
     # a path the real repository has.
     shutil.copytree(repo_root / "data" / "references", fake / "data" / "references")
+    shutil.copytree(repo_root / "data" / "benchmark", fake / "data" / "benchmark")
     return fake
 
 

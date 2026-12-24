@@ -1,0 +1,163 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 3.4,
+      "id": "reach_rock_avalanche",
+      "in_likelihood": false,
+      "low": 3.2,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "reach_km",
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-abs",
+          "quote": "The resulting rock avalanche traveled for 3.2 km",
+          "sha256": "c930ad4de0cec119002684a1f895d0f09f4701e80c80fecb107dc0f484cca415",
+          "url": "https://api.openalex.org/works/doi:10.1016/j.geomorph.2019.106933"
+        },
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "derived from the travel distance of 3.4 km and the vertical drop of 1.7 km",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "the spread between two papers",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 90.0,
+      "id": "time_to_rest",
+      "in_likelihood": true,
+      "low": 60.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "duration_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "whereas the seismic signals ceased 90 s after release",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "at rest by one report, end of the seismic signal by the same",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 300.0,
+      "id": "arrival_pra",
+      "in_likelihood": false,
+      "low": 210.0,
+      "lower_bound_only": false,
+      "notes": "Protocol table: 210 to 300 s. This is the first debris-flow surge, a second process.",
+      "quantity": "arrival_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "WSL (2017) gives a travel time of 3.5 min to Prä",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "transect_id": "pra",
+      "uncertainty_basis": "published",
+      "uncertainty_note": "sources differ on what the time is counted from",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "piz-cengalo-bondo-2017",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 1700.0,
+      "low": 1700.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "derived from the travel distance of 3.4 km and the vertical drop of 1.7 km",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 3.4,
+      "low": 3.4,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "derived from the travel distance of 3.4 km and the vertical drop of 1.7 km",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": null,
+    "stopped_naturally": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 3270000.0,
+      "low": 3150000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "detached rock volume of 3.27×106 m3",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "measured",
+    "high": 56.7,
+    "low": 35.6,
+    "notes": "Reach over the time to rest.",
+    "sources": [
+      {
+        "doi": "10.5194/nhess-20-505-2020",
+        "key": "mergili2020",
+        "quote": "whereas the seismic signals ceased 90 s after release",
+        "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+        "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "outline": null,
+  "provenance": "real",
+  "site": "BON"
+}

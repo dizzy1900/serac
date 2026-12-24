@@ -1,0 +1,172 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 19.5,
+      "id": "reach",
+      "in_likelihood": false,
+      "low": 18.0,
+      "lower_bound_only": false,
+      "notes": "Huggel et al. 2005 also write \"for 20 km\"; that figure is outside the registered interval and is not used.",
+      "quantity": "reach_km",
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.3189/172756504781829710",
+          "key": "haeberli2004",
+          "quote": "After sliding along a trajectory of about 18 km",
+          "sha256": "14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf"
+        },
+        {
+          "doi": "10.5194/tc-15-1751-2021",
+          "key": "kaab2021",
+          "quote": null,
+          "sha256": "e773658abcba2d32b3f9bf9358855ce5327a0322c77555f5d98c7b812961a55b",
+          "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.html"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": "Total 19500 385.62",
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "the spread between three papers",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 415.0,
+      "id": "duration",
+      "in_likelihood": true,
+      "low": 355.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "duration_s",
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": "Total 19500 385.62",
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "plus or minus 30 s, the spread between computed and seismogram times in the same paper",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "kolka-karmadon-2002",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 3000.0,
+      "low": 3000.0,
+      "notes": "4,300 m less 1,300 m, both stated as approximate.",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "NNE wall at around 4300 m a.s.l.",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        },
+        {
+          "doi": "10.3189/172756504781829710",
+          "key": "haeberli2004",
+          "quote": "1300 m a.s.l.) near the village of Karmadon",
+          "sha256": "14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 19.5,
+      "low": 18.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.3189/172756504781829710",
+          "key": "haeberli2004",
+          "quote": "After sliding along a trajectory of about 18 km",
+          "sha256": "14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": "Total 19500 385.62",
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": "Measured from the headwall. From the glacier, Kaab et al. 2021 give 2 km over 19 km. The ice was stopped by the gorge, and a mudflow went on.",
+    "stopped_naturally": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 137000000.0,
+      "low": 100000000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "volume of about 100×106 m3",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        },
+        {
+          "doi": "10.5194/tc-15-1751-2021",
+          "key": "kaab2021",
+          "quote": "released 130×106 m3 of ice and rock",
+          "sha256": "e773658abcba2d32b3f9bf9358855ce5327a0322c77555f5d98c7b812961a55b",
+          "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.html"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": null,
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "measured",
+    "high": 54.9,
+    "low": 43.4,
+    "notes": "Reach over the duration of the strong phase.",
+    "sources": [
+      {
+        "doi": "10.2205/2006ES000207",
+        "key": "drobyshev2006",
+        "quote": "Total 19500 385.62",
+        "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+        "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "outline": null,
+  "provenance": "real",
+  "site": "KOL"
+}
