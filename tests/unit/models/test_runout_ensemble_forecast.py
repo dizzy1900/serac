@@ -27,8 +27,8 @@ from tests.unit.models.runout_synthetic import (
 from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, TransectArrival
 from serac.domain.manifest import Provenance
+from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
 from serac.models.runout.ensemble_forecast import (
-    DAMMING_NO_GEOMETRY,
     MODEL_ERROR_PREFIX,
     MODEL_SOURCE_REF,
     NO_MODEL_ERROR_PREFIX,
@@ -36,10 +36,9 @@ from serac.models.runout.ensemble_forecast import (
     EnsembleForecast,
     EnsembleForecaster,
     OutsideDesignError,
-    SupersededLibraryError,
 )
 from serac.models.runout.library import Library, MemberTable, Status
-from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.params import SOLVER_VERSION, SolverVersionMismatchError
 
 ORIGIN = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)
 WHOLE = (1.0e7, 1.6e8)
@@ -304,7 +303,7 @@ def test_an_observation_no_member_reproduces_is_a_reported_failure(lib: Library)
 
 def test_an_ensemble_of_another_solver_is_refused(lib: Library) -> None:
     old = Library(lib.manifest.model_copy(update={"solver_version": "0.2.0"}), lib.members)
-    with pytest.raises(SupersededLibraryError, match=r"v0\.2\.0"):
+    with pytest.raises(SolverVersionMismatchError, match=r"v0\.2\.0"):
         EnsembleForecaster(old)
     forecast = _forecast(_derived(old), allow_superseded=True, volume_m3=WHOLE).cascade
     assert forecast.confidence_tier == ConfidenceTier.unqualified
@@ -314,7 +313,7 @@ def test_an_ensemble_of_another_solver_is_refused(lib: Library) -> None:
 
 def test_changed_solver_source_under_the_same_version_is_refused(lib: Library) -> None:
     changed = lib.manifest.model_copy(update={"solver_source_sha256": "0" * 64})
-    with pytest.raises(SupersededLibraryError, match="source of that solver has changed"):
+    with pytest.raises(SolverVersionMismatchError, match="source of that solver has changed"):
         EnsembleForecaster(Library(changed, lib.members))
 
 

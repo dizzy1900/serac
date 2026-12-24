@@ -41,7 +41,7 @@ from serac.domain.forecast import (
     TransectArrival,
 )
 from serac.domain.manifest import Provenance
-from serac.models.runout.assumptions import PHYSICS_ASSUMPTIONS
+from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPTIONS
 from serac.models.runout.cascade import DAMMING_V0_LABEL, MIN_CHANNEL_DEPTH_M
 from serac.models.runout.design_v2 import (
     PRIORS,
@@ -68,6 +68,7 @@ from serac.models.runout.orderstats import (
 from serac.models.runout.params import (
     RESOLUTION_LIMITATION,
     SOLVER_VERSION,
+    SolverVersionMismatchError,
     not_ravaflow,
     superseded_notice,
 )
@@ -105,14 +106,6 @@ REACH_NOT_IN_CONTRACT = (
     "The forecast contract has no field for a reach probability, so it is stated here. A transect "
     "listed under transect_arrivals is one that at least one member reached, however unlikely."
 )
-DAMMING_NO_GEOMETRY = (
-    "Damming not assessed (null, which does not mean no dam is expected): the caller supplied no "
-    "valley geometry, and without bank heights a deposit depth says nothing about blocking."
-)
-
-
-class SupersededLibraryError(ValueError):
-    """The stored ensemble comes from another solver than the one in this tree."""
 
 
 class OutsideDesignError(ValueError):
@@ -252,7 +245,7 @@ class EnsembleForecaster:
                 "solver has changed since the ensemble was run."
             )
         if notice is not None and not allow_superseded:
-            raise SupersededLibraryError(
+            raise SolverVersionMismatchError(
                 f"refusing to forecast from an ensemble of another solver. {notice}"
             )
         self.library = library

@@ -23,9 +23,13 @@ from typing import Any
 import numpy as np
 
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
-from serac.models.runout.driver import SolverVersionMismatchError
 from serac.models.runout.ensemble import DESIGN_FILENAME, read_frozen_design
-from serac.models.runout.params import SOLVER_VERSION, SolverSettings, VoellmyParameters
+from serac.models.runout.params import (
+    SOLVER_VERSION,
+    SolverSettings,
+    SolverVersionMismatchError,
+    VoellmyParameters,
+)
 from serac.models.runout.release import emplace_release
 from serac.models.runout.runner import CorridorProfile, reduce_to_corridor
 from serac.models.runout.solver import VoellmySolver

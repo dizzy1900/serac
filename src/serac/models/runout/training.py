@@ -45,7 +45,11 @@ from serac.models.runout.conformal import (
 )
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
 from serac.models.runout.driver import ensemble_solver_version, iter_index
-from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+from serac.models.runout.params import (
+    SOLVER_NAME,
+    SOLVER_VERSION,
+    SolverVersionMismatchError,
+)
 from serac.models.runout.surrogate import (
     CORRIDOR_BINS,
     DEPTH_THRESHOLD_M,
@@ -165,8 +169,8 @@ class TrainedSurrogate:
                 "surrogate_version": SURROGATE_VERSION,
                 "solver": SOLVER_NAME,
                 "solver_version": self.solver_version,
-                "fno": self.fno.state_dict(),
-                "regressor": self.regressor.state_dict(),
+                "fno": _clone_state(self.fno.state_dict()),
+                "regressor": _clone_state(self.regressor.state_dict()),
                 "standardiser": {"mean": self.standardiser.mean, "std": self.standardiser.std},
                 "static": self.static,
                 "depth_scale": self.depth_scale,
@@ -369,6 +373,16 @@ def calibrate(
     return out
 
 
+def _miss_rates(low: Any, high: Any, truth: Any, where: Any) -> dict[str, float] | None:
+    """How often the truth falls below the lower bound, and above the upper one."""
+    if not where.any():
+        return None
+    return {
+        "below_low": round(float((truth < low)[where].mean()), 4),
+        "above_high": round(float((truth > high)[where].mean()), 4),
+    }
+
+
 def evaluate(model: TrainedSurrogate, data: Dataset, *, device: str = "cpu") -> dict[str, Any]:
     """Score the held-out split against every gate and return the metrics document."""
     _, idx = split_by_run(data.run_ids, seed=20260903)
@@ -538,6 +552,12 @@ def evaluate(model: TrainedSurrogate, data: Dataset, *, device: str = "cpu") -> 
             "max_depth_5_95": round(depth_cover, 4) if np.isfinite(depth_cover) else None,
             "max_depth_5_95_all_bins": round(depth_cover_all, 4),
             "wet_bins_scored": int(wet_truth.sum()),
+            # Each side on its own. A lower bound of 0 m is never missed, so a two-sided figure
+            # can pass while saying nothing about the lower bound.
+            "max_depth_miss_rates": _miss_rates(depth_lo, depth_hi, test.max_depth, wet_truth),
+            "arrival_miss_rates": _miss_rates(
+                arrival_lo, arrival_hi, test.arrival, test.reached > 0.5
+            ),
             "arrival_5_95": round(arrival_cover, 4) if np.isfinite(arrival_cover) else None,
             # The same two figures before any conformal correction, so the size of the
             # correction is visible and a gate cannot be passed by calibration alone without
@@ -601,14 +621,21 @@ def train_and_evaluate(
     """End-to-end: dataset from the ensemble index, train, evaluate, write metrics."""
     reports = reports_dir or (repo / "reports" / "runout")
     index_path = reports / "ensemble_index.jsonl"
+    solver_version = ensemble_solver_version(
+        row for row in iter_index(index_path) if row.get("valid")
+    )
+    if solver_version != SOLVER_VERSION:
+        # Training would also overwrite the committed checkpoint and metrics, which are evidence.
+        raise SolverVersionMismatchError(
+            f"{index_path} holds members of solver v{solver_version} and this tree holds "
+            f"v{SOLVER_VERSION}; nothing is trained on superseded members"
+        )
     aoi_dir = repo / "data" / "aoi" / aoi_id
     frame = load_frame(aoi_dir, 32645)
     transects = transect_chainages(aoi_dir, frame)
     data = build_dataset(repo, index_path, transects)
     model = train(data, epochs=epochs, device=device, progress=progress)
-    model.solver_version = ensemble_solver_version(
-        row for row in iter_index(index_path) if row.get("valid")
-    )
+    model.solver_version = solver_version
     model.save(reports / CHECKPOINT_FILENAME)
     metrics = evaluate(model, data, device=device)
     return metrics, write_metrics(metrics, reports)

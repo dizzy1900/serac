@@ -1,4 +1,10 @@
-"""`RunoutSurrogate.predict()` -> a valid `CascadeForecast`.
+"""The retired v0 surrogate: `RunoutSurrogate.predict()` -> a valid `CascadeForecast`.
+
+**Forecasts come from `serac.models.runout.ensemble_forecast`** (ADR-0019). This class stays so
+that the committed checkpoint can be opened as evidence of what v0 did. It takes the friction as an
+input, so its interval is the network's own error at a friction nobody will know. Its lowest
+quantile head is a ReLU that died in training: every 5th-percentile depth in the committed
+checkpoint is 0 m.
 
 Every numeric on a `CascadeForecast` is a `Range`, which is exactly why the surrogate has
 quantile heads: `low` and `high` are the 5th and 95th percentile the model actually predicted,
@@ -28,27 +34,25 @@ from serac.domain.common import Range
 from serac.domain.forecast import (
     CascadeForecast,
     ConfidenceTier,
-    DammingEstimate,
     ForecastModel,
     ModelProvenance,
     TransectArrival,
 )
 from serac.models.runout.assumptions import forecast_assumptions
-from serac.models.runout.cascade import (
-    DAMMING_V0_LABEL,
-    Constriction,
-    breach_hydrograph,
-    damming_index,
-    index_to_probability,
-)
 from serac.models.runout.conformal import (
     ConformalCalibration,
     ConformalMode,
     apply_correction,
 )
-from serac.models.runout.params import RESOLUTION_LIMITATION, SOLVER_NAME
+from serac.models.runout.params import (
+    SOLVER_NAME,
+    SolverVersionMismatchError,
+    superseded_notice,
+)
 from serac.models.runout.surrogate import (
     DEPTH_THRESHOLD_M,
+    PARAMETER_NAMES,
+    QUANTILES,
     SURROGATE_VERSION,
     CorridorFNO,
     Standardiser,
@@ -60,6 +64,12 @@ F32 = NDArray[np.float32]
 
 MODEL_SOURCE_REF = "serac-swe-voellmy-surrogate-v0"
 """The `Range.source_refs` entry naming the model run rather than a document."""
+
+DEFAULT_RESOLUTION_M = 60.0
+"""The grid of 154 of the 161 training members and of every member the metrics were scored on."""
+
+MAX_STANDARD_DEVIATIONS = 3.0
+"""No input drawn uniformly over its range is more than 1.8 from the mean of that range."""
 
 
 def _range(low: float, best: float, high: float, unit: str, *, notes: str | None = None) -> Range:
@@ -126,26 +136,26 @@ class RunoutSurrogate:
         return tuple(sorted(self.calibration))
 
     def _calibrated(self, quantiles: NDArray[np.float32], target: str) -> NDArray[np.float32]:
-        """Widen (or narrow) the 5th and 95th columns; the median is left exactly as predicted.
+        """Widen (or narrow) the 5th and 95th percentile of `(quantile, bin)`; keep the median.
 
         A quantile head's median is a point estimate and conformal calibration says nothing about
         it. Only the interval is corrected, which is what the coverage gate is about.
         """
         calibration = self.calibration.get(target)
-        if calibration is None or quantiles.shape[-1] < 3:
+        if calibration is None:
             return quantiles
+        if quantiles.ndim != 2 or quantiles.shape[0] != len(QUANTILES):
+            raise ValueError(f"expected (quantile, bin), got {quantiles.shape}")
         out = np.array(quantiles, dtype=np.float64, copy=True)  # correct in float64
-        low, high = apply_correction(
-            out[..., 0],
-            out[..., 2],
+        out[0], out[2] = apply_correction(
+            out[0],
+            out[2],
             calibration.correction,
             mode=calibration.mode,
             non_negative=calibration.non_negative,
         )
-        out[..., 0] = low
-        out[..., 2] = high
         # The median must stay inside its own interval after a narrowing correction.
-        out[..., 1] = np.clip(out[..., 1], out[..., 0], out[..., 2])
+        out[1] = np.clip(out[1], out[0], out[2])
         # Back to the dtype the prediction contract declares; the correction is a scalar and a
         # round-trip through float64 changes nothing a float32 field could hold.
         return np.asarray(out, dtype=quantiles.dtype)
@@ -236,10 +246,19 @@ class RunoutSurrogate:
 
     # -- inference -------------------------------------------------------------------------------
 
-    def infer(self, parameters: dict[str, Any], resolution_m: float = 30.0) -> SurrogatePrediction:
+    def infer(
+        self, parameters: dict[str, Any], resolution_m: float = DEFAULT_RESOLUTION_M
+    ) -> SurrogatePrediction:
         import time as _time
 
         vector = parameter_vector(parameters, resolution_m)[None, :]
+        far = [
+            f"{name} is {abs(z):.1f} standard deviations from its training mean"
+            for name, z in zip(PARAMETER_NAMES, self.standardiser.apply(vector)[0], strict=True)
+            if abs(z) > MAX_STANDARD_DEVIATIONS
+        ]
+        if far:
+            raise ValueError(f"refusing to extrapolate: {'; '.join(far)}")
         tensor = torch.as_tensor(self.standardiser.apply(vector), device=self.device)
         start = _time.perf_counter()
         with torch.no_grad():
@@ -274,10 +293,20 @@ class RunoutSurrogate:
         issued_utc: datetime | None = None,
         event_id: str | None = None,
         detection_id: str | None = None,
-        resolution_m: float = 30.0,
+        resolution_m: float = DEFAULT_RESOLUTION_M,
         reach_threshold: float = 0.5,
+        allow_superseded: bool = False,
     ) -> CascadeForecast:
-        """A valid `CascadeForecast` with every `Range` taken from the quantile heads."""
+        """A valid `CascadeForecast` with every `Range` taken from the quantile heads.
+
+        Refused when the surrogate learned from another solver than the one in this tree, unless
+        `allow_superseded` is set. The forecast is then `unqualified`.
+        """
+        superseded = superseded_notice(self.solver_version)
+        if superseded is not None and not allow_superseded:
+            raise SolverVersionMismatchError(
+                f"refusing to forecast with a surrogate of another solver. {superseded}"
+            )
         prediction = self.infer(parameters, resolution_m)
         issued = issued_utc or datetime.now(tz=UTC)
         if issued < origin_time_utc:
@@ -298,7 +327,6 @@ class RunoutSurrogate:
 
         runout = self._runout_range(prediction, reach_threshold)
         arrivals = self._transect_arrivals(prediction, reach_threshold)
-        damming = self._damming(prediction)
 
         return CascadeForecast(
             forecast_id=forecast_id,
@@ -310,14 +338,16 @@ class RunoutSurrogate:
             source_volume_m3=source_volume,
             runout_km=runout,
             transect_arrivals=arrivals,
-            damming=damming,
+            damming=None,  # needs measured valley geometry, which this model never had
             model=ForecastModel(
                 name=self.name,
                 version=self.version,
                 provenance=ModelProvenance.surrogate,
                 run_id=None,
             ),
-            confidence_tier=ConfidenceTier.low,
+            confidence_tier=(
+                ConfidenceTier.low if superseded is None else ConfidenceTier.unqualified
+            ),
             assumptions=self.assumptions(),
         )
 
@@ -380,75 +410,3 @@ class RunoutSurrogate:
                 )
             )
         return out
-
-    def _damming(self, prediction: SurrogatePrediction) -> DammingEstimate | None:
-        """The single worst v0 damming indicator along the corridor, as a `DammingEstimate`."""
-        from serac.models.runout.cascade import find_constrictions
-
-        sites = find_constrictions(prediction.chainage_m, self.bed_min_m, n_sites=12)
-        if not sites:
-            return None
-        best: tuple[float, Constriction, float] | None = None
-        for site in sites:
-            idx = int(np.argmin(np.abs(prediction.chainage_m - site.chainage_m)))
-            deposit = float(prediction.max_depth_q[1][idx])
-            ratio = deposit / max(site.channel_depth_m, 1e-6)
-            if best is None or ratio > best[0]:
-                best = (ratio, site, deposit)
-        if best is None:
-            return None
-        _, site, deposit = best
-        low_deposit = float(
-            prediction.max_depth_q[0][
-                int(np.argmin(np.abs(prediction.chainage_m - site.chainage_m)))
-            ]
-        )
-        high_deposit = float(
-            prediction.max_depth_q[2][
-                int(np.argmin(np.abs(prediction.chainage_m - site.chainage_m)))
-            ]
-        )
-        indicator = damming_index(site, deposit)
-        low = damming_index(site, low_deposit)
-        high = damming_index(site, high_deposit)
-        hydrograph = breach_hydrograph(indicator)
-        probability = Range(
-            low=index_to_probability(low.index_low),
-            high=index_to_probability(high.index_high),
-            best=index_to_probability(indicator.index),
-            unit="probability",
-            source_refs=[MODEL_SOURCE_REF],
-            notes=(
-                f"{DAMMING_V0_LABEL}: an uncalibrated logistic of the deposit-to-channel-depth "
-                "index, not a probability estimated from an inventory of landslide dams. "
-                + RESOLUTION_LIMITATION
-            ),
-        )
-        return DammingEstimate(
-            probability=probability,
-            dam_location=None,
-            dam_height_m=_range(
-                low.dam_height_m,
-                indicator.dam_height_m,
-                high.dam_height_m,
-                "m",
-                notes=DAMMING_V0_LABEL,
-            ),
-            lake_volume_m3=_range(
-                low.lake_volume_m3,
-                indicator.lake_volume_m3,
-                high.lake_volume_m3,
-                "m3",
-                notes=DAMMING_V0_LABEL,
-            ),
-            breach_time_after_formation_min=_range(
-                hydrograph.total_time_s / 60.0 * 0.5,
-                hydrograph.total_time_s / 60.0,
-                hydrograph.total_time_s / 60.0 * 2.0,
-                "min",
-                notes=(
-                    f"{DAMMING_V0_LABEL}: the duration of a parametric triangular breach wave, "
-                    "with a stated factor-of-two band. Not a breach-timing model."
-                ),
-            ),
-        )

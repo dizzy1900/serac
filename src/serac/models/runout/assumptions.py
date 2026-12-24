@@ -1,4 +1,4 @@
-"""What every runout forecast states about itself.
+"""What a runout forecast states about itself.
 
 Kept apart from `forecast.py`, which imports torch, so that `validate-runout` can read the very text
 a forecast carries without opening a checkpoint. That gate must not run a torch kernel:
@@ -8,7 +8,6 @@ runtime, and on macOS the first threaded torch kernel after that waits for ever.
 
 from __future__ import annotations
 
-from serac.models.runout.cascade import DAMMING_V0_LABEL
 from serac.models.runout.params import (
     RESOLUTION_LIMITATION,
     SINGLE_PHASE_LIMITATION,
@@ -21,6 +20,11 @@ from serac.models.runout.release import (
     RELEASE_BAND_ASSUMPTION,
 )
 from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, ERODIBLE_ASSUMPTION
+
+DAMMING_NO_GEOMETRY = (
+    "Damming not assessed (null, which does not mean no dam is expected): the caller supplied no "
+    "valley geometry, and without bank heights a deposit depth says nothing about blocking."
+)
 
 PHYSICS_ASSUMPTIONS: tuple[str, ...] = (
     SINGLE_PHASE_LIMITATION,
@@ -41,11 +45,11 @@ FORECAST_ASSUMPTIONS: tuple[str, ...] = (
         "geometry."
     ),
     (
-        f"Damming numbers are {DAMMING_V0_LABEL}: a dimensionless deposit-to-channel-depth "
-        "index mapped through a stated, uncalibrated logistic. They are not a probability "
-        "derived from an inventory of landslide dams, because no such inventory exists for "
-        "this corridor."
+        "The arrival times given at transects come from a separate network whose intervals carry "
+        "no correction and whose coverage has never been scored. Its lowest quantile can be "
+        "exactly zero, so a lower bound of 0 minutes is a property of the network, not a warning."
     ),
+    DAMMING_NO_GEOMETRY,
 )
 
 

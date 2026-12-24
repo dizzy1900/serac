@@ -76,7 +76,7 @@ def study_command(
     max_time_s: Annotated[float, typer.Option(help="Simulated seconds per member.")] = 7200.0,
 ) -> None:
     """Timing and grid convergence. Run this **before** sizing the ensemble."""
-    from serac.models.runout.driver import SolverVersionMismatchError
+    from serac.models.runout.params import SolverVersionMismatchError
     from serac.models.runout.study import run_study
 
     values = tuple(float(v) for v in resolutions.split(","))
@@ -152,7 +152,8 @@ def run_command(
     ] = None,
 ) -> None:
     """Run the frozen ensemble. Resume-safe: members already in the index are skipped."""
-    from serac.models.runout.driver import SolverVersionMismatchError, run_ensemble
+    from serac.models.runout.driver import run_ensemble
+    from serac.models.runout.params import SolverVersionMismatchError
 
     reports = _reports(repo, reports_dir)
     design = design_from_payload(read_frozen_design(reports))
