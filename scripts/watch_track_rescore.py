@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from serac.adapters.eo.asf_bursts import read_listing
+from serac.models.watch.anomaly import SENS_FLOOR
 from serac.models.watch.geometry import (
     IW_NOMINAL_INCIDENCE_DEG,
     layover_shadow_masks,
@@ -77,6 +78,23 @@ def rescore(repo: Path, dem_dir: Path, listing_dir: Path, aoi: str) -> dict[str,
             "score": round(sensitivity * (1.0 - lost) * coverage, 6),
         }
 
+    def lost_ground(incidence: float, heading: float) -> dict[str, Any]:
+        """Which steep ground the track cannot measure, by the way it faces."""
+        blocked = np.logical_or(*layover_shadow_masks(slope, aspect, incidence, heading))
+        measurable = los_sensitivity(slope, aspect, incidence, heading) >= SENS_FLOOR
+        out: dict[str, Any] = {
+            "share_of_ground_above_the_sensitivity_floor_that_is_blocked": round(
+                float(blocked[measurable].mean()), 4
+            )
+        }
+        for name, centre in (("north", 0.0), ("east", 90.0), ("south", 180.0), ("west", 270.0)):
+            faces = np.abs((aspect - centre + 180.0) % 360.0 - 180.0) <= 22.5
+            out[name] = {
+                "layover_or_shadow": round(float(blocked[faces].mean()), 4),
+                "below_sensitivity_floor": round(float((~measurable)[faces].mean()), 4),
+            }
+        return out
+
     rows = []
     for c in v1["candidates"]:
         path, heading, coverage = c["path_number"], c["heading_deg"], c["coverage"]
@@ -94,6 +112,7 @@ def rescore(repo: Path, dem_dir: Path, listing_dir: Path, aoi: str) -> dict[str,
             "score_v1": c["score"],
             "at_processed_subswaths": at_processed,
             "at_mean_of_all_subswaths": terms(c["incidence_deg"], heading, coverage),
+            "lost_ground_at_processed_subswaths": lost_ground(nominal, heading),
             "score_if_incidence_is_off_by": {
                 f"{d:+.1f}": terms(nominal + d, heading, coverage)["score"]
                 for d in (-SWEEP_DEG, SWEEP_DEG)

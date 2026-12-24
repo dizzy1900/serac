@@ -1,6 +1,6 @@
 {
   "title": "v1 track candidates re-scored with the corrected layover/shadow masks",
-  "generated_at": "2026-12-24T22:38:58.425141+00:00",
+  "generated_at": "2026-12-24T23:01:30.983316+00:00",
   "generated_by": "scripts/watch_track_rescore.py",
   "status": "re-analysis; overwrites no v1 report",
   "rule_sha256": "d6c159600c5b71f0b1d1cfff177b6e61c99bd321fa23ce5520c6f70db299df06",
@@ -46,6 +46,25 @@
               "layover_shadow_fraction": 0.2348,
               "score": 0.333899
             },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.1417,
+              "north": {
+                "layover_or_shadow": 0.0,
+                "below_sensitivity_floor": 0.0073
+              },
+              "east": {
+                "layover_or_shadow": 0.0107,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0298,
+                "below_sensitivity_floor": 0.1141
+              },
+              "west": {
+                "layover_or_shadow": 0.75,
+                "below_sensitivity_floor": 0.8141
+              }
+            },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.325346,
               "+2.7": 0.341868
@@ -84,6 +103,25 @@
               "layover_shadow_fraction": 0.1266,
               "score": 0.399234
             },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0635,
+              "north": {
+                "layover_or_shadow": 0.0,
+                "below_sensitivity_floor": 0.0107
+              },
+              "east": {
+                "layover_or_shadow": 0.497,
+                "below_sensitivity_floor": 0.9456
+              },
+              "south": {
+                "layover_or_shadow": 0.0259,
+                "below_sensitivity_floor": 0.1294
+              },
+              "west": {
+                "layover_or_shadow": 0.0413,
+                "below_sensitivity_floor": 0.0
+              }
+            },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.390802,
               "+2.7": 0.404914
@@ -114,6 +152,25 @@
               "layover_shadow_fraction": 0.1044,
               "score": 0.363873
             },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0523,
+              "north": {
+                "layover_or_shadow": 0.0001,
+                "below_sensitivity_floor": 0.0602
+              },
+              "east": {
+                "layover_or_shadow": 0.065,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0027,
+                "below_sensitivity_floor": 0.2697
+              },
+              "west": {
+                "layover_or_shadow": 0.3412,
+                "below_sensitivity_floor": 0.9662
+              }
+            },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.360074,
               "+2.7": 0.366121
@@ -143,6 +200,25 @@
               "shadow_fraction": 0.0556,
               "layover_shadow_fraction": 0.085,
               "score": 0.435047
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0964,
+              "north": {
+                "layover_or_shadow": 0.0007,
+                "below_sensitivity_floor": 0.078
+              },
+              "east": {
+                "layover_or_shadow": 0.1207,
+                "below_sensitivity_floor": 0.9837
+              },
+              "south": {
+                "layover_or_shadow": 0.0026,
+                "below_sensitivity_floor": 0.2891
+              },
+              "west": {
+                "layover_or_shadow": 0.2203,
+                "below_sensitivity_floor": 0.0
+              }
             },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.440365,
@@ -242,6 +318,25 @@
               "layover_shadow_fraction": 0.0817,
               "score": 0.451838
             },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0508,
+              "north": {
+                "layover_or_shadow": 0.0002,
+                "below_sensitivity_floor": 0.0102
+              },
+              "east": {
+                "layover_or_shadow": 0.4821,
+                "below_sensitivity_floor": 0.9272
+              },
+              "south": {
+                "layover_or_shadow": 0.011,
+                "below_sensitivity_floor": 0.2083
+              },
+              "west": {
+                "layover_or_shadow": 0.0168,
+                "below_sensitivity_floor": 0.0
+              }
+            },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.43641,
               "+2.7": 0.451838
@@ -273,6 +368,25 @@
               "layover_shadow_fraction": 0.1117,
               "score": 0.403141
             },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0417,
+              "north": {
+                "layover_or_shadow": 0.0003,
+                "below_sensitivity_floor": 0.0361
+              },
+              "east": {
+                "layover_or_shadow": 0.0427,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0027,
+                "below_sensitivity_floor": 0.3068
+              },
+              "west": {
+                "layover_or_shadow": 0.3137,
+                "below_sensitivity_floor": 0.9658
+              }
+            },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.403141,
               "+2.7": 0.411519
@@ -302,6 +416,25 @@
               "shadow_fraction": 0.0215,
               "layover_shadow_fraction": 0.0503,
               "score": 0.449374
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0441,
+              "north": {
+                "layover_or_shadow": 0.0007,
+                "below_sensitivity_floor": 0.0753
+              },
+              "east": {
+                "layover_or_shadow": 0.1471,
+                "below_sensitivity_floor": 0.9768
+              },
+              "south": {
+                "layover_or_shadow": 0.001,
+                "below_sensitivity_floor": 0.3824
+              },
+              "west": {
+                "layover_or_shadow": 0.105,
+                "below_sensitivity_floor": 0.0
+              }
             },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.450093,
@@ -341,6 +474,25 @@
               "shadow_fraction": 0.0041,
               "layover_shadow_fraction": 0.1117,
               "score": 0.002921
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0417,
+              "north": {
+                "layover_or_shadow": 0.0003,
+                "below_sensitivity_floor": 0.0361
+              },
+              "east": {
+                "layover_or_shadow": 0.0427,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0027,
+                "below_sensitivity_floor": 0.3068
+              },
+              "west": {
+                "layover_or_shadow": 0.3137,
+                "below_sensitivity_floor": 0.9658
+              }
             },
             "score_if_incidence_is_off_by": {
               "-2.7": 0.002921,
