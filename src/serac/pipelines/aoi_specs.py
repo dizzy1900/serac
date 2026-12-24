@@ -274,6 +274,167 @@ COMCAT_US7000TBWB = SourceRef(
     peer_reviewed=False,
 )
 
+# Retrieved 2026-12-24 (populations, replacement costs, bridge length).
+
+NSO_CENSUS_2021 = SourceRef(
+    id="nso-census-2021-ward-p3",
+    kind=SourceKind.dataset,
+    title="National Population and Housing Census 2021: ward table 01, households and population by sex, Bagmati Province",
+    url="https://censusresults.nsonepal.gov.np/files/ward/P3/WRD_Indv01-HouseholdAndPopulation.xlsx",
+    year=2021,
+    publisher="National Statistics Office, Nepal",
+    accessed_utc=_utc("2026-12-24T19:04:39.707604Z"),
+    sha256="6cc839dc650d2f845c62afeabbc67781dac87b1f56743cc9584f72e8f56ce0cd",
+    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    licence="No licence stated in the document (Government of Nepal publication)",
+    claims_supported=["exposed_assets.timure.population", "exposed_assets.syabrubesi.population"],
+    peer_reviewed=False,
+)
+
+EMSR927_AOI01 = SourceRef(
+    id="emsr927-aoi01-summary",
+    kind=SourceKind.dataset,
+    title="Copernicus EMSR927 AOI01 Syapru Besi: grading summary table v1",
+    url="https://ihpwinsdata.blob.core.windows.net/data/resources/e43d407b-35dc-46cc-8828-1dfcc4d320bc/emsr927_aoi01_gra_product_summarytable_v1.xlsx?se=2026-12-24T20%3A03%3A49Z&sp=r&sv=2026-10-06&sr=b&sig=O76vM9pLWLQTpOh2YD2mSS%2B56cekydIE621HFWt8Av8%3D",
+    doi="10.63253/bkdj361r",
+    authors=["Intergovernmental Hydrological Programme"],
+    year=2026,
+    publisher="UNESCO",
+    accessed_utc=_utc("2026-12-24T19:04:39.708133Z"),
+    sha256="da4f626e8aa84c05e75d01d1bcd7f02a202507e77a829bf99873e7f6caf14a43",
+    content_type="application/octet-stream",
+    licence="CC-BY-SA (IHP-WINS dataset page)",
+    claims_supported=["exposed_assets.syabrubesi.population"],
+    peer_reviewed=False,
+)
+
+EMSR927_AOI02 = SourceRef(
+    id="emsr927-aoi02-map",
+    kind=SourceKind.dataset,
+    title="Copernicus EMSR927 AOI02 Timure: grading map v1",
+    url="https://ihpwinsdata.blob.core.windows.net/data/resources/a02e809b-1f8c-4288-b101-f5ed49f22499/emsr927_aoi02_gra_product_8000_map_v1.pdf?se=2026-12-24T20%3A03%3A51Z&sp=r&sv=2026-10-06&sr=b&sig=8qNMLK9AwFuAWTfdUygu2Q7%2BrBmNdT/8kpTqbxMibZ4%3D",
+    doi="10.63253/bkdj361r",
+    authors=["Intergovernmental Hydrological Programme"],
+    year=2026,
+    publisher="UNESCO",
+    accessed_utc=_utc("2026-12-24T19:04:39.708524Z"),
+    sha256="2c65783bd3d3894db263bef5b44b915d8528a41dec85d7dd3b29116f5db9b86e",
+    content_type="application/pdf",
+    licence="CC-BY-SA (IHP-WINS dataset page)",
+    claims_supported=["exposed_assets.timure.population"],
+    peer_reviewed=False,
+)
+
+ONLINEKHABAR_SURVEY = SourceRef(
+    id="onlinekhabar-2026-betrawati-survey",
+    kind=SourceKind.press_report,
+    title="193 missing in Betrawati as residents await search of destroyed homes - OnlineKhabar English News",
+    url="https://english.onlinekhabar.com/193-missing-in-betrawati-as-residents-await-search-of-destroyed-homes.html",
+    year=2026,
+    publisher="Onlinekhabar",
+    accessed_utc=_utc("2026-12-24T19:04:39.714078Z"),
+    sha256="503bbc90a7b57c76d06325d536f784d047db3919c35abaa41ae39f67000186c8",
+    content_type="text/html; charset=UTF-8",
+    licence="Copyright Onlinekhabar; press report",
+    claims_supported=["exposed_assets.betrawati.population"],
+    peer_reviewed=False,
+)
+
+ONLINEKHABAR_BETRAWATI = SourceRef(
+    id="onlinekhabar-2026-betrawati-disappeared",
+    kind=SourceKind.press_report,
+    title="What the flood took from Betrawati, its people hope to rebuild",
+    url="https://english.onlinekhabar.com/morning-betrawati-disappeared.html",
+    year=2026,
+    publisher="Onlinekhabar",
+    accessed_utc=_utc("2026-12-24T19:04:39.714865Z"),
+    sha256="b5ad9e996360fa2af2ee4abc923b4f04e330defff32b4b4d9b7fe53b293f48fc",
+    content_type="text/html; charset=UTF-8",
+    licence="Copyright Onlinekhabar; press report",
+    claims_supported=["exposed_assets.betrawati.population"],
+    peer_reviewed=False,
+)
+
+ONLINEKHABAR_SYABRUBESI = SourceRef(
+    id="onlinekhabar-2026-syabrubesi",
+    kind=SourceKind.press_report,
+    title="The Bhotekoshi swept away Syabrubesi. Those left behind are still counting their losses - OnlineKhabar English News",
+    url="https://english.onlinekhabar.com/bhotekoshi-swept-syabrubesi.html",
+    year=2026,
+    publisher="Onlinekhabar",
+    accessed_utc=_utc("2026-12-24T19:04:39.715440Z"),
+    sha256="47fa16767ee5362e473655df4244d812fb3ccf057d311a902fe15e2e19e644d7",
+    content_type="text/html; charset=UTF-8",
+    licence="Copyright Onlinekhabar; press report",
+    claims_supported=["exposed_assets.syabrubesi.population"],
+    excerpt="Syabrubesi has a population of 2,462, including around 450 elderly people",
+    peer_reviewed=False,
+)
+
+KP_WARD_OFFICES = SourceRef(
+    id="kp-2026-08-29-local-governments",
+    kind=SourceKind.press_report,
+    title="Floods wipe out local governments' ability to lead rescue, relief",
+    url="https://kathmandupost.com/national/2026/08/29/floods-wipe-out-local-governments-ability-to-lead-rescue-relief",
+    year=2026,
+    publisher="The Kathmandu Post",
+    accessed_utc=_utc("2026-12-24T19:04:39.716841Z"),
+    sha256="f0d1d387bc8891df0b3ff2a382ea8045c5de0043980b41fdd0df20b148f43653",
+    content_type="text/html; charset=UTF-8",
+    licence="Copyright The Kathmandu Post; press report",
+    claims_supported=["exposed_assets.timure.population", "exposed_assets.syabrubesi.population"],
+    peer_reviewed=False,
+)
+
+RDNA_2026 = SourceRef(
+    id="ndrrma-2026-rdna",
+    kind=SourceKind.agency_official,
+    title="Rapid Damage and Needs Assessment (RDNA): Rasuwa-Bhotekoshi Flood 2026",
+    url="https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf",
+    year=2026,
+    publisher="Government of Nepal, NDRRMA",
+    accessed_utc=_utc("2026-12-24T19:04:39.498128Z"),
+    sha256="7be1f3cab3315f950102f0e9cfe623d804b5ee3f0161923a9161926ef9c485da",
+    content_type="application/pdf",
+    licence="No licence stated in the document (Government of Nepal publication)",
+    claims_supported=["exposed_assets.rasuwagadhi-kerung-border-post.notes"],
+    peer_reviewed=False,
+)
+
+AIIB_UT1 = SourceRef(
+    id="aiib-psi-000085-upper-trishuli-1",
+    kind=SourceKind.agency_official,
+    title="Project Summary Information P000085: Nepal Upper Trishuli-1 Hydropower Project (updated October 2025)",
+    url="https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf",
+    year=2025,
+    publisher="Asian Infrastructure Investment Bank",
+    accessed_utc=_utc("2026-12-24T19:04:39.719106Z"),
+    sha256="1d7965cb4ff6eb382a6657c9b5ec98f9f785511e1c68fb13f0ab2c512b20e8dd",
+    content_type="application/pdf",
+    licence="No licence stated in the document",
+    claims_supported=[
+        "exposed_assets.upper-trishuli-1.notes",
+        "exposed_assets.upper-trishuli-1.capacity_mw",
+    ],
+    peer_reviewed=False,
+)
+
+ANNAPURNA_BRIDGE = SourceRef(
+    id="annapurna-express-2025-bailey-bridge",
+    kind=SourceKind.press_report,
+    title="Bailey bridge in Rasuwagadhi nears completion | The Annapurna Express",
+    url="https://theannapurnaexpress.com/story/59266/",
+    year=2025,
+    publisher="The Annapurna Express",
+    accessed_utc=_utc("2026-12-24T19:04:39.717941Z"),
+    sha256="d49c5bdc1b1f6c9f776bc3e6c4d4f3a8bd4195a06331a0a2f63b82dd1171d15a",
+    content_type="text/html; charset=utf-8",
+    licence="Copyright The Annapurna Express; press report",
+    claims_supported=["exposed_assets.miteri-bridge.notes"],
+    excerpt="The bridge will span 90 meters and have a load-bearing capacity of 55 tons.",
+    peer_reviewed=False,
+)
+
 LHENDE_QUERY = """
 [out:json][timeout:180];
 (
@@ -448,7 +609,7 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
             name="Upper Trishuli-1 Hydroelectric Project",
             asset_type=AssetType.hydropower_plant,
             status=AssetStatus.unknown,
-            source_refs=(DOED_CONSTRUCTION.id, NWEDC.id),
+            source_refs=(DOED_CONSTRUCTION.id, NWEDC.id, AIIB_UT1.id),
             osm_way_id=1552864314,
             positional_accuracy_m=200.0,
             capacity_mw=Range(
@@ -463,7 +624,8 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
                 "inside the DoED licence rectangle. Neither retrieved source states a commissioning "
                 "date, so status is unknown. OSM construction ways named 'Upper Trishuli-3 "
                 "Hydropower Project' (28.08-28.13 N) fall inside this licence rectangle and were "
-                "not used."
+                "not used. COST: total project cost USD 647.4 million (AIIB, October 2025), about "
+                "USD 3.0 million per MW."
             ),
         ),
         AssetSpec(
@@ -519,13 +681,16 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
             name="Rasuwagadhi-Kerung (Gyirong) border post: customs and immigration",
             asset_type=AssetType.border_post,
             status=AssetStatus.unknown,
-            source_refs=(CUSTOMS_RASUWA.id, IMMIGRATION_RASUWAGADHI.id),
+            source_refs=(CUSTOMS_RASUWA.id, IMMIGRATION_RASUWAGADHI.id, RDNA_2026.id),
             osm_node_id=992955542,
             positional_accuracy_m=300.0,
             notes=(
                 "Located at the OSM 'Rasuwa Gadhi' hamlet node; the Customs Office Rasuwa states "
                 "its address as Timure, ~3 km south. No retrieved source gives a post-August-2026 "
-                "operating status."
+                "operating status. REPLACEMENT COST: the government's RDNA (10 Sep 2026) puts two "
+                "customs buildings, both completely damaged, at NPR 93.77 crore with their assets "
+                "(about USD 6.2 million at its NPR 151.48/USD) but does not say where they stood, "
+                "so it is not used as this asset's value."
             ),
         ),
         AssetSpec(
@@ -533,14 +698,16 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
             name="Nepal-China Friendship (Miteri) Bridge, Rasuwagadhi",
             asset_type=AssetType.bridge,
             status=AssetStatus.unknown,
-            source_refs=(REPUBLICA_BRIDGE.id,),
+            source_refs=(REPUBLICA_BRIDGE.id, ANNAPURNA_BRIDGE.id),
             osm_way_id=1552746560,
             positional_accuracy_m=50.0,
             notes=(
                 "Geometry is the OSM way tagged 'Temporary Friendship Bridge in Rasuwagadhi'. "
                 "Press (Republica, 26 Dec 2025) reports the bridge washed away by the July 2025 "
                 "Lhende flood and rebuilt; no official confirmation and no post-August-2026 status "
-                "were retrieved, so status is unknown."
+                "were retrieved, so status is unknown. LENGTH: 90 m Bailey bridge, 55 t load limit, "
+                "replacing a 100 m bridge (Annapurna Express, 2025; press). No cost was found: the "
+                "RDNA's bridge costs are totals for road bridges, not Bailey bridges."
             ),
         ),
         AssetSpec(
@@ -548,30 +715,118 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
             name="Timure",
             asset_type=AssetType.settlement,
             status=AssetStatus.unknown,
-            source_refs=(),
+            source_refs=(NSO_CENSUS_2021.id, EMSR927_AOI02.id, KP_WARD_OFFICES.id),
             osm_node_id=2553894641,
             positional_accuracy_m=500.0,
-            notes="OSM place=suburb node; population not sourced (null).",
+            population=Range(
+                low=450.0,
+                high=550.0,
+                unit="persons",
+                source_refs=[NSO_CENSUS_2021.id, EMSR927_AOI02.id],
+                estimates=[
+                    AttributedEstimate(
+                        low=550.0,
+                        high=550.0,
+                        unit="persons",
+                        source_ref=NSO_CENSUS_2021.id,
+                        qualifier="2021 census, whole of Gosaikunda ward 2 (163 households)",
+                    ),
+                    AttributedEstimate(
+                        low=450.0,
+                        high=500.0,
+                        unit="persons",
+                        source_ref=EMSR927_AOI02.id,
+                        qualifier="gridded estimate: about 500 in the mapped area, about 450 of them affected",
+                    ),
+                ],
+                notes="No best: the census counts a ward, not the settlement, and the Copernicus figure is a population grid summed over a map frame. Both are residents only; traders, drivers and travellers at the border are not counted.",
+            ),
+            notes=(
+                "OSM place=suburb node. Timure is taken as Gosaikunda ward 2 because that ward's "
+                "office was in Timure (Kathmandu Post, 29 Aug 2026). No building value was found."
+            ),
         ),
         AssetSpec(
             id="syabrubesi",
             name="Syabrubesi (Shyaphru Bensi)",
             asset_type=AssetType.settlement,
             status=AssetStatus.unknown,
-            source_refs=(),
+            source_refs=(
+                NSO_CENSUS_2021.id,
+                ONLINEKHABAR_SYABRUBESI.id,
+                EMSR927_AOI01.id,
+                KP_WARD_OFFICES.id,
+            ),
             osm_node_id=14127413536,
             positional_accuracy_m=500.0,
-            notes="OSM place=hamlet node; population not sourced (null).",
+            population=Range(
+                low=750.0,
+                high=2472.0,
+                unit="persons",
+                source_refs=[NSO_CENSUS_2021.id, ONLINEKHABAR_SYABRUBESI.id, EMSR927_AOI01.id],
+                disputed=True,
+                estimates=[
+                    AttributedEstimate(
+                        low=2472.0,
+                        high=2472.0,
+                        unit="persons",
+                        source_ref=NSO_CENSUS_2021.id,
+                        qualifier="2021 census, whole of Gosaikunda ward 5 (583 households)",
+                    ),
+                    AttributedEstimate(
+                        low=2462.0,
+                        high=2462.0,
+                        unit="persons",
+                        source_ref=ONLINEKHABAR_SYABRUBESI.id,
+                        qualifier="press, quoting the rural municipality",
+                    ),
+                    AttributedEstimate(
+                        low=750.0,
+                        high=750.0,
+                        unit="persons",
+                        source_ref=EMSR927_AOI01.id,
+                        qualifier="gridded estimate for the mapped area",
+                    ),
+                ],
+                notes="No best: the census and municipal figures appear to be the whole ward, which includes other villages, while Copernicus covers only its map frame. The five population grids Copernicus compared for that frame run from 82 to 986.",
+            ),
+            notes=(
+                "OSM place=hamlet node. Syabrubesi is taken as Gosaikunda ward 5 because that "
+                "ward's office was there (Kathmandu Post, 29 Aug 2026). No building value was found."
+            ),
         ),
         AssetSpec(
             id="betrawati",
             name="Betrawati",
             asset_type=AssetType.settlement,
             status=AssetStatus.unknown,
-            source_refs=(),
+            source_refs=(ONLINEKHABAR_SURVEY.id, ONLINEKHABAR_BETRAWATI.id),
             osm_node_id=268864226,
             positional_accuracy_m=500.0,
-            notes="OSM place=hamlet node; population not sourced (null).",
+            population=Range(
+                low=700.0,
+                high=800.0,
+                unit="persons",
+                source_refs=[ONLINEKHABAR_SURVEY.id, ONLINEKHABAR_BETRAWATI.id],
+                estimates=[
+                    AttributedEstimate(
+                        low=727.0,
+                        high=727.0,
+                        unit="persons",
+                        source_ref=ONLINEKHABAR_SURVEY.id,
+                        qualifier="residents' household survey: 528 on the Nuwakot bank + 199 on the Rasuwa bank (179 households)",
+                    ),
+                    AttributedEstimate(
+                        low=700.0,
+                        high=800.0,
+                        unit="persons",
+                        source_ref=ONLINEKHABAR_BETRAWATI.id,
+                        qualifier="a resident's estimate, 230-235 households",
+                    ),
+                ],
+                notes="Press only, so no best. The town straddles Uttargaya ward 5 (2,912 people in 2021) and Bidur ward 10 (3,392); neither ward total is a figure for Betrawati.",
+            ),
+            notes="OSM place=hamlet node. No building value was found.",
         ),
     ),
     sources=(
@@ -585,6 +840,16 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
         CUSTOMS_RASUWA,
         IMMIGRATION_RASUWAGADHI,
         REPUBLICA_BRIDGE,
+        NSO_CENSUS_2021,
+        EMSR927_AOI01,
+        EMSR927_AOI02,
+        ONLINEKHABAR_SURVEY,
+        ONLINEKHABAR_BETRAWATI,
+        ONLINEKHABAR_SYABRUBESI,
+        KP_WARD_OFFICES,
+        RDNA_2026,
+        AIIB_UT1,
+        ANNAPURNA_BRIDGE,
     ),
     extent_source_refs=(COMCAT_US7000TBWB.id,),
     notes=(
@@ -602,7 +867,8 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
         "ASSETS: every requested asset has a retrieved source; none was omitted as "
         "'seen in press only'. Sanjen, Sanjen (Upper) and Upper Trishuli 3B have no OSM feature "
         "and are placed at the centre of their DoED licence rectangles (approximate, ±3 km). "
-        "Settlement populations are null (no source retrieved)."
+        "Settlement populations (added 24 Dec 2026) are ranges with no best: ward census counts, "
+        "map-frame grids or press surveys, never a count of the settlement itself."
     ),
     record_created_utc=RECORD_CREATED,
 )

@@ -207,7 +207,7 @@ def replacement_value_for(
             f"derived: installed capacity {capacity_low:g}-{capacity_high:g} MW x "
             f"{rule.hydropower_usd_per_mw_low / 1e6:g}-"
             f"{rule.hydropower_usd_per_mw_high / 1e6:g} million {rule.currency}/MW "
-            f"({rule.provenance}; no source, see serac.cascade.damage)"
+            f"({rule.provenance}, see serac.cascade.damage)"
         ),
     )
 
