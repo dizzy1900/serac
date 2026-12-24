@@ -11,9 +11,13 @@ polygon, or severity is invented from a detection. That is the same no-geometry 
 `serac.alerting.generator.area_for`.
 
 A `CascadeForecast` payload is handed to `build_alert` so `STATUS_BY_TIER` applies. High/Actual
-remains unreachable from current models; this stage does not change that table. `sent` is the
-stage's clock, so a forecast that reaches it after its arrivals have passed is refused as an
-Actual alert and marked past in any other.
+remains unreachable from current models; this stage does not change that table.
+
+One CAP identifier always means one content. Delivery is at-least-once, so `sent` is normally the
+time the incoming message was produced, which a redelivery repeats, and the second copy is byte for
+byte the first. A forecast that has waited longer than `REPEATABLE_FOR`, or whose hazard ran out
+while it waited, is timed from the stage's clock instead and gets a new identifier: by then what a
+reader should do has changed, and an old message must not be overwritten by a different one.
 
 `CapStub` stays in the tree. Select it with `--cap stub` when a fixture pins stub XML.
 """
@@ -37,9 +41,11 @@ from serac.alerting.generator import (
     SCOPE_BY_STATUS,
     CapGenerationError,
     build_alert,
-    identifier_stamp,
+    identifier_token,
+    replay_suffix,
+    timing_for,
 )
-from serac.alerting.keys import load_signing_key_if_present
+from serac.alerting.keys import lane_signing_key
 from serac.alerting.signing import sign_cap_xml
 from serac.domain import topics
 from serac.domain.cap import CAPInfo, CAPKeyValue, CAPMessage, CAPStatus
@@ -57,7 +63,11 @@ from serac.validation.cap import CapValidator
 CapKind = Literal["xsd", "stub"]
 
 GENERATOR_NAME = "serac.streaming.cap_stage"
-GENERATOR_VERSION = "0.2.0"
+GENERATOR_VERSION = "0.3.0"
+REPEATABLE_FOR = timedelta(minutes=5)
+"""How long a forecast message keeps the send time a redelivery repeats. **An assumption**: longer
+than a crashed stage takes to be taken over, short against the bands urgency is measured in."""
+
 STAGE_NAME = "cap"
 DETECTION_EVENT = (
     "Seismic mass-movement detection candidate (research output, not an operational alert)"
@@ -91,23 +101,15 @@ def parse_cap_kind(value: str) -> CapKind:
     raise ValueError(f"cap must be 'xsd' or 'stub', got {value!r}")
 
 
-def cap_lane_banner(kind: CapKind) -> str:
-    """One line the CLI prints so an operator cannot miss that this is not an alert system."""
+def cap_lane_banner(kind: CapKind, signing: str | None = None) -> str:
+    """One line the CLI prints so an operator cannot miss that this is not an alert system.
+
+    `signing` says whether messages are signed; by default it is read from the environment.
+    """
     if kind == "stub":
-        return f"CAP stage=cap-stub; {LANE_DISCLAIMER}"
-    return f"CAP stage=cap (CAP 1.2 XSD generator); {LANE_DISCLAIMER}"
-
-
-def _identifier_token(value: str) -> str:
-    """CAP 1.2 forbids whitespace, commas, '<' and '&' in an identifier."""
-    for char in (" ", ",", "<", "&", "/"):
-        value = value.replace(char, "_")
-    return value.replace(":", "")
-
-
-def _run_suffix(replay_run_id: str | None) -> str:
-    """Tells a replayed message from the live one about the same detection or forecast."""
-    return "" if replay_run_id is None else f"-replay-{_identifier_token(replay_run_id)}"
+        return f"CAP stage=cap-stub; UNSIGNED (the stub never signs); {LANE_DISCLAIMER}"
+    state = lane_signing_key().state if signing is None else signing
+    return f"CAP stage=cap (CAP 1.2 XSD generator); {state}; {LANE_DISCLAIMER}"
 
 
 def _source_location_parameter(detection: DetectionCandidate) -> CAPKeyValue:
@@ -192,9 +194,8 @@ def cap_message_for_detection(
 ) -> CAPMessage:
     """Map a detection to Test/Private CAP. `sent` must be timezone-aware.
 
-    The identifier names the detection, not the send time: delivery is at-least-once, so a
-    detection may be sent twice, and a consumer that de-duplicates on `identifier` must see one
-    alert (ADR-0007).
+    The identifier names the detection: delivery is at-least-once, so a detection may be sent
+    twice, and a consumer that de-duplicates on `identifier` must see one alert (ADR-0007).
 
     Reuses generator constants (`SCOPE_BY_STATUS`, `RESPONSE_BY_STATUS`, sender, operators
     list, the not-validated note) that do not require a `CascadeForecast`. Does not call
@@ -225,8 +226,8 @@ def cap_message_for_detection(
     )
     return CAPMessage(
         identifier=(
-            f"serac-detection-{_identifier_token(detection.detection_id)}"
-            f"{_run_suffix(replay_run_id)}"
+            f"serac-detection-{identifier_token(detection.detection_id)}"
+            f"{replay_suffix(replay_run_id)}"
         ),
         sender=sender,
         sent=sent,
@@ -260,12 +261,9 @@ class CapStage(Stage):
         self.validator = validator or CapValidator(xsd_path)
         self.clock = clock or WallClock()
         self.expires_after = expires_after
-        if private_key is not None:
-            self.private_key: Ed25519PrivateKey | None = private_key
-        elif load_key_from_env:
-            self.private_key = load_signing_key_if_present()
-        else:
-            self.private_key = None
+        if private_key is None and load_key_from_env:
+            private_key = lane_signing_key().key
+        self.private_key = private_key
         self.rendered = 0
         self.signed = 0
 
@@ -288,35 +286,52 @@ class CapStage(Stage):
         return message.model_copy(update={"xml": signed_xml.decode("utf-8")})
 
     def build_detection(
-        self, detection: DetectionCandidate, *, replay_run_id: str | None = None
+        self,
+        detection: DetectionCandidate,
+        *,
+        replay_run_id: str | None = None,
+        produced: datetime | None = None,
     ) -> CAPMessage:
-        """Render, validate, optionally sign a detection-path Test message."""
+        """Render, validate, optionally sign a detection-path Test message.
+
+        `produced` is when the detection was published. Nothing in this message but its own
+        timestamps depends on the send time, so a redelivery repeats it however late it comes.
+        """
+        now = self.clock.now()
         message = cap_message_for_detection(
             detection,
-            sent=self.clock.now(),
+            sent=produced if produced is not None and produced <= now else now,
             expires_after=self.expires_after,
             replay_run_id=replay_run_id,
         )
         return self._attach_xml(message, render(message))
 
-    def build_forecast(
-        self, forecast: CascadeForecast, *, replay_run_id: str | None = None
-    ) -> CAPMessage:
-        """Hand a forecast to `build_alert` so `STATUS_BY_TIER` applies.
+    def _forecast_sent(self, forecast: CascadeForecast, produced: datetime | None) -> datetime:
+        """The send time a redelivery repeats, or the clock when that would describe the past."""
+        now = self.clock.now()
+        if produced is None or not forecast.origin_time_utc <= produced <= now:
+            return now
+        if now - produced > REPEATABLE_FOR:
+            return now
+        lapsed = timing_for(forecast, now).stale_reason is not None
+        return now if lapsed else produced
 
-        The identifier carries the time the forecast was issued, which a redelivery repeats,
-        rather than the time it was sent, which it does not.
-        """
+    def build_forecast(
+        self,
+        forecast: CascadeForecast,
+        *,
+        replay_run_id: str | None = None,
+        produced: datetime | None = None,
+    ) -> CAPMessage:
+        """Hand a forecast to `build_alert` so `STATUS_BY_TIER` applies."""
         try:
             built = build_alert(
                 forecast,
-                sent=self.clock.now(),
+                sent=self._forecast_sent(forecast, produced),
                 expires_after=self.expires_after,
                 private_key=self.private_key,
                 validator=self.validator,
-                identifier_key=(
-                    f"{identifier_stamp(forecast.issued_utc)}{_run_suffix(replay_run_id)}"
-                ),
+                replay_run_id=replay_run_id,
             )
         except CapGenerationError as exc:
             raise CapStageError(str(exc)) from exc
@@ -333,11 +348,12 @@ class CapStage(Stage):
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         payload = received.envelope.payload
         run_id = received.envelope.replay_run_id
+        produced = received.envelope.produced_at_utc
         if isinstance(payload, DetectionCandidate):
-            message = self.build_detection(payload, replay_run_id=run_id)
+            message = self.build_detection(payload, replay_run_id=run_id, produced=produced)
             stream_time = payload.detected_at_stream_utc
         elif isinstance(payload, CascadeForecast):
-            message = self.build_forecast(payload, replay_run_id=run_id)
+            message = self.build_forecast(payload, replay_run_id=run_id, produced=produced)
             stream_time = payload.issued_utc
         else:
             raise CapStageError(

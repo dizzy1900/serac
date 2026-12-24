@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -30,6 +30,7 @@ from serac.streaming.cap_stage import (
     CapStage,
     CapStageError,
     build_cap_stage,
+    cap_lane_banner,
     cap_message_for_detection,
     parse_cap_kind,
 )
@@ -267,34 +268,69 @@ def test_render_order_follows_the_schema(xsd: Path) -> None:
     assert tags[-1] == "info"
 
 
+def _published(
+    payload: BaseModel, xsd: Path, *, at: datetime, run_id: str | None = None
+) -> CAPMessage:
+    """What the stage publishes when it handles, at `at`, a message produced at T0."""
+    envelope: Envelope[BaseModel] = Envelope(
+        topic=topics.DETECTIONS,
+        schema_name="any",
+        schema_version="0.0.0",
+        producer="t",
+        produced_at_utc=T0,
+        stream_time_utc=T0,
+        replay_run_id=run_id,
+        payload=payload,
+    )
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(at), load_key_from_env=False)
+    (out,) = stage.process(Received(message_id="1-0", topic=topics.DETECTIONS, envelope=envelope))
+    assert isinstance(out.payload, CAPMessage)
+    return out.payload
+
+
 @pytest.mark.parametrize("kind", ["detection", "forecast"])
-def test_a_redelivered_message_reuses_the_identifier(kind: str, xsd: Path) -> None:
-    """Delivery is at-least-once. A consumer that de-duplicates on `identifier` must see one."""
+def test_a_redelivered_message_is_the_same_message(kind: str, xsd: Path) -> None:
+    """Delivery is at-least-once. One identifier must mean one content, byte for byte."""
     payload = detection() if kind == "detection" else check_forecast(origin_time_utc=T0)
-
-    def published(run_id: str | None, at: datetime) -> CAPMessage:
-        envelope: Envelope[BaseModel] = Envelope(
-            topic=topics.DETECTIONS,
-            schema_name="any",
-            schema_version="0.0.0",
-            producer="t",
-            stream_time_utc=T0,
-            replay_run_id=run_id,
-            payload=payload,
-        )
-        stage = CapStage(xsd_path=xsd, clock=VirtualClock(at), load_key_from_env=False)
-        (out,) = stage.process(
-            Received(message_id="1-0", topic=topics.DETECTIONS, envelope=envelope)
-        )
-        assert isinstance(out.payload, CAPMessage)
-        return out.payload
-
-    first = published(None, T0.replace(minute=55))
-    again = published(None, T0.replace(minute=56))
-    assert first.sent != again.sent
-    assert first.identifier == again.identifier
+    first = _published(payload, xsd, at=T0 + timedelta(seconds=2))
+    again = _published(payload, xsd, at=T0 + timedelta(seconds=90))
+    assert first.xml == again.xml
     # A replay of the same event is a different message, not a redelivery of the live one.
-    assert published("run-1", T0.replace(minute=55)).identifier != first.identifier
+    replayed = _published(payload, xsd, at=T0 + timedelta(seconds=2), run_id="run-1")
+    assert replayed.identifier != first.identifier
+
+
+def test_a_forecast_handled_much_later_is_a_new_message_timed_from_now(xsd: Path) -> None:
+    """Its urgency and area have changed, so it must not take the first one's identifier."""
+    forecast = check_forecast(origin_time_utc=T0)
+    first = _published(forecast, xsd, at=T0 + timedelta(seconds=2))
+    late_at = T0 + timedelta(minutes=95)
+    late = _published(forecast, xsd, at=late_at)
+    assert late.sent == late_at
+    assert late.identifier != first.identifier
+
+
+def test_detections_whose_ids_differ_only_in_punctuation_get_different_identifiers() -> None:
+    ids = ["a:b", "ab", "a/b", "a_b", "a b", "a,b"]
+    identifiers = {
+        cap_message_for_detection(
+            detection().model_copy(update={"detection_id": raw}), sent=T0
+        ).identifier
+        for raw in ids
+    }
+    assert len(identifiers) == len(ids)
+
+
+def test_the_banner_says_when_messages_go_out_unsigned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = write_private_key(generate_keypair(), tmp_path / "cap.pem", allow_tracked=True)
+    monkeypatch.setenv(SIGNING_KEY_ENV, str(path))
+    assert "UNSIGNED" not in cap_lane_banner("xsd")
+    path.chmod(0o644)
+    assert "UNSIGNED" in cap_lane_banner("xsd")
+    monkeypatch.delenv(SIGNING_KEY_ENV)
+    assert "UNSIGNED" in cap_lane_banner("xsd")
 
 
 def test_a_crash_between_publish_and_ack_does_not_look_like_two_alerts(xsd: Path) -> None:

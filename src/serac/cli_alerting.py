@@ -23,11 +23,19 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from lxml import etree
 
 from serac.adapters.alerting.file_sink import FileAlertSink
 from serac.adapters.alerting.http_sink import HttpAlertSink
+from serac.adapters.cap.cap12 import CAP_NS, read_header
 from serac.alerting.example import check_forecast
-from serac.alerting.generator import CapGenerationError, build_alert
+from serac.alerting.generator import (
+    CapGenerationError,
+    build_alert,
+    build_cancel,
+    info_parameter,
+)
 from serac.alerting.keys import (
     PUBLIC_KEY_ENV,
     SIGNING_KEY_ENV,
@@ -40,6 +48,7 @@ from serac.alerting.keys import (
     write_public_key,
 )
 from serac.alerting.signing import is_signed, signature_key_name, verify_cap_signature
+from serac.domain.cap import CAPMessage
 from serac.domain.forecast import CascadeForecast
 from serac.errors import SeracError
 from serac.ports.alert_sink import AlertSink
@@ -49,6 +58,8 @@ app = typer.Typer(help="CAP 1.2 alerting: signing keys, message generation, sink
 
 REPO_OPTION = typer.Option(Path(), "--repo", help="Repository root.")
 DEFAULT_KEY_PATH = Path("secrets") / "cap-signing.pem"
+EXIT_NOT_CURRENT = 3
+"""`verify`: the signature is genuine and nothing in the message is still in force."""
 
 
 @app.command("keygen")
@@ -119,39 +130,119 @@ def cap(
     send: Annotated[
         bool, typer.Option("--send", help="Actually transmit on the HTTP sink. Off by default.")
     ] = False,
+    supersedes: Annotated[
+        list[Path] | None,
+        typer.Option(
+            "--supersedes", help="CAP XML of an earlier message this one replaces (repeatable)."
+        ),
+    ] = None,
 ) -> None:
     """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink."""
     sent = datetime.now(tz=UTC)
     forecast = _load_forecast(forecast_json, now=sent)
-    key = None
-    if sign:
-        location = resolve_key_location(private_path=signing_key)
-        if location.private_path is None:
-            typer.secho(
-                f"--sign needs a key: pass --signing-key or set {SIGNING_KEY_ENV}", fg="red"
-            )
-            raise typer.Exit(2)
-        key = load_private_key(location.private_path)
+    key = _signing_key(signing_key) if sign else None
     validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
     # The real clock, never the forecast's own issue time: a forecast read back from a file may
     # be minutes or years old, and its urgency, expiry and lead time depend on how old.
     try:
-        build = build_alert(forecast, sent=sent, validator=validator, private_key=key)
+        build = build_alert(
+            forecast,
+            sent=sent,
+            validator=validator,
+            private_key=key,
+            supersedes=[_read_message(path) for path in supersedes or []],
+        )
     except CapGenerationError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
         raise typer.Exit(2) from exc
     typer.echo(f"identifier : {build.message.identifier}")
     typer.echo(f"status     : {build.message.status}  ({build.status_rule})")
-    typer.echo(f"severity   : {build.message.info[0].severity}  ({build.severity_rule})")
-    typer.echo(f"urgency    : {build.message.info[0].urgency}  ({build.urgency_rule})")
-    typer.echo(f"expires    : {build.message.info[0].expires}  ({build.expiry_rule})")
-    typer.echo(f"area       : {build.area_rule}")
+    if build.message.references:
+        typer.echo(f"{build.message.msg_type.lower():<11}: of {build.message.references}")
+    for info in build.message.info:
+        typer.echo(f"-- {info.event}: {'/'.join(info.response_type)}")
+        for name, value in (
+            ("severity", info.severity),
+            ("urgency", info.urgency),
+            ("certainty", info.certainty),
+            ("expiry", info.expires),
+        ):
+            rule = info_parameter(info, f"serac:{name}_rule")
+            typer.echo(f"{name:<11}: {value}" + (f"  ({rule})" if rule else ""))
+        typer.echo(f"area       : {info_parameter(info, 'serac:area_rule')}")
     typer.echo(f"signed     : {build.signed}")
     if build.stale_reason is not None:
         typer.secho(f"stale      : {build.stale_reason}", fg=typer.colors.YELLOW)
 
+    _deliver(build.message, repo=repo, out_dir=out_dir, sink=sink, endpoint=endpoint, send=send)
+
+
+@app.command("cancel")
+def cancel(
+    earlier: Annotated[Path, typer.Argument(help="CAP XML of the message to withdraw.")],
+    reason: Annotated[str, typer.Option("--reason", help="Why; it goes into the message.")],
+    repo: Path = REPO_OPTION,
+    out_dir: Annotated[Path | None, typer.Option("--out-dir")] = None,
+    sign: Annotated[bool, typer.Option("--sign/--no-sign", help="Sign with the CAP key.")] = False,
+    signing_key: Annotated[
+        Path | None, typer.Option("--signing-key", help=f"PEM; defaults to ${SIGNING_KEY_ENV}.")
+    ] = None,
+    sink: Annotated[str, typer.Option("--sink", help="file | http")] = "file",
+    endpoint: Annotated[
+        str | None, typer.Option("--endpoint", help="Required for --sink http.")
+    ] = None,
+    send: Annotated[
+        bool, typer.Option("--send", help="Actually transmit on the HTTP sink. Off by default.")
+    ] = False,
+) -> None:
+    """Withdraw an earlier message with a CAP `Cancel`. This is not an all-clear."""
+    try:
+        message = build_cancel(
+            _read_message(earlier),
+            sent=datetime.now(tz=UTC),
+            reason=reason,
+            private_key=_signing_key(signing_key) if sign else None,
+            validator=CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"),
+        )
+    except CapGenerationError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED)
+        raise typer.Exit(2) from exc
+    typer.echo(f"identifier : {message.identifier}")
+    typer.echo(f"cancels    : {message.references}")
+    _deliver(message, repo=repo, out_dir=out_dir, sink=sink, endpoint=endpoint, send=send)
+
+
+def _signing_key(path: Path | None) -> Ed25519PrivateKey:
+    location = resolve_key_location(private_path=path)
+    if location.private_path is None:
+        typer.secho(f"--sign needs a key: pass --signing-key or set {SIGNING_KEY_ENV}", fg="red")
+        raise typer.Exit(2)
+    try:
+        return load_private_key(location.private_path)
+    except SeracError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED)
+        raise typer.Exit(2) from exc
+
+
+def _read_message(path: Path) -> CAPMessage:
+    try:
+        return read_header(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        typer.secho(f"{path}: not a readable CAP message: {exc}", fg=typer.colors.RED)
+        raise typer.Exit(2) from exc
+
+
+def _deliver(
+    message: CAPMessage,
+    *,
+    repo: Path,
+    out_dir: Path | None,
+    sink: str,
+    endpoint: str | None,
+    send: bool,
+) -> None:
     target = _sink(sink, out_dir or (repo / "reports" / "e2e" / "cap"), endpoint, send)
-    delivery = target.deliver(build.message)
+    delivery = target.deliver(message)
     typer.echo(
         f"delivery   : sink={delivery.sink} delivered={delivery.delivered} {delivery.detail}"
     )
@@ -185,7 +276,10 @@ def verify(
     ] = None,
     repo: Path = REPO_OPTION,
 ) -> None:
-    """Verify a CAP message's enveloped Ed25519 signature and its XSD validity."""
+    """Verify a CAP message's signature and XSD validity, and whether it is still in force.
+
+    Exits 0 when genuine and in force, 1 when unsigned or invalid, 3 when genuine but expired.
+    """
     xml = xml_path.read_bytes()
     validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
     problems = validator.errors(xml)
@@ -203,8 +297,36 @@ def verify(
     check = verify_cap_signature(xml, load_public_key(location.public_path))
     colour = typer.colors.GREEN if check.valid else typer.colors.RED
     typer.secho(f"signature  : {'VALID' if check.valid else 'INVALID'} — {check.reason}", fg=colour)
-    if not check.valid or problems:
+    if not check.valid or problems or check.verified_xml is None:
         raise typer.Exit(1)
+    # A genuine signature says who wrote the message, not that it still applies: an old alert
+    # sent again verifies exactly as well as a new one.
+    if not _report_currency(check.verified_xml, now=datetime.now(tz=UTC)):
+        raise typer.Exit(EXIT_NOT_CURRENT)
+
+
+def _report_currency(xml: bytes, *, now: datetime) -> bool:
+    """Print what the verified message says and until when; False when none of it still applies."""
+    alert = etree.fromstring(xml)
+    header = read_header(xml)
+    typer.echo(f"message    : {header.status} {header.msg_type}, sent {header.sent.isoformat()}")
+    infos = alert.findall(f"{{{CAP_NS}}}info")
+    current = not infos  # a Cancel has no info block and does not expire
+    for info in infos:
+        event, urgency, until = (
+            info.findtext(f"{{{CAP_NS}}}{name}") for name in ("event", "urgency", "expires")
+        )
+        expired = until is not None and datetime.fromisoformat(until) <= now
+        applies = not expired and urgency != "Past"
+        current = current or applies
+        typer.secho(
+            f"{'in force' if applies else 'EXPIRED' if expired else 'PAST':<11}: {event}; "
+            f"urgency {urgency}, expires {until}",
+            fg=typer.colors.GREEN if applies else typer.colors.RED,
+        )
+    if not current:
+        typer.secho("NOT CURRENT: do not act on this message as a warning", fg=typer.colors.RED)
+    return current
 
 
 def _load_forecast(path: Path | None, *, now: datetime) -> CascadeForecast:

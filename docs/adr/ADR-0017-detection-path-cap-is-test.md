@@ -24,7 +24,9 @@ and replay lanes call by default.
   `src/serac/streaming/cap_stage.py`. It renders through `serac.adapters.cap.cap12.render`
   (the same XSD path as the forecast generator) and optionally signs with Ed25519 when
   `SERAC_CAP_SIGNING_KEY` names a readable key. A missing key yields unsigned valid CAP; the
-  lane does not fail closed.
+  lane does not fail closed. Amended 2026-12-24: when a key is configured and cannot be used
+  (missing, readable by others, or damaged), the lane logs an error, and its banner always says
+  whether messages are signed. Before this the fallback was silent.
 - `DetectionCandidate` inputs map to `status=Test`, `scope=Private`, Unknown
   urgency/severity/certainty, and **no `area`**. Instruction text states this is research
   output, not an operational alert. Helpers from `serac.alerting.generator` that do not

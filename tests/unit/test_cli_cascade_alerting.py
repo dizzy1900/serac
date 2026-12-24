@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 import requests
+from click.testing import Result
 from typer.testing import CliRunner
 
 from serac.cli_alerting import app as alerting_app
@@ -151,7 +152,8 @@ def test_cap_never_back_dates_or_transmits_an_old_forecast(
     result = runner.invoke(alerting_app, _send(repo_root, old))
     assert posted == [], "a forecast whose arrivals passed years ago was transmitted"
     assert result.exit_code != 0
-    assert "urgency    : Past" in result.output
+    assert "urgency    : Unknown" in result.output
+    assert "out-of-date" in result.output
 
 
 def test_cap_transmits_a_current_forecast_stamped_with_the_real_send_time(
@@ -245,3 +247,70 @@ def test_cascade_avoided_loss_evaluates_a_supplied_request(repo_root: Path, tmp_
     # contract until 2026-09-10, when the contract had declared it since 0.1.0.
     assert "part of contract 0.1.0" in result.output
     assert payload["by_asset"], "a computed response carries the rows behind its total"
+
+
+def _signed_alert(tmp_path: Path, repo_root: Path, *, age: timedelta) -> tuple[Path, Path]:
+    """A genuine signed Exercise alert sent `age` ago, and the public key to check it with."""
+    from serac.alerting.example import check_forecast
+    from serac.alerting.generator import build_alert
+    from serac.alerting.keys import generate_keypair, write_public_key
+    from serac.domain.forecast import ConfidenceTier, ModelProvenance
+
+    sent = datetime.now(tz=UTC) - age
+    key = generate_keypair()
+    forecast = check_forecast(
+        provenance=ModelProvenance.surrogate,
+        confidence_tier=ConfidenceTier.low,
+        origin_time_utc=sent,
+    )
+    xsd = repo_root / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
+    message = build_alert(forecast, sent=sent, private_key=key, xsd_path=xsd).message
+    path = tmp_path / "alert.cap.xml"
+    path.write_text(message.xml or "", encoding="utf-8")
+    return path, write_public_key(key.public_key(), tmp_path / "k.pub.pem")
+
+
+def _verify(alert: Path, public: Path, repo_root: Path) -> Result:
+    return runner.invoke(
+        alerting_app, ["verify", str(alert), "--public-key", str(public), "--repo", str(repo_root)]
+    )
+
+
+def test_verify_does_not_pass_off_an_expired_alert_as_current(
+    tmp_path: Path, repo_root: Path
+) -> None:
+    """An old alert sent again verifies exactly as well as a new one."""
+    result = _verify(*_signed_alert(tmp_path, repo_root, age=timedelta(days=30)), repo_root)
+    assert "signature  : VALID" in result.output
+    assert "EXPIRED" in result.output and "NOT CURRENT" in result.output
+    assert result.exit_code == 3
+
+    fresh = _verify(*_signed_alert(tmp_path, repo_root, age=timedelta(0)), repo_root)
+    assert fresh.exit_code == 0, fresh.output
+    assert "Exercise Alert, sent" in fresh.output and "in force" in fresh.output
+
+
+def test_cancel_withdraws_a_stored_alert_and_is_not_an_all_clear(
+    tmp_path: Path, repo_root: Path
+) -> None:
+    alert, _ = _signed_alert(tmp_path, repo_root, age=timedelta(hours=1))
+    out = tmp_path / "out"
+    args = ["cancel", str(alert), "--repo", str(repo_root), "--out-dir", str(out)]
+    result = runner.invoke(alerting_app, [*args, "--reason", "The dam did not form."])
+    assert result.exit_code == 0, result.output
+    (written,) = out.glob("*.cap.xml")
+    xml = written.read_text(encoding="utf-8")
+    assert "<msgType>Cancel</msgType>" in xml and "<status>Exercise</status>" in xml
+    assert "The dam did not form." in xml and "not an all-clear" in xml
+    assert "serac-cascade-fictional-check-forecast" in xml.split("<references>")[1]
+
+
+def test_cap_can_replace_a_stored_alert(tmp_path: Path, repo_root: Path) -> None:
+    alert, _ = _signed_alert(tmp_path, repo_root, age=timedelta(minutes=5))
+    forecast = _write_forecast(tmp_path / "f.json", datetime.now(tz=UTC) - timedelta(minutes=1))
+    args = ["cap", "--repo", str(repo_root), "--forecast", str(forecast)]
+    result = runner.invoke(
+        alerting_app, [*args, "--supersedes", str(alert), "--out-dir", str(tmp_path / "out")]
+    )
+    assert result.exit_code == 0, result.output
+    assert "update     : of cap@serac.invalid,serac-cascade-" in result.output

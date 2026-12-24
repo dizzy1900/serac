@@ -13,9 +13,9 @@ cannot send at all:
 3. **Tests cannot reach the network.** `requests` is imported inside `deliver`, and the
    offline suite runs under pytest-socket, so a test that enabled this sink by accident fails
    mechanically rather than posting somewhere.
-4. **An expired or past message is not transmitted.** A message is an archive once `expires`
-   has gone by or its `urgency` is `Past`; re-sending one would put an old warning in front of
-   somebody as if it were current.
+4. **An expired, past or out-of-date message is not transmitted.** A message is an archive once
+   `expires` has gone by, its `urgency` is `Past` or serac marked its forecast stale; re-sending
+   one would put an old warning in front of somebody as if it were current.
 
 Transport failures are returned, never raised: a POST that timed out is a fact the replay
 report should carry, not an exception that loses the message.
@@ -26,6 +26,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from serac.alerting.generator import STALE_PARAMETER
 from serac.alerting.signing import is_signed
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
@@ -49,6 +50,8 @@ def not_current_reason(message: CAPMessage, now: datetime) -> str | None:
             reasons.append(f"it expired at {info.expires.isoformat()}")
         elif info.urgency == "Past":
             reasons.append("its urgency is Past: the arrivals it describes are over")
+        elif any(p.value_name == STALE_PARAMETER for p in info.parameter):
+            reasons.append("it was built from an out-of-date forecast")
         else:
             return None
     return "; ".join(reasons)

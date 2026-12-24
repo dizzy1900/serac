@@ -49,7 +49,7 @@ def xsd(repo_root: Path) -> Path:
 def test_cap_datetime_has_no_fraction_and_numeric_offset() -> None:
     assert (
         cap_datetime(datetime(2026, 8, 26, 2, 53, 1, 999999, tzinfo=UTC))
-        == "2026-08-26T02:53:01+00:00"
+        == "2026-08-26T02:53:01-00:00"
     )
 
 

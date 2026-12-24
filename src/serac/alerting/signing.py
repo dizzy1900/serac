@@ -202,7 +202,12 @@ def sign_cap_xml(xml: bytes | str, private_key: Ed25519PrivateKey) -> bytes:
         f"ed25519:{public_key_fingerprint(private_key.public_key())}",
     )
     alert.append(signature)
-    return etree.tostring(alert, xml_declaration=True, encoding="UTF-8", pretty_print=True)
+    # Not pretty-printed: indentation added after the digest would be a change to the document.
+    signed = etree.tostring(alert, xml_declaration=True, encoding="UTF-8")
+    check = verify_cap_signature(signed, private_key.public_key())
+    if not check.valid:
+        raise CapSignatureError(f"the signature just written does not verify: {check.reason}")
+    return signed
 
 
 @dataclass(frozen=True)

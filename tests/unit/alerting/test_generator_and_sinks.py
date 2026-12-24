@@ -7,9 +7,11 @@ message `Test` rather than `Actual`, and what makes an `area` appear.
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -17,15 +19,19 @@ from serac.adapters.alerting.file_sink import INDEX_FILENAME, FileAlertSink, saf
 from serac.adapters.alerting.http_sink import NOT_ENABLED_DETAIL, HttpAlertSink
 from serac.alerting.example import check_forecast
 from serac.alerting.generator import (
+    PASSAGE_MARGIN,
+    SURGE_EVENT,
     CapGenerationError,
     area_for,
     build_alert,
+    build_cancel,
     delivered_lead_time_min,
+    info_parameter,
     severity_for,
     status_for,
     urgency_for,
 )
-from serac.domain.cap import CAPInfo
+from serac.domain.cap import CAPInfo, CAPMessage
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
 from serac.ports.alert_sink import AlertSinkError
 from serac.ports.clock import VirtualClock
@@ -216,18 +222,32 @@ def _damming(
 def _info(
     forecast: CascadeForecast, after_origin_min: float, validator: CapValidator, **kwargs: Any
 ) -> CAPInfo:
+    return _message(forecast, after_origin_min, validator, **kwargs).info[0]
+
+
+def _message(
+    forecast: CascadeForecast, after_origin_min: float, validator: CapValidator, **kwargs: Any
+) -> CAPMessage:
     sent = forecast.origin_time_utc + timedelta(minutes=after_origin_min)
-    return build_alert(forecast, sent=sent, validator=validator, **kwargs).message.info[0]
+    message = build_alert(forecast, sent=sent, validator=validator, **kwargs).message
+    assert validator.errors(message.xml or "") == []
+    return message
+
+
+def _surge(message: CAPMessage) -> CAPInfo | None:
+    return next((i for i in message.info if i.event == SURGE_EVENT), None)
 
 
 @pytest.mark.parametrize(
     ("sent_after_origin_min", "expected"),
     [
-        (0.0, "Future"),  # 190 min away
-        (100.0, "Future"),  # 90 min away: CAP 1.2 says Expected is "within next hour"
-        (140.0, "Expected"),  # 50 min away
+        (0.0, "Expected"),  # 190 min away
+        (99.0, "Expected"),  # 91 min: wait the hour Expected allows, and 31 min are left to move
+        (100.0, "Immediate"),  # 90 min
+        (159.0, "Immediate"),  # 31 min: Expected here let a reader act after the flow arrived
         (185.0, "Immediate"),  # 5 min away: this said Future when measured from origin
         (195.0, "Immediate"),  # inside the window: the flow may be arriving now
+        (201.0, "Immediate"),  # 1 min after the 95th percentile of the FRONT's arrival
     ],
 )
 def test_urgency_is_measured_from_the_send_time(
@@ -237,28 +257,70 @@ def test_urgency_is_measured_from_the_send_time(
     assert info.urgency == expected
 
 
-@pytest.mark.parametrize("sent_after_origin_min", [31.0, 1826 * 24 * 60.0])
-def test_an_actual_alert_whose_arrivals_have_all_passed_is_refused(
+def test_an_evacuation_is_never_labelled_future(validator: CapValidator) -> None:
+    """Relays drop `Future`, and serac does not send again as the flow gets closer."""
+    info = _info(_arriving((600.0, 700.0)), 0.0, validator)
+    assert "Evacuate" in info.response_type
+    assert info.urgency == "Expected"
+
+
+@pytest.mark.parametrize("sent_after_origin_min", [91.0, 1826 * 24 * 60.0])
+def test_an_actual_alert_with_nothing_left_in_force_is_refused(
     sent_after_origin_min: float, validator: CapValidator
 ) -> None:
-    with pytest.raises(CapGenerationError, match="already passed"):
+    with pytest.raises(CapGenerationError, match="stale forecast"):
         _info(_arriving((10.0, 30.0)), sent_after_origin_min, validator)
 
 
-def test_a_past_exercise_is_marked_past_everywhere_a_reader_would_look(
+def test_a_transect_stays_in_force_when_its_arrival_window_has_just_closed(
+    validator: CapValidator,
+) -> None:
+    """The window is when the front arrives. One minute past its end is when the flow is there."""
+    forecast = _arriving((10.0, 30.0), (240.0, 300.0))
+    payload = forecast.model_dump(mode="json")
+    payload["transect_arrivals"][1]["peak_stage_m"].update(low=0.1, best=None, high=0.4)
+    forecast = CascadeForecast.model_validate(payload)
+    info = _info(forecast, 31.0, validator)
+    assert (info.urgency, info.severity) == ("Immediate", "Extreme")
+    assert "Evacuate" in info.response_type
+    transects = {g.value for g in info.area[0].geocode if g.value_name == "serac:transect_id"}
+    assert transects == {"fictional-transect-0", "fictional-transect-1"}
+    line = next(x for x in (info.description or "").splitlines() if "transect-0" in x)
+    assert "THE FLOW MAY BE HERE NOW" in line
+    assert "already passed" not in (info.description or "") + info.area[0].area_desc
+
+    single = _info(_arriving((10.0, 30.0)), 31.0, validator)  # this one used to be refused
+    assert "Evacuate" in single.response_type and single.urgency == "Immediate"
+
+
+@pytest.mark.parametrize("damming_p", [0.0, 0.4])
+@pytest.mark.parametrize("sent_after_origin_min", [0.0, 31.0, 91.0, 600.0, 1826 * 24 * 60.0])
+def test_serac_never_says_past_or_all_clear(
+    sent_after_origin_min: float, damming_p: float, validator: CapValidator
+) -> None:
+    """CAP 1.2: Past means "responsive action is no longer required". No model here knows that."""
+    forecast = _arriving(
+        (10.0, 30.0), tier=ConfidenceTier.low, damming=_damming(probability=(0.0, damming_p))
+    )
+    for info in _message(forecast, sent_after_origin_min, validator).info:
+        assert info.urgency != "Past"
+        assert "AllClear" not in info.response_type
+
+
+def test_an_out_of_date_exercise_is_marked_everywhere_a_reader_would_look(
     validator: CapValidator,
 ) -> None:
     info = _info(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 120.0, validator)
-    assert info.urgency == "Past"
+    assert info.urgency == "Unknown"
     assert info.response_type == ["None"]
-    assert "PAST FORECAST" in (info.headline or "")
-    assert "already passed" in (info.description or "")
-    assert "serac:stale_forecast" in {p.value_name for p in info.parameter}
+    assert "OUT-OF-DATE FORECAST, not an all-clear" in (info.headline or "")
+    assert "OUT-OF-DATE FORECAST" in (info.description or "")
+    assert info_parameter(info, "serac:stale_forecast") is not None
 
 
 def test_a_current_forecast_is_not_marked_stale(validator: CapValidator) -> None:
     info = _info(_arriving((10.0, 30.0)), 0.0, validator)
-    assert "PAST" not in (info.headline or "")
+    assert "OUT-OF-DATE" not in (info.headline or "")
     assert "serac:stale_forecast" not in {p.value_name for p in info.parameter}
 
 
@@ -272,121 +334,263 @@ def test_an_alert_outlives_the_latest_arrival_it_warns_about(validator: CapValid
     assert short.expires > forecast.origin_time_utc + timedelta(minutes=500)
 
 
-def test_an_alert_outlives_the_secondary_surge_it_warns_about(validator: CapValidator) -> None:
-    forecast = _arriving((10.0, 300.0), damming=_damming(breach_known=True))
-    info = _info(forecast, 0.0, validator)
-    assert info.expires is not None
-    # 300 min latest primary arrival + 240 min to breach + 20 min to the transect.
-    assert info.expires > forecast.origin_time_utc + timedelta(minutes=560)
+# -- the conditional surge has a block of its own -------------------------------------------------
+
+
+def test_a_month_long_surge_window_does_not_keep_an_evacuation_in_force(
+    validator: CapValidator,
+) -> None:
+    damming = _damming(surge_at="fictional-downstream")
+    damming["breach_time_after_formation_min"].update(high=30 * 1440.0)
+    message = _message(_arriving((10.0, 30.0), damming=damming), 5.0, validator)
+    primary, surge = message.info
+    next_day = message.sent + timedelta(days=1)
+    assert primary.expires is not None and primary.expires < next_day
+    assert "Evacuate" in primary.response_type
+    assert surge.expires is not None and surge.expires > message.sent + timedelta(days=30)
+    assert surge.response_type == ["Prepare", "Monitor"]
+    assert surge.urgency == "Future"
+    in_force = [i for i in message.info if i.expires is not None and i.expires > next_day]
+    assert in_force == [surge]
+
+
+def test_a_surge_does_not_move_the_primary_flows_urgency_onset_or_expiry(
+    validator: CapValidator,
+) -> None:
+    windows = (120.0, 200.0)
+    with_surge = _info(_arriving(windows, damming=_damming()), 0.0, validator)
+    without = _info(_arriving(windows), 0.0, validator)
+    assert (with_surge.urgency, with_surge.onset, with_surge.expires) == (
+        without.urgency,
+        without.onset,
+        without.expires,
+    )
+
+
+def test_the_surge_block_names_place_window_and_probability(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0), damming=_damming(surge_at="fictional-downstream"))
+    message = _message(forecast, 0.0, validator)
+    surge = _surge(message)
+    assert surge is not None
+    origin = forecast.origin_time_utc
+    assert surge.onset == origin + timedelta(minutes=35)
+    # 30 min latest primary + 240 min to breach + 20 min to the transect.
+    assert surge.expires is not None
+    assert surge.expires >= origin + timedelta(minutes=290) + PASSAGE_MARGIN
+    assert "0.05-0.4" in (surge.headline or "") and "fictional-downstream" in (surge.headline or "")
+    assert "2000-01-01 00:35 UTC and 2000-01-01 04:50 UTC" in (surge.description or "")
+    assert {g.value for g in surge.area[0].geocode} >= {"fictional-downstream"}
+    assert "no surge footprint was modelled" in surge.area[0].area_desc
+    # A reader whose software shows only the first block still learns about it.
+    first = message.info[0]
+    assert "dam-breach surge possible (probability 0.05-0.4)" in (first.headline or "")
+    assert "fictional-downstream" in (first.description or "")
 
 
 @pytest.mark.parametrize("breach_known", [True, False])
-def test_a_surge_that_may_never_come_does_not_keep_an_actual_alert_alive(
+def test_after_the_flow_only_the_surge_is_left_and_it_never_says_evacuate(
     breach_known: bool, validator: CapValidator
 ) -> None:
-    """Once the flow has passed, what is left depends on a dam the forecast cannot confirm."""
-    windows = {"damming": _damming(breach_known=breach_known)}
-    with pytest.raises(CapGenerationError, match="secondary surge"):
-        _info(_arriving((10.0, 30.0), **windows), 60.0, validator)
+    forecast = _arriving((10.0, 30.0), damming=_damming(breach_known=breach_known))
+    message = _message(forecast, 95.0, validator)
+    assert message.status == "Actual"
+    (surge,) = message.info
+    assert surge.event == SURGE_EVENT
+    assert surge.response_type == ["Prepare", "Monitor"]
+    assert info_parameter(surge, "serac:primary_flow") is not None
+    if not breach_known:
+        assert (surge.urgency, surge.onset) == ("Unknown", None)
+        assert "NOT an all-clear" in (surge.description or "")
 
-    forecast = _arriving((10.0, 30.0), tier=ConfidenceTier.low, **windows)
-    info = _info(forecast, 60.0, validator)
-    # Not `Past`, which says nothing more is coming, and not `Immediate`, which says it is.
-    assert info.urgency == "Unknown"
-    assert info.onset is None
-    assert info.response_type == ["None"]
-    for text in (info.headline or "", info.description or ""):
-        assert "PRIMARY FLOW PASSED" in text
-        assert "dam-breach surge" in text.lower()
-        assert "0.05-0.4" in text
-    assert "serac:stale_forecast" in {p.value_name for p in info.parameter}
-    if breach_known:
-        assert info.expires is not None
-        # 30 min latest primary + 240 min to breach + 20 min to the transect.
-        assert info.expires > forecast.origin_time_utc + timedelta(minutes=290)
+
+@pytest.mark.parametrize("tier", [ConfidenceTier.low, ConfidenceTier.high])
+def test_a_probable_dam_is_announced_even_when_no_surge_transect_is_listed(
+    tier: ConfidenceTier, validator: CapValidator
+) -> None:
+    """The real surrogate lists none, and an empty list used to read as no dam at all."""
+    damming = _damming(probability=(0.9, 1.0))
+    damming["secondary_surges"] = []
+    forecast = _arriving((10.0, 30.0), tier=tier, damming=damming)
+    pending = _message(forecast, 5.0, validator)
+    assert len(pending.info) == 2
+    assert "0.9-1" in (pending.info[0].headline or "")
+    (surge,) = _message(forecast, 95.0, validator).info
+    assert surge.urgency == "Unknown"  # a breach time says nothing about where the wave arrives
+    assert "downstream of the dam site" in (surge.headline or "")
+    assert "10000-200000 m3" in (surge.description or "")
+
+
+def test_a_surge_is_likely_only_when_the_dam_and_the_forecast_both_are(
+    validator: CapValidator,
+) -> None:
+    def certainty(p: tuple[float, float], tier: ConfidenceTier) -> str:
+        forecast = _arriving((10.0, 30.0), tier=tier, damming=_damming(probability=p))
+        surge = _surge(_message(forecast, 0.0, validator))
+        assert surge is not None
+        return surge.certainty
+
+    assert certainty((0.6, 1.0), ConfidenceTier.high) == "Likely"
+    assert certainty((0.5, 1.0), ConfidenceTier.high) == "Possible"
+    assert certainty((0.6, 1.0), ConfidenceTier.low) == "Possible"
+
+
+def test_a_likely_surge_whose_window_is_open_is_not_hidden_behind_a_distant_flow(
+    validator: CapValidator,
+) -> None:
+    forecast = _arriving((400.0, 500.0), damming=_damming(probability=(1.0, 1.0)))
+    surge = _surge(_message(forecast, 60.0, validator))
+    assert surge is not None
+    assert surge.urgency == "Expected"
+    assert surge.onset == forecast.origin_time_utc + timedelta(minutes=60)
 
 
 def test_a_dam_that_cannot_form_warns_about_nothing(validator: CapValidator) -> None:
     """Probability zero used to move urgency and onset forward, then keep a past alert alive."""
     impossible = _damming(probability=(0.0, 0.0))
-    without = _info(_arriving((120.0, 200.0)), 0.0, validator)
-    with_dam = _info(_arriving((120.0, 200.0), damming=impossible), 0.0, validator)
-    assert (with_dam.urgency, with_dam.onset, with_dam.expires) == (
-        without.urgency,
-        without.onset,
-        without.expires,
-    )
-    assert "surge" not in (with_dam.headline or "")
-    with pytest.raises(CapGenerationError, match="already passed"):
-        _info(_arriving((10.0, 30.0), damming=impossible), 150.0, validator)
-    past = _info(
-        _arriving((10.0, 30.0), tier=ConfidenceTier.low, damming=impossible), 150.0, validator
-    )
-    assert past.urgency == "Past"
+    message = _message(_arriving((120.0, 200.0), damming=impossible), 0.0, validator)
+    assert _surge(message) is None
+    assert "surge" not in (message.info[0].headline or "")
+    with pytest.raises(CapGenerationError, match="stale forecast"):
+        _message(_arriving((10.0, 30.0), damming=impossible), 150.0, validator)
 
 
-def test_a_surge_extends_expiry_but_never_sets_urgency_or_onset(validator: CapValidator) -> None:
-    """The surge window can open at T+35, long before the flow it follows is due."""
-    forecast = _arriving((120.0, 200.0), damming=_damming())
-    info = _info(forecast, 0.0, validator)
-    assert info.urgency == "Future"
-    assert info.onset == forecast.origin_time_utc + timedelta(minutes=120)
-    assert info.expires is not None
-    assert info.expires > forecast.origin_time_utc + timedelta(minutes=460)
-
-
-def test_a_surge_that_sets_expiry_is_named_with_its_window_and_probability(
-    validator: CapValidator,
+@pytest.mark.parametrize("breach_known", [True, False])
+def test_an_old_forecast_cannot_keep_a_surge_alive_for_ever(
+    breach_known: bool, validator: CapValidator
 ) -> None:
-    forecast = _arriving((10.0, 30.0), damming=_damming(surge_at="fictional-downstream"))
-    info = _info(forecast, 0.0, validator)
-    assert "dam-breach surge possible (probability 0.05-0.4)" in (info.headline or "")
-    line = next(x for x in (info.description or "").splitlines() if "fictional-downstream" in x)
-    assert "0.05-0.4" in line
-    assert "35.0-290.0 min after origin" in line
-    # An alert that warns about a place has to say it applies there.
-    assert "fictional-downstream" in {g.value for g in info.area[0].geocode}
+    forecast = _arriving((10.0, 30.0), damming=_damming(breach_known=breach_known))
+    with pytest.raises(CapGenerationError, match="stale forecast"):
+        _message(forecast, 2 * 1440.0, validator)
 
 
 def test_a_headline_keeps_what_matters_when_the_forecast_id_is_long(
     validator: CapValidator,
 ) -> None:
     forecast = _arriving((10.0, 30.0), tier=ConfidenceTier.low, damming=_damming())
-    forecast = forecast.model_copy(update={"forecast_id": "x" * 150})
-    headline = _info(forecast, 60.0, validator).headline or ""
-    assert "PRIMARY FLOW PASSED" in headline and "0.05-0.4" in headline
+    forecast = forecast.model_copy(update={"forecast_id": "x" * 64})
+    headline = _info(forecast, 0.0, validator).headline or ""
+    assert headline.startswith("EXERCISE: Rock-ice avalanche and debris flow may reach fictional")
+    assert "2000-01-01 00:10 UTC" in headline and "0.05-0.4" in headline
 
 
-def test_severity_headline_and_area_describe_the_arrivals_still_to_come(
+# -- replacing and withdrawing ------------------------------------------------------------------
+
+
+def test_a_later_forecast_can_replace_an_earlier_alert(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0), damming=_damming())
+    first = _message(forecast, 5.0, validator)
+    update = _message(forecast, 95.0, validator, supersedes=[first])
+    assert update.msg_type == "Update"
+    assert update.references == f"{first.sender},{first.identifier},2000-01-01T00:05:00-00:00"
+    exercise = _message(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator)
+    with pytest.raises(CapGenerationError, match="cannot replace"):
+        _message(forecast, 95.0, validator, supersedes=[exercise])
+
+
+def test_an_alert_can_be_withdrawn_after_the_flow_and_that_is_not_an_all_clear(
     validator: CapValidator,
 ) -> None:
-    """At T+35 the 6 m stage at transect a is over; what is left is 2 m at transect b."""
+    first = _message(_arriving((10.0, 30.0), damming=_damming()), 5.0, validator)
+    cancel = build_cancel(
+        first,
+        sent=first.sent + timedelta(days=1),
+        reason="A later forecast rules the dam out.",
+        validator=validator,
+    )
+    assert validator.errors(cancel.xml or "") == []
+    assert (cancel.msg_type, cancel.status, cancel.scope) == ("Cancel", "Actual", "Public")
+    assert first.identifier in (cancel.references or "")
+    assert "rules the dam out" in (cancel.note or "") and "not an all-clear" in (cancel.note or "")
+    with pytest.raises(CapGenerationError, match="say why"):
+        build_cancel(first, sent=first.sent, reason=" ", validator=validator)
+
+
+# -- what a person reads agrees with what software reads ----------------------------------------
+
+
+def test_the_text_of_an_evacuation_says_where_when_and_what_to_do(validator: CapValidator) -> None:
+    info = _info(_arriving((10.0, 30.0)), 25.0, validator)
+    assert "Evacuate" in info.response_type
+    assert "high ground now" in (info.instruction or "")
+    assert "Consult" not in (info.instruction or "")
+    assert "may be at fictional-transect-0 now" in (info.headline or "")
+    line = next(x for x in (info.description or "").splitlines() if "transect-0" in x)
+    assert "2000-01-01 00:30 UTC" in line
+    assert "may already have arrived; latest 5 min after" in line
+    assert "not an official warning authority" in (info.description or "")
+
+
+def test_a_transect_with_no_modelled_stage_is_not_read_as_low_severity(
+    validator: CapValidator,
+) -> None:
+    payload = _arriving((10.0, 30.0), (40.0, 50.0)).model_dump(mode="json")
+    payload["transect_arrivals"][0]["peak_stage_m"] = None
+    payload["transect_arrivals"][1]["peak_stage_m"].update(low=0.1, best=None, high=0.4)
+    info = _info(CascadeForecast.model_validate(payload), 0.0, validator)
+    assert info.severity == "Unknown"
+    assert "fictional-transect-0" in (info_parameter(info, "serac:severity_rule") or "")
+    payload["transect_arrivals"][1]["peak_stage_m"].update(high=7.0)  # nothing could raise this
+    assert _info(CascadeForecast.model_validate(payload), 0.0, validator).severity == "Extreme"
+
+
+def test_an_alert_that_reaches_nowhere_does_not_order_an_evacuation(
+    validator: CapValidator,
+) -> None:
+    info = _info(_arriving(), 5.0, validator)
+    assert info.response_type == ["Monitor"]
+    assert "no transect reached" in (info.headline or "")
+
+
+def test_an_actual_alert_nobody_can_place_on_a_map_is_refused(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0)).model_copy(update={"footprint": None})
+    with pytest.raises(CapGenerationError, match="no area polygon"):
+        _message(forecast, 0.0, validator)
+
+
+def test_an_origin_in_a_daylight_saving_zone_does_not_shift_arrivals(
+    validator: CapValidator,
+) -> None:
+    payload = _arriving((120.0, 150.0)).model_dump()
+    origin = datetime(2026, 10, 25, 1, 30, tzinfo=ZoneInfo("Europe/Zurich"))
+    payload.update(origin_time_utc=origin, issued_utc=origin)
+    forecast = CascadeForecast.model_validate(payload)
+    assert _info(forecast, 0.0, validator).onset == datetime(2026, 10, 25, 1, 30, tzinfo=UTC)
+
+
+def test_times_and_the_exercise_note_follow_the_letter_of_cap(validator: CapValidator) -> None:
+    """The XSD accepts `+00:00` too, so only this test can catch it."""
+    message = _message(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 0.0, validator)
+    assert "<sent>2000-01-01T00:00:00-00:00</sent>" in (message.xml or "")
+    written = re.findall(r"<(?:sent|effective|onset|expires)>([^<]+)<", message.xml or "")
+    assert len(written) == 4 and all(t.endswith("-00:00") for t in written)
+    assert (message.note or "").startswith(f"Exercise {message.identifier}. ")
+
+
+def test_severity_and_area_describe_the_arrivals_still_in_force(validator: CapValidator) -> None:
+    """At T+95 the 6 m stage at transect a is an hour gone; what is left is 2 m at transect b."""
     forecast = check_forecast(
         provenance=ModelProvenance.surrogate, confidence_tier=ConfidenceTier.high
     ).model_copy(update={"damming": None})
     assert _info(forecast, 0.0, validator).severity == "Extreme"
-    info = _info(forecast, 35.0, validator)
+    info = _info(forecast, 95.0, validator)
     assert info.severity == "Severe"
-    assert "1 of 2 transect(s) still to be reached" in (info.headline or "")
+    assert "1 of 2 transect(s) at risk" in (info.headline or "")
     transects = {g.value for g in info.area[0].geocode if g.value_name == "serac:transect_id"}
     assert transects == {"fictional-transect-b"}
-    assert "already passed" in info.area[0].area_desc
 
 
-def test_severity_of_a_past_forecast_says_its_figure_has_passed() -> None:
+def test_severity_of_an_out_of_date_forecast_is_unknown() -> None:
     forecast = _arriving((10.0, 30.0))
-    severity, rule = severity_for(forecast, forecast.origin_time_utc + timedelta(minutes=120))
-    assert severity == "Extreme"
-    assert "already passed" in rule
+    severity, _ = severity_for(forecast, forecast.origin_time_utc + timedelta(minutes=120))
+    assert severity == "Unknown"
 
 
 def test_onset_is_the_earliest_arrival_still_to_come(validator: CapValidator) -> None:
     forecast = _arriving((10.0, 30.0), (100.0, 120.0))
     origin = forecast.origin_time_utc
     assert _info(forecast, 0.0, validator).onset == origin + timedelta(minutes=10)
-    later = _info(forecast, 60.0, validator)
+    later = _info(forecast, 91.0, validator)
     assert later.onset == origin + timedelta(minutes=100)
-    assert later.urgency == "Expected"
     # Inside a window the event may have begun, so onset is now rather than back-dated.
     assert _info(forecast, 110.0, validator).onset == origin + timedelta(minutes=110)
 
@@ -405,7 +609,7 @@ def test_an_old_forecast_with_no_arrival_time_is_stale_not_current(
     with pytest.raises(CapGenerationError, match="too old"):
         _info(_arriving(), 1826 * 24 * 60.0, validator)
     old = _info(_arriving(tier=ConfidenceTier.low), 1826 * 24 * 60.0, validator)
-    assert "PAST FORECAST" in (old.headline or "")
+    assert "OUT-OF-DATE FORECAST" in (old.headline or "")
 
 
 # -- sinks ---------------------------------------------------------------------------------------
@@ -432,6 +636,24 @@ def test_file_sink_reports_a_message_with_no_xml_rather_than_raising(tmp_path: P
     delivery = FileAlertSink(tmp_path).deliver(build.message.model_copy(update={"xml": None}))
     assert not delivery.delivered
     assert "no rendered XML" in delivery.detail
+
+
+def test_file_sink_never_replaces_what_was_said_first(
+    tmp_path: Path, validator: CapValidator
+) -> None:
+    """Two different messages under one name used to leave one file and two index rows."""
+    forecast = _arriving((10.0, 30.0), (100.0, 120.0), tier=ConfidenceTier.low)
+    first = _message(forecast, 5.0, validator)
+    second = _message(forecast, 95.0, validator).model_copy(update={"identifier": first.identifier})
+    sink = FileAlertSink(tmp_path)
+    for message in (first, first, second):
+        assert sink.deliver(message).delivered
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / INDEX_FILENAME).read_text(encoding="utf-8").splitlines()
+    ]
+    stored = [(tmp_path / row["path"]).read_text(encoding="utf-8") for row in rows]
+    assert stored == [first.xml, second.xml]
 
 
 def test_safe_filename_refuses_an_identifier_with_no_safe_form() -> None:
@@ -523,7 +745,7 @@ def test_http_sink_refuses_an_expired_or_past_message(validator: CapValidator) -
         clock=VirtualClock(sent),
     ).deliver(past)
     assert not refused.delivered
-    assert "Past" in refused.detail
+    assert "out-of-date" in refused.detail
 
 
 def test_a_public_alert_with_no_area_is_refused() -> None:

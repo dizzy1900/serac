@@ -126,6 +126,17 @@ def test_assumptions_carry_the_disclaimer_and_the_named_limitations(
     assert "cascade rules v0" in joined
 
 
+def test_the_forecast_does_not_pass_off_a_wave_duration_as_a_breach_time(
+    surrogate: RunoutSurrogate,
+) -> None:
+    """The breach hydrograph says how long the wave lasts, and nothing says when the dam fails."""
+    damming = _forecast(surrogate).damming
+    if damming is None:
+        pytest.skip("no constriction found on the synthetic corridor")
+    assert damming.breach_time_after_formation_min is None
+    assert "No breach time is given" in (damming.probability.notes or "")
+
+
 def test_damming_probability_is_bounded_and_labelled_v0(surrogate: RunoutSurrogate) -> None:
     forecast = _forecast(surrogate)
     if forecast.damming is None:

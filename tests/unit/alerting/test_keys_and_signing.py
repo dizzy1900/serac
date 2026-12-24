@@ -7,6 +7,7 @@ the document changed, when the key is wrong, or when the algorithm is not the on
 
 from __future__ import annotations
 
+import re
 import stat
 import subprocess
 from collections.abc import Callable
@@ -23,9 +24,9 @@ from serac.alerting.keys import (
     SigningKeyError,
     describe,
     generate_keypair,
+    lane_signing_key,
     load_private_key,
     load_public_key,
-    load_signing_key_if_present,
     public_key_fingerprint,
     resolve_key_location,
     write_private_key,
@@ -111,25 +112,37 @@ def test_resolve_key_location_reads_the_environment(tmp_path: Path) -> None:
     assert location.can_sign is False  # nothing on disk
 
 
-def test_load_signing_key_if_present_returns_none_when_missing(tmp_path: Path) -> None:
-    assert load_signing_key_if_present(env={SIGNING_KEY_ENV: str(tmp_path / "nope.pem")}) is None
-    assert load_signing_key_if_present(env={}) is None
+def test_a_lane_with_no_key_configured_says_it_is_unsigned() -> None:
+    lane = lane_signing_key(env={})
+    assert lane.key is None
+    assert lane.state.startswith("UNSIGNED")
 
 
-def test_load_signing_key_if_present_loads_a_readable_key(keypair_dir: Path) -> None:
+def test_a_lane_signs_with_a_readable_key(keypair_dir: Path) -> None:
     key = generate_keypair()
     path = write_private_key(key, keypair_dir / "cap.pem", allow_tracked=True)
-    loaded = load_signing_key_if_present(env={SIGNING_KEY_ENV: str(path)})
-    assert loaded is not None
-    assert public_key_fingerprint(loaded.public_key()) == public_key_fingerprint(key.public_key())
+    lane = lane_signing_key(env={SIGNING_KEY_ENV: str(path)})
+    assert lane.key is not None
+    assert public_key_fingerprint(lane.key.public_key()) == public_key_fingerprint(key.public_key())
+    assert public_key_fingerprint(key.public_key()) in lane.state
 
 
-def test_load_signing_key_if_present_treats_a_world_readable_key_as_absent(
-    keypair_dir: Path,
+@pytest.mark.parametrize("fault", ["missing", "world-readable", "truncated"])
+def test_a_configured_key_that_cannot_be_used_is_never_a_silent_fallback(
+    fault: str, keypair_dir: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
+    """A recipient that requires signatures would reject every message and nobody would know why."""
     path = write_private_key(generate_keypair(), keypair_dir / "cap.pem", allow_tracked=True)
-    path.chmod(0o644)
-    assert load_signing_key_if_present(env={SIGNING_KEY_ENV: str(path)}) is None
+    if fault == "missing":
+        path.unlink()
+    elif fault == "world-readable":
+        path.chmod(0o644)
+    else:
+        path.write_bytes(path.read_bytes()[:60])
+    lane = lane_signing_key(env={SIGNING_KEY_ENV: str(path)})
+    assert lane.key is None
+    assert "UNSIGNED" in lane.state and str(path) in lane.state
+    assert "UNSIGNED" in caplog.text
 
 
 # -- signatures ---------------------------------------------------------------------------------
@@ -329,3 +342,11 @@ def test_the_verified_bytes_are_returned_for_a_consumer_to_parse() -> None:
 def test_a_document_with_a_comment_is_not_signed() -> None:
     with pytest.raises(CapSignatureError, match="comment"):
         sign_cap_xml(_inside(b"instruction", b"<!--x-->")(_alert_xml()), generate_keypair())
+
+
+def test_signing_xml_without_indentation_gives_a_signature_that_verifies() -> None:
+    """Indentation used to be added after the digest was taken, so serac broke its own signature."""
+    compact = re.sub(rb">\s+<", b"><", _alert_xml())
+    key = generate_keypair()
+    check = verify_cap_signature(sign_cap_xml(compact, key), key.public_key())
+    assert check.valid, check.reason

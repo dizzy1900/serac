@@ -437,8 +437,10 @@ class RunoutSurrogate:
             source_refs=[MODEL_SOURCE_REF],
             notes=(
                 f"{DAMMING_V0_LABEL}: an uncalibrated logistic of the deposit-to-channel-depth "
-                "index, not a probability estimated from an inventory of landslide dams. "
-                + RESOLUTION_LIMITATION
+                "index, not a probability estimated from an inventory of landslide dams. No breach "
+                "time is given because nothing here models when a dam would fail: the parametric "
+                f"breach wave lasts about {hydrograph.total_time_s / 60.0:.0f} min once it starts, "
+                "which is a different quantity. " + RESOLUTION_LIMITATION
             ),
         )
         return DammingEstimate(
@@ -458,14 +460,5 @@ class RunoutSurrogate:
                 "m3",
                 notes=DAMMING_V0_LABEL,
             ),
-            breach_time_after_formation_min=_range(
-                hydrograph.total_time_s / 60.0 * 0.5,
-                hydrograph.total_time_s / 60.0,
-                hydrograph.total_time_s / 60.0 * 2.0,
-                "min",
-                notes=(
-                    f"{DAMMING_V0_LABEL}: the duration of a parametric triangular breach wave, "
-                    "with a stated factor-of-two band. Not a breach-timing model."
-                ),
-            ),
+            breach_time_after_formation_min=None,
         )

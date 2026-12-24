@@ -2,10 +2,15 @@
 
 One file per message, named by its CAP identifier, plus an append-only `index.jsonl` so a
 replay or a validation suite can list what was emitted without re-parsing the XML.
+
+A stored message is never replaced: it is the record of what was said. The same bytes delivered
+again change nothing. Different bytes under a name that is taken go beside the first copy, under a
+name that carries their digest.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
@@ -17,6 +22,7 @@ from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
 
 INDEX_FILENAME = "index.jsonl"
+SUFFIX = ".cap.xml"
 _UNSAFE = re.compile(r"[^A-Za-z0-9._-]")
 
 logger = logging.getLogger(__name__)
@@ -27,7 +33,7 @@ def safe_filename(identifier: str) -> str:
     cleaned = _UNSAFE.sub("_", identifier).strip("._")
     if not cleaned:
         raise AlertSinkError(f"identifier {identifier!r} has no filesystem-safe form")
-    return cleaned[:180] + ".cap.xml"
+    return cleaned[:180] + SUFFIX
 
 
 class FileAlertSink(AlertSink):
@@ -35,10 +41,9 @@ class FileAlertSink(AlertSink):
 
     name = "file"
 
-    def __init__(self, directory: Path, *, log: bool = False, overwrite: bool = True) -> None:
+    def __init__(self, directory: Path, *, log: bool = False) -> None:
         self.directory = directory
         self.log = log
-        self.overwrite = overwrite
         self.written: list[Path] = []
 
     def deliver(self, message: CAPMessage) -> AlertDelivery:
@@ -52,21 +57,20 @@ class FileAlertSink(AlertSink):
                 attempted_utc=attempted,
                 detail="message carries no rendered XML; render and validate it first",
             )
+        data = message.xml.encode("utf-8")
         path = self.directory / safe_filename(message.identifier)
+        detail = f"wrote {len(data)} bytes"
         try:
             self.directory.mkdir(parents=True, exist_ok=True)
-            if path.exists() and not self.overwrite:
-                return AlertDelivery(
-                    sink=self.name,
-                    identifier=message.identifier,
-                    delivered=False,
-                    target=str(path),
-                    attempted_utc=attempted,
-                    detail=f"{path} exists and overwrite=False",
-                    signed=is_signed(message.xml),
-                )
-            path.write_text(message.xml, encoding="utf-8")
-            self._append_index(message, path, attempted)
+            if path.exists() and path.read_bytes() != data:
+                digest = hashlib.sha256(data).hexdigest()[:12]
+                detail = f"{path.name} holds a different message, so this one is stored beside it"
+                path = path.with_name(path.name.removesuffix(SUFFIX) + f".{digest}{SUFFIX}")
+            if path.exists():
+                detail = "already stored, byte for byte"
+            else:
+                path.write_bytes(data)
+                self._append_index(message, path, attempted)
         except OSError as exc:
             return AlertDelivery(
                 sink=self.name,
@@ -93,7 +97,7 @@ class FileAlertSink(AlertSink):
             delivered=True,
             target=str(path),
             attempted_utc=attempted,
-            detail=f"wrote {path.stat().st_size} bytes",
+            detail=detail,
             signed=signed,
         )
 
