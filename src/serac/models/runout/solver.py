@@ -59,15 +59,20 @@ in it, and it is **not** the full Audusse scheme.
   transverse velocities `un`, `ut` and `c = sqrt(g h cos(theta))`:
 
       step = b_R - b_L - slope
-      h*_L = max(0, h_L - max(0, step)),       h*_R = max(0, h_R - max(0, -step))
+      h*_L = clip(h_L - max(0, step) + max(0, un_L)^2 / (2 g cos(theta)), 0, h_L)
+      h*_R = clip(h_R - max(0, -step) + min(0, un_R)^2 / (2 g cos(theta)), 0, h_R)
       S- = min(0, un_L - c_L, un_R - c_R),     S+ = max(0, un_L + c_L, un_R + c_R)
       F(q) = [ S+ q*_L un_L - S- q*_R un_R + S- S+ ( q*_R - q*_L ) ] / (S+ - S-)
       q* = h* (1, un, ut)
 
-  With `slope = 0`, `h*` is the interface depth of Audusse, Bouchut, Bristeau, Klein & Perthame
-  (2004): the part of each side's water that stands above the higher of the two beds. It appears
-  in **every** term. That is what makes a dry bank above the water a wall: both `h*` vanish there,
-  so no mass, no normal momentum and no transverse momentum crosses.
+  At rest and with `slope = 0`, `h*` is the interface depth of Audusse, Bouchut, Bristeau, Klein &
+  Perthame (2004): the part of each side's water that stands above the higher of the two beds. It
+  appears in **every** term. That is what makes a dry bank above the total head a wall: both `h*`
+  vanish there, so no mass, no normal momentum and no transverse momentum crosses.
+* **Moving water climbs what it has the energy for.** The velocity head of motion towards the face
+  is added to the water level before it is compared with the step. Without it a flow has to pile up
+  until its *level* tops the next bed, so on a 10% slope 5 m of water at 30 m/s lifted its centre
+  of mass by 0.40 of its velocity head at 60 m cells and 0.70 at 15 m.
 * **A slope is not a flight of steps.** `slope` is the part of the bed's fall that the falls either
   side share (the smallest of the three, zero where they differ in sign), as far as the surface
   falls with it, between two wet cells. Taking the whole fall as a step is a known limitation of
@@ -131,10 +136,9 @@ in `RunResult.outflow_volume_m3` so the mass balance still closes.
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **Run-up is hydrostatic, on any adverse slope and not only at a bank.** A cell passes nothing
-  uphill until its *level* tops the next bed; velocity head counts only once it has piled up. Where
-  the ground rises by more than the depth per cell this stops a flow early: 5 m of frictionless
-  flow at 30 m/s climbs a 10% slope to 38, 49, 60, 71 and 76 m at 90, 60, 30, 15 and 7.5 m cells.
+* **The tip of a run-up depends on the cell size.** 5 m of frictionless flow at 30 m/s puts its tip
+  at 109 m on a 10% slope at 60 m cells and at 88.75 m at 15 m; a shoreline cannot pass 98.7 m. The
+  tip is one thin cell. The centre of mass rises to within 10% of its velocity head from 60 to 15 m.
 * **Total energy can rise** where water goes over a cliff inside one cell, by up to 16% of what
   that water can release (3 m over 150 m into an 8 m pool). The gravity source is not
   energy-conserving.
@@ -337,24 +341,30 @@ def _slope_part(planar: F64, w: F64, wet: BOOL, at_rest: BOOL, held_fall: float,
 
 
 def _reconstructed_depths(
-    h: F64, bed: F64, open_face: BOOL, axis: int, slope: F64 | float = 0.0
+    h: F64,
+    bed: F64,
+    open_face: BOOL,
+    axis: int,
+    slope: F64 | float = 0.0,
+    lift: tuple[F64 | float, F64 | float] = (0.0, 0.0),
 ) -> tuple[F64, F64]:
     """Interface depths: how much of each side's water stands above the step between the two beds.
 
     The step is the difference between the beds less `slope`, the part of it the water runs down
-    (`_slope_part`); with `slope = 0` these are the depths of Audusse et al. (2004). Both are zero
-    at a closed face, and at a dry bank above the water, which is what lets one flux formula serve
-    open water, an advancing front and a gorge wall:
+    (`_slope_part`). `lift` is the velocity head of each side's motion towards the face, which
+    helps it over the step. With neither, these are the depths of Audusse et al. (2004). Both are
+    zero at a closed face, and at a dry bank above the total head, which is what lets one flux
+    formula serve open water, an advancing front and a gorge wall:
 
-    * neighbour dry and *above* the water (a bank): neither side has water above the sill;
+    * neighbour dry and *above* the total head (a bank): neither side has water above the sill;
     * neighbour dry and *below* the water (the advancing front): the wet side keeps its full
       depth and runs downhill;
     * a lake at rest: equal depths on both sides whatever the two beds are, so no viscosity.
     """
     left, right = _sides(h.ndim, axis)
     step = bed[right] - bed[left] - slope
-    hl = np.maximum(h[left] - np.maximum(step, 0.0), 0.0)
-    hr = np.maximum(h[right] - np.maximum(-step, 0.0), 0.0)
+    hl = np.clip(h[left] - np.maximum(step, 0.0) + lift[0], 0.0, h[left])
+    hr = np.clip(h[right] - np.maximum(-step, 0.0) + lift[1], 0.0, h[right])
     return hl * open_face, hr * open_face
 
 
@@ -611,6 +621,7 @@ class VoellmySolver:
                 outflow = self.outflow[window]
                 has_outflow = bool(outflow.any())
                 cos_theta = self.cos_theta[window]
+                weight = self.g * cos_theta
                 rows, cols = window
                 between = (
                     (slice(rows.start, rows.stop - 1), cols),
@@ -649,7 +660,11 @@ class VoellmySolver:
                 normal, transverse = (v, u) if axis == 0 else (u, v)
                 # a wall on either side closes the face entirely
                 slope = _slope_part(planar_steps[axis], surface, wet, at_rest, yield_step, axis)
-                hl, hr = _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope)
+                lift = (
+                    np.maximum(normal[left], 0.0) ** 2 / (2.0 * weight[left]),
+                    np.minimum(normal[right], 0.0) ** 2 / (2.0 * weight[right]),
+                )
+                hl, hr = _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope, lift)
                 f_h, f_n, f_t = _hll_flux(
                     hl,
                     normal[left],

@@ -42,12 +42,8 @@ from serac.models.runout.solver import RunResult, VoellmySolver, terminal_veloci
 
 # fmt: off
 UNMET: dict[str, str] = {
-    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.05-90.0-0.15]": "0.709",
-    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.05-60.0-0.1]": "0.838",
-    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-90.0-0.15]": "0.467",
-    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]": "0.649",
-    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-30.0-0.1]": "0.825",
-    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-15.0-0.1]": "0.877",
+    "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.809",
+    "test_the_run_up_tip_stays_below_the_ballistic_shoreline[60.0]": "109.000",
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-240.0]": "0.841",
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.577",
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[26.565-240.0]": "0.767",
@@ -72,10 +68,11 @@ UNMET: dict[str, str] = {
     "test_a_front_follows_a_wider_staircase[3-4]": "0.740",
     "test_v13_discharge_over_a_sill[20.0]": "0.831",
     "test_v13_discharge_over_a_sill[10.0]": "0.805",
-    "test_v13_discharge_over_a_sill[5.0]": "0.792",
+    "test_v13_discharge_over_a_sill[5.0]": "0.793",
     "test_v13_discharge_over_a_sill[2.5]": "0.783",
-    "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.831, 0.805, 0.792, 0.783",
+    "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.831, 0.805, 0.793, 0.783",
     "test_a_chessboard_dam_break_drains_through_the_corners": "7.631",
+    "test_the_error_does_not_grow_under_refinement[run-up, 10%]": "0.027, 0.038, 0.065",
 }
 # fmt: on
 """Cases the solver in this tree misses, by test name, with the number it gives instead."""

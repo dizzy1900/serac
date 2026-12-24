@@ -907,10 +907,10 @@ def adverse_run_up(slope: float, dx: float) -> float:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="unmet: on a 10% adverse slope run-up is 49.0 m at 60 m cells and 70.8 m at 15 m",
+    reason="unmet: on a 10% adverse slope run-up is 109.0 m at 60 m cells and 88.75 m at 15 m",
 )
 def test_run_up_does_not_depend_on_the_cell_size() -> None:
-    """The front enters the next cell only once its level tops that cell's bed, 6 m up here."""
+    """The tip is one thin cell whose whole velocity head counts, so a coarse cell carries it high."""
     assert adverse_run_up(0.1, 60.0) == pytest.approx(adverse_run_up(0.1, 15.0), rel=0.1)
 
 
