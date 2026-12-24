@@ -233,45 +233,49 @@ SeedLink server  -->  seedlink_ingestor  -->  bus topic serac.waveforms   (Seism
 ### 4.3 Latency — real-time lane
 
 End-to-end target from the brief: **≤ 180 s from detachment to first CAP message**, of which
-**60 s** is the detection budget. The first of these is unmeasured and the second has been
-measured and is **not met**.
+**60 s** is the detection budget. Neither has been measured. The second is **not reachable** for
+this component.
 
-**Detection, measured.** `src/serac/models/discriminator/latency.py` replays the Chamoli 2021
-window through the trained detector in two modes and records
-`reports/m1/latency_chamoli-2021.json`:
+**Detection: no latency exists.** This section used to report 210 s (`sliding_180s`) and 540 s
+(`batch_600s`) for Chamoli 2021. Both are withdrawn. The streams behind them began 60 s before
+the origin and stopped at the first alarm. On continuous data the same detector raises four
+alarms in the hour before that failure, so an alarm after it is not a detection.
+`src/serac/models/discriminator/latency.py` now counts every alarm and treats one before the
+origin as a failure; `reports/m1/latency_chamoli-2021.json` records the result, and
+`reports/m1/streaming_review_2026-12-24.json` the runs behind it:
 
-| Mode | First detection after origin | Theoretical floor | Meets the 60 s budget |
-|---|---|---|---|
-| `sliding_180s` | **210 s** | 153 s | no |
-| `batch_600s` | **540 s** | 573 s | no |
+| Mode | Stream starts | Alarms before the origin | Latency | Theoretical floor |
+|---|---|---|---|---|
+| `sliding_180s` | 3,600 s before | 4 | none | 153 s |
+| `batch_600s` | 60 s before | not observed | none | 573 s |
+
+No false-alarm rate has been published for it either, which `validate-discriminator` reports as
+an unmet criterion.
 
 The floors are travel time to a ≥ 100 km receiver plus the record length a 20–100 s band needs,
 minus the 60 s pre-origin lead-in. **No amount of compute moves them** (gap 20): reaching 60 s
 would need receivers inside 100 km and a shorter-period discriminant, which is a different
-component with different physics. The measurement is computation only — chunks are fed at
-maximum speed, so no acquisition, telemetry or transport delay is included, and the real figure
-can only be larger.
+component with different physics.
 
 **End to end, not measured.** No CAP message has been produced on either replay, so no
 detachment-to-alert latency exists. `reports/e2e/latency.json` assembles a **counterfactual**
 from per-stage measurements — 217.1 s for Chamoli, 187.6 s for Langtang, both using M1's
-*theoretical floor* rather than its measured latency because the detector did not fire on those
-fixtures, and both assuming 30 s of dissemination. Those are not delivered lead times and must
+*theoretical floor* because no clean detection of either event exists, and both assuming 30 s of dissemination. Those are not delivered lead times and must
 not be quoted as such (gap 52).
 
-The allocation the brief's 180 s implies is below. Only the detection row has been measured; it
-alone exceeds the entire budget.
+The allocation the brief's 180 s implies is below. The detection row's floor alone takes most of
+it.
 
 | Stage | Budget (s) | Basis |
 |---|---|---|
 | Seismic travel to nearest usable station + SeedLink transport to serac | 20 | design allocation; depends on station geometry (a verified open broadband station, `NK.KKN`, lies ~55 km from the Lhende source zone) and on the SeedLink server's buffering |
 | Chunking + bus publish/consume | 5 | design allocation |
-| Detection window | 60 | **refuted**: 210 s measured, 153 s floor (`reports/m1/latency_chamoli-2021.json`) |
+| Detection window | 60 | **refuted by its floor**: 153 s before any detector of this design could decide; no measured latency exists (`reports/m1/latency_chamoli-2021.json`) |
 | LFH single-force inversion | 40 | design allocation; measured wall clock on refusals is 4.2 s (Langtang) and 33.8 s (Chamoli), and a run that produced a mass would take longer (gap 29) |
 | Cascade surrogate → arrival hydrographs at transects | 30 | design allocation; surrogate inference p95 is 0.002 s, and the ensemble behind it is not run in the lane |
 | CAP assembly, validation, publish | 5 | design allocation |
 | Headroom | 20 | reserved |
-| **Total** | **180** | the target; **the detection stage alone exceeds it in `batch_600s` and consumes most of it in `sliding_180s`** |
+| **Total** | **180** | the target; **the detection floor alone exceeds it in `batch_600s` and takes most of it in `sliding_180s`** |
 
 Observed transect arrival times for the 26 Aug 2026 event are recorded in the event library
 with their sources (see `docs/EVENT_LIBRARY.md`); they are not restated here.

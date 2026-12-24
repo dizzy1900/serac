@@ -7,7 +7,11 @@ actually been run and passed on `main`.
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and ten pass. `validate-discriminator` fails on an unmet criterion of the brief:
+first failure. (Corrected 2026-12-24: `validate-discriminator` now also fails because the detector
+alarms before the Chamoli origin, because Langtang was never streamed from an hour before its
+origin, and because no false-alarm rate is published. Those three are **not** on CI's
+`--allow-unmet` list, so CI is red until they are met. See gap 86.) `validate-discriminator`
+fails on an unmet criterion of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
@@ -32,8 +36,9 @@ Consequences, all intended:
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
   validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the two
-  criteria above, so CI is green while they stay unmet and **fails on any other unmet criterion
-  or any broken suite**. What CI proves is that the harness runs and its results have not moved;
+  criteria above and the two of `validate-lfh`, and **fails on any other unmet criterion or any
+  broken suite**. Since 2026-12-24 there are three others, all in `validate-discriminator` (gap 86),
+  so CI is red, and is meant to be. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -47,11 +52,11 @@ Consequences, all intended:
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
-| **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
+| **`validate-discriminator`** | **30** | **FAIL — 5 unmet criteria, 5 warnings** (measured 2026-12-24) |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **405** | |
+| **total** | **408** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -369,7 +374,7 @@ Prompt 2.
 | Training-set build (`serac data build-discriminator-set`) — 1,925 windows / 308 groups, 297 positives | yes (card) | yes | yes | yes — 2.62 GB fetched 2026-09-03; 265 windows recorded `not_fetched` | n/a | no |
 | Baseline classifier `lgbm-3class` 0.1.0 + sigmoid calibrator | yes (card) | yes | yes | n/a | **no — `validate-discriminator` fails: Langtang not detected under either split scheme** | no |
 | Deep model `cnn-station-transformer` (120,091 params) | yes (card) | yes | yes | n/a | **no — not promoted; ΔF1 −0.016 [−0.205, +0.163], baseline retained** | no |
-| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — fired on Chamoli (`sliding_180s` 210 s, `batch_600s` 540 s); fired in neither mode on Langtang, 0 windows scored in 702 polls on the same 12-receiver selection** | no |
+| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — alarms on background: 4 `mass_movement` alarms in the hour before the Chamoli failure, and before 3 of 4 earthquakes streamed (gap 86); fired in neither mode on Langtang, where 2 of the 12 selected receivers had data; no false-alarm rate published** | no |
 | Anti-tuning seal (`reports/m1/seal.json`, `seal_version` 2) | yes (card) | yes | yes | n/a | n/a | no |
 
 ### M2 — landslide force-history inversion
@@ -489,12 +494,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 14. **`validate-discriminator` fails by design, and M1 is not validated.** The brief requires
     Langtang and Chamoli both detected; Langtang is not, under either split scheme. See the
     Gate status section above.
-15. **M1 classifies the motivating event as `tectonic`.** On the Langtang window as the open
-    archives held it eight days after the event — 2 of 12 selected receivers with
-    response-removed data — the sealed model returns `tectonic` 0.464 against `mass_movement`
-    0.447 (calibrated P(mass movement) 0.369). It would not have prevented the "M4.4
-    earthquake" misreport. The receiver threshold was deliberately not lowered to admit the
-    window.
+15. **M1 confidently classifies the motivating event as `tectonic`.** With all six receivers in
+    range that had data, the sealed model returns `tectonic` 0.846 against `mass_movement` 0.125
+    (calibrated P(mass movement) 0.111). It would not have prevented the "M4.4 earthquake"
+    misreport. This entry used to report a near-tie, 0.464 against 0.447, and blame the archives
+    for holding only two receivers. That was wrong: the build chose 12 receivers from metadata
+    without asking which had data, and missed four that did.
 16. **The headline F1 rests on 9 positives.** LORO-HMA: mass_movement F1 **0.516
     [0.333, 0.692]**, ROC-AUC 0.868 [0.631, 0.991], on 56 test windows over 9 groups. The
     time-forward fold is smaller still (7 positives, F1 0.375 [0.075, 0.714]). No point
@@ -513,10 +518,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     behaviour without moving a constant, so `config_hash()` did not trip and the re-seal was a
     manual version bump. Read the seal as protection against hyperparameter tuning between
     scorings, not against all behavioural change.
-20. **The ≤ 60 s detection budget is physically unreachable for this component.** Measured on
-    Chamoli: 210 s (`sliding_180s`) and 540 s (`batch_600s`), against theoretical floors of
-    153 s and 573 s set by travel time to a ≥ 100 km receiver plus the record length a
-    20–100 s band needs. No amount of compute moves the floor.
+20. **The ≤ 60 s detection budget is physically unreachable for this component.** The theoretical
+    floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`), set by travel time to a ≥ 100 km
+    receiver plus the record length a 20–100 s band needs. No amount of compute moves them. The
+    210 s and 540 s once quoted here for Chamoli are withdrawn (gap 86).
 21. **The discriminator Zarr store is not committed**, so the byte-level re-hash assertion is
     skipped on a fresh clone. The window index and `chunk_hashes.tsv` are committed, so every
     other leakage assertion still runs.
@@ -526,6 +531,17 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `infra/jobs/discriminator-train-deep.yaml`. It is still `status: designed` and has never
     been executed, and its own notes say that executing it is expected to change nothing — the
     binding constraint on M1 is 9 held-out positives, not epochs.
+
+86. **M1 v0's only streaming "detection" was a background alarm, and no false-alarm rate exists.**
+    (Numbered 86 to stay clear of entries on branches not yet merged.) The published 210 s and
+    540 s Chamoli figures came from streams that began 60 s before the origin and stopped at the
+    first alarm. Fed continuous data from an hour before, `sliding_180s` raises `mass_movement`
+    alarms 3,360, 2,550, 1,920 and 570 s before the failure, and before 3 of the 4 ordinary
+    earthquakes streamed. A detection cannot be told apart from that. The figures are withdrawn
+    everywhere they were quoted; the original reports are kept under `reports/m1/superseded/` and
+    the runs are in `reports/m1/streaming_review_2026-12-24.json`. `validate-discriminator` now
+    counts an alarm before the origin as a failure and a missing false-alarm rate as an unmet
+    criterion.
 
 ### M2 — force-history inversion
 
@@ -817,7 +833,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
     The document now carries a dated revision, a new section 3.4 for the five model components,
     a rewritten section 4.2 for the lane as it actually runs, and a section 4.3 that reports the
-    **measured** detection latency (210 s `sliding_180s`, 540 s `batch_600s`, against a 60 s
+    **measured** detection latency (210 s `sliding_180s`, 540 s `batch_600s`, both since
+    withdrawn: gap 86; against a 60 s
     budget and floors of 153 s and 573 s, gap 20) instead of promising the measurement.
 
     The deeper failure was that gap 70's fix was written for one document. Three of its checks

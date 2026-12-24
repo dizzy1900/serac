@@ -72,9 +72,13 @@ represent.
 
 ### And one that is neither: a physics floor
 
-**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** Measured
-on Chamoli: **210 s** (`sliding_180s`) and **540 s** (`batch_600s`), against theoretical floors
-of 153 s and 573 s. The floor is travel time to a ≥ 100 km receiver plus the record length a
+> **Withdrawn 2026-12-24.** This section gave measured latencies for Chamoli. They came from
+> streams that began 60 s before the origin; on continuous data the same detector alarms four
+> times in the hour before the failure, so it did not detect Chamoli
+> (`reports/m1/streaming_review_2026-12-24.json`).
+
+**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** The
+theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`). The floor is travel time to a ≥ 100 km receiver plus the record length a
 20–100 s band requires. Reaching 60 s needs receivers inside 100 km and a shorter-period
 discriminant — a different component with different physics, not a faster version of this one.
 
@@ -306,8 +310,9 @@ on ten cores should take the warm total from ~75 s to near 20 s.
    refused all three it was given.
 2. **A rheology that can carry the flow ~100 km down this corridor exists in the tree.** Today:
    single-phase Voellmy stops at ≤ 28.72 km, and the corridor's slope distribution says it must.
-3. **The detector fires on the motivating event.** Today: neither streaming mode fires, and the
-   sealed model orders the classes the wrong way round on the receivers that exist.
+3. **The detector fires on the motivating event.** Today: neither streaming mode fires. With all
+   six receivers that have data the sealed model says `tectonic` at 0.85 (corrected 2026-12-24;
+   this item used to rest on two receivers).
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is
    unreachable for a 20–100 s band at ≥ 100 km, and no roadmap should carry it forward as-is.
 5. **The stub is actually retired.** `serac replay --detector discriminator` now runs the

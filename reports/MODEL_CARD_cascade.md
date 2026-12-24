@@ -110,16 +110,16 @@ between a threshold and a saturation lead time. All assumptions.
 |---|---|---|
 | waveform (committed fixture) | produced — 2 receivers, 8 min window | produced — 2 receivers, 8 min window |
 | detection, M1 executed here | **did not fire** — 2 receivers vs a 3-station minimum; no window was ever scored | **did not fire** — same |
-| detection, M1's own recorded run | fired: `sliding_180s` at 210 s after origin, p = 0.585, class `mass_movement` | **no mode fired at all** on 12 receivers |
+| detection, M1's own recorded run | **not a detection** (corrected 2026-12-24): 4 `sliding_180s` alarms in the hour before the failure on 7 receivers with data | **no mode fired at all**; 12 receivers selected, 2 with data, no window scored |
 | LFH, M2 | **refused** — variance reduction 0.089 vs a 0.20 floor, 7 stations, median pre-event SNR 0.70 | **refused** — 3 contributing stations vs a minimum of 5, azimuthal gap 317° |
 | runout, M4 | not reached | not reached |
 | CAP, M5 | not reached | not reached |
 | avoided loss, M5 | not reached (no frozen ensemble for this corridor) | ran on the frozen ensemble **design prior**; costed **0 of 14** assets |
 
 **Both chains stop at detection on the committed fixtures**, and both would stop at M2's
-refusal even with M1's full receiver set. Langtang is the stricter case: M1's own recorded run
-on 12 receivers did not fire in either mode, so the chain has two independent stopping points
-before a forecast.
+refusal even with M1's full receiver set. M1's own
+recorded runs do not help either: on Chamoli it alarmed before the failure, and on Langtang it
+never scored a window. With all six receivers that have data it calls Langtang `tectonic` at 0.85.
 
 ### The Langtang table, and why it is empty
 
@@ -217,8 +217,9 @@ exist. In descending order of how much they matter:
   even the reached transect has no depth.
 * **No exposure values, no populations.** The AOI layer has neither. This is the cheapest of
   the gaps to close and the one that most directly limits what the component can say.
-* **No detection.** M1 classifies Langtang as `tectonic` (0.464 vs 0.447) on the two receivers
-  with response-removed data, and did not fire in either streaming mode.
+* **No detection.** With all six receivers that have data M1 classifies Langtang as `tectonic`
+  (0.846 vs 0.125), and it did not fire in either streaming mode. An earlier version of this card
+  quoted a near-tie (0.464 vs 0.447) that came from using only two of the six.
 
 ## Reproducing
 

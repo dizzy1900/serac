@@ -343,10 +343,10 @@ def measure_latency(
         result = lat.measure(detector, chunks, positive.origin_utc, mode=mode)
         results.append(result)
         typer.echo(
-            f"  {mode:14s} fired={result.fired} "
+            f"  {mode:14s} clean_detection={result.clean_detection} "
+            f"pre_origin_alarms={len(result.pre_origin_alarms)} "
             f"stream_latency={result.stream_latency_s} s "
             f"floor={result.theoretical_floor_s:.0f} s "
-            f"compute_p95={result.compute_seconds_per_poll_p95 * 1000:.0f} ms "
             f"p={result.probability}"
         )
 
@@ -354,7 +354,8 @@ def measure_latency(
         event_group,
         positive.origin_utc,
         results,
-        n_receivers=len(stations),
+        n_receivers=len({c.sncl.key.rsplit(".", 1)[0] for c in chunks}),
+        n_receivers_selected=len(stations),
         notes=[
             f"replayed from {raw.as_posix()} (raw counts, ledgered by the M1 build); the "
             "detector's own response removal is inside the timed section",

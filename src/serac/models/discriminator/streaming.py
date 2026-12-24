@@ -1,9 +1,10 @@
 """`DiscriminatorDetector` — the trained baseline behind the `Detector` port.
 
 This is the component built to catch the failure that produced the "M4.4 earthquake" misreport
-of 26 August 2026. On the Langtang window as the open archives hold it — two receivers, not the
-three this detector requires — it does not yet catch it; `reports/MODEL_CARD_discriminator.md`
-carries that case study and its numbers. It accumulates `SeismicTrace` chunks per channel, and
+of 26 August 2026. It does not catch it: with all six receivers that had data it says `tectonic`
+at 0.85. On continuous data it also alarms before the Chamoli failure and before ordinary
+earthquakes (`reports/m1/streaming_review_2026-12-24.json`). It is kept as the superseded v0 and
+as a comparator, not as a working detector. It accumulates `SeismicTrace` chunks per channel, and
 when a window is ready
 it removes the instrument response, computes the same 79 features the model was trained on, and
 emits a `DetectionCandidate` with a calibrated probability and the contributing channels.

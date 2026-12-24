@@ -1,6 +1,6 @@
 # End-to-end replay: Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026
 
-`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-09-10T18:43:07.639701+00:00.
+`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-24T22:19:14.654662+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0444,
+      "compute_seconds_total": 0.1442,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0444,
+      "compute_seconds_total": 0.1369,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -96,7 +96,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 0.431
+  "wall_clock_s": 1.006
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
@@ -150,36 +150,42 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 
 - outcome: **did_not_fire** (artifact)
 - artifact: `reports/m1/latency_langtang-lhende-2026.json`
-- summary: no mode fired: batch_600s, sliding_180s all returned no candidate on 12 receiver(s)
+- summary: no mode fired: batch_600s, sliding_180s all returned no candidate on 2 receiver(s)
 
 ```json
 {
   "budget_met": false,
   "modes": {
     "batch_600s": {
+      "alarms_seconds_after_origin": [],
       "class_label": null,
+      "clean_detection": false,
       "compute_seconds_per_scored_window": null,
       "fired": false,
       "probability": null,
       "stream_latency_s": null,
+      "stream_start_s": -60.0,
       "theoretical_floor_s": 573.3333333333334
     },
     "sliding_180s": {
+      "alarms_seconds_after_origin": [],
       "class_label": null,
+      "clean_detection": false,
       "compute_seconds_per_scored_window": null,
       "fired": false,
       "probability": null,
       "stream_latency_s": null,
+      "stream_start_s": -60.0,
       "theoretical_floor_s": 153.33333333333334
     }
   },
-  "n_receivers": 12,
+  "n_receivers": 2,
+  "n_receivers_selected": 12,
   "origin_utc": "2026-08-26T02:52:10Z"
 }
 ```
 > No mode fired on this event, so no latency was measured. This is reported as the result; it is not a budget pass.
-> replayed from data/raw/discriminator/waveforms/pos_serac-langtang-lhende-2026.mseed (raw counts, ledgered by the M1 build); the detector's own response removal is inside the timed section
-> model lgbm-3class trained under loro_hma; langtang-lhende-2026 is a forced test group and was not in training
+> derived by scripts/m1_apply_streaming_review.py from reports/m1/streaming_review_2026-12-24.json and reports/m1/superseded/latency_langtang-lhende-2026_from_origin_minus_60s.json; no model was run to write this file
 
 ### `runout` — M4 runout ensemble (frozen design prior)
 
@@ -339,7 +345,7 @@ Missing from the exposure layer:
 17. Every Range carries best=null: a design prior has no central estimate.
 18. No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.
 19. No peak stage at any transect: see above. The avoided-loss engine therefore cannot evaluate a damage function and reports every asset as undetermined.
-20. COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because the detector did not fire on this event) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.
+20. COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.
 21. The hazard input is serac-swe-voellmy-ensemble-prior, the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is NOT a forecast of this event: M2 refused, so no release volume for this event exists.
 22. The chain stopped at the detection stage. no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored
 23. Aggregation is comonotonic: interval endpoints are summed with endpoints, because every asset is costed with the same stated parameters and their errors move together.

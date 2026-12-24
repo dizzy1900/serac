@@ -115,7 +115,7 @@ def issue_delay(repo: Path, event_id: str) -> IssueDelay:
     detection_basis = (
         "M1's own theoretical floor for the causal sliding_180s mode (travel time to a "
         ">=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The "
-        "measured latency is not used because the detector did not fire on this event"
+        "measured latency is not used because no clean detection of this event exists"
     )
     lfh_path = repo / "reports" / "m2" / f"{event_id}.json"
     lfh_s: float | None = None

@@ -2,7 +2,37 @@
 
 Separates long-period single-force mass-movement signals from double-couple tectonic earthquakes and from noise, on regional broadband records. It is the component built to catch the failure that produced the "M4.4 earthquake" misreport of 26 August 2026.
 
-**It does not yet catch that failure.** On the Langtang window as the open archives actually hold it, this model puts `tectonic` marginally above `mass_movement`. The case study below gives the numbers and the reason. Chamoli 2021, which had twelve receivers rather than two, is classified correctly in the held-out fold. Read the metrics below as what a v0 baseline achieves on the events that had coverage, not as a claim about the event this project exists for.
+**It does not catch that failure, and it is not a working detector.** With every receiver that has data, six of them, it calls Langtang 2026 `tectonic` at 0.85. On continuous data it raises `mass_movement` alarms before the Chamoli 2021 failure and before ordinary earthquakes. The metrics below apply only to 600 s windows cut with the origin already known, which no live detector has.
+
+## Withdrawn on 2026-12-24
+
+- **Chamoli 2021 detected 210 s (sliding_180s) and 540 s (batch_600s) after origin.** The stream that produced it began 60 s before the origin and stopped at the first alarm, so an earlier alarm could not appear. On continuous data the same detector raises four mass_movement alarms in the hour before the failure. An alarm after the origin cannot be told apart from that background rate. (`reports/m1/superseded/latency_chamoli-2021_from_origin_minus_60s.json`)
+- **Langtang 2026: thin coverage, not model skill, is the binding constraint.** Six receivers in range had data; the station selection chose twelve from metadata without asking which had data, and used two. With all six the model says tectonic at 0.85. (`reports/m1/case_study_langtang-lhende-2026.json`)
+
+What the shipped detector does on continuous data (`sliding_180s`, threshold 0.5, 600 s cooldown). Every alarm below is labelled `mass_movement`:
+
+| stream | kind | from | to | alarms before origin | alarms after origin |
+|---|---|---|---|---|---|
+| `chamoli-2021` | mass_movement | -3600 s | +1000 s | -3360 s, -2550 s, -1920 s, -570 s | +30 s, +630 s |
+| `chamoli-2021` | mass_movement | -60 s | +540 s | none | +180 s |
+| `us7000gen0` | earthquake | -1000 s | +700 s | -730 s, -40 s | none |
+| `us7000fa6y` | earthquake | -1000 s | +700 s | -820 s, -10 s | none |
+| `us6000pvwf` | earthquake | -1000 s | +700 s | -730 s, -130 s | none |
+| `us7000pmqt` | earthquake | -1000 s | +700 s | none | none |
+
+Also reported by the session that briefed this work: Fed data that ends 5 s before the failure, sliding_180s raises a mass_movement alarm at -580 s, calibrated probability 0.553. The run itself is not in this repository.
+
+Langtang 2026 with the receivers that had data:
+
+| receivers | model | mass_movement | tectonic | noise | calibrated P(mass movement) |
+|---|---|---|---|---|---|
+| the two the case study used | `loro_hma` | 0.447 | 0.464 | 0.089 | 0.369 |
+| all six | `loro_hma` | 0.125 | 0.846 | 0.030 | 0.111 |
+| all six | `time_forward` | 0.289 | 0.644 | 0.067 | 0.250 |
+
+The archives were queried on 2026-12-24. data/manifest.jsonl shows long-period II.NIL.10 data for this window were fetched on 2026-09-03, the day of the case study; when the MM and GE data appeared is not known.
+
+**No false-alarm rate has been measured for this detector.**
 
 ## Intended use
 
@@ -232,25 +262,25 @@ Deep on the held-out region: mass_movement F1 0.500 [0.300, 0.640], ROC-AUC 0.86
 
 ### chamoli-2021
 
-| mode | fired | stream latency | theoretical floor | compute per scored window | p |
+| mode | stream from | alarms before origin | clean detection | latency | floor |
 |---|---|---|---|---|---|
-| `batch_600s` | True | 540 s | 573 s | 13.6 s | 0.585 |
-| `sliding_180s` | True | 210 s | 153 s | 9.1 s | 0.527 |
+| `batch_600s` | -60 s | not observed | no | - | 573 s |
+| `sliding_180s` | -3600 s | 4 | no | - | 153 s |
 
-**Verdict.** The brief's 60 s budget is NOT met and is not reachable for this architecture. The fastest mode fired 210 s after origin against a theoretical floor of 153 s. The floor is set by travel time to a >=100 km receiver plus the record length a 20-100 s band requires; no amount of compute moves it. Reaching 60 s would need receivers inside 100 km and a shorter-period discriminant, which is a different component with different physics, not a faster version of this one.
+**Verdict.** Not a detection. The detector raised 4 alarm(s) before the origin, at -3360 s, -2550 s, -1920 s, -570 s. An alarm after the origin cannot be told apart from that background rate, so no latency is reported.
 
 ### langtang-lhende-2026
 
-| mode | fired | stream latency | theoretical floor | compute per scored window | p |
+| mode | stream from | alarms before origin | clean detection | latency | floor |
 |---|---|---|---|---|---|
-| `batch_600s` | False | - | 573 s | - | - |
-| `sliding_180s` | False | - | 153 s | - | - |
+| `batch_600s` | -60 s | not observed | no | - | 573 s |
+| `sliding_180s` | -60 s | not observed | no | - | 153 s |
 
 **Verdict.** No mode fired on this event, so no latency was measured. This is reported as the result; it is not a budget pass.
 
 ## Case study: Langtang / Lhende Khola, 26 August 2026
 
-This is the event M1 exists for. Eight days after it happened, only **2 of 12 selected receivers** (`IN.SHL..H`, `IO.EVN..B`) had data in the open archives at 100-1500 km, against the dataset's minimum of 3. The window was therefore **excluded from the dataset** and recorded as `not_fetched` with that reason, so it contributes to no metric above. The nearest open broadband, NK.KKN at ~55 km, is inside the 100 km floor and is excluded by design.
+This is the event M1 exists for. The build chose 12 receivers from channel metadata, without asking which had data, and only **2** of them did (`IN.SHL..H`, `IO.EVN..B`), against the dataset's minimum of 3. Four more receivers in range had data and were not chosen. The window was therefore **excluded from the dataset** and recorded as `not_fetched` with that reason, so it contributes to no metric above. The nearest open broadband, NK.KKN at ~55 km, is inside the 100 km floor and is excluded by design.
 
 The receiver threshold was **not** lowered to admit it. Moving a data-quality threshold after discovering it excludes the headline event is post-hoc tuning, and it is the kind this component was built to refuse. Instead the already-trained, already-sealed model was applied to the window as it is:
 
@@ -262,15 +292,15 @@ The receiver threshold was **not** lowered to admit it. Moving a data-quality th
 
 **Predicted class: `tectonic`. Calibrated P(mass movement) = 0.369.**
 
-**On this evidence M1 would not have prevented the 'M4.4 earthquake' misreport.** It puts `tectonic` marginally above `mass_movement` (0.464 against 0.447) — the two are nearly tied and the ordering is the wrong way round. That is the result, and it is reported as the result. Two caveats belong with it and neither rescues it: the window has two receivers where the model was trained on three or more, and a two-receiver window cannot support the cross-receiver coherence and azimuthal spread the feature set leans on. The honest reading is that M1 v0 needs regional coverage this event did not have in the open archives within eight days, not that it succeeded.
+**M1 would not have prevented the 'M4.4 earthquake' misreport.** The near-tie in the table above is an artefact of using two receivers. With all six that had data the model says `tectonic` at 0.846 against `mass_movement` at 0.125, and dropping any one receiver leaves it `tectonic`. This card used to say that thin coverage, not model skill, was the constraint. That was wrong: with coverage above the three-receiver bar the model is confidently wrong.
 
-By contrast Chamoli 2021, which had twelve receivers, is classified correctly in the held-out fold under both split schemes.
+Chamoli 2021 is classified `mass_movement` in the held-out fold under both split schemes, on an origin-aligned window with 7 receiver slots at 5 distinct sites. At a calibrated probability of 0.53 it sits close enough to the threshold that dropping single receivers moves it below.
 
 ## Failure modes
 
 1. **High Mountain Asia is thinly represented.** ESEC holds five HMA events; with the serac event library the held-out fold has **nine positives**. Every HMA number in this card has an interval wide enough to contain a great deal, and no point estimate should be quoted without its interval.
 2. **The time-forward test fold is tiny.** ESEC's last event is 2024, so a 2024-2026 test window has a handful of events. Leave-one-region-out is the headline for that reason.
-3. **The receiver-count residual is live, not closed.** Positives realise on average **+1.01** more receivers than their own negatives. No feature counts receivers directly (`valid_channel_fraction` was removed for that reason), but the cross-receiver aggregates `*_mad`, `*_p90` and `lp_envelope_coherence` are all functions of how many traces contributed, so the information is not fully excluded. Measured on the built store: corr(`n_stations`, positive) = +0.110 over all windows and +0.145 over positives and tectonics only, and **`n_stations` alone gives ROC-AUC 0.587**, better than chance. Some of the reported skill may therefore be archive density rather than source physics, and this card does not claim otherwise.
+3. **The receiver-count residual is live, not closed.** Positives realise on average **+1.01** more receivers than their own negatives. No feature counts receivers directly (`valid_channel_fraction` was removed for that reason), but the cross-receiver aggregates `*_mad`, `*_p90` and `lp_envelope_coherence` are all functions of how many traces contributed, so the information is not fully excluded. Measured on the built store: corr(`n_stations`, positive) = +0.110 over all windows and +0.145 over positives and tectonics only, and **`n_stations` alone gives ROC-AUC 0.587**, better than chance. Some of the reported skill may therefore be archive density rather than source physics, and this card does not claim otherwise. **A fix exists and this model was not trained under it** (2026-09-10): `serac.models.discriminator.balance` equalises the realised receiver count within each event group and takes the leak metric from ROC-AUC 0.6077 to 0.5083 (0.5008 once the 34 orphaned windows are excluded), at a cost of 8.38 -> 5.72 receivers on a positive. Run `serac models receiver-balance` for the current numbers. Every score in this card predates the rule, so the honest reading is unchanged: how much of this skill is receiver density is still unknown, and now measurable.
 4. **Four windows are duplicated, and they are in the held-out fold.** `neg/sedongpu-2017-2018/*` appear twice because two positives share an event group (Sedongpu 2017 and 2018 are one slope) and matched the same earthquakes, while the negative id did not include the parent. Sedongpu is in High Mountain Asia, so the duplicates land in the LORO **test** fold and double-count four tectonic windows. Scoring the same predictions on a de-duplicated fold gives mass_movement F1 **0.533 (n=52)** against the **0.516 (n=56)** reported throughout this card. **The reported number is the lower, conservative one**; no model, threshold or split was changed to obtain either. The id collision is fixed in `catalog.py` for future builds and the store was not rebuilt.
 5. **ComCat's 57 landslide events are missing** through the CLI bug described under Data. The positive set is ESEC plus the serac event library and nothing else.
 6. **Negatives are not magnitude-matched.** ESEC publishes no magnitude, so negatives are matched on receiver set, epicentral proximity and epoch inside a fixed M4.0-6.5 band. If mass movements systematically differ in size from that band, some of what the model separates may be amplitude rather than mechanism.
@@ -278,7 +308,7 @@ By contrast Chamoli 2021, which had twelve receivers, is classified correctly in
 8. **A truncated window is out of distribution.** `sliding_180s` asks the model about 180 s of record zero-padded to 600 s, which it never saw in training. Its scores are reported next to the batch scores, not instead of them.
 9. **Regional coverage is what the open archives hold.** Alaska, the European Alps and the North American Cordillera dominate the positives because that is where open broadband networks and the ESEC compilers' attention are, not because mass movements are commonest there.
 10. **Events with no open coverage are absent, and their absence is recorded.** They are counted above and appear in `data/manifest.jsonl` as `not_fetched` rows with reasons.
-11. **Thin coverage on a recent event is the binding constraint, not model skill.** Langtang 2026 had two usable open receivers eight days after the event. Whatever the classifier can do, it cannot do it without records.
+11. **It fires on background.** See the withdrawn detections above. Every training window has its origin at 60 s, and the features that carry about 43% of the gain are spectral-centroid drifts measured across the window, so a window that is not aligned to an origin is out of distribution. A live stream contains nothing else.
 12. **A response gap silently narrows a window.** Receivers whose response could not be read are dropped; a window below three usable receivers is excluded entirely.
 
 ## Provenance and anti-tuning
