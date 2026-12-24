@@ -1,0 +1,413 @@
+# River bed for the runout model: diagnosis, design and acceptance rules
+
+Status: **design only, written before any implementation.** Nothing in `src/serac/models/runout/`
+is changed by this document and no model run was made for it. Every figure below is a
+measurement of terrain data; none was chosen by looking at modelled or observed arrival times or
+reach. The bed that `serac-swe-voellmy` v0.2.0 and v0.3.0 ran on is unchanged, and the evidence
+under `reports/runout/` is byte-unchanged (hash of the 16 file hashes:
+`7759054e7b5e5a4381f3116e4cf03000e8b2a61a31d311e6b444e32b13fd29a9`).
+
+Terms used throughout:
+
+- **corridor mask**: the cells the model may use, about 1.5 km either side of the river line.
+- **fill**: raising ground until every cell can drain to the outlet (`priority_flood_fill`).
+- **pond**: a connected patch that the fill raised by more than 1 m.
+- **wall pond**: a pond that exists only because the corridor mask edge acts as a wall.
+- **belt**: cells within 90 m of the committed OSM river line.
+- **floor profile**: the lowest belt elevation in each 60 m of distance along the river.
+- **infilled cell**: a GLO-30 cell that is not TanDEM-X data but was patched from another
+  elevation product. The Copernicus filling mask (FLM) names the product per cell.
+
+## 1. Inputs and how the figures were made
+
+| Input | State |
+|---|---|
+| GLO-30 crop, sha256 `c00e9032…879fddc3` | matches the ledger row for `glo30_crop_lhende-khola-trishuli` |
+| GLO-30 masks EDM, FLM, WBM, HEM, 4 tiles | fetched 2026-12-24, ledgered (`dem_glo30`, 16 rows) |
+| SRTM GL1 v3, 4 tiles (C-band radar, Feb 2000) | fetched 2026-12-24, ledgered (`dem_srtm_gl1`); licence **not verified at source** |
+| AW3D30 v3.2, 4 tiles (optical stereo, 2006-2011) | fetched 2026-12-24, ledgered (`dem_aw3d30`); licence **not verified at source** |
+| OSM dams and hydropower | the committed fixture `data/fixtures/osm/lhende-khola-trishuli_overpass_2026-09-03.json`; no new query |
+
+The FLM, EDM and WBM code tables were read on 2026-12-24 from the Google Earth Engine catalogue
+page for `COPERNICUS/DEM/GLO30`; the Copernicus product handbook itself was not opened. The
+tables are consistent with the data: FLM class 2 and EDM class 1 both cover 63.5 % of the
+corridor, and FLM classes 3+4+5+9 sum to EDM class 2 (34.0 %).
+
+The analysis scripts are scratch files (`d1.py`, `d3a.py`, `d3b.py`, `d4.py`, `d5.py`, `d6.py`),
+not yet in the repository. Porting them to a committed report script is the first
+implementation task (rule R0). Until then these figures are reproducible only from the scratch
+copies.
+
+SRTM and AW3D30 heights are EGM96 and GLO-30 is EGM2008. No datum conversion was applied. The
+measured median offsets within 90 m of the river line are SRTM − GLO = +4.9 m and
+AW3D30 − GLO = +2.4 m (spread, as 1.4826 × median absolute deviation: 7.2 m and 8.0 m).
+
+## 2. Diagnosis
+
+### 2.1 The handover figures, re-measured
+
+All confirmed on the 60 m grid: 1,368 thalweg steps, 705 flat, 167 dropping more than 5 m (86
+more than 10 m, 20 more than 20 m), 40 of them directly after a flat step. Fill inside the mask
+1.174e8 m³; flooding the same grid without the mask leaves 3.43e7 m³ in the same cells, so
+**70.8 % of the fill is caused by the mask edge** (68.3 % at 30 m: 1.098e8 against 3.48e7 m³).
+
+There are 236 ponds at 60 m:
+
+| Class | Ponds | Volume (m³) |
+|---|---|---|
+| Wall pond (touches the mask edge, vanishes without the mask) | 36 | 8.41e7 |
+| On the river, persists without the mask | 131 | 2.66e7 |
+| Off the river, persists without the mask | 69 | 6.0e6 |
+| Fill of 1 m or less, not counted as ponds | - | 6.4e5 |
+
+### 2.2 Wall ponds: an artefact, all of them
+
+Every one of the 36 has zero fill when the mask is removed. Twenty are deeper than 10 m. The
+largest are at 0.5 km (415 m deep, 5.88e7 m³), 77.7 km (101 m, 1.49e7 m³), 75.5 km (67 m),
+4.3 km (78 m) and 0.0 km (112 m). In each the real ground drains out of the corridor into a
+neighbouring valley and the mask edge dams it.
+
+**Release placement.** The 0.5 km wall pond has a filled surface at 4,768 m (raw low 4,353 m),
+1.0 to 1.5 km off the river line.
+
+- For a 4,000-4,500 m band: no release cell lies on or within two cells of a wall pond. The
+  fill lifts 22 of 829 raw-band cells (2.7 %) out of the band, so the release is slightly more
+  concentrated than the raw ground would give.
+- For the frozen v0.2.0 ensemble (bands taken from `reports/runout/ensemble_index.jsonl`,
+  parameters only): at 60 m, **148 of 222 members put some release on a wall-pond surface**;
+  the share of the release volume is at most 8.4 % (median 4.7 %, 90th percentile 6.7 %). At
+  30 m it is 7 of 8 members, at most 8.2 %. That material starts on a flat, perched up to
+  415 m above the real ground. In 79 of the 222 members the fill also lifts raw-band cells out
+  of the band.
+
+So the wall pond contaminates most v0.2.0 members, by a few per cent of volume each. It does
+not dominate any member. What it did to arrival times was not examined, on purpose.
+
+### 2.3 Ponds on the river: mostly patched radar gaps
+
+The decisive fact is where the river runs through cells that are not TanDEM-X data:
+
+| Reach (km) | Belt cells infilled | Belt cells flagged river water | Belt cells with a height-error value |
+|---|---|---|---|
+| 0-6 | 59 % | 0 % | 40 % |
+| 6-20 | 91 % | 0 % | 9 % |
+| 20-45 | 93 % | 0 % | 7 % |
+| 45-60 | 64 % | 2 % | 33 % |
+| 60-100 | 6 % | 35 % | 57 % |
+
+Between 6 and 45 km the "GLO-30" gorge floor is nine-tenths ASTER, SRTM and AW3D30 patches.
+The fill that persists without the mask sits there:
+
+| FLM class of the native cell | Share of persisting fill volume | Share of belt cells |
+|---|---|---|
+| ASTER | 37.9 % | 15.7 % |
+| SRTM30 | 30.5 % | 21.7 % |
+| AW3D30 | 12.6 % | 13.0 % |
+| SRTM90 | 3.5 % | 1.1 % |
+| TanDEM-X, not filled | 11.8 % | 33.4 % |
+| Edited | 3.6 % | 15.2 % |
+
+84.5 % of the persisting fill is in infilled cells, and ASTER patches hold 2.4 times their
+share.
+
+The floor profile says the same thing source by source (1,657 bins of 60 m, 0.6 to 100 km).
+"Obstacles" are places where the floor stands more than 15 m above a point upstream of it.
+
+| Floor profile from | Total uphill rise (m) | Rises > 5 m | Obstacles > 15 m | Largest (m) | Bins needing > 20 m of cut |
+|---|---|---|---|---|---|
+| The 60 m bed serac builds today (bilinear) | 2,840 | 164 | - | 171 | 73 |
+| GLO-30 at native 30 m | 1,268 | 83 | 23 | 78 | 51 |
+| SRTM GL1 at 30 m | 2,358 | 111 | 21 | 188 | 74 |
+| AW3D30 at 30 m | 637 | 23 | 4 | 67 | 6 |
+| Lower of GLO-30 and AW3D30 (offset removed) | 585 | 30 | 6 | 67 | 6 |
+
+Two causes are therefore established:
+
+1. **Sampling.** Bilinear resampling to 60 m more than doubles the uphill rise of the native
+   floor (2,840 m against 1,268 m). The channel floor is being averaged with the gorge walls.
+2. **Patched gaps in TanDEM-X.** Most obstacles in GLO-30 are absent from the optical AW3D30 surface.
+
+Per pond, for every pond of at least 0.25e6 m³ or deeper than 10 m on the river (33 ponds; the
+remaining 167 persisting ponds are smaller and were not examined one by one). Depths are the
+largest fill depth inside the 60 m pond footprint when each 30 m source is flooded without a
+mask. "Structure" is an OSM dam or hydropower construction way within 600 m upstream to 900 m
+downstream of the pond's lower end.
+
+| km | Off axis (m) | Depth at 60 m (m) | Volume (1e6 m³) | Depth in GLO / SRTM / AW3D30 (m) | Cells: TanDEM-X / ASTER or SRTM patch / AW3D30 patch (%) | Evidence class | OSM structure |
+|---|---|---|---|---|---|---|---|
+| 13.6 | -21 | 67 | 5.83 | 79 / 129 / 1 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 11.1 | -52 | 38 | 2.93 | 41 / 34 / 24 | 1 / 99 / 0 | in every source | - |
+| 17.7 | -41 | 40 | 2.07 | 44 / 16 / 0 | 0 / 100 / 0 | absent from AW3D30 | Rasuwagadhi Hydropower Dam (way/1552793903) |
+| 14.8 | +428 | 69 | 1.98 | 113 / 42 / 50 | 22 / 78 / 0 | in every source | - |
+| 42.3 | +13 | 45 | 1.85 | 55 / 36 / 23 | 0 / 100 / 0 | in every source | - |
+| 35.0 | +15 | 30 | 1.37 | 37 / 43 / 32 | 2 / 0 / 98 | in every source | - |
+| 36.2 | -12 | 24 | 1.16 | 25 / 43 / 25 | 0 / 0 / 100 | in every source | - |
+| 21.9 | -11 | 26 | 1.10 | 28 / 23 / 4 | 0 / 98 / 2 | absent from AW3D30 | - |
+| 41.0 | -16 | 29 | 1.04 | 31 / 32 / 9 | 0 / 100 / 0 | weaker in AW3D30 | Upper Trishuli-3 Hydropower Project (way/1553925862) |
+| 21.4 | +1 | 24 | 0.76 | 30 / 44 / 1 | 0 / 96 / 4 | absent from AW3D30 | - |
+| 15.2 | +9 | 31 | 0.73 | 38 / 48 / 24 | 0 / 100 / 0 | in every source | - |
+| 54.6 | -20 | 17 | 0.71 | 17 / 9 / 2 | 3 / 97 / 0 | absent from AW3D30 | - |
+| 38.8 | -9 | 14 | 0.67 | 23 / 26 / 28 | 0 / 65 / 35 | in every source | - |
+| 15.6 | -21 | 29 | 0.42 | 37 / 44 / 0 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 9.4 | +28 | 16 | 0.41 | 18 / 26 / 7 | 12 / 88 / 0 | weaker in AW3D30 | - |
+| 14.8 | +1446 | 24 | 0.38 | 33 / 56 / 15 | 6 / 94 / 0 | in every source | - |
+| 29.3 | -32 | 15 | 0.37 | 18 / 55 / 2 | 0 / 6 / 94 | absent from AW3D30 | - |
+| 50.4 | -36 | 16 | 0.35 | 13 / 16 / 1 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 97.2 | +730 | 9 | 0.33 | 5 / 17 / 8 | 100 / 0 / 0 | weaker in AW3D30 | - |
+| 30.4 | -66 | 15 | 0.33 | 20 / 23 / 7 | 0 / 100 / 0 | weaker in AW3D30 | - |
+| 71.1 | -1349 | 13 | 0.33 | 9 / 12 / 3 | 90 / 10 / 0 | weaker in AW3D30 | - |
+| 46.9 | +31 | 7 | 0.25 | 4 / 16 / 5 | 77 / 23 / 0 | weaker in AW3D30 | - |
+| 18.9 | -22 | 15 | 0.25 | 18 / 6 / 3 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 30.0 | -26 | 20 | 0.24 | 29 / 30 / 6 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 20.7 | -32 | 12 | 0.24 | 15 / 28 / 4 | 0 / 47 / 53 | weaker in AW3D30 | - |
+| 24.3 | +6 | 14 | 0.23 | 25 / 47 / 23 | 0 / 0 / 100 | in every source | - |
+| 6.1 | +42 | 18 | 0.20 | 24 / 24 / 0 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 25.8 | +8 | 11 | 0.18 | 1 / 12 / 5 | 0 / 0 / 100 | weaker in AW3D30 | - |
+| 8.1 | +0 | 17 | 0.18 | 22 / 6 / 0 | 56 / 44 / 0 | absent from AW3D30 | - |
+| 43.6 | +43 | 11 | 0.17 | 16 / 4 / 1 | 33 / 67 / 0 | absent from AW3D30 | - |
+| 5.7 | -19 | 17 | 0.14 | 25 / 31 / 9 | 0 / 100 / 0 | weaker in AW3D30 | - |
+| 50.8 | -35 | 11 | 0.12 | 15 / 16 / 0 | 0 / 100 / 0 | absent from AW3D30 | - |
+| 19.4 | -95 | 10 | 0.09 | 15 / 6 / 0 | 0 / 100 / 0 | absent from AW3D30 | - |
+
+Totals for these 33: absent from AW3D30, 15 ponds on the river, 1.29e7 m³; weaker in AW3D30,
+9 ponds, 3.3e6 m³; present in every source, 9 ponds (7 on the river), 1.13e7 m³.
+
+Verdicts by cause:
+
+| Cause | Verdict | Evidence |
+|---|---|---|
+| False wall at the mask edge | **Established**, 36 ponds, 8.41e7 m³ | zero fill without the mask |
+| Channel floor lost in 60 m resampling | **Established** as a contributor | uphill rise 2,840 m at 60 m against 1,268 m native |
+| Gap in TanDEM-X patched from another product | **Established** for 15 ponds, likely for 9 more | pond lies in patched cells (ASTER or SRTM for 14 of the 15) and is absent or much weaker in the optical source |
+| Gorge narrower than one 30 m cell | **Unknown.** Possible for the 9 ponds present in every source (35.0, 36.2, 38.8, 42.3, 11.1, 15.2, 24.3 km on the river) | every source is 30 m; at 35.0 km the floor within 30 m of its low point is about 38 m wide |
+| River line drawn off the real channel | **Unknown** for the same ponds | the belt is 90 m either side of an OSM line |
+| Real landslide deposit or other barrier | **Unknown** for the same ponds | SRTM (2000) and AW3D30 (2006-2011) agree at 35.0 and 36.2 km, but GLO-30 there is an AW3D30 patch, so only two sources are independent |
+| Forest canopy | **Not tested.** All three sources are surface models | no land-cover data was used |
+| Bridges | **Not tested** | the committed OSM fixture has no bridge query |
+| Real dam or reservoir | **None found as a pond.** Structures are mapped at 17.4 km (Rasuwagadhi Hydropower Dam), 38.0-48.5 km (Upper Trishuli-3 construction ways), 55.9 km and 75.9 km (unnamed dams) and 70.5 km (Trishuli Hydro Power Dam). The pond at 17.7 km contains the Rasuwagadhi way but is an ASTER patch, absent from AW3D30. No elevation source used here shows a crest or a reservoir at any of them | their geometry is `null` |
+| Genuine closed basin | **None evidenced** | - |
+
+What stays unknown: the bed anywhere under water (35 % of belt cells between 60 and 100 km are
+flattened river surface); any change after the source dates (2000, 2006-2011, and the TanDEM-X
+period, which the pages read did not state), including the deposits of the 2026 event itself;
+crest and pond levels of every hydropower structure; whether the nine "every source" ponds are
+real. No independent river levels were obtained: ICESat-2 and GEDI need an Earthdata login and
+were not fetched.
+
+### 2.4 A further defect found on the way
+
+On today's 60 m bed, 634 of the 1,368 thalweg steps are diagonal, and 1,106 cells (539 of them
+on the thalweg) have a lower neighbour only across a corner. The fill guarantees 8-neighbour
+drainage; a solver that moves mass across cell faces cannot use a corner. Solver v0.4's corner
+links address this from the solver side; the bed should also stop producing it (rule R7h).
+
+## 3. Design
+
+A new module `src/serac/models/runout/bed.py`. `terrain.py` and `solver.py` are not edited,
+apart from one opt-in argument described in section 6.
+
+### 3.1 Corridor edge: open it where the ground drains out
+
+A mask-edge cell becomes a **side outlet** when the raw ground has a lower valid neighbour
+outside the mask. The fill is then seeded from the downstream outlet and the side outlets.
+
+Measured on the 60 m grid (terrain only): 1,934 of 4,049 edge cells become side outlets; fill
+falls from 1.174e8 to 3.31e7 m³; no cell is filled more than 1 m above the unmasked flood;
+94.0 % of corridor cells still drain to the downstream outlet, 6.0 % to a side outlet, and
+none of the 16,504 cells within 300 m of the river line drains sideways.
+
+Against widening the mask:
+
+| | Open side outlets | Widen the mask |
+|---|---|---|
+| Wall ponds | removed (measured) | moved to the new edge; the unmasked limit still leaves 3.43e7 m³, all real-terrain ponds |
+| Cost | none | cells scale with width |
+| Mass balance | material can leave sideways and must be counted as `lateral_outflow_volume_m3`, separate from downstream outflow | closed, but only until material reaches the new wall |
+| Side valleys | material that crosses a ridge leaves the model. That is a hazard outside the domain and must raise a flag naming the reach, never vanish silently | covered only as far as the new width |
+| Tributaries entering the river | unchanged: the ground rises outward, so the edge stays a wall and backwater up a tributary is cut off at 1.5 km | improved |
+
+Decision: **open side outlets are required in every bed**; widening is a separate choice about
+hazard coverage and does not fix the bed. Consequences to carry:
+
+- The solver's single outflow mask cannot tell downstream from sideways. Until the solver
+  reports them separately, lateral outflow is `null`, not zero.
+- The release should be placed only on cells that drain to the downstream outlet. On an opened
+  bed, release on the former 0.5 km wall pond would leave the domain at once. This is a change
+  in `release.py` for its owner; this design only reports the share.
+
+### 3.2 River: channel floor, then breach, then fill what remains
+
+1. **Floor from native data.** In belt cells the 60 m bed takes the lowest native 30 m value
+   under the cell instead of the bilinear sample. Cells outside the belt are untouched, so
+   valley walls are not lowered.
+2. **Breach.** Each remaining depression is cut along the cheapest path from its low point to
+   lower ground, cost being the volume removed (Lindsay 2016, doi:10.1002/hyp.10648). Paths
+   move across cell faces only, never corners.
+3. **Fill the rest.** A depression whose breach would exceed the limits in rule R2 is filled
+   instead (priority flood, Barnes et al. 2014, doi:10.1016/j.cageo.2013.04.024), with a
+   face-connected minimum gradient.
+4. **Monotone profile within stated error.** After steps 1 to 3 the thalweg must not rise.
+   Each cell's change is compared with a vertical error: the GLO-30 height-error value where
+   one exists (belt median 0.95 m, 90th percentile 1.8 m), otherwise 4.7 m, which is the
+   measured spread between the GLO-30 and AW3D30 floor profiles. A height-error value exists
+   for only 7 to 9 % of belt cells between 6 and 45 km, so there the 4.7 m figure applies. A
+   change beyond three times the error (14 m where no value exists) is not "within error": it
+   is a structural alteration and must carry a depression id, an evidence class and a reason.
+   The constrained-profile idea follows Schwanghart & Scherler 2017
+   (doi:10.5194/esurf-5-821-2017).
+
+**Structures and ambiguous barriers are never cut silently.**
+
+- A depression with an OSM dam, weir or hydropower construction way near its lower end is
+  cut like any other when the cross-source evidence says the pond is a patch artefact, but the
+  record carries `structure_present: true` and `structure_geometry: null`, and every run on
+  that bed carries an assumption sentence naming the structures that the bed does not contain.
+- A depression present in every source is cut in beds A and B and **kept** in bed F (section
+  4). Its record carries `evidence: present_in_every_source`. These are the places where the
+  bed is not known.
+
+### 3.3 What is recorded
+
+Every cell whose elevation differs from today's raw 60 m value by more than 0.01 m gets one
+row: row, column, x, y, distance along the river, offset, original value, new value, reason
+(`native_floor`, `source_substitution`, `breach`, `fill`, `gradient`), depression id, evidence
+class, FLM class, source product. The table is a ledgered derived artefact; the per-bed
+summary goes to `reports/runout_bed/<bed>.json`. A bed has an id that enters the run's input
+hash, so cached v0.2.0 and v0.3.0 results cannot be confused with runs on a new bed.
+
+## 4. Uncertainty: three beds
+
+| Bed | Edge | River | Stands for |
+|---|---|---|---|
+| **F** `fill-open` | side outlets | fill only, as today | every on-river pond is real: the most ponding the data allow |
+| **A** `glo-breach` | side outlets | native GLO-30 floor, breach, fill the rest | one source; every on-river barrier is an artefact |
+| **B** `multi-source` | side outlets | as A, but belt cells patched from ASTER or SRTM (FLM 3, 4, 5) take the AW3D30 floor, with the locally measured datum offset removed | the patched gorge floor is better seen optically |
+
+A and B are the two defensible carved beds; F brackets them from the other side. Running the
+same members on all three shows how much an arrival time depends on the bed. Terrain-only
+measure of the A-to-B gap: the two monotone floor profiles differ by a median of 0.8 m, by
+more than 31.5 m in 5 % of bins, and by 134 m at most.
+
+Bed B depends on AW3D30, whose licence was not verified at source. B stays a local
+analysis bed, and no AW3D30-derived value is committed, until that is confirmed.
+
+None of the three covers: canopy; the bed under water; change after the source dates,
+including the 2026 deposits; gorge width below 30 m; structure geometry. Those are stated as
+assumptions on every run, not sampled.
+
+## 5. Acceptance rules
+
+Written before implementation. Each can fail. "Today" is the measured value on the current
+60 m bed.
+
+**R0 Reproducibility.** A committed script regenerates sections 2.1 to 2.3 from ledgered
+inputs. Fail if the fill volume, pond counts or the floor-profile table differ from this
+document by more than 1 %.
+
+**R1 Edge.**
+- a. No cell is filled more than 1.0 m above the unmasked flood of the same grid. Today: 299
+  cells, up to 414.8 m. Required: 0.
+- b. Fill inside the mask is at most 1.05 times the unmasked flood. Today: 3.43 times.
+- c. No cell within 300 m of the river line drains to a side outlet; at least 90 % of domain
+  cells drain to the downstream outlet.
+- d. Every side outlet has a lower valid raw neighbour outside the mask. An edge cell with no
+  data beyond it is listed, not assumed.
+
+**R2 Alteration budget** (beds A and B, against today's raw 60 m bed).
+- a. No cell outside the belt and outside a recorded breach path is lowered at all.
+- b. Lowered plus raised volume is below 2.9e7 m³ (a quarter of today's fill) and below bed
+  F's fill.
+- c. Depressions cut by more than 14 m: at most 23 in bed A and at most 6 in bed B (the
+  obstacle counts measured in section 2.3). Every one is recorded with a class.
+- d. No cell is lowered by more than 80 m. The native floor needs 78 m at most; SRTM's 188 m
+  is the failure this rule exists to catch.
+- e. A depression needing a cut longer than 1,200 m or deeper than 80 m is filled, not cut.
+- f. The alteration table has exactly as many rows as there are cells changed by more than
+  0.01 m, each with its original value and a reason.
+- g. Every cut depression with a mapped structure near its lower end carries
+  `structure_present: true`, and the run assumptions name it. Zero exceptions.
+
+**R3 Independent levels.**
+- a. Against independent river or ground levels (ICESat-2, GEDI or surveyed): median absolute
+  difference along the thalweg at most 5 m and 90 % within 15 m. **Status today:
+  not evaluated; no such data are held.** It is reported as `null`, never as a pass.
+- b. In belt cells that are TanDEM-X data (FLM 2), the conditioned floor is within 1 m of the
+  native GLO-30 floor in the median.
+- c. Where GLO-30 flags river water, the conditioned thalweg is within 2 m of the GLO-30
+  water surface. The bed below water is unknown and must not be invented by cutting.
+
+**R4 Slope realism** (traced thalweg, 60 m).
+- a. Never rises. Flat steps (2 mm or less) are at most 5 % of steps in beds A and B. Today:
+  705 of 1,368 (51.5 %).
+- b. No drop over 5 m directly after a flat step in beds A and B. Today: 40.
+- c. No single step drops more than 5 m further than the native floor does over the same
+  60 m.
+- d. The 2 km mean slope stays within 0.01 of the 2 km mean slope of the monotone native
+  floor in at least 95 % of windows.
+- e. Total thalweg drop from 2 km to the outlet is within 15 m of the raw drop.
+
+**R5 Mass balance.**
+- a. On an idealised valley with a side outlet, initial + entrained − final − downstream −
+  lateral is within 1e-9 of the initial volume, and the lateral term is reported on its own.
+- b. No release volume lies on a cell filled by more than 1 m. Today: up to 8.4 %, in 148 of
+  222 members at 60 m.
+- c. The share of release on side-draining cells is reported for every member and flagged
+  above 1 %.
+
+**R6 Grid refinement** (30 m against 60 m, each bed).
+- a. Thalweg elevation in 500 m bins: median difference at most 3 m, 95 % within 10 m.
+- b. Fill inside the mask agrees within 25 %. Today, for reference: 1.098e8 against 1.174e8.
+- c. Cut volume agrees within a factor of 1.5; thalweg length within 3 %.
+- d. Side-outlet length along the edge (cells × cell size) agrees within 30 %.
+
+**R7 Idealised valleys with a known answer** (built in memory, labelled synthetic).
+- a. Uniform sloping V-valley: conditioning changes nothing beyond the minimum gradient, and
+  the alteration table is empty.
+- b. The same valley with a one-cell-thick, 30 m high barrier across the floor: beds A and B
+  cut it, lowering only barrier cells on a face-connected path by 30 ± 0.1 m and raising
+  nothing; bed F fills the pond to its analytic volume within 1 %.
+- c. A basin longer than 1,200 m or deeper than 80 m: filled, not cut, in every bed; volume
+  within 1 % of analytic.
+- d. A side basin that drains out through the mask edge: zero wall fill; its cells drain to
+  side outlets; outlets appear only where the outside ground is lower.
+- e. A channel one native cell wide in a flat valley floor, sampled to 60 m: the native-floor
+  step recovers the analytic thalweg within 0.5 m where bilinear sampling does not.
+- f. A barrier with a structure marker beside it: cut, flagged, and named in the assumptions.
+  The test fails if the flag is missing.
+- g. Analytic valley at 30 m and 60 m: thalweg elevation error at 60 m at most twice that at
+  30 m.
+- h. Every domain cell has a face-connected, non-rising path to an outlet. Today 1,106 cells
+  at 60 m do not.
+
+**R8 Nothing existing moves.**
+- a. With the bed option off, `build_terrain` returns exactly today's arrays. Elevation
+  sha256 at 60 m `df7f9293…13b924a1` (82,429 cells), at 30 m `933d579e…5de607608` (325,553
+  cells).
+- b. Every file under `reports/runout/` keeps its sha256.
+
+## 6. Integration note
+
+- `bed.py` exposes one function, `condition_bed(raw, mask, outflow, chainage, offset, spec,
+  native=...)`, returning the conditioned elevation, the domain mask, the downstream outlet
+  mask, the side-outlet mask, the alteration table and a summary. It imports nothing from
+  `solver.py`.
+- `build_terrain` gains one keyword, `bed: BedSpec | None = None`. `None` keeps today's code
+  path and output exactly (R8a). That is the only edit to `terrain.py`.
+- Solver v0.4 plans corner links and an optional face-connected carve inside `terrain.py`. On
+  beds A, B and F that carve should find nothing to do (R7h); if both are on, `bed.py` runs
+  first. Corner links remain useful off the thalweg.
+- Needed from the solver owner, not done here: accept a second outlet mask and report
+  `lateral_outflow_volume_m3`. Needed from the release owner: restrict release to cells that
+  drain downstream (R5b, R5c).
+
+## 7. Limits of this document
+
+- Only the 33 largest persisting ponds were examined individually.
+- The evidence classes rest on three 30 m surface models, two of which overlap GLO-30's own
+  patches. GLO-30's AW3D30 patches are not identical to AW3D30 v3.2 (the pond at 29.3 km is
+  94 % AW3D30 patch yet 18 m deep in GLO-30 and 2 m in AW3D30).
+- The cut limits in R2 (14 m, 80 m, 1,200 m) come from the measured profiles; no breach was
+  prototyped, so they may prove too tight or too loose and can only be changed by amending
+  this document before the implementation is judged.
+- SRTM and AW3D30 licences were not verified at source in this session (NASA policy page
+  HTTP 403; JAXA terms page showed an outage notice).
