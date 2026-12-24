@@ -144,12 +144,18 @@ why 1 sps LH? channels suffice, and that is what keeps the whole set under a meg
 | `lfh/<target>/*.mseed` | ~700 kB total | Real 1 sps LH? records, 9-10 open stations per event, -180 s to +840 s about origin, six events | `real`, `fdsn_waveforms` |
 | `lfh/<target>/stations.xml.gz` | ~45 kB each | Response-level StationXML, gzipped (ObsPy reads it transparently; uncompressed it is 20x larger and 90% of the fixture bytes) | `real`, `fdsn_waveforms` |
 | `lfh/<target>/manifest.json` | small | Window, station geometry, azimuthal gap, per-file checksums | — |
+| `lfh/multiband/<target>/*.mseed` | ~1.1 MB total | What the inversion reads since 2026-12-24 (ADR-0018): 1 sps, 10 stations per event. LH? as archived; BH?/HH? low-passed and decimated from 20-100 sps, with the source rate and sample checksum in the manifest and ledger | LH? `real`; decimated BH?/HH? **`derived`** |
+| `lfh/multiband/<target>/manifest.json` | small | As above, plus `rejected`: every station tried and not used, with the reason | — |
+| `lfh/band_equivalence/` | ~290 kB | Raw BH? and archived LH? from the same sensors (II.NIL, KC.MRZ1) over the Langtang window: the evidence that decimated BH? matches LH? | `real`, `fdsn_waveforms` |
 | `greens/lfh/prem_a_20s/*.json.gz` | 144 kB | The eight modelled Green's sets needed to re-invert Taan Fiord at its recorded best-fitting location, so `validate-lfh` can re-run the physics offline | **`derived`**, `iris_syngine`, `modelled: true` |
 | `greens/convention/*.npz` | 106 kB | Syngine responses pinning the force convention, the azimuthal rotation and the geocentric-latitude correction | **`derived`**, `iris_syngine` |
 | `esec/esec_catalogue.xml.gz` | 52 kB | The full 319-entry EarthScope Exotic Seismic Events Catalog, which carries the published Bingham, Taan and Lamplugh masses | `real`, `esec_spud` |
 
-Two notes worth keeping:
+Three notes worth keeping:
 
+- `lfh/<target>/` (LH? only) is the regression baseline and is no longer what a run reads. Gaps
+  in those records were filled with zeros by the fetcher of the day; the G.WUS files for
+  Langtang hold 260-286 s of such zeros.
 - The **full** Green's requirement for a run is 0.8-2.5 MB per event (grid nodes x stations x
   bootstrap depths), which is far too much to commit. Only the single-location subset for one
   event is committed; the rest lives under the gitignored, DVC-tracked `data/interim/greens/`

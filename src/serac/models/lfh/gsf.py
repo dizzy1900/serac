@@ -157,12 +157,17 @@ def kernels_for(
         )
         elementary = cache.elementary(distance_deg, location.depth_m)
         columns = rotate_to_zne(elementary, azimuth_deg)
+        if channel.component == "Z":
+            kernel = columns["Z"]
+        else:
+            bearing = math.radians(channel.horizontal_azimuth_deg)
+            kernel = math.cos(bearing) * columns["N"] + math.sin(bearing) * columns["E"]
         out.append(
             TraceKernel(
                 key=channel.key,
                 component=channel.component,
                 data=channel.data,
-                kernels=columns[channel.component],
+                kernels=kernel,
                 weight=weights.get(channel.key, 1.0),
                 distance_deg=distance_deg,
                 azimuth_deg=azimuth_deg,

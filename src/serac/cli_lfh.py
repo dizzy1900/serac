@@ -37,7 +37,7 @@ from serac.adapters.seismic.syngine import (
 )
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
-from serac.models.lfh.config import LfhConfig, read_seal, seal_config, write_seal
+from serac.models.lfh.config import SEAL_PATH, LfhConfig, seal_config, supersede_seal, write_seal
 from serac.models.lfh.gsf import build_grid
 from serac.models.lfh.pipeline import invert_event
 from serac.models.lfh.references import LfhTarget, load_references
@@ -65,7 +65,9 @@ TARGET_OPTION = typer.Option(None, "--target", help="Restrict to one target id."
 WORKERS_OPTION = typer.Option(4, "--workers", min=1, max=8)
 FULL_OPTION = typer.Option(False, "--full", help="Plan the whole 0.5-15 deg distance library.")
 REPRODUCTION_OPTION = typer.Option([], "--reproduction", help="Target ids validated here.")
-FORCE_OPTION = typer.Option(False, "--force", help="Overwrite an existing seal.")
+SUPERSEDE_OPTION = typer.Option(
+    False, "--supersede", help="Archive the existing seal and record a new one."
+)
 ROLE_OPTION = typer.Option("all", "--role", help="reproduction | new_event | all")
 TARGET_ARGUMENT = typer.Argument(..., help="Target id from data/references/lfh_published.json")
 FIXTURE_CACHE = Path("data/fixtures/greens/lfh")
@@ -298,16 +300,19 @@ def invert(
 def seal(
     repo: Path = REPO_OPTION,
     reproductions: list[str] = REPRODUCTION_OPTION,
-    force: bool = FORCE_OPTION,
+    supersede: bool = SUPERSEDE_OPTION,
 ) -> None:
     """Record the config hash and git sha the reproductions were validated under."""
-    existing = read_seal(repo)
-    if existing is not None and not force:
-        typer.echo(f"already sealed at {existing.config_hash} ({existing.sealed_at_utc})")
+    if (repo / SEAL_PATH).exists() and not supersede:
+        typer.echo(f"already sealed: {SEAL_PATH}. Use --supersede to archive it and seal again")
         raise typer.Exit(code=1)
+    previous = supersede_seal(repo)
     config = LfhConfig()
     record = seal_config(
-        config, git_sha=git_sha(repo), reproductions=list(reproductions) or _passing(repo)
+        config,
+        git_sha=git_sha(repo),
+        reproductions=list(reproductions) or _passing(repo),
+        supersedes=previous,
     )
     path = write_seal(record, repo)
     typer.echo(f"sealed {record.config_hash} at {path}")

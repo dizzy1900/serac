@@ -7,10 +7,15 @@ the one thing it exists to do: notice that a knob moved.
 
 from __future__ import annotations
 
+import copy
+import json
+from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 import pytest
+from obspy import Stream, Trace, UTCDateTime
 
 from serac.models.lfh.config import (
     BandConfig,
@@ -20,17 +25,25 @@ from serac.models.lfh.config import (
     RegularisationConfig,
     read_seal,
     seal_config,
+    supersede_seal,
     write_seal,
 )
+from serac.models.lfh.gsf import TrialLocation, kernels_for
 from serac.models.lfh.waveforms import (
     Geometry,
     StationChannel,
     azimuthal_gap,
     bandpass,
+    decimate_to_grid,
+    drop_parallel_horizontals,
     geometry_of,
+    prepare_channels,
+    read_event_waveforms,
     refusal_reason,
+    response_problem,
     select_channels,
     station_weights,
+    usable_traces,
 )
 
 
@@ -248,6 +261,19 @@ def test_a_seal_round_trips_and_rejects_a_forged_hash(tmp_path: Path) -> None:
         Seal(config_hash="0" * 64, config=config)
 
 
+def test_superseding_keeps_the_old_seal_byte_for_byte(tmp_path: Path) -> None:
+    """Including one today's config model can no longer validate."""
+    old = tmp_path / "reports" / "m2" / "seal.json"
+    old.parent.mkdir(parents=True)
+    text = json.dumps({"config_hash": "a" * 64, "config": {"config_version": "0.1.0"}})
+    old.write_text(text, encoding="utf-8")
+    assert supersede_seal(tmp_path) == "a" * 64
+    assert not old.exists()
+    archived = tmp_path / "reports" / "m2" / "superseded" / f"seal-{'a' * 12}.json"
+    assert archived.read_text(encoding="utf-8") == text
+    assert supersede_seal(tmp_path) is None
+
+
 def test_no_seal_reads_as_none(tmp_path: Path) -> None:
     assert read_seal(tmp_path) is None
 
@@ -266,3 +292,156 @@ def test_config_validators_reject_impossible_settings() -> None:
         MassConfig(friction_ratio_min=0.9, friction_ratio_max=0.2)
     with pytest.raises(ValueError, match="lambda_min"):
         RegularisationConfig(lambda_min=10.0, lambda_max=1.0)
+
+
+# --- broadband input ----------------------------------------------------------------------------
+
+BAND_FIXTURE = (
+    Path(__file__).resolve().parents[4] / "data" / "fixtures" / "lfh" / "band_equivalence"
+)
+
+
+def _only(prefix: str) -> LfhConfig:
+    base = LfhConfig()
+    return base.model_copy(
+        update={"stations": base.stations.model_copy(update={"band_preference": (prefix,)})}
+    )
+
+
+def _trace(data: np.ndarray, *, rate: float, start: float = 0.0, channel: str = "BHZ") -> Trace:
+    header = {
+        "network": "XX",
+        "station": "AAA",
+        "channel": channel,
+        "sampling_rate": rate,
+        "starttime": UTCDateTime(1_700_000_000.0 + start),
+    }
+    return Trace(data=data, header=header)
+
+
+def test_decimated_bh_matches_the_archived_lh_of_the_same_sensor() -> None:
+    """The claim broadband input rests on, on real records from two networks.
+
+    II.NIL (40 sps) and KC.MRZ1 (20 sps) archive both bands from one sensor. After decimation,
+    response removal and the 20-150 s filter the two must be the same trace.
+    """
+    stream, inventory = read_event_waveforms(BAND_FIXTURE)
+    origin = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)
+    prepared = {}
+    for band in ("LH", "BH"):
+        subset = Stream([t for t in stream if t.stats.channel.startswith(band)])
+        channels, notes = prepare_channels(
+            subset,
+            inventory,
+            origin_utc=origin,
+            source_lat=28.271,
+            source_lon=85.515,
+            config=_only(band),
+        )
+        assert not notes
+        prepared[band] = {f"{c.station_key}.{c.channel[-1]}": c.data for c in channels}
+    assert len(prepared["LH"]) == 6 and prepared["LH"].keys() == prepared["BH"].keys()
+    for name, archived in prepared["LH"].items():
+        decimated = prepared["BH"][name]
+        misfit = float(np.std(decimated - archived) / np.std(archived))
+        assert np.corrcoef(decimated, archived)[0, 1] > 0.999, name
+        assert misfit < 0.04, f"{name}: {misfit:.3f}"
+        assert float(np.std(decimated) / np.std(archived)) == pytest.approx(1.0, abs=0.01), name
+
+
+def test_decimation_keeps_the_band_kills_aliases_and_lands_on_whole_seconds() -> None:
+    config = LfhConfig()
+    rate = 40.0
+    t = np.arange(int(1000 * rate)) / rate + 0.3
+    slow, fast = np.sin(2 * np.pi * t / 50.0), np.sin(2 * np.pi * t * 0.98)
+    out = decimate_to_grid(_trace(1e4 * (slow + fast), rate=rate, start=0.3), config)
+    assert out.stats.sampling_rate == 1.0
+    assert out.stats.starttime.timestamp == pytest.approx(1_700_000_001.0, abs=1e-6)
+    seconds = np.arange(out.stats.npts) + 1.0
+    expected = 1e4 * np.sin(2 * np.pi * seconds / 50.0)
+    assert np.abs(out.data - expected)[20:-20].max() < 1e4 * 0.01
+
+
+def test_a_one_sps_trace_is_not_touched() -> None:
+    trace = _trace(np.arange(100.0), rate=1.0, channel="LHZ")
+    assert decimate_to_grid(trace, LfhConfig()) is trace
+
+
+def test_one_band_is_used_per_station_in_preference_order() -> None:
+    noise = np.random.default_rng(0).normal(size=4000) * 100
+    stream = Stream([_trace(noise, rate=20.0), _trace(noise[:200], rate=1.0, channel="LHZ")])
+    traces, notes = usable_traces(stream, LfhConfig())
+    assert [t.stats.channel for t in traces] == ["LHZ"]
+    assert any("using LH?, not BH?" in note for note in notes)
+
+
+def test_a_long_gap_drops_the_channel_and_a_short_one_is_bridged() -> None:
+    noise = np.random.default_rng(1).normal(size=400) * 100
+    for gap, kept in ((3.0, 1), (25.0, 0)):
+        stream = Stream([_trace(noise, rate=20.0), _trace(noise, rate=20.0, start=20.0 + gap)])
+        traces, notes = usable_traces(stream, LfhConfig())
+        assert len(traces) == kept
+        assert any("gap in the record" in note for note in notes) is (kept == 0)
+
+
+def test_a_flat_lined_channel_is_dropped() -> None:
+    """NK.KKN BHE at Langtang: stuck near full scale. Its 1/RMS weight would beat all others."""
+    traces, notes = usable_traces(Stream([_trace(np.full(4000, 8383226), rate=20.0)]), LfhConfig())
+    assert traces == [] and "flat-lined" in notes[0]
+
+
+def test_horizontal_kernels_follow_the_real_sensor_bearing() -> None:
+    """A `1` channel installed at 137 degrees is not a north channel."""
+    n = LfhConfig().n_window_samples
+    rng = np.random.default_rng(2)
+    greens = {
+        key: rng.normal(size=n)
+        for key in (("up", "Z"), ("up", "R"), ("north", "Z"), ("north", "R"), ("east", "T"))
+    }
+
+    class Fixed:
+        def elementary(self, distance_deg: float, depth_m: float) -> dict[tuple[str, str], object]:
+            return dict(greens)
+
+    def kernel(component: str, bearing: float | None) -> np.ndarray:
+        channel = replace(
+            _channel("AAA", azimuth=0.0, component=component), latitude=5.0, longitude=3.0
+        )
+        channel = replace(channel, sensor_azimuth_deg=bearing)
+        return kernels_for([channel], TrialLocation(0.0, 0.0, 1000.0), Fixed(), {})[0].kernels  # type: ignore[arg-type]
+
+    north, east = kernel("N", None), kernel("E", None)
+    np.testing.assert_allclose(kernel("N", 90.0), east, atol=1e-12)
+    np.testing.assert_allclose(kernel("E", 180.0), -north, atol=1e-12)
+    angle = np.radians(137.0)
+    np.testing.assert_allclose(
+        kernel("N", 137.0), np.cos(angle) * north + np.sin(angle) * east, atol=1e-12
+    )
+
+
+def test_horizontals_that_the_metadata_makes_parallel_are_both_dropped() -> None:
+    """CB.KSH in the Chamoli set: BHN and BHE are both listed at azimuth 0."""
+    vertical, north, east = (_channel("AAA", azimuth=0.0, component=c) for c in "ZNE")
+    assert drop_parallel_horizontals([vertical, north, east]) == ([vertical, north, east], [])
+    kept, notes = drop_parallel_horizontals(
+        [vertical, north, replace(east, sensor_azimuth_deg=0.0)]
+    )
+    assert kept == [vertical] and "both dropped" in notes[0]
+
+
+def test_a_response_that_contradicts_itself_or_misses_the_band_is_rejected() -> None:
+    """UU.NLU's stages compute to 0.03 of its stated sensitivity; a wrong gain is a wrong force."""
+    _, inventory = read_event_waveforms(BAND_FIXTURE)
+    when = UTCDateTime(2026, 8, 26, 3)
+    config = LfhConfig()
+    good = inventory.get_response("KC.MRZ1..BHZ", when)
+    assert response_problem(good, config) is None
+
+    wrong_gain = copy.deepcopy(good)
+    wrong_gain.instrument_sensitivity.value *= 30.0
+    assert "times the stated sensitivity" in str(response_problem(wrong_gain, config))
+
+    strict = config.model_copy(
+        update={"inputs": config.inputs.model_copy(update={"min_midband_response": 1.0})}
+    )
+    assert "hardly records this band" in str(response_problem(good, strict))

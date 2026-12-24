@@ -4,10 +4,14 @@ Everything here is deliberately outside `serac.domain`: instrument response remo
 displacement in metres, and `SeismicTrace.units` is `Literal["counts"]`, so response-removed
 data must never ride the bus (ADR-0009 and the Prompt 1 contract). It lives inside the model.
 
-The band is 20-150 s, which is why 1 sps LH? channels are enough and why the offline fixtures
-fit in a megabyte. Response removal, filtering and decimation are applied identically to the
-data and to the Green's functions, so convolution and filtering commute and the design matrix
-stays exact.
+The band is 20-150 s, which is why 1 sps is enough. Stations that archive LH? are used as they
+are; stations that only have BH? or HH? are decimated to 1 sps by `decimate_to_grid`, **before**
+response removal. The order matters: the water level is relative to the peak of the displacement
+response, which grows with the Nyquist frequency, so removing the response at 40 or 100 sps
+quietly damps the long periods (r = 0.98 against the archived LH? channel instead of 0.9998).
+
+Filtering is applied identically to the data and to the Green's functions, so convolution and
+filtering commute and the design matrix stays exact.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
 azimuthal gap wider than the configured limit, and the caller is told to emit
@@ -61,6 +65,16 @@ class StationChannel:
     #: Event-window RMS over pre-event-window RMS, in the working band. Below about 1 there is
     #: nothing to invert, however well-conditioned the geometry looks.
     snr: float = 0.0
+    #: Bearing the horizontal sensor really points along, from the StationXML. None for a
+    #: vertical, and for a horizontal means the nominal bearing of `component`.
+    sensor_azimuth_deg: float | None = None
+
+    @property
+    def horizontal_azimuth_deg(self) -> float:
+        """The bearing to project horizontal kernels onto."""
+        if self.sensor_azimuth_deg is not None:
+            return self.sensor_azimuth_deg
+        return 90.0 if self.component == "E" else 0.0
 
     @property
     def station_key(self) -> str:
@@ -184,6 +198,128 @@ def _resample_to(data: np.ndarray, *, source_dt: float, target_dt: float) -> np.
     return np.asarray(np.interp(target_times, source_times, data), dtype=float)
 
 
+def decimate_to_grid(trace: Any, config: LfhConfig) -> Any:
+    """A copy of `trace` low-passed and resampled to `config.dt_s`, or `trace` if already there.
+
+    Output samples fall on whole multiples of `dt_s` in UTC, as archived LH? samples do, so a
+    decimated channel lines up with the inversion's window to within half a native sample.
+    Counts stay counts: response removal happens afterwards, at the output rate.
+    """
+    from scipy.signal import firwin, oaconvolve
+
+    rate = float(trace.stats.sampling_rate)
+    step = rate * config.dt_s
+    if step <= 1.0 + 1e-6:
+        return trace
+    factor = round(step)
+    if abs(step - factor) > 1e-3 * step:
+        raise WaveformPreparationError(
+            f"{trace.id}: {rate:g} sps is not a whole multiple of {1.0 / config.dt_s:g} sps"
+        )
+    half = round(config.inputs.half_width_s * rate)
+    taps = firwin(2 * half + 1, config.inputs.cutoff_hz / config.dt_s, fs=rate)
+    counts = np.asarray(trace.data, dtype=float)
+    mean = float(counts.mean())
+    padded = np.pad(counts - mean, half, mode="edge")
+    smooth = np.asarray(oaconvolve(padded, taps, mode="valid"), dtype=float) + mean
+
+    start = float(trace.stats.starttime.timestamp)
+    first = round((math.ceil(start / config.dt_s - 1e-6) * config.dt_s - start) * rate)
+    out = trace.copy()
+    out.data = smooth[first::factor]
+    out.stats.sampling_rate = 1.0 / config.dt_s
+    out.stats.starttime = trace.stats.starttime + first / rate
+    return out
+
+
+def response_problem(response: Any, config: LfhConfig) -> str | None:
+    """Why a channel's response cannot be trusted in the working band, or None when it can."""
+    stated = response.instrument_sensitivity
+    if stated is None or not stated.value or not stated.frequency:
+        return "no stated sensitivity to check the response against"
+    centre_hz = 1.0 / math.sqrt(config.band.short_period_s * config.band.long_period_s)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        gains = np.abs(
+            response.get_evalresp_response_for_frequencies(
+                [float(stated.frequency), centre_hz], output="VEL"
+            )
+        ) / abs(float(stated.value))
+    limits = config.inputs
+    if not abs(float(gains[0]) - 1.0) <= limits.max_gain_mismatch:
+        return f"response stages give {float(gains[0]):.3g} times the stated sensitivity"
+    if float(gains[1]) < limits.min_midband_response:
+        return (
+            f"sensor response is {float(gains[1]):.2f} of its sensitivity at "
+            f"{1.0 / centre_hz:.0f} s, so it hardly records this band"
+        )
+    return None
+
+
+def usable_traces(
+    stream: Any, config: LfhConfig, inventory: Any | None = None
+) -> tuple[list[Any], list[str]]:
+    """One continuous, live, 1 sps trace per channel, from one band per station.
+
+    Returns the traces and a note for each channel or band left out. With an inventory, the
+    response metadata is checked too.
+    """
+    from obspy import Stream
+
+    notes: list[str] = []
+    by_channel: dict[str, Any] = {}
+    for trace in stream:
+        by_channel.setdefault(trace.id, Stream()).append(trace.copy())
+
+    limits = config.inputs
+    good: dict[str, dict[str, list[Any]]] = {}
+    for key, segments in by_channel.items():
+        code = str(segments[0].stats.channel)
+        if code not in config.stations.channels:
+            notes.append(f"{key}: channel {code} is not one the inversion uses; dropped")
+            continue
+        longest = max((float(gap[6]) for gap in segments.get_gaps()), default=0.0)
+        if longest > limits.max_gap_s:
+            notes.append(
+                f"{key}: {longest:.1f} s gap in the record, over the {limits.max_gap_s:g} s "
+                "that can be bridged; dropped"
+            )
+            continue
+        segments.merge(method=1, fill_value="interpolate")
+        trace = segments[0]
+        spread = float(np.std(trace.copy().detrend("linear").data))
+        if spread < limits.min_raw_std_counts:
+            notes.append(f"{key}: flat-lined ({spread:.2g} counts of variation); dropped")
+            continue
+        if inventory is not None:
+            try:
+                problem = response_problem(
+                    inventory.get_response(key, trace.stats.starttime), config
+                )
+            except Exception as exc:
+                problem = f"no usable response ({str(exc).splitlines()[0]})"
+            if problem is not None:
+                notes.append(f"{key}: {problem}; dropped")
+                continue
+        station = f"{trace.stats.network}.{trace.stats.station}"
+        good.setdefault(station, {}).setdefault(code[:2], []).append(trace)
+
+    kept: list[Any] = []
+    for station, bands in good.items():
+        chosen = next(band for band in config.stations.band_preference if band in bands)
+        others = sorted(set(bands) - {chosen})
+        if others:
+            notes.append(f"{station}: using {chosen}?, not {', '.join(b + '?' for b in others)}")
+        kept.extend(bands[chosen])
+    out: list[Any] = []
+    for trace in kept:
+        try:
+            out.append(decimate_to_grid(trace, config))
+        except WaveformPreparationError as exc:
+            notes.append(f"{exc}; dropped")
+    return out, notes
+
+
 def prepare_channels(
     stream: Any,
     inventory: Any,
@@ -206,7 +342,9 @@ def prepare_channels(
     window_start = origin_utc - timedelta(seconds=config.window_before_s)
     window_end = origin_utc + timedelta(seconds=config.window_after_s)
 
-    for trace in stream:
+    traces, selection_notes = usable_traces(stream, config, inventory)
+    notes.extend(selection_notes)
+    for trace in traces:
         stats = trace.stats
         code = str(stats.channel)[-1].upper()
         component = _COMPONENT_BY_CODE.get(code)
@@ -215,9 +353,21 @@ def prepare_channels(
             notes.append(f"{key}: orientation code {code!r} not in the Z/N/E frame; dropped")
             continue
         try:
-            coordinates = inventory.get_coordinates(key, UTCDateTime(origin_utc.timestamp()))
+            when = UTCDateTime(origin_utc.timestamp())
+            coordinates = inventory.get_coordinates(key, when)
+            orientation = inventory.get_orientation(key, when)
         except Exception as exc:
             notes.append(f"{key}: no channel metadata ({exc}); dropped")
+            continue
+        # A `1`/`2` pair is only nominally north/east: borehole and ocean-bottom sensors point
+        # wherever they came to rest. The real bearing is used, and without one the channel
+        # says nothing about direction.
+        sensor_azimuth = None if component == "Z" else orientation.get("azimuth")
+        if component != "Z" and sensor_azimuth is None and code in "12":
+            notes.append(f"{key}: no sensor azimuth in the metadata; dropped")
+            continue
+        if component == "Z" and float(orientation.get("dip") or -90.0) > 0:
+            notes.append(f"{key}: metadata gives a downward-positive vertical; dropped")
             continue
 
         work = trace.copy()
@@ -291,9 +441,37 @@ def prepare_channels(
                 sampling_rate_hz=1.0 / config.dt_s,
                 response_removed=response_removed,
                 snr=snr,
+                sensor_azimuth_deg=None if sensor_azimuth is None else float(sensor_azimuth),
             )
         )
-    return prepared, notes
+    prepared, orientation_notes = drop_parallel_horizontals(prepared)
+    return prepared, [*notes, *orientation_notes]
+
+
+def drop_parallel_horizontals(
+    channels: list[StationChannel],
+) -> tuple[list[StationChannel], list[str]]:
+    """Drop both horizontals of a sensor whose metadata points them the same way.
+
+    Two horizontals of one instrument are perpendicular by construction. When the StationXML
+    says otherwise at least one bearing is wrong, and nothing in the record says which.
+    """
+    sensors: dict[str, list[StationChannel]] = {}
+    for channel in channels:
+        if channel.component != "Z":
+            sensors.setdefault(channel.key[:-1], []).append(channel)
+    bad: set[str] = set()
+    notes: list[str] = []
+    for sensor, pair in sensors.items():
+        bearings = [math.radians(c.horizontal_azimuth_deg) for c in pair]
+        if len(pair) == 2 and abs(math.sin(bearings[0] - bearings[1])) < 0.5:
+            bad.update(c.key for c in pair)
+            notes.append(
+                f"{sensor}?: metadata points both horizontals at "
+                f"{pair[0].horizontal_azimuth_deg:.0f} and {pair[1].horizontal_azimuth_deg:.0f} "
+                "deg; both dropped"
+            )
+    return [c for c in channels if c.key not in bad], notes
 
 
 def select_channels(
