@@ -37,33 +37,28 @@ MODEL_CARD = "reports/MODEL_CARD_watch.md"
 CAUSALITY_TEST = "tests/unit/watch/test_anomaly.py"
 CAUSALITY_TEST_NAME = "test_appending_future_samples_then_truncating_leaves_scores_identical"
 
-_EVENT = r"(?:failures?|collapses?)"
-_NAME_PART_END = r"(?:_|$)"
-
-FORBIDDEN_FIELD_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
-    re.compile(rf"(?:^|_){body}{_NAME_PART_END}")
-    for body in (
-        # failure_date_utc, failure_probability_30d, collapse_eta
-        rf"{_EVENT}_(?:date|day|eta|prob|probability|likelihood|chance|forecast|prediction)",
-        # time_to_failure_days, days_until_collapse, date_of_failure, probability_of_failure
-        rf"(?:time|dates?|days?|hours?|minutes?|weeks?|months?|years?)_(?:to|until|till|of)_{_EVENT}",
-        rf"(?:prob|probability|likelihood|chance)_(?:of_)?{_EVENT}",
-        # predicted_failure_window, estimated_failure_date, forecast_failure_time_utc, p_failure
-        rf"(?:predicted|expected|estimated|projected|forecast|forecasted|p)_{_EVENT}",
-        # failure_time_predicted, failure_time_p50_utc; `failure_time_utc` is allowed below
-        rf"{_EVENT}_time_(?!utc$)\w+",
-    )
+_EVENT_PART = re.compile(
+    r"(?:^|_)(?:p?fail|failures?|collapses?|detachments?|ruptures?|ttf)(?:_|$)"
 )
-"""Field names that would imply a predicted date or a calibrated probability.
+"""A name part that means the slope failing. `failed` is not one: it describes jobs and reads."""
 
-Matched against one identifier at a time, normalised to lower snake case (`identifiers_in`),
-and on whole name parts rather than on the whole name: this repository puts units and zones on
-the end (`_utc`, `_days`, `_p50`), and a pattern that insisted the name stop at `failure_date`
-let `failure_date_utc` through.
+ALLOWED_EVENT_NAMES = frozenset(
+    {
+        # Observed time of a past event: a fact, not a prediction.
+        "failure_time_utc",
+        # What kind of event a record describes, and the kinds.
+        "failure_type",
+        "glacier_detachment",
+        "hanging_glacier_collapse",
+        "moraine_collapse_glof",
+    }
+)
+"""The only compound names mentioning a failure that a report or schema may use.
 
-`failure_time_utc` is deliberately allowed: the backtest records the observed time of a past
-event, which is a fact, not a prediction. The patterns are the ones that would describe a
-serac output.
+This is an allow-list because a deny-list lost: each version of it named the ways to write a
+predicted date that someone had thought of, and `failure_date_utc`, then `failure_window_start_utc`
+and `time_to_slope_failure_days`, went through. A new name that is innocent is added here, by a
+person, with the reason.
 """
 
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*")
@@ -71,7 +66,14 @@ _CAMEL_HUMP = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 
 def _snake(name: str) -> str:
-    return _CAMEL_HUMP.sub("_", name).replace("-", "_").replace(" ", "_").lower()
+    return re.sub(r"[^a-z0-9]+", "_", _CAMEL_HUMP.sub("_", name).lower()).strip("_")
+
+
+def _promises_a_failure(name: str) -> bool:
+    """A compound name about a slope failure that is not one of the allowed ones."""
+    snake = _snake(name)
+    compound = "_" in snake
+    return compound and snake not in ALLOWED_EVENT_NAMES and bool(_EVENT_PART.search(snake))
 
 
 def _json_keys(value: Any) -> Iterator[str]:
@@ -85,7 +87,7 @@ def _json_keys(value: Any) -> Iterator[str]:
 
 
 def forbidden_names(text: str, *, is_json: bool = False) -> list[str]:
-    """Every identifier in `text` whose name promises a failure date or a probability.
+    """Every compound identifier in `text` that mentions a failure and is not allow-listed.
 
     JSON keys are also read as whole names, so a hyphenated or spaced key is caught. Prose is
     not: the model card has to be able to write "not a time-of-failure predictor".
@@ -93,7 +95,7 @@ def forbidden_names(text: str, *, is_json: bool = False) -> list[str]:
     names = dict.fromkeys(m.group(0) for m in _IDENTIFIER.finditer(text))
     if is_json:
         names |= dict.fromkeys(_json_keys(json.loads(text)))
-    return [n for n in names if any(p.search(_snake(n)) for p in FORBIDDEN_FIELD_PATTERNS)]
+    return [n for n in names if _promises_a_failure(n)]
 
 
 SCANNED_GLOBS = (
@@ -238,7 +240,8 @@ def check_no_failure_date_anywhere(suite: Suite, repo: Path) -> None:
         scanned > 0 and not offenders,
         f"scanned {scanned} file(s); "
         + (
-            "offenders: " + "; ".join(offenders[:10])
+            "names that could carry a predicted failure (see ALLOWED_EVENT_NAMES): "
+            + "; ".join(offenders[:10])
             if offenders
             else "none carry a predicted-date or calibrated-probability field"
             if scanned

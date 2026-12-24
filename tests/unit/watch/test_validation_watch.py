@@ -242,6 +242,27 @@ def test_the_suite_fails_without_the_model_card_disclaimer(repo: Path) -> None:
         "collapse_date_utc",
         "days_until_collapse",
         "collapse_probability",
+        # A predicted window is the most natural way to publish the forbidden claim.
+        "failure_window_start_utc",
+        "failure_window_end_utc",
+        "time_to_slope_failure_days",
+        "failure_timestamp",
+        "failure_datetime_utc",
+        "failure_at_utc",
+        "failure_utc",
+        "failure_week",
+        "failure_deadline",
+        "days_before_failure",
+        "days_until_slope_collapse",
+        "onset_of_failure_utc",
+        "p_fail_30d",
+        "pfail_30d",
+        "ttf_days",
+        "detachment_date",
+        "time_to_detachment_h",
+        "rupture_date",
+        "failure.window",
+        "failure_type_eta",
     ],
 )
 def test_a_predicted_date_or_probability_field_fails_the_gate(
@@ -270,7 +291,16 @@ def test_recording_the_observed_time_of_a_past_event_is_allowed(tmp_path: Path) 
 
 @pytest.mark.parametrize(
     "innocent",
-    ["failure_type", "n_pairs_failed", "hanging_glacier_collapse", "failed_pass", "p_failed_reads"],
+    [
+        "failure",
+        "failure_type",
+        "n_pairs_failed",
+        "hanging_glacier_collapse",
+        "failed_pass",
+        "p_failed_reads",
+        "glacier_detachment",
+        "moraine_collapse_glof",
+    ],
 )
 def test_ordinary_field_names_do_not_trip_the_gate(tmp_path: Path, innocent: str) -> None:
     (tmp_path / "reports" / "watch").mkdir(parents=True)
