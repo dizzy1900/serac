@@ -7,8 +7,9 @@
 
 > **The published v1 backtests are superseded.** They were produced by code with defects in the
 > track selection, the reference point, the spatial comparison, the coherence mask, the handling
-> of gaps and the optical noise floor. The code is fixed; the backtests have not been run again,
-> because the corrected rule selects other tracks and those interferograms have not been ordered.
+> of gaps, ground in layover and the optical noise floor. The code is fixed; the backtests have not
+> been run again. That needs interferograms that have not been ordered: all of them at Chamoli, where
+> the corrected rule selects another track, and 19 at Langtang, where v1's track stands.
 > Until then this component has no valid statement to make about Chamoli or Langtang.
 
 ## What it does
@@ -61,8 +62,10 @@ This describes the code as it is now. Where v1 did something else, that is said.
    degrees, DEM-simulated layover and shadow fraction over that same mask, scene count and
    largest temporal gap. Eligibility is a hard filter; the score only orders what survives it.
    v1 computed layover and shadow on the wrong sides of the slope. On the same committed
-   listings the unchanged rule now selects path 129 for Chamoli (v1: 56) and path 19 for
-   Langtang (v1: 121, a margin of 0.0025); see `reports/watch/v2/track_rescore.json`.
+   listings the unchanged rule now selects path 129 for Chamoli (v1: 56). At Langtang it cannot
+   separate path 121 (v1's) from path 19: the order depends on which nominal incidence angle is
+   used, and with path 121 as delivered they tie. Path 121 is registered for v2. See
+   `reports/watch/v2/track_rescore.json`.
 2. **Network**: `n_conn = 2`, temporal baseline <= 36 days, plus annual anchors. A disclosed
    budget choice, not a science one.
 3. **Slope units**: connected components of (aspect octant, 250 m elevation band) over terrain
@@ -73,9 +76,12 @@ This describes the code as it is now. Where v1 did something else, that is said.
    highest mean spatial coherence, and pass 2 to the pixel of highest temporal coherence other
    than that one. In v1 pass 1 used a pixel MintPy drew at random, whose coherence MintPy sets to
    1.0, and at Langtang the "rule" returned that pixel.
-5. **Aggregation**: chain-linked median LOS displacement per unit per epoch, over pixels whose
-   mean spatial coherence in the trailing 180 days is at least 0.30, with the contributing pixel
-   count stored alongside every value. v1 used a coherence fitted over the whole archive.
+5. **Aggregation**: median LOS displacement per unit per epoch, each pixel taken relative to its own
+   mean level over its last 15 contributing epochs, so that pixels dropping out do not move the
+   unit. A pixel contributes when its mean spatial coherence in the trailing 180 days is at least
+   0.30, it is not in layover or shadow, and MintPy inverted it. The contributing pixel count is
+   stored alongside every value. v1 used a coherence fitted over the whole archive and did not
+   exclude layover or shadow.
 6. **Anomaly model**: harmonic deseasonalisation (annual + semi-annual, fitted on the samples up
    to the step), trailing 180-day velocity and its change, then two robust z-scores — against the
    unit's own history, and against its peers at the same step **along the line of sight** —
@@ -117,12 +123,12 @@ gives the reason for each.
 
 | v1 quantity | chamoli-rishiganga | lhende-khola-trishuli | status |
 |---|---|---|---|
-| v1 track | 56 ASC IW1 | 121 DESC IW3 | wrong: the corrected rule gives 129 and 19 |
+| v1 track | 56 ASC IW1 | 121 DESC IW3 | Chamoli wrong: the corrected rule gives 129. Langtang stands: 121 and 19 cannot be separated |
 | v1 interferograms succeeded | 260 / 260 | 257 / 257 | stands, for those tracks |
 | v1 archive span | 2016-01-08 - 2021-01-29 | 2022-01-05 - 2026-08-19 | stands |
 | slope units, v1 and now | 6,541 | 26,935 | stands: no defect touches the delineation |
 | v1 units measurable at >= 1 step | 375 | 3,879 | invalid: full-archive coherence mask |
-| v1 source-zone units measurable | 0 of 780 | 5 of 48 | invalid: same reason, and the track |
+| v1 source-zone units measurable | 0 of 780 | 5 of 48 | invalid: same reason, and at Chamoli the track |
 | v1 tiers of those units | none | 1 Elevated, 4 Quiet | invalid: spatial z-score as well |
 | v1 labelled unit | `insufficient_data`, LOS sensitivity | `insufficient_data`, too few samples | see below |
 | v1 other units at Watch, median / max | 1 / 35 | 0 / 271 | invalid: spatial z-score |
@@ -140,7 +146,11 @@ What can and cannot be said:
 - **Langtang.** `su-03644` at Elevated and the four Quiet units have no standing. Neither the possible
   signal nor the null may be quoted.
 - **Langtang, footprint.** v1's four bursts of path 121 covered 25% of the AOI, and 19,385 units (72%)
-  lay outside them. That stands for path 121. Four bursts of path 19 would cover about 80%.
+  lay outside them. That stands, and v2 is registered on the same bursts. Four bursts of path 19
+  would cover about 80%.
+- **Langtang, last months.** v1's network used no acquisition from 2026-04-26 to 2026-07-14, a 79-day
+  hole ending six weeks before the event, bridged by one annual anchor. v2 closes it with 19 pairs
+  (`reports/watch/v2/network_gap.json`).
 - **The Chamoli source zone** spans 3,305-6,493 m (median 4,984 m), computed from the DEM. Stands.
 
 **Measurability thresholds.** v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` and
@@ -175,6 +185,26 @@ layer does not enter the watch score, so none of this affected a tier.
   the whole scene but not a *localised* wet-delay cell sitting over one unit, nor a ramp across the
   scene that MintPy's linear deramping leaves behind. With `height_correlation`
   as the only tropospheric correction, this is the most likely source of a spurious Watch.
+- **Missed motion under atmosphere.** A delay shared by the scene cancels only against other units,
+  and only when they share acquisition dates. It stays in the unit's own history, widens that
+  spread, and the smaller of the two z-scores counts. In a simulation (synthetic series, 20 of 300
+  units given a downslope rate change; `reports/watch/v2/noise_study.json`), the share that ever
+  reached Watch was:
+
+  | shared LOS noise per acquisition | 20 mm/yr | 40 mm/yr | 80 mm/yr |
+  |---|---|---|---|
+  | 0 mm | 95 % | 100 % | 100 % |
+  | 5 mm | 30 % | 85 % | 100 % |
+  | 10 mm | 5 % | 55 % | 80 % |
+
+  At least 95 % reached Elevated in every case.
+- **Units that lose pixels to snow.** In the same study, static units losing 60 % of their pixels each
+  winter were at Watch in 0.4 % of steps, against 0.15 % for steady units. High source zones are
+  that kind of unit. A unit of which only part moves reads low: 76 mm/yr when three quarters of its
+  pixels move at 80. If only the moving pixels drop out, the unit's velocity is unreliable.
+- **Upslope motion can raise the tier.** The score is the larger of a velocity and an acceleration
+  term, so a large upslope velocity that slackens counts as downslope acceleration and can reach
+  Watch. This is the registered rule.
 - **Unwrapping errors.** A 2-pi cycle slip in a unit's pixels appears as a step in
   displacement and can look like an acceleration. The per-unit median absorbs isolated slips;
   it does not absorb a slip that affects most of a unit.
@@ -187,9 +217,10 @@ layer does not enter the watch score, so none of this affected a tier.
 - **Slope units that do not correspond to real failure blocks.** The segmentation follows
   aspect and elevation, so a failure spanning two aspect octants is split across units and each
   half is scored separately, diluting both.
-- **Missing units.** A unit outside the burst footprint or below the LOS-sensitivity floor is
-  reported `insufficient_data` and simply is not being watched. It is never reported Quiet, but
-  a reader skimming a tier table can still mistake absence for safety.
+- **Missing units.** A unit outside the burst footprint, below the LOS-sensitivity floor or left with
+  fewer than five pixels clear of layover and shadow is reported `insufficient_data` and simply is
+  not being watched. It is never reported Quiet, but a reader skimming a tier table can still
+  mistake absence for safety.
 
 ## Physical limitations
 
@@ -201,9 +232,13 @@ of modelling removes them:
   relevant to a rock-ice avalanche source zone are the ones this sensor sees worst, and the
   decorrelation is worst in winter and through the monsoon.
 - **Layover and shadow.** A slope facing the sensor more steeply than the incidence angle lays
-  over; a back slope steeper than 90 minus the incidence angle is in shadow. On a single track
-  a substantial fraction of steep terrain is unmeasurable, and which fraction depends on
-  aspect. North faces are frequently among them.
+  over; a back slope steeper than 90 minus the incidence angle is in shadow. Sentinel-1 looks
+  roughly east or west, so what is lost is ground facing the satellite: west faces on an ascending
+  pass and east faces on a descending one. On Chamoli's path 129, 34 % of steep west-facing ground is
+  in layover or shadow and 97 % is below the sensitivity floor. On Langtang's path 121 the
+  figures for east-facing ground are 15 % and 98 %. North faces are almost never affected (under
+  0.1 %); what they lose, they lose to snow. The code excludes flagged pixels, but its test uses
+  each pixel's own slope and misses shadow cast by a distant ridge.
 - **LOS blindness by geometry.** For an ascending pass the horizontal and vertical components
   of downslope motion partially cancel on west-facing slopes: at 40 degrees slope and 35
   degrees incidence, an ascending track sees 96 per cent of the motion on an east-facing slope
@@ -236,5 +271,6 @@ enforces that mechanically. `tests/unit/watch/test_anomaly.py` checks that the s
 `tests/unit/watch/test_aggregate.py` that the cube's mask and coherence, do not change when later
 data are removed. Neither covers the network inversion.
 
-A v2 run needs 546 HyP3 jobs and 23 to 26 GB of transfer. `PREREGISTRATION_v2.md` lists them. They
-have not been ordered.
+A v2 run needs 267 HyP3 jobs (11 to 13 GB of transfer) at Chamoli and 19 (0.8 GB) at Langtang, plus
+v1's 0.62 GB of path-121 crops and its job list, which are not in git. `PREREGISTRATION_v2.md` has the details.
+Nothing has been ordered.

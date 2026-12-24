@@ -172,11 +172,11 @@ inversion per step would remove that."""
 
 MEASURABILITY_RULE = """\
 A pixel counts at an epoch when its mean spatial coherence over the trailing 180 days is at least
-`MIN_COHERENCE = 0.30`, and a unit needs `MIN_PIXELS_PER_UNIT = 5` such pixels. A unit is then
-`insufficient_data` if the median coherence of all its imaged pixels over the same window is
-below 0.30. The 0.30 was fixed before v1; applying it per pixel, and the 5, were registered for
-v2 **after** v1 had shown how much the v1 cut (0.40 on a full-archive statistic, never
-pre-registered) decided."""
+`MIN_COHERENCE = 0.30` and it is not in layover or shadow on this track. A unit needs
+`MIN_PIXELS_PER_UNIT = 5` such pixels, and is `insufficient_data` if the median coherence of all
+its imaged pixels clear of layover and shadow, over the same window, is below 0.30. The 0.30 was
+fixed before v1; applying it per pixel, and the 5, were registered for v2 **after** v1 had shown
+how much the v1 cut (0.40 on a full-archive statistic, never pre-registered) decided."""
 
 
 def _track_phrase(context: dict[str, Any]) -> str:

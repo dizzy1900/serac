@@ -389,10 +389,10 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| Frozen track-selection rule (`SELECTION_RULE`, sha256 `d6c15960…`) | yes (card, pre-registered) | yes; layover and shadow were swapped until 2026-12-24. The corrected masks select path 129 (v1 ran 56) and path 19 (v1 ran 121, margin 0.0025) | yes | yes (DEM + ASF listings) | n/a | no |
+| Frozen track-selection rule (`SELECTION_RULE`, sha256 `d6c15960…`) | yes (card, pre-registered) | yes; layover and shadow were swapped until 2026-12-24. The corrected masks select path 129 at Chamoli (v1 ran 56). At Langtang the rule cannot separate path 121 (v1's, registered for v2) from path 19 | yes | yes (DEM + ASF listings) | n/a | no |
 | Slope-unit delineation (aspect octant × 250 m band; **not `r.slopeunits`**) | yes (card) | yes | yes | n/a | n/a | no |
-| MintPy SBAS time series (v1: 2 AOIs, 260/260 and 257/257 interferograms, on the tracks the corrected rule does not select) | yes (card) | yes; the reference point is deterministic since 2026-12-24, v1's was not | yes (config, reference rule; the corrected two-pass run has not been executed on real data) | v1 only — HyP3 2026-09-03 | n/a | no |
-| Anomaly model v0 + tiers (Quiet / Elevated / Watch / insufficient_data) | yes (card, pre-registered; corrected in `reports/watch/PREREGISTRATION_v2.md`) | yes | yes (`validate-watch` 43 checks; tests show the scoring and the cube's coherence mask use no later data, **but the displacements come from an inversion of the whole archive**) | n/a | **no — the v1 backtests are superseded and v2 has not been run, so nothing is claimed about either event** (gaps 31-33) | no |
+| MintPy SBAS time series (v1: 2 AOIs, 260/260 and 257/257 interferograms; the corrected rule does not select Chamoli's track) | yes (card) | yes; the reference point is deterministic since 2026-12-24, v1's was not | yes (config, reference rule; the corrected two-pass run has not been executed on real data) | v1 only — HyP3 2026-09-03 | n/a | no |
+| Anomaly model v0 + tiers (Quiet / Elevated / Watch / insufficient_data) | yes (card, pre-registered; corrected in `reports/watch/PREREGISTRATION_v2.md`) | yes | yes (`validate-watch` 44 checks; tests show the scoring and the cube's coherence mask use no later data, **but the displacements come from an inversion of the whole archive**) | n/a | **no — the v1 backtests are superseded and v2 has not been run, so nothing is claimed about either event** (gaps 31-33) | no |
 | Optical feature tracking (orientation-correlation NCC; **not autoRIFT**) | yes (card) | yes | yes | yes (S2 COGs, v1) | **no — v1's noise floors are invalid (missing imagery and failed matches counted as zero displacement) and have not been re-measured; does not enter the tier** (gap 35) | no |
 | v1 autoencoder hook (`CubeAutoencoderWatch` on the `WatchAnomalyModel` port, `contracts/watch-anomaly-score.v0.json`) | interface only | **interface only — no weight format, no backend, never trained**; every unit scores `insufficient_data` / `not_fitted`, never Quiet and never a residual | yes (the refusal, causality `max_input_time <= as_of`, and no torch import) | n/a | no | no |
 | v0 robust-z on the same port (`RobustZWatch`) | yes (wraps the pre-registered functions) | yes | yes (matches `walk_forward` on synthetic series) | n/a | no — the backtest still calls `anomaly.walk_forward` directly and is not remounted on the port | no |
@@ -565,7 +565,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 31. **The published M3 backtests are superseded and there is no current M3 result.** Found
     2026-12-24. The code that produced them:
     - flagged layover on slopes facing away from the satellite, so the frozen rule ran on the
-      wrong track at both AOIs;
+      wrong track at Chamoli (Langtang: gap 33);
+    - scored ground in layover or shadow whenever it was coherent;
     - let MintPy draw the first reference pixel at random, and at Langtang then "selected" it;
     - compared units after dividing by their own LOS sensitivity, so a shared atmospheric ramp
       did not cancel;
@@ -573,12 +574,16 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
       data;
     - reported a unit Quiet when an acquisition gap left it with no velocity.
 
-    All five are fixed and tested. The v1 reports are kept unedited, and
+    All six are fixed and tested. The v1 reports are kept unedited, and
     `reports/watch/PREREGISTRATION_v2.md` states each corrected rule and what it invalidates. **v2 has
-    not been run**: it needs 546 HyP3 jobs on paths 129 and 19, 23 to 26 GB of transfer, which is
-    above the 5 GB that needs asking first. It would be a re-analysis of known events, not a blind
-    test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
-    `MIN_PIXELS_PER_UNIT = 5` is registered for v2 only.
+    not been run**: Chamoli needs 267 HyP3 jobs on path 129, 11 to 13 GB of transfer, which is above
+    the 5 GB that needs asking first. Langtang needs 19 jobs on path 121 (0.8 GB), v1's 0.62 GB of
+    crops, which are in the ledger but not in git and have no DVC remote, and v1's `jobs.jsonl`,
+    without which `submit-insar` would order all 275 pairs again. v2 would be a re-analysis of known
+    events, not a blind test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
+    `MIN_PIXELS_PER_UNIT = 5` and `LEVEL_EPOCHS = 15` are registered for v2 only. The second keeps
+    pixels that drop out in winter from adding noise; in simulation such units still reach Watch 2.5
+    times as often as steady ones (`reports/watch/v2/noise_study.json`, synthetic).
 32. **Whether Chamoli's source zone was observable is not known, except for the labelled unit.** In v1,
     0 of 780 source-zone units were measurable, but on the wrong track and with a mask that erased
     a pixel's early years if it decorrelated later, so the count does not stand. The labelled unit
@@ -588,9 +593,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     precursor detected".
 33. **Langtang's v1 tiers have no standing, and v1 imaged a quarter of the AOI.** `su-03644` at
     Elevated and the four Quiet source-zone units rest on the defects in gap 31. The footprint
-    stands: 19,385 of 26,935 units (72 %) lie outside the four path-121 bursts v1 processed. Four
-    bursts of path 19 would cover about 80 % of the AOI. The choice between the two tracks is nearly
-    a tie: a burst listing fetched on 2026-12-24 puts path 121 ahead by 0.0008.
+    stands: 19,385 of 26,935 units (72 %) lie outside the four path-121 bursts v1 processed. **The
+    frozen rule does not decide this track.** Path 121 scores 0.4494 and path 19 scores 0.4457 at the
+    subswath that would be processed or 0.4518 at the angle v1 averaged; at its delivered angle path
+    121 scores 0.4457. v1's track was therefore not wrong, and v2 is registered on it because its
+    interferograms mostly exist. Path 19 would cover about 80 % of the AOI. v1 also used no
+    acquisition from 2026-04-26 to 2026-07-14, a 79-day hole ending six weeks before the event; v2's
+    19 new pairs close it (`reports/watch/v2/network_gap.json`).
 34. **The Langtang interferogram archive is truncated to 2022-01-05 → 2026-08-19**, a disclosed
     budget choice. A precursor that began before 2022 is outside what this run could have
     detected.
@@ -603,8 +612,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 36. **A Quiet tier on competent rock is weak evidence of stability.** Brittle crystalline
     failure can occur with little or no resolvable precursory displacement, and that is the
     class of event serac exists for.
-37. **`insufficient_data` can be misread as safe.** A unit outside the footprint or below the
-    LOS-sensitivity floor is not being watched. It is never reported Quiet, but a reader
+37. **`insufficient_data` can be misread as safe.** A unit outside the footprint, below the
+    LOS-sensitivity floor or in layover or shadow is not being watched. It is never reported Quiet, but a reader
     skimming a tier table can still mistake absence for safety.
 38. **Slope units are not `r.slopeunits`** and not a hydrological half-basin delineation (GRASS
     containers are amd64-only on the dev machine), so they are not comparable with the
