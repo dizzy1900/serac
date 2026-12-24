@@ -71,6 +71,7 @@ class InsufficientReason(StrEnum):
 
     outside_footprint = "outside_footprint"
     low_los_sensitivity = "low_los_sensitivity"
+    layover_or_shadow = "layover_or_shadow"
     too_few_samples = "too_few_samples"
     low_coherence = "low_coherence"
     too_little_history = "too_little_history"
@@ -171,6 +172,10 @@ class UnitSeries:
     coherence: FloatArray
     los_sensitivity_signed: float
     inside_footprint: bool = True
+    """Imaged at any epoch of the archive. `unit_state` also requires it to have been imaged by
+    the step, so a unit first covered later is not described by what came later."""
+    terrain_blocked: bool = False
+    """Too few of its pixels are clear of layover and shadow on this track. Static geometry."""
 
     def upto(self, end: float) -> UnitSeries:
         """The same series truncated to `t <= end`. This is the only way the model sees time."""
@@ -182,6 +187,7 @@ class UnitSeries:
             coherence=self.coherence[keep],
             los_sensitivity_signed=self.los_sensitivity_signed,
             inside_footprint=self.inside_footprint,
+            terrain_blocked=self.terrain_blocked,
         )
 
     def downslope_mm(self) -> FloatArray:
@@ -218,7 +224,11 @@ def unit_state(series: UnitSeries, end: float) -> UnitState:
         return UnitState(
             series.unit_id, None, None, 0, None, InsufficientReason.low_los_sensitivity
         )
+    if series.terrain_blocked:
+        return UnitState(series.unit_id, None, None, 0, None, InsufficientReason.layover_or_shadow)
     causal = series.upto(end)
+    if not np.isfinite(causal.coherence).any():
+        return UnitState(series.unit_id, None, None, 0, None, InsufficientReason.outside_footprint)
     recent = causal.t_days > end - SAMPLE_WINDOW_DAYS
     n_samples = int((recent & np.isfinite(causal.los_mm)).sum())
     if n_samples < MIN_SAMPLES:

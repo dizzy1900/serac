@@ -16,6 +16,7 @@ from rasterio.crs import CRS
 from rasterio.transform import Affine
 
 from serac.errors import SeracError
+from serac.models.watch.crop import WatchGrid
 from serac.models.watch.mintpy_prep import raster_metadata, write_bil_pair
 from serac.models.watch.mintpy_run import (
     REFERENCE_MAX_SLOPE_DEG,
@@ -227,6 +228,71 @@ def test_the_second_reference_point_is_never_just_the_first_one(
     assert pass2["mintpy.reference.yx"] == "9, 3"
     record = json.loads((reports / "watch/v2/mintpy_fictional.json").read_text(encoding="utf-8"))
     assert record["pass1_reference_point"]["row"] == 5
+
+
+def test_the_watch_cube_leaves_out_what_the_processed_track_lays_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """From product files to cube: the mask comes from the delivered heading and incidence.
+
+    The fictional ground rises eastwards at 60 degrees in the west half and is flat in the east.
+    An ascending pass at 40 degrees incidence lays the first over. Both move and both are
+    coherent, so only the geometry tells them apart.
+    """
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    import serac.models.watch.plan as plan_module
+    from serac.models.watch.aggregate import build_watch_cube
+    from serac.models.watch.backtest import load_series
+    from serac.models.watch.mintpy_run import mintpy_dir
+    from serac.models.watch.slope_units import labels_path, slope_units_path
+
+    shape, aoi = (12, 16), "fictional"
+    _write_fictional_stack(tmp_path, aoi, shape)
+    ground = 1000.0 + np.minimum(np.arange(shape[1]), 8) * 80.0 * np.tan(np.radians(60.0))
+    for dem in tmp_path.rglob("*_dem.tif"):
+        _write_tif(dem, np.tile(ground, (shape[0], 1)))
+    labels = np.zeros(shape)
+    labels[2:10, 1:7], labels[2:10, 10:15] = 1, 2
+    labels_path(tmp_path, aoi).parent.mkdir(parents=True)
+    _write_tif(labels_path(tmp_path, aoi), labels)
+    gpd.GeoDataFrame(
+        {
+            "unit_index": [1, 2],
+            "unit_id": ["su-west", "su-east"],
+            "mean_slope_deg": [60.0, 20.0],
+            "aspect_deg": [270.0, 90.0],
+            "delineation_sha256": ["d" * 64] * 2,
+        },
+        geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)],
+        crs="EPSG:32644",
+    ).to_parquet(slope_units_path(tmp_path, aoi))
+    grid = WatchGrid(32644, 80.0, 358_480.0, 3_386_560.0, shape[1], shape[0])
+    plan = SimpleNamespace(
+        path_number=PATH_NUMBER, watch_grid=grid, burst_ids=["1_IW2"], plan_sha256="p" * 64
+    )
+    monkeypatch.setattr(plan_module, "load_network_plan", lambda *_: plan)
+    work = mintpy_dir(tmp_path, aoi, "pass2")
+    (work / "inputs").mkdir(parents=True)
+    dates = np.array([b"20200106", b"20200118", b"20200130", b"20200211"])
+    with h5py.File(work / "timeseries.h5", "w") as fh:
+        fh["timeseries"] = np.tile(np.arange(4)[:, None, None] * 0.002, (1, *shape))
+        fh["date"] = dates
+    with h5py.File(work / "inputs" / "ifgramStack.h5", "w") as fh:
+        fh["coherence"] = np.full((3, *shape), 0.8)
+        fh["date"] = np.stack([dates[:-1], dates[1:]], axis=1)
+
+    summary = build_watch_cube(data_dir=tmp_path, reports_dir=tmp_path / "reports", aoi_id=aoi)
+    assert summary["units_inside_footprint"] == 2
+    assert summary["units_blocked_by_layover_or_shadow"] == 1
+    units = load_series(tmp_path, aoi)
+    assert units["su-west"].terrain_blocked
+    assert np.isnan(units["su-west"].los_mm).all()
+    assert not units["su-east"].terrain_blocked
+    assert units["su-east"].los_mm[1:].tolist() == pytest.approx([2.0, 4.0, 6.0])
+    # Sensitivity uses the delivered heading, not a default of zero.
+    assert units["su-east"].los_sensitivity_signed == pytest.approx(-0.857, abs=0.01)
 
 
 def test_a_pass_one_that_ignored_the_pinned_reference_is_refused() -> None:

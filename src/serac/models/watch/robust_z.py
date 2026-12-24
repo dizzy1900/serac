@@ -32,6 +32,7 @@ ROBUST_Z_NAME = "robust-z-v0"
 V0_REQUIRED_LAYERS: tuple[str, ...] = ("los_displacement", "spatial_coherence")
 LOS_SENSITIVITY_FIELD = "los_sensitivity_signed"
 INSIDE_FOOTPRINT_FIELD = "inside_footprint"
+TERRAIN_BLOCKED_FIELD = "terrain_blocked"
 
 
 class RobustZWatch(WatchAnomalyModel):
@@ -132,6 +133,7 @@ def _unit_series_from_view(cube_view: FeatureCubeView, unit_id: str) -> UnitSeri
         coherence=np.array(coh, dtype=np.float64),
         los_sensitivity_signed=0.0 if sensitivity is None else float(sensitivity),
         inside_footprint=True if inside is None else bool(inside),
+        terrain_blocked=bool(cube_view.flag(unit_id, TERRAIN_BLOCKED_FIELD)),
     )
 
 

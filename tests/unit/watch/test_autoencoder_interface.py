@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -89,7 +90,10 @@ def _view_from_series(series_by_unit: dict[str, UnitSeries]) -> InMemoryCubeView
             "spatial_coherence": _layer(times, tuple(float(v) for v in series.coherence)),
         }
         static[unit_id] = {"los_sensitivity_signed": series.los_sensitivity_signed}
-        flags[unit_id] = {"inside_footprint": series.inside_footprint}
+        flags[unit_id] = {
+            "inside_footprint": series.inside_footprint,
+            "terrain_blocked": series.terrain_blocked,
+        }
     return InMemoryCubeView(layers=layers, static=static, flags=flags)
 
 
@@ -211,6 +215,14 @@ def test_v0_too_few_samples_is_insufficient_not_quiet() -> None:
     assert score.tier is not WatchTier.quiet
     assert score.score is None
     assert score.insufficient_reason is WatchScoreInsufficientReason.too_few_samples
+
+
+def test_v0_reports_layover_through_the_port() -> None:
+    series = {"su-00": replace(_series("su-00"), terrain_blocked=True)}
+    as_of = epoch_plus(float(series["su-00"].t_days[-1]))
+    score = RobustZWatch().score_unit("su-00", as_of, _view_from_series(series))
+    assert score.tier is WatchTier.insufficient_data
+    assert score.insufficient_reason is WatchScoreInsufficientReason.layover_or_shadow
 
 
 def test_v0_missing_unit_is_insufficient() -> None:

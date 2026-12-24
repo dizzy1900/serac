@@ -181,7 +181,7 @@ def apparent_dip_deg(
 def layover_shadow_masks(
     slope_deg: FloatArray,
     aspect_deg: FloatArray,
-    incidence_deg: float,
+    incidence_deg: FloatArray | float,
     heading_deg: float,
 ) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
     """``(layover, shadow)`` boolean masks from the apparent-dip test in the module docstring.

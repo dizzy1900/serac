@@ -21,7 +21,15 @@ from serac.models.watch.aggregate import (
     select_timeseries,
     write_watch_cube,
 )
-from serac.models.watch.anomaly import Tier, UnitSeries, trailing_slope, walk_forward
+from serac.models.watch.anomaly import (
+    InsufficientReason,
+    Tier,
+    UnitSeries,
+    UnitState,
+    trailing_slope,
+    unit_state,
+    walk_forward,
+)
 
 SHAPE = (4, 5)
 LABELS = np.repeat(np.array([1, 1, 2, 2], dtype=np.int32)[:, None], 5, axis=1)
@@ -53,7 +61,9 @@ def _write_stack(path: Path, pairs: list[Pair], n: int) -> Path:
     return path
 
 
-def _cube(root: Path, series_m: np.ndarray, pairs: list[Pair]) -> UnitCube:
+def _cube(
+    root: Path, series_m: np.ndarray, pairs: list[Pair], *, blocked: np.ndarray | None = None
+) -> UnitCube:
     root.mkdir(parents=True, exist_ok=True)
     return build_unit_cube(
         timeseries_h5=_write_timeseries(root / "timeseries.h5", series_m),
@@ -61,6 +71,7 @@ def _cube(root: Path, series_m: np.ndarray, pairs: list[Pair]) -> UnitCube:
         labels=LABELS,
         unit_ids=UNIT_IDS,
         los_sensitivity_signed={"su-1": 0.8, "su-2": 0.8},
+        terrain_blocked=np.zeros(SHAPE, dtype=bool) if blocked is None else blocked,
     )
 
 
@@ -214,6 +225,67 @@ def test_pixels_whose_level_is_unknown_do_not_restart_the_series() -> None:
     assert used.tolist() == [6, 6, 6, 6, 0, 0, 0, 0, 6]
 
 
+# -- layover and shadow ---------------------------------------------------------------------
+
+
+def test_laid_over_pixels_do_not_contribute_and_a_unit_without_others_says_so(
+    tmp_path: Path,
+) -> None:
+    """The phase there mixes returns from different ground, however coherent it is."""
+    n = 6
+    series = np.tile(np.arange(n)[:, None, None] * 0.001, (1, *SHAPE))
+    blocked = np.zeros(SHAPE, dtype=bool)
+    blocked[0, :] = True  # half of unit 1
+    blocked[2:, :] = True  # all of unit 2
+    series[:, blocked] *= -7.0
+    corr = np.full(SHAPE, 0.8)
+    corr[blocked] = 0.35
+    out = _cube(tmp_path, series, [(i, i + 1, corr) for i in range(n - 1)], blocked=blocked)
+    assert out.los_mm[0, 1:].tolist() == pytest.approx([1.0, 2.0, 3.0, 4.0, 5.0])
+    assert out.n_pixels_valid[0, 1:].tolist() == [5] * 5
+    assert out.coherence[0, 1] == pytest.approx(0.8)
+    assert np.isnan(out.los_mm[1]).all()
+    assert out.terrain_blocked.tolist() == [False, True]
+    assert out.inside_footprint.tolist() == [True, True]
+
+
+def test_a_small_unit_is_not_blamed_on_the_terrain(tmp_path: Path) -> None:
+    labels_with_three = np.zeros(SHAPE, dtype=np.int32)
+    labels_with_three[0, :3] = 1
+    out = build_unit_cube(
+        timeseries_h5=_write_timeseries(tmp_path / "t.h5", np.full((3, *SHAPE), 0.001)),
+        ifgram_stack_h5=_write_stack(tmp_path / "i.h5", [(0, 1, np.full(SHAPE, 0.8))], 3),
+        labels=labels_with_three,
+        unit_ids={1: "su-1"},
+        los_sensitivity_signed={"su-1": 0.8},
+        terrain_blocked=np.zeros(SHAPE, dtype=bool),
+    )
+    assert out.terrain_blocked.tolist() == [False]
+
+
+def test_the_reason_a_unit_is_unmeasured_does_not_depend_on_later_images(tmp_path: Path) -> None:
+    """Unit 2 is first imaged at epoch 61. Before that it is outside the footprint, whether the
+    cube was built then or years later. The cube's own flag covers the whole archive."""
+    n = 90
+    series = np.cumsum(np.full((n, *SHAPE), 0.0001), axis=0)
+    pairs: list[Pair] = [
+        (k - 1, k, np.where(LABELS == 1, 0.8, 0.8 if k > 60 else 0.0)) for k in range(1, n)
+    ]
+    full = _cube(tmp_path / "full", series, pairs)
+    early = _cube(tmp_path / "early", series[:50], pairs[:49])
+    assert full.inside_footprint.tolist() == [True, True]
+    assert early.inside_footprint.tolist() == [True, False]
+
+    def state_at_epoch_49(cube: UnitCube) -> UnitState:
+        t = np.array([days_since_epoch(when) for when in cube.times])
+        inside = bool(cube.inside_footprint[1])
+        unit = UnitSeries("su-2", t, cube.los_mm[1], cube.coherence[1], 0.8, inside)
+        return unit_state(unit, float(t[49]))
+
+    assert state_at_epoch_49(early).reason is InsufficientReason.outside_footprint
+    assert state_at_epoch_49(full) == state_at_epoch_49(early)
+
+
 # -- noise: what a changing pixel set may not do to ground that is not moving ------------------
 
 N_EPOCHS, N_PIXELS = 170, 40
@@ -304,6 +376,7 @@ def test_a_pixel_mintpy_never_inverted_is_not_a_displacement_of_zero(tmp_path: P
         labels=labels,
         unit_ids=UNIT_IDS,
         los_sensitivity_signed={"su-1": 0.8, "su-2": 0.8},
+        terrain_blocked=np.zeros(shape, dtype=bool),
     )
     assert out.los_mm[0, 1:].tolist() == pytest.approx([10.0, 20.0, 30.0, 40.0, 50.0])
     assert out.n_pixels_valid[0, 1:].tolist() == [8] * 5
@@ -319,6 +392,7 @@ def test_a_grid_mismatch_is_an_error_not_a_silent_crop(tmp_path: Path) -> None:
             labels=np.ones((6, 7), dtype=np.int32),
             unit_ids={1: "su-1"},
             los_sensitivity_signed={"su-1": 0.8},
+            terrain_blocked=np.zeros((6, 7), dtype=bool),
         )
 
 
@@ -364,7 +438,10 @@ def test_a_v1_cube_is_refused_rather_than_scored(tmp_path: Path, cube: UnitCube)
     dataset.rename({"spatial_coherence": "temporal_coherence"}).to_zarr(
         path, mode="w", zarr_format=3, consolidated=False
     )
-    with pytest.raises(SeracError, match="not causal"):
+    with pytest.raises(SeracError, match="run `serac watch aggregate` again"):
+        load_series(tmp_path, "test-aoi")
+    dataset.drop_vars("terrain_blocked").to_zarr(path, mode="w", zarr_format=3, consolidated=False)
+    with pytest.raises(SeracError, match="run `serac watch aggregate` again"):
         load_series(tmp_path, "test-aoi")
 
 

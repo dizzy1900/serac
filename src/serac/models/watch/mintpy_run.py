@@ -352,6 +352,53 @@ def _step_timings(stdout: str) -> dict[str, float]:
     return timings
 
 
+@dataclass(frozen=True)
+class ViewingTerrain:
+    """The processed track's view of the ground, on the crop grid, from the delivered products."""
+
+    slope_deg: np.ndarray
+    aspect_deg: np.ndarray
+    blocked: np.ndarray
+    """Layover, shadow, or no elevation: the phase there is not the pixel's own."""
+    mean_incidence_deg: float
+    heading_deg: float
+
+
+def viewing_terrain(data_dir: Path, aoi_id: str, plan: Any) -> ViewingTerrain:
+    """Slope, aspect and the layover/shadow mask at the delivered incidence and heading.
+
+    Both the reference point and the slope-unit aggregation use this one mask. Incidence is the
+    product's own per-pixel value; the mean fills pixels the crop does not image.
+    """
+    from serac.models.watch.geometry import layover_shadow_masks, slope_aspect
+    from serac.models.watch.mintpy_prep import (
+        DEM_SUFFIX,
+        LV_THETA_SUFFIX,
+        product_dirs,
+        read_crop,
+    )
+
+    pair = product_dirs(data_dir, aoi_id, plan.path_number)[0]
+    dem = read_crop(pair, DEM_SUFFIX)
+    elevation_rad = read_crop(pair, LV_THETA_SUFFIX)
+    if dem is None or elevation_rad is None or not dem.any():
+        raise SeracError(f"{pair} has no DEM or look-vector crop")
+    no_dem = dem == 0.0
+    slope, aspect = slope_aspect(
+        np.where(no_dem, float(np.median(dem[~no_dem])), dem),
+        plan.watch_grid.resolution_m,
+        plan.watch_grid.resolution_m,
+    )
+    imaged = elevation_rad != 0.0
+    incidence = 90.0 - np.degrees(elevation_rad)
+    mean_incidence = float(incidence[imaged].mean()) if imaged.any() else _nominal_incidence(plan)
+    heading = _heading_from_products(data_dir, aoi_id, plan.path_number)
+    layover, shadow = layover_shadow_masks(
+        slope, aspect, np.where(imaged, incidence, mean_incidence), heading
+    )
+    return ViewingTerrain(slope, aspect, layover | shadow | no_dem, mean_incidence, heading)
+
+
 def run_smallbaseline(
     *,
     data_dir: Path,
@@ -361,14 +408,7 @@ def run_smallbaseline(
     timeout_s: float = 4 * 3600,
 ) -> dict[str, Any]:
     """Two-pass `smallbaselineApp` with the pre-registered reference point. Writes the report."""
-    from serac.models.watch.geometry import layover_shadow_masks, slope_aspect
-    from serac.models.watch.mintpy_prep import (
-        DEM_SUFFIX,
-        LV_THETA_SUFFIX,
-        prepare_stack,
-        product_dirs,
-        read_crop,
-    )
+    from serac.models.watch.mintpy_prep import prepare_stack, product_dirs
     from serac.models.watch.plan import load_network_plan
 
     plan = load_network_plan(data_dir, aoi_id)
@@ -394,25 +434,8 @@ def run_smallbaseline(
         raise SeracError("smallbaselineApp.py is not on PATH; install the `insar` extra")
 
     pairs = product_dirs(data_dir, aoi_id, plan.path_number)
-    dem_raster = read_crop(pairs[0], DEM_SUFFIX)
-    elevation_rad = read_crop(pairs[0], LV_THETA_SUFFIX)
-    if dem_raster is None or elevation_rad is None or not dem_raster.any():
-        raise SeracError(f"{pairs[0]} has no DEM or look-vector crop")
-    no_dem = dem_raster == 0.0
-    slope, aspect = slope_aspect(
-        np.where(no_dem, float(np.median(dem_raster[~no_dem])), dem_raster),
-        plan.watch_grid.resolution_m,
-        plan.watch_grid.resolution_m,
-    )
-    imaged = elevation_rad != 0.0
-    mean_incidence = (
-        float(np.mean(90.0 - np.degrees(elevation_rad[imaged])))
-        if imaged.any()
-        else _nominal_incidence(plan)
-    )
-    heading = _heading_from_products(data_dir, aoi_id, plan.path_number)
-    layover, shadow = layover_shadow_masks(slope, aspect, mean_incidence, heading)
-    blocked = layover | shadow | no_dem
+    terrain = viewing_terrain(data_dir, aoi_id, plan)
+    slope, blocked = terrain.slope_deg, terrain.blocked
 
     first = choose_bootstrap_reference(pairs, slope, blocked)
     first_yx = (int(first["row"]), int(first["col"]))
@@ -455,8 +478,8 @@ def run_smallbaseline(
         "path_number": plan.path_number,
         "n_pairs_planned": len(plan.pairs),
         "grid": plan.crop_grid,
-        "mean_incidence_deg": round(mean_incidence, 3),
-        "heading_deg": round(heading, 3),
+        "mean_incidence_deg": round(terrain.mean_incidence_deg, 3),
+        "heading_deg": round(terrain.heading_deg, 3),
         "reference_point": reference.as_dict(),
         "pass1_reference_point": first,
         "reference_point_uses_future_data": True,

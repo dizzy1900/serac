@@ -69,6 +69,11 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
             f"{path} has no `spatial_coherence`: it was built by the v1 aggregation, whose "
             "full-archive temporal coherence is not causal; run `serac watch aggregate` again"
         )
+    if "terrain_blocked" not in dataset:
+        raise SeracError(
+            f"{path} does not say which units are in layover or shadow; "
+            "run `serac watch aggregate` again"
+        )
     times = [
         datetime.fromisoformat(str(np.datetime_as_string(t, unit="s"))).replace(tzinfo=UTC)
         for t in dataset["time"].values
@@ -79,6 +84,7 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
     coherence = np.asarray(dataset["spatial_coherence"].values, dtype=np.float64)
     sensitivity = np.asarray(dataset["los_sensitivity_signed"].values, dtype=np.float64)
     inside = np.asarray(dataset["inside_footprint"].values, dtype=bool)
+    blocked = np.asarray(dataset["terrain_blocked"].values, dtype=bool)
     out: dict[str, UnitSeries] = {}
     for i, unit_id in enumerate(units):
         out[unit_id] = UnitSeries(
@@ -88,6 +94,7 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
             coherence=coherence[i, :],
             los_sensitivity_signed=float(sensitivity[i]) if np.isfinite(sensitivity[i]) else 0.0,
             inside_footprint=bool(inside[i]),
+            terrain_blocked=bool(blocked[i]),
         )
     return out
 

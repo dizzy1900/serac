@@ -22,6 +22,9 @@ decorrelated in the last year was erased from every earlier year too, and a walk
 pre-registered trailing-window coherence rule never had anything to act on. Everything here now
 comes from the coherence of the individual pairs (`epoch_coherence`).
 
+**Layover and shadow** on the processed track are excluded pixel by pixel, whatever their
+coherence (`terrain_blocked`).
+
 **What still looks ahead**, and is not fixed by this module: the displacements themselves come
 from one network inversion over the whole archive, MintPy's troposphere and ramp fits use a mask
 from that inversion, and the reference point was chosen with it. Removing that needs one
@@ -104,6 +107,7 @@ class UnitCube:
     coherence_loss: FloatArray
     los_sensitivity_signed: FloatArray
     inside_footprint: NDArray[np.bool_]
+    terrain_blocked: NDArray[np.bool_]
     n_pixels_total: NDArray[np.int32]
     attrs: dict[str, Any]
 
@@ -262,8 +266,14 @@ def build_unit_cube(
     labels: NDArray[np.int32],
     unit_ids: dict[int, str],
     los_sensitivity_signed: dict[str, float],
+    terrain_blocked: NDArray[np.bool_],
 ) -> UnitCube:
     """Median LOS displacement per unit per epoch, plus coherence and validity counts.
+
+    `terrain_blocked` marks pixels in layover or shadow on the processed track. Their phase mixes
+    returns from other ground, so they enter neither the displacement nor the coherence, and a
+    unit they leave with too few pixels is flagged. The sensitivity floor does not do this: past
+    the layover limit the sensitivity rises above it again.
 
     Given the displacements, every value at epoch `t` depends on pairs ending at or before `t`
     only; `test_aggregate.py` checks that by truncating the stack.
@@ -273,6 +283,11 @@ def build_unit_cube(
     times = _dates(timeseries_h5)
     n_time = len(times)
     pixels = np.isin(labels, list(unit_ids))
+    if terrain_blocked.shape != labels.shape:
+        raise SeracError(
+            f"layover/shadow mask {terrain_blocked.shape} does not match the label grid "
+            f"{labels.shape}"
+        )
     # Read epoch by epoch and keep labelled pixels only: the full stacks are gigabytes.
     with h5py.File(timeseries_h5, "r") as fh:
         if "timeseries" not in fh:
@@ -293,6 +308,7 @@ def build_unit_cube(
     inverted = np.logical_or.accumulate(np.nan_to_num(series_mm) != 0.0, axis=0)
     with np.errstate(invalid="ignore"):
         member = (coherence.trailing >= MIN_COHERENCE) & inverted & np.isfinite(series_mm)
+    clear = ~terrain_blocked[pixels]
 
     ordered = [unit_ids[k] for k in sorted(unit_ids)]
     n_units = len(ordered)
@@ -302,6 +318,7 @@ def build_unit_cube(
     loss = np.full((n_units, n_time), np.nan, dtype=np.float64)
     totals = np.zeros(n_units, dtype=np.int32)
     inside = np.zeros(n_units, dtype=np.bool_)
+    blocked = np.zeros(n_units, dtype=np.bool_)
 
     flat_labels = labels[pixels]
     for i, label in enumerate(sorted(unit_ids)):
@@ -310,15 +327,21 @@ def build_unit_cube(
         if columns.size == 0:
             continue
         own = coherence.at_epoch[:, columns]
-        imaged = np.isfinite(own)
         # Outside the processed burst footprint the crops are NaN and MintPy writes exact zeros
         # (74% of the Langtang v1 grid). A unit with no imaged pixel at any epoch is outside the
         # footprint, which is a different statement from "decorrelated".
-        inside[i] = bool(imaged.any())
+        inside[i] = bool(np.isfinite(own).any())
+        columns = columns[clear[columns]]
+        blocked[i] = columns.size < min(MIN_PIXELS_PER_UNIT, int(totals[i]))
+        if blocked[i]:
+            continue
+        own = coherence.at_epoch[:, columns]
+        imaged = np.isfinite(own)
         for k in np.flatnonzero(imaged.any(axis=1)):
             seen = own[k, imaged[k]]
-            # Over every imaged pixel, not over the ones that already passed the coherence cut:
-            # that is what makes the unit-level MIN_COHERENCE rule able to fail.
+            # Over every imaged pixel clear of layover and shadow, not over the ones that already
+            # passed the coherence cut: that is what makes the unit-level MIN_COHERENCE rule able
+            # to fail.
             coh[i, k] = float(np.median(seen))
             loss[i, k] = float((seen < MIN_COHERENCE).mean())
         los[i], valid[i] = level_referenced_median(series_mm[:, columns], member[:, columns])
@@ -335,6 +358,7 @@ def build_unit_cube(
         coherence_loss=loss,
         los_sensitivity_signed=sensitivity,
         inside_footprint=inside,
+        terrain_blocked=blocked,
         n_pixels_total=totals,
         attrs=_read_h5_attrs(timeseries_h5),
     )
@@ -425,7 +449,28 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
             "inside_footprint": (
                 ("unit",),
                 cube.inside_footprint,
-                {**common, "long_name": "unit has any InSAR coverage at all", "units": "bool"},
+                {
+                    **common,
+                    "long_name": "unit has any InSAR coverage at all",
+                    "units": "bool",
+                    "causality": (
+                        "over the whole archive; the scoring decides coverage at each step from "
+                        "spatial_coherence instead"
+                    ),
+                },
+            ),
+            "terrain_blocked": (
+                ("unit",),
+                cube.terrain_blocked,
+                {
+                    **common,
+                    "long_name": "too few pixels clear of layover and shadow to measure the unit",
+                    "units": "bool",
+                    "processing": (
+                        "local-slope test on the 80 m product DEM at the delivered per-pixel "
+                        "incidence and heading; does not see shadow cast by a distant ridge"
+                    ),
+                },
             ),
             "n_pixels_total": (
                 ("unit",),
@@ -471,7 +516,7 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
     import geopandas as gpd
     import rasterio
 
-    from serac.models.watch.mintpy_run import mintpy_dir
+    from serac.models.watch.mintpy_run import mintpy_dir, viewing_terrain
     from serac.models.watch.plan import load_network_plan
     from serac.models.watch.slope_units import labels_path, slope_units_path
 
@@ -494,9 +539,10 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
     unit_ids = {int(r.unit_index): str(r.unit_id) for r in frame.itertuples()}
     unit_ids = {k: v for k, v in unit_ids.items() if (labels == k).any()}
 
-    heading = float(mintpy_meta.get("heading_deg") or 0.0)
-    incidence = float(mintpy_meta.get("mean_incidence_deg") or 0.0)
-    sensitivity = _unit_sensitivity(frame, unit_ids, incidence=incidence, heading=heading)
+    terrain = viewing_terrain(data_dir, aoi_id, plan)
+    sensitivity = _unit_sensitivity(
+        frame, unit_ids, incidence=terrain.mean_incidence_deg, heading=terrain.heading_deg
+    )
 
     cube = build_unit_cube(
         timeseries_h5=timeseries,
@@ -504,6 +550,7 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
         labels=labels,
         unit_ids=unit_ids,
         los_sensitivity_signed=sensitivity,
+        terrain_blocked=terrain.blocked,
     )
     out = write_watch_cube(
         cube,
@@ -528,6 +575,7 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
         "last_epoch": cube.times[-1].isoformat() if cube.times else None,
         "units_with_any_measurement": int(np.isfinite(cube.los_mm).any(axis=1).sum()),
         "units_inside_footprint": int(cube.inside_footprint.sum()),
+        "units_blocked_by_layover_or_shadow": int(cube.terrain_blocked.sum()),
         "median_coherence_loss": float(np.nanmedian(cube.coherence_loss))
         if np.isfinite(cube.coherence_loss).any()
         else None,

@@ -148,6 +148,14 @@ def test_a_unit_below_the_sensitivity_floor_is_never_quiet() -> None:
     assert unit_state(series, 1000.0).reason is InsufficientReason.low_los_sensitivity
 
 
+def test_a_laid_over_unit_is_never_quiet_even_when_it_is_coherent_and_well_oriented() -> None:
+    """Past the layover limit the sensitivity climbs over the floor again, so nothing else
+    catches a steep slope whose phase mixes returns from different ground."""
+    unit = replace(_series("su-1", sensitivity=0.6), terrain_blocked=True)
+    assert unit_state(unit, 1500.0).reason is InsufficientReason.layover_or_shadow
+    assert walk_forward({"su-1": unit}, [1500.0])[0]["su-1"].tier is Tier.insufficient_data
+
+
 def test_a_unit_below_the_coherence_floor_is_never_quiet() -> None:
     series = _series("su-1", coherence=0.1)
     assert unit_state(series, 1500.0).reason is InsufficientReason.low_coherence
@@ -268,7 +276,9 @@ def test_downslope_acceleration_reaches_watch_whichever_way_the_slope_faces(
         return [s["su-target"].tier for s in walk_forward({**units, "su-target": target}, steps)]
 
     assert Tier.watch in tiers(140.0)
-    assert Tier.watch not in tiers(-140.0), "upslope motion is not the anomaly being looked for"
+    # Not a general rule: a large upslope velocity that slackens is a positive acceleration, and
+    # the larger of the two terms counts. The model card lists it as a failure mode.
+    assert Tier.watch not in tiers(-140.0), "a steady upslope rate change must not reach watch here"
 
 
 # -- acquisition gaps ------------------------------------------------------------------------
