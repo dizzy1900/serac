@@ -29,6 +29,8 @@ class DataSource(StrEnum):
     sentinel2_earthsearch = "sentinel2_earthsearch"
     nisar_asf = "nisar_asf"
     dem_glo30 = "dem_glo30"
+    dem_srtm_gl1 = "dem_srtm_gl1"
+    dem_aw3d30 = "dem_aw3d30"
     era5_cds = "era5_cds"
     gacos = "gacos"
     fdsn_waveforms = "fdsn_waveforms"
