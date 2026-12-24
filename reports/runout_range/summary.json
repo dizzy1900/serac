@@ -1421,21 +1421,238 @@
   }
  },
  "observed_arrival_min": {
-  "rasuwagadhi-gyirong": null,
+  "rasuwagadhi-gyirong": {
+   "best": 7.0,
+   "disputed": false,
+   "estimates": [
+    {
+     "high": 7.0,
+     "low": 7.0,
+     "qualifier": "agency; source to Rasuwagadhi, about 22 km",
+     "source_ref": "chwrr-2026-assessment-report-2",
+     "unit": "min"
+    },
+    {
+     "high": 7.0,
+     "low": 7.0,
+     "qualifier": "peer reviewed; Gyirong check post",
+     "source_ref": "chadha-2026-jigu",
+     "unit": "min"
+    },
+    {
+     "high": 7.0,
+     "low": 7.0,
+     "qualifier": "peer reviewed; approximate",
+     "source_ref": "gong-2026-hydrosphere",
+     "unit": "min"
+    },
+    {
+     "high": 8.8,
+     "low": 6.8,
+     "qualifier": "peer reviewed; about 7.8 min (08:44:55 local) +/- 60 s",
+     "source_ref": "water-2026-18-2671",
+     "unit": "min"
+    },
+    {
+     "high": 7.0,
+     "low": 7.0,
+     "qualifier": "preprint; 420 s at the border",
+     "source_ref": "dahal-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 9.2,
+     "low": 6.2,
+     "qualifier": "preprint; Gyirong CCTV window 373-553 s",
+     "source_ref": "park-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 12.8,
+     "low": 2.8,
+     "qualifier": "preprint; between the gauge's last report (08:40) and its first missed one (08:50)",
+     "source_ref": "acharya-2026-eartharxiv",
+     "unit": "min"
+    }
+   ],
+   "high": 8.8,
+   "low": 6.8,
+   "notes": "Minutes after the USGS origin (08:37:10 local). low-high is the peer-reviewed +/- 60 s interval; best is the figure an agency report and two peer-reviewed papers give. They are probably not independent: all appear to rest on the official impact time at Gyirong Port. Two agency timelines give about 09:00 (ICIMOD Table 1: 09:00-09:05; ADRC: about 09:00); both are excluded because the Rasuwagadhi gauge was already silent at 08:50, and ICIMOD's own key facts say 08:44-08:50.",
+   "source_refs": [
+    "chwrr-2026-assessment-report-2",
+    "chadha-2026-jigu",
+    "gong-2026-hydrosphere",
+    "water-2026-18-2671",
+    "dahal-2026-eartharxiv",
+    "park-2026-eartharxiv",
+    "acharya-2026-eartharxiv"
+   ],
+   "unit": "min"
+  },
   "syabrubesi": {
    "best": null,
-   "disputed": false,
-   "estimates": [],
-   "high": 13.0,
-   "low": 13.0,
-   "notes": "Kathmandu Post (2 Sep 2026): 'the glacier collapsed at 8:37 AM on August 26' and 'at 8:50 AM, the flash flood swept away the gauge in the Bhotekoshi river in Rasuwa, at the Syabrubesi hydrological station' \u2014 the 13 minutes are the difference of the two stated clock times (Nepal time); press-only, no best",
+   "disputed": true,
+   "estimates": [
+    {
+     "high": 17.0,
+     "low": 17.0,
+     "qualifier": "agency; sum of its rounded leg times, 7 + 10 min",
+     "source_ref": "chwrr-2026-assessment-report-2",
+     "unit": "min"
+    },
+    {
+     "high": 12.8,
+     "low": 12.8,
+     "qualifier": "agency; station stopped reporting at 08:50",
+     "source_ref": "ndrrma-2026-rdna",
+     "unit": "min"
+    },
+    {
+     "high": 18.0,
+     "low": 18.0,
+     "qualifier": "preprint; 1,080 s",
+     "source_ref": "dahal-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 22.8,
+     "low": 12.8,
+     "qualifier": "preprint; between the gauge's last report (08:50) and its first missed one (09:00)",
+     "source_ref": "acharya-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 22.8,
+     "low": 12.8,
+     "qualifier": "preprint; same gauge window, 770-1370 s",
+     "source_ref": "park-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 13.0,
+     "low": 13.0,
+     "qualifier": "press; 08:50 minus 08:37",
+     "source_ref": "kp-2026-09-02-alert",
+     "unit": "min"
+    }
+   ],
+   "high": 22.8,
+   "low": 12.8,
+   "notes": "Minutes after the USGS origin. The 13 min recorded here before came from the 08:50 clock time, which the ten-minute series shows to be the station's last good report: the flood came after it, not at it. low-high is that gauge bracket. The two agency figures differ, so no best.",
    "source_refs": [
+    "chwrr-2026-assessment-report-2",
+    "ndrrma-2026-rdna",
+    "dahal-2026-eartharxiv",
+    "acharya-2026-eartharxiv",
+    "park-2026-eartharxiv",
     "kp-2026-09-02-alert"
    ],
    "unit": "min"
   },
-  "betrawati": null,
-  "galchhi": null
+  "betrawati": {
+   "best": null,
+   "disputed": false,
+   "estimates": [
+    {
+     "high": 47.0,
+     "low": 47.0,
+     "qualifier": "agency; sum of its rounded leg times, 7 + 10 + 30 min",
+     "source_ref": "chwrr-2026-assessment-report-2",
+     "unit": "min"
+    },
+    {
+     "high": 42.8,
+     "low": 42.8,
+     "qualifier": "agency; station stopped reporting at 09:20",
+     "source_ref": "ndrrma-2026-rdna",
+     "unit": "min"
+    },
+    {
+     "high": 47.8,
+     "low": 37.8,
+     "qualifier": "peer reviewed; about 42.8 min +/- 5 min",
+     "source_ref": "water-2026-18-2671",
+     "unit": "min"
+    },
+    {
+     "high": 49.0,
+     "low": 49.0,
+     "qualifier": "preprint; 2,940 s, from residents' video",
+     "source_ref": "dahal-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 52.8,
+     "low": 42.8,
+     "qualifier": "preprint; between the gauge's last report (09:20) and its first missed one (09:30)",
+     "source_ref": "acharya-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 52.8,
+     "low": 42.8,
+     "qualifier": "preprint; same gauge window, 2570-3170 s",
+     "source_ref": "park-2026-eartharxiv",
+     "unit": "min"
+    }
+   ],
+   "high": 52.8,
+   "low": 37.8,
+   "notes": "Minutes after the USGS origin. No best: the 42.8 min figures are the clock time of the gauge's last report, at a normal stage, so they are nearer a lower limit than an arrival, and CHWRR gives both 09:20 and 47 min.",
+   "source_refs": [
+    "chwrr-2026-assessment-report-2",
+    "ndrrma-2026-rdna",
+    "water-2026-18-2671",
+    "dahal-2026-eartharxiv",
+    "acharya-2026-eartharxiv",
+    "park-2026-eartharxiv"
+   ],
+   "unit": "min"
+  },
+  "galchhi": {
+   "best": null,
+   "disputed": false,
+   "estimates": [
+    {
+     "high": 110.8,
+     "low": 110.8,
+     "qualifier": "agency; flood wave reached the Galchhi area at 10:28",
+     "source_ref": "chwrr-2026-assessment-report-2",
+     "unit": "min"
+    },
+    {
+     "high": 102.8,
+     "low": 102.8,
+     "qualifier": "preprint; gauge begins to rise at 10:20, peak at 10:50",
+     "source_ref": "acharya-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 116.0,
+     "low": 116.0,
+     "qualifier": "preprint; 6,960 s, flood front in a Landsat 9 image",
+     "source_ref": "dahal-2026-eartharxiv",
+     "unit": "min"
+    },
+    {
+     "high": 132.0,
+     "low": 96.0,
+     "qualifier": "preprint; rise at 1.6-2.2 h",
+     "source_ref": "park-2026-eartharxiv",
+     "unit": "min"
+    }
+   ],
+   "high": 132.0,
+   "low": 96.0,
+   "notes": "Minutes after the USGS origin. No best: RDNA's map places the same 10:28 report at Betrawati, which contradicts CHWRR, and the report concerns an area rather than the gauge.",
+   "source_refs": [
+    "chwrr-2026-assessment-report-2",
+    "acharya-2026-eartharxiv",
+    "dahal-2026-eartharxiv",
+    "park-2026-eartharxiv"
+   ],
+   "unit": "min"
+  }
  },
  "kernel_core_hours": 2.61
 }

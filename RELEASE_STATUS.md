@@ -40,9 +40,9 @@ Consequences, all intended:
 
 | Suite | Checks | Result |
 |---|---|---|
-| `validate-events` | 64 | pass |
+| `validate-events` | 65 | pass |
 | `validate-aoi` | 100 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 15 | pass (1 warning: 517 transient rows) |
+| `validate-ingest` | 16 | pass (2 warnings: 517 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
@@ -51,15 +51,18 @@ Consequences, all intended:
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **405** | |
+| **total** | **407** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
 criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the same day, when
 `watch-anomaly-score` became the 23rd contract; CI's `--allow-unmet` names its two unmet criteria
-alongside the discriminator's, and fails if either stops being unmet.
+alongside the discriminator's, and fails if either stops being unmet. `validate-events` 64 -> 65
+(the null target volume must be explained) and `validate-ingest` 15 -> 16 (gap 75) were measured
+on 2026-12-24; the four unmet criteria are the same four.
 
-`make test` passes: **1,483 offline tests** as of 2026-09-10, network blocked (1,466 before the
+`make test` passes: **1,563 offline tests** as of 2026-12-24, network blocked, with one strict
+expected failure (gap 74). It was 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
 the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
@@ -302,9 +305,10 @@ entry. Ordered by what blocks the most.
 
 - M2's 200-draw bootstrap is serial and embarrassingly parallel; ~90 % of the warm inversion
   cost. Ten cores should take the warm total from ~75 s to near 20 s.
-- Exposure valuation and population figures. 14 of 14 Lhende assets carry no replacement value
-  and 3 of 3 settlements carry `population: null`, which is the single reason every M5 output is
-  `undetermined`. This is the cheapest gap in the project.
+- Exposure valuation. 14 of 14 Lhende assets carry no replacement value. The three settlements
+  have carried sourced resident population ranges since 2026-12-24, with no `best`. That changed no
+  M5 output: every asset is still `undetermined`, because the model does not reach it, reports no
+  flow depth there, or the asset names no transect.
 
 ## Component matrix
 
@@ -402,14 +406,14 @@ Prompt 2.
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 30 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
-| Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration — and there is nothing to compare: the event record holds an arrival time for one of the four transects (`syabrubesi`, 13 min) and no member reaches it. 45 of 230 members reach `rasuwagadhi-gyirong`, where the record holds no arrival time** | no |
+| Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
 
 ### M5 — avoided loss and alerting
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
 | Avoided-loss computation (`AvoidedLossRequest → AvoidedLossResponse`) | yes (card) | yes | yes (`validate-e2e` 15 checks; an asset with no usable input is never zero) | n/a | **no — costed 0 of 14 Lhende assets; all 14 reported `undetermined`** | no |
-| Damage functions (5 parameter sets) | yes (card) | yes | yes (assumption marker asserted per function) | n/a | **no — every parameter is an unsourced assumption** | no |
+| Damage functions (5 parameter sets) | yes (card) | yes | yes (assumption marker asserted per function) | n/a | **no — only the settlement curve is published, and it was fitted to 51 buildings in South Tyrol; the other four sets are unsourced assumptions** | no |
 | CAP 1.2 generator + Ed25519 enveloped XML-Signature (RFC 9231) | ADR-0012 | yes | yes (signed and unsigned validate against the vendored XSD) | n/a | **n/a — no CAP message was produced on either replay** | no |
 | `AlertSink` port + file/log and HTTP POST adapters | yes (card) | yes | yes | **no — nothing has ever been transmitted anywhere** | n/a | no |
 | End-to-end replay lane (`serac cascade e2e`) | yes (card) | yes | yes | n/a | **no — both replays stop at the detection stage; no forecast and no CAP exist for Chamoli 2021 or Langtang 2026** | no |
@@ -445,21 +449,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    absent. Worse: `cli_data.py` never passed the committed fixture into the positive join, so
    **zero** of those 57 events are in the built M1 store. The bug is fixed; the store predates
    the fix and was deliberately not rebuilt (`reports/m1/build.json`, note 1).
-7. **Langtang 2026 figures are largely press-attributed.** No peer-reviewed source exists yet;
-   volume is `null`, and press-derived ranges carry `best: null`. ~~The four public transect
-   timings M4 compares against are in this class.~~ **Corrected 2026-09-04:** that sentence was
-   wrong, and in the direction that flattered the repository. The record holds an arrival time
-   for **one** of the four transects — `syabrubesi`, 13 min, the difference between two clock
-   times the Kathmandu Post states, `best: null`. `rasuwagadhi-gyirong` and `betrawati` carry
-   `arrival_time_min: null` because the ~7.5 min and ~45 min figures that circulate publicly
-   have no retrievable source (`docs/EVENT_LIBRARY.md`, "Figures seen and deliberately not
-   entered"), and `galchhi` holds a **+9 m stage rise over 30 minutes**, which is not an arrival
-   time. M4 nevertheless held all four as a `PUBLIC_TIMINGS_MIN` literal in
-   `src/serac/models/runout/langtang.py` and described them as press-attributed. The literal is
-   gone: `serac.models.runout.observed` derives every comparison target from the record, and
-   `validate-runout` re-derives them and fails if a committed artifact carries anything the
-   record does not (`langtang_targets_come_from_the_event_record`,
-   `langtang_sanity_md_renders_from_its_json`).
+7. **The Langtang 2026 source volume is `null` because the published estimates disagree.**
+   Rewritten 2026-12-24; this entry used to say that no peer-reviewed source exists, which is no
+   longer true. The record lists twelve attributed estimates, from about 10 to 233 million m³, some
+   of them peer reviewed. Published estimates, including peer-reviewed ones, disagree by more than
+   a factor of ten, so no value is chosen. `validate-events` requires the null, at least one
+   attributed estimate and a note that explains it.
+   The record now holds a sourced arrival interval at all four transects: `rasuwagadhi-gyirong`
+   6.8–8.8 min (the only one with a `best`, 7), `syabrubesi` 12.8–22.8, `betrawati` 37.8–52.8 and
+   `galchhi` 96–132. The 13 min it held for `syabrubesi` before was the gauge's last good report,
+   not the arrival. These figures share sources and are probably not independent.
+   M4 never types a timing: `serac.models.runout.observed` derives every comparison target from
+   the record, and `validate-runout` fails if a committed artifact carries anything else
+   (`langtang_targets_come_from_the_event_record`, `langtang_sanity_md_renders_from_its_json`).
+   Gap 73 is the history.
 8. **The seismic and ComCat fixture ledger rows carry no `event_id`/`aoi_id`**, so those
    columns show `-` in `serac events report`; the ledger is append-only and was not rewritten.
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
@@ -640,19 +643,21 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M5 — avoided loss and alerting
 
-49. **Every damage function, replacement value and warning-benefit share is an unsourced
-    assumption.** No depth-damage curve for Himalayan run-of-river hydropower, Nepali highway
-    bridges or Nepali settlement stock was fetched. 27 assumptions are printed with every
+49. **No damage or cost input was measured on this corridor, and most have no source.** Since
+    2026-12-24 the settlement curve is a published one (Papathoma-Köhle et al. 2012, fitted to a
+    1987 debris flow in South Tyrol) and the hydropower value range is bounded by two published
+    per-megawatt costs. Applying either here is still an assumption. The other four damage
+    functions and every warning-benefit share have no source. 26 assumptions are printed with every
     `underwriting-check` run. The monetary outputs are what the stated parameters imply; they
     are not a loss estimate.
 50. **The avoided-loss table costs 0 of 14 Lhende assets.** 10 sit at transects no ensemble
     member reaches; 4 sit at `rasuwagadhi-gyirong`, which 45 of 230 members reach, but the
     committed artifacts record arrival times and not stages, so there is no depth to put into a
     damage function. All 14 are reported `undetermined`, **never zero**.
-51. **No exposure values and no populations exist in the AOI layer.** 14 of 14 assets carry no
-    replacement value; 3 of 3 settlements carry `population: null`. Lives-in-warned-zone is
-    always `null`. This is the cheapest gap to close and the one that most limits what M5 can
-    say.
+51. **No exposure values exist in the AOI layer, and populations are resident ranges only.** 14 of
+    14 assets carry no replacement value. Since 2026-12-24 `timure`, `syabrubesi` and `betrawati`
+    carry sourced ranges with no `best`, and nothing was found for travellers, traders or workers.
+    Lives-in-warned-zone is therefore still always `null`.
 52. **Both end-to-end replays stop at detection, and no CAP message was produced.** The
     committed fixtures carry 2 receivers against the detector's 3-station minimum, so no window
     is ever scored on a fresh clone; and both events would stop again at M2's refusal even with
@@ -871,9 +876,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     new gates in `validate-runout` keep it that way: `langtang_targets_come_from_the_event_record`
     re-derives the targets and fails on any bound or `source_ref` the record does not hold, and
     `langtang_sanity_md_renders_from_its_json` re-renders the write-up from its own artifact, so
-    the prose cannot drift from the gated payload by hand. The comparison now has one target
-    (`syabrubesi`, 13 min) that **no member reaches**, which is a weaker result than the one the
-    report used to state; `reports/runout/langtang_sanity.md` says so.
+    the prose cannot drift from the gated payload by hand. At the time that left one target
+    (`syabrubesi`, 13 min) that no member reached. **Updated 2026-12-24:** the record now holds a
+    sourced interval at all four transects, and the comparison has been regenerated against them
+    (gap 7).
 74. **The M4 solver brakes flow in a narrow channel.** Found 2026-12-24. `serac-swe-voellmy`
     v0.2.0 applies its Rusanov viscosity to momentum on every open face, including the face
     between a wet cell and a dry, higher bank. No mass crosses, but momentum does, and the dry
@@ -890,3 +896,15 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     for 1 m of depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed here:** a fix
     changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run and a new
     frozen ensemble. Until then the 10,000-member job is a no-go.
+75. **Two different requests can be ledgered under one DEM path.** Found 2026-12-24. The GLO-30
+    adapter's path names the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
+    Lhende crop with a 1,000 m buffer (`c00e9032…`, the DEM of the frozen ensemble) and the slope
+    watch fetched it 106 s later with a 2,000 m buffer (`6d3bdb40…`). Both rows give the same path,
+    so `validate-ingest` failed whenever the ensemble's version was the one on disk.
+    **Fixed in the check:** a DVC-tracked file must match the newest row of one of the requests, and
+    `ingest.paths_shared_by_requests` warns and names which. A repeat of the same request, a row
+    that records no request and any committed file are still held to the newest row alone.
+    `find_corridor_dem` now returns the checksum of the bytes on disk; it returned the larger row's
+    before. **Still open:** the adapter still writes both to one path, so fetching one overwrites
+    the other, and the feature cube's DEM layer still cites the newest row without checking the
+    bytes.

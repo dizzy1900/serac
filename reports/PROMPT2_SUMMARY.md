@@ -147,9 +147,10 @@ detachment. Both make every modelled arrival late.
 **M5** — 0 of 14 Lhende assets costed. 10 sit at transects no member reaches; 4 sit at the one
 transect 45 of 230 members reach, but the committed artifacts record arrival times and not
 stages, so there is no depth for a damage function. All 14 are reported `undetermined`. Every
-damage function, replacement value and warning-benefit share is an unsourced assumption — 27 of
-them are printed with every run. There is no population figure for any settlement in the AOI, so
-lives-in-warned-zone is `null` everywhere.
+damage function, replacement value and warning-benefit share is an assumption — 26 of
+them are printed with every run. Two now rest on published figures from elsewhere (the settlement
+curve and the hydropower cost range), and the settlements carry resident population ranges with no
+`best` (updated 2026-12-24). Lives-in-warned-zone is still `null` everywhere.
 
 ---
 
@@ -269,8 +270,8 @@ partnerships, in that order.
 | **Sediment thickness along the corridor** | `erodible_depth` is a 5 m parametric mantle tapered above 35°. No survey exists. Entrainment is the term most likely to change reach. |
 | **Channel cross-sections at the Bhote Koshi gorge** | The gorge is under 60 m wide in places, fewer than two cells at 30 m. Superelevation, run-up and blocking are unresolved, and every damming number depends on them. |
 | **A mapped detachment outline** | The source zones in `data/aoi/*/source_zone.geojson` are hand-digitised rectangles at 1,000 m positional accuracy. M3's labelled unit is only as good as that polygon. |
-| **Exposure valuation and population** | 14 of 14 Lhende assets carry no replacement value; 3 of 3 settlements carry `population: null`. This is the cheapest gap in the whole project and it is the one that makes every M5 output `undetermined`. |
-| **Depth-damage curves for the actual asset classes** | Himalayan run-of-river headworks and powerhouses, Nepali highway bridges, Nepali settlement stock. All five current functions are unsourced assumptions. Bridge fragility needs deck clearance, which no AOI record holds. |
+| **Exposure valuation and population** | 14 of 14 Lhende assets carry no replacement value. The three settlements now carry sourced resident ranges with no `best`; people passing through are still uncounted (updated 2026-12-24). |
+| **Depth-damage curves for the actual asset classes** | Himalayan run-of-river headworks and powerhouses, Nepali highway bridges, Nepali settlement stock. Four of the five current functions are unsourced assumptions; the settlement curve is published but comes from South Tyrol (updated 2026-12-24). Bridge fragility needs deck clearance, which no AOI record holds. |
 | **A landslide-dam inventory for the corridor** | The damming logistic's midpoint and scale were chosen, not estimated. |
 | **A real-time hydrometric feed** | Nepal DHM gauges have no stable open API; the adapter reads an ICIMOD-derived fixture. Independent confirmation of a passing surge is the cheapest possible validation of a live warning. |
 | **More High Mountain Asia positives** | The entire headline F1 rests on 9. ESEC holds five HMA events. A regional force-history catalogue would matter more to M1 than any architecture change. |
@@ -350,7 +351,7 @@ Restated, and extended by what Prompt 2 measured.
    reports are counterfactuals assembled from per-stage measurements and are never delivered
    lead times.
 7. **That a monetary figure from M5 is a loss estimate.** Every damage function, replacement
-   value and warning-benefit share is an unsourced assumption. An `undetermined` asset is not a
+   value and warning-benefit share is an assumption on this corridor, and most have no source. An `undetermined` asset is not a
    zero-loss asset.
 8. **That a Quiet or absent watch tier means a slope is safe.** A unit outside the burst
    footprint or below the LOS-sensitivity floor is not being watched at all, and brittle

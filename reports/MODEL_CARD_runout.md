@@ -193,8 +193,9 @@ card's own conclusion. Every write-up now renders the number from the committed 
 The argument says nothing about `mu` below 0.08, and most of the corridor is steeper than the
 values the preprints use. The frozen ensemble's own reach is reported in
 `reports/runout/langtang_sanity.md` as a comparison against the arrival times
-`data/events/langtang-lhende-2026.json` holds — one transect of four, the rest `null` — and
-**not** used to adjust anything.
+`data/events/langtang-lhende-2026.json` holds, which since 2026-12-24 cover all four transects. 45
+of 230 members reach `rasuwagadhi-gyirong`, 6.06 to 40.73 minutes later than the recorded
+interval, and none reaches the other three. It is **not** used to adjust anything.
 
 ## Change log
 

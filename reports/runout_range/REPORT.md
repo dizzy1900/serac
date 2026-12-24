@@ -122,10 +122,20 @@ Three points matter for serac:
 
 ## Comparison with the recorded arrival
 
-The event record holds one arrival: Syabrubesi, 13 minutes, from press reports and with no `best`
-value. The corrected low-friction members arrive between 12 and 166 minutes, median 23. Three of 60
-arrive within about 13 minutes, all with `xi` of 6,000. The model releases the mass at rest, which
-makes it late. This is a comparison and not evidence for any parameter value.
+*Updated 2026-12-24.* When this study ran, the event record held one arrival: 13 minutes at
+Syabrubesi, from press reports. It now holds a sourced interval at all four transects, and the 13
+minutes turned out to be the gauge's last good report before the flood. The 60 corrected
+low-friction members (blocks A and X) compare with the new intervals like this:
+
+| Transect | Recorded (min) | Reached | Early | Inside | Late |
+|---|---|---|---|---|---|
+| Rasuwagadhi | 6.8 to 8.8 | 60 | 46 | 11 | 3 |
+| Syabrubesi | 12.8 to 22.8 | 60 | 2 | 27 | 31 |
+| Betrawati | 37.8 to 52.8 | 49 | 1 | 13 | 35 |
+| Galchhi | 96 to 132 | 23 | 0 | 9 | 14 |
+
+No member is inside all four. Most are too early at the border, although the model releases the mass
+at rest, and too late further down. This is a comparison and not evidence for any parameter value.
 
 ## Independent cross-check
 
