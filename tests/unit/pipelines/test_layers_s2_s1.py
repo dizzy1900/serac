@@ -13,9 +13,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import rasterio
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.errors import SeracError
 from serac.pipelines.build_cube import select_entries
 from serac.pipelines.grid import grid_from_bbox
 from serac.pipelines.layers._base import REQUIRED_LAYER_ATTRS
@@ -107,6 +109,76 @@ def test_ndsi_and_cloud_layers(repo_root: Path, entries: list[ManifestEntry]) ->
     assert ndsi.attrs["native_resolution_m"] == 10.0 and cloud.attrs["native_resolution_m"] == 20.0
     assert len(ndsi.attrs["coverage_fraction"]) == 3
     assert cloud.attrs["scl_legend"]["11"] == "snow_or_ice"
+
+
+def _scene_with_offset(
+    repo_root: Path,
+    entries: list[ManifestEntry],
+    root: Path,
+    *,
+    source: DataSource,
+    params: dict[str, float],
+) -> list[ManifestEntry]:
+    """One real scene as CDSE would deliver it: the same reflectance, stored as DN + 1000."""
+    out = []
+    root.mkdir(parents=True)
+    for band, entry in scenes(entries, (T0, T1))[SCENES[1]].items():
+        assert entry.path is not None
+        dest = root / f"{band}.tif"
+        with rasterio.open(repo_root / entry.path) as src:
+            dn, profile = src.read(1), src.profile
+        if band != "SCL":
+            dn = np.where(dn > 0, dn + 1000, 0).astype(dn.dtype)
+        profile = {k: profile[k] for k in ("dtype", "count", "width", "height", "crs", "transform")}
+        with rasterio.open(dest, "w", driver="GTiff", **profile) as dst:
+            dst.write(dn, 1)
+        out.append(
+            entry.model_copy(
+                update={
+                    "path": str(dest),
+                    "source": source,
+                    "params": {**entry.params, **(params if band != "SCL" else {})},
+                }
+            )
+        )
+    return out
+
+
+def test_the_reflectance_offset_does_not_change_ndsi(
+    repo_root: Path, entries: list[ManifestEntry], tmp_path: Path
+) -> None:
+    """Earth Search removes the -0.1 offset of baseline 04.00+, CDSE leaves it in the DN.
+
+    An offset common to both bands does not cancel in (a - b) / (a + b): on this scene leaving
+    it in drops the median NDSI from about 0.66 to 0.38.
+    """
+    grid = grid_from_bbox("chamoli-rishiganga", 32644, WINDOW_BBOX)
+    only = (datetime(2021, 1, 31, tzinfo=UTC), datetime(2021, 1, 31, 23, 59, tzinfo=UTC))
+    earthsearch = S2NdsiLayerBuilder(repo_root).build(grid, entries, only)
+    cdse = S2NdsiLayerBuilder(repo_root).build(
+        grid,
+        _scene_with_offset(
+            repo_root,
+            entries,
+            tmp_path / "cdse",
+            source=DataSource.sentinel2_cdse,
+            params={"reflectance_scale": 0.0001, "reflectance_offset": -0.1},
+        ),
+        only,
+    )
+    assert np.nanmedian(earthsearch.values) > 0.6
+    assert np.allclose(cdse.values, earthsearch.values, atol=1e-5, equal_nan=True)
+
+
+def test_a_band_whose_offset_state_is_unknown_is_refused(
+    repo_root: Path, entries: list[ManifestEntry], tmp_path: Path
+) -> None:
+    grid = grid_from_bbox("chamoli-rishiganga", 32644, WINDOW_BBOX)
+    unknown = _scene_with_offset(
+        repo_root, entries, tmp_path / "x", source=DataSource.sentinel2_cdse, params={}
+    )
+    with pytest.raises(SeracError, match="reflectance offset"):
+        S2NdsiLayerBuilder(repo_root).build(grid, unknown, (T0, T1))
 
 
 def test_s2_layers_empty_outside_window(repo_root: Path, entries: list[ManifestEntry]) -> None:

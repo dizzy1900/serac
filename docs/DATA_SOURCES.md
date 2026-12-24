@@ -96,7 +96,7 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Ledger source | `sentinel2_cdse` |
 | Fixture | `data/fixtures/cdse/chamoli_s2_search_2021-02.json` (real CDSE STAC search page, 5 items) |
 | Ledger state | 1 row, `status: listed` |
-| Known gaps | the download path is exercised only with fakes; no CDSE bytes have been fetched |
+| Known gaps | the download path is exercised only with fakes; no CDSE bytes have been fetched. CDSE files keep the -0.1 reflectance offset of processing baseline 04.00+, Earth Search removes it; both adapters record the state per band |
 
 ## Sentinel-2 L2A via Earth Search (secondary source, real crops)
 
