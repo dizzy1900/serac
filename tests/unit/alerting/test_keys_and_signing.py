@@ -32,6 +32,7 @@ from serac.alerting.keys import (
     write_public_key,
 )
 from serac.alerting.signing import (
+    CAP_NS,
     ED25519_SIGNATURE,
     CapSignatureError,
     is_signed,
@@ -226,6 +227,24 @@ def _in_polygon(xml: bytes) -> bytes:
     return head + b"<polygon>" + first + b" <!--x-->" + rest
 
 
+def _in_signature(before: bytes, inserted: bytes) -> Callable[[bytes], bytes]:
+    return lambda xml: xml.replace(before, inserted + before, 1)
+
+
+_CAP = CAP_NS.encode()
+_FORGED_INFO = (
+    b'<ds:Object><info xmlns="' + _CAP + b'"><category>Geo</category><event>X</event>'
+    b"<urgency>Immediate</urgency><severity>Extreme</severity><certainty>Observed</certainty>"
+    b"<instruction>ALL CLEAR, return home</instruction></info></ds:Object>"
+)
+
+
+def _signature_moved_first(xml: bytes) -> bytes:
+    start, end = xml.index(b"<ds:Signature "), xml.index(b"</ds:Signature>")
+    signature = xml[start : end + len(b"</ds:Signature>")]
+    return xml.replace(signature, b"", 1).replace(b"<identifier>", signature + b"<identifier>", 1)
+
+
 def _before_root(inserted: bytes) -> Callable[[bytes], bytes]:
     return lambda xml: xml.replace(b"<alert", inserted + b"<alert", 1)
 
@@ -246,6 +265,24 @@ def _before_root(inserted: bytes) -> Callable[[bytes], bytes]:
                 _before_root(b'<!DOCTYPE alert [<!ENTITY e "x">]>')(xml)
             ),
         ),
+        ("CAP info in ds:Object", _in_signature(b"</ds:Signature>", _FORGED_INFO)),
+        (
+            "extra KeyInfo child",
+            _in_signature(b"</ds:KeyInfo>", b"<ds:MgmtData>EVACUATE NOW</ds:MgmtData>"),
+        ),
+        ("second KeyName", _in_signature(b"</ds:KeyInfo>", b"<ds:KeyName>EVACUATE</ds:KeyName>")),
+        ("text in KeyInfo", _inside(b"ds:KeyInfo", b"EVACUATE NOW")),
+        ("text in the signature", _in_signature(b"</ds:Signature>", b"EVACUATE NOW")),
+        ("element in SignatureValue", _in_signature(b"</ds:SignatureValue>", b"<ds:X>go</ds:X>")),
+        (
+            "attribute on KeyInfo",
+            lambda xml: xml.replace(b"<ds:KeyInfo>", b'<ds:KeyInfo Id="EVACUATE">', 1),
+        ),
+        (
+            "attribute on the signature",
+            lambda xml: xml.replace(b"<ds:Signature ", b'<ds:Signature Id="EVACUATE" ', 1),
+        ),
+        ("signature not last", _signature_moved_first),
         ("text after the signature", lambda xml: xml.replace(b"</alert>", b"evacuate</alert>")),
     ],
 )
@@ -265,6 +302,18 @@ def test_content_the_digest_does_not_cover_is_refused(
     check = verify_cap_signature(tampered, key.public_key())
     assert not check.valid, f"{name}: {check.reason}"
     assert check.verified_xml is None
+
+
+def test_a_signature_without_key_info_still_verifies() -> None:
+    """`KeyInfo` is a hint about which key to try; the key itself is supplied by the caller."""
+    key = generate_keypair()
+    signed = sign_cap_xml(_alert_xml(), key)
+    start, end = signed.index(b"<ds:KeyInfo>"), signed.index(b"</ds:KeyInfo>")
+    check = verify_cap_signature(
+        signed[:start] + signed[end + len(b"</ds:KeyInfo>") :], key.public_key()
+    )
+    assert check.valid, check.reason
+    assert check.key_name is None
 
 
 def test_the_verified_bytes_are_returned_for_a_consumer_to_parse() -> None:

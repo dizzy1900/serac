@@ -30,8 +30,16 @@ comments. A relay without the key could therefore insert `<!--x-->` at the start
 `<instruction>` under a signature that still verified, and any consumer reading lxml's
 `element.text`, which stops at the first child node, would see an empty instruction. serac never
 emits a comment, a processing instruction, a DOCTYPE, an entity or text after the signature, so
-a document carrying one is refused, on signing and on verification. `SignatureCheck.verified_xml`
-returns the canonical bytes that were actually checked; a consumer should parse those.
+a document carrying one is refused, on signing and on verification.
+
+The enveloped-signature transform has the same blind spot: the digest skips the whole
+`ds:Signature` subtree, and `SignatureValue` covers only `SignedInfo`. A `ds:Object` inside the
+signature could therefore carry a forged CAP `info`, which a consumer searching the document for
+`instruction` would read. So the signature must be exactly the element serac writes, in the last
+place in `alert`, with nothing added: `_unexpected_in_signature` compares it with a rebuilt one.
+
+`SignatureCheck.verified_xml` returns the canonical bytes that were actually checked; a consumer
+should parse those.
 
 Limits, stated because they matter operationally: there is no certificate chain, no revocation
 and no timestamp authority. This proves that the holder of one private key produced these
@@ -122,6 +130,51 @@ def _build_signed_info(digest_b64: str) -> etree._Element:
     return signed_info
 
 
+def _build_signature(
+    signed_info: etree._Element, value_b64: str, key_name: str | None
+) -> etree._Element:
+    signature = etree.Element(_ds("Signature"), nsmap={"ds": DS_NS})
+    signature.append(signed_info)
+    etree.SubElement(signature, _ds("SignatureValue")).text = value_b64
+    if key_name is not None:
+        key_info = etree.SubElement(signature, _ds("KeyInfo"))
+        etree.SubElement(key_info, _ds("KeyName")).text = key_name
+    return signature
+
+
+def _difference(found: etree._Element, expected: etree._Element) -> str | None:
+    """Where `found` departs from `expected`; whitespace around text is not a difference."""
+    name = etree.QName(found).localname
+    if found.tag != expected.tag:
+        return f"<{name}> where <{etree.QName(expected).localname}> belongs"
+    if sorted(found.items()) != sorted(expected.items()):
+        return f"unexpected attributes on <{name}>"
+    if (found.text or "").strip() != (expected.text or "").strip():
+        return f"unexpected text in <{name}>"
+    if len(found) != len(expected):
+        return f"{len(found)} elements in <{name}>, expected {len(expected)}"
+    for child, wanted in zip(found, expected, strict=True):
+        if (child.tail or "").strip():
+            return f"unexpected text in <{name}>"
+        if (problem := _difference(child, wanted)) is not None:
+            return problem
+    return None
+
+
+def _unexpected_in_signature(
+    signature: etree._Element, digest_b64: str, value_b64: str, key_name: str | None
+) -> str | None:
+    """Anything in `ds:Signature` that serac does not write there; None when there is nothing."""
+    if signature.getnext() is not None:
+        return "an element after ds:Signature"
+    if (signature.tail or "").strip():
+        return "text after ds:Signature"
+    difference = _difference(
+        signature, _build_signature(_build_signed_info(digest_b64), value_b64, key_name)
+    )
+    return None if difference is None else f"a ds:Signature serac did not write ({difference})"
+
+
 def sign_cap_xml(xml: bytes | str, private_key: Ed25519PrivateKey) -> bytes:
     """Return `xml` with a `ds:Signature` appended as the last child of `alert`.
 
@@ -142,16 +195,12 @@ def sign_cap_xml(xml: bytes | str, private_key: Ed25519PrivateKey) -> bytes:
     digest = hashlib.sha256(_c14n(alert)).digest()
     signed_info = _build_signed_info(base64.b64encode(digest).decode("ascii"))
 
-    signature = etree.Element(_ds("Signature"), nsmap={"ds": DS_NS})
-    signature.append(signed_info)
     value = private_key.sign(_c14n(signed_info))
-    etree.SubElement(signature, _ds("SignatureValue")).text = base64.b64encode(value).decode(
-        "ascii"
+    signature = _build_signature(
+        signed_info,
+        base64.b64encode(value).decode("ascii"),
+        f"ed25519:{public_key_fingerprint(private_key.public_key())}",
     )
-    key_info = etree.SubElement(signature, _ds("KeyInfo"))
-    etree.SubElement(
-        key_info, _ds("KeyName")
-    ).text = f"ed25519:{public_key_fingerprint(private_key.public_key())}"
     alert.append(signature)
     return etree.tostring(alert, xml_declaration=True, encoding="UTF-8", pretty_print=True)
 
@@ -186,6 +235,13 @@ def is_signed(xml: bytes | str) -> bool:
     return _signature_of(_parse(xml)) is not None
 
 
+def _altered(what: str) -> str:
+    return (
+        f"the document contains {what}, which the digest does not cover and serac never emits: "
+        "it was altered after signing"
+    )
+
+
 def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> SignatureCheck:
     """Check the enveloped signature against `public_key`. Never raises on a bad signature."""
     try:
@@ -196,14 +252,8 @@ def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> Sign
     if signature is None:
         return SignatureCheck(False, "no ds:Signature element")
     uncovered = _uncovered_content(alert)
-    if uncovered is None and (signature.tail or "").strip():
-        uncovered = "text after ds:Signature"
     if uncovered is not None:
-        return SignatureCheck(
-            False,
-            f"the document contains {uncovered}, which the digest does not cover and serac never "
-            "emits: it was altered after signing",
-        )
+        return SignatureCheck(False, _altered(uncovered))
 
     signed_info = signature.find(_ds("SignedInfo"))
     value_node = signature.find(_ds("SignatureValue"))
@@ -223,6 +273,12 @@ def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> Sign
     digest_node = signed_info.find(f"{_ds('Reference')}/{_ds('DigestValue')}")
     if digest_node is None or not (digest_node.text or "").strip():
         return SignatureCheck(False, "Reference carries no DigestValue", key_name, method)
+
+    unexpected = _unexpected_in_signature(
+        signature, digest_node.text or "", value_node.text or "", key_name
+    )
+    if unexpected is not None:
+        return SignatureCheck(False, _altered(unexpected), key_name, method)
 
     # The enveloped transform: digest the document with the signature removed. Detaching
     # mutates the tree we parsed, which is a local copy, so nothing outside this call sees it.
