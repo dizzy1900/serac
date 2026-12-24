@@ -3,11 +3,22 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
+import fakeredis
+import pytest
+import typer
 from typer.testing import CliRunner
 
-from serac.cli_stream import app
+from serac.adapters.bus.redis_streams import RedisStreamsBus
+from serac.cli_stream import _run_stage, app
+from serac.domain import topics
+from serac.domain.codec import wrap
+from serac.streaming.detector_stub import DetectorStub, DetectorStubConfig
+from serac.streaming.synthetic import synthetic_chunks
+
+T0 = datetime(2026, 8, 26, 2, 50, tzinfo=UTC)
 
 runner = CliRunner()
 
@@ -232,3 +243,22 @@ def test_a_missing_artifact_is_an_error_not_a_silent_fallback(tmp_path: Path) ->
     assert result.exit_code == 1
     assert "no trained discriminator" in result.output
     assert "stub" not in result.output.split("no trained discriminator")[0]
+
+
+def test_a_stage_that_lost_messages_says_so_and_exits_nonzero(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    stage = DetectorStub(DetectorStubConfig(allow_synthetic=True))
+    bus.ensure_group(topics.WAVEFORMS, stage.group)
+    for chunk in synthetic_chunks(start_utc=T0, n_chunks=5, chunk_seconds=1):
+        bus.publish(wrap(chunk, topic=topics.WAVEFORMS, producer="t", stream_time_utc=T0))
+    client.xadd(topics.WAVEFORMS, {b"envelope": b"not json"})
+    client.xtrim(topics.WAVEFORMS, maxlen=2, approximate=False)
+    with pytest.raises(typer.Exit) as stopped:
+        _run_stage(stage, bus, max_seconds=0.5)
+    assert stopped.value.exit_code == 1
+    err = capsys.readouterr().err
+    assert "1 message(s) DEAD-LETTERED" in err
+    assert "4 message(s) LOST" in err

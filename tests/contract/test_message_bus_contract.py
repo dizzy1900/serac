@@ -19,7 +19,7 @@ from serac.domain import topics
 from serac.domain.codec import CodecError, decode, wrap
 from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace
-from serac.ports.bus import BusError, MessageBus
+from serac.ports.bus import BusError, EntryTrimmedError, MessageBus
 from serac.streaming.synthetic import synthetic_chunks
 
 T0 = datetime(2026, 8, 26, 2, 50, tzinfo=UTC)
@@ -287,7 +287,8 @@ class TestRedisSpecifics:
         message_id = bus.publish(envelope(chunks(1)[0]))
         bus.read(topics.WAVEFORMS, "g", "c0")
         client.xdel(topics.WAVEFORMS, message_id)
-        assert bus.claim(topics.WAVEFORMS, "g", "c0", message_id) is None
+        with pytest.raises(EntryTrimmedError):
+            bus.claim(topics.WAVEFORMS, "g", "c0", message_id)
         letters = bus.dead_letters(topics.WAVEFORMS)
         assert [x.message_id for x in letters] == [message_id]
         assert letters[0].raw is None

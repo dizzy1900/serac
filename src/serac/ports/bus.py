@@ -33,6 +33,10 @@ class MalformedEntryError(BusError):
     """One stored entry cannot be read. The bus is healthy; the message is not."""
 
 
+class EntryTrimmedError(BusError):
+    """A pending message was trimmed from the topic before anybody finished it. It is gone."""
+
+
 @dataclass(frozen=True)
 class Received:
     """One delivery to a consumer. `message_id` is the bus's own id, used for `ack`."""
@@ -121,8 +125,16 @@ class MessageBus(ABC):
 
         One at a time on purpose: claiming a whole batch would charge every message in it with
         an attempt that only the first of them got. Returns None when the message is no longer
-        pending, was delivered to somebody within `min_idle_ms`, or has been trimmed from the
-        topic, in which case it is dead-lettered so that the loss is on record.
+        pending or was delivered to somebody within `min_idle_ms`. Raises `EntryTrimmedError` when
+        it has been trimmed from the topic, after dead-lettering it so the loss is on record.
+        """
+
+    @abstractmethod
+    def trimmed_unread(self, topic: str, group: str) -> int | None:
+        """How many messages were trimmed from `topic` before `group` was ever handed them.
+
+        Counts the current gap only: once the group reads past it, it is 0 again. None when the
+        broker cannot say.
         """
 
     @abstractmethod

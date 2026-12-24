@@ -24,7 +24,16 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 - Dead letters (same amendment): a message delivered 5 times without acknowledgement, or
   trimmed by `MAXLEN` while pending, goes to `<topic>.dead` with its reason (`dead_letter`,
   `dead_letters`). Both limits are assumptions, not measured figures. Nothing consumes that
-  stream automatically: the CLI reports the count and an operator has to look.
+  stream automatically: the CLI reports the count, exits 1 and an operator has to look.
+- Failures wait one by one (same amendment, revised the same day after review): each failed message
+  has its own backoff (1, 2, 4, 8 s) and the stage keeps reading meanwhile. A single shared pause
+  let two channels that never decode delay every other station. A message the stage knows it can
+  never process (`UnusableMessageError`, or an envelope the codec rejects) is dead-lettered at
+  once.
+- Messages trimmed by `MAXLEN` before a group read them never appear as pending, so nothing used to
+  report them. `trimmed_unread` counts them from Redis's own stream counters, the runner logs each
+  increase as an error, and `serac stream run` exits 1. They cannot be recovered. A server that
+  does not report those counters gives no count, which the port returns as `None`.
 - Wire format: a JSON `Envelope` (`message_id, topic, schema_name, schema_version,
   producer, produced_at_utc, stream_time_utc, causation_id, replay_run_id, payload`), bytes
   base64-encoded, payload validated by schema name through a codec registry that rejects
@@ -40,10 +49,12 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 
 - Swapping the broker means one new adapter and no change to stages.
 - Delivery is at-least-once, so a stage may see a message twice and may publish twice.
-  The CAP stage derives the CAP `identifier` from the detection or forecast (and the replay run,
-  if any), not from the send time, so both copies carry the same one and a consumer can
-  de-duplicate on it. Their `sent` times still differ, and the CAP stage does not suppress the
-  second copy itself.
+  The CAP stage takes `sent` from the input envelope's `produced_at_utc`, so both copies are the
+  same message byte for byte and a consumer can de-duplicate on the `identifier`. The stage does
+  not suppress the second copy itself. A forecast handled more than 5 min after it was produced, or
+  after its last arrival window lapsed, is timed from the clock instead and gets a new identifier,
+  because its content differs. An input id that needs characters replaced also carries a hash of
+  the original, so two different ids cannot collide.
 - Live Redis behaviour (blocking reads, XCLAIM recovery, dead-lettering) is **unverified** on the
   dev machine; `RELEASE_STATUS.md` records `tested-online: no` until `make smoke-online`
   runs against `infra/docker/compose.yaml`.

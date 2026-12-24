@@ -23,7 +23,7 @@ from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace
 from serac.ports.bus import BusError, MessageBus, Received
 from serac.ports.clock import VirtualClock
-from serac.streaming.stage import Stage, StageRunner
+from serac.streaming.stage import Stage, StageRunner, UnusableMessageError
 from serac.streaming.synthetic import synthetic_chunks
 
 T0 = datetime(2026, 8, 26, 2, 50, tzinfo=UTC)
@@ -181,3 +181,98 @@ def test_an_undecodable_entry_cannot_block_the_lane() -> None:
     assert stage.done == [0]
     assert runner.dead_lettered == 2
     assert len(bus.dead_letters(topics.WAVEFORMS)) == 2
+
+
+def test_two_channels_that_never_decode_do_not_delay_a_third(bus: MessageBus) -> None:
+    """They used to cost about 4 s a chunk, so two of them starved every other station."""
+    chunk_s, n = 5, 60
+    arrived: dict[int, float] = {}
+    clock = VirtualClock(T0)
+
+    class Lane(Recorder):
+        def process(self, received: Received) -> list[Envelope[BaseModel]]:
+            payload = received.envelope.payload
+            assert isinstance(payload, SeismicTrace)
+            if payload.sequence % 3:
+                raise ValueError("junk")
+            arrived[payload.sequence // 3] = (clock.now() - T0).total_seconds()
+            return []
+
+    runner = StageRunner(bus, Lane())
+    chunks = list(synthetic_chunks(start_utc=T0, n_chunks=3 * n, chunk_seconds=1))
+    published = 0
+
+    def feed() -> bool:
+        nonlocal published
+        elapsed = (clock.now() - T0).total_seconds()
+        while published < n and published * chunk_s <= elapsed:
+            for chunk in chunks[3 * published : 3 * published + 3]:
+                bus.publish(wrap(chunk, topic=topics.WAVEFORMS, producer="t", stream_time_utc=T0))
+            published += 1
+        return elapsed > n * chunk_s + 60
+
+    runner.run_forever(clock=clock, block_ms=0, should_stop=feed)
+    assert len(arrived) == n
+    assert max(at - i * chunk_s for i, at in arrived.items()) < 1.0
+    assert runner.dead_lettered == 2 * n
+
+
+def test_a_message_that_cannot_ever_work_is_set_aside_on_the_first_failure(
+    bus: MessageBus,
+) -> None:
+    publish(bus, 2)
+    stage = Recorder(fail_on={0: 10_000}, error=UnusableMessageError)
+    clock = VirtualClock(T0)
+    runner = StageRunner(bus, stage)
+    runner.run_forever(
+        clock=clock, block_ms=0, should_stop=lambda: (clock.now() - T0).total_seconds() > 30
+    )
+    assert stage.attempts.count(0) == 1
+    assert stage.done == [1]
+    assert "unusable" in bus.dead_letters(topics.WAVEFORMS)[0].reason
+
+
+def test_messages_trimmed_while_pending_are_counted_and_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    crashed = StageRunner(bus, Recorder(fail_on={0: 1}, error=KeyboardInterrupt))
+    publish(bus, 5)
+    with pytest.raises(KeyboardInterrupt):
+        crashed.step()
+    client.xtrim(topics.WAVEFORMS, maxlen=1, approximate=False)
+    stage = Recorder()
+    runner = StageRunner(bus, stage)
+    drain(runner)
+    assert stage.done == [4]
+    assert runner.dead_lettered == 4
+    assert "message lost" in caplog.text
+
+
+def test_messages_trimmed_before_anybody_read_them_are_counted_and_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    stage = Recorder()
+    runner = StageRunner(bus, stage)
+    publish(bus, 5)
+    client.xtrim(topics.WAVEFORMS, maxlen=1, approximate=False)
+    drain(runner)
+    assert stage.done == [4]
+    assert runner.lost_unread == 4
+    assert "4 message(s) were trimmed" in caplog.text
+
+
+def test_trimming_what_was_already_handled_is_not_a_loss() -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    runner = StageRunner(bus, Recorder())
+    publish(bus, 5)
+    drain(runner)
+    client.xtrim(topics.WAVEFORMS, maxlen=1, approximate=False)
+    drain(runner)
+    publish(bus, 1, start=5)
+    drain(runner)
+    assert runner.lost_unread == 0

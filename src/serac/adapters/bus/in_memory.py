@@ -139,6 +139,11 @@ class InMemoryBus(MessageBus):
             delivery_count=delivery.count,
         )
 
+    def trimmed_unread(self, topic: str, group: str) -> int | None:
+        self._check_open()
+        self._group(topic, group)
+        return 0  # this log is never trimmed
+
     def dead_letter(self, topic: str, group: str, message_id: str, *, reason: str) -> None:
         self._check_open()
         if message_id not in self._group(topic, group).pending:

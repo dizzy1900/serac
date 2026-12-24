@@ -29,6 +29,7 @@ from serac.domain.envelope import Envelope
 from serac.ports.bus import (
     BusError,
     DeadLetter,
+    EntryTrimmedError,
     MalformedEntryError,
     MessageBus,
     PendingEntry,
@@ -52,6 +53,12 @@ def _sync(value: Any) -> Any:
 
 def _as_str(value: Any) -> str:
     return value.decode("utf-8") if isinstance(value, bytes) else str(value)
+
+
+def _id_key(message_id: Any) -> tuple[int, int]:
+    """A stream id, `<ms>-<seq>`, in the order Redis keeps it."""
+    ms, _, sequence = _as_str(message_id).partition("-")
+    return int(ms), int(sequence or 0)
 
 
 def _is_missing_group(exc: redis.ResponseError) -> bool:
@@ -215,11 +222,11 @@ class RedisStreamsBus(MessageBus):
     ) -> Received | None:
         if self._fields(topic, message_id) is None:
             # XCLAIM on Redis 7 deletes a pending id whose entry is gone and says nothing.
-            if self._pending_entry(topic, group, message_id) is not None:
-                self.dead_letter(
-                    topic, group, message_id, reason="trimmed from the stream before it was handled"
-                )
-            return None
+            if self._pending_entry(topic, group, message_id) is None:
+                return None
+            reason = "trimmed from the stream before it was handled"
+            self.dead_letter(topic, group, message_id, reason=reason)
+            raise EntryTrimmedError(f"{message_id} on {topic}: {reason}")
         try:
             claimed = _sync(self._client.xclaim(topic, group, consumer, min_idle_ms, [message_id]))
         except redis.RedisError as exc:
@@ -233,6 +240,29 @@ class RedisStreamsBus(MessageBus):
             claimed[0][1],
             delivery_count=int(entry["times_delivered"]) if entry is not None else 1,
         )
+
+    def trimmed_unread(self, topic: str, group: str) -> int | None:
+        """From XINFO: entries ever added, less those still held, less those the group has read.
+
+        Needs the counters Redis 7 added; an older server gives None.
+        """
+        try:
+            stream = _sync(self._client.xinfo_stream(topic))
+            groups = _sync(self._client.xinfo_groups(topic))
+        except redis.RedisError as exc:
+            raise BusError(f"XINFO {topic} failed: {exc}") from exc
+        info = next((g for g in groups if _as_str(g["name"]) == group), None)
+        if info is None:
+            raise BusError(f"consumer group {group!r} does not exist on {topic!r}")
+        added, read = stream.get("entries-added"), info.get("entries-read")
+        if read is None and _id_key(info["last-delivered-id"]) == (0, 0):
+            read = 0  # Redis reports nothing for a group that has never read
+        if added is None or read is None:
+            return None
+        oldest = stream.get("first-entry")
+        if oldest and _id_key(oldest[0]) <= _id_key(info["last-delivered-id"]):
+            return 0  # the group is already past the oldest entry held, so the gap is behind it
+        return max(0, int(added) - int(stream["length"]) - int(read))
 
     def dead_letter(self, topic: str, group: str, message_id: str, *, reason: str) -> None:
         if self._pending_entry(topic, group, message_id) is None:

@@ -63,6 +63,7 @@ def _bus(name: str) -> MessageBus:
 
 
 def _run_stage(stage: Stage, bus: MessageBus, max_seconds: float | None) -> None:
+    """Run until stopped. Exits 1 when any message was dead-lettered or lost, and says how many."""
     runner = StageRunner(bus, stage)
     deadline = None if max_seconds is None else time.monotonic() + max_seconds
     try:
@@ -76,10 +77,20 @@ def _run_stage(stage: Stage, bus: MessageBus, max_seconds: float | None) -> None
     typer.echo(f"{stage.name}: processed {processed}, published {runner.published}")
     if runner.dead_lettered:
         typer.secho(
-            f"{stage.name}: {runner.dead_lettered} message(s) DEAD-LETTERED after "
-            f"{runner.max_deliveries} deliveries; see {stage.input_topic}.dead",
+            f"{stage.name}: {runner.dead_lettered} message(s) DEAD-LETTERED; "
+            f"see {stage.input_topic}.dead for each one and why",
             fg=typer.colors.RED,
+            err=True,
         )
+    if runner.lost_unread:
+        typer.secho(
+            f"{stage.name}: {runner.lost_unread} message(s) LOST: trimmed from "
+            f"{stage.input_topic} before this stage read them",
+            fg=typer.colors.RED,
+            err=True,
+        )
+    if runner.dead_lettered or runner.lost_unread:
+        raise typer.Exit(1)
 
 
 @run_app.command("seedlink")
