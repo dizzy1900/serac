@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import stat
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -210,3 +211,72 @@ def test_sign_message_needs_rendered_xml() -> None:
         sign_message(stripped, generate_keypair())
     signed = sign_message(build.message, generate_keypair())
     assert signed.xml and is_signed(signed.xml)
+
+
+# -- content the digest cannot see ----------------------------------------------------------------
+
+
+def _inside(tag: bytes, inserted: bytes) -> Callable[[bytes], bytes]:
+    return lambda xml: xml.replace(b"<" + tag + b">", b"<" + tag + b">" + inserted, 1)
+
+
+def _in_polygon(xml: bytes) -> bytes:
+    head, tail = xml.split(b"<polygon>", 1)
+    first, rest = tail.split(b" ", 1)
+    return head + b"<polygon>" + first + b" <!--x-->" + rest
+
+
+def _before_root(inserted: bytes) -> Callable[[bytes], bytes]:
+    return lambda xml: xml.replace(b"<alert", inserted + b"<alert", 1)
+
+
+@pytest.mark.parametrize(
+    ("name", "tamper"),
+    [
+        ("comment in instruction", _inside(b"instruction", b"<!--x-->")),
+        ("comment in status", _inside(b"status", b"<!---->")),
+        ("comment in polygon", _in_polygon),
+        ("comment in signature", _inside(b"ds:SignatureValue", b"<!--x-->")),
+        ("comment before the root", _before_root(b"<!--x-->")),
+        ("processing instruction", _inside(b"instruction", b"<?x y?>")),
+        ("doctype", _before_root(b"<!DOCTYPE alert>")),
+        (
+            "entity reference",
+            lambda xml: _inside(b"instruction", b"&e;")(
+                _before_root(b'<!DOCTYPE alert [<!ENTITY e "x">]>')(xml)
+            ),
+        ),
+        ("text after the signature", lambda xml: xml.replace(b"</alert>", b"evacuate</alert>")),
+    ],
+)
+def test_content_the_digest_does_not_cover_is_refused(
+    name: str, tamper: Callable[[bytes], bytes]
+) -> None:
+    """Exclusive C14N drops comments, so the digest cannot see one that empties a field.
+
+    `lxml`'s `element.text` stops at the first child node, so `<instruction><!--x-->Move` reads
+    as an empty instruction under a signature that still verifies. serac never emits any of
+    these constructs, so their presence is proof of tampering.
+    """
+    key = generate_keypair()
+    signed = sign_cap_xml(_alert_xml(), key)
+    tampered = tamper(signed)
+    assert tampered != signed, name
+    check = verify_cap_signature(tampered, key.public_key())
+    assert not check.valid, f"{name}: {check.reason}"
+    assert check.verified_xml is None
+
+
+def test_the_verified_bytes_are_returned_for_a_consumer_to_parse() -> None:
+    key = generate_keypair()
+    signed = sign_cap_xml(_alert_xml(), key)
+    check = verify_cap_signature(signed, key.public_key())
+    assert check.valid, check.reason
+    assert check.verified_xml is not None
+    assert b"Signature" not in check.verified_xml
+    assert b"<instruction>" in check.verified_xml
+
+
+def test_a_document_with_a_comment_is_not_signed() -> None:
+    with pytest.raises(CapSignatureError, match="comment"):
+        sign_cap_xml(_inside(b"instruction", b"<!--x-->")(_alert_xml()), generate_keypair())

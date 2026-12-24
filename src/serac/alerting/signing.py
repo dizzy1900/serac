@@ -23,6 +23,16 @@ key, not the key. Verification takes the public key as an argument, so key distr
 deliberately out of band: a message that carried its own verification key would authenticate
 nothing.
 
+What is refused before the digest is even computed
+-------------------------------------------------
+Exclusive C14N without comments, the algorithm XMLDSig asks for, does what it says: it drops
+comments. A relay without the key could therefore insert `<!--x-->` at the start of
+`<instruction>` under a signature that still verified, and any consumer reading lxml's
+`element.text`, which stops at the first child node, would see an empty instruction. serac never
+emits a comment, a processing instruction, a DOCTYPE, an entity or text after the signature, so
+a document carrying one is refused, on signing and on verification. `SignatureCheck.verified_xml`
+returns the canonical bytes that were actually checked; a consumer should parse those.
+
 Limits, stated because they matter operationally: there is no certificate chain, no revocation
 and no timestamp authority. This proves that the holder of one private key produced these
 bytes. It does not prove who that holder is, and serac ships no trust store.
@@ -77,6 +87,23 @@ def _parse(xml: bytes | str) -> etree._Element:
         raise CapSignatureError(f"not well-formed XML: {exc}") from exc
 
 
+def _uncovered_content(alert: etree._Element) -> str | None:
+    """Content the digest would not see, or that serac never emits; None when there is none."""
+    # `getattr` because lxml-stubs omits `doctype`.
+    if getattr(alert.getroottree().docinfo, "doctype", ""):
+        return "a DOCTYPE"
+    around = [*alert.itersiblings(preceding=True), *alert.itersiblings()]
+    for node in [*around, *alert.iter()]:
+        tag: object = node.tag  # lxml-stubs says str; for these nodes it is a factory function
+        if tag is etree.Comment:
+            return "a comment"
+        if tag is etree.ProcessingInstruction:
+            return "a processing instruction"
+        if tag is etree.Entity:
+            return "an entity reference"
+    return None
+
+
 def _signature_of(alert: etree._Element) -> etree._Element | None:
     found = alert.findall(_ds("Signature"))
     return found[-1] if found else None
@@ -104,6 +131,11 @@ def sign_cap_xml(xml: bytes | str, private_key: Ed25519PrivateKey) -> bytes:
     alert = _parse(xml)
     if alert.tag != f"{{{CAP_NS}}}alert":
         raise CapSignatureError(f"root element is {alert.tag!r}, expected a CAP 1.2 alert")
+    uncovered = _uncovered_content(alert)
+    if uncovered is not None:
+        raise CapSignatureError(
+            f"document contains {uncovered}, which the signature would not cover; refusing to sign"
+        )
     if _signature_of(alert) is not None:
         raise CapSignatureError("document already carries a ds:Signature; refusing to re-sign")
 
@@ -132,6 +164,9 @@ class SignatureCheck:
     reason: str
     key_name: str | None = None
     signature_method: str | None = None
+    verified_xml: bytes | None = None
+    """The canonical alert, signature removed, that the digest was computed over. Set only when
+    `valid`; parse this rather than the bytes that arrived."""
 
     def __bool__(self) -> bool:
         return self.valid
@@ -160,6 +195,15 @@ def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> Sign
     signature = _signature_of(alert)
     if signature is None:
         return SignatureCheck(False, "no ds:Signature element")
+    uncovered = _uncovered_content(alert)
+    if uncovered is None and (signature.tail or "").strip():
+        uncovered = "text after ds:Signature"
+    if uncovered is not None:
+        return SignatureCheck(
+            False,
+            f"the document contains {uncovered}, which the digest does not cover and serac never "
+            "emits: it was altered after signing",
+        )
 
     signed_info = signature.find(_ds("SignedInfo"))
     value_node = signature.find(_ds("SignatureValue"))
@@ -185,9 +229,13 @@ def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> Sign
     parent = signature.getparent()
     if parent is None:
         return SignatureCheck(False, "ds:Signature has no parent element", key_name, method)
-    signed_info_c14n = _c14n(signed_info)
-    parent.remove(signature)
-    recomputed = base64.b64encode(hashlib.sha256(_c14n(alert)).digest()).decode("ascii")
+    try:
+        signed_info_c14n = _c14n(signed_info)
+        parent.remove(signature)
+        canonical = _c14n(alert)
+    except etree.LxmlError as exc:
+        return SignatureCheck(False, f"cannot be canonicalised: {exc}", key_name, method)
+    recomputed = base64.b64encode(hashlib.sha256(canonical).digest()).decode("ascii")
     if recomputed != (digest_node.text or "").strip():
         return SignatureCheck(
             False, "digest mismatch: the alert changed after it was signed", key_name, method
@@ -211,7 +259,7 @@ def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> Sign
             key_name,
             method,
         )
-    return SignatureCheck(True, f"verified against {expected}", key_name, method)
+    return SignatureCheck(True, f"verified against {expected}", key_name, method, canonical)
 
 
 def sign_message(message: CAPMessage, private_key: Ed25519PrivateKey) -> CAPMessage:
