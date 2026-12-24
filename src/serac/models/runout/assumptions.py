@@ -22,13 +22,18 @@ from serac.models.runout.release import (
 )
 from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, ERODIBLE_ASSUMPTION
 
-FORECAST_ASSUMPTIONS: tuple[str, ...] = (
+PHYSICS_ASSUMPTIONS: tuple[str, ...] = (
     SINGLE_PHASE_LIMITATION,
     RESOLUTION_LIMITATION,
     CONDITIONING_ASSUMPTION,
     ERODIBLE_ASSUMPTION,
     RELEASE_AT_REST_ASSUMPTION,
     RELEASE_BAND_ASSUMPTION,
+)
+"""What holds for any forecast from this solver, however its members are summarised."""
+
+FORECAST_ASSUMPTIONS: tuple[str, ...] = (
+    *PHYSICS_ASSUMPTIONS,
     (
         "Intervals are the 5th and 95th percentile heads of the surrogate, trained with the "
         "pinball loss on the frozen ensemble. They are the model's own spread over that "
