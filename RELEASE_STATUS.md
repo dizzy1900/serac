@@ -61,7 +61,7 @@ alongside the discriminator's, and fails if either stops being unmet. `validate-
 (the null target volume must be explained) and `validate-ingest` 15 -> 16 (gap 75) were measured
 on 2026-12-24; the four unmet criteria are the same four.
 
-`make test` passes: **1,563 offline tests** as of 2026-12-24, network blocked, with one strict
+`make test` passes: **1,564 offline tests** as of 2026-12-24, network blocked, with one strict
 expected failure (gap 74). It was 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
