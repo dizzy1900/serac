@@ -129,7 +129,7 @@ class TestRunAll:
         from serac.validation.promote import REQUIRED_SUITES
 
         name = REQUIRED_SUITES[1]
-        fake_suites[name] = _result(name, _unmet("forced_groups_detected"))
+        fake_suites[name] = _complete(name, _unmet("forced_groups_detected"))
         code, output = _invoke(tmp_path)
         assert code == EXIT_CRITERION_UNMET
         assert "an unmet criterion is not a pass" in output
@@ -141,7 +141,7 @@ class TestRunAll:
         from serac.validation.promote import REQUIRED_SUITES
 
         name = REQUIRED_SUITES[1]
-        fake_suites[name] = _result(name, _unmet("known_gap"))
+        fake_suites[name] = _complete(name, _unmet("known_gap"))
         code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
         assert code == 0
         assert "already reports" in output
@@ -152,7 +152,7 @@ class TestRunAll:
         from serac.validation.promote import REQUIRED_SUITES
 
         name = REQUIRED_SUITES[1]
-        fake_suites[name] = _result(name, _unmet("something_new"), _ok("known_gap"))
+        fake_suites[name] = _complete(name, _unmet("something_new"), _ok("known_gap"))
         code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
         assert code == EXIT_CRITERION_UNMET
         assert "something_new" in output

@@ -12,11 +12,13 @@ Checks per AOI (all `error` unless stated):
   whose projected length matches its declared chainage; transects lie on it and their
   chainages are ordered along it;
 * transect and asset ids are unique;
+* every `aoi_id` an event record names has a directory, so an AOI cannot vanish quietly;
 * hand-digitised geometry is listed in a `warning` check so it is visible, never hidden.
 """
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -323,10 +325,31 @@ def validate_aoi_dir(suite: Suite, path: Path) -> None:
     )
 
 
+def _aois_named_by_events(repo: Path) -> set[str]:
+    """`aoi_id` of every readable event record. An unreadable one is the events suite's finding."""
+    named: set[str] = set()
+    for path in sorted((repo / "data" / "events").glob("*.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(record, dict) and record.get("aoi_id"):
+            named.add(str(record["aoi_id"]))
+    return named
+
+
 def run_suite(repo: Path) -> SuiteResult:
     suite = Suite(SUITE_NAME, repo)
     dirs = list(iter_aoi_dirs(repo))
     suite.check("aoi_directories_present", bool(dirs), f"{len(dirs)} under data/aoi/")
+    absent = sorted(_aois_named_by_events(repo) - {d.name for d in dirs})
+    suite.check(
+        "event_aois_present",
+        not absent,
+        f"named by an event record but absent from data/aoi/: {absent}"
+        if absent
+        else "every AOI an event record names has a directory",
+    )
     for path in dirs:
         validate_aoi_dir(suite, path)
     return suite.result()

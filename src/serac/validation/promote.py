@@ -79,6 +79,12 @@ REQUIRED_SUITES: tuple[str, ...] = (
 
 
 REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {
+    # The AOI suite validates the directories it finds, so it cannot miss one by itself.
+    "aoi": (
+        "blatten-lotschental:files_present",
+        "chamoli-rishiganga:files_present",
+        "lhende-khola-trishuli:files_present",
+    ),
     "discriminator": (
         "forced_groups_detected[loro_hma]",
         "forced_groups_detected[time_forward]",
