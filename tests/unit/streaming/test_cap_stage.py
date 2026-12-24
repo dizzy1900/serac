@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -264,3 +265,57 @@ def test_render_order_follows_the_schema(xsd: Path) -> None:
     tags = [etree.QName(c).localname for c in root]
     assert tags[:5] == ["identifier", "sender", "sent", "status", "msgType"]
     assert tags[-1] == "info"
+
+
+@pytest.mark.parametrize("kind", ["detection", "forecast"])
+def test_a_redelivered_message_reuses_the_identifier(kind: str, xsd: Path) -> None:
+    """Delivery is at-least-once. A consumer that de-duplicates on `identifier` must see one."""
+    payload = detection() if kind == "detection" else check_forecast(origin_time_utc=T0)
+
+    def published(run_id: str | None, at: datetime) -> CAPMessage:
+        envelope: Envelope[BaseModel] = Envelope(
+            topic=topics.DETECTIONS,
+            schema_name="any",
+            schema_version="0.0.0",
+            producer="t",
+            stream_time_utc=T0,
+            replay_run_id=run_id,
+            payload=payload,
+        )
+        stage = CapStage(xsd_path=xsd, clock=VirtualClock(at), load_key_from_env=False)
+        (out,) = stage.process(
+            Received(message_id="1-0", topic=topics.DETECTIONS, envelope=envelope)
+        )
+        assert isinstance(out.payload, CAPMessage)
+        return out.payload
+
+    first = published(None, T0.replace(minute=55))
+    again = published(None, T0.replace(minute=56))
+    assert first.sent != again.sent
+    assert first.identifier == again.identifier
+    # A replay of the same event is a different message, not a redelivery of the live one.
+    assert published("run-1", T0.replace(minute=55)).identifier != first.identifier
+
+
+def test_a_crash_between_publish_and_ack_does_not_look_like_two_alerts(xsd: Path) -> None:
+    class DiesBeforeAck(InMemoryBus):
+        dead = False
+
+        def ack(self, topic: str, group: str, message_ids: Sequence[str]) -> int:
+            if not self.dead:
+                self.dead = True
+                raise KeyboardInterrupt
+            return super().ack(topic, group, message_ids)
+
+    bus = DiesBeforeAck()
+    clock = VirtualClock(T0)
+    stage = CapStage(xsd_path=xsd, clock=clock, load_key_from_env=False)
+    runner = StageRunner(bus, stage)
+    bus.publish(wrap(detection(), topic=topics.DETECTIONS, producer="t", stream_time_utc=T0))
+    with pytest.raises(KeyboardInterrupt):
+        runner.step()
+    clock.sleep(5)
+    StageRunner(bus, stage).step()
+    alerts = [e.payload for e in bus.log(topics.ALERTS)]
+    assert len(alerts) == 2
+    assert len({a.identifier for a in alerts if isinstance(a, CAPMessage)}) == 1

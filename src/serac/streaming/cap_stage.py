@@ -20,7 +20,7 @@ Actual alert and marked past in any other.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -37,6 +37,7 @@ from serac.alerting.generator import (
     SCOPE_BY_STATUS,
     CapGenerationError,
     build_alert,
+    identifier_stamp,
 )
 from serac.alerting.keys import load_signing_key_if_present
 from serac.alerting.signing import sign_cap_xml
@@ -56,7 +57,7 @@ from serac.validation.cap import CapValidator
 CapKind = Literal["xsd", "stub"]
 
 GENERATOR_NAME = "serac.streaming.cap_stage"
-GENERATOR_VERSION = "0.1.0"
+GENERATOR_VERSION = "0.2.0"
 STAGE_NAME = "cap"
 DETECTION_EVENT = (
     "Seismic mass-movement detection candidate (research output, not an operational alert)"
@@ -97,14 +98,16 @@ def cap_lane_banner(kind: CapKind) -> str:
     return f"CAP stage=cap (CAP 1.2 XSD generator); {LANE_DISCLAIMER}"
 
 
-def _identifier_from_detection(detection: DetectionCandidate, sent: datetime) -> str:
+def _identifier_token(value: str) -> str:
     """CAP 1.2 forbids whitespace, commas, '<' and '&' in an identifier."""
-    stamp = sent.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
-    raw = detection.detection_id
     for char in (" ", ",", "<", "&", "/"):
-        raw = raw.replace(char, "_")
-    raw = raw.replace(":", "")
-    return f"serac-detection-{raw}-{stamp}"
+        value = value.replace(char, "_")
+    return value.replace(":", "")
+
+
+def _run_suffix(replay_run_id: str | None) -> str:
+    """Tells a replayed message from the live one about the same detection or forecast."""
+    return "" if replay_run_id is None else f"-replay-{_identifier_token(replay_run_id)}"
 
 
 def _source_location_parameter(detection: DetectionCandidate) -> CAPKeyValue:
@@ -185,8 +188,13 @@ def cap_message_for_detection(
     sent: datetime,
     expires_after: timedelta = DEFAULT_EXPIRES_AFTER,
     sender: str = DEFAULT_SENDER,
+    replay_run_id: str | None = None,
 ) -> CAPMessage:
     """Map a detection to Test/Private CAP. `sent` must be timezone-aware.
+
+    The identifier names the detection, not the send time: delivery is at-least-once, so a
+    detection may be sent twice, and a consumer that de-duplicates on `identifier` must see one
+    alert (ADR-0007).
 
     Reuses generator constants (`SCOPE_BY_STATUS`, `RESPONSE_BY_STATUS`, sender, operators
     list, the not-validated note) that do not require a `CascadeForecast`. Does not call
@@ -216,7 +224,10 @@ def cap_message_for_detection(
         area=[],
     )
     return CAPMessage(
-        identifier=_identifier_from_detection(detection, sent),
+        identifier=(
+            f"serac-detection-{_identifier_token(detection.detection_id)}"
+            f"{_run_suffix(replay_run_id)}"
+        ),
         sender=sender,
         sent=sent,
         status=status,
@@ -276,15 +287,26 @@ class CapStage(Stage):
         self.rendered += 1
         return message.model_copy(update={"xml": signed_xml.decode("utf-8")})
 
-    def build_detection(self, detection: DetectionCandidate) -> CAPMessage:
+    def build_detection(
+        self, detection: DetectionCandidate, *, replay_run_id: str | None = None
+    ) -> CAPMessage:
         """Render, validate, optionally sign a detection-path Test message."""
         message = cap_message_for_detection(
-            detection, sent=self.clock.now(), expires_after=self.expires_after
+            detection,
+            sent=self.clock.now(),
+            expires_after=self.expires_after,
+            replay_run_id=replay_run_id,
         )
         return self._attach_xml(message, render(message))
 
-    def build_forecast(self, forecast: CascadeForecast) -> CAPMessage:
-        """Hand a forecast to `build_alert` so `STATUS_BY_TIER` applies."""
+    def build_forecast(
+        self, forecast: CascadeForecast, *, replay_run_id: str | None = None
+    ) -> CAPMessage:
+        """Hand a forecast to `build_alert` so `STATUS_BY_TIER` applies.
+
+        The identifier carries the time the forecast was issued, which a redelivery repeats,
+        rather than the time it was sent, which it does not.
+        """
         try:
             built = build_alert(
                 forecast,
@@ -292,6 +314,9 @@ class CapStage(Stage):
                 expires_after=self.expires_after,
                 private_key=self.private_key,
                 validator=self.validator,
+                identifier_key=(
+                    f"{identifier_stamp(forecast.issued_utc)}{_run_suffix(replay_run_id)}"
+                ),
             )
         except CapGenerationError as exc:
             raise CapStageError(str(exc)) from exc
@@ -307,11 +332,12 @@ class CapStage(Stage):
 
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         payload = received.envelope.payload
+        run_id = received.envelope.replay_run_id
         if isinstance(payload, DetectionCandidate):
-            message = self.build_detection(payload)
+            message = self.build_detection(payload, replay_run_id=run_id)
             stream_time = payload.detected_at_stream_utc
         elif isinstance(payload, CascadeForecast):
-            message = self.build_forecast(payload)
+            message = self.build_forecast(payload, replay_run_id=run_id)
             stream_time = payload.issued_utc
         else:
             raise CapStageError(
@@ -325,7 +351,7 @@ class CapStage(Stage):
                 producer=self.name,
                 stream_time_utc=stream_time,
                 causation_id=received.envelope.message_id,
-                replay_run_id=received.envelope.replay_run_id,
+                replay_run_id=run_id,
             )
         ]
 

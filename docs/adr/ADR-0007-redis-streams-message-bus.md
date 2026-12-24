@@ -40,6 +40,10 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 
 - Swapping the broker means one new adapter and no change to stages.
 - Delivery is at-least-once, so a stage may see a message twice and may publish twice.
+  The CAP stage derives the CAP `identifier` from the detection or forecast (and the replay run,
+  if any), not from the send time, so both copies carry the same one and a consumer can
+  de-duplicate on it. Their `sent` times still differ, and the CAP stage does not suppress the
+  second copy itself.
 - Live Redis behaviour (blocking reads, XCLAIM recovery, dead-lettering) is **unverified** on the
   dev machine; `RELEASE_STATUS.md` records `tested-online: no` until `make smoke-online`
   runs against `infra/docker/compose.yaml`.
