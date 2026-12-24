@@ -19,6 +19,7 @@ So the tests here are about provenance, not arithmetic:
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 import shutil
@@ -56,17 +57,20 @@ def payload(repo_root: Path) -> dict[str, Any]:
 # -- what the record holds -------------------------------------------------------------------
 
 
-def test_only_the_sourced_arrival_becomes_a_comparison_target(
+def test_every_sourced_arrival_becomes_a_comparison_target(
     targets: tuple[TransectTarget, ...],
 ) -> None:
+    """All four transects hold a sourced interval since the December 2026 literature update."""
     compared = comparison_targets(targets)
-    assert set(compared) == {"syabrubesi"}, (
-        "syabrubesi is the only transect whose arrival_time_min is a Range in the record"
-    )
-    syabrubesi = compared["syabrubesi"]
-    assert (syabrubesi.arrival_low_min, syabrubesi.arrival_high_min) == (13.0, 13.0)
-    assert syabrubesi.arrival_best_min is None, "press-only, so the record asserts no best"
-    assert syabrubesi.arrival_source_refs == ("kp-2026-09-02-alert",)
+    held = {k: (t.arrival_low_min, t.arrival_high_min) for k, t in compared.items()}
+    assert held == {
+        "rasuwagadhi-gyirong": (6.8, 8.8),
+        "syabrubesi": (12.8, 22.8),
+        "betrawati": (37.8, 52.8),
+        "galchhi": (96.0, 132.0),
+    }
+    best = {k: t.arrival_best_min for k, t in compared.items() if t.arrival_best_min is not None}
+    assert best == {"rasuwagadhi-gyirong": 7.0}, "elsewhere the qualifying sources disagree"
 
 
 def test_the_refused_public_figures_are_not_targets(
@@ -79,20 +83,13 @@ def test_the_refused_public_figures_are_not_targets(
             )
 
 
-def test_every_untargeted_transect_carries_the_records_own_reason(
-    targets: tuple[TransectTarget, ...],
-) -> None:
-    absent = {t.transect_id: t for t in targets if not t.is_comparison_target}
-    assert set(absent) == {"rasuwagadhi-gyirong", "betrawati", "galchhi"}
-    for target in absent.values():
-        assert target.absent_reason and "null" in target.absent_reason
-        assert target.arrival_source_refs == ()
-    assert "without attribution" in (absent["rasuwagadhi-gyirong"].absent_reason or "")
-    assert "without attribution" in (absent["betrawati"].absent_reason or "")
+def test_a_stage_rise_is_reported_as_a_stage_rise(targets: tuple[TransectTarget, ...]) -> None:
     # Galchhi's 30 minutes is the window of a stage rise, so the record's stage figure must be
     # reported as what it is and never as an arrival.
-    assert absent["galchhi"].other_observations, "the +9 m stage rise must still be reported"
-    assert "stage_rise_m" in absent["galchhi"].other_observations[0]
+    galchhi = next(t for t in targets if t.transect_id == "galchhi")
+    assert galchhi.other_observations, "the +9 m stage rise must still be reported"
+    assert "stage_rise_m" in galchhi.other_observations[0]
+    assert galchhi.arrival_low_min is not None and galchhi.arrival_low_min > 30.0
 
 
 def test_every_target_carries_the_records_sources(targets: tuple[TransectTarget, ...]) -> None:
@@ -152,7 +149,12 @@ def test_signed_gap_is_zero_inside_the_recorded_interval() -> None:
 def test_no_mismatch_can_be_computed_where_there_is_no_recorded_arrival(
     targets: tuple[TransectTarget, ...],
 ) -> None:
-    betrawati = next(t for t in targets if t.transect_id == "betrawati")
+    betrawati = dataclasses.replace(
+        next(t for t in targets if t.transect_id == "betrawati"),
+        arrival_low_min=None,
+        arrival_high_min=None,
+        arrival_best_min=None,
+    )
     with pytest.raises(ObservedTimingError, match="holds no arrival time"):
         betrawati.signed_gap_min(45.0)
 
@@ -251,8 +253,15 @@ def test_the_gate_catches_a_target_the_record_refuses(
 
 
 def test_the_gate_catches_a_per_transect_arrival_the_record_does_not_hold(
-    repo_root: Path, payload: dict[str, Any]
+    repo_root: Path, payload: dict[str, Any], tmp_path: Path
 ) -> None:
+    # Every transect holds an arrival now, so the refusal is tested on a record without one.
+    relative = Path("data") / "events" / "langtang-lhende-2026.json"
+    record = json.loads((repo_root / relative).read_text(encoding="utf-8"))
+    betrawati = next(t for t in record["transect_observations"] if t["transect_id"] == "betrawati")
+    betrawati["arrival_time_min"] = None
+    (tmp_path / relative).parent.mkdir(parents=True)
+    (tmp_path / relative).write_text(json.dumps(record), encoding="utf-8")
     doctored = json.loads(json.dumps(payload))
     doctored["per_transect"]["betrawati"]["recorded_arrival_min"] = {
         "low": 45.0,
@@ -261,7 +270,7 @@ def test_the_gate_catches_a_per_transect_arrival_the_record_does_not_hold(
         "unit": "min",
         "source_refs": [],
     }
-    problems = verify_targets_against_record(doctored, repo_root)
+    problems = verify_targets_against_record(doctored, tmp_path)
     assert any("betrawati" in p and "holds none" in p for p in problems), problems
 
 

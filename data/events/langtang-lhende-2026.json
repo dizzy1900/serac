@@ -5,69 +5,139 @@
   "event_group": "langtang-lhende-2026",
   "event_id": "langtang-lhende-2026",
   "failure_type": "bedrock_rock_ice_avalanche",
-  "fall_height_m": null,
-  "fatalities": {
+  "fall_height_m": {
     "best": null,
-    "disputed": false,
+    "disputed": true,
     "estimates": [
       {
-        "high": 289.0,
-        "low": 289.0,
-        "qualifier": "'the government had confirmed 289 deaths' (as of 27 August 2026)",
-        "source_ref": "kp-2026-08-27-what-happened",
+        "high": 2000.0,
+        "low": 1200.0,
+        "qualifier": "agency; vertical fall",
+        "source_ref": "chwrr-2026-assessment-report-2",
+        "unit": "m"
+      },
+      {
+        "high": 1200.0,
+        "low": 1200.0,
+        "qualifier": "near-vertical part of the fall",
+        "source_ref": "icimod-2026-preliminary-synthesis",
+        "unit": "m"
+      },
+      {
+        "high": 2200.0,
+        "low": 2200.0,
+        "qualifier": "total descent to the valley floor",
+        "source_ref": "icimod-2026-preliminary-synthesis",
+        "unit": "m"
+      },
+      {
+        "high": 1200.0,
+        "low": 1200.0,
+        "qualifier": "peer reviewed; 'collapsed 1,200 m'",
+        "source_ref": "chadha-2026-jigu",
+        "unit": "m"
+      },
+      {
+        "high": 1200.0,
+        "low": 1200.0,
+        "qualifier": "Planet Labs imagery analysis as reported by the Kathmandu Post",
+        "source_ref": "kp-2026-08-28-what-triggered",
+        "unit": "m"
+      },
+      {
+        "high": 1000.0,
+        "low": 1000.0,
+        "qualifier": "Mohd. Farooq Azam (ICIMOD) as quoted by the Kathmandu Post",
+        "source_ref": "kp-2026-08-28-what-triggered",
+        "unit": "m"
+      }
+    ],
+    "high": 2200.0,
+    "low": 1000.0,
+    "notes": "The spread is mostly definition: about 1,200 m is the near-vertical part, 2,000-2,200 m the whole descent to the Lhende valley floor. No best, because the field does not say which is meant.",
+    "source_refs": [
+      "chwrr-2026-assessment-report-2",
+      "icimod-2026-preliminary-synthesis",
+      "chadha-2026-jigu",
+      "kp-2026-08-28-what-triggered"
+    ],
+    "unit": "m"
+  },
+  "fatalities": {
+    "best": null,
+    "disputed": true,
+    "estimates": [
+      {
+        "high": 1451.0,
+        "low": 1451.0,
+        "qualifier": "NDRRMA confirmed deaths at 21 September 2026, with 5,745 missing",
+        "source_ref": "icimod-2026-preliminary-synthesis",
         "unit": "persons"
       },
       {
-        "high": 900.0,
-        "low": 900.0,
-        "qualifier": "'has killed more than 900 people in Nepal, with over 4,200 still missing' (as of 31 August 2026)",
-        "source_ref": "kp-2026-08-31-floods-keep-coming",
+        "high": 4027.0,
+        "low": 4027.0,
+        "qualifier": "112 bodies identified + 3,915 missing people formally declared dead (ADRC's own sum of NDRRMA figures, December 2026)",
+        "source_ref": "adrc-2026-rasuwa-report",
+        "unit": "persons"
+      },
+      {
+        "high": 4627.0,
+        "low": 4627.0,
+        "qualifier": "NDRRMA total of dead or missing, 15-20 December 2026",
+        "source_ref": "adrc-2026-rasuwa-report",
+        "unit": "persons"
+      },
+      {
+        "high": 5366.0,
+        "low": 5366.0,
+        "qualifier": "Kathmandu Post figure as reported by ADRC: 1,451 confirmed + 3,915 declared dead",
+        "source_ref": "adrc-2026-rasuwa-report",
         "unit": "persons"
       }
     ],
-    "high": 900.0,
-    "low": 289.0,
-    "notes": "Press-only, rising toll for Nepal alone; no best. Thousands were still missing at the time of writing",
+    "high": 5366.0,
+    "low": 1451.0,
+    "notes": "Counting bases differ and NDRRMA has not reconciled them, so no best: bodies recovered, bodies identified, and missing people declared dead overlap to an unknown degree. The figures of 289 (27 August) and 900 (31 August) held here before were interim press counts.",
     "source_refs": [
-      "kp-2026-08-27-what-happened",
-      "kp-2026-08-31-floods-keep-coming"
+      "icimod-2026-preliminary-synthesis",
+      "adrc-2026-rasuwa-report"
     ],
     "unit": "persons"
   },
   "field_notes": {
     "bulked_volume_m3": {
-      "notes": "No bulked or deposit volume has been published as far as retrieved.",
-      "public_estimates": [],
-      "reason": "no_peer_reviewed_estimate"
-    },
-    "fall_height_m": {
-      "notes": "No peer-reviewed estimate exists as of September 2026. Public figures read in this session: 1,200 m (Kathmandu Post, 28 Aug 2026, reporting Planet Labs imagery analysis: 'falling 1,200 metres into the valley') and 1,000 m (Mohd. Farooq Azam, ICIMOD, quoted by the Kathmandu Post: 'hit the valley 1000 meters below'). A 2,100 m figure also circulates publicly but no retrievable source stating it was found, so the range is not recorded as a disputed Range.",
+      "notes": "No bulked or deposit volume was found. The attributed figures are different quantities at different places along the corridor and cannot be combined into one range.",
       "public_estimates": [
         {
-          "high": 1200.0,
-          "low": 1200.0,
-          "qualifier": "Planet Labs imagery analysis as reported by the Kathmandu Post",
-          "source_ref": "kp-2026-08-28-what-triggered",
-          "unit": "m"
+          "high": 38000000.0,
+          "low": 38000000.0,
+          "qualifier": "preprint, modelled; mixture above base flow passing Rasuwagadhi",
+          "source_ref": "park-2026-eartharxiv",
+          "unit": "m3"
         },
         {
-          "high": 1000.0,
-          "low": 1000.0,
-          "qualifier": "Mohd. Farooq Azam (ICIMOD) as quoted by the Kathmandu Post",
-          "source_ref": "kp-2026-08-28-what-triggered",
-          "unit": "m"
+          "high": 142000000.0,
+          "low": 142000000.0,
+          "qualifier": "preprint, second-hand; 'more than', ice, rock, sediment and debris mobilised",
+          "source_ref": "hassan-2026-researchsquare",
+          "unit": "m3"
+        },
+        {
+          "high": 95000000.0,
+          "low": 95000000.0,
+          "qualifier": "preliminary; event volume above base flow at Galchhi",
+          "source_ref": "icimod-2026-preliminary-synthesis",
+          "unit": "m3"
+        },
+        {
+          "high": 19960000.0,
+          "low": 19960000.0,
+          "qualifier": "agency; excess water volume at Devghat, 180 km downstream, not a deposit volume",
+          "source_ref": "chwrr-2026-assessment-report-2",
+          "unit": "m3"
         }
       ],
-      "reason": "no_peer_reviewed_estimate"
-    },
-    "peak_velocity_ms": {
-      "notes": "No velocity figure was read in the retrieved agency or press pages.",
-      "public_estimates": [],
-      "reason": "no_peer_reviewed_estimate"
-    },
-    "rock_fraction": {
-      "notes": "USGS: 'it is unclear if the initial slope failure was a landslide incorporating part of a glacier or a glacial collapse'; no fraction has been published.",
-      "public_estimates": [],
       "reason": "no_peer_reviewed_estimate"
     },
     "seismic.agency_range": {
@@ -76,8 +146,85 @@
       "reason": "no_peer_reviewed_estimate"
     },
     "source_volume_m3": {
-      "notes": "No peer-reviewed estimate exists as of September 2026. The only figure read in this session is the range quoted from Mohd. Farooq Azam (ICIMOD) by the Kathmandu Post on 28 Aug 2026: 'The glacier collapse was 100 to 200 million cubic meters in size'. ICIMOD's own press release speaks only of 'a large volume of ice and rock debris'; USGS gives no volume.",
+      "notes": "Kept null. As of 24 December 2026 peer-reviewed figures exist, but published estimates span more than a factor of ten (about 10 to 233 million m3) and do not measure the same thing: rock only or rock plus ice, detached mass or the mass needed to reproduce the flow. The one first-hand peer-reviewed estimate (Carla et al.) spans an order of magnitude itself and is open-ended above. The two DEM-based figures read in full (78 and 116 million m3, both preprints) also disagree. No value is chosen here.",
       "public_estimates": [
+        {
+          "high": 100000000.0,
+          "low": 10000000.0,
+          "qualifier": "peer reviewed; rock only, excluding overlying ice; empirical area-volume scaling; 'from 10^7 m3 to more than 10^8 m3', so the upper figure is not a bound",
+          "source_ref": "carla-2026-landslides",
+          "unit": "m3"
+        },
+        {
+          "high": 110000000.0,
+          "low": 110000000.0,
+          "qualifier": "peer reviewed, but second-hand: quotes Guo et al. (Chinese Science Bulletin, original not retrievable); 'near', 10-15 % ice",
+          "source_ref": "gong-2026-hydrosphere",
+          "unit": "m3"
+        },
+        {
+          "high": 152110000.0,
+          "low": 152110000.0,
+          "qualifier": "peer reviewed, but second-hand: quotes another source; ice and rock",
+          "source_ref": "mijce-2026-ice-rock",
+          "unit": "m3"
+        },
+        {
+          "high": 132000000.0,
+          "low": 132000000.0,
+          "qualifier": "about 115 rock + 17 ice, from the Hendrickx (2026) consultancy; 'requires validation'",
+          "source_ref": "icimod-2026-preliminary-synthesis",
+          "unit": "m3"
+        },
+        {
+          "high": 35000000.0,
+          "low": 18000000.0,
+          "qualifier": "preprint; central 27, from flow heights, gauges and melting; the same paper needs 100-160 million m3 to explain the seismic force alone",
+          "source_ref": "park-2026-eartharxiv",
+          "unit": "m3"
+        },
+        {
+          "high": 115000000.0,
+          "low": 115000000.0,
+          "qualifier": "preprint; runout-model release volume",
+          "source_ref": "dahal-2026-eartharxiv",
+          "unit": "m3"
+        },
+        {
+          "high": 122920000.0,
+          "low": 116110000.0,
+          "qualifier": "preprint; 2 m DEM difference, 96.88 rock + 19.23 ice; upper figure adds a separate 6.8 ice failure",
+          "source_ref": "mehraj-2026-researchsquare",
+          "unit": "m3"
+        },
+        {
+          "high": 78370000.0,
+          "low": 78370000.0,
+          "qualifier": "preprint; voxel difference, rock:ice 9:1",
+          "source_ref": "wu-2026-researchsquare",
+          "unit": "m3"
+        },
+        {
+          "high": 40000000.0,
+          "low": 10000000.0,
+          "qualifier": "preprint; seismic volume-equivalent scale, which the author says is not a detached-volume estimate",
+          "source_ref": "xu-2026-eartharxiv",
+          "unit": "m3"
+        },
+        {
+          "high": 100000000.0,
+          "low": 100000000.0,
+          "qualifier": "proceedings paper; about 100 with 15 ice, 'unconfirmed'",
+          "source_ref": "iaeg-2026-rasuwa",
+          "unit": "m3"
+        },
+        {
+          "high": 233400000.0,
+          "low": 233400000.0,
+          "qualifier": "university report, not peer reviewed; volume adopted for a model run",
+          "source_ref": "ait-2026-beyond-a-flash-flood",
+          "unit": "m3"
+        },
         {
           "high": 200000000.0,
           "low": 100000000.0,
@@ -86,7 +233,7 @@
           "unit": "m3"
         }
       ],
-      "reason": "no_peer_reviewed_estimate"
+      "reason": "disputed_beyond_range"
     }
   },
   "infrastructure_impacts": [
@@ -166,8 +313,43 @@
   ],
   "initially_reported_as": "magnitude 4.4 earthquake (USGS ComCat general text for us7000tbwb; Kathmandu Post 27 Aug and 2 Sep 2026)",
   "name": "Langtang Lirung / Lhende Khola / Bhote Koshi / Trishuli rock–ice avalanche cascade, Nepal–Tibet",
-  "notes": "Target event. Figures from USGS ComCat and the USGS event page are agency values; everything else is press (Kathmandu Post) or ICIMOD and carries no best. failure_type follows the Kathmandu Post quoting Azam (ICIMOD): 'the flood was triggered by a bedrock failure. When the bedrock gave way, the glacier on top also got swept', while USGS states the mechanism is unclear. dammed_river / secondary_surge are true on the Kathmandu Post's account (debris blocked the Lhende Khola, a temporary lake formed and the blockage failed; ICIMOD said it was investigating a landslide dam) — press-reported, not yet peer-reviewed. Transect ids are those of the lhende-khola-trishuli AOI; the public arrival figures of ~7.5 min (Rasuwagadhi) and ~45 min (Betrawati) are recorded only as unattributed public figures in the transect descriptions. Fatalities cover Nepal only; Chinese casualties were not read from a citable source.",
-  "peak_velocity_ms": null,
+  "notes": "Target event. Figures from USGS ComCat and the USGS event page are agency values; the first version of this record (3 September 2026) otherwise rested on the press and ICIMOD; literature up to 24 December 2026 was added on that date. failure_type follows the Kathmandu Post quoting Azam (ICIMOD): 'the flood was triggered by a bedrock failure. When the bedrock gave way, the glacier on top also got swept', while USGS states the mechanism is unclear. dammed_river / secondary_surge are true on the Kathmandu Post's account (debris blocked the Lhende Khola, a temporary lake formed and the blockage failed; ICIMOD said it was investigating a landslide dam) — press-reported, not yet peer-reviewed. Transect ids are those of the lhende-khola-trishuli AOI. DETACHMENT OUTLINE: the contract has no field for one. UNOSAT maps a detachment zone of 1.96 km2 (Landsat 9; bounds 85.511-85.530 E, 28.282-28.296 N); the source area is 'well over 0.8 km2' in Carla et al. (peer reviewed; head and lateral scarps each about 1 km), 0.819 km2 in Dahal et al. and about 0.930 km2 in Mehraj et al. (preprints). UNOSAT's zone lies partly outside the AOI's placeholder source zone. NOT READ: Dhungana et al. (10.1016/j.nhres.2026.10.012), Guo et al. (10.1360/csb-2026-1255) and several other papers could not be retrieved. Fatalities are deaths reported by Nepal, foreign nationals included; Chinese casualties were not read from a citable source.",
+  "peak_velocity_ms": {
+    "best": null,
+    "disputed": true,
+    "estimates": [
+      {
+        "high": 67.0,
+        "low": 67.0,
+        "qualifier": "peer reviewed; impact speed at the glacier floor, second-hand (Guo et al.)",
+        "source_ref": "gong-2026-hydrosphere",
+        "unit": "m/s"
+      },
+      {
+        "high": 110.0,
+        "low": 110.0,
+        "qualifier": "preprint; runout-model maximum",
+        "source_ref": "dahal-2026-eartharxiv",
+        "unit": "m/s"
+      },
+      {
+        "high": 109.0,
+        "low": 109.0,
+        "qualifier": "preprint; runout-model maximum",
+        "source_ref": "mehraj-2026-researchsquare",
+        "unit": "m/s"
+      }
+    ],
+    "high": 110.0,
+    "low": 67.0,
+    "notes": "Modelled or back-calculated, never measured, and for different points of the path, so no best. For scale, 22 km in 7 min is a mean of about 52 m/s (CHWRR: about 188 km/h).",
+    "source_refs": [
+      "gong-2026-hydrosphere",
+      "dahal-2026-eartharxiv",
+      "mehraj-2026-researchsquare"
+    ],
+    "unit": "m/s"
+  },
   "precursors_observed": [],
   "record": {
     "created_by": "domain-modeller (Claude Code session 2026-09-03)",
@@ -200,7 +382,66 @@
       "usgs_id": "us7000tc90"
     }
   ],
-  "rock_fraction": null,
+  "rock_fraction": {
+    "best": null,
+    "disputed": true,
+    "estimates": [
+      {
+        "high": 0.9,
+        "low": 0.85,
+        "qualifier": "peer reviewed, second-hand (Guo et al.); released volume with 10-15 % ice",
+        "source_ref": "gong-2026-hydrosphere",
+        "unit": "fraction"
+      },
+      {
+        "high": 0.657,
+        "low": 0.655,
+        "qualifier": "peer reviewed, second-hand; ice:rock about 1:1.9",
+        "source_ref": "mijce-2026-ice-rock",
+        "unit": "fraction"
+      },
+      {
+        "high": 0.87,
+        "low": 0.87,
+        "qualifier": "115 of 132 million m3; 'requires validation'",
+        "source_ref": "icimod-2026-preliminary-synthesis",
+        "unit": "fraction"
+      },
+      {
+        "high": 0.8344,
+        "low": 0.8344,
+        "qualifier": "preprint; 96.88 of 116.11 million m3",
+        "source_ref": "mehraj-2026-researchsquare",
+        "unit": "fraction"
+      },
+      {
+        "high": 0.9,
+        "low": 0.9,
+        "qualifier": "preprint; rock:ice 9:1 from UAV images",
+        "source_ref": "wu-2026-researchsquare",
+        "unit": "fraction"
+      },
+      {
+        "high": 0.9,
+        "low": 0.7,
+        "qualifier": "preprint; ice fraction 0.1-0.3",
+        "source_ref": "park-2026-eartharxiv",
+        "unit": "fraction"
+      }
+    ],
+    "high": 0.9,
+    "low": 0.65,
+    "notes": "Rock share of the released volume, by volume; most papers state the ice share and the value here is one minus it. Estimates depend on an ice thickness that nobody measured, and the peer-reviewed figures are second-hand, so no best.",
+    "source_refs": [
+      "gong-2026-hydrosphere",
+      "mijce-2026-ice-rock",
+      "icimod-2026-preliminary-synthesis",
+      "mehraj-2026-researchsquare",
+      "wu-2026-researchsquare",
+      "park-2026-eartharxiv"
+    ],
+    "unit": "fraction"
+  },
   "role": "target",
   "runout_km": {
     "best": 100.0,
@@ -240,13 +481,69 @@
     "usgs_id": "us7000tbwb"
   },
   "source_elevation_m": {
-    "best": null,
+    "best": 5200.0,
     "disputed": false,
-    "estimates": [],
+    "estimates": [
+      {
+        "high": 5200.0,
+        "low": 5200.0,
+        "qualifier": "release elevation, approximate",
+        "source_ref": "icimod-2026-preliminary-synthesis",
+        "unit": "m"
+      },
+      {
+        "high": 5200.0,
+        "low": 5200.0,
+        "qualifier": "peer reviewed; bedrock failure elevation",
+        "source_ref": "chadha-2026-jigu",
+        "unit": "m"
+      },
+      {
+        "high": 5200.0,
+        "low": 5200.0,
+        "qualifier": "peer reviewed, approximate",
+        "source_ref": "gong-2026-hydrosphere",
+        "unit": "m"
+      },
+      {
+        "high": 5000.0,
+        "low": 5000.0,
+        "qualifier": "peer reviewed; map label for the source, approximate",
+        "source_ref": "carla-2026-landslides",
+        "unit": "m"
+      },
+      {
+        "high": 5140.0,
+        "low": 5140.0,
+        "qualifier": "preprint; crown (the release's centre of mass is given as 4,816 m)",
+        "source_ref": "dahal-2026-eartharxiv",
+        "unit": "m"
+      },
+      {
+        "high": 5120.0,
+        "low": 5060.0,
+        "qualifier": "preprint; head scarp",
+        "source_ref": "eartharxiv-2026-x5mb9v",
+        "unit": "m"
+      },
+      {
+        "high": 5200.0,
+        "low": 5200.0,
+        "qualifier": "Planet Labs imagery analysis as reported by the Kathmandu Post",
+        "source_ref": "kp-2026-08-28-what-triggered",
+        "unit": "m"
+      }
+    ],
     "high": 5200.0,
-    "low": 5200.0,
-    "notes": "Kathmandu Post (28 Aug 2026), reporting Planet Labs imagery analysis: 'a large section — about 600 metres (2,000 feet) wide — of glacier and rock had collapsed from an altitude of 5,200 metres'. Press-only, no best",
+    "low": 5000.0,
+    "notes": "Elevation of the crown or head scarp. CHWRR gives the whole failed slope as 4,000-5,600 m. best follows ICIMOD and two peer-reviewed papers, all of which give a rounded 5,200 m.",
     "source_refs": [
+      "icimod-2026-preliminary-synthesis",
+      "chadha-2026-jigu",
+      "gong-2026-hydrosphere",
+      "carla-2026-landslides",
+      "dahal-2026-eartharxiv",
+      "eartharxiv-2026-x5mb9v",
       "kp-2026-08-28-what-triggered"
     ],
     "unit": "m"
@@ -526,6 +823,552 @@
       "title": "Flash flood hits Rasuwa, damages hydropower projects and markets",
       "url": "https://kathmandupost.com/national/2026/08/26/major-flood-damages-syabrubesi-hydropower-projects-in-rasuwa",
       "year": null
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.479686Z",
+      "authors": [],
+      "claims_supported": [
+        "bulked_volume_m3",
+        "fall_height_m",
+        "transect_observations[0].arrival_time_min",
+        "transect_observations[0].description",
+        "transect_observations[1].arrival_time_min",
+        "transect_observations[1].description",
+        "transect_observations[2].arrival_time_min",
+        "transect_observations[2].description",
+        "transect_observations[3].arrival_time_min",
+        "transect_observations[3].description"
+      ],
+      "content_type": "application/pdf",
+      "doi": null,
+      "excerpt": null,
+      "id": "chwrr-2026-assessment-report-2",
+      "kind": "agency_official",
+      "licence": "No licence stated in the document (Government of Nepal publication)",
+      "peer_reviewed": false,
+      "publisher": "Government of Nepal, Water and Energy Commission Secretariat, CHWRR",
+      "related_url": null,
+      "sha256": "583ceaf32ad08b9186f634b6d471cc424d009d68f862c73a076132a3862d1e39",
+      "stored_copy": null,
+      "title": "Assessment Report II: Bhotekoshi Flood 2026",
+      "url": "https://www.ujyaaloonline.com/uploads/pdf/Assessment-Report-II_Bhotekoshi-Flood_2026_1789276630363-1789282549.pdf",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.498128Z",
+      "authors": [],
+      "claims_supported": [
+        "transect_observations[1].arrival_time_min",
+        "transect_observations[2].arrival_time_min",
+        "transect_observations[2].description"
+      ],
+      "content_type": "application/pdf",
+      "doi": null,
+      "excerpt": null,
+      "id": "ndrrma-2026-rdna",
+      "kind": "agency_official",
+      "licence": "No licence stated in the document (Government of Nepal publication)",
+      "peer_reviewed": false,
+      "publisher": "Government of Nepal, NDRRMA",
+      "related_url": null,
+      "sha256": "7be1f3cab3315f950102f0e9cfe623d804b5ee3f0161923a9161926ef9c485da",
+      "stored_copy": null,
+      "title": "Rapid Damage and Needs Assessment (RDNA): Rasuwa-Bhotekoshi Flood 2026",
+      "url": "https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.511465Z",
+      "authors": [
+        "ICIMOD"
+      ],
+      "claims_supported": [
+        "bulked_volume_m3",
+        "fall_height_m",
+        "fatalities",
+        "rock_fraction",
+        "source_elevation_m",
+        "source_volume_m3",
+        "transect_observations[0].stage_rise_m",
+        "transect_observations[1].stage_rise_m",
+        "transect_observations[3].stage_rise_m"
+      ],
+      "content_type": "application/octet-stream",
+      "doi": "10.53055/icimod.1150",
+      "excerpt": null,
+      "id": "icimod-2026-preliminary-synthesis",
+      "kind": "agency_official",
+      "licence": "CC-BY-NC-ND-4.0",
+      "peer_reviewed": false,
+      "publisher": "International Centre for Integrated Mountain Development (ICIMOD)",
+      "related_url": null,
+      "sha256": "4af7c7c446c76517ce85d317c98b3d7ba388c8d2c7098af01b5a5dd2fc885d41",
+      "stored_copy": null,
+      "title": "Understanding the Gyirong–Rasuwa disaster of 26 August 2026: A preliminary synthesis",
+      "url": "https://f6d1d15e6f0b37b4b8fcad3c41a7922d.r2.cloudflarestorage.com/himaldoc-storage-g99em/3d/3f/88a7-5f98-45e0-9fc7-a0c6a5e49cc7/data?response-content-type=application%2Foctet-stream&response-content-disposition=attachment%3B%20filename%3DUnderstanding_the_GyirongRasuwa_disasterof26Aug2026.pdf%3B%20filename%2A%3DUTF-8%27%27Understanding_the_Gyirong%25E2%2580%2593Rasuwa_disasterof26Aug2026.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=d8744f1230998c8614dce0b9a56afe56%2F20261224%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261224T190353Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&X-Amz-Signature=3e12d79c069e348959219cb6e4708b3b6c6db09c74eecb9bdd67a6ab970e6171",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.532408Z",
+      "authors": [
+        "Carlà, Tommaso",
+        "Tofani, Veronica",
+        "Casagli, Nicola"
+      ],
+      "claims_supported": [
+        "notes",
+        "source_elevation_m",
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.1007/s10346-026-02886-8",
+      "excerpt": null,
+      "id": "carla-2026-landslides",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0 (Landslides version of record)",
+      "peer_reviewed": true,
+      "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
+      "sha256": "5247baa42d4cc7a431058cde71bb521598c3596e2468037b2022e4a030e87347",
+      "stored_copy": null,
+      "title": "Very-high-resolution optical imagery reveals key clues to the Langtang Lirung ice–rock avalanche",
+      "url": "https://eartharxiv.org/repository/object/14979/download/28328/",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.536446Z",
+      "authors": [
+        "Gong, Tongliang",
+        "He, Shuyi",
+        "Li, Lei",
+        "Zeng, Lin",
+        "Qin, Helin",
+        "Liu, Hanwen",
+        "Yu, Xiaoqian"
+      ],
+      "claims_supported": [
+        "peak_velocity_ms",
+        "rock_fraction",
+        "source_elevation_m",
+        "source_volume_m3",
+        "transect_observations[0].arrival_time_min"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.26599/hyd.2026.9380013.v1",
+      "excerpt": null,
+      "id": "gong-2026-hydrosphere",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "Tsinghua University Press",
+      "related_url": null,
+      "sha256": "c9e4e63bf2fa370255a50fd9c4c0adde7dfe71a933f0adc6ad6d06af32eee247",
+      "stored_copy": null,
+      "title": "Source structure and along-channel supply of the Gyirong “8·26” ice−rock avalanche–debris flow disaster chain, Central Himalaya",
+      "url": "https://www.sciopen.com/article_pdf/10.26599/HYD.2026.9380013.V1",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.598141Z",
+      "authors": [
+        "Fakhruddin, Bapon Shm",
+        "Pradhananga, Dhiraj",
+        "Aryal, Kumar",
+        "Torterat, Laurene",
+        "Bhatta, Ranju"
+      ],
+      "claims_supported": [
+        "transect_observations[0].arrival_time_min",
+        "transect_observations[2].arrival_time_min"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.3390/w18212671",
+      "excerpt": null,
+      "id": "water-2026-18-2671",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "MDPI AG",
+      "related_url": null,
+      "sha256": "fa2d10ee1691684a39b4e05a2a5f5143821b4d0f3c7766283735a8e6c341550f",
+      "stored_copy": null,
+      "title": "Cascading Ice–Rock Avalanche Multi-Hazard Early Warning in the Bhote Koshi–Trishuli River Corridor",
+      "url": "https://mdpi-res.com/d_attachment/water/water-18-02671/article_deploy/water-18-02671-v2.pdf?version=1793352733",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.607121Z",
+      "authors": [
+        "Joshi, Janardan",
+        "Bohara, Birendra Kumar",
+        "Pandeya, Smriti"
+      ],
+      "claims_supported": [
+        "rock_fraction",
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.64123/mijce.v3.i1.1",
+      "excerpt": null,
+      "id": "mijce-2026-ice-rock",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-SA-4.0",
+      "peer_reviewed": true,
+      "publisher": "Marasofi International Media and Publishing (MIMP)",
+      "related_url": null,
+      "sha256": "0e2426807d26e796066825d32f1bcda092dd2b5661b7e09534d78b1b9617ae1d",
+      "stored_copy": null,
+      "title": "The 2026 Ice–Rock Avalanche and Cascading Flood Disaster in the Bhote Koshi–Trishuli Corridor, Nepal",
+      "url": "https://journal.marasofipublishing.co.id/index.php/mijce/article/download/193/186",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.607886Z",
+      "authors": [
+        "park, hyoseok"
+      ],
+      "claims_supported": [
+        "bulked_volume_m3",
+        "rock_fraction",
+        "source_volume_m3",
+        "transect_observations[0].arrival_time_min",
+        "transect_observations[0].stage_rise_m",
+        "transect_observations[1].arrival_time_min",
+        "transect_observations[1].stage_rise_m",
+        "transect_observations[2].arrival_time_min",
+        "transect_observations[3].arrival_time_min",
+        "transect_observations[3].stage_rise_m"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.31223/x5250r",
+      "excerpt": null,
+      "id": "park-2026-eartharxiv",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "California Digital Library (CDL)",
+      "related_url": null,
+      "sha256": "40689ac9b26c5f26c028eaee2411251a368ff792c774709ad6f6eeb0b3b9ee06",
+      "stored_copy": null,
+      "title": "A rock–ice avalanche without yield strength caused the 2026 Bhote Koshi–Trishuli flood, Nepal",
+      "url": "https://eartharxiv.org/repository/object/14849/download/25811/",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.625040Z",
+      "authors": [
+        "Dahal, Kshitij",
+        "Dangol, Bekha",
+        "Khatiwada, Shayan",
+        "Pudasaini, Shiva"
+      ],
+      "claims_supported": [
+        "notes",
+        "peak_velocity_ms",
+        "source_elevation_m",
+        "source_volume_m3",
+        "transect_observations[0].arrival_time_min",
+        "transect_observations[1].arrival_time_min",
+        "transect_observations[2].arrival_time_min",
+        "transect_observations[3].arrival_time_min"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.31223/x5rr8v",
+      "excerpt": null,
+      "id": "dahal-2026-eartharxiv",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "California Digital Library (CDL)",
+      "related_url": null,
+      "sha256": "ebf1ead225deed6b97bcaaa4dfe78950e124928a6551fd51385317ea1f270c77",
+      "stored_copy": null,
+      "title": "Rapid dynamics of the 2026 Lhende rock-ice avalanche flood, Langtang, Nepal",
+      "url": "https://eartharxiv.org/repository/object/16786/download/28951/",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.632721Z",
+      "authors": [
+        "Xu, Donghua"
+      ],
+      "claims_supported": [
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.31223/x56793",
+      "excerpt": null,
+      "id": "xu-2026-eartharxiv",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "California Digital Library (CDL)",
+      "related_url": null,
+      "sha256": "79850559ebecdb3628aa19defd4919d516c853dfa66dec784b41027eeacb787d",
+      "stored_copy": null,
+      "title": "The 26 August 2026 Langtang Lirung ice–rock avalanche and its transboundary cascade: a multi-source observational reconstruction in the Bhote Koshi basin",
+      "url": "https://eartharxiv.org/repository/object/14717/download/25587/",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.654586Z",
+      "authors": [
+        "Acharya, Sunim"
+      ],
+      "claims_supported": [
+        "transect_observations[0].arrival_time_min",
+        "transect_observations[0].description",
+        "transect_observations[1].arrival_time_min",
+        "transect_observations[1].description",
+        "transect_observations[2].arrival_time_min",
+        "transect_observations[3].arrival_time_min"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.31223/x5hn5h",
+      "excerpt": null,
+      "id": "acharya-2026-eartharxiv",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "California Digital Library (CDL)",
+      "related_url": null,
+      "sha256": "cbf40ba5f63c73263edc3cbf0d44b33afc846d899720cfe7286a3ea14ea7c5d0",
+      "stored_copy": null,
+      "title": "The Bhote Koshi–Trishuli flash flood of 26 August 2026, Rasuwa, Nepal: warning latency exceeded flood travel time",
+      "url": "https://eartharxiv.org/repository/object/14687/download/25908/",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.656792Z",
+      "authors": [
+        "Pokhrel, Nischal",
+        "Khatri, Tinisha"
+      ],
+      "claims_supported": [
+        "source_elevation_m"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.31223/x5mb9v",
+      "excerpt": null,
+      "id": "eartharxiv-2026-x5mb9v",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "California Digital Library (CDL)",
+      "related_url": null,
+      "sha256": "53a3ee8c4d6db98c5d5c3f5910a2f652778d093f0a4313bfb828c433e590155b",
+      "stored_copy": null,
+      "title": "A multi-source quantitative reconstruction of the 26 August 2026 Bhote Koshi rock-ice avalanche-debris-flow-flood cascade, Nepal",
+      "url": "https://eartharxiv.org/repository/object/15771/download/27314/",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.658412Z",
+      "authors": [
+        "Wu, Lixin",
+        "Jiao, Zhijun",
+        "Gautam, Suraj",
+        "Thapa, Raju",
+        "Zhang, Zhimei",
+        "Wu, Pengtianhao",
+        "Yue, Zichen",
+        "Zhang, Qiqi",
+        "Mao, Wenfei",
+        "Upreti, Bishal Nath",
+        "Chhetri, Meen B. Poudyal"
+      ],
+      "claims_supported": [
+        "rock_fraction",
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.21203/rs.3.rs-11386405/v1",
+      "excerpt": null,
+      "id": "wu-2026-researchsquare",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
+      "sha256": "720b4e641c998712bb6c85d81ae4773bd950154c2f14558d10f4c0d89861711f",
+      "stored_copy": null,
+      "title": "Ice contributed only 53% to the flood triggered by the 2026 Langtang Lirung rock-ice avalanche in Nepal",
+      "url": "https://assets-eu.researchsquare.com/files/rs-11386405/v1_covered_849262ce-fa9f-4eb3-81c8-ecbf3e935524.pdf?c=1793637796",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.662451Z",
+      "authors": [
+        "Mehraj, Md.",
+        "C, Aparna",
+        "Islam, Anikul",
+        "Varade, Divyesh",
+        "Bhardwaj, Anshuman",
+        "Dash, Rajesh K."
+      ],
+      "claims_supported": [
+        "notes",
+        "peak_velocity_ms",
+        "rock_fraction",
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.21203/rs.3.rs-11990148/v1",
+      "excerpt": null,
+      "id": "mehraj-2026-researchsquare",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
+      "sha256": "50feb5bfbb74fd0aed344125419a47f242a23a0d64fcae951be0db88aa6de86c",
+      "stored_copy": null,
+      "title": "Understanding the Catastrophic hazard cascade from the 2026 rock-ice avalanche in Langtang Lirung, Nepal",
+      "url": "https://assets-eu.researchsquare.com/files/rs-11990148/v1_covered_2b112dd0-a73b-4b82-bd8f-791e518b065d.pdf?c=1797920289",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.664483Z",
+      "authors": [
+        "HASSAN, WAQAR Ul",
+        "Saharwardi, Md Saquib",
+        "Dasari, Hari Prasad",
+        "Koteswararao, Vankayalapati",
+        "Hoteit, Ibrahim",
+        "Abualnaja, Yasser"
+      ],
+      "claims_supported": [
+        "bulked_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.21203/rs.3.rs-11167819/v1",
+      "excerpt": null,
+      "id": "hassan-2026-researchsquare",
+      "kind": "preprint",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
+      "sha256": "6dd07307275e28ea00e28da6efa712e5218384ac06b94e9057ea442f571e2409",
+      "stored_copy": null,
+      "title": "Extreme heat and snow drought preconditioned the August 2026 Nepal rock–ice avalanche flood",
+      "url": "https://assets-eu.researchsquare.com/files/rs-11167819/v1/0a87c8f5-9dbf-4037-82eb-ac6737c70b5b.pdf?c=1790893242",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.683770Z",
+      "authors": [
+        "Dahal, R.K",
+        "Timilsina, M.",
+        "Hasegawa, S."
+      ],
+      "claims_supported": [
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.59490/6ae1fb42bbdf4fd07197009e",
+      "excerpt": null,
+      "id": "iaeg-2026-rasuwa",
+      "kind": "conference_abstract",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "TU Delft OPEN Publishing",
+      "related_url": null,
+      "sha256": "eb4802feab2d662d93f89427a6fc3db4a491d6788e630f9eee6685bfb96a4372",
+      "stored_copy": null,
+      "title": "The 2026 Rasuwa Disaster: A Transboundary Rock–Ice Avalanche, Himalayan Tsunami, and Cascading Hazards",
+      "url": "https://dapp.orvium.io/api/v1/deposits/6ae1fb42bbdf4fd07197009e/pdf",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.687125Z",
+      "authors": [],
+      "claims_supported": [
+        "source_volume_m3"
+      ],
+      "content_type": "application/pdf",
+      "doi": null,
+      "excerpt": null,
+      "id": "ait-2026-beyond-a-flash-flood",
+      "kind": "preprint",
+      "licence": "No licence stated in the document",
+      "peer_reviewed": false,
+      "publisher": "Asian Institute of Technology",
+      "related_url": null,
+      "sha256": "aa87150f08fbadcf31d0aa2ab46756a130ac5d9b8b5b40fabbea673d0340712d",
+      "stored_copy": null,
+      "title": "Beyond a Flash Flood: The Bhotekoshi-Trishuli Disaster in Nepal",
+      "url": "https://ait.ac.th/wp-content/uploads/2026/09/Bhotekoshi_Trishuli_Flash-Floods_26Aug2026-AIT.pdf",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:04:39.704494Z",
+      "authors": [
+        "UNOSAT"
+      ],
+      "claims_supported": [
+        "notes"
+      ],
+      "content_type": "application/zip",
+      "doi": "10.63253/1y26ihdq",
+      "excerpt": null,
+      "id": "unosat-2026-detachment-zone",
+      "kind": "dataset",
+      "licence": "CC-BY-SA (IHP-WINS dataset page)",
+      "peer_reviewed": false,
+      "publisher": "UNESCO",
+      "related_url": null,
+      "sha256": "1c09bd5cff4e5dee870cd8413af0eb036e0dcd75d254cf1a337aa49096aaec2e",
+      "stored_copy": null,
+      "title": "Satellite-detected mudflow and rockflow extent in Rasuwa and Nuwakot Districts, Bagmati Province, Nepal (26-27 August 2026)",
+      "url": "https://unosat.org/static/unosat_filesystem/4259/FL20260826NPL.gdb.zip",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:05:21.422144Z",
+      "authors": [],
+      "claims_supported": [
+        "fatalities"
+      ],
+      "content_type": "application/pdf",
+      "doi": null,
+      "excerpt": null,
+      "id": "adrc-2026-rasuwa-report",
+      "kind": "agency_official",
+      "licence": "No licence stated in the document",
+      "peer_reviewed": false,
+      "publisher": "Asian Disaster Reduction Center",
+      "related_url": null,
+      "sha256": "e139536c1be08275babcc3c1ec43499b9bfe8c9ca644d4ab677de8623e3bdb57",
+      "stored_copy": null,
+      "title": "2026 Bhote Koshi Debris Flow and Flash Flood (Nepal), GLIDE FF-2026-000162-NPL",
+      "url": "https://www.adrc.asia/publications/disaster_report/pdf/2026/ADRC_FL_NPL_Rasuwa_20260826_EN.pdf",
+      "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T19:05:23.030736Z",
+      "authors": [
+        "R K, Chadha"
+      ],
+      "claims_supported": [
+        "fall_height_m",
+        "source_elevation_m",
+        "transect_observations[0].arrival_time_min"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.71122/jigu.30(6)2026.0044",
+      "excerpt": "traveled approximately 22 km to the Gyirong check post in just 7 minutes",
+      "id": "chadha-2026-jigu",
+      "kind": "peer_reviewed",
+      "licence": "No licence stated in the document",
+      "peer_reviewed": true,
+      "publisher": "Indian Geophysical Union (IGU)",
+      "related_url": null,
+      "sha256": "2d42c8fa6303309217e2415a88b5cfce89220018ed5cca798d165c38b9a0ab60",
+      "stored_copy": null,
+      "title": "2026 Nepal Floods caused by bedrock failure north of Langtang Lirung peak",
+      "url": "https://iguonline.in/wp-content/uploads/2026/11/paper-1-Chadha.pdf",
+      "year": 2026
     }
   ],
   "time": {
@@ -539,61 +1382,363 @@
   },
   "transect_observations": [
     {
-      "arrival_time_min": null,
-      "description": "USGS: the Rasuwagadhi border post was impacted; Kathmandu Post (27 Aug 2026): 'The Bhotekoshi rose with extraordinary speed at the Rasuwagadhi border crossing on Wednesday morning'. An arrival time of about 7.5 minutes after the ComCat origin circulates publicly without attribution; no retrieved source states it, so arrival_time_min is null.",
+      "arrival_time_min": {
+        "best": 7.0,
+        "disputed": false,
+        "estimates": [
+          {
+            "high": 7.0,
+            "low": 7.0,
+            "qualifier": "agency; source to Rasuwagadhi, about 22 km",
+            "source_ref": "chwrr-2026-assessment-report-2",
+            "unit": "min"
+          },
+          {
+            "high": 7.0,
+            "low": 7.0,
+            "qualifier": "peer reviewed; Gyirong check post",
+            "source_ref": "chadha-2026-jigu",
+            "unit": "min"
+          },
+          {
+            "high": 7.0,
+            "low": 7.0,
+            "qualifier": "peer reviewed; approximate",
+            "source_ref": "gong-2026-hydrosphere",
+            "unit": "min"
+          },
+          {
+            "high": 8.8,
+            "low": 6.8,
+            "qualifier": "peer reviewed; about 7.8 min (08:44:55 local) +/- 60 s",
+            "source_ref": "water-2026-18-2671",
+            "unit": "min"
+          },
+          {
+            "high": 7.0,
+            "low": 7.0,
+            "qualifier": "preprint; 420 s at the border",
+            "source_ref": "dahal-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 9.2,
+            "low": 6.2,
+            "qualifier": "preprint; Gyirong CCTV window 373-553 s",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 12.8,
+            "low": 2.8,
+            "qualifier": "preprint; between the gauge's last report (08:40) and its first missed one (08:50)",
+            "source_ref": "acharya-2026-eartharxiv",
+            "unit": "min"
+          }
+        ],
+        "high": 8.8,
+        "low": 6.8,
+        "notes": "Minutes after the USGS origin (08:37:10 local). low-high is the peer-reviewed +/- 60 s interval; best is the figure an agency report and two peer-reviewed papers give. They are probably not independent: all appear to rest on the official impact time at Gyirong Port. Two agency timelines give about 09:00 (ICIMOD Table 1: 09:00-09:05; ADRC: about 09:00); both are excluded because the Rasuwagadhi gauge was already silent at 08:50, and ICIMOD's own key facts say 08:44-08:50.",
+        "source_refs": [
+          "chwrr-2026-assessment-report-2",
+          "chadha-2026-jigu",
+          "gong-2026-hydrosphere",
+          "water-2026-18-2671",
+          "dahal-2026-eartharxiv",
+          "park-2026-eartharxiv",
+          "acharya-2026-eartharxiv"
+        ],
+        "unit": "min"
+      },
+      "description": "The Rasuwagadhi border post was destroyed. The DHM gauge here sent its last report at 08:40 local time and missed the 08:50 one. Acharya (preprint) shows from the ten-minute series that official documents attribute this station's last reading (1.62 m) to Syabrubesi.",
       "source_refs": [
         "usgs-2026-nepal-event-page",
-        "kp-2026-08-27-what-happened"
+        "kp-2026-08-27-what-happened",
+        "chwrr-2026-assessment-report-2",
+        "acharya-2026-eartharxiv"
       ],
-      "stage_rise_m": null,
+      "stage_rise_m": {
+        "best": null,
+        "disputed": true,
+        "estimates": [
+          {
+            "high": 35.0,
+            "low": 19.0,
+            "qualifier": "preprint; 27 +/- 8 m flow height used at Rasuwagadhi, from trimlines",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "m"
+          },
+          {
+            "high": 7.0,
+            "low": 7.0,
+            "qualifier": "'about 7 m' reportedly recorded at the Rasuwa stations before they were destroyed",
+            "source_ref": "icimod-2026-preliminary-synthesis",
+            "unit": "m"
+          }
+        ],
+        "high": 35.0,
+        "low": 7.0,
+        "notes": "Not the same quantity: the gauge failed before the peak, so about 7 m is a lower limit on the rise, while the preprint's figure is a peak height from trimlines. No best.",
+        "source_refs": [
+          "park-2026-eartharxiv",
+          "icimod-2026-preliminary-synthesis"
+        ],
+        "unit": "m"
+      },
       "transect_id": "rasuwagadhi-gyirong"
     },
     {
       "arrival_time_min": {
         "best": null,
-        "disputed": false,
-        "estimates": [],
-        "high": 13.0,
-        "low": 13.0,
-        "notes": "Kathmandu Post (2 Sep 2026): 'the glacier collapsed at 8:37 AM on August 26' and 'at 8:50 AM, the flash flood swept away the gauge in the Bhotekoshi river in Rasuwa, at the Syabrubesi hydrological station' — the 13 minutes are the difference of the two stated clock times (Nepal time); press-only, no best",
+        "disputed": true,
+        "estimates": [
+          {
+            "high": 17.0,
+            "low": 17.0,
+            "qualifier": "agency; sum of its rounded leg times, 7 + 10 min",
+            "source_ref": "chwrr-2026-assessment-report-2",
+            "unit": "min"
+          },
+          {
+            "high": 12.8,
+            "low": 12.8,
+            "qualifier": "agency; station stopped reporting at 08:50",
+            "source_ref": "ndrrma-2026-rdna",
+            "unit": "min"
+          },
+          {
+            "high": 18.0,
+            "low": 18.0,
+            "qualifier": "preprint; 1,080 s",
+            "source_ref": "dahal-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 22.8,
+            "low": 12.8,
+            "qualifier": "preprint; between the gauge's last report (08:50) and its first missed one (09:00)",
+            "source_ref": "acharya-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 22.8,
+            "low": 12.8,
+            "qualifier": "preprint; same gauge window, 770-1370 s",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 13.0,
+            "low": 13.0,
+            "qualifier": "press; 08:50 minus 08:37",
+            "source_ref": "kp-2026-09-02-alert",
+            "unit": "min"
+          }
+        ],
+        "high": 22.8,
+        "low": 12.8,
+        "notes": "Minutes after the USGS origin. The 13 min recorded here before came from the 08:50 clock time, which the ten-minute series shows to be the station's last good report: the flood came after it, not at it. low-high is that gauge bracket. The two agency figures differ, so no best.",
         "source_refs": [
+          "chwrr-2026-assessment-report-2",
+          "ndrrma-2026-rdna",
+          "dahal-2026-eartharxiv",
+          "acharya-2026-eartharxiv",
+          "park-2026-eartharxiv",
           "kp-2026-09-02-alert"
         ],
         "unit": "min"
       },
-      "description": "Gauge of the DHM Syabrubesi hydrological station destroyed at 08:50 local time; no stage figure was read. A public figure of 13–14 minutes is consistent with the stated clock times.",
+      "description": "Gauge of the DHM Syabrubesi station destroyed; its last report was at 08:50 local time (3.80 m, Acharya preprint).",
       "source_refs": [
-        "kp-2026-09-02-alert"
+        "kp-2026-09-02-alert",
+        "chwrr-2026-assessment-report-2",
+        "acharya-2026-eartharxiv"
       ],
-      "stage_rise_m": null,
+      "stage_rise_m": {
+        "best": null,
+        "disputed": true,
+        "estimates": [
+          {
+            "high": 35.0,
+            "low": 19.0,
+            "qualifier": "preprint; 27 +/- 8 m flow height used at Syabrubesi, from trimlines",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "m"
+          },
+          {
+            "high": 7.0,
+            "low": 7.0,
+            "qualifier": "'about 7 m' reportedly recorded at the Rasuwa stations before they were destroyed",
+            "source_ref": "icimod-2026-preliminary-synthesis",
+            "unit": "m"
+          }
+        ],
+        "high": 35.0,
+        "low": 7.0,
+        "notes": "As at Rasuwagadhi: a gauge reading cut short against a peak height from trimlines. No best.",
+        "source_refs": [
+          "park-2026-eartharxiv",
+          "icimod-2026-preliminary-synthesis"
+        ],
+        "unit": "m"
+      },
       "transect_id": "syabrubesi"
     },
     {
-      "arrival_time_min": null,
-      "description": "Kathmandu Post (27 Aug 2026): 'Bridges and other infrastructure between Rasuwa and Dhading were swept away'. An arrival time of about 45 minutes after the origin circulates publicly without attribution; no retrieved source states it, so arrival_time_min is null.",
+      "arrival_time_min": {
+        "best": null,
+        "disputed": false,
+        "estimates": [
+          {
+            "high": 47.0,
+            "low": 47.0,
+            "qualifier": "agency; sum of its rounded leg times, 7 + 10 + 30 min",
+            "source_ref": "chwrr-2026-assessment-report-2",
+            "unit": "min"
+          },
+          {
+            "high": 42.8,
+            "low": 42.8,
+            "qualifier": "agency; station stopped reporting at 09:20",
+            "source_ref": "ndrrma-2026-rdna",
+            "unit": "min"
+          },
+          {
+            "high": 47.8,
+            "low": 37.8,
+            "qualifier": "peer reviewed; about 42.8 min +/- 5 min",
+            "source_ref": "water-2026-18-2671",
+            "unit": "min"
+          },
+          {
+            "high": 49.0,
+            "low": 49.0,
+            "qualifier": "preprint; 2,940 s, from residents' video",
+            "source_ref": "dahal-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 52.8,
+            "low": 42.8,
+            "qualifier": "preprint; between the gauge's last report (09:20) and its first missed one (09:30)",
+            "source_ref": "acharya-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 52.8,
+            "low": 42.8,
+            "qualifier": "preprint; same gauge window, 2570-3170 s",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "min"
+          }
+        ],
+        "high": 52.8,
+        "low": 37.8,
+        "notes": "Minutes after the USGS origin. No best: the 42.8 min figures are the clock time of the gauge's last report, at a normal stage, so they are nearer a lower limit than an arrival, and CHWRR gives both 09:20 and 47 min.",
+        "source_refs": [
+          "chwrr-2026-assessment-report-2",
+          "ndrrma-2026-rdna",
+          "water-2026-18-2671",
+          "dahal-2026-eartharxiv",
+          "acharya-2026-eartharxiv",
+          "park-2026-eartharxiv"
+        ],
+        "unit": "min"
+      },
+      "description": "The DHM Betrawati station stopped reporting after 09:20 local time (last level 3.55 m). 'Bridges and other infrastructure between Rasuwa and Dhading were swept away' (Kathmandu Post, 27 Aug 2026). No peak stage was recorded, so stage_rise_m is null.",
       "source_refs": [
-        "kp-2026-08-27-what-happened"
+        "kp-2026-08-27-what-happened",
+        "chwrr-2026-assessment-report-2",
+        "ndrrma-2026-rdna"
       ],
       "stage_rise_m": null,
       "transect_id": "betrawati"
     },
     {
-      "arrival_time_min": null,
-      "description": "Stage rise of up to 9 m within 30 minutes at the DHM Galchhi station (ICIMOD; Kathmandu Post); Malekhu downstream rose about 7 m over a similar period. The arrival clock time at Galchhi was not read, so arrival_time_min is null.",
+      "arrival_time_min": {
+        "best": null,
+        "disputed": false,
+        "estimates": [
+          {
+            "high": 110.8,
+            "low": 110.8,
+            "qualifier": "agency; flood wave reached the Galchhi area at 10:28",
+            "source_ref": "chwrr-2026-assessment-report-2",
+            "unit": "min"
+          },
+          {
+            "high": 102.8,
+            "low": 102.8,
+            "qualifier": "preprint; gauge begins to rise at 10:20, peak at 10:50",
+            "source_ref": "acharya-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 116.0,
+            "low": 116.0,
+            "qualifier": "preprint; 6,960 s, flood front in a Landsat 9 image",
+            "source_ref": "dahal-2026-eartharxiv",
+            "unit": "min"
+          },
+          {
+            "high": 132.0,
+            "low": 96.0,
+            "qualifier": "preprint; rise at 1.6-2.2 h",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "min"
+          }
+        ],
+        "high": 132.0,
+        "low": 96.0,
+        "notes": "Minutes after the USGS origin. No best: RDNA's map places the same 10:28 report at Betrawati, which contradicts CHWRR, and the report concerns an area rather than the gauge.",
+        "source_refs": [
+          "chwrr-2026-assessment-report-2",
+          "acharya-2026-eartharxiv",
+          "dahal-2026-eartharxiv",
+          "park-2026-eartharxiv"
+        ],
+        "unit": "min"
+      },
+      "description": "Stage rise of up to 9 m within 30 minutes at the DHM Galchhi station (ICIMOD; Kathmandu Post); Malekhu downstream rose about 7 m over a similar period.",
       "source_refs": [
         "icimod-2026-08-26-press-release",
-        "kp-2026-08-27-what-happened"
+        "kp-2026-08-27-what-happened",
+        "chwrr-2026-assessment-report-2"
       ],
       "stage_rise_m": {
         "best": null,
         "disputed": false,
-        "estimates": [],
-        "high": 9.0,
-        "low": 9.0,
-        "notes": "ICIMOD press release (26 Aug 2026, citing DHM): 'Water levels on the Trishuli River at Galchchi reportedly rose by as much as nine metres within 30 minutes'; Kathmandu Post (27 Aug 2026): 'At Galchhi, the Trishuli river rose by as much as nine metres in just 30 minutes ... according to ICIMOD'. 'As much as' and 'reportedly', so no best",
+        "estimates": [
+          {
+            "high": 9.0,
+            "low": 9.0,
+            "qualifier": "'reportedly rose by as much as nine metres within 30 minutes', citing DHM",
+            "source_ref": "icimod-2026-08-26-press-release",
+            "unit": "m"
+          },
+          {
+            "high": 9.0,
+            "low": 9.0,
+            "qualifier": "preliminary; as much as 9 m within 30 minutes",
+            "source_ref": "icimod-2026-preliminary-synthesis",
+            "unit": "m"
+          },
+          {
+            "high": 9.8,
+            "low": 7.8,
+            "qualifier": "preprint; 8.8 m +/- 1 from the DHM series",
+            "source_ref": "park-2026-eartharxiv",
+            "unit": "m"
+          }
+        ],
+        "high": 9.8,
+        "low": 7.8,
+        "notes": "The agency figure is 'as much as' and 'reportedly', so no best. ICIMOD press release (26 Aug 2026, citing DHM): 'Water levels on the Trishuli River at Galchchi reportedly rose by as much as nine metres within 30 minutes'; Kathmandu Post (27 Aug 2026): 'At Galchhi, the Trishuli river rose by as much as nine metres in just 30 minutes ... according to ICIMOD'. 'As much as' and 'reportedly', so no best",
         "source_refs": [
           "icimod-2026-08-26-press-release",
-          "kp-2026-08-27-what-happened"
+          "kp-2026-08-27-what-happened",
+          "icimod-2026-preliminary-synthesis",
+          "park-2026-eartharxiv"
         ],
         "unit": "m"
       },

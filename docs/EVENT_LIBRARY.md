@@ -12,9 +12,9 @@ source has no row in `data/manifest.jsonl`.
 
 Every numeric field is a `Range`. If no reliable published figure exists, the field is
 `null` and `field_notes[<field>]` says why and lists the public estimates, each attributed.
-A number that "looks about right" is a defect. The Langtang 2026 source volume has no
-peer-reviewed estimate as of September 2026 and is stored as `null` with the one attributed
-public range (ICIMOD's Farooq Azam as quoted by the Kathmandu Post) in its `FieldNote`.
+A number that "looks about right" is a defect. The Langtang 2026 source volume is stored as
+`null` with twelve attributed estimates in its `FieldNote` (`disputed_beyond_range`): as of 24
+December 2026 they run from about 10 to 233 million m³ and do not all measure the same mass.
 
 Two further consequences of the rule, visible in the records:
 
@@ -167,10 +167,11 @@ records and contains no figure that is not in them; "null" means the record carr
 | `south-lhonak-2023` | **negative control** | peer_reviewed × 3, dataset × 1 | null | null | 14.7–38.31 × 10⁶ | 169 (best 169) | null | 24–178 **disputed** |
 | `blatten-2025` | **evacuation counterfactual** | agency_official × 2, press_report × 2, conference_abstract × 2, peer_reviewed × 1, dataset × 1 | null | null | 9–10 × 10⁶ (abstracts only, no best) | null | null | null |
 | `langtang-2015` | co-seismic reference | peer_reviewed × 1, usgs_comcat × 1, agency_official × 1, dataset × 1 | 5,000 (best 5,000) | 1,900 ("nearly") | 14.38 × 10⁶ (second-hand) | null | null | 200–350 |
-| `langtang-lhende-2026` | **target** | usgs_comcat × 2, agency_official × 2, press_report × 6 | 5,200 (press) | null | **null** | 100 (best 100) | null | 289–900 (press, rising) |
+| `langtang-lhende-2026` | **target** | usgs_comcat × 2, agency_official × 6, dataset × 1, peer_reviewed × 5, preprint × 9, conference_abstract × 1, press_report × 6 | 5,000–5,200 (best 5,200) | 1,000–2,200 **disputed** | **null** (12 estimates in the note) | 100 (best 100) | 67–110 **disputed** (modelled) | 1,451–5,366 **disputed** |
 
-`rock_fraction` and `bulked_volume_m3` are `null` in every record except `langtang-2015`,
-whose `bulked_volume_m3` holds the Fujita et al. (2017) deposit volume over the village.
+`rock_fraction` and `bulked_volume_m3` are `null` in every record with two exceptions:
+`langtang-2015`, whose `bulked_volume_m3` holds the Fujita et al. (2017) deposit volume over the
+village, and `langtang-lhende-2026`, whose `rock_fraction` is a disputed 0.65–0.90.
 
 Other per-record content:
 
@@ -185,15 +186,17 @@ Other per-record content:
 | `south-lhonak-2023` | null | — | — | Chungthang hydropower destroyed, 13 bridges | GLOF is the primary flood: `secondary_surge: false` |
 | `blatten-2025` | press-reported magnitude 3.1, no best | evacuation order 19 May (**lead time 9 days**, Canton Valais + Federal Council), rockfall 17 May, acceleration ~2 weeks before, radar/camera velocities | — | Blatten evacuated (19 May) and destroyed (28 May), Wiler/Kippel partly evacuated | one person missing per admin.ch; no confirmed fatality count read |
 | `langtang-2015` | Gorkha `us20002926` M 7.8 mww | — | — | Langtang village destroyed | time = Gorkha origin |
-| `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx; related `us7000tc90` M 4.2 | — | `rasuwagadhi-gyirong` (null), `syabrubesi` (13 min from stated clock times, press), `betrawati` (null), `galchhi` (+9 m in 30 min, ICIMOD/press, no best) | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height null with 1,200 m / 1,000 m attributed public figures, 2,100 m not retrievable |
+| `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx; related `us7000tc90` M 4.2 | — | arrivals in min after origin: `rasuwagadhi-gyirong` 6.8–8.8 (best 7), `syabrubesi` 12.8–22.8 (**disputed**), `betrawati` 37.8–52.8, `galchhi` 96–132; stage rise 7–35 m at the first two (**disputed**), 7.8–9.8 m at `galchhi` | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height null with 1,200 m / 1,000 m attributed public figures, 2,100 m not retrievable |
 
 ## Figures seen and deliberately not entered
 
-- The ~7.5 min (Rasuwagadhi) and ~45 min (Betrawati) arrival times for Langtang 2026 are
-  recorded only as unattributed public figures in the transect descriptions: no retrieved
-  source states them.
-- The 2,100 m fall height for Langtang 2026 was not found on any retrievable page; the
-  brief's `disputed` 1,200–2,100 m range is therefore not recorded.
+- The 2,100 m fall height for Langtang 2026 was not found on any retrievable page. ICIMOD's
+  2,200 m and CHWRR's 1,200–2,000 m are recorded instead.
+- Two agency timelines put the Langtang 2026 flood at Rasuwagadhi at about 09:00 local time.
+  They are named in the arrival's `notes` but left out of its range, because the gauge there was
+  already silent at 08:50.
+- Langtang 2026 volumes that papers quote from originals that could not be retrieved (Roy, Li,
+  Zhang) are not entered. Guo et al. is entered only as quoted by Gong et al.
 - Kääb et al. (2021) quote the Sedongpu 2018 river-dam volume from Chen et al. (2020) and the
   Langtang 2015 total volume from Lacroix (2016); both are entered as attributed estimates
   with no `best`.

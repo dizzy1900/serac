@@ -98,8 +98,9 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
     note = target.field_notes["source_volume_m3"]
     assert note.public_estimates, "public estimates must be attributed in the FieldNote"
     assert all(e.source_ref in {s.id for s in target.sources} for e in note.public_estimates)
-    assert target.fall_height_m is None
-    assert "fall_height_m" in target.field_notes
+    # Published fall heights exist but mean different things, so the record picks none.
+    assert target.fall_height_m is not None and target.fall_height_m.disputed
+    assert target.fall_height_m.best is None
     assert target.seismic is not None and target.seismic.usgs_id == "us7000tbwb"
     assert [s.usgs_id for s in target.related_seismic] == ["us7000tc90"]
     assert target.initially_reported_as is not None
@@ -110,10 +111,11 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
         "galchhi",
     }
     # Press-only transect figures never carry a best.
+    kinds = {s.id: s.kind for s in target.sources}
     for obs in target.transect_observations:
         for rng in (obs.arrival_time_min, obs.stage_rise_m):
-            if rng is not None:
-                assert rng.best is None
+            if rng is not None and rng.best is not None:
+                assert {kinds[r] for r in rng.source_refs} & BEST_QUALIFYING_KINDS
 
 
 def test_co_seismic_reference_uses_gorkha(records: dict[str, MassMovementEvent]) -> None:
