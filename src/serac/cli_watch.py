@@ -98,6 +98,7 @@ def select_track_cmd(
         search_in_chunks,
         write_listing,
     )
+    from serac.models.watch import watch_reports_dir
     from serac.models.watch.raster import aoi_dem
     from serac.models.watch.track_select import bursts_from_features, select_track
 
@@ -175,7 +176,7 @@ def select_track_cmd(
     console.print(selection.selected_reason)
 
     out = _write_json(
-        _reports_dir(reports_dir) / "watch" / f"track_selection_{aoi}.json",
+        watch_reports_dir(_reports_dir(reports_dir)) / f"track_selection_{aoi}.json",
         selection.model_dump(mode="json") | {"burst_listing": listing_file.as_posix()},
     )
     console.print(f"wrote {out}")
@@ -202,7 +203,7 @@ def plan_network_cmd(
     ] = False,
 ) -> None:
     """Cost and (unless `--dry-run`) persist the SBAS network for the selected track."""
-    from serac.models.watch.plan import build_network_plan
+    from serac.models.watch.plan import build_network_plan, network_plan_path
 
     data = _data_dir(data_dir)
     reports = _reports_dir(reports_dir)
@@ -248,9 +249,7 @@ def plan_network_cmd(
     if dry_run:
         console.print("[cyan]--dry-run: nothing written[/cyan]")
         return
-    out = _write_json(
-        data / "interim" / "watch" / f"network_{aoi}.json", plan.model_dump(mode="json")
-    )
+    out = _write_json(network_plan_path(data, aoi), plan.model_dump(mode="json"))
     console.print(f"wrote {out}")
 
 

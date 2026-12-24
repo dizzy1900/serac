@@ -19,6 +19,7 @@ from shapely.ops import unary_union
 from serac.adapters.eo.asf_bursts import read_listing
 from serac.domain.geo import GridSpec
 from serac.errors import SeracError
+from serac.models.watch import watch_interim_dir, watch_reports_dir
 from serac.models.watch.crop import WatchGrid, watch_grid
 from serac.models.watch.network import (
     LOOKS_PIXEL_M,
@@ -97,7 +98,7 @@ class NetworkPlan(BaseModel):
 
 
 def network_plan_path(data_dir: Path, aoi_id: str) -> Path:
-    return data_dir / "interim" / "watch" / f"network_{aoi_id}.json"
+    return watch_interim_dir(data_dir) / f"network_{aoi_id}.json"
 
 
 def load_network_plan(data_dir: Path, aoi_id: str) -> NetworkPlan:
@@ -155,7 +156,7 @@ def build_network_plan(
     looks: str,
 ) -> NetworkPlan:
     """Assemble the plan from the committed track selection and the cached burst listing."""
-    selection_path = reports_dir / "watch" / f"track_selection_{aoi_id}.json"
+    selection_path = watch_reports_dir(reports_dir) / f"track_selection_{aoi_id}.json"
     if not selection_path.exists():
         raise SeracError(
             f"no track selection at {selection_path}; run `serac watch select-track` first"

@@ -40,6 +40,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from serac.errors import SeracError
+from serac.models.watch import watch_interim_dir, watch_reports_dir
 
 REFERENCE_MIN_TEMPORAL_COHERENCE: Final[float] = 0.85
 REFERENCE_MAX_SLOPE_DEG: Final[float] = 15.0
@@ -207,22 +208,23 @@ def choose_reference_point(
 
 
 def mintpy_dir(data_dir: Path, aoi_id: str, pass_name: str = "pass2") -> Path:
-    return data_dir / "interim" / "watch" / "mintpy" / aoi_id / pass_name
+    return watch_interim_dir(data_dir) / "mintpy" / aoi_id / pass_name
 
 
 def build_config(
-    data_dir: Path, aoi_id: str, *, reference_yx: tuple[int, int] | None
+    data_dir: Path, aoi_id: str, path_number: int, *, reference_yx: tuple[int, int] | None
 ) -> MintPyConfig:
     """Point MintPy at the ROI_PAC binaries, using absolute globs so the cwd cannot matter."""
     from serac.models.watch.mintpy_prep import GEOMETRY_SUBDIRS, mintpy_inputs_dir
 
     root = mintpy_inputs_dir(data_dir, aoi_id).resolve()
+    track = f"S1_{path_number:03d}_*"
     return MintPyConfig(
         aoi_id=aoi_id,
-        unw_glob=f"{root}/*.unw",
-        cor_glob=f"{root}/*.cor",
-        dem_glob=f"{root}/{GEOMETRY_SUBDIRS['height']}/*.hgt",
-        inc_angle_glob=f"{root}/{GEOMETRY_SUBDIRS['incidence']}/*.hgt",
+        unw_glob=f"{root}/{track}.unw",
+        cor_glob=f"{root}/{track}.cor",
+        dem_glob=f"{root}/{GEOMETRY_SUBDIRS['height']}/{track}.hgt",
+        inc_angle_glob=f"{root}/{GEOMETRY_SUBDIRS['incidence']}/{track}.hgt",
         reference_yx=reference_yx,
     )
 
@@ -296,10 +298,10 @@ def run_smallbaseline(
 
     plan = load_network_plan(data_dir, aoi_id)
     started_at = datetime.now(tz=UTC)
-    prepared = prepare_stack(data_dir, aoi_id)
+    prepared = prepare_stack(data_dir, aoi_id, plan.path_number)
     pass1_dir = mintpy_dir(data_dir, aoi_id, "pass1")
     pass2_dir = mintpy_dir(data_dir, aoi_id, "pass2")
-    bootstrap = build_config(data_dir, aoi_id, reference_yx=None)
+    bootstrap = build_config(data_dir, aoi_id, plan.path_number, reference_yx=None)
 
     if dry_run:
         pass1_dir.mkdir(parents=True, exist_ok=True)
@@ -347,11 +349,13 @@ def run_smallbaseline(
     mean_incidence = (
         float(np.nanmean(incidence)) if incidence is not None else _nominal_incidence(plan)
     )
-    heading = _heading_from_products(data_dir, aoi_id)
+    heading = _heading_from_products(data_dir, aoi_id, plan.path_number)
     layover, shadow = layover_shadow_masks(slope, aspect, mean_incidence, heading)
     reference = choose_reference_point(coherence.astype(np.float64), slope, layover | shadow)
 
-    final = build_config(data_dir, aoi_id, reference_yx=(reference.row, reference.col))
+    final = build_config(
+        data_dir, aoi_id, plan.path_number, reference_yx=(reference.row, reference.col)
+    )
     pass2 = _run_app(final, pass2_dir, timeout_s=timeout_s)
 
     payload = {
@@ -380,7 +384,7 @@ def run_smallbaseline(
 
 
 def _write_report(reports_dir: Path, aoi_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    out = reports_dir / "watch" / f"mintpy_{aoi_id}.json"
+    out = watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     payload["report_path"] = out.as_posix()
@@ -407,16 +411,18 @@ def _nominal_incidence(plan: Any) -> float:
     return float(np.mean(values))
 
 
-def _heading_from_products(data_dir: Path, aoi_id: str) -> float:
+def _heading_from_products(data_dir: Path, aoi_id: str, path_number: int) -> float:
     """Satellite heading from a delivered product's own metadata sidecar.
 
     HyP3 writes `Heading: -12.689...` (degrees, signed from north) into the product text file.
     Taking it from the product rather than from the footprint geometry means the number used in
     the layover/shadow test at reference-point time is ASF's, not serac's estimate.
     """
-    root = data_dir / "raw" / "hyp3_burst_insar" / aoi_id
-    for txt in sorted(root.glob("S1_*/*.txt")):
+    from serac.models.watch.mintpy_prep import product_dirs
+
+    pairs = product_dirs(data_dir, aoi_id, path_number)
+    for txt in sorted(t for pair in pairs for t in pair.glob("*.txt")):
         for line in txt.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("Heading:"):
                 return float(line.split(":", 1)[1].strip()) % 360.0
-    raise SeracError(f"no HyP3 product metadata under {root} to read the heading from")
+    raise SeracError(f"no HyP3 product metadata under {pairs[0].parent} to read the heading from")

@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 
 from serac.errors import SeracError
+from serac.models.watch import watch_reports_dir
 from serac.models.watch.aggregate import days_since_epoch, watch_cube_path
 from serac.models.watch.anomaly import (
     ELEVATED_THRESHOLD,
@@ -351,7 +352,7 @@ def run_backtest(
     }
     payload: dict[str, Any] = {"summary": summary, "steps": [r.as_dict() for r in rows]}
     slug = _slug(event_id)
-    out = reports_dir / "watch" / f"backtest_{slug}.json"
+    out = watch_reports_dir(reports_dir) / f"backtest_{slug}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
 
@@ -368,7 +369,7 @@ def run_backtest(
         text = langtang_markdown(payload, summary["observability"], context)
     else:
         text = backtest_markdown(payload, context)
-    markdown = write_markdown(text, reports_dir / "watch" / f"backtest_{slug}.md")
+    markdown = write_markdown(text, watch_reports_dir(reports_dir) / f"backtest_{slug}.md")
     payload["report_path"] = out.as_posix()
     payload["markdown_path"] = markdown.as_posix()
     return payload

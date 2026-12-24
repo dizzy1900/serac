@@ -39,6 +39,8 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy import fft as spfft
 
+from serac.models.watch import watch_reports_dir
+
 FloatArray = NDArray[np.float64]
 
 TRACKER_ID: Final[str] = "serac-orientation-correlation-v1"
@@ -410,7 +412,7 @@ def _floor_caveat(floor: NoiseFloor) -> str | None:
 
 
 def _write(reports_dir: Path, aoi_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    out = reports_dir / "watch" / f"optical_{aoi_id}.json"
+    out = watch_reports_dir(reports_dir) / f"optical_{aoi_id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     payload["report_path"] = out.as_posix()

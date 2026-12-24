@@ -33,6 +33,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.errors import SeracError
+from serac.models.watch import ANALYSIS, watch_reports_dir
 from serac.models.watch.anomaly import MIN_COHERENCE
 
 TIMESERIES_PREFERENCE: Final[tuple[str, ...]] = (
@@ -83,7 +84,7 @@ class UnitCube:
 
 
 def watch_cube_path(data_dir: Path, aoi_id: str) -> Path:
-    return data_dir / "features" / "watch" / aoi_id / "watch_cube.zarr"
+    return data_dir / "features" / "watch" / ANALYSIS / aoi_id / "watch_cube.zarr"
 
 
 def select_timeseries(work_dir: Path) -> Path:
@@ -351,7 +352,7 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
     plan = load_network_plan(data_dir, aoi_id)
     work = mintpy_dir(data_dir, aoi_id, "pass2")
     timeseries = select_timeseries(work)
-    mintpy_report = reports_dir / "watch" / f"mintpy_{aoi_id}.json"
+    mintpy_report = watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"
     mintpy_meta = (
         json.loads(mintpy_report.read_text(encoding="utf-8")) if mintpy_report.exists() else {}
     )
@@ -410,7 +411,7 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
         "corrections_applied": CORRECTIONS_APPLIED.get(timeseries.name, "unknown"),
         "mintpy_reference_point": mintpy_meta.get("reference_point"),
     }
-    report = reports_dir / "watch" / f"watch_cube_{aoi_id}.json"
+    report = watch_reports_dir(reports_dir) / f"watch_cube_{aoi_id}.json"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
     return summary
@@ -501,15 +502,17 @@ def coherence_by_elevation(
     """
     import rasterio
 
+    from serac.models.watch.mintpy_prep import product_dirs
     from serac.models.watch.mintpy_run import mintpy_dir
+    from serac.models.watch.plan import load_network_plan
 
     work = mintpy_dir(data_dir, aoi_id, "pass2")
     coherence = _read_h5(work / "temporalCoherence.h5", "temporalCoherence")
     if coherence is None:
         return []
-    dem_tif = next(
-        iter((data_dir / "raw" / "hyp3_burst_insar" / aoi_id).glob("S1_*/*_dem.tif")), None
-    )
+    path_number = load_network_plan(data_dir, aoi_id).path_number
+    pairs = product_dirs(data_dir, aoi_id, path_number)
+    dem_tif = next((t for pair in pairs for t in pair.glob("*_dem.tif")), None)
     if dem_tif is None:
         return []
     with rasterio.open(dem_tif) as src:

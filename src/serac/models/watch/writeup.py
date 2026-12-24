@@ -17,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from serac.models.watch import watch_interim_dir, watch_reports_dir
+
 NOT_A_PREDICTION = (
     "The watch tier is an **ordinal** state. It is not a calibrated failure probability and it "
     "is never a prediction of when a slope will fail. With one positive event in the archive no "
@@ -559,12 +561,12 @@ def gather_context(data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[str, 
         coherence = []
     return {
         "coherence_by_elevation": coherence,
-        "network_plan": _load(data_dir / "interim" / "watch" / f"network_{aoi_id}.json"),
-        "track_selection": _load(reports_dir / "watch" / f"track_selection_{aoi_id}.json"),
-        "watch_cube": _load(reports_dir / "watch" / f"watch_cube_{aoi_id}.json"),
-        "mintpy": _load(reports_dir / "watch" / f"mintpy_{aoi_id}.json"),
-        "optical": _load(reports_dir / "watch" / f"optical_{aoi_id}.json"),
-        "slope_units": _load(reports_dir / "watch" / f"slope_units_{aoi_id}.json"),
+        "network_plan": _load(watch_interim_dir(data_dir) / f"network_{aoi_id}.json"),
+        "track_selection": _load(watch_reports_dir(reports_dir) / f"track_selection_{aoi_id}.json"),
+        "watch_cube": _load(watch_reports_dir(reports_dir) / f"watch_cube_{aoi_id}.json"),
+        "mintpy": _load(watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"),
+        "optical": _load(watch_reports_dir(reports_dir) / f"optical_{aoi_id}.json"),
+        "slope_units": _load(watch_reports_dir(reports_dir) / f"slope_units_{aoi_id}.json"),
         "n_pairs_harvested": sum(1 for _ in harvested_pairs(data_dir, aoi_id)),
         "generated_at": datetime.now(tz=UTC).isoformat(),
     }
