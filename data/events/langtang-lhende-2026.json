@@ -33,7 +33,7 @@
       {
         "high": 1200.0,
         "low": 1200.0,
-        "qualifier": "peer reviewed; 'collapsed 1,200 m'",
+        "qualifier": "peer reviewed (invited article; the journal says it reviews every manuscript); 'collapsed 1,200 m'",
         "source_ref": "chadha-2026-jigu",
         "unit": "m"
       },
@@ -140,13 +140,8 @@
       ],
       "reason": "no_peer_reviewed_estimate"
     },
-    "seismic.agency_range": {
-      "notes": "Only the USGS ComCat magnitude (5.2 ms_vx) was read; the initial 4.4 was a preliminary USGS value, not another agency.",
-      "public_estimates": [],
-      "reason": "no_peer_reviewed_estimate"
-    },
     "source_volume_m3": {
-      "notes": "Kept null. As of 24 December 2026 peer-reviewed figures exist, but published estimates span more than a factor of ten (about 10 to 233 million m3) and do not measure the same thing: rock only or rock plus ice, detached mass or the mass needed to reproduce the flow. The one first-hand peer-reviewed estimate (Carla et al.) spans an order of magnitude itself and is open-ended above. The two DEM-based figures read in full (78 and 116 million m3, both preprints) also disagree. No value is chosen here.",
+      "notes": "Kept null. As of 24 December 2026 peer-reviewed figures exist, but published estimates span more than a factor of ten (the ones listed here run from about 10 to 490 million m3) and do not measure the same thing: rock only or rock plus ice, detached mass, the mass that explains the seismic force or the mass needed to reproduce the flow. The one first-hand peer-reviewed estimate (Carla et al.) spans an order of magnitude itself and is open-ended above. The two DEM-based figures read in full (78 and 116 million m3, both preprints) also disagree. The upper end is EarthScope's force inversion, whose own page was not found, so it is entered as Park quotes it. The AIT report quotes a near-identical 197-492 million m3 from two secondary sources; that is probably the same estimate and is not listed twice. No value is chosen here.",
       "public_estimates": [
         {
           "high": 100000000.0,
@@ -180,6 +175,13 @@
           "high": 35000000.0,
           "low": 18000000.0,
           "qualifier": "preprint; central 27, from flow heights, gauges and melting; the same paper needs 100-160 million m3 to explain the seismic force alone",
+          "source_ref": "park-2026-eartharxiv",
+          "unit": "m3"
+        },
+        {
+          "high": 490000000.0,
+          "low": 200000000.0,
+          "qualifier": "second-hand: EarthScope's rapid seismic force inversion as this preprint quotes it; the mass that explains the seismic force, which the preprint argues did not all enter the flow",
           "source_ref": "park-2026-eartharxiv",
           "unit": "m3"
         },
@@ -458,7 +460,34 @@
   "schema_version": "0.1.0",
   "secondary_surge": true,
   "seismic": {
-    "agency_range": null,
+    "agency_range": {
+      "best": null,
+      "disputed": false,
+      "estimates": [
+        {
+          "high": 5.2,
+          "low": 5.2,
+          "qualifier": "agency; ms_vx, a surface-wave magnitude",
+          "source_ref": "usgs-comcat-us7000tbwb",
+          "unit": "magnitude"
+        },
+        {
+          "high": 5.69,
+          "low": 5.69,
+          "qualifier": "agency; Mw, a moment magnitude; GEOFON's event page shows 5.7; reviewed by hand, typed landslide",
+          "source_ref": "gfz-geofon-gfz2026qrfy",
+          "unit": "magnitude"
+        }
+      ],
+      "high": 5.69,
+      "low": 5.2,
+      "notes": "Two agencies on two different magnitude scales, so the spread is not a disagreement about one quantity and no best is given. Chadha, Acharya and Park quote the GFZ value as 5.7. ICIMOD's synthesis gives the GFZ value as Mw 5.2-5.7 in two places and as 5.7 in a third; GFZ's own catalogue has 5.69. The 4.4 first reported is not part of the range: it treated the signal as an earthquake and was superseded.",
+      "source_refs": [
+        "usgs-comcat-us7000tbwb",
+        "gfz-geofon-gfz2026qrfy"
+      ],
+      "unit": "magnitude"
+    },
     "mag_type": "ms_vx",
     "magnitude": {
       "best": 5.2,
@@ -476,7 +505,8 @@
     "single_force": false,
     "source_refs": [
       "usgs-comcat-us7000tbwb",
-      "usgs-2026-nepal-event-page"
+      "usgs-2026-nepal-event-page",
+      "gfz-geofon-gfz2026qrfy"
     ],
     "usgs_id": "us7000tbwb"
   },
@@ -494,7 +524,7 @@
       {
         "high": 5200.0,
         "low": 5200.0,
-        "qualifier": "peer reviewed; bedrock failure elevation",
+        "qualifier": "peer reviewed (invited article; the journal says it reviews every manuscript); bedrock failure elevation",
         "source_ref": "chadha-2026-jigu",
         "unit": "m"
       },
@@ -905,7 +935,7 @@
       "sha256": "4af7c7c446c76517ce85d317c98b3d7ba388c8d2c7098af01b5a5dd2fc885d41",
       "stored_copy": null,
       "title": "Understanding the Gyirong–Rasuwa disaster of 26 August 2026: A preliminary synthesis",
-      "url": "https://f6d1d15e6f0b37b4b8fcad3c41a7922d.r2.cloudflarestorage.com/himaldoc-storage-g99em/3d/3f/88a7-5f98-45e0-9fc7-a0c6a5e49cc7/data?response-content-type=application%2Foctet-stream&response-content-disposition=attachment%3B%20filename%3DUnderstanding_the_GyirongRasuwa_disasterof26Aug2026.pdf%3B%20filename%2A%3DUTF-8%27%27Understanding_the_Gyirong%25E2%2580%2593Rasuwa_disasterof26Aug2026.pdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=d8744f1230998c8614dce0b9a56afe56%2F20261224%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261224T190353Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&X-Amz-Signature=3e12d79c069e348959219cb6e4708b3b6c6db09c74eecb9bdd67a6ab970e6171",
+      "url": "https://lib.icimod.org/records/qdvc1-tc123/files/Understanding_the_Gyirong%E2%80%93Rasuwa_disasterof26Aug2026.pdf",
       "year": 2026
     },
     {
@@ -1369,6 +1399,30 @@
       "title": "2026 Nepal Floods caused by bedrock failure north of Langtang Lirung peak",
       "url": "https://iguonline.in/wp-content/uploads/2026/11/paper-1-Chadha.pdf",
       "year": 2026
+    },
+    {
+      "accessed_utc": "2026-12-24T21:12:33.674534Z",
+      "authors": [
+        "GFZ Helmholtz Centre for Geosciences"
+      ],
+      "claims_supported": [
+        "seismic",
+        "seismic.agency_range"
+      ],
+      "content_type": "application/xml; charset=utf-8",
+      "doi": null,
+      "excerpt": "<mag><value>5.69</value></mag><type>Mw</type>",
+      "id": "gfz-geofon-gfz2026qrfy",
+      "kind": "agency_official",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": false,
+      "publisher": "GEOFON Program, GFZ Helmholtz Centre for Geosciences",
+      "related_url": null,
+      "sha256": "5cc4b596dc70be366d21973868f5735aa2f4283720e6fd6322f06ebf8dbfc7f8",
+      "stored_copy": null,
+      "title": "GEOFON event gfz2026qrfy: Nepal-China Border Region (Landslide), QuakeML",
+      "url": "https://geofon.gfz.de/fdsnws/event/1/query?eventid=gfz2026qrfy&format=xml",
+      "year": 2026
     }
   ],
   "time": {
@@ -1396,7 +1450,7 @@
           {
             "high": 7.0,
             "low": 7.0,
-            "qualifier": "peer reviewed; Gyirong check post",
+            "qualifier": "peer reviewed (invited article; the journal says it reviews every manuscript); Gyirong check post",
             "source_ref": "chadha-2026-jigu",
             "unit": "min"
           },

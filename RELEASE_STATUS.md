@@ -451,10 +451,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    the fix and was deliberately not rebuilt (`reports/m1/build.json`, note 1).
 7. **The Langtang 2026 source volume is `null` because the published estimates disagree.**
    Rewritten 2026-12-24; this entry used to say that no peer-reviewed source exists, which is no
-   longer true. The record lists twelve attributed estimates, from about 10 to 233 million m³, some
-   of them peer reviewed. Published estimates, including peer-reviewed ones, disagree by more than
-   a factor of ten, so no value is chosen. `validate-events` requires the null, at least one
-   attributed estimate and a note that explains it.
+   longer true. The record lists thirteen attributed estimates, from about 10 to 490 million m³, some
+   of them peer reviewed; the top figure is a seismic force inversion, quoted second-hand.
+   Published estimates, including peer-reviewed ones, disagree by more than a factor of ten, so no
+   value is chosen. `validate-events` requires the null, at least one attributed estimate and a
+   note that explains it.
    The record now holds a sourced arrival interval at all four transects: `rasuwagadhi-gyirong`
    6.8–8.8 min (the only one with a `best`, 7), `syabrubesi` 12.8–22.8, `betrawati` 37.8–52.8 and
    `galchhi` 96–132. The 13 min it held for `syabrubesi` before was the gauge's last good report,
@@ -908,3 +909,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     before. **Still open:** the adapter still writes both to one path, so fetching one overwrites
     the other, and the feature cube's DEM layer still cites the newest row without checking the
     bytes.
+76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
+    fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
+    EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
+    AOI now give the publishers' own addresses, which served the same bytes on 2026-12-24, and a test
+    rejects signed links there. The ledger rows are append-only and were not changed: use
+    `params.requested_url` in them. **Still open:** the command would record such a link again.

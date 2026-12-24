@@ -14,8 +14,9 @@ explained by a note listing at least one attributed estimate, or if any cited so
 Every numeric field is a `Range`. If no reliable published figure exists, the field is
 `null` and `field_notes[<field>]` says why and lists the public estimates, each attributed.
 A number that "looks about right" is a defect. The Langtang 2026 source volume is stored as
-`null` with twelve attributed estimates in its `FieldNote` (`disputed_beyond_range`): as of 24
-December 2026 they run from about 10 to 233 million m³ and do not all measure the same mass. Some
+`null` with thirteen attributed estimates in its `FieldNote` (`disputed_beyond_range`): as of 24
+December 2026 the listed ones run from about 10 to 490 million m³ and do not all measure the same
+mass; the top figure is a seismic force inversion, quoted second-hand. Some
 are peer reviewed. The value stays `null` because published estimates, including peer-reviewed
 ones, disagree by more than a factor of ten, not because none exists.
 
@@ -62,7 +63,7 @@ instead of a `field_notes` entry.
 |---|---|
 | `id` | slug referenced by `source_refs` |
 | `kind` | `peer_reviewed`, `preprint`, `conference_abstract`, `usgs_comcat`, `agency_official`, `dataset`, `press_report` |
-| `title`, `authors`, `year`, `publisher`, `url`, `doi` | bibliographic; `doi` only if it resolved via Crossref in-session (the fetch command refuses otherwise); `url` is the final URL after redirects |
+| `title`, `authors`, `year`, `publisher`, `url`, `doi` | bibliographic; `doi` only if it resolved via Crossref in-session (the fetch command refuses otherwise); `url` is the final URL after redirects, or the publisher's own address when the redirect ends in a signed link that expires |
 | `accessed_utc`, `sha256`, `content_type` | of the bytes actually retrieved — mandatory; a source enters a record only after a successful fetch |
 | `licence`, `stored_copy` | licence as stated; a repo path for CC-BY / public-domain / ODbL copies under `data/raw/sources/<event_id>/` (gitignored, DVC-tracked once the DVC layer lands), `null` for cited-only paywalled sources |
 | `claims_supported` | list of field paths in the record this source supports; every `Range` path must appear in some source's `claims_supported` (list items are claimed by leaf path, e.g. `precursors_observed[0].lead_time_days`) |
@@ -170,7 +171,7 @@ records and contains no figure that is not in them; "null" means the record carr
 | `south-lhonak-2023` | **negative control** | peer_reviewed × 3, dataset × 1 | null | null | 14.7–38.31 × 10⁶ | 169 (best 169) | null | 24–178 **disputed** |
 | `blatten-2025` | **evacuation counterfactual** | agency_official × 2, press_report × 2, conference_abstract × 2, peer_reviewed × 1, dataset × 1 | null | null | 9–10 × 10⁶ (abstracts only, no best) | null | null | null |
 | `langtang-2015` | co-seismic reference | peer_reviewed × 1, usgs_comcat × 1, agency_official × 1, dataset × 1 | 5,000 (best 5,000) | 1,900 ("nearly") | 14.38 × 10⁶ (second-hand) | null | null | 200–350 |
-| `langtang-lhende-2026` | **target** | usgs_comcat × 2, agency_official × 6, dataset × 1, peer_reviewed × 5, preprint × 9, conference_abstract × 1, press_report × 6 | 5,000–5,200 (best 5,200) | 1,000–2,200 **disputed** | **null** (12 estimates in the note) | 100 (best 100) | 67–110 **disputed** (modelled) | 1,451–5,366 **disputed** |
+| `langtang-lhende-2026` | **target** | usgs_comcat × 2, agency_official × 7, dataset × 1, peer_reviewed × 5, preprint × 9, conference_abstract × 1, press_report × 6 | 5,000–5,200 (best 5,200) | 1,000–2,200 **disputed** | **null** (13 estimates in the note) | 100 (best 100) | 67–110 **disputed** (modelled) | 1,451–5,366 **disputed** |
 
 `rock_fraction` and `bulked_volume_m3` are `null` in every record with two exceptions:
 `langtang-2015`, whose `bulked_volume_m3` holds the Fujita et al. (2017) deposit volume over the
@@ -189,7 +190,7 @@ Other per-record content:
 | `south-lhonak-2023` | null | — | — | Chungthang hydropower destroyed, 13 bridges | GLOF is the primary flood: `secondary_surge: false` |
 | `blatten-2025` | press-reported magnitude 3.1, no best | evacuation order 19 May (**lead time 9 days**, Canton Valais + Federal Council), rockfall 17 May, acceleration ~2 weeks before, radar/camera velocities | — | Blatten evacuated (19 May) and destroyed (28 May), Wiler/Kippel partly evacuated | one person missing per admin.ch; no confirmed fatality count read |
 | `langtang-2015` | Gorkha `us20002926` M 7.8 mww | — | — | Langtang village destroyed | time = Gorkha origin |
-| `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx; related `us7000tc90` M 4.2 | — | arrivals in min after origin: `rasuwagadhi-gyirong` 6.8–8.8 (best 7), `syabrubesi` 12.8–22.8 (**disputed**), `betrawati` 37.8–52.8, `galchhi` 96–132; stage rise 7–35 m at the first two (**disputed**), 7.8–9.8 m at `galchhi` | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height **disputed** (1,000–2,200 m), mostly because sources measure different parts of the descent |
+| `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx (agencies 5.2–5.69: GFZ gives Mw 5.69); related `us7000tc90` M 4.2 | — | arrivals in min after origin: `rasuwagadhi-gyirong` 6.8–8.8 (best 7), `syabrubesi` 12.8–22.8 (**disputed**), `betrawati` 37.8–52.8, `galchhi` 96–132; stage rise 7–35 m at the first two (**disputed**), 7.8–9.8 m at `galchhi` | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height **disputed** (1,000–2,200 m), mostly because sources measure different parts of the descent |
 
 ## Figures seen and deliberately not entered
 
@@ -199,7 +200,10 @@ Other per-record content:
   They are named in the arrival's `notes` but left out of its range, because the gauge there was
   already silent at 08:50.
 - Langtang 2026 volumes that papers quote from originals that could not be retrieved (Roy, Li,
-  Zhang) are not entered. Guo et al. is entered only as quoted by Gong et al.
+  Zhang) are not entered. Guo et al. is entered only as quoted by Gong et al., and EarthScope's
+  200–490 million m³ only as quoted by Park, because EarthScope's own page was not found. AIT's
+  "roughly 197–492 million m³", taken from two secondary sources, is probably the same estimate and
+  is named in the note but not listed twice.
 - Kääb et al. (2021) quote the Sedongpu 2018 river-dam volume from Chen et al. (2020) and the
   Langtang 2015 total volume from Lacroix (2016); both are entered as attributed estimates
   with no `best`.

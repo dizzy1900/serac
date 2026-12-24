@@ -344,7 +344,7 @@ or fails; it never synthesises discharges.
 | Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py` |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 90 rows: 18 `fetched`, 72 `listed` (metadata resolved, bytes deliberately not stored) |
+| Ledger state | 91 rows: 18 `fetched`, 73 `listed` (metadata resolved, bytes deliberately not stored) |
 | Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Several papers on Langtang 2026 could not be retrieved, and its published source volumes disagree by more than a factor of ten, so that value stays `null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)

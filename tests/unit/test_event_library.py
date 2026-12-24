@@ -109,10 +109,23 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
     ]
     for estimates in (note.public_estimates, peer_reviewed):
         assert max(e.high for e in estimates) > 10 * min(e.low for e in estimates)
+    # The span the note states is the span of the estimates it lists.
+    low, high = (
+        min(e.low for e in note.public_estimates),
+        max(e.high for e in note.public_estimates),
+    )
+    assert f"from about {low / 1e6:.0f} to {high / 1e6:.0f} million m3" in note.notes
     # Published fall heights exist but mean different things, so the record picks none.
     assert target.fall_height_m is not None and target.fall_height_m.disputed
     assert target.fall_height_m.best is None
     assert target.seismic is not None and target.seismic.usgs_id == "us7000tbwb"
+    # USGS and GFZ use different magnitude scales, so the agency spread carries no best.
+    agencies = target.seismic.agency_range
+    assert agencies is not None and agencies.best is None
+    assert {e.source_ref for e in agencies.estimates} == {
+        "usgs-comcat-us7000tbwb",
+        "gfz-geofon-gfz2026qrfy",
+    }
     assert [s.usgs_id for s in target.related_seismic] == ["us7000tc90"]
     assert target.initially_reported_as is not None
     assert {t.transect_id for t in target.transect_observations} == {
@@ -196,3 +209,16 @@ def test_dois_only_with_publisher_or_crossref_metadata(
                 assert source.authors or source.publisher, (
                     f"{source.id}: DOI without resolved metadata"
                 )
+
+
+def test_no_committed_source_url_is_a_signed_link(repo_root: Path) -> None:
+    """Signed storage links expire within the hour, so nobody could check the source later."""
+    paths = [*repo_root.glob("data/events/*.json"), *repo_root.glob("data/aoi/*/aoi.json")]
+    assert paths
+    signed = [
+        f"{path.name}: {source['id']}"
+        for path in paths
+        for source in json.loads(path.read_text(encoding="utf-8")).get("sources", [])
+        if any(mark in source["url"] for mark in ("X-Amz-Signature=", "&sig=", "?sig="))
+    ]
+    assert signed == []
