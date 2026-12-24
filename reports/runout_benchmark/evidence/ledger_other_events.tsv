@@ -1,0 +1,88 @@
+# Fetch ledger, other events (Kolka, Aru, Sedongpu, Marmolada, Bondo, Flat Creek), 2026-12-24.
+# key	HTTP status and content type	bytes	sha256 of the bytes received	retrieved (UTC)	URL
+# Rows with a status other than 200, or a curl error, are failed fetches.
+huggel2005	200 application/pdf	6887011	d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451	2026-12-24T20:46:09Z	https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf
+kaab2021	200 text/html; charset=utf-8	439152	e773658abcba2d32b3f9bf9358855ce5327a0322c77555f5d98c7b812961a55b	2026-12-24T20:46:11Z	https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.html
+gilbert2018	200 text/html; charset=utf-8	284426	aad798bacba3cc8fb54e0b470a7d0e1533ed62366283d8338b67b750ef735ded	2026-12-24T20:47:17Z	https://tc.copernicus.org/articles/12/2883/2018/tc-12-2883-2018.html
+mergili2020	404 text/html	74360	99bf8fe1b5c6ebc94b526c90ecd67220fc388f2c8e3c1ec43cfe01e50a8c4eee	2026-12-24T20:48:21Z	https://hess.copernicus.org/articles/24/505/2020/hess-24-505-2020.html
+marm_francese2025	200 text/html	378315	5155d0cdb028076dabebc1a05c39e78cf1a56d2d49ff597c980ed9435e7ef55a	2026-12-24T20:48:23Z	https://nhess.copernicus.org/articles/25/3027/2025/nhess-25-3027-2025.html
+leinss2019	404 text/html; charset=utf-8	77575	4959a0fae54b889a6f7c76403cb70735e5c6977f00f6e974d92d271187ffbc8a	2026-12-24T20:49:25Z	https://tc.copernicus.org/articles/13/2021/
+kolka_haeberli2004	200 application/pdf	973829	14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5	2026-12-24T20:49:27Z	https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf
+aru_natgeo_author	200 text/html	3305	b980d7b32d9479b84035e61a48d99b0b7b89c190801c6bc0f9d8cfa4abae2451	2026-12-24T20:49:29Z	https://duo.uio.no/bitstream/handle/10852/71319/1/aru_natgeo_author_version.pdf
+egu2020_mergili_kolka	200 text/html; charset=utf-8	119197	0b2522ff747334a335f32e1542d9eff550294d5b4af3a8cefe5ba5b9b1a1bbc2	2026-12-24T20:49:30Z	https://meetingorganizer.copernicus.org/EGU2020/EGU2020-2308.html
+sedongpu_nh2025	503 text/html; charset=utf-8	8739	3c46d62c9f1bafb8b2415615657efbf3dcd170ea29b060090ad7c72d5a668e6d	2026-12-24T20:50:35Z	https://link.springer.com/article/10.1007/s11069-025-07342-9
+schneider_core	403 text/html; charset=UTF-8	5116	d165a6c687612371386086414984cd5c20c245876082051e8c83a1e492bfcd8b	2026-12-24T20:50:36Z	https://core.ac.uk/download/232706334.pdf
+sed_egusphere659	200 application/pdf	1406945	0ff7fed2014f3959924410175868563097ee659ab96314358f0b175e7e6c16b3	2026-12-24T20:52:28Z	https://egusphere.copernicus.org/preprints/2025/egusphere-2025-659/egusphere-2025-659-manuscript-version4.pdf
+kaabgirod2023	200 application/pdf	5606020	af09e892f0610167a33d711dbff99b6ffabf2fc04505899488eb91566e041999	2026-12-24T20:52:30Z	https://tc.copernicus.org/articles/17/2533/2023/tc-17-2533-2023.pdf
+mergili2020pc	200 application/pdf	27904394	65a072e1c55e6a23fed97d375a5e81c16c61f44af895daf9c2451bcc72e7ee99	2026-12-24T20:52:34Z	https://hess.copernicus.org/articles/24/93/2020/hess-24-93-2020.pdf
+leinss2019	404 text/html; charset=utf-8	77575	4959a0fae54b889a6f7c76403cb70735e5c6977f00f6e974d92d271187ffbc8a	2026-12-24T20:52:36Z	https://tc.copernicus.org/articles/13/2021/2019/tc-13-2021-2019.pdf
+evans2009_caucasus	200 text/html; charset=UTF-8	14785	bf47e43230f7d4993da9b12995e36f62ade7b163cd0ae95c7349be5946b082e1	2026-12-24T20:52:37Z	https://www.caucasus-mt.net/catastrophic-detachment-and-high-velocity-long-runout-flow.html
+petrakov2008	200 application/pdf	17017617	864e403d9c2d187bb18bcacab3c57f526927ae7c7b54e7f471876382c619b688	2026-12-24T20:53:43Z	https://adgeo.copernicus.org/articles/14/211/2008/adgeo-14-211-2008.pdf
+marm_francese2025p	200 application/pdf	18928471	bbadbcc56fce8157e17df4a70cebd84cff1d879b097d702c726c4d778119bb5b	2026-12-24T20:53:47Z	https://nhess.copernicus.org/articles/25/3027/2025/nhess-25-3027-2025.pdf
+kaab2021p	200 application/pdf	94965945	c6ca4ec6d5495b3faec53f3bd9389f159f14f7178d32b36e3978506ab81e796e	2026-12-24T20:53:56Z	https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.pdf
+mergili_cengalo	200 text/html	281495	db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff	2026-12-24T20:54:15Z	https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html
+zhang_sed2025	200 text/html; charset=utf-8	311410	71711f85c4f61808f4f801a236597397759e3322ed599b6252ea4b7213781ac0	2026-12-24T20:54:16Z	https://tc.copernicus.org/articles/19/4487/2025/tc-19-4487-2025.html
+gascoin_egu23	200 text/html; charset=utf-8	146092	492c1385a370fe0ad0620f503d66b46c028bbafa35dbec362c9ddebc8c25cf31	2026-12-24T20:54:18Z	https://meetingorganizer.copernicus.org/EGU23/EGU23-14011.html
+zhang_rs1238705	200 application/pdf	585089	d7de033afcb54d7956961534fd4b97b7580c8da32a90cce6ab27b0040f3fe9db	2026-12-24T20:54:19Z	https://www.researchsquare.com/article/rs-1238705/latest.pdf
+sed_jgr2026	200 application/pdf	5986046	2f5d947fe676d3e605ddd5e45767102bd7a86034c7852abcc9a07e4468dcc538	2026-12-24T20:56:13Z	https://www.dora.lib4ri.ch/wsl/dload/wsl:42670/PDF/view
+kaab2018	200 application/pdf	706829	82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e	2026-12-24T20:56:16Z	https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view
+jacquemart2020	200 text/html; charset=utf-8	12537	68d8260bbfb254184140251a202f820adc34945f73464e8777c753fce95559d6	2026-12-24T20:56:17Z	https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf
+olivieri2022	403 text/html; charset=UTF-8	5488	85e5ca63b553804731bb931ba421bf9546c38b4a141471bffd2a2bb8dcad82a8	2026-12-24T20:56:18Z	https://www.research.unipd.it/bitstream/11577/3463701/3/Preliminary%2bobservation%2bof%2bMarmolada%2bglacier%2bcollapse_V4.pdf
+sed_ews2023	200 application/pdf	8784262	0153134f96c3f2732cd504f088e0b5f4849587289fffe45560dd3f39d56c30e4	2026-12-24T20:56:21Z	https://nhess.copernicus.org/articles/23/3015/2023/nhess-23-3015-2023.pdf
+sed_grl2024	403 text/html; charset=UTF-8	5294	ef618d51a0fde53fd40572c8cfc03f570bb200ff998dea369f8542925ffdde31	2026-12-24T20:56:22Z	https://agupubs.onlinelibrary.wiley.com/doi/pdfdirect/10.1029/2024GL108202
+aru_jrmge	403 text/html; charset=UTF-8	1209236	0b1caa6e3c3d8c98604f96ada425607a239fea588f6c5b96e20fceb6526b4d49	2026-12-24T20:56:22Z	https://www.sciencedirect.com/science/article/pii/S167477552400547X/pdf
+flatcreek_geomorph2022	curl: (28) Failed to connect to www.zora.uzh.ch port 443 after 75565 ms: Couldn't connect to server
+000 			2026-12-24T20:57:38Z	https://www.zora.uzh.ch/id/eprint/222832/
+jia2019	200 text/html;charset=utf-8	493348	8c9c5cb1ef35ced708388430a2e5dff18ada51357154ec4afc5105ba1be7afb8	2026-12-24T20:57:39Z	https://www.mdpi.com/1660-4601/16/23/4707/htm
+gao_land2022	200 text/html;charset=utf-8	589920	ad22aed82134d2f77f7636db33a2cee1d4f3103049bce98ee7705f4a618cf902	2026-12-24T20:57:40Z	https://www.mdpi.com/2073-445X/11/8/1217/htm
+aru_bai	503 text/html; charset=utf-8	8739	0b89b68052621aa17a8bc6864cebaf4e71772859ead5f452cf07b07a16a95e54	2026-12-24T20:57:40Z	https://link.springer.com/article/10.1007/s10346-019-01337-x
+sed_wang	503 text/html; charset=utf-8	8739	6cae864b64e5baf42bf618edd290f34cf312e1786570d03b91e0d94d3b79b019	2026-12-24T20:57:41Z	https://link.springer.com/article/10.1007/s10346-019-01315-3
+evans_icimod	200 text/html; charset=utf-8	60570	5ebbd0a7d2f1382df12f1aa516d29ca2627f2bccb846b18104fb42009a718be5	2026-12-24T20:57:46Z	https://lib.icimod.org/record/7365
+bondo_walter	200 text/html	2319	dc6720e8331b16ba659078b49a397753558284be792b6352b924698f2bb0a4f8	2026-12-24T20:58:50Z	https://www.dora.lib4ri.ch/wsl/item/wsl:22266
+sed_dem	200 application/zip	20436845	86e6a521422ae989245b6ff710b38ac75983f76743319122546ad298bcf30684	2026-12-24T20:59:26Z	https://ndownloader.figshare.com/files/56306660
+bondo_wilhelm2019	200 application/pdf	6200803	09f140d86866a1c73235b4ed4953e540bef6982bd670c0f65b0c7e77399963a7	2026-12-24T20:59:40Z	https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/dokumentenliste_afw/20190529_Wilhelm_etal_Bergsturz_Cengalo_und_Murg%c3%a4nge_Bondo_published.pdf
+bondo_grpage	200 text/html; charset=utf-8	64858	c3bce52fb02709f0108fd7550f0e3a34103c0fc8ca56eb28f6a603d1d390590b	2026-12-24T20:59:48Z	https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/aktuelles/Seiten/20170828_BergsturzCengalo.aspx
+bondo_arxiv	200 application/pdf	7987749	7b22ae19e5e7df143018207de80f4f0a131e1366648f4b2ac3c21776169eeae3	2026-12-24T20:59:49Z	https://arxiv.org/pdf/2010.04056
+bondo_egu2018	200 application/pdf	34183	cc4885efa0eb914992cd25070807fbef649dd4cbc0dbe911b29ecaa1a5be2575	2026-12-24T20:59:50Z	https://meetingorganizer.copernicus.org/EGU2018/EGU2018-14700.pdf
+bondo_nhess_page	200 text/html	281495	044677b3933ba4995ba58ea343b78f0f0338a6dcad73f5289cbbc631f45d0dee	2026-12-24T20:59:52Z	https://nhess.copernicus.org/articles/20/505/2020/
+kaab2018si	503 text/html; charset=utf-8	8739	fd17a63c6022280d86bab0179026c49e5de5bc2cc0f6cc9f4917a21614327000	2026-12-24T20:59:52Z	https://www.nature.com/articles/s41561-017-0039-7
+aru_jrmge2	403 text/html; charset=UTF-8	1209158	e5acf0f84558fde6499d9c60f8bf9204993f559a4810a37378892068b49ffb77	2026-12-24T20:59:52Z	https://www.sciencedirect.com/science/article/pii/S167477552400547X/pdf
+olivieri2022b	403 text/html; charset=UTF-8	5097	212632272ef5fe318ef15ef44ac12cce21698750884ace3bd0a7d7a8d5ac0e69	2026-12-24T20:59:53Z	https://hdl.handle.net/11577/3463701
+sed_grl2024b	403 text/html; charset=UTF-8	5180	0174ad85512f9e7f57b73576c8c972fc90b7d2428adaa3a2bd181acd8619dd6d	2026-12-24T20:59:54Z	https://doi.org/10.1029/2024gl108202
+flat_suppl	200 application/pdf	9009786	0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff	2026-12-24T20:59:57Z	https://ndownloader.figshare.com/files/22263624
+flat_hal	200 application/pdf	2104006	df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a	2026-12-24T20:59:59Z	https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf
+flat_geomorph	curl: (28) Failed to connect to www.zora.uzh.ch port 443 after 75004 ms: Couldn't connect to server
+000 			2026-12-24T21:01:14Z	https://www.zora.uzh.ch/id/eprint/222832/1/1-s2.0-S0169555X22002690-main.pdf
+flat_eth	500 text/html; charset=utf-8	498071	f5df8406bec0a498a9cc518bb83fbc9947d5376651f040209d39982a6ab0c51c	2026-12-24T21:01:16Z	https://www.research-collection.ethz.ch/handle/20.500.11850/563320
+wang_sed_abs	200 text/html; charset=utf-8	123474	7e73caa9212b73e814596b1f9424342f23910ba07527c90d0d30d327049dcbeb	2026-12-24T21:01:43Z	https://ui.adsabs.harvard.edu/abs/2020Lands..17..409W/abstract
+bondo_slf	200 application/pdf	21808823	1ecf078f0cd0301ca355ebd9f7bfbae4fe81190c36d7d87d79a7d140b4ba7970	2026-12-24T21:03:03Z	https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/dokumentenliste_afw/SLF_G2017_20_Modellierung_Cengalo_Bergsturz_030418_A.pdf
+bondo_kurz	200 application/pdf	127222	0ff532928e40ed6601e22c917ab2ec7143665f460d2ed8993dfa120c7987f4f6	2026-12-24T21:03:05Z	https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/dokumentenliste_afw/20170828_Kurzbericht_Expertengruppe_20171215_dt.pdf
+bondo_chron	200 application/pdf	37463	0d1415e47facfb4bf5ec303b13ddd1c68390b3f7b70962bd0d4df867fbbb7651	2026-12-24T21:03:07Z	https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/dokumentenliste_afw/20170828_Chronologie_Bondo_2017_12_13_dt.pdf
+bondo_gabbi	200 application/pdf	1004150	dfc4919ba48ee695e577c3ff11448b4867b168232b754ad347d93c7ba9db14ae	2026-12-24T21:03:09Z	https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/dokumentenliste_afw/2019_06_14_WEL_Gravitative_Prozesse.pdf
+nasadem_kolka_stac	200 application/geo+json; charset=utf-8	2325	45707a9c1f84c46d44421887a8f77d90e3637c260e1fec2ea60e551fdb900803	2026-12-24T21:04:44Z	https://planetarycomputer.microsoft.com/api/stac/v1/collections/nasadem/items/NASADEM_HGT_n42e044
+drobyshev2006	404 text/html; charset=iso-8859-1	275	8a022382b2b6d3f77edb721d065bcb5a628482aa3f19ae62731a4cd136a3a1b2	2026-12-24T21:05:22Z	http://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.htm
+drobyshev2006doi	200 text/html	25360	30a9da5f01606505498dab5dc88c837c0337c79bc979ffe581b3255ce648a9d4	2026-12-24T21:05:25Z	https://doi.org/10.2205/2006es000207
+kotlyakov2004	curl: (3) bad range in URL position 218:
+https://bioone.org/journals/mountain-research-and-development/volume-24/issue-1/0276-4741_2004_024_0078_TSKGCI_2.0.CO_2/The-September-2002-Kolka-Glacier-Catastrophe-in-North-Ossetia-Russian/10.1659/0276-4741(2004)024[0078:TSKGCI]2.0.CO;2.pdf
+                                                                                                                                                                                                                         ^			2026-12-24T21:05:36Z	https://bioone.org/journals/mountain-research-and-development/volume-24/issue-1/0276-4741_2004_024_0078_TSKGCI_2.0.CO_2/The-September-2002-Kolka-Glacier-Catastrophe-in-North-Ossetia-Russian/10.1659/0276-4741(2004)024[0078:TSKGCI]2.0.CO;2.pdf
+drobyshev2006	200 application/pdf	18662971	74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a	2026-12-24T21:08:01Z	https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf
+tian2016	200 application/pdf	329268	bac3f49e23887192d79237d37f6fdf87e2bd3ec78b91e73b46e412b165f09341	2026-12-24T21:08:03Z	https://byrd.osu.edu/sites/default/files/2020-12/Tian_et_al_J_Glaciology_2016.pdf
+egu2020_1469	200 application/pdf	3499059	c054c64914bdbd957b7f9d6bafa606c333c0040a18f7f07d34f9c0726474fd39	2026-12-24T21:08:05Z	https://presentations.copernicus.org/EGU2020/EGU2020-1469_presentation.pdf
+atlantis_sed	200 application/pdf;charset=utf-8	1569796	68983e3bf7db9a6fcd64d07555040d8ed261f2ade258b304f1967b316a3f2c46	2026-12-24T21:08:06Z	https://www.atlantis-press.com/article/125996145.pdf
+nosenko2017	curl: (28) Connection timed out after 150002 milliseconds
+000 			2026-12-24T21:08:06Z	https://ice-snow.igras.ru/jour/article/download/414/238
+kotlyakov2004	200 text/html	1155	2b4237f24bd104e8b4610b3579dfdda6339f4b2ec8d0e98d663f88e54c6d9c2d	2026-12-24T21:08:15Z	https://doi.org/10.1659/0276-4741(2004)024%5B0078:TSKGCI%5D2.0.CO;2
+kaab_t1	200 application/octet-stream	9028	dfbe47dae165ac403c274ba122e955e2fd780fef6e1ad3f4c5f3fe0c9952530c	2026-12-24T21:08:47Z	https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021-t01.xlsx
+evans_ubc	403 text/html; charset=utf-8	52213	bb13893718cf4ab9a26f784753dce404c059b5708db3d971bee3f872d8cb59e0	2026-12-24T21:08:50Z	https://www.eoas.ubc.ca/node/4731
+evans_blog	200 text/html; charset=UTF-8	2390	dfb00d0c650e429b627d668a6bf557e85e1d95beecc4b9d2310af09e6f0bc79b	2026-12-24T21:08:51Z	https://blogs.agu.org/landslideblog/?p=468
+kaab_esm	503 text/html; charset=utf-8	8739	198b4297f981d1fb80abf0bb3d66b21803d6d3586c2eb60abb57004b4093bc56	2026-12-24T21:08:51Z	https://static-content.springer.com/esm/art%3A10.1038%2Fs41561-017-0039-7/MediaObjects/41561_2017_39_MOESM1_ESM.pdf
+copdem_page	200 text/html; charset=utf-8	109045	e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b	2026-12-24T21:09:19Z	https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+trento_lidar	200 text/html; charset=utf-8	77031	66fafd5d5c504791084353bd886b6821a6e7ca486fcb2843a2aadf814fbd0570	2026-12-24T21:09:20Z	https://www.provincia.tn.it/en/News/Insights/Lidar-survey-of-the-territory-of-the-Province-of-Trento
+oa_10_1016_j_jrmge_2024_11_022	200	24718	2b1368886fa1dbdefa425350396be6267511dad1faae841c104f97f5f9f0a209	2026-12-24T21:10:04Z	https://api.openalex.org/works/doi:10.1016/j.jrmge.2024.11.022
+oa_10_1016_j_jhydrol_2020_124603	200	20640	a99345e74dcf26ecef4a32fc93c9b45a376131daf4db0a2cf99194601d6be811	2026-12-24T21:10:04Z	https://api.openalex.org/works/doi:10.1016/j.jhydrol.2020.124603
+oa_10_1016_j_scitotenv_2021_151652	200	44599	95ce8492555f40afbf621f05d32f901fab4fcbf5eab3f41c0bfe5931205fe1ff	2026-12-24T21:10:05Z	https://api.openalex.org/works/doi:10.1016/j.scitotenv.2021.151652
+oa_10_1029_2024gl108202	200	26546	f69020d30bd201bf6793e609062724e2f905e1c22ca2d353bd4c984bcc268b90	2026-12-24T21:10:05Z	https://api.openalex.org/works/doi:10.1029/2024gl108202
+oa_10_1080_2150704x_2022_2152754	200	15285	ead8bddff7cc18e61d4270e355746c1d6a28876728d468c5a9c1aaddb9a68f17	2026-12-24T21:10:05Z	https://api.openalex.org/works/doi:10.1080/2150704x.2022.2152754
+oa_10_1016_j_geomorph_2019_106933	200	29649	c930ad4de0cec119002684a1f895d0f09f4701e80c80fecb107dc0f484cca415	2026-12-24T21:10:05Z	https://api.openalex.org/works/doi:10.1016/j.geomorph.2019.106933
+oa_10_1007_s11069-022-05358-z	200	23791	6bc0bb8f6ba7e8f9c90beb8f14e7241bf482f47a2f6d370d965d39ff67218c2d	2026-12-24T21:10:06Z	https://api.openalex.org/works/doi:10.1007/s11069-022-05358-z
+oa_10_1134_s1069351314050097	200	12250	77c6a420acb11a295168f910407f0a0c2ebc26bac585cb0c6382e84451cd04bc	2026-12-24T21:10:06Z	https://api.openalex.org/works/doi:10.1134/s1069351314050097
