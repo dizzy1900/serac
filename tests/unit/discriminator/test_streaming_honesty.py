@@ -1,0 +1,206 @@
+"""An alarm before the origin is a failure, and a missing false-alarm rate is an unmet criterion."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from tests.conftest import REPO_ROOT
+
+from serac.models.discriminator import false_alarms as fa
+from serac.models.discriminator import latency as lat
+from serac.models.discriminator import model_card
+from serac.validation.discriminator import STREAMED_EVENTS, check_streaming
+from serac.validation.result import Suite
+
+ORIGIN = datetime(2021, 2, 7, 4, 51, 18, tzinfo=UTC)
+SHA = "a" * 64
+
+
+class _ScriptedDetector:
+    """Alarms at the stream times it is told to; stands in for the model, not for data."""
+
+    def __init__(self, alarm_at_s: list[float]) -> None:
+        self.pending = sorted(alarm_at_s)
+        self.windows_scored = 0
+        self.chunks_seen = 0
+
+    def reset(self) -> None:
+        self.chunks_seen = 0
+
+    def ingest(self, chunk: Any) -> None:
+        self.chunks_seen += 1
+
+    def poll(self, now: datetime) -> list[Any]:
+        self.windows_scored += 1
+        out = []
+        while self.pending and (now - ORIGIN).total_seconds() >= self.pending[0]:
+            self.pending.pop(0)
+            out.append(
+                SimpleNamespace(
+                    detected_at_stream_utc=now, probability=0.6, class_label="mass_movement"
+                )
+            )
+        return out
+
+
+def _chunks(start_s: float, end_s: float, step: float = 10.0) -> list[Any]:
+    out, t = [], start_s
+    while t < end_s:
+        begin = ORIGIN + timedelta(seconds=t)
+        out.append(
+            SimpleNamespace(
+                start_time_utc=begin,
+                end_time_utc=begin + timedelta(seconds=step),
+                sncl=SimpleNamespace(key="XX.SYN..BHZ"),
+            )
+        )
+        t += step
+    return out
+
+
+def _run(alarms: list[float], start_s: float = -3600.0) -> lat.ModeLatency:
+    detector = _ScriptedDetector(alarms)
+    return lat.measure(detector, _chunks(start_s, 900.0), ORIGIN, mode="sliding_180s")  # type: ignore[arg-type]
+
+
+def test_an_alarm_before_the_origin_means_there_is_no_detection_and_no_latency() -> None:
+    result = _run([-570.0, 210.0])
+    assert result.fired
+    assert [a.seconds_after_origin for a in result.alarms] == [-570.0, 210.0]
+    assert not result.clean_detection
+    assert result.stream_latency_s is None
+    report = lat.build_report("x", ORIGIN, [result], n_receivers=5)
+    assert "Not a detection" in report.verdict
+    assert "-570 s" in report.verdict
+
+
+def test_the_run_does_not_stop_at_the_first_alarm() -> None:
+    assert len(_run([-3000.0, -1000.0, 300.0]).alarms) == 3
+
+
+def test_a_quiet_hour_and_then_an_alarm_is_a_clean_detection() -> None:
+    result = _run([210.0])
+    assert result.clean_detection
+    assert result.stream_latency_s == pytest.approx(210.0)
+
+
+def test_a_stream_that_starts_a_minute_before_the_origin_cannot_show_a_detection() -> None:
+    """The configuration that produced the withdrawn 210 s."""
+    result = _run([210.0], start_s=-60.0)
+    assert result.fired and not result.clean_detection
+    assert result.stream_latency_s is None
+    report = lat.build_report("x", ORIGIN, [result], n_receivers=5)
+    assert "could not have been seen" in report.verdict
+
+
+def test_replay_streams_start_an_hour_before_the_origin_by_default() -> None:
+    import inspect
+
+    default = inspect.signature(lat.chunk_stream_from_miniseed).parameters["pre_origin_s"].default
+    assert default >= lat.MIN_PRE_ORIGIN_S
+
+
+# --- the gate ----------------------------------------------------------------------------------
+
+
+def _write(repo: Path, event_id: str, result: lat.ModeLatency) -> None:
+    directory = repo / "reports" / "m1"
+    directory.mkdir(parents=True, exist_ok=True)
+    report = lat.build_report(event_id, ORIGIN, [result], n_receivers=5)
+    (directory / f"latency_{event_id}.json").write_text(report.model_dump_json(), "utf-8")
+
+
+def _gate(repo: Path) -> dict[str, bool]:
+    suite = Suite("t", repo)
+    check_streaming(suite, repo, SHA)
+    return {c.name: c.ok for c in suite.checks}
+
+
+def test_the_gate_fails_on_a_pre_origin_alarm_even_with_a_later_one(tmp_path: Path) -> None:
+    _write(tmp_path, STREAMED_EVENTS[0], _run([-570.0, 210.0]))
+    _write(tmp_path, STREAMED_EVENTS[1], _run([210.0]))
+    outcome = _gate(tmp_path)
+    assert outcome[f"no_alarm_before_origin[{STREAMED_EVENTS[0]}]"] is False
+    assert outcome[f"no_alarm_before_origin[{STREAMED_EVENTS[1]}]"] is True
+
+
+def test_the_gate_does_not_credit_a_stream_that_could_not_show_an_early_alarm(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, STREAMED_EVENTS[0], _run([], start_s=-60.0))
+    assert _gate(tmp_path)[f"no_alarm_before_origin[{STREAMED_EVENTS[0]}]"] is False
+
+
+def test_a_missing_false_alarm_rate_is_an_unmet_criterion_not_a_pass(tmp_path: Path) -> None:
+    suite = Suite("t", tmp_path)
+    check_streaming(suite, tmp_path, SHA)
+    result = suite.result()
+    assert "false_alarm_rate_published" in result.unmet_criteria
+    assert not result.passed
+
+
+@pytest.mark.parametrize(("sha", "met"), [(SHA, True), ("b" * 64, False)])
+def test_a_rate_counts_only_for_the_model_it_was_measured_on(
+    tmp_path: Path, sha: str, met: bool
+) -> None:
+    rate = fa.summarise(
+        measured_at_utc=ORIGIN,
+        detector="d",
+        mode="sliding_180s",
+        threshold=0.5,
+        model_sha256=sha,
+        exposure_days=1.0,
+        n_alarms=80,
+        streams=["synthetic"],
+    )
+    path = tmp_path / fa.FALSE_ALARM_RATE_PATH
+    path.parent.mkdir(parents=True)
+    path.write_text(rate.model_dump_json(), "utf-8")
+    assert _gate(tmp_path)["false_alarm_rate_published"] is met
+
+
+def test_poisson_bounds_match_known_values() -> None:
+    assert fa.poisson_upper(0) == pytest.approx(2.9957, abs=1e-3)
+    assert fa.poisson_upper(6) == pytest.approx(11.842, abs=1e-2)
+    assert fa.poisson_lower(0) == 0.0
+    # The textbook two-sided 95% interval for ten events.
+    assert fa.poisson_lower(10, 0.975) == pytest.approx(4.795, abs=1e-2)
+    assert fa.poisson_upper(10, 0.975) == pytest.approx(18.39, abs=1e-2)
+
+
+# --- the committed record ------------------------------------------------------------------------
+
+
+def test_the_withdrawn_figures_are_not_presented_as_a_detection() -> None:
+    chamoli = json.loads((REPO_ROOT / "reports/m1/latency_chamoli-2021.json").read_text("utf-8"))
+    assert all(not m["clean_detection"] for m in chamoli["modes"])
+    assert all(m["stream_latency_s"] is None for m in chamoli["modes"])
+
+
+def test_the_committed_latency_reports_are_their_registered_derivation() -> None:
+    import scripts.m1_apply_streaming_review as review
+
+    for event_id in STREAMED_EVENTS:
+        committed = (REPO_ROOT / f"reports/m1/latency_{event_id}.json").read_text("utf-8")
+        assert committed == review.build(REPO_ROOT, event_id)
+
+
+def test_superseded_latency_reports_are_kept() -> None:
+    kept = sorted(p.name for p in (REPO_ROOT / "reports/m1/superseded").glob("latency_*.json"))
+    assert len(kept) == 2
+
+
+def test_the_model_card_is_what_the_committed_reports_render_to() -> None:
+    committed = (REPO_ROOT / model_card.CARD_PATH).read_text(encoding="utf-8")
+    assert committed == model_card.render(REPO_ROOT), "run `serac models write-model-card`"
+
+
+def test_ci_does_not_excuse_the_streaming_criteria() -> None:
+    workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    for name in ("no_alarm_before_origin", "false_alarm_rate_published", "m1v2"):
+        assert name not in workflow

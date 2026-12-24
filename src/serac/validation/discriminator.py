@@ -1,10 +1,15 @@
-"""`make validate-discriminator` — the brief's three criteria, checked mechanically.
+"""`make validate-discriminator` — the brief's criteria and two streaming ones, checked.
 
 The brief sets three: **test F1 >= baseline F1**, **Langtang and Chamoli both detected**, and
 **no training-set leakage**. All three are checked here. A suite that reports green while one
 of its own criteria is unmet would be worse than no suite at all, so an unmet criterion carries
 `Severity.criterion_unmet` and **fails** the suite, with a name and a message that distinguish
 "a criterion of the brief is not met" from "something is broken".
+
+Two more were added on 2026-12-24, after the review that withdrew the published "210 s" Chamoli
+detection. **An alarm before the origin counts as a failure**: each forced event needs a stream
+that starts at least an hour before its origin and stays quiet through that hour. **A detector
+without a published false-alarm rate has an unmet criterion**, whatever its detection results.
 
 Leakage is checked by ten assertions, none of which reads a comment or trusts a convention:
 
@@ -60,7 +65,9 @@ from serac.models.discriminator.dataset import (
     verify_store,
 )
 from serac.models.discriminator.evaluate import SEAL_PATH, Seal, config_hash
+from serac.models.discriminator.false_alarms import FALSE_ALARM_RATE_PATH, FalseAlarmRate
 from serac.models.discriminator.features import FEATURE_NAMES, audit_feature_names
+from serac.models.discriminator.latency import MIN_PRE_ORIGIN_S, LatencyReport
 from serac.models.discriminator.regions import HELD_OUT_REGION
 from serac.validation.result import Severity, Suite, SuiteResult
 
@@ -90,6 +97,65 @@ def _trivial_f1(support: int, total: int) -> float:
         return 0.0
     precision, recall = support / total, 1.0
     return 2 * precision * recall / (precision + recall)
+
+
+# The events the brief requires detected, and so the ones whose streams are checked.
+STREAMED_EVENTS = ("chamoli-2021", "langtang-lhende-2026")
+
+
+def check_streaming(suite: Suite, repo: Path, model_sha256: str | None) -> None:
+    """The two streaming criteria: quiet before the origin, and a published false-alarm rate."""
+    for event_id in STREAMED_EVENTS:
+        name = f"no_alarm_before_origin[{event_id}]"
+        path = repo / REPORTS_DIR / f"latency_{event_id}.json"
+        document = _load_json(path)
+        if document is None:
+            suite.criterion(name, False, f"no {path.relative_to(repo)}: nothing was streamed")
+            continue
+        report = LatencyReport.model_validate(document)
+        early = {
+            m.mode: [round(a.seconds_after_origin) for a in m.pre_origin_alarms]
+            for m in report.modes
+            if m.pre_origin_alarms
+        }
+        observed = [m.mode for m in report.modes if m.pre_origin_was_observed]
+        if early:
+            detail = (
+                f"the detector alarmed before the origin (seconds after origin: {early}). That "
+                "is a failure, and no later alarm on the same stream is a detection."
+            )
+        elif not observed:
+            detail = (
+                f"no mode was run on a stream starting {MIN_PRE_ORIGIN_S:.0f} s or more before "
+                "the origin, so an earlier alarm could not have been seen and none is ruled out"
+            )
+        else:
+            detail = f"quiet through the hour before the origin in {observed}"
+        suite.criterion(name, bool(observed) and not early, detail)
+
+    document = _load_json(repo / FALSE_ALARM_RATE_PATH)
+    if document is None:
+        suite.criterion(
+            "false_alarm_rate_published",
+            False,
+            f"no {FALSE_ALARM_RATE_PATH}: the shipped detector has never been run over "
+            "continuous background, so its false alarms per day are unknown and no detection "
+            "probability can be stated for it",
+        )
+        return
+    rate = FalseAlarmRate.model_validate(document)
+    suite.criterion(
+        "false_alarm_rate_published",
+        rate.model_sha256 == model_sha256,
+        f"{rate.n_alarms} alarms in {rate.exposure_days:.2f} days of background "
+        f"({rate.per_day:.2f} per day, 95% {rate.per_day_low_95_two_sided:.2f} to "
+        f"{rate.per_day_high_95_two_sided:.2f}), mode {rate.mode}, threshold {rate.threshold}. "
+        + (
+            "Publishing the rate meets this criterion; it does not make the rate acceptable."
+            if rate.model_sha256 == model_sha256
+            else "It was measured on a different model from the one shipped, so it does not count."
+        ),
+    )
 
 
 def run_suite(repo: Path) -> SuiteResult:
@@ -450,8 +516,10 @@ def run_suite(repo: Path) -> SuiteResult:
                 + (f"Classified as something else: {undetected}. " if undetected else "")
                 + (
                     f"No positive window in the test fold at all (excluded from the dataset "
-                    f"for thin receiver coverage, recorded in the ledger as not_fetched): "
-                    f"{unique_absent}. "
+                    f"because fewer than 3 of the receivers chosen from metadata returned data, "
+                    f"recorded in the ledger as not_fetched): {unique_absent}. For Langtang that "
+                    "was the station selection, not the archive: six receivers in range had "
+                    "data, and with all six the model says tectonic at 0.85. "
                     if unique_absent
                     else ""
                 )
@@ -513,6 +581,7 @@ def run_suite(repo: Path) -> SuiteResult:
         return suite.result()
 
     artifact = model.artifact
+    check_streaming(suite, repo, artifact.model_sha256)
     artifact_assignment = schemes.get(artifact.split_scheme)
     if artifact_assignment is None:
         suite.check(
