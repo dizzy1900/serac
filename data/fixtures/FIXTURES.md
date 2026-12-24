@@ -164,3 +164,25 @@ Three notes worth keeping:
   trailing-slash redirect within the hour, which is exactly why the bytes are committed here
   and why `scripts/build_lfh_references.py` falls back to this copy while keeping the
   timestamp of the retrieval that actually happened.
+
+## M2 path-calibration catalogue fixtures (`data/fixtures/lfh_paths/`)
+
+What the pre-registration in `reports/lfh_paths/` was written from, and what
+`tests/unit/models/lfh/test_path_protocol.py` re-derives its event list from. **No waveform
+is here**: these are catalogue responses and station metadata, fetched on 2026-12-24 before
+any earthquake record. Every file has a `status: fetched` row in `data/manifest.jsonl`; for
+the gzipped ones the row's `sha256` is of the committed file and `params.fetched_sha256` is of
+the bytes the service sent.
+
+| Path | Bytes | What | Provenance |
+|---|---|---|---|
+| `lfh_paths/catalogue/candidates_mt_r6_m5.2.geojson` | 19 kB | ComCat: every M >= 5.2 event with a moment-tensor product within 6 deg of the Langtang source since 2015-04-25 (23 events) | `real`, `usgs_comcat` |
+| `lfh_paths/catalogue/regional_m4.5_r12.geojson.gz` | 98 kB | ComCat: every M >= 4.5 event within 12 deg, read by the contamination rule only | `real`, `usgs_comcat` |
+| `lfh_paths/catalogue/worldwide_m6.5.geojson.gz` | 59 kB | ComCat: every M >= 6.5 event worldwide, read by the contamination rule only | `real`, `usgs_comcat` |
+| `lfh_paths/catalogue/detail/<id>.geojson.gz` | 187 kB, 18 files | ComCat event detail for each tier-A and tier-B earthquake: origins and every moment-tensor product | `real`, `usgs_comcat` |
+| `lfh_paths/stations/primary_<id>.txt` | 78 kB, 18 files | EarthScope fdsnws-station (text, channel level): epochs of the ten Langtang stations over each earthquake's window | `real`, `fdsn_waveforms` (metadata only) |
+| `lfh_paths/stations/primary_epochs_all_time.txt` | 5.6 kB | EarthScope fdsnws-station: every vertical LH/BH/HH channel epoch of the ten Langtang stations, all time. KC.MRZ1 is absent from it | `real`, `fdsn_waveforms` (metadata only) |
+| `lfh_paths/stations/radius15_<date>.txt` | 34 kB, 4 files | Every station with a vertical long-period or broadband channel within 0.5-15 deg of the Langtang source at four epochs | `real`, `fdsn_waveforms` (metadata only) |
+
+An open channel epoch in these files is not evidence that data exist: EarthScope's
+availability service is retired and has-data filtering returned HTTP 410 on the day.

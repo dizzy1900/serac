@@ -1,0 +1,3441 @@
+{
+ "protocol": "serac M2 Himalayan path calibration",
+ "protocol_version": "1.0.0",
+ "registered_utc": "2026-12-24",
+ "status": "pre-registered: written from catalogue queries and station metadata only; no earthquake waveform and no synthetic seismogram had been fetched or computed when this file was committed",
+ "amendment_rule": "This file is never edited. A change is a new protocol-<version>.json beside it plus an entry in reports/lfh_paths/DEVIATIONS.md stating what changed, why, and whether any result had been seen. Decisions are reported under the original protocol as well wherever that is still computable.",
+ "independence": {
+  "forbidden_inputs": [
+   "any waveform of langtang-lhende-2026",
+   "any waveform of blatten-2025",
+   "any M2 inversion of either event",
+   "any change to the M2 configuration, gates or seal"
+  ],
+  "allowed_from_those_events": "station list, coordinates, channel codes and sensor azimuths as committed in reports/m2/langtang-lhende-2026.json; the sealed configuration (hash ae7fffbba166f01f2a925184a607b35108a428ff0c4699169a1821e3b1043258) read, never written",
+  "m2_configuration_read": {
+   "config_version": "0.2.1",
+   "earth_model": "prem_a_20s",
+   "band_s": [
+    20.0,
+    150.0
+   ],
+   "corners": 4,
+   "zerophase": true,
+   "dt_s": 1.0,
+   "min_variance_reduction": 0.2
+  }
+ },
+ "questions": {
+  "primary_1": "At the stations M2 used for Langtang, what are the delay (observed minus PREM-predicted, seconds, positive = observed late) and the amplitude ratio (observed over PREM-predicted) of long-period waves, by wave type (Rayleigh on Z, Love on T; R reported), in M2's own 20-150 s band and at 13 periods from 22 to 125 s?",
+  "primary_2": "Does a correction learned from some earthquakes raise the waveform variance reduction on earthquakes left out, and does it still do so when a whole source region is left out?",
+  "secondary_1": "How does a delay error of the measured size change the peak force, bearing and duration M2 recovers from a labelled synthetic source at the Langtang station geometry?",
+  "not_a_question_here": [
+   "the Langtang or Blatten force history",
+   "whether M2's gates are right",
+   "absolute crustal structure"
+  ]
+ },
+ "events": {
+  "catalogue_files": {
+   "candidates": "data/fixtures/lfh_paths/catalogue/candidates_mt_r6_m5.2.geojson",
+   "regional": "data/fixtures/lfh_paths/catalogue/regional_m4.5_r12.geojson.gz",
+   "worldwide": "data/fixtures/lfh_paths/catalogue/worldwide_m6.5.geojson.gz"
+  },
+  "detail_files": {
+   "us200029bt": "data/fixtures/lfh_paths/catalogue/detail/us200029bt.geojson.gz",
+   "us100029rn": "data/fixtures/lfh_paths/catalogue/detail/us100029rn.geojson.gz",
+   "us10005j6b": "data/fixtures/lfh_paths/catalogue/detail/us10005j6b.geojson.gz",
+   "us2000gj0i": "data/fixtures/lfh_paths/catalogue/detail/us2000gj0i.geojson.gz",
+   "us2000hd8v": "data/fixtures/lfh_paths/catalogue/detail/us2000hd8v.geojson.gz",
+   "us2000iws8": "data/fixtures/lfh_paths/catalogue/detail/us2000iws8.geojson.gz",
+   "us60008clh": "data/fixtures/lfh_paths/catalogue/detail/us60008clh.geojson.gz",
+   "us60008ecp": "data/fixtures/lfh_paths/catalogue/detail/us60008ecp.geojson.gz",
+   "us70008cld": "data/fixtures/lfh_paths/catalogue/detail/us70008cld.geojson.gz",
+   "us6000b26j": "data/fixtures/lfh_paths/catalogue/detail/us6000b26j.geojson.gz",
+   "us6000g7wd": "data/fixtures/lfh_paths/catalogue/detail/us6000g7wd.geojson.gz",
+   "us7000incn": "data/fixtures/lfh_paths/catalogue/detail/us7000incn.geojson.gz",
+   "us6000jivm": "data/fixtures/lfh_paths/catalogue/detail/us6000jivm.geojson.gz",
+   "us6000lcgj": "data/fixtures/lfh_paths/catalogue/detail/us6000lcgj.geojson.gz",
+   "us7000l8p5": "data/fixtures/lfh_paths/catalogue/detail/us7000l8p5.geojson.gz",
+   "us7000mpe2": "data/fixtures/lfh_paths/catalogue/detail/us7000mpe2.geojson.gz",
+   "us7000pyq7": "data/fixtures/lfh_paths/catalogue/detail/us7000pyq7.geojson.gz",
+   "us7000sr9j": "data/fixtures/lfh_paths/catalogue/detail/us7000sr9j.geojson.gz"
+  },
+  "rules": {
+   "reference_site": {
+    "name": "langtang-lhende-2026 nominal source",
+    "latitude": 28.271,
+    "longitude": 85.515,
+    "read_from": "reports/m2/langtang-lhende-2026.md"
+   },
+   "catalogue": "USGS ComCat fdsnws-event",
+   "time_window_utc": [
+    "2015-04-25T00:00:00Z",
+    "2026-12-24T00:00:00Z"
+   ],
+   "max_distance_deg": 6.0,
+   "requires_moment_tensor_product": true,
+   "magnitude_types": [
+    "mww",
+    "mwc",
+    "mwb",
+    "mwr"
+   ],
+   "tier_a_magnitude": [
+    5.2,
+    6.0
+   ],
+   "tier_b_max_magnitude": 6.7,
+   "max_depth_km": 40.0,
+   "contamination": {
+    "radius_deg": 12.0,
+    "regional_min_magnitude": 4.5,
+    "regional_magnitude_gap": 0.7,
+    "before_s": 1800.0,
+    "after_s": 900.0,
+    "worldwide_min_magnitude": 6.5,
+    "worldwide_before_s": 10800.0,
+    "margin_check": {
+     "regional_magnitude_gap": 1.0,
+     "before_s": 1800.0,
+     "after_s": 1500.0
+    }
+   },
+   "regions": [
+    {
+     "name": "near",
+     "min_distance_deg": 0.0,
+     "max_distance_deg": 1.2,
+     "azimuth_deg": [
+      0.0,
+      360.0
+     ]
+    },
+    {
+     "name": "east",
+     "min_distance_deg": 1.2,
+     "max_distance_deg": 2.4,
+     "azimuth_deg": [
+      50.0,
+      100.0
+     ]
+    },
+    {
+     "name": "northeast",
+     "min_distance_deg": 2.4,
+     "max_distance_deg": 3.5,
+     "azimuth_deg": [
+      20.0,
+      60.0
+     ]
+    },
+    {
+     "name": "north",
+     "min_distance_deg": 3.5,
+     "max_distance_deg": 6.0,
+     "azimuth_deg": [
+      340.0,
+      50.0
+     ]
+    },
+    {
+     "name": "west",
+     "min_distance_deg": 1.2,
+     "max_distance_deg": 6.0,
+     "azimuth_deg": [
+      260.0,
+      310.0
+     ]
+    },
+    {
+     "name": "southeast",
+     "min_distance_deg": 2.4,
+     "max_distance_deg": 6.0,
+     "azimuth_deg": [
+      90.0,
+      130.0
+     ]
+    }
+   ]
+  },
+  "rule_notes": {
+   "fit_blind": "Every rule reads the catalogue or, after fetching, the record and its metadata. None reads how well an event fits any model.",
+   "tier_a": "5.2 <= M <= 6.0: source duration of a few seconds at most, a point source at 20 s and longer. Fits corrections and is scored.",
+   "tier_b": "6.0 < M <= 6.7: used at periods of 40 s and longer only, never to fit a correction, reported separately as an extra held-out check.",
+   "excluded": "M > 6.7 (finite rupture; includes us6000pi9w Mww 7.1 of 2025-01-07, us20002926 Mww 7.8 and us20002ejl Mww 7.3), or contaminated.",
+   "contamination": "Excluded when another catalogued event within 12 deg has magnitude >= M - 0.7 between 1800 s before and 900 s after the origin, or any M >= 6.5 worldwide occurs between 3 h before and 900 s after. Events that a stricter rule (M - 1.0, +1500 s) would exclude are kept but flagged contamination_margin; every decision is recomputed without them.",
+   "start_date": "2015-04-25 so that aftershocks of the Gorkha earthquake, which lie within 1 deg of the Langtang source, are candidates. The task brief listed candidates from June 2015; the earlier start adds us100029rn (tier A, 0.87 deg) and us200029bt (tier B, 0.67 deg), the only sources close enough to test transfer to Langtang's own region directly.",
+   "after_fetch": "An event is retained when at least 3 primary stations yield a passing broadband Rayleigh measurement; otherwise it is reported as insufficient and used nowhere."
+  },
+  "source_parameters": {
+   "origin_time": "ComCat preferred origin time (hypocentral). Not the centroid time.",
+   "epicentre": "ComCat preferred origin latitude and longitude. Not the centroid.",
+   "why_not_centroid": "The W-phase centroids of these small events are grid values, not locations: the committed details show centroids up to tens of km from the hypocentre and centroid times up to 18 s from the origin time (centroid_reported in each tensor below).",
+   "mechanism_and_moment": "The moment-tensor product with the highest ComCat preferredWeight (ties broken by product code), as published, all six components.",
+   "nominal_depth": "The depth of that tensor product (tensor and depth were estimated together).",
+   "source_time_function": "Whatever Syngine's database applies by default, exactly as M2's own Green's functions are requested, so that the comparison is the one M2 experiences.",
+   "source_ensemble": "Synthetics are recomputed for (a) the nominal tensor at 5, 10, 15, 25 and 35 km depth and (b) every other tensor product of the event at its own depth. The half-range of a measurement across the ensemble is its source sensitivity."
+  },
+  "table": [
+   {
+    "event_id": "us20002926",
+    "origin_time_utc": "2015-04-25T06:11:25.950Z",
+    "latitude": 28.2305,
+    "longitude": 84.7314,
+    "depth_km": 8.22,
+    "magnitude": 7.8,
+    "magnitude_type": "mww",
+    "site_distance_deg": 0.691,
+    "site_azimuth_deg": 266.8,
+    "tier": "excluded",
+    "region": "near",
+    "contamination_margin": false,
+    "exclusion_reasons": [
+     "magnitude 7.8 over 6.7: a finite source at 20-150 s"
+    ]
+   },
+   {
+    "event_id": "us2000292y",
+    "origin_time_utc": "2015-04-25T06:45:21.320Z",
+    "latitude": 28.2244,
+    "longitude": 84.8216,
+    "depth_km": 10.0,
+    "magnitude": 6.6,
+    "magnitude_type": "mww",
+    "site_distance_deg": 0.613,
+    "site_azimuth_deg": 265.8,
+    "tier": "excluded",
+    "region": "near",
+    "contamination_margin": false,
+    "exclusion_reasons": [
+     "M6.1 us20002bi4 -1798 s away in the region",
+     "M7.8 us20002926 -2035 s away worldwide"
+    ]
+   },
+   {
+    "event_id": "us200029bt",
+    "origin_time_utc": "2015-04-26T07:09:10.670Z",
+    "latitude": 27.7711,
+    "longitude": 86.0173,
+    "depth_km": 22.91,
+    "magnitude": 6.7,
+    "magnitude_type": "mww",
+    "site_distance_deg": 0.668,
+    "site_azimuth_deg": 138.3,
+    "tier": "B",
+    "region": "near",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 6.6,
+     "origin_time_error_s": 1.73,
+     "depth_type": "from location"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us200029bt",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 25.5,
+      "scalar_moment_nm": 1.45e+19,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       5.31e+18,
+       -6.13e+18,
+       8.2e+17,
+       1.305e+19,
+       -2.39e+18,
+       1.59e+18
+      ],
+      "centroid_reported": {
+       "latitude": 27.39,
+       "longitude": 85.86,
+       "time_utc": "2015-04-26T07:09:20.000Z",
+       "offset_from_origin_km": 45.1,
+       "time_minus_origin_s": 9.3
+      }
+     },
+     {
+      "product_code": "us_200029bt_mwc_gcmt",
+      "type": "Mwc",
+      "preferred_weight": 160,
+      "depth_km": 17.4,
+      "scalar_moment_nm": 1.77e+19,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       4.89e+18,
+       -6.1e+18,
+       1.21e+18,
+       1.65e+19,
+       -2.26e+18,
+       2.05e+18
+      ],
+      "centroid_reported": {
+       "latitude": 27.56,
+       "longitude": 85.96,
+       "time_utc": "2015-04-26T07:09:21.000Z",
+       "offset_from_origin_km": 24.1,
+       "time_minus_origin_s": 10.3
+      }
+     },
+     {
+      "product_code": "us_200029bt_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 30.0,
+      "scalar_moment_nm": 6.61e+18,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -7.829e+17,
+       1.0581e+18,
+       -2.752e+17,
+       6.1025e+18,
+       -1.5795e+18,
+       -1.7571e+18
+      ],
+      "centroid_reported": {
+       "latitude": 27.7588,
+       "longitude": 85.9818,
+       "time_utc": "2015-04-26T07:09:09.800Z",
+       "offset_from_origin_km": 3.8,
+       "time_minus_origin_s": -0.9
+      }
+     }
+    ],
+    "nominal_tensor_product": "us200029bt",
+    "moment_spread_ratio": 2.68,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 0.65,
+      "azimuth_deg": 272.7,
+      "cross_track_km": -68,
+      "along_track_deg": 0.28,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 5.66,
+      "azimuth_deg": 111.6,
+      "cross_track_km": 30,
+      "along_track_deg": 0.61,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 10.42,
+      "azimuth_deg": 127.1,
+      "cross_track_km": 14,
+      "along_track_deg": 0.66,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 12.42,
+      "azimuth_deg": 301.4,
+      "cross_track_km": -23,
+      "along_track_deg": -0.64,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 12.23,
+      "azimuth_deg": 122.5,
+      "cross_track_km": 20,
+      "along_track_deg": 0.64,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 14.48,
+      "azimuth_deg": 319.4,
+      "cross_track_km": 1,
+      "along_track_deg": -0.67,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 13.82,
+      "azimuth_deg": 125.1,
+      "cross_track_km": 16,
+      "along_track_deg": 0.65,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 15.3,
+      "azimuth_deg": 342.5,
+      "cross_track_km": 31,
+      "along_track_deg": -0.61,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 15.45,
+      "azimuth_deg": 316.4,
+      "cross_track_km": -3,
+      "along_track_deg": -0.67,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 15.5,
+      "azimuth_deg": 312.7,
+      "cross_track_km": -8,
+      "along_track_deg": -0.66,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 4
+   },
+   {
+    "event_id": "us20002ejl",
+    "origin_time_utc": "2015-05-12T07:05:19.730Z",
+    "latitude": 27.8087,
+    "longitude": 86.0655,
+    "depth_km": 15.0,
+    "magnitude": 7.3,
+    "magnitude_type": "mww",
+    "site_distance_deg": 0.671,
+    "site_azimuth_deg": 133.4,
+    "tier": "excluded",
+    "region": "near",
+    "contamination_margin": false,
+    "exclusion_reasons": [
+     "magnitude 7.3 over 6.7: a finite source at 20-150 s"
+    ]
+   },
+   {
+    "event_id": "us20002ek5",
+    "origin_time_utc": "2015-05-12T07:36:54.490Z",
+    "latitude": 27.625,
+    "longitude": 86.1617,
+    "depth_km": 15.0,
+    "magnitude": 6.3,
+    "magnitude_type": "mww",
+    "site_distance_deg": 0.862,
+    "site_azimuth_deg": 138.4,
+    "tier": "excluded",
+    "region": "near",
+    "contamination_margin": false,
+    "exclusion_reasons": [
+     "M7.3 us20002ejl -1895 s away worldwide"
+    ]
+   },
+   {
+    "event_id": "us100029rn",
+    "origin_time_utc": "2015-05-16T11:34:09.980Z",
+    "latitude": 27.5603,
+    "longitude": 86.0734,
+    "depth_km": 7.0,
+    "magnitude": 5.5,
+    "magnitude_type": "mww",
+    "site_distance_deg": 0.865,
+    "site_azimuth_deg": 145.1,
+    "tier": "A",
+    "region": "near",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 7.5,
+     "origin_time_error_s": 1.46,
+     "depth_type": "from modeling of broad-band P waveforms"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us100029rn",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 11.5,
+      "scalar_moment_nm": 2.236e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       1.385e+17,
+       -1.711e+17,
+       3.26e+16,
+       1.401e+17,
+       -4.51e+16,
+       5.94e+16
+      ],
+      "centroid_reported": {
+       "latitude": 27.55,
+       "longitude": 86.08,
+       "time_utc": "2015-05-16T11:34:16.000Z",
+       "offset_from_origin_km": 1.3,
+       "time_minus_origin_s": 6.0
+      }
+     },
+     {
+      "product_code": "us_100029rn_mwc_gcmt",
+      "type": "Mwc",
+      "preferred_weight": 160,
+      "depth_km": 12.0,
+      "scalar_moment_nm": 1.65e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       6.82e+16,
+       -1.03e+17,
+       3.47e+16,
+       1.16e+17,
+       -2.71e+16,
+       7.04e+16
+      ],
+      "centroid_reported": {
+       "latitude": 27.38,
+       "longitude": 86.21,
+       "time_utc": "2015-05-16T11:34:14.000Z",
+       "offset_from_origin_km": 24.2,
+       "time_minus_origin_s": 4.0
+      }
+     },
+     {
+      "product_code": "us_100029rn_mwb",
+      "type": "Mwb",
+      "preferred_weight": 59,
+      "depth_km": 5.0,
+      "scalar_moment_nm": 1.53e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       5.151e+16,
+       -6.296e+16,
+       1.146e+16,
+       1.33e+17,
+       -3e+16,
+       3.634e+16
+      ],
+      "centroid_reported": {
+       "latitude": 27.5369,
+       "longitude": 86.0329,
+       "time_utc": "2015-05-16T11:34:09.900Z",
+       "offset_from_origin_km": 4.8,
+       "time_minus_origin_s": -0.1
+      }
+     }
+    ],
+    "nominal_tensor_product": "us100029rn",
+    "moment_spread_ratio": 1.46,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 0.74,
+      "azimuth_deg": 289.0,
+      "cross_track_km": -82,
+      "along_track_deg": 0.45,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 5.54,
+      "azimuth_deg": 109.8,
+      "cross_track_km": 50,
+      "along_track_deg": 0.74,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 10.25,
+      "azimuth_deg": 126.4,
+      "cross_track_km": 29,
+      "along_track_deg": 0.82,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 12.58,
+      "azimuth_deg": 302.1,
+      "cross_track_km": -41,
+      "along_track_deg": -0.78,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 12.08,
+      "azimuth_deg": 121.8,
+      "cross_track_km": 36,
+      "along_track_deg": 0.8,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 14.67,
+      "azimuth_deg": 319.8,
+      "cross_track_km": -10,
+      "along_track_deg": -0.86,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 13.66,
+      "azimuth_deg": 124.6,
+      "cross_track_km": 32,
+      "along_track_deg": 0.82,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 15.51,
+      "azimuth_deg": 342.6,
+      "cross_track_km": 30,
+      "along_track_deg": -0.82,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 15.64,
+      "azimuth_deg": 316.9,
+      "cross_track_km": -15,
+      "along_track_deg": -0.85,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 15.68,
+      "azimuth_deg": 313.2,
+      "cross_track_km": -21,
+      "along_track_deg": -0.84,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 4
+   },
+   {
+    "event_id": "us10005j6b",
+    "origin_time_utc": "2016-05-22T01:48:48.130Z",
+    "latitude": 28.4538,
+    "longitude": 87.5326,
+    "depth_km": 9.36,
+    "magnitude": 5.4,
+    "magnitude_type": "mwc",
+    "site_distance_deg": 1.785,
+    "site_azimuth_deg": 83.6,
+    "tier": "A",
+    "region": "east",
+    "contamination_margin": true,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 6.5,
+     "origin_time_error_s": 1.83,
+     "depth_type": "from location"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_10005j6b_mwc_gcmt",
+      "type": "Mwc",
+      "preferred_weight": 160,
+      "depth_km": 13.1,
+      "scalar_moment_nm": 1.52e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -1.09e+17,
+       -4.58e+16,
+       1.54e+17,
+       1800000000000000.0,
+       -6.48e+16,
+       -6100000000000000.0
+      ],
+      "centroid_reported": {
+       "latitude": 28.22,
+       "longitude": 87.61,
+       "time_utc": "2016-05-22T01:48:50.000Z",
+       "offset_from_origin_km": 27.1,
+       "time_minus_origin_s": 1.9
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_10005j6b_mwc_gcmt",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 2.09,
+      "azimuth_deg": 252.3,
+      "cross_track_km": -171,
+      "along_track_deg": -0.9,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 4.81,
+      "azimuth_deg": 125.9,
+      "cross_track_km": -101,
+      "along_track_deg": 1.54,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 9.87,
+      "azimuth_deg": 135.6,
+      "cross_track_km": -138,
+      "along_track_deg": 1.29,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 13.26,
+      "azimuth_deg": 296.6,
+      "cross_track_km": 118,
+      "along_track_deg": -1.43,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 11.55,
+      "azimuth_deg": 129.6,
+      "cross_track_km": -126,
+      "along_track_deg": 1.38,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 14.89,
+      "azimuth_deg": 314.6,
+      "cross_track_km": 164,
+      "along_track_deg": -1.01,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 13.2,
+      "azimuth_deg": 131.5,
+      "cross_track_km": -132,
+      "along_track_deg": 1.33,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 15.11,
+      "azimuth_deg": 337.7,
+      "cross_track_km": 195,
+      "along_track_deg": -0.32,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 15.93,
+      "azimuth_deg": 312.1,
+      "cross_track_km": 157,
+      "along_track_deg": -1.09,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 16.07,
+      "azimuth_deg": 308.5,
+      "cross_track_km": 149,
+      "along_track_deg": -1.18,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 5
+   },
+   {
+    "event_id": "us2000gj0i",
+    "origin_time_utc": "2018-08-01T15:46:23.750Z",
+    "latitude": 30.3493,
+    "longitude": 87.6027,
+    "depth_km": 10.0,
+    "magnitude": 5.2,
+    "magnitude_type": "mww",
+    "site_distance_deg": 2.763,
+    "site_azimuth_deg": 40.7,
+    "tier": "A",
+    "region": "northeast",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 7.1,
+     "origin_time_error_s": 1.87,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_2000gj0i_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 25.5,
+      "scalar_moment_nm": 9e+16,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -4.1839e+16,
+       -3.7362e+16,
+       7.9201e+16,
+       5.0661e+16,
+       2.6561e+16,
+       -1.4284e+16
+      ],
+      "centroid_reported": {
+       "latitude": 30.5053,
+       "longitude": 87.4126,
+       "time_utc": "2018-08-01T15:46:23.500Z",
+       "offset_from_origin_km": 25.2,
+       "time_minus_origin_s": -0.2
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_2000gj0i_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 3.26,
+      "azimuth_deg": 219.1,
+      "cross_track_km": -89,
+      "along_track_deg": -2.65,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 6.08,
+      "azimuth_deg": 140.8,
+      "cross_track_km": -294,
+      "along_track_deg": 0.79,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 11.26,
+      "azimuth_deg": 142.6,
+      "cross_track_km": -307,
+      "along_track_deg": 0.15,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 12.58,
+      "azimuth_deg": 288.9,
+      "cross_track_km": 302,
+      "along_track_deg": -0.5,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 12.8,
+      "azimuth_deg": 136.2,
+      "cross_track_km": -304,
+      "along_track_deg": 0.37,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 13.68,
+      "azimuth_deg": 308.9,
+      "cross_track_km": 304,
+      "along_track_deg": 0.41,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 14.48,
+      "azimuth_deg": 137.3,
+      "cross_track_km": -306,
+      "along_track_deg": 0.25,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 13.4,
+      "azimuth_deg": 334.5,
+      "cross_track_km": 259,
+      "along_track_deg": 1.49,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 14.78,
+      "azimuth_deg": 306.7,
+      "cross_track_km": 306,
+      "along_track_deg": 0.26,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 15.01,
+      "azimuth_deg": 302.9,
+      "cross_track_km": 307,
+      "along_track_deg": 0.07,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us2000hd8v",
+    "origin_time_utc": "2018-09-12T04:50:46.570Z",
+    "latitude": 26.3711,
+    "longitude": 90.1611,
+    "depth_km": 10.0,
+    "magnitude": 5.3,
+    "magnitude_type": "mww",
+    "site_distance_deg": 4.544,
+    "site_azimuth_deg": 113.6,
+    "tier": "A",
+    "region": "southeast",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 6.3,
+     "origin_time_error_s": 1.3,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_2000hd8v_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 21.5,
+      "scalar_moment_nm": 1.13e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -8.323e+16,
+       -1.281e+16,
+       9.605e+16,
+       -4.469e+16,
+       -4.687e+16,
+       1.761e+16
+      ],
+      "centroid_reported": {
+       "latitude": 26.0097,
+       "longitude": 89.9356,
+       "time_utc": "2018-09-12T04:50:46.700Z",
+       "offset_from_origin_km": 46.1,
+       "time_minus_origin_s": 0.1
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_2000hd8v_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 4.58,
+      "azimuth_deg": 289.3,
+      "cross_track_km": -505,
+      "along_track_deg": -0.02,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 1.72,
+      "azimuth_deg": 117.5,
+      "cross_track_km": -4,
+      "along_track_deg": 4.54,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 6.75,
+      "azimuth_deg": 138.9,
+      "cross_track_km": -121,
+      "along_track_deg": 4.41,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 16.31,
+      "azimuth_deg": 300.5,
+      "cross_track_km": 58,
+      "along_track_deg": -4.51,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 8.43,
+      "azimuth_deg": 130.2,
+      "cross_track_km": -83,
+      "along_track_deg": 4.48,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 18.02,
+      "azimuth_deg": 315.2,
+      "cross_track_km": 218,
+      "along_track_deg": -4.1,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 10.07,
+      "azimuth_deg": 132.9,
+      "cross_track_km": -104,
+      "along_track_deg": 4.45,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 17.96,
+      "azimuth_deg": 334.6,
+      "cross_track_km": 385,
+      "along_track_deg": -2.95,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 19.06,
+      "azimuth_deg": 313.2,
+      "cross_track_km": 193,
+      "along_track_deg": -4.2,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 19.19,
+      "azimuth_deg": 310.1,
+      "cross_track_km": 161,
+      "along_track_deg": -4.31,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us2000iws8",
+    "origin_time_utc": "2018-12-23T19:32:22.060Z",
+    "latitude": 30.4079,
+    "longitude": 87.62,
+    "depth_km": 10.0,
+    "magnitude": 5.8,
+    "magnitude_type": "mww",
+    "site_distance_deg": 2.817,
+    "site_azimuth_deg": 40.1,
+    "tier": "A",
+    "region": "northeast",
+    "contamination_margin": true,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 2.6,
+     "origin_time_error_s": 2.39,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_2000iws8_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 23.5,
+      "scalar_moment_nm": 5.54e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -5.3194e+17,
+       3.949e+16,
+       4.9244e+17,
+       1.6377e+17,
+       -1.1706e+17,
+       8.698e+16
+      ],
+      "centroid_reported": {
+       "latitude": 30.1096,
+       "longitude": 87.6069,
+       "time_utc": "2018-12-23T19:32:22.100Z",
+       "offset_from_origin_km": 33.2,
+       "time_minus_origin_s": 0.0
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_2000iws8_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 3.31,
+      "azimuth_deg": 218.7,
+      "cross_track_km": -87,
+      "along_track_deg": -2.7,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 6.12,
+      "azimuth_deg": 141.3,
+      "cross_track_km": -301,
+      "along_track_deg": 0.78,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 11.3,
+      "azimuth_deg": 142.8,
+      "cross_track_km": -313,
+      "along_track_deg": 0.13,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 12.58,
+      "azimuth_deg": 288.7,
+      "cross_track_km": 308,
+      "along_track_deg": -0.49,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 12.83,
+      "azimuth_deg": 136.5,
+      "cross_track_km": -311,
+      "along_track_deg": 0.35,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 13.65,
+      "azimuth_deg": 308.7,
+      "cross_track_km": 309,
+      "along_track_deg": 0.44,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 14.51,
+      "azimuth_deg": 137.5,
+      "cross_track_km": -312,
+      "along_track_deg": 0.23,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 13.35,
+      "azimuth_deg": 334.3,
+      "cross_track_km": 262,
+      "along_track_deg": 1.54,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 14.75,
+      "azimuth_deg": 306.4,
+      "cross_track_km": 311,
+      "along_track_deg": 0.29,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 14.99,
+      "azimuth_deg": 302.7,
+      "cross_track_km": 313,
+      "along_track_deg": 0.1,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us60008clh",
+    "origin_time_utc": "2020-03-09T18:12:09.419Z",
+    "latitude": 32.8006,
+    "longitude": 85.5456,
+    "depth_km": 10.0,
+    "magnitude": 5.2,
+    "magnitude_type": "mww",
+    "site_distance_deg": 4.53,
+    "site_azimuth_deg": 0.3,
+    "tier": "A",
+    "region": "north",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 6.4,
+     "origin_time_error_s": 1.65,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_60008clh_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 11.5,
+      "scalar_moment_nm": 7.39e+16,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       8517000000000000.0,
+       -6.6753e+16,
+       5.8237e+16,
+       3.0591e+16,
+       3300000000000000.0,
+       2.3416e+16
+      ],
+      "centroid_reported": {
+       "latitude": 32.8056,
+       "longitude": 85.3725,
+       "time_utc": "2020-03-09T18:12:09.400Z",
+       "offset_from_origin_km": 16.2,
+       "time_minus_origin_s": -0.0
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_60008clh_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 5.01,
+      "azimuth_deg": 182.7,
+      "cross_track_km": 201,
+      "along_track_deg": -4.15,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 9.09,
+      "azimuth_deg": 141.1,
+      "cross_track_km": -461,
+      "along_track_deg": -1.83,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 14.27,
+      "azimuth_deg": 142.0,
+      "cross_track_km": -401,
+      "along_track_deg": -2.74,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 10.3,
+      "azimuth_deg": 278.1,
+      "cross_track_km": 437,
+      "along_track_deg": 2.26,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 15.79,
+      "azimuth_deg": 136.8,
+      "cross_track_km": -423,
+      "along_track_deg": -2.45,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 10.81,
+      "azimuth_deg": 303.5,
+      "cross_track_km": 331,
+      "along_track_deg": 3.42,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 17.47,
+      "azimuth_deg": 137.5,
+      "cross_track_km": -411,
+      "along_track_deg": -2.61,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 10.44,
+      "azimuth_deg": 336.1,
+      "cross_track_km": 148,
+      "along_track_deg": 4.33,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 11.95,
+      "azimuth_deg": 301.1,
+      "cross_track_km": 351,
+      "along_track_deg": 3.25,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 12.27,
+      "azimuth_deg": 296.6,
+      "cross_track_km": 375,
+      "along_track_deg": 3.03,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us60008ecp",
+    "origin_time_utc": "2020-03-12T15:44:02.770Z",
+    "latitude": 32.7152,
+    "longitude": 85.3323,
+    "depth_km": 10.0,
+    "magnitude": 5.4,
+    "magnitude_type": "mww",
+    "site_distance_deg": 4.447,
+    "site_azimuth_deg": 358.0,
+    "tier": "A",
+    "region": "north",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 5.0,
+     "origin_time_error_s": 1.45,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_60008ecp_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 30.5,
+      "scalar_moment_nm": 1.56e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -9830000000000000.0,
+       -1.4525e+17,
+       1.5508e+17,
+       3060000000000000.0,
+       -2.738e+16,
+       3.031e+16
+      ],
+      "centroid_reported": {
+       "latitude": 32.8154,
+       "longitude": 85.4547,
+       "time_utc": "2020-03-12T15:44:02.800Z",
+       "offset_from_origin_km": 16.0,
+       "time_minus_origin_s": 0.0
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_60008ecp_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 4.92,
+      "azimuth_deg": 180.6,
+      "cross_track_km": 216,
+      "along_track_deg": -4.0,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 9.14,
+      "azimuth_deg": 139.8,
+      "cross_track_km": -444,
+      "along_track_deg": -1.96,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 14.32,
+      "azimuth_deg": 141.1,
+      "cross_track_km": -381,
+      "along_track_deg": -2.83,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 10.13,
+      "azimuth_deg": 278.6,
+      "cross_track_km": 418,
+      "along_track_deg": 2.37,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 15.85,
+      "azimuth_deg": 136.0,
+      "cross_track_km": -405,
+      "along_track_deg": -2.56,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 10.71,
+      "azimuth_deg": 304.3,
+      "cross_track_km": 310,
+      "along_track_deg": 3.47,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 17.53,
+      "azimuth_deg": 136.8,
+      "cross_track_km": -392,
+      "along_track_deg": -2.71,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 10.45,
+      "azimuth_deg": 337.1,
+      "cross_track_km": 126,
+      "along_track_deg": 4.3,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 11.85,
+      "azimuth_deg": 301.8,
+      "cross_track_km": 330,
+      "along_track_deg": 3.31,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 12.15,
+      "azimuth_deg": 297.2,
+      "cross_track_km": 354,
+      "along_track_deg": 3.1,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us70008cld",
+    "origin_time_utc": "2020-03-20T01:33:15.443Z",
+    "latitude": 28.5896,
+    "longitude": 87.3081,
+    "depth_km": 10.0,
+    "magnitude": 5.7,
+    "magnitude_type": "mww",
+    "site_distance_deg": 1.609,
+    "site_azimuth_deg": 78.2,
+    "tier": "A",
+    "region": "east",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 5.7,
+     "origin_time_error_s": 2.08,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_70008cld_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 13.5,
+      "scalar_moment_nm": 3.88e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -3.8795e+17,
+       2.443e+16,
+       3.6352e+17,
+       6.957e+16,
+       -4.009e+16,
+       -5.242e+16
+      ],
+      "centroid_reported": {
+       "latitude": 28.4065,
+       "longitude": 87.2159,
+       "time_utc": "2020-03-20T01:33:15.400Z",
+       "offset_from_origin_km": 22.3,
+       "time_minus_origin_s": -0.0
+      }
+     },
+     {
+      "product_code": "us_70008cld_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 6.0,
+      "scalar_moment_nm": 1.98e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -1.6736e+17,
+       -4.575e+16,
+       2.1311e+17,
+       3.387e+16,
+       -2.116e+16,
+       -5570000000000000.0
+      ],
+      "centroid_reported": null
+     }
+    ],
+    "nominal_tensor_product": "us_70008cld_mww",
+    "moment_spread_ratio": 1.96,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 1.95,
+      "azimuth_deg": 246.7,
+      "cross_track_km": -145,
+      "along_track_deg": -0.94,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 5.05,
+      "azimuth_deg": 125.7,
+      "cross_track_km": -105,
+      "along_track_deg": 1.3,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 10.1,
+      "azimuth_deg": 135.3,
+      "cross_track_km": -136,
+      "along_track_deg": 1.05,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 13.03,
+      "azimuth_deg": 296.4,
+      "cross_track_km": 120,
+      "along_track_deg": -1.19,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 11.79,
+      "azimuth_deg": 129.4,
+      "cross_track_km": -126,
+      "along_track_deg": 1.14,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 14.66,
+      "azimuth_deg": 314.7,
+      "cross_track_km": 157,
+      "along_track_deg": -0.78,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 13.43,
+      "azimuth_deg": 131.3,
+      "cross_track_km": -132,
+      "along_track_deg": 1.09,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 14.91,
+      "azimuth_deg": 338.1,
+      "cross_track_km": 178,
+      "along_track_deg": -0.14,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 15.7,
+      "azimuth_deg": 312.1,
+      "cross_track_km": 152,
+      "along_track_deg": -0.85,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 15.83,
+      "azimuth_deg": 308.5,
+      "cross_track_km": 145,
+      "along_track_deg": -0.94,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us6000b26j",
+    "origin_time_utc": "2020-07-22T20:07:19.194Z",
+    "latitude": 33.1438,
+    "longitude": 86.8637,
+    "depth_km": 10.0,
+    "magnitude": 6.3,
+    "magnitude_type": "mww",
+    "site_distance_deg": 5.009,
+    "site_azimuth_deg": 13.0,
+    "tier": "B",
+    "region": "north",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 2.8,
+     "origin_time_error_s": 1.78,
+     "depth_type": "operator assigned"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_6000b26j_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 11.5,
+      "scalar_moment_nm": 3.2e+18,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -2.9008e+18,
+       6.574e+17,
+       2.2434e+18,
+       -5.361e+17,
+       -1.5689e+18,
+       7.592e+17
+      ],
+      "centroid_reported": {
+       "latitude": 33.1313,
+       "longitude": 86.8397,
+       "time_utc": "2020-07-22T20:07:37.500Z",
+       "offset_from_origin_km": 2.6,
+       "time_minus_origin_s": 18.3
+      }
+     },
+     {
+      "product_code": "us_6000b26j_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 14.0,
+      "scalar_moment_nm": 2.08e+18,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -1.6399e+18,
+       -4.638e+17,
+       2.1037e+18,
+       -2.702e+17,
+       -4.31e+16,
+       7.597e+17
+      ],
+      "centroid_reported": null
+     }
+    ],
+    "nominal_tensor_product": "us_6000b26j_mww",
+    "moment_spread_ratio": 1.54,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 5.52,
+      "azimuth_deg": 194.7,
+      "cross_track_km": 105,
+      "along_track_deg": -4.92,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 8.73,
+      "azimuth_deg": 148.9,
+      "cross_track_km": -547,
+      "along_track_deg": -0.96,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 13.91,
+      "azimuth_deg": 147.1,
+      "cross_track_km": -507,
+      "along_track_deg": -2.08,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 11.35,
+      "azimuth_deg": 276.3,
+      "cross_track_km": 532,
+      "along_track_deg": 1.48,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 15.32,
+      "azimuth_deg": 141.3,
+      "cross_track_km": -523,
+      "along_track_deg": -1.72,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 11.57,
+      "azimuth_deg": 299.8,
+      "cross_track_km": 449,
+      "along_track_deg": 2.96,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 17.01,
+      "azimuth_deg": 141.6,
+      "cross_track_km": -515,
+      "along_track_deg": -1.92,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 10.63,
+      "azimuth_deg": 330.7,
+      "cross_track_km": 276,
+      "along_track_deg": 4.35,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 12.75,
+      "azimuth_deg": 298.0,
+      "cross_track_km": 467,
+      "along_track_deg": 2.74,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 13.12,
+      "azimuth_deg": 293.9,
+      "cross_track_km": 486,
+      "along_track_deg": 2.45,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 7
+   },
+   {
+    "event_id": "us6000g7wd",
+    "origin_time_utc": "2021-11-30T13:53:41.109Z",
+    "latitude": 31.723,
+    "longitude": 87.9296,
+    "depth_km": 6.77,
+    "magnitude": 5.5,
+    "magnitude_type": "mww",
+    "site_distance_deg": 4.036,
+    "site_azimuth_deg": 30.6,
+    "tier": "A",
+    "region": "north",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 7.4,
+     "origin_time_error_s": 1.46,
+     "depth_type": "from location"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_6000g7wd_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 11.5,
+      "scalar_moment_nm": 2.57e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -1.8391e+17,
+       3.254e+16,
+       1.5137e+17,
+       -7.273e+16,
+       1.7853e+17,
+       5370000000000000.0
+      ],
+      "centroid_reported": {
+       "latitude": 31.1673,
+       "longitude": 87.236,
+       "time_utc": "2021-11-30T13:53:51.000Z",
+       "offset_from_origin_km": 90.3,
+       "time_minus_origin_s": 9.9
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_6000g7wd_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 4.55,
+      "azimuth_deg": 211.1,
+      "cross_track_km": -52,
+      "along_track_deg": -4.01,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 7.05,
+      "azimuth_deg": 149.8,
+      "cross_track_km": -446,
+      "along_track_deg": 0.46,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 12.23,
+      "azimuth_deg": 147.6,
+      "cross_track_km": -445,
+      "along_track_deg": -0.49,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 12.48,
+      "azimuth_deg": 282.8,
+      "cross_track_km": 449,
+      "along_track_deg": -0.03,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 13.65,
+      "azimuth_deg": 141.2,
+      "cross_track_km": -448,
+      "along_track_deg": -0.17,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 13.09,
+      "azimuth_deg": 303.7,
+      "cross_track_km": 425,
+      "along_track_deg": 1.29,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 15.34,
+      "azimuth_deg": 141.6,
+      "cross_track_km": -447,
+      "along_track_deg": -0.35,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 12.31,
+      "azimuth_deg": 330.8,
+      "cross_track_km": 330,
+      "along_track_deg": 2.74,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 14.24,
+      "azimuth_deg": 301.8,
+      "cross_track_km": 432,
+      "along_track_deg": 1.08,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 14.56,
+      "azimuth_deg": 298.0,
+      "cross_track_km": 440,
+      "along_track_deg": 0.81,
+      "channel_metadata_open": false
+     }
+    ],
+    "primary_stations_with_open_metadata": 6
+   },
+   {
+    "event_id": "us7000incn",
+    "origin_time_utc": "2022-11-08T20:27:22.316Z",
+    "latitude": 29.2917,
+    "longitude": 81.1593,
+    "depth_km": 11.0,
+    "magnitude": 5.7,
+    "magnitude_type": "mww",
+    "site_distance_deg": 3.951,
+    "site_azimuth_deg": 286.0,
+    "tier": "A",
+    "region": "west",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 6.94,
+     "origin_time_error_s": 1.41,
+     "depth_type": "from modeling of broad-band P waveforms"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_7000incn_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 21.5,
+      "scalar_moment_nm": 4.01e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       3.7619e+17,
+       -3.35e+17,
+       -4.118e+16,
+       -1.5615e+17,
+       8.064e+16,
+       4.759e+16
+      ],
+      "centroid_reported": {
+       "latitude": 29.3989,
+       "longitude": 81.1534,
+       "time_utc": "2022-11-08T20:27:22.200Z",
+       "offset_from_origin_km": 11.9,
+       "time_minus_origin_s": -0.1
+      }
+     },
+     {
+      "product_code": "us_7000incn_mwb",
+      "type": "Mwb",
+      "preferred_weight": 59,
+      "depth_km": 18.0,
+      "scalar_moment_nm": 1.71e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       1.5713e+17,
+       -1.6109e+17,
+       3960000000000000.0,
+       6.03e+16,
+       2530000000000000.0,
+       1.53e+16
+      ],
+      "centroid_reported": {
+       "latitude": 29.2742,
+       "longitude": 81.1486,
+       "time_utc": "2022-11-08T20:27:23.400Z",
+       "offset_from_origin_km": 2.2,
+       "time_minus_origin_s": 1.1
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_7000incn_mww",
+    "moment_spread_ratio": 2.35,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 3.91,
+      "azimuth_deg": 111.4,
+      "cross_track_km": 435,
+      "along_track_deg": 0.54,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 10.19,
+      "azimuth_deg": 108.9,
+      "cross_track_km": 62,
+      "along_track_deg": -3.91,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 14.82,
+      "azimuth_deg": 119.9,
+      "cross_track_km": 161,
+      "along_track_deg": -3.68,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 8.01,
+      "azimuth_deg": 304.9,
+      "cross_track_km": -108,
+      "along_track_deg": 3.83,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 16.69,
+      "azimuth_deg": 117.1,
+      "cross_track_km": 129,
+      "along_track_deg": -3.78,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 10.72,
+      "azimuth_deg": 328.6,
+      "cross_track_km": -240,
+      "along_track_deg": 3.31,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 18.24,
+      "azimuth_deg": 119.4,
+      "cross_track_km": 147,
+      "along_track_deg": -3.73,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 12.98,
+      "azimuth_deg": 355.7,
+      "cross_track_km": -370,
+      "along_track_deg": 2.14,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 11.54,
+      "azimuth_deg": 323.7,
+      "cross_track_km": -220,
+      "along_track_deg": 3.42,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 11.42,
+      "azimuth_deg": 318.7,
+      "cross_track_km": -194,
+      "along_track_deg": 3.55,
+      "channel_metadata_open": false
+     }
+    ],
+    "primary_stations_with_open_metadata": 6
+   },
+   {
+    "event_id": "us6000jivm",
+    "origin_time_utc": "2023-01-24T08:58:33.123Z",
+    "latitude": 29.5825,
+    "longitude": 81.6638,
+    "depth_km": 33.11,
+    "magnitude": 5.4,
+    "magnitude_type": "mww",
+    "site_distance_deg": 3.617,
+    "site_azimuth_deg": 292.2,
+    "tier": "A",
+    "region": "west",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 7.63,
+     "origin_time_error_s": 1.53,
+     "depth_type": "from location"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_6000jivm_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 25.5,
+      "scalar_moment_nm": 1.46e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       1.3796e+17,
+       -1.4663e+17,
+       8670000000000000.0,
+       -2.694e+16,
+       1.297e+16,
+       1.268e+16
+      ],
+      "centroid_reported": {
+       "latitude": 29.3883,
+       "longitude": 81.1938,
+       "time_utc": "2023-01-24T08:58:25.100Z",
+       "offset_from_origin_km": 50.4,
+       "time_minus_origin_s": -8.0
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_6000jivm_mww",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 3.64,
+      "azimuth_deg": 118.5,
+      "cross_track_km": 402,
+      "along_track_deg": 0.11,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 9.88,
+      "azimuth_deg": 111.5,
+      "cross_track_km": 13,
+      "along_track_deg": -3.61,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 14.59,
+      "azimuth_deg": 122.0,
+      "cross_track_km": 106,
+      "along_track_deg": -3.49,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 8.22,
+      "azimuth_deg": 301.8,
+      "cross_track_km": -56,
+      "along_track_deg": 3.58,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 16.44,
+      "azimuth_deg": 118.9,
+      "cross_track_km": 76,
+      "along_track_deg": -3.55,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 10.72,
+      "azimuth_deg": 326.0,
+      "cross_track_km": -183,
+      "along_track_deg": 3.22,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 18.01,
+      "azimuth_deg": 121.1,
+      "cross_track_km": 93,
+      "along_track_deg": -3.52,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 12.73,
+      "azimuth_deg": 353.9,
+      "cross_track_km": -313,
+      "along_track_deg": 2.27,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 11.57,
+      "azimuth_deg": 321.4,
+      "cross_track_km": -163,
+      "along_track_deg": 3.31,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 11.5,
+      "azimuth_deg": 316.4,
+      "cross_track_km": -138,
+      "along_track_deg": 3.4,
+      "channel_metadata_open": false
+     }
+    ],
+    "primary_stations_with_open_metadata": 6
+   },
+   {
+    "event_id": "us6000lcgj",
+    "origin_time_utc": "2023-10-03T09:21:03.018Z",
+    "latitude": 29.4973,
+    "longitude": 81.242,
+    "depth_km": 13.0,
+    "magnitude": 5.7,
+    "magnitude_type": "mww",
+    "site_distance_deg": 3.937,
+    "site_azimuth_deg": 289.2,
+    "tier": "A",
+    "region": "west",
+    "contamination_margin": true,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 4.47,
+     "origin_time_error_s": 0.68,
+     "depth_type": "from modeling of broad-band P waveforms"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_6000lcgj_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 25.5,
+      "scalar_moment_nm": 4.75e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       4.6647e+17,
+       -4.4391e+17,
+       -2.255e+16,
+       -1.0828e+17,
+       -1.953e+16,
+       7.622e+16
+      ],
+      "centroid_reported": {
+       "latitude": 29.3127,
+       "longitude": 80.663,
+       "time_utc": "2023-10-03T09:21:02.000Z",
+       "offset_from_origin_km": 59.7,
+       "time_minus_origin_s": -1.0
+      }
+     },
+     {
+      "product_code": "us_6000lcgj_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 24.0,
+      "scalar_moment_nm": 2.21e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       2.0948e+17,
+       -2.0895e+17,
+       -530000000000000.0,
+       6.724e+16,
+       1.793e+16,
+       -1.978e+16
+      ],
+      "centroid_reported": {
+       "latitude": 29.4955,
+       "longitude": 81.2441,
+       "time_utc": "2023-10-03T09:21:03.000Z",
+       "offset_from_origin_km": 0.3,
+       "time_minus_origin_s": -0.0
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_6000lcgj_mww",
+    "moment_spread_ratio": 2.15,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 3.93,
+      "azimuth_deg": 114.6,
+      "cross_track_km": 436,
+      "along_track_deg": 0.33,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 10.19,
+      "azimuth_deg": 110.1,
+      "cross_track_km": 38,
+      "along_track_deg": -3.92,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 14.86,
+      "azimuth_deg": 120.8,
+      "cross_track_km": 138,
+      "along_track_deg": -3.74,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 7.96,
+      "azimuth_deg": 303.5,
+      "cross_track_km": -84,
+      "along_track_deg": 3.86,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 16.72,
+      "azimuth_deg": 117.8,
+      "cross_track_km": 105,
+      "along_track_deg": -3.82,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 10.59,
+      "azimuth_deg": 327.7,
+      "cross_track_km": -219,
+      "along_track_deg": 3.41,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 18.28,
+      "azimuth_deg": 120.1,
+      "cross_track_km": 123,
+      "along_track_deg": -3.78,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 12.78,
+      "azimuth_deg": 355.4,
+      "cross_track_km": -355,
+      "along_track_deg": 2.31,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 11.41,
+      "azimuth_deg": 322.9,
+      "cross_track_km": -198,
+      "along_track_deg": 3.51,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 11.31,
+      "azimuth_deg": 317.8,
+      "cross_track_km": -171,
+      "along_track_deg": 3.62,
+      "channel_metadata_open": false
+     }
+    ],
+    "primary_stations_with_open_metadata": 6
+   },
+   {
+    "event_id": "us7000l8p5",
+    "origin_time_utc": "2023-11-03T18:02:53.465Z",
+    "latitude": 28.858,
+    "longitude": 82.1531,
+    "depth_km": 12.0,
+    "magnitude": 5.7,
+    "magnitude_type": "mww",
+    "site_distance_deg": 3.01,
+    "site_azimuth_deg": 282.0,
+    "tier": "A",
+    "region": "west",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 5.99,
+     "origin_time_error_s": 1.9,
+     "depth_type": "from modeling of broad-band P waveforms"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_7000l8p5_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 11.0,
+      "scalar_moment_nm": 3.78e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       2.3195e+17,
+       -1.9638e+17,
+       -3.556e+16,
+       2.7216e+17,
+       -1.0297e+17,
+       1.0691e+17
+      ],
+      "centroid_reported": {
+       "latitude": 28.8488,
+       "longitude": 82.1776,
+       "time_utc": "2023-11-03T18:02:56.600Z",
+       "offset_from_origin_km": 2.6,
+       "time_minus_origin_s": 3.1
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_7000l8p5_mwb",
+    "moment_spread_ratio": 1.0,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 2.95,
+      "azimuth_deg": 110.3,
+      "cross_track_km": 328,
+      "along_track_deg": 0.62,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 9.23,
+      "azimuth_deg": 108.6,
+      "cross_track_km": 70,
+      "along_track_deg": -2.94,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 13.85,
+      "azimuth_deg": 120.6,
+      "cross_track_km": 144,
+      "along_track_deg": -2.72,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 8.98,
+      "azimuth_deg": 304.5,
+      "cross_track_km": -104,
+      "along_track_deg": 2.86,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 15.72,
+      "azimuth_deg": 117.6,
+      "cross_track_km": 120,
+      "along_track_deg": -2.81,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 11.56,
+      "azimuth_deg": 326.5,
+      "cross_track_km": -202,
+      "along_track_deg": 2.4,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 17.27,
+      "azimuth_deg": 120.0,
+      "cross_track_km": 133,
+      "along_track_deg": -2.76,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 13.49,
+      "azimuth_deg": 352.7,
+      "cross_track_km": -293,
+      "along_track_deg": 1.45,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 12.4,
+      "azimuth_deg": 322.2,
+      "cross_track_km": -187,
+      "along_track_deg": 2.49,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 12.32,
+      "azimuth_deg": 317.5,
+      "cross_track_km": -168,
+      "along_track_deg": 2.6,
+      "channel_metadata_open": false
+     }
+    ],
+    "primary_stations_with_open_metadata": 6
+   },
+   {
+    "event_id": "us7000mpe2",
+    "origin_time_utc": "2024-06-01T00:46:38.484Z",
+    "latitude": 34.1381,
+    "longitude": 86.3128,
+    "depth_km": 20.71,
+    "magnitude": 5.9,
+    "magnitude_type": "mww",
+    "site_distance_deg": 5.907,
+    "site_azimuth_deg": 6.4,
+    "tier": "A",
+    "region": "north",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 8.66,
+     "origin_time_error_s": 1.05,
+     "depth_type": "from location"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_7000mpe2_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 17.5,
+      "scalar_moment_nm": 9.67e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -2.062e+17,
+       -7.5829e+17,
+       9.645e+17,
+       2.3282e+17,
+       -1.6576e+17,
+       2.8061e+17
+      ],
+      "centroid_reported": {
+       "latitude": 34.1362,
+       "longitude": 86.3047,
+       "time_utc": "2024-06-01T00:46:47.100Z",
+       "offset_from_origin_km": 0.8,
+       "time_minus_origin_s": 8.6
+      }
+     },
+     {
+      "product_code": "us_7000mpe2_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 12.0,
+      "scalar_moment_nm": 6.6e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -2020000000000000.0,
+       -6.3543e+17,
+       6.3745e+17,
+       -2640000000000000.0,
+       -5.546e+16,
+       1.6691e+17
+      ],
+      "centroid_reported": {
+       "latitude": 34.1362,
+       "longitude": 86.3047,
+       "time_utc": "2024-06-01T00:46:39.100Z",
+       "offset_from_origin_km": 0.8,
+       "time_minus_origin_s": 0.6
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_7000mpe2_mww",
+    "moment_spread_ratio": 1.47,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 6.4,
+      "azimuth_deg": 188.2,
+      "cross_track_km": 197,
+      "along_track_deg": -5.64,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 9.82,
+      "azimuth_deg": 149.3,
+      "cross_track_km": -626,
+      "along_track_deg": -1.8,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 14.99,
+      "azimuth_deg": 147.4,
+      "cross_track_km": -562,
+      "along_track_deg": -3.06,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 10.83,
+      "azimuth_deg": 271.1,
+      "cross_track_km": 601,
+      "along_track_deg": 2.39,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 16.38,
+      "azimuth_deg": 141.9,
+      "cross_track_km": -587,
+      "along_track_deg": -2.66,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 10.7,
+      "azimuth_deg": 296.1,
+      "cross_track_km": 482,
+      "along_track_deg": 4.02,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 18.08,
+      "azimuth_deg": 142.1,
+      "cross_track_km": -574,
+      "along_track_deg": -2.88,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 9.54,
+      "azimuth_deg": 329.9,
+      "cross_track_km": 258,
+      "along_track_deg": 5.43,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 11.9,
+      "azimuth_deg": 294.5,
+      "cross_track_km": 505,
+      "along_track_deg": 3.78,
+      "channel_metadata_open": false
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 12.33,
+      "azimuth_deg": 290.2,
+      "cross_track_km": 532,
+      "along_track_deg": 3.46,
+      "channel_metadata_open": false
+     }
+    ],
+    "primary_stations_with_open_metadata": 6
+   },
+   {
+    "event_id": "us6000pi9w",
+    "origin_time_utc": "2025-01-07T01:05:16.734Z",
+    "latitude": 28.6036,
+    "longitude": 87.3781,
+    "depth_km": 10.0,
+    "magnitude": 7.1,
+    "magnitude_type": "mww",
+    "site_distance_deg": 1.672,
+    "site_azimuth_deg": 78.1,
+    "tier": "excluded",
+    "region": "east",
+    "contamination_margin": false,
+    "exclusion_reasons": [
+     "magnitude 7.1 over 6.7: a finite source at 20-150 s"
+    ]
+   },
+   {
+    "event_id": "us7000pyq7",
+    "origin_time_utc": "2025-05-11T21:11:22.060Z",
+    "latitude": 29.0536,
+    "longitude": 87.6068,
+    "depth_km": 9.0,
+    "magnitude": 5.5,
+    "magnitude_type": "mww",
+    "site_distance_deg": 1.995,
+    "site_azimuth_deg": 66.4,
+    "tier": "A",
+    "region": "east",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 8.15,
+     "origin_time_error_s": 1.36,
+     "depth_type": "from modeling of broad-band P waveforms"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_7000pyq7_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 11.5,
+      "scalar_moment_nm": 2.16e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -1.8267e+17,
+       -2.144e+16,
+       2.0411e+17,
+       3.855e+16,
+       -8.001e+16,
+       -3.261e+16
+      ],
+      "centroid_reported": {
+       "latitude": 29.0523,
+       "longitude": 87.6192,
+       "time_utc": "2025-05-11T21:11:30.600Z",
+       "offset_from_origin_km": 1.2,
+       "time_minus_origin_s": 8.5
+      }
+     },
+     {
+      "product_code": "us_7000pyq7_mwb",
+      "type": "Mwb",
+      "preferred_weight": 59,
+      "depth_km": 12.0,
+      "scalar_moment_nm": 1.53e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       -1.3006e+17,
+       -3.595e+16,
+       1.6601e+17,
+       -1.462e+16,
+       1.864e+16,
+       3180000000000000.0
+      ],
+      "centroid_reported": {
+       "latitude": 29.0523,
+       "longitude": 87.6192,
+       "time_utc": "2025-05-11T21:11:22.100Z",
+       "offset_from_origin_km": 1.2,
+       "time_minus_origin_s": 0.0
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_7000pyq7_mww",
+    "moment_spread_ratio": 1.41,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 2.4,
+      "azimuth_deg": 239.1,
+      "cross_track_km": -150,
+      "along_track_deg": -1.47,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 5.14,
+      "azimuth_deg": 131.7,
+      "cross_track_km": -164,
+      "along_track_deg": 1.34,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 10.26,
+      "azimuth_deg": 138.2,
+      "cross_track_km": -194,
+      "along_track_deg": 0.96,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 13.06,
+      "azimuth_deg": 294.2,
+      "cross_track_km": 179,
+      "along_track_deg": -1.18,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 11.9,
+      "azimuth_deg": 132.0,
+      "cross_track_km": -185,
+      "along_track_deg": 1.1,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 14.53,
+      "azimuth_deg": 312.8,
+      "cross_track_km": 212,
+      "along_track_deg": -0.59,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 13.55,
+      "azimuth_deg": 133.6,
+      "cross_track_km": -190,
+      "along_track_deg": 1.02,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 14.58,
+      "azimuth_deg": 336.6,
+      "cross_track_km": 220,
+      "along_track_deg": 0.24,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 15.59,
+      "azimuth_deg": 310.4,
+      "cross_track_km": 208,
+      "along_track_deg": -0.69,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 15.75,
+      "azimuth_deg": 306.7,
+      "cross_track_km": 202,
+      "along_track_deg": -0.82,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 9
+   },
+   {
+    "event_id": "us7000sr9j",
+    "origin_time_utc": "2026-06-07T17:36:43.343Z",
+    "latitude": 27.556,
+    "longitude": 89.7511,
+    "depth_km": 34.0,
+    "magnitude": 5.6,
+    "magnitude_type": "mww",
+    "site_distance_deg": 3.811,
+    "site_azimuth_deg": 99.8,
+    "tier": "A",
+    "region": "southeast",
+    "contamination_margin": false,
+    "exclusion_reasons": [],
+    "origin_product": {
+     "horizontal_error_km": 8.12,
+     "origin_time_error_s": 1.52,
+     "depth_type": "from modeling of broad-band P waveforms"
+    },
+    "moment_tensors": [
+     {
+      "product_code": "us_7000sr9j_mww",
+      "type": "Mww",
+      "preferred_weight": 218,
+      "depth_km": 40.5,
+      "scalar_moment_nm": 3.17e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       2.0166e+17,
+       -1.4707e+17,
+       -5.46e+16,
+       -2.4461e+17,
+       -6.405e+16,
+       -6.142e+16
+      ],
+      "centroid_reported": {
+       "latitude": 27.6393,
+       "longitude": 89.7395,
+       "time_utc": "2026-06-07T17:36:48.100Z",
+       "offset_from_origin_km": 9.3,
+       "time_minus_origin_s": 4.8
+      }
+     },
+     {
+      "product_code": "us_7000sr9j_mwb",
+      "type": "Mwb",
+      "preferred_weight": 159,
+      "depth_km": 35.0,
+      "scalar_moment_nm": 2.17e+17,
+      "tensor_nm_rr_tt_pp_rt_rp_tp": [
+       1.869e+17,
+       -1.5607e+17,
+       -3.082e+16,
+       -1.2312e+17,
+       -2.387e+16,
+       -3.412e+16
+      ],
+      "centroid_reported": {
+       "latitude": 27.5721,
+       "longitude": 89.7568,
+       "time_utc": "2026-06-07T17:36:39.900Z",
+       "offset_from_origin_km": 1.9,
+       "time_minus_origin_s": -3.4
+      }
+     }
+    ],
+    "nominal_tensor_product": "us_7000sr9j_mww",
+    "moment_spread_ratio": 1.46,
+    "primary_geometry": [
+     {
+      "station": "NK.KKN",
+      "distance_deg": 3.97,
+      "azimuth_deg": 274.6,
+      "cross_track_km": -411,
+      "along_track_deg": -0.93,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "IN.SHL",
+      "distance_deg": 2.74,
+      "azimuth_deg": 136.1,
+      "cross_track_km": -104,
+      "along_track_deg": 3.69,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.NGU",
+      "distance_deg": 7.9,
+      "azimuth_deg": 142.4,
+      "cross_track_km": -197,
+      "along_track_deg": 3.37,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "II.NIL",
+      "distance_deg": 15.42,
+      "azimuth_deg": 297.3,
+      "cross_track_km": 147,
+      "along_track_deg": -3.57,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "MM.TGI",
+      "distance_deg": 9.49,
+      "azimuth_deg": 134.1,
+      "cross_track_km": -167,
+      "along_track_deg": 3.5,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MURGB",
+      "distance_deg": 16.93,
+      "azimuth_deg": 313.2,
+      "cross_track_km": 269,
+      "along_track_deg": -2.95,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TM.MHIT",
+      "distance_deg": 11.16,
+      "azimuth_deg": 135.9,
+      "cross_track_km": -184,
+      "along_track_deg": 3.43,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "KC.MRZ1",
+      "distance_deg": 16.73,
+      "azimuth_deg": 333.8,
+      "cross_track_km": 379,
+      "along_track_deg": -1.7,
+      "channel_metadata_open": null
+     },
+     {
+      "station": "TJ.SAREZ",
+      "distance_deg": 18.0,
+      "azimuth_deg": 311.1,
+      "cross_track_km": 251,
+      "along_track_deg": -3.07,
+      "channel_metadata_open": true
+     },
+     {
+      "station": "TJ.MANEM",
+      "distance_deg": 18.16,
+      "azimuth_deg": 307.9,
+      "cross_track_km": 227,
+      "along_track_deg": -3.22,
+      "channel_metadata_open": true
+     }
+    ],
+    "primary_stations_with_open_metadata": 9
+   }
+  ]
+ },
+ "stations": {
+  "primary": [
+   {
+    "station": "NK.KKN",
+    "latitude": 27.8,
+    "longitude": 85.279,
+    "langtang_distance_deg": 0.5135,
+    "langtang_azimuth_deg": 204.02,
+    "sector": "near",
+    "channels_in_sealed_langtang_run": [
+     "NK.KKN..BHN",
+     "NK.KKN..BHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2016-05-22T00:00:00Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "IN.SHL",
+    "latitude": 25.566816,
+    "longitude": 91.855949,
+    "langtang_distance_deg": 6.2683,
+    "langtang_azimuth_deg": 113.99,
+    "sector": "southeast",
+    "channels_in_sealed_langtang_run": [
+     "IN.SHL..HHE",
+     "IN.SHL..HHN",
+     "IN.SHL..HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2007-10-14T00:00:00Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "MM.NGU",
+    "latitude": 21.205721,
+    "longitude": 94.916618,
+    "langtang_distance_deg": 11.0629,
+    "langtang_azimuth_deg": 127.41,
+    "sector": "southeast",
+    "channels_in_sealed_langtang_run": [
+     "MM.NGU..HHE",
+     "MM.NGU..HHN",
+     "MM.NGU..HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2017-08-10T09:10:57Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "II.NIL",
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "langtang_distance_deg": 11.7962,
+    "langtang_azimuth_deg": 300.06,
+    "sector": "northwest",
+    "channels_in_sealed_langtang_run": [
+     "II.NIL.10.LH1",
+     "II.NIL.10.LH2",
+     "II.NIL.10.LHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "1994-12-18T00:00:00Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "MM.TGI",
+    "latitude": 20.768545,
+    "longitude": 97.034073,
+    "langtang_distance_deg": 12.8672,
+    "langtang_azimuth_deg": 122.95,
+    "sector": "southeast",
+    "channels_in_sealed_langtang_run": [
+     "MM.TGI..HHE",
+     "MM.TGI..HHN",
+     "MM.TGI..HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2017-08-10T09:10:57Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "TJ.MURGB",
+    "latitude": 38.254,
+    "longitude": 74.058,
+    "langtang_distance_deg": 13.8075,
+    "langtang_azimuth_deg": 319.06,
+    "sector": "northwest",
+    "channels_in_sealed_langtang_run": [
+     "TJ.MURGB.00.HHN",
+     "TJ.MURGB.00.HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2025-01-09T05:00:00Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "TM.MHIT",
+    "latitude": 19.314862,
+    "longitude": 97.963212,
+    "langtang_distance_deg": 14.4572,
+    "langtang_azimuth_deg": 125.37,
+    "sector": "southeast",
+    "channels_in_sealed_langtang_run": [
+     "TM.MHIT.00.HHE",
+     "TM.MHIT.00.HHN",
+     "TM.MHIT.00.HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2009-01-01T00:00:00Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "KC.MRZ1",
+    "latitude": 42.2246,
+    "longitude": 79.8597,
+    "langtang_distance_deg": 14.6625,
+    "langtang_azimuth_deg": 343.19,
+    "sector": "northwest",
+    "channels_in_sealed_langtang_run": [
+     "KC.MRZ1..LHE",
+     "KC.MRZ1..LHN",
+     "KC.MRZ1..LHZ"
+    ],
+    "metadata_epochs_utc": null
+   },
+   {
+    "station": "TJ.SAREZ",
+    "latitude": 38.313,
+    "longitude": 72.485,
+    "langtang_distance_deg": 14.7836,
+    "langtang_azimuth_deg": 315.97,
+    "sector": "northwest",
+    "channels_in_sealed_langtang_run": [
+     "TJ.SAREZ.00.HHE",
+     "TJ.SAREZ.00.HHN",
+     "TJ.SAREZ.00.HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2024-09-04T00:00:00Z",
+      null
+     ]
+    ]
+   },
+   {
+    "station": "TJ.MANEM",
+    "latitude": 37.542,
+    "longitude": 71.68,
+    "langtang_distance_deg": 14.8347,
+    "langtang_azimuth_deg": 312.06,
+    "sector": "northwest",
+    "channels_in_sealed_langtang_run": [
+     "TJ.MANEM.00.HHE",
+     "TJ.MANEM.00.HHN",
+     "TJ.MANEM.00.HHZ"
+    ],
+    "metadata_epochs_utc": [
+     [
+      "2009-01-01T00:00:00Z",
+      "2020-08-18T00:00:00Z"
+     ],
+     [
+      "2024-09-07T00:00:00Z",
+      null
+     ]
+    ]
+   }
+  ],
+  "primary_rule": "Exactly the ten stations in the sealed Langtang run of M2 (reports/m2/langtang-lhende-2026.json). metadata_epochs_utc is the union of vertical LH/BH/HH channel epochs in data/fixtures/lfh_paths/stations/primary_epochs_all_time.txt (EarthScope fdsnws-station, 2026-12-24), null where the response holds no channel for the station (KC.MRZ1; a query for it alone returned HTTP 204). An open epoch is not evidence that data exist: the availability service is retired and has-data filtering returns HTTP 410, so data presence is unknown until fetch.",
+  "auxiliary_rule": "Every other station that EarthScope fdsnws-station returns within 0.5-15 deg of the Langtang source with an LH?, BH? or HH? channel open over the event window, excluding temporary networks (code starting with a digit or X, Y, Z). Measured identically, reported in the table, and used in one place only: the '+aux' variants of the regional slowness and phase-velocity fits. Never scored.",
+  "data_centre": "https://service.earthscope.org (ADR-0015)",
+  "band_preference": [
+   "LH",
+   "BH",
+   "HH"
+  ],
+  "sectors": {
+   "near": "under 5 deg from the Langtang source (NK.KKN)",
+   "northwest": "azimuth 300-343 deg from the Langtang source",
+   "southeast": "azimuth 114-127 deg"
+  },
+  "far_station": "a primary station 5 deg or more from the Langtang source (nine of the ten)"
+ },
+ "data": {
+  "observed_window_s": {
+   "before_origin": 300.0,
+   "after_origin": 1500.0
+  },
+  "preparation": "serac.models.lfh.waveforms.usable_traces and prepare_channels under the sealed M2 configuration, read-only: one band per station, gaps over 5 s dropped, flat-lined channels dropped, response checked and removed to displacement, decimated to 1 sps. Horizontals rotated to radial and transverse with the StationXML azimuths about the event back-azimuth.",
+  "bands": {
+   "broadband": {
+    "periods_s": [
+     20.0,
+     150.0
+    ],
+    "filter": "M2's own band-pass (4 corners, zero phase)"
+   },
+   "narrow": {
+    "centre_periods_s": [
+     22.0,
+     25.0,
+     27.0,
+     30.0,
+     32.0,
+     35.0,
+     40.0,
+     45.0,
+     50.0,
+     60.0,
+     75.0,
+     100.0,
+     125.0
+    ],
+    "filter": "zero-phase Gaussian in frequency, exp(-((f-f0)/(0.1*f0))^2)",
+    "note": "25-125 s are GDM52's tabulated periods; 22 s is added for the short end of M2's band"
+   }
+  },
+  "signal_window_s": {
+   "start": "distance_km / 4.6 - 60",
+   "end": "distance_km / 2.4 + 120",
+   "narrow_band_padding": "one centre period at each end",
+   "reference": "origin time",
+   "taper": "5 % cosine"
+  },
+  "noise_window_s": {
+   "start": -280.0,
+   "end": -20.0,
+   "reference": "origin time"
+  },
+  "distance_range_deg": [
+   0.5,
+   20.0
+  ],
+  "measurement": {
+   "broadband_delay": "lag of the maximum of the normalised cross-correlation of observed with synthetic over the signal window, searched within +/- 90 s, parabolic sub-sample refinement",
+   "narrow_delay": "the same per period, searched within +/- half a period of the delay at the next longer period (unwrapping from long to short). The chain starts at the longest passing period, centred on zero lag, and is valid only if that period is 60 s or longer; otherwise narrow delays are reported with their cycle ambiguity unresolved and enter no phase-velocity fit.",
+   "amplitude_ratio": "least-squares scale of the lag-aligned synthetic onto the observed trace",
+   "correlation": "normalised cross-correlation at the chosen lag",
+   "source_sensitivity": "half-range of delay, and max/min of amplitude ratio, across the source ensemble"
+  },
+  "quality_rules": {
+   "min_snr": 5.0,
+   "snr_definition": "RMS in the signal window over RMS in the noise window, same filter",
+   "min_correlation": 0.7,
+   "cycle_ambiguous_when": "a second local maximum of the correlation reaches 0.9 of the first",
+   "source_dominated_when": {
+    "delay_half_range_over_period": 0.125,
+    "amplitude_max_over_min": 1.5,
+    "broadband_reference_period_s": 20.0
+   },
+   "radiation_node_when": "synthetic RMS at the station is under 0.3 of the largest synthetic RMS at the same distance over all azimuths, same component and band",
+   "clipped_when": "any raw sample within 1 % of +/- 2^23 counts, or 5 or more consecutive identical samples at the record's extreme value",
+   "dead_or_gappy": "M2's own input rules (min_raw_std_counts 1.0, max_gap_s 5.0, max_gain_mismatch 0.10, min_midband_response 0.5)",
+   "treatment": "A failing measurement is written to measurements.jsonl with its reason and enters no fit, score or summary. Nothing is repaired, re-oriented or re-scaled."
+  },
+  "station_health_flags": {
+   "misoriented_when": "apparent back-azimuth from maximising the correlation of the Hilbert transform of Z with the rotated horizontal (40-100 s) differs from the metadata by a median of more than 20 deg over at least 3 events with an interquartile range under 15 deg; the station's horizontals are then excluded everywhere and the offset is reported, not applied",
+   "reversed_when": "correlation at the chosen lag is below -0.7 on at least 3 events for one component; excluded and reported",
+   "gain_suspect_when": "the station's median amplitude ratio after removing each event's median is outside [0.5, 2.0] over at least 3 events; excluded from amplitude summaries, kept for delays, reported"
+  },
+  "synthetics": {
+   "service": "IRIS Syngine",
+   "primary_model": "prem_a_20s",
+   "alternative_model": "ak135f_5s",
+   "band_limit_check_model": "prem_a_5s",
+   "request": "moment-tensor source, components ZNE then rotated, dt 1 s, displacement, geocentric handling as serac.adapters.seismic.syngine",
+   "provenance": "derived, modelled: true (ADR-0016); never described as observations"
+  },
+  "published_model": {
+   "name": "GDM52 phase-velocity maps (Love isotropic; Rayleigh isotropic part only)",
+   "url": "https://www.ldeo.columbia.edu/~ekstrom/Projects/SWP/GDM52/dispersion_maps.html",
+   "size_note": "30 gzipped maps of 0.4-1.0 MB each by Content-Length; about 20 MB",
+   "licence": null,
+   "licence_note": "no licence stated on the page; fetched for analysis, only a regional crop with provenance is committed",
+   "reference_velocity": "The synthetic model's own phase velocity per period is measured from prem_a_20s synthetics at two distances, so the GDM52 correction does not depend on GDM52's reference being the same PREM."
+  },
+  "budget": {
+   "max_total_download_mb": 500,
+   "observed_cap_mb": 400,
+   "stop_if_free_disk_below_gb": 9,
+   "fetch_order": "primary stations first, then auxiliary by increasing sample rate; whatever the cap leaves out is ledgered not_fetched"
+  }
+ },
+ "source_versus_path": {
+  "origin_time": {
+   "effect": "one delay common to every station, component and period of an event",
+   "treatment": "not separable from a uniform path delay by any analysis of these data. All fits, scores and decisions use event-relative delays (the event effect of a two-way median polish removed, per wave type) and allow each held-out event one common time shift for every method alike. Absolute delays are reported with a floor of 3 s or the catalogue origin-time error, whichever is larger.",
+   "why_acceptable": "M2 has a free source time: a common shift moves its force history, it does not distort it."
+  },
+  "epicentre": {
+   "effect": "a delay of -(mislocation . direction to station) / phase velocity: about 2.9 s per 10 km, opposite in sign at opposite azimuths",
+   "treatment": "bounded per event by the catalogue horizontal error; reduced in station and regional terms by averaging over events at different places; a sensitivity fit adds per-event time and two-component relocation terms with Gaussian priors of 2 s and 10 km. A decision that differs between the fits with and without those terms is unresolved.",
+   "limit": "the northwest and southeast station groups are nearly opposite, so a mislocation along that line is collinear with a northwest-minus-southeast path difference for any single event"
+  },
+  "depth": {
+   "effect": "changes Rayleigh excitation amplitude and, near a spectral hole, initial phase",
+   "treatment": "source ensemble over 5-35 km; a measurement whose delay moves by more than an eighth of a period, or whose amplitude ratio moves by more than 1.5, across the ensemble is source-dominated and enters no fit"
+  },
+  "mechanism": {
+   "effect": "radiation-pattern nodes make amplitude and phase unstable",
+   "treatment": "alternative tensor products in the source ensemble; the radiation-node rule"
+  },
+  "scalar_moment": {
+   "effect": "scales every amplitude of an event",
+   "treatment": "amplitude ratios are reported absolute and event-relative; scoring fits one gain per held-out event for every method alike",
+   "limit": "tensor products of the same event differ in moment by up to the moment_spread_ratio in the table, so an absolute amplitude ratio is not known better than that for any one event"
+  },
+  "doublets": {
+   "pairs_within_km": 30.0,
+   "use": "the median absolute difference of delays between co-located events at a common station, divided by sqrt(2), is the empirical single-measurement error from source and noise together; it is reported and compared with every threshold"
+  },
+  "not_identifiable": [
+   "a delay common to all stations versus an origin-time error",
+   "a location bias shared by a cluster of events (they were located with the same global network and model)",
+   "where along a path a delay accrues: source side, receiver side or between",
+   "the excitation of a surface force at 0-1 km depth at Langtang: every source here is an earthquake at 5-40 km depth somewhere else, so source-side amplification by local structure is not measured at all",
+   "the absolute amplitude level to better than the spread of published moments",
+   "anything at KC.MRZ1 (no metadata returned) and, per station, at TJ.MURGB and TJ.SAREZ (channel epochs open from 2024-2025 only: at most 2 tier-A events)"
+  ]
+ },
+ "transfer": {
+  "regions": "six source regions by distance and azimuth from the Langtang source (events.rules.regions)",
+  "tests": {
+   "leave_one_event_out": "every method fitted on all other tier-A events",
+   "leave_one_region_out": "every method fitted on tier-A events of the other regions only",
+   "near_fold": "the leave-one-region-out fold whose held-out region is 'near' (us100029rn, plus tier-B us200029bt at 40 s and longer as support): the only direct test at Langtang's own source region",
+   "on_path": "held-out residuals stratified by |cross-track offset| of the event from the Langtang -> station great circle: on-path is 150 km or less with positive along-track distance"
+  },
+  "fails_when": [
+   "the event and Langtang lie on opposite sides of a strong lateral boundary for that station: the paths from Langtang to the southeast stations follow the Himalayan front and foreland, while paths from Tibetan events (north, northeast) cross the plateau and the range",
+   "the cross-track offset is large compared with the scale of the structure: north-region events sit roughly 300-630 km off the Langtang paths to the far stations that have channel metadata",
+   "the delay accrues near the source: a station term learned from sources elsewhere then carries those sources' near-field structure, not Langtang's",
+   "the correction is a per-station constant but the measured delay grows with distance: it then transfers only between sources at similar distances. NK.KKN is the plain case: 0.5 deg from Langtang, 0.7-6.4 deg from every earthquake here, so nothing learned at KKN applies to Langtang and KKN is treated there as undelayed"
+  ],
+  "reported": "leave-one-region-out skill per held-out region; Spearman correlation of |held-out residual delay| with |cross-track offset|; on-path versus off-path medians"
+ },
+ "methods": {
+  "complexity_order": [
+   "none",
+   "ak135f",
+   "gdm52",
+   "uniform_slowness",
+   "uniform_slowness+aux",
+   "sector_slowness",
+   "sector_slowness+aux",
+   "station_delay",
+   "regional_phase_velocity",
+   "regional_phase_velocity+aux",
+   "sector_phase_velocity",
+   "sector_phase_velocity+aux"
+  ],
+  "definitions": {
+   "none": "PREM synthetic as M2 uses it (prem_a_20s). No fitted parameter.",
+   "ak135f": "Syngine ak135f_5s synthetic in place of PREM. No fitted parameter.",
+   "gdm52": "PREM synthetic with a frequency-dependent phase shift per wave type equal to the path integral of (1/c_GDM52 - 1/c_synthetic-model) at each period; the 25 s slowness perturbation is held constant from 25 s down to 20 s. No fitted parameter.",
+   "uniform_slowness": "delay = a_w * distance; one a per wave type; a time shift, the same at all periods. a_w is the median over training events of the Theil-Sen slope of delay against distance within the event, so an event-common shift cannot enter. 2 parameters.",
+   "sector_slowness": "as uniform_slowness with a separate a per station sector. Up to 6 parameters.",
+   "station_delay": "one delay per primary station and wave type: the station effect of a two-way median polish (events x stations, 10 sweeps) of broadband delays, requiring at least 3 training events at the station, otherwise that station takes the sector_slowness prediction. Up to 20 parameters.",
+   "regional_phase_velocity": "delay(T) = distance * ds_w(T) at the 13 periods, applied as a phase shift interpolated linearly in period; ds_w(T) is the median over training events of the within-event Theil-Sen slope at that period. 26 parameters.",
+   "sector_phase_velocity": "as regional_phase_velocity per station sector. Up to 78 parameters.",
+   "+aux": "the same model fitted with auxiliary-station measurements added; scored on primary stations only."
+  },
+  "estimator": "medians, Theil-Sen slopes and median polish throughout: no regularisation weight, damping or outlier threshold is tuned",
+  "amplitude": "No method corrects amplitude. Amplitude ratios are measured and reported; a correction of them is outside this protocol.",
+  "preference": "The simplest method that wins. A method wins over a simpler one only by the margins in decision_rules.win_margin."
+ },
+ "scoring": {
+  "channel_score": "variance reduction 1 - sum((d - g*s(t - tau))^2) / sum(d^2) in M2's 20-150 s band over the signal window, with one time shift tau (|tau| <= 30 s) and one gain g per held-out event, common to all its channels and fitted the same way for every method",
+  "components": [
+   "Z",
+   "T"
+  ],
+  "event_score": "median channel score over the event's passing primary channels",
+  "aggregate": "median event score over held-out tier-A events",
+  "uncertainty": "paired bootstrap over events, 2000 resamples, seed 20261224",
+  "also_reported": [
+   "the same without the per-event shift and gain",
+   "zero-lag correlation",
+   "residual event-relative delay after correction",
+   "radial component"
+  ]
+ },
+ "synthetic_force_test": {
+  "label": "provenance: synthetic everywhere it appears; written under tests/fixtures/synthetic/ or reports/ only, never under data/",
+  "geometry": "the 28 channels of the sealed Langtang run (station coordinates, components, sensor azimuths) and the nominal source at 28.2710 N 85.5150 E, 1000 m depth",
+  "true_source": {
+   "peak_force_n": 200000000000.0,
+   "shape": "one full sine cycle, zero at both ends",
+   "durations_s": [
+    60.0,
+    120.0
+   ],
+   "plunge_deg": 30.0,
+   "bearings_deg": [
+    0,
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315
+   ]
+  },
+  "data": "PREM (prem_a_20s) Green's functions convolved with the true source, noise-free, then perturbed per station and wave type (Rayleigh on Z and R, Love on T) before rotation to the recorded components",
+  "perturbations": {
+   "measured": "the measured delay table: broadband per-station medians as time shifts, and separately the period-dependent delays as phase shifts; a station without its own entry takes the simplest winning regional prediction, or the sector median, and is flagged",
+   "draws": "100 per case, each resampling events with replacement before taking station medians",
+   "residual": "the same using leave-one-region-out residual delays after the recommended correction, when there is one",
+   "sweep": "distance-proportional delays of 0, 1, 2, 3, 4, 5 and 6 s per degree and the measured table scaled by 0, 0.25, 0.5, 1, 1.5 and 2: independent of the verdict, to show the shape of the dependence"
+  },
+  "inversion": "the sealed M2 code and configuration with unmodified PREM Green's functions, source location fixed at the truth for draws and the full grid search once per case at the central table",
+  "outputs": [
+   "recovered / true peak force",
+   "bearing error at peak force (deg)",
+   "recovered / true duration",
+   "variance reduction",
+   "whether M2 would refuse (variance reduction under 0.20)"
+  ],
+  "limits": "Noise-free and with a known location: real records can only do worse. It shows what a timing error alone does, not what the Langtang records contain."
+ },
+ "decision_rules": {
+  "definitions": {
+   "relative_delay": "broadband (20-150 s) delay minus the event effect of a two-way median polish (events x primary stations, 10 sweeps), per wave type; the same per period for narrow-band delays",
+   "far_measurements": "passing, source-stable, non-ambiguous measurements at far primary stations, Rayleigh (Z) and Love (T), tier A",
+   "loeo": "leave-one-event-out",
+   "loro": "leave-one-region-out"
+  },
+  "evidence_floor": {
+   "min_retained_tier_a_events": 8,
+   "min_regions_with_a_retained_event": 4,
+   "min_far_stations_with_3_events": 5,
+   "min_such_stations_per_sector": 2,
+   "else": "UNRESOLVED (insufficient data). A sector with fewer than 2 such stations is unresolved on its own, whatever the other sector shows."
+  },
+  "win_margin": {
+   "over_none": {
+    "median_vr_gain": 0.1,
+    "bootstrap_p05_gain_above": 0.0
+   },
+   "over_next_simpler_winner": {
+    "median_vr_gain": 0.05,
+    "bootstrap_p05_gain_above": 0.0
+   }
+  },
+  "PREM_ADEQUATE": {
+   "all_of": {
+    "p90_abs_relative_delay_s_at_most": 5.0,
+    "median_abs_narrow_relative_delay_over_period_at_most": 0.125,
+    "narrow_rule_applies_to": "every period of 25 s or longer with at least 20 far measurements",
+    "no_method_wins_over_none": true,
+    "loeo_median_vr_under_none_at_least": 0.6,
+    "station_relative_amplitude_within": [
+     0.67,
+     1.5
+    ],
+    "synthetic_at_measured_delays": {
+     "median_peak_force_ratio_within": [
+      0.85,
+      1.15
+     ],
+     "median_bearing_error_deg_at_most": 10.0,
+     "median_duration_ratio_within": [
+      0.8,
+      1.25
+     ],
+     "p90_of_draws_within": {
+      "peak_force_ratio": [
+       0.75,
+       1.33
+      ],
+      "bearing_error_deg": 20.0
+     }
+    }
+   }
+  },
+  "CORRECTION_RECOMMENDED": {
+   "for": "the simplest method meeting all of",
+   "all_of": {
+    "loeo_win_over_none": true,
+    "loro_median_vr_gain_at_least": 0.1,
+    "loro_bootstrap_p05_gain_above": 0.0,
+    "loro_median_vr_not_below_loeo_by_more_than": 0.15,
+    "loro_median_vr_at_least": 0.5,
+    "loro_residual_relative_delay_s": {
+     "median_abs_at_most": 3.0,
+     "p90_abs_at_most": 7.5
+    },
+    "near_fold": {
+     "needs_passing_primary_stations": 3,
+     "share_of_channels_with_vr_gain_at_least": 0.667,
+     "median_abs_residual_relative_delay_s_at_most": 5.0,
+     "if_not_available": "the recommendation is issued only as 'for trial; transfer to Langtang's own source region untested'",
+     "if_failed": "UNRESOLVED (does not transfer to the nearest sources)"
+    },
+    "synthetic_at_residual_delays": {
+     "median_peak_force_ratio_within": [
+      0.8,
+      1.25
+     ],
+     "p90_of_draws_peak_force_ratio_within": [
+      0.67,
+      1.5
+     ],
+     "median_bearing_error_deg_at_most": 15.0
+    }
+   },
+   "meaning": "a candidate for M2 v0.3 to adopt and seal under its own gate. This study changes nothing in M2."
+  },
+  "NOT_TRUSTWORTHY": {
+   "statement": "a Langtang force estimate at this geometry with PREM Green's functions cannot be trusted",
+   "all_of": {
+    "evidence_floor_met": true,
+    "neither_adequate_nor_correctable": true,
+    "any_of": {
+     "median_abs_relative_delay_s_at_least": 10.0,
+     "share_of_far_stations_with_between_event_scatter_s_at_least_5": 0.5
+    },
+    "scatter_definition": "1.4826 * median absolute deviation of a station's relative delays over events, stations with at least 3 events",
+    "synthetic_at_measured_delays": {
+     "share_of_draws_with_peak_force_ratio_outside": [
+      0.67,
+      1.5
+     ],
+     "or_bearing_error_deg_over": 30.0,
+     "share_at_least": 0.5,
+     "and_share_of_those_passing_m2_floor_at_least": 0.5
+    }
+   },
+   "variant": "If the biased draws mostly fail M2's 0.20 floor instead, the verdict is REFUSAL_EXPECTED: M2 would decline rather than publish a wrong force. That is a safe failure and is reported as such."
+  },
+  "UNRESOLVED": {
+   "when": [
+    "the evidence floor is not met",
+    "a method wins leave-one-event-out but not leave-one-region-out: a correction exists for the sampled sources and cannot be carried to Langtang",
+    "the near fold fails",
+    "any robustness check changes the verdict",
+    "more than 30 % of far measurements at periods of 30 s and shorter are cycle-ambiguous",
+    "none of the other verdicts applies"
+   ]
+  },
+  "robustness_checks": [
+   "without the contamination_margin events",
+   "signal-to-noise threshold 8 instead of 5",
+   "without events whose only tensor is Mwb or Mwc",
+   "with per-event time and relocation terms",
+   "Rayleigh only",
+   "tier B added to the held-out set at 40 s and longer"
+  ],
+  "order": "evidence floor, then PREM_ADEQUATE, then CORRECTION_RECOMMENDED, then NOT_TRUSTWORTHY / REFUSAL_EXPECTED, else UNRESOLVED. One verdict per station sector and one overall, the overall being the worse.",
+  "descriptive_only": "the shortest period at which the median |relative delay| is at most T/8 and the 90th percentile at most T/4, offered to the M2 redesign as a possible short-period corner; it decides nothing here"
+ },
+ "outputs": [
+  "reports/lfh_paths/measurements.jsonl (every measurement, passing or not, with its reason)",
+  "reports/lfh_paths/calibration_table.json and .md",
+  "reports/lfh_paths/verdict.json",
+  "reports/lfh_paths/DEVIATIONS.md"
+ ],
+ "power": {
+  "events": "16 tier-A candidates at most before signal-to-noise; 2 tier-B",
+  "stations": "by channel metadata, between 4 and 9 of the 10 primary stations are open per event; TJ.MURGB and TJ.SAREZ for 2 events, KC.MRZ1 for none; the northwest sector therefore rests on II.NIL and TJ.MANEM",
+  "folds": "6 regions; the near region has one tier-A event with 4 primary stations open by metadata",
+  "consequence": "A station median from 3 events with a single-measurement error of 4 s is uncertain by about 2.3 s, half the 5 s adequacy threshold. A bootstrap over 16 events cannot certify a small gain: a win here means nearly every event agrees. A null result is weak evidence of no effect."
+ },
+ "references": [
+  {
+   "doi": "10.1016/0031-9201(81)90046-7",
+   "title": "Preliminary reference Earth model",
+   "container": "Physics of the Earth and Planetary Interiors",
+   "year": 1981,
+   "first_author": "Dziewonski",
+   "resolved_via": "https://api.crossref.org/works/10.1016/0031-9201(81)90046-7",
+   "accessed_utc": "2026-12-24T22:17:14Z",
+   "response_sha256": "abfd83d0c29ced2b808909ee3e20a7e3d8b9f3de9d5015a017fec7669edee47a",
+   "used_for": "PREM"
+  },
+  {
+   "doi": "10.1785/0220160210",
+   "title": "On\u2010Demand Custom Broadband Synthetic Seismograms",
+   "container": "Seismological Research Letters",
+   "year": 2017,
+   "first_author": "Krischer",
+   "resolved_via": "https://api.crossref.org/works/10.1785/0220160210",
+   "accessed_utc": "2026-12-24T22:17:14Z",
+   "response_sha256": "a1f69e3ab3c8ef6d68414147689ed50b456c35f456ca9f9abe82a656f3e8ac9e",
+   "used_for": "Syngine"
+  },
+  {
+   "doi": "10.1111/j.1365-246x.2011.05225.x",
+   "title": "A global model of Love and Rayleigh surface wave dispersion and anisotropy, 25-250\u2003s",
+   "container": "Geophysical Journal International",
+   "year": 2011,
+   "first_author": "Ekstr\u00f6m",
+   "resolved_via": "https://api.crossref.org/works/10.1111/j.1365-246X.2011.05225.x",
+   "accessed_utc": "2026-12-24T22:17:13Z",
+   "response_sha256": "9ee304efbd1d7f0817372bc53d64734235619aaa8a0ee2093efe11799fcf15b1",
+   "used_for": "GDM52"
+  }
+ ]
+}
