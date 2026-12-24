@@ -14,7 +14,9 @@ Checks, in the order they matter:
 4. **Splits disjoint by `run_id`**, read from the metrics document rather than trusted.
 5. **Ensemble size recorded**, with the valid count and the flagged-but-retained count.
 6. **The surrogate gates**: IoU >= 0.70 at 1 m, arrival MAE <= 90 s per transect, p95 latency
-   <= 2 s, 5-95% coverage in [0.85, 0.95].
+   <= 2 s, 5-95% coverage in [0.85, 0.95], and each side of an interval missed 2 to 8% of the
+   time. Judged from the recorded numbers: the `gate_pass` flags beside them are ignored. The
+   solver the surrogate learned from must be the one in the tree.
 7. **The Langtang comparison compares only against the event record.** Every comparison target
    in `langtang_sanity.json` is re-derived from `data/events/langtang-lhende-2026.json` and must
    match it in bounds and in `source_refs`, and no transect the record leaves `null` may carry
@@ -28,6 +30,7 @@ A gate that fails is an `error` and the suite fails. A gate whose *inputs* do no
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -66,6 +69,8 @@ MODEL_CARD = Path("reports") / "MODEL_CARD_runout.md"
 RUNOUT_REPORTS = Path("reports") / "runout"
 DISCLAIMER_MARKER = "NOT r.avaflow"
 MIN_VALID_MEMBERS = 200
+MISS_TARGET = (0.02, 0.08)
+"""How often a 5 % bound may be missed, on one side (`reports/runout_v2/PREREGISTRATION.md`)."""
 
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
@@ -82,27 +87,100 @@ def _load(path: Path) -> dict[str, Any] | None:
     return loaded
 
 
-def _check_ensemble_version(suite: Suite, name: str, recorded: str | None) -> None:
-    """Was the ensemble on disk produced by the solver in the tree?
+def _check_version(suite: Suite, name: str, recorded: str | None, what: str = "ensemble") -> None:
+    """Was the ensemble, or the surrogate, on disk produced by the solver in the tree?
 
     No is always a failure. It is an *unmet criterion* when the solver was replaced on purpose and
     `SUPERSEDED_SOLVER_VERSIONS` says why: nothing is broken, and there is no current ensemble. Any
     other mismatch, including a version that was never recorded, is an error.
     """
     if recorded == SOLVER_VERSION:
-        suite.check(name, True, f"ensemble and solver are both v{SOLVER_VERSION}")
+        suite.check(name, True, f"{what} and solver are both v{SOLVER_VERSION}")
     elif recorded in SUPERSEDED_SOLVER_VERSIONS:
         suite.criterion(
             name,
             False,
-            f"no ensemble exists for the current solver v{SOLVER_VERSION}. The one on disk is "
+            f"no {what} exists for the current solver v{SOLVER_VERSION}. The one on disk is "
             f"v{recorded}, superseded: {SUPERSEDED_SOLVER_VERSIONS[recorded]} Unmet until a new "
-            "ensemble is frozen and run; the gates below score the superseded one.",
+            "ensemble is run; the gates below score the superseded one.",
         )
     else:
         suite.check(
-            name, False, f"ensemble built with {recorded!r}, current solver {SOLVER_VERSION!r}"
+            name, False, f"{what} built with {recorded!r}, current solver {SOLVER_VERSION!r}"
         )
+
+
+def _number(value: Any) -> float | None:
+    """A finite number, or None. A string, a boolean or a NaN is not a measurement."""
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        return None
+    return float(value)
+
+
+def _check_surrogate(suite: Suite, metrics: dict[str, Any]) -> None:
+    """Judge the surrogate's numbers. Any `gate_pass` in the file is ignored, not believed."""
+    recorded = (metrics.get("solver") or {}).get("version")
+    _check_version(suite, "surrogate_solver_version_matches", recorded, "surrogate")
+
+    inundation = metrics.get("inundation") or {}
+    iou = _number(inundation.get("median_iou"))
+    suite.check(
+        "inundation_iou_gate",
+        iou is not None and iou >= IOU_GATE,
+        f"median IoU at {inundation.get('threshold_m')} m = {inundation.get('median_iou')} "
+        f"(gate >= {IOU_GATE})",
+    )
+    transects = metrics.get("transects") or {}
+    errors = {
+        name: error
+        for name, block in transects.items()
+        if (error := _number(block.get("arrival_mae_s"))) is not None
+    }
+    suite.check(
+        "arrival_time_mae_gate",
+        bool(errors) and max(errors.values()) <= ARRIVAL_MAE_GATE_S,
+        f"arrival MAE {errors} s (gate <= {ARRIVAL_MAE_GATE_S} s at each); "
+        f"not scored at {sorted(set(transects) - set(errors))}",
+    )
+    latency = metrics.get("latency") or {}
+    p95 = _number(latency.get("p95_s"))
+    suite.check(
+        "inference_latency_gate",
+        p95 is not None and p95 <= LATENCY_GATE_S,
+        f"p95 = {latency.get('p95_s')} s on {latency.get('device')} (gate <= {LATENCY_GATE_S} s)",
+    )
+    coverage = metrics.get("coverage") or {}
+    depth = _number(coverage.get("max_depth_5_95"))
+    suite.check(
+        "depth_interval_coverage",
+        depth is not None and COVERAGE_TARGET[0] <= depth <= COVERAGE_TARGET[1],
+        f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
+        f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+    )
+    arrival = _number(coverage.get("arrival_5_95"))
+    suite.criterion(
+        "arrival_interval_coverage",
+        arrival is not None and COVERAGE_TARGET[0] <= arrival <= COVERAGE_TARGET[1],
+        f"5-95% arrival coverage = {coverage.get('arrival_5_95')} "
+        f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+    )
+    low, high = MISS_TARGET
+    outside = []
+    for name in ("max_depth_miss_rates", "arrival_miss_rates"):
+        rates = coverage.get(name) or {}
+        for side in ("below_low", "above_high"):
+            rate = _number(rates.get(side))
+            if rate is None:
+                outside.append(f"{name}.{side} not recorded")
+            elif not low <= rate <= high:
+                outside.append(f"{name}.{side} = {rate}")
+    suite.criterion(
+        "each_side_of_the_intervals_is_missed_as_stated",
+        not outside,
+        f"a 5 % bound is missed {low:.0%} to {high:.0%} of the time, on each side separately; a "
+        "bound that is never missed says nothing. "
+        + ("All four are." if not outside else f"Outside: {'; '.join(outside)}"),
+    )
 
 
 def _check_superseded_labels(suite: Suite, frozen: str, reports: Path, card: Path) -> None:
@@ -178,7 +256,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"{'found' if found else 'NOT found'} in {FROZEN_FILENAME}",
         )
         frozen_version = str(payload.get("solver_version"))
-        _check_ensemble_version(suite, "frozen_solver_version_matches", frozen_version)
+        _check_version(suite, "frozen_solver_version_matches", frozen_version)
         if frozen_version != SOLVER_VERSION:
             _check_superseded_labels(suite, frozen_version, reports, repo / MODEL_CARD)
         suite.info(
@@ -281,7 +359,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         # A *missing* version used to satisfy this check, so an ensemble summary that had
         # simply never recorded one passed the version gate.
         recorded_version = summary.get("frozen_solver_version")
-        _check_ensemble_version(suite, "ensemble_solver_version_matches", recorded_version)
+        _check_version(suite, "ensemble_solver_version_matches", recorded_version)
     index_path = reports / INDEX_FILENAME
     suite.warn("ensemble_index_present", index_path.exists(), str(index_path))
 
@@ -300,39 +378,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"train {len(sets[0])} / val {len(sets[1])} / test {len(sets[2])}, "
             f"union {len(set().union(*sets))}",
         )
-        inundation = metrics.get("inundation", {})
-        iou = inundation.get("median_iou")
-        suite.check(
-            "inundation_iou_gate",
-            bool(inundation.get("gate_pass")),
-            f"median IoU at {inundation.get('threshold_m')} m = {iou} (gate >= {IOU_GATE})",
-        )
-        worst = metrics.get("arrival_mae_worst_s")
-        suite.check(
-            "arrival_time_mae_gate",
-            bool(metrics.get("arrival_gate_pass")),
-            f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
-        )
-        latency = metrics.get("latency", {})
-        suite.check(
-            "inference_latency_gate",
-            bool(latency.get("gate_pass")),
-            f"p95 = {latency.get('p95_s')} s on {latency.get('device')} "
-            f"(gate <= {LATENCY_GATE_S} s)",
-        )
-        coverage = metrics.get("coverage", {})
-        suite.check(
-            "depth_interval_coverage",
-            bool(coverage.get("depth_gate_pass")),
-            f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
-            f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
-        )
-        suite.warn(
-            "arrival_interval_coverage",
-            bool(coverage.get("arrival_gate_pass")),
-            f"5-95% arrival coverage = {coverage.get('arrival_5_95')} "
-            f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
-        )
+        _check_surrogate(suite, metrics)
         for name, block in (metrics.get("transects") or {}).items():
             suite.info(
                 f"transect_{name}",

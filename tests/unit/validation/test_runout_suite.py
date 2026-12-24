@@ -25,22 +25,27 @@ def _design() -> EnsembleDesign:
 
 
 def _metrics(**overrides: Any) -> dict[str, Any]:
+    """Numbers only. The suite works out the verdicts."""
     base: dict[str, Any] = {
-        "inundation": {"threshold_m": 1.0, "median_iou": 0.81, "gate_pass": True},
-        "arrival_mae_worst_s": 42.0,
-        "arrival_gate_pass": True,
-        "latency": {"p95_s": 0.02, "gate_pass": True, "device": "cpu"},
-        "coverage": {
-            "max_depth_5_95": 0.9,
-            "arrival_5_95": 0.9,
-            "depth_gate_pass": True,
-            "arrival_gate_pass": True,
-        },
-        "transects": {},
+        "solver": {"name": "serac-swe-voellmy", "version": SOLVER_VERSION},
+        "inundation": {"threshold_m": 1.0, "median_iou": 0.81},
+        "latency": {"p95_s": 0.02, "device": "cpu"},
+        "coverage": _coverage(),
+        "transects": {"rasuwagadhi-gyirong": {"arrival_mae_s": 42.0, "reached_members": 9}},
         "split": {"train": ["a", "b"], "val": ["c"], "test": ["d"]},
     }
     base.update(overrides)
     return base
+
+
+def _coverage(**overrides: Any) -> dict[str, Any]:
+    return {
+        "max_depth_5_95": 0.9,
+        "arrival_5_95": 0.9,
+        "max_depth_miss_rates": {"below_low": 0.05, "above_high": 0.05},
+        "arrival_miss_rates": {"below_low": 0.05, "above_high": 0.05},
+        **overrides,
+    }
 
 
 def _summary(**overrides: Any) -> dict[str, Any]:
@@ -221,10 +226,7 @@ def test_the_suite_never_opens_a_checkpoint(
 
 
 def test_metrics_that_name_no_solver_leave_the_disclaimer_unchecked(repo: Path) -> None:
-    check = _check(
-        run_suite(repo, reports_dir=repo / "reports" / "runout"),
-        "forecast_assumptions_disclaim_ravaflow",
-    )
+    check = _check(_suite_with(repo, solver={}), "forecast_assumptions_disclaim_ravaflow")
     assert not check.ok
     assert check.severity == "warning"
 
@@ -277,26 +279,81 @@ def test_overlapping_splits_fail_the_gate(repo: Path) -> None:
     assert _check(result, "splits_disjoint_by_run_id").failed
 
 
-@pytest.mark.parametrize(
-    ("field", "value", "check"),
-    [
-        ({"median_iou": 0.4, "gate_pass": False, "threshold_m": 1.0}, None, "inundation_iou_gate"),
-        (None, None, "arrival_time_mae_gate"),
-    ],
-)
-def test_a_missed_surrogate_gate_fails_the_suite(
-    repo: Path, field: dict[str, Any] | None, value: Any, check: str
-) -> None:
+def _suite_with(repo: Path, **overrides: Any) -> Any:
     reports = repo / "reports" / "runout"
-    if field is not None:
-        metrics = _metrics(inundation=field)
-    else:
-        metrics = _metrics(arrival_mae_worst_s=400.0, arrival_gate_pass=False)
-    (reports / "surrogate_metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+    (reports / "surrogate_metrics.json").write_text(
+        json.dumps(_metrics(**overrides)), encoding="utf-8"
+    )
+    return run_suite(repo, reports_dir=reports)
 
-    result = run_suite(repo, reports_dir=reports)
+
+def _transect(mae: float | None) -> dict[str, Any]:
+    return {"rasuwagadhi-gyirong": {"arrival_mae_s": mae, "arrival_gate_pass": True}}
+
+
+MISSED: list[tuple[dict[str, Any], str]] = [
+    ({"inundation": {"median_iou": 0.4, "threshold_m": 1.0, "gate_pass": True}},
+     "inundation_iou_gate"),
+    ({"transects": _transect(400.0), "arrival_mae_worst_s": 42.0, "arrival_gate_pass": True},
+     "arrival_time_mae_gate"),
+    ({"transects": _transect(None), "arrival_gate_pass": True}, "arrival_time_mae_gate"),
+    ({"latency": {"p95_s": 9.0, "gate_pass": True}}, "inference_latency_gate"),
+    ({"coverage": _coverage(max_depth_5_95=0.99, depth_gate_pass=True)},
+     "depth_interval_coverage"),
+    ({"coverage": _coverage(arrival_5_95=0.79, arrival_gate_pass=True)},
+     "arrival_interval_coverage"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("overrides", "check"), MISSED)
+def test_a_missed_gate_fails_whatever_the_file_says_about_it(
+    repo: Path, overrides: dict[str, Any], check: str
+) -> None:
+    """AG-5: the suite read `gate_pass: true` out of the file it was supposed to be judging."""
+    result = _suite_with(repo, **overrides)
 
     assert _check(result, check).failed
+    assert not result.passed
+
+
+@pytest.mark.parametrize("value", [None, float("nan"), "0.99", True])
+def test_a_number_that_is_not_one_fails_the_gate(repo: Path, value: Any) -> None:
+    result = _suite_with(repo, inundation={"median_iou": value, "gate_pass": True})
+    assert _check(result, "inundation_iou_gate").failed
+
+
+def test_a_surrogate_of_a_superseded_solver_is_an_unmet_criterion(repo: Path) -> None:
+    """AG-5: nothing compared the surrogate's solver with the one in the tree."""
+    name = "surrogate_solver_version_matches"
+    assert _check(run_suite(repo, reports_dir=repo / "reports" / "runout"), name).ok
+    old = _suite_with(repo, solver={"version": "0.2.0"})
+    assert name in old.unmet_criteria
+    assert old.exit_code == EXIT_CRITERION_UNMET
+    assert _suite_with(repo, solver={"version": "9.9.9"}).exit_code == EXIT_ERROR
+    assert _suite_with(repo, solver={}).exit_code == EXIT_ERROR
+
+
+@pytest.mark.parametrize(
+    "rates",
+    [None, {"below_low": 0.0, "above_high": 0.08}, {"below_low": 0.05, "above_high": 0.2}],
+    ids=["not recorded", "a dead lower bound", "a loose upper bound"],
+)
+def test_m4_1_each_side_of_an_interval_is_judged_on_its_own(
+    repo: Path, rates: dict[str, float] | None
+) -> None:
+    """A lower bound of 0 m is never missed. Two-sided coverage of 0.914 passed with it."""
+    result = _suite_with(repo, coverage=_coverage(max_depth_miss_rates=rates))
+    assert _check(result, "depth_interval_coverage").ok
+    assert "each_side_of_the_intervals_is_missed_as_stated" in result.unmet_criteria
+
+
+def test_the_committed_surrogate_is_reported_for_what_it_is(repo_root: Path) -> None:
+    unmet = run_suite(repo_root).unmet_criteria
+    assert {
+        "surrogate_solver_version_matches",
+        "arrival_interval_coverage",
+        "each_side_of_the_intervals_is_missed_as_stated",
+    } <= set(unmet)
 
 
 def test_too_few_valid_members_fails_the_gate(repo: Path) -> None:
