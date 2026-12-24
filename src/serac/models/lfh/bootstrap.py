@@ -52,7 +52,7 @@ from serac.models.lfh.mass import (
     summarise,
 )
 from serac.models.lfh.trajectory import TerrainProfile
-from serac.models.lfh.waveforms import StationChannel, bandpass
+from serac.models.lfh.waveforms import StationChannel, reband
 
 
 @dataclass
@@ -63,6 +63,7 @@ class BootstrapDraws:
     peak_force_n: list[float] = field(default_factory=list)
     impulse_ns: list[float] = field(default_factory=list)
     duration_s: list[float] = field(default_factory=list)
+    energy_duration_s: list[float] = field(default_factory=list)
     azimuth_deg: list[float] = field(default_factory=list)
     variance_reduction: list[float] = field(default_factory=list)
     lambda_value: list[float] = field(default_factory=list)
@@ -136,6 +137,7 @@ class DrawOutcome:
     peak_force_n: float = 0.0
     impulse_ns: float = 0.0
     duration_s: float = 0.0
+    energy_duration_s: float = 0.0
     azimuth_deg: float = 0.0
     variance_reduction: float = 0.0
     lambda_value: float = 0.0
@@ -218,8 +220,7 @@ def _execute_draw(
     # inside `kernels_for` via `draw_config`, and the data here from the *broadband*
     # series rather than the already-filtered one, so nothing is filtered twice.
     rebanded = {
-        channel.key: bandpass(channel.broadband, dt=config.dt_s, config=draw_config)
-        for channel in selected
+        channel.key: reband(channel, dt=config.dt_s, config=draw_config) for channel in selected
     }
     try:
         kernels = kernels_for(selected, node, draw_cache, weights)
@@ -293,6 +294,7 @@ def _execute_draw(
         peak_force_n=summary.peak_force_n,
         impulse_ns=summary.impulse_ns,
         duration_s=summary.duration_s,
+        energy_duration_s=summary.energy_duration_s,
         azimuth_deg=summary.azimuth_deg,
         variance_reduction=result.variance_reduction,
         lambda_value=result.lambda_value,
@@ -386,6 +388,7 @@ def run_bootstrap(
         draws.peak_force_n.append(outcome.peak_force_n)
         draws.impulse_ns.append(outcome.impulse_ns)
         draws.duration_s.append(outcome.duration_s)
+        draws.energy_duration_s.append(outcome.energy_duration_s)
         draws.azimuth_deg.append(outcome.azimuth_deg)
         draws.variance_reduction.append(outcome.variance_reduction)
         draws.lambda_value.append(outcome.lambda_value)

@@ -28,13 +28,22 @@ from pathlib import Path
 import numpy as np
 
 from serac.adapters.seismic.syngine import (
+    ELEMENTARY,
     as_arrays,
     geocentric_distance_azimuth,
     nearest_request,
     rotate_to_zne,
 )
 from serac.models.lfh.config import LfhConfig
-from serac.models.lfh.inversion import TraceKernel, accumulate, solve_normal
+from serac.models.lfh.inversion import (
+    NormalEquations,
+    TraceKernel,
+    accumulate,
+    boxcar_kernels,
+    correlate_basis,
+    design_matrix,
+    solve_normal,
+)
 from serac.models.lfh.waveforms import StationChannel, azimuthal_gap
 from serac.ports.greens import GreensLibrary, GreensRequest
 from serac.ports.ledger import ManifestLedger
@@ -143,6 +152,17 @@ class GreensCache:
         return sorted(self._sha256)
 
 
+def _channel_kernel(
+    elementary: dict[tuple[str, str], np.ndarray], channel: StationChannel, azimuth_deg: float
+) -> np.ndarray:
+    """`(3, L)` response of one channel to a unit force along (up, north, east)."""
+    columns = rotate_to_zne(elementary, azimuth_deg)
+    if channel.component == "Z":
+        return columns["Z"]
+    bearing = math.radians(channel.horizontal_azimuth_deg)
+    return np.asarray(math.cos(bearing) * columns["N"] + math.sin(bearing) * columns["E"])
+
+
 def kernels_for(
     channels: list[StationChannel],
     location: TrialLocation,
@@ -156,12 +176,7 @@ def kernels_for(
             location.latitude, location.longitude, channel.latitude, channel.longitude
         )
         elementary = cache.elementary(distance_deg, location.depth_m)
-        columns = rotate_to_zne(elementary, azimuth_deg)
-        if channel.component == "Z":
-            kernel = columns["Z"]
-        else:
-            bearing = math.radians(channel.horizontal_azimuth_deg)
-            kernel = math.cos(bearing) * columns["N"] + math.sin(bearing) * columns["E"]
+        kernel = _channel_kernel(elementary, channel, azimuth_deg)
         out.append(
             TraceKernel(
                 key=channel.key,
@@ -174,6 +189,100 @@ def kernels_for(
             )
         )
     return out
+
+
+class NodeSystems:
+    """Normal equations at any trial node, from per-distance Gram blocks (config 0.3).
+
+    A station's design matrix is a linear mix of five elementary responses that depend on
+    distance and depth alone, so their 5 x 5 Gram blocks are computed once per lattice
+    distance and mixed by azimuth and sensor bearing at each node. The result equals
+    `accumulate(kernels_for(...))` to rounding (`tests/unit/models/lfh/test_noise_config.py`).
+    It is what makes thousands of noise windows on one station set affordable.
+    """
+
+    def __init__(self, cache: GreensCache, config: LfhConfig, *, stride: int) -> None:
+        self.cache = cache
+        self.config = config
+        self.stride = stride
+        self.n_basis = max(math.ceil(config.n_source_samples / stride), 4)
+        self._blocks: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+
+    def _elementary(
+        self, distance_deg: float, depth_m: float
+    ) -> tuple[str, np.ndarray, np.ndarray]:
+        key = self.cache.request_for(distance_deg, depth_m).cache_key()
+        found = self._blocks.get(key)
+        if found is None:
+            filtered = self.cache.elementary(distance_deg, depth_m)
+            series = np.vstack([filtered[name] for name in ELEMENTARY])
+            summed = boxcar_kernels(series, self.stride)
+            block = design_matrix(
+                series,
+                n_time=self.config.n_window_samples,
+                n_basis=self.n_basis,
+                stride=self.stride,
+                shift=self.config.greens_shift_samples,
+                dt=self.config.dt_s,
+            )
+            size, n = len(ELEMENTARY), self.n_basis
+            gram = (block.T @ block).reshape(size, n, size, n)
+            found = (summed, gram)
+            self._blocks[key] = found
+        return key, found[0], found[1]
+
+    def normal(
+        self,
+        channels: list[StationChannel],
+        location: TrialLocation,
+        weights: dict[str, float],
+        memo: dict[tuple[str, str], np.ndarray],
+    ) -> tuple[NormalEquations, dict[str, float]]:
+        """The weighted system at one node, and each station's azimuth from it.
+
+        `memo` holds data-kernel correlations. It belongs to one set of records, so the caller
+        makes a new one per search.
+        """
+        n = self.n_basis
+        ata, atd = np.zeros((3 * n, 3 * n)), np.zeros(3 * n)
+        dtd, n_data = 0.0, 0
+        azimuths: dict[str, float] = {}
+        for channel in channels:
+            distance_deg, azimuth_deg = geocentric_distance_azimuth(
+                location.latitude, location.longitude, channel.latitude, channel.longitude
+            )
+            azimuths[channel.station_key] = azimuth_deg
+            key, summed, gram = self._elementary(distance_deg, location.depth_m)
+            projected = memo.get((channel.key, key))
+            if projected is None:
+                projected = np.vstack(
+                    [
+                        correlate_basis(
+                            kernel,
+                            channel.data,
+                            n_basis=n,
+                            stride=self.stride,
+                            shift=self.config.greens_shift_samples,
+                            dt=self.config.dt_s,
+                        )
+                        for kernel in summed
+                    ]
+                )
+                memo[(channel.key, key)] = projected
+            mix = _channel_kernel(_UNIT_ELEMENTARY, channel, azimuth_deg)
+            power = weights.get(channel.key, 1.0) ** 2
+            half = np.tensordot(mix, gram, axes=(1, 0))
+            ata += power * np.einsum("kisj,ls->kilj", half, mix).reshape(3 * n, 3 * n)
+            atd += power * (mix @ projected).reshape(-1)
+            dtd += power * float(channel.data @ channel.data)
+            n_data += channel.data.size
+        return NormalEquations(ata=ata, atd=atd, dtd=dtd, n_data=n_data, n_basis=n), azimuths
+
+
+#: The elementary responses replaced by unit vectors, so rotating them yields the mixing matrix.
+_UNIT_ELEMENTARY = {
+    name: row for name, row in zip(ELEMENTARY, np.eye(len(ELEMENTARY)), strict=True)
+}
 
 
 @dataclass
@@ -243,6 +352,7 @@ def grid_search(
     weights: dict[str, float],
     stride: int = 5,
     progress: Callable[[int], None] | None = None,
+    systems: NodeSystems | None = None,
 ) -> GridSearchResult:
     """Invert at every trial location and keep the best variance reduction.
 
@@ -254,14 +364,19 @@ def grid_search(
     n_basis = max(math.ceil(n_fine / stride), 4)
     shift = config.greens_shift_samples
 
+    memo: dict[tuple[str, str], np.ndarray] = {}
+
+    def assemble(location: TrialLocation) -> tuple[NormalEquations, dict[str, float]]:
+        if systems is not None:
+            return systems.normal(channels, location, weights, memo)
+        kernels = kernels_for(channels, location, cache, weights)
+        equations = accumulate(kernels, n_basis=n_basis, stride=stride, shift=shift, dt=config.dt_s)
+        return equations, {k.key.rsplit(".", 2)[0]: k.azimuth_deg for k in kernels}
+
+    if systems is not None and (systems.stride, systems.n_basis) != (stride, n_basis):
+        raise ValueError("the shared node systems were built for a different force basis")
     centre = TrialLocation(centre_lat, centre_lon, config.grid.depths_m[0])
-    normal = accumulate(
-        kernels_for(channels, centre, cache, weights),
-        n_basis=n_basis,
-        stride=stride,
-        shift=shift,
-        dt=config.dt_s,
-    )
+    normal, _ = assemble(centre)
     reg = config.regularisation
     seed = solve_normal(
         normal,
@@ -273,12 +388,9 @@ def grid_search(
     )
     lambda_value = seed.lambda_value
 
-    station_azimuths: dict[str, float] = {}
     nodes: list[GridNodeResult] = []
     for location in build_grid(centre_lat, centre_lon, config):
-        kernels = kernels_for(channels, location, cache, weights)
-        station_azimuths = {k.key.rsplit(".", 2)[0]: k.azimuth_deg for k in kernels}
-        equations = accumulate(kernels, n_basis=n_basis, stride=stride, shift=shift, dt=config.dt_s)
+        equations, station_azimuths = assemble(location)
         result = solve_normal(
             equations,
             stride=stride,

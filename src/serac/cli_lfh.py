@@ -37,7 +37,16 @@ from serac.adapters.seismic.syngine import (
 )
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
-from serac.models.lfh.config import SEAL_PATH, LfhConfig, seal_config, supersede_seal, write_seal
+from serac.models.lfh.config import (
+    CANDIDATE_CONFIG_VERSION,
+    LFH_CONFIG_VERSION,
+    SEAL_PATH,
+    LfhConfig,
+    config_for_version,
+    seal_config,
+    supersede_seal,
+    write_seal,
+)
 from serac.models.lfh.gsf import build_grid
 from serac.models.lfh.pipeline import invert_event
 from serac.models.lfh.references import LfhTarget, load_references
@@ -70,9 +79,16 @@ SUPERSEDE_OPTION = typer.Option(
 )
 NOTES_OPTION = typer.Option(None, "--notes", help="What the reproductions showed, as recorded.")
 ROLE_OPTION = typer.Option("all", "--role", help="reproduction | new_event | all")
+VERSION_OPTION = typer.Option(
+    LFH_CONFIG_VERSION, "--config-version", help="0.2.1 (sealed) or 0.3.0 (candidate)."
+)
+STATION_SET_OPTION = typer.Option(
+    "multiband", "--station-set", help="multiband, or lh for the LH-only regression set."
+)
 TARGET_ARGUMENT = typer.Argument(..., help="Target id from data/references/lfh_published.json")
 FIXTURE_CACHE = Path("data/fixtures/greens/lfh")
 INTERIM_CACHE = Path("data/interim/greens")
+CANDIDATE_REPORTS = Path(f"reports/m2/v{CANDIDATE_CONFIG_VERSION}")
 PREPARED_CACHE = Path("data/interim/lfh/prepared")
 OUT_OPTION = typer.Option(FIXTURE_CACHE, "--out")
 
@@ -223,13 +239,18 @@ def run_inversion(
     reports_dir: Path = Path("reports/m2"),
     write_report: bool = True,
     warm: bool = False,
+    config_version: str = LFH_CONFIG_VERSION,
+    station_set: str = "multiband",
 ) -> Path:
     """Invert one event, write its artefacts and return the run JSON path.
 
     Kept separate from the typer command so other commands can call it: invoking a typer
     command as a plain function passes `OptionInfo` sentinels rather than defaults.
     """
-    config = LfhConfig()
+    config = config_for_version(config_version)
+    if config_version != LFH_CONFIG_VERSION and reports_dir == Path("reports/m2"):
+        # Results of another version never land on the sealed ones.
+        reports_dir = CANDIDATE_REPORTS / station_set
     references = load_references(repo)
     target = references.target(target_id)
     library = _library(repo, cache, offline=offline)
@@ -243,6 +264,7 @@ def run_inversion(
         ledger=ledger,
         config=config,
         prepared_cache_dir=(repo / PREPARED_CACHE) if warm else None,
+        station_set=station_set,
     )
     wall_s = time.perf_counter() - started
     library.close()
@@ -284,6 +306,8 @@ def invert(
     reports_dir: Path = REPORTS_OPTION,
     write_report: bool = REPORT_FLAG,
     warm: bool = WARM_FLAG,
+    config_version: str = VERSION_OPTION,
+    station_set: str = STATION_SET_OPTION,
 ) -> None:
     """Invert one event and write the force history plus a report."""
     run_inversion(
@@ -294,6 +318,8 @@ def invert(
         reports_dir=reports_dir,
         write_report=write_report,
         warm=warm,
+        config_version=config_version,
+        station_set=station_set,
     )
 
 
