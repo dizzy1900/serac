@@ -36,6 +36,7 @@ def _metrics(**overrides: Any) -> dict[str, Any]:
             "arrival_gate_pass": True,
         },
         "transects": {},
+        "solver": {"name": "serac-swe-voellmy", "version": SOLVER_VERSION},
         "split": {"train": ["a", "b"], "val": ["c"], "test": ["d"]},
     }
     base.update(overrides)
@@ -353,3 +354,31 @@ def test_a_repository_without_the_event_record_warns_rather_than_passing(repo: P
     warning = _check(result, "langtang_event_record_present")
     assert not warning.ok
     assert warning.severity == "warning"
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "gate"),
+    [
+        (("inundation", "median_iou"), 0.01, "inundation_iou_gate"),
+        (("arrival_mae_worst_s",), 99999.0, "arrival_time_mae_gate"),
+        (("transects",), {"t": {"arrival_mae_s": 400.0}}, "arrival_time_mae_gate"),
+        (("latency", "p95_s"), 500.0, "inference_latency_gate"),
+        (("coverage", "max_depth_5_95"), 0.02, "depth_interval_coverage"),
+        (("inundation", "median_iou"), None, "inundation_iou_gate"),
+        (("latency", "p95_s"), "fast", "inference_latency_gate"),
+        (("coverage", "depth_gate_pass"), False, "depth_interval_coverage"),
+        (("solver", "version"), "0.0.1", "surrogate_solver_version_matches"),
+    ],
+)
+def test_a_gate_judges_the_number_not_the_flag_beside_it(
+    repo: Path, path: tuple[str, ...], value: Any, gate: str
+) -> None:
+    """Every `gate_pass` stays true here: a suite that reads the flags calls all of these a pass."""
+    metrics = _metrics()
+    block = metrics
+    for key in path[:-1]:
+        block = block[key]
+    block[path[-1]] = value
+    reports = repo / "reports" / "runout"
+    (reports / "surrogate_metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+    assert _check(run_suite(repo, reports_dir=reports), gate).failed

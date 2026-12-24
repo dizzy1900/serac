@@ -11,7 +11,7 @@ Checks per AOI (all `error` unless stated):
 * the centreline is a single LineString or MultiLineString whose chainage is monotonic and
   whose projected length matches its declared chainage; transects lie on it and their
   chainages are ordered along it;
-* transect and asset ids are unique;
+* there is at least one transect and one asset, and their ids are unique;
 * every `aoi_id` an event record names has a directory, so an AOI cannot vanish quietly;
 * hand-digitised geometry is listed in a `warning` check so it is visible, never hidden.
 """
@@ -261,6 +261,12 @@ def validate_aoi_dir(suite: Suite, path: Path) -> None:
 
     _centreline_checks(suite, files)
 
+    # Every check below is over a list, and an empty list satisfies all of them.
+    suite.check(
+        f"{aoi_id}:has_transects_and_assets",
+        bool(files.transects) and bool(files.assets),
+        f"{len(files.transects)} transects, {len(files.assets)} assets",
+    )
     tids = [t.id for t in files.transects]
     suite.check(f"{aoi_id}:transects:unique_ids", len(set(tids)) == len(tids), f"{tids}")
     suite.check(

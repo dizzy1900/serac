@@ -290,3 +290,13 @@ def test_a_deleted_aoi_leaves_a_required_check_unreported(repo_root: Path, tmp_p
     assert missing_required_checks(run_suite(tmp_path)) == []
     shutil.rmtree(tmp_path / "data" / "aoi" / "blatten-lotschental")
     assert missing_required_checks(run_suite(tmp_path)) == ["blatten-lotschental:files_present"]
+
+
+@pytest.mark.parametrize("name", ["transects.geojson", "exposed_assets.geojson"])
+def test_an_aoi_emptied_of_transects_or_assets_fails(repo: Path, name: str) -> None:
+    """Every other check is over a list, and an empty list satisfies all of them."""
+    path = repo / "data" / "aoi" / "test-aoi" / name
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["features"] = []
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    assert "test-aoi:has_transects_and_assets" in _failed(run_suite(repo))

@@ -85,6 +85,40 @@ REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {
         "chamoli-rishiganga:files_present",
         "lhende-khola-trishuli:files_present",
     ),
+    "events": (
+        "index: events.parquet exists",
+        "roles: exactly one target",
+        "roles: exactly one negative_control (moraine_collapse_glof)",
+        "roles: target source_volume_m3 is null",
+    ),
+    "ingest": (
+        "ingest.ledger_parses",
+        "ingest.fetched_rows_rehash",
+        "ingest.committed_files_present",
+        "ingest.no_synthetic_under_data",
+        "ingest.nisar_levels_not_mixed",
+    ),
+    "cube": (
+        "cube.grid_matches_committed",
+        "cube.time_monotonic_utc",
+        "cube.layer_attrs_complete",
+        "cube.synthetic_flag_consistent",
+    ),
+    "stream": (
+        "cap_xsd_vendor_manifest",
+        "replay_completes:chamoli-2021",
+        "replay_completes:langtang-2026",
+        "synthetic_cap_validates_xsd",
+    ),
+    "contracts": ("schema_export_check", "no_stale_contract_files"),
+    "e2e": (
+        "replay_chamoli-2021_completed",
+        "replay_langtang-lhende-2026_completed",
+        "latency_report_matches_the_committed_record",
+        "cap_unsigned_validates",
+        "cap_status_is_test_for_an_unqualified_tier",
+        "cap_signature_verifies",
+    ),
     "discriminator": (
         "forced_groups_detected[loro_hma]",
         "forced_groups_detected[time_forward]",
@@ -99,6 +133,7 @@ REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {
     ),
     "runout": (
         "frozen_design_hash_matches",
+        "surrogate_solver_version_matches",
         "ensemble_has_enough_valid_members",
         "splits_disjoint_by_run_id",
         "inundation_iou_gate",
@@ -170,21 +205,37 @@ def tree_is_clean(repo: Path) -> bool | None:
     return out.stdout.strip() == ""
 
 
+def report_problem(name: str, result: SuiteResult, head: str | None) -> str | None:
+    """Why the report filed under `name` is not evidence about suite `name` at `head`, or None."""
+    if result.suite != name:
+        return f"the file holds the {result.suite!r} report"
+    if result.git_sha != head:
+        return f"it was produced at {(result.git_sha or 'no commit')[:12]}, not at HEAD"
+    if not result.checks:
+        return "it reports no checks at all"
+    return None
+
+
 def make_stamp(repo: Path, reports_dir: Path, required: tuple[str, ...] = REQUIRED_SUITES) -> Stamp:
     suites: dict[str, str] = {}
     missing: list[str] = []
+    head = git_sha(repo)
     for name in required:
         path = reports_dir / f"{name}.json"
         if not path.exists():
             missing.append(name)
             continue
         result: SuiteResult = load_report(path)
+        problem = report_problem(name, result, head)
+        if problem is not None:
+            missing.append(f"{name}: {problem}")
+            continue
         suites[name] = result.status
         missing += [f"{name}:{check}" for check in missing_required_checks(result)]
     passed = not missing and all(v == "passed" for v in suites.values())
     return Stamp(
         stamped_at=datetime.now(tz=UTC),
-        git_sha=git_sha(repo),
+        git_sha=head,
         tree_clean=tree_is_clean(repo),
         suites=suites,
         missing=missing,
@@ -246,6 +297,11 @@ def promotion_blockers(repo: Path, stamp: Stamp | None, approved_by: str | None)
     else:
         if stamp.missing:
             blockers.append(f"suites or criteria not run: {', '.join(stamp.missing)}")
+        absent = [name for name in REQUIRED_SUITES if name not in stamp.suites]
+        if absent:
+            blockers.append(f"the stamp says nothing about: {', '.join(absent)}")
+        if not stamp.passed:
+            blockers.append("the stamp itself does not say that validation passed")
         failed = sorted(k for k, v in stamp.suites.items() if v != "passed")
         if failed:
             blockers.append(f"suites failed: {', '.join(failed)}")

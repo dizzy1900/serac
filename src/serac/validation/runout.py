@@ -26,7 +26,9 @@ A gate that fails is an `error` and the suite fails. A gate whose *inputs* do no
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +72,29 @@ def _load(path: Path) -> dict[str, Any] | None:
     except ValueError:
         return None
     return loaded
+
+
+def _gate(
+    suite: Suite, name: str, value: Any, stored_flag: Any, ok: Callable[[float], bool], details: str
+) -> None:
+    """Judge the recorded number itself. The flag stored beside it is only checked for agreement.
+
+    The flags were written when the surrogate was trained. A gate that reads them passes whatever
+    the number next to them says.
+    """
+    is_number = isinstance(value, int | float) and not isinstance(value, bool)
+    if not is_number or not math.isfinite(value):
+        suite.check(name, False, f"{details}; no number is recorded")
+        return
+    passed = ok(float(value))
+    if stored_flag is not None and bool(stored_flag) != passed:
+        suite.check(name, False, f"{details}; the file says pass={stored_flag}, which is not so")
+        return
+    suite.check(name, passed, details)
+
+
+def _covered(value: float) -> bool:
+    return COVERAGE_TARGET[0] <= value <= COVERAGE_TARGET[1]
 
 
 def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteResult:
@@ -230,30 +255,56 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"train {len(sets[0])} / val {len(sets[1])} / test {len(sets[2])}, "
             f"union {len(set().union(*sets))}",
         )
+        trained_on = (metrics.get("solver") or {}).get("version")
+        suite.check(
+            "surrogate_solver_version_matches",
+            trained_on == SOLVER_VERSION,
+            f"surrogate trained on {trained_on!r}, current {SOLVER_VERSION!r}",
+        )
         inundation = metrics.get("inundation", {})
         iou = inundation.get("median_iou")
-        suite.check(
+        _gate(
+            suite,
             "inundation_iou_gate",
-            bool(inundation.get("gate_pass")),
+            iou,
+            inundation.get("gate_pass"),
+            lambda v: IOU_GATE <= v <= 1.0,
             f"median IoU at {inundation.get('threshold_m')} m = {iou} (gate >= {IOU_GATE})",
         )
+        # The worst of the per-transect errors, not only the summary figure beside them.
+        per_transect = [
+            block["arrival_mae_s"]
+            for block in (metrics.get("transects") or {}).values()
+            if isinstance(block.get("arrival_mae_s"), int | float)
+        ]
         worst = metrics.get("arrival_mae_worst_s")
-        suite.check(
+        if isinstance(worst, int | float) and per_transect:
+            worst = max(worst, *per_transect)
+        _gate(
+            suite,
             "arrival_time_mae_gate",
-            bool(metrics.get("arrival_gate_pass")),
+            worst,
+            metrics.get("arrival_gate_pass"),
+            lambda v: 0.0 <= v <= ARRIVAL_MAE_GATE_S,
             f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
         )
         latency = metrics.get("latency", {})
-        suite.check(
+        _gate(
+            suite,
             "inference_latency_gate",
-            bool(latency.get("gate_pass")),
+            latency.get("p95_s"),
+            latency.get("gate_pass"),
+            lambda v: 0.0 < v <= LATENCY_GATE_S,
             f"p95 = {latency.get('p95_s')} s on {latency.get('device')} "
             f"(gate <= {LATENCY_GATE_S} s)",
         )
         coverage = metrics.get("coverage", {})
-        suite.check(
+        _gate(
+            suite,
             "depth_interval_coverage",
-            bool(coverage.get("depth_gate_pass")),
+            coverage.get("max_depth_5_95"),
+            coverage.get("depth_gate_pass"),
+            _covered,
             f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
             f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
         )

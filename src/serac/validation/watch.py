@@ -98,6 +98,103 @@ def forbidden_names(text: str, *, is_json: bool = False) -> list[str]:
     return [n for n in names if _promises_a_failure(n)]
 
 
+_TIME_OR_CHANCE = re.compile(
+    r"date|time|utc|prob|likel|forecast|predict|expected|intercept"
+    r"|(?:^|_)(?:eta|days?|hours?|weeks?|months?|on|until|deadline|chance|when|\d+[dhwm])(?:_|$)"
+)
+"""Words a name needs in order to carry a date, a countdown or a probability."""
+
+ALLOWED_TIME_NAMES = frozenset(
+    {
+        # Observed time of a past event, and how far before it a tier was first reached.
+        "failure_time_utc",
+        "lead_time_days_to_first_elevated",
+        "lead_time_days_to_first_watch",
+        # When data were acquired and how they are spaced.
+        "days",
+        "max_gap_days",
+        "median_gap_days",
+        "reference_date",
+        "secondary_date",
+        "timeseries_file",
+        "timeseries_path",
+        "trailing_window_days",
+        # "candidates" contains "date".
+        "candidates",
+        "n_candidates",
+    }
+)
+"""The only names in a watch report that may mention a time or a probability.
+
+The rule above needs a word for the slope failing, and `predicted_date_utc`, `days_to_avalanche`
+and `event_probability_30d` have none. In a watch report the time word alone is enough to ask.
+"""
+
+_REVIEWED_OUTPUT_NAMES = """
+aoi_id area_by_elevation_band area_fraction area_km2 area_m2 as_of as_of_utc aspect_deg
+available best_tier_reached caveat concurrent_other_watch_units_at_first_watch contract_version
+dem_source_sha256 disclaimer elevated elevation_m event_id ever_measurable
+ever_measurable_by_best_tier ever_measurable_units failure_time_utc final_step_elevated
+final_step_insufficient_by_reason final_step_observable final_step_quiet_and_observed
+final_step_reason final_step_tier final_step_watch first_step first_watch_step generated_at
+glacier_cover insufficient_data insufficient_reason labelled_unit labelling last_step
+lead_time_days_to_first_elevated lead_time_days_to_first_watch los_acceleration_mm_yr2
+los_sensitivity_signed los_velocity_mm_yr low_coherence low_los_sensitivity max_input_time max_m
+max_watch_units_per_step mean_slope_deg median_coherence median_insufficient_units_per_step
+median_m median_watch_units_per_step method_id min_m model_name model_version n_elevated
+n_insufficient_data n_other_watch n_pixels n_quiet n_samples n_steps n_units
+n_units_intersecting_zone n_units_total n_watch never_measurable_by_final_step_reason notes
+observability outside_footprint overlap_m2 p05_m p95_m preregistration_sha256 quiet
+reached_elevated reached_watch rule runners_up score score_basis source_zone_elevation
+source_zone_neighbourhood source_zone_summary step steps steps_by_target_tier steps_measurable
+steps_total summary target_reason target_score target_tier target_velocity_mm_yr thresholds tier
+too_few_samples too_little_history unit_id units_ever_measurable units_never_measurable
+units_never_observable units_observable_at_any_step units_total watch
+"""
+MODEL_OUTPUT_NAMES = frozenset(_REVIEWED_OUTPUT_NAMES.split())
+"""Every field a watch schema or backtest may have. These files are the model's output, so any
+name not listed here fails, whatever it says: no vocabulary can list every way to write a date."""
+
+MODEL_OUTPUT_PATTERNS = (
+    "reports/watch/backtest_*.json",
+    "contracts/slope-watch-state*.json",
+    "contracts/watch-anomaly-score*.json",
+)
+
+
+def _schema_properties(value: Any) -> Iterator[str]:
+    if isinstance(value, dict):
+        declared = value.get("properties")
+        if isinstance(declared, dict):
+            yield from map(str, declared)
+        for item in value.values():
+            yield from _schema_properties(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _schema_properties(item)
+
+
+def unlisted_output_names(text: str) -> list[str]:
+    """Fields of a watch schema or backtest that nobody has looked at and allowed."""
+    payload = json.loads(text)
+    is_schema = isinstance(payload, dict) and "$schema" in payload
+    names = _schema_properties(payload) if is_schema else _json_keys(payload)
+    return [n for n in dict.fromkeys(names) if n not in MODEL_OUTPUT_NAMES]
+
+
+def undeclared_time_names(text: str, *, is_json: bool = False) -> list[str]:
+    """Names in a watch report that mention a time or a probability and are not allowed to."""
+    if is_json:
+        names = dict.fromkeys(_json_keys(json.loads(text)))
+    else:
+        names = dict.fromkeys(m.group(0) for m in _IDENTIFIER.finditer(text) if "_" in m.group(0))
+    return [
+        n
+        for n in names
+        if _TIME_OR_CHANCE.search(_snake(n)) and _snake(n) not in ALLOWED_TIME_NAMES
+    ]
+
+
 SCANNED_GLOBS = (
     "reports/watch/*.json",
     "reports/watch/*.md",
@@ -231,19 +328,26 @@ def check_no_failure_date_anywhere(suite: Suite, repo: Path) -> None:
         for path in sorted(repo.glob(pattern)):
             scanned += 1
             text = path.read_text(encoding="utf-8", errors="replace")
-            offenders += [
-                f"{path.relative_to(repo)}: {name}"
-                for name in forbidden_names(text, is_json=path.suffix == ".json")
-            ]
+            relative = path.relative_to(repo)
+            is_json = path.suffix == ".json"
+            names = forbidden_names(text, is_json=is_json)
+            if relative.parts[0] == "reports":
+                names += undeclared_time_names(text, is_json=is_json)
+            if any(relative.match(p) for p in MODEL_OUTPUT_PATTERNS):
+                names += unlisted_output_names(text)
+            offenders += [f"{relative}: {name}" for name in dict.fromkeys(names)]
     suite.check(
         "no_failure_date_field_in_schemas_or_reports",
         scanned > 0 and not offenders,
         f"scanned {scanned} file(s); "
         + (
-            "names that could carry a predicted failure (see ALLOWED_EVENT_NAMES): "
+            "names that could carry a predicted date or probability and are on no allow-list "
+            "(ALLOWED_EVENT_NAMES, ALLOWED_TIME_NAMES, MODEL_OUTPUT_NAMES): "
             + "; ".join(offenders[:10])
             if offenders
-            else "none carry a predicted-date or calibrated-probability field"
+            else "every field of the watch schemas and backtests is on the reviewed list, and no "
+            "other name that mentions a failure, a time or a probability is off it. Names only: "
+            "this does not read what the values or the prose say"
             if scanned
             else "nothing was looked at, which is not the same as finding nothing"
         ),

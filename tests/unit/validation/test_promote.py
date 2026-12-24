@@ -62,6 +62,7 @@ def _reports(repo: Path, failing: str | None = None, skip: str | None = None) ->
                 suite=name,
                 started_at=now,
                 finished_at=now,
+                git_sha=_git(repo, "rev-parse", "HEAD"),
                 checks=[
                     Check(name="c", ok=ok),
                     *(Check(name=required, ok=True) for required in REQUIRED_CHECKS.get(name, ())),
@@ -111,7 +112,11 @@ def test_promote_refuses_a_passing_suite_that_dropped_a_criterion(repo: Path) ->
     now = datetime.now(tz=UTC)
     write_report(
         SuiteResult(
-            suite="runout", started_at=now, finished_at=now, checks=[Check(name="c", ok=True)]
+            suite="runout",
+            started_at=now,
+            finished_at=now,
+            git_sha=_git(repo, "rev-parse", "HEAD"),
+            checks=[Check(name="c", ok=True)],
         ),
         reports,
     )
@@ -246,3 +251,50 @@ def test_makefile_promote_requires_the_env_var() -> None:
     assert body.strip().endswith("serac promote"), (
         "the Makefile must not hand `serac promote` an approver of its own"
     )
+
+
+# -- a report is evidence only about its own suite, at this commit, if it checked something ------
+
+
+def _refusal(repo: Path, reports: Path) -> str:
+    write_stamp(make_stamp(repo, reports), reports)
+    with pytest.raises(PromotionRefusedError) as refused:
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
+    return str(refused.value)
+
+
+def test_reports_from_an_earlier_commit_certify_nothing(repo: Path) -> None:
+    reports = _reports(repo)
+    (repo / "f.txt").write_text("changed after the suites ran")
+    _git(repo, "commit", "-qam", "second")
+    assert "not at HEAD" in _refusal(repo, reports)
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_report_with_no_checks_certifies_nothing(repo: Path, suite: str) -> None:
+    reports = _reports(repo)
+    payload = json.loads((reports / f"{suite}.json").read_text())
+    payload["checks"] = []
+    (reports / f"{suite}.json").write_text(json.dumps(payload))
+    assert f"{suite}: it reports no checks" in _refusal(repo, reports)
+
+
+def test_one_suites_report_cannot_stand_in_for_another(repo: Path) -> None:
+    reports = _reports(repo)
+    (reports / "watch.json").write_text((reports / "events.json").read_text())
+    assert "watch: the file holds the 'events' report" in _refusal(repo, reports)
+
+
+@pytest.mark.parametrize(
+    "tamper", [{"passed": False}, {"suites": {}}, {"suites": {"events": "passed"}}]
+)
+def test_a_stamp_that_does_not_say_everything_passed_is_refused(
+    repo: Path, tamper: dict[str, object]
+) -> None:
+    stamp = make_stamp(repo, _reports(repo))
+    assert promotion_blockers(repo, stamp, APPROVER) == []
+    assert promotion_blockers(repo, stamp.model_copy(update=tamper), APPROVER)
+
+
+def test_every_required_suite_names_a_check_it_must_report() -> None:
+    assert set(REQUIRED_CHECKS) == set(REQUIRED_SUITES)

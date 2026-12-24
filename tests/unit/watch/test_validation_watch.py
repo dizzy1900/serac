@@ -278,6 +278,53 @@ def test_a_predicted_date_or_probability_field_fails_the_gate(
     assert offender in suite.checks[0].details
 
 
+@pytest.mark.parametrize("file", ["reports/watch/x.json", "reports/watch/x.md"])
+@pytest.mark.parametrize(
+    "offender",
+    [
+        "predicted_date_utc",
+        "predicted_window_start_utc",
+        "days_to_event",
+        "time_to_release_days",
+        "release_date_utc",
+        "days_to_avalanche",
+        "avalanche_date_forecast",
+        "breakoff_date",
+        "time_to_detach_days",
+        "detaches_on_utc",
+        "failing_date",
+        "fails_on_utc",
+        "failure_date",
+        "slip_date_utc",
+        "icefall_eta_utc",
+        "inverse_velocity_intercept_utc",
+        "calibrated_probability",
+        "event_probability_30d",
+    ],
+)
+def test_a_time_or_probability_needs_no_word_for_failure_to_be_caught(
+    tmp_path: Path, offender: str, file: str
+) -> None:
+    text = json.dumps({offender: 1}) if file.endswith("json") else f"The {offender} column.\n"
+    _write(tmp_path, file, text)
+    suite = Suite("watch", tmp_path)
+    check_no_failure_date_anywhere(suite, tmp_path)
+    assert not suite.checks[0].ok
+    assert offender in suite.checks[0].details
+
+
+@pytest.mark.parametrize("name", ["it_goes_at", "collapse", "failuredate"])
+def test_a_model_output_may_only_have_fields_somebody_reviewed(tmp_path: Path, name: str) -> None:
+    _write(tmp_path, BACKTEST_JSON, json.dumps({"summary": {name: "2027-01-01"}}))
+    schema = {"$schema": "x", "properties": {"tier": {}, name: {"type": "string"}}}
+    _write(tmp_path, "contracts/slope-watch-state.v0.json", json.dumps(schema))
+    suite = Suite("watch", tmp_path)
+    check_no_failure_date_anywhere(suite, tmp_path)
+    assert not suite.checks[0].ok
+    for file in (BACKTEST_JSON, "contracts/slope-watch-state.v0.json"):
+        assert f"{file}: {name}" in suite.checks[0].details
+
+
 def test_recording_the_observed_time_of_a_past_event_is_allowed(tmp_path: Path) -> None:
     """`failure_time_utc` is a fact about history, not a prediction, and must not trip the gate."""
     (tmp_path / "reports" / "watch").mkdir(parents=True)
