@@ -103,13 +103,19 @@ def train_discriminator(
     from serac.models.discriminator import deep as dp
     from serac.models.discriminator import evaluate as ev
     from serac.models.discriminator.catalog import FORCED_TEST_GROUPS
-    from serac.models.discriminator.dataset import assign_loro, assign_time_forward, load_index
+    from serac.models.discriminator.dataset import (
+        assign_loro,
+        assign_time_forward,
+        link_shared_sources,
+        load_index,
+    )
     from serac.models.discriminator.regions import HELD_OUT_REGION
 
     index = load_index(repo / DATASET_DIR)
     features, waveforms, valids = _load_features(repo)
-    assignment = (
-        assign_loro(index, HELD_OUT_REGION) if scheme == "loro_hma" else assign_time_forward(index)
+    assignment = link_shared_sources(
+        index,
+        assign_loro(index, HELD_OUT_REGION) if scheme == "loro_hma" else assign_time_forward(index),
     )
     labels = np.array([bl.CLASSES.index(w.class_label.value) for w in index.windows])
     groups = [w.event_group for w in index.windows]
@@ -407,7 +413,7 @@ def case_study(
 
     from serac.models.discriminator import baseline as bl
     from serac.models.discriminator.catalog import build_positives
-    from serac.models.discriminator.features import FEATURE_NAMES, compute_features
+    from serac.models.discriminator.features import feature_row
     from serac.models.discriminator.windows import (
         COMPONENTS,
         MAX_STATIONS_PER_EVENT,
@@ -469,9 +475,7 @@ def case_study(
             used.append(station.key)
 
     model = bl.load(repo / bl.ARTIFACT_DIR / scheme)
-    features = np.array(
-        [[compute_features(waveform, valid)[name] for name in FEATURE_NAMES]], dtype=np.float64
-    )
+    features = feature_row(waveform, valid)
     class_probabilities = model.class_probabilities(features)[0]
     probability = float(model.calibrated_probability(features)[0])
     predicted = bl.CLASSES[int(np.argmax(class_probabilities))]

@@ -33,6 +33,7 @@ saw a truncated window in training. Both latencies are reported. Neither reaches
 
 from __future__ import annotations
 
+import logging
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -46,29 +47,39 @@ from serac.domain.seismic import SeismicTrace, Sncl, TraceEncoding
 from serac.errors import SeracError
 from serac.models.discriminator.baseline import ARTIFACT_DIR, CLASSES, LoadedBaseline
 from serac.models.discriminator.baseline import load as load_baseline
-from serac.models.discriminator.features import FEATURE_NAMES, compute_features
+from serac.models.discriminator.features import FEATURE_NAMES, feature_row
 from serac.models.discriminator.windows import (
     BANDPASS_HZ,
     COMPONENT_ALIASES,
     COMPONENTS,
+    MAX_PLAUSIBLE_VELOCITY_M_S,
     MAX_STATIONS_PER_EVENT,
+    MIN_VALID_FRACTION,
     N_SAMPLES,
     PRE_FILT,
     TARGET_SAMPLING_RATE_HZ,
+    MissingResponseError,
+    bridge_gaps,
+    require_consistent_response,
 )
 from serac.ports.detector import Detector, DetectorInfo
 
 if TYPE_CHECKING:  # pragma: no cover
     from obspy import Inventory, Stream
 
-STREAMING_VERSION = "0.1.0"
+logger = logging.getLogger(__name__)
+
+STREAMING_VERSION = "0.2.0"
 DETECTOR_NAME = "discriminator-lgbm"
 
 Mode = Literal["batch_600s", "sliding_180s"]
 
 WINDOW_SECONDS: Final = N_SAMPLES / TARGET_SAMPLING_RATE_HZ
 SLIDING_MIN_SECONDS: Final = 180.0
-SLIDING_STRIDE_SECONDS: Final = 30.0
+# Both modes. Without it batch mode rescored on every arriving chunk and fell behind real time.
+SCORING_STRIDE_SECONDS: Final = 30.0
+# The share of the scored span that must be real samples, the rule the training windows met.
+MIN_COVERAGE: Final = MIN_VALID_FRACTION
 DEFAULT_THRESHOLD: Final = 0.5
 MIN_CONTRIBUTING_STATIONS: Final = 3
 COOLDOWN_SECONDS: Final = 600.0
@@ -84,7 +95,7 @@ class ResponseRequiredError(DiscriminatorDetectorError):
 
 @dataclass
 class _Channel:
-    """Per-SNCL sample buffer at the channel's own rate, before resampling."""
+    """Per-SNCL sample buffer at the channel's own rate, before resampling. Gaps are NaN."""
 
     sampling_rate_hz: float
     start_utc: datetime
@@ -98,8 +109,31 @@ class _Channel:
         return self.start_utc + timedelta(seconds=(self.samples.size - 1) / self.sampling_rate_hz)
 
     @property
-    def filled_seconds(self) -> float:
+    def span_seconds(self) -> float:
         return self.samples.size / self.sampling_rate_hz
+
+    def append(self, start_utc: datetime, samples: np.ndarray, cap: int) -> None:
+        """Add samples at their own time: a gap becomes NaN, an overlap is cut off."""
+        expected = self.start_utc + timedelta(seconds=self.samples.size / self.sampling_rate_hz)
+        offset = round((start_utc - expected).total_seconds() * self.sampling_rate_hz)
+        if offset >= cap:  # nothing buffered can matter any more
+            self.start_utc, self.samples, offset = start_utc, samples[:0], 0
+        if offset > 0:
+            self.samples = np.concatenate([self.samples, np.full(offset, np.nan)])
+        elif offset < 0:
+            samples = samples[-offset:]
+        self.samples = np.concatenate([self.samples, samples])
+        drop = self.samples.size - cap
+        if drop > 0:
+            self.samples = self.samples[drop:]
+            self.start_utc += timedelta(seconds=drop / self.sampling_rate_hz)
+
+    def coverage(self, end_utc: datetime, seconds: float) -> float:
+        """Share of the `seconds` ending at `end_utc` that is real samples."""
+        n = round(seconds * self.sampling_rate_hz)
+        stop = round((end_utc - self.start_utc).total_seconds() * self.sampling_rate_hz)
+        window = self.samples[max(0, stop - n) : max(0, stop)]
+        return float(np.isfinite(window).sum()) / n
 
 
 def _component_of(channel_code: str) -> str | None:
@@ -110,8 +144,9 @@ def _component_of(channel_code: str) -> str | None:
     return None
 
 
-def _station_key(sncl: Sncl) -> str:
-    return f"{sncl.network}.{sncl.station}.{sncl.location}.{sncl.channel[:1]}"
+def site_of(sncl: Sncl) -> str:
+    """`network.station`. Co-located sensors are one look at the ground, not two receivers."""
+    return f"{sncl.network}.{sncl.station}"
 
 
 class DiscriminatorDetector(Detector):
@@ -139,6 +174,7 @@ class DiscriminatorDetector(Detector):
         self._last_scored: datetime | None = None
         self.chunks_seen = 0
         self.windows_scored = 0
+        self.channels_without_response: dict[str, str] = {}
 
     # --- port ---------------------------------------------------------------------------
 
@@ -154,7 +190,7 @@ class DiscriminatorDetector(Detector):
                 "threshold": self.threshold,
                 "window_seconds": WINDOW_SECONDS,
                 "sliding_min_seconds": SLIDING_MIN_SECONDS,
-                "sliding_stride_seconds": SLIDING_STRIDE_SECONDS,
+                "scoring_stride_seconds": SCORING_STRIDE_SECONDS,
                 "bandpass_hz": f"{BANDPASS_HZ[0]}-{BANDPASS_HZ[1]}",
                 "sampling_rate_hz": TARGET_SAMPLING_RATE_HZ,
                 "require_response": self.require_response,
@@ -184,45 +220,41 @@ class DiscriminatorDetector(Detector):
         key = chunk.sncl.key
         state = self._channels.get(key)
         samples = self._decode(chunk)
-        if state is not None:
-            expected = state.end_utc + timedelta(seconds=1.0 / state.sampling_rate_hz)
-            gap = abs((chunk.start_time_utc - expected).total_seconds())
-            if chunk.sampling_rate_hz != state.sampling_rate_hz or gap > 2.0:
-                state = None
+        if state is not None and chunk.sampling_rate_hz != state.sampling_rate_hz:
+            state = None
         if state is None:
             state = _Channel(
                 sampling_rate_hz=chunk.sampling_rate_hz, start_utc=chunk.start_time_utc
             )
             self._channels[key] = state
-        state.samples = np.concatenate([state.samples, samples])
-        state.trace_ids.append(chunk.trace_id)
         cap = int(WINDOW_SECONDS * state.sampling_rate_hz * 1.5)
-        if state.samples.size > cap:
-            drop = state.samples.size - cap
-            state.samples = state.samples[drop:]
-            state.start_utc += timedelta(seconds=drop / state.sampling_rate_hz)
+        state.append(chunk.start_time_utc, samples, cap)
+        state.trace_ids.append(chunk.trace_id)
 
     def poll(self, stream_time_utc: datetime) -> list[DetectionCandidate]:
         """Score when enough has arrived; return at most one candidate."""
         needed = WINDOW_SECONDS if self.mode == "batch_600s" else SLIDING_MIN_SECONDS
-        ready = [s for s in self._channels.values() if s.filled_seconds >= needed]
-        if len({k for k, s in self._channels.items() if s.filled_seconds >= needed}) == 0:
-            return []
+        ready = {
+            key: state
+            for key, state in self._channels.items()
+            if key not in self.channels_without_response
+            and state.span_seconds >= needed
+            and state.coverage(stream_time_utc, needed) >= MIN_COVERAGE
+        }
         if (
-            len(
-                {
-                    _station_key(_sncl_from_key(k))
-                    for k, s in self._channels.items()
-                    if s.filled_seconds >= needed
-                }
-            )
-            < MIN_CONTRIBUTING_STATIONS
+            self.require_response
+            and self._channels
+            and set(self._channels) <= set(self.channels_without_response)
         ):
+            raise ResponseRequiredError(
+                "no buffered channel has a usable instrument response: "
+                + "; ".join(sorted(self.channels_without_response))
+            )
+        if len({site_of(_sncl_from_key(k)) for k in ready}) < MIN_CONTRIBUTING_STATIONS:
             return []
         if (
             self._last_scored is not None
-            and self.mode == "sliding_180s"
-            and (stream_time_utc - self._last_scored).total_seconds() < SLIDING_STRIDE_SECONDS
+            and (stream_time_utc - self._last_scored).total_seconds() < SCORING_STRIDE_SECONDS
         ):
             return []
         if (
@@ -231,17 +263,15 @@ class DiscriminatorDetector(Detector):
         ):
             return []
         self._last_scored = stream_time_utc
-        del ready
 
-        waveform, valid, stations, trace_ids = self._assemble(stream_time_utc)
-        if int(valid.any(axis=1).sum()) < MIN_CONTRIBUTING_STATIONS:
+        waveform, valid, stations, trace_ids = self._assemble(ready, stream_time_utc)
+        # A receiver with no vertical adds nothing to the features, so it is not counted.
+        n_receivers = int(valid[:, 0].sum())
+        if n_receivers < MIN_CONTRIBUTING_STATIONS:
             return []
         self.windows_scored += 1
 
-        features = np.array(
-            [[compute_features(waveform, valid)[name] for name in FEATURE_NAMES]],
-            dtype=np.float64,
-        )
+        features = feature_row(waveform, valid)
         class_probabilities = self.model.class_probabilities(features)[0]
         probability = float(self.model.calibrated_probability(features)[0])
         label = CLASSES[int(np.argmax(class_probabilities))]
@@ -267,7 +297,7 @@ class DiscriminatorDetector(Detector):
                 threshold=self.threshold,
                 features={
                     "n_valid_channels": float(valid.sum()),
-                    "n_contributing_receivers": float(valid.any(axis=1).sum()),
+                    "n_contributing_receivers": float(n_receivers),
                 },
                 source_location=None,  # M1 does not locate; that is M2's job.
                 sncls=[sncl for sncl, _ in stations],
@@ -310,30 +340,39 @@ class DiscriminatorDetector(Detector):
         return np.asarray(chunk_to_trace(chunk).data, dtype=np.float64)
 
     def _assemble(
-        self, stream_time_utc: datetime
+        self, ready: dict[str, _Channel], stream_time_utc: datetime
     ) -> tuple[np.ndarray, np.ndarray, list[tuple[Sncl, float]], list[str]]:
         """Response-remove, filter, resample and lay the buffers out on the station axis."""
         from obspy import Stream, Trace, UTCDateTime
 
         waveform = np.zeros((MAX_STATIONS_PER_EVENT, len(COMPONENTS), N_SAMPLES), dtype=np.float32)
         valid = np.zeros((MAX_STATIONS_PER_EVENT, len(COMPONENTS)), dtype=bool)
-        by_station: dict[str, dict[str, tuple[Sncl, _Channel]]] = defaultdict(dict)
-        for key, state in self._channels.items():
+        by_site: dict[str, dict[str, dict[str, tuple[Sncl, _Channel]]]] = defaultdict(
+            lambda: defaultdict(dict)
+        )
+        for key, state in ready.items():
             sncl = _sncl_from_key(key)
             component = _component_of(sncl.channel)
             if component is not None:
-                by_station[_station_key(sncl)][component] = (sncl, state)
+                sensor = f"{sncl.channel[:1]}.{sncl.location}"
+                by_site[site_of(sncl)][sensor][component] = (sncl, state)
 
         end = UTCDateTime(stream_time_utc.timestamp())
         start = end - WINDOW_SECONDS
         stations: list[tuple[Sncl, float]] = []
         trace_ids: list[str] = []
-        for slot, station in enumerate(sorted(by_station)):
+        slot = 0
+        for site in sorted(by_site):
             if slot >= MAX_STATIONS_PER_EVENT:
                 break
+            # One sensor per site: the first, in name order, that has a vertical.
+            sensors = by_site[site]
+            channels = next((sensors[s] for s in sorted(sensors) if "Z" in sensors[s]), None)
+            if channels is None:
+                continue
             best_sncl: Sncl | None = None
             for index, component in enumerate(COMPONENTS):
-                entry = by_station[station].get(component)
+                entry = channels.get(component)
                 if entry is None:
                     continue
                 sncl, state = entry
@@ -350,6 +389,11 @@ class DiscriminatorDetector(Detector):
                 )
                 try:
                     processed = self._process(Stream([trace]), start, end)
+                except MissingResponseError as exc:
+                    if sncl.key not in self.channels_without_response:
+                        logger.warning("%s dropped from scoring: %s", sncl.key, exc)
+                    self.channels_without_response[sncl.key] = str(exc)
+                    continue
                 except ResponseRequiredError:
                     raise
                 except Exception:
@@ -361,13 +405,17 @@ class DiscriminatorDetector(Detector):
                 trace_ids.extend(state.trace_ids[-4:])
                 if index == 0 or best_sncl is None:
                     best_sncl = sncl
-            if best_sncl is not None and valid[slot].any():
-                stations.append((best_sncl, float(np.abs(waveform[slot]).max())))
+            if best_sncl is None or not valid[slot, 0]:
+                waveform[slot] = 0.0
+                valid[slot] = False
+                continue
+            stations.append((best_sncl, float(np.abs(waveform[slot]).max())))
+            slot += 1
         return waveform, valid, stations, trace_ids[:64]
 
     def _process(self, stream: Stream, start: object, end: object) -> np.ndarray | None:
         trace = stream[0].copy()
-        trace.detrend("demean")
+        trace.data, _ = bridge_gaps(trace.data)
         trace.detrend("linear")
         trace.taper(0.05, type="cosine")
         if self.inventory is None:
@@ -376,15 +424,8 @@ class DiscriminatorDetector(Detector):
                     "no inventory: refusing to score raw counts as velocity"
                 )
         else:
-            try:
-                trace.remove_response(inventory=self.inventory, output="VEL", pre_filt=PRE_FILT)
-            except Exception as exc:
-                if self.require_response:
-                    raise ResponseRequiredError(
-                        f"{trace.id}: no usable instrument response ({exc}); "
-                        "raw counts are never scored as velocity"
-                    ) from exc
-                return None
+            require_consistent_response(self.inventory, trace)
+            trace.remove_response(inventory=self.inventory, output="VEL", pre_filt=PRE_FILT)
         trace.filter(
             "bandpass",
             freqmin=BANDPASS_HZ[0],
@@ -401,7 +442,8 @@ class DiscriminatorDetector(Detector):
             # is being asked about less, which is exactly what the latency report measures.
             data = np.pad(data, (0, N_SAMPLES - data.size))
         sliced = data[:N_SAMPLES]
-        if not np.all(np.isfinite(sliced)) or float(np.abs(sliced).max()) == 0.0:
+        peak = float(np.abs(sliced).max()) if np.all(np.isfinite(sliced)) else np.inf
+        if peak == 0.0 or (self.inventory is not None and peak > MAX_PLAUSIBLE_VELOCITY_M_S):
             return None
         return sliced.astype(np.float32)
 

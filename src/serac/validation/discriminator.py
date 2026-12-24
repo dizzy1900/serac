@@ -11,6 +11,9 @@ detection. **An alarm before the origin counts as a failure**: each forced event
 that starts at least an hour before its origin and stays quiet through that hour. **A detector
 without a published false-alarm rate has an unmet criterion**, whatever its detection results.
 
+**The class may not depend on where the event sits in the window**, and **no earthquake may have
+windows in two folds**. Both were added after the same review and both are unmet by v0.
+
 Leakage is checked by ten assertions, none of which reads a comment or trusts a convention:
 
 1. **Group inheritance.** Every tectonic and noise row carries a `matched_positive_id` and its
@@ -61,7 +64,9 @@ from serac.models.discriminator.dataset import (
     DatasetError,
     assign_loro,
     assign_time_forward,
+    link_shared_sources,
     load_index,
+    sources_across_folds,
     verify_store,
 )
 from serac.models.discriminator.evaluate import SEAL_PATH, Seal, config_hash
@@ -99,8 +104,33 @@ def _trivial_f1(support: int, total: int) -> float:
     return 2 * precision * recall / (precision + recall)
 
 
+WINDOW_SHIFT_PATH = REPORTS_DIR / "window_shift_v0.json"
+
 # The events the brief requires detected, and so the ones whose streams are checked.
 STREAMED_EVENTS = ("chamoli-2021", "langtang-lhende-2026")
+
+
+def check_window_shift(suite: Suite, repo: Path, model_sha256: str | None) -> None:
+    """A live detector does not know the origin, so the class may not depend on where it sits."""
+    name = "class_stable_under_window_shift"
+    document = _load_json(repo / WINDOW_SHIFT_PATH)
+    if document is None or document["model_sha256"] != model_sha256:
+        suite.criterion(
+            name, False, f"no {WINDOW_SHIFT_PATH} for the shipped model: never scored shifted"
+        )
+        return
+    changed = sorted(
+        entry_id
+        for entry_id, rows in document["events"].items()
+        if len({row["predicted_class"] for row in rows}) > 1
+    )
+    suite.criterion(
+        name,
+        not changed,
+        f"{len(changed)} of {len(document['events'])} events change predicted class when the "
+        f"window starts {document['shifts_s']} s from the trained position"
+        + (f": {changed}" if changed else ""),
+    )
 
 
 def check_streaming(suite: Suite, repo: Path, model_sha256: str | None) -> None:
@@ -431,6 +461,22 @@ def run_suite(repo: Path) -> SuiteResult:
             ),
         )
 
+        shared = sources_across_folds(index, assignment)
+        repaired = link_shared_sources(index, assignment)
+        suite.criterion(
+            f"no_source_shared_across_folds[{name}]",
+            not shared,
+            (
+                "no earthquake or landslide has windows in two folds"
+                if not shared
+                else f"{len(shared)} earthquake(s) have windows in two folds under different "
+                f"event groups, e.g. {dict(list(shared.items())[:3])}. The committed v0 model "
+                "was fitted on this split, so its early stopping and calibration did not see "
+                "independent data. New fits use `link_shared_sources`, which leaves "
+                f"{len(sources_across_folds(index, repaired))}."
+            ),
+        )
+
         resolved = {g: resolve_forced_group(g, known_groups) for g in sorted(FORCED_TEST_GROUPS)}
         unresolvable = sorted(g for g, target in resolved.items() if target is None)
         not_in_test = sorted(
@@ -582,6 +628,7 @@ def run_suite(repo: Path) -> SuiteResult:
 
     artifact = model.artifact
     check_streaming(suite, repo, artifact.model_sha256)
+    check_window_shift(suite, repo, artifact.model_sha256)
     artifact_assignment = schemes.get(artifact.split_scheme)
     if artifact_assignment is None:
         suite.check(

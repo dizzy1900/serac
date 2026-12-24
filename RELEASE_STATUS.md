@@ -9,8 +9,9 @@ actually been run and passed on `main`.
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
 first failure. (Corrected 2026-12-24: `validate-discriminator` now also fails because the detector
 alarms before the Chamoli origin, because Langtang was never streamed from an hour before its
-origin, and because no false-alarm rate is published. Those three are **not** on CI's
-`--allow-unmet` list, so CI is red until they are met. See gap 86.) `validate-discriminator`
+origin, and because no false-alarm rate is published. Three
+more cover window alignment and earthquakes shared between folds. None of the six is on CI's
+`--allow-unmet` list, so CI is red until they are met. See gaps 86 and 87.) `validate-discriminator`
 fails on an unmet criterion of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
@@ -37,7 +38,7 @@ Consequences, all intended:
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
   validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the two
   criteria above and the two of `validate-lfh`, and **fails on any other unmet criterion or any
-  broken suite**. Since 2026-12-24 there are three others, all in `validate-discriminator` (gap 86),
+  broken suite**. Since 2026-12-24 there are more, all in `validate-discriminator` (gaps 86 and 87),
   so CI is red, and is meant to be. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
@@ -52,11 +53,11 @@ Consequences, all intended:
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
-| **`validate-discriminator`** | **30** | **FAIL — 5 unmet criteria, 5 warnings** (measured 2026-12-24) |
+| **`validate-discriminator`** | **33** | **FAIL — 8 unmet criteria, 5 warnings** (measured 2026-12-24) |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **408** | |
+| **total** | **411** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -542,6 +543,21 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the runs are in `reports/m1/streaming_review_2026-12-24.json`. `validate-discriminator` now
     counts an alarm before the origin as a failure and a missing false-alarm rate as an unmet
     criterion.
+87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
+    model is not refitted.** (a) Receivers were chosen from metadata without asking which had
+    data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on
+    where the event sits in the window: 9 of the 10 held-out earthquakes change class when the
+    window moves (`reports/m1/window_shift_v0.json`). The gate now fails on that. (c) The same
+    earthquake can sit in two folds under two event groups: 29 between training and validation in
+    `loro_hma`, so early stopping and calibration did not see independent data. New fits link
+    such groups; the gate reports the leak in the committed split. (d) Co-located sensors were
+    counted as separate receivers; a receiver is now a `network.station` with a vertical.
+    (e) One lost 5 s chunk emptied the live buffer, one channel without a response stopped
+    scoring, and silent stations still counted. (f) Gaps were filled with zero counts before the
+    mean was removed, and a response that contradicts its own sensitivity was accepted.
+    (g) Features were computed 79 times per window and batch mode had no stride. The window
+    processing changed, so a rebuilt dataset would not reproduce v0's committed metrics exactly.
+    No committed fixture has three receivers, so the live path is tested on synthetic records.
 
 ### M2 — force-history inversion
 
