@@ -61,8 +61,9 @@ from serac.models.runout.params import (
 )
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
-    PREREGISTRATION_SHA256,
-    blanked_sha256,
+    amendments,
+    history_problems,
+    text_problems,
 )
 from serac.validation.result import Suite
 
@@ -254,12 +255,27 @@ def _listed(problems: list[str], fine: str) -> str:
 def _check_before_launch(suite: Suite, repo: Path) -> None:
     directory = repo / DESIGN_V2_DIR
     path = directory / PREREGISTRATION_FILENAME
-    found = blanked_sha256(path.read_text(encoding="utf-8")) if path.exists() else "missing"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    wrong = text_problems(text)
     suite.check(
         "v2.preregistration_unchanged",
-        found == PREREGISTRATION_SHA256,
-        f"sha256 with the launch record blanked: {found}; committed: {PREREGISTRATION_SHA256}",
+        not wrong,
+        _listed(wrong, f"as first committed, with {len(amendments(text))} amendments appended"),
     )
+    history = history_problems(repo, DESIGN_V2_DIR, text)
+    if history is None:
+        suite.warn(
+            "v2.preregistration_history",
+            False,
+            "git does not hold the commit of the pre-registration, so the file was checked only "
+            "against itself",
+        )
+    else:
+        suite.check(
+            "v2.preregistration_history",
+            not history,
+            _listed(history, "every committed version is a beginning of this one"),
+        )
     design = directory / DESIGN_V2_FILENAME
     suite.check(
         "v2.design_matches_code",

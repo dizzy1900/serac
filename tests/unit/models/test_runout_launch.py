@@ -118,6 +118,8 @@ def _fill(text: str, values: dict[str, str]) -> str:
 def ready(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A synthetic repository in which every condition holds."""
     monkeypatch.setattr(launcher, "SOLVER_VERSION", VERSION)
+    # its git history is not the real one; `test_runout_preregistration.py` tests that part
+    monkeypatch.setattr(launcher, "history_problems", lambda repo, directory, text: [])
     directory = tmp_path / DESIGN_V2_DIR
     shutil.copytree(repo_root / DESIGN_V2_DIR, directory)
     (tmp_path / "src").mkdir()
@@ -142,7 +144,7 @@ def ready(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> P
                 "Design hash, verification": design_hash("verification"),
                 "Corridor elevation": "0" * 64,
                 "v0.4 verification": "none",
-                "Timing pilot": "see launch_evidence.json",
+                "Timing pilot": "15.7 core-hours, 200000000 bytes",
                 "Launch date": "2027-01-02",
             },
         ),
@@ -311,6 +313,14 @@ def test_an_edited_preregistration_stops_it(ready: Path) -> None:
     assert _unmet(ready) == {"record"}
 
 
+def test_a_history_that_cannot_be_checked_stops_it(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for found in (None, ["an amendment was changed"]):
+        monkeypatch.setattr(launcher, "history_problems", lambda *_, answer=found: answer)
+        assert _unmet(ready) == {"record"}
+
+
 def test_the_pilot_needs_everything_but_its_own_result(ready: Path) -> None:
     _edit(ready, "launch_evidence.json", lambda d: d.update(pilot=[]))
     assert _unmet(ready) == {"L3", "L5"}
@@ -355,7 +365,7 @@ def test_the_launch_record_reads_back_and_blanks_again(repo_root: Path) -> None:
         "SOLVER_VERSION": "0.4.0",
         "Launch date (UTC)": "2027-01-02",
     }
-    assert blanked_sha256(filled) == PREREGISTRATION_SHA256
+    assert blanked_sha256(filled) == blanked_sha256(text)
 
 
 def test_the_evidence_template_holds_no_number() -> None:

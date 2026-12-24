@@ -61,8 +61,10 @@ from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSION
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
     PREREGISTRATION_SHA256,
-    blanked_sha256,
+    history_problems,
     launch_record,
+    recorded,
+    text_problems,
 )
 
 EVIDENCE_FILENAME = "launch_evidence.json"
@@ -86,6 +88,7 @@ STATISTICS_FILES = (
     "models/runout/member_run.py",
     "models/runout/ensemble_forecast.py",
     "models/runout/calibration_v2.py",
+    "models/runout/preregistration.py",
     "validation/runout_v2.py",
 )
 """What L8 freezes: everything between a solver field and a verdict."""
@@ -185,7 +188,9 @@ def _is_committed(repo: Path, path: Path) -> bool:
 
 
 def _preregistration(at: _Situation) -> Condition:
-    same = blanked_sha256(at.text) == PREREGISTRATION_SHA256
+    problems = text_problems(at.text)
+    history = history_problems(at.repo, DESIGN_V2_DIR, at.text)
+    problems += ["git does not hold its history"] if history is None else history
     path = at.directory / DESIGN_V2_FILENAME
     design = path.exists() and path.read_text(encoding="utf-8") == design_text()
     named = at.record.get("sha256 of this file at the commit that added it") == (
@@ -200,10 +205,10 @@ def _preregistration(at: _Situation) -> Condition:
     committed = _is_committed(at.repo, at.directory / PREREGISTRATION_FILENAME)
     return Condition(
         "record",
-        same and design and named and hashes and committed,
-        f"pre-registration unchanged: {same}; design file matches the code: {design}; launch "
-        f"record names this file: {named}, the design hashes, terrain and date: {hashes}; "
-        f"committed: {committed}",
+        not problems and design and named and hashes and committed,
+        f"pre-registration: {'; '.join(problems) or 'only appended to'}; design file "
+        f"matches the code: {design}; launch record names this file: {named}, "
+        f"the design hashes, terrain and date: {hashes}; committed: {committed}",
     )
 
 
@@ -211,7 +216,7 @@ def _l1(at: _Situation) -> Condition:
     numbers = tuple(int(n) for n in re.findall(r"\d+", SOLVER_VERSION))
     recent = numbers >= FIRST_SOLVER and SOLVER_VERSION not in SUPERSEDED_SOLVER_VERSIONS
     version = at.record.get("SOLVER_VERSION")
-    source = next((v for k, v in at.record.items() if k.startswith("Solver source sha256")), None)
+    source = recorded(at.text, "Solver source sha256")
     return Condition(
         "L1",
         recent and version == SOLVER_VERSION and source == solver_source_sha256(),
@@ -373,18 +378,16 @@ def _l7(at: _Situation) -> Condition:
 
 
 def _l8(at: _Situation) -> Condition:
-    recorded = next(
-        (v for k, v in at.record.items() if k.startswith("Forecast statistics and gates")), None
-    )
+    named = recorded(at.text, "Forecast statistics and gates")
     commit = at.record.get("Launch commit", "")
     known = bool(re.fullmatch(r"[0-9a-f]{7,40}", commit))
     merged = known and _git(at.repo, "merge-base", "--is-ancestor", commit, "HEAD")[0] == 0
     same = known and _git(at.repo, "diff", "--quiet", commit, "--", "src")[0] == 0
     return Condition(
         "L8",
-        recorded == statistics_source_sha256() and merged and same,
+        named == statistics_source_sha256() and merged and same,
         f"statistics and gates in the tree: {statistics_source_sha256()}; launch record: "
-        f"{recorded or '(blank)'}; launch commit {commit or '(blank)'} is in the history: "
+        f"{named or '(blank)'}; launch commit {commit or '(blank)'} is in the history: "
         f"{merged}, and src is unchanged since: {same}",
     )
 
@@ -454,9 +457,7 @@ def _library_is_committed(repo: Path) -> Condition:
     directory = repo / DESIGN_V2_DIR
     manifest_path = directory / LIBRARY_MANIFEST
     text = (directory / PREREGISTRATION_FILENAME).read_text(encoding="utf-8")
-    recorded = next(
-        (v for k, v in launch_record(text).items() if k.startswith("Library outcome table")), None
-    )
+    named = recorded(text, "Library outcome table")
     found, committed = None, False
     if manifest_path.exists():
         manifest = LibraryManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
@@ -465,8 +466,8 @@ def _library_is_committed(repo: Path) -> Condition:
         committed = _is_committed(repo, table) and _is_committed(repo, manifest_path)
     return Condition(
         "library committed",
-        found is not None and found == recorded and committed,
-        f"library table {found or 'missing'}; launch record {recorded or '(blank)'}; committed: "
+        found is not None and found == named and committed,
+        f"library table {found or 'missing'}; launch record {named or '(blank)'}; committed: "
         f"{committed}",
     )
 
