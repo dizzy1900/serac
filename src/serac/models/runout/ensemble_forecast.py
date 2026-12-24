@@ -42,7 +42,7 @@ from serac.domain.forecast import (
 )
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPTIONS
-from serac.models.runout.cascade import DAMMING_V0_LABEL, MIN_CHANNEL_DEPTH_M
+from serac.models.runout.cascade import MIN_CHANNEL_DEPTH_M
 from serac.models.runout.design_v2 import (
     PRIORS,
     REGIME_SPLIT_MU,
@@ -98,9 +98,9 @@ MODEL_ERROR_PREFIX = "Model-error term:"
 
 BIAS_DIRECTIONS = (
     "Known directions of bias. Late: the release starts at rest, so the fall from the detachment "
-    "adds no speed, and flow loses momentum where the grid turns a channel into corners. Early: a "
-    "resting layer creeps downhill, unless the solver version named above removes it. The early "
-    "bound is therefore not a safe earliest time for a real flow."
+    "adds no speed, and flow loses momentum where the grid turns a channel into corners. Early: "
+    "slow flow over a bed that drops by more than its depth per cell outruns its own velocity. The "
+    "early bound is therefore not a safe earliest time for a real flow."
 )
 REACH_NOT_IN_CONTRACT = (
     "The forecast contract has no field for a reach probability, so it is stated here. A transect "
@@ -190,12 +190,14 @@ class Reach:
 
 @dataclass(frozen=True)
 class Population:
-    """The ranks behind one published interval, before the grid allowance and any floor."""
+    """The ranks behind one published interval."""
 
     transect_id: str
     population: str
     """`all`, `A` or `B`."""
     arrival_s: OrderBounds
+    published_min: tuple[float, float | None, float]
+    """The same after the grid allowance and the physical limits, in minutes."""
 
 
 @dataclass(frozen=True)
@@ -436,7 +438,6 @@ class EnsembleForecaster:
             )
             if bounds is None:
                 continue
-            found.append(Population(transect.transect_id, name, bounds))
             # The floor limits only the widening. It never moves a bound inside a member's arrival.
             low = (
                 floor
@@ -449,6 +450,7 @@ class EnsembleForecaster:
                 else min(bounds.high * math.exp(late), manifest.horizon_s)
             )
             published[name] = (low / 60.0, _minutes(bounds.best), high / 60.0)
+            found.append(Population(transect.transect_id, name, bounds, published[name]))
         if "all" not in published:
             return None
 
@@ -556,7 +558,7 @@ class EnsembleForecaster:
         everyone = populations["all"]
         share = float((everyone & dammed).sum() / everyone.sum())
         statement = (
-            f"Damming ({DAMMING_V0_LABEL}): the share of members whose final deposit is at least "
+            "Damming: the share of members whose deposit when the run ends is at least "
             f"{DAMMING_INDEX_THRESHOLD:g} times as deep as the lower bank is high, at any of "
             f"{int(usable.sum())} corridor bins. That threshold is stated, not estimated from an "
             "inventory of landslide dams, because none exists for this corridor. No dam height, "

@@ -288,9 +288,8 @@ def design_hash(name: str) -> str:
     return stable_hash(payload)
 
 
-def write_design(directory: Path) -> Path:
-    """Write the design beside its preregistration."""
-    directory.mkdir(parents=True, exist_ok=True)
+def design_text() -> str:
+    """The frozen design file, exactly."""
     document = {
         "status": (
             "Not launched. No member of this design has been run. The solver version and the "
@@ -300,6 +299,12 @@ def write_design(directory: Path) -> Path:
         "design_hashes": {b.name: design_hash(b.name) for b in BLOCKS},
         "total_runs": sum(b.size for b in BLOCKS),
     }
+    return json.dumps(document, indent=2, sort_keys=True) + "\n"
+
+
+def write_design(directory: Path) -> Path:
+    """Write the design beside its preregistration."""
+    directory.mkdir(parents=True, exist_ok=True)
     path = directory / DESIGN_V2_FILENAME
-    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(design_text(), encoding="utf-8")
     return path

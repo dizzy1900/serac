@@ -6,9 +6,11 @@ import numpy as np
 import pytest
 
 from serac.models.runout.orderstats import (
+    arrival_region,
     binomial_upper_tail,
     clopper_pearson,
     miss_limit,
+    miss_region,
     order_bounds,
     tail_rank,
 )
@@ -96,3 +98,27 @@ def test_each_bound_is_missed_as_often_as_stated_and_no_more() -> None:
     # stated 3/60 = 5 %; four standard errors is 1.9 %
     assert below / n == pytest.approx(0.05, abs=0.02)
     assert above / n == pytest.approx(0.05, abs=0.02)
+
+
+def test_the_regions_are_the_ones_the_preregistration_quotes() -> None:
+    """Section 4, "Power, stated honestly"."""
+    assert miss_region(620, tail_rank(620), 124) == (1, 14)
+    assert miss_region(130, tail_rank(130), 26) == (0, 5)
+
+
+def test_a_correct_library_passes_and_a_dead_bound_does_not() -> None:
+    rng = np.random.default_rng(5)
+    rank, inside = tail_rank(300), 0
+    low, high = miss_region(300, rank, 128)
+    for _ in range(400):
+        library, fresh = rng.random(300), rng.random(128)
+        inside += low <= int((fresh < np.sort(library)[rank - 1]).sum()) <= high
+    assert inside / 400 > 0.97
+    assert miss_region(620, 31, 124)[0] > 0
+
+
+def test_the_arrival_region_holds_the_expected_count() -> None:
+    low, high = arrival_region(320, 640, 64, 128)
+    assert low < 64 < high
+    assert arrival_region(640, 640, 128, 128) == (128, 128)
+    assert not low <= 20 <= high

@@ -12,6 +12,7 @@ that members are independent draws from the prior (`reports/runout_v2/PREREGISTR
 
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -118,6 +119,7 @@ def _solve(increasing: Callable[[float], float], target: float) -> float:
     return 0.5 * (low + high)
 
 
+@functools.lru_cache(maxsize=8192)
 def clopper_pearson(
     count: int, n: int, *, confidence: float = REACH_CONFIDENCE
 ) -> tuple[float, float]:
@@ -139,3 +141,52 @@ def miss_limit(known: int, rank: int, *, confidence: float = 0.95) -> float:
     if not 1 <= rank <= known:
         raise ValueError(f"rank {rank} of {known} is not an order statistic")
     return _solve(lambda x: binomial_upper_tail(rank, known, x), confidence)
+
+
+ACCEPTANCE = 0.99
+"""Share of repetitions a correct library passes a check against fresh members with."""
+
+
+def _region(probability: list[float], first: int) -> tuple[int, int]:
+    """The equal-tailed region of a discrete law listed from `first` upwards."""
+    tail = 0.5 * (1.0 - ACCEPTANCE)
+    total = np.cumsum(probability)
+    low = int(np.argmax(total > tail))
+    high = int(np.argmax(total >= 1.0 - tail)) if total[-1] >= 1.0 - tail else len(total) - 1
+    return first + low, first + high
+
+
+def miss_region(known: int, rank: int, fresh: int) -> tuple[int, int]:
+    """How many of `fresh` new outcomes may miss a rank-`rank` bound taken from `known` others.
+
+    The miss probability is Beta(k, r + 1 - k), so the count is Beta-binomial.
+    """
+    if not 1 <= rank <= known or fresh < 0:
+        raise ValueError(f"rank {rank} of {known} against {fresh} is not a comparison")
+    a, b = rank, known + 1 - rank
+
+    def log_beta(x: float, y: float) -> float:
+        return math.lgamma(x) + math.lgamma(y) - math.lgamma(x + y)
+
+    law = [
+        math.exp(
+            math.lgamma(fresh + 1)
+            - math.lgamma(x + 1)
+            - math.lgamma(fresh - x + 1)
+            + log_beta(x + a, fresh - x + b)
+            - log_beta(a, b)
+        )
+        for x in range(fresh + 1)
+    ]
+    return _region(law, 0)
+
+
+def arrival_region(arrived: int, of: int, fresh_arrived: int, fresh: int) -> tuple[int, int]:
+    """How many of `fresh` new members may arrive, given how many arrive in both sets together."""
+    together, everyone = arrived + fresh_arrived, of + fresh
+    first, last = max(0, together - of), min(fresh, together)
+    law = [
+        math.comb(fresh, x) * math.comb(of, together - x) / math.comb(everyone, together)
+        for x in range(first, last + 1)
+    ]
+    return _region(law, first)
