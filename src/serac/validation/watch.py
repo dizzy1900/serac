@@ -14,6 +14,15 @@ result was obtained honestly:
    `insufficient_data`, never as `quiet`.
 6. The causality test exists and passed.
 7. The model card carries the "not a time-of-failure predictor" disclaimer.
+
+**The v1 results are superseded.** Checks 1 to 5 still verify them, as historical evidence of what
+was run and in what order; passing them does not make the numbers right, because the code that
+produced them was defective. `check_v1_superseded` therefore also requires that
+
+* `PREREGISTRATION_v2.md` says so, and says it was written knowing the v1 outcomes;
+* the v1 reports have not been touched since it was committed;
+* a v2 backtest, once there is one, was committed after the last change to it;
+* the model card and `RELEASE_STATUS.md` state no invalidated v1 claim as if it were current.
 """
 
 from __future__ import annotations
@@ -31,6 +40,20 @@ BACKTEST_JSON = "reports/watch/backtest_chamoli.json"
 BACKTEST_MD = "reports/watch/backtest_chamoli.md"
 LANGTANG_MD = "reports/watch/backtest_langtang.md"
 MODEL_CARD = "reports/MODEL_CARD_watch.md"
+RELEASE_STATUS = "RELEASE_STATUS.md"
+PREREGISTRATION_V2_PATH = "reports/watch/PREREGISTRATION_v2.md"
+V2_BACKTEST_JSON = "reports/watch/v2/backtest_chamoli.json"
+V2_BACKTESTS = (V2_BACKTEST_JSON, "reports/watch/v2/backtest_langtang.json")
+V1_EVIDENCE = (
+    "reports/watch/*.json",
+    "reports/watch/*.md",
+    f":(exclude){PREREGISTRATION_V2_PATH}",
+)
+"""Git pathspecs. `:(glob)` semantics are applied in `check_v1_superseded`, so `*` stops at `/`
+and nothing under `reports/watch/v2/` is included."""
+
+CUBE_CAUSALITY_TEST = "tests/unit/watch/test_aggregate.py"
+CUBE_CAUSALITY_TEST_NAME = "test_a_cube_built_from_a_truncated_stack_is_the_start_of_the_full_cube"
 CAUSALITY_TEST = "tests/unit/watch/test_anomaly.py"
 CAUSALITY_TEST_NAME = "test_appending_future_samples_then_truncating_leaves_scores_identical"
 
@@ -52,9 +75,23 @@ past event, which is a fact, not a prediction. The patterns above are the ones t
 describe a serac output.
 """
 
+FALSE_CLAIMS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"causality (?:is |was )?proved", re.IGNORECASE),
+    re.compile(r"proves? causality", re.IGNORECASE),
+)
+"""Never true of this component, in any version: only the scoring and the cube mask are causal."""
+
+V1_ONLY_FIGURES: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\b0 (?:of|/) 780\b"),
+    re.compile(r"\b0\.0 m\b"),
+)
+"""Figures the defects produced. They may be quoted as v1's, never on their own."""
+
 SCANNED_GLOBS = (
     "reports/watch/*.json",
     "reports/watch/*.md",
+    "reports/watch/v2/*.json",
+    "reports/watch/v2/*.md",
     "reports/MODEL_CARD_watch.md",
     "contracts/*.json",
     "contracts/slope-watch-state*.json",
@@ -177,6 +214,101 @@ def check_preregistration_precedes_backtest(suite: Suite, repo: Path) -> None:
     )
 
 
+def _statements(text: str) -> list[str]:
+    """Paragraphs, except that each table row and list item stands on its own.
+
+    A label only counts when a reader of the sentence sees it, so "v1" in a table's title row
+    does not cover the rows below it.
+    """
+    out: list[str] = []
+    fresh = True
+    for line in text.splitlines():
+        stripped = line.strip()
+        starts = stripped.startswith("|") or re.match(r"(?:[-*]|\d+\.)\s", stripped) is not None
+        if not stripped:
+            fresh = True
+            continue
+        if fresh or starts or stripped.startswith("#"):
+            out.append(stripped)
+        else:
+            out[-1] = f"{out[-1]} {stripped}"
+        fresh = False
+    return out
+
+
+def check_v1_superseded(suite: Suite, repo: Path) -> None:
+    """The v1 evidence is labelled, untouched, and not quoted as if it were current."""
+    path = repo / PREREGISTRATION_V2_PATH
+    commit = _first_commit_touching(repo, PREREGISTRATION_V2_PATH)
+    text = " ".join(path.read_text(encoding="utf-8").lower().split()) if path.exists() else ""
+    labelled = "superseded" in text and "outcomes" in text and "known" in text
+    suite.check(
+        "v1_superseded_by_v2_rules",
+        commit is not None and labelled,
+        f"{PREREGISTRATION_V2_PATH} ({commit[:12]}) supersedes v1 and says its outcomes were known"
+        if commit is not None and labelled
+        else f"{PREREGISTRATION_V2_PATH} is missing, uncommitted, or does not say that v1 is "
+        "superseded and that its outcomes were already known",
+    )
+    card_path = repo / MODEL_CARD
+    card = card_path.read_text(encoding="utf-8") if card_path.exists() else ""
+    suite.check(
+        "model_card_labels_v1_superseded",
+        "superseded" in card.lower() and Path(PREREGISTRATION_V2_PATH).name in card,
+        f"{MODEL_CARD} must call the v1 results superseded and point to the v2 rules",
+    )
+    offenders: list[str] = []
+    for relative in (MODEL_CARD, RELEASE_STATUS):
+        source = repo / relative
+        if not source.exists():
+            continue
+        for statement in _statements(source.read_text(encoding="utf-8")):
+            plain = statement.replace("*", "").replace("`", "")
+            hits = [m.group(0) for c in FALSE_CLAIMS if (m := c.search(plain))]
+            if not re.search(r"\bv1\b", plain):
+                hits += [m.group(0) for c in V1_ONLY_FIGURES if (m := c.search(plain))]
+            offenders += [f"{relative}: {hit!r} in {plain[:80]!r}" for hit in hits]
+    suite.check(
+        "no_invalidated_v1_claim_stated_as_current",
+        not offenders,
+        "none found" if not offenders else "; ".join(offenders[:10]),
+    )
+    if commit is None or _is_shallow(repo):
+        return
+
+    pathspecs = [p if p.startswith(":") else f":(glob){p}" for p in V1_EVIDENCE]
+    code, changed = _git(repo, "diff", "--name-only", commit, "--", *pathspecs)
+    suite.check(
+        "v1_evidence_unmodified",
+        code == 0 and not changed,
+        f"identical to {commit[:12]}, where it was superseded"
+        if code == 0 and not changed
+        else f"changed since {commit[:12]}: {', '.join(changed.split()) or 'git diff failed'}",
+    )
+    present = [p for p in V2_BACKTESTS if (repo / p).exists()]
+    suite.info(
+        "v2_backtest_status",
+        f"present: {', '.join(present)}"
+        if present
+        else "no v2 backtest has been run, so there is no current M3 result",
+    )
+    last_change = _commits_touching(repo, PREREGISTRATION_V2_PATH)[0]
+    for relative in present:
+        first = _first_commit_touching(repo, relative)
+        ordered = (
+            first is not None and first != last_change and _is_ancestor(repo, last_change, first)
+        )
+        suite.check(
+            "v2_rules_precede_v2_backtest"
+            if relative == V2_BACKTEST_JSON
+            else "v2_rules_precede_v2_langtang_backtest",
+            ordered,
+            f"last change to the v2 rules {last_change[:12]} "
+            f"{'is' if ordered else 'is NOT'} an ancestor of {relative} "
+            f"({first[:12] if first else 'uncommitted'})",
+        )
+
+
 def check_no_failure_date_anywhere(suite: Suite, repo: Path) -> None:
     """No schema and no report may carry a field implying a predicted date or probability."""
     offenders: list[str] = []
@@ -234,6 +366,7 @@ def check_backtest(suite: Suite, repo: Path) -> dict[str, Any] | None:
     lead = summary.get("lead_time_days_to_first_watch")
     suite.info(
         "chamoli_result",
+        "v1, superseded: "
         f"reached watch: {summary.get('reached_watch')}; lead time to first watch: {lead} d; "
         f"other units at watch on that step: "
         f"{summary.get('concurrent_other_watch_units_at_first_watch')}",
@@ -295,6 +428,18 @@ def check_causality_test(suite: Suite, repo: Path) -> None:
         f"{CAUSALITY_TEST}::{CAUSALITY_TEST_NAME}"
         if present
         else f"{CAUSALITY_TEST_NAME} not found in {CAUSALITY_TEST}",
+    )
+    cube_test = repo / CUBE_CAUSALITY_TEST
+    cube_present = cube_test.exists() and CUBE_CAUSALITY_TEST_NAME in cube_test.read_text(
+        encoding="utf-8"
+    )
+    suite.check(
+        "cube_causality_test_recorded",
+        cube_present,
+        f"{CUBE_CAUSALITY_TEST}::{CUBE_CAUSALITY_TEST_NAME}; the network inversion upstream of "
+        "the cube still uses the whole archive"
+        if cube_present
+        else f"{CUBE_CAUSALITY_TEST_NAME} not found in {CUBE_CAUSALITY_TEST}",
     )
     hindsight = repo / "tests" / "unit" / "watch" / "test_no_hindsight.py"
     suite.check(
@@ -485,6 +630,7 @@ def run_suite(repo: Path | None = None) -> SuiteResult:
     root = (repo or Path.cwd()).resolve()
     suite = Suite("watch", root)
     check_preregistration_precedes_backtest(suite, root)
+    check_v1_superseded(suite, root)
     payload = check_backtest(suite, root)
     check_insufficient_data_honoured(suite, payload)
     check_langtang(suite, root)
