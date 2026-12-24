@@ -1,0 +1,64 @@
+{
+ "channel_speed_over_analytic": [
+  {
+   "bank_m": 150.0,
+   "cos_from_channel_slope": 0.976,
+   "cos_from_full_bed_slope": 0.976,
+   "width_m": 60
+  },
+  {
+   "bank_m": 150.0,
+   "cos_from_channel_slope": 0.976,
+   "cos_from_full_bed_slope": 0.771,
+   "width_m": 120
+  },
+  {
+   "bank_m": 150.0,
+   "cos_from_channel_slope": 0.976,
+   "cos_from_full_bed_slope": 0.901,
+   "width_m": 300
+  },
+  {
+   "bank_m": 30.0,
+   "cos_from_channel_slope": 0.976,
+   "cos_from_full_bed_slope": 0.962,
+   "width_m": 120
+  }
+ ],
+ "corridor_with_unit_cosine": {
+  "A-mu0.0025-v56-ce0.001-corrected": {
+   "arrival_min": {
+    "betrawati": 60.935,
+    "galchhi": 167.881,
+    "rasuwagadhi-gyirong": 5.335,
+    "syabrubesi": 18.718
+   },
+   "front_moving_at_end": false,
+   "reach_km": 99.865,
+   "velocity_clipped_steps": 2
+  },
+  "A-mu0.0025-v56-ce0.001-production": {
+   "arrival_min": {
+    "betrawati": 199.189,
+    "galchhi": null,
+    "rasuwagadhi-gyirong": 17.691,
+    "syabrubesi": 66.057
+   },
+   "front_moving_at_end": true,
+   "reach_km": 71.638,
+   "velocity_clipped_steps": 1501
+  },
+  "A-mu0.005-v56-ce0.001-corrected": {
+   "arrival_min": {
+    "betrawati": 67.746,
+    "galchhi": null,
+    "rasuwagadhi-gyirong": 5.419,
+    "syabrubesi": 20.101
+   },
+   "front_moving_at_end": true,
+   "reach_km": 94.005,
+   "velocity_clipped_steps": 2
+  }
+ },
+ "not_in_design": true
+}
