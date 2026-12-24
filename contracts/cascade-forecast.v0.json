@@ -63,7 +63,19 @@
         "breach_time_after_formation_min": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "low": {
+                  "minimum": 0
+                },
+                "unit": {
+                  "const": "min"
+                }
+              }
             },
             {
               "type": "null"
@@ -74,7 +86,16 @@
         "dam_height_m": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "m"
+                }
+              }
             },
             {
               "type": "null"
@@ -96,7 +117,16 @@
         "lake_volume_m3": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "m3"
+                }
+              }
             },
             {
               "type": "null"
@@ -105,7 +135,16 @@
           "default": null
         },
         "probability": {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "unit": {
+              "const": "probability"
+            }
+          }
         },
         "secondary_surges": {
           "items": {
@@ -417,7 +456,19 @@
       "description": "A surge released by a landslide-dam breach, arriving after the primary flow.\n\nCascade rules v0: the breach model is parametric, so `label` must name the rule set that\nproduced the estimate and every number is a `Range`.",
       "properties": {
         "arrival_after_breach_min": {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "min"
+            }
+          }
         },
         "label": {
           "description": "e.g. 'cascade rules v0'",
@@ -433,7 +484,16 @@
         "peak_discharge_m3s": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "m3s"
+                }
+              }
             },
             {
               "type": "null"
@@ -461,12 +521,33 @@
       "description": "Forecast arrival at one transect. Times are minutes after `origin_time_utc`.",
       "properties": {
         "arrival_time_min": {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "min"
+            }
+          }
         },
         "lead_time_min": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "min"
+                }
+              }
             },
             {
               "type": "null"
@@ -478,7 +559,16 @@
         "peak_discharge_m3s": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "m3s"
+                }
+              }
             },
             {
               "type": "null"
@@ -489,7 +579,16 @@
         "peak_stage_m": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "m"
+                }
+              }
             },
             {
               "type": "null"
@@ -532,7 +631,7 @@
       "$ref": "#/$defs/ConfidenceTier"
     },
     "contract_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Contract Version",
       "type": "string"
@@ -609,7 +708,16 @@
       "type": "string"
     },
     "runout_km": {
-      "$ref": "#/$defs/Range"
+      "allOf": [
+        {
+          "$ref": "#/$defs/Range"
+        }
+      ],
+      "properties": {
+        "unit": {
+          "const": "km"
+        }
+      }
     },
     "source_location": {
       "anyOf": [
@@ -623,7 +731,16 @@
       "default": null
     },
     "source_volume_m3": {
-      "$ref": "#/$defs/Range"
+      "allOf": [
+        {
+          "$ref": "#/$defs/Range"
+        }
+      ],
+      "properties": {
+        "unit": {
+          "const": "m3"
+        }
+      }
     },
     "transect_arrivals": {
       "items": {

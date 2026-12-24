@@ -149,7 +149,7 @@ class Fictional:
                     "lead_time_days": {
                         "low": 1.0,
                         "high": 2.0,
-                        "unit": "d",
+                        "unit": "days",
                         "source_refs": ["test-src-1"],
                     },
                     "description": "fictional monitoring anomaly",

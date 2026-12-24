@@ -16,10 +16,22 @@ from __future__ import annotations
 
 import types
 from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Any, Self, Union, get_args, get_origin
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    GetCoreSchemaHandler,
+    GetJsonSchemaHandler,
+    model_validator,
+)
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
 
 DOMAIN_CONFIG = ConfigDict(extra="forbid", frozen=True)
 
@@ -175,6 +187,41 @@ class Range(BaseModel):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+
+@dataclass(frozen=True)
+class RangeUnit:
+    """The one unit a `Range` field may carry, as `Annotated[Range, RangeUnit("min")]`.
+
+    A field called `arrival_time_min` reads as minutes to everything downstream, so a value in
+    seconds is not a style problem: it is an arrival sixty times too late. The unit is refused
+    at validation and exported to the published JSON Schema as a `const`, so a consumer that
+    validates against `contracts/` refuses it too.
+    """
+
+    unit: str
+    minimum: float | None = None
+    """Smallest admissible `low`, for a quantity that cannot be negative by definition."""
+
+    def _check(self, value: Range) -> Range:
+        if value.unit != self.unit:
+            raise ValueError(f"unit must be {self.unit!r}, got {value.unit!r}")
+        if self.minimum is not None and value.low < self.minimum:
+            raise ValueError(f"must not be below {self.minimum:g} {self.unit}, got {value.low}")
+        return value
+
+    def __get_pydantic_core_schema__(
+        self, source: Any, handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        return AfterValidator(self._check).__get_pydantic_core_schema__(source, handler)
+
+    def __get_pydantic_json_schema__(
+        self, schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        properties: dict[str, Any] = {"unit": {"const": self.unit}}
+        if self.minimum is not None:
+            properties["low"] = {"minimum": self.minimum}
+        return {"allOf": [handler(schema)], "properties": properties}
 
 
 class FieldNoteReason(StrEnum):

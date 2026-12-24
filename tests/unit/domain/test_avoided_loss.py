@@ -114,11 +114,29 @@ def _request(make_range: RangeFactory, **overrides: Any) -> AvoidedLossRequest:
 
 def test_request_valid_and_pinned_version(make_range: RangeFactory) -> None:
     req = _request(make_range)
-    assert req.contract_version == "0.1.0"
+    assert req.contract_version == "0.2.0"
+    # 0.2.0 only made the stated units enforceable, so a 0.1.0 caller is still served.
+    assert _request(make_range, contract_version="0.1.0").contract_version == "0.1.0"
     with pytest.raises(ValidationError, match="contract_version"):
         _request(make_range, contract_version="0.0.0")
     again = AvoidedLossRequest.model_validate(req.model_dump(mode="json"))
     assert again == req
+
+
+def test_request_ranges_carry_their_unit(make_range: RangeFactory) -> None:
+    with pytest.raises(ValidationError, match="unit must be 'min', got 'h'"):
+        WarningScenario(
+            scenario_id="warning",
+            intervention=InterventionKind.warning,
+            lead_time_min=make_range(unit="h"),
+            description="x",
+        )
+    with pytest.raises(ValidationError, match="unit must be 'persons'"):
+        ExposureItem(
+            asset_id="test-asset",
+            asset_type=AssetType.settlement,
+            population=make_range(unit="households"),
+        )
 
 
 def test_request_needs_baseline_scenario(make_range: RangeFactory) -> None:
