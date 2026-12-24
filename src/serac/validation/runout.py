@@ -22,6 +22,7 @@ Checks, in the order they matter:
    match it in bounds and in `source_refs`, and no transect the record leaves `null` may carry
    one. The write-up is then re-rendered from that payload and must equal the committed file, so
    the prose cannot describe a figure the record does not hold.
+8. **The v2 gates** (`serac.validation.runout_v2`, ADR-0019).
 
 A gate that fails is an `error` and the suite fails. A gate whose *inputs* do not exist yet is a
 `warning`, so that a fresh clone with no ensemble reports honestly rather than passing silently.
@@ -36,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from serac.models.runout.assumptions import forecast_assumptions
+from serac.models.runout.design_v2 import DESIGN_V2_DIR
 from serac.models.runout.driver import INDEX_FILENAME
 from serac.models.runout.ensemble import (
     DESIGN_FILENAME,
@@ -62,6 +64,7 @@ from serac.models.runout.training import (
     LATENCY_GATE_S,
     METRICS_FILENAME,
 )
+from serac.validation import runout_v2
 from serac.validation.result import Suite, SuiteResult
 
 SUITE_NAME = "runout"
@@ -444,5 +447,10 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
                     matches = False
                     details = f"{SANITY_JSON} cannot be re-rendered ({exc!r}). {advice}"
                 suite.check("langtang_sanity_md_renders_from_its_json", matches, details)
+
+    if (repo / DESIGN_V2_DIR).exists():
+        runout_v2.run_checks(suite, repo)
+    else:
+        suite.warn("v2.directory_present", False, f"{DESIGN_V2_DIR} missing; no v2 gate ran")
 
     return suite.result()
