@@ -1,0 +1,69 @@
+# ADR-0019: Force-history config 0.3.0 measures noise and tests prediction
+
+Date: 2026-12-24
+
+## Status
+
+Accepted as a **candidate** configuration. The sealed configuration is still 0.2.1. Whether
+0.3.0 may be sealed or used is decided only by the rules in
+`reports/m2/PREREGISTRATION_v03.md`, which was committed before any of this code.
+
+## Context
+
+Under 0.2.1 the four multiband reproductions gave two computed results and two refusals, and
+the refusals traced to channels without signal. ADR-0018 left that open: "The underlying
+weakness is the 1/RMS weighting itself." A trace that is only noise gets the same say as a trace
+with a clear arrival, and a quiet dead one gets more.
+
+The single 0.20 fit floor is also weak in the other direction. A single force at a landslide can
+explain a fifth of the variance of an unrelated earthquake's wave train.
+
+## Decision
+
+Two clauses of ADR-0018 are replaced for config 0.3.0 and later. 0.2.1 keeps them.
+
+| ADR-0018 | 0.3.0 |
+|---|---|
+| "no signal-to-noise cut is added" | a channel is used only if its data-window RMS is at least twice its median noise RMS |
+| weights of one over RMS | `1 / sqrt(n^2 + 0.3^2 max(rms^2 - n^2, 0))` |
+
+Also new: two hours of record before origin, one sensor per station, and five refusal tests
+(geometry, fit, leave-one-station-out prediction, supporting stations, amplitude over noise),
+all evaluated and reported even when one fails. The constants, their reasons and which were
+chosen after seeing data are in section 5 of the pre-registration. `min_stations`,
+`max_azimuthal_gap_deg` and `min_variance_reduction` are unchanged.
+
+- **One code path decides.** Events, noise windows and earthquake windows all go through
+  `serac.models.lfh.pipeline.screen`.
+- **0.2.1 stays reproducible.** `LfhConfig()` is still 0.2.1 with the same hash. The `noise`
+  block exists only when `config_version` is `0.3.0`, and is left out of the canonical JSON
+  otherwise. `serac lfh invert --config-version 0.3.0` writes to `reports/m2/v0.3.0/`, never over
+  the 0.2.1 reports.
+- **Langtang 2026 and Blatten 2025 are locked out in code.** Both were scored under 0.2.1, so
+  neither is blind to M2 any more and neither can validate this version. `invert_event` raises
+  for them under 0.3.0 before it opens a file.
+
+## Readings of the pre-registration fixed here, before any 0.3.0 result
+
+The pre-registration leaves these open or says them loosely.
+
+1. **Taper.** "The 0.2.1 settings" include a 5 % taper, which is 51 s on the 0.2.1 record. On the
+   longer record 5 % would reach 405 s in from each end and damp the data window. The length, 51 s, is
+   kept rather than the percentage.
+2. **Noise blocks** are counted back from 300 s before origin, so block k is the same stretch of
+   time on every channel. R5 needs windows common to all channels.
+3. **R2-R5 judge the published solution**, the 1 s basis one at the chosen node, not the 5 s
+   basis of the grid search.
+4. **Bootstrap draws** with a different corner filter the whole record again and cut it
+   afterwards, as the main run does.
+5. **Duration** in the published history is the 5-95 % span of cumulative squared force under
+   0.3.0. The older figure is in the run payload as `duration_above_5pct_of_peak_s`. The
+   `force-history` contract does not change. Duration stays labelled not validated.
+
+## Consequences
+
+- An event needs about 2 h 15 min of record. A live system would need that buffer.
+- Sensitivity falls. A moderate event on a sparse network refuses, by design.
+- The reference value of a passing fit changes meaning: it is a fit to channels already known to
+  carry signal, so 0.20 is easier to reach than under 0.2.1. The prediction tests carry the
+  burden instead.
