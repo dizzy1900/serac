@@ -180,7 +180,7 @@ Each component has a model card in `reports/`, a validation suite, and its own m
 | Component | Path | Gate | Status |
 |---|---|---|---|
 | M1 seismic discriminator | `src/serac/models/discriminator/` (`catalog.py`, `dataset.py`, `windows.py`, `features.py`, `baseline.py`, `deep.py`, `evaluate.py`, `regions.py`, `latency.py`, `model_card.py`), `src/serac/pipelines/discriminator_build.py`, `src/serac/cli_data.py`, `src/serac/cli_models.py` | `validate-discriminator` (`src/serac/validation/discriminator.py`) | `present`; the suite reports an unmet criterion of the brief — Langtang is not detected — and M1 therefore stays unvalidated (gap 14) |
-| M2 force-history inversion | `src/serac/models/lfh/`, `src/serac/cli_lfh.py` | `validate-lfh` (`src/serac/validation/lfh.py`) | `present`; three published reproductions overlap by interval but only one agrees within stated uncertainty (`validate-lfh` reports 2 unmet criteria), and every recent event is refused (gaps 24, 26, 27) |
+| M2 force-history inversion | `src/serac/models/lfh/`, `src/serac/cli_lfh.py` | `validate-lfh` (`src/serac/validation/lfh.py`) | `present`; two of four published reproductions compute and none agrees within stated uncertainty (`validate-lfh` reports 4 unmet criteria); Langtang and Chamoli are refused, and Blatten computes but is exploratory (gaps 24, 26, 27) |
 | M3 slope watch | `src/serac/models/watch/` (`slope_units.py`, `track_select.py`, `insar_jobs.py`, `mintpy_prep.py`, `mintpy_run.py`, `optical.py`, `anomaly.py`, `aggregate.py`, `backtest.py`, `network.py`, `plan.py`, `raster.py`, `crop.py`, `geometry.py`, `glaciers.py`, `optical_io.py`, `writeup.py`, `robust_z.py`, `autoencoder.py`), `src/serac/ports/watch.py` (`WatchAnomalyModel`), `src/serac/cli_watch.py` | `validate-watch` (`src/serac/validation/watch.py`) | `present`; a ranking layer, never a failure date, and the measurability thresholds are not pre-registered (gap 31); the v1 cube autoencoder is an interface with no trained model and scores every unit `not_fitted` |
 | M4 runout | `src/serac/models/runout/` (solver, 230-member ensemble, surrogate, `langtang.py`, `release.py`, `params.py`, `driver.py`, `runner.py`, `summary.py`, `cascade.py`), `src/serac/cli_runout.py` | `validate-runout` (`src/serac/validation/runout.py`) | `present`; one of five surrogate gates fails on arrival coverage 0.794 (gap 42) |
 | M5 cascade / avoided loss | `src/serac/cascade/` (`compute.py`, `damage.py`, `exposure.py`, `evidence.py`, `prior.py`, `table.py`, `underwriting.py`), `src/serac/cli_cascade.py`, `src/serac/cli_alerting.py`, `src/serac/cli_underwriting.py` | `validate-e2e` (`src/serac/validation/e2e.py`), `make underwriting-check` | `present`; no damage-function parameter has a cited source, every one is declared `provenance=assumption`, and all 14 Lhende assets are `undetermined` (gaps 49, 50, 51) |
@@ -254,7 +254,7 @@ can only be larger.
 
 **End to end, not measured.** No CAP message has been produced on either replay, so no
 detachment-to-alert latency exists. `reports/e2e/latency.json` assembles a **counterfactual**
-from per-stage measurements — 217.1 s for Chamoli, 187.6 s for Langtang, both using M1's
+from per-stage measurements — 200.2 s for Chamoli, 208.0 s for Langtang, both using M1's
 *theoretical floor* rather than its measured latency because the detector did not fire on those
 fixtures, and both assuming 30 s of dissemination. Those are not delivered lead times and must
 not be quoted as such (gap 52).
@@ -267,7 +267,7 @@ alone exceeds the entire budget.
 | Seismic travel to nearest usable station + SeedLink transport to serac | 20 | design allocation; depends on station geometry (a verified open broadband station, `NK.KKN`, lies ~55 km from the Lhende source zone) and on the SeedLink server's buffering |
 | Chunking + bus publish/consume | 5 | design allocation |
 | Detection window | 60 | **refuted**: 210 s measured, 153 s floor (`reports/m1/latency_chamoli-2021.json`) |
-| LFH single-force inversion | 40 | design allocation; measured wall clock on refusals is 4.2 s (Langtang) and 33.8 s (Chamoli), and a run that produced a mass would take longer (gap 29) |
+| LFH single-force inversion | 40 | design allocation; measured wall clock on refusals is 24.7 s (Langtang) and 16.9 s (Chamoli) on a heavily loaded machine, and a run that produced a mass would take longer (gap 29) |
 | Cascade surrogate → arrival hydrographs at transects | 30 | design allocation; surrogate inference p95 is 0.002 s, and the ensemble behind it is not run in the lane |
 | CAP assembly, validation, publish | 5 | design allocation |
 | Headroom | 20 | reserved |

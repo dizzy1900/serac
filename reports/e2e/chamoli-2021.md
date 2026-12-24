@@ -1,6 +1,6 @@
 # End-to-end replay: Chamoli / Rishiganga, 7 February 2021
 
-`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-09-10T18:43:10.229039+00:00.
+`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-24T20:01:29.284276+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.046,
+      "compute_seconds_total": 0.3358,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.0456,
+      "compute_seconds_total": 0.4498,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -79,29 +79,32 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 ### `lfh` — M2 single-force inversion
 
 - outcome: **refused** (artifact)
-- artifact: `reports/m2/chamoli-2021.json` (sha256 `2e08350c8270c8f7…`, generated 2026-09-03T21:51:29.990768+00:00)
-- summary: REFUSED: the best-fitting trial location explains only 0.089 of the data variance, below the floor of 0.20; 7 stations / 27 channels, azimuthal gap 180 deg, distance 6.43-11.43 deg, median pre-event SNR 0.70. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event. XR.BA20..LH1: peak amplitude 2.062e-04 m is 24x the median; dropped as a glitch XR.BA20..LH2: peak amplitude 4.838e-04 m is 55x the median; dropped as a glitch
+- artifact: `reports/m2/chamoli-2021.json` (sha256 `5087b8efedb56ef8…`, generated 2026-12-24T19:37:58.257605+00:00)
+- summary: REFUSED: the best-fitting trial location explains only 0.057 of the data variance, below the floor of 0.20; 10 stations / 35 channels, azimuthal gap 175 deg, distance 5.44-11.43 deg, median pre-event SNR 0.72. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event. XR.BA19..LHZ: peak amplitude 1.977e-07 m is 0.0220 of the median; dropped as near-dead XR.BA20..LH1: peak amplitude 2.062e-04 m is 23x the median; dropped as a glitch XR.BA20..LH2: peak amplitude 4.838e-04 m is 54x the median; dropped as a glitch
 
 ```json
 {
-  "azimuthal_gap_deg": 179.51528076714573,
-  "config_hash": "4762e79e5879b7b2559a0f7d476dddd45fc2dd869858f7a5e023535ff1a0d988",
+  "azimuthal_gap_deg": 174.59256544710024,
+  "config_hash": "ae7fffbba166f01f2a925184a607b35108a428ff0c4699169a1821e3b1043258",
   "mass": null,
-  "median_pre_event_snr": 0.696,
-  "n_channels": 27,
-  "n_stations": 7,
+  "median_pre_event_snr": 0.718,
+  "n_channels": 35,
+  "n_stations": 10,
   "stations": [
     "G.WUS",
     "IC.LSA",
     "II.NIL",
+    "IU.KBL",
     "KC.ASAI",
+    "KR.SFK",
+    "NK.KKN",
     "XR.BA19",
     "XR.BA20",
     "XR.BN08"
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 33.798
+  "wall_clock_s": 16.858
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
@@ -109,7 +112,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 ### `runout` — M4 runout surrogate
 
 - outcome: **not_reached** (unavailable)
-- summary: not reached: the lfh stage (M2 single-force inversion) refused. Measured reason: REFUSED: the best-fitting trial location explains only 0.089 of the data variance, below the floor of 0.20; 7 stations / 27 channels, azimuthal gap 180 deg, distance 6.43-11.43 deg, median pre-event SNR 0.70. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event. XR.BA20..LH1: peak amplitude 2.062e-04 m is 24x the median; dropped as a glitch XR.BA20..LH2: peak amplitude 4.838e-04 m is 55x the median; dropped as a glitch
+- summary: not reached: the lfh stage (M2 single-force inversion) refused. Measured reason: REFUSED: the best-fitting trial location explains only 0.057 of the data variance, below the floor of 0.20; 10 stations / 35 channels, azimuthal gap 175 deg, distance 5.44-11.43 deg, median pre-event SNR 0.72. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event. XR.BA19..LHZ: peak amplitude 1.977e-07 m is 0.0220 of the median; dropped as near-dead XR.BA20..LH1: peak amplitude 2.062e-04 m is 23x the median; dropped as a glitch XR.BA20..LH2: peak amplitude 4.838e-04 m is 54x the median; dropped as a glitch
 > No substitute input was used. A default mass, location or footprint here would turn an upstream refusal into a forecast.
 
 ### `cap` — M5 CAP 1.2 generator
