@@ -5,8 +5,9 @@
 `data/events/events.parquet` rebuilt by `serac events build-index`. `make validate-events`
 (`serac events validate`) fails if the index drifts, if any range is unsourced, if any `best`
 lacks a qualifying source, if the negative control / evacuation counterfactual / co-seismic
-reference / target are missing, if the target's source volume is not `null`, or if any cited
-source has no row in `data/manifest.jsonl`.
+reference / target are missing, if the target's source volume is not `null`, if that null is not
+explained by a note listing at least one attributed estimate, or if any cited source has no row in
+`data/manifest.jsonl`.
 
 ## The null-not-guess rule
 
@@ -14,7 +15,9 @@ Every numeric field is a `Range`. If no reliable published figure exists, the fi
 `null` and `field_notes[<field>]` says why and lists the public estimates, each attributed.
 A number that "looks about right" is a defect. The Langtang 2026 source volume is stored as
 `null` with twelve attributed estimates in its `FieldNote` (`disputed_beyond_range`): as of 24
-December 2026 they run from about 10 to 233 million m³ and do not all measure the same mass.
+December 2026 they run from about 10 to 233 million m³ and do not all measure the same mass. Some
+are peer reviewed. The value stays `null` because published estimates, including peer-reviewed
+ones, disagree by more than a factor of ten, not because none exists.
 
 Two further consequences of the rule, visible in the records:
 
@@ -186,7 +189,7 @@ Other per-record content:
 | `south-lhonak-2023` | null | — | — | Chungthang hydropower destroyed, 13 bridges | GLOF is the primary flood: `secondary_surge: false` |
 | `blatten-2025` | press-reported magnitude 3.1, no best | evacuation order 19 May (**lead time 9 days**, Canton Valais + Federal Council), rockfall 17 May, acceleration ~2 weeks before, radar/camera velocities | — | Blatten evacuated (19 May) and destroyed (28 May), Wiler/Kippel partly evacuated | one person missing per admin.ch; no confirmed fatality count read |
 | `langtang-2015` | Gorkha `us20002926` M 7.8 mww | — | — | Langtang village destroyed | time = Gorkha origin |
-| `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx; related `us7000tc90` M 4.2 | — | arrivals in min after origin: `rasuwagadhi-gyirong` 6.8–8.8 (best 7), `syabrubesi` 12.8–22.8 (**disputed**), `betrawati` 37.8–52.8, `galchhi` 96–132; stage rise 7–35 m at the first two (**disputed**), 7.8–9.8 m at `galchhi` | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height null with 1,200 m / 1,000 m attributed public figures, 2,100 m not retrievable |
+| `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx; related `us7000tc90` M 4.2 | — | arrivals in min after origin: `rasuwagadhi-gyirong` 6.8–8.8 (best 7), `syabrubesi` 12.8–22.8 (**disputed**), `betrawati` 37.8–52.8, `galchhi` 96–132; stage rise 7–35 m at the first two (**disputed**), 7.8–9.8 m at `galchhi` | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height **disputed** (1,000–2,200 m), mostly because sources measure different parts of the descent |
 
 ## Figures seen and deliberately not entered
 

@@ -11,6 +11,7 @@ from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.common import BEST_QUALIFYING_KINDS, SourceKind, iter_ranges
 from serac.domain.events import EventRole, FailureType, MassMovementEvent
 from serac.pipelines.sources import dump_record
+from serac.validation.events import TARGET_VOLUME_NULL_REASON
 
 EXPECTED_IDS = {
     "kolka-karmadon-2002",
@@ -98,6 +99,16 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
     note = target.field_notes["source_volume_m3"]
     assert note.public_estimates, "public estimates must be attributed in the FieldNote"
     assert all(e.source_ref in {s.id for s in target.sources} for e in note.public_estimates)
+    # The reason `validate-events` gives for the null, measured on the record it describes.
+    assert "including peer-reviewed ones, disagree by more than a factor of ten" in (
+        TARGET_VOLUME_NULL_REASON
+    )
+    kind_of = {s.id: s.kind for s in target.sources}
+    peer_reviewed = [
+        e for e in note.public_estimates if kind_of[e.source_ref] is SourceKind.peer_reviewed
+    ]
+    for estimates in (note.public_estimates, peer_reviewed):
+        assert max(e.high for e in estimates) > 10 * min(e.low for e in estimates)
     # Published fall heights exist but mean different things, so the record picks none.
     assert target.fall_height_m is not None and target.fall_height_m.disputed
     assert target.fall_height_m.best is None

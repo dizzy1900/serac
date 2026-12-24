@@ -43,6 +43,15 @@ FIELD_NOTE = {
     "notes": "fictional test record: this figure has not been researched",
 }
 
+TARGET_VOLUME_NOTE = {
+    "reason": "disputed_beyond_range",
+    "public_estimates": [
+        {"low": 1.0, "high": 1.0, "unit": "m3", "source_ref": "test-src-1"},
+        {"low": 20.0, "high": 20.0, "unit": "m3", "source_ref": "test-src-1"},
+    ],
+    "notes": "fictional test record: the two fictional estimates disagree",
+}
+
 
 class Fictional:
     """Factory for fictional records, ledger rows and tmp repositories."""
@@ -134,6 +143,7 @@ class Fictional:
         """The four records `validate-events` needs: target, negative control, counterfactual,
         co-seismic reference. All fictional."""
         target = self.event("test-target", role="target")
+        target["field_notes"]["source_volume_m3"] = copy.deepcopy(TARGET_VOLUME_NOTE)
         negative = self.event(
             "test-negative", role="negative_control", failure_type="moraine_collapse_glof"
         )
