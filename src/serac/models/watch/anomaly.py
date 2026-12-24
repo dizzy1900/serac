@@ -1,13 +1,18 @@
-"""Anomaly model v0: exactly what `reports/watch/PREREGISTRATION.md` says, and nothing else.
+"""Anomaly model v0: `reports/watch/PREREGISTRATION.md` as corrected by `PREREGISTRATION_v2.md`.
 
 Every constant here is a copy of a pre-registered value; the module refuses to hold any other
-kind of number. Two properties are load-bearing and are enforced by tests rather than by
-convention:
+kind of number. Three things in the first version did not do what the pre-registration meant,
+and v2 changes them: the spatial comparison is made along the line of sight, a unit without a
+trailing velocity is `insufficient_data`, and an unmeasured acceleration is `None`, not zero.
 
-**Causality.** Every statistic at time `T` is computed from samples with `t <= T` only. There
-is no smoother that peeks forward, no centred window, no global normalisation over the whole
-record. `test_anomaly.py` proves it mechanically: it appends future samples, truncates them
-again, and asserts the coefficients are bit-identical.
+Two properties are load-bearing and are enforced by tests rather than by convention:
+
+**Causality of the scoring.** Every statistic at time `T` is computed from the samples *this
+module is given* with `t <= T` only: no smoother that peeks forward, no centred window, no
+normalisation over the whole record. `test_anomaly.py` appends future samples and asserts that
+no score moves. That is a property of this module and **not of the backtest**: it says nothing
+about how the samples were made. The v1 samples were selected with a full-archive coherence, and
+the displacements still come from a network inversion over the whole archive.
 
 **No hindsight.** Nothing in this module — or in `tiers.py`'s thresholds — may read an event
 record, a failure date, or a source-zone outline. The failed unit is identified only in the
@@ -189,7 +194,12 @@ class UnitSeries:
 
 @dataclass(frozen=True)
 class UnitState:
-    """Velocity and acceleration for one unit at one step, or the reason there are none."""
+    """Velocity and acceleration for one unit at one step, or the reason there are none.
+
+    Both are downslope-equivalent. `los_sensitivity_signed` converts them back to the line of
+    sight, which is where units are compared with each other. `reason is None` implies a
+    velocity; the acceleration can still be missing.
+    """
 
     unit_id: str
     velocity: float | None
@@ -197,6 +207,7 @@ class UnitState:
     n_samples: int
     median_coherence: float | None
     reason: InsufficientReason | None
+    los_sensitivity_signed: float = 1.0
 
 
 def unit_state(series: UnitSeries, end: float) -> UnitState:
@@ -229,13 +240,30 @@ def unit_state(series: UnitSeries, end: float) -> UnitState:
         )
     deseasonalised = deseasonalise(causal.t_days, causal.downslope_mm())
     velocity = trailing_slope(causal.t_days, deseasonalised, end=end)
+    if velocity is None:
+        # An acquisition gap: enough samples in two years, too few in the trailing window. There
+        # is no current measurement, so there is nothing that could be called quiet.
+        return UnitState(
+            series.unit_id,
+            None,
+            None,
+            n_samples,
+            median_coherence,
+            InsufficientReason.too_few_samples,
+        )
     previous = trailing_slope(causal.t_days, deseasonalised, end=end - TRAILING_WINDOW_DAYS)
     acceleration = (
-        None
-        if velocity is None or previous is None
-        else (velocity - previous) / (TRAILING_WINDOW_DAYS / YEAR_DAYS)
+        None if previous is None else (velocity - previous) / (TRAILING_WINDOW_DAYS / YEAR_DAYS)
     )
-    return UnitState(series.unit_id, velocity, acceleration, n_samples, median_coherence, None)
+    return UnitState(
+        series.unit_id,
+        velocity,
+        acceleration,
+        n_samples,
+        median_coherence,
+        None,
+        series.los_sensitivity_signed,
+    )
 
 
 def score_step(
@@ -247,12 +275,17 @@ def score_step(
     `history` holds the states of *earlier* steps only; the caller is responsible for that and
     the causality test checks it end to end.
     """
-    measurable = {u: s for u, s in states.items() if s.reason is None}
-    velocities = np.array(
-        [s.velocity for s in measurable.values() if s.velocity is not None], dtype=np.float64
+    measurable = [s for s in states.values() if s.reason is None]
+    velocities_los = np.array(
+        [s.velocity * s.los_sensitivity_signed for s in measurable if s.velocity is not None],
+        dtype=np.float64,
     )
-    accelerations = np.array(
-        [s.acceleration for s in measurable.values() if s.acceleration is not None],
+    accelerations_los = np.array(
+        [
+            s.acceleration * s.los_sensitivity_signed
+            for s in measurable
+            if s.acceleration is not None
+        ],
         dtype=np.float64,
     )
 
@@ -287,9 +320,17 @@ def score_step(
                 reason=InsufficientReason.too_little_history,
             )
             continue
-        z_v = _combined_z(state.velocity, [s.velocity for s in past], velocities)
-        z_a = _combined_z(state.acceleration, [s.acceleration for s in past], accelerations)
-        score = max(z_v, z_a)
+        sensitivity = state.los_sensitivity_signed
+        z_v = _combined_z(
+            state.velocity, [s.velocity for s in past], velocities_los, sensitivity=sensitivity
+        )
+        z_a = _combined_z(
+            state.acceleration,
+            [s.acceleration for s in past],
+            accelerations_los,
+            sensitivity=sensitivity,
+        )
+        score = max((z for z in (z_v, z_a) if z is not None), default=float("nan"))
         out[unit_id] = UnitScore(
             unit_id=unit_id,
             tier=tier_for(score),
@@ -304,16 +345,34 @@ def score_step(
     return out
 
 
-def _combined_z(value: float | None, own_history: list[float | None], peers: FloatArray) -> float:
-    """`min(z_temporal, z_spatial)` — see PREREGISTRATION section 4 for why the minimum."""
+def _combined_z(
+    value: float | None,
+    own_history: list[float | None],
+    peers_los: FloatArray,
+    *,
+    sensitivity: float,
+) -> float | None:
+    """`min(z_temporal, z_spatial)`, or None when the statistic was not measured.
+
+    See PREREGISTRATION section 4 for why the minimum.
+    """
     if value is None:
-        return 0.0
+        return None
     history = np.array([v for v in own_history if v is not None], dtype=np.float64)
     if history.size < MIN_HISTORY_STEPS:
-        return 0.0
-    z_temporal = robust_z(value, history)
-    z_spatial = robust_z(value, peers)
-    return min(z_temporal, z_spatial)
+        return None
+    return min(robust_z(value, history), spatial_z(value, peers_los, sensitivity=sensitivity))
+
+
+def spatial_z(downslope: float, peers_los: FloatArray, *, sensitivity: float) -> float:
+    """How far one unit departs from its peers **along the line of sight**, downslope positive.
+
+    The minimum only suppresses an atmospheric or orbital ramp if the ramp is the *same number*
+    for every unit compared, and those errors are shared along the line of sight. On LOS values
+    a common offset moves the unit and the median together and cancels exactly. Comparing
+    downslope-equivalents, as v1 did, first divides it by each unit's own sensitivity.
+    """
+    return robust_z(downslope * sensitivity, peers_los) * float(np.sign(sensitivity))
 
 
 def tier_for(score: float) -> Tier:
