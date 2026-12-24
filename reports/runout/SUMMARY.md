@@ -133,7 +133,7 @@ Splits are by `run_id` and disjoint: True
 | `syabrubesi` | 0 | — | — |
 
 
-## 6. The finding that dominates everything above
+## 6. Why the frozen ensemble stops short
 
 87.4% of this corridor's thalweg is below 4.57 degrees (median 0.42 degrees, 499 binned segments at 30 m), so a Voellmy Coulomb coefficient above 0.08 cannot sustain motion over most of it — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from

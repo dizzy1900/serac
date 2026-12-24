@@ -312,7 +312,7 @@ Splits are by `run_id` and disjoint: {metrics.get("splits_disjoint_by_run_id")}
 |---|---|---|---|
 {transect_rows or "| (not trained) | — | — | — |"}
 
-## 6. The finding that dominates everything above
+## 6. Why the frozen ensemble stops short
 
 {thalweg_sentence_text} — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
