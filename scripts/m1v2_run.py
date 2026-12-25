@@ -5,6 +5,7 @@ Usage (from the repository root)::
     python scripts/m1v2_run.py fetch  development   # network: long period, then broadband
     python scripts/m1v2_run.py score  development   # offline: triggers, then every check
     python scripts/m1v2_run.py choose               # offline: the grid, then seal.json or a stop
+    python scripts/m1v2_run.py describe             # offline: development detail, after a stop
 
 `fetch` and `score` are run alternately: `fetch` takes what is known to be needed, `score` finds
 the triggers that say which broadband is needed next. Both skip what is done and print `DONE` when
@@ -28,7 +29,7 @@ from pydantic import TypeAdapter
 from serac.adapters.seismic.esec import load_esec_fixture
 from serac.models.discriminator import lp_evaluate as ev
 from serac.models.discriminator.longperiod import Trigger
-from serac.models.discriminator.lp_detector import CatalogueQuake, Segment
+from serac.models.discriminator.lp_detector import CatalogueQuake, Segment, Thresholds
 from serac.models.discriminator.lp_sites import MIN_SITES
 from serac.pipelines import m1v2_streams as ms
 from serac.pipelines.m1v2_fetch import (
@@ -327,9 +328,103 @@ def choose() -> None:
     say("SEALED", best.thresholds)
 
 
+# Looked at after the stop rule fired: the infeasible point that found five of six groups, the best
+# feasible point, and two settings off the registered grid. None of them is a choice.
+DESCRIBED = (
+    ((5.0, 5.5, -0.5), "on the grid, one episode over the limit"),
+    ((5.0, 5.5, 0.0), "on the grid, the best feasible point"),
+    ((5.0, 5.5, -0.4), "off the grid, tried after the stop"),
+    ((6.0, 5.5, -0.5), "off the grid, tried after the stop"),
+)
+
+
+def describe() -> None:
+    """What happened on development data in detail. In-sample, and not used to choose anything."""
+    streams = assessed("development")
+    background = [s for s in streams.values() if s.kind == "background" and s.scorable]
+    quakes = [s for s in streams.values() if s.kind == "earthquake" and s.scorable]
+    groups = primaries("development", streams, "P1")
+    points = []
+    for (ratio, short, long_short), why in DESCRIBED:
+        point = Thresholds(
+            emergence_ratio=ratio,
+            max_short_period_ratio=short,
+            min_log10_long_over_short=long_short,
+        )
+        verdicts = {g: ev.judge(s, point, use_mask=True) for g, s in groups.items()}
+        points.append(
+            {
+                "thresholds": point.model_dump(),
+                "why": why,
+                "verdicts": {g: v.model_dump() for g, v in verdicts.items()},
+                "groups_detected": sum(v.verdict == "detected" for v in verdicts.values()),
+                "background_episodes": [
+                    {
+                        "stream_id": i,
+                        "onset_utc": datetime.fromtimestamp(a.onset_epoch, tz=UTC).isoformat(),
+                        "emergence": round(10**a.trigger.log10_emergence, 2),
+                        "short_period": a.short_period.model_dump(),
+                    }
+                    for i, a in ev.background_episodes(background, point, use_mask=True)
+                ],
+                "background_episodes_no_mask": len(
+                    ev.background_episodes(background, point, use_mask=False)
+                ),
+                "quake_streams_alarming_no_mask": sum(
+                    ev.quake_stream_alarms(s, point, use_mask=False) for s in quakes
+                ),
+            }
+        )
+    probes = {
+        p.name.removesuffix(".probe.json"): load(p, [])
+        for p in sorted((WORK / "development").glob("*.probe.json"))
+    }
+    events = [
+        {
+            "stream_id": s.stream_id,
+            "median_distance_deg": round(s.median_source_deg or 0.0, 1),
+            "triggers": [
+                {
+                    "onset_after_origin_s": round(t.onset_epoch - (s.origin_epoch or 0.0)),
+                    "emergence": round(10**t.trigger.log10_emergence, 2),
+                    "short_period": t.short_period.model_dump(),
+                    "masked_by": t.masked_by,
+                }
+                for t in s.triggers
+            ],
+        }
+        for s in streams.values()
+        if s.kind == "mass_movement"
+    ]
+    document = {
+        "in_sample": "development data; never to be quoted as performance",
+        "points": points,
+        "events": events,
+        "background_triggers": sum(len(s.triggers) for s in background),
+        "background_triggers_masked": sum(
+            t.masked_by is not None for s in background for t in s.triggers
+        ),
+        "random_time_probes": probes,
+    }
+    dump(REPORTS / "development_detail.json", document)
+    for p in points:
+        say(
+            tuple(p["thresholds"].values()),
+            p["why"],
+            "groups",
+            p["groups_detected"],
+            "episodes",
+            len(p["background_episodes"]),
+            "no mask",
+            p["background_episodes_no_mask"],
+            "quakes no mask",
+            p["quake_streams_alarming_no_mask"],
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("fetch", "score", "choose"))
+    parser.add_argument("step", choices=("fetch", "score", "choose", "describe"))
     parser.add_argument("split", nargs="?", choices=("development", "test"), default="development")
     parser.add_argument("--budget-s", type=float, default=240.0)
     args = parser.parse_args()
@@ -337,8 +432,10 @@ def main() -> int:
         fetch(args.split)
     elif args.step == "score":
         score(args.split, args.budget_s)
-    else:
+    elif args.step == "choose":
         choose()
+    else:
+        describe()
     return 0
 
 
