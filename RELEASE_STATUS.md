@@ -411,7 +411,7 @@ Prompt 2.
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 31 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
-| Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
+| Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
 
 ### M5 — avoided loss and alerting
@@ -643,6 +643,31 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 47. **The damming index is not a probability.** A deposit-to-channel-depth ratio through a
     logistic whose midpoint and scale were chosen, not estimated. No landslide-dam inventory
     exists for this corridor.
+
+    **Three inputs were wrong until 2026-12-24.** Channel depth was the river's own descent over
+    the 1.5 km upstream, so a bare slope with no channel at all scored up to 450 m; it is now the
+    height of the lower bank, measured across the valley. Lake volume assumed a 1 % bed slope on
+    reaches of 1–31 %; it is now the actual bed filled to the crest. The breach peak used
+    `0.0026 (V H)^0.79`, which matches no published regression; it is now Costa's (1985) relation
+    for landslide dams, published with its 90 % prediction interval, about a factor of ten either
+    side. At km 7.9 the peak went from 352,244 m³/s to **at least** 8,700 (range at least 810 to
+    at least 95,000): the lake there reaches the edge of the modelled corridor, so its volume is a
+    lower bound, and so are the peak, both ends of its range and the drain times. The seven central
+    peaks fell by factors of 2 to 40. The old report is kept in `reports/runout/superseded/`.
+
+    Costa offers that equation for reconstructing past peaks. Where lives are at risk he recommends
+    envelope curves, and the top of the interval lies above his constructed-dam envelope at all
+    seven sites. The report prints the envelope beside each peak.
+
+    Still open: `reports/runout/CASCADE_V0.md` **rests on deposits from the uncorrected v0.2.0
+    solver** and on the seven sites the old rule chose, because the member profiles are not in
+    this repository. Channel depth depends on how far out a bank is looked for: at 600 m instead
+    of 150 m the indices fall by a factor of 4 to 12.
+
+    **No forecast carries a damming number at present.** `RunoutSurrogate` has no valley geometry
+    to give the damming rules, so `CascadeForecast.damming` is always `null` and CAP says
+    `serac:damming = null`. That means "not assessed", not "no damming expected", and the
+    forecast's assumptions say so.
 48. **The corridor `(x, y) → (s, n)` frame is invalid outside 38.8 % of the buffer mask at
     30 m.** That set is published as `CorridorTerrain.frame_valid` rather than averaged in;
     chainage binning needs only `s` and is unaffected, but any future use of `n` must respect
@@ -676,7 +701,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     not a warning authority in any jurisdiction and has no dissemination path.
 54. **Totals are comonotonic**, summing interval endpoints with endpoints. That is the widest
     honest bound for parameters that move together; it is not a convolution of independent
-    uncertainties and must not be read as a loss distribution.
+    uncertainties and must not be read as a loss distribution. Until 2026-12-24 the *avoided*
+    loss broke this rule: it subtracted opposite ends of the baseline and warned intervals, so a
+    warning with no lead time was credited with up to 98.8 of a 100 million bridge. It is now the
+    baseline loss times the avoidable share, and exactly zero without lead time. No published
+    figure was affected, because 0 of 14 assets have ever been costed (gap 50).
 55. **`validate-e2e` passes while the chain produces nothing.** An early stop is the outcome to
     record rather than a harness failure. The suite's own warnings say so, and so does
     `reports/MODEL_CARD_cascade.md`; a green gate here is not a working system.
@@ -901,28 +930,36 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     cell discards it. In a straight 60 m channel at 60 m resolution the flow runs at about 7 % of
     the analytic Voellmy speed; with the sides closed by the domain mask it runs at about 98 %. The
     frozen 230-member ensemble and the surrogate trained on it both carry this error.
-    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure that
-    will flag the fix. A second, smaller error has the same sign: gravity is scaled by the cosine of
-    the full bed slope, cross-channel part included, so cells beside a steep bank are driven too
-    weakly. With 150 m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason
-    alone. It cancels in a channel one cell wide, so the new test does not cover it, and on this
-    corridor it moves arrivals by about 5 % at most. A third error has the opposite sign: the mass
-    viscosity acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s
-    for 1 m of depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed here:** a fix
-    changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run and a new
-    frozen ensemble. Until then the 10,000-member job is a no-go.
-75. **Two different requests can be ledgered under one DEM path.** Found 2026-12-24. The GLO-30
-    adapter's path names the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
+    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure for
+    v0.2.0 only, so a later solver version has to pass it.
+    A second, smaller error has the same sign: gravity is scaled by the cosine of the full bed
+    slope, cross-channel part included, so cells beside a steep bank are driven too weakly. With 150
+    m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason alone. It
+    cancels in a channel one cell wide, so the new test does not cover it, and on this corridor it
+    moves arrivals by about 5 % at most. A third error has the opposite sign: the mass viscosity
+    acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s for 1 m of
+    depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed
+    here:** a fix changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run
+    and a new frozen ensemble. Until then the 10,000-member job is a no-go.
+75. **Two different requests are ledgered under one DEM path.** Found 2026-12-24. The GLO-30
+    adapter's path named the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
     Lhende crop with a 1,000 m buffer (`c00e9032…`, the DEM of the frozen ensemble) and the slope
     watch fetched it 106 s later with a 2,000 m buffer (`6d3bdb40…`). Both rows give the same path,
     so `validate-ingest` failed whenever the ensemble's version was the one on disk.
     **Fixed in the check:** a DVC-tracked file must match the newest row of one of the requests, and
     `ingest.paths_shared_by_requests` warns and names which. A repeat of the same request, a row
     that records no request and any committed file are still held to the newest row alone.
-    `find_corridor_dem` now returns the checksum of the bytes on disk; it returned the larger row's
-    before. **Still open:** the adapter still writes both to one path, so fetching one overwrites
-    the other, and the feature cube's DEM layer still cites the newest row without checking the
-    bytes.
+    **Fixed at the cause 2026-12-24:** new crops carry the buffer in their product id and path
+    (`glo30_crop_<aoi>_b1000`). The two old rows stand, so the warning stays. The runout lane chooses
+    its DEM in one place, `find_corridor_dem`, by the frozen ensemble's checksum and never by size or
+    age, and the feature cube's DEM layer cites the row whose checksum matches the file.
+    Only the Lhende corridor has a default. For another area the runout commands now stop and list its
+    ledgered crops, and `--dem-sha256` or `--dem` chooses one. The largest crop used to be taken
+    without comment: at 90 m the committed Chamoli fixture covers 2,156 of 12,691 corridor cells and the
+    Blatten one 1,963 of 7,013. The terrain summary now counts the cells left out, as
+    `corridor_cells_without_dem`.
+    **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
+    it. The slope watch still takes the largest crop on disk (`src/serac/models/watch/raster.py`).
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
     fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the

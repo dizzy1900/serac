@@ -52,7 +52,9 @@ This decision is about messages that say what the forecast says. It does not mak
   some stage. That hides the warning as well, and no study fetched says which stage is safe to
   stand in. The cost is that a shallow flow is called `Severe`. **The floor is an assumption.**
 - **No breach time is claimed.** The runout forecast used the breach hydrograph's duration as the
-  time from dam formation to breach. It now leaves `breach_time_after_formation_min` null.
+  time from dam formation to breach. It no longer does: it now gives no
+  dam estimate at all, and says that damming was not assessed. A forecast that does carry one may
+  leave `breach_time_after_formation_min` null.
 - **Replace and withdraw.** `build_alert(..., supersedes=...)` makes an `Update` and `build_cancel`
   a `Cancel`; the CLI has `cap --supersedes` and `cancel`. A Cancel says it is not an all-clear.
   An operator has to do either: **no lane does it automatically.**

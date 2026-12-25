@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -93,3 +93,26 @@ def test_derive_terrain_attrs(repo_root: Path, dem_entries: list[ManifestEntry])
     assert np.nanmin(slope.values) >= 0 and np.nanmax(slope.values) <= 90
     assert np.nanmin(aspect.values) >= 0 and np.nanmax(aspect.values) < 360
     assert np.nanmean(slope.values) > 20  # steep Himalayan terrain
+
+
+def test_dem_layer_cites_the_row_that_records_the_bytes_on_disk(
+    repo_root: Path, dem_entries: list[ManifestEntry], tmp_path: Path
+) -> None:
+    """Known gap 75: a newer row for the same path may describe a file that was replaced."""
+    real = dem_entries[-1]
+    assert real.path is not None
+    target = tmp_path / real.path
+    target.parent.mkdir(parents=True)
+    target.write_bytes((repo_root / real.path).read_bytes())
+    newer = real.model_copy(
+        update={
+            "entry_id": "0" * 32,
+            "sha256": "0" * 64,
+            "recorded_at": real.recorded_at + timedelta(minutes=2),
+        }
+    )
+    grid = grid_from_bbox("chamoli-rishiganga", 32644, CHAMOLI)
+    dem = DemLayerBuilder(tmp_path).build(grid, [real, newer], WINDOW)
+    assert dem.attrs["manifest_entry_ids"] == [real.entry_id]
+    with pytest.raises(ValueError, match="unknown provenance"):
+        DemLayerBuilder(tmp_path).build(grid, [newer], WINDOW)

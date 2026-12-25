@@ -28,7 +28,7 @@ in `reports/runout/ENSEMBLE_FROZEN.md`.
 
 Given a source location, mass, rock/ice fraction and friction parameters, produce a
 **probabilistic** estimate of downstream flow depth along the corridor, arrival time and peak
-stage at the committed transects, and a v0 indicator of channel damming — fast enough
+stage at the committed transects — fast enough
 (≤ 2 s) to sit inside an alerting lane. Every output is a `Range`, and the interval is the
 model's own 5th-to-95th percentile spread over the frozen ensemble.
 
@@ -38,7 +38,8 @@ model's own 5th-to-95th percentile spread over the frozen ensemble.
 * **Not a damming prediction.** The damming index is a dimensionless deposit-to-channel-depth
   ratio mapped through a stated logistic whose midpoint and scale were chosen, not estimated
   from data. It is not a probability derived from
-  an inventory, because no inventory of landslide dams exists for this corridor.
+  an inventory, because no inventory of landslide dams exists for this corridor. See
+  "The damming and breach rules" below for what goes into it.
 * **Not a substitute for r.avaflow or any validated multi-phase code.**
 * **Not transferable off this corridor** without rebuilding the terrain and re-running the
   ensemble: the surrogate's static features are this corridor's bed profile.
@@ -143,6 +144,42 @@ Measured over the whole corridor (`reports/runout/terrain.json`):
 The conditioned thalweg drains to the outlet at 30 m and 60 m. **At 90 m it does not** — the
 rasterised corridor pinches into fragments the flood cannot reach — which is one reason the
 ensemble runs at 60 m and 30 m only and 90 m appears solely in the convergence study.
+
+## The damming and breach rules
+
+`src/serac/models/runout/cascade.py` and `valley.py`; results in `reports/runout/CASCADE_V0.md`.
+
+| Quantity | How it is obtained |
+|---|---|
+| Channel depth | Height of the lower river bank within 150 m of the river, on cross-sections of the 30 m DEM. The distance is a stated choice: in this V-shaped valley the indices fall by a factor of 4 to 12 if the search goes out to 600 m |
+| Dam height | The deposit depth, capped at the valley's depth within 600 m |
+| Lake volume | The actual bed upstream filled level to the crest, within the modelled corridor |
+| Breach peak | Costa (1985, doi:10.3133/ofr85560) eq. 22 for landslide dams, `Qmax = 181 (H V)^0.43`, with `Qmax` in m³/s, `H` in m and `V` in 10⁶ m³. Published as the 90 % prediction interval of its nine cases, about a factor of ten either side |
+
+The breach interval contains the observed peaks of two landslide dams outside the fit: Tangjiashan
+2008, 6,500 m³/s (Fan et al. 2012, doi:10.5194/nhess-12-3031-2012), and Xiaogangjian 2008,
+3,000 m³/s (Chang and Zhang 2010, doi:10.5194/nhess-10-933-2010). Both failed through man-made
+channels, one excavated and one blasted, so both are mitigated peaks and a weak test of the upper
+end.
+
+What the interval does not say:
+
+* It covers the regression's scatter only, not the uncertainty in the deposit, dam or lake.
+* Costa offers eq. 22 for reconstructing past peaks. Where lives are at risk he recommends envelope
+  curves of historic failures. The top of the interval lies above his envelope for constructed dams
+  (eq. 9) at all seven committed sites, and the report prints that envelope beside each peak.
+* Where the lake reaches the edge of the modelled corridor, its volume is a lower bound, and so are
+  the peak, both ends of its range and the drain times. This is the case at km 7.9, the largest
+  committed peak: at least 8,700 m³/s (range at least 810 to at least 95,000).
+
+**Corrected 2026-12-24.** Channel depth used to be the river's own descent, lake volume assumed a
+1 % slope, and the breach constants (0.0026, 0.79) matched no published regression. Central breach
+peaks fell by factors of 2 to 40; the old report is in `reports/runout/superseded/`.
+
+**Not corrected.** The committed report still takes its deposit depths from solver v0.2.0, at the
+seven sites the old rule chose. `RunoutSurrogate` has no valley geometry to give these rules, so
+`CascadeForecast.damming` is always `null` for now. That means "not assessed", not "no damming
+expected", and every forecast's assumptions say so.
 
 ## Failure modes
 
