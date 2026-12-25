@@ -1,0 +1,343 @@
+"""Run M1 v2's registered study, one resumable step at a time.
+
+Usage (from the repository root)::
+
+    python scripts/m1v2_run.py fetch  development   # network: long period, then broadband
+    python scripts/m1v2_run.py score  development   # offline: triggers, then every check
+    python scripts/m1v2_run.py choose               # offline: the grid, then seal.json or a stop
+
+`fetch` and `score` are run alternately: `fetch` takes what is known to be needed, `score` finds
+the triggers that say which broadband is needed next. Both skip what is done and print `DONE` when
+nothing is left. Test streams are refused until `reports/m1/v2/seal.json` is committed.
+Rules: `reports/m1/PREREGISTRATION_v2_2.md`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import TypeAdapter
+
+from serac.adapters.seismic.esec import load_esec_fixture
+from serac.models.discriminator import lp_evaluate as ev
+from serac.models.discriminator.longperiod import Trigger
+from serac.models.discriminator.lp_detector import CatalogueQuake, Segment
+from serac.models.discriminator.lp_sites import MIN_SITES
+from serac.pipelines import m1v2_streams as ms
+from serac.pipelines.m1v2_fetch import (
+    Fetcher,
+    Quake,
+    StreamRecord,
+    StreamSpec,
+    read_catalogue,
+)
+
+REPO = Path(__file__).resolve().parents[1]
+REPORTS = REPO / "reports/m1/v2"
+WORK = REPO / "data/interim/m1v2"
+RAW = REPO / "data/raw/m1v2"
+SEAL = REPORTS / "seal.json"
+REGISTRATION = REPO / "reports/m1/preregistration_v2_2.json"
+TRIGGERS = TypeAdapter(list[Trigger])
+ALL_YEARS = range(2021, 2026)
+
+
+def say(*parts: object) -> None:
+    sys.stdout.write(" ".join(str(p) for p in parts) + "\n")
+    sys.stdout.flush()
+
+
+def load(path: Path, default: Any) -> Any:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def dump(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=REPO, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+# --- catalogues -------------------------------------------------------------------------
+
+
+def catalogue(name: str) -> list[Quake]:
+    path = RAW / "catalogue" / f"{name}.csv"
+    return read_catalogue(path) if path.exists() else []
+
+
+def fetch_catalogues(fetcher: Fetcher) -> None:
+    for year in ALL_YEARS:
+        span = {"starttime": f"{year}-01-01", "endtime": f"{year + 1}-01-01"}
+        fetcher.catalogue(f"m5_global_{year}", {**span, "minmagnitude": "5"})
+        for region, (lat, lon) in ms.ANCHORS.items():
+            around = {
+                "latitude": f"{lat}",
+                "longitude": f"{lon}",
+                "maxradius": f"{ms.REGIONAL_MAX_DEG}",
+                "maxdepth": "70",
+                "minmagnitude": "4",
+                "maxmagnitude": "4.99",
+            }
+            fetcher.catalogue(f"m4_{ms.SHORT_NAME[region]}_{year}", {**span, **around})
+
+
+def quake_pool() -> list[Quake]:
+    names = [f"m5_global_{y}" for y in ALL_YEARS]
+    names += [f"m4_{r}_{y}" for r in ms.SHORT_NAME.values() for y in ALL_YEARS]
+    return [q for n in names for q in catalogue(n)]
+
+
+def mask_catalogue(spec: StreamSpec, extra: list[Quake]) -> list[CatalogueQuake]:
+    """M5+ earthquakes that could reach this stream."""
+    first, last = spec.start_utc.timestamp() - 14_400.0, spec.end_utc.timestamp()
+    rows = {q.event_id: q for q in extra}
+    return [
+        CatalogueQuake(q.event_id, q.time_utc.timestamp(), q.latitude, q.longitude, q.magnitude)
+        for q in rows.values()
+        if q.magnitude >= 5.0 and first <= q.time_utc.timestamp() <= last
+    ]
+
+
+# --- plan -------------------------------------------------------------------------------
+
+
+def plan(split: str) -> list[StreamSpec]:
+    registration = load(REGISTRATION, None)
+    barred = frozenset(load(REPORTS / "barred_earthquakes.json", {"ids": []})["ids"])
+    return [
+        *ms.event_specs(registration, split),
+        *ms.background_specs(registration["background_block_starts"][split], split),
+        *ms.quake_specs(quake_pool(), split, barred),
+    ]
+
+
+def records(split: str) -> dict[str, StreamRecord]:
+    rows = load(REPORTS / f"streams_{split}.json", {})
+    return {k: StreamRecord.model_validate(v) for k, v in rows.items()}
+
+
+def save_records(split: str, rows: dict[str, StreamRecord]) -> None:
+    dump(REPORTS / f"streams_{split}.json", {k: v.model_dump(mode="json") for k, v in rows.items()})
+
+
+def refuse_unsealed(split: str) -> None:
+    if split == "development":
+        return
+    if not SEAL.exists() or git("status", "--porcelain", "--", str(SEAL)):
+        raise SystemExit("the test set stays closed until reports/m1/v2/seal.json is committed")
+    if load(SEAL, {})["constants_sha256"] != load(REGISTRATION, {})["constants_sha256"]:
+        raise SystemExit("the constants have changed since the seal")
+
+
+# --- steps ------------------------------------------------------------------------------
+
+
+def trigger_path(split: str, stream_id: str) -> Path:
+    return WORK / split / f"{stream_id}.triggers.json"
+
+
+def broadband(split: str, stream_id: str) -> list[Path]:
+    return sorted((RAW / split / stream_id).glob("bh*.mseed"))
+
+
+def broadband_done(split: str, stream_id: str, label: str = "bh") -> bool:
+    base = RAW / split / stream_id
+    return any((base / f"{label}{suffix}").exists() for suffix in (".mseed", ".empty"))
+
+
+def missing_windows(split: str, record: StreamRecord, triggers: list[Trigger]) -> Any:
+    """Spans still to fetch, and the label to file them under."""
+    spans = ms.windows_needed(record, triggers)
+    if not broadband_done(split, record.spec.stream_id):
+        return "bh", spans
+    if record.spec.origin_utc is None or broadband_done(split, record.spec.stream_id, "bh2"):
+        return "bh", []
+    # Development events were fetched once from origin - 2400 s to origin + 1800 s.
+    origin = record.spec.origin_utc.timestamp()
+    legacy = split == "development" and record.spec.kind == "mass_movement"
+    rest = [
+        s for s in spans if s[0].timestamp() < origin - 2400.0 or s[1].timestamp() > origin + 1800.0
+    ]
+    return "bh2", rest if legacy else []
+
+
+def fetch(split: str) -> None:
+    refuse_unsealed(split)
+    fetcher = Fetcher(REPO)
+    fetch_catalogues(fetcher)
+    done = records(split)
+    left = 0
+    for spec in plan(split):
+        if spec.stream_id not in done:
+            done[spec.stream_id] = fetcher.fetch_long_period(spec)
+            save_records(split, done)
+            say(spec.stream_id, "sites", len(done[spec.stream_id].sites))
+        record = done[spec.stream_id]
+        if len(record.sites) < MIN_SITES:
+            continue
+        if spec.kind == "background" and not broadband_done(split, spec.stream_id, "probe"):
+            fetcher.fetch_short_period(record, ms.probe_windows(spec), "probe")
+        path = trigger_path(split, spec.stream_id)
+        if not path.exists():
+            left += 1
+            continue
+        label, spans = missing_windows(split, record, TRIGGERS.validate_json(path.read_text()))
+        if spans:
+            fetcher.fetch_short_period(record, spans, label)
+            say(spec.stream_id, label, len(spans), f"{fetcher.on_disk() / 1e6:.0f} MB")
+    say("DONE" if left == 0 else f"WAITING for triggers of {left} streams")
+
+
+def score(split: str, budget_s: float) -> None:
+    """Triggers for every stream with long-period data; every check where broadband is in."""
+    refuse_unsealed(split)
+    started = time.monotonic()
+    done = records(split)
+    pool = quake_pool()
+    movements = [
+        (e.start_utc.timestamp(), e.latitude, e.longitude) for e in load_esec_fixture(REPO)
+    ]
+    out = WORK / split
+    out.mkdir(parents=True, exist_ok=True)
+    waiting = 0
+    for stream_id, record in sorted(done.items()):
+        if time.monotonic() - started > budget_s:
+            say("PART")
+            return
+        target = out / f"{stream_id}.assessed.json"
+        if target.exists():
+            continue
+        spec = record.spec
+        triggers: list[Trigger] = []
+        if len(record.sites) >= MIN_SITES:
+            path = trigger_path(split, stream_id)
+            if not path.exists():
+                clock = time.process_time()
+                triggers, _ = ms.find_triggers(record, ms.load_long_period(REPO, record))
+                path.write_bytes(TRIGGERS.dump_json(triggers))
+                say(stream_id, len(triggers), f"{time.process_time() - clock:.1f} cpu s")
+            triggers = TRIGGERS.validate_json(path.read_text())
+            _, spans = missing_windows(split, record, triggers)
+            if spans:
+                waiting += 1
+                continue
+        segments: dict[str, list[Segment]] = (
+            ms.load_segments(broadband(split, stream_id)) if triggers else {}
+        )
+        quakes = mask_catalogue(spec, pool)
+        excused = ms.excused_spans(spec, movements) if spec.kind == "background" else []
+        stream = ms.assess_stream(record, triggers, segments, quakes, excused)
+        if spec.kind == "background" and len(record.sites) >= MIN_SITES:
+            probe = RAW / split / stream_id / "probe.mseed"
+            if not probe.exists() and not probe.with_suffix(".empty").exists():
+                waiting += 1
+                continue
+            rows = ms.probe_stream(
+                record, ms.load_segments([probe]) if probe.exists() else {}, quakes
+            )
+            dump(out / f"{stream_id}.probe.json", rows)
+        target.write_text(stream.model_dump_json(), encoding="utf-8")
+    say("DONE" if waiting == 0 else f"WAITING for broadband of {waiting} streams")
+
+
+def assessed(split: str) -> dict[str, ev.EventStream]:
+    return {
+        p.name.removesuffix(".assessed.json"): ev.EventStream.model_validate_json(p.read_text())
+        for p in sorted((WORK / split).glob("*.assessed.json"))
+    }
+
+
+def primaries(
+    split: str, streams: dict[str, ev.EventStream], population: str
+) -> dict[str, ev.EventStream]:
+    """The first scorable event in each group's registered order."""
+    out: dict[str, ev.EventStream] = {}
+    for group in load(REGISTRATION, {})["groups"]:
+        if group["split"] != split:
+            continue
+        for esec_id in group["scoring_order"][population]:
+            stream = streams.get(f"ev-{esec_id}")
+            if stream is not None and stream.scorable:
+                out[group["group_id"]] = stream
+                break
+    return out
+
+
+def choose() -> None:
+    streams = assessed("development")
+    wanted = {s.stream_id for s in plan("development")}
+    if missing := sorted(wanted - set(streams)):
+        raise SystemExit(f"not every development stream is scored: {missing[:5]}")
+    kinds: dict[str, list[ev.EventStream]] = {"background": [], "earthquake": []}
+    for s in streams.values():
+        if s.kind in kinds:
+            kinds[s.kind].append(s)
+    groups = primaries("development", streams, "P1")
+    rows = ev.development_grid(kinds["background"], kinds["earthquake"], list(groups.values()))
+    best = ev.choose(rows, len(groups))
+    document = {
+        "registration_id": load(REGISTRATION, {})["registration_id"],
+        "computed_at_utc": datetime.now(tz=UTC).isoformat(timespec="seconds"),
+        "in_sample": "development data; never to be quoted as performance",
+        "background_days": round(sum(s.scored_days for s in kinds["background"] if s.scorable), 2),
+        "earthquake_streams": sum(s.scorable for s in kinds["earthquake"]),
+        "unscorable_streams": sorted(k for k, s in streams.items() if not s.scorable),
+        "groups_scored": {g: s.stream_id for g, s in groups.items()},
+        "grid": [r.model_dump() for r in rows],
+        "chosen": None if best is None else best.model_dump(),
+    }
+    dump(REPORTS / "development.json", document)
+    for r in sorted(rows, key=lambda r: (-r.feasible, -r.groups_detected, r.background_episodes)):
+        t = r.thresholds
+        say(
+            "feasible" if r.feasible else "-",
+            (t.emergence_ratio, t.max_short_period_ratio, t.min_log10_long_over_short),
+            f"background {r.background_episodes} ({r.background_episodes_no_mask} no mask)",
+            f"quakes {r.quake_streams_alarming} ({r.quake_streams_alarming_no_mask} no mask)",
+            f"groups {r.groups_detected}/{len(groups)}",
+        )
+    if best is None:
+        say("STOP: no feasible point finds half the development groups; the test set stays closed")
+        return
+    dump(
+        SEAL,
+        {
+            "registration_id": document["registration_id"],
+            "thresholds": best.thresholds.model_dump(),
+            "constants_sha256": load(REGISTRATION, {})["constants_sha256"],
+            "code_commit": git("rev-parse", "HEAD"),
+            "sealed_at_utc": document["computed_at_utc"],
+        },
+    )
+    say("SEALED", best.thresholds)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("step", choices=("fetch", "score", "choose"))
+    parser.add_argument("split", nargs="?", choices=("development", "test"), default="development")
+    parser.add_argument("--budget-s", type=float, default=240.0)
+    args = parser.parse_args()
+    if args.step == "fetch":
+        fetch(args.split)
+    elif args.step == "score":
+        score(args.split, args.budget_s)
+    else:
+        choose()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
