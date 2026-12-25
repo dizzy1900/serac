@@ -114,9 +114,10 @@ MODEL_ERROR_PREFIX = "Model-error term:"
 
 BIAS_DIRECTIONS = (
     "Known directions of bias. Late: the release starts at rest, so the fall from the detachment "
-    "adds no speed, and a channel at a small angle to the grid runs 10 to 15 % slow. Early: over "
-    "level ground broken by short drops, which a drainage-filled bed has, flow arrives 22 to 29 % "
-    "too soon at 60 m cells on three test beds, and 12 to 58 % on others in a review. The net "
+    "adds no speed; a channel at a small angle to the grid runs 10 to 15 % slow; and a side branch "
+    "can hold up a filled diagonal valley, by 6 and 36 % in two tests. Early: over level ground "
+    "broken by short drops, which a drainage-filled bed has, flow arrives 22 to 29 % too soon at "
+    "60 m cells on three test beds, and 12 to 58 % on four others with higher drops. The net "
     "direction on this corridor is not known. The early bound is therefore not a safe earliest "
     "time for a real flow. Dams and barriers hold back too little at 60 m cells: a 30 m dam held "
     "16 to 24 m. Total energy rises in some verification cases where it should not. "

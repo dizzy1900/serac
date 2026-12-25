@@ -947,6 +947,36 @@ elevation model, and is the same to the bit.
 **The contract field for reach (sections 2.6 and 9)** was to be version 0.3.0 of `CascadeForecast`. Another
 change has taken that number, so the field would come with the next one. The decision is still the owner's.
 
+### Amendment 8 (2026-12-25): solver v0.4.0 was fixed again, and misses 41 cases, not 25
+
+- sha256 of this file before it: `07a2779e9aba2f441de432cd3e830701ebdd4d1bbab7af790e8de76159e58097`
+- Touches the design: no
+- Member outcomes existed: no
+
+**Why.** A third review of solver v0.4.0 found two faults: water leaving a cliff edge felt the whole drop, and
+climbing through a grid corner cost nothing. Both are fixed in the tree. The version number did not change,
+because no ensemble has been run with any v0.4.0. More verification cases were also recorded. No member of any
+block has been run, and nobody has seen a result. No threshold, prior, seed, block or design hash changes, and
+no other value of the design does.
+
+**L2.** v0.4.0 now misses 41 of its own verification cases (`RELEASE_STATUS.md` gap 84), where amendment 7
+says 25. What amendment 7 says of the 25 holds for all 41: their effect on arrival has not been measured on
+the corridor, the launch program does not ask for them by name, and that has to be settled before anything
+is launched.
+
+**Known directions of bias (section 3.3).** The list of amendment 7 stands, with these changes:
+
+- early: the 12 to 58 % at 60 m cells is now measured in the repository, on four beds with drops of 30 to
+  100 m. At 30 m cells it is 9 to 31 % on the same four. It grows with the drop, and moves by up to 13
+  points with where the grid falls on the bed;
+- late, and new: a side branch only millimetres lower can shut the corner that a filled diagonal valley
+  drains through. The front was 6 % late beside a branch of 3 cells and 36 % late beside one of 14.
+
+The net direction on this corridor is still not known.
+
+**Hashes.** The solver source hash is that of the fixed code. No launch record, library or launch evidence
+holds the earlier one. The bed is unchanged.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

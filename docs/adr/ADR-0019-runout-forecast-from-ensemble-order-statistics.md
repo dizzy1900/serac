@@ -46,7 +46,7 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
     the reach probability.
 11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
     the file before it, and git is asked whether any member outcome existed. Six were made on
-    2026-12-24 and a seventh on 2026-12-25, before any member had been run.
+    2026-12-24 and two more on 2026-12-25, before any member had been run.
 
 ## Waiting for the owner
 
