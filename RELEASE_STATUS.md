@@ -10,8 +10,9 @@ actually been run and passed on `main`.
 first failure. (Corrected 2026-12-24: `validate-discriminator` now also fails because the detector
 alarms before the Chamoli origin, because Langtang was never streamed from an hour before its
 origin, and because no false-alarm rate is published. Three
-more cover window alignment and earthquakes shared between folds. None of the six is on CI's
-`--allow-unmet` list, so CI is red until they are met. See gaps 86 and 87.) `validate-discriminator`
+more cover window alignment and earthquakes shared between folds, and one says the replacement
+detector stopped in development. None of the seven is on CI's
+`--allow-unmet` list, so CI is red until they are met. See gaps 86 to 88.) `validate-discriminator`
 fails on an unmet criterion of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
@@ -53,11 +54,11 @@ Consequences, all intended:
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
-| **`validate-discriminator`** | **33** | **FAIL — 8 unmet criteria, 5 warnings** (measured 2026-12-24) |
+| **`validate-discriminator`** | **34** | **FAIL — 9 unmet criteria, 4 warnings** (measured 2026-12-24) |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **411** | |
+| **total** | **412** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -376,6 +377,7 @@ Prompt 2.
 | Baseline classifier `lgbm-3class` 0.1.0 + sigmoid calibrator | yes (card) | yes | yes | n/a | **no — `validate-discriminator` fails: Langtang not detected under either split scheme** | no |
 | Deep model `cnn-station-transformer` (120,091 params) | yes (card) | yes | yes | n/a | **no — not promoted; ΔF1 −0.016 [−0.205, +0.163], baseline retained** | no |
 | `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — alarms on background: 4 `mass_movement` alarms in the hour before the Chamoli failure, and before 3 of 4 earthquakes streamed (gap 86); fired in neither mode on Langtang, where 2 of the 12 selected receivers had data; no false-alarm rate published** | no |
+| Continuous long-period detector, v2 (`lp_detector.py`) | yes (registration 2) | yes | yes | development records only | **no — stopped in development, test set unopened (gap 88)** | no |
 | Anti-tuning seal (`reports/m1/seal.json`, `seal_version` 2) | yes (card) | yes | yes | n/a | n/a | no |
 
 ### M2 — landslide force-history inversion
@@ -542,7 +544,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     everywhere they were quoted; the original reports are kept under `reports/m1/superseded/` and
     the runs are in `reports/m1/streaming_review_2026-12-24.json`. `validate-discriminator` now
     counts an alarm before the origin as a failure and a missing false-alarm rate as an unmet
-    criterion.
+    criterion. A first run on ordinary 2022 background in High Mountain Asia is unfinished: 10
+    `mass_movement` alarms in the 2.1 hours covered, close to the most the 600 s cooldown allows
+    (`reports/m1/v0_background_partial.json`). The criterion stays unmet until the planned six
+    hours over two regions are done.
 87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
     model is not refitted.** (a) Receivers were chosen from metadata without asking which had
     data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on
@@ -558,6 +563,17 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (g) Features were computed 79 times per window and batch mode had no stride. The window
     processing changed, so a rebuilt dataset would not reproduce v0's committed metrics exactly.
     No committed fixture has three receivers, so the live path is tested on synthetic records.
+88. **M1 v2, the continuous long-period detector meant to replace v0, stopped in development.**
+    Its first registration was withdrawn after review; the second was committed before any
+    threshold was chosen (`reports/m1/PREREGISTRATION_v2_2.md`). On 119.9 days of 2022 background,
+    40 earthquake streams and six landslide groups, 30 of 60 threshold settings met the
+    false-alarm limits and none of those found more than 2 of 6 groups; the rule asks for 3. One
+    setting found 5 of 6 with one background episode more than allowed. **The test set was not
+    opened**, so v2 has no detection probability and no false-alarm rate, and these in-sample
+    counts must not be quoted as either. It also fails its registered gap rule: losing 5 s of
+    record shifts or removes the trigger in 5 of 12 events. It reads sites 9 to 20 degrees away,
+    so it needs 11 to 15 minutes. The code is in the tree, nothing uses it, and it was not run on
+    Chamoli or Langtang. `reports/m1/v2/REPORT.md` says what a third registration would need.
 
 ### M2 — force-history inversion
 

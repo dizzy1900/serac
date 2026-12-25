@@ -200,10 +200,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous archive |
 | Latency | archive; not real-time |
 | Credentials | none for open networks |
-| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), and `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`) |
+| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`), and `src/serac/pipelines/m1v2_fetch.py` (`M1v2Fetcher`, continuous LHZ and BHZ/HHZ verticals, which also asks ETH) |
 | Ledger source | `fdsn_waveforms` |
 | Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
-| Ledger state | 632 rows: 366 `fetched` (6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? files by `fetch_lfh_fixtures`, 2 discriminator index files by `DiscriminatorSetBuilder`) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
+| Ledger state | 789 rows: 523 `fetched` (6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? files by `fetch_lfh_fixtures`, 28 by `DiscriminatorSetBuilder` — 2 index files and 26 files of 2022 background for v0's false-alarm rate — and 131 M1 v2 development files by `M1v2Fetcher`) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
 | Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The M1 fixture rows carry no `event_id`/`aoi_id` (`RELEASE_STATUS.md` known gap 8) |
 
 ## SeedLink (real-time waveforms)
@@ -264,7 +264,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) |
 | Ledger source | `usgs_comcat` |
 | Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/` |
-| Ledger state | 4 rows, all `fetched` |
+| Ledger state | 19 rows, all `fetched`: 4 fixtures, and 15 M4+ and M5+ earthquake listings for 2021-2025 by `M1v2Fetcher` |
 | Known gaps | `eventtype=landslide` returns only **57 events since 2000, mostly Alaska ml 1–2**; **Chamoli 2021 is absent**; the labelled set is small, and zero of those 57 events are in the built M1 store (`RELEASE_STATUS.md` known gap 6). Verified: `us7000tbwb` M5.2 `ms_vx`, type landslide, 2026-08-26T02:52:10Z, 28.271N 85.515E; `us7000tc90` M4.2 `ms_vx` landslide, 2026-08-26T06:00:35Z |
 
 ## RGI 7.0 glacier outlines (Bremen mirror)

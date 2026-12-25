@@ -14,7 +14,7 @@ from tests.conftest import REPO_ROOT
 from serac.models.discriminator import false_alarms as fa
 from serac.models.discriminator import latency as lat
 from serac.models.discriminator import model_card
-from serac.validation.discriminator import STREAMED_EVENTS, check_streaming
+from serac.validation.discriminator import STREAMED_EVENTS, check_streaming, check_v2
 from serac.validation.result import Suite
 
 ORIGIN = datetime(2021, 2, 7, 4, 51, 18, tzinfo=UTC)
@@ -171,6 +171,43 @@ def test_poisson_bounds_match_known_values() -> None:
     # The textbook two-sided 95% interval for ten events.
     assert fa.poisson_lower(10, 0.975) == pytest.approx(4.795, abs=1e-2)
     assert fa.poisson_upper(10, 0.975) == pytest.approx(18.39, abs=1e-2)
+
+
+def _v2(tmp_path: Path, name: str, document: dict[str, object]) -> str:
+    path = tmp_path / "reports/m1/v2" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(document), "utf-8")
+    suite = Suite("t", tmp_path)
+    check_v2(suite, tmp_path)
+    return ",".join(suite.result().unmet_criteria)
+
+
+def test_stopping_in_development_is_unmet_and_only_a_full_pass_is_met(tmp_path: Path) -> None:
+    stopped = {
+        "grid": [{"feasible": True, "groups_detected": 2}],
+        "chosen": None,
+        "groups_scored": {str(i): "x" for i in range(6)},
+    }
+    assert _v2(tmp_path, "development.json", stopped) == "v2_met_its_registered_targets"
+    assert _v2(tmp_path, "results.json", {"rules": {"G1": True, "G5": False}})
+    assert not _v2(tmp_path, "results.json", {"rules": {"G1": True, "G5": True}})
+
+
+def test_v2_ran_with_the_constants_it_registered() -> None:
+    """Any later change to a detector constant, a scoring rule or the split shows up here."""
+    import scripts.m1v2_registration_2 as registration
+
+    text = json.dumps(registration.build(REPO_ROOT), indent=2, sort_keys=True, ensure_ascii=False)
+    assert (REPO_ROOT / registration.OUTPUT).read_text("utf-8") == text + "\n"
+
+
+def test_no_v2_test_stream_was_opened() -> None:
+    """The stop rule fired, so nothing may exist that needed the test set."""
+    folder = REPO_ROOT / "reports/m1/v2"
+    assert json.loads((folder / "development.json").read_text("utf-8"))["chosen"] is None
+    assert not (folder / "seal.json").exists() and not (folder / "streams_test.json").exists()
+    ledger = (REPO_ROOT / "data/manifest.jsonl").read_text("utf-8")
+    assert '"m1v2/development/' in ledger and '"m1v2/test/' not in ledger
 
 
 # --- the committed record ------------------------------------------------------------------------

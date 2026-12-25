@@ -250,7 +250,8 @@ origin as a failure; `reports/m1/latency_chamoli-2021.json` records the result, 
 | `batch_600s` | 60 s before | not observed | none | 573 s |
 
 No false-alarm rate has been published for it either, which `validate-discriminator` reports as
-an unmet criterion.
+an unmet criterion. An unfinished run raised 10 alarms in 2.1 hours of ordinary background. Its
+intended replacement, v2, stopped in development (`reports/m1/v2/REPORT.md`).
 
 The floors are travel time to a ≥ 100 km receiver plus the record length a 20–100 s band needs,
 minus the 60 s pre-origin lead-in. **No amount of compute moves them** (gap 20): reaching 60 s

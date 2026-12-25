@@ -156,6 +156,21 @@ def render(repo: Path) -> str:
                 f"95% {rate['per_day_low_95_two_sided']:.1f} to "
                 f"{rate['per_day_high_95_two_sided']:.1f}), mode `{rate['mode']}`."
             )
+    v2 = _load(repo / "reports/m1/v2/development.json")
+    if v2 is not None and v2["chosen"] is None:
+        feasible = [row for row in v2["grid"] if row["feasible"]]
+        add("")
+        add("## The replacement, v2, stopped in development")
+        add("")
+        add(
+            "v2 looks for long-period surface waves on continuous records and has no learned "
+            f"classifier. Of {len(v2['grid'])} threshold settings tried on development data, "
+            f"{len(feasible)} met the registered false-alarm limits, and the best of those found "
+            f"{max(row['groups_detected'] for row in feasible)} of {len(v2['groups_scored'])} "
+            "landslide groups. The registration asks for half, so the study stopped and its test "
+            "set was not opened. **v2 has no detection probability and no false-alarm rate**, "
+            "it is not validated, and nothing in serac uses it. See `reports/m1/v2/REPORT.md`."
+        )
     add("")
     add("## Intended use")
     add("")

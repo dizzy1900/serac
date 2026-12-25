@@ -3,7 +3,7 @@
 Usage (from the repository root)::
 
     python scripts/m1v2_v0_false_alarms.py fetch   # network: three hours per region
-    python scripts/m1v2_v0_false_alarms.py run     # offline: writes the published rate
+    python scripts/m1v2_v0_false_alarms.py run     # offline, in parts: writes the published rate
 
 v0 was published with no false-alarm rate, which `validate-discriminator` reports as unmet. The
 record is 00:00-03:00 UTC on day 5 of the first 2022 development background block, in each region,
@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import pickle
 import sys
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -33,6 +35,7 @@ from serac.pipelines.m1v2_streams import ANCHORS, SHORT_NAME
 REPO = Path(__file__).resolve().parents[1]
 START = datetime(2022, 2, 24, tzinfo=UTC)
 HOURS = 3
+BUDGET_S = 300.0
 RUN = REPO / "data/interim/m1v2/v0_background.json"
 
 
@@ -125,12 +128,36 @@ def run() -> None:
         detector = st.DiscriminatorDetector(
             model=model, inventory=inventory, mode="sliding_180s", threshold=0.5
         )
-        result = lat.measure(detector, chunks, START, mode="sliding_180s")
+        ordered = sorted(chunks, key=lambda c: (c.start_time_utc, c.sncl.key))
+        part = RUN.with_name(f"v0_{span.entry_id.split('/')[1]}.pickle")
+        state = pickle.loads(part.read_bytes()) if part.exists() else {"next": 0, "alarms": []}
+        detector.__dict__.update(state.get("detector", {}))
+        started = time.monotonic()
+        for index in range(state["next"], len(ordered)):
+            detector.ingest(ordered[index])
+            now = max(state.get("now", START), ordered[index].end_time_utc)
+            state["now"] = now
+            for candidate in detector.poll(now):
+                state["alarms"].append(
+                    {
+                        "seconds_from_start": (now - START).total_seconds(),
+                        "calibrated_probability": candidate.probability,
+                        "class_label": candidate.class_label,
+                    }
+                )
+            if time.monotonic() - started > BUDGET_S:
+                kept = {
+                    k: v for k, v in detector.__dict__.items() if k not in ("model", "inventory")
+                }
+                state |= {"next": index + 1, "detector": kept}
+                part.write_bytes(pickle.dumps(state))
+                sys.stdout.write(f"PART {span.entry_id} {index + 1}/{len(ordered)}\n")
+                return
         done[span.entry_id] = {
             "n_receivers_selected": len(chosen),
-            "windows_scored": result.windows_scored,
-            "compute_seconds_per_stream_second": result.compute_seconds_per_stream_second,
-            "alarms": [a.model_dump() for a in result.alarms],
+            "windows_scored": detector.windows_scored,
+            "channels_without_response": detector.channels_without_response,
+            "alarms": state["alarms"],
         }
         RUN.parent.mkdir(parents=True, exist_ok=True)
         RUN.write_text(json.dumps(done, indent=1), encoding="utf-8")

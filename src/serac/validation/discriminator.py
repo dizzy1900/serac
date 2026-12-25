@@ -188,6 +188,35 @@ def check_streaming(suite: Suite, repo: Path, model_sha256: str | None) -> None:
     )
 
 
+V2_DIR = REPORTS_DIR / "v2"
+
+
+def check_v2(suite: Suite, repo: Path) -> None:
+    """v2 needs a held-out result. Stopping in development is a result, and it is not a pass."""
+    name = "v2_met_its_registered_targets"
+    results = _load_json(repo / V2_DIR / "results.json")
+    if results is not None:
+        failed = sorted(k for k, met in results["rules"].items() if not met)
+        suite.criterion(name, not failed, f"registered rules not met: {failed or 'none'}")
+        return
+    development = _load_json(repo / V2_DIR / "development.json")
+    if development is None:
+        suite.criterion(name, False, "v2 has been registered and never run")
+        return
+    feasible = [row for row in development["grid"] if row["feasible"]]
+    found = max((row["groups_detected"] for row in feasible), default=0)
+    suite.criterion(
+        name,
+        False,
+        "v2 has no held-out result"
+        if development["chosen"] is not None
+        else f"v2 stopped in development: of {len(development['grid'])} threshold settings "
+        f"{len(feasible)} met the false-alarm limits and the best of those found {found} of "
+        f"{len(development['groups_scored'])} landslide groups, fewer than half. The test set "
+        "was not opened, so v2 has no detection probability and no false-alarm rate to state",
+    )
+
+
 def run_suite(repo: Path) -> SuiteResult:
     """Every criterion the brief sets, and every leakage assertion the artefacts support."""
     suite = Suite(SUITE_NAME, repo)
@@ -629,6 +658,7 @@ def run_suite(repo: Path) -> SuiteResult:
     artifact = model.artifact
     check_streaming(suite, repo, artifact.model_sha256)
     check_window_shift(suite, repo, artifact.model_sha256)
+    check_v2(suite, repo)
     artifact_assignment = schemes.get(artifact.split_scheme)
     if artifact_assignment is None:
         suite.check(

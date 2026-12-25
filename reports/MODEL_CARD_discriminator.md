@@ -34,6 +34,10 @@ The archives were queried on 2026-12-24. data/manifest.jsonl shows long-period I
 
 **No false-alarm rate has been measured for this detector.**
 
+## The replacement, v2, stopped in development
+
+v2 looks for long-period surface waves on continuous records and has no learned classifier. Of 60 threshold settings tried on development data, 30 met the registered false-alarm limits, and the best of those found 2 of 6 landslide groups. The registration asks for half, so the study stopped and its test set was not opened. **v2 has no detection probability and no false-alarm rate**, it is not validated, and nothing in serac uses it. See `reports/m1/v2/REPORT.md`.
+
 ## Intended use
 
 - Near-real-time triage of a regional broadband array: *what kind of source made this?*
