@@ -108,7 +108,16 @@ def run_suite(repo: Path) -> SuiteResult:
 
     # --- leakage 8: the seal --------------------------------------------------------------
     seal_path = repo / SEAL_PATH
-    if not seal_path.exists():
+    scored = sorted(p.name for p in (repo / REPORTS_DIR).glob("eval_*.json"))
+    if not seal_path.exists() and scored:
+        suite.check(
+            "seal_matches_current_config",
+            False,
+            f"{SEAL_PATH} is missing although the test fold has been scored ({scored}). The "
+            "first test evaluation writes the seal, so it has been lost, and nothing now shows "
+            "the configuration was frozen before the test set was read.",
+        )
+    elif not seal_path.exists():
         suite.warn(
             "seal_present",
             False,
@@ -417,14 +426,23 @@ def run_suite(repo: Path) -> SuiteResult:
                 f"no reports/m1/eval_{name}_baseline.json; the brief's detection and F1 "
                 "criteria cannot be checked for this scheme",
             )
+            # The warning alone let two deleted files take M1 from two unmet criteria to a
+            # pass. A criterion nobody can show was reached has not been reached.
+            for criterion in ("forced_groups_detected", "f1_beats_the_trivial_baseline"):
+                suite.criterion(
+                    f"{criterion}[{name}]",
+                    False,
+                    f"not shown to be met: reports/m1/eval_{name}_baseline.json is missing",
+                )
             continue
 
         outcomes: dict[str, Any] = result.get("forced_group_outcomes", {})
-        undetected, absent, detected = [], [], []
+        undetected, absent, detected, unreported = [], [], [], []
         for forced_id in sorted(FORCED_TEST_GROUPS):
             target = resolve_forced_group(forced_id, known_groups)
             outcome = outcomes.get(target or forced_id)
             if outcome is None or not outcome.get("present_in_test"):
+                unreported.append(target or forced_id)
                 continue
             if not outcome.get("positive_probability"):
                 absent.append(target or forced_id)
@@ -438,13 +456,15 @@ def run_suite(repo: Path) -> SuiteResult:
                 )
         unique_absent = sorted(set(absent))
         unique_detected = sorted(set(detected))
+        unique_unreported = sorted(set(unreported))
+        all_detected = not undetected and not unique_absent and not unique_unreported
         suite.criterion(
             f"forced_groups_detected[{name}]",
-            not undetected and not unique_absent,
+            all_detected,
             (
                 f"the brief requires Langtang and Chamoli both detected. Detected: "
                 f"{unique_detected}."
-                if not undetected and not unique_absent
+                if all_detected
                 else "the brief requires Langtang and Chamoli both detected. "
                 + (f"Detected: {unique_detected}. " if unique_detected else "")
                 + (f"Classified as something else: {undetected}. " if undetected else "")
@@ -453,6 +473,11 @@ def run_suite(repo: Path) -> SuiteResult:
                     f"for thin receiver coverage, recorded in the ledger as not_fetched): "
                     f"{unique_absent}. "
                     if unique_absent
+                    else ""
+                )
+                + (
+                    f"The evaluation report says nothing about: {unique_unreported}. "
+                    if unique_unreported
                     else ""
                 )
                 + "This is a criterion of the brief that is not met, not a defect in the "
@@ -465,7 +490,7 @@ def run_suite(repo: Path) -> SuiteResult:
         achieved = result["mass_movement_f1"]["point"]
         suite.criterion(
             f"f1_beats_the_trivial_baseline[{name}]",
-            achieved >= floor,
+            support > 0 and achieved >= floor,
             f"mass_movement F1 {achieved:.3f} against {floor:.3f} for the degenerate "
             f"'always mass_movement' classifier on this fold ({support} positives in "
             f"{result['n_test_windows']} windows). A model that cannot clear this floor has "
@@ -479,6 +504,11 @@ def run_suite(repo: Path) -> SuiteResult:
             False,
             f"no reports/m1/paired_{HEADLINE_SCHEME}.json; the shipped default cannot be "
             "checked against its challenger",
+        )
+        suite.criterion(
+            "shipped_default_f1_at_least_the_alternative",
+            False,
+            f"not shown to be met: reports/m1/paired_{HEADLINE_SCHEME}.json is missing",
         )
     else:
         # The shipped default must not be worse than the alternative. When the challenger was
