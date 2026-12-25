@@ -29,9 +29,14 @@ from test_runout_solver import (
 )
 from test_runout_solver_acceptance import (
     ANGLES,
+    FLIGHTS,
+    RISES,
     STEPPED,
     UNMET,
     chain,
+    climb_over,
+    dam_leak,
+    flight_of_flats,
     mass_drift,
     run_up_centroid,
     sill_discharge,
@@ -345,6 +350,65 @@ def energy_and_run_up() -> dict[str, object]:
     }
 
 
+def raised_ground() -> dict[str, object]:
+    """Steps to climb, lips to fall over and dams to hold, from the reviews of the first v0.4.0."""
+    cells = (60.0, 30.0, 15.0)
+    climbs = {}
+    for height, over in RISES:
+        for dx in cells:
+            rise, past, speed = climb_over(height, over, dx)
+            climbs[f"{height:g} m over {over} cells, {dx:g} m cells"] = {
+                "greatest_energy_rise": round(rise, 4),
+                "share_past": round(past, 3),
+                "speed_past_over_energy_speed": round(
+                    speed / math.sqrt(900.0 - 2.0 * GRAVITY * height), 3
+                ),
+            }
+    flights = {}
+    for name, (flight, expected) in FLIGHTS.items():
+        arrivals = {dx: flight_of_flats(dx, *flight, 1.5 * expected) for dx in cells}
+        flights[name] = {
+            f"{dx:g} m": {"arrival_s": round(at), "error": round(at / expected - 1.0, 3)}
+            for dx, at in arrivals.items()
+        }
+    held = {}
+    for angle in (0.0, 20.0, 45.0):
+        for dx in (60.0, 30.0):
+            held[f"{angle:g} deg, {dx:g} m cells"] = [
+                next(
+                    (float(level) for level in range(30, 8, -2) if holds(angle, share, level, dx)),
+                    None,
+                )
+                for share in (0.0, 0.25, 0.5)
+            ]
+    return {
+        "climb_of_5_m_at_30_m_s_without_friction": {
+            "cases": climbs,
+            "note": (
+                "With the bed's own cos(theta) in the equations, water climbs u^2 / 2g cos(theta), "
+                "so a small rise on steep ramps is theirs and not the scheme's. The tests set it "
+                "to 1."
+            ),
+        },
+        "flight_of_flats_arrival_at_5_km": {
+            "tolerance": 0.1,
+            "reference": "the same solver at 3.75 m cells; negative is early",
+            "cases": flights,
+        },
+        "greatest_pond_a_30_m_dam_holds_m": {
+            "setup": (
+                "flanks 1:2; still water, levels tried every 2 m, 0.5% leaked in 200 s; the dam "
+                "shifted by 0, 1/4 and 1/2 of a cell"
+            ),
+            "cases": held,
+        },
+    }
+
+
+def holds(angle: float, share: float, level: float, dx: float) -> bool:
+    return dam_leak(angle, share * dx, float(level), dx) < 0.005
+
+
 def main() -> None:
     errors = {f"{c:g}": round(_terminal_velocity_error(c), 5) for c in CFL_GRID}
     payload = {
@@ -364,6 +428,7 @@ def main() -> None:
         "thin_flow_speed_over_terminal_speed": thin_flow(),
         "energy_and_run_up": energy_and_run_up(),
         "channels_that_turn_corners": corners(),
+        "raised_ground_and_drops": raised_ground(),
         "dam_break_over_a_sill": sill(),
         "unmet_acceptance_cases": UNMET,
         "production_cfl": PRODUCTION_CFL,
