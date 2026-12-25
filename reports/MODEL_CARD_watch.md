@@ -225,17 +225,19 @@ layer does not enter the watch score, so none of this affected a tier.
   is not seen. Where winters pass 180 days, a few stray pixels just before the real ones return can also
   restart the series and shut the real ones out: with that in half the years, 12 % of the possible steps
   were scored.
-- **The first year after a restart.** The seasonal fit then has only the new samples, too few to tell a
-  trend from a yearly cycle, and the unit is scored all the same. In simulation, static units were at
+- **The first year after a restart, and slow motion for longer.** The seasonal fit then has only the new
+  samples, too few to tell a trend from a yearly cycle, and the unit is scored all the same. In simulation, static units were at
   Watch in 5 % of steps until a year after the restart, about ten times the rate for the same gap without one.
   Real motion reads low: units that began to move at 20 mm/yr 300 days after a restart were Quiet in 16 %
   of steps from day 90 to day 400 of the motion, against 2 % without a restart, and took 193 days to reach
   Watch, against 102. Waiting a year before scoring was tried and is not registered: it removes the false
-  alarms, not the missed motion (`PREREGISTRATION_v2.md`, R5).
+  alarms, not the missed motion (`PREREGISTRATION_v2.md`, R5). Those Quiet steps all fall more than a
+  year after the restart. `serac watch tiers` prints the date of a unit's last restart.
 - **Partly moving units read low.** The velocity is a lower bound on that of the moving part. The
-  shortfall grows as less of the unit moves, and is 55 to 80 % when just under half does:
+  shortfall grows as less of the unit moves, and is 55 to 80 % when just under half does. In simulation
+  (synthetic, no real slope), in mm/yr:
 
-  | true rate | 45 % of pixels moving | 55 % | 75 % | all |
+  | simulated true rate | 45 % of pixels moving | 55 % | 75 % | all |
   |---|---|---|---|---|
   | 80 mm/yr | 16 | 64 | 75 | 80 |
   | 40 mm/yr | 15 | 25 | 35 | 40 |

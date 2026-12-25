@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from serac.models.watch import backtest
+from serac.models.watch.aggregate import epoch_plus
 from serac.models.watch.anomaly import Tier, UnitScore, UnitSeries, walk_forward
 from serac.models.watch.backtest import (
     monthly_steps,
@@ -182,6 +183,26 @@ def test_the_tier_table_dates_the_last_measurement_behind_each_tier(
     # The tier of 15 January is that of the step on the first, so nothing later is dated.
     january = last_values(datetime(2018, 1, 15, tzinfo=UTC))
     assert january == dict.fromkeys("abc", "2017-12-23") | never
+
+
+def test_the_tier_table_dates_the_last_restart_and_the_step_it_scores(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    segment = np.zeros(160, dtype=np.int32)
+    segment[100:], segment[130:] = 1, 2
+    units = {"whole": _series("whole"), "twice": replace(_series("twice"), segment=segment)}
+    days = units["twice"].t_days
+    first, second = (epoch_plus(float(days[i])).date().isoformat() for i in (100, 130))
+    monkeypatch.setattr(backtest, "load_series", lambda *_: units)
+
+    def rows(as_of: datetime) -> dict[str, dict[str, object]]:
+        return {r["unit_id"]: r for r in tier_table(data_dir=tmp_path, aoi_id="x", as_of=as_of)}
+
+    late = rows(datetime(2019, 1, 31, tzinfo=UTC))
+    assert (late["whole"]["restarted"], late["twice"]["restarted"]) == (None, second)
+    assert {r["scored_at"] for r in late.values()} == {"2019-01-01"}
+    between = epoch_plus(float(days[120]))
+    assert rows(between)["twice"]["restarted"] == first  # a later restart is not known yet
 
 
 # -- the generated write-ups ----------------------------------------------------------------

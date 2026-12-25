@@ -40,7 +40,7 @@ Consequences, all intended:
 
 | Suite | Checks | Result |
 |---|---|---|
-| `validate-events` | 65 | pass |
+| `validate-events` | 80 | pass |
 | `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 517 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
@@ -51,7 +51,7 @@ Consequences, all intended:
 | `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **419** | |
+| **total** | **434** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -61,7 +61,8 @@ alongside the discriminator's, and fails if either stops being unmet. `validate-
 (the null target volume must be explained), `validate-ingest` 15 -> 16 (gap 75), `validate-aoi`
 100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
 (surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four. `validate-watch`
-37 -> 44 was measured the same day, when the v1 backtests were superseded.
+37 -> 44 was measured the same day, when the v1 backtests were superseded, and `validate-events`
+65 -> 80 when the hindcast benchmark added three event records.
 
 `make test` passed **1,833 offline tests** on 2026-12-24, network blocked, with one strict
 expected failure (gap 74). GitHub CI then passed on commit `fe31685`: of 1,954 offline
@@ -344,7 +345,7 @@ Prompt 2.
 | CLI skeleton (`serac --help`, `--version`) | yes | yes | yes | n/a | n/a | no |
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
-| Event library (11 records / 9 items) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 64 checks) | sources fetched live 2026-09-03 | n/a | no |
+| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
 | AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 104 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
@@ -620,9 +621,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     whose pixels are replaced, after 180 days without a value, are registered for v2 only. **Snow still raises false alarms**: in
     simulation, static units that lose pixels each winter are at Watch in 0.3 to 4 % of steps, against
     0.1 to 0.2 % for steady ones (`reports/watch/v2/noise_study.json`, synthetic). Units whose coherent
-    pixels keep changing are mostly unmeasured, with the reason `pixel_set_changed`. **For about a year
-    after a restart a tier is less reliable**: static units are at Watch in 5 % of steps, and slow motion
-    is Quiet more often. **Shared atmospheric noise can hide motion completely**: with 5 mm of it per
+    pixels keep changing are mostly unmeasured, with the reason `pixel_set_changed`. **After a
+    restart a tier is less reliable**: in simulation, static units are at Watch in 5 % of steps until about
+    a year after it, and slow motion is Quiet more often for longer than that. **Shared atmospheric noise can hide motion completely**: with 5 mm of it per
     acquisition, 41 % of simulated units moving at 20 mm/yr reach Watch on average, and none in the
     worst draw.
 32. **Whether Chamoli's source zone was observable is not known, except for the labelled unit.** In v1,

@@ -442,10 +442,11 @@ def tiers_cmd(
 
     data = _data_dir(data_dir)
     rows = tier_table(data_dir=data, aoi_id=aoi, as_of=_parse_day(as_of) if as_of else None)
-    table = Table(title=f"watch tiers — {aoi}")
+    scored_at = f", scored at {rows[0]['scored_at']}" if rows else ""
+    table = Table(title=f"watch tiers — {aoi}{scored_at}")
     for column in (
-        *("unit", "tier", "score", "los_velocity_mm_yr", "n_samples", "last_value"),
-        *("reason", "clear"),
+        *("unit", "tier", "score", "downslope_velocity_mm_yr", "n_samples", "last_value"),
+        *("restarted", "reason", "clear"),
     ):
         table.add_column(column)
     for row in rows[:limit]:
@@ -457,6 +458,7 @@ def tiers_cmd(
             "n/a" if row["velocity"] is None else f"{float(row['velocity']):.1f}",
             str(row["n_samples"]),
             str(row["last_value"] or "n/a"),
+            str(row["restarted"] or ""),
             str(row["reason"] or ""),
             "n/a" if row["clear_fraction"] is None else f"{float(row['clear_fraction']):.0%}",
         )
@@ -464,7 +466,8 @@ def tiers_cmd(
     console.print(
         "[dim]clear: share of the unit's pixels clear of layover and shadow. The tier is taken on "
         "those alone. last_value: date of its last measurement, which can be months before the "
-        "tier.[/dim]"
+        "tier. restarted: date the series last began anew on other pixels. For more than a year "
+        "after it, false alarms or missed slow motion are more likely.[/dim]"
     )
     console.print(
         "[dim]Tiers are ordinal. They are not calibrated probabilities and they are never a "

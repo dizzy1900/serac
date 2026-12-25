@@ -192,11 +192,12 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
   real pixels no longer count until the next restart. The unit is then `pixel_set_changed`, never Quiet.
   v2's count of measurable units is therefore lowered by this rule as well as by coherence, and must be
   reported with the number lost to `pixel_set_changed`.
-- **What the first year after a restart is worth.** The seasonal fit has six terms and only the new
+- **What a tier is worth after a restart.** The seasonal fit has six terms and only the new
   segment to fit them on, 24 samples or about 280 days at first. That is too short to tell a trend from a
   yearly cycle. At the start of a record the need for eight earlier scored steps covers this period; after a
   restart the steps of the old segment already meet it. In simulation (20 of 40 pixels coherent, a
-  204-day gap, 160 moving units per rate and onset, 480 static ones):
+  204-day gap, 160 moving units per rate and onset, 480 static ones). The figures pool 20 random seeds and
+  vary widely between them; the study does not record that spread:
 
 | static ground, days since the restart | steps at Watch | sd of the velocity |
 |---|---|---|
@@ -213,6 +214,8 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
 
   Without any noise, ground that starts to move at 40 mm/yr 200 days after a restart reads 18 mm/yr one
   year after the restart, against 34 for a series without one, and 22 against 35 at day 420.
+  **False alarms end about a year after the restart. Slow motion is missed more often for longer**: day 90 to
+  400 of a motion that starts on day 300 lies wholly after the first year.
   **This is accepted, not solved.** Three cures were tried. No score for a year after the restart
   removes the false alarms, but 20 mm/yr from day 300 is still Quiet in 14 % of steps, and motion from day
   200 reaches Watch two to three months later. Fifteen months removes nearly all the false Quiet, and motion
@@ -234,7 +237,7 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
 | 20 mm/yr, 55 % | 12 | 20 |
 | 20 mm/yr, 45 % | 9 | 0 |
 
-  A unit moving as a whole is read correctly, except in the first year or so after a restart. When less
+  A unit moving as a whole is read correctly, except after a restart, as described above. When less
   than half of it moves, it reads 55 to 80 % low, and the faster the motion the larger the share missed.
   When only the moving pixels drop out, no rule tested is
   reliable. Averaging over more epochs lowers this bias and lags where pixels move at different rates;

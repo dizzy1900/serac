@@ -466,6 +466,8 @@ def tier_table(
             "reason": str(s.reason) if s.reason else None,
             "clear_fraction": series[s.unit_id].clear_fraction,
             "last_value": _last_value(series[s.unit_id], scored_at),
+            "restarted": _last_restart(series[s.unit_id], scored_at),
+            "scored_at": epoch_plus(scored_at).date().isoformat(),
         }
         for s in final.values()
     ]
@@ -477,6 +479,14 @@ def _last_value(series: UnitSeries, end: float) -> str | None:
     """Date of the unit's last displacement by `end`. A tier can rest on data months old."""
     measured = series.t_days[np.isfinite(series.los_mm) & (series.t_days <= end)]
     return epoch_plus(float(measured[-1])).date().isoformat() if measured.size else None
+
+
+def _last_restart(series: UnitSeries, end: float) -> str | None:
+    """Date of the unit's last restart by `end`. Its tier is less reliable for over a year after."""
+    if series.segment is None:
+        return None
+    restarts = series.t_days[1:][(np.diff(series.segment) > 0) & (series.t_days[1:] <= end)]
+    return epoch_plus(float(restarts[-1])).date().isoformat() if restarts.size else None
 
 
 def observability_breakdown(

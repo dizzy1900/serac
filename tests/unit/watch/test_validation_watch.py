@@ -874,6 +874,11 @@ def test_a_v2_backtest_must_come_after_the_v2_rules_and_freeze_them(repo: Path) 
         ("The test never proves causality.", True),
         ("0 of 780 units were measurable, unlike what v1 of the card said.", False),
         ("Unlike v1, 0 of 780 units were measurable.", False),
+        ("Unlike in v1, 0 of 780 units were measurable.", False),
+        ("In contrast to v1, 0 of 780 units were measurable.", False),
+        ("v1 had defects. With those fixed, 0 of 780 units are measurable.", False),
+        ("Causality has been proved.", False),
+        ("This does not yet prove causality.", True),
     ],
 )
 def test_invalidated_claims_may_not_survive_in_the_ledger(repo: Path, claim: str, ok: bool) -> None:

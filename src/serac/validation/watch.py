@@ -94,14 +94,14 @@ person, with the reason.
 """
 
 FALSE_CLAIMS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"causality (?:is |was )?proved", re.IGNORECASE),
+    re.compile(r"causality (?:is |was |has been )?proved", re.IGNORECASE),
     re.compile(r"proves? causality", re.IGNORECASE),
 )
 """Never true of this component, in any version: only the scoring and the cube mask are causal."""
 
 DENIAL = re.compile(
     r"(?:\b(?:do|does|did|can|could|will|would)(?: not|n't)|\b(?:cannot|never))"
-    r"(?: by itself| on its own| alone)?\s+$",
+    r"(?: yet)?(?: by itself| on its own| alone)?\s+$",
     re.IGNORECASE,
 )
 """Ends the text before a false claim when the sentence denies it: "does not by itself prove
@@ -115,9 +115,14 @@ V1_ONLY_FIGURES: tuple[re.Pattern[str], ...] = (
 """Figures the defects produced. They may be quoted as v1's, never on their own. The second is the
 optical noise floor; "0.0 m" of anything else is not v1's."""
 
-ATTRIBUTED_TO_V1 = re.compile(r"(?<!unlike )\bv1\b", re.IGNORECASE)
-"""Must come before the figure in the same statement: "in v1, 0 of 780". A "v1" after it, or
-"unlike v1", does not say whose figure it is."""
+ATTRIBUTED_TO_V1 = re.compile(
+    r"(?<!unlike )(?<!unlike in )(?<!contrast to )(?<!contrast with )\bv1\b", re.IGNORECASE
+)
+"""Must come before the figure in the same sentence: "in v1, 0 of 780". "Unlike v1" does not say
+whose figure it is. A sentence can still get past this ("the v1 defects are fixed and 0 of 780"),
+so it catches slips and does not replace reading."""
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[^a-z])")
 
 M3_ENTRY = re.compile(r"\bM3\b|\bslope[- ]watch\b|\bvalidate-watch\b", re.IGNORECASE)
 """What makes a heading, or a single statement of `RELEASE_STATUS.md`, about this component."""
@@ -505,7 +510,7 @@ def _unattributed_v1_figures(text: str) -> list[str]:
         m.group(0)
         for figure in V1_ONLY_FIGURES
         for m in figure.finditer(text)
-        if not ATTRIBUTED_TO_V1.search(text[: m.end()])
+        if not ATTRIBUTED_TO_V1.search(_SENTENCE_END.split(text[: m.end()])[-1])
     ]
 
 
