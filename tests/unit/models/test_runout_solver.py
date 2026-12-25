@@ -14,7 +14,12 @@ import math
 import numpy as np
 import pytest
 
-from serac.models.runout.params import GRAVITY, SolverSettings, VoellmyParameters
+from serac.models.runout.params import (
+    GRAVITY,
+    SOLVER_VERSION,
+    SolverSettings,
+    VoellmyParameters,
+)
 from serac.models.runout.solver import (
     VoellmySolver,
     ritter_solution,
@@ -575,8 +580,13 @@ def test_kinetic_criterion_does_not_fire_while_the_flow_is_still_accelerating() 
         pytest.param(
             "bank",
             marks=pytest.mark.xfail(
+                condition=SOLVER_VERSION == "0.2.0",
                 strict=True,
-                reason="RELEASE_STATUS.md Known gap 74: momentum leaks into dry banks",
+                reason=(
+                    "RELEASE_STATUS.md Known gap 74: serac-swe-voellmy v0.2.0 loses momentum into "
+                    "dry banks and reaches about 7% of the analytic speed. Any later solver "
+                    "version has to pass this case; delete the marker when the version changes"
+                ),
             ),
         ),
     ],
@@ -586,8 +596,8 @@ def test_narrow_channel_reaches_the_terminal_velocity(side: str) -> None:
 
     `wall` closes the sides with the domain mask; `bank` leaves them open and dry, 200 m above the
     bed, which is what a gorge looks like to the solver. No mass crosses in either case, so the
-    speed must be the same. It is not: the viscous momentum flux acts on a dry-bank face too, and
-    the banked channel runs at about 7% of the analytic speed.
+    speed must be the same. In v0.2.0 it is not: the viscous momentum flux acts on a dry-bank face
+    too, and the banked channel runs at about 7% of the analytic speed.
     """
     slope, depth, mu, xi, dx = 0.02, 10.0, 0.0025, 1000.0, 60.0
     n = 300

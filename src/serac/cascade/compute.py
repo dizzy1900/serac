@@ -20,6 +20,12 @@ comonotonic bound -- it assumes the parameter errors move together, which is tru
 (they are the same stated assumptions applied to every asset) and gives the widest honest
 interval. It is not a convolution of independent uncertainties and does not pretend to be.
 
+Avoided loss is the baseline loss times the share the warning avoids. It is **not** one loss
+interval minus the other. Both cases are the same asset, the same flow and the same damage, so
+one draw of value and damage applies to both and cancels out of everything except the share.
+Subtracting opposite interval ends treated them as independent and credited a warning that saves
+nothing with nearly the whole asset (fixed 2026-12-24).
+
 Contract note
 -------------
 `AvoidedLossResponse` is at contract 0.1.0 and has three statuses -- `computed`,
@@ -207,7 +213,7 @@ def replacement_value_for(
             f"derived: installed capacity {capacity_low:g}-{capacity_high:g} MW x "
             f"{rule.hydropower_usd_per_mw_low / 1e6:g}-"
             f"{rule.hydropower_usd_per_mw_high / 1e6:g} million {rule.currency}/MW "
-            f"({rule.provenance}, see serac.cascade.damage)"
+            f"({rule.provenance}; the replacement-value entry in assumptions gives the origin)"
         ),
     )
 
@@ -306,15 +312,21 @@ def _asset_loss(
         _, share_high = benefit.avoidable_share(lead.high)
         basis_tail = (
             f"warning with lead time {lead.low:g}-{lead.high:g} min avoids "
-            f"{share_low:.1%}-{share_high:.1%} (serac.cascade.damage.WARNING_BENEFITS)"
+            f"{share_low:.1%}-{share_high:.1%} (stated in assumptions for {item.asset_type})"
         )
     loss_low = baseline_low * (1.0 - share_high)
     loss_high = baseline_high * (1.0 - share_low)
+    # avoided = value * damage * share, with one draw of value and damage for both cases. It rises
+    # with every factor, so its extremes are the products of the matching ends, also when the
+    # share is itself uncertain. No usable lead time means share 0-0 and exactly zero avoided.
     avoided = _money(
-        baseline_low - loss_high,
-        baseline_high - loss_low,
+        baseline_low * share_low,
+        baseline_high * share_high,
         rule=rule,
-        basis=f"baseline loss minus scenario loss; {basis_tail}",
+        basis=(
+            "baseline loss x avoidable share, the same value and damage draw in both cases; "
+            f"{basis_tail}"
+        ),
     )
     return AssetLoss(
         **base,  # type: ignore[arg-type]
