@@ -1,7 +1,7 @@
 """Exploratory analysis of the path calibration: designed after the measurements were seen.
 
-    python scripts/explore_lfh_paths.py --work DIR delays|scores|scores40
-    python scripts/explore_lfh_paths.py --work DIR force SHORTEST_PERIOD_S
+    python scripts/explore_lfh_paths.py --work DIR delays|phase
+    python scripts/explore_lfh_paths.py --work DIR scores|force SHORTEST_PERIOD_S
 
 The registered analysis is `analyse_lfh_paths.py`. Nothing here can return a registered verdict;
 the plan, and what had been seen when it was made, is in `reports/lfh_paths/DEVIATIONS.md`.
@@ -11,7 +11,6 @@ the plan, and what had been seen when it was made, is in `reports/lfh_paths/DEVI
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
 import math
 from collections import defaultdict
@@ -42,38 +41,46 @@ from serac.models.lfh.waveforms import StationChannel, station_weights
 
 PERIODS = registered.PERIODS
 GDM = registered.GDM_PERIODS
+#: Where the velocity GDM52 is compared with comes from. `modes` is the one to use; the others are
+#: the two the first version of this analysis used, kept to show what the choice changes.
+REFERENCES = {
+    "gdm52": "modes",
+    "gdm52_printed_reference": "printed",
+    "gdm52_two_distance_reference": "two_distances",
+}
 METHODS = (
-    "none", "ak135f", "gdm52", "gdm52_published_reference", "regional_phase_velocity",
-    "sector_phase_velocity",
+    "none", "ak135f", *REFERENCES, "gdm52_one_average_curve", "gdm52_reversed_sign",
+    "regional_phase_velocity", "sector_phase_velocity",
 )  # fmt: skip
 LANGTANG = (28.2710, 85.5150)
 SEED = 20261224
 
 
 @cache
-def reference_slowness() -> dict[tuple[str, float], float]:
-    """PREM phase slowness as printed in the GDM52 files, s/km."""
-    out = {}
-    for wave, letter, suffix in (("rayleigh", "R", 1), ("love", "L", 0)):
-        for p in GDM:
-            path = raw.RAW / f"gdm52/{letter}{p:03.0f}_{suffix}_GDM52.pix.gz"
-            for line in gzip.decompress(path.read_bytes()).decode("ascii").splitlines()[:10]:
-                if "PVEL0" in line:
-                    out[(wave, p)] = 1.0 / float(line.split(":")[1])
-    return out
+def reference_slowness(source: str = "modes") -> dict[tuple[str, float], float]:
+    """Phase slowness GDM52 is compared with, s/km. See `reference_lfh_paths.py`."""
+    if source == "two_distances":
+        return registered.synthetic_slowness()
+    rows = json.loads((raw.REPO / "reports/lfh_paths/synthetic_reference.json").read_text())["rows"]
+    column = {"modes": "phase_velocity_km_s", "printed": "printed_in_gdm52_km_s"}[source]
+    return {(w, p): 1.0 / rows[f"{w}/{p:g}"][column] for w in WAVES for p in GDM}
 
 
 def gdm52_delay(
-    source: tuple[float, float], station: tuple[float, float], km: float, wave: str, published: bool
+    source: tuple[float, float],
+    station: tuple[float, float],
+    km: float,
+    wave: str,
+    reference: str = "modes",
 ) -> np.ndarray:
-    base = reference_slowness() if published else registered.synthetic_slowness()
+    base = reference_slowness(reference)
     return np.array(
         [km * (registered.maps().path_slowness(wave, p, source, station) - base[(wave, p)])
          for p in GDM]
     )  # fmt: skip
 
 
-def event_curve(event_id: str, station: str, wave: str, published: bool) -> np.ndarray:
+def event_curve(event_id: str, station: str, wave: str, reference: str = "modes") -> np.ndarray:
     event = raw.EVENTS[event_id]
     meta, _ = registered.records(event_id)[station]
     return gdm52_delay(
@@ -81,7 +88,7 @@ def event_curve(event_id: str, station: str, wave: str, published: bool) -> np.n
         registered.station_places()[station],
         meta["distance_deg"] * KM_PER_DEG,
         wave,
-        published,
+        reference,
     )
 
 
@@ -107,7 +114,7 @@ def long_period_sign() -> dict[tuple[str, str], list[float]]:
         _, data = registered.records(event_id)[station]
         seen = band_filter(data[component], dt=1.0, config=config, period_s=period)
         plain = _sealed_band_traces(event_id, station)["ZRT".index(component)]
-        curve = event_curve(event_id, station, registered.WAVE[component], True)
+        curve = event_curve(event_id, station, registered.WAVE[component])
         model = apply_delay(
             band_filter(plain, dt=1.0, config=config, period_s=period), 1.0, np.array(GDM), curve
         )
@@ -130,11 +137,15 @@ def _sealed_band_traces(event_id: str, station: str) -> np.ndarray:
 
 @cache
 def reversed_channels() -> frozenset[tuple[str, str]]:
-    """Channels left out: a negative median in `long_period_sign` over three values or more."""
+    """Channels left out: a median below 0.5 in `long_period_sign` over three values or more.
+
+    0.5 is a lag of a sixth of a cycle. The rule was once "below zero", which misses a channel that
+    is a quarter of a cycle out: see DEVIATIONS.md, "after review".
+    """
     if AS_PLANNED:
         return frozenset((s, c) for s, h in registered.health().items() for c in h["reversed"])
     return frozenset(
-        k for k, v in long_period_sign().items() if len(v) >= 3 and float(np.median(v)) < 0.0
+        k for k, v in long_period_sign().items() if len(v) >= 3 and float(np.median(v)) < 0.5
     )
 
 
@@ -229,15 +240,15 @@ def delays() -> dict[str, Any]:
             )  # fmt: skip
             entry["event_relative_s"] = quantiles([v for v in relative.values()])
             if p in GDM:
-                for name, published in (("synthetic", False), ("published", True)):
+                for name, reference in REFERENCES.items():
                     predicted = np.array(
-                        [event_curve(d.event_id, d.station, wave, published)[GDM.index(p)]
+                        [event_curve(d.event_id, d.station, wave, reference)[GDM.index(p)]
                          for d in mine]
                     )  # fmt: skip
                     left = np.array([d.narrow[p] for d in mine]) - predicted
-                    entry[f"gdm52_{name}_s"] = quantiles(predicted)
-                    entry[f"observed_minus_gdm52_{name}_s"] = quantiles(left)
-                    if published:
+                    entry[f"{name}_s"] = quantiles(predicted)
+                    entry[f"observed_minus_{name}_s"] = quantiles(left)
+                    if reference == "modes":
                         residual += [
                             {"event": d.event_id, "station": d.station, "wave": wave,
                              "period_s": p, "observed_s": d.narrow[p], "gdm52_s": float(g)}
@@ -271,6 +282,14 @@ def scores(short_s: float) -> dict[str, Any]:
     chosen = {e: c for e, c in channels().items() if raw.EVENTS[e]["tier"] == "A"}
     training = [d for d in narrow_rows() if raw.EVENTS[d.event_id]["tier"] == "A"]
     out: dict[str, Any] = {"band_s": [short_s, 150.0], "channels": chosen, "folds": {}}
+    # GDM52 with its geography removed: the mean excess slowness over the scored paths.
+    average = {
+        w: np.mean(
+            [event_curve(e, s, w) / (x * KM_PER_DEG)
+             for e, c in chosen.items() for s, wave, x in c if wave == w], axis=0
+        )
+        for w in WAVES
+    }  # fmt: skip
     for fold in ("event", "region"):
         table: dict[str, dict[str, Any]] = {
             m: {"score": {}, "shift_s": {}, "gain": {}, "by_channel": {}} for m in METHODS
@@ -298,7 +317,12 @@ def scores(short_s: float) -> dict[str, Any]:
                         curve = fitted.at(s, registered.sector(s), w, x)
                         corrected.append(apply_delay(plain, 1.0, *curve))
                     else:
-                        d = event_curve(event_id, s, w, method.endswith("reference"))
+                        if method == "gdm52_one_average_curve":
+                            d = average[w] * x * KM_PER_DEG
+                        elif method == "gdm52_reversed_sign":
+                            d = -event_curve(event_id, s, w)
+                        else:
+                            d = event_curve(event_id, s, w, REFERENCES[method])
                         corrected.append(apply_delay(plain, 1.0, np.array(GDM), d))
                 found = score_event(data, corrected, windows, dt=1.0)
                 table[method]["score"][event_id] = found.score
@@ -315,6 +339,64 @@ def scores(short_s: float) -> dict[str, Any]:
             )
             print(short_s, fold, method, round(row["median_vr"], 3), row["gain_over_none"])
         out["folds"][fold] = table
+    return out
+
+
+# --- a station whose lag is a phase and not a time ----------------------------------------
+
+
+def phase_lags() -> dict[str, Any]:
+    """Observed minus GDM52 delay as a phase, per station and component, at 40 to 100 s.
+
+    A clock error is the same number of seconds at every period; a wrong response or a channel that
+    carries another direction of motion is the same number of degrees. Correlation and station flags
+    play no part here, so that a faulty station is seen.
+    """
+    periods = (40.0, 45.0, 50.0, 60.0, 75.0, 100.0)
+    found: dict[str, dict[str, dict[float, tuple[float, float]]]] = defaultdict(dict)
+    for r in registered.rows():
+        if (
+            r["period_s"] in periods
+            and r["component"] in registered.WAVE
+            and r["station"] in raw.PRIMARY
+            and r["snr"] >= 5.0
+            and r["node_ratio"] >= 0.3
+            and r["delay_s"] is not None
+            and raw.EVENTS[r["event_id"]]["tier"] == "A"
+        ):
+            p, wave = r["period_s"], registered.WAVE[r["component"]]
+            late = r["delay_s"] - event_curve(r["event_id"], r["station"], wave)[GDM.index(p)]
+            degrees = (late / p * 360.0 + 180.0) % 360.0 - 180.0
+            key = f"{r['station']}/{r['component']}"
+            found[key].setdefault(r["event_id"], {})[p] = (degrees, r["amplitude_ratio"])
+    out: dict[str, Any] = {}
+    for key, events in sorted(found.items()):
+        rows = {e: c for e, c in events.items() if len(c) >= 4}
+        if not rows:
+            continue
+        nothing = (math.nan, math.nan)
+        table = np.array([[c.get(p, nothing)[0] for p in periods] for c in rows.values()])
+        size = np.array([[c.get(p, nothing)[1] for p in periods] for c in rows.values()])
+        # Undo a jump of a whole turn inside a set of values that sits near +/- 180.
+        middle = np.degrees(np.angle(np.nanmean(np.exp(1j * np.radians(table)))))
+        table = middle + (table - middle + 180.0) % 360.0 - 180.0
+        seen = ~np.isnan(table).all(axis=0)
+        table, size = table[:, seen], size[:, seen]
+        phase = np.nanmedian(table, axis=0)
+        seconds = phase / 360.0 * np.array(periods)[seen]
+        out[key] = {
+            "events": list(rows),
+            "period_s": np.array(periods)[seen].tolist(),
+            "n": np.sum(~np.isnan(table), axis=0).tolist(),
+            "median_lag_deg": phase.tolist(),
+            "median_lag_s": seconds.tolist(),
+            "lag_deg_by_event": {
+                e: [None if math.isnan(v) else v for v in line]
+                for e, line in zip(rows, table.tolist(), strict=True)
+            },
+            "median_amplitude_ratio": np.nanmedian(size, axis=0).tolist(),
+        }
+        print(key, len(rows), np.round(phase), np.round(seconds, 1), np.nanmedian(size, axis=0))
     return out
 
 
@@ -411,8 +493,9 @@ class ForceTest:
             zero_endpoints=reg.zero_endpoints, lambda_min=reg.lambda_min,
             lambda_max=reg.lambda_max, n_lambda=reg.n_lambda,
         )  # fmt: skip
-        got = summarise(found.forces, dt=self.config.dt_s)
-        want = summarise(force, dt=self.config.dt_s)
+        dt = self.config.dt_s
+        got = summarise(found.forces, dt=dt)
+        want = summarise(force, dt=dt)
         a, b = found.forces[:, got.peak_index], force[:, want.peak_index]
         turn = math.degrees(math.atan2(a[2], a[1]) - math.atan2(b[2], b[1]))
         # A sine has two equal peaks of opposite sign; either is a correct answer.
@@ -420,27 +503,75 @@ class ForceTest:
         return {
             "peak_ratio": got.peak_force_n / want.peak_force_n,
             "bearing_error_deg": error,
-            "duration_ratio": got.duration_s / want.duration_s,
+            # M2's own duration: the span above 5 % of the peak. A small tail doubles it.
+            "duration_5pct_ratio": got.duration_s / want.duration_s,
+            "duration_half_peak_ratio": half_peak_span(found.forces) / half_peak_span(force),
+            "duration_energy_ratio": energy_span(found.forces) / energy_span(force),
+            "force_correlation": shape_match(found.forces, force),
             "variance_reduction": found.variance_reduction,
         }
 
 
+def half_peak_span(force: np.ndarray) -> float:
+    """Samples between the first and the last at half the peak or more."""
+    size = np.linalg.norm(force, axis=0)
+    above = np.nonzero(size >= 0.5 * size.max())[0]
+    return float(above[-1] - above[0])
+
+
+def energy_span(force: np.ndarray) -> float:
+    """Samples between 5 % and 95 % of the running sum of the squared force."""
+    share = np.cumsum(np.sum(force**2, axis=0))
+    low, high = np.searchsorted(share / share[-1], (0.05, 0.95))
+    return float(high - low)
+
+
+def shape_match(found: np.ndarray, true: np.ndarray, reach: int = 60) -> float:
+    """Best correlation of the two three-component histories over a shift of up to 60 samples."""
+    norm = math.sqrt(float(np.sum(found**2) * np.sum(true**2)))
+    padded = np.pad(found, ((0, 0), (reach, reach)))
+    n = true.shape[1]
+    return max(float(np.sum(padded[:, k : k + n] * true)) / norm for k in range(2 * reach + 1))
+
+
+def with_noise(
+    data: list[StationChannel], share: float, config: LfhConfig, rng: np.random.Generator
+) -> list[StationChannel]:
+    """Random noise in M2's band added to each channel, its RMS `share` times the signal's.
+
+    `provenance: synthetic`. It is white before the filter, so it is kinder than real noise, which
+    grows with period and is not independent between channels.
+    """
+    out = []
+    for channel in data:
+        n = channel.data.size
+        noise = band_filter(rng.standard_normal(3 * n), dt=config.dt_s, config=config,
+                            period_s=None)[n : 2 * n]  # fmt: skip
+        noise *= share * math.sqrt(float(np.mean(channel.data**2) / np.mean(noise**2)))
+        out.append(replace(channel, data=channel.data + noise, broadband=channel.data + noise))
+    return out
+
+
 def digest(cases: list[dict[str, float]]) -> dict[str, float]:
     """The quantities the registered rules read, over all cases given."""
-    r, b, d, v = (
-        np.array([c[k] for c in cases])
-        for k in ("peak_ratio", "bearing_error_deg", "duration_ratio", "variance_reduction")
-    )
+    get = {k: np.array([c[k] for c in cases]) for k in cases[0]}
+    r, b, v = get["peak_ratio"], get["bearing_error_deg"], get["variance_reduction"]
     wrong = (r < 0.67) | (r > 1.5) | (b > 30.0)
     return {
         "n": len(cases),
         "median_ratio": float(np.median(r)),
+        "min_ratio": float(r.min()),
         "p05_ratio": float(np.percentile(r, 5)),
         "p95_ratio": float(np.percentile(r, 95)),
+        "max_ratio": float(r.max()),
         "median_bearing_deg": float(np.median(b)),
         "p90_bearing_deg": float(np.percentile(b, 90)),
-        "median_duration": float(np.median(d)),
+        "median_duration_5pct": float(np.median(get["duration_5pct_ratio"])),
+        "median_duration_half_peak": float(np.median(get["duration_half_peak_ratio"])),
+        "median_duration_energy": float(np.median(get["duration_energy_ratio"])),
+        "median_force_correlation": float(np.median(get["force_correlation"])),
         "median_vr": float(np.median(v)),
+        "min_vr": float(v.min()),
         "share_ratio_0.75_1.33": float(np.mean((r >= 0.75) & (r <= 1.33))),
         "share_ratio_0.67_1.5": float(np.mean((r >= 0.67) & (r <= 1.5))),
         "share_bearing_20": float(np.mean(b <= 20.0)),
@@ -472,57 +603,83 @@ def residual_curves() -> dict[str, list[tuple[str, np.ndarray]]]:
     return out
 
 
-def force(short_s: float) -> dict[str, Any]:
-    test = ForceTest(short_s)
-    keys = sorted({c.station_key for c in test.channels})
+DURATIONS = (30.0, 60.0, 120.0)
+BEARINGS = tuple(range(0, 360, 45))
+#: Label of a set of delays -> (GDM52 reference, factor on the delays, noise share).
+CONDITIONS: dict[str, tuple[str, float, float]] = {
+    "no_delay": ("modes", 0.0, 0.0),
+    "no_delay_noise_0.1": ("modes", 0.0, 0.1),
+    "no_delay_noise_0.3": ("modes", 0.0, 0.3),
+    "gdm52": ("modes", 1.0, 0.0),
+    "gdm52_noise_0.1": ("modes", 1.0, 0.1),
+    "gdm52_noise_0.3": ("modes", 1.0, 0.3),
+    "gdm52_half": ("modes", 0.5, 0.0),
+    "gdm52_twice": ("modes", 2.0, 0.0),
+    "gdm52_printed_reference": ("printed", 1.0, 0.0),
+}
+
+
+def langtang_curves(test: ForceTest, reference: str) -> Curves:
+    """What GDM52 predicts from Langtang to each station of the sealed run. Nothing measured."""
     place = {c.station_key: (c.latitude, c.longitude) for c in test.channels}
-    prem: Curves = {}
-    for s in keys:
-        km = geocentric_distance_azimuth(*LANGTANG, *place[s])[0] * KM_PER_DEG
-        for w in WAVES:
-            prem[(s, w)] = gdm52_delay(LANGTANG, place[s], km, w, True)
-    sources = [
-        (length, bearing, true_force(test.config, length, bearing))
-        for length in (60.0, 120.0)
-        for bearing in range(0, 360, 45)
-    ]
+    return {
+        (s, w): gdm52_delay(
+            LANGTANG, at, geocentric_distance_azimuth(*LANGTANG, *at)[0] * KM_PER_DEG, w, reference
+        )
+        for s, at in sorted(place.items())
+        for w in WAVES
+    }
 
-    def run(curves: Curves, **options: Any) -> list[dict[str, float]]:
-        return [test.recover(test.data(f, curves, **options), f) for _, _, f in sources]
 
+def force(short_s: float) -> dict[str, Any]:
+    """Every row is kept apart by source duration: the error depends mainly on it."""
+    test = ForceTest(short_s)
+    sources = {
+        length: [(b, true_force(test.config, length, b)) for b in BEARINGS] for length in DURATIONS
+    }
+    curves = {ref: langtang_curves(test, ref) for ref in ("modes", "printed")}
     out: dict[str, Any] = {
         "provenance": "synthetic", "band_s": [short_s, 150.0],
         "langtang_delay_s": {"/".join(k): dict(zip(map(str, GDM), v.tolist(), strict=True))
-                             for k, v in prem.items()},
-        "sweep_of_gdm52_delays": {}, "sweep_seconds_per_degree": {},
+                             for k, v in curves["modes"].items()},
+        "by_duration": {f"{length:g} s": {} for length in DURATIONS},
     }  # fmt: skip
-    for scale in (0.0, 0.25, 0.5, 1.0, 1.5, 2.0):
-        cases = run({k: scale * v for k, v in prem.items()})
-        out["sweep_of_gdm52_delays"][f"{scale:g}"] = digest(cases)
-        print(short_s, "scale", scale, out["sweep_of_gdm52_delays"][f"{scale:g}"], flush=True)
-    for slope in range(7):
-        cases = run(
-            {k: np.full(len(GDM), slope * geocentric_distance_azimuth(*LANGTANG, *place[k[0]])[0])
-             for k in prem}
-        )  # fmt: skip
-        out["sweep_seconds_per_degree"][f"{slope}"] = digest(cases)
-    out["projection_at_source_azimuth"] = digest(run({}, at_station=True))
-    print(short_s, "projection", out["projection_at_source_azimuth"], flush=True)
+
+    def note(length: float, name: str, cases: list[dict[str, float]]) -> None:
+        row = digest(cases)
+        out["by_duration"][f"{length:g} s"][name] = row
+        keys = ("median_ratio", "share_wrong", "median_duration_half_peak",
+                "median_duration_5pct", "median_force_correlation", "median_vr")  # fmt: skip
+        print(short_s, length, name, *(round(row[k], 2) for k in keys), flush=True)
+
     rng = np.random.default_rng(SEED)
+    for length, forces in sources.items():
+        for name, (reference, scale, share) in CONDITIONS.items():
+            delays = {k: scale * v for k, v in curves[reference].items()}
+            cases = []
+            for _, f in forces:
+                data = test.data(f, delays)
+                if share:
+                    data = with_noise(data, share, test.config, rng)
+                cases.append(test.recover(data, f))
+            note(length, name, cases)
+        cases = [test.recover(test.data(f, {}, at_station=True), f) for _, f in forces]
+        note(length, "projection_at_source_azimuth", cases)
     pool = residual_curves()
-    cases = []
-    for i in range(100):
-        curves = {k: pool[k[1]][rng.integers(len(pool[k[1]]))][1] for k in prem}
-        for k in curves:
-            if k[0] == "NK.KKN":  # 0.5 degrees away: no measured path is that short
-                curves[k] = np.zeros(len(GDM))
-        _, _, f = sources[i % len(sources)]
-        cases.append(test.recover(test.data(f, curves), f))
-    out["after_gdm52_100_draws"] = digest(cases)
-    print(short_s, "residual", out["after_gdm52_100_draws"], flush=True)
+    for length, forces in sources.items():
+        cases = []
+        for i in range(48):
+            drawn = {k: pool[k[1]][rng.integers(len(pool[k[1]]))][1] for k in curves["modes"]}
+            for k in drawn:
+                if k[0] == "NK.KKN":  # 0.5 degrees away: no measured path is that short
+                    drawn[k] = np.zeros(len(GDM))
+            f = forces[i % len(forces)][1]
+            cases.append(test.recover(test.data(f, drawn), f))
+        note(length, "after_gdm52_48_draws", cases)
     search = {}
-    for length, bearing, f in (sources[1], sources[13]):
-        data = test.data(f, prem)
+    for length, bearing in ((60.0, 45), (120.0, 225)):
+        f = dict(sources[length])[bearing]
+        data = test.data(f, curves["modes"])
         found = grid_search(
             data, centre_lat=LANGTANG[0], centre_lon=LANGTANG[1], config=test.config,
             cache=test.cache, weights=station_weights(data),
@@ -540,14 +697,14 @@ def force(short_s: float) -> dict[str, Any]:
 
 
 def folder_name() -> str:
-    return "explore" if AS_PLANNED else "explore_final"
+    return "reviewed_as_planned" if AS_PLANNED else "reviewed"
 
 
 def main() -> None:
     global WORK, AS_PLANNED
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", type=Path, required=True)
-    parser.add_argument("stage", choices=("delays", "scores", "force"))
+    parser.add_argument("stage", choices=("delays", "phase", "scores", "force"))
     parser.add_argument("short_s", nargs="?", type=float, default=20.0)
     parser.add_argument("--as-planned", action="store_true", help="keep the polarity flag")
     args = parser.parse_args()
@@ -557,6 +714,8 @@ def main() -> None:
     folder.mkdir(exist_ok=True)
     if args.stage == "delays":
         found, name = delays(), "delays"
+    elif args.stage == "phase":
+        found, name = phase_lags(), "phase"
     elif args.stage == "scores":
         found, name = scores(args.short_s), f"scores_{args.short_s:g}"
     else:

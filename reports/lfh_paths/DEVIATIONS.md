@@ -185,3 +185,47 @@ strongest event (us6000b26j) correlate at +0.90 and +0.95.
   MM.NGU, MM.TGI and NK.KKN are positive in every event.
 - `results.json` holds the first and the final version; the final one is quoted. Each change was
   made for a stated fault in the rule, but knowing the scores that came before it.
+
+## 2026-12-24: after review
+
+*Results seen when this was written: everything above, and an independent review that recomputed the
+delays, the scores and the force test. Every change here is after the fact. The registered verdict
+does not read any of it and stays **UNRESOLVED**.*
+
+**What GDM52 is compared with.** GDM52 gives a velocity as a difference from PREM, and a delay needs
+the velocity of the synthetics. Both references used before were wrong for Syngine's `prem_a_20s`:
+
+- The registered definition (two distances) is noisy, as already noted.
+- The PREM printed in the GDM52 files has a 3 km ocean. Syngine's has rock there, which slows Love
+  waves by 3 % at 25 s. `prem_modes.py` solves both: with the ocean it matches all 24 printed
+  velocities within 0.0015 km/s.
+- `prem_a_20s` also differs from PREM. Syngine's `prem_a_5s`, fitted over 30 to 60 degrees, follows
+  the exact modes within 0.15 % from 25 to 60 s and 0.45 % at 125 s, for both wave types.
+  `prem_a_20s` runs ahead of it by up to 4.6 s over 12 degrees, growing linearly with distance. The
+  cause was not established.
+
+The reference is now the exact PREM without an ocean plus that measured difference
+(`synthetic_reference.json`, `scripts/reference_lfh_paths.py`). The two older references stay in
+`results.json` as named methods. For this, two Syngine tensor sets (14 MB) were fetched.
+
+The review measured the same thing by fitting phase against distance over 6 to 17.5 degrees. For
+Rayleigh waves the two agree within 0.007 km/s up to 75 s and 0.013 beyond. For Love waves at 50 s
+and longer that fit is not reliable: it depends on which tensor component is used (4.45 or 4.49 km/s
+at 60 s) and changes when the distances go out to 36 degrees (4.52). The 5 to 6 s Love residual the
+review reported at 50 to 75 s came from it; with the reference used here the residual there is 3.1 s
+or less.
+
+**Faulty channels.** The rule "median correlation below zero at 60, 75 and 100 s" misses a channel
+that is a quarter of a cycle out, whose correlation is near zero. With the corrected reference
+IN.SHL's vertical reads +0.02. The threshold is now 0.5, a sixth of a cycle. It leaves out IN.SHL and
+nothing else, so the scored set is the same 13 events and 61 channels as before.
+
+**Competitors added to the scores.** One curve, GDM52 averaged over all scored paths, to test
+whether its geography helps; and GDM52 with its sign reversed, as a control.
+
+**Force test.** Rows are now separate for each source duration, because the error depends mainly on
+it. Added: 30 s sources, noise, zero-delay rows with noise, the duration at half peak and between 5
+and 95 % of the energy, and the correlation of the recovered with the true force. The sweep over a
+uniform delay per degree was dropped and the draws are 48 per duration. The noise is random noise in
+M2's band, its RMS a share of the signal's, which is kinder than station noise. The first version of
+the table is kept in `results.json` as superseded.
