@@ -51,6 +51,11 @@ FROZEN_TIME_LIMIT_S = 3600.0
 FROZEN_REPLAY_STRIDE = 3
 """Every third 60 m frozen member: 74 of 222, still spread over the Latin hypercube."""
 FROZEN_KINETIC_STOP = 1.0e-3
+STEPS_TOLERANCE = 1.0e-3
+TIME_TOLERANCE = 5.0e-3
+"""How far the kernel may be from a frozen member's step count and end time, as a fraction of the
+member's. Reach must be equal. Set after the committed verification was seen: its largest
+differences are 0.05 % of steps and 0.21 % of time, in runs whose reach agrees to the metre."""
 
 BASE: dict[str, Any] = {
     "ice_fraction": 0.2,
@@ -306,6 +311,32 @@ def production_channel_ratio(width_m: int, dx: float) -> dict[str, Any]:
     }
 
 
+def disagreement(row: dict[str, Any]) -> str | None:
+    """Why one `[kernel, frozen member]` row of the verification fails, or None."""
+    limits = (("reach_km", 0.0), ("steps", STEPS_TOLERANCE), ("simulated_time_s", TIME_TOLERANCE))
+    for name, tolerance in limits:
+        got, want = row[name]
+        if abs(got - want) > tolerance * abs(want):
+            return f"kernel does not reproduce {row['run_id']}: {name} {got} against {want}"
+    return None
+
+
+def require_verified_kernel() -> None:
+    """Exit unless `kernel_verification.json` covers this kernel and every member in it agrees."""
+    path = OUT / "kernel_verification.json"
+    if not path.exists():
+        raise SystemExit(f"{path} is missing; run `verify` first")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    kernel_sha256 = hashlib.sha256(KERNEL.read_bytes()).hexdigest()
+    if record["kernel_sha256"] != kernel_sha256:
+        raise SystemExit(f"{path} verified another kernel than {KERNEL.name}; run `verify` again")
+    if not record["frozen_members"]:
+        raise SystemExit(f"{path} compares no frozen member")
+    for row in record["frozen_members"]:
+        if problem := disagreement(row):
+            raise SystemExit(problem)
+
+
 def verify() -> None:
     """Kernel against committed frozen members, then both fluxes against known answers."""
     import runout_range_kernel as kernel
@@ -337,8 +368,8 @@ def verify() -> None:
                 "entrained_m3": [got["entrained_m3"], round(want["entrained_volume_m3"], 1)],
             }
         )
-        if rows[-1]["reach_km"][0] != rows[-1]["reach_km"][1]:
-            raise SystemExit(f"kernel does not reproduce {r['run_id']}: {rows[-1]}")
+        if problem := disagreement(rows[-1]):
+            raise SystemExit(problem)
 
     rng = np.random.default_rng(0)
     bed = rng.uniform(0.0, 40.0, (60, 60))
@@ -384,6 +415,7 @@ def freeze() -> None:
 
 
 def run(workers: int) -> None:
+    require_verified_kernel()
     frozen = json.loads((OUT / "design.json").read_text())
     if stable_hash(design()) != frozen["design_hash"]:
         raise SystemExit("the design, the kernel or the solver version moved since the freeze")
