@@ -459,7 +459,9 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     runner.protocol["inference"].update(max_top_ups=0, grid_points=SMALL_GRID)
     runner.protocol["validity"]["min_effective_sample_size_prediction"] = 0
     runner.forecast()
-    graded = {"score_ln": 0.0, "median_error_ln": 0.0, "miss": False}
+    # where R1 fails the score is worse than flat friction's 1.0, and R4 has to be told
+    ours = 3.0 if weight_at_edge else 0.0
+    graded = {"score_ln": ours, "median_error_ln": 0.0, "miss": False}
 
     def perfect(self: Evaluation, run: Any, *_: Any) -> dict[str, Any]:
         primary = run.event.observed.primary
@@ -484,8 +486,7 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     assert rules["R1"]["verdict"] == ("failed" if lost else "passed")
     assert rules["R2"]["missed"] == (everything if lost else [])
     assert rules["R3"]["wins"] == ([] if lost else everything)
-    # the skill was 1 everywhere, and an invalid site may not bring it to the mean
-    assert rules["R4"]["mean_skill"] == (0.0 if lost else 1.0)
+    assert rules["R4"]["mean_skill"] == (-2.0 if lost else 1.0)
 
 
 def test_a_reach_site_without_room_to_overshoot_is_refused(admitted: Path) -> None:
