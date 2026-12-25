@@ -119,5 +119,7 @@ def test_the_committed_design_is_the_one_in_the_code(repo_root: Path, tmp_path: 
     committed = repo_root / "reports/runout_v2/design.json"
     assert committed.read_bytes() == write_design(tmp_path).read_bytes()
     document = json.loads(committed.read_text(encoding="utf-8"))
-    assert document["status"].startswith("Not launched")
+    # The file may not change after the launch, so it may not say that there has been none.
+    assert "section 10" in document["status"]
+    assert "not launched" not in document["status"].lower()
     assert document["total_runs"] == 884

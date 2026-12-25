@@ -28,7 +28,7 @@ from serac.models.runout.params import SolverSettings, VoellmyParameters, stable
 F64 = NDArray[np.float64]
 
 DESIGN_V2_VERSION = "2.1.0"
-"""2.0.0 was the design before amendments 1 to 4. No member of either had been run."""
+"""2.0.0 was the design before amendments 1 to 4. Amendment 5 left the members as they were."""
 DESIGN_V2_DIR = Path("reports") / "runout_v2"
 DESIGN_V2_FILENAME = "design.json"
 
@@ -327,8 +327,8 @@ def design_text() -> str:
     """The frozen design file, exactly."""
     document = {
         "status": (
-            "Not launched. No member of this design has been run. The solver version and the "
-            "launch date are blanks in PREREGISTRATION.md, section 10."
+            "Frozen. PREREGISTRATION.md, section 10, says whether this design has been launched, "
+            "when, and with which solver."
         ),
         **design_payload(),
         "design_hashes": {b.name: design_hash(b.name) for b in BLOCKS},
