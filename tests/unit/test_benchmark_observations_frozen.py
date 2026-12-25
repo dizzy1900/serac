@@ -62,6 +62,25 @@ def test_every_file_is_in_the_ledger() -> None:
             assert latest.get(path.relative_to(ROOT).as_posix()) == _sha256(path), path
 
 
+@pytest.mark.parametrize(
+    ("prefix", "landsat", "sentinel"),
+    [("kolka", True, False), ("flat", True, False), ("bondo", False, True), ("aru", True, True)],
+)
+def test_previews_carry_the_terms_of_their_own_scenes(
+    prefix: str, landsat: bool, sentinel: bool
+) -> None:
+    latest: dict[str, dict[str, Any]] = {}
+    for line in (ROOT / "data" / "manifest.jsonl").read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if (row.get("path") or "").startswith(f"data/benchmark/observations/images/{prefix}"):
+            latest[row["path"]] = row
+    assert latest
+    for path, row in latest.items():
+        assert "Apache" not in row["licence"], path
+        for text in (row["licence"], row["notes"]):
+            assert ("Landsat" in text, "Sentinel" in text) == (landsat, sentinel), path
+
+
 def test_status_follows_the_rule(objects: list[dict[str, Any]]) -> None:
     for record in objects:
         expected = "single_tracing"

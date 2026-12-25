@@ -1,7 +1,8 @@
 """Append ledger rows for data/benchmark/observations/ and the image windows behind it.
 
-Run after `scripts/freeze_benchmark_observations.py`. A file whose current hash is already the
-latest row for its path is skipped, so running this twice adds nothing.
+Run after `scripts/freeze_benchmark_observations.py`. A file is skipped when the latest row for its
+path already has its hash, licence and note, so running this twice adds nothing. A row that changes
+only the licence or the note is a correction, and says so in `params`.
 """
 
 # ruff: noqa: T201  (a script; progress goes to stdout)
@@ -31,34 +32,67 @@ EVENTS = {
     "flat-creek-2015": "flat-creek-2015",
     "flat_creek_2015": "flat-creek-2015",
 }
-SENTINEL = "contains modified Copernicus Sentinel data 2016-2017"
 LICENCE = "Apache-2.0"
+LANDSAT = (
+    "USGS Landsat Collection 2: public domain, no restrictions",
+    "https://www.usgs.gov/landsat-missions/landsat-data-access",
+)
+SENTINEL = (
+    "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of "
+    "Copernicus Sentinel Data and Service Information",
+    "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+)
 
 
 def event_of(name: str) -> str | None:
     return next((event for key, event in EVENTS.items() if key in name), None)
 
 
-def note_for(rel: str) -> str:
+def imagery_of(name: str) -> tuple[str, str, str]:
+    """Licence, its URL and the credit line of the scenes behind one traced object.
+
+    Kolka and Flat Creek were traced from Landsat alone and Bondo from Sentinel-2 alone. Aru used
+    both.
+    """
+    landsat = "Landsat images courtesy of the U.S. Geological Survey"
+    if name.startswith(("kolka", "flat")):
+        return *LANDSAT, landsat
+    if "bondo" in name:
+        return *SENTINEL, "contains modified Copernicus Sentinel data 2017"
+    if name.startswith("aru"):
+        both = "contains modified Copernicus Sentinel data 2016; " + landsat
+        return f"{SENTINEL[0]}. {LANDSAT[0]}", SENTINEL[1], both
+    raise ValueError(f"no imagery recorded for {name}")
+
+
+def terms_for(rel: str) -> tuple[str, str | None, str]:
+    """Licence, licence URL and note for one file under data/benchmark/observations/."""
+    name = rel.rsplit("/", 1)[-1]
+    if rel.startswith("images/"):
+        licence, url, credit = imagery_of(name)
+        note = f"Preview of the tracings over the satellite scenes, for people; {credit}."
+        return licence, url, note
     if rel.startswith("tracings/"):
         tracer = rel.split("/")[1]
-        return (
-            f"Written by {tracer} before the freeze and copied unchanged. Traced by an automated "
-            "agent from open Landsat (USGS, public domain) and Sentinel-2 scenes; " + SENTINEL + "."
+        note = f"Written by {tracer} before the freeze and copied unchanged."
+        if name.endswith(".geojson"):
+            credit = imagery_of(name)[2]
+            note += f" Traced by an automated agent from open satellite scenes; {credit}."
+        return LICENCE, None, note
+    if rel.startswith(("outlines/", "lines/")):
+        note = (
+            "Made by scripts/freeze_benchmark_observations.py from the two tracings under the rule "
+            f"in FREEZE_RULE.md; {imagery_of(name)[2]}."
         )
-    if rel.startswith("images/"):
-        return "Preview of both tracings over the satellite scenes, for people; " + SENTINEL + "."
+        return LICENCE, None, note
     if rel == "number_check.csv":
-        return (
+        note = (
             "Each figure of section 7 of the pre-registration beside what its source says, with "
             "the source's URL and hash. Quotes are at most 15 words and belong to their publishers."
         )
-    if rel.startswith(("outlines/", "lines/")):
-        return (
-            "Made by scripts/freeze_benchmark_observations.py from the two tracings under the rule "
-            "in FREEZE_RULE.md; " + SENTINEL + "."
-        )
-    return "Part of the frozen benchmark observations; see README.md in the same folder."
+        return LICENCE, None, note
+    note = "Part of the frozen benchmark observations; see README.md in the same folder."
+    return LICENCE, None, note
 
 
 def scene_entries() -> list[ManifestEntry]:
@@ -94,7 +128,7 @@ def scene_entries() -> list[ManifestEntry]:
 def main() -> None:
     ledger = JsonlManifestLedger(ROOT / "data" / "manifest.jsonl")
     before = list(ledger.entries())
-    latest = {e.path: e.sha256 for e in before if e.path}
+    latest = {e.path: e for e in before if e.path}
     known = {e.product_id for e in before}
     scenes = [e for e in scene_entries() if e.product_id not in known]
     for entry in scenes:
@@ -104,24 +138,29 @@ def main() -> None:
     for path in sorted(p for p in OBS.rglob("*") if p.is_file() and p.name != ".DS_Store"):
         rel = path.relative_to(ROOT).as_posix()
         digest = sha256_of_file(path)
-        if latest.get(rel) == digest:
-            continue
         inner = path.relative_to(OBS).as_posix()
+        licence, licence_url, note = terms_for(inner)
+        old = latest.get(rel)
+        same_bytes = old is not None and old.sha256 == digest
+        if old is not None and same_bytes and (old.licence, old.notes) == (licence, note):
+            continue
         ledger.append(
             ManifestEntry(
                 source=DataSource.serac_artefact,
                 product_id=f"benchmark_observations/{inner}",
                 event_id=event_of(path.name),
                 path=rel,
+                params={"corrects": "licence and attribution; same bytes"} if same_bytes else {},
                 sha256=digest,
                 size_bytes=path.stat().st_size,
                 retrieved_at=datetime.fromtimestamp(path.stat().st_mtime, tz=UTC),
-                licence=LICENCE,
+                licence=licence,
+                licence_source_url=licence_url,
                 provenance=Provenance.derived,
                 status=ManifestStatus.fetched,
                 adapter=ADAPTER,
                 adapter_version="0.1.0",
-                notes=note_for(inner),
+                notes=note,
             )
         )
         added += 1

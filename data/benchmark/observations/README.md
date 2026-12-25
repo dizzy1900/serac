@@ -5,6 +5,9 @@ runout model (M4) will be tested. **No runout model had been run on any of these
 were frozen (24 December 2026).** Two automated agents traced them separately, and neither had seen
 model output. No person has checked the lines.
 
+**Whether the tracers had seen published areas is their own account, and for tracer A at Aru it is
+not certain.** See "How blind the tracers were" below.
+
 Four outlines are frozen. Three objects, both Bondo deposits and Aru-2, stay unresolved because the
 two tracings differ too much. One object was traced only once.
 
@@ -26,6 +29,23 @@ images were viewed.
 The band shows only how far the two lines differ. Each tracer's own uncertainty is wider: 4.75 to
 7.27 km2 for Flat Creek 2015, for example. It is in `lines/` as `tracers_inner` and `tracers_outer`.
 
+## How blind the tracers were
+
+Neither tracer had model output, because none exists. Published areas are a different matter. Tracer
+A's files say none was seen before tracing, but the files they name as sources of dates print some:
+
+- **Aru-1 (primary endpoint).** The event record `aru-co-2016-07.json` states 8 to 9 km2 and 6 to
+  7 km2 for the two Aru deposits. A took the date from it, and nothing shows whether A read further.
+  A also fetched Kääb et al. 2021, which prints the same areas, but only after drawing Aru-1, and the
+  line did not move afterwards.
+- **Aru-2 (never scored).** A traced it after fetching that paper.
+- **Bondo.** A took the date from section 3 of the pre-registration, whose section 7 has the
+  published values. It gives no area for Bondo.
+
+Tracer B says no published area was opened, and its working files show none. The order of events
+rests on file times and on the tracers' accounts. Git cannot show it, because the tracings and the
+rule entered in one commit. `reports/runout_benchmark/OBSERVATION_CHECK.md` has the evidence.
+
 ## Where the tracings differ
 
 **Aru-1.** Almost all of it is at the valley mouth. B starts its line 570 m further up the valley
@@ -40,7 +60,9 @@ follows no visible edge there.
 **Flat Creek 2013.** The same difference in where the fan starts accounts for half of A's extra area.
 
 **Kolka.** B goes 420 m further up the valley and takes in a wider area below the glacier
-(0.61 km2). Much of the rest is on the east side, in mountain shadow. The outline leaves out the
+(0.61 km2). Much of the rest is on the east side, in mountain shadow. There, between 4,733.0 and
+4,734.3 km N, the frozen line runs up to about 150 m beyond the last visible debris. That adds about
+0.13 km2, or 2% of the outline, with no edge to support it. The outline leaves out the
 glacier cirque where the event began and the mudflow in the gorge below Karmadon.
 
 **Bondo rock avalanche.** A includes dusted or splashed slopes on the north and east sides, and B
@@ -80,5 +102,7 @@ channel, and B only the cone at Bondo, to 25 August.
 Coordinates are WGS84 longitude and latitude. Areas are in the local UTM zone given in each file.
 `scripts/freeze_benchmark_observations.py` rebuilds `outlines/`, `lines/` and `comparison.json`.
 
-Contains modified Copernicus Sentinel data 2016-2017. Landsat images courtesy of the U.S. Geological
-Survey.
+Kolka and Flat Creek come from Landsat alone, Bondo from Sentinel-2 alone, and Aru from both. The
+previews in `images/` carry the terms of those scenes, not serac's licence. Contains modified
+Copernicus Sentinel data 2016-2017 (Aru and Bondo). Landsat images courtesy of the U.S. Geological
+Survey (Aru, Kolka and Flat Creek).
