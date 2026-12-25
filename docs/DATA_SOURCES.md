@@ -181,7 +181,8 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | | |
 |---|---|
 | URL | `https://opentopography.s3.sdsc.edu/raster/AW3D30/AW3D30_global/` (1x1 degree GeoTIFF tiles) |
-| Licence | **not verified at source.** Understood to be free of charge under JAXA's AW3D30 terms of use with JAXA named as the data provider; JAXA's terms page showed a site-outage notice on 2026-12-24 and the OpenTopography catalogue page lists "Use License: Not Provided". The ledger rows say so. Confirm before any AW3D30-derived value is committed |
+| Licence | **Likely covered by JAXA's general terms; not confirmed for this dataset.** JAXA's [Terms of Use of Research Data](https://earth.jaxa.jp/en/data/policy/), read on 2026-12-24, allow use, change and distribution, derivatives included, with a credit to JAXA and the dataset name. Commercial use needs notice to JAXA beforehand. They give AW3D as an example, but AW3D30's own page was unavailable that day and OpenTopography lists "Use License: Not Provided". The ledger rows were written before those terms were read |
+| Credit | Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by JAXA |
 | Cadence | static (optical stereo, acquired 2006-2011 per the OpenTopography catalogue page) |
 | Latency | n/a |
 | Credentials | none |

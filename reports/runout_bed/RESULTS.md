@@ -204,15 +204,16 @@ reach of one; all are flagged, with geometry `null`, and the structures are name
 
 F alters 3,077 cells and K 4,010; `results.json` gives their tables. Every altered cell of F, A and K,
 with its original value, new value, reason, depression number, evidence class and source, is in
-`altered_<bed>_60m.csv.gz`. B alters 5,064 cells; its cells and profile are not committed because the
-AW3D30 licence is not verified at source.
+`altered_<bed>_60m.csv.gz`. B alters 5,064 cells; its cells and profile are not committed, because it is
+not confirmed that JAXA's general terms cover AW3D30 (`docs/DATA_SOURCES.md`).
 
 "Original" is the elevation model warped to the AOI grid. Today's bed uses a smaller window, and the warp
 differs between the two: 6,619 of 82,429 corridor cells differ by more than 1 m, 6.3 m at most.
 (Measured in a scratch script, not in `results.json`.)
 
 The evidence class is the one AW3D30-derived item in the committed tables. It is a three-way label with
-no height, but in K it also decides which basins stay. The tables are derived from Copernicus DEM GLO-30:
+no height, but in K it also decides which basins stay. Bed B and the evidence classes use ALOS World 3D-30m
+(AW3D30) v3.2, original data provided by JAXA. The tables are derived from Copernicus DEM GLO-30:
 produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Their
 sha256 values are in `results.json`.
