@@ -98,7 +98,7 @@ Known gap 68).
 |---|---|
 | `docs/HANDOVER.md` | **start here**: where the project stands, the open pull requests, what to do next |
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
-| `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim |
+| `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
 | `docs/adr/` | one record per decision, ADR-0001 to ADR-0023 (0019 and 0022 are held by open pull requests) |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
