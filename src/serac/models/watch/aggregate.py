@@ -599,17 +599,14 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
     import geopandas as gpd
     import rasterio
 
-    from serac.models.watch.mintpy_run import mintpy_dir, viewing_terrain
+    from serac.models.watch.mintpy_run import load_report, mintpy_dir, viewing_terrain
     from serac.models.watch.plan import load_network_plan
     from serac.models.watch.slope_units import labels_path, slope_units_path
 
     plan = load_network_plan(data_dir, aoi_id)
+    mintpy_meta = load_report(reports_dir, aoi_id, plan)
     work = mintpy_dir(data_dir, aoi_id, "pass2")
     timeseries = select_timeseries(work)
-    mintpy_report = watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"
-    mintpy_meta = (
-        json.loads(mintpy_report.read_text(encoding="utf-8")) if mintpy_report.exists() else {}
-    )
 
     # Slope-unit labels are on the 30 m AOI grid; the InSAR stack is on the 80 m crop grid.
     # Resample the labels by nearest neighbour so a unit keeps its identity exactly.

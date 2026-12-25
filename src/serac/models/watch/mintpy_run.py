@@ -395,6 +395,9 @@ def run_smallbaseline(
     if shutil.which("smallbaselineApp.py") is None:
         raise SeracError("smallbaselineApp.py is not on PATH; install the `insar` extra")
 
+    # `aggregate` trusts this report to say what is in the pass-2 folder, so an older one must not
+    # outlive a run that stops with an exception.
+    _report_path(reports_dir, aoi_id).unlink(missing_ok=True)
     pairs = product_dirs(data_dir, aoi_id, plan.path_number)
     terrain = viewing_terrain(data_dir, aoi_id, plan)
     slope, blocked = terrain.slope_deg, terrain.blocked
@@ -412,6 +415,8 @@ def run_smallbaseline(
                 "status": "failed",
                 "failed_pass": 1,
                 "started_at": started_at.isoformat(),
+                "path_number": plan.path_number,
+                "plan_sha256": plan.plan_sha256,
                 "prepared_stack": prepared,
                 "pass1": pass1,
                 "tropospheric_correction": TROPO_CAVEAT,
@@ -438,6 +443,7 @@ def run_smallbaseline(
         "finished_at": datetime.now(tz=UTC).isoformat(),
         "prepared_stack": prepared,
         "path_number": plan.path_number,
+        "plan_sha256": plan.plan_sha256,
         "n_pairs_planned": len(plan.pairs),
         "grid": plan.crop_grid,
         "mean_incidence_deg": round(terrain.mean_incidence_deg, 3),
@@ -457,8 +463,34 @@ def run_smallbaseline(
     return _write_report(reports_dir, aoi_id, payload)
 
 
+def _report_path(reports_dir: Path, aoi_id: str) -> Path:
+    return watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"
+
+
+def load_report(reports_dir: Path, aoi_id: str, plan: Any) -> dict[str, Any]:
+    """The report of the MintPy run that `plan` describes, or an error.
+
+    The work folder is per AOI, not per track. Without this check a re-plan on another track, or a
+    failed run, would leave an older time series to be labelled with the new plan's track.
+    """
+    path = _report_path(reports_dir, aoi_id)
+    if not path.exists():
+        raise SeracError(f"no MintPy report at {path}; run `serac watch mintpy` first")
+    report: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    if report.get("status") != "ok":
+        raise SeracError(f"{path} records status {report.get('status')!r}, not a finished run")
+    for field in ("path_number", "plan_sha256"):
+        found, planned = report.get(field), getattr(plan, field)
+        if not found or found != planned:
+            raise SeracError(
+                f"{path} records {field} {found} but the current network plan has {planned}; "
+                "run `serac watch mintpy` again on this plan"
+            )
+    return report
+
+
 def _write_report(reports_dir: Path, aoi_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    out = watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"
+    out = _report_path(reports_dir, aoi_id)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     payload["report_path"] = out.as_posix()
