@@ -477,10 +477,34 @@ def test_a_v2_backtest_must_come_after_the_v2_rules_and_freeze_them(repo: Path) 
         ("The v1 Langtang floor of 0.0 m counted missing imagery as stable ground.", True),
         ("| v1 row | ok |\n| **0 / 780** | 0.0 m |", False),
         ("The arrival error is 0.0 min.", True),
+        ("The reference pixel moved 0.0 m.", True),
+        ("The test does not by itself prove causality.", True),
+        ("The causality test does not prove causality.", True),
+        ("This doesn't prove causality.", True),
+        ("The test not only proves causality, it is fast.", False),
+        ("This is not a toy; it proves causality.", False),
     ],
 )
 def test_invalidated_claims_may_not_survive_in_the_ledger(repo: Path, claim: str, ok: bool) -> None:
-    _write(repo, "RELEASE_STATUS.md", f"# Ledger\n\nIntro about v1.\n\n{claim}\n")
+    _write(repo, "RELEASE_STATUS.md", f"# Ledger\n\n### M3\n\nIntro about v1.\n\n{claim}\n")
+    _commit_prereg(repo)
+    _commit_backtest(repo)
+    check = _named(run_suite(repo), "no_invalidated_v1_claim_stated_as_current")
+    assert check.ok is ok, check.details  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    ("ledger", "ok"),
+    [
+        ("## M4\n\nThe test proves causality.\n", True),
+        ("## M3 slope watch\n\nText.\n\n## M4\n\nThe test proves causality.\n", True),
+        ("## M3 slope watch\n\n### Tiers\n\nThe test proves causality.\n", False),
+        ("## Known gaps\n\n80. The M3 test proves causality.\n", False),
+        ("| `validate-watch` | proves causality |\n", False),
+    ],
+)
+def test_only_the_m3_entries_of_the_ledger_are_checked(repo: Path, ledger: str, ok: bool) -> None:
+    _write(repo, "RELEASE_STATUS.md", f"# Ledger\n\n{ledger}")
     _commit_prereg(repo)
     _commit_backtest(repo)
     check = _named(run_suite(repo), "no_invalidated_v1_claim_stated_as_current")

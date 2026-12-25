@@ -23,7 +23,8 @@ produced them was defective. `check_v1_superseded` therefore also requires that
 * the v1 reports have not been touched since it was committed;
 * a v2 backtest, once there is one, was committed after the last change to it, and ran on the
   track it registers;
-* the model card and `RELEASE_STATUS.md` state no invalidated v1 claim as if it were current.
+* the model card and the M3 entries of `RELEASE_STATUS.md` state no invalidated v1 claim as if it
+  were current.
 """
 
 from __future__ import annotations
@@ -86,11 +87,19 @@ FALSE_CLAIMS: tuple[re.Pattern[str], ...] = (
 )
 """Never true of this component, in any version: only the scoring and the cube mask are causal."""
 
+DENIAL = re.compile(r"(?:\b(?:not|never|cannot)|n't)(?! only\b)(?:\s+\w+){0,3}\s+$", re.IGNORECASE)
+"""Ends the text before a false claim when the sentence denies it: "does not by itself prove
+causality". At most three words may stand between, so an unrelated "not" does not excuse a claim."""
+
 V1_ONLY_FIGURES: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b0 (?:of|/) 780\b"),
-    re.compile(r"\b0\.0 m\b"),
+    re.compile(r"\bfloor\b.*\b0\.0 m\b|\b0\.0 m\b.*\bfloor\b", re.IGNORECASE),
 )
-"""Figures the defects produced. They may be quoted as v1's, never on their own."""
+"""Figures the defects produced. They may be quoted as v1's, never on their own. The second is the
+optical noise floor; "0.0 m" of anything else is not v1's."""
+
+M3_ENTRY = re.compile(r"\bM3\b|\bslope[- ]watch\b|\bvalidate-watch\b", re.IGNORECASE)
+"""What makes a heading, or a single statement of `RELEASE_STATUS.md`, about this component."""
 
 SCANNED_GLOBS = (
     "reports/watch/*.json",
@@ -241,6 +250,32 @@ def _statements(text: str) -> list[str]:
     return out
 
 
+def _m3_statements(text: str) -> list[str]:
+    """The statements of the ledger that are about M3: its sections, and any that name it."""
+    out: list[str] = []
+    inside = 0
+    for statement in _statements(text):
+        if heading := re.match(r"(#+)\s", statement):
+            level = len(heading.group(1))
+            if M3_ENTRY.search(statement):
+                inside = min(inside or level, level)
+            elif level <= inside:
+                inside = 0
+        if inside or M3_ENTRY.search(statement):
+            out.append(statement)
+    return out
+
+
+def _claims(text: str) -> list[str]:
+    """The `FALSE_CLAIMS` that `text` makes. One it denies is not made."""
+    return [
+        m.group(0)
+        for claim in FALSE_CLAIMS
+        for m in claim.finditer(text)
+        if not DENIAL.search(text[: m.start()])
+    ]
+
+
 def check_v1_superseded(suite: Suite, repo: Path) -> None:
     """The v1 evidence is labelled, untouched, and not quoted as if it were current."""
     path = repo / PREREGISTRATION_V2_PATH
@@ -267,9 +302,10 @@ def check_v1_superseded(suite: Suite, repo: Path) -> None:
         source = repo / relative
         if not source.exists():
             continue
-        for statement in _statements(source.read_text(encoding="utf-8")):
+        statements = _statements if relative == MODEL_CARD else _m3_statements
+        for statement in statements(source.read_text(encoding="utf-8")):
             plain = statement.replace("*", "").replace("`", "")
-            hits = [m.group(0) for c in FALSE_CLAIMS if (m := c.search(plain))]
+            hits = _claims(plain)
             if not re.search(r"\bv1\b", plain):
                 hits += [m.group(0) for c in V1_ONLY_FIGURES if (m := c.search(plain))]
             offenders += [f"{relative}: {hit!r} in {plain[:80]!r}" for hit in hits]
