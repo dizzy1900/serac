@@ -362,6 +362,21 @@ or fails; it never synthesises discharges.
 | Ledger state | 2 rows, both `fetched` |
 | Known gaps | none; both files are re-hashed by `tests/unit/test_fixture_integrity.py` |
 
+## Observed outlines for the runout benchmark
+
+| | |
+|---|---|
+| URL | Landsat Collection 2 Level-2 and Sentinel-2 L2A scenes; each row has its catalogue item and band URLs, also in `data/benchmark/observations/scenes.json` |
+| Licence | Landsat: public domain. Sentinel-2: Copernicus terms with attribution. The previews carry the terms of their scenes; the traced lines are Apache-2.0 |
+| Cadence | static; frozen on 2026-12-24, before any model run on these events |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | `scripts/ledger_benchmark_observations.py` (adapter name `scripts/ledger_benchmark_observations.py`). The outlines are built by `scripts/freeze_benchmark_observations.py` |
+| Ledger source | `source_document` for the image windows, `serac_artefact` for the files kept here |
+| Fixture | n/a; `tests/unit/test_benchmark_observations_frozen.py` checks the frozen files themselves |
+| Ledger state | 82 `listed` windows, hashed but not kept; 81 `fetched` rows for 43 files under `data/benchmark/observations/`, 38 of them later corrections of licence, image credit or README hash |
+| Known gaps | traced by automated agents and not checked by a person. Both Bondo objects and Aru-2 have no frozen outline, and Kolka's source area is not traced |
+
 ## serac simulation outputs (not an external source)
 
 | | |
@@ -389,7 +404,7 @@ or fails; it never synthesises discharges.
 | Adapter | none yet |
 | Ledger source | `serac_artefact` |
 | Fixture | n/a |
-| Ledger state | **no rows.** The value exists in `DataSource` for a file serac authors that is neither an observation nor a simulation output |
+| Ledger state | only the files of the runout benchmark's observed outlines (section above). The value exists in `DataSource` for a file serac authors that is neither an observation nor a simulation output |
 | Known gaps | the one file in that class, `data/regions/discriminator_regions.geojson` — hand-drawn rectangles used to stratify the M1 evaluation, explicitly *not* an authoritative tectonic, physiographic or political boundary — was ledgered as `simulation_output` before this value existed, with a `SOURCE LABEL CAVEAT` in its `notes` saying so. The ledger is append-only and was not rewritten, so the mislabel stands and is recorded rather than hidden |
 
 ## Labelled synthetic stand-ins
