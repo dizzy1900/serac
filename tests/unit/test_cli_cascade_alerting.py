@@ -140,6 +140,8 @@ def _send(repo_root: Path, forecast: Path) -> list[str]:
         "--endpoint",
         "https://example.invalid/cap",
         "--send",
+        "--out-dir",
+        str(forecast.parent / "copies"),
     ]
 
 
@@ -377,6 +379,120 @@ def test_an_http_sink_left_off_on_purpose_is_not_a_failure(
     result = runner.invoke(alerting_app, command)
     assert (result.exit_code, posted) == (0, [])
     assert "delivered=False" in result.output and "not enabled" in result.output
+
+
+HTTP_SEND = ("--sink", "http", "--endpoint", "https://example.invalid/cap", "--send")
+
+
+def test_an_alert_sent_over_http_can_be_withdrawn_from_what_is_left_on_disk(
+    tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nothing was kept, and a withdrawal needs the exact signed document."""
+    posted = _recording_post(monkeypatch)
+    _, key = _alert_and_key(tmp_path, repo_root)
+    forecast = _write_forecast(tmp_path / "f.json", datetime.now(tz=UTC) - timedelta(minutes=5))
+    result = runner.invoke(
+        alerting_app, [*_send(repo_root, forecast), "--sign", "--signing-key", str(key)]
+    )
+    assert result.exit_code == 0, result.output
+    (copy,) = (tmp_path / "copies").glob("*.cap.xml")
+    assert copy.read_text(encoding="utf-8") == posted[0]
+    assert copy.name in result.output.replace("\n", "")
+
+    result, (cancel_copy,) = _withdraw(
+        "cancel", copy, tmp_path, repo_root, "--signing-key", str(key), *HTTP_SEND
+    )
+    assert result.exit_code == 0, result.output
+    assert posted[1] == cancel_copy
+    identifier = posted[0].split("<identifier>")[1].split("</identifier>")[0]
+    assert "<msgType>Cancel</msgType>" in posted[1]
+    assert identifier in posted[1].split("<references>")[1]
+
+
+def test_without_a_stored_copy_an_alert_is_held_and_a_cancel_is_not(
+    tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    posted = _recording_post(monkeypatch)
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    (tmp_path / "file").write_text("not a folder", encoding="utf-8")
+    options = ("--signing-key", str(key), *HTTP_SEND, "--out-dir", str(tmp_path / "file" / "cap"))
+
+    result, _ = _withdraw("cap", alert, tmp_path, repo_root, *options)
+    assert (result.exit_code, posted) == (1, [])
+    assert "NO COPY STORED" in result.output and "NOT SENT" in result.output
+
+    result, _ = _withdraw("cancel", alert, tmp_path, repo_root, *options)
+    assert result.exit_code == 0, result.output
+    assert len(posted) == 1 and "<msgType>Cancel</msgType>" in posted[0]
+    assert "NO COPY STORED" in result.output
+
+
+@pytest.mark.parametrize("command", ["cancel", "cap"])
+@pytest.mark.parametrize("sink", [(), ("--sink", "file")])
+@pytest.mark.parametrize(
+    "ignored",
+    [("--send",), ("--endpoint", "https://example.invalid/cap"), ("--endpoint", ""), HTTP_SEND[2:]],
+)
+def test_asking_to_send_without_the_http_sink_is_refused(
+    ignored: tuple[str, ...],
+    sink: tuple[str, ...],
+    command: str,
+    tmp_path: Path,
+    repo_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """It wrote a file, printed delivered=True and exited 0: the withdrawal had gone nowhere."""
+    posted = _recording_post(monkeypatch)
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    result, written = _withdraw(
+        command, alert, tmp_path, repo_root, "--signing-key", str(key), *sink, *ignored
+    )
+    assert (result.exit_code, written, posted) == (2, [], []), result.output
+    assert "--sink http" in result.output and ignored[0] in result.output
+    assert "delivered=True" not in result.output
+
+
+def test_an_alert_signed_before_a_key_change_can_still_be_withdrawn(
+    tmp_path: Path, repo_root: Path
+) -> None:
+    """`keygen --force` destroyed the old public key, and the refusal did not say what was wrong."""
+    from serac.alerting.keys import load_public_key, public_key_fingerprint
+
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    public = tmp_path / "k.pub.pem"
+    result = runner.invoke(alerting_app, ["keygen", "--out", str(key), "--force"])
+    assert result.exit_code == 0, result.output
+    (old,) = (p for p in tmp_path.glob("k.*.pub.pem") if p != public)
+    assert old.name in result.output.replace("\n", "")
+    old_name, new_name = (public_key_fingerprint(load_public_key(p)) for p in (old, public))
+    assert old.name.split(".")[1] in old_name and old_name != new_name
+
+    result, written = _withdraw("cancel", alert, tmp_path, repo_root, "--signing-key", str(key))
+    assert (result.exit_code, written) == (2, [])
+    said = result.output.replace("\n", "")
+    assert old_name in said and new_name in said and "--public-key" in said
+
+    result, written = _withdraw(
+        "cancel", alert, tmp_path, repo_root, "--signing-key", str(key), "--public-key", str(old)
+    )
+    assert result.exit_code == 0, result.output
+    assert new_name in written[0], "the Cancel is signed with the key now in use"
+
+
+def test_keygen_keeps_every_old_public_key_and_replaces_a_damaged_pair(tmp_path: Path) -> None:
+    out, public = tmp_path / "k.pem", tmp_path / "k.pub.pem"
+    first = runner.invoke(alerting_app, ["keygen", "--out", str(out)])
+    assert "old public" not in first.output
+    genuine = public.read_bytes()
+    out.write_text("damaged", encoding="utf-8")
+    result = runner.invoke(alerting_app, ["keygen", "--out", str(out), "--force"])
+    assert result.exit_code == 0, result.output
+    assert [p.read_bytes() for p in tmp_path.glob("k.*.pub.pem") if p != public] == [genuine]
+
+    out.write_text("damaged", encoding="utf-8")
+    public.write_text("damaged", encoding="utf-8")
+    result = runner.invoke(alerting_app, ["keygen", "--out", str(out), "--force"])
+    assert result.exit_code == 0 and "NOT KEPT" in result.output
 
 
 @pytest.mark.parametrize("command", ["cancel", "cap"])

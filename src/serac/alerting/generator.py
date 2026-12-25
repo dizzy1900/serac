@@ -70,6 +70,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 
 from serac.adapters.cap.cap12 import read_header, read_sent_text, render
 from serac.alerting.currency import STALE_PARAMETER
+from serac.alerting.keys import public_key_fingerprint
 from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
 from serac.domain.cap import (
     CAPArea,
@@ -835,7 +836,7 @@ def read_own_alert(
         if not check.valid or check.verified_xml is None:
             raise CapGenerationError(
                 f"the earlier message's signature does not verify: {check.reason}. serac withdraws "
-                "only what it wrote"
+                f"only what it wrote{_other_key_hint(check.key_name, public_key)}"
             )
         raw = check.verified_xml
     try:
@@ -858,6 +859,17 @@ def read_own_alert(
             "that serac wrote it"
         )
     return OwnAlert(header, read_sent_text(raw), signed)
+
+
+def _other_key_hint(named: str | None, checked_with: Ed25519PublicKey) -> str:
+    """What to try when the message names another key than the one it was checked with."""
+    used = f"ed25519:{public_key_fingerprint(checked_with)}"
+    if named is None or named == used:
+        return ""
+    return (
+        f". The message names the key {named!r} and was checked with {used!r}. If serac signed it "
+        "before its key was changed, pass the old public key with --public-key"
+    )
 
 
 def _earlier(

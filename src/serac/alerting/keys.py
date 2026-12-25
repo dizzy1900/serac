@@ -137,6 +137,31 @@ def write_public_key(public_key: Ed25519PublicKey, path: Path) -> Path:
     return path
 
 
+def retain_public_keys(private_path: Path, public_path: Path) -> list[Path]:
+    """Keep the public keys a new pair at these paths would replace; return where they went.
+
+    An alert signed with the old key can only be checked, and so only withdrawn, with its public
+    half. The copy is named after its fingerprint. A file that holds no readable key is skipped:
+    there is nothing in it to keep. Failing to write a copy raises, before anything is replaced.
+    """
+    old: dict[str, Ed25519PublicKey] = {}
+    for path in (private_path, public_path):
+        try:
+            if path == private_path:
+                # Its mode does not matter: only the public half is used, and the file is going.
+                key = load_private_key(path, require_owner_only=False).public_key()
+            else:
+                key = load_public_key(path)
+        except SigningKeyError:
+            continue
+        old[public_key_fingerprint(key).removeprefix("sha256:")] = key
+    stem = public_path.name.removesuffix(PEM_SUFFIX).removesuffix(".pub")
+    return [
+        write_public_key(key, public_path.with_name(f"{stem}.{name[:16]}.pub{PEM_SUFFIX}"))
+        for name, key in old.items()
+    ]
+
+
 def load_private_key(path: Path, *, require_owner_only: bool = True) -> Ed25519PrivateKey:
     """Read a PKCS#8 Ed25519 private key. Refuses one others can read."""
     if not path.exists():

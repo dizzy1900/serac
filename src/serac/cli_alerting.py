@@ -1,7 +1,9 @@
 """`serac alerting`: keys, CAP generation, signature verification and dispatch.
 
 Nothing in this module transmits anything unless the operator passes both `--sink http` and
-`--send`, with an explicit `--endpoint`. The default sink writes files.
+`--send`, with an explicit `--endpoint`. The default sink writes files. `--send` or `--endpoint`
+without `--sink http` is refused, because the operator may believe that something went out. What is
+transmitted is stored in `--out-dir` first: `cancel` and `--supersedes` need the exact document.
 
 Key handling, in one place so an operator can follow it:
 
@@ -12,7 +14,8 @@ Key handling, in one place so an operator can follow it:
 `keygen` refuses to write a private key anywhere git would track it, writes it 0600, and
 prints only the path and the public fingerprint -- never the key. `.gitignore` carries `*.pem`
 and `secrets/`. Distribute the **public** PEM to anyone who must verify serac's messages;
-`serac alerting verify` takes it with `--public-key`.
+`serac alerting verify` takes it with `--public-key`. `keygen --force` keeps the old public key,
+under a name with its fingerprint: withdrawing an alert signed before the change needs it.
 """
 
 from __future__ import annotations
@@ -48,6 +51,7 @@ from serac.alerting.keys import (
     load_public_key,
     public_key_fingerprint,
     resolve_key_location,
+    retain_public_keys,
     write_private_key,
     write_public_key,
 )
@@ -77,6 +81,7 @@ PublicKeyOption = Annotated[
         f"defaults to ${PUBLIC_KEY_ENV}, then to the signing key's own public half.",
     ),
 ]
+OUT_DIR_HELP = "Where the message is written; with --sink http --send, where its copy is kept."
 EXIT_NOT_CURRENT = 3
 """`verify`: the signature is genuine and nothing in the message is still in force."""
 
@@ -100,9 +105,23 @@ def keygen(
         raise typer.Exit(2)
     public_path = public_out or out.with_suffix("").with_suffix(".pub.pem")
     key = generate_keypair()
+    replacing = out.exists() or public_path.exists()
     with _bad_input():
+        kept = retain_public_keys(out, public_path)
         write_private_key(key, out)
         write_public_key(key.public_key(), public_path)
+    if replacing and not kept:
+        typer.secho(
+            "old public  : NOT KEPT, no key could be read from the files that were replaced. An "
+            "alert signed with it cannot be withdrawn without another copy of its public key",
+            fg=typer.colors.YELLOW,
+        )
+    for old in kept:
+        typer.secho(
+            f"old public  : {old} (keep it: an alert signed before this change can only be "
+            "withdrawn or replaced with it as --public-key)",
+            fg=typer.colors.YELLOW,
+        )
     typer.echo(f"private key : {out} (mode 0600, never printed, never committed)")
     typer.echo(f"public key  : {public_path} (safe to publish)")
     typer.echo(f"fingerprint : {public_key_fingerprint(key.public_key())}")
@@ -133,9 +152,7 @@ def cap(
         typer.Option("--forecast", help="A CascadeForecast JSON file; omit for the check fixture."),
     ] = None,
     repo: Path = REPO_OPTION,
-    out_dir: Annotated[
-        Path | None, typer.Option("--out-dir", help="Where the file sink writes.")
-    ] = None,
+    out_dir: Annotated[Path | None, typer.Option("--out-dir", help=OUT_DIR_HELP)] = None,
     sign: SignOption = None,
     signing_key: Annotated[
         Path | None, typer.Option("--signing-key", help=f"PEM; defaults to ${SIGNING_KEY_ENV}.")
@@ -156,6 +173,7 @@ def cap(
     ] = None,
 ) -> None:
     """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink."""
+    route = _route(sink, repo=repo, out_dir=out_dir, endpoint=endpoint, send=send)
     sent = datetime.now(tz=UTC)
     forecast = _load_forecast(forecast_json, now=sent)
     earlier = [_read_file(path) for path in supersedes or []]
@@ -191,7 +209,7 @@ def cap(
     if build.stale_reason is not None:
         typer.secho(f"stale      : {build.stale_reason}", fg=typer.colors.YELLOW)
 
-    _deliver(build.message, repo=repo, out_dir=out_dir, sink=sink, endpoint=endpoint, send=send)
+    _deliver(build.message, route)
 
 
 @app.command("cancel")
@@ -199,7 +217,7 @@ def cancel(
     earlier: Annotated[Path, typer.Argument(help="CAP XML of the message to withdraw.")],
     reason: Annotated[str, typer.Option("--reason", help="Why; it goes into the message.")],
     repo: Path = REPO_OPTION,
-    out_dir: Annotated[Path | None, typer.Option("--out-dir")] = None,
+    out_dir: Annotated[Path | None, typer.Option("--out-dir", help=OUT_DIR_HELP)] = None,
     sign: SignOption = None,
     signing_key: Annotated[
         Path | None, typer.Option("--signing-key", help=f"PEM; defaults to ${SIGNING_KEY_ENV}.")
@@ -218,6 +236,7 @@ def cancel(
     Refuses a message from another sender, one whose signature does not verify, and an unsigned
     Actual one. The Cancel of a signed message is signed unless --no-sign says otherwise.
     """
+    route = _route(sink, repo=repo, out_dir=out_dir, endpoint=endpoint, send=send)
     document = _read_file(earlier)
     keys = _keys([document], sign=sign, signing_key=signing_key, public_key=public_key)
     with _bad_input():
@@ -232,7 +251,7 @@ def cancel(
         )
     typer.echo(f"identifier : {message.identifier}")
     typer.echo(f"cancels    : {message.references}")
-    _deliver(message, repo=repo, out_dir=out_dir, sink=sink, endpoint=endpoint, send=send)
+    _deliver(message, route)
 
 
 @dataclass(frozen=True)
@@ -299,52 +318,99 @@ def _validator(repo: Path) -> CapValidator:
     return CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
 
 
-def _deliver(
-    message: CAPMessage,
-    *,
-    repo: Path,
-    out_dir: Path | None,
-    sink: str,
-    endpoint: str | None,
-    send: bool,
-) -> None:
+@dataclass(frozen=True)
+class _Route:
+    sink: AlertSink
+    archive: FileAlertSink | None
+    """Where a copy goes before the message is transmitted; None when nothing will be."""
+
+    may_stay_here: bool
+    """The operator chose the HTTP sink and left `--send` off, so nothing is meant to arrive."""
+
+
+def _route(
+    kind: str, *, repo: Path, out_dir: Path | None, endpoint: str | None, send: bool
+) -> _Route:
+    """Where the message will go, settled before anything is built. Exits 2 on a contradiction."""
+    if kind not in ("file", "http"):
+        typer.secho(f"unknown sink {kind!r}; use 'file' or 'http'", fg="red")
+        raise typer.Exit(2)
+    files = FileAlertSink(out_dir or (repo / "reports" / "e2e" / "cap"), log=True)
+    if kind == "file":
+        given = {"--send": send, "--endpoint": endpoint is not None}
+        ignored = [name for name, was_given in given.items() if was_given]
+        if ignored:
+            typer.secho(
+                f"{' and '.join(ignored)} would do nothing here: the file sink sends nothing "
+                "anywhere. Add --sink http to transmit. Nothing was written or sent",
+                fg=typer.colors.RED,
+            )
+            raise typer.Exit(2)
+        return _Route(files, None, may_stay_here=False)
+    if not endpoint:
+        typer.secho("--sink http requires --endpoint; there is no default", fg="red")
+        raise typer.Exit(2)
+    with _bad_input():
+        sink = HttpAlertSink(endpoint, enabled=send)
+    return _Route(sink, files if send else None, may_stay_here=not send)
+
+
+def _keep_copy(message: CAPMessage, archive: FileAlertSink) -> None:
+    """Store what is about to be transmitted. Exits 1 when an alert could not be stored.
+
+    Withdrawing or replacing an alert takes the exact document, so one sent without a copy could
+    not be taken back. Nothing has been sent yet, and another `--out-dir` puts it right. A Cancel
+    goes out regardless: it cannot be withdrawn itself, and holding it back leaves the alert up.
+    """
+    copy = archive.deliver(message)
+    if copy.delivered:
+        typer.echo(f"copy       : {copy.target}")
+        if message.msg_type != "Cancel":
+            typer.echo("             keep it: `serac alerting cancel` needs this exact file")
+        return
+    withdrawal = message.msg_type == "Cancel"
+    typer.secho(
+        f"NO COPY STORED of {message.identifier} at {copy.target}: {copy.detail}. "
+        + (
+            "Sending it all the same, because the alert it withdraws still stands"
+            if withdrawal
+            else "NOT SENT: without a copy it could not be withdrawn. Name a folder that can be "
+            "written with --out-dir"
+        ),
+        fg=typer.colors.RED,
+        err=True,
+    )
+    if not withdrawal:
+        raise typer.Exit(1)
+
+
+def _deliver(message: CAPMessage, route: _Route) -> None:
     """Hand the message to the sink. Exits 1 when it did not end up where it was meant to go.
 
     Only an HTTP sink left off without `--send` may deliver nothing and exit 0: that is what the
     operator asked for. A file that could not be written is a lost message, and for a withdrawal it
     means the alert still stands.
     """
-    target = _sink(sink, out_dir or (repo / "reports" / "e2e" / "cap"), endpoint, send)
-    delivery = target.deliver(message)
+    if route.archive is not None:
+        _keep_copy(message, route.archive)
+    if isinstance(route.sink, HttpAlertSink) and route.sink.enabled:
+        typer.secho(
+            f"--send is set: this will POST the message to {route.sink.endpoint}",
+            fg=typer.colors.YELLOW,
+        )
+    delivery = route.sink.deliver(message)
     typer.echo(
         f"delivery   : sink={delivery.sink} delivered={delivery.delivered} {delivery.detail}"
     )
     if delivery.target:
         typer.echo(f"             -> {delivery.target}")
-    if not delivery.delivered and (send or sink == "file"):
+    if not delivery.delivered and not route.may_stay_here:
         typer.secho(
-            f"NOT DELIVERED: {message.identifier} did not reach the {sink} sink",
+            f"NOT DELIVERED: {message.identifier} did not reach the {delivery.sink} sink",
             fg=typer.colors.RED,
             err=True,
         )
         raise typer.Exit(1)
-
-
-def _sink(kind: str, directory: Path, endpoint: str | None, send: bool) -> AlertSink:
-    if kind == "file":
-        return FileAlertSink(directory, log=True)
-    if kind == "http":
-        if not endpoint:
-            typer.secho("--sink http requires --endpoint; there is no default", fg="red")
-            raise typer.Exit(2)
-        if send:
-            typer.secho(
-                f"--send is set: this will POST the message to {endpoint}", fg=typer.colors.YELLOW
-            )
-        with _bad_input():
-            return HttpAlertSink(endpoint, enabled=send)
-    typer.secho(f"unknown sink {kind!r}; use 'file' or 'http'", fg="red")
-    raise typer.Exit(2)
 
 
 @app.command("verify")
