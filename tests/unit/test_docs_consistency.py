@@ -44,6 +44,7 @@ from tests.unit.doc_claims import (
 
 LIVING_DOCS = (
     "README.md",
+    "AGENTS.md",
     "CLAUDE.md",
     "CONTRIBUTING.md",
     "docs/ARCHITECTURE.md",

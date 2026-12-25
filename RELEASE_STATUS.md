@@ -124,7 +124,7 @@ it says so. `docs/HANDOVER.md` says what would close each one.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | red by design until a new ensemble is run with the new solver |
+| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | not ready for an ensemble: 41 of its 350 test cases miss, and flow over short drops arrives early; red by design until a new ensemble is run |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
 | [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
