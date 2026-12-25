@@ -4,8 +4,12 @@
 `reports/validation/latest.json` with the git sha and tree state they were produced on.
 `promote` refuses unless that stamp exists, passed, was produced at the current HEAD on a
 clean tree, covers every required suite, and a named human approved this tree through
-`PROMOTE_APPROVED_BY`. It writes a promotion record and tags nothing; humans act on the
-record.
+`PROMOTE_APPROVED_BY`. It does not take the stamp's word for any of that: it derives a second
+one from the reports, and both have to hold. It writes a promotion record and tags nothing;
+humans act on the record.
+
+What this cannot tell is a report the suites wrote from one somebody typed. A report also names
+the commit it ran at but not whether the tree was clean then.
 
 The approval is a parameter, not an environment read hidden in here: the CLI resolves
 `PROMOTE_APPROVED_BY` at its boundary and passes the value down. `PromotionRecord.approved_by`
@@ -23,7 +27,7 @@ from pathlib import Path
 from pydantic import AwareDatetime, BaseModel, Field
 
 from serac import __version__
-from serac.validation.result import SuiteResult, git_sha, load_report
+from serac.validation.result import Check, Severity, SuiteResult, git_sha, load_report
 
 APPROVAL_ENV_VAR = "PROMOTE_APPROVED_BY"
 
@@ -78,6 +82,105 @@ REQUIRED_SUITES: tuple[str, ...] = (
 )
 
 
+REQUIRED_CHECKS: dict[str, tuple[str, ...]] = {
+    # The AOI suite validates the directories it finds, so it cannot miss one by itself.
+    "aoi": (
+        "blatten-lotschental:files_present",
+        "chamoli-rishiganga:files_present",
+        "lhende-khola-trishuli:files_present",
+    ),
+    "events": (
+        "index: events.parquet exists",
+        "roles: exactly one target",
+        "roles: exactly one negative_control (moraine_collapse_glof)",
+        "roles: target source_volume_m3 is null",
+        "chamoli-2021: transects resolve in AOI",
+        "langtang-lhende-2026: transects resolve in AOI",
+    ),
+    "ingest": (
+        "ingest.ledger_parses",
+        "ingest.fetched_rows_rehash",
+        "ingest.committed_files_present",
+        "ingest.no_synthetic_under_data",
+        "ingest.nisar_levels_not_mixed",
+    ),
+    "cube": (
+        "cube.grid_matches_committed",
+        "cube.time_monotonic_utc",
+        "cube.layer_attrs_complete",
+        "cube.synthetic_flag_consistent",
+    ),
+    "stream": (
+        "cap_xsd_vendor_manifest",
+        "replay_completes:chamoli-2021",
+        "replay_completes:langtang-2026",
+        "synthetic_cap_validates_xsd",
+    ),
+    "contracts": ("schema_export_check", "no_stale_contract_files"),
+    "e2e": (
+        "replay_chamoli-2021_completed",
+        "replay_langtang-lhende-2026_completed",
+        "latency_report_matches_the_committed_record",
+        "cap_unsigned_validates",
+        "cap_status_is_test_for_an_unqualified_tier",
+        "cap_signature_verifies",
+    ),
+    "discriminator": (
+        "seal_matches_current_config",
+        "forced_groups_detected[loro_hma]",
+        "forced_groups_detected[time_forward]",
+        "f1_beats_the_trivial_baseline[loro_hma]",
+        "f1_beats_the_trivial_baseline[time_forward]",
+        "shipped_default_f1_at_least_the_alternative",
+    ),
+    "lfh": (
+        "lfh.reproductions_overlap",
+        "lfh.reproductions_within_stated_uncertainty",
+        "lfh.duration_within_stated_uncertainty",
+    ),
+    "runout": (
+        "frozen_design_hash_matches",
+        "surrogate_solver_version_matches",
+        "ensemble_has_enough_valid_members",
+        "splits_disjoint_by_run_id",
+        "inundation_iou_gate",
+        "arrival_time_mae_gate",
+        "inference_latency_gate",
+        "depth_interval_coverage",
+        "langtang_targets_come_from_the_event_record",
+        "langtang_sanity_md_renders_from_its_json",
+    ),
+    "watch": (
+        "no_failure_date_field_in_schemas_or_reports",
+        "insufficient_data_honoured",
+    ),
+}
+"""Checks a suite must perform, met or not, for its result to count.
+
+A suite that cannot find its evidence tends to warn and skip, so deleting a report removes the
+criterion it fed and the suite still says `passed`. `passed` only means that nothing which ran
+failed; this table is what says the criteria of the brief ran.
+"""
+
+
+def missing_required_checks(result: SuiteResult) -> list[str]:
+    """The required checks this result does not decide.
+
+    A check decides something only when a failure of it would fail the suite. A warning or an info
+    line under the same name is how a suite says that it did not, or could not, look. So every
+    entry with a required name has to carry a failing severity: then a suite that passed is one
+    that performed each of its required checks and saw each of them pass.
+    """
+    severities: dict[str, set[Severity]] = {}
+    for check in result.checks:
+        severities.setdefault(check.name, set()).add(check.severity)
+    return [
+        name
+        for name in REQUIRED_CHECKS.get(result.suite, ())
+        if not severities.get(name) or severities[name] - Check.FAILING_SEVERITIES
+    ]
+
+
 class Stamp(BaseModel):
     """What `validate-serac` proved, and on which tree."""
 
@@ -87,7 +190,7 @@ class Stamp(BaseModel):
     git_sha: str | None
     tree_clean: bool | None
     suites: dict[str, str]  # suite -> "passed" | "failed"
-    missing: list[str]
+    missing: list[str]  # suites not run, and "suite:check" for a required check not performed
     passed: bool
 
 
@@ -123,20 +226,37 @@ def tree_is_clean(repo: Path) -> bool | None:
     return out.stdout.strip() == ""
 
 
+def report_problem(name: str, result: SuiteResult, head: str | None) -> str | None:
+    """Why the report filed under `name` is not evidence about suite `name` at `head`, or None."""
+    if result.suite != name:
+        return f"the file holds the {result.suite!r} report"
+    if result.git_sha != head:
+        return f"it was produced at {(result.git_sha or 'no commit')[:12]}, not at HEAD"
+    if not result.checks:
+        return "it reports no checks at all"
+    return None
+
+
 def make_stamp(repo: Path, reports_dir: Path, required: tuple[str, ...] = REQUIRED_SUITES) -> Stamp:
     suites: dict[str, str] = {}
     missing: list[str] = []
+    head = git_sha(repo)
     for name in required:
         path = reports_dir / f"{name}.json"
         if not path.exists():
             missing.append(name)
             continue
         result: SuiteResult = load_report(path)
+        problem = report_problem(name, result, head)
+        if problem is not None:
+            missing.append(f"{name}: {problem}")
+            continue
         suites[name] = result.status
+        missing += [f"{name}:{check}" for check in missing_required_checks(result)]
     passed = not missing and all(v == "passed" for v in suites.values())
     return Stamp(
         stamped_at=datetime.now(tz=UTC),
-        git_sha=git_sha(repo),
+        git_sha=head,
         tree_clean=tree_is_clean(repo),
         suites=suites,
         missing=missing,
@@ -197,7 +317,12 @@ def promotion_blockers(repo: Path, stamp: Stamp | None, approved_by: str | None)
         blockers.append("no validation stamp: run `make validate-serac` first")
     else:
         if stamp.missing:
-            blockers.append(f"suites not run: {', '.join(stamp.missing)}")
+            blockers.append(f"suites or criteria not run: {', '.join(stamp.missing)}")
+        absent = [name for name in REQUIRED_SUITES if name not in stamp.suites]
+        if absent:
+            blockers.append(f"the stamp says nothing about: {', '.join(absent)}")
+        if not stamp.passed:
+            blockers.append("the stamp itself does not say that validation passed")
         failed = sorted(k for k, v in stamp.suites.items() if v != "passed")
         if failed:
             blockers.append(f"suites failed: {', '.join(failed)}")
@@ -219,6 +344,12 @@ def promote(
 ) -> PromotionRecord:
     stamp = load_stamp(reports_dir)
     blockers = promotion_blockers(repo, stamp, approved_by)
+    if stamp is not None:
+        # The stamp is a file anyone can write, and the suites may have run again since. What the
+        # reports say now is the evidence; the stamp adds that somebody ran the gates on this tree.
+        stamp = make_stamp(repo, reports_dir)
+        derived = promotion_blockers(repo, stamp, approved_by)
+        blockers = list(dict.fromkeys([*blockers, *derived]))
     approver = approver_name(approved_by)
     if blockers or stamp is None or stamp.git_sha is None or approver is None:
         raise PromotionRefusedError(blockers or ["no stamp"])

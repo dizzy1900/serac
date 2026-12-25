@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from serac.cli import app
 from serac.validation.promote import (
     APPROVAL_ENV_VAR,
+    REQUIRED_CHECKS,
     REQUIRED_SUITES,
     PromotionRecord,
     PromotionRefusedError,
@@ -22,7 +23,7 @@ from serac.validation.promote import (
     promotion_blockers,
     write_stamp,
 )
-from serac.validation.result import Check, SuiteResult, write_report
+from serac.validation.result import Check, Severity, SuiteResult, write_report
 
 # Track the real list, so adding a gate cannot leave these fixtures silently stale.
 SUITES = REQUIRED_SUITES
@@ -58,7 +59,14 @@ def _reports(repo: Path, failing: str | None = None, skip: str | None = None) ->
         ok = name != failing
         write_report(
             SuiteResult(
-                suite=name, started_at=now, finished_at=now, checks=[Check(name="c", ok=ok)]
+                suite=name,
+                started_at=now,
+                finished_at=now,
+                git_sha=_git(repo, "rev-parse", "HEAD"),
+                checks=[
+                    Check(name="c", ok=ok),
+                    *(Check(name=required, ok=True) for required in REQUIRED_CHECKS.get(name, ())),
+                ],
             ),
             reports,
         )
@@ -96,6 +104,28 @@ def test_promote_refuses_failed_or_missing_suite(repo: Path) -> None:
     reports = _reports(repo, skip=SUITES[1])
     stamp = make_stamp(repo, reports)
     assert stamp.missing == [SUITES[1]]
+
+
+def test_promote_refuses_a_passing_suite_that_dropped_a_criterion(repo: Path) -> None:
+    """A suite whose evidence was deleted reports fewer checks and still says `passed`."""
+    reports = _reports(repo)
+    now = datetime.now(tz=UTC)
+    write_report(
+        SuiteResult(
+            suite="runout",
+            started_at=now,
+            finished_at=now,
+            git_sha=_git(repo, "rev-parse", "HEAD"),
+            checks=[Check(name="c", ok=True)],
+        ),
+        reports,
+    )
+    stamp = make_stamp(repo, reports)
+    assert not stamp.passed
+    assert "runout:inundation_iou_gate" in stamp.missing
+    write_stamp(stamp, reports)
+    with pytest.raises(PromotionRefusedError, match="inundation_iou_gate"):
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
 
 
 def test_promote_refuses_dirty_tree_and_stale_sha(repo: Path) -> None:
@@ -221,3 +251,114 @@ def test_makefile_promote_requires_the_env_var() -> None:
     assert body.strip().endswith("serac promote"), (
         "the Makefile must not hand `serac promote` an approver of its own"
     )
+
+
+# -- a report is evidence only about its own suite, at this commit, if it checked something ------
+
+
+def _refusal(repo: Path, reports: Path) -> str:
+    write_stamp(make_stamp(repo, reports), reports)
+    with pytest.raises(PromotionRefusedError) as refused:
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
+    return str(refused.value)
+
+
+def test_reports_from_an_earlier_commit_certify_nothing(repo: Path) -> None:
+    reports = _reports(repo)
+    (repo / "f.txt").write_text("changed after the suites ran")
+    _git(repo, "commit", "-qam", "second")
+    assert "not at HEAD" in _refusal(repo, reports)
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_report_with_no_checks_certifies_nothing(repo: Path, suite: str) -> None:
+    reports = _reports(repo)
+    payload = json.loads((reports / f"{suite}.json").read_text())
+    payload["checks"] = []
+    (reports / f"{suite}.json").write_text(json.dumps(payload))
+    assert f"{suite}: it reports no checks" in _refusal(repo, reports)
+
+
+def test_one_suites_report_cannot_stand_in_for_another(repo: Path) -> None:
+    reports = _reports(repo)
+    (reports / "watch.json").write_text((reports / "events.json").read_text())
+    assert "watch: the file holds the 'events' report" in _refusal(repo, reports)
+
+
+@pytest.mark.parametrize(
+    "tamper", [{"passed": False}, {"suites": {}}, {"suites": {"events": "passed"}}]
+)
+def test_a_stamp_that_does_not_say_everything_passed_is_refused(
+    repo: Path, tamper: dict[str, object]
+) -> None:
+    stamp = make_stamp(repo, _reports(repo))
+    assert promotion_blockers(repo, stamp, APPROVER) == []
+    assert promotion_blockers(repo, stamp.model_copy(update=tamper), APPROVER)
+
+
+def test_every_required_suite_names_a_check_it_must_report() -> None:
+    assert set(REQUIRED_CHECKS) == set(REQUIRED_SUITES)
+
+
+# -- a required check counts only when it was performed and passed ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("ok", "severity"),
+    [
+        (False, Severity.warning),
+        (False, Severity.info),
+        # Saying ok at a severity that could never have failed is not a check either.
+        (True, Severity.warning),
+        (True, Severity.info),
+    ],
+)
+def test_a_required_check_that_could_not_fail_was_not_performed(
+    repo: Path, ok: bool, severity: Severity
+) -> None:
+    """`warn(name, False, "not checked")` used to satisfy the list of checks that must run."""
+    reports = _reports(repo)
+    for suite in SUITES:
+        payload = json.loads((reports / f"{suite}.json").read_text())
+        for check in payload["checks"]:
+            if check["name"] == REQUIRED_CHECKS[suite][0]:
+                check.update(ok=ok, severity=severity.value)
+        (reports / f"{suite}.json").write_text(json.dumps(payload))
+    refusal = _refusal(repo, reports)
+    assert all(f"{suite}:{REQUIRED_CHECKS[suite][0]}" in refusal for suite in SUITES)
+
+
+def test_a_second_report_of_a_required_check_cannot_be_hidden_behind_the_first(
+    repo: Path,
+) -> None:
+    reports = _reports(repo)
+    payload = json.loads((reports / "cube.json").read_text())
+    required = REQUIRED_CHECKS["cube"][0]
+    payload["checks"].append({"name": required, "ok": False, "severity": "warning"})
+    (reports / "cube.json").write_text(json.dumps(payload))
+    assert f"cube:{required}" in _refusal(repo, reports)
+
+
+def _hand_written_stamp(repo: Path, reports: Path) -> None:
+    """The stamp of a perfect run, with nothing behind it."""
+    stamp = make_stamp(repo, _reports(repo))
+    assert stamp.passed
+    for path in reports.glob("*.json"):
+        path.unlink()
+    write_stamp(stamp, reports)
+
+
+def test_a_stamp_with_no_reports_behind_it_certifies_nothing(repo: Path) -> None:
+    reports = repo / "reports" / "validation"
+    _hand_written_stamp(repo, reports)
+    with pytest.raises(PromotionRefusedError, match="suites or criteria not run"):
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
+    assert not (repo / "reports" / "promotion").exists()
+
+
+def test_a_stamp_that_says_more_than_the_reports_is_refused(repo: Path) -> None:
+    reports = _reports(repo)
+    write_stamp(make_stamp(repo, reports), reports)
+    _reports(repo, failing="cube")  # run again after the stamp was written, and it failed
+    with pytest.raises(PromotionRefusedError, match="suites failed: cube"):
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
