@@ -24,9 +24,13 @@ This decision is about messages that say what the forecast says. It does not mak
 
 - **Two hazards, two `info` blocks.** The primary flow may say `Evacuate` (only in an `Actual`
   message, which no serac model can reach). The dam-breach surge is conditional, so it says
-  `Prepare` and has its own certainty, urgency, onset and expiry. Any dam probability above zero
-  gives a block; zero gives none. The first block repeats that a surge is possible, for readers
-  whose software shows one block.
+  `Prepare` and has its own certainty, urgency, onset and expiry. The first block repeats that a
+  surge is possible, for readers whose software shows one block.
+- **A floor for announcing a surge.** A dam whose upper probability is 0.01 or more gives a block
+  (`SURGE_PROBABILITY_FLOOR`). Below that the text still gives the probability and the floor, and
+  no block is made: 1e-12 used to keep a public message alive for the whole breach window. **The
+  0.01 is an assumption**, a round number rather than a risk criterion, and the damming figure it
+  is compared with is not a calibrated probability (`RELEASE_STATUS.md`, gap 47).
 - **An arrival window is when the front arrives, not when the flow is over.** A transect stays in
   force for 1 h after its window closes (`PASSAGE_MARGIN`), as `Immediate`. serac never emits
   `Past` or `AllClear`. **The hour is an assumption.** No forecast field says how long a flow
@@ -41,18 +45,37 @@ This decision is about messages that say what the forecast says. It does not mak
   issued.
 - **Missing is not low.** A transect with no modelled stage makes severity `Unknown` unless
   another already gives `Extreme`. An `Actual` alert needs a footprint polygon.
+- **An evacuation cannot be filtered out by severity.** A block that says `Evacuate` is at least
+  `Severe` (`EVACUATION_SEVERITY`), and `serac:severity_rule` says when it was raised and from what.
+  A shallow or unmodelled stage used to give `Evacuate` with `Minor` or `Unknown`, which a relay
+  passing on only `Extreme` and `Severe` drops. The alternative was to stop saying `Evacuate` below
+  some stage. That hides the warning as well, and no study fetched says which stage is safe to
+  stand in. The cost is that a shallow flow is called `Severe`. **The floor is an assumption.**
 - **No breach time is claimed.** The runout forecast used the breach hydrograph's duration as the
   time from dam formation to breach. It now leaves `breach_time_after_formation_min` null.
 - **Replace and withdraw.** `build_alert(..., supersedes=...)` makes an `Update` and `build_cancel`
   a `Cancel`; the CLI has `cap --supersedes` and `cancel`. A Cancel says it is not an all-clear.
   An operator has to do either: **no lane does it automatically.**
-- **One identifier, one content.** The identifier holds the forecast id, its issue time and `sent`.
-  See ADR-0007 for redelivery.
-- **`verify` reports currency.** It exits 3 when the signature is genuine and nothing in the
-  message is still in force, because an old alert sent again verifies as well as a new one.
+- **serac withdraws only its own alerts.** Both take the earlier document, not a description of it,
+  and check it (`read_own_alert`): valid CAP 1.2, from the configured sender, an `Alert` or
+  `Update`, and carrying a signature that verifies against the configured public key. An unsigned
+  or altered `Actual` is refused. An unsigned `Test` or `Exercise` is accepted on its sender alone,
+  because the lane may run without a key. What withdraws a signed alert is signed too, unless the
+  operator passes `--no-sign`, because a recipient that checks signatures would discard it.
+- **One identifier, one content.** The identifier holds the forecast id, its issue time, `sent` and
+  a digest of the content, so an alert, its update and two cancels in one second all differ. A
+  detection's identifier names the detection. See ADR-0007 for redelivery.
+- **`verify` and the HTTP sink use one rule for currency** (`serac.alerting.currency`). A message is
+  not in force when it has expired, was built from an out-of-date forecast or is dated more than
+  2 min in the future; `verify` then exits 3 and the sink does not send. **The 2 min, for clocks
+  that disagree, is an assumption.**
 
 ## Consequences
 
+- A surge block has severity `Unknown`, because no surge stage is modelled, so a filter on severity
+  drops it. The first block mentions the surge only while that block is itself in force.
+- Nothing checks that an `Update` concerns the same valley as the alert it replaces. The operator
+  chooses the file.
 - Software that reads only the first `info` block loses the surge when that block expires.
 - Text is in English and in UTC, and names transects by serac's own ids. No AOI record holds a
   time zone or names in local languages, and none was invented.

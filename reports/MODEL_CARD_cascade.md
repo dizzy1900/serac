@@ -163,19 +163,21 @@ a `parameter` so a recipient can see why they were told what they were told.
 |---|---|
 | `status` | `unqualified → Test`, `low → Exercise`, `medium → Exercise`, `high → Actual`. A `stub`-provenance forecast is forced to `Test` regardless. `Actual` is reserved for `high`, which no serac model reaches. |
 | `scope` | follows `status`: only `Actual` is `Public`; `Test` and `Exercise` are `Private`, addressed to the operators list. |
-| `urgency` | earliest primary arrival still to come, **measured from the send time**: ≤ 30 min (an assumption) or window already open `Immediate`, ≤ 60 min `Expected` (CAP 1.2: "within next hour"), else `Future`; `Past` once every arrival has passed; `Unknown` when no transect is reached, or when only a possible dam-breach surge remains. |
-| `onset`, `expires` | `onset` is the earliest primary arrival still to come, never before `sent`. `expires` is the later of `sent` + 6 h and the latest arrival warned about, possible surges included, + 1 h (an assumption). |
-| dam-breach surge | conditional on a dam forming and breaching, so it extends `expires` but never sets `urgency` or `onset`. The headline and description name it with its probability, and the description gives its window. Ignored when the dam's probability is zero. |
-| stale forecast | every primary arrival has passed: refused as `Actual`; as Test or Exercise it carries `responseType` `None` and `serac:stale_forecast`. With nothing left to come the headline says `PAST FORECAST`, `urgency` is `Past` and the HTTP sink will not transmit it. While a surge is still possible the headline says `PRIMARY FLOW PASSED` and `urgency` is `Unknown`. |
-| `severity` | largest modelled peak stage still to come through a threshold table (5 / 2 / 0.5 m). **An assumption**, stated as such in `serac:severity_rule`. `Unknown` when no stage was modelled. Once every arrival has passed the rule says the figure describes one that is over. |
+| `urgency` | main flow, **measured from the send time**: earliest arrival still in force ≤ 90 min away `Immediate`, further `Expected`, `Unknown` when no transect is reached or nothing is in force. A place stays in force for 1 h after its arrival window closes. The 90 min allow 30 min to get clear. **Both the hour and the 30 min are assumptions.** `Past` is never emitted. |
+| `onset`, `expires` | per block. `onset` is the earliest arrival in force, never before `sent`. `expires` is the later of `sent` + 6 h and the latest arrival that block warns about + 1 h. |
+| dam-breach surge | its own `info` block, conditional on a dam forming and breaching: `Prepare`, never `Evacuate`, severity `Unknown`, own certainty and times. No block when the upper dam probability is below 0.01 (**an assumption**); the text then still gives the probability. |
+| stale forecast | nothing is in force: refused as `Actual`; as Test or Exercise it carries `responseType` `None`, `serac:stale_forecast` and a headline starting `OUT-OF-DATE FORECAST`, and the HTTP sink will not transmit it. |
+| `severity` | largest modelled peak stage in force through a threshold table (5 / 2 / 0.5 m). `Unknown` when a transect has no modelled stage, unless another gives `Extreme`. A block that says `Evacuate` is at least `Severe`, so a severity filter cannot drop it. **The table and that floor are assumptions**, stated as such in `serac:severity_rule`. |
 | `certainty` | from the tier. `Observed` is never emitted: serac forecasts, it does not observe. |
-| `area` | emitted only when the forecast has a footprint or reaches a transect. A footprint becomes a CAP `polygon` (`lat,lon`; interior rings are dropped because CAP cannot express a hole); transects still to be reached, by the flow or by a possible surge, become `geocode` entries. **No geometry is invented.** |
+| `area` | emitted only when the forecast has a footprint or reaches a transect. A footprint becomes a CAP `polygon` (`lat,lon`; interior rings are dropped because CAP cannot express a hole); transects still in force become `geocode` entries. **No geometry is invented**, and an `Actual` alert is refused without a polygon. |
+| `identifier` | forecast id, issue time, send time and a digest of the content, so different content never shares one. |
 | `parameter` | per-transect ETA, absolute earliest/latest UTC, peak stage, peak discharge, delivered lead time (negative when the flow arrives first), damming, secondary surges, and every forecast assumption. |
 
 Signing: an enveloped `ds:Signature` (exclusive C14N, SHA-256 digest, Ed25519 per RFC 9231) is
 appended as the last child of `alert`, which the vendored CAP 1.2 XSD admits through its
 `xmldsig` wildcard. A signed message still validates against the XSD — asserted in
-`validate-e2e` and in the unit tests. Key handling is documented in `docs/CREDENTIALS.md`.
+`validate-e2e` and in the unit tests. An `Update` or `Cancel` is built only from one of serac's
+own alerts, checked against the sender and the configured key (ADR-0020). Key handling is documented in `docs/CREDENTIALS.md`.
 
 Sinks: `AlertSink` (`src/serac/ports/alert_sink.py`) with a file/log adapter and an HTTP POST
 adapter. **Nothing is sent anywhere by default.** The HTTP sink cannot be constructed without

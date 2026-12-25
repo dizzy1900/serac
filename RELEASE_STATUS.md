@@ -698,7 +698,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the rest of the batch back. Messages in `<topic>.dead` wait for an operator; nothing reads
     them automatically. Messages trimmed before a stage read them are counted and reported but
     cannot be recovered, and that count relies on stream counters that only fakeredis has supplied
-    so far.
+    so far. Each loss is counted once per process; a restart reports a gap that is still open again,
+    and the count can be too high when more is lost before the stage has caught up.
 60. **Docker Compose has never been run.** This entry previously read "no Docker is installed
     on the dev machine"; that stopped being true on 2026-09-04, when the deployment image was
     built and run there (Docker Engine 29.7.2). `compose.yaml` itself has still never been
@@ -923,18 +924,38 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     rejects signed links there. The ledger rows are append-only and were not changed: use
     `params.requested_url` in them. **Still open:** the command would record such a link again.
 77. **What a cascade alert says rests on assumptions, and nobody outside serac has read one.**
-    Found 2026-12-24 by an adversarial review; the rules now in force are ADR-0020. Three numbers
-    are assumed: a place stays in force for 1 h after its arrival window closes, 30 min are allowed
-    for getting clear of the river, and the stage thresholds behind severity are round numbers.
+    Found 2026-12-24 by an adversarial review; the rules now in force are ADR-0020. These are
+    assumed: a place stays in force for 1 h after its arrival window closes, 30 min are allowed for
+    getting clear of the river, the stage thresholds behind severity are round numbers, a message
+    that says `Evacuate` is at least `Severe`, a dam below a probability of 0.01 is not announced
+    as a hazard, and clocks may differ by 2 min.
     **Still open:** (a) nothing in the streaming lane sends an `Update` or a `Cancel`; an operator
     has to run `serac alerting cap --supersedes` or `serac alerting cancel`. (b) No model says when
     a landslide dam would breach, so its surge block has no time. (c) The surrogate gives no
     inundation footprint, and an `Actual` alert is refused without one. (d) Times are UTC and places
     are serac ids: no AOI record holds a time zone or local names. (e) Text is English only.
     (f) Software that shows only the first `info` block loses the surge warning when it expires.
+    (g) A surge block has severity `Unknown`, because no surge stage is modelled, so a filter that
+    passes only `Extreme` and `Severe` drops it, however probable the dam. (h) A forecast handled
+    more than 30 s late goes out with a new identifier; if a first copy had gone out, a recipient
+    holds two stand-alone alerts for one forecast. Within those 30 s the stated lead time can be up
+    to 30 s too long. (i) Nothing checks that an `Update` concerns the same valley as the alert it
+    replaces. (j) An unsigned `Test` or `Exercise` can be withdrawn on its sender name alone, which
+    anyone can write. (k) The signature check trusts one configured key; see gap 53.
 78. **Range bounds are checked for some quantities only.** Found 2026-12-24. Probabilities,
     fractions, volumes at source, runout, velocity and counts of people are now bounded, in the
     models and in the exported schemas. **Still open:** stages, discharges, dam dimensions and lake
     volumes may be negative, because the surrogate's lower quantiles have not been shown to stay
-    above zero and refusing the forecast would be worse. The schemas do not check that the unit
+    above zero and refusing the forecast would be worse. Arrival times have no upper bound: one too
+    far away to be a date is refused when an alert is built, but a merely absurd one gives an alert
+    that expires centuries from now. The schemas do not check that the unit
     inside `estimates[]` matches the field, and `ExposedAsset` ranges carry no unit rule at all.
+79. **A green gate is only as good as the reports and lists behind it.** Found 2026-12-24 by an
+    adversarial review. A required check now counts only when it was reported at a severity that can
+    fail its suite, and `promote` works the stamp out again from the reports. **Still open:**
+    (a) Nothing tells a report a suite wrote from one typed by hand. (b) A report records the commit
+    it ran at, not whether the tree was clean then; only the stamp records that. (c) The rule against
+    predicted failure dates reads names. Every field of every contract and watch report has to be on
+    a reviewed list (`src/serac/validation/reviewed_names.py`), but a date written into the value of
+    a permitted field, or in plain words in a write-up, is not seen. (d) Those lists were made by the
+    Claude Code session that wrote the rule, and no person has checked them.

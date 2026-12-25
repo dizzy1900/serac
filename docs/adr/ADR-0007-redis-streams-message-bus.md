@@ -33,7 +33,10 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 - Messages trimmed by `MAXLEN` before a group read them never appear as pending, so nothing used to
   report them. `trimmed_unread` counts them from Redis's own stream counters, the runner logs each
   increase as an error, and `serac stream run` exits 1. They cannot be recovered. A server that
-  does not report those counters gives no count, which the port returns as `None`.
+  does not report those counters gives no count, which the port returns as `None`. Each loss is
+  reported once per process: a stage looks on every step and an emptied stream stays empty, so the
+  count used to grow without end. If more is lost before the counters settle, the count can be too
+  high. It is not meant to be too low.
 - Wire format: a JSON `Envelope` (`message_id, topic, schema_name, schema_version,
   producer, produced_at_utc, stream_time_utc, causation_id, replay_run_id, payload`), bytes
   base64-encoded, payload validated by schema name through a codec registry that rejects
@@ -51,9 +54,12 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 - Delivery is at-least-once, so a stage may see a message twice and may publish twice.
   The CAP stage takes `sent` from the input envelope's `produced_at_utc`, so both copies are the
   same message byte for byte and a consumer can de-duplicate on the `identifier`. The stage does
-  not suppress the second copy itself. A forecast handled more than 5 min after it was produced, or
-  after its last arrival window lapsed, is timed from the clock instead and gets a new identifier,
-  because its content differs. An input id that needs characters replaced also carries a hash of
+  not suppress the second copy itself. A forecast handled more than 30 s after it was produced
+  (`REPEATABLE_FOR`, an assumption), or after its last arrival window lapsed, is timed from the clock
+  instead and gets a new identifier, because its content differs. Until 2026-12-24 that limit was
+  5 min, and a forecast that had queued for most of it stated a lead time minutes too long; now the
+  error is at most 30 s. The price is that a forecast another consumer takes over after 60 s goes out
+  a second time as a separate `Alert`, not an `Update`, if the first copy had already gone out. An input id that needs characters replaced also carries a hash of
   the original, so two different ids cannot collide.
 - Live Redis behaviour (blocking reads, XCLAIM recovery, dead-lettering) is **unverified** on the
   dev machine; `RELEASE_STATUS.md` records `tested-online: no` until `make smoke-online`
