@@ -24,6 +24,7 @@ from serac.domain.geo import GridSpec
 from serac.domain.manifest import DataSource, ManifestStatus
 from serac.models.runout.bed import F64, NativeLayers, Structure, flood
 from serac.models.runout.corridor import CorridorFrame
+from serac.models.runout.terrain import reproject_dem
 from serac.pipelines.grid import to_affine
 
 NATIVE_RESOLUTION_M = 30.0
@@ -66,8 +67,14 @@ def ledgered_tiles(repo: Path, source: DataSource, aoi_id: str, suffix: str = ""
     return sorted(out)
 
 
-def _nearest(paths: list[Path], grid: GridSpec, dtype: Any, nodata: float) -> NDArray[Any]:
-    """Nearest-neighbour resampling of one raster or a mosaic of tiles onto `grid`."""
+def _resample(
+    paths: list[Path],
+    grid: GridSpec,
+    dtype: Any,
+    nodata: float,
+    method: Resampling = Resampling.nearest,
+) -> NDArray[Any]:
+    """One raster, or a mosaic of tiles, resampled onto `grid`."""
     sources = [rasterio.open(p) for p in paths]
     try:
         first = sources[0]
@@ -86,7 +93,7 @@ def _nearest(paths: list[Path], grid: GridSpec, dtype: Any, nodata: float) -> ND
             dst_transform=to_affine(grid),
             dst_crs=f"EPSG:{grid.epsg}",
             dst_nodata=nodata,
-            resampling=Resampling.nearest,
+            resampling=method,
         )
     finally:
         for source in sources:
@@ -107,30 +114,34 @@ def unmasked_pond_depth(elevation: F64) -> F64:
 def load_native_layers(
     repo: Path, grid: GridSpec, dem_path: Path, *, aoi_id: str
 ) -> tuple[NativeLayers, dict[str, NDArray[Any]]]:
-    """`(layers for bed.py, extra layers)` under `grid`; the extras are `srtm` and `wbm`.
+    """`(layers for bed.py, extra layers)` under `grid`.
 
-    `pond_depth` is left empty: it takes a flood per source, so the caller decides.
+    The two elevation layers that shape the bed are resampled as `terrain.reproject_dem` does. The
+    extras hold nearest-neighbour copies (`glo_nearest`, `aw3d_nearest`, `srtm`), which the
+    diagnosis and the evidence classes rest on. `pond_depth` is left empty: it takes a flood per
+    source, so the caller decides.
     """
     fine = native_grid(grid)
 
     def mask(name: str) -> list[Path]:
         return ledgered_tiles(repo, DataSource.dem_glo30, aoi_id, f"_{name}")
 
+    optical = ledgered_tiles(repo, DataSource.dem_aw3d30, aoi_id)
     layers = NativeLayers(
         resolution_m=NATIVE_RESOLUTION_M,
-        glo=_nearest([dem_path], fine, np.float64, np.nan),
-        flm=_nearest(mask("FLM"), fine, np.uint8, 255),
-        hem=_nearest(mask("HEM"), fine, np.float64, np.nan),
-        aw3d=_nearest(
-            ledgered_tiles(repo, DataSource.dem_aw3d30, aoi_id), fine, np.float64, np.nan
-        ),
+        glo=np.asarray(reproject_dem(dem_path, fine), dtype=np.float64),
+        flm=_resample(mask("FLM"), fine, np.uint8, 255),
+        hem=_resample(mask("HEM"), fine, np.float64, np.nan),
+        aw3d=_resample(optical, fine, np.float64, np.nan, Resampling.bilinear),
     )
     extra = {
-        "srtm": _nearest(
+        "glo_nearest": _resample([dem_path], fine, np.float64, np.nan),
+        "aw3d_nearest": _resample(optical, fine, np.float64, np.nan),
+        "srtm": _resample(
             ledgered_tiles(repo, DataSource.dem_srtm_gl1, aoi_id), fine, np.float64, np.nan
         ),
-        "wbm": _nearest(mask("WBM"), fine, np.uint8, 255),
-        "edm": _nearest(mask("EDM"), fine, np.uint8, 255),
+        "wbm": _resample(mask("WBM"), fine, np.uint8, 255),
+        "edm": _resample(mask("EDM"), fine, np.uint8, 255),
     }
     return layers, extra
 

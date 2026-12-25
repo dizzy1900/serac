@@ -1,6 +1,7 @@
 """Acceptance cases for the conditioned river bed, written before `bed.py` existed.
 
-Rule numbers (R1 ... R8) are those of `reports/runout_bed/DESIGN.md` section 5. Every terrain here
+Rule numbers (R1 ... R8) are those of `reports/runout_bed/DESIGN.md` section 5, and R9 to R12
+those of its Amendment 1. Every terrain here
 is **synthetic**: an analytic valley built in memory, never written to disk and never presented as
 an observation. The rules that need the real corridor are evaluated by
 `scripts/runout_bed_report.py`, because the corridor DEM is not committed.
@@ -25,7 +26,7 @@ from serac.models.runout import bed
 from serac.models.runout import terrain as terrain_module
 
 CUTTING = ("glo-breach", "multi-source")
-ALL_BEDS = ("fill-open", *CUTTING)
+ALL_BEDS = ("fill-open", *CUTTING, "kept-barriers")
 
 
 @dataclasses.dataclass
@@ -56,13 +57,17 @@ class Valley:
 
 
 def native_like(z: np.ndarray, res: float) -> Any:
-    """Native layers identical to `z`, all of it genuine TanDEM-X, optical source agreeing."""
+    """Native layers identical to `z`, all of it genuine TanDEM-X, optical source agreeing.
+
+    No pond is in evidence unless a test says so.
+    """
     return bed.NativeLayers(
         resolution_m=res,
         glo=z.copy(),
         flm=np.full(z.shape, bed.FLM_TANDEMX, dtype=np.uint8),
         hem=np.full(z.shape, np.nan),
         aw3d=z.copy(),
+        pond_depth={k: np.zeros(z.shape) for k in ("glo", "srtm", "aw3d")},
     )
 
 
@@ -125,19 +130,28 @@ def test_r7a_uniform_valley_is_left_alone(bed_id: str) -> None:
     np.testing.assert_allclose(out.elevation, v.raw, atol=0.01)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R7a: on a 60 m grid the lowest of four native values lies below the cell average on "
-    "any slope, so step 1 of the design lowers a valley that needs nothing done to it",
-)
+def on_a_finer_source(side: float) -> Valley:
+    fine = valley(rows=120, cols=42, res=30.0, side=side)
+    ss, nn = coordinates(60, 21, 60.0)
+    v = valley(side=side)
+    v.native = native_like(fine.raw, 30.0)
+    np.testing.assert_allclose(v.raw, 3000.0 - 0.01 * ss + side * np.abs(nn))
+    return v
+
+
 @pytest.mark.parametrize("bed_id", CUTTING)
 def test_r7a_uniform_valley_is_left_alone_with_a_finer_source(bed_id: str) -> None:
-    fine = valley(rows=120, cols=42, res=30.0)
-    ss, nn = coordinates(60, 21, 60.0)
-    v = valley()
-    v.native = native_like(fine.raw, 30.0)
-    np.testing.assert_allclose(v.raw, 3000.0 - 0.01 * ss + 0.2 * np.abs(nn))
-    assert len(v.condition(bed_id).alterations) == 0
+    assert len(on_a_finer_source(0.2).condition(bed_id).alterations) == 0
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="R7a: where the banks rise less than 4.7 m across a cell they count as channel, and the "
+    "lowest of four native values lies below the cell average on any slope",
+)
+@pytest.mark.parametrize("bed_id", CUTTING)
+def test_r7a_a_gentle_uniform_valley_is_left_alone_with_a_finer_source(bed_id: str) -> None:
+    assert len(on_a_finer_source(0.05).condition(bed_id).alterations) == 0
 
 
 # --- R7b ------------------------------------------------------------------------------------------
@@ -249,6 +263,206 @@ def test_r1d_an_edge_cell_with_nothing_beyond_it_is_listed_not_opened() -> None:
     assert not out.side_outlet_mask.any()
     assert out.unknown_edge_mask.sum() > 0
     assert not (out.unknown_edge_mask & out.side_outlet_mask).any()
+
+
+# --- R9 -------------------------------------------------------------------------------------------
+
+
+def looped() -> tuple[Valley, np.ndarray]:
+    """A valley whose side ground leaves the mask, runs down beside it, and comes back in."""
+    v = valley(cols=61, side=0.3)
+    v.mask = np.abs(v.offset) <= 900.0
+    v.outflow &= v.mask
+    gully = np.zeros(v.raw.shape, dtype=bool)
+    right = (v.offset[0] > 600.0) & (v.offset[0] <= 1200.0)
+    gully[10, right] = True  # out over the edge
+    gully[10:31, np.flatnonzero(right)[-1]] = True  # down, outside the mask
+    gully[30, v.offset[0] <= 1200.0] = gully[30, v.offset[0] <= 1200.0] | (
+        v.offset[0][v.offset[0] <= 1200.0] > 0.0
+    )  # and back to the river
+    along = np.abs(v.offset - 600.0) * 0.02
+    ground = 3000.0 - 0.01 * v.chainage + 0.3 * 600.0 - 1.0
+    v.raw[gully & (v.chainage < 1830.0)] = (ground - along)[gully & (v.chainage < 1830.0)]
+    outside = gully & (v.chainage > 660.0) & (v.chainage < 1800.0)
+    v.raw[outside] = 3165.0 - 0.02 * v.chainage[outside]
+    back = gully & (v.chainage > 1800.0)
+    v.raw[back] = np.minimum(2985.0 + 0.12 * v.offset[back], v.raw[back])
+    return v, gully
+
+
+@pytest.mark.parametrize("bed_id", ALL_BEDS)
+def test_r9_ground_that_returns_to_the_river_joins_the_domain(bed_id: str) -> None:
+    v, gully = looped()
+    out = v.condition(bed_id)
+    assert (gully & ~v.mask).sum() > 20
+    assert out.domain_mask[gully].all()
+    assert not out.side_outlet_mask.any()
+    assert (out.destination()[out.domain_mask] == bed.DRAINS_DOWNSTREAM).all()
+    np.testing.assert_array_equal(out.extension_mask, out.domain_mask & ~v.mask)
+    # what was added is the way back, not the whole hillside
+    assert out.extension_mask.sum() < 0.2 * (~v.mask).sum()
+
+
+def test_r9_every_lower_neighbour_outside_the_domain_never_returns() -> None:
+    v = rough()
+    v.mask = np.abs(v.offset) <= 600.0
+    v.outflow &= v.mask
+    domain, side = bed.extend_domain(v.raw, v.mask, v.outflow)
+    assert (domain & ~v.mask).any()
+    again, side_again = bed.extend_domain(v.raw, domain, v.outflow)
+    np.testing.assert_array_equal(side, side_again)
+    np.testing.assert_array_equal(domain, again)
+
+
+def test_release_is_never_placed_on_ground_added_to_the_corridor() -> None:
+    from serac.models.runout.params import VoellmyParameters
+    from serac.models.runout.release import emplace_release
+
+    v, _ = looped()
+    out = v.condition("glo-breach")
+    terrain = SimpleNamespace(
+        bed=out,
+        elevation=out.elevation,
+        domain_mask=out.domain_mask,
+        chainage_m=v.chainage,
+        cell_area_m2=v.res**2,
+    )
+    parameters = VoellmyParameters(
+        release_volume_m3=1.0e6,
+        ice_fraction=0.4,
+        release_elevation_band_m=(2000.0, 6000.0),
+        entrainment_coefficient=0.0,
+        mu=0.02,
+        xi_m_s2=1000.0,
+    )
+    depth = emplace_release(terrain, parameters).depth  # type: ignore[arg-type]
+    assert out.extension_mask.any()
+    assert not depth[out.extension_mask].any()
+    assert (depth[v.mask] > 0.0).all()
+
+
+# --- R10 ------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("bed_id", CUTTING)
+def test_r10_the_native_floor_lowers_the_channel_and_leaves_the_banks(bed_id: str) -> None:
+    rows, cols = 60, 21
+    ss, nn = coordinates(rows * 2, cols * 2, 30.0)
+    fine = 3000.0 - 0.01 * ss + 0.6 * np.abs(nn - 15.0)  # banks rise 36 m per coarse cell
+    v = valley(rows=rows, cols=cols)
+    v.raw = fine.reshape(rows, 2, cols, 2).mean(axis=(1, 3))
+    v.native = native_like(fine, 30.0)
+    out = v.condition(bed_id)
+    lowest = fine.reshape(rows, 2, cols, 2).min(axis=(1, 3))
+    changed = np.abs(out.elevation - v.raw) > 0.01
+    assert set(np.nonzero(changed)[1]) == {cols // 2}
+    np.testing.assert_allclose(out.elevation[changed], lowest[changed], atol=0.7)
+    assert (out.channel_mask == changed).all()
+
+
+# --- R12 ------------------------------------------------------------------------------------------
+
+SILL_ROWS = (42, 67, 92)
+
+
+def silled(seen_in_every_source: bool = True) -> Valley:
+    v = trough(rows=150, slope=0.05)
+    for row in SILL_ROWS:
+        dam(v, slice(row, row + 2), 20.0)
+    v.native = native_like(v.raw, v.res)
+    if seen_in_every_source:
+        filled, _ = bed.flood(v.raw, v.mask, v.outflow, 0.0)
+        v.native = dataclasses.replace(
+            v.native, pond_depth={k: filled - v.raw for k in ("glo", "srtm", "aw3d")}
+        )
+    return v
+
+
+def test_r12_evidenced_barriers_stay_as_open_basins() -> None:
+    v = silled()
+    out = v.condition("kept-barriers")
+    np.testing.assert_allclose(out.elevation, v.raw, atol=0.01)
+    filled, _ = bed.flood(v.raw, v.mask, v.outflow, 0.0)
+    assert out.kept_mask.sum() == (filled - v.raw > 0.01).sum() > 0
+    storage = (out.spill_surface - out.elevation)[out.kept_mask].sum()
+    assert storage >= 0.95 * (filled - v.raw).sum()
+    assert [d.action for d in out.depressions] == ["kept"] * len(SILL_ROWS)
+    assert (out.destination()[out.domain_mask] == bed.DRAINS_DOWNSTREAM).all()
+
+
+def test_r12_a_barrier_missing_from_a_source_is_still_cut() -> None:
+    out = silled(seen_in_every_source=False).condition("kept-barriers")
+    assert not out.kept_mask.any()
+    assert all("cut" in d.action for d in out.depressions)
+
+
+def test_r12_a_low_below_a_kept_barrier_does_not_open_it() -> None:
+    v = silled()
+    v.raw[SILL_ROWS[0] + 3] -= 12.0  # a pit just below the first sill
+    v.native.glo[:] = v.raw
+    out = v.condition("kept-barriers")
+    rim = np.s_[SILL_ROWS[0] : SILL_ROWS[0] + 2, :]
+    np.testing.assert_array_equal(out.elevation[rim], v.raw[rim])
+
+
+@pytest.mark.parametrize("bed_id", CUTTING)
+def test_r12_an_evidenced_barrier_that_is_cut_is_named(bed_id: str) -> None:
+    v = silled()
+    out = v.condition(bed_id)
+    cut = [d for d in out.depressions if d.evidence == bed.EVIDENCED]
+    assert len(cut) == len(SILL_ROWS)
+    named = [a for a in out.assumptions if a.startswith("Possible real barriers")]
+    assert len(named) == 1
+    assert all(f"km {d.chainage_m / 1000.0:.1f}" in named[0] for d in cut)
+
+
+@pytest.mark.parametrize("bed_id", ALL_BEDS)
+def test_r12_every_bed_states_which_way_it_biases_arrivals(bed_id: str) -> None:
+    stated = [a for a in silled().condition(bed_id).assumptions if a.startswith("Arrival bias")]
+    assert len(stated) == 1
+    assert "early" in stated[0]
+
+
+def first_arrivals(z: np.ndarray, v: Valley, rows: tuple[int, ...]) -> list[float]:
+    """When 0.5 m of flow first reaches each row of the synthetic trough; inf if never."""
+    from serac.models.runout.params import SolverSettings, VoellmyParameters
+    from serac.models.runout.solver import VoellmySolver
+
+    seen = [np.inf] * len(rows)
+
+    def watch(time: float, _dt: float, depth: np.ndarray, *_: Any) -> None:
+        for k, row in enumerate(rows):
+            if np.isinf(seen[k]) and np.asarray(depth)[row].max() > 0.5:
+                seen[k] = float(time)
+
+    VoellmySolver(
+        bed=z,
+        domain_mask=v.mask,
+        outflow_mask=v.outflow,
+        erodible_depth=np.zeros(z.shape),
+        parameters=VoellmyParameters(
+            release_volume_m3=2.0e6,
+            ice_fraction=0.4,
+            release_elevation_band_m=(1000.0, 5000.0),
+            entrainment_coefficient=0.0,
+            mu=0.02,
+            xi_m_s2=1000.0,
+        ),
+        settings=SolverSettings(resolution_m=v.res, max_time_s=600.0, stop_kinetic_fraction=0.0),
+    ).run(np.where((v.chainage < 1500.0) & (np.abs(v.offset) < 150.0), 6.0, 0.0), observers=[watch])
+    return seen
+
+
+def test_r12_only_the_kept_barriers_bed_is_not_early_behind_real_sills() -> None:
+    v = silled()
+    below = (SILL_ROWS[0] + 8, SILL_ROWS[1] + 8)
+    truth = first_arrivals(v.raw, v, below)
+    kept = first_arrivals(v.condition("kept-barriers").elevation, v, below)
+    assert all(k >= t for k, t in zip(kept, truth, strict=True))
+    assert np.isfinite(truth[0])
+    for bed_id in ("fill-open", "glo-breach"):
+        early = first_arrivals(v.condition(bed_id).elevation, v, below)
+        assert all(e < t for e, t in zip(early, truth, strict=True))
 
 
 # --- R7e ------------------------------------------------------------------------------------------
@@ -404,7 +618,7 @@ def test_a_flat_that_is_graded_to_drain_is_recorded_as_a_depression(bed_id: str)
     assert (v.raw - out.elevation).max() <= 2.1
 
 
-def test_a_cutting_bed_refuses_to_run_without_its_source() -> None:
+def test_a_bed_refuses_to_run_without_its_source() -> None:
     v = valley()
     args = (v.raw, v.mask, v.outflow, v.chainage, v.offset)
     with pytest.raises(ValueError, match="native"):
@@ -412,6 +626,9 @@ def test_a_cutting_bed_refuses_to_run_without_its_source() -> None:
     without = dataclasses.replace(native_like(v.raw, v.res), aw3d=None)
     with pytest.raises(ValueError, match="AW3D30"):
         bed.condition_bed(*args, bed.BEDS["multi-source"], resolution_m=v.res, native=without)
+    unseen = dataclasses.replace(native_like(v.raw, v.res), pond_depth={})
+    with pytest.raises(ValueError, match="pond depth"):
+        bed.condition_bed(*args, bed.BEDS["kept-barriers"], resolution_m=v.res, native=unseen)
 
 
 @pytest.mark.parametrize(
