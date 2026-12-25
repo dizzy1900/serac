@@ -39,27 +39,28 @@ ledger.
 
 | Pull request | Why it is open | What would close it |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.4.0 | still being finished; no Langtang run exists with it; known misses are recorded as expected failures | finish the review, then run a new ensemble. When merging, remove the expected-failure mark on the narrow-channel test (gap 74) |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | still being finished. The false lakes come mostly from the corridor edge acting as a wall. One comparison uses AW3D30 data, whose licence terms need reading | finish and review, then merge after 13 |
+| [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.4.0 | no Langtang run exists with it; its known misses are recorded as expected failures | a review by a person, then a new ensemble. When merging, remove the expected-failure mark on the narrow-channel test (gap 74) |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start | 13 and 14 merged, a timing test, the owner's choices below, then the ensemble |
 | [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
-| [20](https://github.com/dizzy1900/serac/pull/20) wave paths | still being checked. Its registered verdict is "unresolved" and no correction was adopted | finish the check. It builds on 19, so it waits for 19 |
+| [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
-Nothing on these branches is part of `main`. Some branches may have newer commits on the owner's machine
-than on GitHub: `git worktree list` shows them.
+Nothing on these branches is part of `main`. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
+plan for rented compute, is separate and is not covered here.
 
 ## What to do next, in order
 
-1. **Merge `main` into 13, 14, 15, 18, 19 and 20.** They conflict with it, and every later step gets
-   harder while they do.
-2. **Finish and merge 13, then 14.** Every runout number waits for a solver that moves water at the right
-   speed in a narrow valley.
+1. **Keep 13, 14, 15, 18, 19 and 20 up to date with `main`.** They touch the same documents, so they
+   conflict easily, and GitHub runs no tests on a branch that conflicts.
+2. **Review and merge 13, then settle the grid for 14.** Every runout number waits for a solver that moves
+   water at the right speed in a narrow valley, and a 60 m grid is too coarse for the gorge.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
    needs the items listed in `RELEASE_STATUS.md` under M4.
 4. **Repair M2 under a new plan.** Fix the kernels and the wave direction, and choose the smoothing again,
-   together and with rules written first. Test with forces of several lengths.
+   together and with rules written first. Test with forces of 30, 60 and 120 s, and leave out station
+   IN.SHL, whose vertical channel is faulty (20).
    `tests/unit/models/lfh/test_kernel_filter.py` must then pass.
 5. **Run the corrected slope watch.** Langtang is the cheaper one (19 satellite jobs). Chamoli needs 267
    jobs and 11 to 13 GB, and its labelled slope cannot be scored from any allowed track (gap 32).
@@ -112,7 +113,8 @@ gh pr list                          # the open work
     `each_side_of_the_intervals_is_missed_as_stated`.
   - 18: further detector criteria, because it measures false alarms and v0 fails.
   - 19: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`.
-  - GitHub had not run the latest commits of 13, 14, 15, 18 and 20 when this was written.
+  - 20: the same two as 19.
+  - Each pull request says what is red on it and why.
 - **Read first:** `CLAUDE.md` (the rules), then the Deferred and Known gaps sections of
   `RELEASE_STATUS.md`, then the model card of the part you work on.
 - **Ask before** any download above 5 GB or anything that costs money.

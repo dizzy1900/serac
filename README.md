@@ -100,7 +100,7 @@ Known gap 68).
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0023 (0018, 0019, 0021 and 0022 are not on `main`) |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0023 (0018, 0019, 0021 and 0022 are held by open pull requests) |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
@@ -110,7 +110,7 @@ Known gap 68).
 
 ## Open work
 
-Six pull requests stay open: the runout solver
+Six pull requests from this work stay open: the runout solver
 ([13](https://github.com/dizzy1900/serac/pull/13)), its river bed
 ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
 ([15](https://github.com/dizzy1900/serac/pull/15)); the seismic detector

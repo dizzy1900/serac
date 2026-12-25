@@ -124,12 +124,12 @@ it says so. `docs/HANDOVER.md` says what would close each one.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | still being finished; red by design until a new ensemble is run with the new solver |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | still being finished |
+| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | red by design until a new ensemble is run with the new solver |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
 | [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
 | [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
-| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | still being checked; no correction has been adopted |
+| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
 
 ## Deferred — read this before starting new work
 
@@ -364,9 +364,8 @@ the real service), **validated-against-events** (checked against event-library r
 
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
-stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Open
-branches use 0018, 0019 and 0021, and 0018 and 0021 are each used for two different records. The second
-of each to merge has to be renumbered.
+stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
+by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 
 ### Foundations (Prompt 1)
 
