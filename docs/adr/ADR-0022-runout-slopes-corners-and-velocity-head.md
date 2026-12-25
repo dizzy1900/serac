@@ -112,6 +112,59 @@ Two other remedies were tried and dropped after the first two reviews. Charging 
 the flux let 68 to 77% of a flow over a 40 m step that hydraulics says is choked. Giving falling
 water no speed at all made flow down smooth curved slopes up to 38% late.
 
+## Amendment, 2026-12-25: why arrivals over drops are early, and three fixes that were not adopted
+
+**The solver did not change.** `docs/HANDOVER.md` put these arrivals first, so their cause was looked for,
+with an independent one-dimensional scheme to compare against (`scripts/runout_independent_1d.py`:
+hydrostatic reconstruction with the pressure in the flux, second order, no shared solver code).
+
+Error in arrival against that scheme at 7.5 m cells (`reports/runout/independent_1d_v0.4.0.json`):
+
+| Bed | this solver, 60 m | 30 m | 7.5 m | independent, 60 m | 30 m |
+|---|---|---|---|---|---|
+| 12 m every 600 m | -32% | -21% | -8% | -10% | -3% |
+| 4 m every 240 m | -24% | -15% | -5% | -9% | -3% |
+| 6 m every 600 m | -27% | -16% | -7% | -5% | -2% |
+| 40 m every 300 m | -16% | -14% | -4% | +6% | +2% |
+| 30 m every 600 m | -40% | -24% | -9% | -12% | -4% |
+| 60 m every 600 m | -54% | -26% | -9% | -24% | -4% |
+| 100 m every 900 m | -60% | -36% | -20% | -28% | -4% |
+
+- **The recorded reference arrivals are 3 to 5% too early** on the first three beds. They are this scheme's own
+  answer at 3.75 m cells. The tests keep them: a bound is not moved after a result has been seen.
+- On ramps steeper than about 12 degrees the two solve different equations, since only this solver has
+  `cos(theta)`. Part of the last two rows is that.
+- **The drop itself is not the cause.** Without any of the speed that falling water gains, the three recorded beds
+  are still 22 to 25% early at 60 m cells. Water leaves the level floors too fast.
+
+Three rules address that, each without a number to tune. Values are arrival over the recorded reference, except
+for the last four rows: speed over the analytic speed, and greatest energy over the energy at the start.
+
+| Case | as it is | (a) depth | (b) pressure | (c) edge | all |
+|---|---|---|---|---|---|
+| 12 m every 600 m, 60 m cells | 0.72 | 0.77 | 0.72 | 0.76 | 0.82 |
+| 12 m every 600 m, 30 m cells | 0.83 | 0.88 | 0.85 | 0.87 | 0.92 |
+| Channel at 14 degrees, 120 m wide | 0.84 | 0.84 | 0.79 | 0.83 | 0.76 |
+| Channel at 37 degrees, 240 m wide | 0.96 | 0.96 | 0.95 | 0.95 | 0.94 |
+| One-cell channel through faces (EED) | 0.79 | 0.79 | 0.75 | 0.75 | 0.71 |
+| Smooth bowl, energy (bound 1.1) | 1.07 | **1.97** | 1.04 | 1.05 | **2.04** |
+
+- (a) HLL's viscosity does not act on the part of a difference in depth that the differences either side share.
+  On a level floor it takes the steady fall in depth for a jump.
+- (b) The momentum flux gains the part of HLL's pressure that depends on the direction of flow. The source weights
+  both sides equally, so water at critical speed still feels what is downstream of it.
+- (c) At an edge the source takes the mean of the pressures either side, not zero on the far side.
+
+With all three, six recorded misses are met and seven other cases fail. **(a) is unstable with one-stage time
+steps**: it doubles the energy in the bowl. Keeping the share of the viscosity that such a step needs (as
+Lax-Wendroff does) still gave 1.57. **(b) and (c) slow channels oblique to the grid**, which are already
+slow and which real valleys are full of. Neither trade was accepted.
+
+**Recommended next: second order in space with a two-stage step.** The independent scheme shows what that can
+reach: within about 12% at 60 m cells for drops up to 30 m, and 4% at 30 m. It roughly doubles the cost of a step, so it
+belongs with the decision on a compiled kernel. It also needs its own proofs of balance at rest and of positive
+depth. Whether it helps the oblique channels is not known; the comparison is one-dimensional.
+
 ## Alternatives considered
 
 - **`carve` as the default.** It needs 853 cuts at 60 m cells, up to 44 m deep (1,528, up to 32 m, at
@@ -121,7 +174,7 @@ water no speed at all made flow down smooth curved slopes up to 38% late.
   on which a Coulomb rheology stops.
 - **An eight-neighbour flux everywhere.** It would change every open-water and one-directional
   result, where the four-face scheme is already right.
-- **Second order.** It would address the oblique channels' form drag. It is a new scheme with its own
+- **Second order.** (The amendment above now recommends it.) It would address the oblique channels' form drag. It is a new scheme with its own
   positivity and well-balancing proofs, and it is not needed to remove the three defects above.
 - **Compiling the kernel now.** Left for a later step. `numba` is not a dependency.
 

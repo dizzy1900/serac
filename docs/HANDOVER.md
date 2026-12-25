@@ -57,6 +57,8 @@ plan for rented compute, is separate and is not covered here.
 2. **Finish 13, then settle the grid for 14.** Every runout number waits for a solver that moves water at the
    right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
    arrivals over drops: they are the largest known error, and filled terrain is full of such drops.
+   Their cause is now known, and small fixes do not work: each broke something else. ADR-0022 (amendment
+   of 25 December) recommends a second-order scheme with a two-stage step, which roughly doubles the cost of a step.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
    needs the items listed in `RELEASE_STATUS.md` under M4.

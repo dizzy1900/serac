@@ -1228,6 +1228,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     10 % bound. An even slope with the same mean fall is within 3 %. v0.3.0 has the same error. On four
     more beds with drops of 30 to 100 m it is 12 to 58 % early at 60 m and 9 to 31 % at 30 m, against
     7.5 m cells (four cases). Where the grid falls on the bed moves it by up to 13 points.
+    **Against an independent scheme it is worse than that**: 16 to 60 % early at 60 m on the seven beds and
+    14 to 36 % at 30 m (`reports/runout/independent_1d_v0.4.0.json`). The cause is that level floors drain
+    too fast, not the drop. Three small fixes were tried on 2026-12-25 and not adopted, because each broke
+    something else; ADR-0022 has the figures and recommends a second-order scheme.
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 26 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
