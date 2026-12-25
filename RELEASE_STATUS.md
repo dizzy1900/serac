@@ -887,10 +887,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     cell discards it. In a straight 60 m channel at 60 m resolution the flow runs at about 7 % of
     the analytic Voellmy speed; with the sides closed by the domain mask it runs at about 98 %. The
     frozen 230-member ensemble and the surrogate trained on it both carry this error.
-    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure that
-    will flag the fix. A second, smaller error has the same sign: gravity is scaled by the cosine of
-    the full bed slope, cross-channel part included, so cells beside a steep bank are driven too
-    weakly. With 150 m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason
+    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure for
+    v0.2.0 only, so a later solver version has to pass it.
+    A second, smaller error has the same sign: gravity is scaled by the cosine of the full bed
+    slope, cross-channel part included, so cells beside a steep bank are driven too weakly. With 150 m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason
     alone. It cancels in a channel one cell wide, so the new test does not cover it, and on this
     corridor it moves arrivals by about 5 % at most. A third error has the opposite sign: the mass
     viscosity acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s
