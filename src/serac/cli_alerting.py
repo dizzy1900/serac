@@ -33,8 +33,10 @@ from lxml import etree
 from serac.adapters.alerting.file_sink import FileAlertSink
 from serac.adapters.alerting.http_sink import HttpAlertSink
 from serac.adapters.cap.cap12 import CAP_NS, read_header
+from serac.alerting.currency import lapse_of
 from serac.alerting.example import check_forecast
 from serac.alerting.generator import (
+    STALE_PARAMETER,
     CapGenerationError,
     build_alert,
     build_cancel,
@@ -342,7 +344,9 @@ def verify(
 ) -> None:
     """Verify a CAP message's signature and XSD validity, and whether it is still in force.
 
-    Exits 0 when genuine and in force, 1 when unsigned or invalid, 3 when genuine but expired.
+    Exits 0 when genuine and in force, 1 when unsigned or invalid, 2 when there is no public key to
+    check with, 3 when genuine but expired, built from an out-of-date forecast or dated in the
+    future.
     """
     xml = xml_path.read_bytes()
     validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
@@ -370,27 +374,38 @@ def verify(
 
 
 def _report_currency(xml: bytes, *, now: datetime) -> bool:
-    """Print what the verified message says and until when; False when none of it still applies."""
+    """Print what the verified message says and until when; False when none of it applies now."""
     alert = etree.fromstring(xml)
     header = read_header(xml)
     typer.echo(f"message    : {header.status} {header.msg_type}, sent {header.sent.isoformat()}")
+    dated = lapse_of(starts=header.sent, expires=None, urgency=None, stale=False, now=now)
     infos = alert.findall(f"{{{CAP_NS}}}info")
     current = not infos  # a Cancel has no info block and does not expire
     for info in infos:
-        event, urgency, until = (
-            info.findtext(f"{{{CAP_NS}}}{name}") for name in ("event", "urgency", "expires")
+        event, urgency, effective, until = (
+            info.findtext(f"{{{CAP_NS}}}{name}")
+            for name in ("event", "urgency", "effective", "expires")
         )
-        expired = until is not None and datetime.fromisoformat(until) <= now
-        applies = not expired and urgency != "Past"
-        current = current or applies
+        names = [e.text for e in info.findall(f"{{{CAP_NS}}}parameter/{{{CAP_NS}}}valueName")]
+        lapse = lapse_of(
+            starts=datetime.fromisoformat(effective) if effective else header.sent,
+            expires=datetime.fromisoformat(until) if until else None,
+            urgency=urgency,
+            stale=STALE_PARAMETER in names,
+            now=now,
+        )
+        current = current or lapse is None
         typer.secho(
-            f"{'in force' if applies else 'EXPIRED' if expired else 'PAST':<11}: {event}; "
-            f"urgency {urgency}, expires {until}",
-            fg=typer.colors.GREEN if applies else typer.colors.RED,
+            f"{'in force' if lapse is None else lapse.label:<11}: {event}; urgency {urgency}, "
+            f"expires {until}" + ("" if lapse is None else f"; {lapse.reason}"),
+            fg=typer.colors.GREEN if lapse is None else typer.colors.RED,
         )
-    if not current:
+    if dated is not None:
+        typer.secho(f"{dated.label:<11}: {dated.reason}", fg=typer.colors.RED)
+    if dated is not None or not current:
         typer.secho("NOT CURRENT: do not act on this message as a warning", fg=typer.colors.RED)
-    return current
+        return False
+    return True
 
 
 def _load_forecast(path: Path | None, *, now: datetime) -> CascadeForecast:

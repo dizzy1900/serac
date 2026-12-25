@@ -13,9 +13,10 @@ cannot send at all:
 3. **Tests cannot reach the network.** `requests` is imported inside `deliver`, and the
    offline suite runs under pytest-socket, so a test that enabled this sink by accident fails
    mechanically rather than posting somewhere.
-4. **An expired, past or out-of-date message is not transmitted.** A message is an archive once
-   `expires` has gone by, its `urgency` is `Past` or serac marked its forecast stale; re-sending
-   one would put an old warning in front of somebody as if it were current.
+4. **A message that is not in force is not transmitted** (`serac.alerting.currency`). It is an
+   archive once `expires` has gone by, its `urgency` is `Past` or serac marked its forecast stale;
+   re-sending one would put an old warning in front of somebody as if it were current. One dated
+   in the future is refused too.
 
 Transport failures are returned, never raised: a POST that timed out is a fact the replay
 report should carry, not an exception that loses the message.
@@ -26,7 +27,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from serac.alerting.generator import STALE_PARAMETER
+from serac.alerting.currency import lapse_of
+from serac.alerting.generator import STALE_PARAMETER, info_parameter
 from serac.alerting.signing import is_signed
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
@@ -41,20 +43,23 @@ NOT_ENABLED_DETAIL = (
 
 
 def not_current_reason(message: CAPMessage, now: datetime) -> str | None:
-    """Why this message no longer warns about anything, or None while some block of it does."""
-    if not message.info:
-        return None
+    """Why this message warns about nothing now, or None while some block of it does."""
+    dated = lapse_of(starts=message.sent, expires=None, urgency=None, stale=False, now=now)
+    if dated is not None:
+        return dated.reason
     reasons: list[str] = []
     for info in message.info:
-        if info.expires is not None and info.expires <= now:
-            reasons.append(f"it expired at {info.expires.isoformat()}")
-        elif info.urgency == "Past":
-            reasons.append("its urgency is Past: the arrivals it describes are over")
-        elif any(p.value_name == STALE_PARAMETER for p in info.parameter):
-            reasons.append("it was built from an out-of-date forecast")
-        else:
+        lapse = lapse_of(
+            starts=info.effective,
+            expires=info.expires,
+            urgency=info.urgency,
+            stale=info_parameter(info, STALE_PARAMETER) is not None,
+            now=now,
+        )
+        if lapse is None:
             return None
-    return "; ".join(reasons)
+        reasons.append(lapse.reason)
+    return "; ".join(reasons) or None  # a Cancel has no info block and does not expire
 
 
 class HttpAlertSink(AlertSink):

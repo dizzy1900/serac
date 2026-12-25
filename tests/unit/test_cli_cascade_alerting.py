@@ -400,3 +400,45 @@ def test_the_cli_refuses_to_withdraw_what_serac_did_not_write(
         result, written = _withdraw(command, alert, tmp_path, repo_root, "--signing-key", str(key))
         assert result.exit_code == 2, result.output
         assert written == []
+
+
+@pytest.mark.parametrize(
+    ("sent_ago", "origin_ago", "says"),
+    [
+        (timedelta(0), timedelta(hours=3), "OUT OF DATE"),
+        (timedelta(days=-1), timedelta(days=-1), "NOT YET"),
+    ],
+)
+def test_verify_and_the_http_sink_agree_that_a_message_is_not_current(
+    sent_ago: timedelta, origin_ago: timedelta, says: str, tmp_path: Path, repo_root: Path
+) -> None:
+    from serac.adapters.alerting.http_sink import HttpAlertSink
+    from serac.adapters.cap.cap12 import read_header
+    from serac.alerting.example import check_forecast
+    from serac.alerting.generator import build_alert
+    from serac.alerting.keys import generate_keypair, write_public_key
+    from serac.domain.forecast import ConfidenceTier, ModelProvenance
+
+    now = datetime.now(tz=UTC)
+    key = generate_keypair()
+    forecast = check_forecast(
+        provenance=ModelProvenance.surrogate,
+        confidence_tier=ConfidenceTier.low,
+        origin_time_utc=now - origin_ago,
+    ).model_copy(update={"damming": None})
+    xsd = repo_root / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
+    message = build_alert(forecast, sent=now - sent_ago, private_key=key, xsd_path=xsd).message
+    path = tmp_path / "alert.cap.xml"
+    path.write_text(message.xml or "", encoding="utf-8")
+    result = _verify(path, write_public_key(key.public_key(), tmp_path / "k.pub.pem"), repo_root)
+    assert "signature  : VALID" in result.output
+    assert says in result.output and "NOT CURRENT" in result.output
+    assert result.exit_code == 3
+
+    class NeverPosts:
+        def post(self, *args: object, **kwargs: object) -> object:  # pragma: no cover
+            raise AssertionError("a message that is not in force must not be posted")
+
+    sink = HttpAlertSink("https://example.invalid/cap", enabled=True, session=NeverPosts())
+    assert "refused to transmit" in sink.deliver(message).detail
+    assert read_header((message.xml or "").encode()).identifier == message.identifier
