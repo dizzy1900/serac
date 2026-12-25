@@ -134,6 +134,15 @@ def test_without_the_first_commit_git_can_show_nothing(tmp_path: Path, original:
     assert history_problems(tmp_path, DESIGN_V2_DIR, original) is None
 
 
+def test_without_git_installed_the_history_is_not_checked(
+    history: Path, original: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The deployment image has none. `validate-runout` used to end in a traceback there."""
+    assert history_problems(history, DESIGN_V2_DIR, original) == []
+    monkeypatch.setenv("PATH", str(history / "nothing-here"))
+    assert history_problems(history, DESIGN_V2_DIR, original) is None
+
+
 def test_the_last_amendment_cannot_be_rewritten_once_committed(
     history: Path, original: str
 ) -> None:

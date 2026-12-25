@@ -582,6 +582,15 @@ def test_filling_in_the_launch_record_is_the_only_edit_allowed(repo: Path) -> No
     assert _broken(_judge(repo, repo / DESIGN_V2_DIR)) == {"v2.preregistration_unchanged"}
 
 
+def test_without_git_the_suite_says_what_it_could_not_check(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PATH", str(repo / "nothing-here"))
+    result = _judge(repo, repo / DESIGN_V2_DIR)
+    check = next(c for c in result.checks if c.name == "v2.preregistration_history")
+    assert not check.ok and not check.failed and "git is missing" in check.details
+
+
 def test_rewritten_evidence_is_noticed(repo: Path) -> None:
     path = repo / "reports/runout/surrogate.pt"
     path.write_bytes(path.read_bytes() + b"\0")

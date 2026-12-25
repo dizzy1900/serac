@@ -290,8 +290,8 @@ def _check_before_launch(suite: Suite, repo: Path) -> None:
         suite.warn(
             "v2.preregistration_history",
             False,
-            "git does not hold the commit of the pre-registration, so the file was checked only "
-            "against itself",
+            "git is missing or does not hold the commit of the pre-registration, so the file was "
+            "checked only against itself",
         )
     else:
         suite.check(

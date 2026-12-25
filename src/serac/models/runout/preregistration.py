@@ -173,8 +173,17 @@ def text_problems(text: str) -> list[str]:
     return problems
 
 
-def _git(repo: Path, *arguments: str) -> str | None:
-    done = subprocess.run(["git", "-C", str(repo), *arguments], capture_output=True, check=False)
+def git(repo: Path, *arguments: str) -> str | None:
+    """What git prints, or None if it fails, takes too long or is not installed.
+
+    The deployment image has no git. There the history is reported as not checked.
+    """
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(repo), *arguments], capture_output=True, check=False, timeout=60
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
     return done.stdout.decode("utf-8") if done.returncode == 0 else None
 
 
@@ -183,10 +192,10 @@ def _outcomes_at(repo: Path, commit: str, directory: str) -> list[str]:
     found = [
         name
         for name in OUTCOME_FILES
-        if _git(repo, "cat-file", "-e", f"{commit}:./{directory}/{name}") is not None
+        if git(repo, "cat-file", "-e", f"{commit}:./{directory}/{name}") is not None
     ]
     mark = ["-F", "-q", "-e", OUTCOME_LEDGER_MARK, commit, "--", OUTCOME_LEDGER]
-    if _git(repo, "grep", *mark) is not None:
+    if git(repo, "grep", *mark) is not None:
         found.append(OUTCOME_LEDGER)
     return found
 
@@ -201,28 +210,35 @@ def outcomes_in_tree(repo: Path, directory: Path) -> list[str]:
 
 
 @functools.lru_cache(maxsize=64)
-def _committed_versions(repo: Path, relative: str, head: str) -> list[tuple[str, str]]:
-    """`(commit, text)` of every version of the file up to `head`, oldest first."""
-    commits = (_git(repo, "log", "--reverse", "--format=%H", head, "--", relative) or "").split()
-    return [(c, _git(repo, "show", f"{c}:./{relative}") or "") for c in commits]
+def _committed_versions(repo: Path, relative: str, head: str) -> list[tuple[str, str]] | None:
+    """`(commit, text)` of every version of the file up to `head`, oldest first, or None."""
+    # a commit that deleted the file has no version of it to show
+    form = ("--reverse", "--format=%H", "--diff-filter=d")
+    commits = git(repo, "log", *form, head, "--", relative)
+    if commits is None:
+        return None
+    versions = [(c, git(repo, "show", f"{c}:./{relative}")) for c in commits.split()]
+    known = [(c, text) for c, text in versions if text is not None]
+    return known if len(known) == len(versions) else None
 
 
 def history_problems(repo: Path, directory: Path, text: str) -> list[str] | None:
-    """What git shows to be wrong with the file. None where git does not hold its first version."""
+    """What git shows to be wrong with the file. None where git cannot show its whole history."""
     relative = (directory / PREREGISTRATION_FILENAME).as_posix()
-    first = _git(repo, "show", f"{PREREGISTRATION_COMMIT}:./{relative}")
-    head = (_git(repo, "rev-parse", "HEAD") or "").strip()
-    if first is None or not head:
+    first = git(repo, "show", f"{PREREGISTRATION_COMMIT}:./{relative}")
+    head = (git(repo, "rev-parse", "HEAD") or "").strip()
+    versions = _committed_versions(repo, relative, head) if head else None
+    if first is None or versions is None:
         return None
     problems = []
     if hashlib.sha256(first.encode("utf-8")).hexdigest() != PREREGISTRATION_SHA256:
         problems.append("the file first committed is not the one this module names")
-    if _git(repo, "merge-base", "--is-ancestor", PREREGISTRATION_COMMIT, head) is None:
+    if git(repo, "merge-base", "--is-ancestor", PREREGISTRATION_COMMIT, head) is None:
         problems.append("the commit of the pre-registration is not in this history")
     now = _split(text)[1]
     hashes = {recorded(text, WRITTEN_ONCE)}
     known = 0
-    for commit, version in _committed_versions(repo, relative, head):
+    for commit, version in versions:
         entries = _split(version)[1]
         hashes.add(recorded(version, WRITTEN_ONCE))
         if entries != now[: len(entries)]:

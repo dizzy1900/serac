@@ -444,6 +444,11 @@ def test_a_history_that_cannot_be_checked_stops_it(
         assert _unmet(ready) == {"record"}
 
 
+def test_without_git_nothing_is_launched(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", str(ready / "nothing-here"))
+    assert _unmet(ready) == {"record", "L8"}
+
+
 def test_the_pilot_needs_everything_but_its_own_result(ready: Path) -> None:
     _edit(ready, "launch_evidence.json", lambda d: d.update(pilot=[]))
     assert _unmet(ready) == {"L3", "L5"}

@@ -23,7 +23,6 @@ import json
 import math
 import re
 import shutil
-import subprocess
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,6 +78,7 @@ from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSION
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
     PREREGISTRATION_SHA256,
+    git,
     history_problems,
     launch_record,
     recorded,
@@ -192,18 +192,12 @@ def _number(value: Any) -> float:
     return float(value)
 
 
-def _git(repo: Path, *arguments: str) -> tuple[int, str]:
-    done = subprocess.run(
-        ["git", "-C", str(repo), *arguments], capture_output=True, text=True, check=False
-    )
-    return done.returncode, done.stdout.strip()
-
-
 def _is_committed(repo: Path, path: Path) -> bool:
     relative = path.relative_to(repo).as_posix()
-    tracked, _ = _git(repo, "ls-files", "--error-unmatch", relative)
-    changed, _ = _git(repo, "diff", "--quiet", "HEAD", "--", relative)
-    return tracked == 0 and changed == 0
+    return (
+        git(repo, "ls-files", "--error-unmatch", relative) is not None
+        and git(repo, "diff", "--quiet", "HEAD", "--", relative) is not None
+    )
 
 
 def _preregistration(at: _Situation) -> Condition:
@@ -421,8 +415,8 @@ def _l8(at: _Situation) -> Condition:
     named = recorded(at.text, "Forecast statistics and gates")
     commit = at.record.get("Launch commit", "")
     known = bool(re.fullmatch(r"[0-9a-f]{7,40}", commit))
-    merged = known and _git(at.repo, "merge-base", "--is-ancestor", commit, "HEAD")[0] == 0
-    same = known and _git(at.repo, "diff", "--quiet", commit, "--", "src")[0] == 0
+    merged = known and git(at.repo, "merge-base", "--is-ancestor", commit, "HEAD") is not None
+    same = known and git(at.repo, "diff", "--quiet", commit, "--", "src") is not None
     return Condition(
         "L8",
         named == statistics_source_sha256() and merged and same,
