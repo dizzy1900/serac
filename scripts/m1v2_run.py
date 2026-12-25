@@ -5,11 +5,14 @@ Usage (from the repository root)::
     python scripts/m1v2_run.py fetch  development   # network: long period, then broadband
     python scripts/m1v2_run.py score  development   # offline: triggers, then every check
     python scripts/m1v2_run.py choose               # offline: the grid, then seal.json or a stop
+    python scripts/m1v2_run.py recount              # offline: the grid again, after a stop
     python scripts/m1v2_run.py describe             # offline: development detail, after a stop
 
 `fetch` and `score` are run alternately: `fetch` takes what is known to be needed, `score` finds
 the triggers that say which broadband is needed next. Both skip what is done and print `DONE` when
-nothing is left. Test streams are refused until `reports/m1/v2/seal.json` is committed.
+nothing is left. `choose` ran once and stopped the study, so it now refuses to run: `recount`
+writes a separate, post hoc file when a defect is corrected and can never seal. Test streams are
+refused until `reports/m1/v2/seal.json` is committed.
 Rules: `reports/m1/PREREGISTRATION_v2_2.md`.
 """
 
@@ -279,7 +282,8 @@ def primaries(
     return out
 
 
-def choose() -> None:
+def development_document() -> tuple[dict[str, Any], ev.GridRow | None]:
+    """Every grid point counted on development data, and what the registered rule picks."""
     streams = assessed("development")
     wanted = {s.stream_id for s in plan("development")}
     if missing := sorted(wanted - set(streams)):
@@ -302,7 +306,6 @@ def choose() -> None:
         "grid": [r.model_dump() for r in rows],
         "chosen": None if best is None else best.model_dump(),
     }
-    dump(REPORTS / "development.json", document)
     for r in sorted(rows, key=lambda r: (-r.feasible, -r.groups_detected, r.background_episodes)):
         t = r.thresholds
         say(
@@ -312,6 +315,14 @@ def choose() -> None:
             f"quakes {r.quake_streams_alarming} ({r.quake_streams_alarming_no_mask} no mask)",
             f"groups {r.groups_detected}/{len(groups)}",
         )
+    return document, best
+
+
+def choose() -> None:
+    if (REPORTS / "development.json").exists():
+        raise SystemExit("the registered choice has been made; `recount` recomputes the grid")
+    document, best = development_document()
+    dump(REPORTS / "development.json", document)
     if best is None:
         say("STOP: no feasible point finds half the development groups; the test set stays closed")
         return
@@ -326,6 +337,33 @@ def choose() -> None:
         },
     )
     say("SEALED", best.thresholds)
+
+
+def recount() -> None:
+    """The grid with corrected decision times, beside the registered one. It decides nothing."""
+    registered = load(REPORTS / "development.json", None)
+    if registered is None or registered["chosen"] is not None:
+        raise SystemExit("there is no registered stop to recount")
+    document, best = development_document()
+    changed = [
+        {"registered": old, "recount": new}
+        for old, new in zip(registered["grid"], document["grid"], strict=True)
+        if old != new
+    ]
+    picked = document.pop("chosen")
+    dump(
+        REPORTS / "development_recount.json",
+        {
+            **document,
+            "post_hoc": "made after the study stopped; development.json is the registered result "
+            "and stands whatever is counted here",
+            "what_changed": "a decision now waits for the trigger's refinement window, which is "
+            "later than the registered count assumed, so the mask may know of more earthquakes",
+            "rows_that_changed": changed,
+            "the_registered_rule_would_pick": picked,
+        },
+    )
+    say("RECOUNT", len(changed), "rows changed; the rule would pick", best)
 
 
 # Looked at after the stop rule fired: the infeasible point that found five of six groups, the best
@@ -424,7 +462,7 @@ def describe() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("fetch", "score", "choose", "describe"))
+    parser.add_argument("step", choices=("fetch", "score", "choose", "recount", "describe"))
     parser.add_argument("split", nargs="?", choices=("development", "test"), default="development")
     parser.add_argument("--budget-s", type=float, default=240.0)
     args = parser.parse_args()
@@ -434,6 +472,8 @@ def main() -> int:
         score(args.split, args.budget_s)
     elif args.step == "choose":
         choose()
+    elif args.step == "recount":
+        recount()
     else:
         describe()
     return 0

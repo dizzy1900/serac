@@ -6,6 +6,13 @@ Usage (from the repository root, offline)::
 
 Runs on development events and one development background block, never on test streams. It
 compares the detector with itself, so it says nothing about how well it detects.
+
+Registered rule (a) compares scores only, and so could not see that the stated decision times were
+too early. `beyond_the_registration` adds triggers and decisions: a record cut at any moment must
+give the same triggers, among those already said to be decided, and a record cut at a trigger's
+decision time must give the same decision at every point of the threshold grid. On these twelve
+events the old decision times pass that too, because no peak moved late enough; the case that fails
+under the old rule is `test_a_trigger_is_not_decided_until_no_later_step_could_move_it`.
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ from serac.models.discriminator.lp_detector import (
     DECISION_TAIL_S,
     Segment,
     ShortPeriodCheck,
+    assess,
     check_short_period,
     reduce_record,
 )
@@ -72,6 +80,13 @@ def decisions(check: ShortPeriodCheck) -> list[bool]:
     return [check.passes(point) for point in grid()]
 
 
+def decided_by(triggers: list[lp.Trigger], source: lp.SourceGrid, cut: float) -> list[lp.Trigger]:
+    """Triggers whose refinement window has been scored by `cut` seconds into the record."""
+    return [
+        t for t in triggers if t.last_step_compared * lp.STEP_S + source.decision_delay_s <= cut
+    ]
+
+
 def main() -> int:
     table = json.loads((REPO / "reports/m1/v2/streams_development.json").read_text())
     rows: list[dict[str, Any]] = []
@@ -86,8 +101,16 @@ def main() -> int:
         n = samples.shape[1]
 
         worst = 0.0
+        cuts_changed = 0
         for cut in np.linspace(4000, n, N_CUTS).astype(int):
-            part, _, _ = score(samples[:, :cut], record.sites, centre)
+            part, early, _ = score(samples[:, :cut], record.sites, centre)
+            cuts_changed += decided_by(early, source, cut) != decided_by(triggers, source, cut)
+        # The moments that matter: while a trigger's peak could still move.
+        for trigger in triggers:
+            for step in range(trigger.first_step, trigger.first_step + lp.REFINE_STEPS):
+                cut = int(step * lp.STEP_S + source.decision_delay_s)
+                _, early, _ = score(samples[:, :cut], record.sites, centre)
+                cuts_changed += decided_by(early, source, cut) != decided_by(triggers, source, cut)
             settled = int((cut - source.decision_delay_s) // lp.STEP_S) - 1
             worst = max(worst, float(np.abs(part[:settled] - best[:settled]).max()))
 
@@ -108,7 +131,7 @@ def main() -> int:
         _, again, _ = score(holed, record.sites, centre)
         gaps = moved(times, [t.step * lp.STEP_S for t in again])
 
-        changed = compared = 0
+        changed = compared = live_changed = live_compared = 0
         path = RAW / stream_id / "bh.mseed"
         if path.exists():
             whole = ms.load_segments([path])
@@ -123,6 +146,17 @@ def main() -> int:
                 b = check_short_period(trigger, record.sites, cut_down, onset)
                 compared += 1
                 changed += decisions(a) != decisions(b)
+                start = spec.start_utc.timestamp()
+                full = assess(trigger, source, record.sites, start, whole, [], centre)
+                stop = full.decision_epoch
+                if stop > spec.end_utc.timestamp():
+                    continue
+                _, seen, _ = score(samples[:, : int(stop - start)], record.sites, centre)
+                live = check_short_period(
+                    trigger, record.sites, trimmed_segments(path, start, stop), onset
+                )
+                live_compared += 1
+                live_changed += trigger not in seen or decisions(live) != decisions(a)
         rows.append(
             {
                 "stream_id": stream_id,
@@ -131,6 +165,9 @@ def main() -> int:
                 "triggers": len(times),
                 "triggers_moved_by_later_start": late,
                 "triggers_moved_by_a_5_s_gap": gaps,
+                "cuts_that_changed_a_decided_trigger": cuts_changed,
+                "decisions_replayed_at_their_decision_time": live_compared,
+                "decisions_changed_when_replayed": live_changed,
                 "short_period_checks_compared": compared,
                 "short_period_decisions_changed_by_trimming": changed,
             }
@@ -154,11 +191,17 @@ def main() -> int:
             "e_trimming": not any(r["short_period_decisions_changed_by_trimming"] for r in rows),
             "f_speed": speed >= 50.0,
         },
+        "beyond_the_registration": {
+            "decided_triggers_and_decisions_survive_truncation": not any(
+                r["cuts_that_changed_a_decided_trigger"] or r["decisions_changed_when_replayed"]
+                for r in rows
+            ),
+        },
         "times_real_time_stage_a_one_core": round(speed),
         "streams": rows,
     }
     OUTPUT.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    sys.stdout.write(json.dumps(document["rules"]) + "\n")
+    sys.stdout.write(json.dumps([document["rules"], document["beyond_the_registration"]]) + "\n")
     return 0
 
 

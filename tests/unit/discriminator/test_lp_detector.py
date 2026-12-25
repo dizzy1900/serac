@@ -116,7 +116,9 @@ def _segments(burst: float, *, at: float) -> dict[str, list]:  # type: ignore[ty
     return out
 
 
-TRIGGER = lp.Trigger(step=230, log10_emergence=1.0, latitude=0, longitude=0, speed_km_s=3.3)
+TRIGGER = lp.Trigger(
+    step=230, first_step=230, log10_emergence=1.0, latitude=0, longitude=0, speed_km_s=3.3
+)
 
 
 def test_a_quiet_long_period_packet_passes_and_a_burst_before_it_does_not() -> None:
@@ -326,3 +328,42 @@ def test_assessing_a_stream_uses_the_decision_time_of_the_last_sample() -> None:
     grid = lp.source_grid(SITES, 0.0, 0.0)
     out = assess(TRIGGER, grid, SITES, 0.0, _segments(0.0, at=1000), [], (0.0, 0.0))
     assert out.decision_epoch >= out.onset_epoch + 150.0
+
+
+def test_a_trigger_is_not_decided_until_no_later_step_could_move_it() -> None:
+    """A score that keeps rising for 250 s: at any moment, what is called decided must be final."""
+    grid = lp.source_grid(SITES, 0.0, 0.0)
+    best = np.full(500, lp.NO_SCORE)
+    best[200:226] = np.linspace(0.45, 1.0, 26)
+    which = np.zeros(best.size, dtype=np.int64)
+
+    def decided(by: float) -> list[lp.Trigger]:
+        scored = np.arange(best.size) * lp.STEP_S + grid.decision_delay_s <= by
+        found = lp.triggers(np.where(scored, best, lp.NO_SCORE), which, grid, 2.5)
+        assessed = [assess(t, grid, SITES, 0.0, {}, [], (0.0, 0.0)) for t in found]
+        return [a.trigger for a in assessed if a.decision_epoch <= by]
+
+    final = decided(1e9)
+    assert [(t.first_step, t.step) for t in final] == [(200, 225)]
+    for now in range(2000, 4000, 10):
+        assert decided(now) in ([], final), now
+
+
+def test_the_decision_waits_for_the_whole_refinement_window() -> None:
+    grid = lp.source_grid(SITES, 0.0, 0.0)
+    moved = TRIGGER.model_copy(update={"first_step": 210})
+    quick = TRIGGER.model_copy(update={"first_step": TRIGGER.step - lp.REFINE_STEPS + 1})
+    times = [
+        assess(t, grid, SITES, 0.0, {}, [], (0.0, 0.0)).decision_epoch
+        for t in (TRIGGER, moved, quick)
+    ]
+    assert times[0] == TRIGGER.step * 10 + 290 + grid.decision_delay_s
+    assert times[0] - times[1] == 200.0
+    assert times[2] >= 2300.0 + 380.0
+
+
+def test_the_registered_mask_misses_a_distant_earthquakes_core_phases() -> None:
+    """PKIKP takes about 19 minutes to 130 degrees; surface distance at 9 km/s takes 27."""
+    quake = CatalogueQuake("far", 0.0, 0.0, 130.0, 6.3)
+    assert masking_quake(1200.0, 3000.0, 0, 0, [quake]) is None
+    assert masking_quake(1200.0, 3000.0, 0, 0, [quake], fastest_km_s=16.0) is quake

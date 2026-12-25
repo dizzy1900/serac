@@ -14,8 +14,11 @@ Three choices, each made because a simpler one failed on development data:
 * **Every source and speed is tried, and none is known.** The scan is given a region, never a
   location, and background and events go through the same code with the same sites rule.
 
-Nothing here is learned, and everything is causal: the score at step `t` uses samples up to
-`decision_delay_s` after `t`, and that delay is part of any latency quoted.
+Nothing here is learned. The *score* at step `t` uses samples up to `decision_delay_s` after `t`.
+A *trigger* needs more: it is the highest score in the `REFINE_STEPS` steps from the first
+crossing, and nobody knows which step that is until the last of them has been scored. So a trigger
+is final at `Trigger.last_step_compared` plus the decision delay, up to 290 s later than its own
+step suggests, and any latency quoted has to include that wait.
 """
 
 from __future__ import annotations
@@ -72,10 +75,16 @@ class Trigger(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     step: int = Field(ge=0, description="Step of the packet's onset at the mean site distance.")
+    first_step: int = Field(ge=0, description="Step at which the score first passed the ratio.")
     log10_emergence: float
     latitude: float
     longitude: float
     speed_km_s: float
+
+    @property
+    def last_step_compared(self) -> int:
+        """The last step whose score could still have moved this trigger."""
+        return self.first_step + REFINE_STEPS - 1
 
 
 def step_rms(samples: np.ndarray) -> np.ndarray:
@@ -139,7 +148,7 @@ class SourceGrid:
 
     @property
     def decision_delay_s(self) -> float:
-        """How long after a trigger's step the last sample it used arrived."""
+        """How long after a step the last sample its score used arrived."""
         return float(self.relative_steps.max() * STEP_S + SIGNAL_STEPS * STEP_S)
 
 
@@ -191,6 +200,7 @@ def triggers(best: np.ndarray, which: np.ndarray, grid: SourceGrid, ratio: float
         out.append(
             Trigger(
                 step=peak,
+                first_step=start,
                 log10_emergence=float(best[peak]),
                 latitude=latitude,
                 longitude=longitude,

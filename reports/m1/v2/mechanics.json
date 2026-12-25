@@ -1,5 +1,8 @@
 {
- "computed_at_utc": "2026-12-25T00:38:41+00:00",
+ "beyond_the_registration": {
+  "decided_triggers_and_decisions_survive_truncation": true
+ },
+ "computed_at_utc": "2026-12-25T05:53:14+00:00",
  "rules": {
   "a_truncation": true,
   "b_later_start": true,
@@ -10,6 +13,9 @@
  },
  "streams": [
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 0,
    "n_sites": 8,
    "short_period_checks_compared": 0,
    "short_period_decisions_changed_by_trimming": 0,
@@ -26,6 +32,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -42,6 +51,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -57,6 +69,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -70,6 +85,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -85,6 +103,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -98,6 +119,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -111,6 +135,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 0,
    "n_sites": 8,
    "short_period_checks_compared": 0,
    "short_period_decisions_changed_by_trimming": 0,
@@ -124,6 +151,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -137,6 +167,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -153,6 +186,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -166,6 +202,9 @@
    "truncation_max_abs_difference": 0.0
   },
   {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
    "n_sites": 8,
    "short_period_checks_compared": 1,
    "short_period_decisions_changed_by_trimming": 0,
@@ -179,5 +218,5 @@
    "truncation_max_abs_difference": 0.0
   }
  ],
- "times_real_time_stage_a_one_core": 163825
+ "times_real_time_stage_a_one_core": 135546
 }

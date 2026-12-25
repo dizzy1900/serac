@@ -145,6 +145,11 @@ def reduce_record(samples: np.ndarray, rate_hz: float, start_epoch: float) -> Se
     return Segment(start_epoch, np.asarray(short), np.asarray(long))
 
 
+def record_must_reach(onset_epoch: float) -> float:
+    """Broadband ending before this is not used, so no decision can be made before it either."""
+    return onset_epoch + DECISION_TAIL_S - 20.0
+
+
 def prior_burst_ratio(
     sites: Sequence[Site],
     segments: Mapping[str, Sequence[Segment]],
@@ -158,7 +163,7 @@ def prior_burst_ratio(
     rows: list[float] = []
     for site in sites:
         for segment in segments.get(site.key, ()):
-            if not segment.covers(epoch - 1200.0, epoch + DECISION_TAIL_S - 20.0):
+            if not segment.covers(epoch - 1200.0, record_must_reach(epoch)):
                 continue
             before = _before(segment, epoch, first_arrival[site.key])
             if before is None:
@@ -220,7 +225,7 @@ def check_short_period(
             onset_epoch + DECISION_TAIL_S,
         )
         for segment in segments.get(site.key, ()):
-            if not segment.covers(onset_epoch - 1200.0, onset_epoch + DECISION_TAIL_S - 20.0):
+            if not segment.covers(onset_epoch - 1200.0, record_must_reach(onset_epoch)):
                 continue
             before = _before(segment, onset_epoch, first)
             if before is None:
@@ -262,15 +267,22 @@ def masking_quake(
     latitude: float,
     longitude: float,
     quakes: Sequence[CatalogueQuake],
+    *,
+    fastest_km_s: float = MASK_VELOCITY_KM_S[0],
 ) -> CatalogueQuake | None:
-    """A catalogued earthquake whose waves cover the packet and which was known at the decision."""
+    """A catalogued earthquake whose waves cover the packet and which was known at the decision.
+
+    The registered fastest velocity is too slow for distant earthquakes: P, PKIKP and PP reach
+    100 degrees and beyond before surface distance over 9 km/s less the pad, so they are not
+    masked (`reports/m1/v2/REPORT.md`). `fastest_km_s` exists to measure what that cost.
+    """
     for quake in quakes:
         if quake.magnitude < MASK_MIN_MAGNITUDE:
             continue
         if decision_epoch - quake.epoch < CATALOGUE_DELAY_S:
             continue
         km = degrees_between(latitude, longitude, quake.latitude, quake.longitude) * KM_PER_DEGREE
-        start = quake.epoch + km / MASK_VELOCITY_KM_S[0] - MASK_PAD_S[0]
+        start = quake.epoch + km / fastest_km_s - MASK_PAD_S[0]
         end = quake.epoch + km / MASK_VELOCITY_KM_S[1] + MASK_PAD_S[1]
         if start <= onset_epoch <= end:
             return quake
@@ -284,7 +296,9 @@ class Assessed(BaseModel):
 
     trigger: Trigger
     onset_epoch: float
-    decision_epoch: float = Field(description="Arrival of the last sample the decision used.")
+    decision_epoch: float = Field(
+        description="When the trigger is final and the last sample the checks use has arrived."
+    )
     short_period: ShortPeriodCheck
     masked_by: str | None = Field(
         default=None, description="Catalogue id, or null when no known earthquake covers it."
@@ -313,7 +327,8 @@ def assess(
 ) -> Assessed:
     onset = stream_start_epoch + trigger.step * STEP_S
     broadband = min(last_sample_needed(trigger, sites, onset), onset + DECISION_TAIL_S)
-    decision = max(onset + grid.decision_delay_s, broadband)
+    settled = stream_start_epoch + trigger.last_step_compared * STEP_S + grid.decision_delay_s
+    decision = max(settled, broadband, record_must_reach(onset))
     quake = masking_quake(onset, decision, centre[0], centre[1], quakes)
     return Assessed(
         trigger=trigger,
