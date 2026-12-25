@@ -1,0 +1,161 @@
+{
+ "provenance": "synthetic",
+ "what": "PREM (prem_a_20s) with a hidden delay (-10 to 30 s) and gain (0.6 to 1.6) per station and wave type, converted to raw counts through each channel response, added to real pre-event noise of the same channel, and put through the whole measurement pipeline before any delay of an earthquake record was computed",
+ "protocol": "1.1.0",
+ "events": [
+  "us200029bt",
+  "us60008ecp",
+  "us6000b26j",
+  "us6000g7wd",
+  "us6000jivm",
+  "us6000lcgj",
+  "us7000incn",
+  "us7000l8p5"
+ ],
+ "groups": [
+  {
+   "component": "Z",
+   "band": "20-150 s",
+   "attempted": 72,
+   "passing": 41,
+   "abs_delay_error_s": {
+    "median": 0.1,
+    "p95": 0.33,
+    "max": 0.59
+   },
+   "gain_ratio": {
+    "p05": 0.96,
+    "median": 0.98,
+    "p95": 0.99
+   }
+  },
+  {
+   "component": "Z",
+   "band": "22-60 s",
+   "attempted": 720,
+   "passing": 357,
+   "abs_delay_error_s": {
+    "median": 0.07,
+    "p95": 0.36,
+    "max": 4.12
+   },
+   "gain_ratio": {
+    "p05": 0.98,
+    "median": 1.0,
+    "p95": 1.01
+   }
+  },
+  {
+   "component": "Z",
+   "band": "75-125 s",
+   "attempted": 216,
+   "passing": 123,
+   "abs_delay_error_s": {
+    "median": 0.22,
+    "p95": 3.19,
+    "max": 5.69
+   },
+   "gain_ratio": {
+    "p05": 0.9,
+    "median": 1.0,
+    "p95": 1.08
+   }
+  },
+  {
+   "component": "R",
+   "band": "20-150 s",
+   "attempted": 70,
+   "passing": 19,
+   "abs_delay_error_s": {
+    "median": 0.05,
+    "p95": 0.44,
+    "max": 0.44
+   },
+   "gain_ratio": {
+    "p05": 0.97,
+    "median": 0.99,
+    "p95": 1.03
+   }
+  },
+  {
+   "component": "R",
+   "band": "22-60 s",
+   "attempted": 700,
+   "passing": 207,
+   "abs_delay_error_s": {
+    "median": 0.07,
+    "p95": 0.87,
+    "max": 49.52
+   },
+   "gain_ratio": {
+    "p05": 0.97,
+    "median": 0.99,
+    "p95": 1.03
+   }
+  },
+  {
+   "component": "R",
+   "band": "75-125 s",
+   "attempted": 210,
+   "passing": 68,
+   "abs_delay_error_s": {
+    "median": 1.76,
+    "p95": 65.6,
+    "max": 111.5
+   },
+   "gain_ratio": {
+    "p05": 0.9,
+    "median": 1.03,
+    "p95": 76.12
+   }
+  },
+  {
+   "component": "T",
+   "band": "20-150 s",
+   "attempted": 70,
+   "passing": 31,
+   "abs_delay_error_s": {
+    "median": 0.03,
+    "p95": 0.45,
+    "max": 0.47
+   },
+   "gain_ratio": {
+    "p05": 0.97,
+    "median": 0.99,
+    "p95": 1.0
+   }
+  },
+  {
+   "component": "T",
+   "band": "22-60 s",
+   "attempted": 700,
+   "passing": 283,
+   "abs_delay_error_s": {
+    "median": 0.09,
+    "p95": 0.46,
+    "max": 1.17
+   },
+   "gain_ratio": {
+    "p05": 0.97,
+    "median": 0.99,
+    "p95": 1.03
+   }
+  },
+  {
+   "component": "T",
+   "band": "75-125 s",
+   "attempted": 210,
+   "passing": 44,
+   "abs_delay_error_s": {
+    "median": 2.42,
+    "p95": 17.86,
+    "max": 24.5
+   },
+   "gain_ratio": {
+    "p05": 0.8,
+    "median": 1.08,
+    "p95": 2.95
+   }
+  }
+ ]
+}

@@ -1,8 +1,9 @@
 # Release status
 
 Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged. A cell is `yes` only when the corresponding command has
-actually been run and passed on `main`. **What this copy says about M2 describes pull request 19**: sealed config
-0.2.1, and a candidate 0.3.0 that was not accepted. Without that pull request, `main` has config 0.1.0. New readers should start with `docs/HANDOVER.md`.
+actually been run and passed on `main`. **What this copy says about M2 describes pull requests 19 and 20**: sealed config
+0.2.1, a candidate 0.3.0 that was not accepted, and a study of the wave paths that changes nothing in M2.
+Without those pull requests, `main` has config 0.1.0. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
 forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
@@ -47,7 +48,7 @@ Consequences, all intended:
   validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming four of the six
   criteria above, and **fails on any other unmet criterion or any broken suite**. It does not name
   `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`, so CI is red by design with
-  pull request 19, and green on `main` without it. What CI proves is that the harness runs and its results have not moved;
+  pull requests 19 and 20, and green on `main` without them. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -90,8 +91,8 @@ Whole-suite test counts, each read from a GitHub run, network blocked:
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Pull request 19 adds tests of its own, and its version of the gap 82 check replaces the one named here. Its
-whole suite is also left to CI.
+Pull requests 19 and 20 add tests of their own, and 19's version of the gap 82 check replaces the one named here. Their
+whole suites are also left to CI.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -139,7 +140,7 @@ it says so. The exception is M2, as the first paragraph says. `docs/HANDOVER.md`
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
 | [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
 | [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations. **This copy of the ledger includes it** | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
-| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
+| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19. **This copy of the ledger includes it** (gaps 90–94) | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
 
 ## Deferred — read this before starting new work
 
@@ -232,8 +233,8 @@ The ten majors, in the order I would take them:
    comparison; it now warns. CI's `--allow-unmet` list was not extended, so CI will fail on the
    two criteria it does not name (`lfh.reproductions_overlap`,
    `lfh.peak_force_within_stated_uncertainty`).
-8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,155
-   retained `fetched` ledger rows, 6,163 point under `data/raw`, `data/interim` or `data/features`,
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,645
+   retained `fetched` ledger rows, 6,604 point under `data/raw`, `data/interim` or `data/features`,
    which git does not carry, so those bytes cannot be recovered from the repository (counted
    2026-12-24).
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
@@ -412,8 +413,8 @@ Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
 | DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
-| FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,248 fetched rows: 2.62 GB for M1; LH? and broadband sets, noise and earthquake windows for M2 | no | no |
-| EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 927 by 2026-12-24 | n/a | no |
+| FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,551 fetched rows: 2.62 GB for M1; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
+| EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 1,067 by 2026-12-24, 137 of them moment-tensor sets | n/a | no |
 | SeedLink feed + ingestor | yes | yes | yes (fake client) | no (endpoint unverified) | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
@@ -452,7 +453,8 @@ Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
 | Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.68 and 0.91 × published centres, neither inside the published interval | no |
 | Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (VR 0.164; 10 stations, 131° gap), Chamoli (VR 0.057) and Taan Fiord (VR 0.169). Not on Blatten (VR 0.388), whose mass is exploratory. All were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
 | Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not inverted** (`reports/m2/v0.3.0/README.md`, gap 82) | no |
-| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The stored responses are sound; the filter applied to them is not (gap 82) | yes — 927 rows | n/a | no |
+| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The filter applied to the stored responses damages them (gap 82). As stored they are fine, except that `prem_a_20s` runs up to 4.6 s ahead of PREM over 12 degrees (gap 90) | yes — 927 rows | n/a | no |
+| Path calibration of PREM against earthquakes (`serac.models.lfh.paths`) | yes (pre-registered, `reports/lfh_paths/PREREGISTRATION.md`) | yes | yes | yes — FDSN + Syngine 2026-12-24, 18 earthquakes | **no — the registered verdict is UNRESOLVED and no correction was adopted. It changes nothing in M2** (`reports/lfh_paths/RESULTS.md`, gaps 90–94) | no |
 
 ### M3 — slope watch (L0/L1)
 
@@ -647,7 +649,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 24. **serac still has no Langtang mass, and no validated mass for any recent event.** With
     broadband stations Langtang has 10 stations, a 131° gap and a median pre-event SNR of 7.5, so
     geometry no longer blocks it. It is refused on fit: variance reduction 0.164 against a 0.20
-    floor. The cause has not been diagnosed. Chamoli refuses at 0.057. Both fits used damaged kernels,
+    floor. The cause has not been established: path error with a short source
+    might explain it, and long pulses do not (gaps 90 and 92). Chamoli refuses at 0.057. Both fits used damaged kernels,
     and whether that decided either refusal is untested (gap 82). Blatten computes 2.0 × 10¹⁰
     kg (2.1 × 10⁹ to 1.2 × 10¹¹) at 0.388, but it is **exploratory only and must not feed M4 or
     M5**: the sealed configuration misses the three-reproduction bar, the two mass estimators
@@ -685,7 +688,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     0.82–0.85 of the peak of a 2 × 10¹¹ N force lasting 90 s. The cause there is not the L-curve but
     the damaged kernels of gap 82, and the loss is larger for longer forces.
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
-    model would change lies outside every published interval.
+    model would change lies outside every published interval. On the paths to Langtang's stations PREM is
+    tens of seconds early at short periods (gap 90).
 29. **M2 has no measured latency that meets its target, and a cold start depends on a third-party
     service.** The runs of config 0.1.0 took 376 to 417 s against a target of 120 s, 342 to 368 s of it a
     200-draw bootstrap run one draw at a time. The three of 0.2.1 that compute took 141 to 302 s, 124 to
@@ -1218,6 +1222,43 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     hold Taan Fiord down. Whether this also explains Langtang's refusal is untested.
     **(c) A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
     where it needs the wave's direction of arrival at the station. At Langtang's stations the two differ
-    by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most
-    ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). It is not repaired either, and it is
-    not why Langtang is refused.
+    by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most. It is not repaired
+    either, and it is not why Langtang is refused. Gap 91 has the measurements.
+
+### M2 path calibration (numbered from 90 so that parallel branches do not collide)
+
+90. **PREM is tens of seconds early on the paths M2 uses at Langtang, and the size of the error at
+    each station is unresolved.** Measured 2026-12-24 on shallow earthquakes with published moment
+    tensors (`reports/lfh_paths/RESULTS.md`). The pre-registered verdict is **UNRESOLVED** in both
+    station sectors and overall: no earthquake kept three stations whose records resemble the PREM
+    synthetic. An exploratory analysis, designed after seeing the delays, found that PREM explains
+    3 % of the variance at 20–150 s, 35 % at 40–150 s and 74 % at 60–150 s. M2 still inverts with
+    PREM at 20–150 s. No correction has been adopted. Five of the ten Langtang stations have no
+    usable calibration and nothing was tested near Langtang's source. A small part of the error is
+    the synthetics and not the Earth: Syngine's `prem_a_20s`, which M2 uses, runs up to 4.6 s ahead
+    of PREM over 12 degrees at 60 s and longer, where `prem_a_5s` does not
+    (`reports/lfh_paths/synthetic_reference.json`).
+91. **M2 rotates radial and transverse motion with the azimuth at the source, not the direction in
+    which the wave arrives.** `rotate_to_zne` receives the source-to-station azimuth. At the
+    Langtang stations the two differ by 3 to 8 degrees. The convention fixtures could not show it:
+    their source is on the equator. In the synthetic force test at 20–150 s it moves peak force by
+    3 % at most in the median and bearing by about one degree, so it is not what makes Langtang
+    refuse. Not fixed here; `tests/unit/models/lfh/test_path_real_record.py` pins the true direction.
+92. **M2's variance-reduction floor of 0.20 does not notice timing errors of this size, and what they
+    do depends on how long the source lasts.** In the synthetic force test (`provenance: synthetic`),
+    the path delays GDM52 predicts for Langtang bring a 30 s force back at 0.34 of its true peak at
+    20–150 s, a 60 s force at 0.70 and a 120 s force at 1.00. No case is refused. A longer band does
+    not help: at 40–150 s and longer a 30 s force is lost even without delays once there is 10 %
+    noise. M2's duration is the span above 5 % of the peak, which a small tail multiplies; at half the
+    peak the 60 s force reads 1.35 times too long and the 120 s force is right.
+93. **IN.SHL's vertical is a quarter of a cycle late in the 2015–2020 earthquake records.** The lag is
+    78 to 97 degrees at every period from 40 to 100 s, so it is a wrong response or a mislabelled
+    channel and not a clock error. The cause is unknown. Its metadata has one epoch, open since 2007,
+    so the 2026 records were corrected the same way. IN.SHL gave 3 of the 28 channels of the sealed
+    Langtang run. It should stay out of M2 until an earthquake recorded near August 2026 shows a
+    normal phase.
+94. **The northwest stations cannot be calibrated with the open archive.** TJ.MANEM, TJ.MURGB and
+    TJ.SAREZ have usable vertical records for at most two of the eighteen earthquakes, and KC.MRZ1
+    has no open metadata, so the sector rests on II.NIL alone. TM.MHIT's sensor sat at its mechanical
+    stop for most of 2022–2025. Love waves at 75 s and longer were not recovered reliably even from
+    a known synthetic delay (`reports/lfh_paths/recovery.json`).
