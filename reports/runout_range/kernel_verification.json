@@ -1,0 +1,249 @@
+{
+  "disclaimer": "NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy v0.2.0, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); cross-validation against r.avaflow is outstanding.",
+  "kernel_sha256": "fb00cbb20c0bcd47b472fe7c4a663c7594d4acd1c0ab54e349297d42f17bed80",
+  "columns": "[kernel, committed frozen member]",
+  "frozen_members": [
+    {
+      "run_id": "m0133-r060",
+      "reach_km": [
+        4.909,
+        4.909
+      ],
+      "steps": [
+        328,
+        328
+      ],
+      "simulated_time_s": [
+        326.0,
+        326.0
+      ],
+      "max_depth_m": [
+        72.64,
+        72.64
+      ],
+      "entrained_m3": [
+        807179.9,
+        807179.9
+      ]
+    },
+    {
+      "run_id": "m0191-r060",
+      "reach_km": [
+        14.445,
+        14.445
+      ],
+      "steps": [
+        2712,
+        2712
+      ],
+      "simulated_time_s": [
+        2333.4,
+        2333.4
+      ],
+      "max_depth_m": [
+        100.08,
+        100.08
+      ],
+      "entrained_m3": [
+        1264589.3,
+        1264589.3
+      ]
+    },
+    {
+      "run_id": "m0209-r060",
+      "reach_km": [
+        14.4,
+        14.4
+      ],
+      "steps": [
+        3415,
+        3415
+      ],
+      "simulated_time_s": [
+        1973.5,
+        1973.5
+      ],
+      "max_depth_m": [
+        185.15,
+        185.15
+      ],
+      "entrained_m3": [
+        3027317.9,
+        3027317.9
+      ]
+    },
+    {
+      "run_id": "m0155-r060",
+      "reach_km": [
+        11.392,
+        11.392
+      ],
+      "steps": [
+        5565,
+        5568
+      ],
+      "simulated_time_s": [
+        2838.6,
+        2844.7
+      ],
+      "max_depth_m": [
+        119.04,
+        119.04
+      ],
+      "entrained_m3": [
+        2562751.4,
+        2565340.3
+      ]
+    },
+    {
+      "run_id": "m0112-r060",
+      "reach_km": [
+        27.522,
+        27.522
+      ],
+      "steps": [
+        14238,
+        14232
+      ],
+      "simulated_time_s": [
+        3600.0,
+        3600.0
+      ],
+      "max_depth_m": [
+        243.72,
+        243.72
+      ],
+      "entrained_m3": [
+        8682647.8,
+        8677988.5
+      ]
+    },
+    {
+      "run_id": "m0111-r060",
+      "reach_km": [
+        28.717,
+        28.717
+      ],
+      "steps": [
+        7383,
+        7383
+      ],
+      "simulated_time_s": [
+        3600.0,
+        3600.0
+      ],
+      "max_depth_m": [
+        227.65,
+        227.65
+      ],
+      "entrained_m3": [
+        9035065.5,
+        9046214.8
+      ]
+    }
+  ],
+  "lake_at_rest": {
+    "production": {
+      "max_speed_m_s": 0.0,
+      "volume_error": 0.0
+    },
+    "corrected": {
+      "max_speed_m_s": 0.0,
+      "volume_error": 0.0
+    }
+  },
+  "channel_production_solver": [
+    {
+      "width_m": 60,
+      "dx_m": 60.0,
+      "final_speed_m_s": 0.944,
+      "analytic_m_s": 13.227,
+      "ratio": 0.071
+    },
+    {
+      "width_m": 120,
+      "dx_m": 60.0,
+      "final_speed_m_s": 1.737,
+      "analytic_m_s": 13.227,
+      "ratio": 0.131
+    },
+    {
+      "width_m": 120,
+      "dx_m": 30.0,
+      "final_speed_m_s": 6.067,
+      "analytic_m_s": 13.227,
+      "ratio": 0.459
+    },
+    {
+      "width_m": 300,
+      "dx_m": 60.0,
+      "final_speed_m_s": 8.773,
+      "analytic_m_s": 13.227,
+      "ratio": 0.663
+    },
+    {
+      "width_m": 300,
+      "dx_m": 30.0,
+      "final_speed_m_s": 10.824,
+      "analytic_m_s": 13.227,
+      "ratio": 0.818
+    },
+    {
+      "width_m": 600,
+      "dx_m": 60.0,
+      "final_speed_m_s": 11.949,
+      "analytic_m_s": 13.227,
+      "ratio": 0.903
+    }
+  ],
+  "channel_kernel_corrected": [
+    {
+      "width_m": 60,
+      "dx_m": 60.0,
+      "flux": "corrected",
+      "peak_speed_m_s": 13.005,
+      "analytic_m_s": 13.227,
+      "ratio": 0.983
+    },
+    {
+      "width_m": 120,
+      "dx_m": 60.0,
+      "flux": "corrected",
+      "peak_speed_m_s": 13.005,
+      "analytic_m_s": 13.227,
+      "ratio": 0.983
+    },
+    {
+      "width_m": 120,
+      "dx_m": 30.0,
+      "flux": "corrected",
+      "peak_speed_m_s": 13.117,
+      "analytic_m_s": 13.227,
+      "ratio": 0.992
+    },
+    {
+      "width_m": 300,
+      "dx_m": 60.0,
+      "flux": "corrected",
+      "peak_speed_m_s": 13.005,
+      "analytic_m_s": 13.227,
+      "ratio": 0.983
+    },
+    {
+      "width_m": 300,
+      "dx_m": 30.0,
+      "flux": "corrected",
+      "peak_speed_m_s": 13.117,
+      "analytic_m_s": 13.227,
+      "ratio": 0.992
+    },
+    {
+      "width_m": 600,
+      "dx_m": 60.0,
+      "flux": "corrected",
+      "peak_speed_m_s": 13.005,
+      "analytic_m_s": 13.227,
+      "ratio": 0.983
+    }
+  ]
+}
