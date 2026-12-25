@@ -53,9 +53,16 @@ def _clean_commit(root: Path) -> str:
     """HEAD, refusing a tree with uncommitted changes: a freeze names a commit."""
 
     def git(*args: str) -> str:
-        done = subprocess.run(
-            ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
-        )
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
+            )
+        except OSError as exc:
+            raise SeracError(f"a freeze needs git, which could not be run: {exc}") from exc
+        except subprocess.CalledProcessError as exc:
+            raise SeracError(
+                f"a freeze has to name a commit, and git finds none in {root}: {exc.stderr.strip()}"
+            ) from exc
         return done.stdout.strip()
 
     if git("status", "--porcelain"):

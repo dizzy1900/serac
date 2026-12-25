@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from typer.testing import CliRunner
 
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import runner as runner_module
@@ -37,6 +38,7 @@ from serac.benchmark.simulate import (
     simulate,
     touches_edge,
 )
+from serac.cli_benchmark import app
 
 PACKS = Path("tests/fixtures/synthetic/runout_benchmark")
 NEW = "0.4.0"
@@ -237,6 +239,24 @@ def test_there_is_no_second_freeze_over_members_already_run(admitted: Path) -> N
     member.write_bytes(b"")
     with pytest.raises(FreezeError, match="already on disk"):
         write_freeze(admitted)
+
+
+def test_a_freeze_without_git_or_a_commit_is_refused_in_words(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both used to end in a traceback."""
+
+    def refusal() -> str:
+        result = CliRunner().invoke(app, ["freeze", "--root", str(tmp_path)])
+        assert result.exit_code == 2 and isinstance(result.exception, SystemExit)
+        return result.output
+
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert "git finds none in" in refusal() and "not a git repository" in refusal()
+    git(tmp_path, "init", "-q")
+    assert "git finds none in" in refusal()  # a repository with no commit yet
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert "a freeze needs git, which could not be run" in refusal()
 
 
 def test_the_solver_code_that_is_checked_is_all_of_it() -> None:
