@@ -19,8 +19,10 @@ from pathlib import Path
 
 import numpy as np
 
-from serac.models.lfh.pipeline import InversionRun
+from serac.models.lfh.bootstrap import azimuth_interval
+from serac.models.lfh.pipeline import InversionRun, Screening
 from serac.models.lfh.references import LfhReferences, LfhTarget
+from serac.models.lfh.trajectory import runout_azimuth
 
 #: Printed wherever a force or a mass is. Remove it only with the fault it describes.
 KERNEL_WARNING = (
@@ -31,7 +33,85 @@ KERNEL_WARNING = (
 )
 
 
+def _spread(values: list[float]) -> dict[str, float] | None:
+    if not values:
+        return None
+    p05, p50, p95 = (float(v) for v in np.percentile(values, [5, 50, 95]))
+    return {"p05": p05, "p50": p50, "p95": p95}
+
+
+def background_ratios(screening: Screening) -> dict[str, float]:
+    """Last noise block over the median noise, per vertical above the amplitude cut."""
+    return {
+        c.key: c.block_rms[0] / c.noise_rms
+        for c in screening.pre_gate
+        if c.component == "Z" and c.block_rms and c.noise_rms > 0
+    }
+
+
+def elevated_background(run: InversionRun) -> bool | None:
+    """Whether at least half the verticals were already disturbed just before origin."""
+    if run.screening is None or run.config.noise is None:
+        return None
+    ratios = list(background_ratios(run.screening).values())
+    if not ratios:
+        return None
+    limit = run.config.noise.elevated_background_ratio
+    return sum(r > limit for r in ratios) * 2 >= len(ratios)
+
+
+def runout_bearing(run: InversionRun) -> dict[str, float] | None:
+    """Bearing the centre of mass travelled, over the bootstrap draws.
+
+    Not the published force azimuth turned around: that one is weighted by squared force and
+    points along whichever of the push-off and the braking was stronger.
+    """
+    if run.draws is None:
+        return None
+    bearings = [runout_azimuth(forces, dt=run.config.dt_s) for forces in run.draws.forces]
+    p05, p50, p95 = azimuth_interval(bearings)
+    return {"p05": p05, "p50": p50, "p95": p95}
+
+
+def screening_payload(run: InversionRun) -> dict[str, object]:
+    """What config 0.3 measured before deciding. Section 4.6 items are marked as reported only."""
+    screening = run.screening
+    assert screening is not None and run.config.noise is not None
+    kept = {c.key for c in screening.channels}
+    draws = run.draws
+    return {
+        "fixture_dir": run.fixture_dir,
+        "tests": [test.as_dict() for test in screening.tests],
+        "support": screening.support.as_dict() if screening.support else None,
+        "gate": {
+            c.key: {
+                "signal_to_noise": round(c.signal_to_noise, 4),
+                "noise_rms_m": c.noise_rms,
+                "n_noise_blocks": len(c.block_rms),
+                "kept": c.key in kept,
+            }
+            for c in sorted(screening.pre_gate, key=lambda c: c.key)
+        },
+        "runout_bearing_deg": runout_bearing(run),
+        "reported_only": {
+            "pre_gate_equal_weight_variance_reduction": screening.pre_gate_variance_reduction,
+            "peak_force_n_at_gate": screening.gate_sensitivity,
+            "background_ratio": background_ratios(screening),
+            "elevated_background": elevated_background(run),
+            "duration_above_5pct_of_peak_s": _spread(draws.duration_s) if draws else None,
+            "duration_energy_5_95_s": _spread(draws.energy_duration_s) if draws else None,
+        },
+    }
+
+
 def run_payload(run: InversionRun, *, wall_s: float, config_hash: str) -> dict[str, object]:
+    payload = _base_payload(run, wall_s=wall_s, config_hash=config_hash)
+    if run.screening is not None:
+        payload["screening"] = screening_payload(run)
+    return payload
+
+
+def _base_payload(run: InversionRun, *, wall_s: float, config_hash: str) -> dict[str, object]:
     grid = run.grid
     return {
         "target_id": run.target.target_id,
@@ -62,6 +142,7 @@ def run_payload(run: InversionRun, *, wall_s: float, config_hash: str) -> dict[s
                 "longitude": channel.longitude,
                 "distance_deg": round(channel.distance_deg, 4),
                 "azimuth_deg": round(channel.azimuth_deg, 2),
+                "sensor_azimuth_deg": channel.sensor_azimuth_deg,
                 "peak_displacement_m": channel.amplitude,
                 "pre_event_snr": round(channel.snr, 3),
             }
@@ -126,6 +207,12 @@ def write_run_json(run: InversionRun, out_dir: Path, *, wall_s: float, config_ha
         encoding="utf-8",
     )
     return path
+
+
+def _duration_label(run: InversionRun) -> str:
+    if run.screening is None:
+        return "Duration"
+    return "Duration, 5-95 % of cumulative squared force (**not validated**)"
 
 
 def _interval(value: object, unit: str = "") -> str:
@@ -203,6 +290,22 @@ def _refusal_explanation(run: InversionRun) -> list[str]:
     it would hide the actually interesting finding -- that the geometry was fine.
     """
     notes = run.force_history.notes
+    if run.screening is not None:
+        lines = [
+            "Every test is evaluated even when one fails; the table above has all of them. A "
+            "refusal means the records do not support a force history under these tests. It "
+            "does not say the event was small.",
+        ]
+        if elevated_background(run):
+            lines += [
+                "",
+                "**Elevated background**: at least half the verticals were already more than "
+                f"{run.config.noise.elevated_background_ratio:g} times their usual noise just "
+                "before origin."
+                if run.config.noise
+                else "",
+            ]
+        return [*lines, ""]
     if "variance" in notes:
         lines = [
             "The geometry was not the problem here. What failed is the fit: the best trial "
@@ -232,6 +335,50 @@ def _refusal_explanation(run: InversionRun) -> list[str]:
     ]
 
 
+def _screening_section(run: InversionRun) -> list[str]:
+    screening = run.screening
+    if screening is None:
+        return []
+    lines = ["## Refusal tests (config 0.3)", "", "| test | result | detail |", "|---|---|---|"]
+    lines += [
+        f"| {test.name} | {'pass' if test.passed else '**FAIL**'} | {test.detail} |"
+        for test in screening.tests
+    ]
+    kept = {c.key for c in screening.channels}
+    dropped = sum(c.key not in kept for c in screening.pre_gate)
+    lines += [
+        "",
+        f"{dropped} of {len(screening.pre_gate)} channels were left out by the noise gate or the "
+        "station cap.",
+        "",
+    ]
+    if screening.support is not None:
+        lags = screening.support.station_lag_s
+        lines += [
+            "| station | leave-one-out variance reduction | best lag (s) |",
+            "|---|---:|---:|",
+        ]
+        lines += [
+            f"| `{key}` | {value:.2f} | {lags.get(key, 0.0):+.0f} |"
+            for key, value in sorted(
+                screening.support.station_prediction.items(), key=lambda kv: -kv[1]
+            )
+        ]
+        lines.append("")
+    if screening.pre_gate_variance_reduction is not None:
+        peaks = ", ".join(
+            f"{gate}: {'refused on geometry' if value is None else f'{value:.2e} N'}"
+            for gate, value in screening.gate_sensitivity.items()
+        )
+        lines += [
+            "Reported only, never a reason to pass or refuse: equal-weight variance reduction "
+            f"over every channel before the gate {screening.pre_gate_variance_reduction:.3f}; "
+            f"peak force at other gate thresholds {peaks}.",
+            "",
+        ]
+    return lines
+
+
 def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float) -> str:
     target = run.target
     history = run.force_history
@@ -246,7 +393,7 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
         f"- Status: **{history.status}**",
         "",
     ]
-    if history.status == "computed":
+    if history.status == "computed" or run.screening is not None:
         lines += [f"**{KERNEL_WARNING}**", ""]
 
     lines += ["## Station geometry", ""]
@@ -265,6 +412,8 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
                 f"{channel.azimuth_deg:.0f} | {channel.amplitude:.2e} | {channel.snr:.2f} |"
             )
         lines.append("")
+
+    lines += _screening_section(run)
 
     if history.status != "computed":
         lines += ["## Refusal", "", history.notes, ""]
@@ -287,7 +436,7 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
         "|---|---|",
         f"| Peak force | {_interval(history.peak_force_n, 'N')} |",
         f"| Impulse | {_interval(history.impulse_ns, 'N s')} |",
-        f"| Duration | {_interval(history.duration_s, 's')} |",
+        f"| {_duration_label(run)} | {_interval(history.duration_s, 's')} |",
         f"| Force azimuth | {_interval(history.force_azimuth_deg, 'deg from north')} |",
         (
             f"| **Mass** | {history.mass.mass_kg_p05:.3g} / "

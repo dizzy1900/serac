@@ -1,24 +1,26 @@
 # Model card — M2, landslide force-history inversion (`serac.models.lfh`)
 
-**Version** 0.1.0 · **Contract** `force-history` 0.2.0 · **Status** implemented, **with a known
-fault: do not rely on any force, mass or bearing below**. No result for the motivating event.
+**Version** 0.2.1 · **Contract** `force-history` 0.2.0 · **Status** implemented, **not validated, and
+with a known fault: do not rely on any force, mass or bearing below**. Two of four published
+reproductions compute (three required), and the motivating event is refused.
 
 > **The filter damages the Green's functions (found 2026-12-24, `RELEASE_STATUS.md` known gap 82).**
+> This is so in every M2 version so far (0.1.0, the sealed 0.2.1 and the candidate 0.3.0).
 > The two-way band-pass is run on modelled responses that start at t = 0. What it moves to earlier
 > times is dropped, and its edge handling distorts the start of what is kept. The records start
 > 120 s earlier and are not cut this way. On noise-free synthetics at the station distances of the
-> three computed events, peak force came back at 0.94–0.97 of the truth for a 40 s force, 0.81–0.88
-> for 90 s and 0.45–0.53 for 150 s.
+> three events that 0.1.0 computed, peak force came back at 0.94–0.97 of the truth for a 40 s force,
+> 0.81–0.88 for 90 s and 0.45–0.53 for 150 s.
 >
-> The peak forces, masses and bearings for Bingham Canyon, Taan Fiord and Lamplugh are therefore
-> unreliable, by an unknown amount. The fits that led to the refusals of Chamoli and Blatten used
-> the same kernels. Whether the fault changed either refusal is untested. Langtang is refused on
-> station geometry, before any fit.
+> The peak forces, masses and bearings of every computed event are therefore unreliable, by an unknown
+> amount: Bingham Canyon, Lamplugh and Blatten under 0.2.1, and Bingham Canyon, Taan Fiord and Lamplugh
+> under 0.1.0 and 0.3.0. The fits that led to the refusals of Langtang, Chamoli and Taan Fiord used the
+> same kernels. Whether the fault changed any refusal is untested. (Under 0.1.0 Langtang was refused on
+> station geometry, before any fit.)
 >
 > The fault is not repaired here, because the configuration is sealed and the kernel and the
-> regularisation have to be chosen again together. That work is on
-> [pull request 19](https://github.com/dizzy1900/serac/pull/19). The numbers below are kept as they
-> were recorded.
+> regularisation have to be chosen again together, under a new pre-registration. The measurements are in
+> `reports/m2/v0.3.0/README.md`. The numbers below are kept as they were recorded.
 
 Long-period single-force inversion after Ekström & Stark (2013) and Allstadt (2013): modelled
 Green's functions from a 1-D Earth model in the 20–150 s band, a grid search over trial source
@@ -39,9 +41,11 @@ geometry can support it.
   movement occurred. It will fit a force history to a tectonic earthquake if handed one.
 - **Not a volume estimate.** It estimates *mass*, through an effective acceleration that
   depends on assumed friction. Converting to volume needs a density nobody measured.
-- **Not a substitute for a field or satellite survey.** The masses recorded so far are
-  unreliable (see the warning at the top), and their intervals span an order of magnitude or more.
-  They are not fit for a warning decision or for an engineering one.
+- **Not a substitute for a field or satellite survey, and not an input to a warning.** The masses
+  recorded so far are unreliable (see the warning at the top), and their intervals span more than an
+  order of magnitude. The medians of the two published events that compute are within a factor of about
+  1.5 of the published masses, but they come from damaged Green's functions. They are not fit for a
+  warning decision or for an engineering one.
 - **Not a small-event tool.** Below roughly 10⁷ m³, or beyond a few hundred kilometres of the
   nearest open long-period station, the signal is not in the records — see Chamoli below.
 - The `status="failed"` outcome is a **result**, not a bug. It is the honest output whenever
@@ -51,7 +55,7 @@ geometry can support it.
 
 | Input | What it is | Provenance |
 |---|---|---|
-| Waveforms | Real 1 sps LH? records, 9–10 open stations per event, 0.5–15°, −180 s to +840 s about origin | `provenance: real`, `source: fdsn_waveforms`; EarthScope, GEOFON, RESIF, INGV |
+| Waveforms | 1 sps records, 10 open stations per event, 0.5–15°, −180 s to +840 s about origin. LH? as archived; BH?/HH? decimated where a station has no LH? (ADR-0018) | LH? `provenance: real`, decimated `derived`, `source: fdsn_waveforms`; EarthScope, GEOFON, RESIF, INGV |
 | Green's functions | **Modelled**, PREM (`prem_a_20s`) via EarthScope Syngine | `provenance: derived`, `source: iris_syngine`, `params.modelled: true` (ADR-0016) |
 | DEM | Copernicus GLO-30 crops, three AOIs only | `provenance: real`, `source: dem_glo30` |
 | Published figures | `data/references/lfh_published.json` | Fetched, hashed, DOI-resolved in session; each carries the verbatim sentence |
@@ -60,15 +64,18 @@ geometry can support it.
 would be indistinguishable from a recording downstream. `validate-lfh` enforces the isolation
 structurally, by checking that no streaming, bus or domain module imports the machinery.
 
-The 20–150 s band is why 1 sps channels suffice, and that is why the whole offline fixture set
-is under a megabyte.
+The 20–150 s band is why 1 sps suffices. Decimated BH? matches the archived LH? of the same sensor
+at r > 0.999 and under 4 % misfit (II.NIL, KC.MRZ1; tested offline).
 
 ## Method
 
-1. **Prepare.** Response removal to displacement, band-pass 20–150 s (4-pole, zero-phase),
-   resample to 1 s, window −120 s to +780 s about origin. Displacement never touches the bus:
+1. **Prepare.** One band per station (LH?, else BH?, else HH?), decimated to 1 sps before response
+   removal. Channels are dropped for long gaps, flat lines, contradictory or out-of-band responses,
+   and unknown or parallel horizontal bearings. Response removal to displacement, band-pass
+   20–150 s (4-pole, zero-phase), window −120 s to +780 s about origin. Displacement never touches the bus:
    `SeismicTrace.units` is `Literal["counts"]`.
-2. **Select and check geometry.** Distance window, glitch rejection, then an azimuth-binned cap
+2. **Select and check geometry.** Distance window, amplitudes over 20× above or below the median
+   dropped, then an azimuth-binned cap
    at 12 stations so a dense local cluster cannot outvote the station that closes the gap.
    **Refusal is decided here, before any inversion**, so a good-looking fit cannot argue it away.
 3. **gSF.** 121 trial locations at 2 km spacing, coarse (5 s) force basis, λ fixed across the
@@ -127,7 +134,69 @@ VR = 0.11, and it was fixed at 0.20 when the failing runs sat at 0.065–0.089 a
 ones at 0.40–0.61. It can only ever make serac say less; it cannot make serac agree with a
 figure it would otherwise disagree with.
 
-## Results
+## Results (seal `ae7fffbb…`, 2026-12-24)
+
+**This configuration is not validated.** Two of four published reproductions compute; the gate
+requires three. `validate-lfh` is red and is left red.
+
+### Published reproductions, on multiband inputs
+
+| Event | Published mass (kg) | serac p05 / **p50** / p95 (kg) | Overlap | Median ÷ published centre | VR | Gap |
+|---|---|---|---|---|---|---|
+| Bingham Canyon 1, 2013 | 5.6–8.4 × 10¹⁰ (ESEC) | 1.1 × 10¹⁰ / **4.6 × 10¹⁰** / 1.9 × 10¹¹ | yes | 0.68 | 0.379 | 99° |
+| Lamplugh Glacier, 2016 | 1.34–1.41 × 10¹¹ (ESEC) | 1.2 × 10¹⁰ / **1.3 × 10¹¹** / 8.5 × 10¹¹ | yes | 0.91 | 0.361 | 128° |
+| Taan Fiord, 2015 | 1.0–1.5 × 10¹¹ (Higman 2018) | **REFUSED** | — | — | 0.169 | 120° |
+| Chamoli, 2021 | 26.5–27.3 × 10⁶ m³ → 5.9–6.5 × 10¹⁰ | **REFUSED** | — | — | 0.057 | 175° |
+
+Neither median lies inside its published interval, so **0 of 4** meet the brief's "within stated
+uncertainty". The broadband inputs made the reproductions worse, not better: on LH?-only inputs
+the same code gives 0.425, 0.614, 0.402 and 0.089.
+
+**A rule was added after seeing the reproductions fail.** On the first multiband run Lamplugh
+refused too, at 0.116. Weights are one over the trace RMS and the amplitude cut dropped only
+channels that were too loud, so one near-dead channel, ZQ.GAGA HH2, controlled the fit. The same
+20× cut was then applied in both directions and the four events were re-run once. This was not
+fixed in advance, and Lamplugh's result depends on it. HH2 peaks at 0.0042 of the median, 1/237,
+which is far from the 1/20 line by the measure the code uses. By trace RMS a separate check put it
+at 0.048, just under the line, so the cut is not clear-cut under every measure. The first run is
+kept in `reports/m2/superseded/2026-12-24-one-sided-cut/`.
+
+Taan Fiord is held down the same way by the horizontals of CN.YUK4, at 0.06–0.07 of the median.
+The cut does not reach them and was not moved to do so.
+
+### New events, run once each after sealing
+
+| Event | Outcome | Geometry | Public figures |
+|---|---|---|---|
+| Langtang / Lhende Khola, 2026 | **REFUSED**: VR 0.164 against a floor of 0.20 | 10 stations, 131° gap, median SNR 7.5 | 100–200 × 10⁶ m³ (ICIMOD via Kathmandu Post, preliminary) |
+| Blatten / Birch Glacier, 2025 | Computes, **exploratory only**: 2.1 × 10⁹ / 2.0 × 10¹⁰ / 1.2 × 10¹¹ kg, VR 0.388 | 10 stations, 101° gap, median SNR 1.8 | 9–10 × 10⁶ m³ (EGU 2026 abstracts) |
+
+**serac has no Langtang mass.** The reason has changed. Broadband stations fixed the geometry, and
+the signal is plainly in the records, but no single trial location explains enough of them. Why is
+not established. Candidates, none tested: the 1/RMS weighting; one station at 0.5° beside nine at
+6–15°; PREM under the Himalaya and Tibet; a 300 s source window for a multi-stage event. The
+refusal text says such records "do not contain the signal"; that sentence is generic and is not
+what happened here. With no mass, there is nothing to compare with
+published estimates. The table quotes only the figure in `data/references/lfh_published.json`; other
+estimates have appeared since and are not collected here.
+
+Langtang's 28 channels are identical with and without the two-sided cut, so the late rule had no
+part in this refusal.
+
+**Blatten's mass must not feed M4 or M5.** The configuration is unvalidated, the two estimators
+disagree by a factor of 5.9, the terrain solve failed, and the interval spans a factor of 58. Its
+move from a refusal at 0.191 came with different stations and with corrected sensor bearings, and
+the two effects were not separated.
+
+### Problems found in the 2026-09-03 runs
+
+- Langtang's "3 stations" were 2. The fetcher filled 260–286 s gaps at G.WUS with zeros.
+- Blatten treated horizontals as north/east that point elsewhere (FR.RIVEL LH1 at 137°, OE.CONA
+  LH1 at 284°).
+
+## Superseded results (seal `4762e79e…`, 2026-09-03, LH? inputs)
+
+Kept as history. "Sealed" and "passed" below refer to that configuration.
 
 **Every force, mass and bearing in this section was computed with damaged Green's functions. See the
 warning at the top of this card.**
@@ -149,13 +218,17 @@ Two other published quantities are checked where they exist, both for Taan Fiord
 | **Runout bearing** | "an eastward-moving (**bearing 96°**) landslide" | **81 / 99 / 114°** | inside the interval, **3° from the median** |
 | Duration | "lasting 90 seconds" | 293 / **296** / 297 s | **wrong — see below** |
 
-**The bearing is not evidence that M2 works.** This card used to call it the strongest independent
-check M2 has. It is computed from the same damaged kernels, and it is very sensitive to them. In the
-later version on pull request 19, changing only the kernel padding moved the bearing compared with
-published values from 108° to 139° for Taan Fiord, from 4° to 272° for Bingham Canyon and from 347° to
-62° for Lamplugh
-([record](https://github.com/dizzy1900/serac/blob/feat/m2-lfh-v03/reports/m2/v0.3.0/README.md)).
-Agreement to 3° at one event may be chance. The padded values are not corrections either.
+**The bearing is not evidence that M2 works.** It is the force azimuth turned by 180°, because a slide
+pushes the ground opposite to the way it travels, and nothing in the inversion is fitted to it. This
+card used to call it the strongest independent check M2 has, because a wrong Syngine force convention (a
+mirrored `F_north = -Ft`, or a flipped transverse sign) would move it conspicuously and would not show
+up in a misfit. It is computed from the damaged kernels, and it is very sensitive to them. An
+independent test of this configuration (0.1.0) on the recorded Taan Fiord data moved the force azimuth
+from 280° to 6° when the damaged Green's functions were replaced by padded ones. Under config 0.3.0,
+changing only the kernel padding moved the bearing compared with published values from 108° to 139° for
+Taan Fiord, from 4° to 272° for Bingham Canyon and from 347° to 62° for Lamplugh
+(`reports/m2/v0.3.0/README.md`). Agreement to 3° at one event may be chance. The padded values are not
+corrections either.
 
 **Duration is not a usable output.** serac returns 296 s against a published 90 s. The source
 time series is 300 s long and the second-difference penalty spreads energy across it, so the
@@ -197,27 +270,58 @@ Seismological Service catalogue entry (13:24:26Z, event type *landslide* — fiv
 minutes before the "gegen 15.30 Uhr" in the event library, whose own stated uncertainty is
 ±900 s) lifted the fit to 0.191. The floor was **not** moved to let it through.
 
+## Candidate config 0.3.0 — tested, not accepted
+
+Config 0.3.0 (ADR-0021, pre-registered in `reports/m2/PREREGISTRATION_v03.md`) measures each
+channel's noise, drops channels under twice that noise, and adds prediction and amplitude tests.
+Bingham Canyon, Taan Fiord and Lamplugh compute under it, Chamoli refuses, and none of 2,012
+noise windows and 191 earthquake windows computes. The method was designed after a similar noise null
+on the same networks, so the noise result is not an unseen test. It breaks two of its six pre-seal
+rules: the peak of a 90 s synthetic force comes back at 0.82–0.85, and the Taan Fiord runout bearing
+is 126° off by the definition fixed in advance. It is not sealed, its ten validation events were not
+inverted or scored, and the results on this card remain those of 0.2.1.
+
+**Mass was not among the rules, and it does not agree.** Medians on the multiband inputs:
+
+| Event | Published mass (kg) | 0.3.0 median (kg) | Estimator A ÷ B |
+|---|---|---|---|
+| Bingham Canyon 1, 2013 | 5.6–8.4 × 10¹⁰ | 4.94 × 10¹⁰ | 3.7 |
+| Taan Fiord, 2015 | 1.0–1.5 × 10¹¹ | 4.35 × 10¹⁰ | 5.0 |
+| Lamplugh Glacier, 2016 | 1.34–1.41 × 10¹¹ | 1.72 × 10¹¹ | 9.2 |
+
+None lies inside its published interval. On LH?-only inputs Bingham Canyon's does, just
+(5.63 × 10¹⁰), and the estimators disagree by 4.1 to 14.3.
+
+**The agreement on peak force may come from errors that cancel.** Taan Fiord reads 1.96 × 10¹¹ N against
+a published 2 × 10¹¹ N, and synthetics at Chamoli's far stations read about 1.0 of the truth, both
+through the damaged Green's functions. With undamaged ones Taan Fiord reads 5.4 to 7.1 × 10¹¹ N. The far
+result rests on 17 realisations at one force and one geometry. Details, and what a next version
+needs: `reports/m2/v0.3.0/README.md`.
+
 ## Metrics
 
 - **Reproduction**: interval overlap on mass, plus a magnitude ratio in [1/3, 3] (peak force,
-  [1/2, 2]). 3 of 4 targets pass; the fourth refuses.
+  [1/2, 2]). **2 of 4 targets pass; two refuse.** The gate requires three.
 - **Within stated uncertainty** (the brief's criterion, enforced by `validate-lfh` since
   2026-09-10): serac's median inside the published interval **and** the published centre inside
-  serac's 5-95 %. **1 of 4 targets meet it** (Bingham Canyon); Taan Fiord and Lamplugh overlap
-  but their medians fall outside the published intervals, and Taan Fiord's duration (296 s)
-  disagrees with the published 90 s. Both are reported as unmet criteria, not errors.
-- **Fit**: variance reduction 0.40–0.61 on the three that pass.
-- **Direction**: the one published bearing available is 3° from serac's median. This does not count as
-  a check while the kernels are damaged (see above).
+  serac's 5-95 %. **0 of 4 targets meet it**: the medians of Bingham Canyon and Lamplugh fall
+  outside the published intervals. Published peak force, duration and bearing exist only for Taan Fiord,
+  which refuses, so none of the three can be checked. Mass, peak force and duration are
+  reported as unmet criteria, not errors, and bearing as a warning. Under the superseded seal 1 of 4 met
+  it (Bingham Canyon), and Taan Fiord's duration (296 s) disagreed with the published 90 s.
+- **Fit**: variance reduction 0.36–0.38 on the two that pass (0.40–0.61 on three under the superseded
+  seal).
+- **Direction**: not checked under this seal. The 3° agreement on Taan Fiord belongs to the
+  superseded one, and does not count as a check while the kernels are damaged (see above).
 - **Location resolution**: the radius containing every grid node within 0.02 of the best
   variance reduction, reported per event as `uncertainty_radius_km`. It is a resolution
   statement about the grid search, not a confidence interval.
-- **Offline reproducibility**: `validate-lfh` re-inverts Taan Fiord from committed bytes with
-  the network refused and recovers the reported peak force to **1.7%**.
+- **Offline reproducibility**: `validate-lfh` re-inverts Bingham Canyon from committed bytes with
+  the network refused and recovers the reported peak force to **4.9%** (the check allows a factor of two).
 
 ## Latency
 
-Measured on a 10-core Apple Silicon box. The machine was shared with other work during part of
+Measured 2026-09-03 on a 10-core Apple Silicon box, not repeated since. The machine was shared with other work during part of
 this session, so per-stage `perf_counter` timings are quoted rather than contaminated
 wall-clock totals.
 
@@ -250,40 +354,53 @@ the reason the deployment prerequisite below still stands:
 `instaseis` database installed, before this component is put on a warning path. See
 `infra/jobs/m2-greens-library.yaml`.
 
-**Correction, 2026-12-24.** The table above has no committed run behind it. The committed reports
-record 376–417 s of wall clock for the three computed events, of which 342–368 s is the bootstrap
-(`reports/m2/bingham-canyon-2013-1.json`, `reports/m2/taan-fiord-2015.json`,
-`reports/m2/lamplugh-glacier-2016.json`). On committed evidence the ≤ 120 s target is **not met**.
+**Correction, 2026-12-24.** The table above has no committed run behind it. The reports of config 0.1.0,
+now only in the git history, record 376–417 s of wall clock for the three computed events, of which
+342–368 s is the bootstrap. The runs of 0.2.1 record 141 s (Bingham Canyon), 153 s (Lamplugh) and 302 s
+(Blatten), of which 124, 138 and 188 s is the bootstrap (`reports/m2/bingham-canyon-2013-1.json`,
+`reports/m2/lamplugh-glacier-2016.json`, `reports/m2/blatten-2025.json`). On committed evidence the
+≤ 120 s target is **not met**.
 
 ## Failure modes
 
 0. **Damaged Green's functions.** Not caught by any gate. See the warning at the top. The synthetic
    round-trip test misses it because its data come from the same kernels.
    `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails until it is repaired.
-1. **No signal in the records.** The dominant one. Caught by the variance-reduction floor;
-   Chamoli and Blatten are both examples.
-2. **Geometry too sparse.** Caught by the station-count and gap rules; Langtang is the example,
-   and it is the motivating event.
-3. **Regularisation bias.** The L-curve corner over-smooths. On the synthetic round trip it
+1. **No signal in the records.** Caught by the variance-reduction floor; Chamoli is the example. Under
+   0.1.0 Blatten was another.
+2. **Signal present but not fitted.** Caught by the same floor. Langtang is the example, and it is
+   the motivating event. The floor cannot say why.
+3. **Quiet channels dominate the fit.** Weights are one over the trace RMS, so a near-dead or
+   wrongly scaled channel can control the answer. The 20× cut removes only the extreme case; Taan
+   Fiord is lost to a milder one. Known gap 82(b), left for a later version.
+4. **Geometry too sparse.** Caught by the station-count and gap rules. Langtang was the example while
+   only LH? was read.
+5. **Regularisation bias.** The L-curve corner over-smooths. On the synthetic round trip it
    recovers the peak force at **0.36×** and the shape at r = 0.41, where a lightly regularised
    solution gives 1.09× and r = 0.81. The criterion is the one the brief specifies and was not
    changed after this was measured; the λ jitter in the bootstrap carries part of the spread
    into the published interval, but a systematic low bias in peak force — and therefore in
    mass — is possible and is not corrected for.
-4. **Timing and geometry bookkeeping.** Three bugs of this kind occurred, none of which raised
+   **Another low bias comes from the Green's functions**, which the filter damages at t = 0. On
+   noise-free synthetics the peak force reads 0.94–0.97 of the truth for a 40 s force, 0.81–0.88 for
+   90 s and 0.45–0.53 for 150 s (measured on config 0.1.0; the filter has not changed). With padded
+   Green's functions the recorded peaks move by factors of 1.4 to 4.1 under 0.3.0. Those are not
+   corrections. This affects every result on this card. See `reports/m2/v0.3.0/README.md`.
+6. **Timing and geometry bookkeeping.** Three bugs of this kind occurred, none of which raised
    an error: a 120-sample Green's-function shift, a DEM profile drawn along the force azimuth
    instead of the direction of motion, and a naive great-circle station distance where Syngine
    uses geocentric latitude (a **36%** waveform misfit at 5°). All three now have tests.
-5. **A single force is a model.** A slide that fragments, or one whose centre of mass turns
+7. **A single force is a model.** A slide that fragments, or one whose centre of mass turns
    sharply, is not one point force. Nothing here detects that.
-6. **One Earth model.** PREM only. The bootstrap does not resample the Earth model, so
+8. **One Earth model.** PREM only. The bootstrap does not resample the Earth model, so
    whatever a different model would change is outside every interval quoted.
-7. **Duration saturates the source window.** 296 s returned against 90 s published. See above.
-8. **The kernels are rotated with the wrong angle.** `rotate_to_zne` needs the direction in which the
-   wave travels at the station. It is given the direction at the source. The two differ by 3 to 8
-   degrees at the Langtang stations, which moves a synthetic peak force by a few per cent at most
-   ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). The effect at other events has not
-   been measured. It is not repaired, and it is not why Langtang is refused.
+9. **Duration saturates the source window.** 291–294 s for the three events that compute under 0.2.1,
+   and 296 s against 90 s published under 0.1.0. See above.
+10. **The kernels are rotated with the wrong angle.** `rotate_to_zne` needs the direction in which the
+    wave travels at the station. It is given the direction at the source. The two differ by 3 to 8
+    degrees at the Langtang stations, which moves a synthetic peak force by a few per cent at most
+    ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). The effect at other events has not
+    been measured. It is not repaired, and it is not why Langtang is refused.
 
 ## Limitations
 
@@ -301,18 +418,18 @@ record 376–417 s of wall clock for the three computed events, of which 342–3
 - **Source duration is fixed at 300 s.** A prolonged multi-phase collapse — Blatten's Birch
   Glacier is plausibly one — may not be representable in that window. This was noticed after
   the config was sealed and was deliberately not changed.
-- **Open long-period coverage of High Mountain Asia is the binding constraint**, not the
-  method. Eleven open LH? stations within 15° of Langtang, of which three held data.
+- **For Langtang the fit is now the binding constraint**, not open station coverage. That was the
+  constraint while only LH? was read.
 
 ## Reproducing
 
 ```bash
 uv run python scripts/build_lfh_references.py       # fetch, hash and DOI-resolve the sources
-uv run python scripts/fetch_lfh_fixtures.py         # LH? waveforms for all six targets
-uv run serac lfh greens build --workers 6           # ~40 s against Syngine
+uv run python scripts/fetch_lfh_fixtures.py         # LH?/BH?/HH? waveforms, all targets
+uv run serac lfh greens build --cache data/interim/greens --workers 6           # ~40 s against Syngine
 uv run serac lfh run-all                            # all six events
 uv run serac lfh summary                            # the reproduction table
-uv run serac validate lfh                           # 25 checks, offline; 2 are unmet
+uv run serac validate lfh                           # 26 checks, offline; 4 are unmet
 ```
 
 `make validate-lfh` runs the gate alone. Everything except the first three commands works with

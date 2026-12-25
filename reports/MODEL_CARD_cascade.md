@@ -122,7 +122,7 @@ affected, because no asset has been costed.
 | waveform (committed fixture) | produced — 2 receivers, 8 min window | produced — 2 receivers, 8 min window |
 | detection, M1 executed here | **did not fire** — 2 receivers vs a 3-station minimum; no window was ever scored | **did not fire** — same |
 | detection, M1's own recorded run | **withdrawn 2026-12-24**: the recorded alarm at 210 s (`sliding_180s`) cannot be told apart from the detector's background alarms (`reports/MODEL_CARD_discriminator.md`) | **no mode fired at all** on 12 receivers |
-| LFH, M2 | **refused** — variance reduction 0.089 vs a 0.20 floor, 7 stations, median pre-event SNR 0.70 | **refused** — 3 contributing stations vs a minimum of 5, azimuthal gap 317° |
+| LFH, M2 | **refused** — variance reduction 0.057 vs a 0.20 floor (M2 re-run 2026-12-24) | **refused** — variance reduction 0.164 vs a 0.20 floor, 10 stations, azimuthal gap 131° (M2 re-run 2026-12-24) |
 | runout, M4 | not reached | not reached |
 | CAP, M5 | not reached | not reached |
 | avoided loss, M5 | not reached (no frozen ensemble for this corridor) | ran on the frozen ensemble **design prior**; costed **0 of 14** assets |
@@ -154,9 +154,9 @@ of the 26 August 2026 event, for which no release volume exists.
 
 The counterfactual alert-issue delay, assembled from measured stage numbers (M1's own
 theoretical floor of 153.3 s for the causal `sliding_180s` mode + M2's measured wall clock +
-M4's measured 1.7 ms surrogate inference + a stated 30 s dissemination allowance) is **187.6 s
-for Langtang and 217.1 s for Chamoli**. Against the ensemble prior's arrivals at
-`rasuwagadhi-gyirong` that would have been **12.5–40.5 min of lead time** — had a forecast
+M4's measured 1.7 ms surrogate inference + a stated 30 s dissemination allowance) is **208.0 s
+for Langtang and 200.2 s for Chamoli** (M2 timed on 2026-12-24, on a heavily loaded machine). Against the ensemble prior's arrivals at
+`rasuwagadhi-gyirong` that would have been **12.2–40.1 min of lead time** — had a forecast
 existed, which it did not. That number is a counterfactual and is never called a delivered
 lead time.
 
@@ -224,8 +224,8 @@ an absolute endpoint, is disabled unless explicitly enabled, and imports `reques
 The loss layer is only as good as its hazard input, and its hazard input currently does not
 exist. In descending order of how much they matter:
 
-* **No mass.** M2 refuses Langtang, Chamoli and Blatten on station geometry, SNR and variance
-  reduction. Without a mass there is no release volume, so the surrogate cannot be run for a
+* **No mass.** M2 refuses Langtang and Chamoli on variance reduction, and its Blatten mass is
+  exploratory and must not be used here. Without a mass there is no release volume, so the surrogate cannot be run for a
   real event at all.
 * **No reach.** M4's ensemble reaches one of four Lhende transects. The causes are the sampled
   friction range, the 3600 s limit and a solver error in narrow channels, together

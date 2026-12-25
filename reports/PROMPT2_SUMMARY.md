@@ -47,8 +47,9 @@ one.
 > **Corrected 2026-12-24.** The next paragraph used to begin "The inversion is not broken. It
 > reproduces three published force histories". That is withdrawn. The band-pass damages M2's Green's
 > functions, so every M2 force, mass and bearing in this document is unreliable by an unknown amount
-> (`RELEASE_STATUS.md` known gap 82). Repairing that would not by itself give Langtang a result: too few
-> stations were usable.
+> (`RELEASE_STATUS.md` known gap 82). Repairing that would not by itself have given Langtang a result: too few
+> stations were usable. Config 0.2.1 reads broadband stations too and has ten there; Langtang is then
+> refused on fit, for a reason not established (known gap 24).
 
 **M2 — geometry.** It refuses Langtang because eleven open long-period stations exist
 within 15° of the event and **three held data**, leaving a 317° azimuthal gap across which the
@@ -139,6 +140,11 @@ Canyon has its median inside the published interval:
 | Bingham Canyon 2013 | 5.6–8.4 × 10¹⁰ kg | 0.96 | 0.43 | 64° |
 | Lamplugh Glacier 2016 | 1.34–1.41 × 10¹¹ kg | 1.40 | 0.61 | 172° |
 | Taan Fiord 2015 | 1.0–1.5 × 10¹¹ kg | **0.36** | 0.40 | 129° |
+
+**Updated 2026-12-24:** no M2 force, mass or bearing should be relied on, this table and the bearing
+below included. The band-pass damages M2's Green's functions, by an unknown amount on recorded events
+(`RELEASE_STATUS.md` known gap 82). The text here describes config 0.1.0. Under the sealed 0.2.1 two of
+four events compute, and Taan Fiord is not one of them.
 
 Overlap is a weak test: the serac intervals span an order of magnitude, and Taan Fiord at 0.36
 sits close to the [1/3, 3] sanity edge. Taan Fiord's published runout bearing is 96° against serac's

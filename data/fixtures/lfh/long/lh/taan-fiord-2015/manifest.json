@@ -1,0 +1,313 @@
+{
+  "target_id": "taan-fiord-2015",
+  "origin_utc": "2015-10-18T05:18:36+00:00",
+  "source_latitude": 60.17374,
+  "source_longitude": -141.18218,
+  "window": {
+    "start_utc": "2015-10-18T03:17:36.000000Z",
+    "end_utc": "2015-10-18T05:32:36.000000Z"
+  },
+  "stations_from": "data/fixtures/lfh/taan-fiord-2015/manifest.json",
+  "licence": null,
+  "licence_source_url": "https://www.earthscope.org/terms-of-service/",
+  "notes": "Data centres publish terms of service rather than a licence. Acknowledge the operating networks and cite their DOIs; EarthScope requests acknowledgement of NSF award 2435260.",
+  "files": [
+    {
+      "path": "AK.BAGL..LHE.mseed",
+      "sncl": "AK.BAGL..LHE",
+      "sha256": "cfbc006f12412c8093a067eaa2847bde9aede5932d904d01ea39e145c00ccae3",
+      "size_bytes": 13312,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "bab8f5e7af174898c9a05cb0dbe40909c1e628b0896040c80e3319f60350082f",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.BAGL..LHN.mseed",
+      "sncl": "AK.BAGL..LHN",
+      "sha256": "a5d3632a4e3f8f303f97c66d8eca57ebcffcd6440635e850a1f94647429973b4",
+      "size_bytes": 13312,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "b64a1cab6981296a46d2ff7e8ee92ee2015e82966495f5e9880da740db8fdad1",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.BAGL..LHZ.mseed",
+      "sncl": "AK.BAGL..LHZ",
+      "sha256": "3ec12b574ff8090f42a5b5b969788b0535968f01b470ec5f6ce630dbbf6c2285",
+      "size_bytes": 12800,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "f44030cf45118f9c84af9548be7148aa2e6f484a3def28cfd98074cf5a25b225",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.BCP..LHE.mseed",
+      "sncl": "AK.BCP..LHE",
+      "sha256": "697999ea98dc61a3c996b547a62c798f87ff240c78b6204a0edda1db1765039f",
+      "size_bytes": 14336,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "002c2a8cda795a866d8a2003827b362b218fa5687f3c7232155abff5359180ca",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.BCP..LHN.mseed",
+      "sncl": "AK.BCP..LHN",
+      "sha256": "59193aa603fd8dd15b417ff3b99e9627ec73b3c6abab973f2ce7493b782b3836",
+      "size_bytes": 14336,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "d0a38b734d0284eb9155758a4c82f25282550b7e820f425351f341a55d79d0b0",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.BCP..LHZ.mseed",
+      "sncl": "AK.BCP..LHZ",
+      "sha256": "81047fcd2b7d41e35049a8adbc6f25c7f643552969283c2a74932e614608007b",
+      "size_bytes": 13824,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "2ecb7778480b8a5b6f0e6b5a6dfaf7949f5d8c9b1d9de50d3d7d0dbeab401f9c",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.CYK..LHE.mseed",
+      "sncl": "AK.CYK..LHE",
+      "sha256": "08c776fb7225d0f5fd81dac12386d5524bf60a07d61cf9a114afc7bf75d35bf0",
+      "size_bytes": 17408,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "7887768cd2fc0195ea127f8a3071c5948da509ababdb5eb0418811e0a9ffdd46",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.CYK..LHN.mseed",
+      "sncl": "AK.CYK..LHN",
+      "sha256": "b172b9c1eab69c5bf6c90bbe4f08a75833ae6654f1f7cf137e652f4f02783cac",
+      "size_bytes": 16896,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "56605fc87abb58d6986abb0e717fcd3f209402f3f92f876baf6a008f7f9aaaca",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.CYK..LHZ.mseed",
+      "sncl": "AK.CYK..LHZ",
+      "sha256": "f10d71bb692e9b1441fd3997d80634bae84544fd321a30495e3b33e352f0f521",
+      "size_bytes": 17408,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "4b25131395758bef3cf307fa9c68665d2ac7ff55289f6de7fa4e52f0445fce58",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.GRNC..LHE.mseed",
+      "sncl": "AK.GRNC..LHE",
+      "sha256": "a8f1c7ad9b5d7a4258907b023e101c1dcb0c1da29780a525cae4faa00272ad1e",
+      "size_bytes": 11776,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "8f63d045f251cafa91edacba0ff0cd76565037308dd36f5a66fee0118ede0e90",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.GRNC..LHN.mseed",
+      "sncl": "AK.GRNC..LHN",
+      "sha256": "7c1151a6c65f22e555d2d30ea3c00afd20cab872bdaf83a27b69ce18b54d21c4",
+      "size_bytes": 12288,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "a7752869914209d00db914567d0ee9e01d295ea42cfac7d53bec757016388dea",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.GRNC..LHZ.mseed",
+      "sncl": "AK.GRNC..LHZ",
+      "sha256": "d8a12aa7ec25e902a952bbc97d27ce35ceef2d7cb6a4a58f184f56a94ac9b934",
+      "size_bytes": 12288,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "63b084ac16db7a52a91a31717b29403b824896d87b7d9339ad0e1b4c2b2067f0",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.LOGN..LHE.mseed",
+      "sncl": "AK.LOGN..LHE",
+      "sha256": "1cc25eb53f19ddb1f307a32b98df932feb4906efefbecaed2c1c02b979a0f870",
+      "size_bytes": 11776,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "6681445fd40c2b90cf20b9d51ea1d4c51c25825ec183a3911dc3bab9159b4066",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.LOGN..LHN.mseed",
+      "sncl": "AK.LOGN..LHN",
+      "sha256": "086d7fb529f0f8981b206d0b9b9a4efca286519c779de902c17df4eaa3146643",
+      "size_bytes": 12288,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "0a26bb06b8b2c68d883e52543a96d75e94ea64841ef16c7bfb76810c41095a9e",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.LOGN..LHZ.mseed",
+      "sncl": "AK.LOGN..LHZ",
+      "sha256": "463f71dd743bd8855accb59457f4dda8dfb1785f3f1665d23e9a1e192ba61edb",
+      "size_bytes": 12288,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "0d1f59d1935d6bd34febf18df3e1a053c4f50109e2f5bc67135817fed94890b8",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.PNL..LHE.mseed",
+      "sncl": "AK.PNL..LHE",
+      "sha256": "0e4f6d8c7e074083df235e48b98401000a4ef539f8f5c5cb4312a1c4412636d1",
+      "size_bytes": 15872,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "2e2447c5d7e2761da7fff1cd5eb8743444978cc12eabfb7af2d653029547fc7d",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.PNL..LHN.mseed",
+      "sncl": "AK.PNL..LHN",
+      "sha256": "591e60e9b09f54c53281dab4da8eca5781e268ef5a4500743634870f527c7914",
+      "size_bytes": 15360,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "71cdbf259c8e45610fc446f7c2da731c87892c81f08ce30e81b227d8f13429b0",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.PNL..LHZ.mseed",
+      "sncl": "AK.PNL..LHZ",
+      "sha256": "a33193338b3734e0f7c818b9d1c6da528ab42e4d9f59824799adb608f8279d8a",
+      "size_bytes": 14336,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "c40800216c1c673a7de1fc1ea538bf1cab23115f33dc7d0c6617d4a9ff5a7b1f",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.SII..LHE.mseed",
+      "sncl": "AK.SII..LHE",
+      "sha256": "27a0d871884c41c38eafcc8337799e37ed4b3f6912f7a3e36a0025fb315ffd2b",
+      "size_bytes": 16896,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "ff8a95986e94077e08f01162f22747e02b9e5db36d0bbe50ee38a1aa45a843bc",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.SII..LHN.mseed",
+      "sncl": "AK.SII..LHN",
+      "sha256": "1a1a84b57c78dfe13766bc599cd976e084a46ec472d8397c058173e16d1e469e",
+      "size_bytes": 17408,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "6fb12a587d281ebda9f6eec2838d1d8c23a881ca861def56019b89876d6d68f9",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "AK.SII..LHZ.mseed",
+      "sncl": "AK.SII..LHZ",
+      "sha256": "33666e6279dcf8ae2eee566e28734b201cc1c172435b059fbf14d3f1b835bcca",
+      "size_bytes": 16384,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "1be657580ad80f2f942fa829fa160d4857e2baee997de0dbea8213298838880a",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "TA.N31M..LHE.mseed",
+      "sncl": "TA.N31M..LHE",
+      "sha256": "2eb421f75694f22fad8bc48c56b825a450fa126c5e4929bd9ee59eda33fbc843",
+      "size_bytes": 12800,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "a0d5dea1b294701bc82815883257062217e8f0f94d691bc029834a7870d98de3",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "TA.N31M..LHN.mseed",
+      "sncl": "TA.N31M..LHN",
+      "sha256": "21faf91d54db0de66c77f2d74a8ac3d7091d3b29815b169e90a129bda3f13416",
+      "size_bytes": 12800,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "ebb65f51d5dc9d8bed1eb7a6afe69df0fbd9e1c8a5e1f34953ceb0f4bc7903c8",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "TA.N31M..LHZ.mseed",
+      "sncl": "TA.N31M..LHZ",
+      "sha256": "887452d1ec4a8eb587eaa475de6a32b0228df784857c8f46a0dc0411c3188368",
+      "size_bytes": 12800,
+      "npts": 8100,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "d4c2e2ecc26e5f511d837b23c913c32d508fe100ef972b3103a0d36402b0dc2a",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "US.EGAK.00.LH1.mseed",
+      "sncl": "US.EGAK.00.LH1",
+      "sha256": "a20020a7cdfa6e6b1e7aa1785081741233553828fe6c70a9dfdbc55bc923e137",
+      "size_bytes": 11264,
+      "npts": 8101,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "ffd9747832bc40ac52b9b178f73a949e3687d3bec6d6bb826c1e0516e961e804",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "US.EGAK.00.LH2.mseed",
+      "sncl": "US.EGAK.00.LH2",
+      "sha256": "50fee09288bbac41c1693b7a39d3c019cea08f9078d4ea35698786f41c862c5f",
+      "size_bytes": 11264,
+      "npts": 8101,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "550becf4274db917281cf87556450f80e4377542cfb91dafb577e5d60252d9ae",
+      "data_centre": "EARTHSCOPE"
+    },
+    {
+      "path": "US.EGAK.00.LHZ.mseed",
+      "sncl": "US.EGAK.00.LHZ",
+      "sha256": "082889bbf07f4d048f92d9a73e6a534fef9d628d2da18eeec303f905e9f5d5e3",
+      "size_bytes": 11264,
+      "npts": 8101,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples_sha256": "8dc4c645d6b00c2b5765fccc66917e29596c217c6b5efc4c9b72868409ddee3f",
+      "data_centre": "EARTHSCOPE"
+    }
+  ]
+}

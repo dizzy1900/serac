@@ -1,10 +1,10 @@
 {
-  "contract_version": "0.1.0",
-  "sealed_at_utc": "2026-09-03T20:55:39.051948Z",
-  "config_hash": "4762e79e5879b7b2559a0f7d476dddd45fc2dd869858f7a5e023535ff1a0d988",
-  "git_sha": "31861e78e3a784c943a8d931f7856e7afd014371",
+  "contract_version": "0.2.1",
+  "sealed_at_utc": "2026-12-24T19:40:24.672329Z",
+  "config_hash": "ae7fffbba166f01f2a925184a607b35108a428ff0c4699169a1821e3b1043258",
+  "git_sha": "2f1da54e5739a1fe10057964c68839ede7698fee",
   "config": {
-    "config_version": "0.1.0",
+    "config_version": "0.2.1",
     "earth_model": "prem_a_20s",
     "dt_s": 1.0,
     "window_before_s": 120.0,
@@ -42,12 +42,35 @@
         "LHN",
         "LHE",
         "LH1",
-        "LH2"
+        "LH2",
+        "BHZ",
+        "BHN",
+        "BHE",
+        "BH1",
+        "BH2",
+        "HHZ",
+        "HHN",
+        "HHE",
+        "HH1",
+        "HH2"
+      ],
+      "band_preference": [
+        "LH",
+        "BH",
+        "HH"
       ],
       "min_stations": 5,
       "max_azimuthal_gap_deg": 200.0,
       "amplitude_outlier_factor": 20.0,
       "min_variance_reduction": 0.2
+    },
+    "inputs": {
+      "cutoff_hz": 0.4,
+      "half_width_s": 10.0,
+      "max_gap_s": 5.0,
+      "min_raw_std_counts": 1.0,
+      "max_gain_mismatch": 0.1,
+      "min_midband_response": 0.5
     },
     "mass": {
       "friction_ratio_min": 0.2,
@@ -73,8 +96,8 @@
   },
   "reproductions": [
     "bingham-canyon-2013-1",
-    "lamplugh-glacier-2016",
-    "taan-fiord-2015"
+    "lamplugh-glacier-2016"
   ],
-  "notes": "Sealed after the published reproductions passed and before Langtang 2026 and Blatten 2025 were run. Any later change to the config invalidates the seal."
+  "supersedes_config_hash": "4762e79e5879b7b2559a0f7d476dddd45fc2dd869858f7a5e023535ff1a0d988",
+  "notes": "Sealed 2026-12-24 before Langtang 2026 and Blatten 2025 were run under this config. NOT VALIDATED: 2 of 4 published reproductions compute and overlap the published mass (Bingham Canyon, Lamplugh); Taan Fiord refuses at variance reduction 0.169 and Chamoli at 0.057. The gate asks for three. The two-sided amplitude cut was added AFTER seeing the reproductions fail under the one-sided cut (runs kept in superseded/2026-12-24-one-sided-cut); it was not pre-registered. It removes ZQ.GAGA HH2 (0.0042 of the median peak) from Lamplugh and XR.BA19 LHZ (0.022) from Chamoli. The Langtang (28) and Blatten (30) channel sets are identical with and without it. Any new-event mass under this seal is exploratory and must not feed M4 or M5."
 }

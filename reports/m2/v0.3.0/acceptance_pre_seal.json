@@ -1,0 +1,321 @@
+{
+  "pre_registration": "reports/m2/PREREGISTRATION_v03.md",
+  "config_version": "0.3.0",
+  "config_hash": "23940c90b4c80612fb1364b097a18c83cad7820e392cef383be21afd1b61276e",
+  "git_sha": "2d501c2f47937d23858e58f3d3259617adc3916d",
+  "scored_at_utc": "2026-12-25T03:39:13.380716+00:00",
+  "accepted_for_sealing": false,
+  "rules": [
+    {
+      "rule": "P1 pre-event noise",
+      "holds": true,
+      "detail": "0 of 2012 usable week-long windows compute (at most 0.2% of at least 1500); before the multiband sets bingham-canyon-2013-1: 0 of 40, chamoli-2021: 0 of 40, lamplugh-glacier-2016: 0 of 40, taan-fiord-2015: 0 of 40"
+    },
+    {
+      "rule": "P2 earthquakes",
+      "holds": true,
+      "detail": "Lamplugh 0 of 134 compute, Bingham Canyon 0 of 57; the Chamoli event window refuses"
+    },
+    {
+      "rule": "P3 reproductions",
+      "holds": true,
+      "detail": "bingham-canyon-2013-1: computed, lamplugh-glacier-2016: computed, taan-fiord-2015: computed"
+    },
+    {
+      "rule": "P4 Taan Fiord",
+      "holds": false,
+      "detail": "median peak force 1.96e+11 N against 2e+11 (factor 1.5); median runout bearing 222 deg against 96 (126 deg off, at most 20)"
+    },
+    {
+      "rule": "P5 synthetics",
+      "holds": false,
+      "detail": "median recovered/true peak bingham-canyon-2013-1 5e+10 N: 0.82, bingham-canyon-2013-1 2e+11 N: 0.82, lamplugh-glacier-2016 5e+10 N: 0.88, lamplugh-glacier-2016 2e+11 N: 0.85, taan-fiord-2015 5e+10 N: 0.87, taan-fiord-2015 2e+11 N: 0.84 (0.85-1.15); at the Chamoli geometry 17 of 60 compute, furthest from truth 1.13 (factor 1.5)"
+    },
+    {
+      "rule": "P6 station sets",
+      "holds": true,
+      "detail": "median peak force, LH-only over multiband: bingham-canyon-2013-1 1.26, lamplugh-glacier-2016 1.17, taan-fiord-2015 0.99"
+    }
+  ],
+  "reported_only": {
+    "taan_bearing_by_the_definition_of_validate_lfh_deg": 107.3,
+    "why": "validate-lfh compares the force azimuth turned by 180 degrees with the published bearing. ADR-0021 reading 10, fixed before the run, uses the net displacement instead, and rule P4 is scored on that."
+  },
+  "counts": {
+    "week_all": {
+      "usable": 2012,
+      "inverted": 145,
+      "computed": 0,
+      "computed_rate_upper_95": 0.0014878246314072479,
+      "passes": {
+        "R1": 145,
+        "R2": 15,
+        "R3": 0,
+        "R4": 0,
+        "R5": 22
+      },
+      "highest_prediction_variance_reduction": 0.1655
+    },
+    "week/bingham-canyon-2013-1": {
+      "usable": 672,
+      "inverted": 37,
+      "computed": 0,
+      "computed_rate_upper_95": 0.004448013088078678,
+      "passes": {
+        "R1": 37,
+        "R2": 7,
+        "R3": 0,
+        "R4": 0,
+        "R5": 5
+      },
+      "highest_prediction_variance_reduction": -0.005
+    },
+    "week/taan-fiord-2015": {
+      "usable": 672,
+      "inverted": 55,
+      "computed": 0,
+      "computed_rate_upper_95": 0.004448013088078678,
+      "passes": {
+        "R1": 55,
+        "R2": 5,
+        "R3": 0,
+        "R4": 0,
+        "R5": 8
+      },
+      "highest_prediction_variance_reduction": 0.1655
+    },
+    "week/lamplugh-glacier-2016": {
+      "usable": 668,
+      "inverted": 53,
+      "computed": 0,
+      "computed_rate_upper_95": 0.004474588218273896,
+      "passes": {
+        "R1": 53,
+        "R2": 3,
+        "R3": 0,
+        "R4": 0,
+        "R5": 9
+      },
+      "highest_prediction_variance_reduction": 0.0193
+    },
+    "pre/bingham-canyon-2013-1": {
+      "usable": 40,
+      "inverted": 5,
+      "computed": 0,
+      "computed_rate_upper_95": 0.07215752450551455,
+      "passes": {
+        "R1": 5,
+        "R2": 1,
+        "R3": 0,
+        "R4": 0,
+        "R5": 1
+      },
+      "highest_prediction_variance_reduction": -0.0356
+    },
+    "pre/taan-fiord-2015": {
+      "usable": 40,
+      "inverted": 7,
+      "computed": 0,
+      "computed_rate_upper_95": 0.07215752450551455,
+      "passes": {
+        "R1": 7,
+        "R2": 1,
+        "R3": 0,
+        "R4": 0,
+        "R5": 2
+      },
+      "highest_prediction_variance_reduction": 0.0154
+    },
+    "pre/lamplugh-glacier-2016": {
+      "usable": 40,
+      "inverted": 6,
+      "computed": 0,
+      "computed_rate_upper_95": 0.07215752450551455,
+      "passes": {
+        "R1": 6,
+        "R2": 0,
+        "R3": 0,
+        "R4": 0,
+        "R5": 0
+      },
+      "highest_prediction_variance_reduction": 0.0134
+    },
+    "pre/chamoli-2021": {
+      "usable": 40,
+      "inverted": 0,
+      "computed": 0,
+      "computed_rate_upper_95": 0.07215752450551455,
+      "passes": {
+        "R1": 0,
+        "R2": 0,
+        "R3": 0,
+        "R4": 0,
+        "R5": 0
+      },
+      "highest_prediction_variance_reduction": null
+    },
+    "quakes/lamplugh-glacier-2016": {
+      "usable": 130,
+      "inverted": 82,
+      "computed": 0,
+      "computed_rate_upper_95": 0.02278060709122924,
+      "passes": {
+        "R1": 82,
+        "R2": 25,
+        "R3": 0,
+        "R4": 0,
+        "R5": 59
+      },
+      "highest_prediction_variance_reduction": 0.1737
+    },
+    "quakes/bingham-canyon-2013-1": {
+      "usable": 57,
+      "inverted": 48,
+      "computed": 0,
+      "computed_rate_upper_95": 0.05119948367703922,
+      "passes": {
+        "R1": 48,
+        "R2": 4,
+        "R3": 0,
+        "R4": 0,
+        "R5": 42
+      },
+      "highest_prediction_variance_reduction": -0.0098
+    }
+  },
+  "synthetic": {
+    "bingham-canyon-2013-1 2e+11 N": {
+      "realisations": 20,
+      "inverted": 18,
+      "computed": 18,
+      "peak_over_truth_min_median_max_inverted": [
+        0.7352,
+        0.8217000000000001,
+        0.8637
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.7352,
+        0.8217000000000001,
+        0.8637
+      ]
+    },
+    "bingham-canyon-2013-1 5e+10 N": {
+      "realisations": 20,
+      "inverted": 7,
+      "computed": 2,
+      "peak_over_truth_min_median_max_inverted": [
+        0.7395,
+        0.8187,
+        1.2929
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.7624,
+        0.8150999999999999,
+        0.8678
+      ]
+    },
+    "taan-fiord-2015 2e+11 N": {
+      "realisations": 20,
+      "inverted": 20,
+      "computed": 20,
+      "peak_over_truth_min_median_max_inverted": [
+        0.7915,
+        0.8413999999999999,
+        0.8833
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.7915,
+        0.8413999999999999,
+        0.8833
+      ]
+    },
+    "taan-fiord-2015 5e+10 N": {
+      "realisations": 20,
+      "inverted": 13,
+      "computed": 7,
+      "peak_over_truth_min_median_max_inverted": [
+        0.6579,
+        0.8736,
+        2.0035
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.7695,
+        0.8302,
+        0.9258
+      ]
+    },
+    "lamplugh-glacier-2016 2e+11 N": {
+      "realisations": 20,
+      "inverted": 20,
+      "computed": 20,
+      "peak_over_truth_min_median_max_inverted": [
+        0.7799,
+        0.84545,
+        0.9323
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.7799,
+        0.84545,
+        0.9323
+      ]
+    },
+    "lamplugh-glacier-2016 5e+10 N": {
+      "realisations": 20,
+      "inverted": 18,
+      "computed": 3,
+      "peak_over_truth_min_median_max_inverted": [
+        0.6339,
+        0.8762,
+        1.5307
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.9087,
+        0.9288,
+        0.9898
+      ]
+    },
+    "chamoli-2021 5e+11 N": {
+      "realisations": 20,
+      "inverted": 20,
+      "computed": 0,
+      "peak_over_truth_min_median_max_inverted": [
+        0.7607,
+        1.1816499999999999,
+        1.377
+      ],
+      "peak_over_truth_min_median_max_computed": null
+    },
+    "chamoli-2021 1e+12 N": {
+      "realisations": 20,
+      "inverted": 20,
+      "computed": 0,
+      "peak_over_truth_min_median_max_inverted": [
+        0.8832,
+        1.08785,
+        1.2645
+      ],
+      "peak_over_truth_min_median_max_computed": null
+    },
+    "chamoli-2021 3e+12 N": {
+      "realisations": 20,
+      "inverted": 20,
+      "computed": 17,
+      "peak_over_truth_min_median_max_inverted": [
+        0.9317,
+        1.00595,
+        1.1305
+      ],
+      "peak_over_truth_min_median_max_computed": [
+        0.9317,
+        1.0091,
+        1.1305
+      ]
+    }
+  },
+  "notes": [
+    "Neighbouring windows share most of their noise history, so the binomial bounds are narrower than the evidence supports.",
+    "R2-R5 are counted over windows that reached an inversion; R1 over usable windows.",
+    "Synthetic rows are modelled forces added to recorded noise.",
+    "Langtang 2026 and Blatten 2025 were scored under 0.2.1 and are not blind. Neither was read or inverted here."
+  ]
+}

@@ -16,7 +16,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; refuses every recent event (gaps 24, 82) |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; refuses Langtang and Chamoli, and its Blatten mass is exploratory only (gaps 24, 82) |
 | M4, runout (L3) | not usable | a solver fault slows flow in narrow channels; the frozen runs stop short (gaps 40, 74) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52) |
 
@@ -47,7 +47,8 @@ ledger.
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
-Nothing on these branches is part of `main`. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
+Nothing on these branches is part of `main`. This copy of the page comes with 19: what it says about M2 includes
+19, and 19's row no longer applies once 19 is merged. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
 plan for rented compute, is separate and is not covered here.
 
 ## What to do next, in order
@@ -100,13 +101,13 @@ git clone https://github.com/dizzy1900/serac && cd serac
 brew install libomp                 # macOS only
 uv sync --all-extras
 make lint typecheck test            # offline; green on main
-uv run serac validate all           # exit code 3 is expected: four criteria are not met
+uv run serac validate all           # exit code 3 is expected: six criteria are not met (four without 19)
 gh pr list                          # the open work
 ```
 
 - **Merge with a merge commit only. Never squash or rebase.** Several plans were committed before their
   results. The git history proves the order, `validate-watch` checks it, and squashing destroys it.
-- **CI is green on `main` although two suites are red.** It allows four unmet criteria by name:
+- **CI is green on `main` without 19, although two suites are red.** It allows four unmet criteria by name:
   `forced_groups_detected[loro_hma]`, `forced_groups_detected[time_forward]`,
   `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. It fails on
   any other. Nobody but the owner should add to that list.

@@ -23,7 +23,7 @@ import numpy as np
 from serac.models.lfh.config import LfhConfig
 from serac.models.lfh.waveforms import StationChannel
 
-CACHE_VERSION = "1"
+CACHE_VERSION = "2"
 DEFAULT_CACHE_DIR = Path("data/interim/lfh/prepared")
 
 
@@ -51,6 +51,7 @@ def preparation_key(
         "window_after_s": config.window_after_s,
         "band": json.loads(config.band.model_dump_json()),
         "stations": json.loads(config.stations.model_dump_json()),
+        "inputs": json.loads(config.inputs.model_dump_json()),
     }
     digest.update(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
     return digest.hexdigest()
@@ -93,6 +94,8 @@ def load(cache_dir: Path, key: str) -> list[StationChannel] | None:
                     broadband=np.asarray(payload[f"broadband_{index}"], dtype=float),
                     sampling_rate_hz=record["sampling_rate_hz"],
                     response_removed=record["response_removed"],
+                    snr=record["snr"],
+                    sensor_azimuth_deg=record["sensor_azimuth_deg"],
                 )
             )
         except KeyError:
@@ -121,6 +124,8 @@ def store(cache_dir: Path, key: str, channels: list[StationChannel]) -> Path:
                 "azimuth_deg": channel.azimuth_deg,
                 "sampling_rate_hz": channel.sampling_rate_hz,
                 "response_removed": channel.response_removed,
+                "snr": channel.snr,
+                "sensor_azimuth_deg": channel.sensor_azimuth_deg,
             }
         )
     path = _path(cache_dir, key)

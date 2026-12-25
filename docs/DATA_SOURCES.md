@@ -215,10 +215,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous archive |
 | Latency | archive; not real-time |
 | Credentials | none for open networks |
-| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), and `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`) |
+| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), `scripts/fetch_lfh_records.py` (adapter name `fetch_lfh_records`: the two-hour records and noise and earthquake windows of LFH config 0.3.0, plus one ComCat row for the earthquake list), and `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`) |
 | Ledger source | `fdsn_waveforms` |
-| Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
-| Ledger state | 632 rows: 366 `fetched` (6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? files by `fetch_lfh_fixtures`, 2 discriminator index files by `DiscriminatorSetBuilder`) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
+| Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Since 2026-12-24 M2 reads `data/fixtures/lfh/multiband/<target>/` instead: LH? where archived, otherwise BH?/HH? decimated to 1 sps (ADR-0018). `data/fixtures/lfh/band_equivalence/` (adapter name `band_equivalence_fixture`) holds raw BH? beside LH? from the same sensors. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
+| Ledger state | 1,514 rows: 1,248 `fetched` (677 by `fetch_lfh_records`, of which 216 are committed fixtures and the rest sit under `data/interim/lfh_nulls/`, 6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 2 discriminator index files by `DiscriminatorSetBuilder`) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
 | Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The M1 fixture rows carry no `event_id`/`aoi_id` (`RELEASE_STATUS.md` known gap 8) |
 
 ## SeedLink (real-time waveforms)
@@ -248,7 +248,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/seismic/syngine.py` (`SyngineGreensLibrary` behind the `GreensLibrary` port), plus `serac lfh fixtures` for the committed convention probes |
 | Ledger source | `iris_syngine` |
 | Fixture | `data/fixtures/greens/lfh/prem_a_20s/` (the committed, byte-stable library M2 inverts against) and `data/fixtures/greens/convention/` (`az90_probe.npz`, `rotation.npz`, `symmetry.npz` — the per-azimuth probes that pin the force convention in `tests/unit/adapters/test_greens_convention.py`) |
-| Ledger state | 419 rows, all `fetched`: 405 under `data/interim/greens/prem_a_20s/` and 14 committed fixtures |
+| Ledger state | 927 rows, all `fetched`: 906 under `data/interim/greens/` (PREM, and ak135f for the synthetics of LFH config 0.3.0) and 21 committed fixtures |
 | Provenance | **`derived`, never `synthetic`** (ADR-0016). Green's functions are physics evaluated from a published 1-D Earth model (PREM, `prem_a_20s`) by AxiSEM/Instaseis — modelled, reproducible from stated inputs, and not a fabricated stand-in. Every row carries `params.modelled = true` |
 | Known gaps | the M2 cold-latency figure depends on this third-party service being reachable (`RELEASE_STATUS.md` known gap 29); Green's functions are never published on the bus |
 
@@ -276,10 +276,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous; events revised over time |
 | Latency | minutes to days for revisions |
 | Credentials | none |
-| Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) |
+| Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`). `scripts/fetch_lfh_records.py` (adapter name `fetch_lfh_records`) asks the same service for the earthquakes behind M2's null windows |
 | Ledger source | `usgs_comcat` |
-| Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/` |
-| Ledger state | 4 rows, all `fetched` |
+| Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/`; the earthquake list is `data/references/lfh_null_windows.json` |
+| Ledger state | 5 rows, all `fetched` |
 | Known gaps | `eventtype=landslide` returns only **57 events since 2000, mostly Alaska ml 1–2**; **Chamoli 2021 is absent**; the labelled set is small, and zero of those 57 events are in the built M1 store (`RELEASE_STATUS.md` known gap 6). Verified: `us7000tbwb` M5.2 `ms_vx`, type landslide, 2026-08-26T02:52:10Z, 28.271N 85.515E; `us7000tc90` M4.2 `ms_vx` landslide, 2026-08-26T06:00:35Z |
 
 ## RGI 7.0 glacier outlines (Bremen mirror)
@@ -359,7 +359,7 @@ or fails; it never synthesises discharges.
 | Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py`. Five rows of 2026-12-24 (`http get, generic user agent`) list papers fetched outside this command; their hashes are of the bytes received |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 125 rows: 41 `fetched`, 84 `listed` (metadata resolved, bytes deliberately not stored). 20 of the fetched rows are benchmark grids and packages, described under "Terrain and release grids for the runout benchmark" |
+| Ledger state | 126 rows: 42 `fetched`, 84 `listed` (metadata resolved, bytes deliberately not stored). 20 of the fetched rows are benchmark grids and packages, described under "Terrain and release grids for the runout benchmark" |
 | Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Several papers on Langtang 2026 could not be retrieved, and its published source volumes disagree by more than a factor of ten, so that value stays `null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)

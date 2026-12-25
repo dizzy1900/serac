@@ -4,14 +4,18 @@ Everything here is deliberately outside `serac.domain`: instrument response remo
 displacement in metres, and `SeismicTrace.units` is `Literal["counts"]`, so response-removed
 data must never ride the bus (ADR-0009 and the Prompt 1 contract). It lives inside the model.
 
-The band is 20-150 s, which is why 1 sps LH? channels are enough and why the offline fixtures
-fit in a megabyte.
+The band is 20-150 s, which is why 1 sps is enough. Stations that archive LH? are used as they
+are; stations that only have BH? or HH? are decimated to 1 sps by `decimate_to_grid`, **before**
+response removal. The order matters: the water level is relative to the peak of the displacement
+response, which grows with the Nyquist frequency, so removing the response at 40 or 100 sps
+quietly damps the long periods (r = 0.98 against the archived LH? channel instead of 0.9998).
 
 The same filter is applied to the data and to the Green's functions, but the design matrix is not
 exact. The filter runs both ways over responses that start at t = 0. What it moves to earlier times
 is dropped, and it reflects each response at its first sample, which distorts what is kept. The loss
-grows with the length of the force. No M2 force, mass or bearing should be relied on until this is
-repaired: `RELEASE_STATUS.md` known gap 82, `tests/unit/models/lfh/test_kernel_filter.py`.
+grows with the length of the force; `reports/m2/v0.3.0/README.md` has the numbers. No M2 force, mass
+or bearing should be relied on until this is repaired: `RELEASE_STATUS.md` known gap 82,
+`tests/unit/models/lfh/test_kernel_filter.py`.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
 azimuthal gap wider than the configured limit, and the caller is told to emit
@@ -32,7 +36,7 @@ import numpy as np
 
 from serac.adapters.seismic.syngine import geocentric_distance_azimuth
 from serac.errors import SeracError
-from serac.models.lfh.config import LfhConfig
+from serac.models.lfh.config import LfhConfig, NoiseConfig
 
 #: Channel orientation codes mapped onto the (Z, N, E) frame the inversion works in.
 _COMPONENT_BY_CODE = {"Z": "Z", "N": "N", "E": "E", "1": "N", "2": "E"}
@@ -65,6 +69,34 @@ class StationChannel:
     #: Event-window RMS over pre-event-window RMS, in the working band. Below about 1 there is
     #: nothing to invert, however well-conditioned the geometry looks.
     snr: float = 0.0
+    #: Bearing the horizontal sensor really points along, from the StationXML. None for a
+    #: vertical, and for a horizontal means the nominal bearing of `component`.
+    sensor_azimuth_deg: float | None = None
+    #: Config 0.3 only. The whole gap-free record before the band-pass, and the sample in it
+    #: where the data window starts, so a re-filtered window is filtered before it is cut.
+    record: np.ndarray | None = None
+    window_index: int = 0
+    #: Config 0.3 only. Band-passed RMS of each pre-event noise block, latest first, the
+    #: matching windows of the band-passed record, and the median the gate and weights use.
+    block_rms: tuple[float, ...] = ()
+    noise_windows: tuple[np.ndarray, ...] = ()
+    noise_rms: float = 0.0
+
+    @property
+    def rms(self) -> float:
+        return float(np.sqrt(np.mean(self.data**2))) if self.data.size else 0.0
+
+    @property
+    def signal_to_noise(self) -> float:
+        """Data-window RMS over the measured noise: `R_i` of the 0.3 pre-registration."""
+        return self.rms / self.noise_rms if self.noise_rms > 0 else 0.0
+
+    @property
+    def horizontal_azimuth_deg(self) -> float:
+        """The bearing to project horizontal kernels onto."""
+        if self.sensor_azimuth_deg is not None:
+            return self.sensor_azimuth_deg
+        return 90.0 if self.component == "E" else 0.0
 
     @property
     def station_key(self) -> str:
@@ -188,6 +220,181 @@ def _resample_to(data: np.ndarray, *, source_dt: float, target_dt: float) -> np.
     return np.asarray(np.interp(target_times, source_times, data), dtype=float)
 
 
+def decimate_to_grid(trace: Any, config: LfhConfig) -> Any:
+    """A copy of `trace` low-passed and resampled to `config.dt_s`, or `trace` if already there.
+
+    Output samples fall on whole multiples of `dt_s` in UTC, as archived LH? samples do, so a
+    decimated channel lines up with the inversion's window to within half a native sample.
+    Counts stay counts: response removal happens afterwards, at the output rate.
+    """
+    from scipy.signal import firwin, oaconvolve
+
+    rate = float(trace.stats.sampling_rate)
+    step = rate * config.dt_s
+    if step <= 1.0 + 1e-6:
+        return trace
+    factor = round(step)
+    if abs(step - factor) > 1e-3 * step:
+        raise WaveformPreparationError(
+            f"{trace.id}: {rate:g} sps is not a whole multiple of {1.0 / config.dt_s:g} sps"
+        )
+    half = round(config.inputs.half_width_s * rate)
+    taps = firwin(2 * half + 1, config.inputs.cutoff_hz / config.dt_s, fs=rate)
+    counts = np.asarray(trace.data, dtype=float)
+    mean = float(counts.mean())
+    padded = np.pad(counts - mean, half, mode="edge")
+    smooth = np.asarray(oaconvolve(padded, taps, mode="valid"), dtype=float) + mean
+
+    start = float(trace.stats.starttime.timestamp)
+    first = round((math.ceil(start / config.dt_s - 1e-6) * config.dt_s - start) * rate)
+    out = trace.copy()
+    out.data = smooth[first::factor]
+    out.stats.sampling_rate = 1.0 / config.dt_s
+    out.stats.starttime = trace.stats.starttime + first / rate
+    return out
+
+
+def response_problem(response: Any, config: LfhConfig) -> str | None:
+    """Why a channel's response cannot be trusted in the working band, or None when it can."""
+    stated = response.instrument_sensitivity
+    if stated is None or not stated.value or not stated.frequency:
+        return "no stated sensitivity to check the response against"
+    centre_hz = 1.0 / math.sqrt(config.band.short_period_s * config.band.long_period_s)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        gains = np.abs(
+            response.get_evalresp_response_for_frequencies(
+                [float(stated.frequency), centre_hz], output="VEL"
+            )
+        ) / abs(float(stated.value))
+    limits = config.inputs
+    if not abs(float(gains[0]) - 1.0) <= limits.max_gain_mismatch:
+        return f"response stages give {float(gains[0]):.3g} times the stated sensitivity"
+    if float(gains[1]) < limits.min_midband_response:
+        return (
+            f"sensor response is {float(gains[1]):.2f} of its sensitivity at "
+            f"{1.0 / centre_hz:.0f} s, so it hardly records this band"
+        )
+    return None
+
+
+def _last_gap_free_run(segments: Any, max_gap_s: float) -> tuple[Any, float | None]:
+    """The part of a channel after its last gap longer than `max_gap_s`, and that gap."""
+    breaks = [gap for gap in segments.get_gaps() if float(gap[6]) > max_gap_s]
+    if not breaks:
+        return segments, None
+    last = max(breaks, key=lambda gap: gap[5])
+    return segments.slice(starttime=last[5]), float(last[6])
+
+
+def one_sensor_per_station(bands: list[Any]) -> tuple[list[Any], list[str]]:
+    """One location code: the one with the most channels, ties to the lower code."""
+    by_location: dict[str, list[Any]] = {}
+    for trace in bands:
+        by_location.setdefault(str(trace.stats.location), []).append(trace)
+    chosen = min(by_location, key=lambda code: (-len(by_location[code]), code))
+    return by_location[chosen], sorted(set(by_location) - {chosen})
+
+
+def usable_traces(
+    stream: Any, config: LfhConfig, inventory: Any | None = None
+) -> tuple[list[Any], list[str]]:
+    """One continuous, live, 1 sps trace per channel, from one band per station.
+
+    Returns the traces and a note for each channel or band left out. With an inventory, the
+    response metadata is checked too.
+    """
+    from obspy import Stream
+
+    notes: list[str] = []
+    by_channel: dict[str, Any] = {}
+    for trace in stream:
+        by_channel.setdefault(trace.id, Stream()).append(trace.copy())
+
+    limits = config.inputs
+    noise = config.noise
+    good: dict[str, dict[str, list[Any]]] = {}
+    for key, segments in by_channel.items():
+        code = str(segments[0].stats.channel)
+        if code not in config.stations.channels:
+            notes.append(f"{key}: channel {code} is not one the inversion uses; dropped")
+            continue
+        if noise is not None:
+            segments, gap = _last_gap_free_run(segments, limits.max_gap_s)
+            if gap is not None:
+                notes.append(f"{key}: {gap:.0f} s gap; only the record after it is used")
+            if len(segments) == 0:
+                notes.append(f"{key}: nothing after its last gap; dropped")
+                continue
+        longest = max((float(gap[6]) for gap in segments.get_gaps()), default=0.0)
+        if longest > limits.max_gap_s:
+            notes.append(
+                f"{key}: {longest:.1f} s gap in the record, over the {limits.max_gap_s:g} s "
+                "that can be bridged; dropped"
+            )
+            continue
+        segments.merge(method=1, fill_value="interpolate")
+        trace = segments[0]
+        spread = float(np.std(trace.copy().detrend("linear").data))
+        if spread < limits.min_raw_std_counts:
+            notes.append(f"{key}: flat-lined ({spread:.2g} counts of variation); dropped")
+            continue
+        if inventory is not None:
+            try:
+                problem = response_problem(
+                    inventory.get_response(key, trace.stats.starttime), config
+                )
+            except Exception as exc:
+                problem = f"no usable response ({str(exc).splitlines()[0]})"
+            if problem is not None:
+                notes.append(f"{key}: {problem}; dropped")
+                continue
+        station = f"{trace.stats.network}.{trace.stats.station}"
+        good.setdefault(station, {}).setdefault(code[:2], []).append(trace)
+
+    kept: list[Any] = []
+    for station, bands in good.items():
+        chosen = next(band for band in config.stations.band_preference if band in bands)
+        others = sorted(set(bands) - {chosen})
+        if others:
+            notes.append(f"{station}: using {chosen}?, not {', '.join(b + '?' for b in others)}")
+        if noise is None:
+            kept.extend(bands[chosen])
+            continue
+        sensor, repeated = one_sensor_per_station(bands[chosen])
+        if repeated:
+            notes.append(
+                f"{station}: using location {sensor[0].stats.location or '--'}, not "
+                f"{', '.join(code or '--' for code in repeated)}"
+            )
+        kept.extend(sensor)
+    out: list[Any] = []
+    for trace in kept:
+        try:
+            out.append(decimate_to_grid(trace, config))
+        except WaveformPreparationError as exc:
+            notes.append(f"{exc}; dropped")
+    return out, notes
+
+
+def noise_block_starts(n_before_origin: int, noise: NoiseConfig, dt: float) -> list[int]:
+    """Sample index of each noise block in a record, latest first.
+
+    `n_before_origin` samples of the gap-free run precede origin. Blocks are counted back from
+    the guard before origin rather than forward from the start of the run, so that block `k`
+    is the same stretch of time on every channel whatever its run length: the noise-window
+    test needs windows common to all channels.
+    """
+    block, stride = round(noise.block_s / dt), round(noise.block_stride_s / dt)
+    first = round(noise.run_in_s / dt)
+    start = n_before_origin - round(noise.guard_before_origin_s / dt) - block
+    out: list[int] = []
+    while start >= first:
+        out.append(start)
+        start -= stride
+    return out
+
+
 def prepare_channels(
     stream: Any,
     inventory: Any,
@@ -210,7 +417,9 @@ def prepare_channels(
     window_start = origin_utc - timedelta(seconds=config.window_before_s)
     window_end = origin_utc + timedelta(seconds=config.window_after_s)
 
-    for trace in stream:
+    traces, selection_notes = usable_traces(stream, config, inventory)
+    notes.extend(selection_notes)
+    for trace in traces:
         stats = trace.stats
         code = str(stats.channel)[-1].upper()
         component = _COMPONENT_BY_CODE.get(code)
@@ -219,15 +428,30 @@ def prepare_channels(
             notes.append(f"{key}: orientation code {code!r} not in the Z/N/E frame; dropped")
             continue
         try:
-            coordinates = inventory.get_coordinates(key, UTCDateTime(origin_utc.timestamp()))
+            when = UTCDateTime(origin_utc.timestamp())
+            coordinates = inventory.get_coordinates(key, when)
+            orientation = inventory.get_orientation(key, when)
         except Exception as exc:
             notes.append(f"{key}: no channel metadata ({exc}); dropped")
+            continue
+        # A `1`/`2` pair is only nominally north/east: borehole and ocean-bottom sensors point
+        # wherever they came to rest. The real bearing is used, and without one the channel
+        # says nothing about direction.
+        sensor_azimuth = None if component == "Z" else orientation.get("azimuth")
+        if component != "Z" and sensor_azimuth is None and code in "12":
+            notes.append(f"{key}: no sensor azimuth in the metadata; dropped")
+            continue
+        if component == "Z" and float(orientation.get("dip") or -90.0) > 0:
+            notes.append(f"{key}: metadata gives a downward-positive vertical; dropped")
             continue
 
         work = trace.copy()
         # A pre-event mean and linear trend would otherwise ring through the long-period band.
         work.detrend("linear")
-        work.taper(0.05, type="cosine")
+        taper = 0.05
+        if config.noise is not None:
+            taper = min(config.noise.taper_s * float(stats.sampling_rate) / stats.npts, 0.5)
+        work.taper(taper, type="cosine")
         response_removed = True
         try:
             with warnings.catch_warnings():
@@ -239,23 +463,35 @@ def prepare_channels(
                     water_level=60,
                     zero_mean=True,
                     taper=True,
+                    taper_fraction=taper,
                 )
         except Exception as exc:
             notes.append(f"{key}: response removal failed ({exc}); dropped")
             continue
 
-        work.trim(
-            UTCDateTime(window_start.timestamp()),
-            UTCDateTime(window_end.timestamp()),
-            pad=True,
-            fill_value=0.0,
-        )
+        if config.noise is not None:
+            measured = _window_and_noise(work, window_start, config)
+            if isinstance(measured, str):
+                notes.append(f"{key}: {measured}; dropped")
+                continue
+            extra = measured
+        else:
+            extra = {}
+            work.trim(
+                UTCDateTime(window_start.timestamp()),
+                UTCDateTime(window_end.timestamp()),
+                pad=True,
+                fill_value=0.0,
+            )
         samples = _resample_to(
             np.asarray(work.data, dtype=float),
             source_dt=1.0 / float(work.stats.sampling_rate),
             target_dt=config.dt_s,
         )
         n_target = config.n_window_samples
+        if extra:
+            record, start = extra["record"], extra["window_index"]
+            samples = record[start : start + n_target]
         if samples.size < n_target:
             samples = np.pad(samples, (0, n_target - samples.size))
         samples = samples[:n_target]
@@ -263,7 +499,7 @@ def prepare_channels(
             notes.append(f"{key}: non-finite samples after response removal; dropped")
             continue
         broadband = samples.copy()
-        samples = bandpass(samples, dt=config.dt_s, config=config)
+        samples = extra.pop("window") if extra else bandpass(samples, dt=config.dt_s, config=config)
         if float(np.abs(samples).max()) <= 0.0:
             notes.append(
                 f"{key}: no energy in the {config.band.short_period_s:g}-"
@@ -295,20 +531,122 @@ def prepare_channels(
                 sampling_rate_hz=1.0 / config.dt_s,
                 response_removed=response_removed,
                 snr=snr,
+                sensor_azimuth_deg=None if sensor_azimuth is None else float(sensor_azimuth),
+                **extra,
             )
         )
-    return prepared, notes
+    prepared, orientation_notes = drop_parallel_horizontals(prepared)
+    return prepared, [*notes, *orientation_notes]
+
+
+def _window_and_noise(work: Any, window_start: datetime, config: LfhConfig) -> dict[str, Any] | str:
+    """Band-pass the whole record once, then cut the data window and the noise blocks.
+
+    Returns the extra `StationChannel` fields (plus the cut `window`), or why the record
+    cannot supply them.
+    """
+    noise = config.noise
+    assert noise is not None
+    dt = config.dt_s
+    record = _resample_to(
+        np.asarray(work.data, dtype=float),
+        source_dt=1.0 / float(work.stats.sampling_rate),
+        target_dt=dt,
+    )
+    index = round((window_start.timestamp() - float(work.stats.starttime.timestamp)) / dt)
+    n_window = config.n_window_samples
+    clear = index + n_window - 1 + round(noise.taper_s / dt)
+    if index < 0 or clear > record.size:
+        return "the gap-free record does not cover the data window"
+    starts = noise_block_starts(index + round(config.window_before_s / dt), noise, dt)
+    if len(starts) < noise.min_blocks:
+        return (
+            f"only {len(starts)} noise block(s) in the gap-free record, "
+            f"{noise.min_blocks} are needed"
+        )
+    filtered = bandpass(record, dt=dt, config=config)
+    n_block = round(noise.block_s / dt)
+    levels = tuple(float(np.sqrt(np.mean(filtered[i : i + n_block] ** 2))) for i in starts)
+    level = float(np.median(levels))
+    if not math.isfinite(level) or level <= 0:
+        return "no measurable noise in the band"
+    return {
+        "window": filtered[index : index + n_window].copy(),
+        "record": record,
+        "window_index": index,
+        "block_rms": levels,
+        "noise_windows": tuple(filtered[i : i + n_window].copy() for i in starts),
+        "noise_rms": level,
+    }
+
+
+def reband(channel: StationChannel, *, dt: float, config: LfhConfig) -> np.ndarray:
+    """The data window filtered at `config.band`, from the unfiltered record."""
+    if channel.record is None:
+        return bandpass(channel.broadband, dt=dt, config=config)
+    filtered = bandpass(channel.record, dt=dt, config=config)
+    return filtered[channel.window_index : channel.window_index + channel.data.size]
+
+
+def drop_parallel_horizontals(
+    channels: list[StationChannel],
+) -> tuple[list[StationChannel], list[str]]:
+    """Drop both horizontals of a sensor whose metadata points them the same way.
+
+    Two horizontals of one instrument are perpendicular by construction. When the StationXML
+    says otherwise at least one bearing is wrong, and nothing in the record says which.
+    """
+    sensors: dict[str, list[StationChannel]] = {}
+    for channel in channels:
+        if channel.component != "Z":
+            sensors.setdefault(channel.key[:-1], []).append(channel)
+    bad: set[str] = set()
+    notes: list[str] = []
+    for sensor, pair in sensors.items():
+        bearings = [math.radians(c.horizontal_azimuth_deg) for c in pair]
+        if len(pair) == 2 and abs(math.sin(bearings[0] - bearings[1])) < 0.5:
+            bad.update(c.key for c in pair)
+            notes.append(
+                f"{sensor}?: metadata points both horizontals at "
+                f"{pair[0].horizontal_azimuth_deg:.0f} and {pair[1].horizontal_azimuth_deg:.0f} "
+                "deg; both dropped"
+            )
+    return [c for c in channels if c.key not in bad], notes
 
 
 def select_channels(
     channels: list[StationChannel], config: LfhConfig
 ) -> tuple[list[StationChannel], list[str]]:
-    """Distance window, glitch rejection, then an azimuth-spread cap on station count.
+    """Distance window, glitch rejection, noise gate (0.3), then a cap on station count."""
+    sane, notes = sane_channels(channels, config)
+    kept, gate_notes = noise_gate(sane, config)
+    selected, cap_notes = cap_stations(kept, config)
+    return selected, [*notes, *gate_notes, *cap_notes]
 
-    The cap keeps a dense local cluster from outvoting the one station that closes the
-    azimuthal gap: stations are sorted into azimuth bins and taken one per bin before any bin
-    is revisited.
+
+def noise_gate(
+    channels: list[StationChannel], config: LfhConfig, *, threshold: float | None = None
+) -> tuple[list[StationChannel], list[str]]:
+    """Drop channels whose data window is not clearly above their own measured noise.
+
+    Selecting on the event window makes this a signal-dependent choice, which 0.2.1 did not
+    make (ADR-0021). `threshold` is for the reported sensitivity runs only.
     """
+    if config.noise is None:
+        return channels, []
+    limit = config.noise.min_signal_to_noise if threshold is None else threshold
+    kept = [c for c in channels if c.signal_to_noise >= limit]
+    return kept, [
+        f"{c.key}: window is {c.signal_to_noise:.2f} times its noise, under {limit:g}; dropped"
+        for c in channels
+        if c.signal_to_noise < limit
+    ]
+
+
+def sane_channels(
+    channels: list[StationChannel], config: LfhConfig
+) -> tuple[list[StationChannel], list[str]]:
+    """The distance window and the two-sided amplitude cut."""
     notes: list[str] = []
     limits = config.stations
 
@@ -334,8 +672,27 @@ def select_channels(
                 f"{channel.amplitude / median:.0f}x the median; dropped as a glitch"
             )
             continue
+        if median > 0 and channel.amplitude * limits.amplitude_outlier_factor < median:
+            notes.append(
+                f"{channel.key}: peak amplitude {channel.amplitude:.3e} m is "
+                f"{channel.amplitude / median:.4f} of the median; dropped as near-dead"
+            )
+            continue
         kept.append(channel)
+    return kept, notes
 
+
+def cap_stations(
+    kept: list[StationChannel], config: LfhConfig
+) -> tuple[list[StationChannel], list[str]]:
+    """An azimuth-spread cap on station count.
+
+    The cap keeps a dense local cluster from outvoting the one station that closes the
+    azimuthal gap: stations are sorted into azimuth bins and taken one per bin before any bin
+    is revisited.
+    """
+    notes: list[str] = []
+    limits = config.stations
     by_station: dict[str, list[StationChannel]] = {}
     for channel in kept:
         by_station.setdefault(channel.station_key, []).append(channel)
@@ -387,6 +744,23 @@ def station_weights(channels: list[StationChannel]) -> dict[str, float]:
         scale = len(weights) / total
         weights = {key: value * scale for key, value in weights.items()}
     return weights
+
+
+def noise_weights(channels: list[StationChannel], config: LfhConfig) -> dict[str, float]:
+    """One over the misfit expected on each channel: its noise plus an Earth-model error.
+
+    `1 / sqrt(n^2 + eps^2 * max(rms^2 - n^2, 0))`. With `eps = 1` and a signal above the noise
+    this is the 0.2.1 weight, one over the trace RMS.
+    """
+    assert config.noise is not None
+    eps = config.noise.weight_eps
+    weights: dict[str, float] = {}
+    for channel in channels:
+        noise_sq = channel.noise_rms**2
+        signal_sq = max(channel.rms**2 - noise_sq, 0.0)
+        weights[channel.key] = 1.0 / math.sqrt(noise_sq + eps**2 * signal_sq)
+    scale = len(weights) / sum(weights.values()) if weights else 1.0
+    return {key: value * scale for key, value in weights.items()}
 
 
 def read_event_waveforms(fixture_dir: Path) -> tuple[Any, Any]:

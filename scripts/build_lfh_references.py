@@ -521,7 +521,7 @@ def main() -> None:
             origin_utc=datetime(2013, 4, 11, 3, 30, 24, tzinfo=UTC),
             source_latitude=_f(bingham, "Latitude") or 0.0,
             source_longitude=_f(bingham, "Longitude") or 0.0,
-            fixture_dir="data/fixtures/lfh/bingham-canyon-2013-1",
+            fixture_dir="data/fixtures/lfh/multiband/bingham-canyon-2013-1",
             fall_height_m=_f(bingham, "H"),
             runout_m=_f(bingham, "L"),
             geometry_source_ref="esec-bingham-1",
@@ -540,7 +540,7 @@ def main() -> None:
             origin_utc=datetime(2015, 10, 18, 5, 18, 36, tzinfo=UTC),
             source_latitude=_f(taan, "Latitude") or 0.0,
             source_longitude=_f(taan, "Longitude") or 0.0,
-            fixture_dir="data/fixtures/lfh/taan-fiord-2015",
+            fixture_dir="data/fixtures/lfh/multiband/taan-fiord-2015",
             fall_height_m=_f(taan, "HLow"),
             runout_m=_f(taan, "LLow"),
             geometry_source_ref="esec-taan",
@@ -575,7 +575,7 @@ def main() -> None:
             origin_utc=datetime(2016, 6, 28, 16, 20, 48, tzinfo=UTC),
             source_latitude=_f(lamplugh, "Latitude") or 0.0,
             source_longitude=_f(lamplugh, "Longitude") or 0.0,
-            fixture_dir="data/fixtures/lfh/lamplugh-glacier-2016",
+            fixture_dir="data/fixtures/lfh/multiband/lamplugh-glacier-2016",
             fall_height_m=_f(lamplugh, "H"),
             runout_m=_f(lamplugh, "L"),
             geometry_source_ref="esec-lamplugh",
@@ -590,7 +590,7 @@ def main() -> None:
             source_longitude=79.7758979,
             event_id="chamoli-2021",
             aoi_id="chamoli-rishiganga",
-            fixture_dir="data/fixtures/lfh/chamoli-2021",
+            fixture_dir="data/fixtures/lfh/multiband/chamoli-2021",
             dem_fixture="data/fixtures/dem_glo30/chamoli-rishiganga/glo30_crop.tif",
             published_volume_m3=chamoli_volume,
             mass_conversion=chamoli_conversion,
@@ -611,7 +611,7 @@ def main() -> None:
             source_longitude=85.515,
             event_id="langtang-lhende-2026",
             aoi_id="lhende-khola-trishuli",
-            fixture_dir="data/fixtures/lfh/langtang-lhende-2026",
+            fixture_dir="data/fixtures/lfh/multiband/langtang-lhende-2026",
             dem_fixture="data/fixtures/dem_glo30/lhende-khola-trishuli/glo30_crop.tif",
             public_statements=[
                 "Mohd. Farooq Azam (ICIMOD), quoted by the Kathmandu Post (2026-08-28), gave a "
@@ -632,7 +632,7 @@ def main() -> None:
             geometry_source_ref="sed-blatten-origin",
             event_id="blatten-2025",
             aoi_id="blatten-lotschental",
-            fixture_dir="data/fixtures/lfh/blatten-2025",
+            fixture_dir="data/fixtures/lfh/multiband/blatten-2025",
             dem_fixture="data/fixtures/dem_glo30/blatten-lotschental/glo30_crop.tif",
             public_statements=[
                 "EGU 2026 abstract egu26-3801: 'buried the village of Blatten under 9 million "

@@ -15,19 +15,30 @@ from pathlib import Path
 
 import pytest
 
-from serac.models.lfh.config import LfhConfig, seal_config, write_seal
+from serac.models.lfh.config import (
+    CANDIDATE_CONFIG_VERSION,
+    LfhConfig,
+    config_for_version,
+    seal_config,
+    write_seal,
+)
 from serac.models.lfh.references import load_references, write_references
-from serac.validation.lfh import agreement, compare, run_suite
-from serac.validation.result import Severity, SuiteResult
+from serac.validation.lfh import _check_candidate, agreement, compare, run_suite
+from serac.validation.result import Severity, Suite, SuiteResult
 
 #: What the committed tree is expected to leave unmet. The brief's criterion is reproduction
-#: "within stated uncertainty"; on the committed runs only Bingham Canyon meets it, and
-#: Taan Fiord's duration (296 s against a published 90 s) does not. Both are recorded here so
-#: that a change which makes them pass -- or adds a third -- has to say so.
+#: "within stated uncertainty", and no committed run meets it. Only two of four reproductions
+#: compute at all. Peak force and duration are unmet because Taan Fiord, the one event with
+#: published values for them, refuses on the multiband inputs (ADR-0018). They are listed here
+#: so that a change which makes one pass -- or adds a fifth -- has to say so.
 EXPECTED_UNMET = {
+    "lfh.reproductions_overlap",
     "lfh.reproductions_within_stated_uncertainty",
+    "lfh.peak_force_within_stated_uncertainty",
     "lfh.duration_within_stated_uncertainty",
 }
+#: Taan Fiord also holds the only published bearing, so that check has nothing to compare.
+EXPECTED_WARNINGS = {"lfh.runout_bearing_matches_published"}
 
 
 def failed(result: SuiteResult) -> set[str]:
@@ -69,23 +80,33 @@ def _write_run(tree: Path, target_id: str, payload: dict) -> None:
     )
 
 
+def _computed_taan(tree: Path, *, bearing_deg: float = 96.0) -> dict:
+    """A computed Taan Fiord run for tests that need one; the committed run is a refusal.
+
+    Bingham Canyon's payload relabelled, with a chosen direction of motion. It only ever exists
+    in a temporary tree and says nothing about Taan Fiord.
+    """
+    payload = _run(tree, "bingham-canyon-2013-1")
+    payload["target_id"] = "taan-fiord-2015"
+    force_azimuth = bearing_deg + 180.0
+    payload["force_history"]["force_azimuth_deg"].update(
+        p05=force_azimuth - 10.0, p50=force_azimuth, p95=force_azimuth + 10.0
+    )
+    return payload
+
+
 def test_the_committed_tree_fails_only_on_criteria_of_the_brief(tree: Path) -> None:
-    """Nothing in the suite is broken; two criteria of the brief are not met, and say so.
+    """Nothing in the suite is broken; four criteria of the brief are not met, and say so.
 
     This test used to assert the suite passed. It passed because the reproduction criterion
-    was interval *intersection*, which two of the three reproductions clear while disagreeing
-    with the published figure by more than the published uncertainty allows. The gate now
+    was interval *intersection*, which a reproduction can clear while disagreeing with the
+    published figure by more than the published uncertainty allows. The gate now
     applies the brief's criterion and is red, which is the honest state of M2.
     """
     result = run_suite(tree)
     assert unmet(result) == EXPECTED_UNMET, [c for c in result.checks if c.failed]
-    assert not warned(result), [c for c in result.checks if not c.ok]
-    # The committed reports/m2/seal.json records a config hash that is not the hash of the
-    # config it carries (a config field changed after it was written), so the seal check
-    # fails on the committed tree. That artefact is not this suite's to rewrite; what is
-    # asserted here is that no *other* check errors and that the suite reports it rather than
-    # aborting on the ValidationError.
-    assert errored(result) <= {"lfh.seal_present"}, [c for c in result.checks if c.failed]
+    assert warned(result) == EXPECTED_WARNINGS, [c for c in result.checks if not c.ok]
+    assert not errored(result), [c for c in result.checks if c.failed]
 
 
 def test_an_unreadable_seal_is_a_finding_rather_than_a_crash(tree: Path) -> None:
@@ -101,11 +122,11 @@ def test_an_unreadable_seal_is_a_finding_rather_than_a_crash(tree: Path) -> None
     assert len(result.checks) > 20, "the rest of the suite must still have run"
 
 
-def test_only_one_reproduction_agrees_within_stated_uncertainty(repo_root: Path) -> None:
+def test_no_reproduction_agrees_within_stated_uncertainty(repo_root: Path) -> None:
     """The headline claim, asserted as a table rather than a summary line.
 
-    Three of four reproductions overlap; one agrees within stated uncertainty. The gap between
-    those two numbers is the whole reason the criterion was strengthened.
+    Two of four reproductions compute and overlap, two refuse, and none agrees within stated
+    uncertainty. This is the state of the sealed configuration, not a target.
     """
     references = load_references(repo_root)
     rows = {
@@ -120,19 +141,16 @@ def test_only_one_reproduction_agrees_within_stated_uncertainty(repo_root: Path)
         for target in references.reproductions
     }
     overlapping = {k for k, v in rows.items() if v.status == "computed" and v.overlaps}
-    assert overlapping == {
-        "bingham-canyon-2013-1",
-        "taan-fiord-2015",
-        "lamplugh-glacier-2016",
-    }
+    assert overlapping == {"bingham-canyon-2013-1", "lamplugh-glacier-2016"}
     agreeing = {k for k, v in rows.items() if v.within_stated_uncertainty}
-    assert agreeing == {"bingham-canyon-2013-1"}, (
-        "Taan Fiord (4.5e10 kg against a published 1.0-1.5e11) and Lamplugh (1.9e11 against "
+    assert not agreeing, (
+        "Bingham Canyon (4.6e10 kg against 5.6-8.4e10) and Lamplugh (1.26e11 against "
         "1.34-1.41e11) overlap only through the width of serac's interval"
     )
-    assert rows["chamoli-2021"].status == "failed", (
-        "Chamoli must refuse: its event window is quieter than its pre-event noise"
-    )
+    assert {k for k, v in rows.items() if v.status == "failed"} == {
+        "taan-fiord-2015",
+        "chamoli-2021",
+    }
     for target_id in overlapping:
         assert rows[target_id].sanity_ok, (
             f"{target_id} overlaps but its median is outside the magnitude band, which means "
@@ -161,6 +179,10 @@ def test_fewer_than_three_fetched_references_fails_the_gate(tree: Path) -> None:
 
 
 def test_a_narrow_wrong_answer_fails_the_overlap_check(tree: Path) -> None:
+    # The committed tree has two overlapping runs, so the check is red before any tampering.
+    # A third makes it green first, or this would prove nothing.
+    _write_run(tree, "taan-fiord-2015", _computed_taan(tree))
+    assert "lfh.reproductions_overlap" not in failed(run_suite(tree))
     payload = _run(tree, "bingham-canyon-2013-1")
     mass = payload["force_history"]["mass"]
     mass["mass_kg_p05"], mass["mass_kg_p50"], mass["mass_kg_p95"] = 1e5, 2e5, 3e5
@@ -171,6 +193,7 @@ def test_a_narrow_wrong_answer_fails_the_overlap_check(tree: Path) -> None:
 
 def test_a_vacuously_wide_interval_warns_even_though_it_overlaps(tree: Path) -> None:
     """Overlap alone is not evidence. A median far from the published centre must be flagged."""
+    _write_run(tree, "taan-fiord-2015", _computed_taan(tree))
     payload = _run(tree, "bingham-canyon-2013-1")
     mass = payload["force_history"]["mass"]
     mass["mass_kg_p05"] = 1.0e6
@@ -210,7 +233,9 @@ def test_agreement_within_stated_uncertainty_can_be_met(tree: Path) -> None:
     something -- the same class of defect in the opposite direction as a gate that always
     passes.
     """
+    _write_run(tree, "taan-fiord-2015", _computed_taan(tree))
     for target_id, (p05, p50, p95) in {
+        "bingham-canyon-2013-1": (4.0e10, 7.0e10, 1.2e11),
         "taan-fiord-2015": (8.0e10, 1.2e11, 2.0e11),
         "lamplugh-glacier-2016": (1.0e11, 1.37e11, 1.8e11),
     }.items():
@@ -227,12 +252,25 @@ def test_agreement_within_stated_uncertainty_can_be_met(tree: Path) -> None:
 
 
 def test_a_published_duration_serac_contradicts_is_reported(tree: Path) -> None:
-    """Taan Fiord's 296 s against a published 90 s was documented in prose and ungated."""
+    """A duration near the window length against a published 90 s must be an unmet criterion."""
+    _write_run(tree, "taan-fiord-2015", _computed_taan(tree))
     check = next(
         c for c in run_suite(tree).checks if c.name == "lfh.duration_within_stated_uncertainty"
     )
     assert not check.ok and check.severity == Severity.criterion_unmet
     assert "published 90-90 s" in check.details
+
+
+def test_published_values_without_a_computed_run_are_not_reported_as_met(tree: Path) -> None:
+    """Taan Fiord refuses, so nothing is left to compare. That must not read as a pass."""
+    checks = {c.name: c for c in run_suite(tree).checks}
+    for name in ("peak_force_within_stated_uncertainty", "duration_within_stated_uncertainty"):
+        check = checks[f"lfh.{name}"]
+        assert not check.ok and check.severity == Severity.criterion_unmet
+        assert "could not be evaluated" in check.details
+    bearing = checks["lfh.runout_bearing_matches_published"]
+    assert not bearing.ok and bearing.severity == Severity.warning
+    assert "could not be compared" in bearing.details
 
 
 def test_a_published_point_with_no_uncertainty_is_compared_against_seracs_interval() -> None:
@@ -329,10 +367,9 @@ def test_an_unledgered_fixture_is_caught(tree: Path) -> None:
 def _reseal(tree: Path) -> None:
     """Put the copied tree under a seal that matches the working config.
 
-    The committed `reports/m2/seal.json` records a config hash that the committed config no
-    longer produces, so `_check_seal` stops at `seal_present` and the anti-tuning check below
-    never runs. Re-stamping here keeps that test testing what its name says instead of
-    passing on the stale artefact.
+    A committed seal can fall behind the committed config, and `_check_seal` then stops at
+    `seal_present` before the anti-tuning check below runs. Re-stamping here keeps that test
+    testing what its name says instead of passing on a stale artefact.
     """
     config_hash = LfhConfig().config_hash()
     for path in sorted((tree / "reports" / "m2").glob("*.json")):
@@ -405,6 +442,7 @@ def test_the_published_bearing_check_uses_the_direction_of_motion(tree: Path) ->
     flipped transverse sign would move this conspicuously. The comparison is the force azimuth
     rotated by 180 degrees, because a slide pushes the ground opposite the way it travels.
     """
+    _write_run(tree, "taan-fiord-2015", _computed_taan(tree))
     result = run_suite(tree)
     check = next(c for c in result.checks if c.name == "lfh.runout_bearing_matches_published")
     assert check.ok
@@ -417,12 +455,58 @@ def test_the_published_bearing_check_uses_the_direction_of_motion(tree: Path) ->
 
 def test_a_mirrored_bearing_is_caught(tree: Path) -> None:
     """What a flipped force convention would look like: 180 degrees out."""
-    payload = _run(tree, "taan-fiord-2015")
-    azimuth = payload["force_history"]["force_azimuth_deg"]
-    for key in ("p05", "p50", "p95"):
-        azimuth[key] = azimuth[key] + 180.0
-    _write_run(tree, "taan-fiord-2015", payload)
+    _write_run(tree, "taan-fiord-2015", _computed_taan(tree, bearing_deg=96.0 + 180.0))
     result = run_suite(tree)
     check = next(c for c in result.checks if c.name == "lfh.runout_bearing_matches_published")
     assert not check.ok
     assert "from the published one" in check.details
+
+
+CANDIDATE_CHECK = "lfh.candidate_config_respects_its_pre_registration"
+
+
+def _candidate_problems(tree: Path) -> list[str]:
+    """Run the one check on its own: the whole suite takes a minute."""
+    suite = Suite("lfh", tree)
+    _check_candidate(suite, tree, load_references(tree))
+    return [c.details for c in suite.result().checks if c.name == CANDIDATE_CHECK and not c.ok]
+
+
+def _record_acceptance(tree: Path, **changes: object) -> None:
+    config = config_for_version(CANDIDATE_CONFIG_VERSION)
+    record = {
+        "config_hash": config.config_hash(),
+        "accepted_for_sealing": True,
+        "rules": [{"rule": f"P{k}", "holds": True, "detail": ""} for k in range(1, 7)],
+    }
+    folder = tree / "reports" / "m2" / f"v{CANDIDATE_CONFIG_VERSION}"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "acceptance_pre_seal.json").write_text(json.dumps(record | changes))
+
+
+def test_a_rejected_candidate_is_fine_until_it_is_sealed(tree: Path) -> None:
+    rules = [{"rule": f"P{k}", "holds": k != 4, "detail": ""} for k in range(1, 7)]
+    _record_acceptance(tree, accepted_for_sealing=False, rules=rules)
+    assert _candidate_problems(tree) == []
+    write_seal(
+        seal_config(config_for_version(CANDIDATE_CONFIG_VERSION), git_sha=None, reproductions=[]),
+        tree,
+    )
+    assert "without having been accepted" in _candidate_problems(tree)[0]
+    _record_acceptance(tree)
+    assert _candidate_problems(tree) == []
+
+
+def test_a_candidate_run_of_a_withheld_event_is_caught(tree: Path) -> None:
+    _record_acceptance(tree, accepted_for_sealing=False)
+    folder = tree / "reports" / "m2" / f"v{CANDIDATE_CONFIG_VERSION}" / "multiband"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "langtang-lhende-2026.json").write_text("{}")
+    assert "langtang-lhende-2026 ran under" in _candidate_problems(tree)[0]
+
+
+def test_an_acceptance_that_contradicts_its_own_rules_is_caught(tree: Path) -> None:
+    _record_acceptance(tree, rules=[{"rule": "P1", "holds": False, "detail": ""}])
+    assert "its own rules do not" in _candidate_problems(tree)[0]
+    _record_acceptance(tree, config_hash="0" * 64)
+    assert "different configuration" in _candidate_problems(tree)[0]

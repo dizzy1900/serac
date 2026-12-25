@@ -12,6 +12,11 @@ The order matters and is not negotiable:
 7. assemble a `ForceHistory`, whose validators then check that the envelope really does
    bracket the median and that the mass really is an interval.
 
+Config 0.3.0 (ADR-0021, `reports/m2/PREREGISTRATION_v03.md`) keeps that order and changes what
+counts as support: `screen` measures each channel's noise, drops channels without signal, and
+holds the solution to five tests instead of one fit floor. It is a separate function because
+the noise and earthquake nulls must run exactly the decision an event run does.
+
 A refusal is a first-class outcome, not an error: it returns a `ForceHistory` with
 `status="failed"`, the geometry stated in `notes`, and **no location**.
 """
@@ -21,8 +26,9 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -35,6 +41,7 @@ from serac.domain.force_history import (
     MassEstimate,
 )
 from serac.domain.seismic import Sncl
+from serac.errors import SeracError
 from serac.models.lfh.bootstrap import (
     BootstrapDraws,
     azimuth_interval,
@@ -49,11 +56,18 @@ from serac.models.lfh.config import LfhConfig
 from serac.models.lfh.gsf import (
     GreensCache,
     GridSearchResult,
+    NodeSystems,
     TrialLocation,
     grid_search,
     kernels_for,
 )
-from serac.models.lfh.inversion import InversionResult, invert
+from serac.models.lfh.inversion import (
+    InversionResult,
+    TraceKernel,
+    invert,
+    predict,
+    solve_normal,
+)
 from serac.models.lfh.mass import (
     EstimatorResult,
     ForceSummary,
@@ -62,6 +76,7 @@ from serac.models.lfh.mass import (
     summarise,
 )
 from serac.models.lfh.references import LfhTarget
+from serac.models.lfh.support import Support, SupportTest, assess, peak_of, station_systems
 from serac.models.lfh.trajectory import (
     TerrainProfile,
     TerrainUnavailableError,
@@ -71,10 +86,14 @@ from serac.models.lfh.trajectory import (
 from serac.models.lfh.waveforms import (
     Geometry,
     StationChannel,
+    cap_stations,
     geometry_of,
+    noise_gate,
+    noise_weights,
     prepare_channels,
     read_event_waveforms,
     refusal_reason,
+    sane_channels,
     select_channels,
     station_weights,
 )
@@ -86,6 +105,200 @@ INVERSION_METHOD = "gSF grid search + second-difference Tikhonov single-force le
 #: How far along the force azimuth the DEM profile is sampled. Long enough for a Himalayan
 #: runout, short enough to stay inside the committed GLO-30 crops.
 DEM_PROFILE_LENGTH_M = 20_000.0
+
+
+#: Where config 0.3 finds the longer records it needs, one directory per station set.
+LONG_RECORDS = Path("data/fixtures/lfh/long")
+STATION_SETS = ("multiband", "lh")
+#: Seconds before and after origin in the records 0.2.1 reads.
+SHORT_RECORD_S = (180.0, 840.0)
+
+
+class EventWithheldError(SeracError):
+    """This config may not touch this event yet."""
+
+
+def fixture_dir_for(target: LfhTarget, config: LfhConfig, station_set: str = "multiband") -> Path:
+    if station_set not in STATION_SETS:
+        raise ValueError(f"unknown station set {station_set!r}; known: {', '.join(STATION_SETS)}")
+    if config.noise is not None:
+        return LONG_RECORDS / station_set / target.target_id
+    if station_set == "lh":
+        return Path("data/fixtures/lfh") / target.target_id
+    return Path(target.fixture_dir)
+
+
+def short_window(stream: Any, origin_utc: datetime) -> Any:
+    """The -180 s to +840 s record 0.2.1 was built on, cut from a longer one.
+
+    0.2.1 tapers 5 % of whatever it is given and drops a channel for any gap in it, so it must
+    not see the two hours 0.3 needs. Records that already start there are returned untouched.
+    """
+    from obspy import UTCDateTime
+
+    origin = UTCDateTime(origin_utc.timestamp())
+    if min(trace.stats.starttime for trace in stream) >= origin - SHORT_RECORD_S[0] - 1.0:
+        return stream
+    return stream.slice(origin - SHORT_RECORD_S[0], origin + SHORT_RECORD_S[1])
+
+
+@dataclass
+class Screening:
+    """Config 0.3's decision on one set of records, and everything it measured on the way."""
+
+    channels: list[StationChannel]
+    pre_gate: list[StationChannel]
+    geometry: Geometry | None
+    tests: list[SupportTest]
+    notes: list[str] = field(default_factory=list)
+    weights: dict[str, float] = field(default_factory=dict)
+    grid: GridSearchResult | None = None
+    kernels: list[TraceKernel] = field(default_factory=list)
+    final: InversionResult | None = None
+    support: Support | None = None
+    pre_gate_variance_reduction: float | None = None
+    gate_sensitivity: dict[str, float | None] = field(default_factory=dict)
+    timings_s: dict[str, float] = field(default_factory=dict)
+
+    @property
+    def refusal(self) -> str | None:
+        """Every failed test in one sentence, or None when the solution may be published."""
+        failed = [f"{test.name}: {test.detail}" for test in self.tests if not test.passed]
+        return "; ".join(failed) or None
+
+
+def _solve_at(
+    channels: list[StationChannel],
+    location: TrialLocation,
+    config: LfhConfig,
+    cache: GreensCache,
+) -> InversionResult:
+    """Full-resolution solution at one node, with its own weights and L-curve corner."""
+    reg = config.regularisation
+    return invert(
+        kernels_for(channels, location, cache, noise_weights(channels, config)),
+        n_basis=config.n_source_samples,
+        stride=1,
+        shift=config.greens_shift_samples,
+        dt=config.dt_s,
+        zero_endpoints=reg.zero_endpoints,
+        lambda_min=reg.lambda_min,
+        lambda_max=reg.lambda_max,
+        n_lambda=reg.n_lambda,
+    )
+
+
+def screen(
+    prepared: list[StationChannel],
+    *,
+    source_lat: float,
+    source_lon: float,
+    config: LfhConfig,
+    cache: GreensCache,
+    systems: NodeSystems | None = None,
+    diagnostics: bool = True,
+    progress: Callable[[int], None] | None = None,
+) -> Screening:
+    """Config 0.3 from prepared channels to a decision: gate, geometry, inversion, R1-R5.
+
+    Event runs, noise windows and earthquake windows all go through here. `diagnostics=False`
+    skips the numbers section 4.6 of the pre-registration only reports.
+    """
+    if config.noise is None:
+        raise ValueError("screen() needs a config with a noise model (0.3.0)")
+    timings: dict[str, float] = {}
+    sane, notes = sane_channels(prepared, config)
+    gated, gate_notes = noise_gate(sane, config)
+    channels, cap_notes = cap_stations(gated, config)
+    geometry = geometry_of(channels) if channels else None
+    reason = (
+        "no channel is clearly above its own noise"
+        if geometry is None
+        else refusal_reason(geometry, config)
+    )
+    out = Screening(
+        channels=channels,
+        pre_gate=sane,
+        geometry=geometry,
+        tests=[
+            SupportTest(
+                "R1 geometry",
+                reason is None,
+                reason or (geometry.describe() if geometry else ""),
+            )
+        ],
+        notes=[*notes, *gate_notes, *cap_notes],
+        timings_s=timings,
+    )
+    if reason is not None:
+        return out
+
+    weights = noise_weights(channels, config)
+    stride = 5 if systems is None else systems.stride
+    with _Timer(timings, "grid_search_s"):
+        grid = grid_search(
+            channels,
+            centre_lat=source_lat,
+            centre_lon=source_lon,
+            config=config,
+            cache=cache,
+            weights=weights,
+            stride=stride,
+            progress=progress,
+            systems=systems or NodeSystems(cache, config, stride=stride),
+        )
+    best = grid.best.location
+    reg = config.regularisation
+    with _Timer(timings, "final_inversion_s"):
+        kernels = kernels_for(channels, best, cache, weights)
+        stations = station_systems(
+            channels, kernels, n_basis=config.n_source_samples, shift=grid.shift, dt=config.dt_s
+        )
+        final = solve_normal(
+            stations.total,
+            stride=1,
+            zero_endpoints=reg.zero_endpoints,
+            lambda_min=reg.lambda_min,
+            lambda_max=reg.lambda_max,
+            n_lambda=reg.n_lambda,
+        )
+    with _Timer(timings, "support_s"):
+        support = assess(channels, kernels, stations, final, shift=grid.shift, config=config)
+    out.weights, out.grid, out.kernels = weights, grid, kernels
+    out.final, out.support = final, support
+    out.tests = [*out.tests, *support.tests]
+    if diagnostics:
+        with _Timer(timings, "diagnostics_s"):
+            _add_diagnostics(out, best, config, cache)
+    return out
+
+
+def _add_diagnostics(
+    out: Screening, location: TrialLocation, config: LfhConfig, cache: GreensCache
+) -> None:
+    """Reported, never used to pass or refuse."""
+    assert config.noise is not None and out.final is not None
+    unit = {c.key: 1.0 for c in out.pre_gate}
+    reductions = []
+    for kernel in kernels_for(out.pre_gate, location, cache, unit):
+        model = predict(
+            kernel.kernels,
+            out.final.forces,
+            n_time=kernel.data.size,
+            shift=config.greens_shift_samples,
+            dt=config.dt_s,
+        )
+        reductions.append(
+            1.0 - float(np.sum((kernel.data - model) ** 2)) / float(kernel.data @ kernel.data)
+        )
+    out.pre_gate_variance_reduction = float(np.mean(reductions))
+    for threshold in config.noise.report_gates:
+        kept, _ = noise_gate(out.pre_gate, config, threshold=threshold)
+        kept, _ = cap_stations(kept, config)
+        refused = not kept or refusal_reason(geometry_of(kept), config) is not None
+        out.gate_sensitivity[f"{threshold:g}"] = (
+            None if refused else peak_of(_solve_at(kept, location, config, cache).forces)
+        )
 
 
 @dataclass
@@ -112,6 +325,8 @@ class InversionRun:
     notes: list[str] = field(default_factory=list)
     timings_s: dict[str, float] = field(default_factory=dict)
     greens_cache_keys: list[str] = field(default_factory=list)
+    screening: Screening | None = None
+    fixture_dir: str | None = None
 
     @property
     def refused(self) -> bool:
@@ -199,13 +414,36 @@ def invert_event(
     config: LfhConfig,
     progress: Callable[[int], None] | None = None,
     prepared_cache_dir: Path | None = None,
+    station_set: str = "multiband",
 ) -> InversionRun:
     """Run the whole lane for one target and return the published history plus diagnostics.
 
     `prepared_cache_dir` memoises response removal, which is the slow non-linear-algebra part
     and the difference between the cold and warm latencies in the model card. It is optional
     and the run is identical without it.
+
+    Config 0.3 refuses to open the two new events at all until its validation is accepted and
+    the project owner has agreed (section 9 of its pre-registration).
     """
+    if config.noise is not None:
+        if target.role == "new_event":
+            raise EventWithheldError(
+                f"config {config.config_version} may not read {target.target_id}: "
+                "reports/m2/PREREGISTRATION_v03.md section 9 withholds it until acceptance is "
+                "recorded for its range and the project owner gives a separate go-ahead"
+            )
+        return _invert_with_noise(
+            target,
+            repo=repo,
+            library=library,
+            ledger=ledger,
+            config=config,
+            progress=progress,
+            fixture_dir=fixture_dir_for(target, config, station_set),
+        )
+    fixture_dir = fixture_dir_for(target, config, station_set)
+    if (repo / LONG_RECORDS).resolve() in (repo / fixture_dir).resolve().parents:
+        prepared_cache_dir = None
     timings: dict[str, float] = {}
     notes: list[str] = []
 
@@ -214,7 +452,7 @@ def invert_event(
         prepared = None
         if prepared_cache_dir is not None:
             cache_key = preparation_key(
-                repo / target.fixture_dir,
+                repo / fixture_dir,
                 origin_iso=target.origin_utc.isoformat(),
                 source_lat=target.source_latitude,
                 source_lon=target.source_longitude,
@@ -225,7 +463,8 @@ def invert_event(
                 prepared = cached
                 timings["prepare_cache_hit"] = 1.0
         if prepared is None:
-            stream, inventory = read_event_waveforms(repo / target.fixture_dir)
+            stream, inventory = read_event_waveforms(repo / fixture_dir)
+            stream = short_window(stream, target.origin_utc)
             prepared, prep_notes = prepare_channels(
                 stream,
                 inventory,
@@ -315,6 +554,88 @@ def invert_event(
             lambda_max=reg.lambda_max,
             n_lambda=reg.n_lambda,
         )
+    return _publish(
+        InversionRun(
+            force_history=ForceHistory(),
+            target=target,
+            config=config,
+            geometry=geometry,
+            channels=channels,
+            grid=grid,
+            final=final,
+            notes=notes,
+            timings_s=timings,
+            fixture_dir=str(fixture_dir),
+        ),
+        repo=repo,
+        cache=cache,
+        weights=weights,
+    )
+
+
+def _invert_with_noise(
+    target: LfhTarget,
+    *,
+    repo: Path,
+    library: GreensLibrary,
+    ledger: ManifestLedger,
+    config: LfhConfig,
+    progress: Callable[[int], None] | None,
+    fixture_dir: Path,
+) -> InversionRun:
+    """The 0.3 lane: `screen`, then the same estimators and bootstrap as before."""
+    timings: dict[str, float] = {}
+    with _Timer(timings, "prepare_s"):
+        stream, inventory = read_event_waveforms(repo / fixture_dir)
+        prepared, notes = prepare_channels(
+            stream,
+            inventory,
+            origin_utc=target.origin_utc,
+            source_lat=target.source_latitude,
+            source_lon=target.source_longitude,
+            config=config,
+        )
+    cache = GreensCache(library, ledger, config)
+    screening = screen(
+        prepared,
+        source_lat=target.source_latitude,
+        source_lon=target.source_longitude,
+        config=config,
+        cache=cache,
+        progress=progress,
+    )
+    notes.extend(screening.notes)
+    timings.update(screening.timings_s)
+    run = InversionRun(
+        force_history=ForceHistory(),
+        target=target,
+        config=config,
+        geometry=screening.geometry,
+        channels=screening.channels,
+        grid=screening.grid,
+        final=screening.final,
+        notes=notes,
+        timings_s=timings,
+        greens_cache_keys=cache.used_keys,
+        screening=screening,
+        fixture_dir=str(fixture_dir),
+    )
+    reason = screening.refusal
+    if reason is not None:
+        run.force_history = _refusal(target, config, screening.geometry, reason, notes)
+        return run
+    return _publish(run, repo=repo, cache=cache, weights=screening.weights)
+
+
+def _publish(
+    run: InversionRun, *, repo: Path, cache: GreensCache, weights: dict[str, float]
+) -> InversionRun:
+    """Estimate the mass, bootstrap and assemble: everything after the decision to publish."""
+    target, config, channels = run.target, run.config, run.channels
+    geometry, grid, final = run.geometry, run.grid, run.final
+    notes, timings = run.notes, run.timings_s
+    assert geometry is not None and grid is not None and final is not None
+    best = grid.best.location
     summary = summarise(final.forces, dt=config.dt_s)
     if final.l_curve is not None:
         corner = final.l_curve.corner_index
@@ -382,24 +703,13 @@ def invert_event(
         weights=weights,
         cache=cache,
         notes=notes,
+        screening=run.screening,
     )
-    return InversionRun(
-        force_history=force_history,
-        target=target,
-        config=config,
-        geometry=geometry,
-        channels=channels,
-        grid=grid,
-        final=final,
-        summary=summary,
-        draws=draws,
-        estimator_a=boot_a,
-        estimator_b=boot_b,
-        terrain=terrain,
-        notes=notes,
-        timings_s=timings,
-        greens_cache_keys=cache.used_keys,
-    )
+    run.force_history = force_history
+    run.summary, run.draws, run.terrain = summary, draws, terrain
+    run.estimator_a, run.estimator_b = boot_a, boot_b
+    run.greens_cache_keys = cache.used_keys
+    return run
 
 
 def _assemble(
@@ -415,11 +725,13 @@ def _assemble(
     weights: dict[str, float],
     cache: GreensCache,
     notes: list[str],
+    screening: Screening | None,
 ) -> ForceHistory:
     p05, p50, p95 = draws.envelope()
     peak = interval_of(draws.peak_force_n)
     impulse = interval_of(draws.impulse_ns)
-    duration = interval_of(draws.duration_s)
+    support = screening.support if screening is not None else None
+    duration = interval_of(draws.energy_duration_s if support is not None else draws.duration_s)
     azimuth = azimuth_interval(draws.azimuth_deg)
 
     best = grid.best.location
@@ -442,6 +754,13 @@ def _assemble(
         "Green's functions are modelled (Syngine, PREM), never observed, and are not "
         "published on the bus."
     )
+    if support is not None:
+        summary_note += (
+            f" Weighted variance reduction {support.variance_reduction:.3f}, equal-weight "
+            f"{support.equal_weight_variance_reduction:.3f}, leave-one-station-out "
+            f"{support.prediction_variance_reduction:.3f}. Duration is the 5-95 % span of "
+            "cumulative squared force and is NOT validated."
+        )
     return ForceHistory(
         status="computed",
         event_id=target.event_id or target.target_id,

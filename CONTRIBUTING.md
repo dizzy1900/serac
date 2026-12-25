@@ -22,7 +22,7 @@ inherits no external conventions; everything it needs is defined in this reposit
 #   brew install libomp
 uv sync --all-extras
 make lint typecheck test
-make validate-serac         # fails today, on four criteria of the brief that are not met
+make validate-serac         # fails today, on six criteria of the brief that are not met
 ```
 
 `uv run serac validate all` tells the two kinds of failure apart: exit code 1 means something is broken,
