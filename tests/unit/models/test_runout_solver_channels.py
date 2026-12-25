@@ -767,8 +767,8 @@ def run_onto_a_gentler_slope(dx: float) -> tuple[Any, ...]:
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
-    reason="unmet: at the foot of the 20% slope one cell at 90 m and three at 60 m keep 0.3 and "
-    "0.5 mm/s, passing on the film that still drains down to them",
+    reason="unmet: at the foot of the 20% slope two cells at 90 m and four at 60 m keep 0.7 and "
+    "1.2 mm/s, passing on the film that still drains down to them",
 )
 def test_a_flow_that_stops_stays_where_it_stopped() -> None:
     """Reach must not be a clock."""
@@ -905,12 +905,9 @@ def adverse_run_up(slope: float, dx: float) -> float:
     return float(bed[1][result.max_depth[1] > 0.02].max())
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="unmet: on a 10% adverse slope run-up is 109.0 m at 60 m cells and 88.75 m at 15 m",
-)
 def test_run_up_does_not_depend_on_the_cell_size() -> None:
-    """The tip is one thin cell. All of its velocity head counts, so a coarse one rises higher."""
+    """91 and 82.75 m. Up to v0.3.0 (49.0 and 70.8 m) the front entered the next cell only once
+    its level topped that cell's bed, 6 m up at 60 m cells."""
     assert adverse_run_up(0.1, 60.0) == pytest.approx(adverse_run_up(0.1, 15.0), rel=0.1)
 
 

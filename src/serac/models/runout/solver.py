@@ -51,7 +51,7 @@ and the erodible-depth layer itself are assumptions carried into every forecast'
 
 Numerical scheme
 ----------------
-First-order explicit finite volume on the uniform map-space grid, unsplit (fluxes in both
+First-order explicit finite volume on the uniform map-space grid, unsplit (fluxes in all
 directions accumulated from the same state). The advective part is an HLL flux; pressure is **not**
 in it, and it is **not** the full Audusse scheme.
 
@@ -90,6 +90,19 @@ in it, and it is **not** the full Audusse scheme.
   Supercritical flow (`un > c`) gives exactly `h*_L un_L`. The Rusanov flux used before HLL kept a
   viscosity `(|U| + c) / 2` there too, and on a bed stepping down by more than the flow depth per
   cell that carried mass `c / (2 |U|)` faster than `h U`: 17 to 43% at 60 m cells on 10-20% slopes.
+* **Corner links.** Two cells that share only a corner exchange water directly where the way round
+  the corner is shut or narrow: the same interface depths, HLL flux and yield rule along the
+  diagonal, `dx / sqrt(2)` wide for flow along it and as much as a face for flow along an axis.
+  Each of the two ways round adds up to 1/2 to the weight, by the share of the water that cannot
+  take it. The weight is 0 in open water and in any flow uniform along one axis, where the scheme
+  is the four-face one; 1/2 at the corner of a bank; and 1 in a one-cell channel that runs
+  diagonally, which an 8-neighbour drainage fill leaves wherever a valley floor is one cell wide.
+  Without them that channel is a dam, and wider oblique ones run at 0.43 to 0.84 of their speed.
+  Three things decide whether the links are sound, and each has a test. What a bank *holds* must
+  not open a way round, or a film on it shuts the link. The weight must follow the bank's height
+  continuously, or a bank just below the water shuts it too. And a cliff is not a slope: only what
+  the faces beside a corner call slope is taken out of its step, except in a notch between two
+  higher cells, or a channel climbs its own wall where the wall is wet.
 * **What friction holds does not flow.** Between two cells that are at rest, whose surface is no
   steeper than `mu`, the mass flux is zero. Without this the flux drains a resting pile at up to
   `h c / 2` per face whatever `mu` is: a 5 m slab on a 20% slope with `mu = 0.3` slid 3.7 km in
@@ -100,7 +113,8 @@ in it, and it is **not** the full Audusse scheme.
   mask, takes no part; up to v0.3.0 it was counted as level with the cell, so every cell along a
   bank had half its drive and a channel at 45 degrees ran at 0.87 of its speed. One that is wet
   but stands on ground above this cell's water pulls on the share `min(h_nb, h) / h` of the
-  column, so a film on a cliff cannot throw the channel below it. This source is exactly zero for
+  column, so a film on a cliff cannot throw the channel below it. For the rest of the column the
+  slope is what the other neighbours give. This source is exactly zero for
   a lake at rest, and exactly `g sin(theta)` for a uniform sheet on a uniform slope. The *full*
   Audusse scheme, pressure included, clips the drive at `g h^2 / 2`, and under-drives a slope whose
   bed drops by more than the flow depth per cell.
@@ -115,8 +129,8 @@ in it, and it is **not** the full Audusse scheme.
 * **Well-balanced and positivity-preserving.** A lake at rest over arbitrary ground stays exactly
   at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). The two
   faces of one axis drain at most `(|U| + c) h dt / dx`, so depth stays non-negative for
-  `C <= 0.5`; `SolverSettings` allows more, and `dt` has a floor, so a conservative limiter stands
-  behind it.
+  `C <= 0.5` without corner links. With them, at a larger `C`, or at the floor of `dt`, a
+  conservative limiter scales what a cell gives away to what it holds.
 * **Wetting and drying** via a `dry_depth_m` threshold: velocities are reconstructed as
   `hu / h` only where `h > dry_depth_m`, and are zero elsewhere, so a thin film cannot produce
   an unbounded velocity and a vanishing CFL step.
@@ -132,22 +146,23 @@ in it, and it is **not** the full Audusse scheme.
 **Boundaries.** Every cell outside `domain_mask` is a closed, free-slip wall: no flux crosses the
 face and the wall exerts no pressure gradient, so mass cannot leak through the mask, and nothing
 about the bed outside it can enter the solution. Momentum aimed at a wall is *not* reflected; it is
-spent as the water piles up, and where neither face along an axis can pass water (across a channel
-one cell wide) it is set to zero. The single exception is `outflow_mask`, the downstream end of the
-corridor: those cells are emptied at the end of every step, and the removed volume is accumulated
-in `RunResult.outflow_volume_m3` so the mass balance still closes.
+spent as the water piles up, and where a cell's own water can leave neither way along an axis
+(across a channel one cell wide) it is set to zero. The single exception is `outflow_mask`, the
+downstream end of the corridor: those cells are emptied at the end of every step, and the removed
+volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still closes.
 
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **The tip of a run-up depends on the cell size.** 5 m of frictionless flow at 30 m/s puts its tip
-  at 109 m on a 10% slope at 60 m cells and at 88.75 m at 15 m; a shoreline cannot pass 98.7 m. The
-  tip is one thin cell. The centre of mass rises to within 10% of its velocity head from 60 to 15 m.
+* **Channels within about 15 degrees of a grid axis run 10 to 15% slow**, and so does one 120 m
+  wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
+  *carved* through faces in a mixed pattern (EED) runs its front at 0.79; the same channel left
+  joined at corners runs at 1.04.
 * **Total energy can rise** where water goes over a cliff inside one cell, by 18 to 25% of what
-  that water can release (0.03 to 3 m over 150 m into an 8 m pool; 1 to 16% in v0.3.0). The gravity source is not
-  energy-conserving.
-* **A channel narrower than about two cells, oblique to the grid, is not representable.** Cells
-  that touch only at a corner exchange nothing.
+  that water can release (0.03 to 3 m over 150 m into an 8 m pool; 1 to 16% in v0.3.0). The
+  gravity source is not energy-conserving.
+* **A pile that is still being fed creeps.** At the foot of a slope above yield, cells at the angle
+  of repose keep about 1 mm/s while a film drains onto them.
 * **Discharge over a sill does not converge to the critical-flow value.** 0.89, 0.86, 0.85 and 0.84
   of it at 20, 10, 5 and 2.5 m, against a specified 15%: met at 20 and 10 m, missed below.
 
@@ -158,7 +173,9 @@ than claimed here.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -322,6 +339,37 @@ def _planar_step(bed: F64, open_face: BOOL, axis: int) -> F64:
     return planar
 
 
+def _corner_slope(bed: F64, planar: list[F64], side: float) -> F64:
+    """The part of the bed step across each corner that is slope, from the upper cell to the lower.
+
+    It is what the faces on the way round call slope (`_planar_step`), by the way that has more of
+    it. In a notch, where both other cells stand at or above the two that share the corner, there
+    is no way round to ask and the whole step counts: that is a one-cell channel going downhill.
+    Between a channel and its bank it is only the slope of the floor, so the bank stays a step.
+    """
+    down, across = planar
+    first, second = slice(None, -1), slice(1, None)
+    every = slice(None)
+    a, b, c, d = bed[first, first], bed[first, second], bed[second, first], bed[second, second]
+    if side > 0.0:
+        step, others, ends = d - a, np.minimum(b, c), np.maximum(a, d)
+        ways = (
+            across[first, every] + down[every, second],
+            down[every, first] + across[second, every],
+        )
+    else:
+        step, others, ends = c - b, np.minimum(a, d), np.maximum(b, c)
+        ways = (
+            down[every, first] - across[first, every],
+            down[every, second] - across[second, every],
+        )
+    sign = np.sign(step)
+    found = np.maximum(np.maximum(ways[0] * sign, ways[1] * sign), 0.0)
+    size = np.where(others >= ends, np.abs(step), np.minimum(found, np.abs(step)))
+    slope: F64 = sign * size
+    return slope
+
+
 def _slope_part(planar: F64, w: F64, wet: BOOL, at_rest: BOOL, held_fall: float, axis: int) -> F64:
     """How much of `planar` the water itself follows: no more than its surface falls.
 
@@ -387,29 +435,6 @@ def _hll_flux(
     return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr
 
 
-def _accumulate(dst: F64, flux: F64, axis: int, scale: float, *, sign_left: float = -1.0) -> None:
-    """Add `sign_left * scale * flux` to the cell left of each interface and the negation right."""
-    sl = [slice(None)] * dst.ndim
-    sr = [slice(None)] * dst.ndim
-    sl[axis] = slice(None, -1)
-    sr[axis] = slice(1, None)
-    dst[tuple(sl)] += sign_left * scale * flux
-    dst[tuple(sr)] -= sign_left * scale * flux
-
-
-def _hold(h: F64, w: F64, bed: F64, wet: BOOL, me: tuple[slice, ...], nb: tuple[slice, ...]) -> F64:
-    """How much of the cells `me` a wet neighbour `nb` acts on, from 0 to 1. Zero if `nb` is dry.
-
-    A neighbour whose bed stands above this cell's water touches it only through the water it
-    holds, so it acts on that share of the column: `min(h_nb, h_me) / h_me`. Three centimetres on
-    a bank 150 m up must not pull on eight metres of channel as if the channel's surface rose
-    150 m. For a uniform sheet the share is 1 however steep the slope.
-    """
-    share = np.minimum(h[nb], h[me]) / np.maximum(h[me], 1e-12)
-    hold: F64 = np.where(bed[nb] > w[me], share, 1.0) * wet[nb]
-    return hold
-
-
 def _bed_cos_theta(bed: F64, mask: BOOL, dx: float) -> F64:
     """`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis.
 
@@ -429,6 +454,164 @@ def _bed_cos_theta(bed: F64, mask: BOOL, dx: float) -> F64:
         square += np.where(ahead * behind > 0.0, gentler * gentler, 0.0)
     cosine: F64 = 1.0 / np.sqrt(1.0 + square)
     return cosine
+
+
+Cells = tuple[NDArray[np.intp], NDArray[np.intp]]
+
+
+@dataclass
+class _Link:
+    """The corner links of one diagonal, at the vertices where they carry something.
+
+    `me` and `nb` index the cells either side, `nb` being the one a row further on. `side` is +1
+    where `nb` is a column to the right and -1 where it is to the left. `weight` runs from 0, where
+    the water can go round the corner through faces, to 1, where it cannot. `hl` and `hr` are the
+    interface depths of `me` and `nb` across the corner.
+    """
+
+    me: Cells
+    nb: Cells
+    side: float
+    weight: F64
+    hl: F64
+    hr: F64
+
+
+def _column_share(part: F64, whole: F64, if_empty: BOOL) -> F64:
+    share: F64 = np.where(whole > 0.0, part / np.maximum(whole, 1e-300), if_empty)
+    return share
+
+
+def _corner_links(
+    h: F64,
+    bed: F64,
+    mask: BOOL,
+    exchanged: list[tuple[F64, F64]],
+    across: Callable[[Cells, Cells, float], tuple[F64, F64]],
+) -> list[_Link]:
+    """Links between cells that share only a corner, where the way round it is shut or narrow.
+
+    There are two ways round a corner, each through one of the other two cells. A way counts by the
+    share of the water that can take it: the share of the column that clears its first sill, or its
+    second if that is less, over the share that clears the corner's own. It counts in the direction
+    that passes more. The link gets half of what each way lacks: 0 in open water, 1/2 at the corner
+    of a bank, 1 where the corner is the only way.
+
+    What a bank holds must not matter. If any exchange with it made a way round, a film draining
+    off the bank would shut the only link there is.
+
+    `exchanged` holds the interface depths at the faces of each axis; `across` gives them for a
+    pair of cells that share a corner.
+    """
+    # shares[axis][k][r, c]: of the column of the first (k = 0) or second cell at that face, how
+    # much clears it. An empty cell on the way is no obstacle if it is downhill from there
+    shares: list[tuple[F64, F64]] = []
+    for axis, (hl, hr) in enumerate(exchanged):
+        left, right = _sides(h.ndim, axis)
+        shares.append(
+            (
+                _column_share(hl, h[left], bed[left] >= bed[right]),
+                _column_share(hr, h[right], bed[right] >= bed[left]),
+            )
+        )
+    (down, up), (east, west) = shares
+    wet = h > 0.0
+    links: list[_Link] = []
+    first, second = slice(None, -1), slice(1, None)
+    every = slice(None)
+    for side in (1.0, -1.0):
+        # `me` is the upper cell. Seen from it, `ahead` moves along the row towards `nb`'s column
+        near, far = (first, second) if side > 0.0 else (second, first)
+        ahead, back = (east, west) if side > 0.0 else (west, east)
+        # via the cell beside `me` in its own row, then via the one below it
+        beside = np.maximum(
+            np.minimum(ahead[first, every], down[every, far]),
+            np.minimum(up[every, far], back[first, every]),
+        )
+        below = np.maximum(
+            np.minimum(down[every, near], ahead[second, every]),
+            np.minimum(back[second, every], up[every, near]),
+        )
+        narrow = (beside < 1.0) | (below < 1.0)
+        narrow &= mask[first, near] & mask[second, far]
+        narrow &= wet[first, near] | wet[second, far]
+        rows, cols = np.nonzero(narrow)
+        if rows.size == 0:
+            continue
+        ahead_by = 1 if side > 0.0 else 0
+        me, nb = (rows, cols + 1 - ahead_by), (rows + 1, cols + ahead_by)
+        hl, hr = across(me, nb, side)
+        there = _column_share(hl, h[me], bed[me] >= bed[nb])
+        and_back = _column_share(hr, h[nb], bed[nb] >= bed[me])
+        direct = np.maximum(np.maximum(there, and_back), 1e-300)
+        weight = 0.5 * (1.0 - np.minimum(beside[narrow] / direct, 1.0)) + 0.5 * (
+            1.0 - np.minimum(below[narrow] / direct, 1.0)
+        )
+        links.append(_Link(me, nb, side, weight, hl, hr))
+    return links
+
+
+class _Fit:
+    """What the neighbours along one direction say about the slope of the surface in each cell.
+
+    All steps are taken the same way along the direction, so the two neighbours of a cell add. For
+    each cell, `total` is the sum of the steps to the neighbours that touch all its water and
+    `count` how many there are. `pull` and `present` are the same for those that stand above it,
+    each step cut to the share of the column it touches, and `silent` is the sum of the rest.
+    """
+
+    def __init__(self, shape: tuple[int, ...], side: float = 0.0) -> None:
+        self.side = side
+        self.total, self.count = np.zeros(shape), np.zeros(shape)
+        self.pull, self.present, self.silent = (np.zeros(shape) for _ in range(3))
+
+    def add(
+        self, h: F64, w: F64, bed: F64, usable: BOOL, me: Any, nb: Any, weight: F64 | float
+    ) -> None:
+        """Both ends of the faces or links between the cells `me` and `nb`."""
+        step = w[nb] - w[me]
+        for here, there, climb in ((me, nb, step), (nb, me, -step)):
+            above = bed[there] > w[here]
+            solid = weight * (~above & ((climb <= 0.0) | usable[there]))
+            film = weight * (above & usable[there])
+            share = np.minimum(h[there], h[here]) / np.maximum(h[here], 1e-12)
+            self.total[here] += solid * step
+            self.count[here] += solid
+            self.pull[here] += film * share * step
+            self.present[here] += film
+            self.silent[here] += film * (1.0 - share)
+
+
+def _solve_fit(fits: list[_Fit], cells: Any, known: tuple[F64, F64] | None) -> tuple[F64, F64]:
+    """Slope per cell width at `cells`: along x and y, `fits` being x, y, then the diagonals.
+
+    With `known`, a first estimate of the slope, the neighbours that stand above count as well.
+    Where the neighbours all lie on one line the slope is along it.
+    """
+    terms: list[tuple[F64, F64]] = []
+    for k, fit in enumerate(fits):
+        total, count = fit.total[cells], fit.count[cells]
+        if known is not None:
+            along = known[k] if k < 2 else fit.side * known[0] + known[1]
+            total = total + (fit.pull[cells] + fit.silent[cells] * along)
+            count = count + fit.present[cells]
+        terms.append((total, count))
+    (rx, a), (ry, c) = terms[:2]
+    if len(fits) == 2:
+        return rx / np.maximum(a, 1.0), ry / np.maximum(c, 1.0)
+    ahead, behind, part, b = (np.zeros_like(a) for _ in range(4))
+    for fit, (total, count) in zip(fits[2:], terms[2:], strict=True):
+        ahead += fit.side * total
+        behind += total
+        part += count
+        b += fit.side * count
+    rx, ry, a, c = rx + ahead, ry + behind, a + part, c + part
+    determinant, trace = a * c - b * b, a + c
+    plane = determinant > 1e-9 * trace * trace
+    scale = np.where(plane, determinant, np.maximum(trace * trace, 1e-300))
+    gx = np.where(plane, c * rx - b * ry, a * rx + b * ry) / scale
+    gy = np.where(plane, a * ry - b * rx, b * rx + c * ry) / scale
+    return gx, gy
 
 
 class VoellmySolver:
@@ -470,6 +653,9 @@ class VoellmySolver:
             left, right = _sides(2, axis)
             self.open_faces.append(self.mask[left] & self.mask[right])
             self.planar_steps.append(_planar_step(self.wall_bed, self.open_faces[axis], axis))
+        self.corner_slopes = {
+            side: _corner_slope(self.wall_bed, self.planar_steps, side) for side in (1.0, -1.0)
+        }
 
     # -- one step -------------------------------------------------------------------------------
 
@@ -489,28 +675,134 @@ class VoellmySolver:
         fastest = np.hypot(u, v) + self._celerity(h, cos_theta)
         return self._cfl_step(fastest, h > self.s.dry_depth_m)
 
-    def _surface_gradient(self, h: F64, w: F64, bed: F64, usable: BOOL) -> tuple[F64, F64]:
+    def _corner_depths(
+        self,
+        h: F64,
+        u: F64,
+        v: F64,
+        w: F64,
+        bed: F64,
+        weight: F64,
+        wet: BOOL,
+        at_rest: BOOL,
+        slopes: dict[float, F64],
+        me: Cells,
+        nb: Cells,
+        side: float,
+    ) -> tuple[F64, F64]:
+        """Interface depths between cells that share a corner: as at a face, along the diagonal."""
+        slope = slopes[side][me[0], np.minimum(me[1], nb[1])]
+        fall = w[nb] - w[me]
+        follows = np.abs(fall)
+        resting = at_rest[me] | at_rest[nb]
+        follows = np.where(
+            resting, np.minimum(follows, self.p.mu * self.dx * math.sqrt(2.0)), follows
+        )
+        follows = np.minimum(follows, np.abs(slope)) * ((slope * fall > 0.0) & wet[me] & wet[nb])
+        step = bed[nb] - bed[me] - np.copysign(follows, slope)
+        towards_nb = np.maximum((side * u[me] + v[me]) * math.sqrt(0.5), 0.0)
+        towards_me = np.minimum((side * u[nb] + v[nb]) * math.sqrt(0.5), 0.0)
+        hl = h[me] - np.maximum(step, 0.0) + towards_nb**2 / (2.0 * weight[me])
+        hr = h[nb] - np.maximum(-step, 0.0) + towards_me**2 / (2.0 * weight[nb])
+        return np.clip(hl, 0.0, h[me]), np.clip(hr, 0.0, h[nb])
+
+    def _corner_flux(
+        self, link: _Link, u: F64, v: F64, w: F64, weight: F64, at_rest: BOOL
+    ) -> list[F64]:
+        """`(h, h u, h v)` a corner link passes from `me` to `nb`, per metre of cell side.
+
+        The link stands for the channel's cross-section carried through the corner. For flow along
+        the diagonal that is `dx / sqrt(2)` wide, the spacing of the cell centres across it. Flow
+        along an axis would cross a whole face, so there the link passes what a face would.
+        """
+        me, nb, side = link.me, link.nb, link.side
+        half = math.sqrt(0.5)
+        un_l, un_r = (side * u[me] + v[me]) * half, (side * u[nb] + v[nb]) * half
+        ut_l, ut_r = (side * v[me] - u[me]) * half, (side * v[nb] - u[nb]) * half
+        f_h, f_n, f_t = _hll_flux(
+            link.hl,
+            un_l,
+            ut_l,
+            np.sqrt(weight[me] * link.hl),
+            link.hr,
+            un_r,
+            ut_r,
+            np.sqrt(weight[nb] * link.hr),
+        )
+        held = at_rest[me] & at_rest[nb]
+        held &= np.abs(w[nb] - w[me]) <= self.p.mu * self.dx * math.sqrt(2.0)
+        f_h[held] = 0.0
+
+        def widening(cells: Cells) -> F64:
+            """1 for flow along a diagonal, 2 along an axis."""
+            speeds = np.abs(u[cells]), np.abs(v[cells])
+            larger = np.maximum(*speeds)
+            ratio = np.where(larger > 0.0, np.minimum(*speeds) / np.maximum(larger, 1e-300), 1.0)
+            wide: F64 = 2.0 / (1.0 + ratio)
+            return wide
+
+        upwind = np.sign(un_l + un_r)
+        wide = 0.5 * ((1.0 + upwind) * widening(me) + (1.0 - upwind) * widening(nb))
+        size = half * link.weight * wide
+        f_h, f_n, f_t = f_h * size, f_n * size, f_t * size
+        return [f_h, (side * f_n - f_t) * half, (f_n + side * f_t) * half]
+
+    @staticmethod
+    def _total(
+        shape: tuple[int, ...],
+        faces: list[tuple[int, F64, F64]],
+        corners: list[tuple[_Link, F64, F64]],
+    ) -> F64:
+        """What each cell gives away: `from_left` at the first cell of a face or link, less
+        `from_right` at the second. One sum per direction, then the sum of those."""
+        straight = [np.zeros(shape) for _ in faces]
+        for total, (axis, from_left, from_right) in zip(straight, faces, strict=True):
+            left, right = _sides(len(shape), axis)
+            total[left] = from_left
+            total[right] -= from_right
+        out: F64 = straight[0] + straight[1]
+        if corners:
+            diagonal = np.zeros(shape)
+            for link, from_left, from_right in corners:
+                total = np.zeros(shape)
+                total[link.me] = from_left
+                total[link.nb] -= from_right
+                diagonal += total
+            out += diagonal
+        return out
+
+    def _surface_gradient(
+        self, h: F64, w: F64, bed: F64, usable: BOOL, links: list[_Link] | None = None
+    ) -> tuple[F64, F64]:
         """Least-squares `grad(h + b)` over the neighbours that touch this cell's water.
 
         `usable` marks the wet cells of the domain. A neighbour that holds no water and stands
         higher than this cell is a wall: it takes no part, and the slope is read from the other
         side alone. Counting it as level instead halves the drive of every cell along a bank.
         With walls on both sides of an axis there is no slope along it, which is what keeps a lake
-        with dry banks at rest. A neighbour that stands higher and holds a little water pulls by
-        the share `_hold` gives.
+        with dry banks at rest. A corner neighbour takes part by the weight of its link.
+
+        A neighbour that stands above this cell's water and holds a little touches only the share
+        `h_nb / h` of the column. It pulls by that share; about the rest it says nothing, and there
+        the slope the other neighbours give is kept.
         """
-        gradients: list[F64] = []
+        fits: list[_Fit] = []
         for axis in (1, 0):
             left, right = _sides(w.ndim, axis)
-            step = w[right] - w[left]
-            total = np.zeros_like(w)
-            count = np.zeros_like(w)
-            total[left] = step * np.where(step <= 0.0, 1.0, _hold(h, w, bed, usable, left, right))
-            total[right] += step * np.where(step >= 0.0, 1.0, _hold(h, w, bed, usable, right, left))
-            count[left] = (step <= 0.0) | usable[right]
-            count[right] += (step >= 0.0) | usable[left]
-            gradients.append(total / (np.maximum(count, 1.0) * self.dx))
-        return gradients[0], gradients[1]
+            fits.append(_Fit(w.shape))
+            fits[-1].add(h, w, bed, usable, left, right, 1.0)
+        for link in links or []:
+            fits.append(_Fit(w.shape, side=link.side))
+            fits[-1].add(h, w, bed, usable, link.me, link.nb, link.weight)
+        gx, gy = _solve_fit(fits, (slice(None), slice(None)), None)
+        silent = fits[0].silent + fits[1].silent
+        for fit in fits[2:]:
+            silent += fit.silent
+        cells = np.nonzero(silent)
+        if cells[0].size:
+            known = gx[cells], gy[cells]
+            gx[cells], gy[cells] = _solve_fit(fits, cells, known)
+        return gx / self.dx, gy / self.dx
 
     def _friction(
         self, h: F64, u: F64, v: F64, dt: float, cos_theta: F64 | None = None
@@ -629,6 +921,8 @@ class VoellmySolver:
                 )
                 open_faces = [self.open_faces[axis][between[axis]] for axis in (0, 1)]
                 planar_steps = [self.planar_steps[axis][between[axis]] for axis in (0, 1)]
+                corner = (between[0][0], between[1][1])
+                corner_slopes = {side: self.corner_slopes[side][corner] for side in (1.0, -1.0)}
             steps_since_refresh += 1
 
             u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
@@ -643,16 +937,16 @@ class VoellmySolver:
             if dt <= 0.0:
                 break
 
-            dh = np.zeros_like(h)
-            dhu = np.zeros_like(h)
-            dhv = np.zeros_like(h)
-            scale = dt / self.dx
-
             # Coulomb friction holds a cell at rest while its surface is no steeper than mu
             at_rest = (u == 0.0) & (v == 0.0)
             yield_step = self.p.mu * self.dx
+            dry = h <= 0.0
 
-            faces: list[tuple[int, F64, F64, F64]] = []
+            # Every flux below is accumulated per direction and the directions are added last, so
+            # that mirrored and transposed problems give mirrored and transposed results exactly.
+            scale = dt / self.dx
+            faces: list[list[F64]] = []
+            exchanged: list[tuple[F64, F64]] = []
             blocked: list[BOOL] = []
             for axis in (0, 1):
                 # axis 0 indexes rows (y, north-up), axis 1 indexes columns (x)
@@ -680,39 +974,73 @@ class VoellmySolver:
                 held = at_rest[left] & at_rest[right]
                 held &= np.abs(surface[right] - surface[left]) <= yield_step
                 f_h[held] = 0.0
-                faces.append((axis, f_h, f_n, f_t))
-                # no water can leave or enter along this axis: momentum along it has nowhere to go
-                passable = (hl > 0.0) | (hr > 0.0)
+                faces.append([f_h, f_n, f_t])
+                exchanged.append((hl, hr))
+                # a cell whose own water can leave neither way has no use for momentum along this
+                # axis: it is spent on the walls, whatever falls in over them. A dry cell has none
+                # of its own yet, and what enters it keeps its momentum
                 stuck = np.ones(h.shape, dtype=bool)
-                stuck[left] = ~passable
-                stuck[right] &= ~passable
+                stuck[left] = (hl <= 0.0) & (~dry[left] | (hr <= 0.0))
+                stuck[right] &= (hr <= 0.0) & (~dry[right] | (hl <= 0.0))
                 blocked.append(stuck)
 
-            # Conservative positivity limiter (Zalesak-style). The reconstructed flux cannot empty
-            # a cell at CFL <= 0.5, so this is idle in production; it stands behind CFL settings
-            # above that and behind the `min_dt_s` floor. Each donor cell's outgoing fluxes are
-            # scaled by one factor so it gives away at most what it holds, and the same scaled
-            # flux is used on both sides of every face, so the scheme stays exactly conservative.
-            outgoing = np.zeros_like(h)
-            for axis, f_h, _, _ in faces:
-                left, right = _sides(h.ndim, axis)
-                drained = scale * f_h
-                outgoing[left] += np.maximum(drained, 0.0)
-                outgoing[right] -= np.minimum(drained, 0.0)
+            corner_depths = partial(
+                self._corner_depths, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_slopes
+            )
+            links = _corner_links(h, wall_bed, mask, exchanged, corner_depths)
+            corners = [self._corner_flux(link, u, v, surface, weight, at_rest) for link in links]
+            for link in links:
+                some = link.weight > 0.0
+                leaves_me = some & ((link.hl > 0.0) | (dry[link.me] & (link.hr > 0.0)))
+                leaves_nb = some & ((link.hr > 0.0) | (dry[link.nb] & (link.hl > 0.0)))
+                for stuck in blocked:
+                    stuck[link.me] &= ~leaves_me
+                    stuck[link.nb] &= ~leaves_nb
+
+            # Conservative positivity limiter (Zalesak-style). Without corner links the flux cannot
+            # empty a cell at CFL <= 0.5; it stands behind them, behind CFL settings above that and
+            # behind the `min_dt_s` floor. Each donor cell's outgoing fluxes are scaled by one
+            # factor so it gives away at most what it holds, and the same scaled flux is used on
+            # both sides of every face, so the scheme stays exactly conservative.
+            outgoing = self._total(
+                h.shape,
+                [
+                    (axis, np.maximum(f[0], 0.0), np.minimum(f[0], 0.0))
+                    for axis, f in enumerate(faces)
+                ],
+                [
+                    (link, np.maximum(f[0], 0.0), np.minimum(f[0], 0.0))
+                    for link, f in zip(links, corners, strict=True)
+                ],
+            )
+            outgoing *= scale
             available = np.maximum(h, 0.0)
             over_drawn = outgoing > available
             if over_drawn.any():
-                limiter = np.where(over_drawn, available / np.maximum(outgoing, 1e-300), 1.0)
-                for axis, *fluxes in faces:
+                # a hair under one, so that rounding cannot take the last of the water twice
+                spare = available * (1.0 - 1e-15)
+                limiter = np.where(over_drawn, spare / np.maximum(outgoing, 1e-300), 1.0)
+                for axis, fluxes in enumerate(faces):
                     left, right = _sides(h.ndim, axis)
                     donor = np.where(fluxes[0] >= 0.0, limiter[left], limiter[right])
                     for flux in fluxes:
                         flux *= donor
+                for link, fluxes in zip(links, corners, strict=True):
+                    donor = np.where(fluxes[0] >= 0.0, limiter[link.me], limiter[link.nb])
+                    for flux in fluxes:
+                        flux *= donor
 
-            for axis, f_h, f_n, f_t in faces:
-                _accumulate(dh, f_h, axis, scale)
-                _accumulate(dhv if axis == 0 else dhu, f_n, axis, scale)
-                _accumulate(dhu if axis == 0 else dhv, f_t, axis, scale)
+            # which component of the flux each direction gives to h, hu and hv
+            changes = [
+                -scale
+                * self._total(
+                    h.shape,
+                    [(axis, faces[axis][k], faces[axis][k]) for axis, k in enumerate(on_faces)],
+                    [(link, f[n], f[n]) for link, f in zip(links, corners, strict=True)],
+                )
+                for n, on_faces in enumerate(((0, 0), (2, 1), (1, 2)))
+            ]
+            dh, dhu, dhv = changes
 
             # Pressure and gravity together, as the slope-aligned surface-gradient source
             # -g cos(theta) h grad(h + b). Exactly zero for a flat free surface at rest, and
@@ -720,7 +1048,7 @@ class VoellmySolver:
             # Voellmy terminal velocity comes out right. Map-space hydrostatic reconstruction
             # was tried first and under-drove a 20 deg slope by a factor of 7, because at 20 m
             # cells the bed drops 7.3 m per cell against a 2 m flow depth.
-            dwdx, dwdy = self._surface_gradient(h, surface, wall_bed, wet)
+            dwdx, dwdy = self._surface_gradient(h, surface, wall_bed, wet, links)
             # The pull along the flow is g sin(theta) of the steeper of bed and surface, so it never
             # exceeds g: at a cliff the surface is far steeper than the bed either side of it
             surface_cos = 1.0 / np.sqrt(1.0 + (dwdx * dwdx + dwdy * dwdy))

@@ -43,34 +43,18 @@ from serac.models.runout.solver import RunResult, VoellmySolver, terminal_veloci
 # fmt: off
 UNMET: dict[str, str] = {
     "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.803",
-    "test_the_run_up_tip_stays_below_the_ballistic_shoreline[60.0]": "109.000",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-240.0]": "0.839",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.575",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[26.565-240.0]": "0.763",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[26.565-120.0]": "0.622",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.708",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": "0.642",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": "0.710",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": "0.429",
-    "test_a_front_follows_a_channel_whose_cells_touch_at_corners[D]": "0.000",
-    "test_a_front_follows_a_channel_whose_cells_touch_at_corners[ED]": "0.000",
-    "test_a_front_follows_a_channel_whose_cells_touch_at_corners[EED]": "0.000",
-    "test_a_front_follows_a_channel_whose_cells_touch_at_corners[EEEED]": "0.000",
-    "test_a_front_follows_a_channel_carved_through_faces[D]": "0.493",
-    "test_a_front_follows_a_channel_carved_through_faces[ED]": "0.000",
-    "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.000",
-    "test_a_front_follows_a_channel_carved_through_faces[EEEED]": "0.532",
-    "test_a_front_follows_a_wider_staircase[1-2]": "0.674",
-    "test_a_front_follows_a_wider_staircase[1-4]": "0.796",
-    "test_a_front_follows_a_wider_staircase[2-2]": "0.520",
-    "test_a_front_follows_a_wider_staircase[2-4]": "0.711",
-    "test_a_front_follows_a_wider_staircase[3-2]": "0.556",
-    "test_a_front_follows_a_wider_staircase[3-4]": "0.739",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.872",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.902",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": "0.844",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": "0.867",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": "0.854",
+    "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.785",
+    "test_a_front_follows_a_channel_carved_through_faces[EEEED]": "0.799",
     "test_v13_discharge_over_a_sill[5.0]": "0.848",
     "test_v13_discharge_over_a_sill[2.5]": "0.836",
     "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.888, 0.862, 0.848, 0.836",
-    "test_a_chessboard_dam_break_drains_through_the_corners": "7.631",
-    "test_the_error_does_not_grow_under_refinement[run-up, 10%]": "0.027, 0.038, 0.065",
+    "test_the_error_does_not_grow_under_refinement[run-up, 10%]": "0.010, 0.056, 0.070",
+    "test_the_error_does_not_grow_under_refinement[front at 45 degrees]": "0.007, 0.018, 0.014",
 }
 # fmt: on
 """Cases the solver in this tree misses, by test name, with the number it gives instead."""
@@ -417,6 +401,63 @@ def test_a_front_follows_a_channel_carved_through_faces(pattern: str) -> None:
     assert staircase_front_speed(*chain(pattern, carved=True)) == pytest.approx(1.0, abs=0.1)
 
 
+def chain_release(
+    pattern: str, bank: float, film: float = 0.0, probe: Any = None
+) -> tuple[RunResult, np.ndarray, np.ndarray, list[Any]]:
+    """`(result, along, channel, probes)`: 8 m released at `U_T` into the upper 30% of a corner-only
+    chain with `film` lying on its banks, for 1.2 times what the front needs to reach the end."""
+    channel, angle = chain(pattern, carved=False)
+    y, x = np.mgrid[: channel.shape[0], : channel.shape[1]]
+    cos_a, sin_a = math.cos(angle), math.sin(angle)
+    along = ((x - 1.5) * cos_a + (y - 1.5) * sin_a) * 60.0
+    length = float(along[channel].max())
+    release = np.where(channel & (along < 0.3 * length), DEPTH, 0.0)
+    result, _, _, probes = run(
+        (length - along) * SLOPE + np.where(channel, 0.0, bank),
+        np.where(channel, release, film),
+        t_end=1.2 * 0.55 * length / U_T,
+        hu=release * U_T * cos_a,
+        hv=release * U_T * sin_a,
+        probe=None if probe is None else lambda t, dt, h, u, v: probe(h, channel),
+    )
+    return result, along / length, channel, probes
+
+
+def passed_half_way(pattern: str, bank: float, film: float = 0.0) -> float:
+    """Depth past the middle of the chain over the depth released."""
+    result, along, channel, _ = chain_release(pattern, bank, film)
+    released = DEPTH * (channel & (along < 0.3)).sum()
+    return float(result.final_depth[along > 0.5].sum() / released)
+
+
+@pytest.mark.parametrize("pattern", ["D", "EED"])
+def test_a_wet_bank_takes_no_water_from_the_channel_below_it(pattern: str) -> None:
+    """Added with the corner links. A 150 m bank with 3 cm on it can only lose water. A link that
+    took the whole step across a corner for slope let 8 m of channel climb it."""
+    _, _, _, on_bank = chain_release(
+        pattern, 150.0, 0.03, probe=lambda h, channel: float(h[~channel].sum())
+    )
+    assert np.diff(on_bank).max() <= 1e-9 * on_bank[0]
+
+
+@pytest.mark.parametrize("film", [1e-6, 0.01])
+@pytest.mark.parametrize("pattern", ["D", "EED"])
+def test_a_film_on_the_banks_does_not_shut_a_corner(pattern: str, film: float) -> None:
+    """Added with the corner links; not in the design study, whose prototype passed 0.000 to 0.001
+    here against 0.82 with dry banks. The film adds its own water, so only a loss counts."""
+    assert passed_half_way(pattern, 150.0, film) > 0.95 * passed_half_way(pattern, 150.0)
+
+
+@pytest.mark.parametrize("pattern", ["D", "EED"])
+def test_a_higher_bank_never_lets_less_through_a_corner(pattern: str) -> None:
+    """Added with the corner links. The flow is 8 m deep with 18 m of head. The study's prototype
+    shut the link as soon as the head topped the bank: 0.000 at 6 to 12 m, 0.82 at 30 m."""
+    shares = [passed_half_way(pattern, bank) for bank in (4.0, 7.8, 8.2, 12.0, 18.0, 30.0, 150.0)]
+    assert shares[0] > 0.1, shares
+    for lower, higher in itertools.pairwise(shares):
+        assert higher >= lower - 1e-3, shares
+
+
 @pytest.mark.parametrize("cells", [2, 4])
 @pytest.mark.parametrize("run_length", [1, 2, 3])
 def test_a_front_follows_a_wider_staircase(run_length: int, cells: int) -> None:
@@ -536,6 +577,21 @@ def test_mirror_images_agree_where_water_moves_through_corners(
             assert np.abs(got - want).max() <= 1e-12 * max(1.0, np.abs(want).max())
         else:
             assert np.array_equal(got, want)
+
+
+def test_flow_along_one_axis_never_uses_a_corner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A dam break over a sill, a cliff and a slope, uniform across the flow: bit for bit the same
+    with the corner links taken out."""
+    x = np.arange(60)
+    profile = np.where(x < 20, 40.0, 0.0) + np.where((x > 30) & (x < 34), 5.0, 0.0)
+    profile = np.where(x > 45, (60.0 - x) * 0.5, profile + 7.5)
+    bed = np.repeat(profile[None, :], 4, axis=0)
+    h0 = np.where(x < 15, 12.0, 0.0) * np.ones((4, 1))
+    with_links, *_ = run(bed, h0, t_end=300.0)
+    monkeypatch.setattr("serac.models.runout.solver._corner_links", lambda *args: [])
+    without, *_ = run(bed, h0, t_end=300.0)
+    assert np.array_equal(with_links.final_depth, without.final_depth)
+    assert np.array_equal(with_links.max_speed, without.max_speed)
 
 
 def test_a_chessboard_dam_break_drains_through_the_corners() -> None:
