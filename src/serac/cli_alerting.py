@@ -18,6 +18,8 @@ and `secrets/`. Distribute the **public** PEM to anyone who must verify serac's 
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -35,7 +37,6 @@ from serac.adapters.cap.cap12 import read_message
 from serac.alerting.currency import currency_of, info_parameter
 from serac.alerting.example import check_forecast
 from serac.alerting.generator import (
-    CapGenerationError,
     build_alert,
     build_cancel,
 )
@@ -99,12 +100,9 @@ def keygen(
         raise typer.Exit(2)
     public_path = public_out or out.with_suffix("").with_suffix(".pub.pem")
     key = generate_keypair()
-    try:
+    with _bad_input():
         write_private_key(key, out)
-    except SeracError as exc:
-        typer.secho(str(exc), fg=typer.colors.RED)
-        raise typer.Exit(2) from exc
-    write_public_key(key.public_key(), public_path)
+        write_public_key(key.public_key(), public_path)
     typer.echo(f"private key : {out} (mode 0600, never printed, never committed)")
     typer.echo(f"public key  : {public_path} (safe to publish)")
     typer.echo(f"fingerprint : {public_key_fingerprint(key.public_key())}")
@@ -124,7 +122,8 @@ def fingerprint(
     if location.public_path is None:
         typer.secho(f"no public key: pass --public-key or set {PUBLIC_KEY_ENV}", fg="red")
         raise typer.Exit(2)
-    typer.echo(public_key_fingerprint(load_public_key(location.public_path)))
+    with _bad_input():
+        typer.echo(public_key_fingerprint(load_public_key(location.public_path)))
 
 
 @app.command("cap")
@@ -161,22 +160,18 @@ def cap(
     forecast = _load_forecast(forecast_json, now=sent)
     earlier = [_read_file(path) for path in supersedes or []]
     keys = _keys(earlier, sign=sign, signing_key=signing_key, public_key=public_key)
-    validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
     # The real clock, never the forecast's own issue time: a forecast read back from a file may
     # be minutes or years old, and its urgency, expiry and lead time depend on how old.
-    try:
+    with _bad_input():
         build = build_alert(
             forecast,
             sent=sent,
-            validator=validator,
+            validator=_validator(repo),
             private_key=keys.signing,
             public_key=keys.verifying,
             allow_unsigned=sign is False,
             supersedes=earlier,
         )
-    except CapGenerationError as exc:
-        typer.secho(str(exc), fg=typer.colors.RED)
-        raise typer.Exit(2) from exc
     typer.echo(f"identifier : {build.message.identifier}")
     typer.echo(f"status     : {build.message.status}  ({build.status_rule})")
     if build.message.references:
@@ -225,7 +220,7 @@ def cancel(
     """
     document = _read_file(earlier)
     keys = _keys([document], sign=sign, signing_key=signing_key, public_key=public_key)
-    try:
+    with _bad_input():
         message = build_cancel(
             document,
             sent=datetime.now(tz=UTC),
@@ -233,11 +228,8 @@ def cancel(
             private_key=keys.signing,
             public_key=keys.verifying,
             allow_unsigned=sign is False,
-            validator=CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"),
+            validator=_validator(repo),
         )
-    except CapGenerationError as exc:
-        typer.secho(str(exc), fg=typer.colors.RED)
-        raise typer.Exit(2) from exc
     typer.echo(f"identifier : {message.identifier}")
     typer.echo(f"cancels    : {message.references}")
     _deliver(message, repo=repo, out_dir=out_dir, sink=sink, endpoint=endpoint, send=send)
@@ -261,7 +253,7 @@ def _keys(
             "keep the alert it is about",
             fg=typer.colors.YELLOW,
         )
-    try:
+    with _bad_input():
         signing = None
         if sign or (withdraws_signed and sign is None):
             if location.private_path is None:
@@ -274,9 +266,6 @@ def _keys(
         verifying = None
         if earlier and location.public_path is not None:
             verifying = load_public_key(location.public_path)
-    except SeracError as exc:
-        typer.secho(str(exc), fg=typer.colors.RED)
-        raise typer.Exit(2) from exc
     return _Keys(signing, verifying)
 
 
@@ -287,12 +276,27 @@ def _has_signature(xml: bytes) -> bool:
         return False  # not XML at all, which the generator refuses with the reason
 
 
-def _read_file(path: Path) -> bytes:
+@contextmanager
+def _bad_input(what: str = "") -> Iterator[None]:
+    """Print why an argument, or the file it names, cannot be used, and exit 2.
+
+    An uncaught exception exits 1, which `verify` uses for an alert that is not genuine: a script
+    could not tell a mistyped path from a forgery.
+    """
     try:
-        return path.read_bytes()
-    except OSError as exc:
-        typer.secho(f"{path}: cannot be read: {exc}", fg=typer.colors.RED)
+        yield
+    except (SeracError, ValueError, OSError) as exc:  # pydantic's ValidationError is a ValueError
+        typer.secho(f"{what}: {exc}" if what else str(exc), fg=typer.colors.RED)
         raise typer.Exit(2) from exc
+
+
+def _read_file(path: Path) -> bytes:
+    with _bad_input(f"{path}: cannot be read"):
+        return path.read_bytes()
+
+
+def _validator(repo: Path) -> CapValidator:
+    return CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
 
 
 def _deliver(
@@ -337,7 +341,8 @@ def _sink(kind: str, directory: Path, endpoint: str | None, send: bool) -> Alert
             typer.secho(
                 f"--send is set: this will POST the message to {endpoint}", fg=typer.colors.YELLOW
             )
-        return HttpAlertSink(endpoint, enabled=send)
+        with _bad_input():
+            return HttpAlertSink(endpoint, enabled=send)
     typer.secho(f"unknown sink {kind!r}; use 'file' or 'http'", fg="red")
     raise typer.Exit(2)
 
@@ -352,15 +357,16 @@ def verify(
 ) -> None:
     """Verify a CAP message's signature and XSD validity, and whether it is still in force.
 
-    Exits 0 when genuine and in force, 1 when unsigned or invalid, 2 when there is no public key to
-    check with, 3 when genuine but expired, built from an out-of-date forecast or dated in the
-    future.
+    Exits 0 when genuine and in force, 1 when unsigned or invalid, 2 when it could not be checked
+    (a file cannot be read or is not XML, or there is no usable public key), 3 when genuine but
+    expired, built from an out-of-date forecast or dated in the future.
     """
-    xml = xml_path.read_bytes()
-    validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
-    problems = validator.errors(xml)
+    xml = _read_file(xml_path)
+    with _bad_input(f"{xml_path}: cannot be checked"):
+        problems = _validator(repo).errors(xml)
+        signed = is_signed(xml)
     typer.echo(f"xsd        : {problems if problems else 'valid'}")
-    if not is_signed(xml):
+    if not signed:
         typer.secho("signature  : ABSENT — this message is unsigned", fg=typer.colors.YELLOW)
         raise typer.Exit(1)
     typer.echo(f"key name   : {signature_key_name(xml)}")
@@ -370,14 +376,18 @@ def verify(
             f"signature  : cannot check — pass --public-key or set {PUBLIC_KEY_ENV}", fg="red"
         )
         raise typer.Exit(2)
-    check = verify_cap_signature(xml, load_public_key(location.public_path))
+    with _bad_input():
+        verifying = load_public_key(location.public_path)
+    check = verify_cap_signature(xml, verifying)
     colour = typer.colors.GREEN if check.valid else typer.colors.RED
     typer.secho(f"signature  : {'VALID' if check.valid else 'INVALID'} — {check.reason}", fg=colour)
     if not check.valid or problems or check.verified_xml is None:
         raise typer.Exit(1)
     # A genuine signature says who wrote the message, not that it still applies: an old alert
     # sent again verifies exactly as well as a new one.
-    if not _report_currency(read_message(check.verified_xml), now=datetime.now(tz=UTC)):
+    with _bad_input(f"{xml_path}: cannot be read as an alert"):
+        message = read_message(check.verified_xml)
+    if not _report_currency(message, now=datetime.now(tz=UTC)):
         raise typer.Exit(EXIT_NOT_CURRENT)
 
 
@@ -408,4 +418,6 @@ def _load_forecast(path: Path | None, *, now: datetime) -> CascadeForecast:
             fg=typer.colors.YELLOW,
         )
         return check_forecast(origin_time_utc=now)
-    return CascadeForecast.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    document = _read_file(path)
+    with _bad_input(f"{path}: not a CascadeForecast"):
+        return CascadeForecast.model_validate(json.loads(document))

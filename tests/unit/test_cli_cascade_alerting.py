@@ -468,3 +468,50 @@ def test_verify_and_the_http_sink_agree_that_a_message_is_not_current(
     sink = HttpAlertSink("https://example.invalid/cap", enabled=True, session=NeverPosts())
     assert "refused to transmit" in sink.deliver(message).detail
     assert read_header((message.xml or "").encode()).identifier == message.identifier
+
+
+@pytest.mark.parametrize(
+    "bad", ["missing alert", "not XML", "bad public key", "missing public key", "wrong repo"]
+)
+def test_verify_exits_2_when_it_could_not_check(bad: str, tmp_path: Path, repo_root: Path) -> None:
+    """A traceback exits 1, which means unsigned or invalid: a wrong path looked like a forgery."""
+    alert, public = _signed_alert(tmp_path, repo_root, age=timedelta(0))
+    if bad == "missing alert":
+        alert = tmp_path / "nowhere.xml"
+    elif bad == "not XML":
+        alert.write_text("hello", encoding="utf-8")
+    elif bad == "bad public key":
+        public.write_text("hello", encoding="utf-8")
+    elif bad == "missing public key":
+        public = tmp_path / "nowhere.pem"
+    result = _verify(alert, public, tmp_path if bad == "wrong repo" else repo_root)
+    assert result.exit_code == 2, result.output
+    named = {"missing alert": alert, "not XML": alert, "wrong repo": tmp_path}.get(bad, public)
+    assert named.name in result.output, "the reason must name what could not be used"
+
+
+@pytest.mark.parametrize("content", [None, "{not json", "[]", '{"forecast_id": "x"}'])
+def test_cap_exits_2_on_a_forecast_it_cannot_read(
+    content: str | None, tmp_path: Path, repo_root: Path
+) -> None:
+    path = tmp_path / "forecast.json"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+    out = tmp_path / "cap"
+    result = runner.invoke(
+        alerting_app,
+        ["cap", "--repo", str(repo_root), "--forecast", str(path), "--out-dir", str(out)],
+    )
+    assert result.exit_code == 2, result.output
+    assert "forecast.json" in result.output
+    assert not out.exists()
+
+
+def test_other_unusable_arguments_exit_2_with_a_reason(tmp_path: Path, repo_root: Path) -> None:
+    key = tmp_path / "k.pub.pem"
+    key.write_text("hello", encoding="utf-8")
+    result = runner.invoke(alerting_app, ["fingerprint", "--public-key", str(key)])
+    assert result.exit_code == 2 and "not a readable public key" in result.output
+    http = ["cap", "--repo", str(repo_root), "--sink", "http", "--endpoint", "not-a-url"]
+    result = runner.invoke(alerting_app, http)
+    assert result.exit_code == 2 and "not an absolute http(s) URL" in result.output
