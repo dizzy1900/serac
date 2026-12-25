@@ -419,10 +419,11 @@ Prompt 2.
 part in setting its friction, and does so better than simple laws. Added 2026-12-24 and
 amended since, always before any run (`reports/runout_benchmark/AMENDMENTS.md`). No
 person has reviewed the protocol or its amendments. The baselines were scored first, so what M4 has to
-beat is known. Nothing can be frozen, and so nothing can be run, until all of this is done:
+beat is known. Nothing should be frozen or run until all of this is done. The code enforces only the
+first item: `serac benchmark freeze` does not check the others.
 
 - **A solver that passes its gates.** v0.3.0 and older are refused. Of the 14 gates, G5, G7, G8, G9 and
-  G10 are not met and G6 is not measured. G12 and G13 still need an admitted solver.
+  G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
 - **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
   release grid also have to be fetched, because neither may be committed.
@@ -430,6 +431,10 @@ beat is known. Nothing can be frozen, and so nothing can be run, until all of th
   result (rules R1 to R7 all passed) is out of reach for any model.
 - **The five missing analyses** (D12 of the amendments), and a measured cost: the upper bound of the
   estimate, 344 core-hours or more, is past the budget of 120.
+- **Two harness faults**, found by the second review. Neither can affect a result while the solver is
+  refused. The runs at other wet depths can reuse members run at a different friction when the grid
+  error differs between depths. And the grid check averages the five readings of a transect, so it
+  misses a flow that reaches only some of them at one cell size.
 
 ### M5 — avoided loss and alerting
 
