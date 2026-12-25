@@ -31,6 +31,7 @@ from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
 from serac.domain.manifest import Provenance
+from serac.models.runout.bed_check import BED_SHA256, measure, tree_bed
 from serac.models.runout.calibration_v2 import (
     CALIBRATION_FILENAME,
     REFERENCE_FILENAME,
@@ -38,12 +39,14 @@ from serac.models.runout.calibration_v2 import (
     reference_forecast,
 )
 from serac.models.runout.design_v2 import (
+    BLOCKS,
     DESIGN_V2_DIR,
     DESIGN_V2_FILENAME,
     PRIORS,
     block,
     block_indices,
     design_text,
+    member,
     member_values,
 )
 from serac.models.runout.ensemble_forecast import EnsembleForecaster
@@ -63,6 +66,7 @@ from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
     amendments,
     history_problems,
+    recorded,
     text_problems,
 )
 from serac.validation.result import Suite
@@ -80,17 +84,21 @@ MASS_ERROR_MAX = 1e-9
 CLIP_FREE_AFTER_S = 300.0
 FLAGGED_MAX = 0.05
 FAILED_MAX = 0.02
-GRID_MEDIAN_MAX = 0.10
-GRID_P90_MAX = 0.20
-GRID_DISAGREE_MAX = 3
+PAIRED_MEDIAN_MAX = 0.10
+PAIRED_P90_MAX = 0.20
+PAIRED_DISAGREE_MAX = 3
+DEPTH_MEDIAN_MAX = 0.20
+DEPTH_P90_MAX = 0.40
 STEP_MAX = 0.05
-CENSORED_MAX = 0.10
+CUT_OFF_MAX = 0.10
+SLAB_HALF_WIDTH_M = 125.0
+ARRIVAL_DEPTH_M = 0.5
+RETRY_CFL = 0.5
 LATENCY_MAX_S = 2.0
 IOU_MIN = 0.70
 MAE_MAX_S = 90.0
 DISTINCT_BOUNDS_FROM = 59
 FOLDS = 8
-SEED_TWIN = 20261225
 REGION_TAIL = Fraction(1, 200)
 WET_M = 1.0
 SPLIT_MU = 0.02
@@ -109,6 +117,17 @@ class _Table:
     last_clip: F64
     end_status: NDArray[np.str_]
     depth_bins: F64
+    peak_depth: F64
+    release_entry: F64
+    final_advance: F64
+    cfl: F64
+
+    def cut_off(self, which: BOOL) -> F64:
+        """At each transect, the share cut off of the members that arrive or still might."""
+        censored = (self.status[which] == "censored").sum(axis=0)
+        possible = censored + self.arrived[which].sum(axis=0)
+        out: F64 = censored / np.maximum(possible, 1)
+        return out
 
     @property
     def failed(self) -> BOOL:
@@ -142,6 +161,10 @@ def _read(path: Path, ids: list[str]) -> _Table:
         last_clip=numbers("last_clip_s"),
         end_status=np.asarray(stored["end_status"].to_pylist()),
         depth_bins=np.asarray(stored["max_depth_bins_m"].to_pylist(), dtype=np.float64),
+        peak_depth=np.stack([numbers(f"peak_depth_m:{t}") for t in ids], axis=1),
+        release_entry=numbers("release_entry_m"),
+        final_advance=numbers("final_advance_m"),
+        cfl=numbers("cfl"),
     )
 
 
@@ -301,6 +324,28 @@ def _check_before_launch(suite: Suite, repo: Path) -> None:
     )
 
 
+def _check_bed(suite: Suite, repo: Path) -> None:
+    """The constant that libraries are compared with must be the bed this tree builds."""
+    try:
+        found = measure(tree_bed(repo, 60.0))
+    except (OSError, ValueError, RuntimeError) as exc:
+        suite.warn(
+            "v2.bed_is_the_named_one",
+            False,
+            f"the corridor elevation model cannot be read here ({type(exc).__name__}), so the bed "
+            f"was not built and BED_SHA256 {BED_SHA256[:12]} was not checked",
+        )
+        return
+    suite.check(
+        "v2.bed_is_the_named_one",
+        found.fingerprint == BED_SHA256,
+        f"the tree builds bed {found.fingerprint[:12]} and the code names {BED_SHA256[:12]}; "
+        f"{found.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's edge, "
+        f"{found.river_fill_max_m:.1f} m deepest in the river; fit for an ensemble: "
+        f"{found.acceptable}",
+    )
+
+
 # -- the library -----------------------------------------------------------------------------------
 
 
@@ -313,6 +358,7 @@ def run_checks(
 ) -> None:
     """Every v2 gate that has something to judge. Tests pass `Provenance.synthetic`."""
     _check_before_launch(suite, repo)
+    _check_bed(suite, repo)
     directory = directory or repo / DESIGN_V2_DIR
     path = directory / LIBRARY_MANIFEST
     if not path.exists():
@@ -350,7 +396,7 @@ def run_checks(
         manifest.provenance == provenance,
         f"the library says it is {manifest.provenance}",
     )
-    missing = {"library", "verification", "grid30", "half_cfl", "dry_5mm", "repeat"} - set(tables)
+    missing = {b.name for b in BLOCKS if not b.only_after_failure} - set(tables)
     suite.check(
         "v2.every_block_present", not missing, _listed(sorted(missing), "all blocks present")
     )
@@ -358,11 +404,20 @@ def run_checks(
         return
 
     _check_solver(suite, manifest, forecaster.library)
+    if provenance == Provenance.derived:
+        text = (repo / DESIGN_V2_DIR / PREREGISTRATION_FILENAME).read_text(encoding="utf-8")
+        named = recorded(text, "Library outcome table")
+        suite.check(
+            "v2.library_is_the_recorded_one",
+            named == manifest.blocks["library"].sha256,
+            f"the launch record names {named or 'no library'}",
+        )
     _check_design(suite, tables)
+    _check_fronts(suite, tables)
     library = tables["library"]
-    _check_members(suite, library)
+    _check_members(suite, manifest, library)
     _check_paired(suite, manifest, tables)
-    _check_ranks(suite, manifest, library, rebuilt)
+    _check_ranks(suite, manifest, tables, rebuilt)
     _check_report(suite, manifest.transect_ids, tables, recompute(manifest, tables), report)
     _check_statements(suite, manifest, rebuilt)
     times = sorted(forecast_latency_s(directory))
@@ -382,9 +437,18 @@ def _check_solver(suite: Suite, manifest: LibraryManifest, library: Library) -> 
         )
     else:
         suite.check("v2.solver_is_current", current, details)
+    suite.check(
+        "v2.bed_is_current",
+        manifest.bed_sha256 == BED_SHA256,
+        f"library run on bed {manifest.bed_sha256[:12]}, the tree has {BED_SHA256[:12]}",
+    )
 
     problems = []
-    for change in ({"solver_version": "0.2.0"}, {"solver_source_sha256": "0" * 64}):
+    for change in (
+        {"solver_version": "0.2.0"},
+        {"solver_source_sha256": "0" * 64},
+        {"bed_sha256": "0" * 64},
+    ):
         stale = Library(manifest.model_copy(update=change), library.members)
         try:
             EnsembleForecaster(stale)
@@ -408,10 +472,18 @@ def _check_design(suite: Suite, tables: dict[str, _Table]) -> None:
             extra = len(table.index) - len(expected)
             if extra % 128 or extra > 640:
                 problems.append(f"library has {extra} members beyond the design")
+            for size in range(len(expected), len(table.index), 128):
+                if not _thin(table, size):
+                    problems.append(f"library was extended although {size} members were enough")
+                    break
             expected = list(range(len(table.index)))
         if table.index.tolist() != expected or set(table.seed.tolist()) != {which.seed}:
             problems.append(f"{name}: members are not the design's")
             continue
+        usual = member(which, expected[0])[2].cfl
+        retried = table.cfl == usual * RETRY_CFL
+        if not (retried | (table.cfl == usual)).all() or not retried[table.failed].all():
+            problems.append(f"{name}: a member was not run at its CFL number, or failed untried")
         for row, i in enumerate(expected):
             drawn = member_values(which.seed, i)
             wrong = [p for p, v in table.parameters.items() if v[row] != drawn[p]]
@@ -424,8 +496,45 @@ def _check_design(suite: Suite, tables: dict[str, _Table]) -> None:
     )
 
 
-def _check_members(suite: Suite, library: _Table) -> None:
+def _thin(table: _Table, size: int) -> list[int]:
+    """Transects that a tenth of the first `size` members reach, and fewer than 100 of them."""
+    arrived = table.arrived[:size].sum(axis=0)
+    needs = arrived / size >= MIN_SHARE_TO_NEED_ARRIVALS
+    return [int(j) for j in np.flatnonzero(needs & (arrived < MIN_ARRIVED))]
+
+
+def _check_fronts(suite: Suite, tables: dict[str, _Table]) -> None:
+    """Decide again, from how far each front moved, whether it had stopped."""
+    wrong = []
+    for name, table in tables.items():
+        which = block(name)
+        cell = member(which, block_indices(which)[0])[2].resolution_m
+        for row, i in enumerate(table.index.tolist()):
+            status = set(table.status[row].tolist()) - {"arrived"}
+            if table.end_status[row] == "failed" or "failed" in status:
+                fine = table.end_status[row] == "failed" and set(table.status[row]) == {"failed"}
+            else:
+                moving = table.final_advance[row] >= cell
+                ends = {"left_corridor", "moving" if moving else "stopped"}
+                fine = (
+                    math.isfinite(table.final_advance[row])
+                    and status <= {"censored" if moving else "stopped_short"}
+                    and table.end_status[row] in ends
+                )
+            if not fine:
+                wrong.append(
+                    f"{name} member {i}: advanced {table.final_advance[row]:.0f} m at the end, and "
+                    f"is called {sorted(status)}, {table.end_status[row]}"
+                )
+    suite.check("v2.fronts_are_as_stated", not wrong, _listed(wrong, "every status worked out"))
+
+
+def _check_members(suite: Suite, manifest: LibraryManifest, library: _Table) -> None:
     n = len(library.index)
+    at = np.asarray([t.chainage_m for t in manifest.transects])
+    way = at[None, :] - SLAB_HALF_WIDTH_M - library.release_entry[:, None]
+    with np.errstate(invalid="ignore"):
+        too_fast = (library.arrival < way / manifest.velocity_cap_m_s * (1.0 - 1e-9)).any(axis=1)
     late_clip = library.last_clip > CLIP_FREE_AFTER_S  # False for NaN, which means never
     order = np.where(library.arrived, library.arrival, np.inf)
     with np.errstate(invalid="ignore"):
@@ -434,38 +543,50 @@ def _check_members(suite: Suite, library: _Table) -> None:
         ).any(axis=1)
     heavy = ~library.failed & ~(np.abs(library.mass_error) <= MASS_ERROR_MAX)
     unnamed = library.end_status == ""
-    flagged = heavy | late_clip | disordered | unnamed
+    flagged = heavy | late_clip | disordered | unnamed | too_fast
     suite.check(
         "v2.members_trustworthy",
         flagged.mean() <= FLAGGED_MAX,
         f"{int(flagged.sum())} of {n} flagged ({int(heavy.sum())} mass, {int(late_clip.sum())} "
-        f"late clipping, {int(disordered.sum())} out of order); at most {FLAGGED_MAX:.0%}. "
+        f"late clipping, {int(disordered.sum())} out of order, {int(too_fast.sum())} faster than "
+        f"the cap); at most {FLAGGED_MAX:.0%}. "
         "Flagged members stay in",
     )
     shares = {r: float(library.failed[library.regime(r)].mean()) for r in ("all", "A", "B")}
+    arrived = library.arrived.sum(axis=0)
+    failed = int(library.failed.sum())
+    # the lowest miss rate a bound could have, if every failed member would have arrived beyond it
+    least = [
+        (int(r), ((int(r) + failed + 1) // 20 - failed) / (int(r) + failed + 1))
+        for r in arrived
+        if r >= MIN_ARRIVED
+    ]
     suite.check(
         "v2.few_members_failed",
-        max(shares.values()) <= FAILED_MAX,
-        f"failed shares {shares}; at most {FAILED_MAX:.0%} of each",
+        max(shares.values()) <= FAILED_MAX and all(rate >= MISS_RATE[0] for _, rate in least),
+        f"failed shares {shares}, at most {FAILED_MAX:.0%} of each; with {failed} failed the "
+        f"lowest miss rate at each transect with {MIN_ARRIVED} arrivals is "
+        f"{[round(rate, 4) for _, rate in least]}, at least {MISS_RATE[0]}",
     )
-    censored = (library.status == "censored").mean(axis=0)
+    cut_off = library.cut_off(np.ones(n, dtype=bool))
     suite.criterion(
         "v2.horizon_long_enough",
-        bool((censored <= CENSORED_MAX).all()),
-        f"censored shares {[round(float(c), 3) for c in censored]}; at most {CENSORED_MAX}",
+        bool((cut_off <= CUT_OFF_MAX).all()),
+        f"share of the possible arrivals still under way at the horizon "
+        f"{[round(float(c), 3) for c in cut_off]}; at most {CUT_OFF_MAX}",
     )
-    share, arrived = library.arrived.mean(axis=0), library.arrived.sum(axis=0)
     suite.criterion(
         "v2.enough_arrivals",
-        not bool(((share >= MIN_SHARE_TO_NEED_ARRIVALS) & (arrived < MIN_ARRIVED)).any()),
+        not _thin(library, n),
         f"arrivals {arrived.tolist()}; at least {MIN_ARRIVED} where the share is at least "
         f"{MIN_SHARE_TO_NEED_ARRIVALS}",
     )
 
 
-def _log_ratios(base: _Table, other: _Table, j: int) -> tuple[F64, int]:
+def _log_ratios(base: _Table, other: _Table, j: int, what: str = "arrival") -> tuple[F64, int]:
     """`ln(base / other)` over pairs where both arrive, and how many pairs disagree on reach."""
     row = {int(i): k for k, i in enumerate(base.index)}
+    mine, theirs = getattr(base, what), getattr(other, what)
     out, disagree = [], 0
     for k, i in enumerate(other.index):
         b = row[int(i)]
@@ -474,59 +595,92 @@ def _log_ratios(base: _Table, other: _Table, j: int) -> tuple[F64, int]:
         one, two = bool(base.arrived[b, j]), bool(other.arrived[k, j])
         disagree += one != two
         if one and two:
-            out.append(math.log(base.arrival[b, j] / other.arrival[k, j]))
+            out.append(math.log(mine[b, j] / theirs[k, j]))
     return np.asarray(out, dtype=np.float64), disagree
 
 
-def _allowance(tables: dict[str, _Table], n_transects: int) -> list[tuple[float, float] | None]:
-    """The grid factors, measured again. None when no transect has ten pairs."""
-    out: list[tuple[float, float] | None] = []
+Factors = tuple[float, float, float, float]
+"""Log allowances on arrival (early, late) and on peak depth (shallower, deeper)."""
+NO_FACTORS: Factors = (0.0, 0.0, 0.0, 0.0)
+PAIRED = {"grid30": "grid", "bed_alt": "bed"}
+
+
+def _measured(tables: dict[str, _Table], name: str, n_transects: int) -> list[Factors | None]:
+    """The factors of one paired block, measured again. None when no transect has ten pairs."""
+    out: list[Factors | None] = []
     for j in range(n_transects):
-        ratio, _ = _log_ratios(tables["library"], tables["grid30"], j)
-        if len(ratio) < 10:
-            out.append(None)
-            continue
-        place = math.ceil(Fraction(9, 10) * (len(ratio) + 1))
-        out.append(
-            (
-                max(0.0, sorted(ratio.tolist())[place - 1]),
-                max(0.0, sorted((-ratio).tolist())[place - 1]),
-            )
-        )
+        found: list[float] = []
+        for what in ("arrival", "peak_depth"):
+            ratio, _ = _log_ratios(tables["library"], tables[name], j, what)
+            place = math.ceil(Fraction(9, 10) * (len(ratio) + 1))
+            if len(ratio) >= 10:
+                found += [max(0.0, sorted((s * ratio).tolist())[place - 1]) for s in (1.0, -1.0)]
+        out.append((found[0], found[1], found[2], found[3]) if found else None)
     known = [a for a in out if a is not None]
     if not known:
         return out
-    widest = (max(a[0] for a in known), max(a[1] for a in known))
+    widest = (
+        max(a[0] for a in known),
+        max(a[1] for a in known),
+        max(a[2] for a in known),
+        max(a[3] for a in known),
+    )
     return [widest if a is None else a for a in out]
+
+
+def _allowance(tables: dict[str, _Table], n_transects: int) -> list[Factors]:
+    """The factors of the grid and of the bed, added."""
+    out = []
+    for pair in zip(*(_measured(tables, name, n_transects) for name in PAIRED), strict=True):
+        a, b = (one or NO_FACTORS for one in pair)
+        out.append((a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]))
+    return out
+
+
+def _centre_and_p90(ratio: F64) -> tuple[float, float]:
+    size = np.sort(np.abs(ratio))
+    if not len(size):
+        return math.inf, math.inf
+    place = min(math.ceil(Fraction(9, 10) * (len(size) + 1)), len(size))
+    return float(np.median(size)), float(size[place - 1])
 
 
 def _check_paired(suite: Suite, manifest: LibraryManifest, tables: dict[str, _Table]) -> None:
     library = tables["library"]
-    problems, unresolved = [], []
-    allowance = _allowance(tables, len(manifest.transects))
-    for j, tid in enumerate(manifest.transect_ids):
-        ratio, disagree = _log_ratios(library, tables["grid30"], j)
-        size = np.sort(np.abs(ratio))
-        stored = manifest.grid.get(tid)
-        found = allowance[j]
-        if stored is None or found is None:
-            if stored is not None or found is not None:
-                problems.append(f"{tid}: grid factor stored {stored}, measured {found}")
-            unresolved.append(f"{tid} not measured")
-            continue
-        if not (_same(stored.early, found[0]) and _same(stored.late, found[1])):
-            problems.append(f"{tid}: factors {stored.early}, {stored.late}, tables say {found}")
-        median = float(np.median(size)) if len(size) else math.inf
-        place = min(math.ceil(Fraction(9, 10) * (len(size) + 1)), len(size))
-        p90 = float(size[place - 1]) if len(size) else math.inf
-        if median > GRID_MEDIAN_MAX or p90 > GRID_P90_MAX or disagree > GRID_DISAGREE_MAX:
-            unresolved.append(f"{tid}: median {median:.3f}, p90 {p90:.3f}, {disagree} disagree")
-    suite.check("v2.grid_factor_is_the_measured_one", not problems, _listed(problems, "recomputed"))
+    problems: list[str] = []
+    shallow: list[str] = []
+    for name, field in PAIRED.items():
+        unresolved: list[str] = []
+        factors = _measured(tables, name, len(manifest.transects))
+        for j, tid in enumerate(manifest.transect_ids):
+            stored, found = getattr(manifest, field).get(tid), factors[j]
+            if stored is None or found is None:
+                if stored is not None or found is not None:
+                    problems.append(f"{tid}: {field} factors stored {stored}, measured {found}")
+                unresolved.append(f"{tid} not measured")
+                continue
+            held = (stored.early, stored.late, stored.shallower, stored.deeper)
+            if not all(_same(a, b) for a, b in zip(held, found, strict=True)):
+                problems.append(f"{tid}: {field} factors {held}, tables say {found}")
+            ratio, disagree = _log_ratios(library, tables[name], j)
+            median, p90 = _centre_and_p90(ratio)
+            if median > PAIRED_MEDIAN_MAX or p90 > PAIRED_P90_MAX or disagree > PAIRED_DISAGREE_MAX:
+                unresolved.append(f"{tid}: median {median:.3f}, p90 {p90:.3f}, {disagree} disagree")
+            median, p90 = _centre_and_p90(_log_ratios(library, tables[name], j, "peak_depth")[0])
+            if median > DEPTH_MEDIAN_MAX or p90 > DEPTH_P90_MAX:
+                shallow.append(f"{tid} by the {field}: median {median:.3f}, p90 {p90:.3f}")
+        suite.criterion(
+            f"v2.{field}_resolves_arrival",
+            not unresolved,
+            _listed(unresolved, "every transect")
+            + f"; limits {PAIRED_MEDIAN_MAX}, {PAIRED_P90_MAX}, {PAIRED_DISAGREE_MAX}",
+        )
     suite.criterion(
-        "v2.grid_resolves_arrival",
-        not unresolved,
-        _listed(unresolved, "every transect") + f"; limits {GRID_MEDIAN_MAX}, {GRID_P90_MAX}, 3",
+        "v2.depth_is_resolved",
+        not shallow,
+        _listed(shallow, "every transect") + f"; limits {DEPTH_MEDIAN_MAX}, {DEPTH_P90_MAX}",
     )
+    suite.check("v2.allowances_are_the_measured_ones", not problems, _listed(problems, "all"))
     worst = 0.0
     for name in ("half_cfl", "dry_5mm"):
         for j in range(len(manifest.transects)):
@@ -552,11 +706,18 @@ def _check_paired(suite: Suite, manifest: LibraryManifest, tables: dict[str, _Ta
 
 
 def _check_ranks(
-    suite: Suite, manifest: LibraryManifest, library: _Table, published: CascadeForecast
+    suite: Suite,
+    manifest: LibraryManifest,
+    tables: dict[str, _Table],
+    published: CascadeForecast,
 ) -> None:
     """The published interval against the members it should have come from."""
-    problems, degenerate = [], []
+    library = tables["library"]
+    problems, degenerate, depths = [], [], []
     arrivals = {a.transect_id: a.arrival_time_min for a in published.transect_arrivals}
+    stages = {a.transect_id: a.peak_stage_m for a in published.transect_arrivals}
+    allowance = _allowance(tables, len(manifest.transects))
+    cut_off = library.cut_off(np.ones(len(library.index), dtype=bool))
     failed = int(library.failed.sum())
     for j, (tid, transect) in enumerate(
         zip(manifest.transect_ids, manifest.transects, strict=True)
@@ -570,10 +731,9 @@ def _check_ranks(
             problems.append(f"{tid} is not published and {len(times)} members arrive")
             continue
         window = arrivals[tid]
-        grid = manifest.grid.get(tid)
-        early, late = (grid.early, grid.late) if grid else (0.0, 0.0)
+        early, late, shallower, deeper = allowance[j]
         floor = transect.chainage_m / manifest.velocity_cap_m_s
-        # undo the grid factor, and count the members outside what is left
+        # undo the factors, and count the members outside what is left
         low, high = window.low * 60 * math.exp(early), window.high * 60 * math.exp(-late)
         rank = (len(times) + failed + 1) // 20
         expected = max(rank, 1) - failed - 1
@@ -582,25 +742,41 @@ def _check_ranks(
         above = int((times > high * (1 + slack)).sum())
         clipped_low = math.isclose(window.low * 60, floor)
         clipped_high = math.isclose(window.high * 60, manifest.horizon_s)
+        if cut_off[j] > CUT_OFF_MAX and not (clipped_high and "at least" in (window.notes or "")):
+            problems.append(f"{tid}: {cut_off[j]:.0%} cut off, and the upper bound is not open")
         if beneath != expected and not (clipped_low and beneath <= max(expected, 0)):
             problems.append(f"{tid}: {beneath} members below the lower bound, not {expected}")
         if above != expected and not (clipped_high and above <= max(expected, 0)):
             problems.append(f"{tid}: {above} members above the upper bound, not {expected}")
-        if not (window.low > 0.0 and window.low * 60 >= min(floor, times.min()) * (1 - slack)):
-            degenerate.append(f"{tid}: lower bound {window.low} min")
+        if not window.low * 60 >= floor * (1 - slack):
+            degenerate.append(f"{tid}: {window.low} min is faster than the velocity cap")
+        shallowest, deepest, _ = _bounds(library.peak_depth[library.arrived[:, j], j], failed)
+        stage = stages[tid]
+        wanted = (
+            None
+            if math.isinf(shallowest)
+            else [
+                max(shallowest * math.exp(-shallower), ARRIVAL_DEPTH_M),
+                deepest * math.exp(deeper),
+            ]
+        )
+        if differences(None if stage is None else [stage.low, stage.high], wanted):
+            depths.append(f"{tid}: published {stage}, the tables give {wanted}")
         if len(times) >= DISTINCT_BOUNDS_FROM and not (
             window.best is not None and window.low < window.best < window.high
         ):
             degenerate.append(f"{tid}: {window.low}, {window.best}, {window.high} min")
     suite.check("v2.bounds_are_order_statistics", not problems, _listed(problems, "every rank"))
     suite.check("v2.bounds_are_possible", not degenerate, _listed(degenerate, "every bound"))
+    suite.check("v2.depth_bounds_are_order_statistics", not depths, _listed(depths, "every depth"))
 
 
 def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str, Any]:
     """The calibration report, worked out again. `_LIMITS` are left out: they are checked by the
     equations that define them instead of by solving those a second time."""
     library, fresh = tables["library"], tables["verification"]
-    allowance = [a or (0.0, 0.0) for a in _allowance(tables, len(manifest.transects))]
+    allowance = _allowance(tables, len(manifest.transects))
+    again = tables.get("verification2")
     return {
         "provenance": str(manifest.provenance),
         "solver_version": manifest.solver_version,
@@ -608,18 +784,31 @@ def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str,
         "library_sha256": manifest.blocks["library"].sha256,
         "verification_sha256": manifest.blocks["verification"].sha256,
         "selection": "whole prior: predict() with its defaults",
-        "rows": [
-            row
-            for j in range(len(manifest.transects))
-            for name in ("all", "A", "B")
-            if (row := _row(manifest, library, fresh, allowance[j], j, name)) is not None
-        ],
+        "rows": _rows(manifest, library, fresh, allowance),
         "twins": _twins(manifest, library, fresh, allowance[0]),
         "scores": {
             name: _scores(manifest, library, fresh, allowance[0], conditioned=conditioned)
             for name, conditioned in (("default", False), ("after_first_arrival", True))
         },
+        "second": None
+        if again is None
+        else {
+            "verification_sha256": manifest.blocks["verification2"].sha256,
+            "rows": _rows(manifest, library, again, allowance),
+            "twins": _twins(manifest, library, again, allowance[0]),
+        },
     }
+
+
+def _rows(
+    manifest: LibraryManifest, library: _Table, fresh: _Table, allowance: list[Factors]
+) -> list[dict[str, Any]]:
+    return [
+        row
+        for j in range(len(manifest.transects))
+        for name in ("all", "A", "B")
+        if (row := _row(manifest, library, fresh, allowance[j], j, name)) is not None
+    ]
 
 
 _LIMITS = ("miss_limit", "reach", "reach_sampling")
@@ -629,7 +818,7 @@ def _row(
     manifest: LibraryManifest,
     library: _Table,
     fresh: _Table,
-    allowance: tuple[float, float],
+    allowance: Factors,
     j: int,
     name: str,
 ) -> dict[str, Any] | None:
@@ -642,6 +831,8 @@ def _row(
     place = max(rank, 1) - int((which & library.failed).sum())
     truth = fresh.arrival[new & fresh.arrived[:, j], j]
     floor = transect.chainage_m / manifest.velocity_cap_m_s
+    cut_off = float(library.cut_off(which)[j])
+    latest = math.inf if cut_off > CUT_OFF_MAX else high * math.exp(allowance[1])
     widened = min(low, max(low * math.exp(-allowance[0]), floor)) if place >= 1 else floor
     return {
         "transect": transect.transect_id,
@@ -655,8 +846,9 @@ def _row(
         "low_s": low if place >= 1 else None,
         "high_s": high if place >= 1 else None,
         "best_s": float(np.sort(times)[(n - 1) // 2]) if n > 18 else None,
+        "cut_off": cut_off,
         "published_low_min": widened / 60,
-        "published_high_min": min(high * math.exp(allowance[1]), manifest.horizon_s) / 60,
+        "published_high_min": min(latest, manifest.horizon_s) / 60,
         "folds": _folds(library, which, j),
         "verification": {
             "members": int(new.sum()),
@@ -683,37 +875,33 @@ def _check_report(
     suite.check(
         "v2.report_is_what_the_tables_say", not drift, _listed(drift, "every number recomputed")
     )
-    coverage, disagree = [], []
-    for row in (r for r in found["rows"] if r["population"] == "all"):
-        tid, folds, new = row["transect"], row["folds"], row["verification"]
-        if row["arrived"] >= MIN_ARRIVED:
-            sides = [folds[side] / folds["arrived"] for side in ("below_low", "above_high")]
-            if not COVERAGE[0] <= 1 - sum(sides) <= COVERAGE[1] or not all(
-                MISS_RATE[0] <= s <= MISS_RATE[1] for s in sides
-            ):
-                coverage.append(f"{tid}: missed {sides[0]:.3f} below, {sides[1]:.3f} above")
-        for what, region in (
-            ("below_low", new["miss_region"]),
-            ("above_high", new["miss_region"]),
-            ("arrived", new["arrived_region"]),
-        ):
-            if region is not None and not region[0] <= new[what] <= region[1]:
-                disagree.append(f"{tid}: {what} {new[what]}, region {region}")
+    coverage = coverage_failures(found["rows"])
     suite.criterion(
         "v2.coverage_each_side",
         not coverage,
         _listed(coverage, "every transect with 100 arrivals")
         + f"; two-sided in {COVERAGE}, each side missed {MISS_RATE}",
     )
+    # The verdict is the last block's. Whatever the first one showed is still said.
+    disagree, missed = fresh_failures(found["rows"]), twin_failures(found["twins"])
+    second = found["second"]
+    before = ""
+    if second is not None:
+        suite.check(
+            "v2.second_block_had_a_reason",
+            bool(coverage or disagree or missed),
+            "a second verification block is run only after a failure of the first",
+        )
+        before = f". First block: {_listed(disagree + missed, 'passed')}"
+        disagree, missed = fresh_failures(second["rows"]), twin_failures(second["twins"])
     suite.check(
-        "v2.fresh_members_agree", not disagree, _listed(disagree, "inside every 99 % region")
+        "v2.fresh_members_agree",
+        not disagree,
+        _listed(disagree, "inside every 99 % region") + before,
     )
-    missed = []
-    for twin in found["twins"]:
-        counts, region = (twin["below_low"], twin["above_high"]), twin["miss_region"]
-        if region is None or not all(region[0] <= c <= region[1] for c in counts):
-            missed.append(f"{twin['transect']}: {counts} of {twin['twins']}, region {region}")
-    suite.criterion("v2.conditioning_keeps_coverage", not missed, _listed(missed, "all transects"))
+    suite.criterion(
+        "v2.conditioning_keeps_coverage", not missed, _listed(missed, "all transects") + before
+    )
 
     default, after = found["scores"]["default"], found["scores"]["after_first_arrival"]
     iou = default["median_iou"]
@@ -732,25 +920,97 @@ def _check_report(
     )
 
 
+def coverage_failures(rows: list[dict[str, Any]]) -> list[str]:
+    """G-cov: how often each side is missed inside the library."""
+    out = []
+    for row in rows:
+        folds = row["folds"]
+        if row["population"] != "all" or row["arrived"] < MIN_ARRIVED:
+            continue
+        sides = [folds[side] / folds["arrived"] for side in ("below_low", "above_high")]
+        if not COVERAGE[0] <= 1 - sum(sides) <= COVERAGE[1] or not all(
+            MISS_RATE[0] <= s <= MISS_RATE[1] for s in sides
+        ):
+            out.append(f"{row['transect']}: missed {sides[0]:.3f} below, {sides[1]:.3f} above")
+    return out
+
+
+def fresh_failures(rows: list[dict[str, Any]]) -> list[str]:
+    """G-ver: counts among the fresh members outside their 99 % region."""
+    out = []
+    for row in rows:
+        if row["population"] != "all":
+            continue
+        new = row["verification"]
+        for what, region in (
+            ("below_low", new["miss_region"]),
+            ("above_high", new["miss_region"]),
+            ("arrived", new["arrived_region"]),
+        ):
+            if region is not None and not region[0] <= new[what] <= region[1]:
+                out.append(f"{row['transect']}: {what} {new[what]}, region {region}")
+    return out
+
+
+def twin_failures(twins: list[dict[str, Any]]) -> list[str]:
+    """G-twin: the same after conditioning on a volume and a first arrival."""
+    out = []
+    for twin in twins:
+        counts, region = (twin["below_low"], twin["above_high"]), twin["miss_region"]
+        if region is None or not all(region[0] <= c <= region[1] for c in counts):
+            out.append(f"{twin['transect']}: {counts} of {twin['twins']}, region {region}")
+    return out
+
+
+def first_verification_failures(directory: Path) -> list[str]:
+    """Which of G-ver, G-cov and G-twin the first verification block fails, from the tables."""
+    manifest = LibraryManifest.model_validate_json(
+        (directory / LIBRARY_MANIFEST).read_text(encoding="utf-8")
+    )
+    tables = {
+        name: _read(directory / entry.file, manifest.transect_ids)
+        for name, entry in manifest.blocks.items()
+        if name != "verification2"
+    }
+    if missing := {"verification", *PAIRED} - set(tables):
+        raise LibraryError(f"the first verification cannot be judged without {sorted(missing)}")
+    found = recompute(manifest, tables)
+    failures = {
+        "G-ver": fresh_failures(found["rows"]),
+        "G-cov": coverage_failures(found["rows"]),
+        "G-twin": twin_failures(found["twins"]),
+    }
+    return [name for name, wrong in failures.items() if wrong]
+
+
 def report_problems(
     library: _Table, ids: list[str], found: dict[str, Any], report: dict[str, Any]
 ) -> list[str]:
     """Every number of the stored report that the tables do not support."""
-    rows = report.get("rows") or []
-    bare = {**report, "rows": [{k: v for k, v in r.items() if k not in _LIMITS} for r in rows]}
+    pairs = [(report.get("rows") or [], found["rows"])]
+    bare = {**report, "rows": _without_limits(pairs[0][0])}
+    second = report.get("second")
+    if isinstance(second, dict) and found["second"] is not None:
+        pairs.append((second.get("rows") or [], found["second"]["rows"]))
+        bare["second"] = {**second, "rows": _without_limits(pairs[1][0])}
     problems = differences(bare, found)
-    if len(rows) != len(found["rows"]):
-        return problems
-    for stored, row in zip(rows, found["rows"], strict=True):
-        limit = stored.get("miss_limit")
-        if not isinstance(limit, float) or not (
-            abs(_at_least(max(row["rank"], 1), row["arrived"], limit) - 0.95) < 1e-6
-        ):
-            problems.append(f"{row['transect']}: {limit} is not the Beta 95 % miss limit")
-        if row["population"] == "all":
-            arrived = library.arrived[:, ids.index(row["transect"])]
-            problems += _reach_drift(stored, library, arrived, row)
+    for stored, recomputed in pairs:
+        if len(stored) != len(recomputed):
+            return problems
+        for one, row in zip(stored, recomputed, strict=True):
+            limit = one.get("miss_limit")
+            if not isinstance(limit, float) or not (
+                abs(_at_least(max(row["rank"], 1), row["arrived"], limit) - 0.95) < 1e-6
+            ):
+                problems.append(f"{row['transect']}: {limit} is not the Beta 95 % miss limit")
+            if row["population"] == "all":
+                arrived = library.arrived[:, ids.index(row["transect"])]
+                problems += _reach_drift(one, library, arrived, row)
     return problems
+
+
+def _without_limits(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{k: v for k, v in row.items() if k not in _LIMITS} for row in rows]
 
 
 def _reach_drift(
@@ -799,17 +1059,15 @@ def _folds(library: _Table, which: BOOL, j: int) -> dict[str, int]:
     return counts
 
 
-def _noise(index: int) -> tuple[float, float]:
-    draw = np.random.default_rng(np.random.SeedSequence([SEED_TWIN, index, 1]))
+def _noise(seed: int, index: int) -> tuple[float, float]:
+    draw = np.random.default_rng(np.random.SeedSequence([seed, index, 1]))
     volume, arrival = draw.uniform(-1.0, 1.0, size=2).tolist()
     return volume * math.log(1.5), arrival * 0.13
 
 
-def _matching(
-    library: _Table, fresh: _Table, i: int, allowance: tuple[float, float], *, volume: bool
-) -> BOOL:
+def _matching(library: _Table, fresh: _Table, i: int, allowance: Factors, *, volume: bool) -> BOOL:
     """The members a forecast conditioned on fresh member `i` should use."""
-    volume_noise, arrival_noise = _noise(int(fresh.index[i]))
+    volume_noise, arrival_noise = _noise(int(fresh.seed[i]), int(fresh.index[i]))
     volumes = library.parameters["release_volume_m3"]
     chosen = np.ones(len(volumes), dtype=bool)
     if volume:
@@ -832,7 +1090,7 @@ def _matching(
 
 
 def _twins(
-    manifest: LibraryManifest, library: _Table, fresh: _Table, allowance: tuple[float, float]
+    manifest: LibraryManifest, library: _Table, fresh: _Table, allowance: Factors
 ) -> list[dict[str, Any]]:
     seen = np.flatnonzero(fresh.arrived[:, 0])
     chosen = {int(i): _matching(library, fresh, int(i), allowance, volume=True) for i in seen}
@@ -878,7 +1136,7 @@ def _scores(
     manifest: LibraryManifest,
     library: _Table,
     fresh: _Table,
-    allowance: tuple[float, float],
+    allowance: Factors,
     *,
     conditioned: bool,
 ) -> dict[str, Any]:
@@ -924,6 +1182,12 @@ def _check_statements(suite: Suite, manifest: LibraryManifest, published: Cascad
     count = sum(a.startswith(("No model-error term.", "Model-error term:")) for a in said)
     if count != 1:
         problems.append(f"{count} model-error sentences instead of one")
+    if published.confidence_tier != "unqualified" or not any(
+        a.startswith("Unqualified: ") for a in said
+    ):
+        problems.append("it is not unqualified with its reasons")
+    if f"Bed: sha256 {manifest.bed_sha256}" not in text:
+        problems.append("the bed is not named")
     if manifest.provenance == Provenance.synthetic and "SYNTHETIC" not in text:
         problems.append("a synthetic library is not called synthetic")
     CascadeForecast.model_validate(published.model_dump())

@@ -163,17 +163,37 @@ def test_every_bound_is_a_member_and_none_is_zero(lib: Library) -> None:
     assert forecast.cascade.runout_km.low > 0.0
 
 
-def test_the_grid_allowance_widens_both_ends_of_the_arrival(lib: Library) -> None:
+def test_the_grid_and_bed_allowances_widen_both_ends_of_the_arrival(lib: Library) -> None:
     """The v0 correction was written along the wrong axis and widened nothing."""
-    grid = lib.manifest.grid[IDS[0]]
-    assert grid.early > 0.0 and grid.late > 0.0
+    grid, bed = lib.manifest.grid[IDS[0]], lib.manifest.bed[IDS[0]]
+    early, late = grid.early + bed.early, grid.late + bed.late
+    assert min(grid.early, grid.late, bed.early, bed.late) > 0.0
     forecast = _forecast(lib)
     ranks = forecast.populations[0].arrival_s
     window = _arrival(forecast, IDS[0]).arrival_time_min
     assert ranks.low is not None and ranks.high is not None and ranks.best is not None
-    assert window.low * 60 == pytest.approx(ranks.low * math.exp(-grid.early))
-    assert window.high * 60 == pytest.approx(ranks.high * math.exp(grid.late))
+    assert window.low * 60 == pytest.approx(ranks.low * math.exp(-early))
+    assert window.high * 60 == pytest.approx(ranks.high * math.exp(late))
     assert window.best == pytest.approx(ranks.best / 60)
+
+
+def test_the_peak_depth_is_widened_too_and_never_falls_below_an_arrival(lib: Library) -> None:
+    depths = lib.members.peak_depth_m[lib.members.status[:, 0] == Status.arrived, 0]
+    k = (len(depths) + 1) // 20
+    ordered = np.sort(depths)
+    paired = (lib.manifest.grid[IDS[0]], lib.manifest.bed[IDS[0]])
+    deeper = sum(p.deeper for p in paired)
+    shallower = sum(p.shallower for p in paired)
+    assert deeper > 0.0 and shallower > 0.0
+    stage = _arrival(_forecast(lib), IDS[0]).peak_stage_m
+    assert stage is not None
+    assert stage.low == pytest.approx(ordered[k - 1] * math.exp(-shallower))
+    assert stage.high == pytest.approx(ordered[-k] * math.exp(deeper))
+
+    rough = {t: p.model_copy(update={"shallower": 5.0}) for t, p in lib.manifest.grid.items()}
+    wide = _forecast(Library(lib.manifest.model_copy(update={"grid": rough}), lib.members))
+    stage = _arrival(wide, IDS[0]).peak_stage_m
+    assert stage is not None and stage.low == 0.5
 
 
 def test_widening_stops_at_the_velocity_cap_but_never_hides_a_fast_member(lib: Library) -> None:
@@ -197,6 +217,43 @@ def test_an_open_runout_is_reported_as_at_least(lib: Library) -> None:
     runout = _forecast(lib).cascade.runout_km
     assert runout.high == pytest.approx(100.0)
     assert "at least" in (runout.notes or "")
+
+
+# -- members the horizon cut off -----------------------------------------------------------------
+
+
+def _slow(p: dict[str, NDArray[np.float64]]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Everything keeps going, at 2 to 12 m/s: at 6 h many have not reached the last transect."""
+    speed = 2.0 * 6.0 ** (np.log(p["mu"] / 0.001) / math.log(300.0))
+    return speed, np.full(len(speed), 1.0e9)
+
+
+def test_an_upper_bound_that_the_horizon_made_is_published_as_at_least() -> None:
+    slow = library(640, _slow)
+    forecast = _forecast(slow)
+    status = slow.members.status
+    for j, tid in enumerate(IDS):
+        cut_off = float((status[:, j] == Status.censored).mean())  # nothing stops here
+        window = _arrival(forecast, tid).arrival_time_min
+        said = any(r.startswith(f"{tid}: ") and "still under way" in r for r in forecast.shortfalls)
+        if cut_off > 0.10:
+            assert window.high == 360.0 and "at least" in (window.notes or "") and said
+        else:
+            assert window.high < 360.0 and "at least" not in (window.notes or "") and not said
+    assert (status[:, 0] == Status.censored).mean() < 0.10 < (status[:, 3] == "censored").mean()
+
+
+def test_the_regime_that_is_cut_off_is_named(lib: Library) -> None:
+    status, arrived = lib.members.status, lib.members.status == Status.arrived
+    regime = lib.members.parameters["mu"] >= 0.02
+    forecast = _forecast(lib)
+    for population in forecast.populations:
+        if population.population != "B":
+            continue
+        j = IDS.index(population.transect_id)
+        censored = int((status[regime, j] == Status.censored).sum())
+        possible = censored + int(arrived[regime, j].sum())
+        assert population.cut_off == pytest.approx(censored / possible)
 
 
 # -- failed members ------------------------------------------------------------------------------
@@ -284,7 +341,7 @@ def test_not_yet_arrived_keeps_the_slow_members_and_those_that_never_come(lib: L
     forecast = _forecast(lib, observations=[ArrivalObservation(IDS[0], 3000.0, None)])
     chosen = lib.members.take(forecast.selection.members)
     arrived = chosen.status[:, 0] == Status.arrived
-    late = math.exp(lib.manifest.grid[IDS[0]].late)
+    late = math.exp(lib.manifest.grid[IDS[0]].late + lib.manifest.bed[IDS[0]].late)
     assert (chosen.arrival_s[arrived, 0] * late > 3000.0).all()
     assert (~arrived).sum() == (lib.members.status[:, 0] != Status.arrived).sum()
     assert forecast.reach[0].transect_id == IDS[0]
@@ -317,30 +374,91 @@ def test_changed_solver_source_under_the_same_version_is_refused(lib: Library) -
         EnsembleForecaster(Library(changed, lib.members))
 
 
-def test_a_qualified_forecast_needs_volume_grid_and_derived_members(lib: Library) -> None:
-    good = _resolved(_derived(lib))
-    assert _tier(good, volume_m3=WHOLE) == ConfidenceTier.low
-    assert _tier(good) == ConfidenceTier.unqualified
-    assert _tier(_resolved(lib), volume_m3=WHOLE) == ConfidenceTier.unqualified
-    ungridded = Library(good.manifest.model_copy(update={"grid": {}}), good.members)
-    assert _tier(ungridded, volume_m3=WHOLE) == ConfidenceTier.unqualified
-    grid = dict(good.manifest.grid)
-    grid["galchhi"] = grid["galchhi"].model_copy(update={"p90_abs_log_ratio": 0.21})
-    coarse = Library(good.manifest.model_copy(update={"grid": grid}), good.members)
-    assert _tier(coarse, volume_m3=WHOLE) == ConfidenceTier.unqualified
+def test_an_ensemble_run_on_another_bed_is_refused(lib: Library) -> None:
+    other = Library(lib.manifest.model_copy(update={"bed_sha256": "0" * 64}), lib.members)
+    with pytest.raises(SolverVersionMismatchError, match="run on another bed"):
+        EnsembleForecaster(other)
+    forecast = _forecast(other, allow_superseded=True).cascade
+    assert forecast.confidence_tier == ConfidenceTier.unqualified
+    assert forecast.assumptions[1].startswith("SUPERSEDED")
+    assert any(a.startswith(f"Bed: sha256 {'0' * 64}") for a in forecast.assumptions)
 
 
-def _tier(lib: Library, **known: object) -> ConfidenceTier:
-    return _forecast(lib, **known).cascade.confidence_tier
+def test_the_best_forecast_possible_is_still_unqualified_and_says_why(lib: Library) -> None:
+    """S-none holds for every v2.0 forecast, so none of them has a tier to lose."""
+    good = _derived(library(640, _fast))
+    forecast = _forecast(good, volume_m3=WHOLE)
+    assert forecast.shortfalls == ("there is no allowance for model error",)
+    assert forecast.cascade.confidence_tier == ConfidenceTier.unqualified
+    assert "Unqualified: there is no allowance for model error." in forecast.cascade.assumptions
 
 
-def _resolved(lib: Library) -> Library:
-    """With the last transect's sensitivity measured, which 32 pairs do not manage here."""
-    grid = {
-        tid: g.model_copy(update={"median_abs_log_ratio": 0.01, "p90_abs_log_ratio": 0.02})
-        for tid, g in lib.manifest.grid.items()
-    }
-    return Library(lib.manifest.model_copy(update={"grid": grid}), lib.members)
+def _fast(p: dict[str, NDArray[np.float64]]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    speed = 20.0 + 1.0e-7 * p["release_volume_m3"]
+    return speed, np.full(len(speed), 1.0e9)
+
+
+def _paired_with(good: Library, field: str, **changes: object) -> Library:
+    paired = dict(getattr(good.manifest, field))
+    paired["galchhi"] = paired["galchhi"].model_copy(update=changes)
+    return Library(good.manifest.model_copy(update={field: paired}), good.members)
+
+
+@pytest.mark.parametrize(
+    ("field", "changes", "reason"),
+    [
+        ("grid", {"p90_abs_log_ratio": 0.21}, "galchhi: arrival is not resolved by the grid"),
+        ("grid", {"reach_disagreements": 4}, "galchhi: arrival is not resolved by the grid"),
+        ("bed", {"reach_disagreements": 4}, "galchhi: arrival is not resolved by the bed"),
+        ("bed", {"median_abs_log_ratio": 0.11}, "galchhi: arrival is not resolved by the bed"),
+        (
+            "grid",
+            {"depth_median_abs_log_ratio": 0.21},
+            "galchhi: peak depth is not resolved by the grid",
+        ),
+        (
+            "bed",
+            {"depth_p90_abs_log_ratio": 0.41},
+            "galchhi: peak depth is not resolved by the bed",
+        ),
+    ],
+)
+def test_what_the_pairs_do_not_resolve_is_a_reason(
+    field: str, changes: dict[str, object], reason: str
+) -> None:
+    lib = _paired_with(_derived(library(640, _fast)), field, **changes)
+    forecast = _forecast(lib, volume_m3=WHOLE)
+    assert reason in forecast.shortfalls
+    assert any(a.startswith("Unqualified: ") and reason in a for a in forecast.cascade.assumptions)
+
+
+def test_every_other_reason_is_found(lib: Library) -> None:
+    good = _derived(library(640, _fast))
+    bare = Library(good.manifest.model_copy(update={"grid": {}, "bed": {}}), good.members)
+    reasons = _forecast(bare).shortfalls
+    assert "no release volume was supplied" in reasons
+    assert "the effect of another grid has not been measured" in reasons
+    assert "the effect of another bed has not been measured" in reasons
+    assert "conditional on this one" in " ".join(_forecast(bare).cascade.assumptions)
+    assert "the ensemble is synthetic" in _forecast(lib).shortfalls
+
+
+def test_a_regime_with_too_few_arrivals_is_a_reason() -> None:
+    """Fewer than 19 arrivals cannot bound 5 %, in the whole selection or in one regime."""
+    forecast = _forecast(_derived(library(40)), volume_m3=WHOLE)
+    thin = [p for p in forecast.populations if p.arrival_s.known < 19]
+    assert {p.population for p in thin} & {"A", "B"}
+    for p in thin:
+        where = p.transect_id if p.population == "all" else f"{p.transect_id} in regime"
+        assert any(r.startswith(where) and "too few" in r for r in forecast.shortfalls)
+
+
+def test_nothing_that_warns_or_counts_losses_reads_these_forecasts(repo_root: Path) -> None:
+    """Both consumers take a listed transect for one the flow will reach. v2 lists every transect
+    that one member reached, so they wait for a reach probability in the contract."""
+    for package in ("alerting", "cascade", "streaming", "pipelines"):
+        for path in (repo_root / "src" / "serac" / package).rglob("*.py"):
+            assert "ensemble_forecast" not in path.read_text(encoding="utf-8"), path
 
 
 def test_a_forecast_says_what_it_is(lib: Library) -> None:

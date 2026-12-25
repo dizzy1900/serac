@@ -24,17 +24,21 @@ from serac.models.runout.design_v2 import (
 )
 
 
-def test_the_blocks_are_the_852_preregistered_runs() -> None:
+def test_the_blocks_are_the_884_preregistered_runs_and_one_held_back() -> None:
     assert {b.name: b.size for b in BLOCKS} == {
         "library": 640,
         "verification": 128,
         "grid30": 32,
+        "bed_alt": 32,
         "no_entrainment": 32,
         "half_cfl": 8,
         "dry_5mm": 8,
         "repeat": 4,
+        "verification2": 128,
     }
-    assert sum(b.size for b in BLOCKS) == 852
+    assert [b.name for b in BLOCKS if b.only_after_failure] == ["verification2"]
+    assert [b.name for b in BLOCKS if b.other_bed] == ["bed_alt"]
+    assert sum(b.size for b in BLOCKS if not b.only_after_failure) == 884
 
 
 def test_every_range_is_the_preregistered_one(repo_root: Path) -> None:
@@ -116,4 +120,4 @@ def test_the_committed_design_is_the_one_in_the_code(repo_root: Path, tmp_path: 
     assert committed.read_bytes() == write_design(tmp_path).read_bytes()
     document = json.loads(committed.read_text(encoding="utf-8"))
     assert document["status"].startswith("Not launched")
-    assert document["total_runs"] == 852
+    assert document["total_runs"] == 884

@@ -10,13 +10,17 @@ reading their stored outcomes. Nothing is trained and nothing is interpolated.
 
 What an interval means
 ----------------------
-`low` and `high` are the k-th smallest and largest outcome of the members that arrived. A new draw
-from the same prior, run through the same solver, falls outside either one at most 5 % of the time.
-That is a statement about **the simulator**. It contains no allowance for the difference between the
-simulator and a real flow, so the early bound is not a safe earliest time for a real flow. Every
-forecast says this in `assumptions[]`.
+`low` and `high` are the k-th smallest and largest outcome of the members that arrived within the
+horizon. A new draw from the same prior that arrives, run through the same solver on the same bed,
+falls outside either one at most 5 % of the time. That is a statement about **the simulator**. It
+contains no allowance for the difference between the simulator and a real flow, so the early bound
+is not a safe earliest time for a real flow. Every forecast says this in `assumptions[]`, and for
+that reason alone every one is `unqualified`.
 
-ADR-0019; `reports/runout_v2/PREREGISTRATION.md`, sections 2 and 3.
+Nothing reads these forecasts yet, and nothing in alerting or avoided loss may until the contract
+can carry a reach probability: both take a listed transect for one the flow will reach.
+
+ADR-0019; `reports/runout_v2/PREREGISTRATION.md`, sections 2, 3 and 11.
 """
 
 from __future__ import annotations
@@ -42,6 +46,7 @@ from serac.domain.forecast import (
 )
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPTIONS
+from serac.models.runout.bed_check import BED_SHA256
 from serac.models.runout.cascade import MIN_CHANNEL_DEPTH_M
 from serac.models.runout.design_v2 import (
     PRIORS,
@@ -53,9 +58,9 @@ from serac.models.runout.library import (
     ARRIVAL_DEPTH_M,
     RUNOUT_DEPTH_M,
     SLAB_HALF_WIDTH_M,
-    GridSensitivity,
     Library,
     LibraryError,
+    PairedSensitivity,
     Status,
     solver_source_sha256,
 )
@@ -78,19 +83,30 @@ BOOL = NDArray[np.bool_]
 
 FORECASTER_NAME = "serac-swe-voellmy-ensemble"
 FORECASTER_VERSION = "2.0.0"
+"""Nothing was ever forecast with an earlier state of this file."""
 MODEL_SOURCE_REF = "serac-swe-voellmy-ensemble-v2"
 
 MIN_WINDOW_MEMBERS = 128
 """A volume window is widened until it holds this many members."""
 WINDOW_STEP = 1.05
 
-GRID_MEDIAN_MAX = 0.10
-GRID_P90_MAX = 0.20
-GRID_REACH_DISAGREEMENTS_MAX = 3
-"""Beyond any of these the grid does not resolve arrival at a transect (gate G-grid)."""
+PAIRED_MEDIAN_MAX = 0.10
+PAIRED_P90_MAX = 0.20
+PAIRED_REACH_DISAGREEMENTS_MAX = 3
+"""Beyond any of these the grid or the bed does not resolve arrival at a transect: G-grid, G-bed."""
+DEPTH_MEDIAN_MAX = 0.20
+DEPTH_P90_MAX = 0.40
+"""The same for the peak depth (G-depth). Twice the limits for arrival, and as much a choice."""
+
+CUT_OFF_MAX = 0.10
+"""Above this share of possible arrivals still under way at the horizon, no upper bound is known."""
 
 DAMMING_INDEX_THRESHOLD = 1.0
 """A deposit as deep as the channel. Stated, not estimated: there is no inventory of dams here."""
+
+NO_MODEL_ERROR_SHORTFALL = "there is no allowance for model error"
+UNQUALIFIED_PREFIX = "Unqualified:"
+"""Starts the one sentence that lists why. v2.0 has no other tier."""
 
 NO_MODEL_ERROR_PREFIX = "No model-error term."
 MODEL_ERROR_PREFIX = "Model-error term:"
@@ -152,7 +168,8 @@ class Selection:
     members: BOOL
     volume_m3: tuple[float, float]
     volume_known: bool
-    qualified: bool
+    shortfalls: tuple[str, ...]
+    """What is missing about the input itself."""
     notes: tuple[str, ...]
     seen: tuple[str, ...] = ()
     """Transects the flow has been observed at or beyond: there is nothing left to forecast."""
@@ -196,8 +213,10 @@ class Population:
     population: str
     """`all`, `A` or `B`."""
     arrival_s: OrderBounds
+    cut_off: float
+    """Of its possible arrivals, the share still under way at the horizon."""
     published_min: tuple[float, float | None, float]
-    """The same after the grid allowance and the physical limits, in minutes."""
+    """The bounds after the allowances and the physical limits, in minutes."""
 
 
 @dataclass(frozen=True)
@@ -207,18 +226,29 @@ class EnsembleForecast:
     cascade: CascadeForecast
     reach: list[Reach]
     selection: Selection
+    shortfalls: tuple[str, ...] = ()
+    """Every reason for the tier, as `assumptions[]` states them."""
     populations: list[Population] = field(default_factory=list)
     inundated_bins: BOOL = field(default_factory=lambda: np.zeros(0, dtype=bool))
     """Corridor bins at least half of the selected members put under more than 1 m."""
 
 
-def grid_resolves(grid: GridSensitivity) -> bool:
+def resolves_arrival(paired: PairedSensitivity) -> bool:
     return (
-        grid.median_abs_log_ratio is not None
-        and grid.p90_abs_log_ratio is not None
-        and grid.median_abs_log_ratio <= GRID_MEDIAN_MAX
-        and grid.p90_abs_log_ratio <= GRID_P90_MAX
-        and grid.reach_disagreements <= GRID_REACH_DISAGREEMENTS_MAX
+        paired.median_abs_log_ratio is not None
+        and paired.p90_abs_log_ratio is not None
+        and paired.median_abs_log_ratio <= PAIRED_MEDIAN_MAX
+        and paired.p90_abs_log_ratio <= PAIRED_P90_MAX
+        and paired.reach_disagreements <= PAIRED_REACH_DISAGREEMENTS_MAX
+    )
+
+
+def resolves_depth(paired: PairedSensitivity) -> bool:
+    return (
+        paired.depth_median_abs_log_ratio is not None
+        and paired.depth_p90_abs_log_ratio is not None
+        and paired.depth_median_abs_log_ratio <= DEPTH_MEDIAN_MAX
+        and paired.depth_p90_abs_log_ratio <= DEPTH_P90_MAX
     )
 
 
@@ -233,7 +263,8 @@ def _range(
 class EnsembleForecaster:
     """Turns a stored ensemble into `CascadeForecast`s.
 
-    Refuses a library from another solver version, or from the same version with different source.
+    Refuses a library from another solver version, from the same version with different source, or
+    run on another bed than the one in the tree.
     `allow_superseded=True` lifts the refusal for looking at old evidence. The forecast is then
     `unqualified` and says SUPERSEDED.
     """
@@ -246,9 +277,14 @@ class EnsembleForecaster:
                 f"SUPERSEDED: this ensemble names solver v{SOLVER_VERSION}, but the source of that "
                 "solver has changed since the ensemble was run."
             )
+        if notice is None and manifest.bed_sha256 != BED_SHA256:
+            notice = (
+                "SUPERSEDED: this ensemble was run on another bed than the one in this tree "
+                f"({manifest.bed_sha256[:12]}, not {BED_SHA256[:12]})."
+            )
         if notice is not None and not allow_superseded:
             raise SolverVersionMismatchError(
-                f"refusing to forecast from an ensemble of another solver. {notice}"
+                f"refusing to forecast from an ensemble of another solver or another bed. {notice}"
             )
         self.library = library
         self.superseded = notice
@@ -269,11 +305,12 @@ class EnsembleForecaster:
         """The members consistent with what is known. Never looks at the outcome being forecast."""
         members = self.library.members
         prior = next(p for p in PRIORS if p.name == "release_volume_m3")
-        qualified = volume_m3 is not None
+        shortfalls: list[str] = []
         notes: list[str] = []
         if volume_m3 is None:
             chosen = np.ones(len(members), dtype=bool)
             window = (prior.low, prior.high)
+            shortfalls.append("no release volume was supplied")
             notes.append(
                 "No release volume was supplied, so every member is used and the forecast is the "
                 "whole prior."
@@ -289,7 +326,7 @@ class EnsembleForecaster:
                 )
             low, high = max(asked_low, prior.low), min(asked_high, prior.high)
             if (low, high) != (asked_low, asked_high):
-                qualified = False
+                shortfalls.append("the volume supplied runs outside the ensemble")
                 notes.append(
                     f"The volume interval supplied, {asked_low:.3g} to {asked_high:.3g} m3, runs "
                     "outside the ensemble. Only the overlap is used."
@@ -319,7 +356,9 @@ class EnsembleForecaster:
             if observation.arrived:
                 seen.extend(ids[: ids.index(observation.transect_id) + 1])
             if not (chosen & consistent).any():
-                qualified = False
+                shortfalls.append(
+                    f"no member reproduces the observation at {observation.transect_id}"
+                )
                 notes.append(
                     f"The observation at {observation.transect_id} is outside the ensemble: no "
                     "selected member reproduces it. The model has failed there. The observation "
@@ -335,7 +374,7 @@ class EnsembleForecaster:
             members=chosen,
             volume_m3=window,
             volume_known=volume_m3 is not None,
-            qualified=qualified,
+            shortfalls=tuple(shortfalls),
             notes=tuple(notes),
             seen=tuple(tid for tid in ids if tid in seen),
         )
@@ -345,7 +384,7 @@ class EnsembleForecaster:
         return out
 
     def _consistent(self, observation: ArrivalObservation) -> BOOL:
-        """Members whose arrival there, widened by the grid allowance, overlaps the observation."""
+        """Members whose arrival there, widened by the allowances, overlaps the observation."""
         members = self.library.members
         j = self.library.manifest.transect_ids.index(observation.transect_id)
         early, late = self._allowance(observation.transect_id)
@@ -362,9 +401,19 @@ class EnsembleForecaster:
             )
         return out
 
+    def _paired(self, transect_id: str) -> list[PairedSensitivity]:
+        manifest = self.library.manifest
+        both = (manifest.grid.get(transect_id), manifest.bed.get(transect_id))
+        return [paired for paired in both if paired is not None]
+
     def _allowance(self, transect_id: str) -> tuple[float, float]:
-        grid = self.library.manifest.grid.get(transect_id)
-        return (grid.early, grid.late) if grid else (0.0, 0.0)
+        """The grid's and the bed's log factors on arrival, added."""
+        paired = self._paired(transect_id)
+        return math.fsum(p.early for p in paired), math.fsum(p.late for p in paired)
+
+    def _depth_allowance(self, transect_id: str) -> tuple[float, float]:
+        paired = self._paired(transect_id)
+        return math.fsum(p.shallower for p in paired), math.fsum(p.deeper for p in paired)
 
     # -- outcomes --------------------------------------------------------------------------------
 
@@ -417,20 +466,29 @@ class EnsembleForecaster:
             horizon_s=manifest.horizon_s,
         )
 
+    def _possible_arrivals_cut_off(self, j: int, which: BOOL) -> float:
+        """Of the members that arrived or still might have, the share the horizon cut off."""
+        status = self.library.members.status[which, j]
+        censored = int((status == Status.censored).sum())
+        possible = censored + int((status == Status.arrived).sum())
+        return censored / possible if possible else 0.0
+
     def _arrival(
         self, j: int, populations: dict[str, BOOL], reach: Reach
-    ) -> tuple[TransectArrival, bool, list[Population]] | None:
+    ) -> tuple[TransectArrival, list[str], list[Population]] | None:
         """The arrival and depth at transect `j`, given that the flow gets there.
 
-        The flag is False when a bound could not be supported by the members.
+        The strings say what the members could not support.
         """
         members = self.library.members
         manifest = self.library.manifest
         transect = manifest.transects[j]
+        tid = transect.transect_id
         floor = transect.chainage_m / manifest.velocity_cap_m_s
-        early, late = self._allowance(transect.transect_id)
+        early, late = self._allowance(tid)
         arrived = members.status[:, j] == Status.arrived
         found: list[Population] = []
+        shortfalls: list[str] = []
         published: dict[str, tuple[float, float | None, float]] = {}
         for name, which in populations.items():
             bounds = order_bounds(
@@ -438,7 +496,19 @@ class EnsembleForecaster:
             )
             if bounds is None:
                 continue
-            # The floor limits only the widening. It never moves a bound inside a member's arrival.
+            where = tid if name == "all" else f"{tid} in regime {name}"
+            if bounds.low is None:
+                shortfalls.append(f"{where}: {bounds.failed} failed members leave no bound")
+            elif not bounds.supports_tail:
+                shortfalls.append(f"{where}: {bounds.known} arrivals are too few for a 5 % bound")
+            cut_off = self._possible_arrivals_cut_off(j, which)
+            if cut_off > CUT_OFF_MAX:
+                shortfalls.append(
+                    f"{where}: {cut_off:.0%} of the possible arrivals were still under way at the "
+                    "horizon"
+                )
+            # The floor limits only the widening. A member faster than it is published as it is, and
+            # `validate-runout` then fails.
             low = (
                 floor
                 if bounds.low is None
@@ -446,51 +516,82 @@ class EnsembleForecaster:
             )
             high = (
                 manifest.horizon_s
-                if bounds.high is None
+                if bounds.high is None or cut_off > CUT_OFF_MAX
                 else min(bounds.high * math.exp(late), manifest.horizon_s)
             )
             published[name] = (low / 60.0, _minutes(bounds.best), high / 60.0)
-            found.append(Population(transect.transect_id, name, bounds, published[name]))
+            found.append(Population(tid, name, bounds, cut_off, published[name]))
         if "all" not in published:
             return None
 
         bounds = found[0].arrival_s
-        supported = bounds.low is not None
         low, best, high = published["all"]
         notes = [
             f"Minutes after the origin time, given arrival; {reach.sentence}.",
             _how_bounded(bounds),
+            _upper_bound_means(found[0], manifest.horizon_s),
         ]
         for regime, meaning in zip(
             REGIMES, (f"mu below {REGIME_SPLIT_MU:g}", f"mu from {REGIME_SPLIT_MU:g}"), strict=True
         ):
-            if regime in published:
-                a, _, b = published[regime]
-                known = next(p.arrival_s.known for p in found if p.population == regime)
-                notes.append(f"If regime {regime} ({meaning}): {a:.1f} to {b:.1f} min ({known}).")
-            else:
+            inside = next((p for p in found if p.population == regime), None)
+            if inside is None:
                 notes.append(f"No member of regime {regime} ({meaning}) arrives.")
-
-        depth = order_bounds(members.peak_depth_m[populations["all"] & arrived, j], bounds.failed)
-        stage = None
-        if depth is not None and depth.low is not None and depth.high is not None:
-            stage = _range(
-                depth.low,
-                depth.best,
-                depth.high,
-                "m",
-                f"Largest depth within {SLAB_HALF_WIDTH_M:g} m of the transect, given arrival. "
-                + _how_bounded(depth),
+                continue
+            a, _, b = published[regime]
+            at_least = "at least " if inside.cut_off > CUT_OFF_MAX else ""
+            notes.append(
+                f"If regime {regime} ({meaning}): {a:.1f} to {at_least}{b:.1f} min "
+                f"({inside.arrival_s.known} members)."
             )
+
+        stage = self._peak_depth(j, populations["all"] & arrived, bounds.failed)
         return (
             TransectArrival(
-                transect_id=transect.transect_id,
+                transect_id=tid,
                 arrival_time_min=_range(low, best, high, "min", " ".join(notes)),
                 peak_stage_m=stage,
             ),
-            supported,
+            shortfalls,
             found,
         )
+
+    def _peak_depth(self, j: int, arrived: BOOL, failed: int) -> Range | None:
+        """Ranks of the peak depth, widened by its own allowance. An arrival is above 0.5 m."""
+        depth = order_bounds(self.library.members.peak_depth_m[arrived, j], failed)
+        if depth is None or depth.low is None or depth.high is None:
+            return None
+        tid = self.library.manifest.transect_ids[j]
+        shallower, deeper = self._depth_allowance(tid)
+        return _range(
+            max(depth.low * math.exp(-shallower), ARRIVAL_DEPTH_M),
+            depth.best,
+            depth.high * math.exp(deeper),
+            "m",
+            f"Largest depth within {SLAB_HALF_WIDTH_M:g} m of the transect, given arrival. "
+            f"{_how_bounded(depth)} Then widened by factors of {math.exp(-shallower):.2f} and "
+            f"{math.exp(deeper):.2f} for the grid and the bed.",
+        )
+
+    def _unresolved(self) -> tuple[list[str], dict[str, str]]:
+        """`(shortfalls, transect to how many pairs a second bed changes the reach of)`."""
+        manifest = self.library.manifest
+        out: list[str] = []
+        flips: dict[str, str] = {}
+        for what, paired in (("grid", manifest.grid), ("bed", manifest.bed)):
+            if not paired:
+                out.append(f"the effect of another {what} has not been measured")
+                continue
+            # in the order of the transects: the manifest on disk is sorted by name
+            for tid in manifest.transect_ids:
+                measured = paired[tid]
+                if not resolves_arrival(measured):
+                    out.append(f"{tid}: arrival is not resolved by the {what}")
+                if not resolves_depth(measured):
+                    out.append(f"{tid}: peak depth is not resolved by the {what}")
+                if what == "bed":
+                    flips[tid] = f"{measured.reach_disagreements} of {measured.compared}"
+        return out, flips
 
     def _runout(self, chosen: BOOL) -> tuple[Range, bool]:
         """Furthest chainage above 1 m. A front still moving at the horizon is a lower bound."""
@@ -595,16 +696,15 @@ class EnsembleForecaster:
         manifest = self.library.manifest
         selection = self.select(volume_m3, observations)
         populations = self._populations(selection)
-        qualified = (
-            selection.qualified
-            and self.superseded is None
-            and manifest.provenance == Provenance.derived
-        )
+        shortfalls = [NO_MODEL_ERROR_SHORTFALL, *selection.shortfalls]
+        if self.superseded is not None:
+            shortfalls.append("the ensemble is superseded")
+        if manifest.provenance != Provenance.derived:
+            shortfalls.append(f"the ensemble is {manifest.provenance}")
 
         reaches: list[Reach] = []
         arrivals: list[TransectArrival] = []
         found: list[Population] = []
-        unresolved: list[str] = []
         for j, tid in enumerate(manifest.transect_ids):
             if tid in selection.seen:
                 continue
@@ -613,17 +713,16 @@ class EnsembleForecaster:
             outcome = self._arrival(j, populations, reach)
             if outcome is None:
                 continue
-            arrival, supported, ranks = outcome
+            arrival, missing, ranks = outcome
             arrivals.append(arrival)
             found.extend(ranks)
-            qualified = qualified and supported
-            grid = manifest.grid.get(tid)
-            if grid is None or not grid_resolves(grid):
-                unresolved.append(tid)
-        qualified = qualified and not unresolved
+            shortfalls += missing
+        unresolved, flips = self._unresolved()
+        shortfalls += unresolved
 
         runout, supported = self._runout(selection.members)
-        qualified = qualified and supported
+        if not supported:
+            shortfalls.append("runout: too few members for a 5 % bound")
         damming, damming_statement = self._damming(populations, valley)
         issued = max(issued_utc or datetime.now(tz=UTC), origin_time_utc)
         low, high = selection.volume_m3
@@ -650,9 +749,9 @@ class EnsembleForecaster:
                 version=FORECASTER_VERSION,
                 provenance=ModelProvenance.surrogate,
             ),
-            confidence_tier=ConfidenceTier.low if qualified else ConfidenceTier.unqualified,
+            confidence_tier=ConfidenceTier.unqualified,
             assumptions=self._assumptions(
-                selection, reaches, unresolved, damming_statement, populations
+                selection, reaches, shortfalls, flips, damming_statement, populations
             ),
         )
         chosen = populations["all"] & ~self.library.members.failed
@@ -661,6 +760,7 @@ class EnsembleForecaster:
             cascade=cascade,
             reach=reaches,
             selection=selection,
+            shortfalls=tuple(shortfalls),
             populations=found,
             inundated_bins=wet.mean(axis=0) >= 0.5,
         )
@@ -693,7 +793,8 @@ class EnsembleForecaster:
         self,
         selection: Selection,
         reaches: list[Reach],
-        unresolved: list[str],
+        shortfalls: list[str],
+        flips: dict[str, str],
         damming: str,
         populations: dict[str, BOOL],
     ) -> list[str]:
@@ -712,6 +813,7 @@ class EnsembleForecaster:
                 "SYNTHETIC: the ensemble behind this forecast was generated to test the software. "
                 "No number here describes any flow."
             )
+        out.append(f"{UNQUALIFIED_PREFIX} {'; '.join(shortfalls)}.")
         out += PHYSICS_ASSUMPTIONS
         out += [
             f"Prior the members were drawn from: {ranges}. Several of these ranges have no source, "
@@ -726,19 +828,22 @@ class EnsembleForecaster:
             f"Horizon: {manifest.horizon_s:g} s. Nothing is said about arrival after it. Arrival "
             f"is the first depth above {ARRIVAL_DEPTH_M:g} m.",
             " ".join([REACH_NOT_IN_CONTRACT, *(f"{r.sentence}." for r in reaches)]),
-            f"{NO_MODEL_ERROR_PREFIX} Each interval is the spread of {manifest.solver_name} "
-            f"v{manifest.solver_version} at {manifest.resolution_m:g} m under the stated prior, "
-            "widened only by the measured 30 m to 60 m grid factor. It contains no allowance for "
-            "the difference between this simulator and a real flow.",
+            f"Bed: sha256 {manifest.bed_sha256}. "
+            + (
+                "On the design's second bed, reach within the horizon changes in "
+                + "; ".join(f"{count} pairs at {tid}" for tid, count in flips.items())
+                + "."
+                if flips
+                else "No second bed has been tried: every number here is conditional on this one."
+            ),
+            f"{NO_MODEL_ERROR_PREFIX} Each arrival and depth interval is the spread of "
+            f"{manifest.solver_name} v{manifest.solver_version} at {manifest.resolution_m:g} m "
+            "under the stated prior, widened only by the measured effect of a 30 m grid and of a "
+            "second bed, each taken as 1 where it has not been measured. The runout interval is "
+            "not widened. None of them contains an allowance for the difference between this "
+            "simulator and a real flow.",
             BIAS_DIRECTIONS,
         ]
-        if not manifest.grid:
-            out.append("The 30 m to 60 m grid factor has not been measured. It was taken as 1.")
-        elif unresolved:
-            out.append(
-                f"The grid does not resolve arrival at {', '.join(unresolved)}, so this forecast "
-                "is unqualified."
-            )
         if selection.seen:
             out.append(
                 f"No forecast is given for {', '.join(selection.seen)}: the flow has been "
@@ -767,4 +872,17 @@ def _how_bounded(bounds: OrderBounds) -> str:
     return (
         f"Rank {bounds.rank} from each end of {who}. A new draw from the prior misses each end "
         "with probability at most 0.05."
+    )
+
+
+def _upper_bound_means(population: Population, horizon_s: float) -> str:
+    hours = f"{horizon_s / 3600:g} h"
+    if population.cut_off > CUT_OFF_MAX:
+        return (
+            f"The upper end is the horizon: read it as 'at least'. {population.cut_off:.0%} of the "
+            f"members that could arrive were still under way after {hours}."
+        )
+    return (
+        f"The upper end holds for a flow that arrives within {hours}. {population.cut_off:.0%} of "
+        "the members that could arrive were still under way then."
     )

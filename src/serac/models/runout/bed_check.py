@@ -14,19 +14,32 @@ Nothing here changes the bed. `terrain.py` builds it.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import heapq
 import json
 import math
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
 
-from serac.models.runout.terrain import FILL_EPSILON_M, CorridorTerrain, priority_flood_fill
+from serac.models.runout.terrain import (
+    FILL_EPSILON_M,
+    CorridorTerrain,
+    corridor_terrain,
+    priority_flood_fill,
+)
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
+
+BED_SHA256 = "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660"
+"""`fingerprint` of the 60 m bed that `terrain.py` builds in this tree. **That bed does not meet the
+limits below**, so no ensemble may run on it. Whoever changes the bed changes this constant, and
+every library of the old bed is then refused. `validate-runout` works it out again wherever the
+corridor elevation model is on disk."""
 
 EDGE_FILL_MAX_M3 = 5.0e5
 """5 % of the smallest release in the design: what cut-off side valleys may still hold."""
@@ -52,6 +65,12 @@ def fingerprint(terrain: CorridorTerrain) -> str:
         digest.update(f"{name} {inside.dtype.str} {inside.shape}\n".encode())
         digest.update(inside.tobytes())
     return digest.hexdigest()
+
+
+@functools.lru_cache(maxsize=4)
+def tree_bed(repo: Path, resolution_m: float) -> CorridorTerrain:
+    """The bed the tree builds. Raises `FileNotFoundError` without the corridor elevation model."""
+    return corridor_terrain(repo, resolution_m=resolution_m)
 
 
 @dataclass(frozen=True)
@@ -151,7 +170,8 @@ def breach(elevation: F64, mask: BOOL, seeds: BOOL, epsilon: float) -> F64:
 def alternative(terrain: CorridorTerrain) -> CorridorTerrain:
     """The other bed of the paired block: carved, or filled if the bed in use is itself carved.
 
-    Only the elevation differs. The corridor, its outlet and the erodible layer stay the same.
+    Only the elevation differs. The corridor, its outlet and the erodible layer stay the same. The
+    release is placed by elevation, so where the two beds differ in its band a few of its cells do.
     """
     raw = np.asarray(terrain.elevation_raw, dtype=np.float64)
     mask, outflow = terrain.domain_mask, terrain.outflow_mask

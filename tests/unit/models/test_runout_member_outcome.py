@@ -51,6 +51,7 @@ def _row(run: MemberRun | None) -> MemberTable:
         parameters=PARAMETERS,
         horizon_s=7200.0,
         resolution_m=60.0,
+        cfl=0.45,
         n_transects=2,
         n_bins=4,
     )
@@ -68,6 +69,7 @@ def test_a_member_still_moving_at_the_horizon_is_censored_and_its_runout_open() 
     row = _row(_run(front_m=np.arange(0.0, 7201.0, 60.0) * 0.5))
     assert row.status.tolist() == [["arrived", "censored"]]
     assert row.runout_open[0] and row.end_status[0] == "moving"
+    assert row.final_advance_m[0] == 900.0 and row.cfl[0] == 0.45
 
 
 def test_a_film_is_recorded_but_is_not_an_arrival() -> None:
@@ -87,6 +89,7 @@ def test_a_corridor_that_emptied_early_is_complete() -> None:
     row = _row(_run(end_time_s=4000.0, emptied=True, outflow_m3=5.0))
     assert not row.failed[0]
     assert row.end_status[0] == "left_corridor" and row.runout_open[0]
+    assert row.final_advance_m[0] == 0.0
 
 
 def test_the_front_has_stopped_when_it_gains_less_than_a_cell_in_half_an_hour() -> None:

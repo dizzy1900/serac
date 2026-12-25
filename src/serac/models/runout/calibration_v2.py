@@ -4,11 +4,11 @@
 members it did not use. `serac.validation.runout_v2` recomputes every number here from the tables
 with code of its own and does the judging. Nothing in the file says whether anything passed.
 
-Misses are counted against the bounds **before** the grid allowance. The members that play the truth
-are 60 m runs, and the allowance is there for the difference to 30 m, so counting after it would
-report intervals wider than the stated 5 % a side.
+Misses are counted against the bounds **before** the allowances. The members that play the truth are
+60 m runs on the same bed, and the allowances are there for the difference to 30 m and to another
+bed, so counting after them would hide a bound that is wrong.
 
-`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4.
+`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2 and 4.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
-from serac.models.runout.design_v2 import REGIME_SPLIT_MU, VERIFICATION_SEED
+from serac.models.runout.design_v2 import REGIME_SPLIT_MU
 from serac.models.runout.ensemble_forecast import (
     ArrivalObservation,
     EnsembleForecast,
@@ -49,6 +49,8 @@ BOOL = NDArray[np.bool_]
 CALIBRATION_FILENAME = "calibration.json"
 REFERENCE_FILENAME = "reference_forecast.json"
 VERIFICATION_BLOCK = "verification"
+SECOND_BLOCK = "verification2"
+"""Run only after the first showed a failure. Both are reported."""
 FOLDS = 8
 TWIN_VOLUME_HALF_WIDTH = math.log(1.5)
 TWIN_ARRIVAL_HALF_WIDTH = 0.13
@@ -65,9 +67,10 @@ def reference_forecast(forecaster: EnsembleForecaster) -> CascadeForecast:
     )
 
 
-def twin_errors(index: int) -> tuple[float, float]:
+def twin_errors(fresh: MemberTable, i: int) -> tuple[float, float]:
     """The seeded log errors of a pretend observation of volume and of the first arrival."""
-    rng = np.random.default_rng(np.random.SeedSequence([VERIFICATION_SEED, index, 1]))
+    seed, index = int(fresh.seed[i]), int(fresh.index[i])
+    rng = np.random.default_rng(np.random.SeedSequence([seed, index, 1]))
     volume, arrival = rng.uniform(-1.0, 1.0, size=2)
     return float(volume) * TWIN_VOLUME_HALF_WIDTH, float(arrival) * TWIN_ARRIVAL_HALF_WIDTH
 
@@ -88,6 +91,22 @@ def build(directory: Path, *, allow_superseded: bool = False) -> dict[str, Any]:
         "rows": _rows(forecaster, default, fresh),
         "twins": _twins(forecaster, fresh),
         "scores": _scores(forecaster, default, fresh),
+        "second": _second(directory, forecaster, default),
+    }
+
+
+def _second(
+    directory: Path, forecaster: EnsembleForecaster, default: EnsembleForecast
+) -> dict[str, Any] | None:
+    """The same counts for the second verification block, if there is one."""
+    entry = forecaster.library.manifest.blocks.get(SECOND_BLOCK)
+    if entry is None:
+        return None
+    fresh = load_block(directory, forecaster.library.manifest, SECOND_BLOCK)
+    return {
+        "verification_sha256": entry.sha256,
+        "rows": _rows(forecaster, default, fresh),
+        "twins": _twins(forecaster, fresh),
     }
 
 
@@ -144,6 +163,7 @@ def _rows(
             "low_s": bounds.low,
             "best_s": bounds.best,
             "high_s": bounds.high,
+            "cut_off": population.cut_off,
             "published_low_min": population.published_min[0],
             "published_high_min": population.published_min[2],
             "miss_limit": miss_limit(bounds.known, max(bounds.rank, 1)),
@@ -208,7 +228,7 @@ def _twins(forecaster: EnsembleForecaster, fresh: MemberTable) -> list[dict[str,
     tally: dict[str, list[tuple[int, int, float, bool, bool]]] = {tid: [] for tid in ids[1:]}
     none_arrive = dict.fromkeys(ids[1:], 0)
     for i in np.flatnonzero(fresh.status[:, 0] == Status.arrived):
-        volume_error, arrival_error = twin_errors(int(fresh.index[i]))
+        volume_error, arrival_error = twin_errors(fresh, int(i))
         volume = float(fresh.parameters["release_volume_m3"][i]) * math.exp(volume_error)
         forecast = _forecast(
             forecaster,
@@ -282,7 +302,7 @@ def _scores(
             if name != "default":
                 if fresh.status[i, 0] != Status.arrived:
                     continue
-                seen = _seen(fresh, int(i), ids[0], twin_errors(int(fresh.index[i]))[1])
+                seen = _seen(fresh, int(i), ids[0], twin_errors(fresh, int(i))[1])
                 forecast = _forecast(forecaster, observations=[seen])
             wet = fresh.max_depth_bins_m[i] > RUNOUT_DEPTH_M
             union = int((wet | forecast.inundated_bins).sum())

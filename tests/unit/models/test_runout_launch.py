@@ -24,6 +24,7 @@ from typer.testing import CliRunner
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.cli_runout import app
 from serac.models.runout import launch as launcher
+from serac.models.runout.bed_check import BED_SHA256, BedMeasurement
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, LIBRARY_SEED, block, design_hash
 from serac.models.runout.launch import (
     CONDITIONS,
@@ -114,12 +115,23 @@ def _fill(text: str, values: dict[str, str]) -> str:
     return "".join(out)
 
 
+GOOD_BED = BedMeasurement(
+    fingerprint=BED_SHA256,
+    fill_volume_m3=1.0e6,
+    edge_fill_volume_m3=1.0e5,
+    river_fill_max_m=4.0,
+    river_cut_max_m=0.0,
+)
+"""SYNTHETIC. The bed in the tree is not like this."""
+
+
 @pytest.fixture
 def ready(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A synthetic repository in which every condition holds."""
     monkeypatch.setattr(launcher, "SOLVER_VERSION", VERSION)
     # its git history is not the real one; `test_runout_preregistration.py` tests that part
     monkeypatch.setattr(launcher, "history_problems", lambda repo, directory, text: [])
+    monkeypatch.setattr(launcher, "_beds", lambda repo: [GOOD_BED, GOOD_BED])
     directory = tmp_path / DESIGN_V2_DIR
     shutil.copytree(repo_root / DESIGN_V2_DIR, directory)
     (tmp_path / "src").mkdir()
@@ -142,9 +154,9 @@ def ready(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> P
                 "sha256 of this file": PREREGISTRATION_SHA256,
                 "Design hash, library": design_hash("library"),
                 "Design hash, verification": design_hash("verification"),
-                "Corridor elevation": "0" * 64,
+                "Corridor elevation": BED_SHA256,
                 "v0.4 verification": "none",
-                "Timing pilot": "15.7 core-hours, 200000000 bytes",
+                "Timing pilot": "19.67 core-hours, 196000000 bytes",
                 "Launch date": "2027-01-02",
             },
         ),
@@ -163,7 +175,7 @@ def _unmet(repo: Path) -> set[str]:
 
 def test_the_ensemble_cannot_be_started_from_this_tree(repo_root: Path) -> None:
     unmet = _unmet(repo_root)
-    assert {"record", "L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9"} <= unmet
+    assert {"record", "L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9", "L11"} <= unmet
     before = set((repo_root / "data").rglob("runout_v2*"))
     for name, pilot in (("library", True), ("library", False), ("verification", False)):
         with pytest.raises(LaunchRefusedError, match="no member is run"):
@@ -263,7 +275,7 @@ def test_one_missing_thing_stops_the_launch(
 ) -> None:
     _edit(ready, file, change)
     assert _unmet(ready) == {condition}
-    with pytest.raises(LaunchRefusedError, match=rf"1 of 11.*\n  {condition}: "):
+    with pytest.raises(LaunchRefusedError, match=rf"1 of 12.*\n  {condition}: "):
         launch(ready, "library")
 
 
@@ -273,7 +285,68 @@ def test_a_missed_criterion_may_be_launched_with_its_measured_effect(ready: Path
         document["missed_criteria_effect_on_arrival"]["dry_bank_channel_speed_ratio"] = 0.07
 
     _edit(ready, "launch_evidence.json", miss)
+    assert _unmet(ready) == {"L2"}  # the launch record still says that none was missed
+    _rewrite(ready, "`none`", "`dry_bank_channel_speed_ratio=0.07`")
     assert not _unmet(ready)
+    _rewrite(ready, "ratio=0.07`", "ratio=0.01`")
+    assert _unmet(ready) == {"L2"}
+
+
+def _rewrite(repo: Path, old: str, new: str) -> None:
+    path = repo / DESIGN_V2_DIR / "PREREGISTRATION.md"
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    _git(repo, "commit", "-qam", "launch record")
+
+
+def test_no_measured_effect_excuses_a_layer_that_creeps(ready: Path) -> None:
+    def creep(document: dict[str, Any]) -> None:
+        document["solver_verification"]["creep_cells_in_six_hours"] = 2.0
+        document["missed_criteria_effect_on_arrival"]["creep_cells_in_six_hours"] = 0.001
+
+    _edit(ready, "launch_evidence.json", creep)
+    _rewrite(ready, "`none`", "`creep_cells_in_six_hours=0.001`")
+    assert _unmet(ready) == {"L2"}
+
+
+def test_the_recorded_projection_must_be_the_pilots(ready: Path) -> None:
+    _rewrite(ready, "19.67 core-hours", "12.0 core-hours")
+    assert _unmet(ready) == {"L5"}
+
+
+@pytest.mark.parametrize(
+    "beds",
+    [
+        [dataclasses.replace(GOOD_BED, edge_fill_volume_m3=8.5e7), GOOD_BED],
+        [dataclasses.replace(GOOD_BED, river_fill_max_m=10.1), GOOD_BED],
+        [GOOD_BED, dataclasses.replace(GOOD_BED, edge_fill_volume_m3=7.6e7)],
+        [dataclasses.replace(GOOD_BED, fingerprint="0" * 64), GOOD_BED],
+    ],
+    ids=["fill at the edge", "fill in the river", "the 30 m bed", "another bed"],
+)
+def test_the_wrong_bed_stops_it(
+    ready: Path, monkeypatch: pytest.MonkeyPatch, beds: list[BedMeasurement]
+) -> None:
+    monkeypatch.setattr(launcher, "_beds", lambda repo: beds)
+    assert _unmet(ready) == {"L11"}
+    with pytest.raises(LaunchRefusedError, match="L11"):
+        require_launch(ready, "library", pilot=True)
+
+
+def test_a_bed_that_cannot_be_measured_stops_it(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def missing(repo: Path) -> None:
+        raise FileNotFoundError("no elevation model")
+
+    monkeypatch.setattr(launcher, "_beds", missing)
+    assert _unmet(ready) == {"L11"}
+
+
+def test_a_launch_record_naming_another_bed_stops_it(ready: Path) -> None:
+    _rewrite(ready, BED_SHA256, "0" * 64)
+    assert _unmet(ready) == {"L11"}
 
 
 def test_evidence_of_another_solver_counts_for_nothing(ready: Path) -> None:
@@ -332,7 +405,9 @@ def test_the_pilot_needs_everything_but_its_own_result(ready: Path) -> None:
         require_launch(ready, "library", pilot=True)
 
 
-def test_the_verification_block_waits_for_a_committed_library(ready: Path) -> None:
+def test_the_verification_block_waits_for_a_committed_library(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     with pytest.raises(LaunchRefusedError, match="library committed"):
         launch(ready, "verification")
     directory = ready / DESIGN_V2_DIR
@@ -352,6 +427,31 @@ def test_the_verification_block_waits_for_a_committed_library(ready: Path) -> No
     _git(ready, "add", "-A")
     _git(ready, "commit", "-qm", "library")
     require_launch(ready, "verification")
+    with pytest.raises(LaunchRefusedError, match="names the library's hash, so it is closed"):
+        monkeypatch.setattr(launcher, "_store", lambda repo, which: None)
+        launch(ready, "library")
+
+
+def test_the_second_verification_block_waits_for_a_failure_of_the_first(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from serac.validation import runout_v2
+
+    monkeypatch.setattr(
+        launcher,
+        "_library_is_committed",
+        lambda repo: launcher.Condition("library committed", True, "SYNTHETIC"),
+    )
+    with pytest.raises(LaunchRefusedError, match="first verification block committed: False"):
+        require_launch(ready, "verification2")
+    (ready / DESIGN_V2_DIR / "verification.parquet").write_bytes(b"SYNTHETIC")
+    _git(ready, "add", "-A")
+    _git(ready, "commit", "-qm", "first verification block")
+    monkeypatch.setattr(runout_v2, "first_verification_failures", lambda directory: [])
+    with pytest.raises(LaunchRefusedError, match="failed in it: nothing"):
+        require_launch(ready, "verification2")
+    monkeypatch.setattr(runout_v2, "first_verification_failures", lambda directory: ["G-ver"])
+    require_launch(ready, "verification2")
 
 
 # -- the pieces ----------------------------------------------------------------------------------
@@ -377,9 +477,10 @@ def test_the_evidence_template_holds_no_number() -> None:
 def test_the_projection_adds_up_the_design() -> None:
     pilot = [{"index": i, "core_s": 36.0, "size_bytes": 1000} for i in range(8)]
     hours, size = projection(pilot)
-    # 640 + 128 + 32 + 8 + 4 at one, 8 at half the step, 32 at ten times the cost
-    assert hours == pytest.approx((812 + 2 * 8 + 10 * 32) / 100)
-    assert size == pytest.approx(1000 * (820 + 4 * 32))
+    # 640 + 128 + 32 + 32 + 8 + 4 at one, 8 at half the step, 32 at ten times the cost. The second
+    # verification block is not planned for.
+    assert hours == pytest.approx((844 + 2 * 8 + 10 * 32) / 100)
+    assert size == pytest.approx(1000 * (852 + 4 * 32))
     assert math.isnan(projection([])[0])
 
 
@@ -484,6 +585,29 @@ def test_a_member_is_run_stored_ledgered_and_not_run_twice(slope_store: MemberSt
     assert not _slope_member(slope_store, cfl=0.3).cached
 
 
+def test_a_member_that_breaks_once_is_run_again_at_half_the_step(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    solve, tried = MemberStore._solve, list[float]()
+
+    def once(self: MemberStore, directory: Path, parameters: Any, settings: Any) -> Any:
+        tried.append(settings.cfl)
+        if len(tried) == 1:
+            raise FloatingPointError("overflow")
+        return solve(self, directory, parameters, settings)
+
+    monkeypatch.setattr(MemberStore, "_solve", once)
+    member = _slope_member(slope_store)
+    assert tried == [0.45, 0.225]
+    assert not member.row.failed.any() and member.row.cfl[0] == 0.225
+    path = slope_store.root / "library" / "library-0000" / "run.json"
+    run = json.loads(path.read_text(encoding="utf-8"))
+    assert [a["cfl"] for a in run["attempts"]] == tried
+    assert run["attempts"][0]["error"] == "FloatingPointError: overflow"
+    assert "error" not in run["attempts"][1]
+    assert _slope_member(slope_store).cached and len(tried) == 2
+
+
 def test_a_member_that_breaks_is_kept_as_failed(
     slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -492,9 +616,33 @@ def test_a_member_that_breaks_is_kept_as_failed(
 
     monkeypatch.setattr("serac.models.runout.member_run.emplace_release", explode)
     member = _slope_member(slope_store)
-    assert member.row.failed.all()
+    assert member.row.failed.all() and member.row.cfl[0] == 0.225
     run = slope_store.root / "library" / "library-0000" / "run.json"
-    assert "FloatingPointError: overflow" in run.read_text(encoding="utf-8")
+    attempts = json.loads(run.read_text(encoding="utf-8"))["attempts"]
+    assert [a["error"] for a in attempts] == ["FloatingPointError: overflow"] * 2
+
+
+def _thin_until(enough: int) -> Callable[[Any], list[int]]:
+    return lambda members: [] if len(members) >= enough else [3]
+
+
+@pytest.mark.parametrize(("enough", "size"), [(640, 640), (700, 768), (10_000, 1280)])
+def test_the_library_grows_by_the_rule_and_stops(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, enough: int, size: int
+) -> None:
+    """In steps of 128 while a transect is thin, to at most twice its size."""
+    everything = table(LIBRARY_SEED, list(range(1300)))
+
+    class Disk(_Store):
+        def _member(self, index: int) -> StoredMember:
+            return StoredMember(everything.take(np.asarray([index])), 1.0, 1, cached=True)
+
+    store = Disk(tmp_path, 1.0)
+    monkeypatch.setattr(launcher, "thin_transects", _thin_until(enough))
+    assert launcher.library_block(store) == (640, None)
+    store.ran = list(range(1300))
+    found, members = launcher.library_block(store)
+    assert found == size and members is not None and len(members) == size
 
 
 def test_the_finished_blocks_become_a_library_that_passes_its_gates(
@@ -517,6 +665,7 @@ def test_the_finished_blocks_become_a_library_that_passes_its_gates(
         aoi_id = made_up.manifest.aoi_id
         ids = made_up.manifest.transect_ids
         transects = made_up.manifest.transects
+        terrain_hash = made_up.manifest.bed_sha256
 
         class terrain:  # noqa: N801
             chainage_m = np.array([[0.0, 100_000.0]])
@@ -529,6 +678,9 @@ def test_the_finished_blocks_become_a_library_that_passes_its_gates(
             return StoredMember(tables[which.name].take(rows), 1.0, 1, cached=True)
 
     monkeypatch.setattr(launcher, "_store", lambda repo, which: Finished())
+    monkeypatch.setattr(launcher, "require_launch", lambda repo, block_name: None)
+    record = list[str | None]([None])
+    monkeypatch.setattr(launcher, "_recorded_library", lambda repo: record[0])
     verification = tables.pop("verification")
     assert launcher.assemble(tmp_path, tmp_path).name == "library.json"
     first = sha256_of_file(tmp_path / "library.parquet")
@@ -537,11 +689,23 @@ def test_the_finished_blocks_become_a_library_that_passes_its_gates(
     tables["verification"] = verification
     launcher.assemble(tmp_path, tmp_path)
     assert sha256_of_file(tmp_path / "library.parquet") == first
+    record[0] = first
+    launcher.assemble(tmp_path, tmp_path)
+    record[0] = "0" * 64
+    with pytest.raises(LaunchRefusedError, match="the launch record names 0000"):
+        launcher.assemble(tmp_path, tmp_path)
     suite = Suite("runout", repo_root)
     runout_v2.run_checks(suite, repo_root, tmp_path, provenance=Provenance.synthetic)
     result = suite.result()
     broken = {c.name for c in result.checks if c.failed} - set(result.unmet_criteria)
     assert not broken, [c.details for c in result.checks if c.failed]
+
+
+def test_assembling_needs_the_conditions_of_the_launch(repo_root: Path) -> None:
+    with pytest.raises(LaunchRefusedError, match="pre-registered conditions do not hold"):
+        launcher.assemble(repo_root)
+    done = CliRunner().invoke(app, ["assemble-v2", "--repo", str(repo_root)])
+    assert done.exit_code == 1 and "L11:" in done.output
 
 
 def test_assembling_nothing_is_refused(repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -552,5 +716,6 @@ def test_assembling_nothing_is_refused(repo_root: Path, monkeypatch: pytest.Monk
             return None
 
     monkeypatch.setattr(launcher, "_store", lambda repo, which: Empty())
+    monkeypatch.setattr(launcher, "require_launch", lambda repo, block_name: None)
     with pytest.raises(LaunchRefusedError, match="not complete"):
         launcher.assemble(repo_root)

@@ -3,12 +3,13 @@
 Under `data/interim/runout_v2/v<solver>/<block>/<run_id>/`:
 
 * `outcome.parquet` -- the member's one row of the outcome table.
-* `run.json` -- parameters, settings, solver version and source hash, terrain hash, mass balance,
+* `run.json` -- parameters, settings, solver version and source hash, bed hash, mass balance,
   the front every 60 s, and a 30 s hydrograph at each transect.
 * the four rasters v0 wrote.
 
 Each file gets a ledger entry. A member whose inputs have not changed is not run again. A member
-that raises is recorded as `failed` and is never dropped.
+that raises, or that ends early while still wet, is run once more at half the CFL number, and that
+result stands. If it fails again it is recorded as `failed`. It is never dropped.
 
 Nothing here decides whether a member may be run. `serac.models.runout.launch` does.
 """
@@ -29,7 +30,7 @@ import pyarrow.parquet as pq
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
-from serac.models.runout.design_v2 import Block, member, member_values
+from serac.models.runout.design_v2 import RETRY_CFL_FACTOR, Block, member, member_values
 from serac.models.runout.library import MemberTable, TransectRef, solver_source_sha256
 from serac.models.runout.member_outcome import CorridorRecorder, MemberRun, outcome
 from serac.models.runout.params import (
@@ -170,22 +171,33 @@ class MemberStore:
             "started_utc": started.isoformat(),
             "assumptions": [NOT_RAVAFLOW],
         }
-        run: MemberRun | None = None
-        try:
-            run, details = self._solve(directory, parameters, settings)
-            document |= details
-        except (ArithmeticError, ValueError, RuntimeError) as exc:
-            document["error"] = f"{type(exc).__name__}: {exc}"
-        row = outcome(
-            run,
-            seed=seed,
-            index=index,
-            parameters=drawn,
-            horizon_s=settings.max_time_s,
-            resolution_m=settings.resolution_m,
-            n_transects=len(self.transects),
-            n_bins=CORRIDOR_BINS,
-        )
+        attempts: list[dict[str, Any]] = []
+        for cfl in (settings.cfl, settings.cfl * RETRY_CFL_FACTOR):
+            attempt: dict[str, Any] = {"cfl": cfl}
+            attempts.append(attempt)
+            run: MemberRun | None = None
+            try:
+                run, details = self._solve(
+                    directory, parameters, settings.model_copy(update={"cfl": cfl})
+                )
+                document |= details
+                attempt["simulated_time_s"] = run.end_time_s
+            except (ArithmeticError, ValueError, RuntimeError) as exc:
+                attempt["error"] = f"{type(exc).__name__}: {exc}"
+            row = outcome(
+                run,
+                cfl=cfl,
+                seed=seed,
+                index=index,
+                parameters=drawn,
+                horizon_s=settings.max_time_s,
+                resolution_m=settings.resolution_m,
+                n_transects=len(self.transects),
+                n_bins=CORRIDOR_BINS,
+            )
+            if not row.failed.all():
+                break
+        document["attempts"] = attempts
         document["status"] = dict(zip(self.ids, row.status[0].tolist(), strict=True))
         document["end_status"] = str(row.end_status[0])
         document["core_s"] = time.process_time() - clock

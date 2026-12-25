@@ -8,16 +8,17 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from tests.unit.models.runout_synthetic import IDS, library, paired_blocks, table
+from tests.unit.models.runout_synthetic import F64, IDS, library, paired_blocks, table
 
 from serac.models.runout.design_v2 import LIBRARY_SEED
 from serac.models.runout.library import (
     Library,
     LibraryError,
     Status,
-    grid_sensitivity,
     load_block,
+    paired_sensitivity,
     solver_source_sha256,
+    thin_transects,
 )
 
 
@@ -106,7 +107,7 @@ def test_grid_allowance_is_the_ninety_percent_rank_of_each_direction() -> None:
     coarse = table(LIBRARY_SEED, indices)
     ratio = np.linspace(-0.05, 0.10, 32)  # ln(T30 / T60)
     fine = dataclasses.replace(coarse, arrival_s=coarse.arrival_s * np.exp(ratio)[:, None])
-    grid = grid_sensitivity(coarse, fine, IDS)
+    grid = paired_sensitivity(coarse, fine, IDS)
     first = grid["rasuwagadhi-gyirong"]
     arrived = coarse.status[:, 0] == Status.arrived
     seen = np.sort(ratio[arrived])
@@ -115,6 +116,48 @@ def test_grid_allowance_is_the_ninety_percent_rank_of_each_direction() -> None:
     assert first.pairs == n
     assert first.late == pytest.approx(seen[rank - 1])
     assert first.early == pytest.approx(-seen[n - rank])
+
+
+def test_the_depth_allowance_is_measured_from_the_same_pairs() -> None:
+    indices = list(range(32))
+    coarse = table(LIBRARY_SEED, indices)
+    ratio = np.linspace(-0.05, 0.10, 32)  # ln(D30 / D60)
+    fine = dataclasses.replace(coarse, peak_depth_m=coarse.peak_depth_m * np.exp(ratio)[:, None])
+    first = paired_sensitivity(coarse, fine, IDS)[IDS[0]]
+    seen = np.sort(ratio[coarse.status[:, 0] == Status.arrived])
+    n = len(seen)
+    rank = int(np.ceil(9 * (n + 1) / 10))
+    assert first.deeper == pytest.approx(seen[rank - 1])
+    assert first.shallower == pytest.approx(-seen[n - rank])
+    assert first.depth_median_abs_log_ratio == pytest.approx(np.median(np.abs(seen)))
+    assert (first.early, first.late) == (0.0, 0.0)
+
+
+def _everything_arrives(p: dict[str, F64]) -> tuple[F64, F64]:
+    n = len(p["mu"])
+    return np.full(n, 50.0), np.full(n, 1.0e9)
+
+
+@pytest.mark.parametrize(
+    ("arrived", "thin"), [(63, False), (64, True), (99, True), (100, False), (640, False)]
+)
+def test_a_transect_is_thin_between_a_tenth_and_a_hundred(arrived: int, thin: bool) -> None:
+    members = table(LIBRARY_SEED, list(range(640)), _everything_arrives)
+    status = members.status.copy()
+    status[arrived:, 3] = str(Status.stopped_short)
+    time = np.where(status == Status.arrived, members.arrival_s, np.nan)
+    columns = {
+        name: np.where(status == Status.arrived, getattr(members, name), np.nan)
+        for name in ("first_2cm_s", "first_2m_s", "peak_depth_m", "peak_discharge_m3s")
+    }
+    changed = dataclasses.replace(members, status=status, arrival_s=time, **columns)
+    assert thin_transects(changed) == ([3] if thin else [])
+
+
+def test_the_hash_of_the_table_is_known_before_it_is_written(tmp_path: Path) -> None:
+    lib = library(40)
+    before = lib.table_sha256()
+    assert lib.save(tmp_path).manifest.blocks["library"].sha256 == before
 
 
 def test_a_transect_with_few_pairs_borrows_the_largest_allowance() -> None:
@@ -129,4 +172,4 @@ def test_a_transect_with_few_pairs_borrows_the_largest_allowance() -> None:
 
 def test_no_transect_with_enough_pairs_is_no_measurement() -> None:
     few = table(LIBRARY_SEED, list(range(5)))
-    assert grid_sensitivity(few, few, IDS) == {}
+    assert paired_sensitivity(few, few, IDS) == {}

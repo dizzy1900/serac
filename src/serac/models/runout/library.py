@@ -14,6 +14,8 @@ v0 dataset stored 0 s there, and learned from it.
 
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, fields, replace
@@ -30,13 +32,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.domain.common import SEMVER_PATTERN
 from serac.domain.manifest import Provenance
-from serac.models.runout.design_v2 import PRIORS
+from serac.models.runout.design_v2 import ENOUGH_ARRIVED, PRIORS, SHARE_THAT_NEEDS_THEM
 from serac.models.runout.params import SOLVER_NAME
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
 
-LIBRARY_VERSION = "1.0.0"
+LIBRARY_VERSION = "1.1.0"
 LIBRARY_MANIFEST = "library.json"
 MAIN_BLOCK = "library"
 
@@ -67,8 +69,6 @@ def solver_source_sha256(package: Path | None = None) -> str:
 
     The version alone does not identify a solver: it moves only if somebody remembers to move it.
     """
-    import hashlib
-
     root = package or Path(__file__).resolve().parent
     names = sorted({*SOLVER_SOURCES, *(p.name for p in root.glob("*kernel*.py"))})
     digest = hashlib.sha256()
@@ -103,6 +103,11 @@ class MemberTable:
     release_entry_m: F64
     """Furthest chainage at which released material first meets the river (launch condition L3)."""
     end_status: NDArray[np.str_]
+    cfl: F64
+    """The CFL number the outcome was run at. Half its block's for a member that failed once."""
+    final_advance_m: F64
+    """How far the front advanced in the last `STOPPED_WINDOW_S`. It decides between `stopped_short`
+    and `censored`, so it is kept for a gate to decide again."""
     max_depth_bins_m: F64
     deposit_bins_m: F64
 
@@ -176,7 +181,7 @@ class MemberTable:
             columns[f"status:{tid}"] = pa.array([str(s) for s in self.status[:, j]], pa.string())
             for name in _PER_TRANSECT:
                 columns[f"{name}:{tid}"] = _nullable(getattr(self, name)[:, j])
-        for name in ("runout_m", "mass_error", "last_clip_s", "release_entry_m"):
+        for name in _PER_MEMBER:
             columns[name] = _nullable(getattr(self, name))
         columns["runout_open"] = pa.array(self.runout_open, pa.bool_())
         columns["end_status"] = pa.array([str(s) for s in self.end_status], pa.string())
@@ -207,10 +212,7 @@ class MemberTable:
             end_status=np.asarray(table["end_status"].to_pylist(), dtype=str),
             max_depth_bins_m=np.asarray(table["max_depth_bins_m"].to_pylist(), dtype=np.float64),
             deposit_bins_m=np.asarray(table["deposit_bins_m"].to_pylist(), dtype=np.float64),
-            runout_m=column("runout_m"),
-            mass_error=column("mass_error"),
-            last_clip_s=column("last_clip_s"),
-            release_entry_m=column("release_entry_m"),
+            **{name: column(name) for name in _PER_MEMBER},
             **{name: stacked(name) for name in _PER_TRANSECT},
         )
 
@@ -221,6 +223,14 @@ _PER_TRANSECT = (
     "first_2m_s",
     "peak_depth_m",
     "peak_discharge_m3s",
+)
+_PER_MEMBER = (
+    "runout_m",
+    "mass_error",
+    "last_clip_s",
+    "release_entry_m",
+    "cfl",
+    "final_advance_m",
 )
 _PER_BIN = ("max_depth_bins_m", "deposit_bins_m")
 
@@ -237,8 +247,8 @@ class TransectRef(BaseModel):
     chainage_m: float = Field(gt=0.0, allow_inf_nan=False)
 
 
-class GridSensitivity(BaseModel):
-    """How much the arrival at one transect moves between the 60 m and the 30 m grid.
+class PairedSensitivity(BaseModel):
+    """How far one transect moves when the same members are run on another grid, or on another bed.
 
     Numbers only. Whether they are good enough is decided where they are used.
     """
@@ -246,7 +256,7 @@ class GridSensitivity(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     pairs: int = Field(ge=0)
-    """Pairs in which both grids arrive."""
+    """Pairs in which both runs arrive."""
     compared: int = Field(ge=0)
     reach_disagreements: int = Field(ge=0)
     median_abs_log_ratio: float | None = None
@@ -255,8 +265,13 @@ class GridSensitivity(BaseModel):
     """Lower bounds are multiplied by `exp(-early)`."""
     late: float = Field(ge=0.0)
     """Upper bounds are multiplied by `exp(late)`."""
+    depth_median_abs_log_ratio: float | None = None
+    depth_p90_abs_log_ratio: float | None = None
+    shallower: float = Field(ge=0.0)
+    """The same for the peak depth: lower bounds are multiplied by `exp(-shallower)`."""
+    deeper: float = Field(ge=0.0)
     borrowed: bool = False
-    """Too few pairs here, so `early` and `late` are the largest of any transect."""
+    """Too few pairs here, so all four allowances are the largest of any transect."""
 
 
 class BlockFile(BaseModel):
@@ -277,6 +292,8 @@ class LibraryManifest(BaseModel):
     solver_name: str = SOLVER_NAME
     solver_version: str = Field(pattern=SEMVER_PATTERN)
     solver_source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    bed_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    """`bed_check.fingerprint` of the 60 m bed the members ran on."""
     design_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     aoi_id: str
     resolution_m: float = Field(gt=0.0)
@@ -285,8 +302,10 @@ class LibraryManifest(BaseModel):
     corridor_length_m: float = Field(gt=0.0)
     transects: list[TransectRef] = Field(min_length=1)
     bin_chainage_m: list[float] = Field(min_length=1)
-    grid: dict[str, GridSensitivity] = Field(default_factory=dict)
+    grid: dict[str, PairedSensitivity] = Field(default_factory=dict)
     """Empty until the paired 30 m block has been run."""
+    bed: dict[str, PairedSensitivity] = Field(default_factory=dict)
+    """Empty until the paired block on a second bed has been run."""
     blocks: dict[str, BlockFile] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -295,8 +314,8 @@ class LibraryManifest(BaseModel):
         ids = self.transect_ids
         if chainages != sorted(chainages) or len(set(ids)) != len(ids):
             raise ValueError("transects must be distinct and listed downstream")
-        if self.grid and set(self.grid) != set(ids):
-            raise ValueError("grid sensitivity must cover every transect or none")
+        if any(paired and set(paired) != set(ids) for paired in (self.grid, self.bed)):
+            raise ValueError("a paired sensitivity must cover every transect or none")
         if self.provenance == Provenance.real:
             raise ValueError("simulation output is derived or synthetic, never real")
         return self
@@ -306,6 +325,17 @@ class LibraryManifest(BaseModel):
         return [t.transect_id for t in self.transects]
 
 
+def _write_table(table: MemberTable, ids: Sequence[str], where: Path | io.BytesIO) -> None:
+    pq.write_table(
+        table.to_arrow(ids),
+        where,
+        compression="zstd",
+        compression_level=9,
+        version="2.6",
+        write_statistics=False,
+    )
+
+
 @dataclass(frozen=True)
 class Library:
     """A manifest and the member table a forecast reads."""
@@ -313,20 +343,19 @@ class Library:
     manifest: LibraryManifest
     members: MemberTable
 
+    def table_sha256(self) -> str:
+        """The sha256 the member table has on disk, without writing it."""
+        buffer = io.BytesIO()
+        _write_table(self.members, self.manifest.transect_ids, buffer)
+        return hashlib.sha256(buffer.getvalue()).hexdigest()
+
     def save(self, directory: Path, blocks: dict[str, MemberTable] | None = None) -> Library:
         """Write every table, then the manifest naming their hashes. Returns what was written."""
         directory.mkdir(parents=True, exist_ok=True)
         files: dict[str, BlockFile] = {}
         for name, table in {MAIN_BLOCK: self.members, **(blocks or {})}.items():
             path = directory / f"{name}.parquet"
-            pq.write_table(
-                table.to_arrow(self.manifest.transect_ids),
-                path,
-                compression="zstd",
-                compression_level=9,
-                version="2.6",
-                write_statistics=False,
-            )
+            _write_table(table, self.manifest.transect_ids, path)
             files[name] = BlockFile(file=path.name, sha256=sha256_of_file(path), rows=len(table))
         manifest = self.manifest.model_copy(update={"blocks": files})
         document = json.dumps(manifest.model_dump(mode="json"), indent=2, sort_keys=True)
@@ -359,45 +388,72 @@ def load_block(directory: Path, manifest: LibraryManifest, name: str) -> MemberT
     return table
 
 
-MIN_GRID_PAIRS = 10
+def thin_transects(table: MemberTable) -> list[int]:
+    """Transects reached often enough to matter by too few members to judge them (G-size)."""
+    arrived = (table.status == Status.arrived).sum(axis=0)
+    share = arrived / len(table)
+    return np.flatnonzero((share >= SHARE_THAT_NEEDS_THEM) & (arrived < ENOUGH_ARRIVED)).tolist()
 
 
-def grid_sensitivity(
-    coarse: MemberTable, fine: MemberTable, transect_ids: Sequence[str]
-) -> dict[str, GridSensitivity]:
-    """The grid allowance of each transect, from the same members run on both grids.
+MIN_PAIRS = 10
 
-    A transect with fewer than `MIN_GRID_PAIRS` pairs takes the largest allowance found elsewhere.
-    If no transect has enough there is no measurement, and the answer is empty.
+
+def _spread(ratio: F64) -> dict[str, float | None]:
+    """The median and the order-statistic 90 % bounds of log ratios, in both directions."""
+    n = int(ratio.size)
+    if n == 0:
+        return {"median": None, "p90": None, "up": 0.0, "down": 0.0}
+    rank = -(-9 * (n + 1) // 10)  # in integers
+    size = np.sort(np.abs(ratio))
+    enough = n >= MIN_PAIRS
+    return {
+        "median": float(np.median(size)),
+        "p90": float(size[min(rank, n) - 1]),
+        "up": max(0.0, float(np.sort(ratio)[rank - 1])) if enough else 0.0,
+        "down": max(0.0, float(np.sort(-ratio)[rank - 1])) if enough else 0.0,
+    }
+
+
+ALLOWANCES = ("early", "late", "shallower", "deeper")
+
+
+def paired_sensitivity(
+    library: MemberTable, other: MemberTable, transect_ids: Sequence[str]
+) -> dict[str, PairedSensitivity]:
+    """The allowances of each transect, from the same members run on another grid or another bed.
+
+    A transect with fewer than `MIN_PAIRS` pairs takes the largest allowances found elsewhere. If no
+    transect has enough there is no measurement, and the answer is empty.
     """
-    position = {int(i): row for row, i in enumerate(coarse.index)}
-    rows = np.asarray([position[int(i)] for i in fine.index], dtype=np.int64)
-    base = coarse.take(rows)
-    both_ran = ~(base.failed | fine.failed)
-    out: dict[str, GridSensitivity] = {}
+    position = {int(i): row for row, i in enumerate(library.index)}
+    rows = np.asarray([position[int(i)] for i in other.index], dtype=np.int64)
+    base = library.take(rows)
+    both_ran = ~(base.failed | other.failed)
+    out: dict[str, PairedSensitivity] = {}
     for j, tid in enumerate(transect_ids):
-        at60 = base.status[:, j] == Status.arrived
-        at30 = fine.status[:, j] == Status.arrived
-        pair = at60 & at30
-        ratio = np.log(base.arrival_s[pair, j] / fine.arrival_s[pair, j])
-        n = int(ratio.size)
-        enough = n >= MIN_GRID_PAIRS
-        rank = -(-9 * (n + 1) // 10)  # the order-statistic 90 % bound, in integers
-        out[tid] = GridSensitivity(
-            pairs=n,
-            compared=int(both_ran.sum()),
-            reach_disagreements=int(((at60 != at30) & both_ran).sum()),
-            median_abs_log_ratio=float(np.median(np.abs(ratio))) if n else None,
-            p90_abs_log_ratio=float(np.sort(np.abs(ratio))[min(rank, n) - 1]) if n else None,
-            early=max(0.0, float(np.sort(ratio)[rank - 1])) if enough else 0.0,
-            late=max(0.0, float(np.sort(-ratio)[rank - 1])) if enough else 0.0,
-            borrowed=not enough,
+        here = base.status[:, j] == Status.arrived
+        there = other.status[:, j] == Status.arrived
+        pair = here & there
+        time = _spread(np.log(base.arrival_s[pair, j] / other.arrival_s[pair, j]))
+        depth = _spread(np.log(base.peak_depth_m[pair, j] / other.peak_depth_m[pair, j]))
+        out[tid] = PairedSensitivity.model_validate(
+            {
+                "pairs": int(pair.sum()),
+                "compared": int(both_ran.sum()),
+                "reach_disagreements": int(((here != there) & both_ran).sum()),
+                "median_abs_log_ratio": time["median"],
+                "p90_abs_log_ratio": time["p90"],
+                "early": time["up"],
+                "late": time["down"],
+                "depth_median_abs_log_ratio": depth["median"],
+                "depth_p90_abs_log_ratio": depth["p90"],
+                "shallower": depth["up"],
+                "deeper": depth["down"],
+                "borrowed": int(pair.sum()) < MIN_PAIRS,
+            }
         )
-    measured = [g for g in out.values() if not g.borrowed]
+    measured = [s for s in out.values() if not s.borrowed]
     if not measured:
         return {}
-    early, late = max(g.early for g in measured), max(g.late for g in measured)
-    return {
-        tid: g.model_copy(update={"early": early, "late": late}) if g.borrowed else g
-        for tid, g in out.items()
-    }
+    largest = {name: max(getattr(s, name) for s in measured) for name in ALLOWANCES}
+    return {tid: s.model_copy(update=largest) if s.borrowed else s for tid, s in out.items()}

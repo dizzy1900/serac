@@ -27,12 +27,14 @@ from serac.models.runout.params import SolverSettings, VoellmyParameters, stable
 
 F64 = NDArray[np.float64]
 
-DESIGN_V2_VERSION = "2.0.0"
+DESIGN_V2_VERSION = "2.1.0"
+"""2.0.0 was the design before amendments 1 to 4. No member of either had been run."""
 DESIGN_V2_DIR = Path("reports") / "runout_v2"
 DESIGN_V2_FILENAME = "design.json"
 
 LIBRARY_SEED = 20261224
 VERIFICATION_SEED = 20261225
+SECOND_VERIFICATION_SEED = 20261226
 
 REGIME_SPLIT_MU = 0.02
 """Below it is regime A, from it upwards regime B. Which one a real flow belongs to is unknown."""
@@ -162,6 +164,10 @@ class Block:
     settings: dict[str, Any]
     zero_entrainment: bool = False
     regime_a_only: bool = False
+    other_bed: bool = False
+    """Run on `bed_check.alternative` of the bed in the tree."""
+    only_after_failure: bool = False
+    """Run only if the first verification block showed a failure (amendment 2)."""
 
 
 BLOCKS: tuple[Block, ...] = (
@@ -175,6 +181,14 @@ BLOCKS: tuple[Block, ...] = (
     ),
     Block(
         "grid30", LIBRARY_SEED, 32, "grid sensitivity, paired", {"resolution_m": GRID_RESOLUTION_M}
+    ),
+    Block(
+        "bed_alt",
+        LIBRARY_SEED,
+        32,
+        "effect of a second bed, paired",
+        {},
+        other_bed=True,
     ),
     Block(
         "no_entrainment",
@@ -197,11 +211,26 @@ BLOCKS: tuple[Block, ...] = (
         True,
     ),
     Block("repeat", LIBRARY_SEED, 4, "determinism", {}),
+    Block(
+        "verification2",
+        SECOND_VERIFICATION_SEED,
+        128,
+        "one further test, only after a failure of the first",
+        {},
+        only_after_failure=True,
+    ),
 )
 
 EXTENSION_STEP = 128
 EXTENSION_MAX = 640
 """If a transect has too few arrivals, the library grows by this step, to at most this many more."""
+
+ENOUGH_ARRIVED = 100
+SHARE_THAT_NEEDS_THEM = 0.10
+"""G-size: every transect that at least this share of members reaches needs that many arrivals."""
+
+RETRY_CFL_FACTOR = 0.5
+"""A member that failed is run once more with its CFL number times this, and that result stands."""
 
 
 def block(name: str) -> Block:
@@ -272,7 +301,13 @@ def design_payload() -> dict[str, Any]:
         "regime_split_mu": REGIME_SPLIT_MU,
         "settings": SETTINGS,
         "blocks": [asdict(b) for b in BLOCKS],
-        "extension": {"step": EXTENSION_STEP, "max_extra": EXTENSION_MAX},
+        "extension": {
+            "step": EXTENSION_STEP,
+            "max_extra": EXTENSION_MAX,
+            "while_fewer_arrivals_than": ENOUGH_ARRIVED,
+            "at_transects_with_a_share_of_at_least": SHARE_THAT_NEEDS_THEM,
+        },
+        "retry_of_a_failed_member": {"times": 1, "cfl_factor": RETRY_CFL_FACTOR},
     }
 
 
@@ -297,7 +332,7 @@ def design_text() -> str:
         ),
         **design_payload(),
         "design_hashes": {b.name: design_hash(b.name) for b in BLOCKS},
-        "total_runs": sum(b.size for b in BLOCKS),
+        "total_runs": sum(b.size for b in BLOCKS if not b.only_after_failure),
     }
     return json.dumps(document, indent=2, sort_keys=True) + "\n"
 

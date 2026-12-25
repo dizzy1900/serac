@@ -1,9 +1,9 @@
 """Start the v2 ensemble, or say why not.
 
-`launch` checks conditions L1 to L10 of `reports/runout_v2/PREREGISTRATION.md` (section 5.6) and
-refuses while any one of them does not hold. There is no override. A condition is worked out here
-from the tree, the launch record in section 10, the event record, and two files that do not exist
-until somebody has done the work behind them:
+`launch` checks conditions L1 to L10 of `reports/runout_v2/PREREGISTRATION.md` (section 5.6) and L11
+(amendment 1), and refuses while any one of them does not hold. There is no override. A condition is
+worked out here from the tree, the launch record in section 10, the event record, and two files that
+do not exist until somebody has done the work behind them:
 
 * `launch_evidence.json` -- **measurements** of solver v0.4, of its compiled kernel and of the
   timing pilot. Numbers only. `launch_evidence_template` lists what is needed.
@@ -31,12 +31,27 @@ from typing import Any
 
 import numpy as np
 
-from serac.models.runout.calibration_v2 import VERIFICATION_BLOCK, write_reference
+from serac.models.runout.bed_check import (
+    BED_SHA256,
+    EDGE_FILL_MAX_M3,
+    RIVER_FILL_MAX_M,
+    BedMeasurement,
+    alternative,
+    measure,
+    tree_bed,
+)
+from serac.models.runout.calibration_v2 import (
+    SECOND_BLOCK,
+    VERIFICATION_BLOCK,
+    write_reference,
+)
 from serac.models.runout.calibration_v2 import write as write_calibration
 from serac.models.runout.design_v2 import (
     BLOCKS,
     DESIGN_V2_DIR,
     DESIGN_V2_FILENAME,
+    EXTENSION_MAX,
+    EXTENSION_STEP,
     HORIZON_S,
     LIBRARY_RESOLUTION_M,
     PRIORS,
@@ -55,7 +70,10 @@ from serac.models.runout.library import (
     MAIN_BLOCK,
     Library,
     LibraryManifest,
+    MemberTable,
+    paired_sensitivity,
     solver_source_sha256,
+    thin_transects,
 )
 from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
 from serac.models.runout.preregistration import (
@@ -81,6 +99,7 @@ GRID30_COST = 10.0
 GRID30_BYTES = 4.0
 
 STATISTICS_FILES = (
+    "models/runout/bed_check.py",
     "models/runout/orderstats.py",
     "models/runout/design_v2.py",
     "models/runout/library.py",
@@ -232,6 +251,18 @@ def _measured_on_this_solver(at: _Situation) -> bool:
     )
 
 
+NOT_EXCUSABLE = ("creep_cells_in_six_hours",)
+"""A layer that creeps for six hours makes the horizon wrong. No measured effect excuses that."""
+
+
+def _missed_criteria(written: str) -> dict[str, float]:
+    """`none`, or `name=effect, name=effect`."""
+    if written == "none":
+        return {}
+    pairs = (item.split("=") for item in written.split(","))
+    return {name.strip(): float(effect) for name, effect in pairs}
+
+
 def _l2(at: _Situation) -> Condition:
     measured = at.evidence.get("solver_verification") or {}
     effects = at.evidence.get("missed_criteria_effect_on_arrival") or {}
@@ -242,20 +273,24 @@ def _l2(at: _Situation) -> Condition:
         >= 0.95,
         "diagonal_channel_loss": math.isfinite(_number(measured.get("diagonal_channel_loss"))),
     }
+    missed = [name for name, ok in met.items() if not ok]
     unexplained = [
         name
-        for name, ok in met.items()
-        if not ok
-        and not (
-            math.isfinite(_number(measured.get(name))) and math.isfinite(_number(effects.get(name)))
-        )
+        for name in missed
+        if name in NOT_EXCUSABLE
+        or not math.isfinite(_number(measured.get(name)))
+        or not math.isfinite(_number(effects.get(name)))
     ]
-    noted = any(k.startswith("v0.4 verification criteria missed") for k in at.record)
+    written = recorded(at.text, "v0.4 verification criteria missed")
+    noted = written is not None and _missed_criteria(written) == {
+        name: _number(effects.get(name)) for name in missed
+    }
     return Condition(
         "L2",
         _measured_on_this_solver(at) and not unexplained and noted,
-        f"{sum(met.values())} of {len(met)} criteria met; missed without a measured effect on "
-        f"arrival, or not measured: {unexplained or 'none'}; written in the launch record: {noted}",
+        f"{sum(met.values())} of {len(met)} criteria met; missed and not excused by a measured "
+        f"effect on arrival, or not measured: {unexplained or 'none'}; the same in the launch "
+        f"record: {noted}",
     )
 
 
@@ -310,6 +345,8 @@ def projection(pilot: Iterable[dict[str, Any]]) -> tuple[float, float]:
 
     hours = total = 0.0
     for which in BLOCKS:
+        if which.only_after_failure:
+            continue
         settings = member(which, block_indices(which)[0])[2]
         fine = settings.resolution_m < LIBRARY_RESOLUTION_M
         slower = GRID30_COST if fine else 0.45 / settings.cfl
@@ -323,7 +360,10 @@ def projection(pilot: Iterable[dict[str, Any]]) -> tuple[float, float]:
 def _l5(at: _Situation) -> Condition:
     pilot = _pilot(at)
     hours, size = projection(pilot.values())
-    noted = any(k.startswith("Timing pilot") for k in at.record)
+    written = [float(n) for n in re.findall(r"[\d.]+", recorded(at.text, "Timing pilot") or "")]
+    noted = len(written) == 2 and all(
+        math.isclose(a, b, rel_tol=0.01) for a, b in zip(written, (hours, size), strict=True)
+    )
     return Condition(
         "L5",
         _measured_on_this_solver(at)
@@ -333,7 +373,7 @@ def _l5(at: _Situation) -> Condition:
         and noted,
         f"{len(pilot)} of {len(PILOT_MEMBERS)} pilot members timed; they project {hours:.1f} "
         f"core-hours (at most {MAX_CORE_HOURS:g}) and {size / 1024**2:.0f} MB (at most "
-        f"{MAX_BYTES / 1024**2:.0f}); written in the launch record: {noted}",
+        f"{MAX_BYTES / 1024**2:.0f}); the same in the launch record: {noted}",
     )
 
 
@@ -418,6 +458,31 @@ def _l10(at: _Situation) -> Condition:
     return Condition("L10", free >= MIN_FREE_BYTES, f"{free / 1024**3:.1f} GB free, 2 needed")
 
 
+def _beds(repo: Path) -> list[BedMeasurement]:
+    """The beds of the design as the tree builds them: 60 m, then 30 m."""
+    return [measure(tree_bed(repo, resolution)) for resolution in (LIBRARY_RESOLUTION_M, 30.0)]
+
+
+def _l11(at: _Situation) -> Condition:
+    try:
+        beds = _beds(at.repo)
+    except (OSError, ValueError, RuntimeError) as exc:
+        return Condition("L11", False, f"the bed cannot be measured: {type(exc).__name__}: {exc}")
+    named = recorded(at.text, "Corridor elevation model sha256")
+    same = beds[0].fingerprint == BED_SHA256 == named
+    found = "; ".join(
+        f"{grid:g} m: {bed.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's edge, "
+        f"{bed.river_fill_max_m:.1f} m deepest in the river"
+        for grid, bed in zip((LIBRARY_RESOLUTION_M, 30.0), beds, strict=True)
+    )
+    return Condition(
+        "L11",
+        same and all(bed.acceptable for bed in beds),
+        f"{found}; at most {EDGE_FILL_MAX_M3:.3g} m3 and {RIVER_FILL_MAX_M:g} m; the 60 m bed, the "
+        f"code and the launch record name the same one: {same}",
+    )
+
+
 CONDITIONS: tuple[Callable[[_Situation], Condition], ...] = (
     _preregistration,
     _l1,
@@ -430,6 +495,7 @@ CONDITIONS: tuple[Callable[[_Situation], Condition], ...] = (
     _l8,
     _l9,
     _l10,
+    _l11,
 )
 
 NEEDS_PILOT = ("L3", "L5")
@@ -472,6 +538,22 @@ def _library_is_committed(repo: Path) -> Condition:
     )
 
 
+def _first_test_failed(repo: Path) -> Condition:
+    """The second verification block exists for one case only: the first one showed a failure."""
+    from serac.validation.runout_v2 import first_verification_failures
+
+    directory = repo / DESIGN_V2_DIR
+    table = directory / f"{VERIFICATION_BLOCK}.parquet"
+    committed = table.exists() and _is_committed(repo, table)
+    failures = first_verification_failures(directory) if committed else []
+    return Condition(
+        "first test failed",
+        bool(failures),
+        f"first verification block committed: {committed}; failed in it: "
+        f"{', '.join(failures) or 'nothing'}",
+    )
+
+
 def require_launch(repo: Path, block_name: str, *, pilot: bool = False) -> None:
     """Raise `LaunchRefusedError`, naming every condition that does not hold."""
     conditions = check_conditions(repo)
@@ -479,8 +561,10 @@ def require_launch(repo: Path, block_name: str, *, pilot: bool = False) -> None:
         if block_name != MAIN_BLOCK:
             raise LaunchRefusedError(f"the pilot is members of {MAIN_BLOCK!r}, not {block_name!r}")
         conditions = [c for c in conditions if c.name not in NEEDS_PILOT]
-    if block_name == VERIFICATION_BLOCK:
+    if block_name in (VERIFICATION_BLOCK, SECOND_BLOCK):
         conditions.append(_library_is_committed(repo))
+    if block_name == SECOND_BLOCK:
+        conditions.append(_first_test_failed(repo))
     failed = [c for c in conditions if not c.holds]
     if failed:
         lines = "\n".join(f"  {c.name}: {c.found}" for c in failed)
@@ -505,17 +589,20 @@ class Progress:
 
 
 def _store(repo: Path, which: Block) -> Any:
-    return _store_at(repo, member(which, block_indices(which)[0])[2].resolution_m)
+    resolution = member(which, block_indices(which)[0])[2].resolution_m
+    return _store_at(repo, resolution, which.other_bed)
 
 
-@functools.lru_cache(maxsize=2)
-def _store_at(repo: Path, resolution: float) -> Any:
+@functools.lru_cache(maxsize=3)
+def _store_at(repo: Path, resolution: float, other_bed: bool) -> Any:
     from serac.models.runout.corridor import load_frame, transect_chainages
     from serac.models.runout.library import TransectRef
     from serac.models.runout.member_run import MemberStore
-    from serac.models.runout.terrain import DEFAULT_AOI, corridor_terrain
+    from serac.models.runout.terrain import DEFAULT_AOI
 
-    terrain = corridor_terrain(repo, resolution_m=resolution)
+    terrain = tree_bed(repo, resolution)
+    if other_bed:
+        terrain = alternative(terrain)
     aoi = repo / "data" / "aoi" / DEFAULT_AOI
     placed = transect_chainages(aoi, load_frame(aoi, terrain.grid.epsg))
     transects = [
@@ -523,6 +610,41 @@ def _store_at(repo: Path, resolution: float) -> Any:
         for t in sorted(placed, key=lambda t: t.frame_chainage_m)
     ]
     return MemberStore(repo, terrain, transects, aoi_id=DEFAULT_AOI)
+
+
+def _finished(store: Any, which: Block, indices: Iterable[int]) -> MemberTable | None:
+    """The members as one table, or None while one of them is missing."""
+    from serac.models.runout.member_outcome import stack
+
+    rows = []
+    for index in indices:
+        stored = store.load(which, index)
+        if stored is None:
+            return None
+        rows.append(stored.row)
+    return stack(rows)
+
+
+def library_block(store: Any) -> tuple[int, MemberTable | None]:
+    """`(how many members the library needs, its table once they are finished)`.
+
+    The rule of amendment 2, so that nobody chooses: a step more while a transect has too few
+    arrivals, up to the maximum.
+    """
+    which = block(MAIN_BLOCK)
+    size = which.size
+    while True:
+        table = _finished(store, which, range(size))
+        if table is None:
+            return size, None
+        if not thin_transects(table) or size >= which.size + EXTENSION_MAX:
+            return size, table
+        size += EXTENSION_STEP
+
+
+def _recorded_library(repo: Path) -> str | None:
+    text = (repo / DESIGN_V2_DIR / PREREGISTRATION_FILENAME).read_text(encoding="utf-8")
+    return recorded(text, "Library outcome table")
 
 
 def launch(
@@ -536,6 +658,10 @@ def launch(
     which = block(block_name)
     store = _store(repo, which)
     wanted = list(PILOT_MEMBERS) if pilot else block_indices(which)
+    if which.name == MAIN_BLOCK and not pilot:
+        if _recorded_library(repo) is not None:
+            raise LaunchRefusedError("the launch record names the library's hash, so it is closed")
+        wanted = list(range(library_block(store)[0]))
     return _run(store, which, wanted, limit=limit)
 
 
@@ -561,42 +687,43 @@ def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = Non
 
 
 def assemble(repo: Path, directory: Path | None = None) -> Path:
-    """Write the library from every block that is complete.
+    """Write the library from every block that is complete, under the conditions of the launch.
 
     The library table is a function of the library block alone, so its sha256 does not move when
     the paired blocks are added later. The calibration report is written once the verification
     block is there.
     """
     from serac.models.runout.ensemble_forecast import EnsembleForecaster
-    from serac.models.runout.library import grid_sensitivity
-    from serac.models.runout.member_outcome import stack
 
+    require_launch(repo, MAIN_BLOCK)
     directory = directory or repo / DESIGN_V2_DIR
-    tables = {}
-    main_store: Any = None
+    main_store = _store(repo, block(MAIN_BLOCK))
+    size, members = library_block(main_store)
+    if members is None:
+        raise LaunchRefusedError(
+            f"the library block of {size} members is not complete, so there is no library"
+        )
+    tables = {MAIN_BLOCK: members}
     for which in BLOCKS:
-        store = _store(repo, which)
-        rows = [store.load(which, i) for i in block_indices(which)]
-        if all(r is not None for r in rows):
-            tables[which.name] = stack([r.row for r in rows])
         if which.name == MAIN_BLOCK:
-            main_store = store
-    if MAIN_BLOCK not in tables:
-        raise LaunchRefusedError("the library block is not complete, so there is no library")
+            continue
+        table = _finished(_store(repo, which), which, block_indices(which))
+        if table is not None:
+            tables[which.name] = table
     chainage = np.asarray(main_store.terrain.chainage_m)[main_store.terrain.domain_mask]
     length = float(chainage.max())
     n_bins = tables[MAIN_BLOCK].max_depth_bins_m.shape[1]
-    grid = (
-        grid_sensitivity(tables[MAIN_BLOCK], tables["grid30"], main_store.ids)
-        if "grid30" in tables
-        else {}
-    )
+    paired = {
+        name: paired_sensitivity(members, tables[name], main_store.ids) if name in tables else {}
+        for name in ("grid30", "bed_alt")
+    }
     library = Library(
         manifest=LibraryManifest.model_validate(
             {
                 "provenance": main_store.provenance,
                 "solver_version": SOLVER_VERSION,
                 "solver_source_sha256": solver_source_sha256(),
+                "bed_sha256": main_store.terrain_hash,
                 "design_hash": design_hash(MAIN_BLOCK),
                 "aoi_id": main_store.aoi_id,
                 "resolution_m": LIBRARY_RESOLUTION_M,
@@ -605,11 +732,18 @@ def assemble(repo: Path, directory: Path | None = None) -> Path:
                 "corridor_length_m": length,
                 "transects": [t.model_dump() for t in main_store.transects],
                 "bin_chainage_m": ((np.arange(n_bins) + 0.5) * length / n_bins).tolist(),
-                "grid": {k: v.model_dump() for k, v in grid.items()},
+                "grid": {k: v.model_dump() for k, v in paired["grid30"].items()},
+                "bed": {k: v.model_dump() for k, v in paired["bed_alt"].items()},
             }
         ),
-        members=tables[MAIN_BLOCK],
+        members=members,
     )
+    closed = _recorded_library(repo)
+    if closed is not None and closed != library.table_sha256():
+        raise LaunchRefusedError(
+            f"the members on disk give library table {library.table_sha256()}, and the launch "
+            f"record names {closed}"
+        )
     directory.mkdir(parents=True, exist_ok=True)
     write_reference(EnsembleForecaster(library), directory)
     library.save(directory, {k: v for k, v in tables.items() if k != MAIN_BLOCK})

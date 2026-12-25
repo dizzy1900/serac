@@ -13,6 +13,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.domain.manifest import Provenance
+from serac.models.runout.bed_check import BED_SHA256
 from serac.models.runout.design_v2 import (
     HORIZON_S,
     LIBRARY_SEED,
@@ -21,6 +22,7 @@ from serac.models.runout.design_v2 import (
     block,
     block_indices,
     design_hash,
+    member,
     member_values,
 )
 from serac.models.runout.library import (
@@ -29,7 +31,7 @@ from serac.models.runout.library import (
     MemberTable,
     Status,
     TransectRef,
-    grid_sensitivity,
+    paired_sensitivity,
     solver_source_sha256,
 )
 from serac.models.runout.params import SOLVER_VERSION
@@ -80,6 +82,8 @@ def table(
     law: Law = friction_law,
     *,
     slow_down: F64 | None = None,
+    deepen: F64 | None = None,
+    cfl: float = 0.45,
     failed: tuple[int, ...] = (),
 ) -> MemberTable:
     p = draws(seed, indices)
@@ -97,6 +101,8 @@ def table(
     depth = 0.6 + 20.0 * np.sqrt(p["release_volume_m3"] / 4.0e7)[:, None] * np.exp(
         -CHAINAGE / 60_000.0
     )
+    if deepen is not None:
+        depth = depth * deepen[:, None]
     profile = np.where(BINS[None, :] <= front[:, None], depth[:, :1], 0.0)
     runout = np.asarray([BINS[row > 1.0].max(initial=0.0) for row in profile])
     bad = np.isin(np.asarray(indices), failed)
@@ -117,6 +123,8 @@ def table(
         runout_open=(moving | (front >= CORRIDOR_M)) & ~bad,
         mass_error=np.where(bad, np.nan, 1.0e-14),
         last_clip_s=unknown.copy(),
+        cfl=np.where(bad, cfl / 2.0, cfl),
+        final_advance_m=np.where(bad, np.nan, np.where(moving, speed * 1800.0, 0.0)),
         release_entry_m=np.where(bad, np.nan, 500.0),
         end_status=np.where(bad, "failed", np.where(moving, "moving", "stopped")),
         max_depth_bins_m=np.where(bad[:, None], 0.0, profile),
@@ -129,22 +137,39 @@ def grid_factor(indices: list[int]) -> F64:
     return np.exp(0.01 * (np.asarray(indices) % 5 - 2.0))
 
 
+def depth_factor(indices: list[int]) -> F64:
+    """How much deeper the pretend 30 m grid is: 0.96 to 1.04, by index."""
+    return np.exp(0.02 * (np.asarray(indices) % 5 - 2.0))
+
+
+def bed_factor(indices: list[int]) -> F64:
+    """How much longer the pretend second bed takes, and how much deeper it is."""
+    return np.exp(0.015 * (np.asarray(indices) % 3 - 1.0))
+
+
 def library(
     n: int = 640,
     law: Law = friction_law,
     *,
     failed: tuple[int, ...] = (),
     with_grid: bool = True,
+    with_bed: bool = True,
     **changes: object,
 ) -> Library:
     """An in-memory library, labelled synthetic unless a test says otherwise."""
     members = table(LIBRARY_SEED, list(range(n)), law, failed=failed)
     paired = list(range(min(n, 32)))
-    fine = table(LIBRARY_SEED, paired, law, slow_down=grid_factor(paired))
+    fine = table(
+        LIBRARY_SEED, paired, law, slow_down=grid_factor(paired), deepen=depth_factor(paired)
+    )
+    other = table(
+        LIBRARY_SEED, paired, law, slow_down=bed_factor(paired), deepen=bed_factor(paired)
+    )
     fields: dict[str, object] = {
         "provenance": Provenance.synthetic,
         "solver_version": SOLVER_VERSION,
         "solver_source_sha256": solver_source_sha256(),
+        "bed_sha256": BED_SHA256,
         "design_hash": design_hash("library"),
         "aoi_id": "lhende-khola-trishuli",
         "resolution_m": 60.0,
@@ -153,20 +178,26 @@ def library(
         "corridor_length_m": CORRIDOR_M,
         "transects": [TransectRef(transect_id=t, chainage_m=s) for t, s in TRANSECTS.items()],
         "bin_chainage_m": BINS.tolist(),
-        "grid": grid_sensitivity(members, fine, IDS) if with_grid else {},
+        "grid": paired_sensitivity(members, fine, IDS) if with_grid else {},
+        "bed": paired_sensitivity(members, other, IDS) if with_bed else {},
         **changes,
     }
     return Library(manifest=LibraryManifest.model_validate(fields), members=members)
 
 
 def paired_blocks(law: Law = friction_law) -> dict[str, MemberTable]:
-    """Every other block of the design, from the same made-up simulator."""
+    """Every other block that is always run, from the same made-up simulator."""
     out = {
         "verification": table(VERIFICATION_SEED, block_indices(block("verification")), law),
         "repeat": table(LIBRARY_SEED, block_indices(block("repeat")), law),
     }
-    for name in ("grid30", "no_entrainment", "half_cfl", "dry_5mm"):
+    for name in ("grid30", "bed_alt", "no_entrainment", "half_cfl", "dry_5mm"):
         indices = block_indices(block(name))
-        slow = grid_factor(indices) if name == "grid30" else np.full(len(indices), 1.01)
-        out[name] = table(LIBRARY_SEED, indices, law, slow_down=slow)
+        slow, deep = np.full(len(indices), 1.01), np.ones(len(indices))
+        if name == "grid30":
+            slow, deep = grid_factor(indices), depth_factor(indices)
+        if name == "bed_alt":
+            slow = deep = bed_factor(indices)
+        cfl = member(block(name), indices[0])[2].cfl
+        out[name] = table(LIBRARY_SEED, indices, law, slow_down=slow, deepen=deep, cfl=cfl)
     return out

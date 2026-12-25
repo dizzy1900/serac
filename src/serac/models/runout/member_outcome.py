@@ -117,12 +117,17 @@ class MemberRun:
     release_entry_m: float
 
 
-def front_is_moving(front_s: F64, front_m: F64, resolution_m: float) -> bool:
-    """Whether the furthest point reached moved by a cell or more in the last 1,800 s."""
+def final_advance_m(front_s: F64, front_m: F64) -> float:
+    """How far the furthest point reached moved in the last 1,800 s."""
     furthest = np.maximum.accumulate(front_m)
     before = furthest[front_s <= front_s[-1] - STOPPED_WINDOW_S]
     start = float(before[-1]) if before.size else 0.0
-    return bool(furthest[-1] - start >= resolution_m)
+    return float(furthest[-1]) - start
+
+
+def front_is_moving(front_s: F64, front_m: F64, resolution_m: float) -> bool:
+    """Whether the front advanced by a cell or more in the last 1,800 s."""
+    return final_advance_m(front_s, front_m) >= resolution_m
 
 
 def outcome(
@@ -133,6 +138,7 @@ def outcome(
     parameters: dict[str, float],
     horizon_s: float,
     resolution_m: float,
+    cfl: float,
     n_transects: int,
     n_bins: int,
 ) -> MemberTable:
@@ -143,6 +149,7 @@ def outcome(
         "seed": np.asarray([seed], dtype=np.int64),
         "index": np.asarray([index], dtype=np.int64),
         "parameters": {k: np.asarray([v], dtype=np.float64) for k, v in parameters.items()},
+        "cfl": np.asarray([cfl], dtype=np.float64),
     }
     if run is None or not complete:
         return MemberTable(
@@ -159,6 +166,7 @@ def outcome(
             last_clip_s=np.asarray([np.nan]),
             release_entry_m=np.asarray([np.nan]),
             end_status=np.asarray([FAILED]),
+            final_advance_m=np.asarray([np.nan]),
             max_depth_bins_m=np.zeros((1, n_bins)),
             deposit_bins_m=np.zeros((1, n_bins)),
         )
@@ -181,6 +189,10 @@ def outcome(
         last_clip_s=np.asarray([run.last_clip_s]),
         release_entry_m=np.asarray([run.release_entry_m]),
         end_status=np.asarray(["left_corridor" if left else "moving" if moving else "stopped"]),
+        # nothing advances in a corridor that has emptied
+        final_advance_m=np.asarray(
+            [0.0 if run.emptied else final_advance_m(run.front_s, run.front_m)]
+        ),
         max_depth_bins_m=run.max_depth_bins_m[None, :],
         deposit_bins_m=run.deposit_bins_m[None, :],
     )
