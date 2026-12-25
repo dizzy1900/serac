@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -92,9 +92,10 @@ def build(repo: Path, event_id: str) -> str:
         n_receivers_selected=old["n_receivers"],
         notes=[
             f"derived by scripts/m1_apply_streaming_review.py from {REVIEW.as_posix()} and "
-            f"{old_path.as_posix()}; no model was run to write this file",
+            f"{old_path.as_posix()}; no model was run to write this file, so it has no "
+            "measurement time of its own",
         ],
-    ).model_copy(update={"measured_at_utc": datetime(2026, 12, 24, tzinfo=UTC)})
+    ).model_copy(update={"measured_at_utc": None})
     return report.model_dump_json(indent=2) + "\n"
 
 

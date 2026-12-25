@@ -1,6 +1,6 @@
 # End-to-end replay: Chamoli / Rishiganga, 7 February 2021
 
-`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-24T22:19:05.083574+00:00.
+`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-25T06:06:09.471293+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.1411,
+      "compute_seconds_total": 0.1427,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.1581,
+      "compute_seconds_total": 0.1504,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -174,7 +174,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 }
 ```
 > Not a detection. The detector raised 4 alarm(s) before the origin, at -3360 s, -2550 s, -1920 s, -570 s. An alarm after the origin cannot be told apart from that background rate, so no latency is reported.
-> derived by scripts/m1_apply_streaming_review.py from reports/m1/streaming_review_2026-12-24.json and reports/m1/superseded/latency_chamoli-2021_from_origin_minus_60s.json; no model was run to write this file
+> derived by scripts/m1_apply_streaming_review.py from reports/m1/streaming_review_2026-12-24.json and reports/m1/superseded/latency_chamoli-2021_from_origin_minus_60s.json; no model was run to write this file, so it has no measurement time of its own
 
 ## Caveats
 

@@ -152,9 +152,12 @@ def render(repo: Path) -> str:
         else:
             add(
                 f"**False-alarm rate: {rate['per_day']:.1f} per day** "
-                f"({rate['n_alarms']} alarms in {rate['exposure_days']:.2f} days of background, "
-                f"95% {rate['per_day_low_95_two_sided']:.1f} to "
-                f"{rate['per_day_high_95_two_sided']:.1f}), mode `{rate['mode']}`."
+                f"({rate['n_alarms']} alarms in {rate['exposure_days'] * 24:.0f} h of background, "
+                f"close to the {rate['ceiling_per_day']:.0f} per day its cooldown allows), mode "
+                f"`{rate['mode']}`. Measured on {len(rate['streams'])} spans at one time of day "
+                "with the repaired streaming code (0.2.0) and the shipped model. No interval is "
+                "given: alarms this near the ceiling are not independent, and two spans say "
+                "nothing about how the rate varies."
             )
     v2 = _load(repo / "reports/m1/v2/development.json")
     if v2 is not None and v2["chosen"] is None:

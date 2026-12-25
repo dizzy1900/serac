@@ -70,7 +70,11 @@ from serac.models.discriminator.dataset import (
     verify_store,
 )
 from serac.models.discriminator.evaluate import SEAL_PATH, Seal, config_hash
-from serac.models.discriminator.false_alarms import FALSE_ALARM_RATE_PATH, FalseAlarmRate
+from serac.models.discriminator.false_alarms import (
+    FALSE_ALARM_RATE_PATH,
+    MAX_FALSE_ALARMS_PER_DAY,
+    FalseAlarmRate,
+)
 from serac.models.discriminator.features import FEATURE_NAMES, audit_feature_names
 from serac.models.discriminator.latency import MIN_PRE_ORIGIN_S, LatencyReport
 from serac.models.discriminator.regions import HELD_OUT_REGION
@@ -134,7 +138,7 @@ def check_window_shift(suite: Suite, repo: Path, model_sha256: str | None) -> No
 
 
 def check_streaming(suite: Suite, repo: Path, model_sha256: str | None) -> None:
-    """The two streaming criteria: quiet before the origin, and a published false-alarm rate."""
+    """Quiet before the origin, a published false-alarm rate, and a rate anyone could live with."""
     for event_id in STREAMED_EVENTS:
         name = f"no_alarm_before_origin[{event_id}]"
         path = repo / REPORTS_DIR / f"latency_{event_id}.json"
@@ -172,19 +176,33 @@ def check_streaming(suite: Suite, repo: Path, model_sha256: str | None) -> None:
             "continuous background, so its false alarms per day are unknown and no detection "
             "probability can be stated for it",
         )
+        suite.criterion(
+            "false_alarm_rate_acceptable",
+            False,
+            f"no rate to hold to the limit of {MAX_FALSE_ALARMS_PER_DAY:.2f} per day",
+        )
         return
     rate = FalseAlarmRate.model_validate(document)
     suite.criterion(
         "false_alarm_rate_published",
         rate.model_sha256 == model_sha256,
         f"{rate.n_alarms} alarms in {rate.exposure_days:.2f} days of background "
-        f"({rate.per_day:.2f} per day, 95% {rate.per_day_low_95_two_sided:.2f} to "
-        f"{rate.per_day_high_95_two_sided:.2f}), mode {rate.mode}, threshold {rate.threshold}. "
+        f"({rate.per_day:.2f} per day"
+        + (f", ceiling {rate.ceiling_per_day:.0f}" if rate.ceiling_per_day is not None else "")
+        + f"), mode {rate.mode}, threshold {rate.threshold}. "
         + (
-            "Publishing the rate meets this criterion; it does not make the rate acceptable."
+            "Publishing the rate meets this criterion; `false_alarm_rate_acceptable` judges it."
             if rate.model_sha256 == model_sha256
             else "It was measured on a different model from the one shipped, so it does not count."
         ),
+    )
+    suite.criterion(
+        "false_alarm_rate_acceptable",
+        rate.model_sha256 == model_sha256
+        and rate.per_day_high_95_two_sided <= MAX_FALSE_ALARMS_PER_DAY,
+        f"{rate.n_alarms} alarms in {rate.exposure_days:.2f} days; the upper 95% limit is "
+        f"{rate.per_day_high_95_two_sided:.2f} per day and may be at most "
+        f"{MAX_FALSE_ALARMS_PER_DAY:.2f}, the limit registered for v2 (G1)",
     )
 
 

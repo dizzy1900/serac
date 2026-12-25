@@ -9,8 +9,9 @@ actually been run and passed on `main`.
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
 first failure. (Corrected 2026-12-24: `validate-discriminator` now also fails because the detector
 alarms before the Chamoli origin, because Langtang was never streamed from an hour before its
-origin, and because v2 stopped in development. Three
-more cover window alignment and earthquakes shared between folds. None of the six is on CI's
+origin, because v2 stopped in development, and because v0's false-alarm rate is about a thousand
+times the limit. Three
+more cover window alignment and earthquakes shared between folds. None of the seven is on CI's
 `--allow-unmet` list, so CI is red until they are met. See gaps 86 to 88.) `validate-discriminator`
 fails on an unmet criterion of the brief:
 
@@ -53,11 +54,11 @@ Consequences, all intended:
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
-| **`validate-discriminator`** | **34** | **FAIL — 8 unmet criteria, 4 warnings** (measured 2026-12-24) |
+| **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (measured 2026-12-24) |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **412** | |
+| **total** | **413** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -545,9 +546,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the runs are in `reports/m1/streaming_review_2026-12-24.json`. `validate-discriminator` now
     counts an alarm before the origin as a failure and a missing false-alarm rate as an unmet
     criterion. The rate is now measured: 29 `mass_movement` alarms in six hours of ordinary 2022
-    background, 14 in High Mountain Asia and 15 in Alaska, or 116 per day (95% 78 to 167; the
-    600 s cooldown caps it at 144). See `reports/m1/false_alarm_rate.json`. Publishing it meets
-    that one criterion and shows the detector is unusable on a continuous stream.
+    background, 14 in High Mountain Asia and 15 in Alaska, or 116 per day against
+    the 144 its 600 s cooldown allows. No interval is quoted: alarms that close to the ceiling are
+    not independent, and both spans are the same three hours of one day. See
+    `reports/m1/false_alarm_rate.json`. Publishing a rate meets one criterion;
+    `false_alarm_rate_acceptable` holds it to 0.10 per day, and v0 fails that.
 87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
     model is not refitted.** (a) Receivers were chosen from metadata without asking which had
     data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on
@@ -572,8 +575,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     opened**, so v2 has no detection probability and no false-alarm rate, and these in-sample
     counts must not be quoted as either. It also fails its registered gap rule: losing 5 s of
     record shifts or removes the trigger in 5 of 12 events. It reads sites 9 to 20 degrees away,
-    so it needs 11 to 15 minutes. The code is in the tree, nothing uses it, and it was not run on
-    Chamoli or Langtang. `reports/m1/v2/REPORT.md` says what a third registration would need.
+    so it needs 14 to 18 minutes (820 to 1,070 s in the five events that setting finds; the 680 to
+    900 s first reported left out the trigger's refinement window). All four background episodes at
+    that setting follow an M5+ earthquake. Two are M6.3 events beyond 120 degrees whose core phases
+    and PP arrive before the catalogue mask opens. That is a defect of the design, it decided the
+    outcome, and correcting it afterwards does not reverse the stop. The code is in the tree,
+    nothing uses it, and it was not run on Chamoli or Langtang. `reports/m1/v2/REPORT.md` says
+    what a third registration would need.
 
 ### M2 — force-history inversion
 

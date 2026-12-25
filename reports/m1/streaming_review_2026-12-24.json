@@ -2,6 +2,7 @@
   "record_version": "0.1.0",
   "recorded_on": "2026-12-24",
   "what_this_is": "Runs of the shipped v0 detector on continuous archive data that starts well before the origin, made during the 2026-12-24 review. Every row is a further scoring of an event or earthquake already scored before; none is blind, none tuned anything.",
+  "not_in_this_repository": "The waveforms these runs read and the scripts that drove the detector are not committed and have no ledger entry, so the alarm times below cannot be reproduced from a clone.",
   "detector": {
     "name": "discriminator-lgbm",
     "mode": "sliding_180s",

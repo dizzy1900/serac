@@ -8,7 +8,9 @@
   "n_alarms": 29,
   "per_day": 116.0,
   "per_day_low_95_two_sided": 77.68702055019176,
-  "per_day_high_95_two_sided": 166.5953497543464,
+  "per_day_high_95_two_sided": 144.0,
+  "ceiling_per_day": 144.0,
+  "interval_is_nominal": true,
   "streams": [
     "background/hma-2022-02-24: 2022-02-24T00:00:00+00:00, 3 h, 88 windows scored",
     "background/ak-2022-02-24: 2022-02-24T00:00:00+00:00, 3 h, 85 windows scored"
@@ -17,7 +19,9 @@
     "The model is the shipped one. The streaming code is the version repaired on 2026-12-24, so station choice and gap handling differ from the published runs.",
     "Six hours is enough to show a rate of many per day and too little for a precise one.",
     "Earthquakes within 1500 km of a training event may have been training negatives; this record was not checked against them.",
-    "After each alarm the detector is silent for 600 s, so 144 per day is the ceiling.",
-    "Both streams are development background of the v2 study, not its test set, which is unopened."
+    "After each alarm the detector is silent for 600 s, so 144 per day is the ceiling. 29 alarms in six hours is 81% of it: the interval is nominal and capped there.",
+    "Both spans start at the same clock time on one day, so nothing here describes how the rate varies between days.",
+    "Both streams are development background of the v2 study, not its test set, which is unopened.",
+    "The interval fields were recomputed later from the same count; the detector was run once."
   ]
 }

@@ -174,13 +174,17 @@ def run() -> None:
             f"{k}: {START.isoformat()}, {HOURS} h, {d['windows_scored']} windows scored"
             for k, d in done.items()
         ],
+        cooldown_s=st.COOLDOWN_SECONDS,
         notes=[
             "The model is the shipped one. The streaming code is the version repaired on "
             "2026-12-24, so station choice and gap handling differ from the published runs.",
             "Six hours is enough to show a rate of many per day and too little for a precise one.",
             "Earthquakes within 1500 km of a training event may have been training negatives; "
             "this record was not checked against them.",
-            "After each alarm the detector is silent for 600 s, so 144 per day is the ceiling.",
+            "After each alarm the detector is silent for 600 s, so 144 per day is the ceiling. "
+            "29 alarms in six hours is 81% of it: the interval is nominal and capped there.",
+            "Both spans start at the same clock time on one day, so nothing here describes how the "
+            "rate varies between days.",
             "Both streams are development background of the v2 study, not its test set, "
             "which is unopened.",
         ],

@@ -1,6 +1,6 @@
 {
   "latency_version": "0.2.0",
-  "measured_at_utc": "2026-12-24T00:00:00Z",
+  "measured_at_utc": null,
   "event_id": "langtang-lhende-2026",
   "origin_utc": "2026-08-26T02:52:10Z",
   "n_receivers": 2,
@@ -61,6 +61,6 @@
   "budget_met": false,
   "verdict": "No mode fired on this event, so no latency was measured. This is reported as the result; it is not a budget pass.",
   "notes": [
-    "derived by scripts/m1_apply_streaming_review.py from reports/m1/streaming_review_2026-12-24.json and reports/m1/superseded/latency_langtang-lhende-2026_from_origin_minus_60s.json; no model was run to write this file"
+    "derived by scripts/m1_apply_streaming_review.py from reports/m1/streaming_review_2026-12-24.json and reports/m1/superseded/latency_langtang-lhende-2026_from_origin_minus_60s.json; no model was run to write this file, so it has no measurement time of its own"
   ]
 }

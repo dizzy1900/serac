@@ -32,7 +32,7 @@ Langtang 2026 with the receivers that had data:
 
 The archives were queried on 2026-12-24. data/manifest.jsonl shows long-period II.NIL.10 data for this window were fetched on 2026-09-03, the day of the case study; when the MM and GE data appeared is not known.
 
-**False-alarm rate: 116.0 per day** (29 alarms in 0.25 days of background, 95% 77.7 to 166.6), mode `sliding_180s`.
+**False-alarm rate: 116.0 per day** (29 alarms in 6 h of background, close to the 144 per day its cooldown allows), mode `sliding_180s`. Measured on 2 spans at one time of day with the repaired streaming code (0.2.0) and the shipped model. No interval is given: alarms this near the ceiling are not independent, and two spans say nothing about how the rate varies.
 
 ## The replacement, v2, stopped in development
 

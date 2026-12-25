@@ -137,7 +137,10 @@ class LatencyReport(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     latency_version: str = LATENCY_VERSION
-    measured_at_utc: AwareDatetime
+    measured_at_utc: AwareDatetime | None = Field(
+        description="When the detector was run. Null for a report derived from runs made at other "
+        "times; its notes then say from which."
+    )
     event_id: str
     origin_utc: AwareDatetime
     n_receivers: int = Field(ge=0, description="Receivers that delivered data to the detector.")

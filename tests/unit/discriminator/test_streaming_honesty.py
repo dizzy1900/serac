@@ -141,6 +141,7 @@ def test_a_missing_false_alarm_rate_is_an_unmet_criterion_not_a_pass(tmp_path: P
     check_streaming(suite, tmp_path, SHA)
     result = suite.result()
     assert "false_alarm_rate_published" in result.unmet_criteria
+    assert "false_alarm_rate_acceptable" in result.unmet_criteria
     assert not result.passed
 
 
@@ -162,6 +163,43 @@ def test_a_rate_counts_only_for_the_model_it_was_measured_on(
     path.parent.mkdir(parents=True)
     path.write_text(rate.model_dump_json(), "utf-8")
     assert _gate(tmp_path)["false_alarm_rate_published"] is met
+
+
+@pytest.mark.parametrize(("n_alarms", "days", "met"), [(3, 120.0, True), (7, 120.0, False)])
+def test_a_published_rate_is_also_held_to_a_limit(
+    tmp_path: Path, n_alarms: int, days: float, met: bool
+) -> None:
+    """v0's 116 per day was published, which used to be the only thing asked of a rate."""
+    rate = fa.summarise(
+        measured_at_utc=ORIGIN,
+        detector="d",
+        mode="sliding_180s",
+        threshold=0.5,
+        model_sha256=SHA,
+        exposure_days=days,
+        n_alarms=n_alarms,
+        streams=["synthetic"],
+    )
+    path = tmp_path / fa.FALSE_ALARM_RATE_PATH
+    path.parent.mkdir(parents=True)
+    path.write_text(rate.model_dump_json(), "utf-8")
+    outcome = _gate(tmp_path)
+    assert outcome["false_alarm_rate_published"] is True
+    assert outcome["false_alarm_rate_acceptable"] is met
+
+
+def test_the_interval_never_passes_what_the_cooldown_allows() -> None:
+    committed = fa.FalseAlarmRate.model_validate_json(
+        (REPO_ROOT / fa.FALSE_ALARM_RATE_PATH).read_text("utf-8")
+    )
+    assert committed.ceiling_per_day == 144.0 and committed.interval_is_nominal
+    assert committed.per_day <= committed.per_day_high_95_two_sided <= committed.ceiling_per_day
+
+
+def test_a_derived_report_does_not_state_a_measurement_time() -> None:
+    for event_id in STREAMED_EVENTS:
+        document = json.loads((REPO_ROOT / f"reports/m1/latency_{event_id}.json").read_text())
+        assert document["measured_at_utc"] is None
 
 
 def test_poisson_bounds_match_known_values() -> None:
@@ -239,5 +277,5 @@ def test_the_model_card_is_what_the_committed_reports_render_to() -> None:
 
 def test_ci_does_not_excuse_the_streaming_criteria() -> None:
     workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for name in ("no_alarm_before_origin", "false_alarm_rate_published", "m1v2"):
+    for name in ("no_alarm_before_origin", "false_alarm_rate_", "v2_met_its", "m1v2"):
         assert name not in workflow
