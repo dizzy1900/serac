@@ -31,13 +31,15 @@ Before doing either of the following, stop and ask the human running the session
 | `SERAC_SEEDLINK_SERVER` | SeedLink `host:port` | default `geofon.gfz.de:18000` (unverified live; see `RELEASE_STATUS.md`) | free | `streaming/seedlink_ingestor.py`, `adapters/seismic/seedlink.py` |
 | `SERAC_CAP_SIGNING_KEY` | path to the Ed25519 **private** key that signs CAP messages | generate locally with `serac alerting keygen` (no account, no service) | free | `alerting/keys.py`, `src/serac/streaming/cap_stage.py`, `serac alerting cap --sign`, and `cap --supersedes` and `cancel` when the earlier alert is signed. Optional on the replay/stream lane: if unset, CAP is unsigned and still XSD-valid. If set but unusable, the same happens, an error is logged and the lane's banner says `UNSIGNED`. |
 | `SERAC_CAP_PUBLIC_KEY` | path to the matching **public** key | written beside the private key by `keygen`; publish it to anyone who must verify serac's messages | free | `serac alerting verify`; also `cancel` and `cap --supersedes`, which check that the earlier alert is serac's own |
-| `SERAC_ALERT_HTTP_ENDPOINT` | where the outbound HTTP alert sink would POST | **you supply it.** There is no default and serac ships none | free | `adapters/alerting/http_sink.py` |
 | `DVC_REMOTE_URL` | DVC remote (e.g. an S3 URL) | your own bucket or storage; written to the gitignored `.dvc/config.local` by `make dvc-remote` | storage costs are yours, not an API charge | DVC only; never read by `serac` code |
 | `SERAC_ONLINE` | `1` enables network tests in `make smoke-online` | n/a | free | `tests/conftest.py` |
 | `PROMOTE_APPROVED_BY` | **not a credential.** The name of the person approving a promotion. `make promote` refuses without it, and the name is recorded in `reports/promotion/<sha>.json`. Never set it in `.env`, a Makefile or CI: it exists to make promotion a person's act, so it belongs on the command line of the person doing it (`PROMOTE_APPROVED_BY='A. Name' make promote`). Boolean-ish or job-shaped values (`1`, `yes`, `ci`, `bot`) are refused | n/a | free | `validation/promote.py`, `serac promote` |
 
 Not credentials but read from the environment by `SeracSettings`: `SERAC_DATA_DIR`
 (default `data`), `SERAC_REPORTS_DIR` (default `reports`).
+
+There is no variable for the address an alert is sent to. `serac alerting cap` and `cancel` transmit
+only with `--sink http --endpoint <url> --send` on the command line.
 
 ## CAP signing keys (M5)
 
@@ -83,7 +85,10 @@ variable names a usable key and emit unsigned valid CAP otherwise; the banner sa
 It proves that the holder of one private key produced these exact bytes, and that the message
 has not changed since. It does **not** say who that holder is: there is no certificate chain,
 no revocation and no timestamp authority, and serac ships no trust store. Rotation is manual —
-generate a new pair, distribute the new public key, and stop using the old one.
+generate a new pair, distribute the new public key, and stop signing with the old one. `keygen
+--force` keeps the old public key beside the new one, as `<name>.<fingerprint>.pub.pem`. Do not delete
+it while an alert signed with the old key may be in force: `serac alerting cancel` and `cap
+--supersedes` need it as `--public-key`.
 
 ### Rotation and compromise
 
