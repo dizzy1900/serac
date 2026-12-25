@@ -129,6 +129,15 @@ class CorridorProfile:
         return pa.table(columns)
 
 
+def chainage_bins(
+    chainage_m: NDArray[Any], mask: NDArray[np.bool_], n_bins: int = CORRIDOR_BINS
+) -> tuple[F64, NDArray[np.int64]]:
+    """`(edges, the bin of each cell inside mask)`."""
+    s = np.asarray(chainage_m, dtype=np.float64)[mask]
+    edges = np.linspace(0.0, float(s.max()), n_bins + 1)
+    return edges, np.clip(np.searchsorted(edges, s, side="right") - 1, 0, n_bins - 1)
+
+
 def reduce_to_corridor(
     terrain: CorridorTerrain, result: RunResult, *, n_bins: int = CORRIDOR_BINS
 ) -> CorridorProfile:
@@ -140,9 +149,7 @@ def reduce_to_corridor(
     the worst case reaching a chainage and the earliest time it did.
     """
     mask = terrain.domain_mask
-    s = np.asarray(terrain.chainage_m, dtype=np.float64)[mask]
-    edges = np.linspace(0.0, float(np.asarray(terrain.chainage_m)[mask].max()), n_bins + 1)
-    idx = np.clip(np.searchsorted(edges, s, side="right") - 1, 0, n_bins - 1)
+    edges, idx = chainage_bins(terrain.chainage_m, mask, n_bins)
 
     depth = np.asarray(result.max_depth, dtype=np.float64)[mask]
     speed = np.asarray(result.max_speed, dtype=np.float64)[mask]

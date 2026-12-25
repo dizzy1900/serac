@@ -34,6 +34,7 @@ def _run(**changes: object) -> MemberRun:
         end_time_s=7200.0,
         emptied=False,
         max_depth_bins_m=np.array([5.0, 1.2, 0.4, 0.0]),
+        arrival_bins_s=np.array([0.0, 80.0, np.nan, np.nan]),
         deposit_bins_m=np.array([1.0, 0.5, 0.0, 0.0]),
         bin_chainage_m=np.array([125.0, 375.0, 625.0, 875.0]),
         outflow_m3=0.0,
@@ -85,6 +86,15 @@ def test_a_run_that_ended_early_while_wet_has_failed_everywhere() -> None:
         assert row.failed.all() and np.isnan(row.arrival_s).all() and np.isnan(row.runout_m[0])
 
 
+@pytest.mark.parametrize("name", ["deposit_bins_m", "mass_error"])
+def test_a_run_whose_depths_are_not_numbers_has_failed(name: str) -> None:
+    """No comparison with NaN is true, so its corridor looks empty and its front looks stopped."""
+    broken = np.full(4, np.nan) if name == "deposit_bins_m" else float("nan")
+    row = _row(_run(emptied=True, **{name: broken}))
+    assert row.failed.all() and row.end_status[0] == "failed"
+    assert np.isnan(row.arrival_bins_s).all()
+
+
 def test_a_corridor_that_emptied_early_is_complete() -> None:
     row = _row(_run(end_time_s=4000.0, emptied=True, outflow_m3=5.0))
     assert not row.failed[0]
@@ -131,8 +141,14 @@ def test_the_recorder_agrees_with_the_solver_on_a_real_run() -> None:
         ),
         settings=SolverSettings(resolution_m=res, max_time_s=300.0, stop_kinetic_fraction=0.0),
     )
-    recorder = CorridorRecorder(chainage, mask, res * res, [1500.0, 2400.0], 120.0)
-    result = solver.run(np.where(chainage < 900.0, 8.0, 0.0), observers=[recorder])
+    release = np.where(chainage < 900.0, 8.0, 0.0)
+    recorder = CorridorRecorder(
+        chainage, mask, res * res, [1500.0, 2400.0], 120.0, release_depth_m=release, n_bins=16
+    )
+    deep = [(0.0, release > 0.5)]
+    result = solver.run(
+        release, observers=[recorder, lambda t, dt, h, u, v: deep.append((t, h > 0.5))]
+    )
     for j, at in enumerate((1500.0, 2400.0)):
         slab = np.abs(chainage - at) <= 125.0
         assert recorder.first_s[0, j] == np.nanmin(result.arrival_time_s[slab])
@@ -143,6 +159,15 @@ def test_the_recorder_agrees_with_the_solver_on_a_real_run() -> None:
     assert 0.0 < recorder.peak_discharge_m3s[0] < 180.0 * 8.0 * float(result.max_speed.max())
     assert np.isnan(recorder.last_clip_s)
     assert recorder.front_m == sorted(recorder.front_m)
+
+    # each bin of the corridor: the first step on which any of its cells was that deep
+    first = np.full(16, np.nan)
+    width = chainage.max() / 16
+    owner = np.minimum(chainage // width, 15).astype(int)
+    for t, where in reversed(deep):
+        first[np.unique(owner[where])] = t
+    np.testing.assert_array_equal(recorder.bin_first_s, first)
+    assert recorder.bin_first_s[0] == 0.0 < recorder.bin_first_s[-1]
 
 
 def test_a_transect_off_the_corridor_is_refused() -> None:

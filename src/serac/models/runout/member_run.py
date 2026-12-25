@@ -204,7 +204,7 @@ class MemberStore:
             attempt: dict[str, Any] = {"cfl": cfl}
             attempts.append(attempt)
             tried = settings.model_copy(update={"cfl": cfl})
-            solver, recorder = self._set_up(parameters, tried)
+            solver, recorder = self._set_up(parameters, tried, release)
             run: MemberRun | None = None
             # Only the solver may fail a member. Whatever else raises here is not an outcome.
             try:
@@ -248,7 +248,7 @@ class MemberStore:
         )
 
     def _set_up(
-        self, parameters: VoellmyParameters, settings: SolverSettings
+        self, parameters: VoellmyParameters, settings: SolverSettings, release: Emplacement
     ) -> tuple[VoellmySolver, CorridorRecorder]:
         terrain = self.terrain
         recorder = CorridorRecorder(
@@ -257,6 +257,7 @@ class MemberStore:
             cell_area_m2=terrain.cell_area_m2,
             transect_chainage_m=[t.chainage_m for t in self.transects],
             velocity_cap_m_s=settings.max_velocity_m_s,
+            release_depth_m=release.depth,
         )
         solver = VoellmySolver(
             bed=np.asarray(terrain.elevation, dtype=np.float64),
@@ -297,6 +298,7 @@ class MemberStore:
             end_time_s=result.time_s,
             emptied=not bool((np.asarray(result.deposit_depth) > settings.dry_depth_m).any()),
             max_depth_bins_m=profile.max_depth_m,
+            arrival_bins_s=recorder.bin_first_s,
             deposit_bins_m=profile.deposit_depth_m,
             bin_chainage_m=profile.chainage_m,
             outflow_m3=result.outflow_volume_m3,

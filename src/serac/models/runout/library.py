@@ -38,7 +38,7 @@ from serac.models.runout.params import SOLVER_NAME
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
 
-LIBRARY_VERSION = "1.1.0"
+LIBRARY_VERSION = "1.2.0"
 LIBRARY_MANIFEST = "library.json"
 MAIN_BLOCK = "library"
 
@@ -137,13 +137,16 @@ class MemberTable:
     """How far the front advanced in the last `STOPPED_WINDOW_S`. It decides between `stopped_short`
     and `censored`, so it is kept for a gate to decide again."""
     max_depth_bins_m: F64
+    arrival_bins_s: F64
+    """`(n, b)`: first depth above `ARRIVAL_DEPTH_M` anywhere in the bin, to the second. 0 where the
+    release itself is that deep. NaN where it never was."""
     deposit_bins_m: F64
 
     def __post_init__(self) -> None:
-        # Centimetres are far finer than the solver resolves, and compress. Rounded here and not
-        # on the way to disk, so that a table is the same before saving and after loading.
-        for name in _PER_BIN:
-            rounded = np.round(getattr(self, name), 2).astype(np.float32).astype(np.float64)
+        # Centimetres and seconds are finer than the solver resolves, and compress. Rounded here and
+        # not on the way to disk, so that a table is the same before saving and after loading.
+        for name, decimals in _PER_BIN.items():
+            rounded = np.round(getattr(self, name), decimals).astype(np.float32).astype(np.float64)
             object.__setattr__(self, name, rounded)
         n, t = self.status.shape
         columns = {name: getattr(self, name) for name in _PER_MEMBER_ALL} | self.parameters
@@ -151,9 +154,9 @@ class MemberTable:
         for name in _PER_TRANSECT:
             if (shape := getattr(self, name).shape) != (n, t):
                 problems.append(f"{name} is {shape}, not ({n}, {t})")
-        bins = self.max_depth_bins_m.shape
-        if len(bins) != 2 or bins[0] != n or self.deposit_bins_m.shape != bins:
-            problems.append(f"the bins are {bins} and {self.deposit_bins_m.shape} for {n} members")
+        bins = [getattr(self, name).shape for name in _PER_BIN]
+        if len(bins[0]) != 2 or bins[0][0] != n or len(set(bins)) != 1:
+            problems.append(f"the bins are {bins} for {n} members")
         if problems:
             raise LibraryError("; ".join(problems))
         if set(self.parameters) != {p.name for p in PRIORS}:
@@ -182,6 +185,9 @@ class MemberTable:
                 problems.append("a failed member has a runout")
             elif not np.isfinite(self.runout_m[~failed.all(axis=1)]).all():
                 problems.append("a completed member has no runout")
+            reached, depth = np.isfinite(self.arrival_bins_s), self.max_depth_bins_m
+            if (reached & (depth < ARRIVAL_DEPTH_M) | ~reached & (depth > ARRIVAL_DEPTH_M)).any():
+                problems.append(f"bins reached are not those deeper than {ARRIVAL_DEPTH_M} m")
         if problems:
             raise LibraryError("; ".join(problems))
 
@@ -220,7 +226,9 @@ class MemberTable:
         columns["end_status"] = pa.array([str(s) for s in self.end_status], pa.string())
         for name in _PER_BIN:
             rows = getattr(self, name).astype(np.float32)
-            columns[name] = pa.array(list(rows), pa.list_(pa.float32()))
+            ends = pa.array(np.arange(len(rows) + 1) * rows.shape[1], pa.int32())
+            flat = pa.array(rows.ravel(), pa.float32(), mask=np.isnan(rows.ravel()))
+            columns[name] = pa.ListArray.from_arrays(ends, flat)
         return pa.table(columns)
 
     @classmethod
@@ -233,6 +241,12 @@ class MemberTable:
         def stacked(name: str) -> F64:
             return np.stack([column(f"{name}:{tid}") for tid in transect_ids], axis=1)
 
+        known = {"seed", "index", "runout_open", "end_status", *_PER_MEMBER, *_PER_BIN}
+        known |= {p.name for p in PRIORS}
+        known |= {f"{name}:{tid}" for name in ("status", *_PER_TRANSECT) for tid in transect_ids}
+        if unknown := set(table.column_names) - known:
+            # a quantity this code would leave out of the forecast without saying so
+            raise LibraryError(f"the table has columns this code does not read: {sorted(unknown)}")
         return cls(
             seed=table["seed"].to_numpy().astype(np.int64),
             index=table["index"].to_numpy().astype(np.int64),
@@ -243,8 +257,7 @@ class MemberTable:
             ),
             runout_open=np.asarray(table["runout_open"].to_pylist(), dtype=bool),
             end_status=np.asarray(table["end_status"].to_pylist(), dtype=str),
-            max_depth_bins_m=np.asarray(table["max_depth_bins_m"].to_pylist(), dtype=np.float64),
-            deposit_bins_m=np.asarray(table["deposit_bins_m"].to_pylist(), dtype=np.float64),
+            **{n: np.asarray(table[n].to_pylist(), dtype=np.float64) for n in _PER_BIN},
             **{name: column(name) for name in _PER_MEMBER},
             **{name: stacked(name) for name in _PER_TRANSECT},
         )
@@ -266,7 +279,8 @@ _PER_MEMBER = (
     "final_advance_m",
 )
 _PER_MEMBER_ALL = ("seed", "index", "runout_open", "end_status", *_PER_MEMBER)
-_PER_BIN = ("max_depth_bins_m", "deposit_bins_m")
+_PER_BIN = {"max_depth_bins_m": 2, "arrival_bins_s": 0, "deposit_bins_m": 2}
+"""And to how many decimals each is kept."""
 
 
 def _nullable(values: F64) -> pa.Array[Any]:

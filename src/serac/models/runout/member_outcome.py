@@ -10,6 +10,7 @@ member that did not arrive has no arrival time, whatever the reason.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -25,6 +26,7 @@ from serac.models.runout.library import (
     MemberTable,
     Status,
 )
+from serac.models.runout.runner import CORRIDOR_BINS, chainage_bins
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
@@ -43,6 +45,9 @@ class CorridorRecorder:
     cell_area_m2: float
     transect_chainage_m: Sequence[float]
     velocity_cap_m_s: float
+    release_depth_m: F64 | None = None
+    """What lies in the corridor before the first step."""
+    n_bins: int = CORRIDOR_BINS
     first_s: F64 = field(init=False)
     """`(thresholds, transects)`; NaN until exceeded."""
     peak_depth_m: F64 = field(init=False)
@@ -52,6 +57,8 @@ class CorridorRecorder:
     hydrograph_s: list[float] = field(init=False, default_factory=list)
     hydrograph_m3s: list[list[float]] = field(init=False, default_factory=list)
     """One row per time, one column per transect."""
+    bin_first_s: F64 = field(init=False)
+    """`(bins,)`: when the depth anywhere in a corridor bin first passed `ARRIVAL_DEPTH_M`."""
     last_clip_s: float = field(init=False, default=float("nan"))
 
     def __post_init__(self) -> None:
@@ -67,6 +74,11 @@ class CorridorRecorder:
                  if cells.size == 0]  # fmt: skip
         if empty:
             raise ValueError(f"no corridor cell within {SLAB_HALF_WIDTH_M:g} m of {empty}")
+        self._inside = np.flatnonzero(self.domain_mask)
+        self._bins = chainage_bins(self.chainage_m, self.domain_mask, self.n_bins)[1]
+        self.bin_first_s = np.full(self.n_bins, np.nan)
+        if self.release_depth_m is not None:
+            self._reach(0.0, self.release_depth_m)
 
     def __call__(self, t: float, dt: float, h: F64, u: F64, v: F64) -> None:
         speed = np.hypot(u, v)
@@ -87,8 +99,13 @@ class CorridorRecorder:
         if not self.hydrograph_s or t - self.hydrograph_s[-1] >= HYDROGRAPH_INTERVAL_S:
             self.hydrograph_s.append(t)
             self.hydrograph_m3s.append(discharge)
+        self._reach(t, h)
         if not self.front_s or t - self.front_s[-1] >= FRONT_INTERVAL_S:
             self._front(t, h)
+
+    def _reach(self, t: float, h: F64) -> None:
+        deep = self._bins[h.ravel()[self._inside] > ARRIVAL_DEPTH_M]
+        self.bin_first_s[deep[np.isnan(self.bin_first_s[deep])]] = t
 
     def _front(self, t: float, h: F64) -> None:
         deep = self.domain_mask & (h > ARRIVAL_DEPTH_M)
@@ -110,6 +127,7 @@ class MemberRun:
     emptied: bool
     """The run ended because nothing was wet any more."""
     max_depth_bins_m: F64
+    arrival_bins_s: F64
     deposit_bins_m: F64
     bin_chainage_m: F64
     outflow_m3: float
@@ -142,8 +160,18 @@ def outcome(
     n_transects: int,
     n_bins: int,
 ) -> MemberTable:
-    """A one-row table. `run=None`, or a run that ended early while still wet, is `failed`."""
-    complete = run is not None and (run.emptied or run.end_time_s >= horizon_s * (1.0 - 1e-9))
+    """A one-row table.
+
+    `failed` if `run` is None, if it ended early while still wet, or if its depths are not numbers.
+    A depth that is not a number is not above any threshold, so such a run would otherwise look
+    like one that had emptied.
+    """
+    complete = (
+        run is not None
+        and math.isfinite(run.mass_error)
+        and bool(np.isfinite(run.deposit_bins_m).all())
+        and (run.emptied or run.end_time_s >= horizon_s * (1.0 - 1e-9))
+    )
     nothing = np.full((1, n_transects), np.nan)
     common = {
         "seed": np.asarray([seed], dtype=np.int64),
@@ -168,6 +196,7 @@ def outcome(
             end_status=np.asarray([str(EndStatus.failed)]),
             final_advance_m=np.asarray([np.nan]),
             max_depth_bins_m=np.zeros((1, n_bins)),
+            arrival_bins_s=np.full((1, n_bins), np.nan),
             deposit_bins_m=np.zeros((1, n_bins)),
         )
     moving = not run.emptied and front_is_moving(run.front_s, run.front_m, resolution_m)
@@ -195,6 +224,7 @@ def outcome(
             [0.0 if run.emptied else final_advance_m(run.front_s, run.front_m)]
         ),
         max_depth_bins_m=run.max_depth_bins_m[None, :],
+        arrival_bins_s=run.arrival_bins_s[None, :],
         deposit_bins_m=run.deposit_bins_m[None, :],
     )
 

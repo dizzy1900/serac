@@ -147,6 +147,7 @@ def table(
         release_entry_m=np.where(bad, np.nan, 500.0),
         end_status=np.where(bad, "failed", np.where(moving, "moving", "stopped")),
         max_depth_bins_m=np.where(bad[:, None], 0.0, profile),
+        arrival_bins_s=np.where((profile > 0.0) & ~bad[:, None], BINS / speed[:, None], np.nan),
         deposit_bins_m=np.where(bad[:, None], 0.0, 0.2 * profile),
     )
 
