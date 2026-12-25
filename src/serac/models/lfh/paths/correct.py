@@ -241,7 +241,7 @@ def _fit_station_delay(method: str, rows: Sequence[Delay]) -> Correction:
         if not table:
             continue
         _, stations, _ = median_polish(table)
-        count = defaultdict(int)
+        count: dict[str, int] = defaultdict(int)
         for _, station in table:
             count[station] += 1
         kept = {s: v for s, v in stations.items() if count[s] >= 3}
