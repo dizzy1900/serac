@@ -1216,7 +1216,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     where a side branch only millimetres lower leaves beside it: the front is then 6 to 36 % late.
     **Two things are open.** Two reviews of the first draft of the links found that they lowered
     oblique dams. That is fixed. A third found that climbing through a link cost nothing, also fixed
-    (ADR-0022); that last fix has not been reviewed. And the fill itself turns false basins into
+    (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
     flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
     separately, and **a corridor re-run cannot be interpreted before it is settled.**
 84. **v0.4.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
@@ -1253,6 +1253,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (l) Five small gains of energy: 0.05 % for a 40 m climb through corners from close by, 0.24 % for
     a moment on the same from further off, 0.005 and 0.002 % for a moment on 20 m ones, and 0.14 %
     where a jet only just clears a 150 m cliff.
+    **Found in the last re-check, 2026-12-25, and not tested yet:** flow that climbs an even slope through a
+    winding one-cell channel gets less far than it should, because a bend is charged as a step. Without
+    friction the lift is 0.27 to 0.79 of the velocity head where a straight channel gives 0.75 to 0.96;
+    ADR-0022 has the cases. Separately, energy can rise for one time step (4.8 % in one case) when water
+    starts off moving into walls; it is a time-step error, older than the last fixes, and absent with friction.
     Two further limits have no bound to miss. Flow about one cell wide changes its arrival by up to
     40 % with where the channel falls on the grid (a reviewer's measurement). And total energy
     rises by 4 % in a smooth frictionless bowl.
