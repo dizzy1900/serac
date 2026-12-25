@@ -427,7 +427,8 @@ def corridor_terrain(
     """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry.
 
     `dem` is a `(path, sha256)` for a DEM kept outside `data/raw/`; by default the ledgered crop
-    is looked up with `find_corridor_dem`.
+    is looked up with `find_corridor_dem`. The checksum is stamped on the terrain as given and is
+    not checked here: the caller must have hashed that file and found it in the ledger.
     """
     from serac.models.runout.corridor import load_frame
     from serac.pipelines.grid import grid_path, load_grid
