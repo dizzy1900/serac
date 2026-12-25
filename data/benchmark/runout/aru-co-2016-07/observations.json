@@ -1,0 +1,220 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": "deposit",
+      "caveat": "The interval is that of A7 and not of the traced outline (8.26 km2), which lies inside it. One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
+      "high": 9.0,
+      "id": "deposit_area_on_land",
+      "in_likelihood": false,
+      "low": 7.3,
+      "lower_bound_only": false,
+      "notes": "Amended (A7). Neither paper says its figure is for land only. Measured by this project on a Sentinel-2 image of 21 July 2016: 9.2 to 9.4 km2 of ice debris in all, 0.73 km2 of it below the lake level, so 8.5 to 8.6 km2 on land. Kept in A25. Counted only on the traced ground, east of the tracers' cut (A26).",
+      "on_traced_ground": true,
+      "quantity": "area_km2",
+      "readings": [],
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "The ice debris covered 8-9km2",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        },
+        {
+          "doi": "10.1017/jog.2016.122",
+          "key": "tian2016",
+          "quote": "now covers 9.4 km2",
+          "sha256": "bac3f49e23887192d79237d37f6fdf87e2bd3ec78b91e73b46e412b165f09341",
+          "url": "https://byrd.osu.edu/sites/default/files/2020-12/Tian_et_al_J_Glaciology_2016.pdf"
+        },
+        {
+          "doi": null,
+          "key": "s2-aru-20160721-B03",
+          "quote": null,
+          "sha256": "f28f7cb68f8acac96b51a065937b40bf27c2aa2c0973e3f1efd1ae83ffe19340",
+          "url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B03_10m.tif"
+        },
+        {
+          "doi": null,
+          "key": "s2-aru-20160721-B08",
+          "quote": null,
+          "sha256": "34bcbf782e9d7fbc2fc2ced38244cf20594945e7b6e16dc59f424098562f2eb6",
+          "url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B08_10m.tif"
+        },
+        {
+          "doi": null,
+          "key": "s2-aru-20160721-B11",
+          "quote": null,
+          "sha256": "8ea8a92b7a932dd7d578a7852318938a8d7c24ef67486ced65437f3b60b65553",
+          "url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R20m/T44SPC_20160721T051652_B11_20m.tif"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "measured",
+      "uncertainty_note": "8 to 9 km2 less the 0.73 km2 that lay on the lake, up to 9 km2 in case the authors had already left that out",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 300.0,
+      "id": "duration",
+      "in_likelihood": true,
+      "low": 120.0,
+      "lower_bound_only": false,
+      "notes": "The 2 to 3 min is stated for both Aru avalanches together. The 4 to 5 min is to reaching the lake.",
+      "quantity": "duration_s",
+      "readings": [],
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "fast (2-3min duration",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        },
+        {
+          "doi": "10.1017/jog.2016.122",
+          "key": "tian2016",
+          "quote": "rushed down within 4–5 min",
+          "sha256": "bac3f49e23887192d79237d37f6fdf87e2bd3ec78b91e73b46e412b165f09341",
+          "url": "https://byrd.osu.edu/sites/default/files/2020-12/Tian_et_al_J_Glaciology_2016.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "seismic duration to eyewitness duration",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 7.81,
+      "id": "reaches_lake",
+      "in_likelihood": false,
+      "low": 7.81,
+      "lower_bound_only": true,
+      "notes": "The paper gives 8.2 km in all.",
+      "quantity": "reach_km",
+      "readings": [],
+      "region_id": null,
+      "role": "secondary",
+      "shape": "at_least",
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "reached the Aru Co lake",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "it entered the lake; the shore on the pre-event surface is the least it reached",
+      "value_basis": "measured"
+    }
+  ],
+  "event_id": "aru-co-2016-07",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 800.0,
+      "low": 800.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "its vertical path of 800m",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 8.2,
+      "low": 8.2,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "The avalanche horizontal distance of 8.2km",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": "It entered the lake.",
+    "stopped_naturally": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 70000000.0,
+      "low": 66000000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "volumes of 68±2 and 83±2Mm3",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "published",
+    "high": 40.0,
+    "low": 30.0,
+    "notes": null,
+    "sources": [
+      {
+        "doi": "10.1038/s41561-017-0039-7",
+        "key": "kaab2018",
+        "quote": "30-40m s-1 mean speed",
+        "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+        "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "other_area_km2": null,
+  "outline": {
+    "caveat": "One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
+    "committed": true,
+    "epsg": 32644,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/aru-1-2016-on-land.geojson",
+    "sha256": "513c98f80dd8ffdcfc8fce2c4b01ca82394c774ec1ce60cdaf5e2f604c7d1ea6",
+    "source": {
+      "doi": null,
+      "key": "s2-aru-20160721-tracer-a",
+      "quote": null,
+      "sha256": "13f3480d34a9558326dfb670fb1d6389f653b2cb111671ae90a4ed61fb60ccc8",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160721T051652_R062_T44SPC_20210212T063423"
+    }
+  },
+  "provenance": "real",
+  "site": "ARU",
+  "traced_ground": {
+    "epsg": 32644,
+    "max_northing_m": null,
+    "min_easting_m": 616715.0,
+    "min_northing_m": null,
+    "on_land_only": true,
+    "rule": "Midway between the two tracers' own cuts, where each began its line; the lake is left out."
+  }
+}

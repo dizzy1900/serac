@@ -32,7 +32,7 @@ from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace, Sncl, TraceEncoding
 from serac.errors import SeracError
 from serac.ports.bus import Received
-from serac.streaming.stage import Stage
+from serac.streaming.stage import Stage, UnusableMessageError
 
 STUB_MARKER = "STUB — replaced in Prompt 2."
 DETECTOR_NAME = "lp-sp-ratio-stub"
@@ -43,8 +43,16 @@ class DetectorStubError(SeracError):
     """The stub refused an input."""
 
 
-class SyntheticInputRefusedError(DetectorStubError):
-    """A synthetic chunk reached the detector without `allow_synthetic`."""
+class UndecodableChunkError(DetectorStubError, UnusableMessageError):
+    """The chunk's bytes are not waveform data. Reading them again will not change that."""
+
+
+class SyntheticInputRefusedError(DetectorStubError, UnusableMessageError):
+    """A synthetic chunk reached the detector without `allow_synthetic`. It stays synthetic."""
+
+
+class NotAChunkError(DetectorStubError, UnusableMessageError):
+    """The message is not a waveform chunk at all."""
 
 
 class DetectorStubConfig(BaseModel):
@@ -139,10 +147,13 @@ def lp_sp_ratio(
 
 
 def decode_samples(chunk: SeismicTrace) -> np.ndarray:
-    if chunk.encoding == TraceEncoding.float32le:
-        return np.frombuffer(chunk.data, dtype="<f4").astype(np.float64)
-    trace = chunk_to_trace(chunk)
-    return np.asarray(trace.data, dtype=np.float64)
+    """The samples of one chunk; `UndecodableChunkError` when its bytes are not what it says."""
+    try:
+        if chunk.encoding == TraceEncoding.float32le:
+            return np.frombuffer(chunk.data, dtype="<f4").astype(np.float64)
+        return np.asarray(chunk_to_trace(chunk).data, dtype=np.float64)
+    except Exception as exc:  # ObsPy raises whatever its reader happened to hit
+        raise UndecodableChunkError(f"{chunk.trace_id}: cannot decode: {exc}") from exc
 
 
 class DetectorStub(Stage):
@@ -266,7 +277,7 @@ class DetectorStub(Stage):
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         chunk = received.envelope.payload
         if not isinstance(chunk, SeismicTrace):
-            raise DetectorStubError(
+            raise NotAChunkError(
                 f"expected SeismicTrace on {self.input_topic}, got {type(chunk).__name__}"
             )
         candidate = self.evaluate(chunk)

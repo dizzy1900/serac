@@ -1,21 +1,70 @@
 """Processing stages over the message bus.
 
 A `Stage` consumes one topic through a consumer group and may publish to another. The
-`StageRunner` owns the read → process → publish → ack loop; acknowledgement happens after
-the outputs are published, so a crash mid-stage redelivers (at-least-once) rather than
-losing a message.
+`StageRunner` owns the read → process → publish → ack loop. Acknowledgement happens after the
+outputs are published, and every step starts by taking back what was delivered and never
+acknowledged, so a crash mid-stage redelivers (at-least-once) rather than losing a message. A
+message can therefore be processed twice; a stage must tolerate that.
+
+Recovery has two sources. Deliveries pending for this runner's own consumer name are taken back
+at once: the runner is single-threaded, so anything still pending between steps is something it,
+or the process it replaced, failed to finish. That makes a consumer name the identity of **one**
+live process per group. Deliveries held by other consumers are taken over only after
+`claim_idle_ms`, when their owner has presumably died.
+
+A message delivered `max_deliveries` times and never acknowledged is dead-lettered: kept, with
+the last error this process saw, off the lane. One that no retry can help (it cannot be decoded,
+does not satisfy its contract or is of a type the stage does not take) is dead-lettered at the
+first failure.
+
+`run_forever` never lets one message hold up another: a failing message is set aside with its own
+retry time and the lane carries on. `step` is strict instead, so that a replay stops at the first
+failure rather than reporting a run that quietly skipped something.
 """
 
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from functools import partial
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
+from serac.domain.codec import CodecError
 from serac.domain.envelope import Envelope
-from serac.ports.bus import MessageBus, Received
+from serac.errors import SeracError
+from serac.ports.bus import BusError, EntryTrimmedError, MalformedEntryError, MessageBus, Received
 from serac.ports.clock import Clock, WallClock
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_MAX_DELIVERIES = 5
+DEFAULT_CLAIM_IDLE_MS = 60_000
+DEFAULT_CONSUMER = "c0"
+MAX_REASON_CHARS = 500
+
+
+class UnusableMessageError(SeracError):
+    """A stage's verdict that this message can never be processed, so retrying is pointless."""
+
+
+HOPELESS = (CodecError, MalformedEntryError, ValidationError, UnusableMessageError)
+"""Failures that belong to the message itself. Everything else may be transient and is retried."""
+
+
+@dataclass(frozen=True)
+class _Retry:
+    """How `run_forever` treats a failure. A strict step has none and lets it propagate."""
+
+    clock: Clock
+    base_s: float
+
+    def due(self, deliveries: int) -> datetime:
+        """The wait doubles each time: 1, 2, 4, 8 s with the defaults."""
+        return self.clock.now() + timedelta(seconds=self.base_s * 2 ** max(0, deliveries - 1))
 
 
 class Stage(ABC):
@@ -34,45 +83,203 @@ class StageRunner:
     """Drives one stage against one bus."""
 
     def __init__(
-        self, bus: MessageBus, stage: Stage, *, consumer: str = "c0", batch: int = 100
+        self,
+        bus: MessageBus,
+        stage: Stage,
+        *,
+        consumer: str = DEFAULT_CONSUMER,
+        batch: int = 100,
+        max_deliveries: int = DEFAULT_MAX_DELIVERIES,
+        claim_idle_ms: int = DEFAULT_CLAIM_IDLE_MS,
     ) -> None:
+        if max_deliveries < 1:
+            raise ValueError("max_deliveries must be positive")
         self.bus = bus
         self.stage = stage
         self.consumer = consumer
         self.batch = batch
+        self.max_deliveries = max_deliveries
+        self.claim_idle_ms = claim_idle_ms
         self.processed = 0
         self.published = 0
+        self.dead_lettered = 0
+        self.lost_unread = 0
+        self._retry_at: dict[str, datetime] = {}
+        self._last_error: dict[str, str] = {}
         bus.ensure_group(stage.input_topic, stage.group)
 
-    def step(self, *, block_ms: int = 0) -> int:
-        """Process one batch; return how many deliveries were handled."""
-        deliveries = self.bus.read(
+    def _handle(self, received: Received) -> bool:
+        outputs = self.stage.process(received)
+        for envelope in outputs:
+            self.bus.publish(envelope)
+        self.published += len(outputs)
+        self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
+        self.processed += 1
+        return True
+
+    def _attempt(
+        self, message_id: str, deliveries: int, work: Callable[[], bool], retry: _Retry | None
+    ) -> bool:
+        """Run `work` for one message; return whether that settled it."""
+        try:
+            settled = work()
+        except EntryTrimmedError as exc:  # the bus has dead-lettered it already
+            logger.error("%s: message lost: %s", self.stage.name, exc)
+            self.dead_lettered += 1
+            settled = True
+        except Exception as exc:
+            if _is_bus_failure(exc):
+                raise
+            cause = f"{type(exc).__name__}: {exc}"
+            self._last_error[message_id] = cause
+            if retry is None:
+                raise
+            if isinstance(exc, HOPELESS):
+                logger.exception("%s: message %s is unusable", self.stage.name, message_id)
+                self._set_aside(message_id, f"unusable: {cause}")
+                settled = True
+            else:
+                logger.exception(
+                    "%s: message %s failed and will be retried", self.stage.name, message_id
+                )
+                self._retry_at[message_id] = retry.due(deliveries)
+                return False
+        self._forget(message_id)
+        return settled
+
+    def _forget(self, message_id: str) -> None:
+        self._retry_at.pop(message_id, None)
+        self._last_error.pop(message_id, None)
+
+    def _set_aside(self, message_id: str, reason: str) -> None:
+        topic, group = self.stage.input_topic, self.stage.group
+        reason = reason[:MAX_REASON_CHARS]
+        self.bus.dead_letter(topic, group, message_id, reason=reason)
+        logger.error("dead-lettered %s on %s: %s", message_id, topic, reason)
+        self.dead_lettered += 1
+        self._forget(message_id)
+
+    def _reclaim(self, message_id: str, min_idle_ms: int) -> bool:
+        received = self.bus.claim(
             self.stage.input_topic,
             self.stage.group,
             self.consumer,
-            count=self.batch,
-            block_ms=block_ms,
+            message_id,
+            min_idle_ms=min_idle_ms,
         )
+        if received is None:
+            return False
+        self._handle(received)
+        return True
+
+    def _recover(self, retry: _Retry | None) -> int:
+        """Redeliver what was left unacknowledged, oldest first; return how many were settled."""
+        topic, group = self.stage.input_topic, self.stage.group
+        # (message id, idle time a claim must respect, deliveries so far)
+        entries = {
+            e.message_id: (0, e.delivery_count)
+            for e in self.bus.pending_entries(
+                topic, group, consumer=self.consumer, count=self.batch
+            )
+        }
+        for e in self.bus.pending_entries(
+            topic, group, min_idle_ms=self.claim_idle_ms, count=self.batch
+        ):
+            entries.setdefault(e.message_id, (self.claim_idle_ms, e.delivery_count))
+        settled = 0
+        for message_id, (min_idle_ms, deliveries) in entries.items():
+            if deliveries >= self.max_deliveries:
+                cause = self._last_error.get(
+                    message_id, "not seen by this process; look in the log of the one before it"
+                )
+                self._set_aside(
+                    message_id,
+                    f"not acknowledged after {deliveries} deliveries to {self.stage.name}; "
+                    f"last error: {cause}",
+                )
+                settled += 1
+                continue
+            due = self._retry_at.get(message_id)
+            if retry is not None and due is not None and due > retry.clock.now():
+                continue
+            settled += self._attempt(
+                message_id,
+                deliveries + 1,
+                partial(self._reclaim, message_id, min_idle_ms),
+                retry,
+            )
+        return settled
+
+    def _count_unread_losses(self) -> None:
+        """A message trimmed before anybody read it leaves no other trace anywhere."""
+        lost = self.bus.trimmed_unread(self.stage.input_topic, self.stage.group)
+        if lost:
+            self.lost_unread += lost
+            logger.error(
+                "%s: %d message(s) were trimmed from %s before this stage read them and are lost",
+                self.stage.name,
+                lost,
+                self.stage.input_topic,
+            )
+
+    def step(self, *, block_ms: int = 0) -> int:
+        """Recover, then process one new batch; return how many deliveries were settled.
+
+        An exception from the stage propagates with the failing message, and everything behind
+        it in the batch, still pending. The next step, in this process or its successor, takes
+        them back.
+        """
+        return self._step(block_ms, retry=None)
+
+    def _step(self, block_ms: int, retry: _Retry | None) -> int:
+        settled = self._recover(retry)
+        self._count_unread_losses()
+        try:
+            deliveries = self.bus.read(
+                self.stage.input_topic,
+                self.stage.group,
+                self.consumer,
+                count=self.batch,
+                block_ms=0 if settled else block_ms,
+            )
+        except HOPELESS:
+            if retry is None:
+                raise
+            # One entry in the batch cannot be decoded. All of it is now pending, so the next
+            # step claims them one at a time and finds out which.
+            return settled + 1
         for received in deliveries:
-            outputs = self.stage.process(received)
-            for envelope in outputs:
-                self.bus.publish(envelope)
-            self.published += len(outputs)
-            self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
-            self.processed += 1
-        return len(deliveries)
+            settled += self._attempt(
+                received.message_id,
+                received.delivery_count,
+                partial(self._handle, received),
+                retry,
+            )
+        return settled
 
     def run_forever(
         self,
         *,
         clock: Clock | None = None,
         idle_sleep_s: float = 0.1,
+        retry_sleep_s: float = 1.0,
         block_ms: int = 1000,
         should_stop: Callable[[], bool] | None = None,
     ) -> int:
-        """Loop until `should_stop()` is true; return total deliveries processed."""
+        """Loop until `should_stop()` is true; return total deliveries processed.
+
+        A message the stage cannot process is logged and tried again after `retry_sleep_s`, then
+        twice that, and so on, until the delivery limit dead-letters it. Everything else keeps
+        moving meanwhile. A failing bus still raises: that is not something retrying one message
+        can fix.
+        """
         clock = clock or WallClock()
+        retry = _Retry(clock, retry_sleep_s)
         while not (should_stop and should_stop()):
-            if self.step(block_ms=block_ms) == 0:
+            if self._step(block_ms, retry) == 0:
                 clock.sleep(idle_sleep_s)
         return self.processed
+
+
+def _is_bus_failure(exc: Exception) -> bool:
+    return isinstance(exc, BusError) and not isinstance(exc, MalformedEntryError)

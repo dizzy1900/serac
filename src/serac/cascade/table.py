@@ -89,10 +89,10 @@ def provenance_header(result: CascadeLossResult, exposure: ExposureBundle) -> li
         f"data/aoi/{exposure.aoi_id}/exposed_assets.geojson, each feature sourced",
         f"Transects          : REAL — {len(exposure.transects)} "
         f"({', '.join(exposure.transect_ids)})",
-        "Damage functions   : ASSUMPTION — parametric, no cited source (serac.cascade.damage)",
+        "Damage functions   : ASSUMPTION — parametric; only the settlement curve is published",
         "Replacement values : ASSUMPTION where derived; ABSENT for every non-hydropower asset",
         "Warning benefit    : ASSUMPTION — stated ramps, no effectiveness study fetched",
-        "Lives in warned zone: NULL — no sourced population for any settlement in this AOI",
+        "Lives in warned zone: NULL — resident ranges only, no best value, no transients",
         "-" * 78,
         NO_VALIDATED_FORECAST,
     ]
@@ -196,7 +196,7 @@ def print_loss_table(result: CascadeLossResult, exposure: ExposureBundle) -> lis
                 f"  {loss.scenario_id:<30} loss {_money(loss.expected_loss):>26}  "
                 f"avoided {_money(loss.avoided_vs_baseline)}"
             )
-        out.append("  expected fatalities: null (no sourced population; see assumptions)")
+        out.append("  expected fatalities: null (not counted; see assumptions)")
     out += ["", f"ASSUMPTIONS ({len(result.response.assumptions)}):"]
     out += [f"  {n:2d}. {a}" for n, a in enumerate(result.response.assumptions, start=1)]
     return out

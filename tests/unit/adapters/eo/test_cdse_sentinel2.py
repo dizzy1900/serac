@@ -213,6 +213,10 @@ def test_fetch_with_credentials_reads_windows_with_bearer(
         assert ds.dtypes == ("uint8",) and ds.crs.to_epsg() == 32644
     b03 = next(e for e in entries if e.params.get("band") == "B03")
     assert b03.params["window_shape"] == [256, 256]
+    # CDSE leaves the baseline 04.00+ offset in the DN; the item says so per band.
+    assert b03.params["reflectance_scale"] == 0.0001
+    assert b03.params["reflectance_offset"] == -0.1
+    assert "reflectance_offset" not in scl.params
     assert b03.url and b03.url.startswith("https://download.dataspace.copernicus.eu/")
     assert all(
         e.status is ManifestStatus.fetched and e.source is DataSource.sentinel2_cdse

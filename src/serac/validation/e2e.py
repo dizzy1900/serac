@@ -198,7 +198,8 @@ def run_suite(repo: Path, reports_dir: Path | None = None) -> SuiteResult:
                 "cap_unsigned_validates",
                 bool(unsigned.message.xml) and not validator.errors(unsigned.message.xml or ""),
                 f"{unsigned.message.identifier}: status={unsigned.message.status}, "
-                f"{len(unsigned.message.info[0].area)} area block(s)",
+                f"{len(unsigned.message.info)} info block(s), "
+                f"{sum(len(i.area) for i in unsigned.message.info)} area block(s)",
             )
             suite.check(
                 "cap_status_is_test_for_an_unqualified_tier",

@@ -34,7 +34,9 @@ from pathlib import Path
 import pytest
 from tests.unit.doc_claims import (
     broken_paths,
+    cited_gaps,
     false_absence_claims,
+    known_gap_numbers,
     read_doc,
     stale_deferrals,
     undocumented_generated_paths,
@@ -48,6 +50,7 @@ LIVING_DOCS = (
     "docs/CREDENTIALS.md",
     "docs/DATA_SOURCES.md",
     "docs/EVENT_LIBRARY.md",
+    "docs/HANDOVER.md",
 )
 
 LEDGERS = ("RELEASE_STATUS.md",)
@@ -142,3 +145,45 @@ def test_dated_records_make_no_false_absence_claim(repo_root: Path) -> None:
         if (found := false_absence_claims(read_doc(repo_root, doc_path)))
     }
     assert not offenders, f"dated records say a package is missing that imports: {offenders}"
+
+
+# -- known-gap numbers ---------------------------------------------------------------------------
+
+
+def test_known_gap_numbers_are_unique(repo_root: Path) -> None:
+    """Branches that each add "the next" gap merge into two entries with one number."""
+    numbers = known_gap_numbers(read_doc(repo_root, "RELEASE_STATUS.md"))
+    assert numbers
+    repeated = sorted({n for n in numbers if numbers.count(n) > 1})
+    assert not repeated, f"RELEASE_STATUS.md uses these known-gap numbers twice: {repeated}"
+
+
+def test_every_cited_gap_exists(repo_root: Path) -> None:
+    """Code cites a gap by its number, so renumbering the ledger can strand the citation.
+
+    This cannot tell that a number now names a *different* gap. Whoever renumbers has to check that.
+    """
+    known = set(known_gap_numbers(read_doc(repo_root, "RELEASE_STATUS.md")))
+    stranded = {
+        path.relative_to(repo_root).as_posix(): sorted(missing)
+        for root in ("src", "scripts", "tests")
+        for path in sorted((repo_root / root).rglob("*"))
+        if path.suffix in {".py", ".md", ".json", ".yaml"}
+        and (missing := cited_gaps(path.read_text(encoding="utf-8")) - known)
+    }
+    assert not stranded, f"these cite known gaps that RELEASE_STATUS.md does not have: {stranded}"
+
+
+def test_the_gap_parsers_read_the_forms_in_use() -> None:
+    ledger = "1. **Not a gap.**\n\n## Known gaps\n\n### Data\n\n7. **A.**\n    8. no\n"
+    ledger += "9. ~~**B.**~~ Fixed\n7. **C.**\n\n## After\n\n3. **Not a gap.**\n"
+    assert known_gap_numbers(ledger) == [7, 9, 7]
+    word = "gap"  # kept apart from the numbers, so this file cites nothing by accident
+    assert cited_gaps(f"(Known {word}s 901, 902 and 903). A 250-degree {word}; {word}s of 48") == {
+        901,
+        902,
+        903,
+    }
+    assert cited_gaps(f"# see Known {word}\n    # 904") == {904}
+    assert cited_gaps(f'"see {word} "\n    "905)"') == {905}
+    assert cited_gaps("TODO(RELEASE_STATUS" + "#906)") == {906}

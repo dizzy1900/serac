@@ -112,6 +112,8 @@ def render(repo: Path) -> str:
         for item in review["withdrawn"]:
             add(f"- **{item['claim']}.** {item['reason']} (`{item['superseded_report']}`)")
         add("")
+        add(review["not_in_this_repository"])
+        add("")
         add(
             "What the shipped detector does on continuous data (`sliding_180s`, threshold 0.5, "
             "600 s cooldown). Every alarm below is labelled `mass_movement`:"
@@ -472,12 +474,28 @@ def render(repo: Path) -> str:
 
     add("## Detection latency")
     add("")
-    if not latencies:
+    latency_reports = [report for path in latencies if (report := _load(path)) is not None]
+    modes = [mode for report in latency_reports for mode in report["modes"]]
+    if not modes:
         add("_Not measured._")
-    for path in latencies:
-        report = _load(path)
-        if report is None:
-            continue
+    elif all(mode["stream_latency_s"] is None for mode in modes):
+        add(
+            "**No detection latency exists.** The figures once given here for Chamoli are "
+            "withdrawn (see the top of this card); the original reports are kept under "
+            "`reports/m1/superseded/`. The theoretical floors stand."
+        )
+    if modes:
+        add("")
+        add(
+            "The brief's 60 s budget is not reachable for this architecture: the fastest mode "
+            f"cannot decide before its floor of {min(m['theoretical_floor_s'] for m in modes):.0f} "
+            "s. The floor is set by travel time to a >=100 km receiver plus the record length a "
+            "20-100 s band requires; no amount of compute moves it. Reaching 60 s would need "
+            "receivers inside 100 km and a shorter-period discriminant, which is a different "
+            "component with different physics, not a faster version of this one."
+        )
+        add("")
+    for report in latency_reports:
         add(f"### {report['event_id']}")
         add("")
         add("| mode | stream from | alarms before origin | clean detection | latency | floor |")
@@ -536,7 +554,9 @@ def render(repo: Path) -> str:
         add("")
         add(
             "**M1 would not have prevented the 'M4.4 earthquake' misreport.** The near-tie in "
-            "the table above is an artefact of using two receivers. With all six that had data "
+            "the table above is an artefact of using two receivers, which cannot support the "
+            "cross-receiver coherence and azimuthal spread the feature set leans on. With all six "
+            "that had data "
             "the model says `tectonic` at 0.846 against `mass_movement` at 0.125, and dropping "
             "any one receiver leaves it `tectonic`. This card used to say that thin coverage, "
             "not model skill, was the constraint. That was wrong: with coverage above the "
@@ -555,7 +575,7 @@ def render(repo: Path) -> str:
                 f"split schemes, on an origin-aligned window with {chamoli.n_stations} receiver "
                 f"slots at {len(sites)} distinct sites. At a calibrated probability of 0.53 it "
                 "sits close enough to the threshold that dropping single receivers moves it "
-                "below."
+                "below. The window was cut around the known origin, so this is not a detection."
             )
         add("")
 
@@ -612,7 +632,9 @@ def render(repo: Path) -> str:
         "are commonest there.\n"
         "10. **Events with no open coverage are absent, and their absence is recorded.** They are "
         "counted above and appear in `data/manifest.jsonl` as `not_fetched` rows with reasons.\n"
-        "11. **It fires on background.** See the withdrawn detections above. Every training window "
+        "11. **It raises alarms all the time.** See the false-alarm rate and the withdrawn "
+        "detections above. This entry used to say that thin coverage, not model skill, was the "
+        "constraint at Langtang; that is withdrawn. Every training window "
         "has its origin at 60 s, and the features that carry about 43% of the gain are "
         "spectral-centroid drifts measured across the window, so a window that is not aligned to "
         "an origin is out of distribution. A live stream contains nothing else.\n"

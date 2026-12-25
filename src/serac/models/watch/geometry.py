@@ -45,19 +45,26 @@ gives a positive east component. Both correct.
 apparent-dip formula ``delta = atan(tan(theta) cos(beta - alpha))``. Taking ``beta = phi``
 (near range towards far range):
 
-* ``delta > 0`` — the ground falls away from the sensor, so the slope faces the sensor and is
-  foreshortened. **Layover** when ``delta >= i``.
-* ``delta < 0`` — the ground rises away from the sensor (a back slope). **Shadow** when
-  ``-delta >= 90 - i``.
+* ``delta < 0`` — the ground **rises** with distance from the sensor, so the slope faces the
+  sensor and is foreshortened. Stepping one metre outwards adds ``sin(i)`` of slant range and
+  the climb removes ``tan(-delta) cos(i)``, so range stops increasing — **layover** — when
+  ``-delta >= i``.
+* ``delta > 0`` — the ground falls away with distance: a back slope. The surface normal is 90
+  degrees or more from the line of sight — **shadow** — when ``delta >= 90 - i``.
+
+Until 2026-12-24 these two cases were swapped, which flagged slopes facing *away* from the
+satellite as layover. The committed v1 track selections were made with that error; see
+`reports/watch/PREREGISTRATION_v2.md`.
 
 Nominal incidence angles
 ------------------------
 `IW_NOMINAL_INCIDENCE_DEG` holds mid-swath incidence angles for the three Sentinel-1 IW
 subswaths. They are nominal design values used for *track selection only*, before any product
 exists; once HyP3 delivers a pair, the per-pixel ``lv_theta`` raster is authoritative and is
-what the time-series code uses. Track selection is a ranking, and a nominal mid-swath angle is
-accurate to a couple of degrees, which does not reorder tracks — but the choice is disclosed
-in the selection report all the same.
+what the time-series code uses. A nominal mid-swath angle is accurate to a few degrees (v1's
+path 121 was delivered at 45.8 against a nominal 43.1), and that **can reorder tracks**: at
+Langtang it moves a score by more than the gap between the first two. A track is scored at the
+mean angle of the subswaths that would be processed, not of every subswath in the listing.
 """
 
 from __future__ import annotations
@@ -79,7 +86,8 @@ IW_NOMINAL_INCIDENCE_DEG: Final[dict[str, float]] = {
 
 INCIDENCE_BASIS: Final[str] = (
     "nominal mid-swath Sentinel-1 IW incidence angle (IW1 32.9, IW2 38.3, IW3 43.1 degrees); "
-    "used for track ranking only, superseded per pixel by the HyP3 lv_theta raster"
+    "mean over the subswaths of the bursts that would be processed; used for track ranking "
+    "only, superseded per pixel by the HyP3 lv_theta raster"
 )
 
 
@@ -173,7 +181,7 @@ def apparent_dip_deg(
 def layover_shadow_masks(
     slope_deg: FloatArray,
     aspect_deg: FloatArray,
-    incidence_deg: float,
+    incidence_deg: FloatArray | float,
     heading_deg: float,
 ) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
     """``(layover, shadow)`` boolean masks from the apparent-dip test in the module docstring.
@@ -183,8 +191,8 @@ def layover_shadow_masks(
     ridge. It therefore under-counts, which is stated wherever the fraction is reported.
     """
     dip = apparent_dip_deg(slope_deg, aspect_deg, look_azimuth_deg(heading_deg))
-    layover = dip >= incidence_deg
-    shadow = -dip >= (90.0 - incidence_deg)
+    layover = -dip >= incidence_deg
+    shadow = dip >= (90.0 - incidence_deg)
     return np.asarray(layover, dtype=np.bool_), np.asarray(shadow, dtype=np.bool_)
 
 

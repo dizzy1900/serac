@@ -29,6 +29,7 @@ from serac.adapters.eo.hyp3_burst import (
 )
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource
+from serac.models.watch import watch_reports_dir
 from serac.models.watch.crop import make_cropper
 from serac.models.watch.plan import NetworkPlan, load_network_plan
 from serac.ports.ingest import IngestRequest, ProductRecord
@@ -154,7 +155,7 @@ def submit_network(
         "path_number": plan.path_number,
         "plan_sha256": plan.plan_sha256,
         "pairs_total": len(plan.pairs),
-        "already_submitted": len(known),
+        "already_submitted": len(_planned(known, plan)),
         "to_submit": len(todo),
         "credits_required": len(todo) * plan.budget.credits_per_job,
         "submitted": 0,
@@ -229,7 +230,7 @@ def poll_and_harvest(
     }
 
     while True:
-        known = latest_by_pair(jobs_path)
+        known = _planned(latest_by_pair(jobs_path), plan)
         pending = [j for j in known.values() if not j.harvested and j.failure is None]
         summary["pending"] = len(pending)
         progressed = False
@@ -310,7 +311,7 @@ def poll_and_harvest(
             )
             progressed = True
 
-        known = latest_by_pair(jobs_path)
+        known = _planned(latest_by_pair(jobs_path), plan)
         outstanding = [j for j in known.values() if not j.harvested and j.failure is None]
         summary["pending"] = len(outstanding)
         if once or not outstanding or time.monotonic() > deadline:
@@ -323,10 +324,16 @@ def poll_and_harvest(
     return summary
 
 
+def _planned(rows: dict[str, PairJob], plan: NetworkPlan) -> dict[str, PairJob]:
+    """Drop the jobs of other plans: the ledger is per AOI and also holds v1's track."""
+    wanted = {p.pair_id for p in plan.pairs}
+    return {k: v for k, v in rows.items() if k in wanted}
+
+
 def _write_status(
     reports_dir: Path, aoi_id: str, plan: NetworkPlan, jobs_path: Path, summary: dict[str, Any]
 ) -> Path:
-    rows = latest_by_pair(jobs_path)
+    rows = _planned(latest_by_pair(jobs_path), plan)
     payload = {
         "aoi_id": aoi_id,
         "path_number": plan.path_number,
@@ -340,15 +347,17 @@ def _write_status(
         "credits_spent": len(rows) * plan.budget.credits_per_job,
         "last_run": summary,
     }
-    out = reports_dir / "watch" / f"insar_jobs_{aoi_id}.json"
+    out = watch_reports_dir(reports_dir) / f"insar_jobs_{aoi_id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     return out
 
 
 def harvested_pairs(data_dir: Path, aoi_id: str) -> Iterator[PairJob]:
-    """Every pair whose crops are on disk, in pair order."""
-    rows = latest_by_pair(jobs_ledger_path(data_dir, aoi_id))
+    """Every pair of the current plan whose crops are on disk, in pair order."""
+    rows = _planned(
+        latest_by_pair(jobs_ledger_path(data_dir, aoi_id)), load_network_plan(data_dir, aoi_id)
+    )
     for pair_id in sorted(rows):
         row = rows[pair_id]
         if row.harvested:

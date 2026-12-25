@@ -198,7 +198,8 @@ def run_suite(repo: Path, report_dir: Path | None = None) -> SuiteResult:
                     "; ".join(diff[:3]) or f"matches {golden.relative_to(repo)}",
                 )
             else:
-                suite.warn(f"golden_ratios:{REQUIRED_EVENT}", False, f"{golden} missing")
+                # The record is committed, so its absence is lost evidence, not an honest gap.
+                suite.check(f"golden_ratios:{REQUIRED_EVENT}", False, f"{golden} missing")
     for event_id in OPTIONAL_EVENTS:
         if _check_fixture(suite, repo, event_id, required=False):
             _replay_checks(suite, repo, report_dir, event_id, real=True)

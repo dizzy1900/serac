@@ -66,6 +66,12 @@ def test_stream_suite_warns_when_optional_fixture_missing(repo_root: Path, tmp_p
     assert warn.severity == Severity.warning and not warn.ok
     assert not any(c.name.startswith("replay_completes:langtang") for c in result.checks)
 
+    # The golden record is committed, so its absence is lost evidence, not an honest gap.
+    (root / "tests/fixtures/golden" / golden.name).unlink()
+    result = stream.run_suite(root, tmp_path / "replay")
+    lost = next(c for c in result.checks if c.name == "golden_ratios:chamoli-2021")
+    assert lost.failed
+
 
 def test_stream_suite_fails_on_fixture_drift(repo_root: Path, tmp_path: Path) -> None:
     root = tmp_path / "repo"
