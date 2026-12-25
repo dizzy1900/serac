@@ -1,10 +1,11 @@
 # Release status
 
 Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged. A cell is `yes` only when the corresponding command has
-actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
+actually been run and passed on `main`. This copy also contains the detector work of
+[pull request 18](https://github.com/dizzy1900/serac/pull/18). New readers should start with `docs/HANDOVER.md`.
 
-**In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
-forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
+**In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
+the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
 frozen runs stop short of the motivating event. M5 has never costed an asset. L0 is a design. What does
 work is the machinery around them: sourced event records, a provenance ledger, refusals, sealed
 configurations and gates that go red.
@@ -12,7 +13,7 @@ configurations and gates that go red.
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and nine pass. Two fail, on four unmet criteria of the brief:
+first failure — and nine pass. Two fail, on eleven unmet criteria. Four are of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
@@ -22,8 +23,18 @@ first failure — and nine pass. Two fail, on four unmet criteria of the brief:
 > one published duration is not reproduced. — `reports/validation/lfh.json`,
 > `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`
 
+The other seven were added to `validate-discriminator` on 2026-12-24, and v0 or v2 fails each:
+
+- `no_alarm_before_origin[chamoli-2021]`: the detector alarms four times in the hour before the failure.
+- `no_alarm_before_origin[langtang-lhende-2026]`: no stream was started an hour before the origin.
+- `false_alarm_rate_acceptable`: v0's rate is about a thousand times the limit of 0.10 per day.
+- `class_stable_under_window_shift`: the predicted class depends on where the event sits in the window.
+- `no_source_shared_across_folds[loro_hma]` and `no_source_shared_across_folds[time_forward]`: the same
+  earthquake has windows in two folds.
+- `v2_met_its_registered_targets`: v2 stopped in development.
+
 "Detected" for Chamoli means that one window, cut around the known origin, was classified correctly. It
-is not a detection on a live stream (gap 20). No suite is broken: the criteria are not met, and the suites
+is not a detection on a live stream (gaps 20, 86). No suite is broken: the criteria are not met, and the suites
 say so rather than reporting green. **M1 therefore stays at `validated-against-events: no`** as the brief requires ("if a gate
 fails, the component stays at its previous maturity level and the failure is described").
 
@@ -42,8 +53,10 @@ Consequences, all intended:
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
   validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the four
-  criteria above, so CI is green while they stay unmet and **fails on any other unmet criterion
-  or any broken suite**. What CI proves is that the harness runs and its results have not moved;
+  criteria of the brief above, and **fails on any other unmet criterion or any broken suite**. The
+  seven streaming, leakage and v2 criteria of `validate-discriminator` are not on that list, so CI is
+  red while they stay unmet, and is meant to be (gaps 86 to 88). Adding them is the owner's decision
+  (`docs/HANDOVER.md`). What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -52,21 +65,23 @@ Consequences, all intended:
 |---|---|---|
 | `validate-events` | 80 | pass |
 | `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 16 | pass (2 warnings: 517 transient rows; two requests share one DEM path, gap 75) |
+| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
-| **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
+| **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (gaps 14, 86 to 88) |
 | `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **434** | |
+| **total** | **442** | |
 
 The counts in this table were read from GitHub run
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
 slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
-unmet criteria. The four unmet criteria were the only ones.
+unmet criteria. The four unmet criteria were the only ones. Two entries are the
+exception, measured on pull request 18's branch after `main` was merged into it: the
+`validate-discriminator` row, and the 599 transient rows of `validate-ingest`.
 
 Whole-suite test counts, each read from a GitHub run, network blocked:
 
@@ -120,14 +135,16 @@ there.
 ## Open pull requests
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. `docs/HANDOVER.md` says what would close each one.
+it says so. `docs/HANDOVER.md` says what would close each one. Pull request
+[18](https://github.com/dizzy1900/serac/pull/18) is not in the table because this tree contains it: it
+withdraws v0's detections and adds a continuous detector, v2, which stopped in development with its test
+set unopened. It makes seven more M1 criteria red by design.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
 | [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | not ready for an ensemble: 41 of its 350 test cases miss, and flow over short drops arrives early; red by design until a new ensemble is run |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
-| [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
 | [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
 | [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
 
@@ -391,7 +408,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 | DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
-| FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 366 fetched rows, 2.62 GB for M1, LH? sets for M2 | no | no |
+| FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 523 fetched rows, 2.62 GB for M1, LH? sets for M2, 131 development files for M1 v2 | no | no |
 | EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03 | n/a | no |
 | SeedLink feed + ingestor | yes | yes | yes (fake client) | no (endpoint unverified) | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
@@ -419,7 +436,8 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 | Training-set build (`serac data build-discriminator-set`) — 1,925 windows / 308 groups, 297 positives | yes (card) | yes | yes | yes — 2.62 GB fetched 2026-09-03; 265 windows recorded `not_fetched` | n/a | no |
 | Baseline classifier `lgbm-3class` 0.1.0 + sigmoid calibrator | yes (card) | yes | yes | n/a | **no — `validate-discriminator` fails: Langtang not detected under either split scheme** | no |
 | Deep model `cnn-station-transformer` (120,091 params) | yes (card) | yes | yes | n/a | **no — not promoted; ΔF1 −0.016 [−0.205, +0.163], baseline retained** | no |
-| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — the Chamoli detections once listed here are withdrawn: the detector also alarms before the failure, and raised 29 alarms in 6 hours of ordinary background ([pull request 18](https://github.com/dizzy1900/serac/pull/18)). On Langtang it scored 0 windows in 702 polls on the recorded 12-receiver selection** | no |
+| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — alarms on background: 4 `mass_movement` alarms in the hour before the Chamoli failure, and before 3 of 4 earthquakes streamed (gap 86); fired in neither mode on Langtang, where 2 of the 12 selected receivers had data and it scored 0 windows in 702 polls; about 116 false alarms per day on background** | no |
+| Continuous long-period detector, v2 (`lp_detector.py`) | yes (registration 2) | yes | yes | development records only | **no — stopped in development, test set unopened (gap 88)** | no |
 | Anti-tuning seal (`reports/m1/seal.json`, `seal_version` 2) | yes (card) | yes | yes | n/a | n/a | no |
 
 ### M2 — landslide force-history inversion
@@ -573,14 +591,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 14. **`validate-discriminator` fails by design, and M1 is not validated.** The brief requires
     Langtang and Chamoli both detected; Langtang is not, under either split scheme. The gate counts
     Chamoli because one window cut around the known origin is classified correctly, which is not a
-    detection on a live stream (gap 20). See the Gate status section above.
+    detection on a live stream (gap 86). See the Gate status section above.
 15. **M1 classifies the motivating event as `tectonic`.** With the two receivers used in September the
     sealed model returns `tectonic` 0.464 against `mass_movement` 0.447. With the six that had data
-    on 2026-12-24 it returns 0.846 against 0.125
-    ([case study](https://github.com/dizzy1900/serac/blob/feat/m1-continuous-detector/reports/m1/case_study_langtang-lhende-2026.json)).
+    on 2026-12-24 it returns 0.846 against 0.125, a calibrated P(mass movement) of 0.111
+    (`reports/m1/streaming_review_2026-12-24.json`).
     It would not have prevented the "M4.4 earthquake" misreport. This entry used to blame thin
     archives. That was wrong: the build chose 12 receivers from station lists without asking which had
-    data.
+    data, and missed four that did.
 16. **The headline F1 rests on 9 positives.** LORO-HMA: mass_movement F1 **0.516
     [0.333, 0.692]**, ROC-AUC 0.868 [0.631, 0.991], on 56 test windows over 9 groups. The
     time-forward fold is smaller still (7 positives, F1 0.375 [0.075, 0.714]). No point
@@ -607,8 +625,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     60 s before the origin and stopped at the first alarm. Fed data from an hour before, `sliding_180s`
     raises `mass_movement` alarms 3,360, 2,550, 1,920 and 570 s before the failure, and before the origin
     of 3 of 4 ordinary earthquakes. In 6 hours of ordinary background it raised 29, or 116 per day,
-    against a ceiling of 144. `reports/m1/latency_chamoli-2021.json` and `reports/e2e/chamoli-2021.md`
-    still hold the old figures; [pull request 18](https://github.com/dizzy1900/serac/pull/18) replaces both.
+    against a ceiling of 144 (gap 86). `reports/m1/latency_chamoli-2021.json` and
+    `reports/e2e/chamoli-2021.md` no longer hold the old figures; `reports/m1/superseded/` keeps them.
 21. **The discriminator Zarr store is not committed**, so the byte-level re-hash assertion is
     skipped on a fresh clone. The window index and `chunk_hashes.tsv` are committed, so every
     other leakage assertion still runs.
@@ -618,6 +636,54 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `infra/jobs/discriminator-train-deep.yaml`. It is still `status: designed` and has never
     been executed, and its own notes say that executing it is expected to change nothing — the
     binding constraint on M1 is 9 held-out positives, not epochs.
+
+86. **M1 v0's only streaming "detection" was a background alarm. It raises about 116 false
+    alarms per day.**
+    (Numbered 86 to stay clear of entries on branches not yet merged.) The published 210 s and
+    540 s Chamoli figures came from streams that began 60 s before the origin and stopped at the
+    first alarm. Fed continuous data from an hour before, `sliding_180s` raises `mass_movement`
+    alarms 3,360, 2,550, 1,920 and 570 s before the failure, and before 3 of the 4 ordinary
+    earthquakes streamed. A detection cannot be told apart from that. The figures are withdrawn
+    everywhere they were quoted; the original reports are kept under `reports/m1/superseded/` and
+    the runs are in `reports/m1/streaming_review_2026-12-24.json`. `validate-discriminator` now
+    counts an alarm before the origin as a failure and a missing false-alarm rate as an unmet
+    criterion. The rate is now measured: 29 `mass_movement` alarms in six hours of ordinary 2022
+    background, 14 in High Mountain Asia and 15 in Alaska, or 116 per day against
+    the 144 its 600 s cooldown allows. No interval is quoted: alarms that close to the ceiling are
+    not independent, and both spans are the same three hours of one day. See
+    `reports/m1/false_alarm_rate.json`. Publishing a rate meets one criterion;
+    `false_alarm_rate_acceptable` holds it to 0.10 per day, and v0 fails that.
+87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
+    model is not refitted.** (a) Receivers were chosen from metadata without asking which had
+    data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on
+    where the event sits in the window: 9 of the 10 held-out earthquakes change class when the
+    window moves (`reports/m1/window_shift_v0.json`). The gate now fails on that. (c) The same
+    earthquake can sit in two folds under two event groups: 29 between training and validation in
+    `loro_hma`, so early stopping and calibration did not see independent data. New fits link
+    such groups; the gate reports the leak in the committed split. (d) Co-located sensors were
+    counted as separate receivers; a receiver is now a `network.station` with a vertical.
+    (e) One lost 5 s chunk emptied the live buffer, one channel without a response stopped
+    scoring, and silent stations still counted. (f) Gaps were filled with zero counts before the
+    mean was removed, and a response that contradicts its own sensitivity was accepted.
+    (g) Features were computed 79 times per window and batch mode had no stride. The window
+    processing changed, so a rebuilt dataset would not reproduce v0's committed metrics exactly.
+    No committed fixture has three receivers, so the live path is tested on synthetic records.
+88. **M1 v2, the continuous long-period detector meant to replace v0, stopped in development.**
+    Its first registration was withdrawn after review; the second was committed before any
+    threshold was chosen (`reports/m1/PREREGISTRATION_v2_2.md`). On 119.9 days of 2022 background,
+    40 earthquake streams and six landslide groups, 30 of 60 threshold settings met the
+    false-alarm limits and none of those found more than 2 of 6 groups; the rule asks for 3. One
+    setting found 5 of 6 with one background episode more than allowed. **The test set was not
+    opened**, so v2 has no detection probability and no false-alarm rate, and these in-sample
+    counts must not be quoted as either. It also fails its registered gap rule: losing 5 s of
+    record shifts or removes the trigger in 5 of 12 events. It reads sites 9 to 20 degrees away,
+    so it needs 14 to 18 minutes (820 to 1,070 s in the five events that setting finds; the 680 to
+    900 s first reported left out the trigger's refinement window). All four background episodes at
+    that setting follow an M5+ earthquake. Two are M6.3 events beyond 120 degrees whose core phases
+    and PP arrive before the catalogue mask opens. That is a defect of the design, it decided the
+    outcome, and correcting it afterwards does not reverse the stop. The code is in the tree,
+    nothing uses it, and it was not run on Chamoli or Langtang. `reports/m1/v2/REPORT.md` says
+    what a third registration would need.
 
 ### M2 — force-history inversion
 
@@ -837,7 +903,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `serac stream run detector` can run the trained model with `--detector discriminator`, but `stub`
     is the default in both, and `validate-stream`'s 33 checks are checks on the stub. On the Chamoli
     fixture the trained model emits **0 detections against the stub's 4**, because two receivers are
-    available and it needs three. Selectable is not retired. Given gap 20, the trained model should not
+    available and it needs three. Selectable is not retired. Given gap 86, the trained model should not
     be made the default.
 57. **The detector stub is not a detector.** Run again on 2026-12-24 on both real fixtures
     (`src/serac/streaming/golden.py`). On Chamoli it fires in the first window it can score, on
@@ -996,7 +1062,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     a rewritten section 4.2 for the lane as it actually runs, and a section 4.3 that reports the
     detection latency then believed measured (210 s `sliding_180s`, 540 s `batch_600s`, against a 60 s
     budget and floors of 153 s and 573 s) instead of promising the measurement. Both latencies were
-    withdrawn on 2026-12-24 (gap 20).
+    withdrawn on 2026-12-24 (gaps 20, 86).
 
     The deeper failure was that gap 70's fix was written for one document. Three of its checks
     were never specific to `docs/DATA_SOURCES.md` — paths resolve, nothing already in the tree

@@ -60,7 +60,7 @@ gated; where a row here is qualified, it names the RELEASE_STATUS entry that exp
 | Message bus | Redis Streams behind a synchronous `MessageBus` port; in-memory adapter for tests | `infra/docker/compose.yaml` (`redis:7-alpine`) | `unproven`; fakeredis only, no live server and Compose has never been brought up (gaps 59, 60) |
 | Storage | Zarr v3 cubes, GeoParquet vectors, pystac catalogs under `data/`; DVC remote from env | filesystem + DVC | `present`; no DVC remote configured and no `dvc.lock` (gap 10) |
 | Provenance ledger | `data/manifest.jsonl`, append-only JSON Lines | file | `present` |
-| Validation harness | `validate-*` suites writing `reports/validation/<suite>.json`; `promote`; `underwriting-check` | `make` | `present` (11 suites); `make validate-serac` is RED on four unmet criteria of the brief, two in `validate-discriminator` and two in `validate-lfh` (gaps 14, 26) |
+| Validation harness | `validate-*` suites writing `reports/validation/<suite>.json`; `promote`; `underwriting-check` | `make` | `present` (11 suites); `make validate-serac` is RED on eleven unmet criteria, nine in `validate-discriminator` and two in `validate-lfh` (gaps 14, 26, 86 to 88) |
 
 The eleven suites are `validate-events`, `validate-aoi`, `validate-ingest`, `validate-cube`,
 `validate-stream`, `validate-contracts`, `validate-lfh`, `validate-discriminator`,
@@ -166,7 +166,7 @@ synthetic `s1_coherence_t/s1_los_velocity_t` (flagged, `contains_synthetic: true
 | SeedLink ingestor | `src/serac/streaming/seedlink_ingestor.py` → topic `serac.waveforms` | `present` |
 | Detector port + stages | `src/serac/ports/detector.py` (`Detector`: `info`/`ingest`/`poll`/`reset`), `src/serac/streaming/detector_stage.py`, `stage.py`, `pipeline.py`, `replay_source.py`, `synthetic.py`, `golden.py` | `present` |
 | Detector stub | `src/serac/streaming/detector_stub.py` → topic `serac.detections` | `present`; still the default. On the Chamoli fixture it fires on background noise before the event (gaps 56, 57) |
-| M1 discriminator | `src/serac/models/discriminator/streaming.py` (`DiscriminatorDetector` behind the same port) | `present`; selectable with `--detector discriminator` in `serac replay` and `serac stream run detector` (gap 56). It alarms on ordinary background, so it is not a working detector (gap 20) |
+| M1 discriminator | `src/serac/models/discriminator/streaming.py` (`DiscriminatorDetector` behind the same port) | `present`; selectable with `--detector discriminator` in `serac replay` and `serac stream run detector` (gap 56). It alarms on ordinary background, so it is not a working detector (gaps 20, 86) |
 | LFH inversion | `src/serac/models/lfh/` (`pipeline.invert_event`, `gsf.py` grid search, `inversion.py`, `bootstrap.py`, `mass.py`, `trajectory.py`, `waveforms.py`, `cache.py`, `config.py`, `references.py`, `report.py`) → `ForceHistory` | `present`; **its forces, masses and bearings are unreliable: the filter damages the Green's functions (gap 82)**. It refuses every recent event serac cares about (gap 24) |
 | Cascade surrogate | `src/serac/models/runout/` (`solver.py` `serac-swe-voellmy`, `ensemble.py`, `surrogate.py` corridor FNO with 5/50/95 quantile heads, `forecast.py`, `corridor.py`, `terrain.py`, `training.py`, `study.py`) → `CascadeForecast` | `present`; **NOT r.avaflow**, no independent simulator has cross-validated it (gap 39) |
 | CAP renderer + lane stage | `src/serac/adapters/cap/cap12.py`, `src/serac/streaming/cap_stage.py` (default; ADR-0017), `src/serac/streaming/cap_stub.py` (`--cap stub`) → topic `serac.alerts` (CAP 1.2, `status: Test`) | `present` |
@@ -181,7 +181,7 @@ Each component has a model card in `reports/`, a validation suite, and its own m
 
 | Component | Path | Gate | Status |
 |---|---|---|---|
-| M1 seismic discriminator | `src/serac/models/discriminator/` (`catalog.py`, `dataset.py`, `windows.py`, `features.py`, `baseline.py`, `deep.py`, `evaluate.py`, `regions.py`, `latency.py`, `model_card.py`), `src/serac/pipelines/discriminator_build.py`, `src/serac/cli_data.py`, `src/serac/cli_models.py` | `validate-discriminator` (`src/serac/validation/discriminator.py`) | `present`; the suite reports unmet criteria of the brief — Langtang is not detected — and M1 stays unvalidated (gap 14). On continuous data it raises false alarms all the time (gap 20) |
+| M1 seismic discriminator | `src/serac/models/discriminator/` (`catalog.py`, `dataset.py`, `windows.py`, `features.py`, `baseline.py`, `deep.py`, `evaluate.py`, `regions.py`, `latency.py`, `model_card.py`), `src/serac/pipelines/discriminator_build.py`, `src/serac/cli_data.py`, `src/serac/cli_models.py` | `validate-discriminator` (`src/serac/validation/discriminator.py`) | `present`; the suite reports unmet criteria of the brief — Langtang is not detected — and M1 stays unvalidated (gap 14). On continuous data it raises false alarms all the time (gap 86). The continuous long-period detector meant to replace it, v2 (`longperiod.py`, `lp_detector.py`, `lp_sites.py`, `lp_evaluate.py`, `src/serac/pipelines/m1v2_fetch.py`, `src/serac/pipelines/m1v2_streams.py`), stopped in development and nothing uses it (gap 88) |
 | M2 force-history inversion | `src/serac/models/lfh/`, `src/serac/cli_lfh.py` | `validate-lfh` (`src/serac/validation/lfh.py`) | `present`; **no force, mass or bearing it reports should be relied on (gap 82)**. As recorded, three published masses overlap by interval and one agrees within stated uncertainty (`validate-lfh` reports 2 unmet criteria), and every recent event is refused (gaps 24, 26, 27) |
 | M3 slope watch | `src/serac/models/watch/` (`slope_units.py`, `track_select.py`, `insar_jobs.py`, `mintpy_prep.py`, `mintpy_run.py`, `optical.py`, `anomaly.py`, `aggregate.py`, `backtest.py`, `network.py`, `plan.py`, `raster.py`, `crop.py`, `geometry.py`, `glaciers.py`, `optical_io.py`, `writeup.py`, `robust_z.py`, `autoencoder.py`), `src/serac/ports/watch.py` (`WatchAnomalyModel`), `src/serac/cli_watch.py` | `validate-watch` (`src/serac/validation/watch.py`) | `present`; a ranking layer, never a failure date; its published v1 backtests are superseded and it has no current result (gap 31); the v1 cube autoencoder is an interface with no trained model and scores every unit `not_fitted` |
 | M4 runout | `src/serac/models/runout/` (solver, 230-member ensemble, surrogate, `langtang.py`, `release.py`, `params.py`, `driver.py`, `runner.py`, `summary.py`, `cascade.py`), `src/serac/cli_runout.py` | `validate-runout` (`src/serac/validation/runout.py`) | `present`; the ensemble carries a solver fault that slows flow in narrow channels (gap 74), and one of five surrogate gates fails on arrival coverage 0.794 (gap 42) |
@@ -248,15 +248,17 @@ at 210 s (`sliding_180s`) and 540 s (`batch_600s`) after origin. **Both are with
 behind them began 60 s before the origin and stopped at the first alarm, so an earlier alarm could not
 appear. Fed data from an hour before the failure, the same `sliding_180s` detector raises alarms 3,360,
 2,550, 1,920 and 570 s *before* it, and also before the origin of three of the four ordinary earthquakes
-it was tried on. In 6 hours of ordinary background it raised 29 `mass_movement` alarms. An alarm after
-the origin cannot be told apart from that. The evidence is on
-[pull request 18](https://github.com/dizzy1900/serac/pull/18).
-`reports/m1/latency_chamoli-2021.json` still holds the withdrawn values.
+it was tried on. In 6 hours of ordinary background it raised 29 `mass_movement` alarms, about 116 per
+day where its 600 s cooldown allows at most 144 (`reports/m1/false_alarm_rate.json`). An alarm after
+the origin cannot be told apart from that. `src/serac/models/discriminator/latency.py` now counts every
+alarm and treats one before the origin as a failure. `reports/m1/latency_chamoli-2021.json` records the
+result, `reports/m1/streaming_review_2026-12-24.json` the runs behind it, and `reports/m1/superseded/` keeps
+the withdrawn reports. The intended replacement, v2, stopped in development (`reports/m1/v2/REPORT.md`).
 
-| Mode | Theoretical floor | Can meet the 60 s budget |
-|---|---|---|
-| `sliding_180s` | 153 s | no |
-| `batch_600s` | 573 s | no |
+| Mode | Stream starts | Alarms before the origin | Latency | Theoretical floor | Can meet the 60 s budget |
+|---|---|---|---|---|---|
+| `sliding_180s` | 3,600 s before | 4 | none | 153 s | no |
+| `batch_600s` | 60 s before | not observed | none | 573 s | no |
 
 The floors are travel time to a ≥ 100 km receiver plus the record length a 20–100 s band needs,
 minus the 60 s pre-origin lead-in. **No amount of compute moves them** (gap 20): reaching 60 s
@@ -267,8 +269,7 @@ real figure would be larger.
 **End to end, not measured.** No CAP message has been produced on either replay, so no
 detachment-to-alert latency exists. `reports/e2e/latency.json` assembles a **counterfactual**
 from per-stage measurements — 217.1 s for Chamoli, 187.6 s for Langtang, both using M1's
-*theoretical floor* rather than its measured latency because the detector did not fire on those
-fixtures, and both assuming 30 s of dissemination. Those are not delivered lead times and must
+*theoretical floor* because no clean detection of either event exists, and both assuming 30 s of dissemination. Those are not delivered lead times and must
 not be quoted as such (gap 52).
 
 The allocation the brief's 180 s implies is below. No row has been shown to be met, and the detection
@@ -278,7 +279,7 @@ floor alone takes most of it.
 |---|---|---|
 | Seismic travel to nearest usable station + SeedLink transport to serac | 20 | design allocation; depends on station geometry (a verified open broadband station, `NK.KKN`, lies ~55 km from the Lhende source zone) and on the SeedLink server's buffering |
 | Chunking + bus publish/consume | 5 | design allocation |
-| Detection window | 60 | **refuted by its floor**: 153 s before any detector of this design could decide; no measured latency exists |
+| Detection window | 60 | **refuted by its floor**: 153 s before any detector of this design could decide; no measured latency exists (`reports/m1/latency_chamoli-2021.json`) |
 | LFH single-force inversion | 40 | design allocation; measured wall clock on refusals is 4.2 s (Langtang) and 33.8 s (Chamoli). The runs that produced a mass took 376 to 417 s, so **this allocation is not met** (gap 29) |
 | Cascade surrogate → arrival hydrographs at transects | 30 | design allocation; surrogate inference p95 is 0.002 s, and the ensemble behind it is not run in the lane |
 | CAP assembly, validation, publish | 5 | design allocation |

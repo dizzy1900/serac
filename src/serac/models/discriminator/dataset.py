@@ -350,3 +350,57 @@ def assign_loro(index: DatasetIndex, held_out_region: str) -> SplitAssignment:
             ),
         ],
     )
+
+
+# Most held out first: a group linked to a held-out one is held out with it.
+_HOLD_OUT_ORDER: Final = ("test", "val", "train")
+
+
+def sources_across_folds(index: DatasetIndex, assignment: SplitAssignment) -> dict[str, list[str]]:
+    """Source ids whose windows sit in more than one fold, with the folds they sit in.
+
+    One earthquake matched to two nearby positives has two event groups, so disjoint groups do
+    not mean disjoint earthquakes.
+    """
+    folds: dict[str, set[str]] = {}
+    for window in index.windows:
+        for source_id in window.source_ids:
+            folds.setdefault(source_id, set()).add(assignment.by_group[window.event_group])
+    return {s: sorted(f) for s, f in sorted(folds.items()) if len(f) > 1}
+
+
+def link_shared_sources(index: DatasetIndex, assignment: SplitAssignment) -> SplitAssignment:
+    """The same split with every connected set of groups moved to its most held-out fold.
+
+    Two groups are connected when any of their windows share a source id. Every new fit uses
+    this. The committed v0 artefacts were fitted without it, and `validate-discriminator` says so.
+    """
+    parent = {group: group for group in assignment.by_group}
+
+    def find(group: str) -> str:
+        while parent[group] != group:
+            parent[group] = parent[parent[group]]
+            group = parent[group]
+        return group
+
+    owner: dict[str, str] = {}
+    for window in index.windows:
+        for source_id in window.source_ids:
+            first = owner.setdefault(source_id, window.event_group)
+            parent[find(window.event_group)] = find(first)
+    fold_of: dict[str, str] = {}
+    for group, fold in assignment.by_group.items():
+        root = find(group)
+        fold_of[root] = min(fold, fold_of.get(root, fold), key=_HOLD_OUT_ORDER.index)
+    by_group = {group: fold_of[find(group)] for group in assignment.by_group}
+    moved = sum(by_group[g] != f for g, f in assignment.by_group.items())
+    return assignment.model_copy(
+        update={
+            "by_group": by_group,
+            "notes": [
+                *assignment.notes,
+                f"{moved} group(s) moved to a more held-out fold because they share an "
+                "earthquake with a group in it",
+            ],
+        }
+    )

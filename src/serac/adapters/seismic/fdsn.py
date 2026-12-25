@@ -348,7 +348,7 @@ class FdsnWaveformArchive(WaveformArchive):
             "network": ",".join(sorted({s.network for s in request.sncls})),
             "station": ",".join(sorted({s.station for s in request.sncls})),
             "channel": ",".join(sorted({s.channel for s in request.sncls})),
-            "level": "channel",
+            "level": "response",  # a trained detector refuses a channel without its stages
             "starttime": UTCDateTime(request.start_utc.astimezone(UTC).timestamp()),
             "endtime": UTCDateTime(request.end_utc.astimezone(UTC).timestamp()),
             "filename": buffer,
@@ -446,7 +446,7 @@ class FdsnWaveformArchive(WaveformArchive):
                 client=self.client_name,
                 base_url=self.base_url,
                 bulk=plan.bulk,
-                station_level="channel" if request.with_stations else None,
+                station_level="response" if request.with_stations else None,
                 tool=f"obspy {obspy.__version__}",
             ),
             retrieved_at_utc=retrieved_at if files else None,

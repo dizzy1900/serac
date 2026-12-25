@@ -21,7 +21,11 @@ with raw counts from a 30 s STS-2 measures the instruments, not the ground. A ch
 response in the inventory is dropped, never processed as counts; `streaming.py` enforces the
 same rule at inference time by refusing to score without a response.
 
-Processing chain, fixed in advance: merge and pad gaps -> demean -> linear detrend -> 5%
+A site is `network.station`. Two sensors or two location codes at one station are one look at the
+ground, so `rank_stations` keeps one of them.
+
+Processing chain, fixed in advance: remove the mean of the real samples -> bridge gaps linearly
+(zero counts are not zero motion on a channel with an offset) -> linear detrend -> 5%
 cosine taper -> `remove_response(output="VEL")` with a `pre_filt` shoulder -> zero-phase
 bandpass 0.005-5 Hz -> resample to 20 Hz -> cut to exactly 12000 samples from origin-60 s.
 """
@@ -29,7 +33,7 @@ bandpass 0.005-5 Hz -> resample to 20 Hz -> cut to exactly 12000 samples from or
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Final
 
 import numpy as np
@@ -39,9 +43,10 @@ from serac.errors import SeracError
 from serac.models.discriminator.catalog import WINDOW_LENGTH_S, CatalogEntry, haversine_km
 
 if TYPE_CHECKING:  # pragma: no cover - obspy is imported lazily inside the functions
-    from obspy import Inventory, Stream
+    from obspy import Inventory, Stream, Trace
+    from obspy.core.inventory.response import Response
 
-WINDOWS_VERSION = "0.1.0"
+WINDOWS_VERSION = "0.2.0"
 
 MIN_DISTANCE_KM: Final = 100.0
 MAX_DISTANCE_KM: Final = 1500.0
@@ -67,6 +72,12 @@ COMPONENT_ALIASES: Final = {"Z": ("Z",), "N": ("N", "1"), "E": ("E", "2")}
 MIN_VALID_FRACTION: Final = 0.8
 MIN_STATIONS_PER_WINDOW: Final = 3
 
+# The gain evaluated from the response stages must agree with the stated overall sensitivity.
+# CB.KSH's stages omit the counts gain, so it once entered the features at 4,000 m/s.
+MAX_GAIN_MISMATCH: Final = 0.10
+# No receiver 100 km or more from a source has recorded ground velocity near this.
+MAX_PLAUSIBLE_VELOCITY_M_S: Final = 1.0
+
 
 class WindowError(SeracError):
     """A window could not be cut."""
@@ -74,6 +85,56 @@ class WindowError(SeracError):
 
 class MissingResponseError(WindowError):
     """A channel had no instrument response. Counts are never processed as velocity."""
+
+
+class InconsistentResponseError(MissingResponseError):
+    """The response stages contradict the stated sensitivity, so the units cannot be trusted."""
+
+
+def bridge_gaps(data: np.ndarray) -> tuple[np.ndarray, float]:
+    """(samples with the real mean removed and gaps bridged linearly, fraction bridged).
+
+    Gaps are masked or non-finite samples. The mean is taken over real samples only: filling a
+    gap with zero counts first puts a step the size of the channel's offset into the record.
+    """
+    values = np.ma.asarray(data).astype(np.float64)
+    samples = np.asarray(np.ma.getdata(values), dtype=np.float64)
+    missing = np.ma.getmaskarray(values) | ~np.isfinite(samples)
+    if missing.all():
+        return np.zeros(samples.size, dtype=np.float64), 1.0
+    out = samples - float(samples[~missing].mean())
+    if missing.any():
+        index = np.arange(samples.size)
+        out[missing] = np.interp(index[missing], index[~missing], out[~missing])
+    return out, float(missing.mean())
+
+
+def response_gain_ratio(response: Response) -> float | None:
+    """Gain evaluated from the stages over the stated sensitivity; None when neither can be had."""
+    stated = response.instrument_sensitivity
+    if stated is None or not stated.value or not stated.frequency:
+        return None
+    units = str(stated.input_units or "").upper().replace(" ", "")
+    if units not in {"M/S", "M/SEC"}:
+        return None  # the stated number is not a velocity gain, so there is nothing to compare
+    gain = response.get_evalresp_response_for_frequencies([float(stated.frequency)], output="VEL")
+    return float(abs(gain[0]) / abs(float(stated.value)))
+
+
+def require_consistent_response(inventory: Inventory, trace: Trace) -> None:
+    """Raise unless `trace` has a response whose stages agree with its stated sensitivity."""
+    try:
+        response = inventory.get_response(trace.id, trace.stats.starttime)
+        ratio = response_gain_ratio(response)
+    except Exception as exc:
+        raise MissingResponseError(
+            f"{trace.id}: no usable instrument response ({exc}); counts are never scored as "
+            "velocity"
+        ) from exc
+    if ratio is not None and abs(ratio - 1.0) > MAX_GAIN_MISMATCH:
+        raise InconsistentResponseError(
+            f"{trace.id}: the response stages give {ratio:.3g} times the stated sensitivity"
+        )
 
 
 class StationChoice(BaseModel):
@@ -97,6 +158,11 @@ class StationChoice(BaseModel):
     def key(self) -> str:
         return f"{self.network}.{self.station}.{self.location}.{self.band_code}"
 
+    @property
+    def site(self) -> str:
+        """The place in the ground, whatever sensor or location code."""
+        return f"{self.network}.{self.station}"
+
     def channel_code(self, component: str) -> str:
         return f"{self.band_code}H{component}"
 
@@ -110,14 +176,13 @@ def azimuth_deg(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return math.degrees(math.atan2(y, x)) % 360.0
 
 
-def select_stations(
+def rank_stations(
     entry: CatalogEntry,
     channels: Sequence[dict[str, object]],
     *,
-    max_stations: int = MAX_STATIONS_PER_EVENT,
     bins: int = AZIMUTH_BINS,
 ) -> list[StationChoice]:
-    """Up to `max_stations` open broadband stations, spread over azimuth then filled by distance.
+    """Every open broadband site in range, best first: azimuth spread, then distance.
 
     Azimuth binning matters because a single-force source radiates very differently from a
     double-couple one, and that difference is only visible across azimuths. Twelve stations all
@@ -154,15 +219,13 @@ def select_stations(
         if existing is None or BAND_CODES.index(band) < BAND_CODES.index(existing.band_code):
             candidates[choice.key] = choice
 
-    # Collapse to one band per net.sta.loc, preferring B.
+    # One sensor per site, preferring band B and then the lowest location code. Co-located
+    # sensors used to be counted as separate receivers, which let two sites pass for three.
     per_station: dict[str, StationChoice] = {}
-    for choice in candidates.values():
-        station_key = f"{choice.network}.{choice.station}.{choice.location}"
-        current = per_station.get(station_key)
-        if current is None or BAND_CODES.index(choice.band_code) < BAND_CODES.index(
-            current.band_code
-        ):
-            per_station[station_key] = choice
+    for choice in sorted(
+        candidates.values(), key=lambda c: (BAND_CODES.index(c.band_code), c.location, c.key)
+    ):
+        per_station.setdefault(choice.site, choice)
 
     ordered = sorted(per_station.values(), key=lambda c: (c.distance_km, c.key))
     chosen: list[StationChoice] = []
@@ -172,18 +235,59 @@ def select_stations(
         if choice.azimuth_bin not in used_bins:
             chosen.append(choice)
             used_bins.add(choice.azimuth_bin)
-        if len(chosen) >= max_stations:
+    # Pass 2: the rest by distance.
+    taken = {c.key for c in chosen}
+    return chosen + [c for c in ordered if c.key not in taken]
+
+
+class StationSelection(BaseModel):
+    """What was offered, what was asked for data, and what was kept."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    stations: list[StationChoice]
+    n_offered: int = Field(ge=0, description="Sites in range according to station metadata.")
+    asked: list[str] = Field(description="Sites asked for data, in rank order.")
+    with_data: list[str] = Field(description="Sites among `asked` that returned data.")
+
+
+def select_with_data(
+    ranked: Sequence[StationChoice],
+    has_data: Callable[[StationChoice], bool],
+    *,
+    max_stations: int = MAX_STATIONS_PER_EVENT,
+) -> StationSelection:
+    """Walk the ranking until `max_stations` sites have delivered data, skipping those with none.
+
+    Metadata says a station exists, not that its data are in the archive. Taking the first twelve
+    by metadata alone left Langtang with two receivers when six in range had data.
+    """
+    kept: list[StationChoice] = []
+    asked: list[str] = []
+    for choice in ranked:
+        if len(kept) >= max_stations:
             break
-    # Pass 2: fill the remaining slots by distance.
-    if len(chosen) < max_stations:
-        taken = {c.key for c in chosen}
-        for choice in ordered:
-            if choice.key in taken:
-                continue
-            chosen.append(choice)
-            if len(chosen) >= max_stations:
-                break
-    return sorted(chosen, key=lambda c: c.key)
+        asked.append(choice.site)
+        if has_data(choice):
+            kept.append(choice)
+    return StationSelection(
+        stations=sorted(kept, key=lambda c: c.key),
+        n_offered=len(ranked),
+        asked=asked,
+        with_data=[c.site for c in kept],
+    )
+
+
+def select_stations(
+    entry: CatalogEntry,
+    channels: Sequence[dict[str, object]],
+    *,
+    max_stations: int = MAX_STATIONS_PER_EVENT,
+    bins: int = AZIMUTH_BINS,
+) -> list[StationChoice]:
+    """The first `max_stations` of the ranking, from metadata alone. See `select_with_data`."""
+    ranked = rank_stations(entry, channels, bins=bins)
+    return sorted(ranked[:max_stations], key=lambda c: c.key)
 
 
 def bulk_rows_for(stations: Sequence[StationChoice], entry: CatalogEntry) -> list[list[str]]:
@@ -258,13 +362,11 @@ def process_station_window(
         )
         if covered < MIN_VALID_FRACTION * WINDOW_LENGTH_S:
             continue
-        if np.ma.isMaskedArray(trace.data):
-            gap_fraction = float(np.ma.getmaskarray(trace.data).mean())
-            if gap_fraction > 1.0 - MIN_VALID_FRACTION:
-                continue
-            trace.data = np.ma.filled(trace.data, 0.0)
+        trace.data, gap_fraction = bridge_gaps(trace.data)
+        if gap_fraction > 1.0 - MIN_VALID_FRACTION:
+            continue
+        require_consistent_response(inventory, trace)
         try:
-            trace.detrend("demean")
             trace.detrend("linear")
             trace.taper(TAPER_FRACTION, type="cosine")
             trace.remove_response(inventory=inventory, output="VEL", pre_filt=PRE_FILT)
@@ -296,7 +398,8 @@ def process_station_window(
         # low-frequency corner can produce float64 values above float32 max, which become inf
         # on the cast and would enter the store as a silently poisoned trace.
         sliced = data[:N_SAMPLES].astype(np.float32)
-        if not np.all(np.isfinite(sliced)) or float(np.abs(sliced).max()) == 0.0:
+        peak = float(np.abs(sliced).max()) if np.all(np.isfinite(sliced)) else math.inf
+        if peak == 0.0 or peak > MAX_PLAUSIBLE_VELOCITY_M_S:
             continue
         out[index] = sliced
         valid[index] = True

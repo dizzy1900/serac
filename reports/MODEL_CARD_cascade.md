@@ -121,16 +121,16 @@ affected, because no asset has been costed.
 |---|---|---|
 | waveform (committed fixture) | produced — 2 receivers, 8 min window | produced — 2 receivers, 8 min window |
 | detection, M1 executed here | **did not fire** — 2 receivers vs a 3-station minimum; no window was ever scored | **did not fire** — same |
-| detection, M1's own recorded run | **withdrawn 2026-12-24**: the recorded alarm at 210 s (`sliding_180s`) cannot be told apart from the detector's background alarms (`reports/MODEL_CARD_discriminator.md`) | **no mode fired at all** on 12 receivers |
+| detection, M1's own recorded run | **withdrawn 2026-12-24**: the alarm once recorded at 210 s (`sliding_180s`) cannot be told apart from the detector's background alarms, 4 of them in the hour before the failure on 7 receivers with data (`reports/MODEL_CARD_discriminator.md`) | **no mode fired at all**; 12 receivers selected, 2 with data, no window scored |
 | LFH, M2 | **refused** — variance reduction 0.089 vs a 0.20 floor, 7 stations, median pre-event SNR 0.70 | **refused** — 3 contributing stations vs a minimum of 5, azimuthal gap 317° |
 | runout, M4 | not reached | not reached |
 | CAP, M5 | not reached | not reached |
 | avoided loss, M5 | not reached (no frozen ensemble for this corridor) | ran on the frozen ensemble **design prior**; costed **0 of 14** assets |
 
 **Both chains stop at detection on the committed fixtures**, and both would stop at M2's
-refusal even with M1's full receiver set. Langtang is the stricter case: M1's own recorded run
-on 12 receivers did not fire in either mode, so the chain has two independent stopping points
-before a forecast.
+refusal even with M1's full receiver set. M1's own
+recorded runs do not help either: on Chamoli it alarmed before the failure, and on Langtang it
+never scored a window. With all six receivers that have data it calls Langtang `tectonic` at 0.85.
 
 ### The Langtang table, and why it is empty
 
@@ -236,8 +236,8 @@ exist. In descending order of how much they matter:
   no `best`.
 * **No detection.** M1 classifies Langtang as `tectonic`: 0.464 vs 0.447 on the two receivers used
   in September, 0.846 vs 0.125 on the six that had data on 2026-12-24
-  ([pull request 18](https://github.com/dizzy1900/serac/pull/18)). On continuous data its alarms cannot be told apart from
-  background.
+  (`reports/m1/streaming_review_2026-12-24.json`). It fired in neither streaming mode on Langtang, and on
+  continuous data its alarms cannot be told apart from background.
 
 ## Reproducing
 

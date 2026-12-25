@@ -90,8 +90,9 @@ def test_m1_reports_whether_the_detector_fired(repo_root: Path) -> None:
     assert langtang.blocks_downstream
 
     chamoli = discriminator_latency(repo_root, "chamoli-2021")
-    assert chamoli.outcome is StageOutcome.produced
-    assert not chamoli.blocks_downstream
+    # It alarmed, but four of the alarms came before the failure, so it is not a detection.
+    assert chamoli.outcome is StageOutcome.alarmed_before_origin
+    assert chamoli.blocks_downstream
 
 
 def test_a_missing_artifact_is_unavailable_rather_than_an_exception(tmp_path: Path) -> None:

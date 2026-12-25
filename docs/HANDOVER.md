@@ -43,16 +43,17 @@ ledger.
 | [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.4.0 | much better than the solver on `main`, but not ready for an ensemble. It misses 41 of its 350 test cases, each recorded as an expected failure. Over level floors broken by short drops, flow arrives 22 to 29 % early at 60 m cells on three test beds and 12 to 58 % early on others. Flow climbing a winding one-cell valley gets less far than it should, and that has no test yet | the misses closed or accepted by the owner, a finer grid or a sub-grid channel, a compiled kernel (a step costs 3.6 times v0.3.0's), a review by a person, then a new ensemble |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; the launcher asking for the effect of all 41 solver misses, not four (gap 85); a timing test; the owner's choices below; then the ensemble |
-| [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
+| [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
-Nothing on these branches is part of `main`. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
+This tree contains 18, so its row describes work that is already here. Nothing on the other five branches
+is part of `main`. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
 plan for rented compute, is separate and is not covered here.
 
 ## What to do next, in order
 
-1. **Keep 13, 14, 15, 18, 19 and 20 up to date with `main`.** They touch the same documents, so they
+1. **Keep 13, 14, 15, 19 and 20, and 18 until it merges, up to date with `main`.** They touch the same documents, so they
    conflict easily, and GitHub runs no tests on a branch that conflicts.
 2. **Finish 13, then settle the grid for 14.** Every runout number waits for a solver that moves water at the
    right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
@@ -86,7 +87,7 @@ benchmark rules and the solver.
 | Order satellite data for Chamoli, above the 5 GB limit | Not yet. Run Langtang first |
 | The slope watch's own settings: coherence 0.30, 5 pixels, 15 dates | Keep them for this run. Changing them after a result would spoil it |
 | A third detector plan (18) | Only with a design that decides sooner. Keep the unopened test set closed until then |
-| May 18 add its red criteria to CI's allowed list? | Yes, by name and with the reason. They are red because it measures false alarms that `main` does not |
+| May 18 add its red criteria to CI's allowed list? | Yes, by name and with the reason. They are red because it measures false alarms that `main` did not before it |
 | May 19 add its two? | No. They are red because the results got worse. Wait for the repair |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
 | Does AW3D30 elevation data fall under JAXA's general terms (14)? | Ask JAXA, or open the dataset's own page: it was unavailable on 24 December. The credit is already given |
@@ -100,13 +101,14 @@ git clone https://github.com/dizzy1900/serac && cd serac
 brew install libomp                 # macOS only
 uv sync --all-extras
 make lint typecheck test            # offline; green on main
-uv run serac validate all           # exit code 3 is expected: four criteria are not met
+uv run serac validate all           # exit code 3 is expected: eleven criteria are not met
 gh pr list                          # the open work
 ```
 
 - **Merge with a merge commit only. Never squash or rebase.** Several plans were committed before their
   results. The git history proves the order, `validate-watch` checks it, and squashing destroys it.
-- **CI is green on `main` although two suites are red.** It allows four unmet criteria by name:
+- **CI allows four unmet criteria, so it was green on `main` before 18 although two suites are red.** With
+  18 it is red until its seven further criteria are met or the owner allows them. The four allowed are
   `forced_groups_detected[loro_hma]`, `forced_groups_detected[time_forward]`,
   `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. It fails on
   any other. Nobody but the owner should add to that list.

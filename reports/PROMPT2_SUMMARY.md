@@ -68,7 +68,7 @@ exactly cancels the vertical recession. A second track fixes both. No model chan
 > **Withdrawn 2026-12-24.** The paragraph below blames the archives. Six receivers in range had data when
 > they were queried again; the build chose twelve from station lists and used the two that had data. With
 > all six, M1 says `tectonic` 0.846 against `mass_movement` 0.125. This was the method, not the data
-> ([pull request 18](https://github.com/dizzy1900/serac/pull/18)).
+> (`reports/m1/streaming_review_2026-12-24.json`).
 
 Eight days after the event, the open archives held usable
 response-removed data for 2 of the 12 receivers the dataset build selected. The window fell
@@ -99,8 +99,9 @@ that mobility as an input and cannot predict it.
 
 **M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** The
 theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`). (Corrected 2026-12-24: the
-210 s and 540 s once quoted here as measured on Chamoli are withdrawn, because the detector also
-raises alarms before the failure.) The floor is travel time to a ≥ 100 km receiver plus the record length a
+210 s and 540 s once quoted here as measured on Chamoli are withdrawn. They came from streams that began
+60 s before the origin; on continuous data the same detector alarms four times in the hour before the
+failure, so it did not detect Chamoli: `reports/m1/streaming_review_2026-12-24.json`.) The floor is travel time to a ≥ 100 km receiver plus the record length a
 20–100 s band requires. Reaching 60 s needs receivers inside 100 km and a shorter-period
 discriminant — a different component with different physics, not a faster version of this one.
 
@@ -338,8 +339,9 @@ on ten cores should take the warm total from ~75 s to near 20 s.
    momentum into dry banks and the frozen ensemble stops at ≤ 28.72 km. A study-only flux without
    that loss does travel the corridor at low `mu` (corrected 2026-12-24).
 3. **The detector fires on the motivating event, and stays quiet otherwise.** Today: the sealed model
-   calls it `tectonic`, and raised 29 false alarms in 6 hours of ordinary background (updated
-   2026-12-24).
+   calls it `tectonic`, at 0.85 with all six receivers that have data, and neither streaming mode fired
+   on it. It raised 29 false alarms in 6 hours of ordinary background (updated 2026-12-24; this item used
+   to rest on two receivers).
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is
    unreachable for a 20–100 s band at ≥ 100 km, and no roadmap should carry it forward as-is.
 5. **The stub is actually retired.** `serac replay` and, since 2026-09-10, `serac stream run detector`

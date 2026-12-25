@@ -1,0 +1,799 @@
+{
+ "background_days": 119.88,
+ "chosen": null,
+ "computed_at_utc": "2026-12-25T00:57:58+00:00",
+ "earthquake_streams": 40,
+ "grid": [
+  {
+   "background_episodes": 21,
+   "background_episodes_no_mask": 60,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 6,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 6,
+   "background_episodes_no_mask": 22,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 3,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 7,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 30,
+   "background_episodes_no_mask": 76,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 7,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 7,
+   "background_episodes_no_mask": 25,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 8,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 3,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 40,
+   "background_episodes_no_mask": 90,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 9,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 8,
+   "background_episodes_no_mask": 28,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 6,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 9,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 48,
+   "background_episodes_no_mask": 107,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 9,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 10,
+   "background_episodes_no_mask": 36,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 6,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 11,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 2.5,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 13,
+   "background_episodes_no_mask": 38,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 4,
+   "background_episodes_no_mask": 12,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 3,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 19,
+   "background_episodes_no_mask": 48,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 3,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 5,
+   "background_episodes_no_mask": 15,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 3,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 4,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 24,
+   "background_episodes_no_mask": 55,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 5,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 5,
+   "background_episodes_no_mask": 15,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 5,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 4,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 3,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 31,
+   "background_episodes_no_mask": 68,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 5,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 7,
+   "background_episodes_no_mask": 22,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 5,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 6,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 3,
+   "thresholds": {
+    "emergence_ratio": 3.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 10,
+   "background_episodes_no_mask": 27,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 9,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 3,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 12,
+   "background_episodes_no_mask": 31,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 3,
+   "background_episodes_no_mask": 11,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 4,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 15,
+   "background_episodes_no_mask": 34,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 3,
+   "background_episodes_no_mask": 11,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 4,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 20,
+   "background_episodes_no_mask": 42,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 5,
+   "background_episodes_no_mask": 15,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 4,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 6,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 3.5,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 7,
+   "background_episodes_no_mask": 20,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 6,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 2,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 8,
+   "background_episodes_no_mask": 24,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 9,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 3,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 10,
+   "background_episodes_no_mask": 26,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 9,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 3,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 13,
+   "background_episodes_no_mask": 31,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 4,
+   "background_episodes_no_mask": 13,
+   "feasible": false,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 2,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 5,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 1,
+   "thresholds": {
+    "emergence_ratio": 4.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 4,
+   "background_episodes_no_mask": 10,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 0,
+   "background_episodes_no_mask": 1,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 0,
+   "background_episodes_no_mask": 0,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 5.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 5,
+   "background_episodes_no_mask": 13,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 4,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 0,
+   "background_episodes_no_mask": 0,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 6.5,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 6,
+   "background_episodes_no_mask": 14,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 4,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 0,
+   "background_episodes_no_mask": 0,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 8.0,
+    "min_log10_long_over_short": 0.5
+   }
+  },
+  {
+   "background_episodes": 8,
+   "background_episodes_no_mask": 17,
+   "feasible": false,
+   "groups_detected": 5,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": -0.5
+   }
+  },
+  {
+   "background_episodes": 2,
+   "background_episodes_no_mask": 6,
+   "feasible": true,
+   "groups_detected": 2,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.0
+   }
+  },
+  {
+   "background_episodes": 1,
+   "background_episodes_no_mask": 1,
+   "feasible": true,
+   "groups_detected": 0,
+   "quake_streams_alarming": 0,
+   "quake_streams_alarming_no_mask": 0,
+   "thresholds": {
+    "emergence_ratio": 5.0,
+    "max_short_period_ratio": 10.0,
+    "min_log10_long_over_short": 0.5
+   }
+  }
+ ],
+ "groups_scored": {
+  "esec-13": "ev-13",
+  "esec-150": "ev-150",
+  "esec-18": "ev-81",
+  "esec-20": "ev-20",
+  "esec-23": "ev-23",
+  "esec-59": "ev-59"
+ },
+ "in_sample": "development data; never to be quoted as performance",
+ "registration_id": "serac-m1-v2-prereg-2",
+ "unscorable_streams": []
+}

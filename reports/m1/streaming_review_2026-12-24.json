@@ -1,0 +1,211 @@
+{
+  "record_version": "0.1.0",
+  "recorded_on": "2026-12-24",
+  "what_this_is": "Runs of the shipped v0 detector on continuous archive data that starts well before the origin, made during the 2026-12-24 review. Every row is a further scoring of an event or earthquake already scored before; none is blind, none tuned anything.",
+  "not_in_this_repository": "The waveforms these runs read and the scripts that drove the detector are not committed and have no ledger entry, so the alarm times below cannot be reproduced from a clone.",
+  "detector": {
+    "name": "discriminator-lgbm",
+    "mode": "sliding_180s",
+    "threshold": 0.5,
+    "cooldown_s": 600,
+    "artifact": "baselines/discriminator/loro_hma",
+    "model_sha256": "49e15139d3af4efa706b894cebbb8f5578953c38873dbdf781d0903aeccf009d"
+  },
+  "withdrawn": [
+    {
+      "claim": "Chamoli 2021 detected 210 s (sliding_180s) and 540 s (batch_600s) after origin",
+      "superseded_report": "reports/m1/superseded/latency_chamoli-2021_from_origin_minus_60s.json",
+      "reason": "The stream that produced it began 60 s before the origin and stopped at the first alarm, so an earlier alarm could not appear. On continuous data the same detector raises four mass_movement alarms in the hour before the failure. An alarm after the origin cannot be told apart from that background rate."
+    },
+    {
+      "claim": "Langtang 2026: thin coverage, not model skill, is the binding constraint",
+      "superseded_report": "reports/m1/case_study_langtang-lhende-2026.json",
+      "reason": "Six receivers in range had data; the station selection chose twelve from metadata without asking which had data, and used two. With all six the model says tectonic at 0.85."
+    }
+  ],
+  "continuous_runs": [
+    {
+      "run_id": "chamoli-2021/from-3600",
+      "event_id": "chamoli-2021",
+      "origin_utc": "2021-02-07T04:51:18Z",
+      "kind": "mass_movement",
+      "stream_start_s": -3600,
+      "stream_end_s": 1000,
+      "n_receivers_with_data": 7,
+      "windows_scored": 41,
+      "alarms": [
+        {
+          "seconds_after_origin": -3360,
+          "calibrated_probability": 0.51,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": -2550,
+          "calibrated_probability": 0.551,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": -1920,
+          "calibrated_probability": 0.561,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": -570,
+          "calibrated_probability": 0.515,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": 30,
+          "calibrated_probability": 0.533,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": 630,
+          "calibrated_probability": 0.671,
+          "class_label": "mass_movement"
+        }
+      ],
+      "notes": "The +30 s alarm precedes any 180 s of event signal. A M6.0 Mindanao earthquake at 04:22:56 UTC (-1702 s) could contribute to the -570 s alarm; the three earlier alarms precede it."
+    },
+    {
+      "run_id": "chamoli-2021/from-60",
+      "event_id": "chamoli-2021",
+      "origin_utc": "2021-02-07T04:51:18Z",
+      "kind": "mass_movement",
+      "stream_start_s": -60,
+      "stream_end_s": 540,
+      "n_receivers_with_data": 7,
+      "windows_scored": 3,
+      "alarms": [
+        {
+          "seconds_after_origin": 180,
+          "calibrated_probability": 0.507,
+          "class_label": "mass_movement"
+        }
+      ],
+      "notes": "The published configuration on a re-cut of the same data, about one sample per channel different, alarms at 180 s and not 210 s. The 600 s cooldown covers the rest of the run."
+    },
+    {
+      "run_id": "us7000gen0/from-1000",
+      "event_id": "us7000gen0",
+      "kind": "earthquake",
+      "stream_start_s": -1000,
+      "stream_end_s": 700,
+      "windows_scored": 13,
+      "alarms": [
+        {
+          "seconds_after_origin": -730,
+          "calibrated_probability": 0.514,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": -40,
+          "calibrated_probability": 0.508,
+          "class_label": "mass_movement"
+        }
+      ]
+    },
+    {
+      "run_id": "us7000fa6y/from-1000",
+      "event_id": "us7000fa6y",
+      "kind": "earthquake",
+      "stream_start_s": -1000,
+      "stream_end_s": 700,
+      "windows_scored": 13,
+      "alarms": [
+        {
+          "seconds_after_origin": -820,
+          "calibrated_probability": 0.687,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": -10,
+          "calibrated_probability": 0.59,
+          "class_label": "mass_movement"
+        }
+      ]
+    },
+    {
+      "run_id": "us6000pvwf/from-1000",
+      "event_id": "us6000pvwf",
+      "kind": "earthquake",
+      "stream_start_s": -1000,
+      "stream_end_s": 700,
+      "windows_scored": 13,
+      "alarms": [
+        {
+          "seconds_after_origin": -730,
+          "calibrated_probability": 0.542,
+          "class_label": "mass_movement"
+        },
+        {
+          "seconds_after_origin": -130,
+          "calibrated_probability": 0.652,
+          "class_label": "mass_movement"
+        }
+      ]
+    },
+    {
+      "run_id": "us7000pmqt/from-1000",
+      "event_id": "us7000pmqt",
+      "kind": "earthquake",
+      "stream_start_s": -1000,
+      "stream_end_s": 700,
+      "windows_scored": 51,
+      "alarms": []
+    }
+  ],
+  "reported_by_others": [
+    {
+      "by": "the session that briefed this work",
+      "event_id": "chamoli-2021",
+      "statement": "Fed data that ends 5 s before the failure, sliding_180s raises a mass_movement alarm at -580 s, calibrated probability 0.553. The run itself is not in this repository."
+    }
+  ],
+  "langtang_receivers": {
+    "event_id": "langtang-lhende-2026",
+    "origin_utc": "2026-08-26T02:52:10Z",
+    "queried_on": "2026-12-24",
+    "candidates_in_range": 21,
+    "selected_from_metadata": 12,
+    "with_data": [
+      "IO.EVN..B",
+      "IN.SHL..H",
+      "II.NIL.10.B",
+      "MM.NGU..H",
+      "MM.TGI..H",
+      "GE.NPW..B"
+    ],
+    "selected_with_data": [
+      "IO.EVN..B",
+      "IN.SHL..H"
+    ],
+    "scores": [
+      {
+        "receivers": "the two the case study used",
+        "model": "loro_hma",
+        "mass_movement": 0.447,
+        "tectonic": 0.464,
+        "noise": 0.089,
+        "calibrated_p_mass_movement": 0.369
+      },
+      {
+        "receivers": "all six",
+        "model": "loro_hma",
+        "mass_movement": 0.125,
+        "tectonic": 0.846,
+        "noise": 0.03,
+        "calibrated_p_mass_movement": 0.111
+      },
+      {
+        "receivers": "all six",
+        "model": "time_forward",
+        "mass_movement": 0.289,
+        "tectonic": 0.644,
+        "noise": 0.067,
+        "calibrated_p_mass_movement": 0.25
+      }
+    ],
+    "availability_caveat": "The archives were queried on 2026-12-24. data/manifest.jsonl shows long-period II.NIL.10 data for this window were fetched on 2026-09-03, the day of the case study; when the MM and GE data appeared is not known."
+  }
+}

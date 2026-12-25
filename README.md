@@ -24,7 +24,7 @@ Four layers, from slow to fast:
 |---|---|---|---|
 | L0 Inventory | years → months | list the slopes that deserve monitoring | **Design only** (ADR-0023). Nothing is built |
 | L1 Watch | months → days | rank slopes by satellite-measured movement | **No current result.** The code was repaired on 24 December 2026, the published backtests were withdrawn, and the corrected version has not been run |
-| L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background. M2's forces, masses and bearings are unreliable because of a filter fault (known gap 82) |
+| L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background, and the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable because of a filter fault (known gap 82) |
 | L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of a solver fault and the ranges tried. No alert has been produced for a real event, and no asset has been costed |
 
 What does work: 14 event records with a source for every number, a ledger of where all data came from,
@@ -40,8 +40,8 @@ that reason. `RELEASE_STATUS.md` has the details.
   area, and runs a placeholder detector by default. Nothing has been sent anywhere.
 - It has no measured warning time. The ≤ 180 s from detachment to alert is a design budget. The
   detection of Chamoli 2021 at 210 s that this file used to quote is **withdrawn**: the test stream began
-  60 s before the event and stopped at the first alarm, and on longer records the same detector also
-  alarms before the event ([pull request 18](https://github.com/dizzy1900/serac/pull/18)). The 60 s
+  60 s before the event and stopped at the first alarm, and on longer records the same detector raises
+  four alarms in the hour before the event (`reports/m1/streaming_review_2026-12-24.json`). The 60 s
   detection budget is out of reach for this design in any case (`docs/ARCHITECTURE.md` §4.3).
 - It has no runout forecast for a real event. Of 230 frozen simulations of the Langtang corridor, 45 reach
   the first river transect, 6 to 41 minutes later than recorded, and none reaches the other three
@@ -110,14 +110,14 @@ Known gap 68).
 
 ## Open work
 
-Six pull requests from this work stay open: the runout solver
+Five other pull requests from this work stay open: the runout solver
 ([13](https://github.com/dizzy1900/serac/pull/13)), its river bed
 ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
-([15](https://github.com/dizzy1900/serac/pull/15)); the seismic detector
-([18](https://github.com/dizzy1900/serac/pull/18)); the force inversion
+([15](https://github.com/dizzy1900/serac/pull/15)); the force inversion
 ([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths
 ([20](https://github.com/dizzy1900/serac/pull/20)). `docs/HANDOVER.md` says why each is open and what
-would close it.
+would close it. The seismic detector's pull request
+([18](https://github.com/dizzy1900/serac/pull/18)) is the work described here: this tree contains it.
 
 ## Layout
 
