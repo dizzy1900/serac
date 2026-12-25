@@ -351,6 +351,62 @@ def _rewrite(repo: Path, old: str, new: str) -> None:
     _git(repo, "commit", "-qam", "launch record")
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "condition"),
+    [
+        ("`none`", "`none; explained elsewhere`", "L2"),
+        ("`none`", "`mass_error=small`", "L2"),
+        ("19.67 core-hours", "1.9.67 core-hours", "L5"),
+        ("19.67 core-hours, 196000000 bytes", "about 20", "L5"),
+    ],
+)
+def test_a_malformed_launch_record_is_a_refusal_and_not_a_traceback(
+    ready: Path, old: str, new: str, condition: str
+) -> None:
+    _rewrite(ready, old, new)
+    assert _unmet(ready) == {"record", condition}
+
+
+def test_malformed_evidence_is_a_refusal_and_not_a_traceback(ready: Path) -> None:
+    for key in ("solver_verification", "pilot", "kernel_against_solver"):
+        _edit(ready, "launch_evidence.json", lambda d, k=key: d.update({k: 7}))
+    _edit(ready, "event", _null_estimate)
+    assert _unmet(ready) == {"L2", "L3", "L4", "L5", "L6"}
+
+
+def _null_estimate(document: dict[str, Any]) -> None:
+    document["field_notes"]["source_volume_m3"]["public_estimates"].append(
+        {"source_ref": "new", "low": None, "high": 2.0e7}
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "conditions"),
+    [
+        ("launch_evidence.json", {"L2", "L3", "L4", "L5"}),
+        ("owner_decisions.json", {"L9"}),
+        ("event", {"L6"}),
+    ],
+)
+def test_a_file_with_a_syntax_error_is_not_called_missing(
+    ready: Path, name: str, conditions: set[str]
+) -> None:
+    path = ready / (RECORD if name == "event" else DESIGN_V2_DIR / name)
+    path.write_text(path.read_text(encoding="utf-8")[:-1] + ",}", encoding="utf-8")
+    unmet = [c for c in check_conditions(ready) if not c.holds]
+    assert {c.name for c in unmet} == conditions
+    assert all(f"{path.name} is there and cannot be read" in c.found for c in unmet)
+    path.unlink()
+    assert not any("cannot be read" in c.found for c in check_conditions(ready))
+
+
+def test_a_library_that_cannot_be_read_refuses_the_verification_block(ready: Path) -> None:
+    for text in ("{", "{}"):
+        (ready / DESIGN_V2_DIR / "library.json").write_text(text, encoding="utf-8")
+        with pytest.raises(LaunchRefusedError, match="the library cannot be read"):
+            require_launch(ready, "verification")
+
+
 def test_no_measured_effect_excuses_a_layer_that_creeps(ready: Path) -> None:
     def creep(document: dict[str, Any]) -> None:
         document["solver_verification"]["creep_cells_in_six_hours"] = 2.0
@@ -491,7 +547,8 @@ def test_the_verification_block_waits_for_a_committed_library(
 def test_the_second_verification_block_waits_for_a_failure_of_the_first(
     ready: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from serac.validation import runout_v2
+    def judge(*failures: str) -> launcher.Judge:
+        return lambda directory: list(failures)
 
     monkeypatch.setattr(
         launcher,
@@ -499,15 +556,56 @@ def test_the_second_verification_block_waits_for_a_failure_of_the_first(
         lambda repo: launcher.Condition("library committed", True, "SYNTHETIC"),
     )
     with pytest.raises(LaunchRefusedError, match="first verification block committed: False"):
-        require_launch(ready, "verification2")
+        require_launch(ready, "verification2", judge=judge("G-ver"))
     (ready / DESIGN_V2_DIR / "verification.parquet").write_bytes(b"SYNTHETIC")
     _git(ready, "add", "-A")
     _git(ready, "commit", "-qm", "first verification block")
-    monkeypatch.setattr(runout_v2, "first_verification_failures", lambda directory: [])
     with pytest.raises(LaunchRefusedError, match="failed in it: nothing"):
+        require_launch(ready, "verification2", judge=judge())
+    with pytest.raises(LaunchRefusedError, match="nothing was given to judge"):
         require_launch(ready, "verification2")
-    monkeypatch.setattr(runout_v2, "first_verification_failures", lambda directory: ["G-ver"])
-    require_launch(ready, "verification2")
+    require_launch(ready, "verification2", judge=judge("G-ver"))
+
+
+def test_a_first_block_that_cannot_be_judged_refuses_the_second(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The paired blocks have not been run, so the bounds of the first block are not known."""
+    from tests.unit.models.runout_synthetic import library, paired_blocks
+
+    from serac.validation.runout_v2 import first_verification_failures
+
+    monkeypatch.setattr(launcher, "_recorded_library", lambda repo: sha)
+    directory = ready / DESIGN_V2_DIR
+    library(640).save(directory, {"verification": paired_blocks()["verification"]})
+    sha = sha256_of_file(directory / "library.parquet")
+    _git(ready, "add", "-A")
+    _git(ready, "commit", "-qm", "library and first verification block")
+    with pytest.raises(LaunchRefusedError, match=r"cannot be judged: LibraryError.*bed_alt"):
+        require_launch(ready, "verification2", judge=first_verification_failures)
+
+
+def test_the_command_judges_the_first_block_with_the_gates(
+    not_ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from serac.validation.runout_v2 import first_verification_failures
+
+    given = dict[str, Any]()
+
+    def start(repo: Path, block_name: str, **options: Any) -> None:
+        given.update(options)
+        raise LaunchRefusedError("SYNTHETIC")
+
+    monkeypatch.setattr(launcher, "launch", start)
+    CliRunner().invoke(app, ["launch-v2", "--block", "verification2", "--repo", str(not_ready)])
+    assert given["judge"] is first_verification_failures
+
+
+def test_no_model_imports_a_gate(repo_root: Path) -> None:
+    for path in (repo_root / "src/serac/models").rglob("*.py"):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        found = [n for n in lines if n.strip().startswith(("from serac.val", "import serac.val"))]
+        assert not found, path
 
 
 # -- the pieces ----------------------------------------------------------------------------------
@@ -584,6 +682,15 @@ def test_time_spent_on_other_blocks_counts(tmp_path: Path) -> None:
     store = _Store(tmp_path, core_s=1.0)
     with pytest.raises(LaunchRefusedError, match="budget"):
         launcher._run(store, block("verification"), [0])
+
+
+def test_a_member_that_does_not_say_what_it_cost_stops_the_ensemble(tmp_path: Path) -> None:
+    path = tmp_path / "library" / "library-0000" / "run.json"
+    for text in ("{", "{}", '{"core_s": null}'):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(LaunchRefusedError, match="does not say how long"):
+            launcher._run(_Store(tmp_path, core_s=1.0), block("verification"), [0])
 
 
 # -- one real run on a synthetic slope -----------------------------------------------------------

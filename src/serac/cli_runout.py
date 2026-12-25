@@ -246,6 +246,7 @@ def launch_v2_command(
 ) -> None:
     """Run the pre-registered v2 ensemble. Refuses until every launch condition holds."""
     from serac.models.runout.launch import LaunchRefusedError, check_conditions, launch
+    from serac.validation.runout_v2 import first_verification_failures
 
     if check:
         conditions = check_conditions(repo)
@@ -253,7 +254,7 @@ def launch_v2_command(
             typer.echo(f"{'holds ' if c.holds else 'NOT MET'} {c.name}: {c.found}")
         raise typer.Exit(0 if all(c.holds for c in conditions) else 1)
     try:
-        progress = launch(repo, block, limit=limit, pilot=pilot)
+        progress = launch(repo, block, limit=limit, pilot=pilot, judge=first_verification_failures)
     except LaunchRefusedError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc

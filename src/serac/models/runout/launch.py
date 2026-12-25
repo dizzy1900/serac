@@ -24,7 +24,7 @@ import math
 import re
 import shutil
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -178,14 +178,39 @@ class _Situation:
     record: dict[str, str]
     evidence: dict[str, Any]
     decisions: dict[str, Any]
+    decisions_fault: str = ""
 
 
-def _json(path: Path) -> dict[str, Any]:
+@dataclass(frozen=True)
+class _Json:
+    """A JSON file as found. One that does not exist is empty and has no fault."""
+
+    content: dict[str, Any]
+    fault: str = ""
+
+
+def _json(path: Path) -> _Json:
+    if not path.exists():
+        return _Json({})
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return loaded if isinstance(loaded, dict) else {}
+    except (OSError, ValueError) as exc:
+        return _Json({}, f"{path.name} is there and cannot be read: {exc}")
+    if not isinstance(loaded, dict):
+        return _Json({}, f"{path.name} is there and is not a JSON object")
+    return _Json(loaded)
+
+
+def _mapping(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _rows(value: Any) -> list[dict[str, Any]]:
+    return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+
+
+def _brief(exc: Exception) -> str:
+    return f"{type(exc).__name__}: {str(exc).partition(chr(10))[0]}"
 
 
 def _number(value: Any) -> float:
@@ -252,17 +277,20 @@ NOT_EXCUSABLE = ("creep_cells_in_six_hours",)
 """A layer that creeps for six hours makes the horizon wrong. No measured effect excuses that."""
 
 
-def _missed_criteria(written: str) -> dict[str, float]:
-    """`none`, or `name=effect, name=effect`."""
+def _missed_criteria(written: str) -> dict[str, float] | None:
+    """`none`, or `name=effect, name=effect`. Anything else is None, and agrees with nothing."""
     if written == "none":
         return {}
-    pairs = (item.split("=") for item in written.split(","))
-    return {name.strip(): float(effect) for name, effect in pairs}
+    pairs = [item.partition("=") for item in written.split(",")]
+    try:
+        return {name.strip(): float(effect) for name, _, effect in pairs}
+    except ValueError:
+        return None
 
 
 def _l2(at: _Situation) -> Condition:
-    measured = at.evidence.get("solver_verification") or {}
-    effects = at.evidence.get("missed_criteria_effect_on_arrival") or {}
+    measured = _mapping(at.evidence.get("solver_verification"))
+    effects = _mapping(at.evidence.get("missed_criteria_effect_on_arrival"))
     met = {
         "creep_cells_in_six_hours": _number(measured.get("creep_cells_in_six_hours")) < 1.0,
         "mass_error": abs(_number(measured.get("mass_error"))) <= 1e-9,
@@ -292,8 +320,8 @@ def _l2(at: _Situation) -> Condition:
 
 
 def _pilot(at: _Situation) -> dict[int, dict[str, Any]]:
-    rows = at.evidence.get("pilot") or []
-    return {r["index"]: r for r in rows if isinstance(r, dict) and r.get("index") in PILOT_MEMBERS}
+    rows = _rows(at.evidence.get("pilot"))
+    return {r["index"]: r for r in rows if r.get("index") in PILOT_MEMBERS}
 
 
 def _l3(at: _Situation) -> Condition:
@@ -308,11 +336,12 @@ def _l3(at: _Situation) -> Condition:
 
 
 def _l4(at: _Situation) -> Condition:
-    rows = [r for r in at.evidence.get("kernel_against_solver") or [] if isinstance(r, dict)]
+    rows = _rows(at.evidence.get("kernel_against_solver"))
     good = {
-        r.get("index")
+        r["index"]
         for r in rows
-        if abs(_number(r.get("reach_difference_m"))) <= LIBRARY_RESOLUTION_M
+        if isinstance(r.get("index"), int)
+        and abs(_number(r.get("reach_difference_m"))) <= LIBRARY_RESOLUTION_M
         and abs(_number(r.get("arrival_relative_difference"))) <= 0.01
     }
     return Condition(
@@ -354,12 +383,16 @@ def projection(pilot: Iterable[dict[str, Any]]) -> tuple[float, float]:
     return hours, total
 
 
+TIMING = re.compile(r"(\d+(?:\.\d+)?) core-hours, (\d+) bytes")
+
+
 def _l5(at: _Situation) -> Condition:
     pilot = _pilot(at)
     hours, size = projection(pilot.values())
-    written = [float(n) for n in re.findall(r"[\d.]+", recorded(at.text, "Timing pilot") or "")]
-    noted = len(written) == 2 and all(
-        math.isclose(a, b, rel_tol=0.01) for a, b in zip(written, (hours, size), strict=True)
+    written = TIMING.fullmatch(recorded(at.text, "Timing pilot") or "")
+    noted = written is not None and all(
+        math.isclose(float(a), b, rel_tol=0.01)
+        for a, b in zip(written.groups(), (hours, size), strict=True)
     )
     return Condition(
         "L5",
@@ -375,24 +408,26 @@ def _l5(at: _Situation) -> Condition:
 
 
 def _l6(at: _Situation) -> Condition:
-    record = _json(at.repo / EVENT_RECORD)
+    file = _json(at.repo / EVENT_RECORD)
+    record = file.content
     prior = {p.name: p for p in PRIORS}
-    problems = []
-    volume = (record.get("field_notes") or {}).get("source_volume_m3") or {}
-    estimates = volume.get("public_estimates") or []
+    problems = [file.fault] if file.fault else []
+    volume = _mapping(_mapping(record.get("field_notes")).get("source_volume_m3"))
+    estimates = _rows(volume.get("public_estimates"))
     if not estimates:
         problems.append("it lists no attributed volume estimates")
     span = prior["release_volume_m3"]
     if estimates and min(_number(e.get("low")) for e in estimates) != span.low:
         problems.append(f"no estimate starts at the lower bound {span.low:.3g} m3")
     for e in estimates:
-        inside = span.contains(_number(e.get("low"))) and span.contains(_number(e.get("high")))
+        low, high = _number(e.get("low")), _number(e.get("high"))
+        inside = span.contains(low) and span.contains(high)
         if not inside and (e.get("source_ref"), e.get("low")) not in LEFT_OUT_VOLUMES:
             problems.append(
-                f"{e.get('source_ref')} gives {e.get('low'):.4g} to {e.get('high'):.4g} m3, "
+                f"{e.get('source_ref')} gives {low:.4g} to {high:.4g} m3, "
                 "outside the range and not named as left out"
             )
-    rock, ice = record.get("rock_fraction") or {}, prior["ice_fraction"]
+    rock, ice = _mapping(record.get("rock_fraction")), prior["ice_fraction"]
     if not (
         math.isclose(1.0 - _number(rock.get("high")), ice.low, abs_tol=1e-9)
         and math.isclose(1.0 - _number(rock.get("low")), ice.high, abs_tol=1e-9)
@@ -432,7 +467,7 @@ def _l8(at: _Situation) -> Condition:
 def _l9(at: _Situation) -> Condition:
     decisions = at.decisions
     volume = next(p for p in PRIORS if p.name == "release_volume_m3")
-    problems = []
+    problems = [at.decisions_fault] if at.decisions_fault else []
     if not str(decisions.get("decided_by") or "").strip():
         problems.append("nobody is named as having decided")
     if not decisions.get("decided_on"):
@@ -497,6 +532,7 @@ CONDITIONS: tuple[Callable[[_Situation], Condition], ...] = (
 
 NEEDS_PILOT = ("L3", "L5")
 """What a pilot measures cannot be asked of the pilot itself."""
+NEEDS_EVIDENCE = ("L2", "L3", "L4", "L5")
 
 
 def check_conditions(repo: Path) -> list[Condition]:
@@ -504,54 +540,79 @@ def check_conditions(repo: Path) -> list[Condition]:
     directory = repo / DESIGN_V2_DIR
     path = directory / PREREGISTRATION_FILENAME
     text = path.read_text(encoding="utf-8") if path.exists() else ""
+    evidence, decisions = (
+        _json(directory / EVIDENCE_FILENAME),
+        _json(directory / DECISIONS_FILENAME),
+    )
     at = _Situation(
         repo=repo,
         directory=directory,
         text=text,
         record=launch_record(text),
-        evidence=_json(directory / EVIDENCE_FILENAME),
-        decisions=_json(directory / DECISIONS_FILENAME),
+        evidence=evidence.content,
+        decisions=decisions.content,
+        decisions_fault=decisions.fault,
     )
-    return [condition(at) for condition in CONDITIONS]
+    found = [condition(at) for condition in CONDITIONS]
+    if not evidence.fault:
+        return found
+    return [
+        replace(c, found=f"{evidence.fault}; {c.found}") if c.name in NEEDS_EVIDENCE else c
+        for c in found
+    ]
 
 
 def _library_is_committed(repo: Path) -> Condition:
     """The verification block is run only against a library that can no longer change."""
     directory = repo / DESIGN_V2_DIR
     manifest_path = directory / LIBRARY_MANIFEST
-    text = (directory / PREREGISTRATION_FILENAME).read_text(encoding="utf-8")
-    named = recorded(text, "Library outcome table")
-    found, committed = None, False
-    if manifest_path.exists():
-        manifest = LibraryManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
-        table = directory / manifest.blocks[MAIN_BLOCK].file
-        found = hashlib.sha256(table.read_bytes()).hexdigest()
-        committed = _is_committed(repo, table) and _is_committed(repo, manifest_path)
+    name = "library committed"
+    named, found, committed = None, None, False
+    try:
+        named = _recorded_library(repo)
+        if manifest_path.exists():
+            text = manifest_path.read_text(encoding="utf-8")
+            table = directory / LibraryManifest.model_validate_json(text).blocks[MAIN_BLOCK].file
+            found = hashlib.sha256(table.read_bytes()).hexdigest()
+            committed = _is_committed(repo, table) and _is_committed(repo, manifest_path)
+    except (OSError, ValueError, KeyError) as exc:
+        return Condition(name, False, f"the library cannot be read: {_brief(exc)}")
     return Condition(
-        "library committed",
+        name,
         found is not None and found == named and committed,
         f"library table {found or 'missing'}; launch record {named or '(blank)'}; committed: "
         f"{committed}",
     )
 
 
-def _first_test_failed(repo: Path) -> Condition:
-    """The second verification block exists for one case only: the first one showed a failure."""
-    from serac.validation.runout_v2 import first_verification_failures
+Judge = Callable[[Path], list[str]]
+"""Names the gates that the first verification block fails: `first_verification_failures` of
+`serac.validation.runout_v2`. The caller passes it in, because no model may import a gate."""
 
+
+def _first_test_failed(repo: Path, judge: Judge | None) -> Condition:
+    """The second verification block exists for one case only: the first one showed a failure."""
+    name = "first test failed"
+    if judge is None:
+        return Condition(name, False, "nothing was given to judge the first block with")
     directory = repo / DESIGN_V2_DIR
     table = directory / f"{VERIFICATION_BLOCK}.parquet"
     committed = table.exists() and _is_committed(repo, table)
-    failures = first_verification_failures(directory) if committed else []
+    try:
+        failures = judge(directory) if committed else []
+    except (OSError, ValueError, KeyError) as exc:
+        return Condition(name, False, f"the first block cannot be judged: {_brief(exc)}")
     return Condition(
-        "first test failed",
+        name,
         bool(failures),
         f"first verification block committed: {committed}; failed in it: "
         f"{', '.join(failures) or 'nothing'}",
     )
 
 
-def require_launch(repo: Path, block_name: str, *, pilot: bool = False) -> None:
+def require_launch(
+    repo: Path, block_name: str, *, pilot: bool = False, judge: Judge | None = None
+) -> None:
     """Raise `LaunchRefusedError`, naming every condition that does not hold."""
     conditions = check_conditions(repo)
     if pilot:
@@ -561,7 +622,7 @@ def require_launch(repo: Path, block_name: str, *, pilot: bool = False) -> None:
     if block_name in (VERIFICATION_BLOCK, SECOND_BLOCK):
         conditions.append(_library_is_committed(repo))
     if block_name == SECOND_BLOCK:
-        conditions.append(_first_test_failed(repo))
+        conditions.append(_first_test_failed(repo, judge))
     failed = [c for c in conditions if not c.holds]
     if failed:
         lines = "\n".join(f"  {c.name}: {c.found}" for c in failed)
@@ -645,13 +706,18 @@ def _recorded_library(repo: Path) -> str | None:
 
 
 def launch(
-    repo: Path, block_name: str, *, limit: int | None = None, pilot: bool = False
+    repo: Path,
+    block_name: str,
+    *,
+    limit: int | None = None,
+    pilot: bool = False,
+    judge: Judge | None = None,
 ) -> Progress:
     """Run up to `limit` unfinished members of a block, one after another.
 
     Refuses unless every condition holds. Stops at 40 core-hours over all blocks together.
     """
-    require_launch(repo, block_name, pilot=pilot)
+    require_launch(repo, block_name, pilot=pilot, judge=judge)
     which = block(block_name)
     store = _store(repo, which)
     wanted = list(PILOT_MEMBERS) if pilot else block_indices(which)
@@ -662,8 +728,17 @@ def launch(
     return _run(store, which, wanted, limit=limit)
 
 
+def _core_s(path: Path) -> float:
+    """The core seconds a finished member took. The budget cannot be kept without them."""
+    file = _json(path)
+    spent = _number(file.content.get("core_s"))
+    if not math.isfinite(spent):
+        raise LaunchRefusedError(f"{path} does not say how long its member took: {file.fault}")
+    return spent
+
+
 def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = None) -> Progress:
-    spent = sum(float(_json(path)["core_s"]) for path in store.root.glob("*/*/run.json"))
+    spent = math.fsum(_core_s(path) for path in store.root.glob("*/*/run.json"))
     done = started = size = 0
     for index in wanted:
         stored = store.load(which, index)
