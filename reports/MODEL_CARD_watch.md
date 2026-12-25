@@ -80,7 +80,8 @@ This describes the code as it is now. Where v1 did something else, that is said.
    mean level over its last 15 contributing epochs, so that pixels dropping out do not move the
    unit. A pixel contributes when its mean spatial coherence in the trailing 180 days is at least
    0.30, it is not in layover or shadow, and MintPy inverted it. The contributing pixel count is
-   stored alongside every value. v1 used a coherence fitted over the whole archive and did not
+   stored alongside every value. If the pixels that carried a series are replaced by others, it has no
+   value for 180 days and then restarts; only the latest segment is scored. v1 used a coherence fitted over the whole archive and did not
    exclude layover or shadow.
 6. **Anomaly model**: harmonic deseasonalisation (annual + semi-annual, fitted on the samples up
    to the step), trailing 180-day velocity and its change, then two robust z-scores — against the
@@ -88,7 +89,7 @@ This describes the code as it is now. Where v1 did something else, that is said.
    combined by taking the **minimum**. A delay shared by the whole scene cancels in the second and
    a seasonal cycle in the first. In v1 the shared delay did not cancel, because units were
    compared after dividing by their own sensitivity. Tier thresholds 2.0 (Elevated) and 3.0
-   (Watch). A unit without a velocity is `insufficient_data`; in v1 it could be Quiet.
+   (Watch). A velocity needs 8 samples in its window (v1: 3). A unit without one is `insufficient_data`; in v1 it could be Quiet.
 7. **Optical**: orientation-correlation NCC on Sentinel-2 B03 pairs, with a stable-ground noise
    floor measured on every pair, over imaged ground only. Reported alongside the InSAR tier; it
    does **not** enter the score, because the two have not been cross-validated.
@@ -198,10 +199,33 @@ layer does not enter the watch score, so none of this affected a tier.
   | 10 mm | 5 % | 55 % | 80 % |
 
   At least 95 % reached Elevated in every case.
-- **Units that lose pixels to snow.** In the same study, static units losing 60 % of their pixels each
-  winter were at Watch in 0.4 % of steps, against 0.15 % for steady units. High source zones are
-  that kind of unit. A unit of which only part moves reads low: 76 mm/yr when three quarters of its
-  pixels move at 80. If only the moving pixels drop out, the unit's velocity is unreliable.
+- **Units that lose pixels to snow.** In the same study, static units were at Watch in 0.3 % of steps
+  when 60 % of their pixels drop out for one to four months each winter, and in about 2 % when 90 % or
+  all of them drop out for longer. Units with only a handful of coherent pixels in summer reached 4 %.
+  Steady units were at 0.1 to 0.2 %. High source zones are the kind of unit that suffers most. A guard
+  on the pixel count was tried and did not help (`PREREGISTRATION_v2.md`, R5).
+- **Units under snow are not watched.** A unit that loses all its pixels for months has no score until
+  it has 8 samples in 180 days again. In simulation, five months of full cover left 37 % of steps
+  scored.
+- **Units whose coherent pixels change.** If fewer than five pixels carry over from before a gap, the
+  unit is `insufficient_data`, reason `pixel_set_changed`, although its ground is coherent, for at least
+  180 days and until 24 new samples exist. A unit that never keeps five pixels from one summer to the
+  next loses most of its record (36 % of the possible steps scored in simulation). Motion during the gap
+  is not seen.
+- **Partly moving units read low.** The velocity is a lower bound on that of the moving part. The
+  shortfall is largest for slow motion of about half the unit:
+
+  | true rate | 55 % of pixels moving | 75 % | all |
+  |---|---|---|---|
+  | 80 mm/yr | 64 | 75 | 80 |
+  | 40 mm/yr | 25 | 35 | 40 |
+  | 20 mm/yr | 12 | 16 | 20 |
+
+  If only the moving pixels drop out, the unit's velocity is unreliable.
+- **Units mostly in layover or shadow.** A unit is measured on its clear pixels, down to five of them,
+  so it can be Quiet while nearly all of its ground was never seen. Its LOS sensitivity is still
+  computed from all its pixels. The tier table prints the share of clear pixels, and a backtest counts
+  the scored units with fewer than half. No minimum share is registered.
 - **Upslope motion can raise the tier.** The score is the larger of a velocity and an acceleration
   term, so a large upslope velocity that slackens counts as downslope acceleration and can reach
   Watch. This is the registered rule.
@@ -238,7 +262,8 @@ of modelling removes them:
   in layover or shadow and 97 % is below the sensitivity floor. On Langtang's path 121 the
   figures for east-facing ground are 15 % and 98 %. North faces are almost never affected (under
   0.1 %); what they lose, they lose to snow. The code excludes flagged pixels, but its test uses
-  each pixel's own slope and misses shadow cast by a distant ridge.
+  each pixel's own slope and misses shadow cast by a distant ridge and ground that a neighbouring
+  face is laid over onto.
 - **LOS blindness by geometry.** For an ascending pass the horizontal and vertical components
   of downslope motion partially cancel on west-facing slopes: at 40 degrees slope and 35
   degrees incidence, an ascending track sees 96 per cent of the motion on an east-facing slope

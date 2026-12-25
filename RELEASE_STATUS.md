@@ -49,16 +49,16 @@ Consequences, all intended:
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
-| `validate-watch` | 43 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
+| `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **411** | |
+| **total** | **412** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
 criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the same day, when
 `watch-anomaly-score` became the 23rd contract; CI's `--allow-unmet` names its two unmet criteria
 alongside the discriminator's, and fails if either stops being unmet.
-`validate-watch` 37 -> 43 was measured on 2026-12-24 by running that suite alone, when the v1
+`validate-watch` 37 -> 44 was measured on 2026-12-24 by running that suite alone, when the v1
 backtests were superseded; the other rows were not re-measured that day.
 
 `make test` passes: **1,483 offline tests** as of 2026-09-10, network blocked (1,466 before the
@@ -581,9 +581,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     crops, which are in the ledger but not in git and have no DVC remote, and v1's `jobs.jsonl`,
     without which `submit-insar` would order all 275 pairs again. v2 would be a re-analysis of known
     events, not a blind test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
-    `MIN_PIXELS_PER_UNIT = 5` and `LEVEL_EPOCHS = 15` are registered for v2 only. The second keeps
-    pixels that drop out in winter from adding noise; in simulation such units still reach Watch 2.5
-    times as often as steady ones (`reports/watch/v2/noise_study.json`, synthetic).
+    `MIN_PIXELS_PER_UNIT = 5`, `LEVEL_EPOCHS = 15`, `MIN_VELOCITY_SAMPLES = 8` and the restart of a series
+    after 180 days without a value are registered for v2 only. **Snow still raises false alarms**: in
+    simulation, static units that lose pixels each winter are at Watch in 0.3 to 4 % of steps, against
+    0.1 to 0.2 % for steady ones (`reports/watch/v2/noise_study.json`, synthetic). Units whose coherent
+    pixels keep changing are mostly unmeasured, with the reason `pixel_set_changed`.
 32. **Whether Chamoli's source zone was observable is not known, except for the labelled unit.** In v1,
     0 of 780 source-zone units were measurable, but on the wrong track and with a mask that erased
     a pixel's early years if it decorrelated later, so the count does not stand. The labelled unit
