@@ -11,17 +11,24 @@ mismatches found by the number check, including the conflict over Chamoli's arri
 The outlines are in `data/benchmark/observations/`, with a README. The full number check is
 `data/benchmark/observations/number_check.csv`.
 
+An independent audit read the outlines and this file later the same day. What it changed is marked
+"audit" below. No outline, line, area or status changed.
+
+**P1, P2 and P3 have to be settled in `AMENDMENTS.md` before the first run.** Text that can be copied
+is at the end of that section.
+
 ## From the frozen outlines
 
 **P1. Flat Creek 2015, fan area (primary).** Section 7 keeps the published 8 km2 "until a blind outline
 replaces it", and A8 set 5.0 to 9.6 km2 while waiting for one. It now exists: 5.98 km2, with the two
 tracings between 5.47 and 6.59 km2. The published 8 km2 lies outside both tracers' widest lines
-(6.70 and 6.52 km2 on the fan).
+(6.70 and 6.52 km2 on the fan). The audit measured the fan again from its own copies of the scenes,
+with a vegetation index instead of a drawn line, and got 5.85 to 6.55 km2.
 
 Where the fan starts does not explain the gap. The harness counts ground below 1,263.8 m. The tracers
 cut the fan at about 1,268 m (B) and 1,298 m (A), and only 0.12 km2 of the frozen outline lies above
-the harness's limit. With the gorge included, A's line covers 8.50 km2, so the published figure may
-include part of the gorge. The paper does not say.
+the harness's limit. With the gorge included, A's line covers 8.50 km2 and the audit's measurement
+7.3 to 7.5 km2, so the published figure may include part of the gorge. The paper does not say.
 
 Proposal: decide before the freeze which interval is scored, and write down why. The registered text
 points to the outline. Its band (5.47 to 6.59) measures only how far two tracers differ. The union of
@@ -30,6 +37,12 @@ their own uncertainties, 4.75 to 7.27 km2, is the more honest interval.
 **P2. Aru-1, deposit area on land (primary).** A7 set 7.3 to 9.0 km2, and D9 says the outlines should
 replace it. The outline gives 8.26 km2, the two tracings span 7.93 to 8.61, and the tracers' own
 uncertainties 7.69 to 8.85. All three lie inside A7's interval.
+
+Proposal: keep A7. The audit supports its reasoning. Kääb et al. 2018 print "8-9km2" for the ice
+debris and do not mention land. On the scene of 21 July 2016 the audit measured 8.5 to 9.0 km2 in
+total, 0.70 to 0.77 km2 of it beyond the shore of 24 June, and 7.8 to 8.2 km2 on land. A second reason
+not to narrow the interval to the outline is that tracer A's blindness at Aru is not certain (see "How
+blind tracer A was"). That caveat belongs beside any score that uses this outline.
 
 **P3. Score a footprint only on the ground that was traced.** The new outlines cover deposits, or part
 of a path. None includes the source, and three of the four leave out most of the path. As written,
@@ -47,8 +60,13 @@ tracers' cuts.
 | Kolka | EPSG:32638 | north of 4,732,785 m and south of 4,746,380 m |
 
 The area endpoint at Aru-1 needs the same upstream limit. The harness has none there, so it would
-count any deposit left on the glacier bed. The southern limit at Kolka is the gorge entrance, below
-which nobody traced the mudflow.
+count any deposit left on the glacier bed. The northern limit at Kolka is the gorge entrance, below
+which nobody traced the mudflow. The frozen outlines lie inside these limits, except for 0.0003 km2
+at Flat Creek 2015.
+
+At Kolka the line has no visible edge to follow on the shaded east side between 4,733.0 and 4,734.3 km
+N. It runs to about 458.1 km E there, while the visible debris ends near 457.95 to 458.0 (audit). That
+is about 0.13 km2 of 7.17. It should be stated beside the Kolka footprint score.
 
 **P4. Bondo has no footprint to score.** The tracings of the rock avalanche overlap by 0.68, under the
 limit of 0.7, and section 7 gives no published area to fall back on. The primary endpoint, reach, is
@@ -60,6 +78,23 @@ blocker. Neither tracer drew the cirque, so the blocker stands.
 **P6. How to read the files.** The harness merges every shape in an outline file. Use only
 `data/benchmark/observations/outlines/`, where each file holds one line. Files in `lines/` hold
 several, and merging them would score the outer edge.
+
+### Text for AMENDMENTS.md
+
+These are drafts for the benchmark workflow to accept, change or refuse. They have no numbers, because
+that file is still being edited.
+
+> **Flat Creek 2015, fan area (primary): 4.75 to 7.27 km2, was 5.0 to 9.6.** Section 7 keeps the
+> published 8 km2 until a blind outline replaces it. The outline is 5.98 km2. The interval is the
+> union of the two tracers' own uncertainties. The published 8 km2 is outside it, and a separate
+> measurement from the same scenes gave 5.85 to 6.55 km2. Decided before any run.
+
+> **Footprints, and the area on land at Aru-1, are scored only on the ground that was traced.** Aru-1:
+> east of 616,715 m (EPSG:32644), on land. Flat Creek 2013 and 2015: north of 6,838,532 m
+> (EPSG:32607). Kolka: from 4,732,785 to 4,746,380 m N (EPSG:32638). Cells outside count neither for
+> nor against a model. Each upstream limit is midway between the two tracers' cuts. Without them a
+> correct model would be penalised for flooding the upper valley. Bondo has no frozen outline and no
+> footprint score.
 
 ## From the number check, not covered by the amendments
 
@@ -109,5 +144,77 @@ What still differs:
 - The person who froze the outlines had read the published values and the areas of both tracers. The
   overlap rule was therefore fixed and committed first, and uses no published figure.
 - Both tracers knew these events from the literature in a general way. Both said they had read no
-  published area before saving their lines.
+  published area before saving their lines. For tracer A at Aru that is not certain, as the next
+  section shows.
 - Both tracers used mostly the same scenes, so an error caused by a scene would be in both lines.
+- The order of events cannot be proved from git. Both tracings and the freeze rule entered in one
+  commit (`a7a7611`), and tracer B's retrieval times are file modification times.
+- The hashes of the image windows cannot be checked again, because the windows are not kept.
+
+## How blind tracer A was (added 2026-12-24, after the audit)
+
+Tracer A's files say `published_area_seen_before_tracing: false`. The audit pointed out that some of
+the files A names as date sources print published areas. The working files A left behind allow a
+partial check. Times are Pacific, from file modification times, so they are evidence and not proof.
+
+| Time | What happened |
+|---|---|
+| 14:59 to 15:01 | A plotted its lines for all objects except Aru-2 |
+| 15:01:55 | A's first hash list, for those six files |
+| 15:29:02 | A saved the full text of Kääb et al. 2021 (doi:10.5194/tc-15-1751-2021), which prints 8-9 km2 and 6-7 km2 for the Aru deposits |
+| 15:34 to 15:43 | A traced Aru-2 |
+| 15:42 | A wrote the six files again |
+| 15:43:59 | A's final hash list, the one in `tracings/` |
+
+The hashes of the six files differ between the two lists. Each file holds the time it was written, so
+that alone proves nothing. To see whether a line had moved, A's final settings were plotted again and
+compared pixel by pixel with the plots of 14:59 to 15:01:
+
+| Object | Change after the first plots |
+|---|---|
+| Aru-1 | none, no pixel differs |
+| Kolka | none, no pixel differs |
+| Flat Creek 2015 | none, no pixel differs |
+| Bondo rock avalanche | none, no pixel differs |
+| Flat Creek 2013 | a few cells of the outer line; best and inner lines the same |
+| Bondo debris flow | a field south-west of the river moved from the best line to the outer line, and the inner line changed |
+
+What follows:
+
+- **Aru-1 (primary).** The paper did not shape this line. The event record `aru-co-2016-07.json`
+  remains a question. It prints the same areas, A took the date from it, and nothing found shows when
+  or how much of it A read. A's area on land, 7.99 km2, is just under the published range.
+- **Aru-2.** A traced it after the paper was saved, so its statement cannot be relied on for this
+  object. A's 4.01 km2 is far from the 6 to 7 km2 printed there. Aru-2 is unresolved and never scored.
+- **Flat Creek and Kolka.** The paper prints no deposit area for either.
+- **Bondo.** A took the date from section 3 of the pre-registration, whose section 7 has the published
+  values. It gives no area for Bondo, and neither Bondo object is resolved.
+- **Tracer B.** Its working files hold no paper and no event record. Its script for reading an
+  abstract blanks out the numbers.
+
+A's first hash list is not in the frozen folder, which was left as it is. It reads:
+
+```
+00207902b702e36b7dd4777152b453d82c13146d06f91cf5449bbf6199c9b272  out/aru-1-2016.geojson
+9cd8fc8ba3e6d62f67becffb58b95f181e4b2bb1efe7ac648764647e1af9752a  out/flat-creek-2013.geojson
+94d0adfea629472f9c2dafa904800c9c0c5b215b6b58c920edf5e6b483dd2c61  out/flat-creek-2015.geojson
+1a589ba68187bde73a89c6803e175a4fb5035c93c2370bcf95c1ffd5f8e0ef8c  out/kolka-karmadon-2002.geojson
+454b48b8f14a372980bbb47e9b9085c575dafeec351e10354d99126fa141f0dd  out/piz-cengalo-bondo-2017-debris-flow-to-30aug.geojson
+00ab74b1eb866374a1e2298eb55dc0b13aa09b89c342c7f8fdec9448074be491  out/piz-cengalo-bondo-2017-rock-avalanche.geojson
+Thu Dec 24 23:01:55 UTC 2026
+```
+
+For future tracings: give tracers the event dates in a file that holds no areas, and commit each
+tracer's hashes before the lines are compared.
+
+## Files changed after the freeze
+
+None of the files in `SHA256SUMS` changed, so its pinned hash is still `03bdd590...`. Two things around
+them did:
+
+- `README.md`, which is not on that list, gained the section on blindness, the Kolka shadow stretch and
+  the image credits. Old hash `a13d0b30af7cbfd888af52f594b760e5e8240f1a32016b37f3bfbc489e38b869`, new hash
+  `612a583558d9eb04c33328aeb9e6188f2a5aa0a5b60d0c611534dd07541fb67f`.
+- The ledger rows of the outlines, lines, tracings and previews named the wrong image sources. All of
+  them credited Sentinel-2, although Kolka and Flat Creek come from Landsat alone, and the previews were
+  given serac's licence. Corrected rows with the same hashes were appended, and the old rows remain.
