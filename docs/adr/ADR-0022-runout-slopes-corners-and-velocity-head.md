@@ -1,7 +1,9 @@
 # ADR-0022 — Runout solver v0.4.0: slopes are not steps, corners pass water, moving water climbs
 
 - Status: accepted; two independent reviews on 2026-12-24 found defects, and a third review of the
-  fixes found more. All are answered below. The answers to the third have not been reviewed
+  fixes found more. All are answered below. The third reviewer re-ran their
+  cases on the fixes (`e46b680`) on 2026-12-25 and closed both main findings. All reviewers were AI
+  agents
 - Date: 2026-12-24
 - Extends ADR-0024, which was decided first. The two were first numbered 0021 and 0018; other open
   branches hold those numbers.
@@ -89,6 +91,14 @@ The review proposed to charge a link with the whole step of the bed. That also c
 run up a 10% slope along a one-cell diagonal channel, the centre of mass reached 0.81 of its velocity
 head, against 0.99 along an axis. The link now charges the step less what is slope along the
 diagonal, as a face does, and it reaches 0.98.
+
+**That holds in a straight diagonal channel only.** In a bend the next cell along the diagonal is a wall, so
+none of the rise counts as slope and all of it is charged. The re-check measured the lift of the centre of
+mass over the velocity head, 5 m deep at 30 m/s in 60 m cells without friction. With one corner in every
+three moves it was 0.64 on a 10% slope, against 0.96 in a straight channel (0.71 before this change), and
+0.41 on a 20% slope easing to 5%, against 0.89 (0.66 before). Flow that climbs a winding valley therefore
+gets less far than it should. No energy is added. With friction (mu 0.05, xi 1000) this change moved it
+by 0.03 at most. **This has no test yet.** A fix would take the slope along the channel's own path.
 
 **The cap of the drive did not come back.** With the fix no case needs it, and with it the long ramps
 get worse: with `cos(theta) = 1`, 14.5% instead of 0.4% at 45 degrees and 15 m cells.

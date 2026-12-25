@@ -160,8 +160,9 @@ of 3 to 20%), mass outrunning the velocity won, and the front was early.
 * **The corridor bed as conditioned.** Depression filling turns real and false basins alike into
   flats. The corners the fill leaves between cells are passed by the solver's corner links; how many
   there are is in `reports/runout/connectivity.json`. Two independent reviews of the links found
-  defects, which were fixed; a third found more in the fixes, also fixed (ADR-0022). The last fixes have
-  not been reviewed. On a filled bed too, the rule that keeps links off ridges can shut a valley's own
+  defects, which were fixed; a third found more in the fixes, also fixed (ADR-0022). The reviewer
+  re-checked the last fixes and closed both main findings. Flow that climbs a winding one-cell valley still
+  gets less far than it should (gap 84). On a filled bed too, the rule that keeps links off ridges can shut a valley's own
   corner beside a side branch, and delay the flow.
 * **Water levels behind a barrier, at 60 m cells.** Averaging over a cell lowers a crest. Whether and
   when a dam is overtopped, and the level of the lake behind it, cannot be read off a 60 m run.
