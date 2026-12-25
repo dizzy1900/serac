@@ -111,3 +111,29 @@ def test_decision_thresholds_are_ordered(protocol: dict[str, Any]) -> None:
     assert adequate == band[0] / 4
     assert untrusted == band[0] / 2
     assert rules["win_margin"]["over_none"]["median_vr_gain"] > 0
+
+
+def test_the_amendment_changes_only_what_deviations_says() -> None:
+    """1.1.0 was committed before any delay was measured; any later edit shows here."""
+    assert paths.protocol_sha256(REPO, paths.AMENDED_PATH) == (
+        "e457290e72c518fea0468594679a22dab9d562d98415bf237dd6fcb0e898be85"
+    )
+
+    def leaves(node: Any, at: str = "") -> dict[str, Any]:
+        if isinstance(node, dict):
+            return {k: v for key in node for k, v in leaves(node[key], f"{at}/{key}").items()}
+        return {at: node}
+
+    before, after = (
+        leaves(paths.load_protocol(REPO)),
+        leaves(paths.load_protocol(REPO, paths.AMENDED_PATH)),
+    )
+    assert {k for k in {*before, *after} if before.get(k) != after.get(k)} == {
+        "/protocol_version",
+        "/status",
+        "/data/quality_rules/snr_definition",
+        "/data/quality_rules/source_dominated_when/applies_per_quantity",
+        "/data/quality_rules/source_dominated_when/ensemble",
+        "/events/source_parameters/source_ensemble",
+        "/source_versus_path/depth/treatment",
+    }

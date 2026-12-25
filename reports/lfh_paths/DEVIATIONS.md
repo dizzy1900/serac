@@ -50,3 +50,79 @@ many bytes. None of these changes a threshold.
 13. **Noise window.** M2's preparation tapers the first 90 s of the 1800 s record, inside the
     noise window. That lowers the noise estimate somewhat and so raises signal-to-noise; the
     registered check at a threshold of 8 instead of 5 covers it.
+
+## 2026-12-24: amendment 1.1.0, part one: how pre-event noise is estimated
+
+*Results seen when this was written: none. No delay, amplitude or correlation of any earthquake
+record had been computed. The records had been prepared and their station lists and raw count
+ranges read. The problem was found on a noise-free PREM synthetic in a unit test.*
+
+The registered rule filters the whole record and then compares the signal window with the
+window 280 to 20 s before the origin. The narrow filters are so long at long periods that they
+smear the earthquake back into that window. A noise-free PREM synthetic at 8 degrees cannot
+read more than:
+
+| Period | Z | R | T |
+|---|---|---|---|
+| 60 s | 7.0 | 5.4 | 7.7 |
+| 75 s | 4.8 | 9.1 | 3.6 |
+| 100 s | 3.3 | 2.0 | 2.2 |
+| 125 s | 2.0 | 1.7 | 1.6 |
+
+The floor is 5, so no record at that distance could pass at 75 s and longer, and the period
+chain, which must start at 60 s or longer, would mostly have no start.
+
+`protocol-1.1.0.json` changes one definition: the pre-event samples are cut out first and
+filtered on their own. The threshold of 5 stays. The largest effect is on narrow bands. The
+broadband measurements, which carry the verdict, are nearly unaffected (the leakage cap there is
+80 to 400). Both ratios are stored with every measurement, and the verdict is also computed with
+the registered one.
+
+The polarisation check maximises a *normalised* correlation, which is flat when there is no
+transverse motion at all. It is computed as the equivalent least-squares direction, which has a
+definite answer there. This is a method of computing it, not a change of rule.
+
+## 2026-12-24: amendment 1.1.0, part two: what the source ensemble may exclude
+
+*Results seen when this was written: still none from an earthquake record. What had been seen: a
+labelled synthetic recovery test (PREM with hidden delays on real pre-event noise), and the
+sensitivity of the synthetics themselves to the source model at the stations that have data. The
+counts below were known when the new rule was chosen.*
+
+The registered rule excludes a measurement from everything when, across the source ensemble, its
+delay moves by more than an eighth of a period **or its amplitude moves by more than 1.5x**. The
+ensemble includes the nominal tensor at 5, 10, 15, 25 and 35 km whatever depth the tensor was
+estimated at. Moving any of these sources from 5 to 35 km changes amplitude by more than 1.5x at
+nearly every station. Computed from synthetics alone, of 160 station-components (Z and T, primary
+stations with data) the registered rule passes **1**. No earthquake could be retained, and the only
+possible verdict would have been "insufficient data" for a reason unrelated to the data.
+
+Two changes, neither touching a threshold:
+
+- **Each quantity is judged by its own sensitivity.** An unstable delay excludes the delay and
+  removes the channel from scoring. An unstable amplitude excludes the amplitude ratio from the
+  amplitude summaries only.
+- **Depths within 10 km of the tensor's own.** Independent depth estimates of the same event (the
+  other tensor products in the committed event details) differ from the nominal one by at most
+  8.1 km. Testing a tensor fitted at 11.5 km at a depth of 35 km asks about an error the catalogue
+  gives no reason to expect.
+
+With both, 62 of 80 Z and 71 of 80 T components pass this rule, and 12 of 18 events could have the
+three Rayleigh stations retention needs, before any signal-to-noise or correlation rule.
+
+This loosens a quality rule, so it can only admit measurements the registered protocol would have
+thrown away; it cannot remove one. The sensitivity over the full ensemble is stored with every
+measurement. Under protocol 1.0.0 as registered the verdict is UNRESOLVED (evidence floor not
+met), and that is reported beside the amended one.
+
+## 2026-12-24: what the recovery test showed, before the records were measured
+
+`recovery.json`, `provenance: synthetic`. Hidden delays and gains were put into raw counts on real
+noise for eight events. Broadband delays came back within 0.6 s and gains within 5 % on Z and T.
+From 22 to 60 s, 95 % of delays came back within 0.5 s. **Love-wave delays at 75 s and longer did
+not** (median error 2.4 s, up to 24 s, on measurements that passed every rule): there the noise
+comes from the 260 s before the event, too short to judge a 100 s wave. No rule is changed for
+this. Those periods are reported as registered and marked unreliable, and no conclusion is drawn
+from them.
+
+Not carried out: recovery for the other ten events, stopped to free a shared processor.

@@ -29,6 +29,8 @@ from serac.errors import SeracError
 
 #: Where the protocol lives, relative to the repository root.
 PROTOCOL_PATH = Path("reports/lfh_paths/protocol.json")
+#: The version the measurements were made under; `DEVIATIONS.md` says what it changed and when.
+AMENDED_PATH = Path("reports/lfh_paths/protocol-1.1.0.json")
 #: The committed catalogue and station-metadata responses the protocol was written from.
 FIXTURE_DIR = Path("data/fixtures/lfh_paths")
 
@@ -45,8 +47,8 @@ def canonical_sha256(document: Any) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def load_protocol(repo: Path) -> dict[str, Any]:
-    path = repo / PROTOCOL_PATH
+def load_protocol(repo: Path, path: Path = PROTOCOL_PATH) -> dict[str, Any]:
+    path = repo / path
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -56,8 +58,8 @@ def load_protocol(repo: Path) -> dict[str, Any]:
     return document
 
 
-def protocol_sha256(repo: Path) -> str:
-    return canonical_sha256(load_protocol(repo))
+def protocol_sha256(repo: Path, path: Path = PROTOCOL_PATH) -> str:
+    return canonical_sha256(load_protocol(repo, path))
 
 
 # --- geometry -----------------------------------------------------------------------------

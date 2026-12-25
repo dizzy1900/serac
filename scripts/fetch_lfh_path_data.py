@@ -13,6 +13,7 @@ from an earthquake in the protocol's table.
 
 Every step resumes: a file or a recorded "no data" is not asked for again.
 """
+# ruff: noqa: T201
 
 from __future__ import annotations
 
@@ -136,7 +137,7 @@ class Fetcher:
                 entry = ManifestEntry(
                     **common,
                     status=ManifestStatus.not_fetched,
-                    notes=f"HTTP {response.status_code}: the service holds no data for this request.",
+                    notes=f"HTTP {response.status_code}: no data held for this request.",
                 )
             self.ledger.append(entry)
             self.log[relative] = len(blob)
