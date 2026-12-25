@@ -190,17 +190,22 @@ def train_command(
         str, typer.Option(help="Any torch device: cpu, mps, or cuda on a GPU host.")
     ] = "cpu",
 ) -> None:
-    """Train the corridor FNO and transect regressor; write `surrogate_metrics.json`."""
+    """Retired (ADR-0019). Train the v0 surrogate; refused on members of a superseded solver."""
+    from serac.models.runout.params import SolverVersionMismatchError
     from serac.models.runout.training import train_and_evaluate
 
-    metrics, path = train_and_evaluate(
-        repo,
-        aoi_id=aoi,
-        reports_dir=_reports(repo, reports_dir),
-        epochs=epochs,
-        device=device,
-        progress=True,
-    )
+    try:
+        metrics, path = train_and_evaluate(
+            repo,
+            aoi_id=aoi,
+            reports_dir=_reports(repo, reports_dir),
+            epochs=epochs,
+            device=device,
+            progress=True,
+        )
+    except SolverVersionMismatchError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     typer.echo(json.dumps(metrics, indent=2, sort_keys=True))
     typer.echo(f"metrics: {path}")
 

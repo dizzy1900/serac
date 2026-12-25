@@ -13,7 +13,9 @@ from typing import Any
 import numpy as np
 import pytest
 import torch
+from typer.testing import CliRunner
 
+from serac.cli_runout import app
 from serac.domain.forecast import ConfidenceTier
 from serac.models.runout.conformal import ConformalCalibration, ConformalMode, apply_correction
 from serac.models.runout.forecast import RunoutSurrogate
@@ -185,6 +187,15 @@ def test_nothing_is_trained_on_superseded_members(repo_root: Path, tmp_path: Pat
     with pytest.raises(SolverVersionMismatchError, match="nothing is trained"):
         train_and_evaluate(repo_root, reports_dir=tmp_path)
     assert [p.name for p in tmp_path.iterdir()] == ["ensemble_index.jsonl"]
+
+
+def test_the_train_command_refuses_without_a_traceback(repo_root: Path, tmp_path: Path) -> None:
+    index = "reports/runout/ensemble_index.jsonl"
+    (tmp_path / "reports/runout").mkdir(parents=True)
+    shutil.copyfile(repo_root / index, tmp_path / index)
+    result = CliRunner().invoke(app, ["train", "--repo", str(tmp_path)])
+    assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+    assert "refused:" in result.output and "nothing is trained" in result.output
 
 
 def test_m4_1_evaluation_reports_each_side_so_a_dead_lower_head_shows(
