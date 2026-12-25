@@ -40,7 +40,7 @@ Consequences, all intended:
 
 | Suite | Checks | Result |
 |---|---|---|
-| `validate-events` | 65 | pass |
+| `validate-events` | 80 | pass |
 | `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 517 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
@@ -49,9 +49,9 @@ Consequences, all intended:
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
 | `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
-| `validate-watch` | 37 | pass (1 warning: transient rows) |
+| `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **412** | |
+| **total** | **434** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -60,7 +60,9 @@ criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the s
 alongside the discriminator's, and fails if either stops being unmet. `validate-events` 64 -> 65
 (the null target volume must be explained), `validate-ingest` 15 -> 16 (gap 75), `validate-aoi`
 100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
-(surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four.
+(surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four. `validate-watch`
+37 -> 44 was measured the same day, when the v1 backtests were superseded, and `validate-events`
+65 -> 80 when the hindcast benchmark added three event records.
 
 `make test` passed **1,833 offline tests** on 2026-12-24, network blocked, with one strict
 expected failure (gap 74). GitHub CI then passed on commit `fe31685`: of 1,954 offline
@@ -71,6 +73,10 @@ The count was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
 the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
+
+On the slope-watch branch (pull request 12), GitHub CI passed the whole offline suite on `c8baf80`,
+1,631 passed and 2 skipped, and `serac validate all` with only the four allowed criteria unmet. That was
+before `main` was merged into it. Later commits are left to CI and are not claimed here.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -122,8 +128,10 @@ The ten majors, in the order I would take them:
    commands are reachable, and `tests/unit/test_cli_mounting.py` now fails if any `cli_*` module
    defines a Typer app that `serac` never mounts — which is how 460 lines went unreachable
    without anything noticing.
-3. **The M3 measurability-threshold sensitivity sweep** that the model card and ledger say is
-   committed is not in the tree.
+3. ~~**The M3 measurability-threshold sensitivity sweep** that the model card and ledger say is
+   committed is not in the tree.~~ **Closed 2026-12-24 by withdrawing the claim.** No artefact
+   holds the figures, so the table was removed from the card and the v1 threshold it described is
+   no longer used (gap 31).
 4. ~~**`cap_stub` is still wired into the replay and stream lanes** — the real CAP v1.2 generator
    reaches only `serac cascade e2e`.~~ **Closed 2026-09-27** (ADR-0017). `serac replay` and
    `serac stream run cap` default to `serac.streaming.cap_stage`, which renders through
@@ -337,7 +345,7 @@ Prompt 2.
 | CLI skeleton (`serac --help`, `--version`) | yes | yes | yes | n/a | n/a | no |
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
-| Event library (11 records / 9 items) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 64 checks) | sources fetched live 2026-09-03 | n/a | no |
+| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
 | AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 104 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
@@ -395,11 +403,11 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| Frozen track-selection rule (`SELECTION_RULE`, sha256 `d6c15960…`) | yes (card, pre-registered) | yes | yes | yes (DEM + ASF listings) | n/a | no |
+| Frozen track-selection rule (`SELECTION_RULE`, sha256 `d6c15960…`) | yes (card, pre-registered) | yes; layover and shadow were swapped until 2026-12-24. The corrected masks select path 129 at Chamoli (v1 ran 56). At Langtang the rule cannot separate path 121 (v1's, registered for v2) from path 19 | yes | yes (DEM + ASF listings) | n/a | no |
 | Slope-unit delineation (aspect octant × 250 m band; **not `r.slopeunits`**) | yes (card) | yes | yes | n/a | n/a | no |
-| MintPy SBAS time series (2 AOIs, 260/260 and 257/257 interferograms) | yes (card) | yes | yes | yes — HyP3 2026-09-03 | n/a | no |
-| Anomaly model v0 + tiers (Quiet / Elevated / Watch / insufficient_data) | yes (card, pre-registered) | yes | yes (`validate-watch` 36 checks, causality proved mechanically) | n/a | **no — Chamoli: labelled unit `insufficient_data` at all 56 steps, 0 of 780 source-zone units ever measurable. Langtang: 5 of 48 source-zone units measurable at 38 of 122 steps, 4 Quiet, 1 Elevated** | no |
-| Optical feature tracking (orientation-correlation NCC; **not autoRIFT**) | yes (card) | yes | yes | yes (S2 COGs) | **no — noise floor degenerate on Langtang (median 0.0 m) and heavy-tailed on Chamoli; does not enter the tier** | no |
+| MintPy SBAS time series (v1: 2 AOIs, 260/260 and 257/257 interferograms; the corrected rule does not select Chamoli's track) | yes (card) | yes; the reference point is deterministic since 2026-12-24, v1's was not | yes (config, reference rule; the corrected two-pass run has not been executed on real data) | v1 only — HyP3 2026-09-03 | n/a | no |
+| Anomaly model v0 + tiers (Quiet / Elevated / Watch / insufficient_data) | yes (card, pre-registered; corrected in `reports/watch/PREREGISTRATION_v2.md`) | yes | yes (`validate-watch` 44 checks; tests show the scoring and the cube's coherence mask use no later data, **but the displacements come from an inversion of the whole archive**) | n/a | **no — the v1 backtests are superseded and v2 has not been run, so nothing is claimed about either event** (gaps 31-33) | no |
+| Optical feature tracking (orientation-correlation NCC; **not autoRIFT**) | yes (card) | yes | yes | yes (S2 COGs, v1) | **no — v1's noise floors are invalid (missing imagery and failed matches counted as zero displacement) and have not been re-measured; does not enter the tier** (gap 35) | no |
 | v1 autoencoder hook (`CubeAutoencoderWatch` on the `WatchAnomalyModel` port, `contracts/watch-anomaly-score.v0.json`) | interface only | **interface only — no weight format, no backend, never trained**; every unit scores `insufficient_data` / `not_fitted`, never Quiet and never a residual | yes (the refusal, causality `max_input_time <= as_of`, and no torch import) | n/a | no | no |
 | v0 robust-z on the same port (`RobustZWatch`) | yes (wraps the pre-registered functions) | yes | yes (matches `walk_forward` on synthetic series) | n/a | no — the backtest still calls `anomaly.walk_forward` directly and is not remounted on the port | no |
 
@@ -596,35 +604,64 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M3 — slope watch
 
-31. **The measurability thresholds are not pre-registered, and the result depends on them.**
-    `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` and `MIN_PIXELS_PER_UNIT = 5` decide whether a unit is
-    measurable at all and are more decisive than any pre-registered parameter. At a 0.20 cut the
-    Chamoli source zone would have had 111 nominally measurable units instead of 0. They were
-    introduced before any backtest ran and never edited, so this is not post-hoc tuning — but
-    the headline is a statement about this configuration, not a threshold-free fact about
-    C-band InSAR. The full sweep is committed in both backtest reports.
-32. **Chamoli's source zone was never measurable, so no precursor question was ever asked.**
-    0 of 780 source-zone units measurable at any of 56 steps; AOI median temporal coherence
-    0.139. The labelled unit is west-facing (aspect 271°) with a **signed LOS sensitivity of
-    −0.074** on the chosen ascending track. This is an observability result and must never be
-    reported as "no precursor detected".
-33. **Langtang is footprint-limited, not coherence-limited.** Median temporal coherence over
-    imaged pixels is 0.622 and 83.9 % clear 0.40, but **19,385 of 26,935 units (72 %) lie
-    outside the processed burst footprint** — a Sentinel-1 subswath is ~85 km wide and the AOI
-    is a 100 km corridor. A second track is the fix, and it does not exist here.
+31. **The published M3 backtests are superseded and there is no current M3 result.** Found
+    2026-12-24. The code that produced them:
+    - flagged layover on slopes facing away from the satellite, so the frozen rule ran on the
+      wrong track at Chamoli (Langtang: gap 33);
+    - scored ground in layover or shadow whenever it was coherent;
+    - let MintPy draw the first reference pixel at random, and at Langtang then "selected" it;
+    - compared units after dividing by their own LOS sensitivity, so a shared atmospheric ramp
+      did not cancel;
+    - masked pixels by a coherence fitted over the whole archive, so early steps depended on later
+      data;
+    - reported a unit Quiet when an acquisition gap left it with no velocity.
+
+    All six are fixed and tested. The v1 reports are kept unedited, and
+    `reports/watch/PREREGISTRATION_v2.md` states each corrected rule and what it invalidates. **v2 has
+    not been run**: Chamoli needs 267 HyP3 jobs on path 129, 11 to 13 GB of transfer, which is above
+    the 5 GB that needs asking first. Langtang needs 19 jobs on path 121 (0.8 GB), v1's 0.62 GB of
+    crops, which are in the ledger but not in git and have no DVC remote, and v1's `jobs.jsonl`,
+    without which `submit-insar` would order all 275 pairs again. v2 would be a re-analysis of known
+    events, not a blind test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
+    `MIN_PIXELS_PER_UNIT = 5`, `LEVEL_EPOCHS = 15`, `MIN_VELOCITY_SAMPLES = 8` and the restart of a series
+    whose pixels are replaced, after 180 days without a value, are registered for v2 only. **Snow still raises false alarms**: in
+    simulation, static units that lose pixels each winter are at Watch in 0.3 to 4 % of steps, against
+    0.1 to 0.2 % for steady ones (`reports/watch/v2/noise_study.json`, synthetic). Units whose coherent
+    pixels keep changing are mostly unmeasured, with the reason `pixel_set_changed`. **After a
+    restart a tier is less reliable**: in simulation, static units are at Watch in 5 % of steps until about
+    a year after it, and slow motion is Quiet more often for longer than that. **Shared atmospheric noise can hide motion completely**: with 5 mm of it per
+    acquisition, 41 % of simulated units moving at 20 mm/yr reach Watch on average, and none in the
+    worst draw.
+32. **Whether Chamoli's source zone was observable is not known, except for the labelled unit.** In v1,
+    0 of 780 source-zone units were measurable, but on the wrong track and with a mask that erased
+    a pixel's early years if it decorrelated later, so the count does not stand. The labelled unit
+    faces west (271°): its LOS sensitivity was −0.074 on path 56 and is about +0.11 on path 129,
+    both under the 0.30 floor. **No Sentinel-1 track the rule allows can score it**, and a v2 run
+    will not change that. This is an observability result and must never be reported as "no
+    precursor detected".
+33. **Langtang's v1 tiers have no standing, and v1 imaged a quarter of the AOI.** `su-03644` at
+    Elevated and the four Quiet source-zone units rest on the defects in gap 31. The footprint
+    stands: 19,385 of 26,935 units (72 %) lie outside the four path-121 bursts v1 processed. **The
+    frozen rule does not decide this track.** Path 121 scores 0.4494 and path 19 scores 0.4457 at the
+    subswath that would be processed or 0.4518 at the angle v1 averaged; at its delivered angle path
+    121 scores 0.4457. v1's track was therefore not wrong, and v2 is registered on it because its
+    interferograms mostly exist. Path 19 would cover about 80 % of the AOI. v1 also used no
+    acquisition from 2026-04-26 to 2026-07-14, a 79-day hole ending six weeks before the event; v2's
+    19 new pairs close it (`reports/watch/v2/network_gap.json`).
 34. **The Langtang interferogram archive is truncated to 2022-01-05 → 2026-08-19**, a disclosed
     budget choice. A precursor that began before 2022 is outside what this run could have
     detected.
-35. **The optical layer's significance flag is not usable at v0.** The pre-registered *median*
-    noise floor is degenerate on well-correlated ground (Langtang median floor 0.0 m, because
-    stable chips land on the zero-shift sample) and heavy-tailed on Chamoli (median 2.6–10.3 m,
-    p95 54–59 m, on 512 stable chips). Left uncorrected because fixing it after seeing it would
-    be tuning. The optical layer does not enter the watch score.
+35. **There is no valid optical noise floor for either AOI.** v1's Langtang floor of 0.0 m came from
+    ground outside the Sentinel-2 tile: it was filled with zeros, and each chip there matched itself
+    at zero displacement. This entry used to blame well-correlated ground, which was wrong. Failed
+    matches also counted as zero, at both AOIs. Both are fixed, and the floors have not been measured
+    again. The floor is still a median and says nothing about the tail, which v1 found to be heavy
+    on Chamoli. The optical layer does not enter the watch score.
 36. **A Quiet tier on competent rock is weak evidence of stability.** Brittle crystalline
     failure can occur with little or no resolvable precursory displacement, and that is the
     class of event serac exists for.
-37. **`insufficient_data` can be misread as safe.** A unit outside the footprint or below the
-    LOS-sensitivity floor is not being watched. It is never reported Quiet, but a reader
+37. **`insufficient_data` can be misread as safe.** A unit outside the footprint, below the
+    LOS-sensitivity floor or in layover or shadow is not being watched. It is never reported Quiet, but a reader
     skimming a tier table can still mistake absence for safety.
 38. **Slope units are not `r.slopeunits`** and not a hydrological half-basin delineation (GRASS
     containers are amd64-only on the dev machine), so they are not comparable with the
@@ -987,7 +1024,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Blatten one 1,963 of 7,013. The terrain summary now counts the cells left out, as
     `corridor_cells_without_dem`.
     **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
-    it. The slope watch still takes the largest crop on disk (`src/serac/models/watch/raster.py`).
+    it. The slope watch now takes the crop its slope units were cut from, by checksum
+    (`REGISTERED_DEM_SHA256` in `src/serac/models/watch/raster.py`), and stops if it is not on disk; an area
+    with no registered crop still gets its largest.
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
     fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
@@ -1041,3 +1080,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Claude Code session that wrote the rule, and no person has checked them.
     (e) The AOI suite requires that transects and exposed assets are not empty, not that they are
     complete: a file cut down to one asset still passes.
+80. **The M3 backtest is not causal end to end, even with the fixes of gap 31.** The scoring and the
+    coherence mask use only the past, and tests check both by truncating the inputs. The
+    displacements come from one MintPy inversion of the whole archive, MintPy's troposphere and
+    ramp fits use a mask from it, and the reference point is chosen with it. Closing this needs one
+    inversion per monthly step, 56 at Chamoli and 122 at Langtang, and no new data.
+81. **The cube's `s2_ndsi_t` was wrong for CDSE scenes, and `s1_los_velocity_t` was documented with
+    the wrong sign.** Fixed 2026-12-24. CDSE files keep the −0.1 reflectance offset that Earth Search
+    removes, and leaving it in cut the median NDSI of a real snow scene from 0.66 to 0.38; no CDSE
+    scene had been fetched. HyP3's `los_disp` is positive **towards** the satellite; the layer said
+    away, and its values are unchanged. Cubes built before this carry the old text.

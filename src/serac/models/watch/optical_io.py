@@ -119,6 +119,29 @@ def _warp(
     return destination
 
 
+def read_tracking_band(
+    path: Path, transform: Affine, crs: Any, shape: tuple[int, int]
+) -> FloatArray:
+    """One band on the tracking grid, **NaN wherever the scene did not image the ground**.
+
+    DN 0 is the L2A no-data value and is treated as missing, like everything outside the tile.
+    The first version filled both with 0.0, which the tracker then matched against itself at
+    zero displacement; on Langtang, where the pinned tile stops short of the AOI, that was most
+    of the stable-ground sample and it set the published noise floor to 0.0 m.
+    """
+    with rasterio.open(path) as src:
+        dn = src.read(1).astype(np.float64)
+        return _warp(
+            np.where(dn == 0.0, np.nan, dn),
+            src.transform,
+            src.crs,
+            transform,
+            crs,
+            shape,
+            resampling=Resampling.bilinear,
+        )
+
+
 def load_scene_stack(
     *,
     data_dir: Path,
@@ -152,16 +175,7 @@ def load_scene_stack(
         acquired = _acquisition_time(band_path)
         if acquired is None or not (window_start <= acquired <= window_end):
             continue
-        with rasterio.open(band_path) as src:
-            band = _warp(
-                src.read(1).astype(np.float64),
-                src.transform,
-                src.crs,
-                transform,
-                dst_crs,
-                (height, width),
-                resampling=Resampling.bilinear,
-            )
+        band = read_tracking_band(band_path, transform, dst_crs, (height, width))
         cloud = _cloud_fraction(band_path, transform, dst_crs, (height, width))
         if cloud > MAX_AOI_CLOUD_FRACTION:
             continue
@@ -171,7 +185,7 @@ def load_scene_stack(
             Scene(
                 product_id=band_path.parent.name,
                 acquired_at=acquired,
-                band=np.nan_to_num(band, nan=0.0),
+                band=band,
                 cloud_fraction=cloud,
                 path=band_path.as_posix(),
             )

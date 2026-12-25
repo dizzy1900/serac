@@ -1,0 +1,560 @@
+{
+  "title": "v1 track candidates re-scored with the corrected layover/shadow masks",
+  "generated_at": "2026-12-24T23:01:30.983316+00:00",
+  "generated_by": "scripts/watch_track_rescore.py",
+  "status": "re-analysis; overwrites no v1 report",
+  "rule_sha256": "d6c159600c5b71f0b1d1cfff177b6e61c99bd321fa23ce5520c6f70db299df06",
+  "method": {
+    "committed_listing": "heading, coverage, scene counts and gaps of every candidate taken unchanged from reports/watch/track_selection_<aoi>.json (the v1 burst listing itself is not in git, RELEASE_STATUS gap 71); layover, shadow and sensitivity recomputed over the slope >= 25 degree mask. Processed subswaths come from the refetched listing",
+    "refetched_listing": "select_track run in full on an ASF SLC-BURST metadata listing fetched 2026-12-24 for the same bbox and window; no product was ordered or downloaded",
+    "incidence_error": "+-2.7 degrees, the difference between nominal and delivered on path 121",
+    "dem": "Copernicus GLO-30 public COG windows re-read for this check and warped with load_gridded_dem; the bytes differ from the v1 crop, so the steep mask differs by at most 0.011 % of its pixels"
+  },
+  "aois": {
+    "chamoli-rishiganga": {
+      "dem_sha256": "ce480aab42dc776a69a75a971a73cc333272ca4734d7ffea7c7108d6bfd661d2",
+      "slope_mask_pixels_v1": 842933,
+      "slope_mask_pixels": 842881,
+      "selected_path_v1": 56,
+      "committed_listing": {
+        "selected_at_processed_subswaths": 129,
+        "selected_at_mean_of_all_subswaths": 129,
+        "decided_whatever_the_incidence_error": true,
+        "candidates": [
+          {
+            "path_number": 56,
+            "flight_direction": "ASCENDING",
+            "subswaths": [
+              "IW1"
+            ],
+            "processed_subswaths": [
+              "IW1"
+            ],
+            "eligible": true,
+            "score_v1": 0.389135,
+            "at_processed_subswaths": {
+              "incidence_deg": 32.9,
+              "layover_fraction": 0.2333,
+              "shadow_fraction": 0.0015,
+              "layover_shadow_fraction": 0.2348,
+              "score": 0.333899
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 32.9,
+              "layover_fraction": 0.2333,
+              "shadow_fraction": 0.0015,
+              "layover_shadow_fraction": 0.2348,
+              "score": 0.333899
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.1417,
+              "north": {
+                "layover_or_shadow": 0.0,
+                "below_sensitivity_floor": 0.0073
+              },
+              "east": {
+                "layover_or_shadow": 0.0107,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0298,
+                "below_sensitivity_floor": 0.1141
+              },
+              "west": {
+                "layover_or_shadow": 0.75,
+                "below_sensitivity_floor": 0.8141
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.325346,
+              "+2.7": 0.341868
+            },
+            "at_geometry_delivered_in_v1": {
+              "incidence_deg": 32.494,
+              "layover_fraction": 0.2392,
+              "shadow_fraction": 0.0013,
+              "layover_shadow_fraction": 0.2405,
+              "score": 0.333353,
+              "heading_deg": 347.312
+            }
+          },
+          {
+            "path_number": 63,
+            "flight_direction": "DESCENDING",
+            "subswaths": [
+              "IW1"
+            ],
+            "processed_subswaths": [
+              "IW1"
+            ],
+            "eligible": false,
+            "score_v1": 0.0,
+            "at_processed_subswaths": {
+              "incidence_deg": 32.9,
+              "layover_fraction": 0.1171,
+              "shadow_fraction": 0.0094,
+              "layover_shadow_fraction": 0.1266,
+              "score": 0.399234
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 32.9,
+              "layover_fraction": 0.1171,
+              "shadow_fraction": 0.0094,
+              "layover_shadow_fraction": 0.1266,
+              "score": 0.399234
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0635,
+              "north": {
+                "layover_or_shadow": 0.0,
+                "below_sensitivity_floor": 0.0107
+              },
+              "east": {
+                "layover_or_shadow": 0.497,
+                "below_sensitivity_floor": 0.9456
+              },
+              "south": {
+                "layover_or_shadow": 0.0259,
+                "below_sensitivity_floor": 0.1294
+              },
+              "west": {
+                "layover_or_shadow": 0.0413,
+                "below_sensitivity_floor": 0.0
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.390802,
+              "+2.7": 0.404914
+            }
+          },
+          {
+            "path_number": 129,
+            "flight_direction": "ASCENDING",
+            "subswaths": [
+              "IW3"
+            ],
+            "processed_subswaths": [
+              "IW3"
+            ],
+            "eligible": true,
+            "score_v1": 0.374306,
+            "at_processed_subswaths": {
+              "incidence_deg": 43.1,
+              "layover_fraction": 0.0931,
+              "shadow_fraction": 0.0112,
+              "layover_shadow_fraction": 0.1044,
+              "score": 0.363873
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 43.1,
+              "layover_fraction": 0.0931,
+              "shadow_fraction": 0.0112,
+              "layover_shadow_fraction": 0.1044,
+              "score": 0.363873
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0523,
+              "north": {
+                "layover_or_shadow": 0.0001,
+                "below_sensitivity_floor": 0.0602
+              },
+              "east": {
+                "layover_or_shadow": 0.065,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0027,
+                "below_sensitivity_floor": 0.2697
+              },
+              "west": {
+                "layover_or_shadow": 0.3412,
+                "below_sensitivity_floor": 0.9662
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.360074,
+              "+2.7": 0.366121
+            }
+          },
+          {
+            "path_number": 165,
+            "flight_direction": "DESCENDING",
+            "subswaths": [
+              "IW3"
+            ],
+            "processed_subswaths": [
+              "IW3"
+            ],
+            "eligible": false,
+            "score_v1": 0.0,
+            "at_processed_subswaths": {
+              "incidence_deg": 43.1,
+              "layover_fraction": 0.0294,
+              "shadow_fraction": 0.0556,
+              "layover_shadow_fraction": 0.085,
+              "score": 0.435047
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 43.1,
+              "layover_fraction": 0.0294,
+              "shadow_fraction": 0.0556,
+              "layover_shadow_fraction": 0.085,
+              "score": 0.435047
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0964,
+              "north": {
+                "layover_or_shadow": 0.0007,
+                "below_sensitivity_floor": 0.078
+              },
+              "east": {
+                "layover_or_shadow": 0.1207,
+                "below_sensitivity_floor": 0.9837
+              },
+              "south": {
+                "layover_or_shadow": 0.0026,
+                "below_sensitivity_floor": 0.2891
+              },
+              "west": {
+                "layover_or_shadow": 0.2203,
+                "below_sensitivity_floor": 0.0
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.440365,
+              "+2.7": 0.426343
+            }
+          }
+        ]
+      },
+      "refetched_listing": {
+        "sha256": "ff9c87e2e4c59cb65423388f040d8ea2fc5fdd0611ab53f8e67aa1813be2886b",
+        "selected_path": 129,
+        "candidates": [
+          {
+            "path_number": 56,
+            "processed_subswaths": [
+              "IW1"
+            ],
+            "incidence_deg": 32.9,
+            "n_scenes": 135,
+            "max_gap_days": 48.0,
+            "coverage": 0.869099,
+            "score": 0.333899,
+            "eligible": true
+          },
+          {
+            "path_number": 63,
+            "processed_subswaths": [
+              "IW1"
+            ],
+            "incidence_deg": 32.9,
+            "n_scenes": 128,
+            "max_gap_days": 96.0,
+            "coverage": 0.824034,
+            "score": 0.0,
+            "eligible": false
+          },
+          {
+            "path_number": 129,
+            "processed_subswaths": [
+              "IW3"
+            ],
+            "incidence_deg": 43.1,
+            "n_scenes": 138,
+            "max_gap_days": 48.0,
+            "coverage": 0.888412,
+            "score": 0.363871,
+            "eligible": true
+          },
+          {
+            "path_number": 165,
+            "processed_subswaths": [
+              "IW3"
+            ],
+            "incidence_deg": 43.1,
+            "n_scenes": 139,
+            "max_gap_days": 132.0,
+            "coverage": 0.89485,
+            "score": 0.0,
+            "eligible": false
+          }
+        ]
+      }
+    },
+    "lhende-khola-trishuli": {
+      "dem_sha256": "f6175268f6b4cb46db67e27ded300947512831028f532545608530e4c19d3be0",
+      "slope_mask_pixels_v1": 3211916,
+      "slope_mask_pixels": 3211577,
+      "selected_path_v1": 121,
+      "committed_listing": {
+        "selected_at_processed_subswaths": 121,
+        "selected_at_mean_of_all_subswaths": 19,
+        "decided_whatever_the_incidence_error": false,
+        "candidates": [
+          {
+            "path_number": 19,
+            "flight_direction": "DESCENDING",
+            "subswaths": [
+              "IW1",
+              "IW2"
+            ],
+            "processed_subswaths": [
+              "IW1"
+            ],
+            "eligible": true,
+            "score_v1": 0.44176,
+            "at_processed_subswaths": {
+              "incidence_deg": 32.9,
+              "layover_fraction": 0.1043,
+              "shadow_fraction": 0.0032,
+              "layover_shadow_fraction": 0.1075,
+              "score": 0.445701
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 35.6,
+              "layover_fraction": 0.0761,
+              "shadow_fraction": 0.0057,
+              "layover_shadow_fraction": 0.0817,
+              "score": 0.451838
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0508,
+              "north": {
+                "layover_or_shadow": 0.0002,
+                "below_sensitivity_floor": 0.0102
+              },
+              "east": {
+                "layover_or_shadow": 0.4821,
+                "below_sensitivity_floor": 0.9272
+              },
+              "south": {
+                "layover_or_shadow": 0.011,
+                "below_sensitivity_floor": 0.2083
+              },
+              "west": {
+                "layover_or_shadow": 0.0168,
+                "below_sensitivity_floor": 0.0
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.43641,
+              "+2.7": 0.451838
+            }
+          },
+          {
+            "path_number": 85,
+            "flight_direction": "ASCENDING",
+            "subswaths": [
+              "IW1",
+              "IW2"
+            ],
+            "processed_subswaths": [
+              "IW2"
+            ],
+            "eligible": true,
+            "score_v1": 0.420244,
+            "at_processed_subswaths": {
+              "incidence_deg": 38.3,
+              "layover_fraction": 0.0783,
+              "shadow_fraction": 0.0066,
+              "layover_shadow_fraction": 0.0849,
+              "score": 0.408358
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 35.6,
+              "layover_fraction": 0.1076,
+              "shadow_fraction": 0.0041,
+              "layover_shadow_fraction": 0.1117,
+              "score": 0.403141
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0417,
+              "north": {
+                "layover_or_shadow": 0.0003,
+                "below_sensitivity_floor": 0.0361
+              },
+              "east": {
+                "layover_or_shadow": 0.0427,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0027,
+                "below_sensitivity_floor": 0.3068
+              },
+              "west": {
+                "layover_or_shadow": 0.3137,
+                "below_sensitivity_floor": 0.9658
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.403141,
+              "+2.7": 0.411519
+            }
+          },
+          {
+            "path_number": 121,
+            "flight_direction": "DESCENDING",
+            "subswaths": [
+              "IW3"
+            ],
+            "processed_subswaths": [
+              "IW3"
+            ],
+            "eligible": true,
+            "score_v1": 0.447517,
+            "at_processed_subswaths": {
+              "incidence_deg": 43.1,
+              "layover_fraction": 0.0288,
+              "shadow_fraction": 0.0215,
+              "layover_shadow_fraction": 0.0503,
+              "score": 0.449374
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 43.1,
+              "layover_fraction": 0.0288,
+              "shadow_fraction": 0.0215,
+              "layover_shadow_fraction": 0.0503,
+              "score": 0.449374
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0441,
+              "north": {
+                "layover_or_shadow": 0.0007,
+                "below_sensitivity_floor": 0.0753
+              },
+              "east": {
+                "layover_or_shadow": 0.1471,
+                "below_sensitivity_floor": 0.9768
+              },
+              "south": {
+                "layover_or_shadow": 0.001,
+                "below_sensitivity_floor": 0.3824
+              },
+              "west": {
+                "layover_or_shadow": 0.105,
+                "below_sensitivity_floor": 0.0
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.450093,
+              "+2.7": 0.446805
+            },
+            "at_geometry_delivered_in_v1": {
+              "incidence_deg": 45.761,
+              "layover_fraction": 0.0204,
+              "shadow_fraction": 0.0314,
+              "layover_shadow_fraction": 0.0518,
+              "score": 0.445693,
+              "heading_deg": 192.515
+            }
+          },
+          {
+            "path_number": 160,
+            "flight_direction": "ASCENDING",
+            "subswaths": [
+              "IW1",
+              "IW2"
+            ],
+            "processed_subswaths": [
+              "IW2"
+            ],
+            "eligible": false,
+            "score_v1": 0.0,
+            "at_processed_subswaths": {
+              "incidence_deg": 38.3,
+              "layover_fraction": 0.0783,
+              "shadow_fraction": 0.0066,
+              "layover_shadow_fraction": 0.0849,
+              "score": 0.002959
+            },
+            "at_mean_of_all_subswaths": {
+              "incidence_deg": 35.6,
+              "layover_fraction": 0.1076,
+              "shadow_fraction": 0.0041,
+              "layover_shadow_fraction": 0.1117,
+              "score": 0.002921
+            },
+            "lost_ground_at_processed_subswaths": {
+              "share_of_ground_above_the_sensitivity_floor_that_is_blocked": 0.0417,
+              "north": {
+                "layover_or_shadow": 0.0003,
+                "below_sensitivity_floor": 0.0361
+              },
+              "east": {
+                "layover_or_shadow": 0.0427,
+                "below_sensitivity_floor": 0.0
+              },
+              "south": {
+                "layover_or_shadow": 0.0027,
+                "below_sensitivity_floor": 0.3068
+              },
+              "west": {
+                "layover_or_shadow": 0.3137,
+                "below_sensitivity_floor": 0.9658
+              }
+            },
+            "score_if_incidence_is_off_by": {
+              "-2.7": 0.002921,
+              "+2.7": 0.002982
+            }
+          }
+        ]
+      },
+      "refetched_listing": {
+        "sha256": "bc0fbd71fce2b3b55a00714a4d8131971b4a2f5bfa456ac82e5a80bf9faf9bb3",
+        "selected_path": 121,
+        "candidates": [
+          {
+            "path_number": 19,
+            "processed_subswaths": [
+              "IW1"
+            ],
+            "incidence_deg": 32.9,
+            "n_scenes": 138,
+            "max_gap_days": 36.0,
+            "coverage": 0.975265,
+            "score": 0.445701,
+            "eligible": true
+          },
+          {
+            "path_number": 85,
+            "processed_subswaths": [
+              "IW2"
+            ],
+            "incidence_deg": 38.3,
+            "n_scenes": 138,
+            "max_gap_days": 24.0,
+            "coverage": 0.975265,
+            "score": 0.408358,
+            "eligible": true
+          },
+          {
+            "path_number": 121,
+            "processed_subswaths": [
+              "IW3"
+            ],
+            "incidence_deg": 43.1,
+            "n_scenes": 137,
+            "max_gap_days": 36.0,
+            "coverage": 0.968198,
+            "score": 0.452678,
+            "eligible": true
+          },
+          {
+            "path_number": 160,
+            "processed_subswaths": [
+              "IW2"
+            ],
+            "incidence_deg": 38.3,
+            "n_scenes": 1,
+            "max_gap_days": 1609.515,
+            "coverage": 0.007067,
+            "score": 0.0,
+            "eligible": false
+          }
+        ]
+      }
+    }
+  }
+}

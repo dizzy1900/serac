@@ -15,7 +15,7 @@ A cube built from only the committed synthetic pair stays `status: synthetic`.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -49,9 +49,14 @@ COHERENCE_PROCESSING = (
 )
 VELOCITY_PROCESSING = (
     "HyP3 line-of-sight displacement (*_los_disp.tif, m over the pair) divided by "
-    "the temporal baseline in years; warped to the grid by bilinear resampling; positive away "
-    "from the satellite as delivered. Burst products often omit this raster."
+    "the temporal baseline in years; warped to the grid by bilinear resampling; positive towards "
+    "the satellite, as delivered. Burst products often omit this raster."
 )
+LOS_POSITIVE = "towards the satellite"
+"""HyP3's convention for `los_disp` (hyp3-docs, InSAR product guide), and the watch cube's.
+
+The unwrapped phase has the **opposite** sign: positive is away from the satellite. Deriving this
+layer from `*_unw_phase.tif` therefore needs a factor of -wavelength / (4 pi), not +."""
 
 
 def _pair_is_real(files: dict[str, ManifestEntry]) -> bool:
@@ -108,6 +113,7 @@ class _S1Builder:
     key: str
     units: str
     processing: str
+    extra_attrs: Mapping[str, str] = {}
 
     def __init__(self, repo_root: Path) -> None:
         self.repo_root = repo_root
@@ -158,13 +164,13 @@ class _S1Builder:
             temporal_baseline_days=baselines,
             time_convention="secondary acquisition of the pair",
             notes=used[0].notes if provenance.value == "synthetic" else None,
+            **self.extra_attrs,
         )
         return temporal_array(grid, np.stack(slices), times, self.name, attrs)
 
     def build_empty(self, grid: GridSpec) -> xr.DataArray:
-        return empty_temporal(
-            grid, self.name, empty_attrs(DataSource.hyp3_insar.value, self.units, self.processing)
-        )
+        attrs = empty_attrs(DataSource.hyp3_insar.value, self.units, self.processing)
+        return empty_temporal(grid, self.name, {**attrs, **self.extra_attrs})
 
 
 class S1CoherenceLayerBuilder(_S1Builder):
@@ -179,6 +185,7 @@ class S1LosVelocityLayerBuilder(_S1Builder):
     key = "los"
     units = "m/yr"
     processing = VELOCITY_PROCESSING
+    extra_attrs: Mapping[str, str] = {"positive": LOS_POSITIVE}
 
     def _slice(self, entry: ManifestEntry, grid: GridSpec) -> np.ndarray:
         disp = super()._slice(entry, grid)

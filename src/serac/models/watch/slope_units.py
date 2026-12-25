@@ -49,6 +49,7 @@ from scipy import ndimage
 from shapely.geometry import mapping, shape
 from shapely.geometry.base import BaseGeometry
 
+from serac.models.watch import watch_reports_dir
 from serac.models.watch.geometry import slope_aspect
 from serac.models.watch.raster import GriddedDem, aoi_dem, grid_transform
 
@@ -362,7 +363,7 @@ def build_slope_units(
             "carries glacier_cover=null. The contract was not relaxed."
         ),
     }
-    report = reports_dir / "watch" / f"slope_units_{aoi_id}.json"
+    report = watch_reports_dir(reports_dir) / f"slope_units_{aoi_id}.json"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
     return summary

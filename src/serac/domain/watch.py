@@ -24,7 +24,8 @@ from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from serac.domain.common import DOMAIN_CONFIG, Slug
 
-WATCH_CONTRACT_VERSION = "0.1.0"
+WATCH_CONTRACT_VERSION = "0.2.0"
+"""0.2.0 adds the insufficient-data reasons `layover_or_shadow` and `pixel_set_changed`."""
 
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
 
@@ -43,7 +44,9 @@ class WatchInsufficientReason(StrEnum):
 
     outside_footprint = "outside_footprint"
     low_los_sensitivity = "low_los_sensitivity"
+    layover_or_shadow = "layover_or_shadow"
     too_few_samples = "too_few_samples"
+    pixel_set_changed = "pixel_set_changed"
     low_coherence = "low_coherence"
     too_little_history = "too_little_history"
 
