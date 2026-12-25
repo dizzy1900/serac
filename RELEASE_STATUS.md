@@ -392,7 +392,7 @@ Prompt 2.
 | Training-set build (`serac data build-discriminator-set`) — 1,925 windows / 308 groups, 297 positives | yes (card) | yes | yes | yes — 2.62 GB fetched 2026-09-03; 265 windows recorded `not_fetched` | n/a | no |
 | Baseline classifier `lgbm-3class` 0.1.0 + sigmoid calibrator | yes (card) | yes | yes | n/a | **no — `validate-discriminator` fails: Langtang not detected under either split scheme** | no |
 | Deep model `cnn-station-transformer` (120,091 params) | yes (card) | yes | yes | n/a | **no — not promoted; ΔF1 −0.016 [−0.205, +0.163], baseline retained** | no |
-| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — fired on Chamoli (`sliding_180s` 210 s, `batch_600s` 540 s); fired in neither mode on Langtang, 0 windows scored in 702 polls on the same 12-receiver selection** | no |
+| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — the Chamoli detections once listed here are withdrawn: the detector also alarms before the failure, and raised 29 alarms in 6 hours of ordinary background ([pull request 18](https://github.com/dizzy1900/serac/pull/18)). On Langtang it scored 0 windows in 702 polls on the recorded 12-receiver selection** | no |
 | Anti-tuning seal (`reports/m1/seal.json`, `seal_version` 2) | yes (card) | yes | yes | n/a | n/a | no |
 
 ### M2 — landslide force-history inversion
@@ -540,12 +540,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 14. **`validate-discriminator` fails by design, and M1 is not validated.** The brief requires
     Langtang and Chamoli both detected; Langtang is not, under either split scheme. See the
     Gate status section above.
-15. **M1 classifies the motivating event as `tectonic`.** On the Langtang window as the open
-    archives held it eight days after the event — 2 of 12 selected receivers with
-    response-removed data — the sealed model returns `tectonic` 0.464 against `mass_movement`
-    0.447 (calibrated P(mass movement) 0.369). It would not have prevented the "M4.4
-    earthquake" misreport. The receiver threshold was deliberately not lowered to admit the
-    window.
+15. **M1 classifies the motivating event as `tectonic`.** With the two receivers used in September the
+    sealed model returns `tectonic` 0.464 against `mass_movement` 0.447. With the six that had data
+    on 2026-12-24 it returns 0.846 against 0.125
+    ([case study](https://github.com/dizzy1900/serac/blob/feat/m1-continuous-detector/reports/m1/case_study_langtang-lhende-2026.json)).
+    It would not have prevented the "M4.4 earthquake" misreport. This entry used to blame thin
+    archives. That was wrong: the build chose 12 receivers from station lists without asking which had
+    data.
 16. **The headline F1 rests on 9 positives.** LORO-HMA: mass_movement F1 **0.516
     [0.333, 0.692]**, ROC-AUC 0.868 [0.631, 0.991], on 56 test windows over 9 groups. The
     time-forward fold is smaller still (7 positives, F1 0.375 [0.075, 0.714]). No point
@@ -564,10 +565,16 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     behaviour without moving a constant, so `config_hash()` did not trip and the re-seal was a
     manual version bump. Read the seal as protection against hyperparameter tuning between
     scorings, not against all behavioural change.
-20. **The ≤ 60 s detection budget is physically unreachable for this component.** Measured on
-    Chamoli: 210 s (`sliding_180s`) and 540 s (`batch_600s`), against theoretical floors of
-    153 s and 573 s set by travel time to a ≥ 100 km receiver plus the record length a
-    20–100 s band needs. No amount of compute moves the floor.
+20. **The ≤ 60 s detection budget is physically unreachable for this component, and it has no measured
+    latency.** The theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`), set by travel
+    time to a ≥ 100 km receiver plus the record length a 20–100 s band needs. No amount of compute
+    moves them.
+    **The 210 s and 540 s once quoted here for Chamoli are withdrawn (2026-12-24).** Those streams began
+    60 s before the origin and stopped at the first alarm. Fed data from an hour before, `sliding_180s`
+    raises `mass_movement` alarms 3,360, 2,550, 1,920 and 570 s before the failure, and before the origin
+    of 3 of 4 ordinary earthquakes. In 6 hours of ordinary background it raised 29, or 116 per day,
+    against a ceiling of 144. `reports/m1/latency_chamoli-2021.json` and `reports/e2e/chamoli-2021.md`
+    still hold the old figures; [pull request 18](https://github.com/dizzy1900/serac/pull/18) replaces both.
 21. **The discriminator Zarr store is not committed**, so the byte-level re-hash assertion is
     skipped on a fresh clone. The window index and `chunk_hashes.tsv` are committed, so every
     other leakage assertion still runs.
@@ -774,8 +781,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     committed fixtures carry 2 receivers against the detector's 3-station minimum, so no window
     is ever scored on a fresh clone; and both events would stop again at M2's refusal even with
     the full receiver set. **No end-to-end latency has been measured**, and the 187.6 s
-    (Langtang) / 217.1 s (Chamoli) figures in the reports are counterfactuals assembled from
-    per-stage measurements, never delivered lead times.
+    (Langtang) / 217.1 s (Chamoli) figures in the reports are counterfactuals built from M1's
+    theoretical floor and other stages' timings, never delivered lead times.
 53. **The CAP signature proves bytes, not identity.** No certificate chain, no revocation, no
     trust store. A recipient who treats a valid signature as authorisation is mistaken. serac is
     not a warning authority in any jurisdiction and has no dissemination path.
@@ -954,8 +961,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
     The document now carries a dated revision, a new section 3.4 for the five model components,
     a rewritten section 4.2 for the lane as it actually runs, and a section 4.3 that reports the
-    **measured** detection latency (210 s `sliding_180s`, 540 s `batch_600s`, against a 60 s
-    budget and floors of 153 s and 573 s, gap 20) instead of promising the measurement.
+    detection latency then believed measured (210 s `sliding_180s`, 540 s `batch_600s`, against a 60 s
+    budget and floors of 153 s and 573 s) instead of promising the measurement. Both latencies were
+    withdrawn on 2026-12-24 (gap 20).
 
     The deeper failure was that gap 70's fix was written for one document. Three of its checks
     were never specific to `docs/DATA_SOURCES.md` — paths resolve, nothing already in the tree

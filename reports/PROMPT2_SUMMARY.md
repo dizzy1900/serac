@@ -55,7 +55,14 @@ different again and equally geometric: the labelled unit faces west (aspect 271�
 LOS sensitivity of **−0.074** on the chosen ascending track — the horizontal approach almost
 exactly cancels the vertical recession. A second track fixes both. No model change does.
 
-**M1 — archive coverage.** Eight days after the event, the open archives held usable
+**M1 — archive coverage.**
+
+> **Withdrawn 2026-12-24.** The paragraph below blames the archives. Six receivers in range had data when
+> they were queried again; the build chose twelve from station lists and used the two that had data. With
+> all six, M1 says `tectonic` 0.846 against `mass_movement` 0.125. This was the method, not the data
+> ([pull request 18](https://github.com/dizzy1900/serac/pull/18)).
+
+Eight days after the event, the open archives held usable
 response-removed data for 2 of the 12 receivers the dataset build selected. The window fell
 below the dataset's 3-receiver minimum and was excluded and recorded `not_fetched` — the
 threshold was deliberately **not** lowered to admit it, because moving a data-quality threshold
@@ -82,9 +89,10 @@ that mobility as an input and cannot predict it.
 
 ### And one that is neither: a physics floor
 
-**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** Measured
-on Chamoli: **210 s** (`sliding_180s`) and **540 s** (`batch_600s`), against theoretical floors
-of 153 s and 573 s. The floor is travel time to a ≥ 100 km receiver plus the record length a
+**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** The
+theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`). (Corrected 2026-12-24: the
+210 s and 540 s once quoted here as measured on Chamoli are withdrawn, because the detector also
+raises alarms before the failure.) The floor is travel time to a ≥ 100 km receiver plus the record length a
 20–100 s band requires. Reaching 60 s needs receivers inside 100 km and a shorter-period
 discriminant — a different component with different physics, not a faster version of this one.
 
@@ -321,13 +329,13 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 2. **The production solver carries a confined flow at the right speed.** Today: v0.2.0 loses
    momentum into dry banks and the frozen ensemble stops at ≤ 28.72 km. A study-only flux without
    that loss does travel the corridor at low `mu` (corrected 2026-12-24).
-3. **The detector fires on the motivating event.** Today: neither streaming mode fires, and the
-   sealed model orders the classes the wrong way round on the receivers that exist.
+3. **The detector fires on the motivating event, and stays quiet otherwise.** Today: the sealed model
+   calls it `tectonic`, and raised 29 false alarms in 6 hours of ordinary background (updated
+   2026-12-24).
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is
    unreachable for a 20–100 s band at ≥ 100 km, and no roadmap should carry it forward as-is.
-5. **The stub is actually retired.** `serac replay --detector discriminator` now runs the
-   trained model, but `stub` is still the default and `serac stream run` — the live lane —
-   remains hardcoded to `DetectorStub`. On the Chamoli fixture the trained detector emits
+5. **The stub is actually retired.** `serac replay` and, since 2026-09-10, `serac stream run detector`
+   can run the trained model with `--detector discriminator`, but `stub` is still the default. On the Chamoli fixture the trained detector emits
    **0 detections against the stub's 4**, because two receivers are available and it requires
    three: selectable is not the same as retired.
 6. **Somebody with a mandate would act on the output.** Nothing in this repository can create
