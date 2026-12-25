@@ -261,10 +261,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous; events revised over time |
 | Latency | minutes to days for revisions |
 | Credentials | none |
-| Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) |
+| Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`). `scripts/fetch_lfh_records.py` (adapter name `fetch_lfh_records`) asks the same service for the earthquakes behind M2's null windows |
 | Ledger source | `usgs_comcat` |
-| Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/` |
-| Ledger state | 4 rows, all `fetched` |
+| Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/`; the earthquake list is `data/references/lfh_null_windows.json` |
+| Ledger state | 5 rows, all `fetched` |
 | Known gaps | `eventtype=landslide` returns only **57 events since 2000, mostly Alaska ml 1–2**; **Chamoli 2021 is absent**; the labelled set is small, and zero of those 57 events are in the built M1 store (`RELEASE_STATUS.md` known gap 6). Verified: `us7000tbwb` M5.2 `ms_vx`, type landslide, 2026-08-26T02:52:10Z, 28.271N 85.515E; `us7000tc90` M4.2 `ms_vx` landslide, 2026-08-26T06:00:35Z |
 
 ## RGI 7.0 glacier outlines (Bremen mirror)
@@ -344,7 +344,7 @@ or fails; it never synthesises discharges.
 | Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py` |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 91 rows: 18 `fetched`, 73 `listed` (metadata resolved, bytes deliberately not stored) |
+| Ledger state | 92 rows: 19 `fetched`, 73 `listed` (metadata resolved, bytes deliberately not stored) |
 | Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Several papers on Langtang 2026 could not be retrieved, and its published source volumes disagree by more than a factor of ten, so that value stays `null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)
