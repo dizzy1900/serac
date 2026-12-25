@@ -133,8 +133,8 @@ class MessageBus(ABC):
     def trimmed_unread(self, topic: str, group: str) -> int | None:
         """How many messages were trimmed from `topic` before `group` was ever handed them.
 
-        Counts the current gap only: once the group reads past it, it is 0 again. None when the
-        broker cannot say.
+        Counts only what this instance has not reported before, so a caller may add the answers up.
+        A new instance reports a gap that is still open once more. None when the broker cannot say.
         """
 
     @abstractmethod

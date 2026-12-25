@@ -276,3 +276,40 @@ def test_trimming_what_was_already_handled_is_not_a_loss() -> None:
     publish(bus, 1, start=5)
     drain(runner)
     assert runner.lost_unread == 0
+
+
+@pytest.mark.parametrize(("kept", "lost"), [(0, 5), (1, 4)])
+def test_a_loss_is_counted_once_however_often_the_stage_looks(
+    kept: int, lost: int, caplog: pytest.LogCaptureFixture
+) -> None:
+    """An idle stage steps ten times a second, and an emptied stream stays empty."""
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    runner = StageRunner(bus, Recorder())
+    publish(bus, 5)
+    client.xtrim(topics.WAVEFORMS, maxlen=kept, approximate=False)
+    for _ in range(6):
+        runner.step()
+    assert runner.lost_unread == lost
+    assert caplog.text.count("were trimmed") == 1
+
+    # A second loss is added to the first, not hidden by it.
+    publish(bus, 3, start=5)
+    drain(runner)
+    assert runner.lost_unread == lost
+    publish(bus, 2, start=8)
+    client.xtrim(topics.WAVEFORMS, maxlen=0, approximate=False)
+    for _ in range(3):
+        runner.step()
+    assert runner.lost_unread == lost + 2
+
+
+def test_a_loss_that_grows_before_the_stage_reads_again_counts_the_growth() -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    runner = StageRunner(bus, Recorder())
+    for start in (0, 5):
+        publish(bus, 5, start=start)
+        client.xtrim(topics.WAVEFORMS, maxlen=0, approximate=False)
+        runner.step()
+    assert runner.lost_unread == 10

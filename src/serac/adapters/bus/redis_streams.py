@@ -75,6 +75,8 @@ class RedisStreamsBus(MessageBus):
             raise BusError("maxlen must be positive")
         self._client = client
         self._maxlen = maxlen
+        self._gaps: dict[tuple[str, str], tuple[tuple[int, int], int]] = {}
+        """Per topic and group: the last id delivered when we looked, and the gap reported then."""
 
     @classmethod
     def from_url(cls, url: str, *, maxlen: int = 100_000) -> Self:
@@ -244,7 +246,8 @@ class RedisStreamsBus(MessageBus):
     def trimmed_unread(self, topic: str, group: str) -> int | None:
         """From XINFO: entries ever added, less those still held, less those the group has read.
 
-        Needs the counters Redis 7 added; an older server gives None.
+        That gap stays open until the group reads on, so what was reported of it before is taken
+        off. Needs the counters Redis 7 added; an older server gives None.
         """
         try:
             stream = _sync(self._client.xinfo_stream(topic))
@@ -255,14 +258,25 @@ class RedisStreamsBus(MessageBus):
         if info is None:
             raise BusError(f"consumer group {group!r} does not exist on {topic!r}")
         added, read = stream.get("entries-added"), info.get("entries-read")
-        if read is None and _id_key(info["last-delivered-id"]) == (0, 0):
+        delivered = _id_key(info["last-delivered-id"])
+        if read is None and delivered == (0, 0):
             read = 0  # Redis reports nothing for a group that has never read
         if added is None or read is None:
             return None
+        key = (topic, group)
+        if delivered == _id_key(stream["last-generated-id"]):
+            # Everything was read. Whatever the counters still differ by was reported on the way.
+            self._gaps[key] = (delivered, max(0, int(added) - int(read)))
+            return 0
         oldest = stream.get("first-entry")
-        if oldest and _id_key(oldest[0]) <= _id_key(info["last-delivered-id"]):
+        if oldest and _id_key(oldest[0]) <= delivered:
             return 0  # the group is already past the oldest entry held, so the gap is behind it
-        return max(0, int(added) - int(stream["length"]) - int(read))
+        gap = max(0, int(added) - int(stream["length"]) - int(read))
+        seen_at, reported = self._gaps.get(key, (delivered, 0))
+        self._gaps[key] = (delivered, gap)
+        # If the group has read on since, this is another gap. Counters that never settled can then
+        # make it look too large; it is never too small.
+        return max(0, gap - reported) if seen_at == delivered else gap
 
     def dead_letter(self, topic: str, group: str, message_id: str, *, reason: str) -> None:
         if self._pending_entry(topic, group, message_id) is None:

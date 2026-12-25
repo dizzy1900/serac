@@ -47,8 +47,8 @@ class UndecodableChunkError(DetectorStubError, UnusableMessageError):
     """The chunk's bytes are not waveform data. Reading them again will not change that."""
 
 
-class SyntheticInputRefusedError(DetectorStubError):
-    """A synthetic chunk reached the detector without `allow_synthetic`."""
+class SyntheticInputRefusedError(DetectorStubError, UnusableMessageError):
+    """A synthetic chunk reached the detector without `allow_synthetic`. It stays synthetic."""
 
 
 class DetectorStubConfig(BaseModel):
