@@ -85,6 +85,17 @@ def test_a_five_second_gap_does_not_move_the_trigger() -> None:
     assert [t.step for t in after] == pytest.approx([t.step for t in before], abs=1)
 
 
+@pytest.mark.parametrize("phase", [0.0, 1.0, 2.0, 3.0, 4.0, 5.0])
+def test_a_short_gap_is_interpolated_and_leaves_the_level_alone(phase: float) -> None:
+    """Holding the last value put a step in the record at the end of every gap."""
+    t = np.arange(9600)
+    clean = 100.0 * np.sin(2 * np.pi * t / 60.0 + phase) + 0.05 * t
+    holed = clean.copy()
+    holed[7000:7005] = np.nan
+    whole, gapped = lp.step_rms(clean), lp.step_rms(holed)
+    np.testing.assert_allclose(gapped[690:760], whole[690:760], rtol=0.03)
+
+
 def test_a_site_offline_for_an_hour_has_no_score() -> None:
     rms = lp.step_rms(np.where(np.arange(9600) > 5000, np.nan, 1.0) * np.ones(9600))
     assert np.isnan(rms[520:]).all()

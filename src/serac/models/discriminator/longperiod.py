@@ -87,10 +87,11 @@ def step_rms(samples: np.ndarray) -> np.ndarray:
     n = values.size
     if not real.any():
         return np.full(n // STEP_S, np.nan)
-    first = values[np.argmax(real)]
-    last_real = np.where(real, np.arange(n), 0)
-    np.maximum.accumulate(last_real, out=last_real)
-    held = np.where(np.isfinite(values[last_real]), values[last_real], first) - first
+    # Straight lines across gaps, the first and last real values beyond the ends. The offset is
+    # taken from the first real sample so nothing later can change it. Spans that lost more than
+    # MAX_GAP_S are blanked below, so what is filled over a long gap is never scored.
+    where = np.flatnonzero(real)
+    held = np.interp(np.arange(n), where, values[where]) - values[where[0]]
     sos = butter(FILTER_ORDER, BAND_HZ, btype="band", fs=1.0, output="sos")
     power = np.cumsum(np.insert(sosfilt(sos, held) ** 2, 0, 0.0))
     rms = np.full(n, np.nan)
