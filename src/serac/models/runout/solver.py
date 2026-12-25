@@ -73,10 +73,19 @@ in it, and it is **not** the full Audusse scheme.
   is added to the water level before it is compared with the step. Without it a flow has to pile up
   until its *level* tops the next bed, so on a 10% slope 5 m of water at 30 m/s lifted its centre
   of mass by 0.40 of its velocity head at 60 m cells and 0.70 at 15 m.
-  The wave speeds are those of the water that crosses, `h*`, not of the whole column. That raises
+  And it pays for the climb. The gravity source charges half to the cell on top and half to the
+  one below. The first draft of v0.4.0 dropped the lower half whenever the water on top was the
+  deeper, so flow kept nearly all its speed up a step and total energy rose by up to 47%. What the
+  source cannot see, because the top is dry or its water touches only part of the column below, is
+  taken from the momentum that crosses (`_climb_toll`).
+* **A bare face pulls on nothing.** Where the bed drops by more than is slope and the face stands
+  clear of the water below, the water at the edge is pulled by no more than its own depth, and the
+  water below feels none of the drop. What falls brings the speed of half the drop with it
+  (`_fall_gain`). Otherwise the last cell of every flat is drained by a drop it cannot feel, and a
+  film held up on a cliff pushes the channel below for as long as it stays there.
+* **Wave speeds are those of the water that crosses**, `h*`, not of the whole column. That raises
   the discharge over a sill to 0.89, 0.86, 0.85 and 0.84 of the critical-flow value at 20, 10, 5
-  and 2.5 m cells. It also lets more energy in where water goes over a cliff (below); the sill was
-  preferred because a drainage fill leaves a lip at the end of every flat.
+  and 2.5 m cells.
 * **A slope is not a flight of steps.** `slope` is the part of the bed's fall that the falls either
   side share (the smallest of the three, zero where they differ in sign), as far as the surface
   falls with it, between two wet cells. Taking the whole fall as a step is a known limitation of
@@ -103,6 +112,12 @@ in it, and it is **not** the full Audusse scheme.
   continuously, or a bank just below the water shuts it too. And a cliff is not a slope: only what
   the faces beside a corner call slope is taken out of its step, except in a notch between two
   higher cells, or a channel climbs its own wall where the wall is wet.
+* **A corner between two higher cells is a valley or a ridge**, and a link must not open through a
+  ridge: the first draft of v0.4.0 let water through a dam that ran at 45 degrees to the grid at
+  the height of its flank. Such a corner is open only where the ground its upper cell belongs to
+  has no way down through a face (`draining_corners`). A bed filled to drain through eight
+  neighbours still drains everywhere. On a bed that is not filled, a corner can be shut that water
+  would use.
 * **What friction holds does not flow.** Between two cells that are at rest, whose surface is no
   steeper than `mu`, the mass flux is zero. Without this the flux drains a resting pile at up to
   `h c / 2` per face whatever `mu` is: a 5 m slab on a 20% slope with `mu = 0.3` slid 3.7 km in
@@ -124,13 +139,12 @@ in it, and it is **not** the full Audusse scheme.
   once. v0.2.0 took a central difference, so a cell beside a 150 m wall lost `sqrt(cos)` of its
   terminal speed; v0.3.0 weighted the neighbours by the water they hold, so any film on one bank
   gave the channel `cos(theta) = 0.37`.
-* **The drive never exceeds `g`.** The surface-gradient source uses `min(cos(theta), cos(surface))`:
-  with the bed's `cos` alone, a surface that falls 150 m into the next cell pulls at more than `g`.
 * **Well-balanced and positivity-preserving.** A lake at rest over arbitrary ground stays exactly
   at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). The two
   faces of one axis drain at most `(|U| + c) h dt / dx`, so depth stays non-negative for
   `C <= 0.5` without corner links. With them, at a larger `C`, or at the floor of `dt`, a
-  conservative limiter scales what a cell gives away to what it holds.
+  conservative limiter scales what a cell gives away to what it holds. Gravity drives only the
+  water that stays; driving all of it left films at the 120 m/s clip.
 * **Wetting and drying** via a `dry_depth_m` threshold: velocities are reconstructed as
   `hu / h` only where `h > dry_depth_m`, and are zero elsewhere, so a thin film cannot produce
   an unbounded velocity and a vanishing CFL step.
@@ -158,11 +172,25 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
   wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
   *carved* through faces in a mixed pattern (EED) runs its front at 0.79; the same channel left
   joined at corners runs at 1.04.
-* **Total energy can rise** where water goes over a cliff inside one cell, by 18 to 25% of what
-  that water can release (0.03 to 3 m over 150 m into an 8 m pool; 1 to 16% in v0.3.0). The
-  gravity source is not energy-conserving.
-* **A pile that is still being fed creeps.** At the foot of a slope above yield, cells at the angle
-  of repose keep about 1 mm/s while a film drains onto them.
+* **Flow over level ground broken by short drops arrives early**, at any slope of the whole: 22 to
+  29% at 60 m cells, 13 to 17% at 30 m and 6 to 9% at 15 m on three such beds. An even slope with
+  the same mean fall is within 2%. The thin fast water at the foot of each drop, where friction
+  spends most of the energy, is not resolved. A 60 against 30 m comparison is no evidence of
+  convergence there.
+* **A cell average lowers a barrier.** At 60 m cells a dam 30 m high with 1:2 flanks holds 16 to
+  24 m, depending on its angle and on where it falls on the grid; at 30 m, 24 to 26 m. A barrier
+  one cell thick that runs diagonally between two valley floors cannot be told from a diagonal
+  valley floor, and leaks.
+* **Flow about one cell wide depends on where the channel falls on the grid**, by up to 40% in
+  arrival time.
+* **A cliff in a one-cell diagonal channel adds energy.** In a notch the whole fall is taken for
+  slope, so 1 m of water at the edge pulls on the pool below: by 17% of what it can release at a
+  drop of 150 m. With 3 m of water it is 5% at 90 m and none at 60 m.
+* **Total energy still rises by 4% in a smooth frictionless bowl**, over the first four periods,
+  and then stays. With friction it falls. `cos(theta)` in the equations also means that water
+  climbs a steep ramp a little higher than `u^2 / 2g`: 2% of the energy on a 53 degree one.
+* **Friction holds a pile, not what drains onto it.** At the foot of a slope above yield, cells at
+  the angle of repose keep about 1 mm/s while a film drains onto them.
 * **Discharge over a sill does not converge to the critical-flow value.** 0.89, 0.86, 0.85 and 0.84
   of it at 20, 10, 5 and 2.5 m, against a specified 15%: met at 20 and 10 m, missed below.
 
@@ -370,6 +398,78 @@ def _corner_slope(bed: F64, planar: list[F64], side: float) -> F64:
     return slope
 
 
+def draining_corners(bed: F64, mask: BOOL, outflow: BOOL) -> tuple[dict[float, BOOL], int]:
+    """`(open, shut)`: the corners a link may open, by side, and how many it may not.
+
+    A corner is a notch where both its other cells stand above the two that share it. A valley
+    floor one cell wide that runs diagonally looks like that, and so does a dam or a ridge that
+    runs across the grid. They differ in where the upper of the two cells drains. In a valley its
+    only way down is across the corner. On the flank of a ridge it drains back through a face, and
+    a link there would let water through at the height of the flank and not of the crest.
+
+    So a notch is open only where the level ground its upper cell belongs to has no way down
+    through a face. On a bed filled to drain through eight neighbours that keeps every cell
+    draining. It cannot tell a valley from a barrier one cell thick with the floor on both sides
+    of it: there the link is open and the barrier leaks.
+    """
+    ground = np.where(mask, bed, np.inf)
+    drains = outflow & mask
+    level: list[BOOL] = []
+    for axis in (0, 1):
+        left, right = _sides(2, axis)
+        drains[left] |= ground[right] < ground[left]
+        drains[right] |= ground[left] < ground[right]
+        level.append(mask[left] & mask[right] & (bed[left] == bed[right]))
+    known = -1
+    while (count := int(drains.sum())) != known:
+        known = count
+        for axis in (0, 1):
+            left, right = _sides(2, axis)
+            drains[left] |= level[axis] & drains[right]
+            drains[right] |= level[axis] & drains[left]
+
+    flats: dict[tuple[int, int], int] = {}
+
+    def flat(cell: tuple[int, int]) -> int:
+        """A number for the level ground `cell` is part of."""
+        if cell not in flats:
+            flats[cell] = number = len(flats)
+            stack = [cell]
+            while stack:
+                r, c = stack.pop()
+                for axis, at, to in (
+                    (0, (r, c), (r + 1, c)),
+                    (0, (r - 1, c), (r - 1, c)),
+                    (1, (r, c), (r, c + 1)),
+                    (1, (r, c - 1), (r, c - 1)),
+                ):
+                    faces = level[axis]
+                    inside = 0 <= at[0] < faces.shape[0] and 0 <= at[1] < faces.shape[1]
+                    if inside and faces[at] and to not in flats:
+                        flats[to] = number
+                        stack.append(to)
+        return flats[cell]
+
+    first, second = slice(None, -1), slice(1, None)
+    may_open: dict[float, BOOL] = {}
+    shut = 0
+    for side in (1.0, -1.0):
+        near, far = (first, second) if side > 0.0 else (second, first)
+        top, bottom = ground[first, near], ground[second, far]
+        beside = np.minimum(ground[first, far], ground[second, near])
+        notch = beside > np.maximum(top, bottom)
+        top_drains, bottom_drains = drains[first, near], drains[second, far]
+        drained = np.where(top > bottom, top_drains, bottom_drains)
+        drained = np.where(top == bottom, top_drains & bottom_drains, drained)
+        for row, col in zip(*np.nonzero(notch & (top == bottom) & ~drained), strict=True):
+            r, c = int(row), int(col)
+            ends = ((r, c), (r + 1, c + 1)) if side > 0.0 else ((r, c + 1), (r + 1, c))
+            drained[r, c] = flat(ends[0]) == flat(ends[1])
+        may_open[side] = ~(notch & drained)
+        shut += int((notch & drained).sum())
+    return may_open, shut
+
+
 def _slope_part(planar: F64, w: F64, wet: BOOL, at_rest: BOOL, held_fall: float, axis: int) -> F64:
     """How much of `planar` the water itself follows: no more than its surface falls.
 
@@ -456,6 +556,50 @@ def _bed_cos_theta(bed: F64, mask: BOOL, dx: float) -> F64:
     return cosine
 
 
+def _bare_step(bed: F64, w: F64, slope: F64, me: Any, nb: Any) -> F64:
+    """How much of the step from `me` to `nb` stands clear of the water below it, less any slope.
+
+    Positive where `nb` is the upper one. `w` is the surface.
+    """
+    step = bed[nb] - bed[me] - slope
+    up = np.minimum(np.maximum(bed[nb] - w[me], 0.0), np.maximum(step, 0.0))
+    down = np.minimum(np.maximum(bed[me] - w[nb], 0.0), np.maximum(-step, 0.0))
+    bare: F64 = up - down
+    return bare
+
+
+def _fall_gain(un: F64, bare: F64, given: F64, weight: F64) -> F64:
+    """Momentum that water gains going down a step with a bare face, at half the fall.
+
+    The other half is spent where it lands. That is what the centred source gave, but in proportion
+    to the water that falls and not to what stands at the edge: a film held up on a cliff would
+    otherwise push the channel below it for as long as it stays there.
+    """
+    before = np.maximum(un, 0.0)
+    after = np.sqrt(before * before + weight * np.maximum(bare, 0.0))
+    gain: F64 = np.maximum(given, 0.0) * (after - before)
+    return gain
+
+
+def _climb_toll(
+    un: F64, depth: F64, beyond: F64, step: F64, given: F64, weight: F64, dry: float
+) -> F64:
+    """Momentum that water spends on a step it climbs by its velocity head, where no source does.
+
+    `un` is the speed towards the step, `depth` the depth below it, `beyond` the depth on top,
+    `step` its height less any slope, `given` the mass flux and `weight` `g cos(theta)`. Where the
+    step stands above the water, the surface-gradient source charges half the climb to the cell on
+    top and half to the one below. But the lower one pays only for the share of its column that
+    the water on top touches, the upper one only for the water that is there already, and neither
+    pays while the top is dry. The flux charges for the share `1 - beyond / depth` that is missing:
+    what crosses keeps `sqrt(un^2 - 2 g cos(theta) climb)`.
+    """
+    share = np.where(beyond > dry, np.minimum(beyond, depth) / np.maximum(depth, 1e-12), 0.0)
+    left = np.sqrt(np.maximum(un * un - 2.0 * weight * step * (1.0 - share), 0.0))
+    toll: F64 = np.where((step > depth) & (un > 0.0) & (given > 0.0), given * (un - left), 0.0)
+    return toll
+
+
 Cells = tuple[NDArray[np.intp], NDArray[np.intp]]
 
 
@@ -486,6 +630,7 @@ def _corner_links(
     h: F64,
     bed: F64,
     mask: BOOL,
+    may_open: dict[float, BOOL],
     exchanged: list[tuple[F64, F64]],
     across: Callable[[Cells, Cells, float], tuple[F64, F64]],
 ) -> list[_Link]:
@@ -498,7 +643,8 @@ def _corner_links(
     of a bank, 1 where the corner is the only way.
 
     What a bank holds must not matter. If any exchange with it made a way round, a film draining
-    off the bank would shut the only link there is.
+    off the bank would shut the only link there is. `may_open` marks the corners that are not
+    the crest of something (`draining_corners`); the others carry nothing.
 
     `exchanged` holds the interface depths at the faces of each axis; `across` gives them for a
     pair of cells that share a corner.
@@ -533,7 +679,7 @@ def _corner_links(
             np.minimum(back[second, every], up[every, near]),
         )
         narrow = (beside < 1.0) | (below < 1.0)
-        narrow &= mask[first, near] & mask[second, far]
+        narrow &= may_open[side] & mask[first, near] & mask[second, far]
         narrow &= wet[first, near] | wet[second, far]
         rows, cols = np.nonzero(narrow)
         if rows.size == 0:
@@ -566,11 +712,32 @@ class _Fit:
         self.pull, self.present, self.silent = (np.zeros(shape) for _ in range(3))
 
     def add(
-        self, h: F64, w: F64, bed: F64, usable: BOOL, me: Any, nb: Any, weight: F64 | float
+        self,
+        h: F64,
+        w: F64,
+        bed: F64,
+        usable: BOOL,
+        me: Any,
+        nb: Any,
+        weight: F64 | float,
+        slope: F64,
+        along: F64,
+        bare: F64,
     ) -> None:
-        """Both ends of the faces or links between the cells `me` and `nb`."""
-        step = w[nb] - w[me]
-        for here, there, climb in ((me, nb, step), (nb, me, -step)):
+        """Both ends of the faces or links between the cells `me` and `nb`.
+
+        `slope` is the part of the bed's step from `me` to `nb` that is slope, `along` the velocity
+        in that direction and `bare` the part that is a bare face nothing is climbing: water above
+        it does not pull on the water below (`_fall_gain`).
+        """
+        raw = w[nb] - w[me]
+        for here, there, climb, away in ((me, nb, raw, -along[me]), (nb, me, -raw, along[nb])):
+            # over an edge the water here cannot be pulled by more than its own depth, unless it
+            # has just come up over it and is paying for the climb
+            edge = (bed[here] > bed[there]) & (away <= 0.0)
+            climb = np.where(edge, np.maximum(climb, -(h[here] + np.abs(slope))), climb)
+            climb = climb - np.maximum(bare if here is me else -bare, 0.0)
+            step = climb if here is me else -climb
             above = bed[there] > w[here]
             solid = weight * (~above & ((climb <= 0.0) | usable[there]))
             film = weight * (above & usable[there])
@@ -656,6 +823,7 @@ class VoellmySolver:
         self.corner_slopes = {
             side: _corner_slope(self.wall_bed, self.planar_steps, side) for side in (1.0, -1.0)
         }
+        self.may_open, self.notches_shut = draining_corners(self.bed, self.mask, self.outflow)
 
     # -- one step -------------------------------------------------------------------------------
 
@@ -772,7 +940,17 @@ class VoellmySolver:
         return out
 
     def _surface_gradient(
-        self, h: F64, w: F64, bed: F64, usable: BOOL, links: list[_Link] | None = None
+        self,
+        h: F64,
+        u: F64,
+        v: F64,
+        w: F64,
+        bed: F64,
+        usable: BOOL,
+        planar: list[F64],
+        slopes: dict[float, F64],
+        bare: list[F64],
+        links: list[_Link],
     ) -> tuple[F64, F64]:
         """Least-squares `grad(h + b)` over the neighbours that touch this cell's water.
 
@@ -790,15 +968,21 @@ class VoellmySolver:
         for axis in (1, 0):
             left, right = _sides(w.ndim, axis)
             fits.append(_Fit(w.shape))
-            fits[-1].add(h, w, bed, usable, left, right, 1.0)
-        for link in links or []:
+            normal = v if axis == 0 else u
+            fits[-1].add(h, w, bed, usable, left, right, 1.0, planar[axis], normal, bare[axis])
+        for link in links:
+            slope = slopes[link.side][link.me[0], np.minimum(link.me[1], link.nb[1])]
             fits.append(_Fit(w.shape, side=link.side))
-            fits[-1].add(h, w, bed, usable, link.me, link.nb, link.weight)
+            along = link.side * u + v
+            step = _bare_step(bed, w, slope, link.me, link.nb)
+            climbed = np.where(step > 0.0, along[link.me], -along[link.nb]) > 0.0
+            step[climbed] = 0.0
+            fits[-1].add(h, w, bed, usable, link.me, link.nb, link.weight, slope, along, step)
         gx, gy = _solve_fit(fits, (slice(None), slice(None)), None)
-        silent = fits[0].silent + fits[1].silent
+        present = fits[0].present + fits[1].present
         for fit in fits[2:]:
-            silent += fit.silent
-        cells = np.nonzero(silent)
+            present += fit.present
+        cells = np.nonzero(present)
         if cells[0].size:
             known = gx[cells], gy[cells]
             gx[cells], gy[cells] = _solve_fit(fits, cells, known)
@@ -923,6 +1107,7 @@ class VoellmySolver:
                 planar_steps = [self.planar_steps[axis][between[axis]] for axis in (0, 1)]
                 corner = (between[0][0], between[1][1])
                 corner_slopes = {side: self.corner_slopes[side][corner] for side in (1.0, -1.0)}
+                may_open = {side: self.may_open[side][corner] for side in (1.0, -1.0)}
             steps_since_refresh += 1
 
             u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
@@ -946,6 +1131,8 @@ class VoellmySolver:
             # that mirrored and transposed problems give mirrored and transposed results exactly.
             scale = dt / self.dx
             faces: list[list[F64]] = []
+            tolls: list[list[F64]] = []
+            bare_steps: list[F64] = []
             exchanged: list[tuple[F64, F64]] = []
             blocked: list[BOOL] = []
             for axis in (0, 1):
@@ -975,6 +1162,14 @@ class VoellmySolver:
                 held &= np.abs(surface[right] - surface[left]) <= yield_step
                 f_h[held] = 0.0
                 faces.append([f_h, f_n, f_t])
+                rise = wall_bed[right] - wall_bed[left] - slope
+                first = normal[left], h[left], h[right], rise, f_h, weight[left]
+                second = -normal[right], h[right], h[left], -rise, -f_h, weight[right]
+                tolls.append([_climb_toll(*end, self.s.dry_depth_m) for end in (first, second)])
+                bare = _bare_step(wall_bed, surface, planar_steps[axis], left, right)
+                tolls[axis][0] -= _fall_gain(normal[left], -bare, f_h, weight[left])
+                tolls[axis][1] -= _fall_gain(-normal[right], bare, -f_h, weight[right])
+                bare_steps.append(np.where(f_h * bare > 0.0, 0.0, bare))
                 exchanged.append((hl, hr))
                 # a cell whose own water can leave neither way has no use for momentum along this
                 # axis: it is spent on the walls, whatever falls in over them. A dry cell has none
@@ -987,7 +1182,7 @@ class VoellmySolver:
             corner_depths = partial(
                 self._corner_depths, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_slopes
             )
-            links = _corner_links(h, wall_bed, mask, exchanged, corner_depths)
+            links = _corner_links(h, wall_bed, mask, may_open, exchanged, corner_depths)
             corners = [self._corner_flux(link, u, v, surface, weight, at_rest) for link in links]
             for link in links:
                 some = link.weight > 0.0
@@ -1025,6 +1220,8 @@ class VoellmySolver:
                     donor = np.where(fluxes[0] >= 0.0, limiter[left], limiter[right])
                     for flux in fluxes:
                         flux *= donor
+                    tolls[axis][0] *= limiter[left]
+                    tolls[axis][1] *= limiter[right]
                 for link, fluxes in zip(links, corners, strict=True):
                     donor = np.where(fluxes[0] >= 0.0, limiter[link.me], limiter[link.nb])
                     for flux in fluxes:
@@ -1041,6 +1238,11 @@ class VoellmySolver:
                 for n, on_faces in enumerate(((0, 0), (2, 1), (1, 2)))
             ]
             dh, dhu, dhv = changes
+            for axis, (up_right, up_left) in enumerate(tolls):
+                left, right = _sides(h.ndim, axis)
+                along = dhv if axis == 0 else dhu
+                along[right] -= scale * up_right
+                along[left] += scale * up_left
 
             # Pressure and gravity together, as the slope-aligned surface-gradient source
             # -g cos(theta) h grad(h + b). Exactly zero for a flat free surface at rest, and
@@ -1048,11 +1250,14 @@ class VoellmySolver:
             # Voellmy terminal velocity comes out right. Map-space hydrostatic reconstruction
             # was tried first and under-drove a 20 deg slope by a factor of 7, because at 20 m
             # cells the bed drops 7.3 m per cell against a 2 m flow depth.
-            dwdx, dwdy = self._surface_gradient(h, surface, wall_bed, wet, links)
-            # The pull along the flow is g sin(theta) of the steeper of bed and surface, so it never
-            # exceeds g: at a cliff the surface is far steeper than the bed either side of it
-            surface_cos = 1.0 / np.sqrt(1.0 + (dwdx * dwdx + dwdy * dwdy))
-            drive = self.g * np.minimum(cos_theta, surface_cos) * h
+            dwdx, dwdy = self._surface_gradient(
+                h, u, v, surface, wall_bed, wet, planar_steps, corner_slopes, bare_steps, links
+            )
+            # A cell cannot be driven on water that has just left it, or what remains keeps the
+            # momentum of the whole column. A climb is paid by all the water that made it.
+            climbing = u * dwdx + v * dwdy > 0.0
+            column = np.where(climbing, h, np.minimum(h, np.maximum(h + dh, 0.0)))
+            drive = weight * column
             dhu -= dt * drive * dwdx
             dhv -= dt * drive * dwdy
 

@@ -571,7 +571,7 @@ def render(payload: dict[str, Any], *, current_solver: str = SOLVER_VERSION) -> 
         "Against that, mass moved faster than the reported velocity, so their net effect on these "
         "arrivals is not known (`RELEASE_STATUS.md` gap 74)."
         if superseded
-        else "Mass can also move faster than the reported velocity in subcritical flow "
+        else "Against that, flow over level ground broken by short drops arrives early "
         "(`RELEASE_STATUS.md` gap 76), so their net effect on arrivals is not known."
     )
 

@@ -767,8 +767,8 @@ def run_onto_a_gentler_slope(dx: float) -> tuple[Any, ...]:
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
-    reason="unmet: at the foot of the 20% slope two cells at 90 m and four at 60 m keep 0.7 and "
-    "1.2 mm/s, passing on the film that still drains down to them",
+    reason="unmet: at the foot of the 20% slope two cells at 90 m and four at 60 m keep up to 0.3 "
+    "and 0.7 mm/s, and the film that still drains down to them moves at 0.24 m/s",
 )
 def test_a_flow_that_stops_stays_where_it_stopped() -> None:
     """Reach must not be a clock."""
@@ -788,7 +788,7 @@ def test_the_deposit_of_a_stopped_flow_does_not_creep() -> None:
     which the film draining down it feeds, may move. The deposit below the break and the reach
     may not. A surface friction cannot hold must not be left standing either."""
     reaches = []
-    for dx in (90.0, 60.0):
+    for dx in (90.0, 60.0, 30.0):
         x, earlier, final, u = run_onto_a_gentler_slope(dx)
         deposit = x > 3000.0
         assert np.abs(u[:, deposit]).max() == 0.0
@@ -797,7 +797,7 @@ def test_the_deposit_of_a_stopped_flow_does_not_creep() -> None:
         fall = -np.diff(level)[final[:-1] > 1.0]
         assert fall.max() < 0.1 * dx * 1.001, dx
         reaches.append(float(x[final > 0.5].max()))
-    assert abs(reaches[0] - reaches[1]) <= 90.0, reaches
+    assert np.ptp(reaches) <= 90.0, reaches
 
 
 # -- high ground that holds a little water ---------------------------------------------------------
@@ -869,14 +869,10 @@ def test_a_film_cannot_set_more_in_motion_than_it_can_pay_for(pool: float, film:
     assert kinetic < 1.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="unmet: total energy rises by 20% of what a 1 m film can release going over a "
-    "150 m cliff into 8 m of water, and by 25% for a 3 m film",
-)
 def test_total_energy_never_rises_in_a_closed_box() -> None:
-    """The centred gravity source is not energy-conserving where the bed drops a cliff per cell."""
-    for film in (1.0, 3.0):
+    """Unmet in v0.3.0 (16%). The source used to pull on both sides of a cliff by its whole height,
+    however little water fell."""
+    for film in (0.03, 0.3, 1.0, 3.0, 20.0):
         _, rise = film_over_a_cliff(8.0, film)
         assert rise < 1e-6, (film, rise)
 
@@ -893,6 +889,17 @@ def test_momentum_across_a_one_cell_channel_is_spent(kind: str) -> None:
     _, u, v, _ = march(bed, h0, t_end=60.0, mask=mask, hv=h0 * 10.0, **FRICTIONLESS)
     assert np.abs(v).max() == 0.0
     assert np.abs(u).max() < 1e-9
+
+
+def test_a_film_falling_into_a_one_cell_channel_leaves_no_motion_across_it() -> None:
+    """The channel's own water can go neither way, so what falls in over the bank is spent too. If a
+    face that only lets water *in* counted as a way out, this kept 0.48 m/s for ever."""
+    channel = np.zeros((5, 30), dtype=bool)
+    channel[2] = True
+    h0 = np.where(channel, DEPTH, 0.0)
+    h0[3] = 0.3
+    _, _, v, _ = march(np.where(channel, 0.0, 150.0), h0, t_end=40.0, **FRICTIONLESS)
+    assert np.abs(v[2]).max() == 0.0
 
 
 def adverse_run_up(slope: float, dx: float) -> float:
