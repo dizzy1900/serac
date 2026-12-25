@@ -52,6 +52,12 @@ never import `serac` internals. serac never depends on a particular consumer.
 7. **Ask before any download > 5 GB** or any credentialed API call that costs money. Read credentials from `.env` (never commit); document every required credential in `docs/CREDENTIALS.md`.
 8. **Small commits, conventional messages, working tree green at every commit.**
 
+**Note on item 2, 24 December 2026.** The list above is quoted verbatim, so it is not edited. Its
+reason for the null Langtang 2026 source volume is out of date: peer-reviewed estimates now exist
+(Carlà et al. 2026, among others). The value stays `null`, because published estimates, including
+peer-reviewed ones, disagree by more than a factor of ten. The record lists each estimate with its
+source, and `validate-events` requires that.
+
 ## Repository map
 
 ```

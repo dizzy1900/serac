@@ -388,3 +388,11 @@ def test_unknown_dam_or_surge_flag_needs_a_note(
         },
     )
     assert ev.dammed_river is None and ev.secondary_surge is None
+
+
+def test_a_range_in_the_wrong_unit_is_refused(
+    make_event: EventFactory, make_range: RangeFactory
+) -> None:
+    """`fall_height_m` in feet passed all 64 `validate-events` checks."""
+    with pytest.raises(ValidationError, match="unit must be 'm', got 'ft'"):
+        make_event(fall_height_m=make_range(best=1.5, unit="ft"))

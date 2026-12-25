@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ from pydantic import BaseModel
 
 from serac.adapters.bus.in_memory import InMemoryBus
 from serac.adapters.cap.cap12 import CAP_NS, render
-from serac.alerting.example import check_forecast
+from serac.alerting.example import CHECK_TIME, check_forecast
 from serac.alerting.generator import DEFAULT_SENDER, STATUS_BY_TIER
 from serac.alerting.keys import SIGNING_KEY_ENV, generate_keypair, write_private_key
 from serac.alerting.signing import is_signed, verify_cap_signature
@@ -26,14 +27,16 @@ from serac.ports.bus import Received
 from serac.ports.clock import VirtualClock
 from serac.streaming.cap_stage import (
     DETECTION_INSTRUCTION,
+    REPEATABLE_FOR,
     CapStage,
     CapStageError,
     build_cap_stage,
+    cap_lane_banner,
     cap_message_for_detection,
     parse_cap_kind,
 )
 from serac.streaming.cap_stub import CapStub
-from serac.streaming.stage import StageRunner
+from serac.streaming.stage import StageRunner, UnusableMessageError
 from serac.validation.cap import CapValidator
 
 T0 = datetime(2026, 8, 26, 2, 53, tzinfo=UTC)
@@ -139,7 +142,7 @@ def test_status_by_tier_is_unchanged() -> None:
 
 
 def test_a_forecast_payload_uses_build_alert_and_status_by_tier(xsd: Path) -> None:
-    clock = VirtualClock(T0)
+    clock = VirtualClock(CHECK_TIME)
     stage = CapStage(xsd_path=xsd, clock=clock, load_key_from_env=False)
     stub_forecast = check_forecast()
     stub_message = stage.build(stub_forecast)
@@ -153,6 +156,19 @@ def test_a_forecast_payload_uses_build_alert_and_status_by_tier(xsd: Path) -> No
     assert actual.info[0].area  # fictional check fixture has a footprint; not invented here
     assert CapValidator(xsd).is_valid(actual.xml or "")
 
+    # The same forecast reaching the stage 26 years later has nothing left to warn about.
+    late = CapStage(xsd_path=xsd, clock=VirtualClock(T0), load_key_from_env=False)
+    with pytest.raises(UnusableMessageError, match="stale forecast"):
+        late.build(high)
+
+
+def test_a_forecast_ahead_of_this_clock_is_retried_and_not_given_up_on(xsd: Path) -> None:
+    """Of all the refusals this is the one that waiting can cure."""
+    early = VirtualClock(CHECK_TIME - timedelta(seconds=5))
+    with pytest.raises(CapStageError, match="precedes") as refused:
+        CapStage(xsd_path=xsd, clock=early, load_key_from_env=False).build(check_forecast())
+    assert not isinstance(refused.value, UnusableMessageError)
+
 
 def test_naive_sent_is_refused(xsd: Path) -> None:
     with pytest.raises(CapStageError, match="timezone-aware"):
@@ -165,8 +181,9 @@ def test_refuses_to_publish_when_validation_fails(xsd: Path) -> None:
             return ["forced failure"]
 
     stage = CapStage(validator=Rejecting(xsd), clock=VirtualClock(T0), load_key_from_env=False)
-    with pytest.raises(CapStageError, match="refusing to publish"):
+    with pytest.raises(CapStageError, match="refusing to publish") as refused:
         stage.build(detection())
+    assert isinstance(refused.value, UnusableMessageError)  # it would fail again every time
     assert stage.rendered == 0
 
 
@@ -259,3 +276,120 @@ def test_render_order_follows_the_schema(xsd: Path) -> None:
     tags = [etree.QName(c).localname for c in root]
     assert tags[:5] == ["identifier", "sender", "sent", "status", "msgType"]
     assert tags[-1] == "info"
+
+
+def _published(
+    payload: BaseModel, xsd: Path, *, at: datetime, run_id: str | None = None
+) -> CAPMessage:
+    """What the stage publishes when it handles, at `at`, a message produced at T0."""
+    envelope: Envelope[BaseModel] = Envelope(
+        topic=topics.DETECTIONS,
+        schema_name="any",
+        schema_version="0.0.0",
+        producer="t",
+        produced_at_utc=T0,
+        stream_time_utc=T0,
+        replay_run_id=run_id,
+        payload=payload,
+    )
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(at), load_key_from_env=False)
+    (out,) = stage.process(Received(message_id="1-0", topic=topics.DETECTIONS, envelope=envelope))
+    assert isinstance(out.payload, CAPMessage)
+    return out.payload
+
+
+@pytest.mark.parametrize("kind", ["detection", "forecast"])
+def test_a_redelivered_message_is_the_same_message(kind: str, xsd: Path) -> None:
+    """Delivery is at-least-once. One identifier must mean one content, byte for byte."""
+    payload = detection() if kind == "detection" else check_forecast(origin_time_utc=T0)
+    first = _published(payload, xsd, at=T0 + timedelta(seconds=2))
+    again = _published(payload, xsd, at=T0 + timedelta(seconds=20))
+    assert first.xml == again.xml
+    # A replay of the same event is a different message, not a redelivery of the live one.
+    replayed = _published(payload, xsd, at=T0 + timedelta(seconds=2), run_id="run-1")
+    assert replayed.identifier != first.identifier
+
+
+def test_a_forecast_handled_much_later_is_a_new_message_timed_from_now(xsd: Path) -> None:
+    """Its urgency and area have changed, so it must not take the first one's identifier."""
+    forecast = check_forecast(origin_time_utc=T0)
+    first = _published(forecast, xsd, at=T0 + timedelta(seconds=2))
+    late_at = T0 + timedelta(minutes=95)
+    late = _published(forecast, xsd, at=late_at)
+    assert late.sent == late_at
+    assert late.identifier != first.identifier
+
+
+def test_a_detection_stamped_ahead_of_this_clock_is_still_one_message(xsd: Path) -> None:
+    """Two machines never agree to the second; the redelivery used to differ from the first."""
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(T0), load_key_from_env=False)
+    first = stage.build_detection(detection(), produced=T0 + timedelta(seconds=1))
+    later = CapStage(
+        xsd_path=xsd, clock=VirtualClock(T0 + timedelta(seconds=9)), load_key_from_env=False
+    )
+    assert later.build_detection(detection(), produced=T0 + timedelta(seconds=1)).xml == first.xml
+
+
+def test_a_queue_delay_is_not_reported_as_lead_time(xsd: Path) -> None:
+    """Handled 4.9 min late, the alert still said the flow was that much further away."""
+    produced = T0 + timedelta(minutes=5)
+    handled = produced + timedelta(minutes=4.9)
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(handled), load_key_from_env=False)
+    message = stage.build_forecast(check_forecast(origin_time_utc=T0), produced=produced)
+    assert message.sent == handled
+    assert timedelta(seconds=30) >= REPEATABLE_FOR
+
+
+def test_a_forecast_published_before_it_was_issued_is_timed_from_the_clock(xsd: Path) -> None:
+    forecast = check_forecast(origin_time_utc=T0)
+    forecast = forecast.model_copy(update={"issued_utc": T0 + timedelta(seconds=10)})
+    now = T0 + timedelta(seconds=12)
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(now), load_key_from_env=False)
+    assert stage.build_forecast(forecast, produced=T0 + timedelta(seconds=5)).sent == now
+
+
+def test_detections_whose_ids_differ_only_in_punctuation_get_different_identifiers() -> None:
+    ids = ["a:b", "ab", "a/b", "a_b", "a b", "a,b"]
+    identifiers = {
+        cap_message_for_detection(
+            detection().model_copy(update={"detection_id": raw}), sent=T0
+        ).identifier
+        for raw in ids
+    }
+    assert len(identifiers) == len(ids)
+
+
+def test_the_banner_says_when_messages_go_out_unsigned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = write_private_key(generate_keypair(), tmp_path / "cap.pem", allow_tracked=True)
+    monkeypatch.setenv(SIGNING_KEY_ENV, str(path))
+    assert "UNSIGNED" not in cap_lane_banner("xsd")
+    path.chmod(0o644)
+    assert "UNSIGNED" in cap_lane_banner("xsd")
+    monkeypatch.delenv(SIGNING_KEY_ENV)
+    assert "UNSIGNED" in cap_lane_banner("xsd")
+
+
+def test_a_crash_between_publish_and_ack_does_not_look_like_two_alerts(xsd: Path) -> None:
+    class DiesBeforeAck(InMemoryBus):
+        dead = False
+
+        def ack(self, topic: str, group: str, message_ids: Sequence[str]) -> int:
+            if not self.dead:
+                self.dead = True
+                raise KeyboardInterrupt
+            return super().ack(topic, group, message_ids)
+
+    bus = DiesBeforeAck()
+    clock = VirtualClock(T0)
+    stage = CapStage(xsd_path=xsd, clock=clock, load_key_from_env=False)
+    runner = StageRunner(bus, stage)
+    bus.publish(wrap(detection(), topic=topics.DETECTIONS, producer="t", stream_time_utc=T0))
+    with pytest.raises(KeyboardInterrupt):
+        runner.step()
+    clock.sleep(5)
+    StageRunner(bus, stage).step()
+    alerts = [e.payload for e in bus.log(topics.ALERTS)]
+    assert len(alerts) == 2
+    assert len({a.identifier for a in alerts if isinstance(a, CAPMessage)}) == 1

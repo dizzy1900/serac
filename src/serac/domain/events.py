@@ -9,7 +9,7 @@ conventional. Error messages name the offending field path.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Self
+from typing import Annotated, Self
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
@@ -20,6 +20,7 @@ from serac.domain.common import (
     SINGLE_FORCE_QUALIFYING_KINDS,
     FieldNote,
     Range,
+    RangeUnit,
     RecordMeta,
     Slug,
     SourceRef,
@@ -31,7 +32,8 @@ from serac.domain.common import (
     iter_source_ref_ids,
 )
 
-EVENT_CONTRACT_VERSION = "0.1.0"
+EVENT_CONTRACT_VERSION = "0.2.0"
+"""0.2.0: every range's unit is enforced. A record written at 0.1.0 still validates."""
 
 
 class FailureType(StrEnum):
@@ -88,9 +90,9 @@ class SeismicAttribution(BaseModel):
     model_config = DOMAIN_CONFIG
 
     usgs_id: str | None = Field(default=None, pattern=r"^[a-z0-9]+$")
-    magnitude: Range | None = None
+    magnitude: Annotated[Range, RangeUnit("magnitude")] | None = None
     mag_type: str | None = Field(default=None, min_length=1)
-    agency_range: Range | None = Field(
+    agency_range: Annotated[Range, RangeUnit("magnitude")] | None = Field(
         default=None, description="Spread of magnitudes reported across agencies"
     )
     single_force: bool = False
@@ -136,7 +138,7 @@ class Precursor(BaseModel):
 
     kind: str = Field(min_length=1, description="e.g. 'displacement_acceleration'")
     observed_utc: AwareDatetime | None = None
-    lead_time_days: Range | None = Field(
+    lead_time_days: Annotated[Range, RangeUnit("days")] | None = Field(
         default=None, description="Days between the observation/order and the failure"
     )
     description: str = Field(min_length=1)
@@ -149,10 +151,10 @@ class TransectObservation(BaseModel):
     model_config = DOMAIN_CONFIG
 
     transect_id: Slug
-    arrival_time_min: Range | None = Field(
+    arrival_time_min: Annotated[Range, RangeUnit("min")] | None = Field(
         default=None, description="Minutes after `time.datetime_utc`"
     )
-    stage_rise_m: Range | None = None
+    stage_rise_m: Annotated[Range, RangeUnit("m")] | None = None
     description: str | None = None
     source_refs: list[Slug] = Field(min_length=1)
 
@@ -172,14 +174,14 @@ class MassMovementEvent(BaseModel):
     time: EventTime
     source_location: SourceLocation
 
-    source_elevation_m: Range | None = None
-    fall_height_m: Range | None = None
-    source_volume_m3: Range | None = None
-    rock_fraction: Range | None = None
-    bulked_volume_m3: Range | None = None
-    runout_km: Range | None = None
-    peak_velocity_ms: Range | None = None
-    fatalities: Range | None = None
+    source_elevation_m: Annotated[Range, RangeUnit("m")] | None = None
+    fall_height_m: Annotated[Range, RangeUnit("m", minimum=0)] | None = None
+    source_volume_m3: Annotated[Range, RangeUnit("m3", minimum=0)] | None = None
+    rock_fraction: Annotated[Range, RangeUnit("fraction", minimum=0, maximum=1)] | None = None
+    bulked_volume_m3: Annotated[Range, RangeUnit("m3", minimum=0)] | None = None
+    runout_km: Annotated[Range, RangeUnit("km", minimum=0)] | None = None
+    peak_velocity_ms: Annotated[Range, RangeUnit("m/s", minimum=0)] | None = None
+    fatalities: Annotated[Range, RangeUnit("persons", minimum=0)] | None = None
 
     seismic: SeismicAttribution | None = None
     related_seismic: list[SeismicAttribution] = Field(default_factory=list)

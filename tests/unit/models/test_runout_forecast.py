@@ -14,7 +14,11 @@ import torch
 
 from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
-from serac.models.runout.forecast import MODEL_SOURCE_REF, RunoutSurrogate
+from serac.models.runout.forecast import (
+    DAMMING_NO_GEOMETRY,
+    MODEL_SOURCE_REF,
+    RunoutSurrogate,
+)
 from serac.models.runout.surrogate import Dataset, corridor_features, parameter_vector
 from serac.models.runout.training import train
 
@@ -123,20 +127,17 @@ def test_assumptions_carry_the_disclaimer_and_the_named_limitations(
     assert "under 60 m wide" in joined
     assert "erodible_depth" in joined
     assert "biased late" in joined
-    assert "cascade rules v0" in joined
 
 
-def test_damming_probability_is_bounded_and_labelled_v0(surrogate: RunoutSurrogate) -> None:
+def test_damming_is_null_and_the_forecast_says_it_was_not_assessed(
+    surrogate: RunoutSurrogate,
+) -> None:
+    """A bare null could be read as "no dam expected", so the reason must travel with it."""
     forecast = _forecast(surrogate)
-    if forecast.damming is None:
-        pytest.skip("no constriction found on the synthetic corridor")
-
-    probability = forecast.damming.probability
-    assert probability.unit == "probability"
-    assert 0.0 <= probability.low <= probability.high <= 1.0
-    assert probability.notes is not None
-    assert "not a probability" in probability.notes
-    assert "cascade rules v0" in probability.notes
+    assert forecast.damming is None
+    assert DAMMING_NO_GEOMETRY in forecast.assumptions
+    assert "does not mean no dam is expected" in DAMMING_NO_GEOMETRY
+    assert not any("Damming numbers are" in a for a in forecast.assumptions)
 
 
 def test_an_unreached_transect_is_omitted_rather_than_given_a_made_up_time(
