@@ -164,4 +164,15 @@ class ManifestEntry(BaseModel):
         return self
 
 
+GLO30_MASK_PRODUCTS = "dem_glo30_aux/"
+"""Product ids of the quality masks delivered with GLO-30. They share its source, not its use."""
+
+
+def is_glo30_elevation(entry: ManifestEntry) -> bool:
+    """Is this a GLO-30 elevation raster, and not one of the masks ledgered beside it?"""
+    return entry.source == DataSource.dem_glo30 and not entry.product_id.startswith(
+        GLO30_MASK_PRODUCTS
+    )
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {"manifest-entry": ManifestEntry}

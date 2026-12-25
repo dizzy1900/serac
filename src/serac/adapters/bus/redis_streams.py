@@ -5,6 +5,11 @@ groups map one-to-one onto Redis consumer groups (created with `MKSTREAM` from i
 group created after publishing still sees the backlog, which replay relies on). Streams are
 capped with `XADD MAXLEN ~ maxlen` so a long-running feed cannot grow without bound.
 
+`read` uses `XREADGROUP ... >`, which never returns an entry twice, so recovery is explicit:
+`pending_entries` (XPENDING, extended form) lists what a dead consumer left behind and `claim`
+(XCLAIM) redelivers it. Messages the lane gives up on are copied to `<topic>.dead`, uncapped,
+before they are acknowledged: a crash between the two leaves a duplicate, never a gap.
+
 Tested offline against `fakeredis`; a live server test is `redis`-marked and skipped here.
 The redis-py client annotates every command as `ResponseT = Awaitable[Any] | Any` because the
 same signatures serve the async client. `_sync` is the single place that narrows those values
@@ -21,9 +26,18 @@ from pydantic import BaseModel
 
 from serac.domain import codec
 from serac.domain.envelope import Envelope
-from serac.ports.bus import BusError, MessageBus, Received
+from serac.ports.bus import (
+    BusError,
+    DeadLetter,
+    EntryTrimmedError,
+    MalformedEntryError,
+    MessageBus,
+    PendingEntry,
+    Received,
+)
 
 ENVELOPE_FIELD = b"envelope"
+DEAD_LETTER_SUFFIX = ".dead"
 
 
 def _sync(value: Any) -> Any:
@@ -41,6 +55,12 @@ def _as_str(value: Any) -> str:
     return value.decode("utf-8") if isinstance(value, bytes) else str(value)
 
 
+def _id_key(message_id: Any) -> tuple[int, int]:
+    """A stream id, `<ms>-<seq>`, in the order Redis keeps it."""
+    ms, _, sequence = _as_str(message_id).partition("-")
+    return int(ms), int(sequence or 0)
+
+
 def _is_missing_group(exc: redis.ResponseError) -> bool:
     """Redis says `NOGROUP ...`; fakeredis says the XGROUP key must exist. Same meaning."""
     text = str(exc)
@@ -48,13 +68,15 @@ def _is_missing_group(exc: redis.ResponseError) -> bool:
 
 
 class RedisStreamsBus(MessageBus):
-    """`MessageBus` over Redis Streams (XADD / XGROUP / XREADGROUP / XACK / XPENDING)."""
+    """`MessageBus` over Redis Streams (XADD / XGROUP / XREADGROUP / XACK / XPENDING / XCLAIM)."""
 
     def __init__(self, client: redis.Redis, *, maxlen: int = 100_000) -> None:
         if maxlen < 1:
             raise BusError("maxlen must be positive")
         self._client = client
         self._maxlen = maxlen
+        self._gaps: dict[tuple[str, str], tuple[tuple[int, int], int]] = {}
+        """Per topic and group: the last id delivered when we looked, and the gap reported then."""
 
     @classmethod
     def from_url(cls, url: str, *, maxlen: int = 100_000) -> Self:
@@ -106,15 +128,20 @@ class RedisStreamsBus(MessageBus):
         out: list[Received] = []
         for _stream, entries in response or []:
             for message_id, fields in entries:
-                raw = fields.get(ENVELOPE_FIELD)
-                if not isinstance(raw, bytes):
-                    raise BusError(f"stream entry {_as_str(message_id)} has no envelope field")
-                out.append(
-                    Received(
-                        message_id=_as_str(message_id), topic=topic, envelope=codec.decode(raw)
-                    )
-                )
+                out.append(self._received(topic, _as_str(message_id), fields, delivery_count=1))
         return out
+
+    @staticmethod
+    def _received(topic: str, message_id: str, fields: Any, *, delivery_count: int) -> Received:
+        raw = fields.get(ENVELOPE_FIELD)
+        if not isinstance(raw, bytes):
+            raise MalformedEntryError(f"stream entry {message_id} has no envelope field")
+        return Received(
+            message_id=message_id,
+            topic=topic,
+            envelope=codec.decode(raw),
+            delivery_count=delivery_count,
+        )
 
     def ack(self, topic: str, group: str, message_ids: Sequence[str]) -> int:
         if not message_ids:
@@ -137,6 +164,149 @@ class RedisStreamsBus(MessageBus):
         if isinstance(summary, dict):
             return int(summary.get("pending", 0))
         return int(summary[0]) if summary else 0
+
+    def pending_entries(
+        self,
+        topic: str,
+        group: str,
+        *,
+        consumer: str | None = None,
+        min_idle_ms: int = 0,
+        count: int = 100,
+    ) -> list[PendingEntry]:
+        try:
+            rows = _sync(
+                self._client.xpending_range(
+                    topic,
+                    group,
+                    min="-",
+                    max="+",
+                    count=count,
+                    consumername=consumer,
+                    idle=min_idle_ms if min_idle_ms > 0 else None,
+                )
+            )
+        except redis.ResponseError as exc:
+            if _is_missing_group(exc):
+                raise BusError(f"consumer group {group!r} does not exist on {topic!r}") from exc
+            raise BusError(f"XPENDING {topic} {group} failed: {exc}") from exc
+        except redis.RedisError as exc:
+            raise BusError(f"XPENDING {topic} {group} failed: {exc}") from exc
+        return [
+            PendingEntry(
+                message_id=_as_str(row["message_id"]),
+                consumer=_as_str(row["consumer"]),
+                delivery_count=int(row["times_delivered"]),
+                idle_ms=int(row["time_since_delivered"]),
+            )
+            for row in rows
+        ]
+
+    def _fields(self, topic: str, message_id: str) -> Any | None:
+        """The stored fields of one entry, or None when MAXLEN has trimmed it away."""
+        try:
+            rows = _sync(self._client.xrange(topic, min=message_id, max=message_id, count=1))
+        except redis.RedisError as exc:
+            raise BusError(f"XRANGE {topic} {message_id} failed: {exc}") from exc
+        return rows[0][1] if rows else None
+
+    def _pending_entry(self, topic: str, group: str, message_id: str) -> Any | None:
+        try:
+            rows = _sync(
+                self._client.xpending_range(topic, group, min=message_id, max=message_id, count=1)
+            )
+        except redis.RedisError as exc:
+            raise BusError(f"XPENDING {topic} {group} failed: {exc}") from exc
+        return rows[0] if rows else None
+
+    def claim(
+        self, topic: str, group: str, consumer: str, message_id: str, *, min_idle_ms: int = 0
+    ) -> Received | None:
+        if self._fields(topic, message_id) is None:
+            # XCLAIM on Redis 7 deletes a pending id whose entry is gone and says nothing.
+            if self._pending_entry(topic, group, message_id) is None:
+                return None
+            reason = "trimmed from the stream before it was handled"
+            self.dead_letter(topic, group, message_id, reason=reason)
+            raise EntryTrimmedError(f"{message_id} on {topic}: {reason}")
+        try:
+            claimed = _sync(self._client.xclaim(topic, group, consumer, min_idle_ms, [message_id]))
+        except redis.RedisError as exc:
+            raise BusError(f"XCLAIM {topic} {group} failed: {exc}") from exc
+        if not claimed or claimed[0][1] is None:
+            return None
+        entry = self._pending_entry(topic, group, message_id)
+        return self._received(
+            topic,
+            message_id,
+            claimed[0][1],
+            delivery_count=int(entry["times_delivered"]) if entry is not None else 1,
+        )
+
+    def trimmed_unread(self, topic: str, group: str) -> int | None:
+        """From XINFO: entries ever added, less those still held, less those the group has read.
+
+        That gap stays open until the group reads on, so what was reported of it before is taken
+        off. Needs the counters Redis 7 added; an older server gives None.
+        """
+        try:
+            stream = _sync(self._client.xinfo_stream(topic))
+            groups = _sync(self._client.xinfo_groups(topic))
+        except redis.RedisError as exc:
+            raise BusError(f"XINFO {topic} failed: {exc}") from exc
+        info = next((g for g in groups if _as_str(g["name"]) == group), None)
+        if info is None:
+            raise BusError(f"consumer group {group!r} does not exist on {topic!r}")
+        added, read = stream.get("entries-added"), info.get("entries-read")
+        delivered = _id_key(info["last-delivered-id"])
+        if read is None and delivered == (0, 0):
+            read = 0  # Redis reports nothing for a group that has never read
+        if added is None or read is None:
+            return None
+        key = (topic, group)
+        if delivered == _id_key(stream["last-generated-id"]):
+            # Everything was read. Whatever the counters still differ by was reported on the way.
+            self._gaps[key] = (delivered, max(0, int(added) - int(read)))
+            return 0
+        oldest = stream.get("first-entry")
+        if oldest and _id_key(oldest[0]) <= delivered:
+            return 0  # the group is already past the oldest entry held, so the gap is behind it
+        gap = max(0, int(added) - int(stream["length"]) - int(read))
+        seen_at, reported = self._gaps.get(key, (delivered, 0))
+        self._gaps[key] = (delivered, gap)
+        # If the group has read on since, this is another gap. Counters that never settled can then
+        # make it look too large; it is never too small.
+        return max(0, gap - reported) if seen_at == delivered else gap
+
+    def dead_letter(self, topic: str, group: str, message_id: str, *, reason: str) -> None:
+        if self._pending_entry(topic, group, message_id) is None:
+            return
+        fields = self._fields(topic, message_id)
+        record: dict[Any, Any] = {b"message_id": message_id, b"group": group, b"reason": reason}
+        if fields is not None:
+            # An entry with no envelope field is kept as whatever it did hold.
+            record[ENVELOPE_FIELD] = fields.get(ENVELOPE_FIELD, repr(fields).encode("utf-8"))
+        try:
+            _sync(self._client.xadd(topic + DEAD_LETTER_SUFFIX, record))
+        except redis.RedisError as exc:
+            raise BusError(f"XADD {topic}{DEAD_LETTER_SUFFIX} failed: {exc}") from exc
+        self.ack(topic, group, [message_id])
+
+    def dead_letters(self, topic: str, *, count: int = 100) -> list[DeadLetter]:
+        try:
+            rows = _sync(self._client.xrange(topic + DEAD_LETTER_SUFFIX, count=count))
+        except redis.RedisError as exc:
+            raise BusError(f"XRANGE {topic}{DEAD_LETTER_SUFFIX} failed: {exc}") from exc
+        return [
+            DeadLetter(
+                message_id=_as_str(fields[b"message_id"]),
+                topic=topic,
+                group=_as_str(fields[b"group"]),
+                reason=_as_str(fields[b"reason"]),
+                raw=fields.get(ENVELOPE_FIELD),
+            )
+            for _id, fields in rows
+        ]
 
     def close(self) -> None:
         self._client.close()

@@ -59,7 +59,7 @@ from typing import Any
 
 import numpy as np
 
-from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.models.runout import bed as bedlib
 from serac.models.runout import bed_layers
 from serac.models.runout import terrain as corridor_bed
@@ -104,26 +104,11 @@ def grid_and_frame(
     return grid, load_frame(aoi_dir, grid.epsg), geoms
 
 
-def checked_dem(repo: Path, path: Path) -> tuple[Path, str]:
-    """`path`, refused unless its hash is a ledgered corridor GLO-30 crop."""
-    digest = sha256_of_file(path)
-    known = {
-        e.sha256
-        for e in JsonlManifestLedger(repo / "data" / "manifest.jsonl").entries()
-        if e.source == "dem_glo30" and e.product_id == corridor_bed.DEM_PRODUCT_ID
-    }
-    if digest not in known:
-        raise SystemExit(
-            f"{path} has sha256 {digest}, which no {corridor_bed.DEM_PRODUCT_ID} ledger row has"
-        )
-    return path, digest
-
-
 def terrain_on(
     args: argparse.Namespace, res: float, bed: bedlib.BedInputs | None
 ) -> corridor_bed.CorridorTerrain:
     grid, frame, geoms = grid_and_frame(args.repo, res, corridor_window=bed is None)
-    dem, digest = checked_dem(args.repo, args.dem)
+    dem, digest = corridor_bed.find_corridor_dem(args.repo, path=args.dem)
     return corridor_bed.build_terrain(
         dem_path=dem,
         dem_sha256=digest,
@@ -137,7 +122,7 @@ def terrain_on(
 def stage_layers(args: argparse.Namespace) -> None:
     narrow = args.window == "corridor"
     grid, frame, geoms = grid_and_frame(args.repo, args.res, corridor_window=narrow)
-    dem, _ = checked_dem(args.repo, args.dem)
+    dem, _ = corridor_bed.find_corridor_dem(args.repo, path=args.dem)
     layers, extra = bed_layers.load_native_layers(args.repo, grid, dem, aoi_id=AOI)
     fine = bed_layers.native_grid(grid)
     xs = fine.x_min + fine.resolution_m * (np.arange(fine.width) + 0.5)
@@ -1610,7 +1595,7 @@ def stage_compile(args: argparse.Namespace) -> None:
         "design": "reports/runout_bed/DESIGN.md",
         "design_note": "judged after Amendment 1; the first beds' results are in git at da4d720",
         "judged_at_resolution_m": 60.0,
-        "dem_sha256": checked_dem(args.repo, args.dem)[1],
+        "dem_sha256": corridor_bed.find_corridor_dem(args.repo, path=args.dem)[1],
         "solver_version": SOLVER_VERSION,
         "spec": {b: asdict(bedlib.BEDS[b]) for b in BED_IDS},
         "counts": {

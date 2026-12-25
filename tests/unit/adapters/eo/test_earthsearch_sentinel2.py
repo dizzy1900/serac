@@ -262,6 +262,9 @@ def test_fetch_writes_bands_item_and_ledger(
     assert scl_entry.params["scl_histogram"]["snow_or_ice"] > 0
     assert scl_entry.params["window_shape"] == [128, 128]
     assert b03_entry.params["window_shape"] == [256, 256]
+    # Earth Search has already removed the offset, though its `raster:bands` still lists -0.1.
+    assert b03_entry.params["reflectance_offset"] == 0.0
+    assert "reflectance_offset" not in scl_entry.params
 
 
 def test_aoi_cloud_fraction_matches_candidate_table(

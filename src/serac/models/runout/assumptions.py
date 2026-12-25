@@ -8,7 +8,6 @@ runtime, and on macOS the first threaded torch kernel after that waits for ever.
 
 from __future__ import annotations
 
-from serac.models.runout.cascade import DAMMING_V0_LABEL
 from serac.models.runout.params import (
     RESOLUTION_LIMITATION,
     SINGLE_PHASE_LIMITATION,
@@ -21,6 +20,11 @@ from serac.models.runout.release import (
     RELEASE_BAND_ASSUMPTION,
 )
 from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, ERODIBLE_ASSUMPTION
+
+DAMMING_NO_GEOMETRY = (
+    "Damming not assessed (null, which does not mean no dam is expected): the caller supplied no "
+    "valley geometry, and without bank heights a deposit depth says nothing about blocking."
+)
 
 FORECAST_ASSUMPTIONS: tuple[str, ...] = (
     SINGLE_PHASE_LIMITATION,
@@ -35,12 +39,7 @@ FORECAST_ASSUMPTIONS: tuple[str, ...] = (
         "ensemble and do not include structural error in the solver, the DEM or the corridor "
         "geometry."
     ),
-    (
-        f"Damming numbers are {DAMMING_V0_LABEL}: a dimensionless deposit-to-channel-depth "
-        "index mapped through a stated, uncalibrated logistic. They are not a probability "
-        "derived from an inventory of landslide dams, because no such inventory exists for "
-        "this corridor."
-    ),
+    DAMMING_NO_GEOMETRY,
 )
 
 

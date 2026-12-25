@@ -12,8 +12,9 @@ import xarray as xr
 from numpy.typing import NDArray
 from rasterio.enums import Resampling
 
+from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.domain.geo import GridSpec
-from serac.domain.manifest import DataSource, ManifestEntry
+from serac.domain.manifest import DataSource, ManifestEntry, is_glo30_elevation
 from serac.pipelines.layers._base import (
     LayerProvenance,
     LayerStatus,
@@ -35,7 +36,12 @@ DEM_PROCESSING = (
 
 
 class DemLayerBuilder:
-    """`dem`: the most recently fetched GLO-30 crop for the AOI, warped to the grid."""
+    """`dem`: the most recently fetched GLO-30 crop for the AOI, warped to the grid.
+
+    The row it cites is the newest one that records the bytes on disk. Two requests were once
+    ledgered under one path (RELEASE_STATUS.md Known gap 75), so the newest row alone may
+    describe a file that has been replaced.
+    """
 
     name = "dem"
     source = DataSource.dem_glo30
@@ -44,10 +50,18 @@ class DemLayerBuilder:
         self.repo_root = repo_root
 
     def select(self, entries: Sequence[ManifestEntry]) -> ManifestEntry | None:
-        rows = [e for e in usable(entries) if e.source is self.source and e.path]
+        rows = [e for e in usable(entries) if is_glo30_elevation(e) and e.path]
         if not rows:
             return None
-        return max(rows, key=lambda e: e.recorded_at)
+        newest = max(rows, key=lambda e: e.recorded_at)
+        found = sha256_of_file(resolve_path(self.repo_root, newest))
+        matching = [e for e in rows if e.path == newest.path and e.sha256 == found]
+        if not matching:
+            raise ValueError(
+                f"{newest.path} hashes to {found}, which no row of data/manifest.jsonl records; "
+                "refusing to build a DEM layer of unknown provenance"
+            )
+        return max(matching, key=lambda e: e.recorded_at)
 
     def build(
         self, grid: GridSpec, entries: Sequence[ManifestEntry], window: tuple[datetime, datetime]

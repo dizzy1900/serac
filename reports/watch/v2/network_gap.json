@@ -1,0 +1,126 @@
+{
+  "title": "v1 interferogram networks against the networks the v2 tracks need",
+  "generated_at": "2026-12-24T23:34:54.948447+00:00",
+  "generated_by": "scripts/watch_network_gap.py",
+  "method": {
+    "v1_network": "pairs whose product zip data/manifest.jsonl records as fetched",
+    "v2_plan": "build_network_plan with its default settings on an ASF SLC-BURST metadata listing fetched 2026-12-24; a date counts only when every burst of the stack is listed",
+    "ordered": "nothing"
+  },
+  "aois": {
+    "chamoli-rishiganga": {
+      "v1_network": {
+        "path_number": 56,
+        "n_pairs": 260,
+        "n_acquisitions": 134,
+        "first": "20160108",
+        "last": "20210129",
+        "largest_gap_days": 96,
+        "largest_gap": [
+          "20160413",
+          "20160718"
+        ],
+        "pairs_across_the_largest_gap": [
+          "20160108_20170102"
+        ]
+      },
+      "v2_plan": {
+        "path_number": 129,
+        "burst_ids": [
+          "129_275109_IW3",
+          "129_275110_IW3",
+          "129_275111_IW3",
+          "129_275112_IW3"
+        ],
+        "n_pairs": 267,
+        "n_acquisitions": 138,
+        "first": "20160113",
+        "last": "20210203",
+        "largest_gap_days": 48,
+        "largest_gap": [
+          "20160301",
+          "20160418"
+        ],
+        "pairs_across_the_largest_gap": [
+          "20160113_20170107"
+        ]
+      },
+      "listing_sha256": "ff9c87e2e4c59cb65423388f040d8ea2fc5fdd0611ab53f8e67aa1813be2886b",
+      "pairs_to_order": 267
+    },
+    "lhende-khola-trishuli": {
+      "v1_network": {
+        "path_number": 121,
+        "n_pairs": 257,
+        "n_acquisitions": 130,
+        "first": "20220105",
+        "last": "20260819",
+        "largest_gap_days": 79,
+        "largest_gap": [
+          "20260426",
+          "20260714"
+        ],
+        "pairs_across_the_largest_gap": [
+          "20250712_20260714"
+        ]
+      },
+      "v2_plan": {
+        "path_number": 121,
+        "burst_ids": [
+          "121_258660_IW3",
+          "121_258661_IW3",
+          "121_258662_IW3",
+          "121_258663_IW3"
+        ],
+        "n_pairs": 275,
+        "n_acquisitions": 137,
+        "first": "20220105",
+        "last": "20260819",
+        "largest_gap_days": 36,
+        "largest_gap": [
+          "20230711",
+          "20230816"
+        ],
+        "pairs_across_the_largest_gap": [
+          "20230112_20240107",
+          "20230711_20240705"
+        ]
+      },
+      "listing_sha256": "bc0fbd71fce2b3b55a00714a4d8131971b4a2f5bfa456ac82e5a80bf9faf9bb3",
+      "pairs_to_order": 19,
+      "new_pairs": [
+        "20260213_20260309",
+        "20260225_20260309",
+        "20260309_20260321",
+        "20260309_20260414",
+        "20260414_20260508",
+        "20260426_20260508",
+        "20260426_20260520",
+        "20260508_20260520",
+        "20260508_20260601",
+        "20260520_20260601",
+        "20260520_20260613",
+        "20260601_20260613",
+        "20260601_20260625",
+        "20260613_20260625",
+        "20260613_20260702",
+        "20260625_20260702",
+        "20260625_20260714",
+        "20260702_20260714",
+        "20260702_20260726"
+      ],
+      "new_acquisitions": [
+        "20260309",
+        "20260508",
+        "20260520",
+        "20260601",
+        "20260613",
+        "20260625",
+        "20260702"
+      ],
+      "v1_pairs_the_plan_no_longer_contains": [
+        "20260213_20260321"
+      ]
+    }
+  }
+}

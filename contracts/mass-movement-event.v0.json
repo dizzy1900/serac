@@ -257,7 +257,16 @@
         "lead_time_days": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "days"
+                }
+              }
             },
             {
               "type": "null"
@@ -423,7 +432,16 @@
         "agency_range": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "magnitude"
+                }
+              }
             },
             {
               "type": "null"
@@ -448,7 +466,16 @@
         "magnitude": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "magnitude"
+                }
+              }
             },
             {
               "type": "null"
@@ -737,7 +764,16 @@
         "arrival_time_min": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "min"
+                }
+              }
             },
             {
               "type": "null"
@@ -770,7 +806,16 @@
         "stage_rise_m": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "unit": {
+                  "const": "m"
+                }
+              }
             },
             {
               "type": "null"
@@ -813,7 +858,19 @@
     "bulked_volume_m3": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "m3"
+            }
+          }
         },
         {
           "type": "null"
@@ -851,7 +908,19 @@
     "fall_height_m": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "m"
+            }
+          }
         },
         {
           "type": "null"
@@ -862,7 +931,19 @@
     "fatalities": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "persons"
+            }
+          }
         },
         {
           "type": "null"
@@ -917,7 +998,19 @@
     "peak_velocity_ms": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "m/s"
+            }
+          }
         },
         {
           "type": "null"
@@ -945,7 +1038,22 @@
     "rock_fraction": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "high": {
+              "maximum": 1
+            },
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "fraction"
+            }
+          }
         },
         {
           "type": "null"
@@ -959,7 +1067,19 @@
     "runout_km": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "km"
+            }
+          }
         },
         {
           "type": "null"
@@ -968,7 +1088,7 @@
       "default": null
     },
     "schema_version": {
-      "default": "0.1.0",
+      "default": "0.2.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Schema Version",
       "type": "string"
@@ -1000,7 +1120,16 @@
     "source_elevation_m": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "unit": {
+              "const": "m"
+            }
+          }
         },
         {
           "type": "null"
@@ -1014,7 +1143,19 @@
     "source_volume_m3": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "m3"
+            }
+          }
         },
         {
           "type": "null"

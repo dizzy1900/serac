@@ -1,11 +1,12 @@
-"""Damage functions, replacement values and warning benefit -- every one an assumption.
+"""Damage functions, replacement values and warning benefit -- nearly all assumptions.
 
-**No vulnerability curve, asset valuation or evacuation-effectiveness study was fetched for
-this corridor, and none is cited here.** The CLAUDE.md citation rule requires a document that
-was retrieved and hashed in-session before a number may claim a source; nothing in this module
-has one. So every parameter below is declared `provenance="assumption"`, carries the sentence
-that goes into `AvoidedLossResponse.assumptions[]`, and is overridable by a caller who has a
-real schedule. An operator with insured values and their own depth-damage curves should
+**No vulnerability curve, asset valuation or evacuation-effectiveness study exists here for this
+corridor.** Two inputs were taken from documents retrieved and hashed on 2026-12-24 (see
+`data/manifest.jsonl`): the settlement curve, fitted to a debris flow in South Tyrol, and the
+two per-megawatt costs that bound the hydropower rule. Applying either to these assets is still
+an assumption. Every other parameter is declared `provenance="assumption"`. Each one carries the
+sentence that goes into `AvoidedLossResponse.assumptions[]` and is overridable by a caller who
+has a real schedule. An operator with insured values and their own depth-damage curves should
 replace these wholesale: they are a shape and a scale, not a loss estimate.
 
 What is deliberately *not* here
@@ -47,9 +48,9 @@ ASSUMPTION_MARKER = "ASSUMPTION"
 
 NO_CURVE_FETCHED = (
     f"{ASSUMPTION_MARKER}: serac fetched no depth-damage curve, asset valuation or "
-    "evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. Every damage "
-    "function, replacement value and warning-benefit parameter in serac.cascade.damage is a "
-    "stated parametric assumption with no cited source, and the monetary outputs inherit that "
+    "evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement "
+    "curve comes from a debris flow in South Tyrol. Every other damage and warning parameter "
+    "is a stated assumption with no cited source, and the monetary outputs inherit that "
     "status. They are not a loss estimate; they are what the stated parameters imply."
 )
 
@@ -115,7 +116,7 @@ class DamageFunction(BaseModel):
                 f"Damage function '{self.id}' for {'/'.join(self.applies_to)}: "
                 f"1-exp(-(d/d0)^{self.shape:g}) with d0 in "
                 f"[{self.d0_high_damage_m:g}, {self.d0_low_damage_m:g}] m, "
-                f"sourced from {self.source_url}."
+                f"sourced from {self.source_url}. {ASSUMPTION_MARKER}: {self.rationale}"
             )
         return (
             f"{ASSUMPTION_MARKER}: damage function '{self.id}' for "
@@ -169,17 +170,30 @@ BRIDGE = DamageFunction(
     ),
 )
 
+PAPATHOMA_KOEHLE_2012_URL = (
+    "https://homepage.univie.ac.at/thomas.glade/Publications/Papathoma-KoehleEtAl2012.pdf"
+)
+"""Papathoma-Koehle et al. (2012), Natural Hazards, doi:10.1007/s11069-012-0105-9, equation 1:
+y = 1 - exp(-0.270 * ((x + 1.287) / 1.287 - 1) ** 2.974), x = deposit height in metres.
+Rewritten as 1 - exp(-(x / d0) ** p): p = 2.974, d0 = 1.287 * 0.270 ** (-1 / 2.974)."""
+
+_PAPATHOMA_KOEHLE_D0_M = 1.287 * 0.270 ** (-1.0 / 2.974)
+
 SETTLEMENT = DamageFunction(
-    id="settlement-v0",
+    id="settlement-papathoma-koehle-2012",
     applies_to=(AssetType.settlement,),
-    d0_high_damage_m=2.0,
-    d0_central_m=5.0,
-    d0_low_damage_m=10.0,
-    shape=1.0,
+    provenance=ParameterProvenance.source,
+    source_url=PAPATHOMA_KOEHLE_2012_URL,
+    d0_high_damage_m=_PAPATHOMA_KOEHLE_D0_M,
+    d0_central_m=_PAPATHOMA_KOEHLE_D0_M,
+    d0_low_damage_m=_PAPATHOMA_KOEHLE_D0_M,
+    shape=2.974,
     rationale=(
-        "aggregate building stock, mixed construction; a gentler exponent because a "
-        "settlement is a mixture of structures that fail at different depths rather than a "
-        "single structure with a single threshold"
+        "the curve was fitted to 51 buildings hit by the 1987 Martell debris flow (South Tyrol, "
+        "R2 0.835) and is applied here to Himalayan building stock. Its input is deposit height "
+        "at a building, not flow depth in the channel, and few of its data exceed 2 m. The paper "
+        "prints no parameter uncertainty, so d0 is a single value and the loss interval for a "
+        "settlement reflects depth uncertainty only"
     ),
 )
 
@@ -191,9 +205,8 @@ BUILT_OTHER = DamageFunction(
     d0_low_damage_m=10.0,
     shape=1.0,
     rationale=(
-        "a catch-all for built assets with no class-specific reasoning; identical in form to "
-        "the settlement function, which is itself an assumption, so this is an assumption "
-        "about an assumption and should be replaced before any figure derived from it is used"
+        "a catch-all for built assets with no class-specific reasoning and no source; it "
+        "should be replaced before any figure derived from it is used"
     ),
 )
 
@@ -220,6 +233,17 @@ def damage_function_for(asset_type: AssetType) -> tuple[DamageFunction, ...]:
     return tuple(f for f in DAMAGE_FUNCTIONS if asset_type in f.applies_to)
 
 
+HYDROPOWER_COST_SOURCES: tuple[str, str] = (
+    "https://ndrrma.gov.np/mediafiles/rasuwa/"
+    "Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf",
+    "https://www.aiib.org/en/projects/details/2025/_download/Nepal/"
+    "PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf",
+)
+"""Low: the Nepal government's RDNA (10 Sep 2026) values affected plants of unknown capital
+cost at NPR 24 crore per MW, USD 1.584 million at its own rate of NPR 151.48/USD. High: AIIB
+gives USD 647.4 million for the 216 MW Upper Trishuli-1, USD 2.997 million per MW."""
+
+
 class ReplacementValueRule(BaseModel):
     """How a replacement value is derived when the caller supplies none."""
 
@@ -227,8 +251,11 @@ class ReplacementValueRule(BaseModel):
 
     currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
     price_year: int = Field(default=2026, ge=1900, le=2100)
-    hydropower_usd_per_mw_low: float = Field(default=1.5e6, gt=0)
-    hydropower_usd_per_mw_high: float = Field(default=4.0e6, gt=0)
+    hydropower_usd_per_mw_low: float = Field(default=1.584e6, gt=0)
+    hydropower_usd_per_mw_high: float = Field(default=2.997e6, gt=0)
+    source_urls: tuple[str, ...] = Field(
+        default=HYDROPOWER_COST_SOURCES, description="Where the two hydropower bounds come from"
+    )
     provenance: ParameterProvenance = ParameterProvenance.assumption
 
     @model_validator(mode="after")
@@ -238,17 +265,30 @@ class ReplacementValueRule(BaseModel):
         return self
 
     @property
+    def rates_origin(self) -> str:
+        """Where the bounds come from; the published figures are named only while in use."""
+        if self == ReplacementValueRule(provenance=self.provenance):
+            return (
+                "The bounds are two published figures, the Nepal government's indicative rate "
+                "for this event and the project cost of Upper Trishuli-1 "
+                f"({' and '.join(self.source_urls)})"
+            )
+        if self.source_urls and self.source_urls != HYDROPOWER_COST_SOURCES:
+            return f"The caller supplied the bounds, from {' and '.join(self.source_urls)}"
+        return "The caller supplied the bounds and named no source for them"
+
+    @property
     def assumption(self) -> str:
         return (
             f"{ASSUMPTION_MARKER}: where a caller supplies no replacement value, a hydropower "
             f"plant is valued at {self.hydropower_usd_per_mw_low / 1e6:g}-"
             f"{self.hydropower_usd_per_mw_high / 1e6:g} million {self.currency} per installed "
-            f"MW ({self.price_year} prices), with no central value because no qualifying "
-            "source supports one. Bridges, settlements, border posts and roads get NO derived "
-            "value at all: serac holds no asset-specific input for them (no span, no building "
-            "count, no population), and a class-average figure applied to an asset serac knows "
-            "nothing about would be a fabricated number. Those assets come back as "
-            "'undetermined', never as zero."
+            f"MW ({self.price_year} prices). {self.rates_origin}; applying them to every plant is "
+            "the assumption, and there is no central value. Bridges, settlements, border posts and "
+            "roads get NO derived value at all: serac holds no sourced unit cost that fits "
+            "them, and a class-average figure applied to an asset serac knows little about "
+            "would be a fabricated number. Those assets come back as 'undetermined', never as "
+            "zero."
         )
 
 
@@ -330,8 +370,7 @@ WARNING_BENEFITS: dict[AssetType, WarningBenefit] = {
         rationale=(
             "Buildings cannot be moved. Movable contents, livestock and vehicles can, and that "
             "is the whole of the monetary benefit. The benefit that matters for a settlement "
-            "is lives, which serac cannot count here because no sourced population figure "
-            "exists for any settlement in this AOI."
+            "is lives, which serac does not count: see LIVES_UNCOUNTABLE."
         ),
     ),
     AssetType.border_post: WarningBenefit(
@@ -361,11 +400,13 @@ WARNING_BENEFITS: dict[AssetType, WarningBenefit] = {
 }
 
 LIVES_UNCOUNTABLE = (
-    "Lives in the warned zone are reported as null, not zero. Every settlement in "
-    "data/aoi/lhende-khola-trishuli/exposed_assets.geojson carries population=null, because no "
-    "qualifying source for a resident or transient population was fetched; the same is true of "
-    "the border post and the bridge. serac therefore cannot count who is in a warned zone, and "
-    "reporting a fatality figure of any kind -- including zero -- would be an invented number."
+    "Lives in the warned zone are reported as null, not zero. The settlements in "
+    "data/aoi/lhende-khola-trishuli/exposed_assets.geojson carry resident population ranges, "
+    "but these are ward census counts, map-frame grids or press surveys with no best value, and "
+    "nothing was found for travellers, traders and workers at the border post, the bridge or "
+    "the hydropower sites. serac also has no sourced estimate of how many people a warning "
+    "would move. It therefore does not count who is in a warned zone, and reporting a fatality "
+    "figure of any kind -- including zero -- would be an invented number."
 )
 
 

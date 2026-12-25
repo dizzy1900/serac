@@ -20,10 +20,9 @@ from serac.domain.cap import CAPInfo, CAPKeyValue, CAPMessage
 from serac.domain.codec import wrap
 from serac.domain.detection import DetectionCandidate
 from serac.domain.envelope import Envelope
-from serac.errors import SeracError
 from serac.ports.bus import Received
 from serac.ports.clock import Clock, WallClock
-from serac.streaming.stage import Stage
+from serac.streaming.stage import Stage, UnusableMessageError
 from serac.validation.cap import CapValidator
 
 STUB_SENDER = "serac-stub@serac.invalid"
@@ -36,8 +35,8 @@ STUB_NOTE = (
 DEFAULT_EXPIRES_AFTER = timedelta(hours=1)
 
 
-class CapStubError(SeracError):
-    """The stage could not produce a valid CAP message."""
+class CapStubError(UnusableMessageError):
+    """The stage could not produce a valid CAP message, and the same input gives the same result."""
 
 
 def cap_message_for(

@@ -683,7 +683,7 @@ def test_r5a_the_volume_budget_closes_with_a_side_outlet_open() -> None:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="R5a: solver v0.3.0 has one outflow total and cannot report lateral outflow apart",
+    reason="R5a: the solver (v0.4.0) has one outflow total and cannot report lateral outflow apart",
 )
 def test_r5a_lateral_outflow_is_reported_on_its_own() -> None:
     assert "lateral_outflow_volume_m3" in side_outlet_run().mass_balance
@@ -704,3 +704,59 @@ def test_the_member_runner_refuses_a_bed_whose_side_outflow_it_cannot_report(
     terrain = SimpleNamespace(bed=valley().condition("fill-open"))
     with pytest.raises(NotImplementedError, match="side outlets"):
         RunoutRunner(tmp_path, terrain)  # type: ignore[arg-type]
+
+
+# --- the bed and the 4-connected carve ------------------------------------------------------------
+
+
+def drained_terrain(v: Valley, bed_id: str, connectivity: Any) -> Any:
+    native = v.native if v.native is not None else native_like(v.raw, v.res)
+    return terrain_module._condition(
+        v.raw,
+        v.mask,
+        v.outflow,
+        v.chainage,
+        v.offset,
+        resolution_m=v.res,
+        bed=bed.BedInputs(bed.BEDS[bed_id], native=native),
+        connectivity=connectivity,
+        corner_fill_tolerance_m=0.0,
+    )
+
+
+@pytest.mark.parametrize("bed_id", ["fill-open", "glo-breach", "multi-source"])
+def test_the_bed_is_conditioned_before_the_carve(bed_id: str) -> None:
+    """The bed already drains through faces, so a carve that runs after it finds nothing to cut.
+    Run first, it would have cut the raw ground, and the bed would then have hidden that."""
+    v = silled()
+    plain, _, conditioned, _ = drained_terrain(v, bed_id, "links")
+    carved, domain, after, cuts = drained_terrain(v, bed_id, "carve")
+    assert cuts == []
+    np.testing.assert_array_equal(plain, conditioned.elevation)
+    np.testing.assert_allclose(carved[domain], after.elevation[domain], atol=1e-9)
+
+
+def test_a_carve_after_the_bed_drains_to_the_side_outlets_too() -> None:
+    v, _ = notched()
+    _, domain, conditioned, cuts = drained_terrain(v, "glo-breach", "carve")
+    assert conditioned.side_outlet_mask.any()
+    assert cuts == []
+    np.testing.assert_array_equal(domain, conditioned.domain_mask)
+
+
+def test_a_bed_that_keeps_its_basins_cannot_be_carved() -> None:
+    v = silled()
+    with pytest.raises(ValueError, match="keeps basins open"):
+        drained_terrain(v, "kept-barriers", "carve")
+    with pytest.raises(ValueError, match="keeps basins open"):
+        terrain_module.build_terrain(
+            dem_path=Path("never-read.tif"),
+            dem_sha256="",
+            grid=None,  # type: ignore[arg-type]
+            corridor_geoms_4326=[],
+            frame=None,  # type: ignore[arg-type]
+            connectivity="carve",
+            bed=bed.BedInputs(bed.BEDS["kept-barriers"]),
+        )
+    _, _, conditioned, cuts = drained_terrain(v, "kept-barriers", "links")
+    assert conditioned.kept_mask.any() and cuts == []

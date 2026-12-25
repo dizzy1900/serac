@@ -257,7 +257,12 @@ class Glo30DemAdapter(BaseIngestAdapter, DemProvider):
 
     @staticmethod
     def crop_product_id(request: IngestRequest) -> str:
-        return f"glo30_crop_{request.aoi_id}"
+        """`glo30_crop_<aoi>_b<buffer>`: the id names the directory, so it has the buffer.
+
+        Crops fetched before 2026-12-24 have no buffer in their id. Their ledger rows stand.
+        """
+        buffer = repr(Glo30DemAdapter._buffer_m(request)).removesuffix(".0")
+        return f"glo30_crop_{request.aoi_id}_b{buffer}"
 
     # -- DemProvider ------------------------------------------------------------------------------
 

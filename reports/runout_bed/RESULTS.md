@@ -321,7 +321,9 @@ Solver v0.3.0, 60 m, 300 s simulated, on the final beds. Two starts: a nominal 2
   `terrain.bed.assumptions` in the run's assumptions, and lift the refusal in `RunoutRunner.__init__`.
 - **Solver v0.4:** run the bed first. Its face-connected carve should then find nothing to do on F, A
   and B, but **on K it would cut the kept basins open**, so leave it off there. Its corner links would
-  make 35 of A's 100 deep cuts unnecessary. `terrain.py` and gap 75 are edited on both branches.
+  make 35 of A's 100 deep cuts unnecessary. Merged since: `build_terrain` conditions the bed before the
+  carve, and refuses the carve on a bed that keeps basins. v0.4.0 still has one outflow total, so the
+  refusal in `RunoutRunner` stands. Nothing in this report was measured again (gaps 83 and 95).
 
 ## 11. Before the next attempt
 

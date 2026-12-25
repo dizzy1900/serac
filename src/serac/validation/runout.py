@@ -19,7 +19,8 @@ Checks, in the order they matter:
    in `langtang_sanity.json` is re-derived from `data/events/langtang-lhende-2026.json` and must
    match it in bounds and in `source_refs`, and no transect the record leaves `null` may carry
    one. The write-up is then re-rendered from that payload and must equal the committed file, so
-   the prose cannot describe a figure the record does not hold.
+   the prose cannot describe a figure the record does not hold. The solver version and the design
+   hash it states must be those of the frozen design and of the members in the index.
 
 A gate that fails is an `error` and the suite fails. A gate whose *inputs* do not exist yet is a
 `warning`, so that a fresh clone with no ensemble reports honestly rather than passing silently.
@@ -28,12 +29,19 @@ A gate that fails is an `error` and the suite fails. A gate whose *inputs* do no
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from serac.models.runout.assumptions import forecast_assumptions
-from serac.models.runout.driver import INDEX_FILENAME
+from serac.models.runout.driver import (
+    INDEX_FILENAME,
+    SolverVersionMismatchError,
+    ensemble_solver_version,
+    iter_index,
+)
 from serac.models.runout.ensemble import (
     DESIGN_FILENAME,
     FROZEN_FILENAME,
@@ -44,7 +52,7 @@ from serac.models.runout.langtang import (
     FORBIDDEN_VOCABULARY,
     SANITY_FILENAME,
     SANITY_JSON,
-    render,
+    renders_from,
 )
 from serac.models.runout.observed import record_path, verify_targets_against_record
 from serac.models.runout.params import (
@@ -52,6 +60,7 @@ from serac.models.runout.params import (
     SUPERSEDED_SOLVER_VERSIONS,
 )
 from serac.models.runout.summary import SUMMARY_FILENAME
+from serac.models.runout.surrogate import DEPTH_THRESHOLD_M
 from serac.models.runout.training import (
     ARRIVAL_MAE_GATE_S,
     COVERAGE_TARGET,
@@ -69,7 +78,7 @@ MIN_VALID_MEMBERS = 200
 
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
-not edit", and holds no result to supersede (ADR-0018)."""
+not edit", and holds no result to supersede (ADR-0024)."""
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -82,26 +91,26 @@ def _load(path: Path) -> dict[str, Any] | None:
     return loaded
 
 
-def _check_ensemble_version(suite: Suite, name: str, recorded: str | None) -> None:
-    """Was the ensemble on disk produced by the solver in the tree?
+def _check_version(suite: Suite, name: str, recorded: str | None, what: str = "ensemble") -> None:
+    """Was the ensemble, or the surrogate, on disk produced by the solver in the tree?
 
     No is always a failure. It is an *unmet criterion* when the solver was replaced on purpose and
     `SUPERSEDED_SOLVER_VERSIONS` says why: nothing is broken, and there is no current ensemble. Any
     other mismatch, including a version that was never recorded, is an error.
     """
     if recorded == SOLVER_VERSION:
-        suite.check(name, True, f"ensemble and solver are both v{SOLVER_VERSION}")
+        suite.check(name, True, f"{what} and solver are both v{SOLVER_VERSION}")
     elif recorded in SUPERSEDED_SOLVER_VERSIONS:
         suite.criterion(
             name,
             False,
-            f"no ensemble exists for the current solver v{SOLVER_VERSION}. The one on disk is "
+            f"no {what} exists for the current solver v{SOLVER_VERSION}. The one on disk is "
             f"v{recorded}, superseded: {SUPERSEDED_SOLVER_VERSIONS[recorded]} Unmet until a new "
             "ensemble is frozen and run; the gates below score the superseded one.",
         )
     else:
         suite.check(
-            name, False, f"ensemble built with {recorded!r}, current solver {SOLVER_VERSION!r}"
+            name, False, f"{what} built with {recorded!r}, current solver {SOLVER_VERSION!r}"
         )
 
 
@@ -151,6 +160,113 @@ def _check_forecast_assumptions(suite: Suite, metrics: dict[str, Any] | None) ->
     )
 
 
+def _comparison_ensemble_problems(payload: dict[str, Any], reports: Path) -> list[str]:
+    """Where the Langtang comparison describes another ensemble than the one on disk.
+
+    `renders_from` accepts a notice that names any solver this repository has had as the current
+    one, so the write-up alone cannot show that the version it states is the members' own.
+    """
+    design = design_from_payload(read_frozen_design(reports))
+    stated = {
+        "frozen_solver_version": payload.get("frozen_solver_version"),
+        "solver.version": (payload.get("solver") or {}).get("version"),
+    }
+    problems = [
+        f"{field} is {version!r}, the frozen design is for {design.solver_version!r}"
+        for field, version in stated.items()
+        if version != design.solver_version
+    ]
+    if payload.get("frozen_design_hash") != design.design_hash:
+        problems.append(
+            f"frozen_design_hash is {payload.get('frozen_design_hash')!r}, the frozen design "
+            f"hashes to {design.design_hash!r}"
+        )
+    index = reports / INDEX_FILENAME
+    members = [row for row in iter_index(index) if row.get("valid")] if index.exists() else []
+    if members:
+        try:
+            ran = ensemble_solver_version(members)
+        except SolverVersionMismatchError as exc:
+            problems.append(str(exc))
+        else:
+            if ran != design.solver_version:
+                problems.append(f"the members were run with solver v{ran}")
+    return problems
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _gate(
+    suite: Suite,
+    name: str,
+    value: Any,
+    stored_flag: Any,
+    ok: Callable[[float], bool],
+    details: str,
+    *,
+    lacking: str | None = None,
+) -> None:
+    """Judge the recorded number itself. The flag stored beside it is only checked for agreement.
+
+    The flags were written when the surrogate was trained. A gate that reads them passes whatever
+    the number next to them says. `lacking` says what evidence for the number is missing, if any:
+    a figure with nothing behind it has not met a gate.
+    """
+    if lacking is not None:
+        suite.check(name, False, f"{details}; {lacking}")
+        return
+    if not _is_number(value):
+        suite.check(name, False, f"{details}; no number is recorded")
+        return
+    passed = ok(float(value))
+    if stored_flag is not None and bool(stored_flag) != passed:
+        suite.check(name, False, f"{details}; the file says pass={stored_flag}, which is not so")
+        return
+    suite.check(name, passed, details)
+
+
+def _covered(value: float) -> bool:
+    return COVERAGE_TARGET[0] <= value <= COVERAGE_TARGET[1]
+
+
+def _inundation_lacks(inundation: dict[str, Any]) -> str | None:
+    """What is missing behind the median IoU, or None."""
+    if inundation.get("threshold_m") != DEPTH_THRESHOLD_M:
+        return f"the gate is for depths above {DEPTH_THRESHOLD_M:g} m"
+    if not _is_count(inundation.get("members_scored")):
+        return "it does not say that any test member was scored"
+    return None
+
+
+def _arrival_lacks(transects: Any, worst: Any) -> str | None:
+    """What is missing behind the worst arrival error, or None.
+
+    The test members do not reach every transect, and one nobody reached has no error to report.
+    One that was reached and has none is missing evidence.
+    """
+    if not isinstance(transects, dict) or not transects:
+        return "no transect is reported"
+    errors: list[float] = []
+    for name, block in transects.items():
+        reached, error = block.get("reached_members"), block.get("arrival_mae_s")
+        if reached == 0 and error is None:
+            continue
+        if not _is_count(reached) or not _is_number(error) or error < 0:
+            return f"{name} records {reached!r} members reached and an error of {error!r}"
+        errors.append(float(error))
+    if not errors:
+        return "no test member reached any transect"
+    if not _is_number(worst) or not math.isclose(max(errors), worst, abs_tol=1e-6):
+        return f"the largest error among the transects is {max(errors):g} s"
+    return None
+
+
 def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteResult:
     """Run every runout gate and return the result."""
     suite = Suite(SUITE_NAME, repo)
@@ -178,7 +294,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"{'found' if found else 'NOT found'} in {FROZEN_FILENAME}",
         )
         frozen_version = str(payload.get("solver_version"))
-        _check_ensemble_version(suite, "frozen_solver_version_matches", frozen_version)
+        _check_version(suite, "frozen_solver_version_matches", frozen_version)
         if frozen_version != SOLVER_VERSION:
             _check_superseded_labels(suite, frozen_version, reports, repo / MODEL_CARD)
         suite.info(
@@ -281,7 +397,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         # A *missing* version used to satisfy this check, so an ensemble summary that had
         # simply never recorded one passed the version gate.
         recorded_version = summary.get("frozen_solver_version")
-        _check_ensemble_version(suite, "ensemble_solver_version_matches", recorded_version)
+        _check_version(suite, "ensemble_solver_version_matches", recorded_version)
     index_path = reports / INDEX_FILENAME
     suite.warn("ensemble_index_present", index_path.exists(), str(index_path))
 
@@ -300,32 +416,54 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"train {len(sets[0])} / val {len(sets[1])} / test {len(sets[2])}, "
             f"union {len(set().union(*sets))}",
         )
+        trained_on = (metrics.get("solver") or {}).get("version")
+        _check_version(suite, "surrogate_solver_version_matches", trained_on, "surrogate")
         inundation = metrics.get("inundation", {})
         iou = inundation.get("median_iou")
-        suite.check(
+        _gate(
+            suite,
             "inundation_iou_gate",
-            bool(inundation.get("gate_pass")),
-            f"median IoU at {inundation.get('threshold_m')} m = {iou} (gate >= {IOU_GATE})",
+            iou,
+            inundation.get("gate_pass"),
+            lambda v: IOU_GATE <= v <= 1.0,
+            f"median IoU at {inundation.get('threshold_m')} m = {iou} over "
+            f"{inundation.get('members_scored')} test members (gate >= {IOU_GATE})",
+            lacking=_inundation_lacks(inundation),
         )
         worst = metrics.get("arrival_mae_worst_s")
-        suite.check(
+        _gate(
+            suite,
             "arrival_time_mae_gate",
-            bool(metrics.get("arrival_gate_pass")),
+            worst,
+            metrics.get("arrival_gate_pass"),
+            lambda v: 0.0 <= v <= ARRIVAL_MAE_GATE_S,
             f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
+            lacking=_arrival_lacks(metrics.get("transects"), worst),
         )
         latency = metrics.get("latency", {})
-        suite.check(
+        _gate(
+            suite,
             "inference_latency_gate",
-            bool(latency.get("gate_pass")),
+            latency.get("p95_s"),
+            latency.get("gate_pass"),
+            lambda v: 0.0 < v <= LATENCY_GATE_S,
             f"p95 = {latency.get('p95_s')} s on {latency.get('device')} "
             f"(gate <= {LATENCY_GATE_S} s)",
         )
         coverage = metrics.get("coverage", {})
-        suite.check(
+        _gate(
+            suite,
             "depth_interval_coverage",
-            bool(coverage.get("depth_gate_pass")),
+            coverage.get("max_depth_5_95"),
+            coverage.get("depth_gate_pass"),
+            _covered,
             f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
             f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+            lacking=(
+                None
+                if _is_count(coverage.get("wet_bins_scored"))
+                else "it does not say that any wet bin was scored"
+            ),
         )
         suite.warn(
             "arrival_interval_coverage",
@@ -374,6 +512,15 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         if sanity_payload is None:
             suite.check("langtang_sanity_json_readable", False, f"{sanity_json} is not JSON")
         else:
+            if (reports / DESIGN_FILENAME).exists():
+                foreign = _comparison_ensemble_problems(sanity_payload, reports)
+                suite.check(
+                    "langtang_sanity_is_of_the_frozen_ensemble",
+                    not foreign,
+                    "the comparison, the frozen design and the members name one solver and design"
+                    if not foreign
+                    else "; ".join(foreign),
+                )
             problems = verify_targets_against_record(sanity_payload, repo)
             suite.check(
                 "langtang_targets_come_from_the_event_record",
@@ -392,7 +539,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
                     "does not hold"
                 )
                 try:
-                    matches = render(sanity_payload) == sanity.read_text(encoding="utf-8")
+                    matches = renders_from(sanity_payload, sanity.read_text(encoding="utf-8"))
                     details = advice
                 except (KeyError, TypeError, ValueError) as exc:
                     matches = False

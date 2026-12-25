@@ -2,7 +2,7 @@
 
 The committed `data/fixtures/dem_glo30/lhende-khola-trishuli/glo30_crop.tif` covers only the
 source zone (203 x 219 px). The corridor DEM is fetched separately into `data/raw/` by
-`serac runout terrain --fetch` (or `serac ingest dem` with the AOI bbox) and ledgered.
+`serac ingest dem` with the AOI bbox, and ledgered. `find_corridor_dem` picks it by checksum.
 
 Pipeline
 --------
@@ -26,7 +26,6 @@ Pipeline
 
 from __future__ import annotations
 
-import heapq
 import json
 import math
 from dataclasses import dataclass
@@ -43,6 +42,15 @@ from rasterio.warp import reproject
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.bed import BedInputs, ConditionedBed, condition_bed
+from serac.models.runout.connectivity import (
+    CONNECTIVITIES,
+    Connectivity,
+    CornerCut,
+    array_sha256,
+    carve_corners,
+    connectivity_report,
+    flood,
+)
 from serac.models.runout.corridor import CorridorFrame
 from serac.pipelines.grid import to_affine
 
@@ -205,32 +213,9 @@ def priority_flood_fill(
     """
     if elevation.shape != mask.shape or mask.shape != seeds.shape:
         raise ValueError("elevation, mask and seeds must have the same shape")
-    height, width = elevation.shape
-    filled = elevation.copy()
-    closed = np.zeros((height, width), dtype=bool)
-    heap: list[tuple[float, int, int]] = []
-    seeded = seeds & mask
-    if not seeded.any():
+    if not (seeds & mask).any():
         raise ValueError("no seed cell lies inside the mask")
-    for r, c in zip(*np.nonzero(seeded), strict=True):
-        heapq.heappush(heap, (float(filled[r, c]), int(r), int(c)))
-        closed[r, c] = True
-    neighbours = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
-    while heap:
-        z, r, c = heapq.heappop(heap)
-        for dr, dc in neighbours:
-            nr, nc = r + dr, c + dc
-            if not (0 <= nr < height and 0 <= nc < width):
-                continue
-            if closed[nr, nc] or not mask[nr, nc]:
-                continue
-            closed[nr, nc] = True
-            nz = filled[nr, nc]
-            if nz <= z + epsilon:
-                nz = z + epsilon
-                filled[nr, nc] = nz
-            heapq.heappush(heap, (float(nz), nr, nc))
-    return filled, closed & mask
+    return flood(elevation, mask, seeds, epsilon, neighbours=8)
 
 
 def slope_degrees(elevation: F64, resolution_m: float) -> F64:
@@ -258,6 +243,12 @@ class CorridorTerrain:
     unreachable_cells: int
     dem_sha256: str
     dem_path: str
+    cells_without_dem: int = 0
+    """Corridor cells the DEM does not cover. They are left out of the domain."""
+    connectivity: Connectivity = "links"
+    """`links`: the bed is only filled, and drains through eight neighbours. `carve`: it was also
+    cut so that it drains through faces (`serac.models.runout.connectivity`)."""
+    corner_cuts: tuple[CornerCut, ...] = ()
     bed: ConditionedBed | None = None
     """Set only when `build_terrain(bed=...)` was used. `outflow_mask` never includes the bed's
     side outlets: they are in `bed.side_outlet_mask`, and a solver must count them apart."""
@@ -288,8 +279,35 @@ class CorridorTerrain:
         centres = 0.5 * (edges[:-1] + edges[1:])
         return centres, profile
 
+    def connectivity_report(self) -> dict[str, Any]:
+        """What the conditioning changed, and the corners that depend on the solver's links."""
+        outlets = self.outflow_mask
+        if self.bed is not None:
+            outlets = outlets | self.bed.side_outlet_mask
+        return connectivity_report(
+            connectivity=self.connectivity,
+            grid=self.grid,
+            elevation_raw=np.asarray(self.elevation_raw, dtype=np.float64),
+            bed=np.asarray(self.elevation, dtype=np.float64),
+            mask=self.domain_mask,
+            outflow=outlets,
+            cuts=list(self.corner_cuts),
+            chainage_m=np.asarray(self.chainage_m, dtype=np.float64),
+            offset_m=np.asarray(self.offset_m, dtype=np.float64),
+            dem_sha256=self.dem_sha256,
+        )
+
+    def connectivity_identity(self) -> dict[str, str]:
+        """What a run's hash has to cover beyond the filled terrain: nothing in `links` mode."""
+        if self.connectivity == "links":
+            return {}
+        bed = np.where(self.domain_mask, self.elevation, np.float32(0.0))
+        return {"connectivity": self.connectivity, "bed_sha256": array_sha256(bed)}
+
     def summary(self) -> dict[str, Any]:
         return {
+            "connectivity": self.connectivity,
+            "corner_cuts": len(self.corner_cuts),
             "resolution_m": self.grid.resolution_m,
             "shape": [int(self.grid.height), int(self.grid.width)],
             "cells_total": int(self.grid.height * self.grid.width),
@@ -310,7 +328,56 @@ class CorridorTerrain:
             ),
             "dem_sha256": self.dem_sha256,
             "dem_path": self.dem_path,
+            "corridor_cells_without_dem": self.cells_without_dem,
         }
+
+
+def _refuse_carving_kept_basins(bed: BedInputs | None, connectivity: Connectivity) -> None:
+    if bed is not None and bed.spec.keep_evidenced and connectivity == "carve":
+        raise ValueError(
+            f"bed {bed.spec.bed_id!r} keeps basins open, and connectivity='carve' would cut "
+            "through their barriers; use connectivity='links'"
+        )
+
+
+def _condition(
+    raw: F64,
+    mask: BOOL,
+    outflow: BOOL,
+    chainage: F64,
+    offset: F64,
+    *,
+    resolution_m: float,
+    bed: BedInputs | None,
+    connectivity: Connectivity,
+    corner_fill_tolerance_m: float,
+) -> tuple[F64, BOOL, ConditionedBed | None, list[CornerCut]]:
+    """`(elevation, domain, conditioned bed, corner cuts)`. The river bed comes before the carve."""
+    _refuse_carving_kept_basins(bed, connectivity)
+    conditioned = None
+    ground, domain, outlets = raw, mask, outflow
+    if bed is not None:
+        conditioned = condition_bed(
+            raw,
+            mask,
+            outflow,
+            chainage,
+            offset,
+            bed.spec,
+            resolution_m=resolution_m,
+            native=bed.native,
+            structures=bed.structures,
+        )
+        ground, domain = conditioned.elevation, conditioned.domain_mask
+        outlets = conditioned.outflow_mask | conditioned.side_outlet_mask
+    if connectivity == "carve":
+        filled, reached, cuts = carve_corners(
+            ground, domain, outlets, FILL_EPSILON_M, fill_tolerance_m=corner_fill_tolerance_m
+        )
+        return filled, reached, conditioned, cuts
+    if conditioned is None:
+        ground, domain = priority_flood_fill(ground, domain, outlets, FILL_EPSILON_M)
+    return ground, domain, conditioned, []
 
 
 def build_terrain(
@@ -321,16 +388,27 @@ def build_terrain(
     corridor_geoms_4326: list[dict[str, Any]],
     frame: CorridorFrame,
     outflow_chainage_m: float | None = None,
+    connectivity: Connectivity = "links",
+    corner_fill_tolerance_m: float = 0.0,
     bed: BedInputs | None = None,
 ) -> CorridorTerrain:
     """Reproject, mask, condition and derive every layer on `grid`.
 
+    `connectivity="carve"` also cuts the bed until it drains through faces; the default leaves
+    that to the solver's corner links. `corner_fill_tolerance_m` applies to carving only.
+
     `bed=None` fills the corridor as it always has. Anything else hands the conditioning to
     `serac.models.runout.bed`, which opens the corridor edge and treats the river differently.
+    With both, the river bed is conditioned first and carved after. A bed that keeps basins open
+    cannot be carved, because carving would cut its barriers.
     """
+    if connectivity not in CONNECTIVITIES:
+        raise ValueError(f"connectivity must be one of {CONNECTIVITIES}, got {connectivity!r}")
+    _refuse_carving_kept_basins(bed, connectivity)
     mask = rasterise_mask(grid, corridor_geoms_4326)
     elevation_raw = reproject_dem(dem_path, grid)
     valid = np.isfinite(elevation_raw)
+    without_dem = int((mask & ~valid).sum())
     mask = mask & valid
     if not mask.any():
         raise ValueError("domain mask is empty after intersecting with valid DEM cells")
@@ -347,22 +425,17 @@ def build_terrain(
         outflow = mask & (s_grid >= np.quantile(s_grid[mask], 0.999))
 
     raw64 = np.asarray(elevation_raw, dtype=np.float64)
-    conditioned = None
-    if bed is None:
-        filled, reached = priority_flood_fill(raw64, mask, outflow, FILL_EPSILON_M)
-    else:
-        conditioned = condition_bed(
-            raw64,
-            mask,
-            outflow,
-            s_grid,
-            n_grid,
-            bed.spec,
-            resolution_m=res,
-            native=bed.native,
-            structures=bed.structures,
-        )
-        filled, reached = conditioned.elevation, conditioned.domain_mask
+    filled, reached, conditioned, cuts = _condition(
+        raw64,
+        mask,
+        outflow,
+        s_grid,
+        n_grid,
+        resolution_m=res,
+        bed=bed,
+        connectivity=connectivity,
+        corner_fill_tolerance_m=corner_fill_tolerance_m,
+    )
     dropped = int((mask & ~reached).sum())
     mask = reached
     outflow = outflow & mask
@@ -391,6 +464,9 @@ def build_terrain(
         unreachable_cells=dropped,
         dem_sha256=dem_sha256,
         dem_path=dem_path.as_posix(),
+        cells_without_dem=without_dem,
+        connectivity=connectivity,
+        corner_cuts=tuple(cuts),
         bed=conditioned,
     )
 
@@ -407,39 +483,82 @@ def thalweg_is_draining(terrain: CorridorTerrain, n_bins: int = 400) -> tuple[bo
 
 
 DEFAULT_AOI = "lhende-khola-trishuli"
-DEM_PRODUCT_ID = "glo30_crop_lhende-khola-trishuli"
+ENSEMBLE_DEM_SHA256 = "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3"
+"""The 1,000 m buffer crop of `DEFAULT_AOI` that the frozen ensemble's terrain was built from, as
+recorded in `reports/runout/terrain.json`. A new ensemble on another DEM changes this value."""
 
 
-def find_corridor_dem(repo: Path, aoi_id: str = DEFAULT_AOI) -> tuple[Path, str]:
-    """The largest `fetched` GLO-30 crop for `aoi_id` in the ledger, as `(path, sha256)`.
+def find_corridor_dem(
+    repo: Path,
+    aoi_id: str = DEFAULT_AOI,
+    *,
+    path: Path | None = None,
+    sha256: str | None = None,
+) -> tuple[Path, str]:
+    """The corridor DEM as `(path, sha256 of its bytes)`. The only place that chooses one.
 
-    Largest, because the committed fixture crop covers only the source zone; the corridor crop
-    fetched by `serac ingest dem` with the AOI bbox is an order of magnitude bigger. Raising
-    here rather than falling back to the fixture is deliberate: a silently-source-zone-only
-    corridor would produce runs that stop after 3 km.
+    * For `DEFAULT_AOI`, the default is the crop the frozen ensemble was built on
+      (`ENSEMBLE_DEM_SHA256`). Any other AOI has no default: the caller must choose, because the
+      only crops committed for Chamoli and Blatten cover the source zone and not the corridor.
+    * `sha256` asks for another ledgered crop.
+    * `path` names a file, for instance one kept outside `data/raw/`. With `sha256` too, the file
+      must be that crop.
+
+    The file is always hashed, and a `fetched` GLO-30 elevation row for `aoi_id` must record the
+    result; the quality masks ledgered beside it do not count.
+    Size and age never decide: the slope watch's 2,000 m crop is both larger and newer than the
+    1,000 m crop the ensemble used.
     """
-    from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
-    from serac.domain.manifest import DataSource, ManifestStatus
+    from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+    from serac.domain.manifest import ManifestStatus, is_glo30_elevation
 
-    ledger = JsonlManifestLedger(repo / "data" / "manifest.jsonl")
-    best: tuple[int, Path, str] | None = None
-    for entry in ledger.entries():
-        if entry.source != DataSource.dem_glo30 or entry.status != ManifestStatus.fetched:
-            continue
-        if entry.aoi_id != aoi_id or entry.path is None or entry.sha256 is None:
-            continue
-        path = repo / entry.path
-        if not path.exists():
-            continue
-        size = entry.size_bytes or 0
-        if best is None or size > best[0]:
-            best = (size, path, entry.sha256)
-    if best is None:
-        raise FileNotFoundError(
-            f"no fetched GLO-30 crop for {aoi_id} in data/manifest.jsonl; run "
-            f"`serac runout terrain --fetch` (or `serac ingest dem --aoi {aoi_id} --bbox ...`)"
+    rows = [
+        e
+        for e in JsonlManifestLedger(repo / "data" / "manifest.jsonl").entries()
+        if is_glo30_elevation(e)
+        and e.status == ManifestStatus.fetched
+        and e.aoi_id == aoi_id
+        and e.sha256 is not None
+    ]
+    if path is not None:
+        found = sha256_of_file(path)
+        if found not in {e.sha256 for e in rows}:
+            raise ValueError(
+                f"{path} hashes to {found}, which no fetched GLO-30 row for {aoi_id} in "
+                "data/manifest.jsonl records; refusing a DEM of unknown provenance"
+            )
+        if sha256 is not None and found != sha256:
+            raise ValueError(f"{path} hashes to {found}, not the requested {sha256}")
+        return path, found
+
+    wanted = sha256 or (ENSEMBLE_DEM_SHA256 if aoi_id == DEFAULT_AOI else None)
+    if wanted is None:
+        crops = [f"{e.sha256} ({e.path}, {e.params.get('request')})" for e in rows]
+        raise ValueError(
+            f"{aoi_id} has no default DEM. Choose one with --dem-sha256 or --dem. Fetched GLO-30 "
+            f"crops in data/manifest.jsonl: {'; '.join(crops) or 'none'}. A small crop may cover "
+            "only part of the corridor; `serac runout terrain` reports corridor_cells_without_dem"
         )
-    return best[1], best[2]
+    matching = [e for e in rows if e.sha256 == wanted]
+    if not matching:
+        raise FileNotFoundError(
+            f"no fetched GLO-30 row for {aoi_id} in data/manifest.jsonl records {wanted}"
+        )
+    looked: list[str] = []
+    for relative in dict.fromkeys(e.path for e in matching if e.path is not None):
+        candidate = repo / relative
+        if not candidate.exists():
+            looked.append(f"{relative} is not on disk")
+            continue
+        found = sha256_of_file(candidate)
+        if found == wanted:
+            return candidate, found
+        looked.append(f"{relative} hashes to {found}")
+    raise FileNotFoundError(
+        f"the GLO-30 crop {wanted} for {aoi_id} is not available ({'; '.join(looked)}). It was "
+        f"fetched with {matching[-1].params.get('request')}; `serac ingest dem --aoi {aoi_id} "
+        "--bbox ... --buffer-m ...` repeats a request. No other crop is used in its place"
+    )
 
 
 def corridor_terrain(
@@ -448,8 +567,15 @@ def corridor_terrain(
     aoi_id: str = DEFAULT_AOI,
     resolution_m: float = 30.0,
     half_width_m: float = 1500.0,
+    connectivity: Connectivity = "links",
+    corner_fill_tolerance_m: float = 0.0,
+    dem: Path | None = None,
+    dem_sha256: str | None = None,
 ) -> CorridorTerrain:
-    """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry."""
+    """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry.
+
+    `dem` and `dem_sha256` are the `path` and `sha256` of `find_corridor_dem`, which checks them.
+    """
     from serac.models.runout.corridor import load_frame
     from serac.pipelines.grid import grid_path, load_grid
 
@@ -465,13 +591,15 @@ def corridor_terrain(
     mask = rasterise_mask(grid, geoms)
     grid = crop_grid_to_mask(grid, mask)
     frame = load_frame(aoi_dir, grid.epsg, half_width_m=half_width_m)
-    dem_path, dem_sha = find_corridor_dem(repo, aoi_id)
+    dem_path, dem_sha = find_corridor_dem(repo, aoi_id, path=dem, sha256=dem_sha256)
     return build_terrain(
         dem_path=dem_path,
         dem_sha256=dem_sha,
         grid=grid,
         corridor_geoms_4326=geoms,
         frame=frame,
+        connectivity=connectivity,
+        corner_fill_tolerance_m=corner_fill_tolerance_m,
     )
 
 

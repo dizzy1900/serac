@@ -27,6 +27,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from serac.models.watch.network import DEFAULT_MAX_BT_DAYS, DEFAULT_N_CONN, PLANNED_LOOKS
 from serac.settings import get_settings
 
 app = typer.Typer(no_args_is_help=True, help="M3 slope watch: InSAR/optical kinematic anomalies.")
@@ -98,6 +99,7 @@ def select_track_cmd(
         search_in_chunks,
         write_listing,
     )
+    from serac.models.watch import watch_reports_dir
     from serac.models.watch.raster import aoi_dem
     from serac.models.watch.track_select import bursts_from_features, select_track
 
@@ -136,7 +138,12 @@ def select_track_cmd(
     bursts = bursts_from_features(features)
     dem = aoi_dem(data, aoi_dir, aoi)
     selection = select_track(
-        bursts, dem, aoi_id=aoi, window_start=window_start, window_end=window_end
+        bursts,
+        dem,
+        aoi_id=aoi,
+        aoi_bbox=bbox,
+        window_start=window_start,
+        window_end=window_end,
     )
 
     table = Table(title=f"track selection — {aoi} {start}..{end}")
@@ -175,7 +182,7 @@ def select_track_cmd(
     console.print(selection.selected_reason)
 
     out = _write_json(
-        _reports_dir(reports_dir) / "watch" / f"track_selection_{aoi}.json",
+        watch_reports_dir(_reports_dir(reports_dir)) / f"track_selection_{aoi}.json",
         selection.model_dump(mode="json") | {"burst_listing": listing_file.as_posix()},
     )
     console.print(f"wrote {out}")
@@ -190,11 +197,12 @@ def plan_network_cmd(
     start: Annotated[str, typer.Option("--from")],
     end: Annotated[str, typer.Option("--to")],
     path_number: Annotated[
-        int | None, typer.Option("--path", help="Defaults to the selected track.")
+        int | None,
+        typer.Option("--path", help="Defaults to the registered track, then the selected one."),
     ] = None,
-    n_conn: Annotated[int, typer.Option("--n-conn")] = 2,
-    max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = 36.0,
-    looks: Annotated[str, typer.Option("--looks")] = "20x4",
+    n_conn: Annotated[int, typer.Option("--n-conn")] = DEFAULT_N_CONN,
+    max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = DEFAULT_MAX_BT_DAYS,
+    looks: Annotated[str, typer.Option("--looks")] = PLANNED_LOOKS,
     data_dir: DATA_DIR_OPT = None,
     reports_dir: REPORTS_DIR_OPT = None,
     dry_run: Annotated[
@@ -202,7 +210,7 @@ def plan_network_cmd(
     ] = False,
 ) -> None:
     """Cost and (unless `--dry-run`) persist the SBAS network for the selected track."""
-    from serac.models.watch.plan import build_network_plan
+    from serac.models.watch.plan import build_network_plan, network_plan_path
 
     data = _data_dir(data_dir)
     reports = _reports_dir(reports_dir)
@@ -248,9 +256,7 @@ def plan_network_cmd(
     if dry_run:
         console.print("[cyan]--dry-run: nothing written[/cyan]")
         return
-    out = _write_json(
-        data / "interim" / "watch" / f"network_{aoi}.json", plan.model_dump(mode="json")
-    )
+    out = _write_json(network_plan_path(data, aoi), plan.model_dump(mode="json"))
     console.print(f"wrote {out}")
 
 
@@ -436,8 +442,12 @@ def tiers_cmd(
 
     data = _data_dir(data_dir)
     rows = tier_table(data_dir=data, aoi_id=aoi, as_of=_parse_day(as_of) if as_of else None)
-    table = Table(title=f"watch tiers — {aoi}")
-    for column in ("unit", "tier", "score", "los_velocity_mm_yr", "n_samples", "reason"):
+    scored_at = f", scored at {rows[0]['scored_at']}" if rows else ""
+    table = Table(title=f"watch tiers — {aoi}{scored_at}")
+    for column in (
+        *("unit", "tier", "score", "downslope_velocity_mm_yr", "n_samples", "last_value"),
+        *("restarted", "reason", "clear"),
+    ):
         table.add_column(column)
     for row in rows[:limit]:
         score = float(row["score"])
@@ -447,9 +457,18 @@ def tiers_cmd(
             "n/a" if score == float("-inf") else f"{score:.2f}",
             "n/a" if row["velocity"] is None else f"{float(row['velocity']):.1f}",
             str(row["n_samples"]),
+            str(row["last_value"] or "n/a"),
+            str(row["restarted"] or ""),
             str(row["reason"] or ""),
+            "n/a" if row["clear_fraction"] is None else f"{float(row['clear_fraction']):.0%}",
         )
     console.print(table)
+    console.print(
+        "[dim]clear: share of the unit's pixels clear of layover and shadow. The tier is taken on "
+        "those alone. last_value: date of its last measurement, which can be months before the "
+        "tier. restarted: date the series last began anew on other pixels. For more than a year "
+        "after it, false alarms or missed slow motion are more likely.[/dim]"
+    )
     console.print(
         "[dim]Tiers are ordinal. They are not calibrated probabilities and they are never a "
         "prediction of when a slope will fail.[/dim]"
