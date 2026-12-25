@@ -37,14 +37,15 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
    loads. `RunoutSurrogate.predict()` refuses it without an override.
 8. **Nothing runs until the preregistered launch conditions hold.** The launcher checks them, and
    measures the bed itself. The present bed fails: most of its fill lies in side valleys that the
-   edge of the corridor cuts off.
+   edge of the corridor cuts off. A bed with side outlets or ground added beside the corridor is
+   refused too, until the slabs, the bins and the volume balance can tell a side valley from the river.
 9. **Every v2.0 forecast is `unqualified`**, because none has an allowance for model error. It lists
    all its reasons.
 10. **No consumer reads a v2 forecast yet.** Alerting and avoided loss take a listed transect for one
     the flow will reach. A test keeps them from importing the forecaster until the contract carries
     the reach probability.
 11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
-    the file before it, and git is asked whether any member outcome existed. Five were made on
+    the file before it, and git is asked whether any member outcome existed. Six were made on
     2026-12-24, before any member had been run.
 
 ## Waiting for the owner

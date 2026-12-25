@@ -865,6 +865,49 @@ list is an error.
 **`design.json`** no longer says that nothing has been launched, which would have become false. It points to
 section 10. The priors, seeds, blocks and design hashes are unchanged.
 
+### Amendment 6 (2026-12-24): promises the code did not keep, untracked files, and side outlets
+
+- sha256 of this file before it: `2aca0d3d5ab977ee2539c9d7db3f4d4a7d73548a4590c5cd5d6e6a7b3b433008`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** A second review compared this file with the code. No member of any block has been run, and
+nobody has seen a result. No threshold, prior, seed, block or design hash changes.
+
+**Arrival per bin (section 5.4)** was promised and not recorded. It now is: for each corridor bin, the first
+time the depth anywhere in the bin is above 0.5 m, to the nearest second. It is 0 in a bin where the
+release itself is that deep, and null in a bin that never is. No forecast uses it.
+
+**The calibration report as markdown (section 3.5)** was promised and not written. `calibration.md` is now
+made from `calibration.json` alone, and the gate fails if it is not exactly that. The report also gains two
+things this file promised: the reach probability of each regime with its limits (section 3.5), and what
+the 0.5 m definition of arrival changes (section 5.4). The second is given as the number of library
+members that pass 2 cm, 0.5 m and 2 m at each transect, and the median of `ln(T/T0.5)` for the other two
+depths. No limit applies to it.
+
+**G-repeat** compared four columns of the members that are run twice. Section 4 says identical rows, so it
+now compares every column.
+
+**A failed member** is also one whose depths or volumes are not numbers when the run ends. No comparison
+with such a depth is true, so the run would have been taken for a corridor that had emptied.
+
+**L8** compared `src` with the launch commit using `git diff`, which does not see a file that was never
+committed. L8 now also fails while there is an untracked file under `src`. An ignored file counts if Python
+could import it, except for bytecode in `__pycache__`.
+
+**Side outlets and added ground.** Another branch builds beds that open the edge of the corridor and add
+ground beside it. The transect slabs, the front, the bins and the outflow total of this design assume one
+way out, at the downstream end, and no added ground. On such a bed a flow in a side valley would count as
+an arrival on the river, and volume could leave sideways without being noticed. So:
+
+- a bed that has a side outlet or added ground does not meet L11, and no member is run on it;
+- if the solver closes its volume balance with a term that is not stored, the ensemble stops and nothing
+  is stored for that member;
+- a table with a column that the forecaster does not read is refused.
+
+To run on such a bed, the added ground must first be left out of slabs, front and bins, side outflow must
+be counted apart, and an amendment made before any member runs must say how.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

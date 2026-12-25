@@ -940,7 +940,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
     of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
     range and is not on its list of estimates left out.
-    The pre-registration was amended five times on 2026-12-24, before any member had been run.
+    The pre-registration was amended six times on 2026-12-24, before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the simulator's spread and holds **no
     allowance for model error**, so its early bound is not a safe earliest time for a real flow. After
     an arrival is observed upstream, few of 640 members match: about 12, 8 and 5 at the three
