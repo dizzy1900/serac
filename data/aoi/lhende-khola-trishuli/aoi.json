@@ -298,7 +298,7 @@
       "id": "emsr927-aoi01-summary",
       "kind": "dataset",
       "title": "Copernicus EMSR927 AOI01 Syapru Besi: grading summary table v1",
-      "url": "https://ihpwinsdata.blob.core.windows.net/data/resources/e43d407b-35dc-46cc-8828-1dfcc4d320bc/emsr927_aoi01_gra_product_summarytable_v1.xlsx?se=2026-12-24T20%3A03%3A49Z&sp=r&sv=2026-10-06&sr=b&sig=O76vM9pLWLQTpOh2YD2mSS%2B56cekydIE621HFWt8Av8%3D",
+      "url": "https://ihp-wins.unesco.org/dataset/6ae71288-ec4b-4cd0-ad02-9bdc7f43df5d/resource/e43d407b-35dc-46cc-8828-1dfcc4d320bc/download/emsr927_aoi01_gra_product_summarytable_v1.xlsx",
       "doi": "10.63253/bkdj361r",
       "authors": [
         "Intergovernmental Hydrological Programme"
@@ -318,7 +318,7 @@
       "id": "emsr927-aoi02-map",
       "kind": "dataset",
       "title": "Copernicus EMSR927 AOI02 Timure: grading map v1",
-      "url": "https://ihpwinsdata.blob.core.windows.net/data/resources/a02e809b-1f8c-4288-b101-f5ed49f22499/emsr927_aoi02_gra_product_8000_map_v1.pdf?se=2026-12-24T20%3A03%3A51Z&sp=r&sv=2026-10-06&sr=b&sig=8qNMLK9AwFuAWTfdUygu2Q7%2BrBmNdT/8kpTqbxMibZ4%3D",
+      "url": "https://ihp-wins.unesco.org/dataset/6ae71288-ec4b-4cd0-ad02-9bdc7f43df5d/resource/a02e809b-1f8c-4288-b101-f5ed49f22499/download/emsr927_aoi02_gra_product_8000_map_v1.pdf",
       "doi": "10.63253/bkdj361r",
       "authors": [
         "Intergovernmental Hydrological Programme"

@@ -159,7 +159,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `dem_glo30` |
 | Fixture | real DEM crops for all three AOIs under `data/fixtures/dem_glo30/` |
 | Ledger state | 9 rows, all `fetched` (3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 3 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`) |
-| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12) |
+| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). Crops fetched before 2026-12-24 have no buffer in their path (known gap 75) |
 
 ## Terrain and release grids for the runout benchmark
 
@@ -359,8 +359,8 @@ or fails; it never synthesises discharges.
 | Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py`. Five rows of 2026-12-24 (`http get, generic user agent`) list papers fetched outside this command; their hashes are of the bytes received |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 60 rows: 18 `fetched`, 42 `listed` (metadata resolved, bytes deliberately not stored) |
-| Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Langtang 2026 figures are largely press-attributed, with `best: null` (`RELEASE_STATUS.md` known gap 7) |
+| Ledger state | 125 rows: 41 `fetched`, 84 `listed` (metadata resolved, bytes deliberately not stored). 20 of the fetched rows are benchmark grids and packages, described under "Terrain and release grids for the runout benchmark" |
+| Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Several papers on Langtang 2026 could not be retrieved, and its published source volumes disagree by more than a factor of ten, so that value stays `null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)
 

@@ -9,7 +9,10 @@ metadata:
   name: runout-ensemble-10k
   component: M4
   solver: serac-swe-voellmy
-  solver_version: "0.1.0"
+  solver_version: "0.2.0"
+  launch_decision: >-
+    NO-GO as of 2026-12-24 (reports/runout_range/REPORT.md). SOLVER_VERSION 0.2.0 loses momentum
+    into dry channel banks, so more members of this design would sample a solver defect.
   disclaimer: >-
     NOT r.avaflow. This job runs the in-repo single-phase Voellmy-Salm substitute; see
     infra/docker/ravaflow/README.md. Cross-validation against r.avaflow is outstanding.
@@ -54,6 +57,8 @@ spec:
   compute:
     core_hours: 917
     basis: >-
+      STALE: this describes the frozen design (mu >= 0.02, 3600 s limit). A revised design runs
+      longer per member and a compiled kernel runs much faster, so re-time before any launch.
       MEASURED per-member wall clock at 30 m (reports/runout/timing.json): 1077.6 s at mu=0.03
       and 326.8 s at mu=0.10, i.e. cost ~ k/mu with k = 32.5 s. Over the log-uniform mu range
       [0.02, 0.30] that gives a 560 s mean at a 7200 s simulated-time limit and about 330 s at
@@ -74,6 +79,9 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
+    - "A solver version newer than 0.2.0 passes test_narrow_channel_reaches_the_terminal_velocity
+      (RELEASE_STATUS.md Known gap 74)."
+    - "A new design is frozen with the ranges and limits proposed in reports/runout_range/REPORT.md."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."

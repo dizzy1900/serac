@@ -3,9 +3,9 @@
 The regression these tests exist for: M4 held four transect timings as a literal in its own
 source (`PUBLIC_TIMINGS_MIN = {7.5, 13.5, 45.0, 30.0}`) and the write-up called all four
 "press-attributed figures … the corresponding fields carry `best: null`". Two of the four are
-not in `data/events/langtang-lhende-2026.json` at all — the record refuses them, in as many
-words, because no retrievable source states them — one is a **stage-rise** window and not an
-arrival time, and the fourth was a midpoint of a span the record does not carry either.
+not in `data/events/langtang-lhende-2026.json` at all — the record refused them, in as many
+words, because no retrievable source stated them — one is a **stage-rise** window and not an
+arrival time, and the fourth was a midpoint of a span the record did not carry either.
 
 So the tests here are about provenance, not arithmetic:
 
@@ -185,7 +185,7 @@ def test_the_committed_artifact_matches_the_committed_record(
     repo_root: Path, payload: dict[str, Any]
 ) -> None:
     assert verify_targets_against_record(payload, repo_root) == []
-    assert payload["n_comparison_targets"] == 1
+    assert payload["n_comparison_targets"] == 4
     assert payload["observation_source"] == "data/events/langtang-lhende-2026.json"
     assert payload["member_arrivals_source"]
 
@@ -216,14 +216,51 @@ def test_the_write_up_never_presents_a_refused_figure_as_a_target(
             f"{figure:g} is presented as a figure the record holds"
         )
     assert "press-attributed" not in text.lower(), (
-        "only one of these figures is attributed at all; the write-up must not describe the set "
-        "as press-attributed"
+        "the recorded intervals rest on agency, peer-reviewed and preprint sources too; the "
+        "write-up must not describe the set as press-attributed"
     )
     mismatch_section = text.split("## Mismatch against the recorded arrivals")[1].split("##")[0]
-    for transect_id in ("rasuwagadhi-gyirong", "betrawati", "galchhi"):
-        assert transect_id not in mismatch_section, (
-            f"{transect_id} has no recorded arrival, so it cannot appear in a mismatch table"
+    for transect_id, block in payload["per_transect"].items():
+        assert (f"`{transect_id}`" in mismatch_section) == block["is_comparison_target"], (
+            f"{transect_id}: a mismatch row exists exactly when the record holds an arrival"
         )
+
+
+def test_the_frozen_ensemble_reaches_only_the_first_recorded_transect(
+    payload: dict[str, Any],
+) -> None:
+    """Counted from the per-member arrivals and the event record, not from the summary block."""
+    recorded = {t["transect_id"]: t for t in payload["transect_targets"]}
+    gaps: dict[str, list[float]] = {name: [] for name in recorded}
+    for member in payload["all_members"]:
+        for name, minutes in member["modelled_arrival_min"].items():
+            if minutes is not None:
+                gaps[name].append(minutes - recorded[name]["arrival_high_min"])
+    reached = {name: len(values) for name, values in gaps.items()}
+    assert len(payload["all_members"]) == 230
+    assert reached == {"rasuwagadhi-gyirong": 45, "syabrubesi": 0, "betrawati": 0, "galchhi": 0}
+    late = gaps["rasuwagadhi-gyirong"]
+    assert min(late) == pytest.approx(6.06, abs=0.01)
+    assert max(late) == pytest.approx(40.73, abs=0.01)
+    block = payload["per_transect"]["rasuwagadhi-gyirong"]
+    assert block["members_reaching"] == 45
+    assert (block["mismatch_min"]["min"], block["mismatch_min"]["max"]) == (6.06, 40.73)
+
+
+def test_the_write_up_says_not_reached_where_the_record_does_hold_an_arrival(
+    payload: dict[str, Any],
+) -> None:
+    """ "No recorded arrival" is false for a transect the record does hold and no member reached."""
+    text = render(payload)
+    assert "(no recorded arrival)" not in text
+    assert "| `galchhi` | not reached | — (not reached) |" in text
+    doctored = json.loads(json.dumps(payload))
+    doctored["per_transect"]["galchhi"]["is_comparison_target"] = False
+    entry = next(t for t in doctored["transect_targets"] if t["transect_id"] == "galchhi")
+    entry.update(is_comparison_target=False, absent_reason="a reason from the record")
+    text = render(doctored)
+    assert "| `galchhi` | not reached | — (no recorded arrival) |" in text
+    assert "a reason from the record" in text
 
 
 # -- the gate ---------------------------------------------------------------------------------
