@@ -62,7 +62,7 @@ alongside the discriminator's, and fails if either stops being unmet. `validate-
 100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
 (surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four.
 
-`make test` passes: **1,833 offline tests** as of 2026-12-24, network blocked, with one strict
+`make test` passes: **1,951 offline tests** as of 2026-12-24, network blocked, with one strict
 expected failure (gap 74). It was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
@@ -959,3 +959,5 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     a reviewed list (`src/serac/validation/reviewed_names.py`), but a date written into the value of
     a permitted field, or in plain words in a write-up, is not seen. (d) Those lists were made by the
     Claude Code session that wrote the rule, and no person has checked them.
+    (e) The AOI suite requires that transects and exposed assets are not empty, not that they are
+    complete: a file cut down to one asset still passes.
