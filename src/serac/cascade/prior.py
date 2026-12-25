@@ -70,6 +70,12 @@ DISSEMINATION_ALLOWANCE_S = 30.0
 act. No dissemination path exists, has been built, or has been timed; 30 s is a stated round
 number so the counterfactual has every term visible, not a measurement."""
 
+DAMMING_NOT_ASSESSED = (
+    "Damming not assessed (null, which does not mean no dam is expected): the committed ensemble "
+    "artifacts hold no valley geometry, and without bank heights a deposit depth says nothing "
+    "about blocking."
+)
+
 BASELINE_SCENARIO = "no-warning"
 WARNING_SCENARIO = "serac-counterfactual-warning"
 
@@ -256,6 +262,7 @@ def ensemble_prior_forecast(
             "and transect arrivals, not an inundation polygon.",
             "No peak stage at any transect: see above. The avoided-loss engine therefore "
             "cannot evaluate a damage function and reports every asset as undetermined.",
+            DAMMING_NOT_ASSESSED,
             delay.as_note(),
         ],
     )

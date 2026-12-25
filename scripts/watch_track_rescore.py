@@ -22,14 +22,15 @@ from typing import Any
 
 import numpy as np
 
-from serac.adapters.eo.asf_bursts import read_listing
+from serac.adapters.eo.asf_bursts import listing_path, read_listing
+from serac.models.watch import watch_reports_dir
 from serac.models.watch.anomaly import SENS_FLOOR
 from serac.models.watch.geometry import (
     IW_NOMINAL_INCIDENCE_DEG,
     layover_shadow_masks,
     los_sensitivity,
 )
-from serac.models.watch.plan import aoi_bbox_4326
+from serac.models.watch.plan import REGISTERED_WINDOWS, aoi_bbox_4326
 from serac.models.watch.raster import load_grid_spec, load_gridded_dem, sha256_of
 from serac.models.watch.track_select import (
     MAX_GAP_DAYS,
@@ -42,20 +43,12 @@ from serac.models.watch.track_select import (
     steep_mask,
 )
 
-WINDOWS = {
-    "chamoli-rishiganga": ("20160101", "20210207"),
-    "lhende-khola-trishuli": ("20220101", "20260826"),
-}
 SWEEP_DEG = 2.7
 """How far path 121 was delivered from its nominal angle in v1 (45.761 against 43.1)."""
 
 
-def _day(text: str) -> datetime:
-    return datetime.strptime(text, "%Y%m%d").replace(tzinfo=UTC)
-
-
 def rescore(repo: Path, dem_dir: Path, listing_dir: Path, aoi: str) -> dict[str, Any]:
-    start, end = WINDOWS[aoi]
+    start, end = REGISTERED_WINDOWS[aoi]
     tif = dem_dir / f"{aoi}.tif"
     dem = load_gridded_dem(load_grid_spec(repo / "data/aoi" / aoi), tif, sha256=sha256_of(tif))
     mask, slope_grid, aspect_grid = steep_mask(dem)
@@ -63,7 +56,7 @@ def rescore(repo: Path, dem_dir: Path, listing_dir: Path, aoi: str) -> dict[str,
     v1 = json.loads((repo / f"reports/watch/track_selection_{aoi}.json").read_text())
     delivered = json.loads((repo / f"reports/watch/mintpy_{aoi}.json").read_text())
     bbox = aoi_bbox_4326(repo / "data", aoi)
-    listing = listing_dir / f"{aoi}_{start}_{end}.json"
+    listing = listing_dir / listing_path(listing_dir, aoi, start, end).name
     bursts = bursts_from_features(read_listing(listing))
 
     def terms(incidence: float, heading: float, coverage: float) -> dict[str, float]:
@@ -134,7 +127,7 @@ def rescore(repo: Path, dem_dir: Path, listing_dir: Path, aoi: str) -> dict[str,
     )
     first, second = (list(r["score_if_incidence_is_off_by"].values()) for r in ranked[:2])
     refetched = select_track(
-        bursts, dem, aoi_id=aoi, aoi_bbox=bbox, window_start=_day(start), window_end=_day(end)
+        bursts, dem, aoi_id=aoi, aoi_bbox=bbox, window_start=start, window_end=end
     )
     fields = {"path_number", "processed_subswaths", "incidence_deg", "n_scenes", "max_gap_days"}
     fields |= {"coverage", "score", "eligible"}
@@ -189,9 +182,11 @@ def main() -> None:
                 "by at most 0.011 % of its pixels"
             ),
         },
-        "aois": {aoi: rescore(repo, args.dem_dir, args.listing_dir, aoi) for aoi in WINDOWS},
+        "aois": {
+            aoi: rescore(repo, args.dem_dir, args.listing_dir, aoi) for aoi in REGISTERED_WINDOWS
+        },
     }
-    out = repo / "reports/watch/v2/track_rescore.json"
+    out = watch_reports_dir(repo / "reports") / "track_rescore.json"
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 

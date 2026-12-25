@@ -640,25 +640,26 @@
   ],
   "avoided_loss_response": {
     "assumptions": [
-      "ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. Every damage function, replacement value and warning-benefit parameter in serac.cascade.damage is a stated parametric assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.",
-      "ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.5-4 million USD per installed MW (2026 prices), with no central value because no qualifying source supports one. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no asset-specific input for them (no span, no building count, no population), and a class-average figure applied to an asset serac knows nothing about would be a fabricated number. Those assets come back as 'undetermined', never as zero.",
-      "Lives in the warned zone are reported as null, not zero. Every settlement in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carries population=null, because no qualifying source for a resident or transient population was fetched; the same is true of the border post and the bridge. serac therefore cannot count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.",
+      "ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement curve comes from a debris flow in South Tyrol. Every other damage and warning parameter is a stated assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.",
+      "ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf and https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.",
+      "Lives in the warned zone are reported as null, not zero. The settlements in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carry resident population ranges, but these are ward census counts, map-frame grids or press surveys with no best value, and nothing was found for travellers, traders and workers at the border post, the bridge or the hydropower sites. serac also has no sourced estimate of how many people a warning would move. It therefore does not count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.",
       "ASSUMPTION: damage function 'hydropower-headworks-v0' for hydropower_plant is 1-exp(-(d/d0)^1.2) with d0 in [1, 6] m (central 2.5 m). No source: run-of-river headworks (weir, intake, desilting basin) sit in the channel, so they are loaded by the first metre of a debris-laden flow; the small d0 reflects that, and the interval is wide because no fragility study for Himalayan run-of-river intakes was fetched",
       "ASSUMPTION: damage function 'hydropower-powerhouse-v0' for hydropower_plant is 1-exp(-(d/d0)^1.5) with d0 in [2, 12] m (central 5 m). No source: powerhouses sit on a terrace above the normal channel and are built as reinforced concrete, so they tolerate more depth than the headworks before total loss; the steeper shape reflects the step from 'wet' to 'flooded to the machine hall'",
       "ASSUMPTION: damage function 'bridge-v0' for bridge is 1-exp(-(d/d0)^2) with d0 in [1.5, 9] m (central 4 m). No source: a bridge is largely unaffected until the flow loads the deck or scours a pier, then fails over a narrow depth band; the shape exponent of 2 encodes that threshold behaviour. Deck clearance is the physically right variable and is not in the AOI record for any bridge here, so depth above the channel bed is used instead",
-      "ASSUMPTION: damage function 'settlement-v0' for settlement is 1-exp(-(d/d0)^1) with d0 in [2, 10] m (central 5 m). No source: aggregate building stock, mixed construction; a gentler exponent because a settlement is a mixture of structures that fail at different depths rather than a single structure with a single threshold",
-      "ASSUMPTION: damage function 'built-other-v0' for border_post/road/other is 1-exp(-(d/d0)^1) with d0 in [2, 10] m (central 5 m). No source: a catch-all for built assets with no class-specific reasoning; identical in form to the settlement function, which is itself an assumption, so this is an assumption about an assumption and should be replaced before any figure derived from it is used",
+      "Damage function 'settlement-papathoma-koehle-2012' for settlement: 1-exp(-(d/d0)^2.974) with d0 in [1.99885, 1.99885] m, sourced from https://homepage.univie.ac.at/thomas.glade/Publications/Papathoma-KoehleEtAl2012.pdf. ASSUMPTION: the curve was fitted to 51 buildings hit by the 1987 Martell debris flow (South Tyrol, R2 0.835) and is applied here to Himalayan building stock. Its input is deposit height at a building, not flow depth in the channel, and few of its data exceed 2 m. The paper prints no parameter uncertainty, so d0 is a single value and the loss interval for a settlement reflects depth uncertainty only",
+      "ASSUMPTION: damage function 'built-other-v0' for border_post/road/other is 1-exp(-(d/d0)^1) with d0 in [2, 10] m (central 5 m). No source: a catch-all for built assets with no class-specific reasoning and no source; it should be replaced before any figure derived from it is used",
       "ASSUMPTION: a run-of-river hydropower plant's replacement value is split 35% to hydropower-headworks-v0, 65% to hydropower-powerhouse-v0. No cost breakdown was fetched.",
       "ASSUMPTION: for border_post, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Treated as a settlement; serac holds no asset-specific basis for anything else. No study of protective action effectiveness on this corridor was fetched.",
       "ASSUMPTION: for bridge, a warning avoids between 0% and 2% of the physical loss, ramping linearly from 5 min of lead time to 30 min. A bridge cannot be protected by a warning at all; the only avoidable physical loss is whatever is standing on it. The life-safety benefit of closing it is real and is not a monetary saving, so it does not appear in this share. No study of protective action effectiveness on this corridor was fetched.",
       "ASSUMPTION: for hydropower_plant, a warning avoids between 2% and 15% of the physical loss, ramping linearly from 10 min of lead time to 60 min. A warning cannot move a weir, a waterway or a powerhouse. What it can do is trip the units, close gates, de-energise the switchyard, evacuate the machine hall and move vehicles and mobile plant, which protects a small share of the capital value and much of the restart cost. The share is small on purpose. No study of protective action effectiveness on this corridor was fetched.",
       "ASSUMPTION: for other, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Catch-all; replace before using any figure derived from it. No study of protective action effectiveness on this corridor was fetched.",
       "ASSUMPTION: for road, a warning avoids between 0% and 2% of the physical loss, ramping linearly from 5 min of lead time to 30 min. Treated as a bridge: the asset itself cannot be protected by a warning. No study of protective action effectiveness on this corridor was fetched.",
-      "ASSUMPTION: for settlement, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Buildings cannot be moved. Movable contents, livestock and vehicles can, and that is the whole of the monetary benefit. The benefit that matters for a settlement is lives, which serac cannot count here because no sourced population figure exists for any settlement in this AOI. No study of protective action effectiveness on this corridor was fetched.",
+      "ASSUMPTION: for settlement, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Buildings cannot be moved. Movable contents, livestock and vehicles can, and that is the whole of the monetary benefit. The benefit that matters for a settlement is lives, which serac does not count: see LIVES_UNCOUNTABLE. No study of protective action effectiveness on this corridor was fetched.",
       "This is the frozen runout ensemble's design prior, not a forecast of this event. The release volume, ice fraction, release band and friction parameters are Latin-hypercube samples from a design frozen before any comparison was made; nothing here is conditioned on the 26 August 2026 event, because M2 refused and no release volume for it exists.",
       "Every Range carries best=null: a design prior has no central estimate.",
       "No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.",
       "No peak stage at any transect: see above. The avoided-loss engine therefore cannot evaluate a damage function and reports every asset as undetermined.",
+      "Damming not assessed (null, which does not mean no dam is expected): the committed ensemble artifacts hold no valley geometry, and without bank heights a deposit depth says nothing about blocking.",
       "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because the detector did not fire on this event) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
       "The hazard input is serac-swe-voellmy-ensemble-prior, the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is NOT a forecast of this event: M2 refused, so no release volume for this event exists.",
       "The chain stopped at the detection stage. no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored",
@@ -1163,7 +1164,7 @@
         "scenario_id": "serac-counterfactual-warning"
       }
     ],
-    "computed_utc": "2026-09-10T18:43:07.639701Z",
+    "computed_utc": "2026-12-25T03:45:30.672650Z",
     "contract_version": "0.1.0",
     "lives_in_warned_zone": null,
     "losses": [],
@@ -1225,9 +1226,9 @@
       "summary": "no mode fired: batch_600s, sliding_180s all returned no candidate on 12 receiver(s)"
     },
     {
-      "artifact_generated_utc": "2026-09-05T06:25:28.361067+00:00",
+      "artifact_generated_utc": "2026-12-24T20:53:48.462730+00:00",
       "artifact_path": "reports/runout/langtang_sanity.json",
-      "artifact_sha256": "d342bcf9fd371d28b34707cd269f2ca8cd392908f04bcf36cddc40a6eac1b9d4",
+      "artifact_sha256": "31f5489bb755f7ab5fd0ce65c6a6a54d7196c44f323d893681321a55382944a9",
       "blocks_downstream": false,
       "component": "M4 runout ensemble (frozen design prior)",
       "execution": "artifact",
@@ -1309,7 +1310,7 @@
   ],
   "event_id": "langtang-lhende-2026",
   "event_name": "Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026",
-  "finished_utc": "2026-09-10T18:43:08.844028+00:00",
+  "finished_utc": "2026-12-25T03:46:03.314249+00:00",
   "report_version": "0.1.0",
   "serac_version": "0.1.0",
   "stages": [
@@ -1348,7 +1349,7 @@
           "batch_600s": {
             "chunks_ingested": 194,
             "class_label": null,
-            "compute_seconds_total": 0.0444,
+            "compute_seconds_total": 0.2159,
             "fired": false,
             "min_contributing_stations": 3,
             "probability": null,
@@ -1357,7 +1358,7 @@
           "sliding_180s": {
             "chunks_ingested": 194,
             "class_label": null,
-            "compute_seconds_total": 0.0444,
+            "compute_seconds_total": 0.2489,
             "fired": false,
             "min_contributing_stations": 3,
             "probability": null,
@@ -1378,7 +1379,7 @@
       "summary": "no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored"
     },
     {
-      "artifact_generated_utc": "2026-09-10T18:43:08.832253+00:00",
+      "artifact_generated_utc": "2026-12-25T03:45:58.008248+00:00",
       "artifact_path": null,
       "artifact_sha256": null,
       "blocks_downstream": true,
@@ -1398,7 +1399,7 @@
         ],
         "status": "failed",
         "variance_reduction": null,
-        "wall_clock_s": 0.431
+        "wall_clock_s": 16.288
       },
       "notes": [
         "M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.",
@@ -1474,7 +1475,7 @@
       "summary": "status=insufficient_input; costed 0 of 14 exposed asset(s)"
     }
   ],
-  "started_utc": "2026-09-10T18:43:07.639701+00:00",
+  "started_utc": "2026-12-25T03:45:30.672650+00:00",
   "stopped_at": "detection",
   "stopped_because": "no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored"
 }

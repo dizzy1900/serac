@@ -1,0 +1,107 @@
+{
+  "baseline_terrain": null,
+  "blockers": [
+    "source outline not digitised"
+  ],
+  "event_date": "2016-09-21",
+  "event_id": "aru-co-2016-09",
+  "flow_path": {
+    "epsg": 32644,
+    "length_km": 17.841,
+    "path": "data/benchmark/runout/aru-co-2016-09/path.csv",
+    "sha256": "16947e961576d9c870dcb85fb3df66eadf5052eb2b3157204fb670aaa11fcc90",
+    "start_cell": [
+      412,
+      512
+    ],
+    "start_rule": "cell at or above 5,800 m nearest the published position",
+    "traced_on": "Copernicus DEM GLO-30"
+  },
+  "name": "Aru-2 glacier detachment (shakedown only)",
+  "notes": [
+    "Shakedown only: never scored and never in a likelihood, so it has no observations file.",
+    "Two flows about six hours apart, run here as one.",
+    "Shares its terrain file with aru-co-2016-07."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": null,
+    "missing": "No open source outline exists as data. Section 7 requires one digitised from open pre- and post-event imagery by someone with no access to model output.",
+    "outline_path": null,
+    "rock_fraction": null,
+    "top_elevation_m": {
+      "basis": "measured",
+      "high": 5822.5,
+      "low": 5822.5,
+      "notes": null,
+      "sources": [
+        {
+          "doi": null,
+          "key": "copdem",
+          "quote": null,
+          "sha256": "e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b",
+          "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 85000000.0,
+      "low": 81000000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1038/s41561-017-0039-7",
+          "key": "kaab2018",
+          "quote": "volumes of 68±2 and 83±2Mm3",
+          "sha256": "82d84359fed0e6d311031c175c1d9fafeaeea1463786de0dfab96373a81fdc1e",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:16350/PDF2/view"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": {
+    "basis": "measured",
+    "max_elevation_m": 4937.0,
+    "name": "Aru Co"
+  },
+  "site": "ARU",
+  "terrain": {
+    "acquired_from": "2011-01-01",
+    "acquired_source": {
+      "doi": null,
+      "key": "copdem",
+      "quote": "acquired by the TanDEM-X mission between 2011 and 2015",
+      "sha256": "e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+    },
+    "acquired_to": "2015-12-31",
+    "bounds": [
+      601440.0,
+      3754920.0,
+      629400.0,
+      3775260.0
+    ],
+    "cell_m": 30.0,
+    "committed": true,
+    "epsg": 32644,
+    "includes_release": true,
+    "licence": "Copernicus DEM licence, attribution required: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "notes": "Warped to UTM at 30 m and rounded to 1/16 m.",
+    "path": "data/benchmark/runout/aru-co-2016-07/terrain_glo30.tif",
+    "product": "Copernicus DEM GLO-30",
+    "resampling": "bilinear",
+    "sha256": "8826326693af9b16f8d7d60e5e005e320926b3d0edbbfd74e755544a78d39dd3",
+    "urls": [
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E082_00_DEM/Copernicus_DSM_COG_10_N34_00_E082_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E082_00_DEM/Copernicus_DSM_COG_10_N33_00_E082_00_DEM.tif"
+    ],
+    "vertical_datum": "EGM2008"
+  },
+  "time_limit_s": 900.0,
+  "transects": []
+}

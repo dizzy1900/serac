@@ -27,6 +27,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from serac.models.watch.network import DEFAULT_MAX_BT_DAYS, DEFAULT_N_CONN, PLANNED_LOOKS
 from serac.settings import get_settings
 
 app = typer.Typer(no_args_is_help=True, help="M3 slope watch: InSAR/optical kinematic anomalies.")
@@ -199,9 +200,9 @@ def plan_network_cmd(
         int | None,
         typer.Option("--path", help="Defaults to the registered track, then the selected one."),
     ] = None,
-    n_conn: Annotated[int, typer.Option("--n-conn")] = 2,
-    max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = 36.0,
-    looks: Annotated[str, typer.Option("--looks")] = "20x4",
+    n_conn: Annotated[int, typer.Option("--n-conn")] = DEFAULT_N_CONN,
+    max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = DEFAULT_MAX_BT_DAYS,
+    looks: Annotated[str, typer.Option("--looks")] = PLANNED_LOOKS,
     data_dir: DATA_DIR_OPT = None,
     reports_dir: REPORTS_DIR_OPT = None,
     dry_run: Annotated[
@@ -441,8 +442,12 @@ def tiers_cmd(
 
     data = _data_dir(data_dir)
     rows = tier_table(data_dir=data, aoi_id=aoi, as_of=_parse_day(as_of) if as_of else None)
-    table = Table(title=f"watch tiers — {aoi}")
-    for column in ("unit", "tier", "score", "los_velocity_mm_yr", "n_samples", "reason"):
+    scored_at = f", scored at {rows[0]['scored_at']}" if rows else ""
+    table = Table(title=f"watch tiers — {aoi}{scored_at}")
+    for column in (
+        *("unit", "tier", "score", "downslope_velocity_mm_yr", "n_samples", "last_value"),
+        *("restarted", "reason", "clear"),
+    ):
         table.add_column(column)
     for row in rows[:limit]:
         score = float(row["score"])
@@ -452,9 +457,18 @@ def tiers_cmd(
             "n/a" if score == float("-inf") else f"{score:.2f}",
             "n/a" if row["velocity"] is None else f"{float(row['velocity']):.1f}",
             str(row["n_samples"]),
+            str(row["last_value"] or "n/a"),
+            str(row["restarted"] or ""),
             str(row["reason"] or ""),
+            "n/a" if row["clear_fraction"] is None else f"{float(row['clear_fraction']):.0%}",
         )
     console.print(table)
+    console.print(
+        "[dim]clear: share of the unit's pixels clear of layover and shadow. The tier is taken on "
+        "those alone. last_value: date of its last measurement, which can be months before the "
+        "tier. restarted: date the series last began anew on other pixels. For more than a year "
+        "after it, false alarms or missed slow motion are more likely.[/dim]"
+    )
     console.print(
         "[dim]Tiers are ordinal. They are not calibrated probabilities and they are never a "
         "prediction of when a slope will fail.[/dim]"

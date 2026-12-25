@@ -99,20 +99,23 @@ def _source_zone_table(summary: dict[str, Any], limit: int = 12) -> str:
     never = [r for r in rows if not r.get("ever_measurable")]
     shown = ever + never[: max(limit - len(ever), 0)]
     lines = [
-        "| unit | overlap (m2) | aspect | LOS sens | measurable | best tier | final reason |",
-        "|---|---|---|---|---|---|---|",
+        "| unit | overlap (m2) | aspect | LOS sens | pixels clear | measurable | best tier | "
+        "final reason |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for row in shown:
         sensitivity = row.get("los_sensitivity_signed")
+        clear = row.get("clear_fraction")
         lines.append(
             f"| `{row['unit_id']}` | {row['overlap_m2']:,.0f} | {row['aspect_deg']:.0f} deg | "
             f"{'n/a' if sensitivity is None else f'{sensitivity:+.3f}'} | "
+            f"{'n/a' if clear is None else f'{clear:.0%}'} | "
             f"{row['steps_measurable']}/{row['steps_total']} | {row['best_tier_reached']} | "
             f"{row.get('final_step_reason') or '-'} |"
         )
     hidden = len(rows) - len(shown)
     if hidden > 0:
-        lines.append(f"| _... {hidden} more, none ever measurable_ | | | | | | |")
+        lines.append(f"| _... {hidden} more, none ever measurable_ | | | | | | | |")
     return "\n".join(lines)
 
 
@@ -173,10 +176,26 @@ inversion per step would remove that."""
 MEASURABILITY_RULE = """\
 A pixel counts at an epoch when its mean spatial coherence over the trailing 180 days is at least
 `MIN_COHERENCE = 0.30` and it is not in layover or shadow on this track. A unit needs
-`MIN_PIXELS_PER_UNIT = 5` such pixels, and is `insufficient_data` if the median coherence of all
-its imaged pixels clear of layover and shadow, over the same window, is below 0.30. The 0.30 was
-fixed before v1; applying it per pixel, and the 5, were registered for v2 **after** v1 had shown
-how much the v1 cut (0.40 on a full-archive statistic, never pre-registered) decided."""
+`MIN_PIXELS_PER_UNIT = 5` such pixels that can be tied to its earlier series, and is
+`insufficient_data` if the median coherence of all its imaged pixels clear of layover and shadow,
+over the same window, is below 0.30. A velocity needs a value at
+`MIN_VELOCITY_SAMPLES = 8` epochs of the window. The 0.30 was fixed before v1; applying it per
+pixel, the 5 and the 8 were registered for v2 **after** v1 had shown how much the v1 cut (0.40 on a
+full-archive statistic, never pre-registered) decided."""
+
+
+def _measurement_limits(observability: dict[str, Any]) -> str:
+    """Two things a tier table hides, over the whole walk-forward."""
+    lost = (observability.get("unit_steps_insufficient_by_reason") or {}).get("pixel_set_changed")
+    return (
+        f"Over all steps, {_fmt(observability.get('units_ever_lost_to_a_changed_pixel_set'))} "
+        f"units ({_fmt(lost)} unit-steps) were coherent but unmeasured, because the pixels that "
+        "carried their series were replaced by others. "
+        f"{_fmt(observability.get('units_scored_with_under_half_their_pixels_clear'))} units were "
+        "scored although more than half of their pixels are in layover or shadow; "
+        f"{_fmt(observability.get('final_step_quiet_with_under_half_their_pixels_clear'))} of "
+        "those were `quiet` at the final step. Such a tier describes the few clear pixels only."
+    )
 
 
 def _track_phrase(context: dict[str, Any]) -> str:
@@ -303,6 +322,8 @@ The failed unit was identified **after** all scoring, by the rule pre-registered
 | median units at Watch per step | {_fmt(summary.get("median_watch_units_per_step"))} |
 | max units at Watch in any step | {summary.get("max_watch_units_per_step")} |
 | median units at insufficient_data per step | {median_insufficient} |
+
+{_measurement_limits(summary.get("observability") or {})}
 
 Tier of the labelled unit across the walk-forward:
 {json.dumps(summary.get("steps_by_target_tier", {}), sort_keys=True)}
@@ -469,12 +490,16 @@ Reasons a unit was not observable at the final step:
 |---|---|
 | outside the processed burst footprint | {reasons.get("outside_footprint", 0)} |
 | LOS sensitivity below the floor | {reasons.get("low_los_sensitivity", 0)} |
+| in layover or shadow | {reasons.get("layover_or_shadow", 0)} |
 | too few acquisitions | {reasons.get("too_few_samples", 0)} |
+| coherent, but on a changed set of pixels | {reasons.get("pixel_set_changed", 0)} |
 | coherence below the floor | {reasons.get("low_coherence", 0)} |
 | too little walk-forward history | {reasons.get("too_little_history", 0)} |
 
 A unit in any of those rows was **not being watched**. Nothing about its stability follows
 from its absence from the Watch list.
+
+{_measurement_limits(observability)}
 
 ## There was no precursor — units that were observed and stayed quiet
 

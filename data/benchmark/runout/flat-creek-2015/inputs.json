@@ -1,0 +1,107 @@
+{
+  "baseline_terrain": null,
+  "blockers": [
+    "source outline not digitised"
+  ],
+  "event_date": "2015-07-30",
+  "event_id": "flat-creek-2015",
+  "flow_path": {
+    "epsg": 32607,
+    "length_km": 18.235,
+    "path": "data/benchmark/runout/flat-creek-2015/path.csv",
+    "sha256": "0d584e9bf8cc0316e2c4823860ae13e56ac0ebeb3d77d63b2e3dbcf254982246",
+    "start_cell": [
+      930,
+      316
+    ],
+    "start_rule": "cell at or above 2,650 m nearest the published position",
+    "traced_on": "ArcticDEM 2 m strip SETSM_s2s041_WV01_20141012_102001003598ED00_1020010034404900_2m_lsf_seg1"
+  },
+  "name": "Flat Creek glacier detachment, 2015",
+  "notes": [
+    "The supplement dates the main detachment to 31 July 2015 local time, the paper to 30 July.",
+    "A smaller flow ran 10 km on 18-25 July 2015, after this surface was measured."
+  ],
+  "provenance": "real",
+  "regions": [
+    {
+      "id": "fan",
+      "max_elevation_m": 1263.8,
+      "rule": "Cells at or below the elevation of the fan apex: the first point past 3 km where the valley is more than 1 km wide 20 m above the path, on pre-event terrain (design)."
+    }
+  ],
+  "release": {
+    "grid": null,
+    "missing": "No open source outline exists as data. Section 7 requires one digitised from open pre- and post-event imagery by someone with no access to model output.",
+    "outline_path": null,
+    "rock_fraction": null,
+    "top_elevation_m": {
+      "basis": "published",
+      "high": 2650.0,
+      "low": 2650.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "drainage divide at 2650 m asl",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 20100000.0,
+      "low": 17600000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "17.6 ± 0.2 × 106 m3 to 20.1 ± 0.3 × 106 m3",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "FLA",
+  "terrain": {
+    "acquired_from": "2014-10-12",
+    "acquired_source": {
+      "doi": null,
+      "key": "arcticdem-flat",
+      "quote": "SETSM_s2s041_WV01_20141012_102001003598ED00_1020010034404900_2m_lsf_seg1",
+      "sha256": "ca1810a2fa36e454bbd3906d606280b012b6f3618a0b1006e851cd97d514f5f0",
+      "url": "https://stac.pgc.umn.edu/api/v1/search?collections=arcticdem-strips-s2s041-2m&bbox=-141.70,61.60,-141.40,61.72&limit=200"
+    },
+    "acquired_to": "2014-10-12",
+    "bounds": [
+      463900.0,
+      6828540.0,
+      482620.0,
+      6852100.0
+    ],
+    "cell_m": 20.0,
+    "committed": true,
+    "epsg": 32607,
+    "includes_release": true,
+    "licence": "CC-BY-4.0",
+    "notes": "Replaces the registered strip of 2015-05-22, which covers neither the source nor the fan (AMENDMENTS.md, A1). Averaged to 20 m and rounded to 1/16 m.",
+    "path": "data/benchmark/runout/flat-creek-2015/terrain_arcticdem.tif",
+    "product": "ArcticDEM 2 m strip SETSM_s2s041_WV01_20141012_102001003598ED00_1020010034404900_2m_lsf_seg1",
+    "resampling": "average",
+    "sha256": "ecbaf9aced5501667ef54bd48ac4638fcbc74875ed3b2622b23d9c296bb6c31f",
+    "urls": [
+      "https://pgc-opendata-dems.s3.us-west-2.amazonaws.com/arcticdem/strips/s2s041/2m/n61w142/SETSM_s2s041_WV01_20141012_102001003598ED00_1020010034404900_2m_lsf_seg1_dem.tif"
+    ],
+    "vertical_datum": "WGS 84 ellipsoid"
+  },
+  "time_limit_s": 1200.0,
+  "transects": []
+}

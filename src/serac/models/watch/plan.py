@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
@@ -48,6 +48,12 @@ It comes before a fresh `select-track` report, because the catalogue keeps growi
 would then choose again after the rules were fixed. `validate-watch` checks that the document
 says the same and that a v2 backtest ran on it.
 """
+
+REGISTERED_WINDOWS: Final[dict[str, tuple[datetime, datetime]]] = {
+    "chamoli-rishiganga": (datetime(2016, 1, 1, tzinfo=UTC), datetime(2021, 2, 7, tzinfo=UTC)),
+    "lhende-khola-trishuli": (datetime(2022, 1, 1, tzinfo=UTC), datetime(2026, 8, 26, tzinfo=UTC)),
+}
+"""The window of each AOI's v2 network, from the table in `PREREGISTRATION_v2.md`."""
 
 RETAINED_RASTERS_PER_PAIR = 2
 """`_unw_phase` and `_corr` per pair; the geometry rasters are kept once for the whole stack."""

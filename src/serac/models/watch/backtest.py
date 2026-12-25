@@ -28,7 +28,12 @@ import numpy as np
 
 from serac.errors import SeracError
 from serac.models.watch import watch_reports_dir
-from serac.models.watch.aggregate import days_since_epoch, watch_cube_path
+from serac.models.watch.aggregate import (
+    MIN_PIXELS_PER_UNIT,
+    days_since_epoch,
+    epoch_plus,
+    watch_cube_path,
+)
 from serac.models.watch.anomaly import (
     ELEVATED_THRESHOLD,
     TIER_ORDER,
@@ -41,6 +46,16 @@ from serac.models.watch.anomaly import (
 )
 
 BACKTEST_START = datetime(2016, 7, 1, tzinfo=UTC)
+
+REQUIRED_CUBE_VARIABLES = (
+    "terrain_blocked",
+    "series_segment",
+    "n_pixels_coherent",
+    "n_pixels_clear",
+    "n_pixels_total",
+)
+"""Read besides the displacement and coherence. A cube without one is refused: the scoring would
+otherwise take a missing flag for a good one."""
 
 
 def monthly_steps(start: datetime, end: datetime) -> list[datetime]:
@@ -69,9 +84,10 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
             f"{path} has no `spatial_coherence`: it was built by the v1 aggregation, whose "
             "full-archive temporal coherence is not causal; run `serac watch aggregate` again"
         )
-    if "terrain_blocked" not in dataset:
+    missing = [name for name in REQUIRED_CUBE_VARIABLES if name not in dataset]
+    if missing:
         raise SeracError(
-            f"{path} does not say which units are in layover or shadow; "
+            f"{path} has no {', '.join(missing)}, so it does not say why units are unmeasured; "
             "run `serac watch aggregate` again"
         )
     times = [
@@ -85,6 +101,10 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
     sensitivity = np.asarray(dataset["los_sensitivity_signed"].values, dtype=np.float64)
     inside = np.asarray(dataset["inside_footprint"].values, dtype=bool)
     blocked = np.asarray(dataset["terrain_blocked"].values, dtype=bool)
+    segment = np.asarray(dataset["series_segment"].values, dtype=np.int32)
+    enough = np.asarray(dataset["n_pixels_coherent"].values) >= MIN_PIXELS_PER_UNIT
+    n_clear = np.asarray(dataset["n_pixels_clear"].values)
+    n_total = np.asarray(dataset["n_pixels_total"].values)
     out: dict[str, UnitSeries] = {}
     for i, unit_id in enumerate(units):
         out[unit_id] = UnitSeries(
@@ -95,6 +115,9 @@ def load_series(data_dir: Path, aoi_id: str) -> dict[str, UnitSeries]:
             los_sensitivity_signed=float(sensitivity[i]) if np.isfinite(sensitivity[i]) else 0.0,
             inside_footprint=bool(inside[i]),
             terrain_blocked=bool(blocked[i]),
+            segment=segment[i, :],
+            enough_pixels=enough[i, :],
+            clear_fraction=float(n_clear[i] / n_total[i]) if n_total[i] else None,
         )
     return out
 
@@ -343,7 +366,7 @@ def run_backtest(
         "labelled_unit": target,
         "labelling": labelling,
         "source_zone_neighbourhood": neighbourhood,
-        "observability": observability_breakdown(scored),
+        "observability": observability_breakdown(scored, series),
         "source_zone_summary": _neighbourhood_counts(neighbourhood),
         "source_zone_elevation": source_zone_elevation(data_dir, aoi_id),
         "thresholds": {"elevated": ELEVATED_THRESHOLD, "watch": WATCH_THRESHOLD},
@@ -432,6 +455,7 @@ def tier_table(
     if not scored:
         return []
     final = scored[-1]
+    scored_at = max(d for s in steps if (d := days_since_epoch(s)) <= end)
     rows: list[dict[str, Any]] = [
         {
             "unit_id": s.unit_id,
@@ -440,6 +464,10 @@ def tier_table(
             "velocity": s.velocity_mm_yr,
             "n_samples": s.n_samples,
             "reason": str(s.reason) if s.reason else None,
+            "clear_fraction": series[s.unit_id].clear_fraction,
+            "last_value": _last_value(series[s.unit_id], scored_at),
+            "restarted": _last_restart(series[s.unit_id], scored_at),
+            "scored_at": epoch_plus(scored_at).date().isoformat(),
         }
         for s in final.values()
     ]
@@ -447,14 +475,32 @@ def tier_table(
     return rows
 
 
+def _last_value(series: UnitSeries, end: float) -> str | None:
+    """Date of the unit's last displacement by `end`. A tier can rest on data months old."""
+    measured = series.t_days[np.isfinite(series.los_mm) & (series.t_days <= end)]
+    return epoch_plus(float(measured[-1])).date().isoformat() if measured.size else None
+
+
+def _last_restart(series: UnitSeries, end: float) -> str | None:
+    """Date of the unit's last restart by `end`. Its tier is less reliable for over a year after."""
+    if series.segment is None:
+        return None
+    restarts = series.t_days[1:][(np.diff(series.segment) > 0) & (series.t_days[1:] <= end)]
+    return epoch_plus(float(restarts[-1])).date().isoformat() if restarts.size else None
+
+
 def observability_breakdown(
-    scored: list[dict[str, UnitScore]],
+    scored: list[dict[str, UnitScore]], series: dict[str, UnitSeries]
 ) -> dict[str, Any]:
     """Split "we could not have seen it" from "there was no precursor", per section 8.
 
     The Langtang write-up turns on this distinction, so it is computed rather than asserted:
     a unit is *observable* at a step if it produced a score at all, and *quiet* only if it was
     observable and scored below the elevated threshold.
+
+    Two limits of the measurement are counted over all steps, because a tier table does not show
+    them: ground that was coherent but on a changed set of pixels, and units scored although most
+    of their pixels are in layover or shadow.
     """
     if not scored:
         return {"n_steps": 0}
@@ -463,6 +509,14 @@ def observability_breakdown(
     for score in final.values():
         if score.reason is not None:
             reasons[score.reason.value] += 1
+    unit_steps: dict[str, int] = {r.value: 0 for r in InsufficientReason}
+    changed: set[str] = set()
+    for step in scored:
+        for unit, score in step.items():
+            if score.reason is not None:
+                unit_steps[score.reason.value] += 1
+            if score.reason is InsufficientReason.pixel_set_changed:
+                changed.add(unit)
     observable = [s for s in final.values() if s.reason is None]
     ever_observable = {
         unit for step in scored for unit, score in step.items() if score.reason is None
@@ -472,12 +526,24 @@ def observability_breakdown(
         "n_units": len(final),
         "final_step_observable": len(observable),
         "final_step_insufficient_by_reason": reasons,
+        "unit_steps_insufficient_by_reason": unit_steps,
+        "units_ever_lost_to_a_changed_pixel_set": len(changed),
+        "units_scored_with_under_half_their_pixels_clear": sum(
+            _mostly_blocked(series[u]) for u in ever_observable
+        ),
+        "final_step_quiet_with_under_half_their_pixels_clear": sum(
+            _mostly_blocked(series[s.unit_id]) for s in observable if s.tier is Tier.quiet
+        ),
         "units_observable_at_any_step": len(ever_observable),
         "units_never_observable": len(final) - len(ever_observable),
         "final_step_quiet_and_observed": sum(1 for s in observable if s.tier is Tier.quiet),
         "final_step_elevated": sum(1 for s in observable if s.tier is Tier.elevated),
         "final_step_watch": sum(1 for s in observable if s.tier is Tier.watch),
     }
+
+
+def _mostly_blocked(series: UnitSeries) -> bool:
+    return series.clear_fraction is not None and series.clear_fraction < 0.5
 
 
 def _source_zone_history(
@@ -514,6 +580,11 @@ def _source_zone_history(
                 **row,
                 "los_sensitivity_signed": (
                     round(unit_series.los_sensitivity_signed, 4) if unit_series else None
+                ),
+                "clear_fraction": (
+                    round(unit_series.clear_fraction, 4)
+                    if unit_series and unit_series.clear_fraction is not None
+                    else None
                 ),
                 "steps_measurable": len(measurable),
                 "steps_total": len(history),

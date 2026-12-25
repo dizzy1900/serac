@@ -13,7 +13,8 @@ unedited as evidence and are **superseded**: they record what defective code pro
 output goes to `reports/watch/v2/`, and the code has no path to the v1 files.
 
 No v2 InSAR product has been ordered and no v2 backtest has been run. Until one is, this document
-may still be corrected; R2, R5 and R8 were changed on 2026-12-24 after review. `validate-watch`
+may still be corrected; R2, R5, R6 and R8 were changed on 2026-12-24 after three reviews. The third found
+that R5 described a restart the code never made; the text was corrected, not the code. `validate-watch`
 requires the last change to come before the first v2 backtest.
 
 ## Corrected rules
@@ -111,7 +112,17 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
   - The unit's displacement at `t` is the median, over contributing pixels, of the pixel's value less
     its own level. The level is the pixel's mean departure from the unit over its last
     `LEVEL_EPOCHS = 15` contributing epochs, about 180 days. A pixel without a level yet gets one at
-    `t` and counts from the next epoch. If no five pixels have a level, the unit has no value.
+    `t` and counts from the next epoch. If fewer than five contributing pixels have a level, the unit
+    has no value.
+  - A gap of any length ends when five contributing pixels with a level are back. The series then goes
+    on at its old level, in the same segment.
+  - If a unit has had no value for 180 days, and at an epoch five pixels contribute but **fewer than
+    five of them have a level**, that epoch starts a **new segment**: all levels are forgotten and the
+    series begins again from the pixels that contribute then. Two segments share no level, so a step
+    uses only the samples of the latest one. After such a gap no 180-day window holds samples of both.
+  - A unit left without enough samples, although five pixels were coherent at enough epochs, is
+    `insufficient_data` with the reason `pixel_set_changed`, not `too_few_samples`. The cube stores
+    the coherent pixel count and the segment, and a backtest reports the units and steps lost.
   - A unit is outside the footprint at a step if none of its pixels was imaged by that step.
   - The displacement used is MintPy's series after troposphere and ramp, without its DEM-error step.
 - **Why.** v1 used MintPy's temporal coherence, one number per pixel fitted over the whole archive.
@@ -123,11 +134,11 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
   "5 of 48" source-zone units measurable, the reasons given for units not being measurable where
   they rest on coherence or sample count, and the claim that the backtest used only data available
   at each step.
-- **Why levels, and what they cost.** Pixels of a unit sit at different levels, so a plain median jumps
-  when one drops out. The first draft of this rule linked each epoch to the previous one, which
-  turned dropout into a random walk. `reports/watch/v2/noise_study.json` compares the rules on
-  simulated ground (synthetic, assumed noise), where 60 percent of a unit's pixels drop out each
-  winter:
+- **Why levels.** Pixels of a unit sit at different levels, so a plain median jumps when one drops out.
+  The first draft of this rule linked each epoch to the previous one, which turned dropout into a
+  random walk. `reports/watch/v2/noise_study.json` compares the rules on simulated ground. All of it is
+  synthetic with assumed noise (40 pixels, 3 mm each) and describes no real slope. With 60 percent of a
+  unit's pixels out for one to four months each winter:
 
 | static ground, pixel levels sd 10 mm | first draft (linked) | plain median | adopted |
 |---|---|---|---|
@@ -135,25 +146,139 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
 | steps at Watch, units with dropout | 3.0 % | 1.6 % | 0.4 % |
 | steps at Watch, units without | 0.07 % | 0.10 % | 0.15 % |
 
-  Units that lose pixels to snow therefore still raise false alarms about 2.5 times as often as
-  steady ones. The rule also reads low when only part of a unit moves: with 75 percent of the pixels
-  starting to move at 80 mm/yr it reports 76. When only the moving pixels drop out, no rule tested is
-  reliable. Averaging over more epochs lowers the first bias and lags where pixels move at different
-  rates; 15 was chosen on these simulations, before any v2 cube existed.
-- **These are new registrations.** 0.30 per pixel, 5 pixels per unit and 15 epochs were not in v1's
-  pre-registration. The first two are fixed here having seen the threshold sweep the v1 model card printed,
-  which gave 1 of 780 Chamoli source-zone units at 0.30 and 111 at 0.20 on v1's statistic. That
-  sweep has no committed artefact behind it: both v1 write-ups say it "could not be computed".
-  None of the three will be changed after a v2 run.
+  A little of the random walk remains even with no dropout, because levels are measured against the
+  unit's own earlier output: the level of static ground wanders by about 1 mm (sd) over 21 years. The
+  180-day velocity is no noisier than the plain median's.
+- **What snow costs.** The winter above is a mild one. Static units reach Watch more often as winters
+  get harder (eight other seeds, so the first row differs from the table above):
+
+| winter | adopted, these units | adopted, steady units | plain median, these units |
+|---|---|---|---|
+| 60 % of pixels out, 1 to 4 months | 0.3 % | 0.2 % | 2.1 % |
+| 90 % out, 3 to 6 months | 2.1 % | 0.1 % | 4.1 % |
+| all out, 2 to 6 months, staggered | 1.9 % | 0.1 % | 3.7 % |
+| all out together, 5 months | 1.9 % | 0.2 % | 2.0 % |
+| all out together, 192 days | 2.1 % | 0.2 % | 1.1 % |
+| 60 % out, 5 mm extra noise near each dropout | 0.6 % | 0.1 % | 1.8 % |
+| 60 % out, each returning pixel shifted by sd 5 mm | 1.0 % | 0.1 % | 3.2 % |
+| 60 % out, seasonal cycle of 0 to 20 mm per pixel | 1.7 % | 0.1 % | 2.0 % |
+
+  So units that lose pixels to snow raise false alarms at 0.3 to about 2 % of steps, up to some 20
+  times as often as steady ones, and up to 4 % where only a handful of pixels is coherent in summer.
+  High source zones are that kind of unit. **This is accepted, not solved.** A guard was tried: no
+  score while the mean pixel count in the trailing window is below 0.5 or 0.67 of the unit's two-year
+  median. For staggered dropout it did not lower the rate and removed a fifth to two fifths of the
+  scored steps; it helped only where all pixels go together, which R6 now covers. It is not registered.
+- **What a changing pixel set costs.** Without the restart, a unit whose first pixels were replaced
+  was unmeasured **for good** while fully coherent, and a few stray winter pixels at the start of a
+  record could lock out the real ones. With it, such a unit is scored again once 180
+  days have passed without a value and 24 new samples exist. Units that never keep five pixels from one
+  summer to the next still lose most of their record. Share of the steps scored, out of those a plain
+  median could score:
+
+| coherent pixels of a 40-pixel unit | no restart | adopted |
+|---|---|---|
+| 6 replaced once by 36, of which 2 the same | 0 % | 76 % |
+| 30 every summer, 6 others for a month in half the winters | 44 % | 78 % |
+| summers only: 4 at 90 % a year, 36 at 15 % | 26 % | 36 % |
+| summers only: 6 at 90 % a year, 34 at 15 % | 80 % | 86 % |
+| summers only: 8 at 90 % a year, 32 at 30 % | 100 % | 100 % |
+| the same 30 every summer, 192 days out | 100 % | 100 % |
+| as above, and 6 others for one epoch just before, in a quarter of the years | 74 % | 40 % |
+| as above, in half the years | 50 % | 12 % |
+
+  **The last two rows are a cost of the restart.** Where winters pass 180 days, a few stray pixels that
+  are coherent just before the real ones return take the series over. The old levels are gone, so the
+  real pixels no longer count until the next restart. The unit is then `pixel_set_changed`, never Quiet.
+  v2's count of measurable units is therefore lowered by this rule as well as by coherence, and must be
+  reported with the number lost to `pixel_set_changed`.
+- **What a tier is worth after a restart.** The seasonal fit has six terms and only the new
+  segment to fit them on, 24 samples or about 280 days at first. That is too short to tell a trend from a
+  yearly cycle. At the start of a record the need for eight earlier scored steps covers this period; after a
+  restart the steps of the old segment already meet it. In simulation (20 of 40 pixels coherent, a
+  204-day gap, 160 moving units per rate and onset, 480 static ones). The figures pool 20 random seeds and
+  vary widely between them; the study does not record that spread:
+
+| static ground, days since the restart | steps at Watch | sd of the velocity |
+|---|---|---|
+| 270 to 365 | 5.4 % | 6.1 mm/yr |
+| 270 to 365, same gap but the same pixels return | 0.5 % | 2.4 mm/yr |
+| 365 to 550 | 0 % | 1.7 mm/yr |
+
+| starts to move, days after the restart | Quiet from day 90 to 400 of the motion | median days to Watch |
+|---|---|---|
+| 20 mm/yr, 200 | 11 % (no restart: 3 %) | 110 (80) |
+| 20 mm/yr, 300 | 16 % (2 %) | 193 (102) |
+| 40 mm/yr, 200 | 1 % (0 %) | 80 (80) |
+| 40 mm/yr, 300 | 3 % (0 %) | 102 (71) |
+
+  Without any noise, ground that starts to move at 40 mm/yr 200 days after a restart reads 18 mm/yr one
+  year after the restart, against 34 for a series without one, and 22 against 35 at day 420.
+  **False alarms end about a year after the restart. Slow motion is missed more often for longer**: day 90 to
+  400 of a motion that starts on day 300 lies wholly after the first year.
+  **This is accepted, not solved.** Three cures were tried. No score for a year after the restart
+  removes the false alarms, but 20 mm/yr from day 300 is still Quiet in 14 % of steps, and motion from day
+  200 reaches Watch two to three months later. Fifteen months removes nearly all the false Quiet, and motion
+  from day 200 then waits another three months. Asking for eight scored steps of the new segment leaves up to
+  9 % Quiet, 7 to 9 % of the slower units never at Watch, and the rest there only after seven to eleven
+  months. None is registered.
+- **Partly moving units read low.** The reported velocity is a lower bound on that of the moving part.
+  180-day velocity, no dropout:
+
+| true rate, share of pixels moving | adopted | plain median |
+|---|---|---|
+| 80 mm/yr, 75 % | 75 | 80 |
+| 80 mm/yr, 55 % | 64 | 80 |
+| 80 mm/yr, 45 % | 16 | 0 |
+| 40 mm/yr, 75 % | 35 | 40 |
+| 40 mm/yr, 55 % | 25 | 40 |
+| 40 mm/yr, 45 % | 15 | 0 |
+| 20 mm/yr, 75 % | 16 | 20 |
+| 20 mm/yr, 55 % | 12 | 20 |
+| 20 mm/yr, 45 % | 9 | 0 |
+
+  A unit moving as a whole is read correctly, except after a restart, as described above. When less
+  than half of it moves, it reads 55 to 80 % low, and the faster the motion the larger the share missed.
+  When only the moving pixels drop out, no rule tested is
+  reliable. Averaging over more epochs lowers this bias and lags where pixels move at different rates;
+  15 was chosen on these simulations, before any v2 cube existed.
+- **These are new registrations.** 0.30 per pixel, 5 pixels per unit, 15 epochs and the restart after 180
+  days were not in v1's pre-registration. The first two are fixed here having seen the threshold sweep the
+  v1 model card printed, which gave 1 of 780 Chamoli source-zone units at 0.30 and 111 at 0.20 on v1's
+  statistic. That sweep has no committed artefact behind it: both v1 write-ups say it "could not be
+  computed". None of the four will be changed after a v2 run.
 
 ### R6. Gaps and unmeasured statistics
 
-- **Rule.** A unit with no velocity at a step (fewer than three samples in the trailing 180 days) is
-  `insufficient_data`, reason `too_few_samples`. An acceleration that could not be formed, or that
+- **Rule.** A velocity needs at least `MIN_VELOCITY_SAMPLES = 8` samples in its 180-day window, more than
+  half of what a 12-day revisit gives. A unit without one at a step is `insufficient_data`, reason
+  `too_few_samples` (or `pixel_set_changed`, R5). An acceleration that could not be formed, or that
   has fewer than eight earlier values to compare with, is missing; the score is then the velocity
   term alone.
 - **Why.** v1 gave an unmeasured statistic a z-score of 0, so a unit in an acquisition gap was
   reported Quiet, which v1's own rule forbids.
+- **Why eight.** v1's code took three, and so did this rule until 2026-12-24. Three samples can span 24
+  days. In simulation, static units that lose every pixel for five months each winter (synthetic, same
+  file):
+
+| samples required | steps at Watch | Watch steps per unit in 3.4 years | steps scored | median days to Watch after a 40 mm/yr onset |
+|---|---|---|---|---|
+| 3 | 10 % | 3.3 | 81 % | 62 |
+| 6 | 2.4 % | 0.47 | 49 % | 107 |
+| **8** | 1.4 % | 0.20 | 37 % | 138 |
+| 10 | 0.4 % | 0.04 | 27 % | 168 |
+| 12 | 0.1 % | 0.00 | 10 % | 1 of 75 units reached it |
+
+  The false-alarm rates rest on few steps. Over three sets of five archives, 8 samples gave 1.3 to 1.4 % and 10
+  gave 0.2 to 0.7 %. R5 gives 1.9 % for the same winter and the same rule: other seeds, and 170 steady
+  units to compare with, not 150 steady and 20 moving. Read 8 as 1.3 to 1.9 % and 10 as under 1 %.
+  Eight is a judgement between false alarms and time unwatched, new in v2, and will not be changed after a
+  v2 run. For units whose pixels do not all go at once it changes nothing. **Its cost is that such a
+  unit is not scored for much of the winter and spring**, and that sparse early years drop out: a 24-day
+  revisit gives seven or eight samples in 180 days.
+- **A tier can rest on old data.** The eight samples need not be recent. When imaging stops, a unit keeps a
+  tier, Quiet included, until its last sample is 96 days old at a 12-day revisit, or 138 at a 6-day one.
+  `serac watch tiers` prints the date of the last measurement beside each tier.
 - **Invalidates.** v1 Quiet counts at steps following a gap. v1 did not record how many there were.
 
 ### R7. Optical noise floor
@@ -182,7 +307,13 @@ interferogram networks in `reports/watch/v2/network_gap.json`.
   not remove such ground: past the layover limit the sensitivity rises above 0.30 again. By nominal
   geometry, 5.2 percent of the steep pixels above the floor are blocked on path 129 and 4.4 percent on
   path 121.
-- **Limits.** The test uses each pixel's own slope, so it misses shadow cast by a distant ridge and
+- **Partly blocked units are still scored**, on their clear pixels, down to five. A unit with 94 of 100
+  pixels in layover can therefore be Quiet on the other six, and its sensitivity comes from the mean
+  slope and aspect of all 100. No minimum share is registered. The cube stores the number of clear
+  pixels, the tier table and the source-zone table print the share, and a backtest reports how many
+  scored units, and how many Quiet ones, have fewer than half their pixels clear.
+- **Limits.** Pixels with no DEM are excluded in the same way and reported under the same reason. The
+  test uses each pixel's own slope, so it misses shadow cast by a distant ridge and
   ground laid over by its neighbour, and an 80 m DEM smooths the steepest faces.
 - **Invalidates.** v1 tiers of units in layover or shadow. v1 did not record which they were. By its
   mean slope and aspect, Chamoli's `su-05207` lies in layover on path 56.
@@ -212,8 +343,10 @@ Langtang, at most about 5 and 25 hours at v1's pass-2 timings (334 s and 725 s),
   about -0.90 on path 121; v1 reported it as `too_few_samples` under the mask R5 replaces, so whether
   it can be scored is not known.
 - **Shared line-of-sight noise hides motion.** It cancels in `z_s` but stays in `z_t`, and the smaller
-  of the two counts. Simulated, with 5 mm of it per acquisition, 30 percent of units given a
-  20 mm/yr rate change reach Watch, against 95 percent without it. v1 behaved the same way.
+  of the two counts. Simulated over 30 draws, with 5 mm of it per acquisition, 41 percent of units given a
+  20 mm/yr rate change reach Watch on average, against nearly all without it. All units of a draw
+  share one history of that noise, so the draws range from none to 90 percent. On average 82 percent
+  reach Elevated, and in the worst draw none does. v1 behaved the same way.
 - **A unit moving upslope can reach Watch**, when a large upslope velocity slackens: the score takes the
   larger of the velocity and acceleration terms. This is v1's registered rule and is kept.
 

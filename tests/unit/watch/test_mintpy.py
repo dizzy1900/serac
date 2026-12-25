@@ -188,7 +188,12 @@ def test_the_second_reference_point_is_never_just_the_first_one(
     aoi = "fictional"
     _write_fictional_stack(tmp_path, aoi, shape)
     plan = SimpleNamespace(
-        path_number=PATH_NUMBER, watch_grid=GRID, pairs=[], crop_grid={}, burst_ids=["1_IW2"]
+        path_number=PATH_NUMBER,
+        plan_sha256="p" * 64,
+        watch_grid=GRID,
+        pairs=[],
+        crop_grid={},
+        burst_ids=["1_IW2"],
     )
     monkeypatch.setattr(plan_module, "load_network_plan", lambda *_: plan)
     monkeypatch.setattr(prep, "prepare_stack", lambda *_a, **_k: {})
@@ -228,6 +233,53 @@ def test_the_second_reference_point_is_never_just_the_first_one(
     assert pass2["mintpy.reference.yx"] == "9, 3"
     record = json.loads((reports / "watch/v2/mintpy_fictional.json").read_text(encoding="utf-8"))
     assert record["pass1_reference_point"]["row"] == 5
+    assert run.load_report(reports, aoi, plan) == record
+
+
+def test_a_run_that_stops_leaves_no_older_report_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import serac.models.watch.mintpy_prep as prep
+    import serac.models.watch.mintpy_run as run
+    import serac.models.watch.plan as plan_module
+
+    _write_fictional_stack(tmp_path, "fictional", (12, 14))
+    plan = SimpleNamespace(
+        path_number=PATH_NUMBER, plan_sha256="p" * 64, watch_grid=GRID, burst_ids=["1_IW2"]
+    )
+    monkeypatch.setattr(plan_module, "load_network_plan", lambda *_: plan)
+    monkeypatch.setattr(prep, "prepare_stack", lambda *_a, **_k: {})
+    monkeypatch.setattr(run.shutil, "which", lambda _: "/bin/true")
+
+    def killed(*_: object, **__: object) -> dict[str, Any]:
+        raise TimeoutError
+
+    monkeypatch.setattr(run, "_run_app", killed)
+    report = tmp_path / "reports/watch/v2/mintpy_fictional.json"
+    report.parent.mkdir(parents=True)
+    report.write_text('{"status": "ok"}', encoding="utf-8")
+    with pytest.raises(TimeoutError):
+        run.run_smallbaseline(
+            data_dir=tmp_path, reports_dir=tmp_path / "reports", aoi_id="fictional"
+        )
+    assert not report.exists()
+
+
+def test_a_run_reports_only_the_time_it_measured(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Step timings used to be "measured" while reading the log of a finished process."""
+    import serac.models.watch.mintpy_run as run
+
+    app = tmp_path / "bin" / "smallbaselineApp.py"
+    app.parent.mkdir()
+    app.write_text("#!/bin/sh\necho 'step - load_data'\necho 'step - velocity'\n")
+    app.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{app.parent}:/bin:/usr/bin")
+    result = run._run_app(_config(), tmp_path / "work", timeout_s=60.0)
+    assert result["returncode"] == 0
+    assert "step - velocity" in result["stdout_tail"]
+    assert {k for k in result if k.endswith("_s")} == {"elapsed_s"}
 
 
 def test_the_watch_cube_leaves_out_what_the_processed_track_lays_over(
@@ -243,7 +295,7 @@ def test_the_watch_cube_leaves_out_what_the_processed_track_lays_over(
     from shapely.geometry import box
 
     import serac.models.watch.plan as plan_module
-    from serac.models.watch.aggregate import build_watch_cube
+    from serac.models.watch.aggregate import build_watch_cube, watch_cube_path
     from serac.models.watch.backtest import load_series
     from serac.models.watch.mintpy_run import mintpy_dir
     from serac.models.watch.slope_units import labels_path, slope_units_path
@@ -283,9 +335,30 @@ def test_the_watch_cube_leaves_out_what_the_processed_track_lays_over(
         fh["coherence"] = np.full((3, *shape), 0.8)
         fh["date"] = np.stack([dates[:-1], dates[1:]], axis=1)
 
+    # The MintPy folder is per AOI, so only its report says which track and plan it holds.
+    report = tmp_path / "reports/watch/v2/mintpy_fictional.json"
+    report.parent.mkdir(parents=True)
+    good = {"status": "ok", "path_number": PATH_NUMBER, "plan_sha256": plan.plan_sha256}
+    for wrong, message in (
+        (None, "no MintPy report"),
+        ({"status": "failed"}, "status 'failed'"),
+        ({"path_number": PATH_NUMBER + 1}, "path_number"),
+        ({"plan_sha256": "q" * 64}, "plan_sha256"),
+        ({"plan_sha256": None}, "plan_sha256"),
+    ):
+        if wrong is not None:
+            report.write_text(json.dumps(good | wrong), encoding="utf-8")
+        with pytest.raises(SeracError, match=message):
+            build_watch_cube(data_dir=tmp_path, reports_dir=tmp_path / "reports", aoi_id=aoi)
+        assert not watch_cube_path(tmp_path, aoi).exists()
+    report.write_text(json.dumps(good), encoding="utf-8")
+
     summary = build_watch_cube(data_dir=tmp_path, reports_dir=tmp_path / "reports", aoi_id=aoi)
     assert summary["units_inside_footprint"] == 2
     assert summary["units_blocked_by_layover_or_shadow"] == 1
+    assert summary["units_measured_with_under_half_their_pixels_clear"] == 0
+    assert summary["unit_epochs_lost_to_a_changed_pixel_set"] == 0
+    assert summary["units_whose_series_restarted"] == 0
     units = load_series(tmp_path, aoi)
     assert units["su-west"].terrain_blocked
     assert np.isnan(units["su-west"].los_mm).all()

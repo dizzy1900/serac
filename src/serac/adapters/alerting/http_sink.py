@@ -1,6 +1,6 @@
 """POST a CAP message to an operator-supplied endpoint. Off unless somebody turns it on.
 
-Three interlocks, because an alerting system that can send by accident is worse than one that
+Five interlocks, because an alerting system that can send by accident is worse than one that
 cannot send at all:
 
 1. **No default endpoint.** `HttpAlertSink(endpoint=...)` is required and must be an absolute
@@ -13,6 +13,14 @@ cannot send at all:
 3. **Tests cannot reach the network.** `requests` is imported inside `deliver`, and the
    offline suite runs under pytest-socket, so a test that enabled this sink by accident fails
    mechanically rather than posting somewhere.
+4. **A message that is not in force is not transmitted** (`serac.alerting.currency`). It is an
+   archive once `expires` has gone by, its `urgency` is `Past` or serac marked its forecast stale;
+   re-sending one would put an old warning in front of somebody as if it were current. One dated
+   in the future is refused too.
+5. **A redirect is not followed and does not count as delivered.** The operator named one
+   endpoint. Following a 301, 302 or 303 turns the POST into a GET without the alert, so a login
+   page that answers 200 used to look like a delivery; a 307 or 308 would hand the alert to a host
+   nobody named.
 
 Transport failures are returned, never raised: a POST that timed out is a fact the replay
 report should carry, not an exception that loses the message.
@@ -20,12 +28,14 @@ report should carry, not an exception that loses the message.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlsplit
 
+from serac.alerting.currency import currency_of
 from serac.alerting.signing import is_signed
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
+from serac.ports.clock import Clock, WallClock
 
 CAP_CONTENT_TYPE = "application/cap+xml"
 DEFAULT_TIMEOUT_S = 10.0
@@ -33,6 +43,19 @@ NOT_ENABLED_DETAIL = (
     "HTTP sink constructed but not enabled; nothing was sent. Pass enabled=True (the CLI's "
     "--send) to transmit."
 )
+
+
+def _redirect_detail(status: int, location: object) -> str:
+    """Where a 3xx pointed. The host only: the rest of a login redirect can carry a token."""
+    try:
+        host = urlsplit(str(location or "")).hostname
+    except ValueError:
+        host = None
+    where = f" to {host}" if host else ""
+    return (
+        f"HTTP {status}: the endpoint redirects{where}. The redirect was not followed, so the "
+        "alert did not arrive. Give the final address as the endpoint."
+    )
 
 
 class HttpAlertSink(AlertSink):
@@ -48,6 +71,7 @@ class HttpAlertSink(AlertSink):
         timeout_s: float = DEFAULT_TIMEOUT_S,
         headers: dict[str, str] | None = None,
         session: Any | None = None,
+        clock: Clock | None = None,
     ) -> None:
         if not endpoint or not endpoint.startswith(("http://", "https://")):
             raise AlertSinkError(
@@ -59,10 +83,11 @@ class HttpAlertSink(AlertSink):
         self.timeout_s = timeout_s
         self.headers = {"Content-Type": CAP_CONTENT_TYPE, **(headers or {})}
         self.session = session
+        self.clock = clock or WallClock()
         self.posted = 0
 
     def deliver(self, message: CAPMessage) -> AlertDelivery:
-        attempted = datetime.now(tz=UTC)
+        attempted = self.clock.now()
         signed = is_signed(message.xml) if message.xml else False
         if not message.xml:
             return AlertDelivery(
@@ -83,6 +108,17 @@ class HttpAlertSink(AlertSink):
                 detail=NOT_ENABLED_DETAIL,
                 signed=signed,
             )
+        currency = currency_of(message, attempted)
+        if not currency.in_force:
+            return AlertDelivery(
+                sink=self.name,
+                identifier=message.identifier,
+                delivered=False,
+                target=self.endpoint,
+                attempted_utc=attempted,
+                detail=f"refused to transmit: {currency.reason}. Nothing was sent.",
+                signed=signed,
+            )
         poster = self.session
         if poster is None:
             import requests  # imported here so no test can reach the network by importing us
@@ -94,6 +130,7 @@ class HttpAlertSink(AlertSink):
                 data=message.xml.encode("utf-8"),
                 headers=self.headers,
                 timeout=self.timeout_s,
+                allow_redirects=False,
             )
         # Broad on purpose: every transport failure is a result to report, not a crash.
         except Exception as exc:
@@ -108,6 +145,9 @@ class HttpAlertSink(AlertSink):
             )
         status = int(getattr(response, "status_code", 0))
         ok = 200 <= status < 300
+        detail = f"HTTP {status}"
+        if 300 <= status < 400:
+            detail = _redirect_detail(status, getattr(response, "headers", {}).get("Location"))
         if ok:
             self.posted += 1
         return AlertDelivery(
@@ -116,6 +156,6 @@ class HttpAlertSink(AlertSink):
             delivered=ok,
             target=self.endpoint,
             attempted_utc=attempted,
-            detail=f"HTTP {status}",
+            detail=detail,
             signed=signed,
         )

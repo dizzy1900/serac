@@ -151,9 +151,11 @@ def test_the_lhende_exposure_is_read_and_its_gaps_are_stated(repo_root: Path) ->
     assert len(exposure.items) == 14
     assert exposure.capacities["rasuwagadhi-hep"].best == 111.0
     assert all(item.replacement_value is None for item in exposure.items)
-    assert all(item.population is None for item in exposure.items)
+    populations = {i.asset_id: i.population for i in exposure.items if i.population is not None}
+    assert set(populations) == {"timure", "syabrubesi", "betrawati"}
+    assert all(p.best is None for p in populations.values()), "no source counts the settlement"
     joined = " ".join(exposure.gaps)
-    assert "population=null" in joined
+    assert "population=null" not in joined
     assert "no replacement value" in joined
 
 

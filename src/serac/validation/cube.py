@@ -160,8 +160,10 @@ def _check_grid(suite: Suite, repo: Path, ds: xr.Dataset, aoi: str) -> None:
         except ValueError as exc:
             suite.check("cube.grid_matches_committed", False, f"{committed}: {exc}")
     else:
-        suite.info(
-            "cube.grid_matches_committed", f"no committed grid at {committed.relative_to(repo)}"
+        suite.check(
+            "cube.grid_matches_committed",
+            False,
+            f"not checked: no committed grid at {committed.relative_to(repo)}",
         )
     x = np.asarray(ds["x"].values, dtype=float)
     y = np.asarray(ds["y"].values, dtype=float)
@@ -344,7 +346,8 @@ def _check_stac(
             "; ".join(problems[:5]) or "valid against STAC 1.1.0 core schemas",
         )
     else:
-        suite.warn("cube.stac_schema_valid", False, f"no vendored schemas at {schemas}")
+        # The schemas are committed, so their absence means the catalogue went unvalidated.
+        suite.check("cube.stac_schema_valid", False, f"no vendored schemas at {schemas}")
 
 
 def _check_report(suite: Suite, repo: Path, path: Path, ds: xr.Dataset, aoi: str) -> None:

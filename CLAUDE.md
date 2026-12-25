@@ -52,6 +52,12 @@ never import `serac` internals. serac never depends on a particular consumer.
 7. **Ask before any download > 5 GB** or any credentialed API call that costs money. Read credentials from `.env` (never commit); document every required credential in `docs/CREDENTIALS.md`.
 8. **Small commits, conventional messages, working tree green at every commit.**
 
+**Note on item 2, 24 December 2026.** The list above is quoted verbatim, so it is not edited. Its
+reason for the null Langtang 2026 source volume is out of date: peer-reviewed estimates now exist
+(Carlà et al. 2026, among others). The value stays `null`, because published estimates, including
+peer-reviewed ones, disagree by more than a factor of ten. The record lists each estimate with its
+source, and `validate-events` requires that.
+
 ## Repository map
 
 ```
@@ -66,6 +72,7 @@ docs/DATA_SOURCES.md            every source: URL, licence, cadence, latency, ga
 docs/EVENT_LIBRARY.md           how to add an event; the null-not-guess rule
 data/events/  data/aoi/         committed: event records, AOI definitions
 data/fixtures/                  committed: tiny REAL samples for offline tests (+ FIXTURES.md)
+data/benchmark/runout/          committed: event packs of the runout benchmark, outcomes kept apart from inputs
 data/raw/ interim/ features/    DVC-tracked, gitignored
 data/manifest.jsonl             the provenance ledger (append-only JSON Lines)
 src/serac/domain/               pydantic contracts; imports nothing from adapters/
@@ -74,6 +81,7 @@ src/serac/adapters/{eo,seismic,bus,storage,hydro,cap}/
 src/serac/pipelines/            ingest_*, build_cube, replay
 src/serac/streaming/            seedlink_ingestor, detector_stub, cap_stage (default), cap_stub
 src/serac/models/{discriminator,lfh,watch,runout}/  M1-M4 model components
+src/serac/benchmark/            pre-registered hindcast benchmark for M4; no model has been scored on it
 src/serac/cascade/              M5 avoided-loss accounting
 src/serac/alerting/             CAP 1.2 generation, Ed25519 signing, sinks
 src/serac/validation/           validate-* suites

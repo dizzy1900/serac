@@ -79,6 +79,12 @@ def _series(
     )
 
 
+def _per_epoch(values: np.ndarray | None, n: int, default: float) -> tuple[float, ...]:
+    """A per-epoch layer. `enough_pixels` becomes a count of 40 or 0 coherent pixels."""
+    scale = 40.0 if default else 1.0
+    return tuple(scale * float(v) for v in (np.full(n, default) if values is None else values))
+
+
 def _view_from_series(series_by_unit: dict[str, UnitSeries]) -> InMemoryCubeView:
     layers: dict[str, dict[str, LayerSeries]] = {}
     static: dict[str, dict[str, float]] = {}
@@ -88,6 +94,8 @@ def _view_from_series(series_by_unit: dict[str, UnitSeries]) -> InMemoryCubeView
         layers[unit_id] = {
             "los_displacement": _layer(times, tuple(float(v) for v in series.los_mm)),
             "spatial_coherence": _layer(times, tuple(float(v) for v in series.coherence)),
+            "series_segment": _layer(times, _per_epoch(series.segment, len(times), 0.0)),
+            "n_pixels_coherent": _layer(times, _per_epoch(series.enough_pixels, len(times), 1.0)),
         }
         static[unit_id] = {"los_sensitivity_signed": series.los_sensitivity_signed}
         flags[unit_id] = {
@@ -102,7 +110,12 @@ def test_both_v0_and_v1_implement_the_port() -> None:
     v1: WatchAnomalyModel = CubeAutoencoderWatch()
     assert isinstance(v0, WatchAnomalyModel)
     assert isinstance(v1, WatchAnomalyModel)
-    assert v0.required_layers == ("los_displacement", "spatial_coherence")
+    assert v0.required_layers == (
+        "los_displacement",
+        "spatial_coherence",
+        "series_segment",
+        "n_pixels_coherent",
+    )
     assert v1.required_layers == DEFAULT_AUTOENCODER_LAYERS
     assert v0.info().is_fitted is True
     assert v1.info().is_fitted is False
@@ -223,6 +236,41 @@ def test_v0_reports_layover_through_the_port() -> None:
     score = RobustZWatch().score_unit("su-00", as_of, _view_from_series(series))
     assert score.tier is WatchTier.insufficient_data
     assert score.insufficient_reason is WatchScoreInsufficientReason.layover_or_shadow
+
+
+def test_v0_does_not_take_a_missing_layover_flag_for_clear_ground() -> None:
+    """Neither the unit asked about nor a peer: an unflagged peer would shift the comparison."""
+    series = {f"su-{i:02d}": _series(f"su-{i:02d}", rate_mm_yr=float(i)) for i in range(12)}
+    as_of = epoch_plus(float(series["su-00"].t_days[-1]))
+    view = _view_from_series(series)
+    flags = {
+        u: {k: v for k, v in f.items() if k != "terrain_blocked"} for u, f in view.flags.items()
+    }
+    score = RobustZWatch().score_unit("su-03", as_of, replace(view, flags=flags))
+    assert score.tier is WatchTier.insufficient_data
+    assert score.score is None
+    assert score.insufficient_reason is WatchScoreInsufficientReason.missing_layers
+
+    one_unknown = {**view.flags, "su-11": flags["su-11"]}
+    without = {u: s for u, s in series.items() if u != "su-11"}
+    assert (
+        RobustZWatch().score_unit("su-03", as_of, replace(view, flags=one_unknown)).score
+        == RobustZWatch().score_unit("su-03", as_of, _view_from_series(without)).score
+    )
+
+
+def test_v0_reports_a_changed_pixel_set_through_the_port() -> None:
+    unit = _series("su-00")
+    n = unit.t_days.size
+    restarted = np.arange(n) >= n - 5
+    series = {
+        "su-00": replace(
+            unit, segment=restarted.astype(np.int32), enough_pixels=np.ones(n, dtype=bool)
+        )
+    }
+    as_of = epoch_plus(float(unit.t_days[-1]))
+    score = RobustZWatch().score_unit("su-00", as_of, _view_from_series(series))
+    assert score.insufficient_reason is WatchScoreInsufficientReason.pixel_set_changed
 
 
 def test_v0_missing_unit_is_insufficient() -> None:

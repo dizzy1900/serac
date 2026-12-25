@@ -1,0 +1,242 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "caveat": "The sources mix two kinds of distance: 18 and 19.5 km are along the path, 19 km is horizontal, and the kind of the 20 km is not stated. The harness measures along its own path (AMENDMENTS.md, A29).",
+      "high": 20.0,
+      "id": "reach",
+      "in_likelihood": false,
+      "low": 18.0,
+      "lower_bound_only": false,
+      "notes": "Amended (A6): Huggel et al. give 20 km to the same gorge entrance. The same paper puts the ice dam 17 km from the face.",
+      "quantity": "reach_km",
+      "readings": [],
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.3189/172756504781829710",
+          "key": "haeberli2004",
+          "quote": "After sliding along a trajectory of about 18 km",
+          "sha256": "14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf"
+        },
+        {
+          "doi": "10.5194/tc-15-1751-2021",
+          "key": "kaab2021",
+          "quote": null,
+          "sha256": "e773658abcba2d32b3f9bf9358855ce5327a0322c77555f5d98c7b812961a55b",
+          "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.html"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": "Total 19500 385.62",
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        },
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "down the Genaldon valley for 20 km",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "the spread between four papers",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 415.0,
+      "id": "duration",
+      "in_likelihood": true,
+      "low": 355.0,
+      "lower_bound_only": false,
+      "notes": "The whole motion is meant, not the strong phase alone (A29). The 385 s run from 16:09:05, which the paper reads as the start of the movement, to 16:15:30: 76 s of notable growth, which it calls the acceleration, and 309 s of substantial growth. The 385.62 s was fitted to them, so the two are not independent. The 340 s in which the record fades are not counted.",
+      "quantity": "duration_s",
+      "readings": [],
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": "Total 19500 385.62",
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "the whole motion, plus or minus 30 s, the spread between computed and seismogram times in the same paper",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "kolka-karmadon-2002",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 3000.0,
+      "low": 3000.0,
+      "notes": "4,300 m less 1,300 m, both stated as approximate.",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "NNE wall at around 4300 m a.s.l.",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        },
+        {
+          "doi": "10.3189/172756504781829710",
+          "key": "haeberli2004",
+          "quote": "1300 m a.s.l.) near the village of Karmadon",
+          "sha256": "14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 20.0,
+      "low": 18.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.3189/172756504781829710",
+          "key": "haeberli2004",
+          "quote": "After sliding along a trajectory of about 18 km",
+          "sha256": "14cd2c8a571f4930e413763302e7d526201bdd2fbd4d8d8c5cbcfe6c24b051f5",
+          "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FA91EBF980A35D0235A3A32B13A4FA7/S0022143000215311a.pdf"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": "Total 19500 385.62",
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        },
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "down the Genaldon valley for 20 km",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": "Measured from the headwall. From the glacier, Kaab et al. 2021 give 2 km over 19 km. The ice was stopped by the gorge, and a mudflow went on.",
+    "stopped_naturally": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 137000000.0,
+      "low": 100000000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-5-173-2005",
+          "key": "huggel2005",
+          "quote": "volume of about 100×106 m3",
+          "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+          "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+        },
+        {
+          "doi": "10.5194/tc-15-1751-2021",
+          "key": "kaab2021",
+          "quote": "released 130×106 m3 of ice and rock",
+          "sha256": "e773658abcba2d32b3f9bf9358855ce5327a0322c77555f5d98c7b812961a55b",
+          "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021.html"
+        },
+        {
+          "doi": "10.2205/2006ES000207",
+          "key": "drobyshev2006",
+          "quote": null,
+          "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+          "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "measured",
+    "high": 56.3,
+    "low": 43.4,
+    "notes": "Reach over the duration of the whole motion.",
+    "sources": [
+      {
+        "doi": "10.2205/2006ES000207",
+        "key": "drobyshev2006",
+        "quote": "Total 19500 385.62",
+        "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+        "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+      },
+      {
+        "doi": "10.5194/nhess-5-173-2005",
+        "key": "huggel2005",
+        "quote": "down the Genaldon valley for 20 km",
+        "sha256": "d468995e0562ccec26376ec851a6c4f688ff7d92bdc9ae859f73a8241424f451",
+        "url": "https://nhess.copernicus.org/articles/5/173/2005/nhess-5-173-2005.pdf"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "other_area_km2": {
+    "basis": "published",
+    "high": 15.7,
+    "low": 12.7,
+    "notes": "The whole zone affected, the mudflow below the gorge included. It is not scored; it is one of the figures B7 learns its coefficient from.",
+    "sources": [
+      {
+        "doi": "10.5194/adgeo-14-211-2008",
+        "key": "petrakov2008",
+        "quote": "rectly affected by the disaster was 12.7 km2",
+        "sha256": "864e403d9c2d187bb18bcacab3c57f526927ae7c7b54e7f471876382c619b688",
+        "url": "https://adgeo.copernicus.org/articles/14/211/2008/adgeo-14-211-2008.pdf"
+      },
+      {
+        "doi": "10.2205/2006ES000207",
+        "key": "drobyshev2006",
+        "quote": "covering an area of 15.7 km2",
+        "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+        "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+      }
+    ],
+    "unit": "km2"
+  },
+  "outline": {
+    "caveat": "Between 4,733.0 and 4,734.3 km N the east side lies in mountain shadow and the line follows no visible edge. It runs up to about 150 m past the last visible debris there, which adds about 0.13 of 7.17 km2.",
+    "committed": true,
+    "epsg": 32638,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/kolka-2002-path-and-deposit.geojson",
+    "sha256": "77885393b4b017f1411c4c04aca2868c81cc1066127f7049d562f171905c8d15",
+    "source": {
+      "doi": null,
+      "key": "le7-kolka-20021006-tracer-a",
+      "quote": null,
+      "sha256": "87a7ee61acbcb4e973692fd94afc11cbb404e090acdb5c14130b8fde2a9cf50c",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20021006_02_T1"
+    }
+  },
+  "provenance": "real",
+  "site": "KOL",
+  "traced_ground": {
+    "epsg": 32638,
+    "max_northing_m": 4746380.0,
+    "min_easting_m": null,
+    "min_northing_m": 4732785.0,
+    "on_land_only": false,
+    "rule": "Midway between the two tracers' own cuts, where each began its line; in the north the gorge entrance, below which nobody traced the mudflow."
+  }
+}

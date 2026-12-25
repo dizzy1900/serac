@@ -24,7 +24,7 @@ The score is a robust z-score. **It is not a probability and it is never a failu
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Final
 
@@ -38,6 +38,10 @@ FloatArray = NDArray[np.float64]
 SENS_FLOOR: Final[float] = 0.30
 TRAILING_WINDOW_DAYS: Final[float] = 180.0
 MIN_SAMPLES: Final[int] = 24
+MIN_VELOCITY_SAMPLES: Final[int] = 8
+"""More than half the acquisitions a 12-day revisit gives in the trailing window. Registered for v2
+(PREREGISTRATION_v2.md, R6); v1 took 3, so the first weeks after a snow-covered winter could be
+reported as a 180-day velocity."""
 MIN_HISTORY_STEPS: Final[int] = 8
 MIN_COHERENCE: Final[float] = 0.30
 HARMONIC_ORDERS: Final[int] = 2
@@ -73,6 +77,8 @@ class InsufficientReason(StrEnum):
     low_los_sensitivity = "low_los_sensitivity"
     layover_or_shadow = "layover_or_shadow"
     too_few_samples = "too_few_samples"
+    pixel_set_changed = "pixel_set_changed"
+    """Coherent at enough epochs, but on pixels that cannot be tied to one another."""
     low_coherence = "low_coherence"
     too_little_history = "too_little_history"
 
@@ -152,7 +158,7 @@ def trailing_slope(
 ) -> float | None:
     """OLS slope over `(end - window, end]`, in units per year. None when under-determined."""
     inside = np.isfinite(values) & (t_days > end - window_days) & (t_days <= end)
-    if int(inside.sum()) < 3:
+    if int(inside.sum()) < MIN_VELOCITY_SAMPLES:
         return None
     t = t_days[inside]
     if float(t.max() - t.min()) <= 0:
@@ -176,19 +182,35 @@ class UnitSeries:
     the step, so a unit first covered later is not described by what came later."""
     terrain_blocked: bool = False
     """Too few of its pixels are clear of layover and shadow on this track. Static geometry."""
+    segment: NDArray[np.int32] | None = None
+    """Number of restarts of the series so far. Values of two segments share no level, so only
+    the latest one is used at a step. None means one unbroken series."""
+    enough_pixels: NDArray[np.bool_] | None = None
+    """Epochs at which enough pixels qualified, whether or not they gave a value. It only decides
+    which reason an unmeasured unit is given. None means the epochs that have a value."""
+    clear_fraction: float | None = None
+    """Share of the unit's pixels clear of layover and shadow. Reported beside a tier, not used
+    by it. None means not known."""
 
     def upto(self, end: float) -> UnitSeries:
         """The same series truncated to `t <= end`. This is the only way the model sees time."""
         keep = self.t_days <= end
-        return UnitSeries(
-            unit_id=self.unit_id,
+        return replace(
+            self,
             t_days=self.t_days[keep],
             los_mm=self.los_mm[keep],
             coherence=self.coherence[keep],
-            los_sensitivity_signed=self.los_sensitivity_signed,
-            inside_footprint=self.inside_footprint,
-            terrain_blocked=self.terrain_blocked,
+            segment=None if self.segment is None else self.segment[keep],
+            enough_pixels=None if self.enough_pixels is None else self.enough_pixels[keep],
         )
+
+    def latest_segment(self) -> UnitSeries:
+        """The series with only the samples since its last restart."""
+        measured = np.flatnonzero(np.isfinite(self.los_mm))
+        if self.segment is None or measured.size == 0:
+            return self
+        current = self.segment == self.segment[measured[-1]]
+        return replace(self, los_mm=np.where(current, self.los_mm, np.nan))
 
     def downslope_mm(self) -> FloatArray:
         """LOS displacement converted to a downslope-equivalent, per PREREGISTRATION section 1."""
@@ -229,12 +251,17 @@ def unit_state(series: UnitSeries, end: float) -> UnitState:
     causal = series.upto(end)
     if not np.isfinite(causal.coherence).any():
         return UnitState(series.unit_id, None, None, 0, None, InsufficientReason.outside_footprint)
+    usable = np.isfinite(causal.los_mm) if causal.enough_pixels is None else causal.enough_pixels
+    causal = causal.latest_segment()
     recent = causal.t_days > end - SAMPLE_WINDOW_DAYS
     n_samples = int((recent & np.isfinite(causal.los_mm)).sum())
     if n_samples < MIN_SAMPLES:
-        return UnitState(
-            series.unit_id, None, None, n_samples, None, InsufficientReason.too_few_samples
+        reason = (
+            InsufficientReason.pixel_set_changed
+            if int((recent & usable).sum()) >= MIN_SAMPLES
+            else InsufficientReason.too_few_samples
         )
+        return UnitState(series.unit_id, None, None, n_samples, None, reason)
     trailing = causal.t_days > end - TRAILING_WINDOW_DAYS
     coherence_window = causal.coherence[trailing]
     coherence_window = coherence_window[np.isfinite(coherence_window)]
@@ -251,15 +278,17 @@ def unit_state(series: UnitSeries, end: float) -> UnitState:
     deseasonalised = deseasonalise(causal.t_days, causal.downslope_mm())
     velocity = trailing_slope(causal.t_days, deseasonalised, end=end)
     if velocity is None:
-        # An acquisition gap: enough samples in two years, too few in the trailing window. There
-        # is no current measurement, so there is nothing that could be called quiet.
+        # Enough samples in two years, too few in the trailing window: an acquisition gap, or
+        # pixels without a level. There is no current measurement, so nothing could be quiet.
         return UnitState(
             series.unit_id,
             None,
             None,
             n_samples,
             median_coherence,
-            InsufficientReason.too_few_samples,
+            InsufficientReason.pixel_set_changed
+            if int((trailing & usable).sum()) >= MIN_VELOCITY_SAMPLES
+            else InsufficientReason.too_few_samples,
         )
     previous = trailing_slope(causal.t_days, deseasonalised, end=end - TRAILING_WINDOW_DAYS)
     acceleration = (

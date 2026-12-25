@@ -1,0 +1,299 @@
+{
+  "protocol": "serac-m4-hindcast-benchmark",
+  "protocol_version": "1.4.0",
+  "registered_utc_date": "2026-12-24",
+  "status": "registered; amended four times on 2026-12-25 UTC, each time before any benchmark run; no benchmark run exists",
+  "normative_text": "reports/runout_benchmark/PREREGISTRATION.md",
+  "note": "Machine-readable copy of the frozen numbers. Where this file and PREREGISTRATION.md disagree, neither wins: the disagreement is a defect and is resolved by a dated amendment before any run. Values marked design_assumption are choices of this protocol, not measurements.",
+  "sites": {
+    "CHA": {
+      "events": [
+        "chamoli-2021"
+      ],
+      "class": "bedrock_rock_ice",
+      "role": "leave_one_site_out",
+      "in_event_library": true,
+      "primary_endpoint": "arrival_T3"
+    },
+    "BLA": {
+      "events": [
+        "blatten-2025"
+      ],
+      "class": "bedrock_rock_ice",
+      "role": "leave_one_site_out",
+      "in_event_library": true,
+      "primary_endpoint": "reach_down_valley"
+    },
+    "BON": {
+      "events": [
+        "piz-cengalo-bondo-2017"
+      ],
+      "class": "bedrock_rock_ice",
+      "role": "leave_one_site_out",
+      "in_event_library": false,
+      "primary_endpoint": "reach_rock_avalanche"
+    },
+    "KOL": {
+      "events": [
+        "kolka-karmadon-2002"
+      ],
+      "class": "rock_ice_onto_glacier",
+      "role": "leave_one_site_out",
+      "in_event_library": true,
+      "primary_endpoint": "reach"
+    },
+    "ARU": {
+      "events": [
+        "aru-co-2016-07"
+      ],
+      "class": "glacier_detachment",
+      "role": "leave_one_site_out",
+      "in_event_library": true,
+      "primary_endpoint": "deposit_area_on_land"
+    },
+    "FLA": {
+      "events": [
+        "flat-creek-2015",
+        "flat-creek-2013"
+      ],
+      "class": "glacier_detachment",
+      "role": "leave_one_site_out",
+      "in_event_library": false,
+      "primary_endpoint": "fan_area_2015"
+    }
+  },
+  "other_events": {
+    "aru-co-2016-09": "shakedown only; never scored, never in a likelihood",
+    "langtang-lhende-2026": "target; never calibrates; scored last as a non-blind consistency check",
+    "sedongpu-2017": "excluded: no measured target",
+    "sedongpu-2018-10": "excluded: release volume differs more than tenfold between sources",
+    "marmolada-2022": "excluded: release spans about 2 x 3 cells at 30 m",
+    "south-lhonak-2023": "excluded: lake outburst, not a dry release; stays the L2 negative control",
+    "langtang-2015": "excluded: no evidence gathered"
+  },
+  "design": {
+    "sampler": "scrambled Sobol, one sequence shared by every event",
+    "seed": 20261224,
+    "stage1_members": 128,
+    "stage2_members": 64,
+    "fine_pairs": 12,
+    "shakedown_members": 32,
+    "shakedown_fine_pairs": 4,
+    "target_stage2_members": 0,
+    "box": {
+      "mu": {
+        "low": 0.001,
+        "high": 0.7,
+        "sampling": "log-uniform",
+        "basis": "design_assumption"
+      },
+      "xi_m_s2": {
+        "low": 100.0,
+        "high": 10000.0,
+        "sampling": "log-uniform",
+        "basis": "design_assumption"
+      },
+      "entrainment_coefficient": {
+        "zero_share": 0.25,
+        "low": 0.0001,
+        "high": 0.03,
+        "sampling": "log-uniform when not zero",
+        "basis": "range of reports/runout/ENSEMBLE_FROZEN.md"
+      },
+      "volume_factor": {
+        "low": 0.25,
+        "high": 4.0,
+        "sampling": "log-uniform",
+        "basis": "design_assumption"
+      }
+    },
+    "held_fixed": {
+      "critical_shear_pa": 500.0,
+      "erodible_mantle_max_m": 5.0,
+      "ice_fraction": "published central value, 0.5 where none"
+    },
+    "budget_core_hours": 120.0,
+    "fallback_if_over_budget": {
+      "stage1_members": 64,
+      "stage2_members": 32,
+      "fine_pairs": 8
+    }
+  },
+  "population_model": {
+    "hierarchical_parameters": [
+      "ln_mu",
+      "ln_xi"
+    ],
+    "site_distribution": "Student-t, 4 degrees of freedom, truncated to the box",
+    "hyperpriors": {
+      "location_ln_mu": "uniform over the box",
+      "scale_ln_mu": {
+        "family": "half-normal",
+        "scale": 1.5
+      },
+      "location_ln_xi": "uniform over the box",
+      "scale_ln_xi": {
+        "family": "half-normal",
+        "scale": 1.0
+      }
+    },
+    "sensitivity_scale_multipliers": [
+      0.5,
+      2.0
+    ],
+    "sensitivity_pooling": "within class only",
+    "basis": "design_assumption"
+  },
+  "inference": {
+    "method": "importance weighting of the shared members; hyperparameters on a fixed grid; no random numbers",
+    "grid_points": {
+      "location_ln_mu": 40,
+      "scale_ln_mu": 30,
+      "location_ln_xi": 30,
+      "scale_ln_xi": 20
+    },
+    "stage2_proposal": "normal in (ln mu, ln xi) fitted to the likelihood-weighted stage-1 members, covariance x 4, truncated to the box; other parameters from the design distribution",
+    "stage2_chosen_at": "the primary wet depth and tier A, with the grid error of that depth, whatever is being scored; where no endpoint has a measured error at that depth, another depth uses stage 1 alone",
+    "forecast_members": "stage 1 only",
+    "likelihood_endpoints": "the primary endpoint plus at most one named secondary endpoint from each other family",
+    "top_up_members": 64,
+    "max_top_ups": 2,
+    "blocked_primary_endpoint": "not run; a miss in R2, a loss in R3, no win in R4, and a failure of R5, R6 and R7 where the site enters them"
+  },
+  "volume_tiers": {
+    "A": "published release volume and its stated uncertainty (primary)",
+    "F": {
+      "family": "log-normal about the published value",
+      "sigma_ln": 0.668,
+      "meaning": "factor of 3 at 90 percent",
+      "basis": "design_assumption"
+    }
+  },
+  "structural_error_sigma_ln": {
+    "reach": 0.1,
+    "arrival": 0.2,
+    "area": 0.2,
+    "thickness": 0.35,
+    "run_up": 0.35,
+    "basis": "design_assumption",
+    "added_in_quadrature": "root-mean-square over the fine pairs of the event of ln(coarse/fine), each pair at its worst reading",
+    "where_it_cannot_be_measured": "the endpoint does not enter the likelihood; it is scored with the floor and named in the report; a primary endpoint fails R1"
+  },
+  "definitions": {
+    "wet_depth_m": 0.5,
+    "wet_depth_sensitivity_m": [
+      0.1,
+      1.0
+    ],
+    "arrival": "first time depth reaches wet_depth_m anywhere on the transect, counted from release",
+    "reach": "largest path chainage whose maximum depth over the run reaches wet_depth_m",
+    "score_window_factor": {
+      "low": 0.2,
+      "high": 5.0
+    },
+    "central_interval": 0.9,
+    "reach_of_a_member_that_leaves_the_terrain": "infinite: at least the chainage of the edge, never a stop there",
+    "duration_and_speed_of_a_member_that_leaves_the_terrain": "duration infinite and mean speed zero, as for a member still moving at the time limit",
+    "median_error_ln": "distance in ln units from the forecast median to the nearer end of the observed interval; 0 inside it; at most ln of the upper score window factor",
+    "min_terrain_beyond_observed_reach_factor": 2.0,
+    "traced_ground": {
+      "meaning": "a traced footprint, and the deposit area on land at Aru, are scored only on cells whose centre is inside these limits; other cells count neither for nor against a forecast",
+      "aru-co-2016-07": {
+        "epsg": 32644,
+        "min_easting_m": 616715.0,
+        "on_land_only": true
+      },
+      "flat-creek-2015": {
+        "epsg": 32607,
+        "min_northing_m": 6838532.0,
+        "on_land_only": false
+      },
+      "flat-creek-2013": {
+        "epsg": 32607,
+        "min_northing_m": 6838532.0,
+        "on_land_only": false
+      },
+      "kolka-karmadon-2002": {
+        "epsg": 32638,
+        "min_northing_m": 4732785.0,
+        "max_northing_m": 4746380.0,
+        "on_land_only": false
+      }
+    },
+    "traced_outlines": "only the frozen files in data/benchmark/observations/outlines are scored; Bondo has none and no footprint score"
+  },
+  "validity": {
+    "min_effective_sample_size_prediction": 40,
+    "min_effective_sample_size_likelihood": 20,
+    "max_weight_touching_terrain_edge": 0.05,
+    "max_weight_censored_by_time_limit": 0.1,
+    "resolution_agreement_ln_ok": 0.1,
+    "resolution_agreement_ln_limit": 0.2,
+    "resolution_min_comparable_pairs": 3,
+    "resolution_readings_of_a_pair": "compared one by one, and the pair differs by its worst reading; an arrival has five readings, one for each place the transect might be, and every other endpoint has one",
+    "resolution_reading_where_one_run_gives_no_number": "differs by ln of the upper score window factor; for reach, where the run left the terrain, by at least ln(end of the terrain / reach)",
+    "resolution_reading_where_neither_run_gives_a_number": "not comparable if both cover nothing or both leave the terrain or never arrive; if one covers nothing and the other leaves the terrain, differs by ln of the upper score window factor",
+    "resolution_pair_with_no_comparable_reading": "not counted",
+    "input_that_is_not_a_number": "fails the limit it belongs to",
+    "consequence_of_any_failure": "the same as a blocked primary endpoint, whichever limit was broken"
+  },
+  "acceptance": {
+    "n_sites": 6,
+    "R2_calibration": {
+      "not_rejected_max_misses": 1,
+      "inconclusive_misses": 2,
+      "rejected_min_misses": 3
+    },
+    "R3_skill": {
+      "supported_wins": 6,
+      "suggestive_wins": 5,
+      "refuted_max_wins": 2,
+      "min_mean_skill": 0.1,
+      "win": "score better than every baseline of the family, and median_error_ln no larger than that of the best-scoring baseline",
+      "site_that_ran_and_failed_R1": "adds the lesser of its skill and 0 to the mean, and cannot win",
+      "site_that_was_not_run": "adds 0 to the mean, and cannot win"
+    },
+    "R4_learning": {
+      "min_wins_over_flat_prior": 4,
+      "min_mean_skill": 0.0,
+      "site_that_ran_and_failed_R1": "adds the lesser of its skill and 0 to the mean, and cannot win",
+      "site_that_was_not_run": "adds 0 to the mean, and cannot win"
+    },
+    "R5_dangerous_miss": {
+      "quantile": 0.05,
+      "allowed_at_primary_arrival_transects": 0,
+      "transects": [
+        "CHA:T3"
+      ]
+    },
+    "R6_arrival": {
+      "median_within_factor": 1.5,
+      "max_interval_ratio": 4.0,
+      "transects": [
+        "CHA:T3"
+      ]
+    },
+    "R7_footprint": {
+      "blatten_brier_skill_over_area_scaling_min": 0.0,
+      "chamoli_boundary_brier_max": 0.25
+    },
+    "R8_target": {
+      "min_probability_reaching_last_transect_in_6h": 0.05,
+      "max_transects_outside_interval": 1,
+      "dangerous_misses_allowed": 0
+    },
+    "alert_timing": "M4 arrival times may drive alert timing only if R5 and R6 both pass, at the same transect; neither is enough alone"
+  },
+  "baselines": {
+    "B1": "energy line, tan(alpha) = V^-0.0774 with V in m3 (Lucas et al. 2014 as quoted by Kang et al. 2026)",
+    "B1s": "B1 with a spread: Student-t, 5 degrees of freedom, scale the root-mean-square residual of ln(H/L) about the B1 law at the other five sites, over the Tier A volume, with the structural error of the reach family",
+    "B2": "energy line, ln(H/L) regressed on ln(V) over the other sites, Student-t predictive",
+    "B3": "area scaling, cross-section 0.2 V^(2/3) and planimetric area 20 V^(2/3) (Griswold and Iverson 2008, rock avalanches)",
+    "B3s": "B3 with a spread: planimetric area Student-t in log10, standard error 0.45 and 141 degrees of freedom (Griswold and Iverson 2008, table 4), over the Tier A volume, with the structural error of the area family",
+    "B4": "sliding block on the B2 energy line, for arrival",
+    "B5": "mean front speed of the other sites, Student-t predictive in ln speed, for arrival",
+    "B6": "the same members weighted by the design distribution, with no learning from other sites",
+    "B7": "area = c V^(2/3), ln c and its scatter from the other sites that have an area, Student-t predictive; applied to whichever area is asked for"
+  },
+  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A35"
+}
