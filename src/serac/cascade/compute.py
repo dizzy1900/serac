@@ -207,7 +207,7 @@ def replacement_value_for(
             f"derived: installed capacity {capacity_low:g}-{capacity_high:g} MW x "
             f"{rule.hydropower_usd_per_mw_low / 1e6:g}-"
             f"{rule.hydropower_usd_per_mw_high / 1e6:g} million {rule.currency}/MW "
-            f"({rule.provenance}; no source, see serac.cascade.damage)"
+            f"({rule.provenance}; the replacement-value entry in assumptions gives the origin)"
         ),
     )
 
@@ -306,7 +306,7 @@ def _asset_loss(
         _, share_high = benefit.avoidable_share(lead.high)
         basis_tail = (
             f"warning with lead time {lead.low:g}-{lead.high:g} min avoids "
-            f"{share_low:.1%}-{share_high:.1%} (serac.cascade.damage.WARNING_BENEFITS)"
+            f"{share_low:.1%}-{share_high:.1%} (stated in assumptions for {item.asset_type})"
         )
     loss_low = baseline_low * (1.0 - share_high)
     loss_high = baseline_high * (1.0 - share_low)

@@ -94,9 +94,12 @@ parameter was changed to reduce it.
 
 * **Two- and three-phase physics, and phase separation between rock, ice and fluid.** The solver
   is single-phase. Ice fraction enters only through the mixture density; it cannot produce a
-  fluid-rich front running ahead of a solid-rich body, which is the mechanism behind the long
-  fast runout of real rock-ice cascades. Ice melt, pore-pressure evolution and fluidisation are
-  subsumed into the Voellmy coefficients, not resolved.
+  fluid-rich front running ahead of a solid-rich body. Ice melt, pore-pressure evolution and
+  fluidisation are subsumed into the Voellmy coefficients, not resolved. A very low `mu` can
+  stand in for them, but the solver cannot say when a flow becomes that mobile.
+* **Flow in a channel a few cells wide.** v0.2.0 loses momentum into dry banks, so a confined
+  flow runs far too slowly (see "Why the frozen ensemble stops short"). This is a defect of the
+  scheme, not a property of the rheology, and it is not fixed in v0.2.0.
 * **The sub-60 m gorge.** The Bhote Koshi gorge is under 60 m wide in places, so it spans fewer
   than two cells at 30 m. Superelevation, run-up on valley walls and channel blocking are
   unresolved. This is stated again next to the damming numbers, not only here.
@@ -152,7 +155,28 @@ ensemble runs at 60 m and 30 m only and 90 m appears solely in the convergence s
   out-of-corridor validity and its intervals do not include structural error in the solver, the
   DEM or the corridor geometry — only its own spread over the ensemble.
 
-## The result that matters most
+## Why the frozen ensemble stops short
+
+**Corrected 2026-12-24.** Earlier versions of this card said a single-phase Voellmy rheology
+cannot travel this corridor, and called that a finding about the rheology. The study in
+`reports/runout_range/REPORT.md` contradicts it: the same equations reach the last transect at
+97 km once the momentum flux is corrected, `mu` is low enough and the run is long enough. None of
+the three is enough alone. Four things shortened the frozen runs:
+
+1. **The scheme loses momentum into dry banks.** The Rusanov viscosity acts on momentum at every
+   open face, including the face between a wet channel cell and a dry, higher bank. No mass
+   crosses, but momentum does, and it is then discarded. A finer grid reduces this drag only where
+   the channel becomes several cells wide. The gorge does not at 30 m, so the 60 to 30 m convergence
+   check could not show it. None of the verification cases had banks.
+2. **`mu` was sampled from 0.02 to 0.30.** Two preprints on this event use effective values near
+   or below 0.005 in the gorge.
+3. **`xi` was capped at 3000 m/s²**, below the hydraulic roughness one of those preprints uses.
+4. **Runs ended at 3600 s of simulated time**, while many of the longest were still moving.
+
+Reaching a transect is not validation. A low `mu` is an effective value that both preprints infer
+from this event's own timing.
+
+### The slope argument, which still holds for `mu` above 0.08
 
 **87.4% of this corridor's thalweg is below 4.57 degrees** — the slope at which a Voellmy
 Coulomb coefficient of 0.08 stops being able to drive the flow — with a median slope of 0.42
@@ -166,11 +190,12 @@ An earlier draft of this card said "92% below 6.8 degrees". That figure was real
 measured at the **mu = 0.12** threshold, was never committed anywhere, and was attached to a
 sentence arguing about mu = 0.08 — so it overstated in the direction that strengthens the
 card's own conclusion. Every write-up now renders the number from the committed measurement.
-A single-phase Voellmy rheology stops far short of the ~100 km the 26 August 2026 cascade is
-reported to have travelled. That is a finding about the rheology, reported in
+The argument says nothing about `mu` below 0.08, and most of the corridor is steeper than the
+values the preprints use. The frozen ensemble's own reach is reported in
 `reports/runout/langtang_sanity.md` as a comparison against the arrival times
-`data/events/langtang-lhende-2026.json` holds — one transect of four, the rest `null` — and
-**not** used to adjust anything.
+`data/events/langtang-lhende-2026.json` holds, which since 2026-12-24 cover all four transects. 45
+of 230 members reach `rasuwagadhi-gyirong`, 6.06 to 40.73 minutes later than the recorded
+interval, and none reaches the other three. It is **not** used to adjust anything.
 
 ## Change log
 

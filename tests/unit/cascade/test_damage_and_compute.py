@@ -6,6 +6,8 @@ Everything else is arithmetic; that one is the design.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from serac.alerting.example import check_forecast, check_request
@@ -17,7 +19,6 @@ from serac.cascade.compute import (
 )
 from serac.cascade.damage import (
     ASSUMPTION_MARKER,
-    BRIDGE,
     DAMAGE_FUNCTIONS,
     HYDROPOWER_HEADWORKS,
     HYDROPOWER_POWERHOUSE,
@@ -42,7 +43,11 @@ from serac.domain.events import AssetType
 
 @pytest.mark.parametrize("function", DAMAGE_FUNCTIONS, ids=lambda f: f.id)
 def test_every_damage_function_declares_its_provenance(function: DamageFunction) -> None:
-    """The brief: a cited source, or an explicit assumption marker. serac has no sources."""
+    """The brief: a cited source, or an explicit assumption marker. Only one has a source."""
+    assert ASSUMPTION_MARKER in function.assumption
+    if function is SETTLEMENT:
+        assert function.source_url is not None and function.source_url in function.assumption
+        return
     assert function.provenance is ParameterProvenance.assumption
     assert function.source_url is None
     assert function.assumption.startswith(ASSUMPTION_MARKER)
@@ -74,8 +79,13 @@ def test_headworks_are_more_vulnerable_than_a_powerhouse_at_the_same_depth() -> 
     assert HYDROPOWER_HEADWORKS.central(1.0) > HYDROPOWER_POWERHOUSE.central(1.0)
 
 
-def test_a_bridge_fails_more_abruptly_than_a_settlement() -> None:
-    assert BRIDGE.shape > SETTLEMENT.shape
+def test_the_settlement_curve_is_the_published_one() -> None:
+    """Papathoma-Koehle et al. (2012) eq. 1: y = 1 - exp(-0.270 * (x / 1.287) ** 2.974)."""
+    assert SETTLEMENT.provenance is ParameterProvenance.source
+    assert ASSUMPTION_MARKER in SETTLEMENT.assumption, "the transfer to Nepal is an assumption"
+    for x in (0.5, 1.0, 1.287, 2.0, 3.0):
+        published = 1.0 - math.exp(-0.270 * (x / 1.287) ** 2.974)
+        assert SETTLEMENT.central(x) == pytest.approx(published, rel=1e-9)
 
 
 def test_a_hydropower_asset_gets_both_component_functions() -> None:
@@ -136,10 +146,36 @@ def test_a_hydropower_value_is_derived_from_capacity_and_says_so() -> None:
     capacity = Range(low=100.0, high=100.0, best=100.0, unit="MW", source_refs=["doed"])
     value = replacement_value_for(item, capacity, ReplacementValueRule())
     assert value is not None
-    assert value.low == pytest.approx(150e6)
-    assert value.high == pytest.approx(400e6)
+    assert value.low == pytest.approx(158.4e6)
+    assert value.high == pytest.approx(299.7e6)
     assert value.best is None  # no qualifying source supports a central value
     assert "assumption" in value.basis
+    assert "serac.cascade" not in value.basis
+
+
+def test_the_published_rates_are_cited_by_url_and_only_while_in_use() -> None:
+    """A consumer reads JSON, not serac's source, so the URLs must be in the sentence itself."""
+    default = ReplacementValueRule()
+    assert len(default.source_urls) == 2
+    assert all(url in default.assumption for url in default.source_urls)
+
+    unsourced = ReplacementValueRule(hydropower_usd_per_mw_high=5.0e6)
+    assert "1.584-5 million USD" in unsourced.assumption
+    assert "named no source" in unsourced.assumption
+    sourced = ReplacementValueRule(
+        hydropower_usd_per_mw_high=5.0e6, source_urls=("https://example.invalid/costs",)
+    )
+    assert "https://example.invalid/costs" in sourced.assumption
+    for overridden in (unsourced, sourced):
+        assert "published figures" not in overridden.assumption
+        assert not any(url in overridden.assumption for url in default.source_urls)
+
+
+def test_the_response_never_points_a_consumer_at_serac_internals() -> None:
+    """CLAUDE.md: consumers integrate through the JSON contracts and never import serac."""
+    response = compute_avoided_loss(check_request()).response.model_dump_json()
+    assert "serac.cascade." not in response  # `serac.cascade v0.1.0` names the model, not a module
+    assert "HYDROPOWER_COST_SOURCES" not in response
 
 
 @pytest.mark.parametrize(
@@ -162,7 +198,7 @@ def test_a_complete_request_computes_and_carries_every_assumption() -> None:
     assert result.response.model is not None
     assert len(result.response.losses) == 2
     assert any(a.startswith(ASSUMPTION_MARKER) for a in result.response.assumptions)
-    # Lives are never counted here: there is no sourced population anywhere.
+    # Lives are never counted here: see LIVES_UNCOUNTABLE.
     assert result.lives_in_warned_zone is None
     assert all(loss.expected_fatalities is None for loss in result.response.losses)
 

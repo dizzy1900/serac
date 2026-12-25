@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+import pytest
 
 from serac.pipelines.events_index import build_index
 from serac.pipelines.sources import dump_record
@@ -13,6 +15,8 @@ from serac.validation.result import Check, Severity, SuiteResult
 
 if TYPE_CHECKING:
     from tests.unit.conftest import Fictional
+
+VOLUME_NOTE_CHECK = "roles: target null source volume is explained with attributed estimates"
 
 
 def _check(result: SuiteResult, name: str) -> Check:
@@ -62,6 +66,7 @@ def test_complete_repo_passes(tmp_path: Path, fictional: Fictional) -> None:
         "roles: at least one co_seismic_reference",
         "roles: exactly one target",
         "roles: target source_volume_m3 is null",
+        VOLUME_NOTE_CHECK,
     ):
         assert expected in names, expected
     assert all(c.ok for c in result.checks)
@@ -102,6 +107,28 @@ def test_two_targets_and_target_with_volume(tmp_path: Path, fictional: Fictional
     records[0]["sources"][0]["claims_supported"].append("source_volume_m3")
     result = run_suite(fictional.repo(tmp_path / "b", records))
     assert _failed_names(result) == ["roles: target source_volume_m3 is null"]
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"public_estimates": []}, "no attributed estimate is listed"),
+        ({"notes": " " * 40}, "the notes are blank"),
+        ({"reason": "not_yet_researched"}, "does not explain the null"),
+        (
+            {"reason": "no_peer_reviewed_estimate"},
+            "contradicts the peer-reviewed estimate(s) listed: test-src-1",
+        ),
+    ],
+)
+def test_a_null_target_volume_needs_estimates_and_an_explanation(
+    tmp_path: Path, fictional: Fictional, change: dict[str, Any], message: str
+) -> None:
+    records = fictional.library()
+    records[0]["field_notes"]["source_volume_m3"].update(change)
+    result = run_suite(fictional.repo(tmp_path, records))
+    assert _failed_names(result) == [VOLUME_NOTE_CHECK]
+    assert message in _check(result, VOLUME_NOTE_CHECK).details
 
 
 def test_sha256_not_in_ledger(tmp_path: Path, fictional: Fictional) -> None:
