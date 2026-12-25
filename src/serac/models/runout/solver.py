@@ -191,7 +191,7 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
   *carved* through faces in a mixed pattern (EED) runs its front at 0.78; the same channel left
   joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
-  seven beds with drops of 4 to 100 m it is 13 to 47% early at 60 m cells and 9 to 22% at 30 m,
+  seven beds with drops of 4 to 100 m it is 14 to 47% early at 60 m cells and 9 to 22% at 30 m,
   against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
   for the highest drops, and moves by up to 15 points with where the grid falls on the bed. A 60
   against 30 m comparison is no evidence of convergence there.

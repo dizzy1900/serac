@@ -769,7 +769,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the net effect on a corridor run is not known.
     **v0.5.0, which has no corridor run beyond stability checks.** Gap 74 and the splitting error are gone since v0.3.0. Channels
     at a small angle to the grid run 10 to 17 % slow (gap 84): late. **Flow over level ground broken by
-    short drops arrives early: 13 to 47 % at 60 m cells and 9 to 22 % at 30 m, on seven beds with drops
+    short drops arrives early: 14 to 47 % at 60 m cells and 9 to 22 % at 30 m, on seven beds with drops
     of 4 to 100 m** (gap 84). It is largest for the highest drops and depends on where the grid falls. A drainage fill
     leaves such ground. An earlier version of this entry gave flow over a lip as late; that was the
     wrong sign. The net effect is not known here either.
@@ -1224,7 +1224,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `test_runout_solver_channels.py` (4). One of the 38 is a case added by its reviews. Of the older ones it misses 37 and
     v0.4.0 missed 41: twelve of those are now met, and eight cases it met are now missed. ADR-0025 lists both, and
     says why the twelve are worth less than the count suggests.
-    (a) **Flow over level ground broken by short drops arrives early**: 13 to 47 % at 60 m cells on seven beds
+    (a) **Flow over level ground broken by short drops arrives early**: 14 to 47 % at 60 m cells on seven beds
     with drops of 4 to 100 m, and 9 to 22 % at 30 m, against an independent scheme at 7.5 m cells
     (`reports/runout/independent_1d_v0.5.0.json`). v0.4.0 was 16 to 60 % and 14 to 36 % early. Six cases are
     missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,

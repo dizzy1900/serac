@@ -84,7 +84,7 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
-    - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 13 to 47% early at 60 m cells on the seven beds measured, most for the highest drops."
+    - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 14 to 47% early at 60 m cells on the seven beds measured, most for the highest drops."
     - "Do not read dam overtopping or barrier-lake levels off 60 m members (gap 84)."
     - "The kernel is plain numpy; compiling it needs a new dependency and the owner's decision."
     - "BLOCKED until a new design is frozen for solver_version above, with the ranges and limits proposed in reports/runout_range/REPORT.md; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
