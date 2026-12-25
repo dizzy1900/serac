@@ -1,6 +1,6 @@
 # Data sources
 
-One section per source serac reads, plus the two ledger sources serac writes itself. Facts
+One section per source serac reads, plus the ledger sources serac writes itself. Facts
 here come from the founding brief, from the recon of 2026-09-03, or from the fetches of
 2026-09-03/04 that the provenance ledger records. Anything not verified is written as "to be
 recorded at fetch time". Licence text is copied into `data/manifest.jsonl` (`licence`,

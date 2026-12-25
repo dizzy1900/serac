@@ -233,9 +233,9 @@ wall-clock totals.
 | Green's library, cold, full 0.5–15° at 0.05° (291 distances, 582 calls) | ~40 (measured 16.2 calls/s at 6 workers, 2.9 serial) |
 | **Cold total** | **~115** |
 
-**The ≤ 120 s target is met warm (~75 s) and, on this measurement, marginally met cold
-(~115 s).** Two caveats, and they are the reason the deployment prerequisite below still
-stands:
+This section used to conclude that the ≤ 120 s target is met warm (~75 s) and marginally met cold
+(~115 s). **That is withdrawn: see the correction below.** Two caveats were given with it, and they are
+the reason the deployment prerequisite below still stands:
 
 - The cold figure depends entirely on a third-party service answering in 60 ms per request. It
   was measured at 16 calls/s with six workers on uncached distances. Syngine's own endpoint
@@ -281,7 +281,7 @@ record 376–417 s of wall clock for the three computed events, of which 342–3
 7. **Duration saturates the source window.** 296 s returned against 90 s published. See above.
 8. **The kernels are rotated with the wrong angle.** `rotate_to_zne` needs the direction in which the
    wave travels at the station. It is given the direction at the source. The two differ by 3 to 8
-   degrees at the Langtang stations, which moves a synthetic peak force by about 2 %
+   degrees at the Langtang stations, which moves a synthetic peak force by a few per cent at most
    ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). The effect at other events has not
    been measured. It is not repaired, and it is not why Langtang is refused.
 
