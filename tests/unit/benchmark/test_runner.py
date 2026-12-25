@@ -7,6 +7,7 @@ import json
 import math
 import shutil
 import subprocess
+import zlib
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -259,11 +260,14 @@ def test_the_locked_packages_are_part_of_the_freeze(admitted: Path) -> None:
         make(admitted).check_frozen()
 
 
-def test_there_is_no_second_freeze_over_members_already_run(admitted: Path) -> None:
-    write_freeze(admitted)
-    member = admitted / runner_module.MEMBERS_DIR / f"v{NEW}" / "blatten-2025/forecast/0000.npz"
-    member.parent.mkdir(parents=True)
-    member.write_bytes(b"")
+@pytest.mark.parametrize("stage", ["forecast", "fine", "likelihood", "top_up_primary_w0_s1"])
+def test_there_is_no_second_freeze_over_members_already_run(admitted: Path, stage: str) -> None:
+    folder = admitted / runner_module.MEMBERS_DIR / f"v{NEW}" / "blatten-2025"
+    for name in ("shakedown", "shakedown_fine", stage):
+        write_freeze(admitted)  # the shakedown comes before the freeze and is never scored
+        member = folder / name / "0000.npz"
+        member.parent.mkdir(parents=True)
+        member.write_bytes(b"")
     with pytest.raises(FreezeError, match="already on disk"):
         write_freeze(admitted)
 
@@ -342,7 +346,7 @@ def test_the_run_hashes_forecasts_before_scores_and_then_judges(admitted: Path) 
     # a member altered after it was hashed is noticed
     stale = done["blatten-2025"][0]
     stale.write_bytes(stale.read_bytes() + b"\0")
-    with pytest.raises(FreezeError, match="hashed before scoring"):
+    with pytest.raises(FreezeError, match="not the member that was hashed"):
         Evaluation(runner)
 
 
@@ -659,7 +663,9 @@ def test_a_site_that_cannot_choose_members_uses_its_first_stage(ragged_run: Runn
     assert not list(ragged_run.root.glob("data/interim/runout_benchmark/*/*/likelihood"))
 
 
-def test_a_run_on_disk_is_not_reused_for_another_member(admitted: Path) -> None:
+def test_a_run_on_disk_is_not_reused_for_another_member(
+    admitted: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     write_freeze(admitted)
     runner = make(admitted)
     event, seed = "blatten-2025", runner.protocol["design"]["seed"]
@@ -674,6 +680,28 @@ def test_a_run_on_disk_is_not_reused_for_another_member(admitted: Path) -> None:
     # the density changes whenever members are added, and is not something a run depends on
     denser = replace(members, ln_density=members.ln_density + 1.0)
     assert runner.run_members(event, denser, "likelihood", start=2) == paths
+    # nor is a run whose depths were changed after it was hashed
+    whole = paths[1].read_bytes()
+    with np.load(paths[1]) as saved:
+        content = dict(saved)
+    changed = {k: v if k == "parameters" else np.zeros_like(v) for k, v in content.items()}
+    np.savez_compressed(paths[1], **changed)
+    with pytest.raises(FreezeError, match="not the member that was hashed"):
+        runner.run_members(event, members, "likelihood", start=2)
+    paths[1].write_bytes(whole)
+    # a stage stopped before its list was written is listed when it is taken up again
+    listing = paths[0].parent.with_suffix(".sha256")
+    listing.unlink()
+    assert runner.run_members(event, members, "likelihood", start=2) == paths
+    assert listing.is_file()
+
+    def corrupt(_: Path) -> None:
+        raise zlib.error("invalid block type")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runner_module, "saved_parameters", corrupt)
+        with pytest.raises(FreezeError, match="does not say which parameters"):
+            runner.run_members(event, members, "likelihood", start=2)
     paths[1].write_bytes(b"")
     with pytest.raises(FreezeError, match="does not say which parameters"):
         runner.run_members(event, members, "likelihood", start=2)

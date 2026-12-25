@@ -67,7 +67,13 @@ from serac.benchmark.rules import (
     r7_footprint,
     settle,
 )
-from serac.benchmark.runner import FreezeError, Runner, check_members
+from serac.benchmark.runner import (
+    FreezeError,
+    Runner,
+    check_hashes,
+    check_members,
+    recorded_hashes,
+)
 from serac.benchmark.scoring import (
     WINDOW,
     Forecast,
@@ -759,16 +765,13 @@ class Evaluation:
         n = members.size
         paths = [folder / f"{i:04d}.npz" for i in range(n)]
         missing = [p.name for p in paths if not p.is_file()]
-        listing = folder.with_suffix(".sha256")
-        if missing or not listing.is_file():
+        recorded = recorded_hashes(folder)
+        if missing or any(path.name not in recorded for path in paths):
             raise FreezeError(
                 f"{event_id} {stage}: {len(missing)} of {n} members missing or not hashed; every "
                 "unblocked event is forecast before any is scored"
             )
-        recorded = dict(line.split("  ")[::-1] for line in listing.read_text().splitlines())
-        for path in paths:
-            if recorded.get(path.name) != sha256_of_file(path):
-                raise FreezeError(f"{path} is not the member that was hashed before scoring")
+        check_hashes(paths, recorded)
         check_members(paths, members)
         return paths
 

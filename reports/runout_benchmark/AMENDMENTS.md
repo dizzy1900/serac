@@ -435,7 +435,12 @@ What this does to the error:
   agree well, the error over all pairs can come out lower than before, or be measured where it was not.
   They are real comparisons, so this is accepted.
 - The error also widens the blur of section 6.4. A larger error that stays within R1's limit therefore
-  gives a wider forecast, which makes a miss in R2 less likely.
+  gives a wider forecast, which makes a miss in R2 less likely. It also lowers the 5th percentile, so
+  **R5, the rule on late warnings, is easier to pass**, and it can improve the score that R3 and R4 use
+  when a forecast is off centre. The widening is as registered; what is new is the larger error.
+- **A site that failed R1 under 1.3.0 can pass it now**, if its partial pairs agree well enough to
+  bring the error down or to reach the 3 pairs. A reviewer built such a case. In 2,666 random sets with
+  partial pairs none went that way, and 1,534 went from passing R1 to failing it.
 
 The limits of 0.10 and 0.20 and the 3 pairs are unchanged. Only arrivals have more than one reading.
 Reach, area, duration and speed are compared as before.
@@ -671,7 +676,8 @@ is uncertain about tracer A, is in `OBSERVATION_CHECK.md`. No person has checked
 
 **D16. A30 to A35 were written knowing the baseline scores, and no M4 result.** No M4 result exists. AI
 agents found the faults and wrote the changes, every review so far was by AI agents too, and no person
-has reviewed them. No threshold was loosened. A33 can only make the test harder to pass. A30 does so in the cases it was written for, and
-can go the other way as it says. A31 and A35 change no result, and A34 changes a printed figure and no
+has reviewed them. No threshold was loosened. A33 can only make the test harder to pass. A30 does so in the cases it was written for,
+and can go the other way as it says: it can make R1, R2 and R5 easier to pass. A31 and A35 change no result, and A34 changes a printed figure and no
 verdict. A32 changes only the sensitivities at 0.1 and 1.0 m. The baselines were computed again and no
-score changed.
+score changed. A review by another AI agent then led to two more refusals, which change no rule: a
+second freeze over any scored run left on disk, and any run that changed after it was hashed.

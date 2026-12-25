@@ -12,7 +12,8 @@ from __future__ import annotations
 import hashlib
 import subprocess
 import zipfile
-from collections.abc import Callable, Sequence
+import zlib
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -119,8 +120,8 @@ class FreezeRecord(BaseModel):
 def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRecord:
     """Hash everything the run depends on. Observation files are hashed, not read.
 
-    Refused once forecast members of this solver version exist: a second freeze would let them be
-    scored by code they were not frozen with.
+    Refused once any member of this solver version exists, the shakedown's apart: a second freeze
+    would let it be scored by code it was not frozen with.
     """
     gates = require_admitted(SOLVER_VERSION, _gates_or_none(root))
     load_protocol(root)
@@ -128,10 +129,14 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
     for kind, out in hashes.items():
         for path in sorted((root / packs_dir).glob(f"*/{kind}.json")):
             out[path.parent.name] = sha256_of_file(path)
-    done = sorted((root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/forecast/*.npz"))
+    done = [
+        path
+        for path in (root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/*/*.npz")
+        if not path.parent.name.startswith("shakedown")
+    ]
     if done:
         raise FreezeError(
-            f"{len(done)} forecast members of solver v{SOLVER_VERSION} are already on disk; "
+            f"{len(done)} members of solver v{SOLVER_VERSION} are already on disk; "
             "this is a one-shot test and it cannot be frozen again over them"
         )
     if not (root / LOCK_PATH).is_file():
@@ -176,7 +181,7 @@ def check_members(paths: Sequence[Path], members: Members, start: int = 0) -> No
             continue
         try:
             ran = saved_parameters(path)
-        except (OSError, EOFError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+        except (OSError, EOFError, KeyError, ValueError, zipfile.BadZipFile, zlib.error) as exc:
             raise FreezeError(f"{path} does not say which parameters it was run with") from exc
         wanted = members.parameters(index)
         if ran.shape != wanted.shape or not np.allclose(ran, wanted, rtol=1e-9, atol=1e-12):
@@ -184,6 +189,22 @@ def check_members(paths: Sequence[Path], members: Members, start: int = 0) -> No
                 f"{path} was run with other parameters than member {index} has now: "
                 f"{ran.round(4).tolist()} against {wanted.round(4).tolist()}"
             )
+
+
+def recorded_hashes(stage: Path) -> dict[str, str]:
+    """File name to sha256, as listed when a stage was run. Empty if it was never listed."""
+    listing = stage.with_suffix(".sha256")
+    if not listing.is_file():
+        return {}
+    lines = listing.read_text(encoding="utf-8").splitlines()
+    return {name: digest for digest, name in (line.split("  ") for line in lines)}
+
+
+def check_hashes(paths: Sequence[Path], recorded: Mapping[str, str]) -> None:
+    """Refuse any listed file that is no longer what was listed."""
+    for path in paths:
+        if path.name in recorded and sha256_of_file(path) != recorded[path.name]:
+            raise FreezeError(f"{path} is not the member that was hashed when it was run")
 
 
 @dataclass
@@ -297,12 +318,15 @@ class Runner:
     ) -> list[Path]:
         """Run and ledger members `start` onward, skipping any already on disk.
 
-        A file already there is used only if it was run with the same parameters.
+        A file already there is used only if it was run with the same parameters and has not
+        changed since.
         """
         folder = self.root / MEMBERS_DIR / f"v{self.solver_version}" / event_id / stage
         paths = [folder / f"{index:04d}.npz" for index in range(start, members.size)]
         check_members(paths, members, start)
-        if all(path.is_file() for path in paths):
+        recorded = recorded_hashes(folder)
+        check_hashes([path for path in paths if path.is_file()], recorded)
+        if all(path.is_file() and path.name in recorded for path in paths):
             return paths
         site = build_site(self.root, self.inputs(event_id), refinement=refinement)
         for index, path in zip(range(start, members.size), paths, strict=True):
