@@ -28,12 +28,10 @@ report should carry, not an exception that loses the message.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
-from serac.alerting.currency import lapse_of
-from serac.alerting.generator import STALE_PARAMETER, info_parameter
+from serac.alerting.currency import currency_of
 from serac.alerting.signing import is_signed
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
@@ -45,26 +43,6 @@ NOT_ENABLED_DETAIL = (
     "HTTP sink constructed but not enabled; nothing was sent. Pass enabled=True (the CLI's "
     "--send) to transmit."
 )
-
-
-def not_current_reason(message: CAPMessage, now: datetime) -> str | None:
-    """Why this message warns about nothing now, or None while some block of it does."""
-    dated = lapse_of(starts=message.sent, expires=None, urgency=None, stale=False, now=now)
-    if dated is not None:
-        return dated.reason
-    reasons: list[str] = []
-    for info in message.info:
-        lapse = lapse_of(
-            starts=info.effective,
-            expires=info.expires,
-            urgency=info.urgency,
-            stale=info_parameter(info, STALE_PARAMETER) is not None,
-            now=now,
-        )
-        if lapse is None:
-            return None
-        reasons.append(lapse.reason)
-    return "; ".join(reasons) or None  # a Cancel has no info block and does not expire
 
 
 def _redirect_detail(status: int, location: object) -> str:
@@ -130,15 +108,15 @@ class HttpAlertSink(AlertSink):
                 detail=NOT_ENABLED_DETAIL,
                 signed=signed,
             )
-        outdated = not_current_reason(message, attempted)
-        if outdated is not None:
+        currency = currency_of(message, attempted)
+        if not currency.in_force:
             return AlertDelivery(
                 sink=self.name,
                 identifier=message.identifier,
                 delivered=False,
                 target=self.endpoint,
                 attempted_utc=attempted,
-                detail=f"refused to transmit: {outdated}. Nothing was sent.",
+                detail=f"refused to transmit: {currency.reason}. Nothing was sent.",
                 signed=signed,
             )
         poster = self.session

@@ -17,6 +17,8 @@ import pytest
 
 from serac.adapters.alerting.file_sink import INDEX_FILENAME, FileAlertSink, safe_filename
 from serac.adapters.alerting.http_sink import NOT_ENABLED_DETAIL, HttpAlertSink
+from serac.adapters.cap.cap12 import read_message
+from serac.alerting.currency import currency_of, info_parameter
 from serac.alerting.example import check_forecast
 from serac.alerting.generator import (
     PASSAGE_MARGIN,
@@ -26,7 +28,6 @@ from serac.alerting.generator import (
     build_alert,
     build_cancel,
     delivered_lead_time_min,
-    info_parameter,
     severity_for,
     status_for,
     urgency_for,
@@ -1089,3 +1090,37 @@ def test_a_surge_headline_keeps_its_time_however_many_places_it_names(
     surge = _surge(_message(_arriving((10.0, 30.0), damming=dam), 0.0, validator))
     assert surge is not None
     assert "2000-01-01 00:35 UTC" in (surge.headline or "") and "0.05-0.4" in (surge.headline or "")
+
+
+# -- one rule for what is in force ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case", ["in force", "expired", "stale", "future", "part", "cancel"])
+def test_a_message_read_back_from_its_xml_is_judged_like_the_one_that_was_sent(
+    case: str, validator: CapValidator
+) -> None:
+    """`verify` reads the XML and the HTTP sink holds the model, so both must give one answer."""
+    forecast = _arriving((10.0, 30.0), damming=_damming(), tier=ConfidenceTier.low)
+    if case == "stale":
+        forecast = forecast.model_copy(update={"damming": None})
+    elif case == "part":  # a flow still possible after the surge block has expired
+        forecast = _arriving((10.0, 600.0), damming=_damming(), tier=ConfidenceTier.low)
+    message = _message(forecast, 240.0 if case == "stale" else 5.0, validator)
+    now = message.sent
+    if case == "expired":
+        now += timedelta(days=400)
+    elif case == "future":
+        now -= timedelta(hours=1)
+    elif case == "part":
+        ends = [info.expires for info in message.info if info.expires is not None]
+        assert len(ends) == 2 and min(ends) < max(ends)
+        now = min(ends)
+    elif case == "cancel":
+        message = _cancel(_xml(message), validator, private_key=None)
+        now = message.sent + timedelta(days=400)
+
+    sent, read = currency_of(message, now), currency_of(read_message(_xml(message).encode()), now)
+    assert (read.in_force, read.reason, read.dated) == (sent.in_force, sent.reason, sent.dated)
+    assert [lapse for _, lapse in read.blocks] == [lapse for _, lapse in sent.blocks]
+    assert sent.in_force is (case in ("in force", "part", "cancel"))
+    assert bool(sent.reason) is not sent.in_force

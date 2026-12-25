@@ -69,6 +69,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from serac.adapters.cap.cap12 import read_header, read_sent_text, render
+from serac.alerting.currency import STALE_PARAMETER
 from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
 from serac.domain.cap import (
     CAPArea,
@@ -201,7 +202,6 @@ NOT_AN_AUTHORITY_NOTE = (
 )
 PRIMARY_EVENT = "High-mountain rock-ice avalanche cascade forecast"
 SURGE_EVENT = "Possible landslide-dam outburst flood"
-STALE_PARAMETER = "serac:stale_forecast"
 STALE_MARKER = "OUT-OF-DATE FORECAST"
 
 
@@ -682,11 +682,6 @@ class AlertBuild:
     status_rule: str
     signed: bool
     stale_reason: str | None = None
-
-
-def info_parameter(info: CAPInfo, name: str) -> str | None:
-    """The value of one `parameter` of a block, or None when the block does not carry it."""
-    return next((p.value for p in info.parameter if p.value_name == name), None)
 
 
 def build_alert(

@@ -10,6 +10,7 @@ renders no `area` element, which is the only footprint-free form the Prompt 1 st
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 from lxml import etree
 
@@ -131,6 +132,22 @@ def render(message: CAPMessage) -> bytes:
     )
 
 
+def _parse_alert(xml: bytes) -> etree._Element:
+    try:
+        alert = etree.fromstring(xml, etree.XMLParser(no_network=True, resolve_entities=False))
+    except etree.XMLSyntaxError as exc:
+        raise ValueError(f"not well-formed XML: {exc}") from exc
+    if alert.tag != _tag("alert"):
+        raise ValueError(f"root element is {alert.tag!r}, expected a CAP 1.2 alert")
+    return alert
+
+
+def _present(parent: etree._Element, names: dict[str, str]) -> dict[str, Any]:
+    """The children of `parent` that are there, by the model's field names."""
+    found = {field: parent.findtext(_tag(name)) for name, field in names.items()}
+    return {field: text for field, text in found.items() if text is not None}
+
+
 def read_header(xml: bytes) -> CAPMessage:
     """The alert-level fields of a CAP document, with no `info`: enough to reference or cancel it.
 
@@ -138,12 +155,6 @@ def read_header(xml: bytes) -> CAPMessage:
     message, use `serac.alerting.generator.read_own_alert`. Raises `ValueError` when the document is
     not a CAP 1.2 alert.
     """
-    try:
-        alert = etree.fromstring(xml, etree.XMLParser(no_network=True, resolve_entities=False))
-    except etree.XMLSyntaxError as exc:
-        raise ValueError(f"not well-formed XML: {exc}") from exc
-    if alert.tag != _tag("alert"):
-        raise ValueError(f"root element is {alert.tag!r}, expected a CAP 1.2 alert")
     names = {
         "identifier": "identifier",
         "sender": "sender",
@@ -155,8 +166,39 @@ def read_header(xml: bytes) -> CAPMessage:
         "addresses": "addresses",
         "references": "references",
     }
-    found = {field: alert.findtext(_tag(name)) for name, field in names.items()}
-    return CAPMessage.model_validate({k: v for k, v in found.items() if v is not None})
+    return CAPMessage.model_validate(_present(_parse_alert(xml), names))
+
+
+def read_message(xml: bytes) -> CAPMessage:
+    """`read_header`, plus what each `info` block says about the hazard, its times and parameters.
+
+    Not the whole document: text, areas and resources are left out. Verifies nothing either.
+    """
+    names = {
+        "event": "event",
+        "urgency": "urgency",
+        "severity": "severity",
+        "certainty": "certainty",
+        "effective": "effective",
+        "onset": "onset",
+        "expires": "expires",
+    }
+    infos = []
+    for block in _parse_alert(xml).findall(_tag("info")):
+        parameters = [
+            {"value_name": p.findtext(_tag("valueName")), "value": p.findtext(_tag("value")) or ""}
+            for p in block.findall(_tag("parameter"))
+        ]
+        infos.append(
+            CAPInfo.model_validate(
+                {
+                    **_present(block, names),
+                    "category": [c.text for c in block.findall(_tag("category"))],
+                    "parameter": parameters,
+                }
+            )
+        )
+    return read_header(xml).model_copy(update={"info": infos})
 
 
 def read_sent_text(xml: bytes) -> str:
