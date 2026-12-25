@@ -354,6 +354,32 @@ def test_cap_can_replace_a_stored_alert(tmp_path: Path, repo_root: Path) -> None
 
 
 @pytest.mark.parametrize("command", ["cancel", "cap"])
+def test_a_message_that_could_not_be_written_is_not_a_success(
+    command: str, tmp_path: Path, repo_root: Path
+) -> None:
+    """A script used to see exit 0 and believe the withdrawal was stored."""
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    (tmp_path / "out-0").write_text("a file where the folder should be", encoding="utf-8")
+    blocked = str(tmp_path / "out-0" / "cap")
+    result, _ = _withdraw(
+        command, alert, tmp_path, repo_root, "--signing-key", str(key), "--out-dir", blocked
+    )
+    assert "delivered=False" in result.output and "NOT DELIVERED" in result.output
+    assert result.exit_code == 1
+
+
+def test_an_http_sink_left_off_on_purpose_is_not_a_failure(
+    tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    posted = _recording_post(monkeypatch)
+    fresh = _write_forecast(tmp_path / "fresh.json", datetime.now(tz=UTC) - timedelta(minutes=5))
+    command = [option for option in _send(repo_root, fresh) if option != "--send"]
+    result = runner.invoke(alerting_app, command)
+    assert (result.exit_code, posted) == (0, [])
+    assert "delivered=False" in result.output and "not enabled" in result.output
+
+
+@pytest.mark.parametrize("command", ["cancel", "cap"])
 def test_withdrawing_a_signed_alert_signs_unless_told_not_to(
     command: str, tmp_path: Path, repo_root: Path
 ) -> None:

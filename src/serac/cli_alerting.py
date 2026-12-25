@@ -307,6 +307,12 @@ def _deliver(
     endpoint: str | None,
     send: bool,
 ) -> None:
+    """Hand the message to the sink. Exits 1 when it did not end up where it was meant to go.
+
+    Only an HTTP sink left off without `--send` may deliver nothing and exit 0: that is what the
+    operator asked for. A file that could not be written is a lost message, and for a withdrawal it
+    means the alert still stands.
+    """
     target = _sink(sink, out_dir or (repo / "reports" / "e2e" / "cap"), endpoint, send)
     delivery = target.deliver(message)
     typer.echo(
@@ -314,7 +320,12 @@ def _deliver(
     )
     if delivery.target:
         typer.echo(f"             -> {delivery.target}")
-    if send and not delivery.delivered:
+    if not delivery.delivered and (send or sink == "file"):
+        typer.secho(
+            f"NOT DELIVERED: {message.identifier} did not reach the {sink} sink",
+            fg=typer.colors.RED,
+            err=True,
+        )
         raise typer.Exit(1)
 
 
