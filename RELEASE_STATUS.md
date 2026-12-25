@@ -399,7 +399,7 @@ Prompt 2.
 | Broadband input: BH?/HH? decimated to 1 sps (ADR-0018) | yes | yes | yes (BH? against archived LH? at two stations, r > 0.999) | yes — FDSN 2026-12-24 | **no — the four reproductions came out worse than on LH? alone** | no |
 | Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | as above; medians 0.68 and 0.91 × published centres, neither inside the published interval | no |
 | Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (VR 0.164; 10 stations, 131° gap), Chamoli (VR 0.057) and Taan Fiord (VR 0.169). Not on Blatten (VR 0.388), whose mass is exploratory** | no |
-| Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0019) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not run** (`reports/m2/v0.3.0/README.md`) | no |
+| Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not run** (`reports/m2/v0.3.0/README.md`) | no |
 | Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable) | yes — 419 rows | n/a | no |
 
 ### M3 — slope watch (L0/L1)

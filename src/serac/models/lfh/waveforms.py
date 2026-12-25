@@ -628,7 +628,7 @@ def noise_gate(
     """Drop channels whose data window is not clearly above their own measured noise.
 
     Selecting on the event window makes this a signal-dependent choice, which 0.2.1 did not
-    make (ADR-0019). `threshold` is for the reported sensitivity runs only.
+    make (ADR-0021). `threshold` is for the reported sensitivity runs only.
     """
     if config.noise is None:
         return channels, []

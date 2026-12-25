@@ -36,7 +36,7 @@ from serac.ports.greens import EarthModel
 #: loud channels alone). The version is in the hash, so runs from before the change do not match.
 LFH_CONFIG_VERSION = "0.2.1"
 
-#: The pre-registered successor (`reports/m2/PREREGISTRATION_v03.md`, ADR-0019). It is built
+#: The pre-registered successor (`reports/m2/PREREGISTRATION_v03.md`, ADR-0021). It is built
 #: only by `config_for_version`; `LfhConfig()` stays the sealed 0.2.1 until 0.3.0 is accepted.
 CANDIDATE_CONFIG_VERSION = "0.3.0"
 

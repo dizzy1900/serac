@@ -12,7 +12,7 @@ The order matters and is not negotiable:
 7. assemble a `ForceHistory`, whose validators then check that the envelope really does
    bracket the median and that the mass really is an interval.
 
-Config 0.3.0 (ADR-0019, `reports/m2/PREREGISTRATION_v03.md`) keeps that order and changes what
+Config 0.3.0 (ADR-0021, `reports/m2/PREREGISTRATION_v03.md`) keeps that order and changes what
 counts as support: `screen` measures each channel's noise, drops channels without signal, and
 holds the solution to five tests instead of one fit floor. It is a separate function because
 the noise and earthquake nulls must run exactly the decision an event run does.

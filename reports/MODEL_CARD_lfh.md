@@ -242,7 +242,7 @@ minutes before the "gegen 15.30 Uhr" in the event library, whose own stated unce
 
 ## Candidate config 0.3.0 — tested, not accepted
 
-Config 0.3.0 (ADR-0019, pre-registered in `reports/m2/PREREGISTRATION_v03.md`) measures each
+Config 0.3.0 (ADR-0021, pre-registered in `reports/m2/PREREGISTRATION_v03.md`) measures each
 channel's noise, drops channels under twice that noise, and adds prediction and amplitude tests.
 Bingham Canyon, Taan Fiord and Lamplugh compute under it, Chamoli refuses, and none of 2,012
 noise windows and 191 earthquake windows computes. It breaks two of its six pre-seal rules:

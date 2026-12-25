@@ -1,4 +1,4 @@
-"""Does the solution stand on evidence? The refusal tests of config 0.3 (ADR-0019).
+"""Does the solution stand on evidence? The refusal tests of config 0.3 (ADR-0021).
 
 A fit is weak evidence on its own. Least squares explains a fifth of the variance of many
 earthquake wave trains with a single force at a landslide, and at 5-11 degrees a fit of 0.9 can

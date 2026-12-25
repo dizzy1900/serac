@@ -363,7 +363,7 @@ def score(repo: Path, work: Path) -> None:
             ),
             "why": (
                 "validate-lfh compares the force azimuth turned by 180 degrees with the "
-                "published bearing. ADR-0019 reading 10, fixed before the run, uses the net "
+                "published bearing. ADR-0021 reading 10, fixed before the run, uses the net "
                 "displacement instead, and rule P4 is scored on that."
             ),
         },

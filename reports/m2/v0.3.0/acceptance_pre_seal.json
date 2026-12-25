@@ -39,7 +39,7 @@
   ],
   "reported_only": {
     "taan_bearing_by_the_definition_of_validate_lfh_deg": 107.3,
-    "why": "validate-lfh compares the force azimuth turned by 180 degrees with the published bearing. ADR-0019 reading 10, fixed before the run, uses the net displacement instead, and rule P4 is scored on that."
+    "why": "validate-lfh compares the force azimuth turned by 180 degrees with the published bearing. ADR-0021 reading 10, fixed before the run, uses the net displacement instead, and rule P4 is scored on that."
   },
   "counts": {
     "week_all": {

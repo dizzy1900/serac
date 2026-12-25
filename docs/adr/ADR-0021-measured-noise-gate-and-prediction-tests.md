@@ -1,6 +1,7 @@
-# ADR-0019: Force-history config 0.3.0 measures noise and tests prediction
+# ADR-0021: Force-history config 0.3.0 measures noise and tests prediction
 
-Date: 2026-12-24
+Date: 2026-12-24. Written as ADR-0019 and renumbered at the merge with `main`; commits before that use
+the old number.
 
 ## Status
 

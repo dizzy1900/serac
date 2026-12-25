@@ -20,7 +20,7 @@ alone passed in 29 of the 130 earthquake windows that were inverted.
 
 ## P4 depends on a definition, P5 does not
 
-ADR-0019 (reading 10) fixed, before the run, that the bearing is the net displacement of a unit
+ADR-0021 (reading 10) fixed, before the run, that the bearing is the net displacement of a unit
 mass, which is what serac calls the runout bearing in its reports. `validate-lfh` has always
 compared the published 96° with a different quantity, the force azimuth turned by 180°. By that
 one the median is 107° and P4 would hold. Reading 10 overlooked this. It was not changed after the
