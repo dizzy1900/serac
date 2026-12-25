@@ -4,6 +4,7 @@ Run in stages, each about a minute, with intermediates in a scratch directory (`
 
     layers RES        load the elevation sources at 30 m under the RES grid, and flood each
     diagnose          regenerate the diagnosis of DESIGN.md sections 2.1 to 2.3 (rule R0)
+    limits BED RES    what the ponds left by the cut limits would have needed
     bed BED RES       build one bed with `build_terrain` and measure rules R1 to R4, R7h, R8a
     release RES       where v0.2.0 members put their release (rule R5b, R5c, section 2.2)
     short BED         two short solver runs for stability and mass balance only
@@ -43,7 +44,7 @@ import pickle
 import subprocess
 import sys
 import xml.etree.ElementTree as ElementTree
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -361,6 +362,39 @@ def stage_diagnose(args: argparse.Namespace) -> None:
     say(json.dumps(out, indent=1))
 
 
+def stage_limits(args: argparse.Namespace) -> None:
+    """What the ponds the limits left standing would have needed. A diagnostic, not a bed."""
+    layers, _ = cached_layers(args, args.res)
+    free = replace(bedlib.BEDS[args.bed], max_cut_depth_m=1.0e6, max_cut_length_m=1.0e5)
+    kept = json.loads((args.work / f"bed_{args.bed}_{int(args.res)}.json").read_text())
+    unlimited = terrain_on(args, args.res, bedlib.BedInputs(free, layers)).bed
+    assert unlimited is not None
+    raw = unlimited.alterations["original_m"] - unlimited.alterations["new_m"]
+    owner = unlimited.alterations["depression_id"]
+    out = []
+    for d in kept["depressions"]:
+        if d["limit_exceeded"] is None:
+            continue
+        k = d["depression_id"]
+        twin = unlimited.depressions[k - 1]
+        assert abs(twin.chainage_m - d["chainage_m"]) < 1.0
+        out.append(
+            {
+                "depression_id": k,
+                "chainage_m": d["chainage_m"],
+                "offset_m": d["offset_m"],
+                "limit_exceeded": d["limit_exceeded"],
+                "filled_m3": d["fill_volume_m3"],
+                "evidence": d["evidence"],
+                "needs_cut_m": twin.max_cut_m,
+                "needs_lowering_below_today_m": float(raw[owner == k].max()),
+                "needs_length_m": twin.cut_length_m,
+            }
+        )
+    (args.work / f"limits_{args.bed}_{int(args.res)}.json").write_text(json.dumps(out, indent=1))
+    say(json.dumps(out, indent=1))
+
+
 # --- R1 to R4 -------------------------------------------------------------------------------------
 
 
@@ -457,6 +491,18 @@ def stage_bed(args: argparse.Namespace) -> None:
         missed += bool(expect) and not (d.structure_present and named)
         if d.structure_present:
             flagged.append(d.depression_id)
+    # a low that drains across a corner needs no cut at all if corners may carry flow
+    level, _ = bedlib.flood(before, dom, b.outflow_mask | b.side_outlet_mask, 0.0, corners=True)
+    pond_with_corners = level - before
+    owner = np.zeros(dom.shape, dtype=np.int64)
+    owner[table["row"], table["col"]] = table["depression_id"]
+    deep = {d.depression_id for d in b.depressions if d.max_cut_m > 14.0}
+    out["R2"]["cut_over_14m_on_river"] = sum(
+        d.max_cut_m > 14.0 and abs(d.offset_m) < 90.0 for d in b.depressions
+    )
+    out["R2"]["cut_over_14m_that_drain_across_corners"] = sum(
+        bool(pond_with_corners[owner == k].max() <= 1.0) for k in deep
+    )
     out["R2"]["cuts_near_a_structure"] = len(flagged)
     out["R2"]["cuts_near_a_structure_not_flagged"] = missed
 
@@ -529,17 +575,21 @@ def stage_bed(args: argparse.Namespace) -> None:
     # a strictly lower face neighbour everywhere means a face path that never rises everywhere
     out["R7h"] = {"cells_without_a_lower_face_neighbour": int((dom & ~seen & ~lower).sum())}
 
-    out["by_reach"] = by_reach(table, area)
     out["depressions"] = [asdict(d) for d in b.depressions]
     (args.work / f"bed_{args.bed}_{int(res)}.json").write_text(json.dumps(out, indent=1))
-    keep = {k: v for k, v in out.items() if k not in ("depressions", "assumptions", "by_reach")}
+    keep = {k: v for k, v in out.items() if k not in ("depressions", "assumptions")}
     keep["R2"] = {k: v for k, v in out["R2"].items() if k != "structures"}
     say(json.dumps(keep, indent=1))
 
 
 def by_reach(table: np.ndarray, area: float) -> list[dict[str, Any]]:
+    """Altered cells by reach and by the last step to touch them.
+
+    The two steps are kept apart: a cell can be lowered by the native floor and then cut or filled.
+    """
     rows = []
-    change = table["new_m"] - table["original_m"]
+    floor = table["before_cut_or_fill_m"] - table["original_m"]
+    then = table["new_m"] - table["before_cut_or_fill_m"]
     for a, b in REACHES:
         for reason in bedlib.REASONS:
             sel = (table["chainage_m"] >= a * 1e3) & (table["chainage_m"] < b * 1e3)
@@ -550,10 +600,11 @@ def by_reach(table: np.ndarray, area: float) -> list[dict[str, Any]]:
                         "reach_km": f"{a}-{min(b, 100)}",
                         "reason": reason,
                         "cells": int(sel.sum()),
-                        "lowered_m3": float(-np.minimum(change[sel], 0).sum() * area),
-                        "raised_m3": float(np.maximum(change[sel], 0).sum() * area),
-                        "max_lowered_m": float(max(-change[sel].min(), 0.0)),
-                        "max_raised_m": float(max(change[sel].max(), 0.0)),
+                        "floor_step_net_m3": float(floor[sel].sum() * area),
+                        "cut_m3": float(-np.minimum(then[sel], 0).sum() * area),
+                        "filled_m3": float(np.maximum(then[sel], 0).sum() * area),
+                        "deepest_cut_m": float(max(-then[sel].min(), 0.0)),
+                        "deepest_fill_m": float(max(then[sel].max(), 0.0)),
                     }
                 )
     return rows
@@ -593,6 +644,20 @@ def stage_release(args: argparse.Namespace) -> None:
         "deepest_m": float(d[basin].max()),
         "volume_m3": float(d[basin].sum() * args.res**2),
         "chainage_m": float(np.asarray(today.chainage_m)[r, c]),
+    }
+    near = (
+        ndimage.binary_dilation(false, np.ones((3, 3)), iterations=2) & today.domain_mask & ~false
+    )
+    head = today.domain_mask & (np.asarray(today.chainage_m) <= 6000.0)
+    z = np.asarray(today.elevation, np.float64)
+    band = head & (z >= 4000.0) & (z <= 4500.0)
+    raw_band = head & (raw >= 4000.0) & (raw <= 4500.0)
+    out["band_4000_4500_today"] = {
+        "cells": int(band.sum()),
+        "cells_on_a_false_wall": int((band & false).sum()),
+        "cells_beside_one": int((band & near).sum()),
+        "raw_band_cells": int(raw_band.sum()),
+        "raw_band_cells_lifted_out": int((raw_band & ~band & false).sum()),
     }
     for name in ("today", *BED_IDS):
         t = load_terrain(args, name, args.res)
@@ -668,7 +733,7 @@ def stage_short(args: argparse.Namespace) -> None:
         out[case] = {
             "simulated_s": result.time_s,
             "steps": result.steps,
-            "min_dt_s": float(min(steps)),
+            "min_dt_s": float(min(steps[:-1])),  # the last step is cut to end on time
             "median_dt_s": float(np.median(steps)),
             "peak_speed_m_s": float(result.max_speed.max()),
             "flags": result.flags.as_dict(),
@@ -1050,6 +1115,35 @@ def write_table(t: corridor_bed.CorridorTerrain, path: Path) -> dict[str, Any]:
     return {"file": path.name, "rows": len(table), "sha256": sha256_of_file(path)}
 
 
+def river_profile(args: argparse.Namespace, path: Path) -> list[dict[str, Any]]:
+    """Mean thalweg elevation per kilometre, before and after, for the two beds committed."""
+    columns: dict[str, np.ndarray] = {}
+    for name in ("today", "fill-open", "glo-breach"):
+        t = load_terrain(args, name, 60.0)
+        z, ch = np.asarray(t.elevation, np.float64), np.asarray(t.chainage_m, np.float64)
+        p = trace(z, t.domain_mask, t.outflow_mask, ch)
+        km = (ch[p[:, 0], p[:, 1]] // 1000).astype(int)
+        along = z[p[:, 0], p[:, 1]]
+        flat = np.append(-np.diff(along) <= FLAT_M, False)
+        number = np.maximum(np.bincount(km, minlength=100), 1)
+        columns[name] = np.bincount(km, along, minlength=100)[:100] / number[:100]
+        columns[f"{name}_flat_fraction"] = np.bincount(km, flat, minlength=100)[:100] / number[:100]
+        if name == "today":
+            ground = np.asarray(t.elevation_raw, np.float64)[p[:, 0], p[:, 1]]
+            columns["raw_under_todays_path"] = (
+                np.bincount(km, ground, minlength=100)[:100] / number[:100]
+            )
+    rows = [
+        {"km": k, **{name: round(float(v[k]), 3) for name, v in columns.items()}}
+        for k in range(2, 100)
+    ]
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows
+
+
 def stage_compile(args: argparse.Namespace) -> None:
     reports = args.repo / "reports" / "runout_bed"
     diag = json.loads((args.work / "diagnose.json").read_text())
@@ -1099,22 +1193,33 @@ def stage_compile(args: argparse.Namespace) -> None:
     tables = {}
     for b in ("fill-open", "glo-breach"):
         tables[b] = write_table(load_terrain(args, b, 60.0), reports / f"altered_{b}_60m.csv.gz")
+    river_profile(args, reports / "profile_60m.csv")
     detail: dict[str, Any] = {}
     for b in BED_IDS:
         entry: dict[str, Any] = {"refinement": refinement(args, b, beds[b][60], beds[b][30])}
         for r in (60, 30):
             x = beds[b][r]
+            built = load_terrain(args, b, r).bed
+            assert built is not None
+            x["by_reach"] = by_reach(built.alterations, r * r)
             entry[f"{r}m"] = {
                 k: x[k]
                 for k in ("summary", "R1_eight", "R1_face", "R1cd", "R3", "R4", "R7h", "by_reach")
             }
             entry[f"{r}m"]["R2"] = {k: v for k, v in x["R2"].items() if k != "structures"}
+            z = np.load(args.work / f"profile_{b}_{r}.npz")["z"]
+            entry[f"{r}m"]["R4"]["at_most_1cm"] = int((-np.diff(z) <= 0.01).sum())
+            entry[f"{r}m"]["R4"]["at_most_5cm"] = int((-np.diff(z) <= 0.05).sum())
             entry[f"{r}m"]["slope_windows"] = slope_windows(args, b, r)
             if b != "multi-source" and r == 60:
                 entry["60m"]["depressions_cut_over_14m_or_filled_over_10m"] = [
                     d for d in x["depressions"] if d["max_cut_m"] > 14 or d["max_fill_m"] > 10
                 ]
         entry["assumptions"] = beds[b][60]["assumptions"]
+        if b == "glo-breach":
+            entry["ponds_left_by_the_limits_60m"] = json.loads(
+                (args.work / f"limits_{b}_60.json").read_text()
+            )
         detail[b] = entry
     short = {
         b: json.loads((args.work / f"short_{b}.json").read_text()) for b in ("today", *BED_IDS)
@@ -1138,7 +1243,9 @@ def stage_compile(args: argparse.Namespace) -> None:
         "short_runs": short,
         "altered_cell_tables": tables,
         "withheld": "Bed multi-source: altered cells, per-depression records and profile are not "
-        "committed, because the AW3D30 licence is not verified at source.",
+        "committed, because the AW3D30 licence is not verified at source. The evidence class of a "
+        "depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is "
+        "committed, the depths are not.",
     }
     (reports / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
     for r in rules:
@@ -1159,7 +1266,7 @@ def stage_compile(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "stage", choices=("layers", "diagnose", "bed", "release", "short", "compile")
+        "stage", choices=("layers", "diagnose", "bed", "limits", "release", "short", "compile")
     )
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--dem", type=Path, required=True, help="the ledgered corridor GLO-30 crop")

@@ -61,6 +61,7 @@ def native_like(z: np.ndarray, res: float) -> Any:
         resolution_m=res,
         glo=z.copy(),
         flm=np.full(z.shape, bed.FLM_TANDEMX, dtype=np.uint8),
+        hem=np.full(z.shape, np.nan),
         aw3d=z.copy(),
     )
 
@@ -284,7 +285,7 @@ def test_r7f_a_cut_beside_a_structure_is_flagged_and_named(bed_id: str) -> None:
         offset_m=100.0,
     )
     out = v.condition(bed_id, structures=(marker,))
-    cut = [d for d in out.depressions if d.action != "fill"]
+    cut = [d for d in out.depressions if "cut" in d.action]
     assert len(cut) == 1
     assert cut[0].structure_present
     assert cut[0].structure_ids == ("way/0",)
@@ -386,6 +387,21 @@ def test_the_optical_source_replaces_only_patched_cells_in_the_belt() -> None:
     }
     assert reasons[(31, middle)] == "source_substitution"
     assert (31, middle + 5) not in reasons or reasons[(31, middle + 5)] != "source_substitution"
+
+
+@pytest.mark.parametrize("bed_id", CUTTING)
+def test_a_flat_that_is_graded_to_drain_is_recorded_as_a_depression(bed_id: str) -> None:
+    v = trough(rows=40, slope=0.01, floor_cells=1)
+    middle = v.raw.shape[1] // 2
+    v.raw[10:20, middle] = v.raw[10, middle]  # still water behind nothing: flat, not closed
+    v.native = native_like(v.raw, v.res)
+    v.native.hem[:] = 0.3
+    out = v.condition(bed_id)
+    table = out.alterations
+    assert len(table) > 0
+    assert (table["depression_id"] > 0).all()
+    assert table["structural"].any()
+    assert (v.raw - out.elevation).max() <= 2.1
 
 
 def test_a_cutting_bed_refuses_to_run_without_its_source() -> None:

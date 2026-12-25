@@ -133,10 +133,11 @@ class BedInputs:
 
 @dataclass(frozen=True)
 class Depression:
-    """One closed low of the surface left by step 2, and what was done about it."""
+    """One closed low (or undrained flat) of the surface left by step 2, and what was done."""
 
     depression_id: int
-    action: str  # "cut", "fill", or "cut_and_fill"
+    action: str
+    """`cut`, `fill`, `cut_and_fill`, or `none` where nothing moved by more than the threshold."""
     chainage_m: float
     chainage_min_m: float
     chainage_max_m: float
@@ -214,7 +215,7 @@ class ConditionedBed:
             "depressions": len(self.depressions),
             "depressions_by_action": {
                 a: sum(d.action == a for d in self.depressions)
-                for a in ("cut", "fill", "cut_and_fill")
+                for a in ("cut", "fill", "cut_and_fill", "none")
             },
         }
 
@@ -442,7 +443,9 @@ def _breach(
     height, width = surface.shape
     stride = width + 2
     z: list[float] = np.pad(surface, 1, constant_values=np.inf).ravel().tolist()
-    original: list[float] = np.pad(raw, 1, constant_values=np.inf).ravel().tolist()
+    # the depth limit holds against today's ground and against the surface being cut
+    highest = np.maximum(raw, surface)
+    original: list[float] = np.pad(highest, 1, constant_values=np.inf).ravel().tolist()
     inside: list[bool] = np.pad(mask, 1).ravel().tolist()
     outlet: list[bool] = np.pad(outlets & mask, 1).ravel().tolist()
     steps = [dr * stride + dc for dr, dc in _FACES]
@@ -610,8 +613,13 @@ def condition_bed(
     domain = reached
 
     # a cut runs on past the pond it drains: those cells carry the pond's number too
-    owner = labels.copy()
     stride = raw.shape[1] + 2
+    for item in cuts:
+        r, c = divmod(item.start, stride)
+        if item.path and not labels[r - 1, c - 1]:
+            count += 1  # a flat with no depth still has to be cut to drain, and is recorded
+            labels[r - 1, c - 1] = count
+    owner = labels.copy()
     limits: dict[int, str] = {}
     lengths: dict[int, float] = {}
     for item in cuts:
@@ -659,7 +667,12 @@ def condition_bed(
         depressions.append(
             Depression(
                 depression_id=number,
-                action="cut_and_fill" if was_cut and was_filled else "cut" if was_cut else "fill",
+                action={
+                    (True, True): "cut_and_fill",
+                    (True, False): "cut",
+                    (False, True): "fill",
+                    (False, False): "none",
+                }[was_cut, was_filled],
                 chainage_m=float(chainage.ravel()[deepest]),
                 chainage_min_m=float(s.min()),
                 chainage_max_m=lower_end,
