@@ -203,6 +203,8 @@ def relocated(delays: list[Delay]) -> list[Delay]:
     relocation moves a delay by its projection on the direction to the station over 3.5 km/s.
     """
     primary = [d for d in delays if d.primary and raw.EVENTS[d.event_id]["tier"] == "A"]
+    if not primary:
+        return delays
     events = sorted({d.event_id for d in primary})
     terms = sorted({(d.station, d.wave) for d in primary})
     n = len(terms) + 3 * len(events)

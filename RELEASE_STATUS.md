@@ -890,3 +890,33 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     refusal is untested. It was left alone because changing the weights after seeing the results
     would be tuning. A later version should fix the weighting in advance and then re-run all four
     reproductions before any new event.
+
+### M2 path calibration (numbered from 90 so that parallel branches do not collide)
+
+90. **PREM is tens of seconds early on the paths M2 uses at Langtang, and the size of the error at
+    each station is unresolved.** Measured 2026-12-24 on shallow earthquakes with published moment
+    tensors (`reports/lfh_paths/RESULTS.md`). The pre-registered verdict is **UNRESOLVED** in both
+    station sectors and overall: no earthquake kept three stations whose records resemble the PREM
+    synthetic. An exploratory analysis, designed after seeing the delays, found that PREM explains
+    3 % of the variance at 20–150 s, 35 % at 40–150 s and 74 % at 60–150 s. M2 still inverts with
+    PREM at 20–150 s. No correction has been adopted.
+91. **M2 rotates radial and transverse motion with the azimuth at the source, not the direction in
+    which the wave arrives.** `rotate_to_zne` receives the source-to-station azimuth. At the
+    Langtang stations the two differ by 3 to 8 degrees. The convention fixtures could not show it:
+    their source is on the equator. In the synthetic force test it moves peak force by about 2 % and
+    bearing by about half a degree at 20–150 s, so it is not what makes Langtang refuse. Not fixed
+    here; `tests/unit/models/lfh/test_path_real_record.py` pins the true direction.
+92. **M2's variance-reduction floor of 0.20 does not notice timing errors of this size.** In the
+    synthetic force test (noise-free, `provenance: synthetic`), path delays as large as GDM52
+    predicts for Langtang lower the peak force by about 16 %, make the duration 2.9 times too long
+    and push the location to the edge of the grid, with a variance reduction of 0.81. No case is
+    refused.
+93. **IN.SHL has an unexplained timing or response fault in the 2015–2020 earthquake records.** Its
+    vertical arrives 14 to 27 s late at 60–100 s, including on a 1.7 degree path, where II.NIL,
+    MM.NGU, MM.TGI and NK.KKN agree with PREM within a few seconds. M2 used IN.SHL at Langtang. Its
+    2026 records have not been checked for this.
+94. **The northwest stations cannot be calibrated with the open archive.** TJ.MANEM, TJ.MURGB and
+    TJ.SAREZ have usable vertical records for at most two of the eighteen earthquakes, and KC.MRZ1
+    has no open metadata, so the sector rests on II.NIL alone. TM.MHIT's sensor sat at its mechanical
+    stop for most of 2022–2025. Love waves at 75 s and longer were not recovered reliably even from
+    a known synthetic delay (`reports/lfh_paths/recovery.json`).

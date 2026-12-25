@@ -161,3 +161,27 @@ return any of the registered verdicts.
   a second version. Both are reported.
 - *Force test*: the registered synthetic test, with the GDM52 prediction for the Langtang paths in
   place of the measured table, and event-to-event scatter from the narrow-band residuals.
+
+## 2026-12-24: the polarity flag misreads a wrong model as a reversed sensor
+
+*Results seen when this was written: everything, including the exploratory scores and the force
+test. This is a change after the fact.*
+
+The registered flag calls a component reversed when, in three events or more, the largest negative
+correlation with PREM is below -0.7 and beats the positive one. It flagged the verticals of MM.NGU,
+NK.KKN and IN.SHL and the transverse of IN.SHL. The flag assumes PREM is right to within half a
+cycle. It is not: with the GDM52 dispersion applied, the verticals of MM.NGU and NK.KKN for the
+strongest event (us6000b26j) correlate at +0.90 and +0.95.
+
+- The registered verdict does not depend on it. Ignoring the flag, no event has more than two
+  primary stations with a passing broadband Rayleigh measurement.
+- The exploratory analysis was first run with the flag, as planned.
+- It was then run with the same rule read against GDM52-corrected PREM. That was no better: it
+  flagged the transverse of II.NIL in ten events, and changed with the band, because the positive
+  and negative peaks of a long wavetrain are nearly equal. Those results are not reported.
+- The final version uses the sign of the correlation at the predicted time, at 60, 75 and 100 s
+  only, where PREM and GDM52 agree to a small part of a cycle. A channel is left out when the
+  median over three or more values is negative. Only IN.SHL fails, on both components; II.NIL,
+  MM.NGU, MM.TGI and NK.KKN are positive in every event.
+- `results.json` holds the first and the final version; the final one is quoted. Each change was
+  made for a stated fault in the rule, but knowing the scores that came before it.

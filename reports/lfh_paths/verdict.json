@@ -1,0 +1,306 @@
+{
+ "protocol": "1.1.0",
+ "overall": {
+  "verdict": "UNRESOLVED",
+  "reasons": [
+   "0 tier-A events retained, 8 needed",
+   "0 source regions, 4 needed",
+   "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+   "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+   "0 far stations with 3 or more events, 5 needed"
+  ],
+  "method": null
+ },
+ "northwest": {
+  "verdict": "UNRESOLVED",
+  "reasons": [
+   "0 tier-A events retained, 8 needed",
+   "0 source regions, 4 needed",
+   "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+  ],
+  "method": null
+ },
+ "southeast": {
+  "verdict": "UNRESOLVED",
+  "reasons": [
+   "0 tier-A events retained, 8 needed",
+   "0 source regions, 4 needed",
+   "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+  ],
+  "method": null
+ },
+ "protocol_1.0.0": "UNRESOLVED: its source rule keeps a subset of what 1.1.0 keeps, and with its noise rule (variant registered_noise) the floor is not met either",
+ "robustness": {
+  "main": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "no_margin_events": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "snr_8": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "no_single_tensor_events": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "relocated": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "rayleigh_only": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "with_tier_b": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  },
+  "registered_noise": {
+   "retained_events": [],
+   "overall": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed",
+     "0 far stations with 3 or more events, 5 needed"
+    ],
+    "method": null
+   },
+   "northwest": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the northwest sector, 2 needed"
+    ],
+    "method": null
+   },
+   "southeast": {
+    "verdict": "UNRESOLVED",
+    "reasons": [
+     "0 tier-A events retained, 8 needed",
+     "0 source regions, 4 needed",
+     "0 far station(s) with 3 or more events in the southeast sector, 2 needed"
+    ],
+    "method": null
+   }
+  }
+ },
+ "loss_of_broadband_rayleigh": {
+  "measured": 71,
+  "passing": 6,
+  "reasons": {
+   "correlation": 60,
+   "radiation node": 12,
+   "cycle ambiguous": 9,
+   "source dominated": 26,
+   "signal to noise": 15,
+   "no correlation maximum inside the search window": 5
+  },
+  "with_snr_5": 56,
+  "with_snr_5_and_correlation_below_0.7": 46,
+  "median_snr_of_those_below_0.7": 36.358
+ }
+}
