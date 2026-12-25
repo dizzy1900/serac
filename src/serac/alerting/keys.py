@@ -114,12 +114,13 @@ def write_private_key(key: Ed25519PrivateKey, path: Path, *, allow_tracked: bool
         format=serialization.PrivateFormat.PKCS8,
         encryption_algorithm=serialization.NoEncryption(),
     )
-    # Create with the final mode rather than widening then narrowing: a world-readable window,
-    # however short, is a window.
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, PRIVATE_KEY_MODE)
+    # Always a new file, owner-only before a byte is written. Overwriting in place would keep the
+    # old file's mode until it was narrowed, and anyone who had it open could read the new key.
+    path.unlink(missing_ok=True)
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, PRIVATE_KEY_MODE)
     with os.fdopen(descriptor, "wb") as handle:
+        os.fchmod(descriptor, PRIVATE_KEY_MODE)  # a umask can only have narrowed it
         handle.write(pem)
-    os.chmod(path, PRIVATE_KEY_MODE)
     return path
 
 

@@ -7,11 +7,13 @@ the document changed, when the key is wrong, or when the algorithm is not the on
 
 from __future__ import annotations
 
+import os
 import re
 import stat
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -58,6 +60,44 @@ def test_private_key_is_written_0600_and_round_trips(keypair_dir: Path) -> None:
     assert stat.S_IMODE(path.stat().st_mode) == PRIVATE_KEY_MODE
     reloaded = load_private_key(path)
     assert public_key_fingerprint(reloaded.public_key()) == public_key_fingerprint(key.public_key())
+
+
+def test_overwriting_a_readable_key_never_shows_the_new_one_to_other_users(
+    keypair_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The bytes used to go into the old 0644 file, which was narrowed only afterwards."""
+    path = keypair_dir / "cap.pem"
+    path.write_text("the old key", encoding="utf-8")
+    path.chmod(0o644)
+    modes: list[int] = []
+    real_fdopen = os.fdopen
+
+    def watched(descriptor: int, *args: Any, **kwargs: Any) -> Any:
+        handle = real_fdopen(descriptor, *args, **kwargs)
+        write = handle.write
+
+        class Watched:
+            def __enter__(self) -> Watched:
+                return self
+
+            def __exit__(self, *exc: object) -> None:
+                handle.close()
+
+            def write(self, data: bytes) -> int:
+                modes.append(stat.S_IMODE(os.fstat(descriptor).st_mode))
+                return int(write(data))
+
+        return Watched()
+
+    monkeypatch.setattr(os, "fdopen", watched)
+    with path.open("rb") as somebody_reading:
+        key = generate_keypair()
+        write_private_key(key, path, allow_tracked=True)
+        assert modes == [0o600]
+        assert b"PRIVATE KEY" not in somebody_reading.read()
+    assert public_key_fingerprint(load_private_key(path).public_key()) == public_key_fingerprint(
+        key.public_key()
+    )
 
 
 def test_private_key_bytes_never_appear_in_a_printable_description(keypair_dir: Path) -> None:
