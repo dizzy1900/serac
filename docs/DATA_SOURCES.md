@@ -158,8 +158,23 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/eo/dem_glo30.py` (`Glo30DemAdapter`, adapter name `dem_glo30`; windowed reads; `src/serac/ports/dem.py` hook for licensed DEMs; `serac ingest dem`) |
 | Ledger source | `dem_glo30` |
 | Fixture | real DEM crops for all three AOIs under `data/fixtures/dem_glo30/` |
-| Ledger state | 6 rows, all `fetched` (3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`) |
+| Ledger state | 9 rows, all `fetched` (3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 3 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`) |
 | Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). Crops fetched before 2026-12-24 have no buffer in their path (known gap 75) |
+
+## Terrain and release grids for the runout benchmark
+
+| | |
+|---|---|
+| URL | GLO-30 on `copernicus-dem-30m.s3.amazonaws.com`; ArcticDEM 2 m strips on `pgc-opendata-dems.s3.us-west-2.amazonaws.com`; NASADEM on `nasademeuwest.blob.core.windows.net`; the Blatten and Chamoli model packages on `zenodo.org` (records 21511788 and 4751059) |
+| Licence | GLO-30: Copernicus licence with attribution. ArcticDEM and the Blatten package: CC-BY-4.0. **NASADEM: terms not read**, because the policy page refused the request. **Chamoli package: none stated.** The last two are kept out of git |
+| Cadence | static |
+| Latency | n/a |
+| Credentials | none. NASADEM needs an anonymous read token, which `serac.adapters.eo.cog_window` requests |
+| Adapter | `src/serac/adapters/eo/cog_window.py` (adapter name `serac.adapters.eo.cog_window`) reads one window of a remote file; `serac benchmark fetch-terrain <event>` repeats a read and compares it with the pack. `scripts/build_benchmark_terrain.py` (adapter name the same) builds the Blatten surface and release and the Chamoli release at 30 m, which are made from archives |
+| Ledger source | `dem_glo30`, `source_document` |
+| Fixture | made-up rasters written by `tests/unit/benchmark/test_terrain.py` |
+| Ledger state | one row for each grid in `data/benchmark/runout/`, and one for each file kept locally under `data/raw/runout_benchmark/` |
+| Known gaps | no surface acquired after an event may be used, and `serac.benchmark.packs` refuses one. The Blatten grids and the Chamoli release come from archives and cannot be repeated by `fetch-terrain`. Blatten's `failure_surface.tif` is from after the collapse; it only turns the published thickness upright and no run reads it. The registered IFSAR terrain for Flat Creek 2013 was not fetched |
 
 ## ERA5 via cdsapi
 
@@ -341,10 +356,10 @@ or fails; it never synthesises discharges.
 | Cadence | n/a |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py` |
+| Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py`. Five rows of 2026-12-24 (`http get, generic user agent`) list papers fetched outside this command; their hashes are of the bytes received |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 92 rows: 19 `fetched`, 73 `listed` (metadata resolved, bytes deliberately not stored) |
+| Ledger state | 126 rows: 42 `fetched`, 84 `listed` (metadata resolved, bytes deliberately not stored). 20 of the fetched rows are benchmark grids and packages, described under "Terrain and release grids for the runout benchmark" |
 | Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Several papers on Langtang 2026 could not be retrieved, and its published source volumes disagree by more than a factor of ten, so that value stays `null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)
@@ -386,11 +401,11 @@ or fails; it never synthesises discharges.
 | Cadence | n/a |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | none yet |
+| Adapter | `src/serac/benchmark/packs.py` (adapter name `serac.benchmark`) |
 | Ledger source | `serac_artefact` |
 | Fixture | n/a |
-| Ledger state | **no rows.** The value exists in `DataSource` for a file serac authors that is neither an observation nor a simulation output |
-| Known gaps | the one file in that class, `data/regions/discriminator_regions.geojson` — hand-drawn rectangles used to stratify the M1 evaluation, explicitly *not* an authoritative tectonic, physiographic or political boundary — was ledgered as `simulation_output` before this value existed, with a `SOURCE LABEL CAVEAT` in its `notes` saying so. The ledger is append-only and was not rewritten, so the mislabel stands and is recorded rather than hidden |
+| Ledger state | the event packs of the runout benchmark: `inputs.json`, `observations.json` and `path.csv` under `data/benchmark/runout/`. Their figures are quoted from hashed sources; the files are serac's |
+| Known gaps | one earlier file of that class, `data/regions/discriminator_regions.geojson` — hand-drawn rectangles used to stratify the M1 evaluation, explicitly *not* an authoritative tectonic, physiographic or political boundary — was ledgered as `simulation_output` before this value existed, with a `SOURCE LABEL CAVEAT` in its `notes` saying so. The ledger is append-only and was not rewritten, so the mislabel stands and is recorded rather than hidden |
 
 ## Labelled synthetic stand-ins
 
@@ -404,5 +419,5 @@ or fails; it never synthesises discharges.
 | Adapter | `scripts/make_synthetic_fixtures.py` (adapter name `synthetic-fixture`) |
 | Ledger source | `synthetic` |
 | Fixture | everything under `tests/fixtures/synthetic/`, and nowhere else — `ManifestEntry` rejects a synthetic entry with any other path, and rejects anything synthetic under `data/` |
-| Ledger state | **no rows carry this source.** A synthetic double is recorded under the source it stands in for, with `status: synthetic` and `provenance: synthetic`; three such rows exist (two HyP3 rasters, one ERA5 regridding sample) |
+| Ledger state | a synthetic double is recorded under the source it stands in for, with `status: synthetic` and `provenance: synthetic`; three such rows exist (two HyP3 rasters, one ERA5 regridding sample). The made-up valley under `tests/fixtures/synthetic/runout_benchmark/` stands in for no dataset, so its files carry this source |
 | Known gaps | `synthetic` means a fabricated stand-in and never modelled physics: Syngine Green's functions and runout outputs are `derived` (ADR-0016). Any layer or fixture flagged synthetic must be described as synthetic wherever it is mentioned |
