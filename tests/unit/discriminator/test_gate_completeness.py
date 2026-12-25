@@ -156,3 +156,69 @@ def test_a_forced_id_that_names_no_group_at_all_is_an_error(tmp_path: Path) -> N
     finally:
         cat.FORCED_TEST_ALIASES.clear()
         cat.FORCED_TEST_ALIASES.update(original)
+
+
+# -- missing evidence keeps a criterion unmet, it never removes it --------------------------------
+
+
+def _repo_without(tmp_path: Path, *names: str) -> Path:
+    """The gate's inputs with some of the committed `reports/m1` files deleted."""
+    repo = _repo_with_index(tmp_path)
+    (repo / "reports").unlink()
+    (repo / "reports").mkdir()
+    for source in (REPO_ROOT / "reports").iterdir():
+        if source.name != "m1":
+            (repo / "reports" / source.name).symlink_to(source)
+    shutil.copytree(REPO_ROOT / "reports" / "m1", repo / "reports" / "m1")
+    for name in names:
+        (repo / "reports" / "m1" / name).unlink()
+    return repo
+
+
+def test_deleting_the_evaluation_reports_does_not_turn_the_gate_green(tmp_path: Path) -> None:
+    """Two deleted JSON files used to take M1 from two unmet criteria to `passed`, exit 0."""
+    result = run_suite(
+        _repo_without(tmp_path, "eval_loro_hma_baseline.json", "eval_time_forward_baseline.json")
+    )
+    assert not result.passed
+    for scheme in ("loro_hma", "time_forward"):
+        assert f"forced_groups_detected[{scheme}]" in result.unmet_criteria
+        assert f"f1_beats_the_trivial_baseline[{scheme}]" in result.unmet_criteria
+
+
+def test_a_missing_paired_comparison_leaves_its_criterion_unmet(tmp_path: Path) -> None:
+    result = run_suite(_repo_without(tmp_path, "paired_loro_hma.json"))
+    assert "shipped_default_f1_at_least_the_alternative" in result.unmet_criteria
+
+
+def test_a_missing_seal_fails_once_the_test_set_has_been_scored(tmp_path: Path) -> None:
+    """The seal is written by the first test evaluation, so scores without a seal mean loss."""
+    result = run_suite(_repo_without(tmp_path, "seal.json"))
+    seal = next(c for c in result.checks if c.name == "seal_matches_current_config")
+    assert seal.failed
+
+
+def _edit_report(repo: Path, name: str, **changes: object) -> None:
+    path = repo / "reports" / "m1" / name
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document.update(changes)
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+
+def test_a_report_that_omits_the_forced_groups_does_not_count_as_detecting_them(
+    tmp_path: Path,
+) -> None:
+    repo = _repo_without(tmp_path)
+    _edit_report(repo, "eval_loro_hma_baseline.json", forced_group_outcomes={})
+    check = next(c for c in run_suite(repo).checks if c.name == "forced_groups_detected[loro_hma]")
+    assert not check.ok
+    assert "chamoli-2021" in check.details and "langtang-lhende-2026" in check.details
+
+
+def test_a_report_with_no_positives_does_not_beat_the_trivial_baseline(tmp_path: Path) -> None:
+    repo = _repo_without(tmp_path)
+    _edit_report(repo, "eval_loro_hma_baseline.json", per_class=[])
+    check = next(
+        c for c in run_suite(repo).checks if c.name == "f1_beats_the_trivial_baseline[loro_hma]"
+    )
+    assert not check.ok

@@ -9,9 +9,10 @@ result was obtained honestly:
    is the anti-hindsight check and it is done against git, not against a timestamp in a file
    that anyone could write.
 3. The Langtang result is written, positive or null.
-4. No schema and no report contains a failure-date or calibrated-probability field.
+4. No published contract and no watch report has a field nobody has reviewed, so none can carry a
+   failure date or a failure probability by accident (`reviewed_names.py`).
 5. Insufficient data is honoured: units that could not be measured are reported as
-   `insufficient_data`, never as `quiet`.
+   `insufficient_data`, never as `quiet`. Missing evidence fails its check; it is not skipped.
 6. The causality test exists and passed.
 7. The model card carries the "not a time-of-failure predictor" disclaimer.
 
@@ -32,15 +33,20 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from collections import Counter
+from collections.abc import Iterator
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
 from serac.models.watch.plan import REGISTERED_PATHS
 from serac.validation.result import Severity, Suite, SuiteResult
+from serac.validation.reviewed_names import REVIEWED_NAMES
 
 PREREGISTRATION_PATH = "reports/watch/PREREGISTRATION.md"
 BACKTEST_JSON = "reports/watch/backtest_chamoli.json"
 BACKTEST_MD = "reports/watch/backtest_chamoli.md"
+LANGTANG_JSON = "reports/watch/backtest_langtang.json"
 LANGTANG_MD = "reports/watch/backtest_langtang.md"
 MODEL_CARD = "reports/MODEL_CARD_watch.md"
 RELEASE_STATUS = "RELEASE_STATUS.md"
@@ -63,22 +69,28 @@ CUBE_CAUSALITY_TEST_NAME = "test_a_cube_built_from_a_truncated_stack_is_the_star
 CAUSALITY_TEST = "tests/unit/watch/test_anomaly.py"
 CAUSALITY_TEST_NAME = "test_appending_future_samples_then_truncating_leaves_scores_identical"
 
-FORBIDDEN_FIELD_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\bfailure_date\b"),
-    re.compile(r"\bfailure_time_predicted\b"),
-    re.compile(r"\bpredicted_failure\w*\b"),
-    re.compile(r"\btime_to_failure\b"),
-    re.compile(r"\bdays_to_failure\b"),
-    re.compile(r"\bfailure_probability\b"),
-    re.compile(r"\bprobability_of_failure\b"),
-    re.compile(r"\bp_failure\b"),
-    re.compile(r"\bexpected_failure\w*\b"),
+_EVENT_PART = re.compile(
+    r"(?:^|_)(?:p?fail|failures?|collapses?|detachments?|ruptures?|ttf)(?:_|$)"
 )
-"""Field and phrase names that would imply a predicted date or a calibrated probability.
+"""A name part that means the slope failing. `failed` is not one: it describes jobs and reads."""
 
-`failure_time_utc` is deliberately **not** here: the backtest records the observed time of a
-past event, which is a fact, not a prediction. The patterns above are the ones that would
-describe a serac output.
+ALLOWED_EVENT_NAMES = frozenset(
+    {
+        # Observed time of a past event: a fact, not a prediction.
+        "failure_time_utc",
+        # What kind of event a record describes, and the kinds.
+        "failure_type",
+        "glacier_detachment",
+        "hanging_glacier_collapse",
+        "moraine_collapse_glof",
+    }
+)
+"""The only compound names mentioning a failure that a report or schema may use.
+
+This is an allow-list because a deny-list lost: each version of it named the ways to write a
+predicted date that someone had thought of, and `failure_date_utc`, then `failure_window_start_utc`
+and `time_to_slope_failure_days`, went through. A new name that is innocent is added here, by a
+person, with the reason.
 """
 
 FALSE_CLAIMS: tuple[re.Pattern[str], ...] = (
@@ -101,17 +113,210 @@ optical noise floor; "0.0 m" of anything else is not v1's."""
 M3_ENTRY = re.compile(r"\bM3\b|\bslope[- ]watch\b|\bvalidate-watch\b", re.IGNORECASE)
 """What makes a heading, or a single statement of `RELEASE_STATUS.md`, about this component."""
 
-SCANNED_GLOBS = (
-    "reports/watch/*.json",
-    "reports/watch/*.md",
-    "reports/watch/v2/*.json",
-    "reports/watch/v2/*.md",
-    "reports/MODEL_CARD_watch.md",
-    "contracts/*.json",
-    "contracts/slope-watch-state*.json",
+_IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*")
+_CAMEL_HUMP = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+
+
+def _snake(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", _CAMEL_HUMP.sub("_", name).lower()).strip("_")
+
+
+def _promises_a_failure(name: str) -> bool:
+    """A compound name about a slope failure that is not one of the allowed ones."""
+    snake = _snake(name)
+    compound = "_" in snake
+    return compound and snake not in ALLOWED_EVENT_NAMES and bool(_EVENT_PART.search(snake))
+
+
+def _json_keys(value: Any) -> Iterator[str]:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield str(key)
+            yield from _json_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _json_keys(item)
+
+
+def forbidden_names(text: str, *, is_json: bool = False) -> list[str]:
+    """Every compound identifier in `text` that mentions a failure and is not allow-listed.
+
+    JSON keys are also read as whole names, so a hyphenated or spaced key is caught. Prose is
+    not: the model card has to be able to write "not a time-of-failure predictor".
+    """
+    names = dict.fromkeys(m.group(0) for m in _IDENTIFIER.finditer(text))
+    if is_json:
+        names |= dict.fromkeys(_json_keys(json.loads(text)))
+    return [n for n in names if _promises_a_failure(n)]
+
+
+_TIME_OR_CHANCE = re.compile(
+    r"date|time|utc|prob|likel|forecast|predict|expected|intercept|countdown|horizon"
+    r"|(?:^|_)(?:eta|tte|pof|p|risk|odds|chance|hazard|epoch|doy|julian|on|when|until|deadline"
+    r"|remaining|left|seconds?|minutes?|days?|hours?|weeks?|months?|years?|\d+[dhwm])(?:_|$)"
 )
+"""Words a name needs in order to carry a date, a countdown or a probability."""
+
+ALLOWED_TIME_NAMES = frozenset(
+    {
+        # Observed time of a past event, and how far before it a tier was first reached.
+        "failure_time_utc",
+        "first_epoch",
+        "last_epoch",
+        "lead_time_days_to_first_elevated",
+        "lead_time_days_to_first_watch",
+        # When data were acquired and how they are spaced.
+        "as_of_utc",
+        "days",
+        "max_gap_days",
+        "max_input_time",
+        "median_gap_days",
+        "reference_date",
+        "secondary_date",
+        "timeseries_file",
+        "timeseries_path",
+        "trailing_window_days",
+        # Gaps between acquisitions, and the revisit time, of the v2 networks.
+        "largest_gap_days",
+        "revisit_days",
+        # reports/watch/v2/noise_study.json: made-up cases, and how long a simulated unit that is
+        # already moving takes to reach the Watch tier. Nothing in it is about a real slope.
+        "30_pixels_every_summer_6_others_for_a_month_in_half_the_winters",
+        "60_of_pixels_out_1_to_4_months",
+        "90_out_3_to_6_months",
+        "all_out_2_to_6_months_staggered",
+        "all_out_together_5_months",
+        "false_alarms_on_static_ground",
+        "false_alarms_on_static_ground_by_winter",
+        "median_days_to_watch_at_20_mm_yr",
+        "median_days_to_watch_at_40_mm_yr",
+        "summers_only_40_pixels_at_30_a_year",
+        "summers_only_4_pixels_at_90_a_year_36_at_15",
+        "summers_only_6_pixels_at_90_a_year_34_at_15",
+        "summers_only_8_pixels_at_90_a_year_32_at_30",
+        "velocity_when_part_of_a_unit_moves",
+        "years",
+        # "candidates" contains "date".
+        "candidates",
+        "n_candidates",
+    }
+)
+"""The only names in watch prose, or on a watch file's reviewed list, that may mention a time or a
+probability.
+
+The rule above needs a word for the slope failing, and `predicted_date_utc`, `days_to_avalanche`
+and `event_probability_30d` have none. In a watch report the time word alone is enough to ask.
+"""
+
+
+def _words(listed: str) -> frozenset[str]:
+    return frozenset(listed.split())
+
+
+_SCHEMA_MAPS = frozenset({"properties", "patternProperties", "$defs", "dependentSchemas"})
+"""Keywords whose value maps a name to a schema."""
+
+_SCHEMA_NESTS = _words(
+    "items prefixItems contains additionalProperties propertyNames anyOf oneOf allOf not if then "
+    "else"
+)
+"""Keywords whose value is a schema or a list of them."""
+
+_SCHEMA_VALUES = frozenset({"default", "const", "enum", "examples"})
+"""Keywords whose value is data."""
+
+_SCHEMA_WORDS = _words(
+    "$id $ref $schema title description type format pattern required discriminator minimum maximum "
+    "exclusiveMinimum exclusiveMaximum minItems maxItems uniqueItems minLength maxLength"
+)
+_SHAPED_BY = frozenset({"$ref", "anyOf", "oneOf", "allOf", "enum", "const"})
+
+
+def _admits_any_name(schema: dict[str, Any]) -> bool:
+    """Whether data that fits this schema may carry keys the schema does not name."""
+    kinds = schema.get("type")
+    kinds = kinds if isinstance(kinds, list) else [kinds]
+    if "object" in kinds or "properties" in schema:
+        return schema.get("additionalProperties") is not False
+    if "array" in kinds:
+        return "items" not in schema and "prefixItems" not in schema
+    return kinds == [None] and not _SHAPED_BY & schema.keys()
+
+
+def _schema_names(schema: Any, owner: str, *, narrows: bool = False) -> Iterator[str]:
+    """Every name a JSON Schema publishes, and `<field>:*` for a field that admits any name.
+
+    A keyword this does not know is a name too: whatever is not understood has to be looked at.
+    `narrows` marks a schema that only adds conditions to a closed one beside it, such as the unit
+    and the bounds a range field puts on `Range`; it cannot admit what the closed one refuses.
+    """
+    if isinstance(schema, list):
+        for item in schema:
+            yield from _schema_names(item, owner, narrows=narrows)
+        return
+    if not isinstance(schema, dict):
+        if schema is True and owner and not narrows:
+            yield f"{owner}:*"
+        return
+    parts = [p for p in schema.get("allOf", []) if isinstance(p, dict)]
+    closed = [p for p in parts if not _admits_any_name(p)]
+    for part in closed:
+        yield from _schema_names(part, owner, narrows=narrows)
+    narrows = narrows or "$ref" in schema or bool(closed)
+    if not narrows and _admits_any_name(schema):
+        yield f"{owner}:*"
+    for keyword, value in schema.items():
+        if keyword in _SCHEMA_MAPS and isinstance(value, dict):
+            for name, inner in value.items():
+                if keyword != "$defs":
+                    yield str(name)
+                yield from _schema_names(inner, str(name), narrows=narrows and keyword != "$defs")
+        elif keyword in _SCHEMA_NESTS:
+            if isinstance(value, dict | list):
+                yield from _schema_names(value, owner, narrows=narrows)
+        elif keyword in _SCHEMA_VALUES:
+            yield from _json_keys(value)
+        elif keyword not in _SCHEMA_WORDS:
+            yield str(keyword)
+
+
+def _file_names(payload: Any) -> list[str]:
+    """The names one contract or report publishes: a schema's fields, or any other JSON's keys."""
+    is_schema = isinstance(payload, dict) and "$schema" in payload
+    return list(dict.fromkeys(_schema_names(payload, "") if is_schema else _json_keys(payload)))
+
+
+def unreviewed_names(relative: str, text: str) -> list[str]:
+    """What is wrong with the fields of one published file; empty when each one was reviewed."""
+    try:
+        names = _file_names(json.loads(text))
+    except ValueError as exc:
+        return [f"not readable as JSON ({exc})"]
+    reviewed = next((v for k, v in REVIEWED_NAMES.items() if fnmatchcase(relative, k)), None)
+    if reviewed is None:
+        return ["no reviewed list covers this file", *names]
+    return [n for n in names if n not in reviewed]
+
+
+def undeclared_time_names(text: str, *, is_json: bool = False) -> list[str]:
+    """Names in a watch report that mention a time or a probability and are not allowed to."""
+    if is_json:
+        names = dict.fromkeys(_json_keys(json.loads(text)))
+    else:
+        names = dict.fromkeys(m.group(0) for m in _IDENTIFIER.finditer(text) if "_" in m.group(0))
+    return [
+        n
+        for n in names
+        if _TIME_OR_CHANCE.search(_snake(n)) and _snake(n) not in ALLOWED_TIME_NAMES
+    ]
+
+
+SCANNED_GLOBS = ("reports/watch/**/*", "reports/MODEL_CARD_watch.md", "contracts/**/*")
 """Everything that could carry a predicted-date field. `MODEL_CARD_watch.md` used to be
 missing from this list, which is exactly the file a reader would check first."""
+
+VENDORED = "contracts/vendor/"
+"""Other people's schemas. serac publishes none of them."""
 
 NEGATIVE_LABELS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     # Matched on the bare method name rather than on a phrasing of the negation. The model card
@@ -372,25 +577,51 @@ def check_v1_superseded(suite: Suite, repo: Path) -> None:
         )
 
 
+def _name_problems(relative: str, path: Path) -> list[str]:
+    """Why the names in one published file cannot be accepted; empty when they can."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if path.suffix == ".json":
+        problems = unreviewed_names(relative, text)
+        # The names in the values too: `{"field": "failure_date_utc"}` says the same thing.
+        return problems + forbidden_names(text)
+    if path.suffix == ".md":
+        return forbidden_names(text) + undeclared_time_names(text)
+    return ["this check cannot read this kind of file, so nothing shows what it says"]
+
+
 def check_no_failure_date_anywhere(suite: Suite, repo: Path) -> None:
-    """No schema and no report may carry a field implying a predicted date or probability."""
+    """No contract and no watch report may carry a field implying a predicted date or probability.
+
+    Every field name in both has to be on the reviewed list of its own file, so a new one fails
+    until somebody has looked at it. Prose has no field list and is held to the word rules.
+    """
     offenders: list[str] = []
-    scanned = 0
+    counted: Counter[str] = Counter()
     for pattern in SCANNED_GLOBS:
         for path in sorted(repo.glob(pattern)):
-            scanned += 1
-            text = path.read_text(encoding="utf-8", errors="replace")
-            for needle in FORBIDDEN_FIELD_PATTERNS:
-                for match in needle.finditer(text):
-                    offenders.append(f"{path.relative_to(repo)}: {match.group(0)}")
+            relative = path.relative_to(repo).as_posix()
+            if not path.is_file() or relative.startswith(VENDORED) or path.name == ".DS_Store":
+                continue
+            counted[f"{relative.split('/')[0]}{path.suffix}"] += 1
+            problems = dict.fromkeys(_name_problems(relative, path))
+            offenders += [f"{relative}: {problem}" for problem in problems]
+    scanned = counted.total()
     suite.check(
         "no_failure_date_field_in_schemas_or_reports",
-        not offenders,
+        scanned > 0 and not offenders,
         f"scanned {scanned} file(s); "
         + (
-            "none carry a predicted-date or calibrated-probability field"
-            if not offenders
-            else "offenders: " + "; ".join(offenders[:10])
+            f"{len(offenders)} name(s) nobody has reviewed. A field that cannot hold a predicted "
+            "date or probability goes on the list for its file in "
+            "src/serac/validation/reviewed_names.py, by a person: " + "; ".join(offenders[:15])
+            if offenders
+            else f"every field of {counted['contracts.json']} published contract(s) and "
+            f"{counted['reports.json']} watch report(s) is on the reviewed list for its file, and "
+            f"{counted['reports.md']} watch write-up(s) use no compound name that mentions a "
+            "failure, a time or a probability. Names only: this does not read what the values or "
+            "the prose say"
+            if scanned
+            else "nothing was looked at, which is not the same as finding nothing"
         ),
     )
 
@@ -437,10 +668,47 @@ def check_backtest(suite: Suite, repo: Path) -> dict[str, Any] | None:
     return payload
 
 
-def check_insufficient_data_honoured(suite: Suite, payload: dict[str, Any] | None) -> None:
-    """A unit that could not be measured must be `insufficient_data`, never `quiet`."""
+def _tier_problems(steps: list[dict[str, Any]], counts: dict[str, int]) -> list[str]:
+    """Every way the recorded tiers contradict what the steps say was measured.
+
+    The measurement decides, not the reason: a check keyed on the reason alone is satisfied by
+    deleting the reason, which is how an unmeasured step would come to be reported as quiet.
+    """
     from serac.models.watch.anomaly import Tier
 
+    insufficient = Tier.insufficient_data.value
+    unmeasured = [
+        s for s in steps if s.get("target_score") is None or s.get("target_velocity_mm_yr") is None
+    ]
+    findings = (
+        (
+            [s for s in unmeasured if s.get("target_tier") != insufficient],
+            "have no score or no velocity but a measurable tier",
+        ),
+        (
+            [s for s in steps if s.get("target_reason") and s.get("target_tier") != insufficient],
+            "report a reason but a measurable tier",
+        ),
+        (
+            [
+                s
+                for s in steps
+                if s.get("target_tier") == insufficient and not s.get("target_reason")
+            ],
+            "are insufficient_data with no reason",
+        ),
+    )
+    problems = [
+        f"{len(bad)} step(s) {what} (first: {bad[0].get('step')})" for bad, what in findings if bad
+    ]
+    tallied = Counter(str(s.get("target_tier")) for s in steps)
+    if dict(tallied) != {k: v for k, v in counts.items() if v}:
+        problems.append(f"steps_by_target_tier says {counts}, the steps say {dict(tallied)}")
+    return problems
+
+
+def check_insufficient_data_honoured(suite: Suite, payload: dict[str, Any] | None) -> None:
+    """A unit that could not be measured must be `insufficient_data`, never `quiet`."""
     if payload is None:
         suite.check("insufficient_data_honoured", False, "no backtest to inspect")
         return
@@ -448,19 +716,16 @@ def check_insufficient_data_honoured(suite: Suite, payload: dict[str, Any] | Non
     if not steps:
         suite.check("insufficient_data_honoured", False, "the backtest recorded no steps")
         return
-    bad = [
-        s
-        for s in steps
-        if s.get("target_reason") and s.get("target_tier") != Tier.insufficient_data.value
-    ]
+    counts = payload.get("summary", {}).get("steps_by_target_tier", {})
+    problems = _tier_problems(steps, counts)
     suite.check(
         "insufficient_data_honoured",
-        not bad,
-        "every step carrying an insufficiency reason is tiered insufficient_data"
-        if not bad
-        else f"{len(bad)} step(s) report a reason but a measurable tier",
+        not problems,
+        "every step without a score and a velocity is tiered insufficient_data with a reason, "
+        "and the tier histogram matches the steps"
+        if not problems
+        else "; ".join(problems),
     )
-    counts = payload.get("summary", {}).get("steps_by_target_tier", {})
     suite.info("target_tier_histogram", json.dumps(counts, sort_keys=True))
 
 
@@ -600,15 +865,22 @@ def check_source_zone_quantifiers(suite: Suite, repo: Path) -> None:
     """
     for relative, name in (
         (BACKTEST_JSON, "chamoli"),
-        ("reports/watch/backtest_langtang.json", "langtang"),
+        (LANGTANG_JSON, "langtang"),
     ):
         path = repo / relative
-        if not path.exists():
-            continue
-        summary = json.loads(path.read_text(encoding="utf-8")).get("summary", {})
+        summary = (
+            json.loads(path.read_text(encoding="utf-8")).get("summary", {}) if path.exists() else {}
+        )
         rows = summary.get("source_zone_neighbourhood") or []
         counts = summary.get("source_zone_summary") or {}
         if not rows:
+            suite.check(
+                f"source_zone_ever_measurable_count_{name}",
+                False,
+                f"{relative} "
+                + ("has no source-zone rows" if path.exists() else "is missing")
+                + ", so the count its write-up quotes cannot be recomputed",
+            )
             continue
         recomputed = sum(1 for r in rows if int(r.get("steps_measurable", 0)) > 0)
         reported = int(counts.get("units_ever_measurable", -1))

@@ -63,8 +63,14 @@ def check_forecast(
     provenance: ModelProvenance = ModelProvenance.stub,
     confidence_tier: ConfidenceTier = ConfidenceTier.unqualified,
     with_footprint: bool = True,
+    origin_time_utc: datetime = CHECK_TIME,
 ) -> CascadeForecast:
-    """A complete forecast: footprint, two transect arrivals with stages, damming and a surge."""
+    """A complete forecast: footprint, two transect arrivals with stages, damming and a surge.
+
+    `origin_time_utc` exists because an alert is timed from when it is sent: a caller on the
+    real clock needs a fixture that is not already decades past. It is no more a real event for
+    being dated today.
+    """
     footprint = (
         Polygon(
             coordinates=[
@@ -79,8 +85,8 @@ def check_forecast(
         aoi_id="fictional-check-aoi",
         event_id=None,
         detection_id=None,
-        issued_utc=CHECK_TIME,
-        origin_time_utc=CHECK_TIME,
+        issued_utc=origin_time_utc,
+        origin_time_utc=origin_time_utc,
         source_location=None,
         source_volume_m3=_range(1.0e6, 2.0e6, 3.0e6, "m3"),
         runout_km=_range(1.0, 2.0, 3.0, "km"),
