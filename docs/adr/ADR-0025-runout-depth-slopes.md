@@ -44,9 +44,9 @@ Arrival error against the independent scheme at 7.5 m cells (negative is early;
 | 12 m every 600 m | -32% | -21% | -21% | -12% |
 | 4 m every 240 m | -24% | -21% | -15% | -9% |
 | 6 m every 600 m | -27% | -18% | -16% | -10% |
-| 40 m every 300 m | -16% | -13% | -14% | -12% |
-| 30 m every 600 m | -40% | -25% | -24% | -13% |
-| 60 m every 600 m | -54% | -43% | -26% | -15% |
+| 40 m every 300 m | -16% | -14% | -14% | -12% |
+| 30 m every 600 m | -40% | -26% | -24% | -14% |
+| 60 m every 600 m | -54% | -42% | -26% | -15% |
 | 100 m every 900 m | -60% | -47% | -36% | -22% |
 
 Of the 477 solver cases that existed before, it misses 37; v0.4.0 missed 41. Twelve are newly met and eight newly
@@ -54,7 +54,7 @@ missed. The twelve are worth less than the count suggests:
 
 - **Four arrivals over drops.** Their references are v0.4.0's own fine-grid answers and were not moved. v0.5.0's
   own are later, and the independent ones later still. Against the independent scheme two of the four miss the
-  10% bound: 40 m every 300 m at 60 m cells (13%) and 12 m every 600 m at 30 m cells (12%).
+  10% bound: 40 m every 300 m at 60 m cells (14%) and 12 m every 600 m at 30 m cells (12%).
 - **The growth of the run-up error under refinement.** The errors did not shrink. They went from 5.1, 5.9 and 7.1%
   at 60, 30 and 15 m to 6.7, 6.6 and 7.4%: the coarse grid became as wrong as the fine one.
 - Six small gains of energy, and the growth of the error of the front at 45 degrees.
