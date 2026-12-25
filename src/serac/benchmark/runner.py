@@ -1,0 +1,306 @@
+"""The ordered, gated run of section 14.
+
+Nothing starts until the solver is admitted (section 12), the working state matches a freeze
+record (step 5), and the packs are the frozen ones. Forecast members of every event are written
+and their hashes ledgered before anything reads an observation. This module does not import
+`load_observations`, and the freeze check compares only the inputs, so a run cannot see what it
+will be scored against even by accident.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import subprocess
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+import serac
+from serac import __version__
+from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+from serac.benchmark.inference import Box, Members, design_members
+from serac.benchmark.packs import PACKS_DIR, EventInputs, load_inputs
+from serac.benchmark.protocol import (
+    GATES_PATH,
+    PROTOCOL_SHA256,
+    TARGET_EVENT,
+    GateReport,
+    SolverNotAdmittedError,
+    load_gates,
+    load_protocol,
+    require_admitted,
+)
+from serac.benchmark.simulate import Simulator, build_site, simulate, summary
+from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.errors import SeracError
+from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+
+FREEZE_PATH = Path("reports/runout_benchmark/FREEZE.json")
+MEMBERS_DIR = Path("data/interim/runout_benchmark")
+SHAKEDOWN_EVENT = "aru-co-2016-09"
+
+PACKAGE = Path(serac.__file__).parent
+"""The code that will actually run, whatever tree `root` is."""
+SOLVER_CODE = ("models/runout/solver.py", "models/runout/params.py")
+"""What the gates of section 12 were measured on."""
+HARNESS_CODE = (
+    "benchmark",
+    "models/runout",
+    "adapters/eo/cog_window.py",
+    "cli_benchmark.py",
+)
+"""Files and folders that decide what a member, a score or a verdict comes out as."""
+
+
+class FreezeError(SeracError):
+    """The tree is not the one that was frozen."""
+
+
+def _git(root: Path, *args: str) -> str | None:
+    """What git prints, or None if it fails, for example because a commit is unknown."""
+    try:
+        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    except OSError as exc:
+        raise FreezeError(f"git is needed to check the frozen code: {exc}") from exc
+    return done.stdout if done.returncode == 0 else None
+
+
+def code_changes(root: Path, commit: str, code: tuple[str, ...], what: str) -> list[str]:
+    """How the code that is running differs from that of a commit. Empty means it does not."""
+    listed = _git(root, "ls-tree", "-r", commit, "--", *(f"src/serac/{part}" for part in code))
+    if listed is None:
+        return [f"{what} names commit {commit[:12]}, which is not in this repository"]
+    then = {}
+    for line in listed.splitlines():
+        entry, name = line.split("\t")
+        if name.endswith(".py"):
+            then[name.removeprefix("src/serac/")] = entry.split()[2]
+    now = {}
+    for part in code:
+        place = PACKAGE / part
+        for file in place.rglob("*.py") if place.is_dir() else [place]:
+            if file.is_file():
+                data = file.read_bytes()
+                blob = b"blob %d\0" % len(data) + data
+                now[file.relative_to(PACKAGE).as_posix()] = hashlib.sha1(
+                    blob, usedforsecurity=False
+                ).hexdigest()
+    changed = sorted(name for name in then.keys() | now.keys() if then.get(name) != now.get(name))
+    if not changed:
+        return []
+    return [f"the running code is not that of {what} ({commit[:12]}): {', '.join(changed)}"]
+
+
+class FreezeRecord(BaseModel):
+    """Step 5: what was fixed before the first benchmark member ran."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    frozen_at: datetime
+    protocol_sha256: str
+    solver_version: str
+    solver_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
+    harness_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
+    gates_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    inputs_sha256: dict[str, str]
+    observations_sha256: dict[str, str]
+
+
+def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRecord:
+    """Hash everything the run depends on. Observation files are hashed, not read.
+
+    Refused once forecast members of this solver version exist: a second freeze would let them be
+    scored by code they were not frozen with.
+    """
+    gates = require_admitted(SOLVER_VERSION, _gates_or_none(root))
+    load_protocol(root)
+    hashes: dict[str, dict[str, str]] = {"inputs": {}, "observations": {}}
+    for kind, out in hashes.items():
+        for path in sorted((root / packs_dir).glob(f"*/{kind}.json")):
+            out[path.parent.name] = sha256_of_file(path)
+    done = sorted((root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/forecast/*.npz"))
+    if done:
+        raise FreezeError(
+            f"{len(done)} forecast members of solver v{SOLVER_VERSION} are already on disk; "
+            "this is a one-shot test and it cannot be frozen again over them"
+        )
+    record = FreezeRecord(
+        frozen_at=datetime.now(UTC),
+        protocol_sha256=PROTOCOL_SHA256,
+        solver_version=gates.solver_version,
+        solver_commit=commit,
+        harness_commit=commit,
+        gates_sha256=sha256_of_file(root / GATES_PATH),
+        inputs_sha256=hashes["inputs"],
+        observations_sha256=hashes["observations"],
+    )
+    problems = _code_problems(root, record, gates)
+    if problems:
+        raise FreezeError("cannot freeze: " + "; ".join(problems))
+    return record
+
+
+def _code_problems(root: Path, record: FreezeRecord, gates: GateReport) -> list[str]:
+    return [
+        *code_changes(root, record.harness_commit, HARNESS_CODE, "the frozen harness"),
+        *code_changes(root, record.solver_commit, SOLVER_CODE, "the frozen solver"),
+        *code_changes(root, gates.solver_commit, SOLVER_CODE, "the gate report's solver"),
+    ]
+
+
+def _gates_or_none(root: Path) -> GateReport | None:
+    return load_gates(root) if (root / GATES_PATH).is_file() else None
+
+
+@dataclass
+class Runner:
+    """One benchmark run. Construction is the gate: an inadmissible solver never gets further."""
+
+    root: Path
+    simulator: Simulator = simulate
+    solver_version: str = SOLVER_VERSION
+    packs_dir: Path = PACKS_DIR
+    echo: Callable[[str], None] = lambda _: None
+    protocol: dict[str, Any] = field(init=False)
+    gates: GateReport = field(init=False)
+    box: Box = field(init=False)
+
+    def __post_init__(self) -> None:
+        # The version is checked first and on its own terms, so that an old solver is refused
+        # whatever else is missing.
+        self.gates = require_admitted(self.solver_version, _gates_or_none(self.root))
+        self.protocol = load_protocol(self.root)
+        self.box = Box.from_protocol(self.protocol)
+
+    # -- what will run -------------------------------------------------------------------------
+
+    def benchmark_events(self) -> list[str]:
+        return [event for site in self.protocol["sites"].values() for event in site["events"]]
+
+    def blocked(self, event_id: str) -> list[str]:
+        """Reasons this event's primary endpoint may not be run, from the gates and the pack."""
+        inputs = self.inputs(event_id)
+        reasons = [f"pack: {b}" for b in inputs.blockers]
+        site = self.protocol["sites"].get(inputs.site)
+        if site is not None:
+            endpoint = site["primary_endpoint"]
+            family = str(endpoint).split("_")[0]
+            family = {"deposit": "area", "fan": "area"}.get(family, family)
+            reasons += [f"gate {g}" for g in self.gates.blocked(inputs.site, family, endpoint)]
+        return reasons
+
+    def inputs(self, event_id: str) -> EventInputs:
+        return load_inputs(self.root / self.packs_dir, event_id)
+
+    def check_frozen(self) -> FreezeRecord:
+        """The freeze record, if the protocol, code, gates and packs are still what it says."""
+        path = self.root / FREEZE_PATH
+        if not path.is_file():
+            raise FreezeError(f"no freeze record at {FREEZE_PATH}; step 5 comes before any run")
+        record = FreezeRecord.model_validate_json(path.read_text(encoding="utf-8"))
+        problems = []
+        if record.protocol_sha256 != PROTOCOL_SHA256:
+            problems.append("the protocol has changed")
+        if record.solver_version != self.solver_version:
+            problems.append(f"it froze solver v{record.solver_version}, not v{self.solver_version}")
+        if sha256_of_file(self.root / GATES_PATH) != record.gates_sha256:
+            problems.append("the gate report has changed")
+        problems += _code_problems(self.root, record, self.gates)
+        for event_id in self.benchmark_events():
+            for kind in ("inputs", "observations"):
+                if event_id not in getattr(record, f"{kind}_sha256"):
+                    problems.append(f"{event_id}: its {kind} were not frozen")
+        for event_id, frozen in record.inputs_sha256.items():
+            file = self.root / self.packs_dir / event_id / "inputs.json"
+            if not file.is_file() or sha256_of_file(file) != frozen:
+                problems.append(f"{event_id}: inputs.json has changed")
+        if problems:
+            raise FreezeError("not the frozen tree: " + "; ".join(problems))
+        return record
+
+    # -- running -------------------------------------------------------------------------------
+
+    def shakedown(self) -> list[Path]:
+        """Step 4: the first real event, to find plumbing faults. Before the freeze, unscored."""
+        design = self.protocol["design"]
+        members = design_members(self.box, design["shakedown_members"], design["seed"])
+        out = self.run_members(SHAKEDOWN_EVENT, members, "shakedown")
+        pairs = members.head(design["shakedown_fine_pairs"])
+        return out + self.run_members(SHAKEDOWN_EVENT, pairs, "shakedown_fine", refinement=2)
+
+    def forecast(self, event_ids: list[str] | None = None) -> dict[str, list[Path]]:
+        """Step 6: the forecast members of every event, and their half-cell pairs.
+
+        Events blocked by a gate or by their own pack are skipped and stay on the record as
+        misses. Asking for some events and not others is for restarting an interrupted run; the
+        scoring step refuses until every unblocked event is there.
+        """
+        self.check_frozen()
+        design = self.protocol["design"]
+        members = design_members(self.box, design["stage1_members"], design["seed"])
+        out: dict[str, list[Path]] = {}
+        for event_id in event_ids or self.benchmark_events():
+            if event_id == TARGET_EVENT:
+                raise SolverNotAdmittedError("the target is forecast last, after R1 to R7")
+            blocked = self.blocked(event_id)
+            if blocked:
+                self.echo(f"{event_id}: not run ({'; '.join(blocked)})")
+                continue
+            done = self.run_members(event_id, members, "forecast")
+            pairs = members.head(design["fine_pairs"])
+            done += self.run_members(event_id, pairs, "fine", refinement=2)
+            out[event_id] = done
+        return out
+
+    def run_members(
+        self, event_id: str, members: Members, stage: str, *, refinement: int = 1, start: int = 0
+    ) -> list[Path]:
+        """Run and ledger members `start` onward, skipping any already on disk."""
+        folder = self.root / MEMBERS_DIR / f"v{self.solver_version}" / event_id / stage
+        paths = [folder / f"{index:04d}.npz" for index in range(start, members.size)]
+        if all(path.is_file() for path in paths):
+            return paths
+        site = build_site(self.root, self.inputs(event_id), refinement=refinement)
+        for index, path in zip(range(start, members.size), paths, strict=True):
+            if path.is_file():
+                continue
+            result = self.simulator(site, members, index)
+            result.save(path)
+            self.echo(f"{event_id} {stage} {index}: {summary(site, result)}")
+        self._ledger(event_id, stage, paths)
+        return paths
+
+    def _ledger(self, event_id: str, stage: str, paths: list[Path]) -> None:
+        """One row per stage: a list of member hashes, itself hashed and ledgered."""
+        listing = paths[0].parent.with_suffix(".sha256")
+        listing.write_text(
+            "".join(f"{sha256_of_file(p)}  {p.name}\n" for p in paths), encoding="utf-8"
+        )
+        data = listing.read_bytes()
+        JsonlManifestLedger(self.root / "data" / "manifest.jsonl").append(
+            ManifestEntry(
+                source=DataSource.simulation_output,
+                product_id=f"runout_benchmark/{event_id}/{stage}",
+                event_id=event_id,
+                path=listing.relative_to(self.root).as_posix(),
+                params={
+                    "solver": SOLVER_NAME,
+                    "solver_version": self.solver_version,
+                    "protocol_sha256": PROTOCOL_SHA256,
+                    "members": len(paths),
+                },
+                sha256=hashlib.sha256(data).hexdigest(),
+                size_bytes=len(data),
+                retrieved_at=datetime.now(UTC),
+                licence="Apache-2.0",
+                provenance=Provenance.derived,
+                status=ManifestStatus.fetched,
+                adapter="serac benchmark run",
+                adapter_version=__version__,
+                notes="Hashes of simulated members, recorded before any score was computed.",
+            )
+        )
