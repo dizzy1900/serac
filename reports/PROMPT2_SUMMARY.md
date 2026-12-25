@@ -36,11 +36,16 @@ one.
 
 ### The data could not support the method (three of the four)
 
-**M2 — geometry.** The inversion is not broken. It reproduces three published force histories
-under a sealed configuration. It refuses Langtang because eleven open long-period stations exist
+> **Corrected 2026-12-24.** The next paragraph used to begin "The inversion is not broken. It
+> reproduces three published force histories". That is withdrawn. The band-pass damages M2's Green's
+> functions, so every M2 force, mass and bearing in this document is unreliable by an unknown amount
+> (`RELEASE_STATUS.md` known gap 82). Repairing that would not by itself give Langtang a result: too few
+> stations were usable.
+
+**M2 — geometry.** It refuses Langtang because eleven open long-period stations exist
 within 15° of the event and **three held data**, leaving a 317° azimuthal gap across which the
-force azimuth is unconstrained. A denser open network in Nepal, Tibet and northern India would
-change this outcome and nothing in the code would need to move.
+force azimuth is unconstrained. A denser open network in Nepal, Tibet and northern India is needed,
+and so is the repair above.
 
 **M3 — footprint and line-of-sight geometry.** Langtang is *not* coherence-limited in the area
 it images: median temporal coherence over imaged pixels is **0.622**, and 83.9 % of them clear
@@ -109,7 +114,9 @@ And a leak vector survives all ten of the suite's leakage assertions: positives 
 average **+1.01** more receivers than their own matched negatives, and `n_stations` alone gives
 **ROC-AUC 0.587**. Some of the skill above may be archive density rather than source physics.
 
-**M2 inversion** — three published reproductions overlap by interval; the gate requires three:
+**M2 inversion** — three published mass intervals overlap serac's. **These numbers were computed with
+damaged Green's functions and should not be relied on (added 2026-12-24, known gap 82).** Only Bingham
+Canyon has its median inside the published interval:
 
 | Event | Published mass | serac median ÷ published centre | VR | Gap |
 |---|---|---|---|---|
@@ -118,11 +125,10 @@ average **+1.01** more receivers than their own matched negatives, and `n_statio
 | Taan Fiord 2015 | 1.0–1.5 × 10¹¹ kg | **0.36** | 0.40 | 129° |
 
 Overlap is a weak test: the serac intervals span an order of magnitude, and Taan Fiord at 0.36
-sits close to the [1/3, 3] sanity edge. The one genuinely independent check is stronger than the
-masses: Taan Fiord's published runout bearing of 96° against serac's **81 / 99 / 114°** — 3°
-from the median, on a quantity nothing in the inversion was fitted to. Two ways the Syngine
-force convention could have been wrong would have moved it conspicuously and would not have
-shown up in a misfit.
+sits close to the [1/3, 3] sanity edge. Taan Fiord's published runout bearing is 96° against serac's
+81 / 99 / 114°. This document used to call that the one genuinely independent check. It is not one
+(corrected 2026-12-24): the bearing comes from the same damaged kernels and moves by tens of degrees
+or more when they change.
 
 One published quantity disagrees outright: `duration_s` returns **296 s** against a published
 90 s, because the 300 s source window and the second-difference penalty spread energy across the

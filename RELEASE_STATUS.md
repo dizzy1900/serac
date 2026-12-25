@@ -46,7 +46,7 @@ Consequences, all intended:
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
-| **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
+| **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
 | `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
@@ -158,8 +158,10 @@ The ten majors, in the order I would take them:
    docstrings that described contract 0.0.0 are corrected, and the unit test named
    `test_a_forecast_with_no_depths_produces_an_insufficient_input_response` — which asserted
    `not_implemented` — now asserts what its name always said.
-6. **M2's "≤120 s met warm (~75 s)" latency claim traces to no committed artefact**, and the
-   timings that are committed contradict it.
+6. ~~**M2's "≤120 s met warm (~75 s)" latency claim traces to no committed artefact**, and the
+   timings that are committed contradict it.~~ **Closed 2026-12-24 by withdrawing the claim.** The
+   three computed runs in `reports/m2` record 376 to 417 s of wall clock, 342 to 368 s of it the
+   bootstrap. The target is not met on committed evidence.
 7. ~~**`validate-lfh`'s pass criterion is weaker than the brief's** "within stated
    uncertainty".~~ **Closed 2026-09-10, and the gate went red as a result — which is the point.**
    The suite compared reproductions by interval *overlap*, and overlap is a weaker relation than
@@ -182,6 +184,9 @@ The ten majors, in the order I would take them:
    this suite was audited for, reintroduced one level up. The checks now refuse on an empty
    comparison set, distinguish "no publication states this quantity" from "no computed run to
    compare against", and report their coverage (`1 of 1 published duration value(s) compared`).
+
+   **Added 2026-12-24:** this comparison was made with damaged Green's functions (gap 82), so the 1 of
+   4 is itself unreliable.
 
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
@@ -317,8 +322,8 @@ entry. Ordered by what blocks the most.
 
 **Cheap and worth doing**
 
-- M2's 200-draw bootstrap is serial and embarrassingly parallel; ~90 % of the warm inversion
-  cost. Ten cores should take the warm total from ~75 s to near 20 s.
+- M2's 200-draw bootstrap can run in threads since 2026-09-10 (`BootstrapConfig.max_workers`). The
+  gain has not been measured. The committed runs were serial and took 376 to 417 s.
 - Exposure valuation. 14 of 14 Lhende assets carry no replacement value. The three settlements
   have carried sourced resident population ranges since 2026-12-24, with no `best`. That changed no
   M5 output: every asset is still `undetermined`, because the model does not reach it, reports no
@@ -394,10 +399,10 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 22 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **partial — 3 of 4 published reproductions overlap by interval (Bingham Canyon, Taan Fiord, Lamplugh), but only 1 of 4 (Bingham Canyon) agrees within stated uncertainty, and Taan Fiord's duration (296 s) disagrees with the published 90 s; Chamoli refused** | no |
-| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | as above; medians 0.36–1.40 × published centres | no |
-| Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on all three new events — Langtang (3 stations, 317° gap), Chamoli (VR 0.089), Blatten (VR 0.191)** | no |
-| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable) | yes — 419 rows | n/a | no |
+| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 25 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **no — the filter damages the Green's functions, so the forces, masses and bearings for Bingham Canyon, Taan Fiord and Lamplugh are unreliable by an unknown amount (gap 82).** As recorded: 3 of 4 published masses overlap by interval, 1 of 4 (Bingham Canyon) agrees within stated uncertainty, Taan Fiord's duration (296 s) disagrees with the published 90 s, Chamoli refused | no |
+| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.36–1.40 × published centres | no |
+| Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (3 stations, 317° gap), Chamoli (VR 0.089) and Blatten (VR 0.191). The last two were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
+| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The stored responses are sound; the filter applied to them is not (gap 82) | yes — 419 rows | n/a | no |
 
 ### M3 — slope watch (L0/L1)
 
@@ -578,26 +583,36 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 24. **M2 refuses every event serac cares about.** Langtang (3 contributing stations against a
     minimum of 5, 317° azimuthal gap), Chamoli (variance reduction 0.089, median pre-event SNR
     0.70, 180° gap) and Blatten (VR 0.191 against a 0.20 floor) all return
-    `status: failed`. The refusals are results, not defects — but they mean serac has produced
-    no mass for any recent event, and therefore no release volume for M4.
+    `status: failed`. serac has produced no mass for any of them. Langtang is refused on station
+    geometry, before any fit. Chamoli and Blatten are refused on a fit that used damaged kernels, and
+    whether that decided either refusal is untested (gap 82). M4 would not use a mass anyway: in
+    `src/serac/pipelines/e2e.py` a computed mass stops the chain, because no stage turns it into a
+    release.
 25. **`duration_s` is not a usable output.** serac returns 296 s for Taan Fiord against a
     published 90 s: the 300 s source window and the second-difference penalty spread energy
     across the whole window, so the 5 %-of-peak threshold reads back the window length. It is
-    published because the contract has a field for it, and it should not be believed.
+    published because the contract has a field for it, and it should not be believed. The damaged
+    kernels (gap 82) get worse as the force gets longer; their share of this error is not known.
 26. **The three passing reproductions pass by interval overlap, not by agreement.** Median ÷
     published centre is 0.96 (Bingham Canyon), 1.40 (Lamplugh) and **0.36** (Taan Fiord); the
-    intervals span an order of magnitude. Taan Fiord is close to the [1/3, 3] sanity edge.
+    intervals span an order of magnitude. Taan Fiord is close to the [1/3, 3] sanity edge. **All
+    three were computed with damaged Green's functions, so even the overlap is not evidence that M2
+    works (gap 82).** The Taan Fiord bearing, 3° from the published one, is no better: it comes from
+    the same kernels and is very sensitive to them.
 27. **A systematic low bias in peak force is possible and uncorrected.** On the synthetic round
     trip the L-curve corner recovers peak force at **0.36×** and shape at r = 0.41, where a
     lightly regularised solution gives 1.09× and r = 0.81. The criterion is the one the brief
-    specifies and was not changed after this was measured.
+    specifies and was not changed after this was measured. This test takes its data from the damaged
+    kernels, so it does not include the loss described in gap 82.
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
     model would change lies outside every published interval.
-29. **The cold latency figure depends on a third-party service.** ~115 s cold assumes Syngine
-    answers at 16 calls/s; the endpoint proved intermittent during the session. A per-AOI
-    Green's-function library or a local `instaseis` database is a **deployment prerequisite**
-    (`infra/jobs/m2-greens-library.yaml`). 90 % of the warm cost is a serial 200-draw bootstrap
-    that is embarrassingly parallel and was not parallelised.
+29. **M2 has no measured latency that meets its target, and a cold start depends on a third-party
+    service.** The committed runs took 376 to 417 s against a target of 120 s, 342 to 368 s of it a
+    200-draw bootstrap run one draw at a time. The "~75 s warm, ~115 s cold" quoted here until
+    2026-12-24 has no committed run behind it. The bootstrap can use threads since 2026-09-10
+    (`BootstrapConfig.max_workers`); no timing with them is committed. A cold start fetches Green's
+    functions from Syngine, whose endpoint proved intermittent, so a per-AOI library or a local
+    `instaseis` database is a **deployment prerequisite** (`infra/jobs/m2-greens-library.yaml`).
 30. **Chamoli's comparison interval is derived, not published.** No paper retrieved in session
     gives a Chamoli mass; 5.9–6.5 × 10¹⁰ kg comes from a published volume and an assumed
     density range.
@@ -1090,3 +1105,26 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     removes, and leaving it in cut the median NDSI of a real snow scene from 0.66 to 0.38; no CDSE
     scene had been fetched. HyP3's `los_disp` is positive **towards** the satellite; the layer said
     away, and its values are unchanged. Cubes built before this carry the old text.
+82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in the sealed
+    config 0.1.0. The two-way band-pass is run on responses that start at t = 0. What it spreads to
+    earlier times is dropped, and its edge handling distorts the start of what is kept. The records,
+    which start 120 s earlier, are not cut this way. On noise-free synthetics at the station distances
+    of the three computed events, peak force came back at 0.94–0.97 of the truth for a 40 s force,
+    0.81–0.88 for 90 s and 0.45–0.53 for 150 s. The peak forces, masses and bearings for Bingham
+    Canyon, Taan Fiord and Lamplugh are therefore unreliable, by an unknown amount. The synthetic
+    round-trip test misses this: its data come from the same kernels. The fits on which Chamoli and
+    Blatten are refused used these kernels too; whether that decided either refusal is untested.
+    `test_the_true_force_explains_noise_free_data` in `tests/unit/models/lfh/test_kernel_filter.py` is a
+    strict expected failure until it is repaired. The scripts behind the synthetic figures above are
+    not in the repository; that test shows the same fault.
+    Padding the responses with zeros before filtering repairs both faults on synthetics. It is **not
+    applied here**: the configuration is sealed, and with repaired kernels and recorded noise the
+    present regularisation overshoots a known 2 × 10¹¹ N force, by 1.15 to 2.5 times for a 90 s force.
+    Kernel and regularisation have to be chosen together, under a new pre-registration. Results from
+    padded kernels on recorded events are not corrections. The study is on
+    [pull request 19](https://github.com/dizzy1900/serac/pull/19).
+    **A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
+    where it needs the wave's direction of arrival at the station. At Langtang's stations the two differ
+    by 3 to 8 degrees, which moves a synthetic peak force by about 2 %
+    ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). It is not repaired either, and it is
+    not why Langtang is refused.

@@ -5,9 +5,13 @@ displacement in metres, and `SeismicTrace.units` is `Literal["counts"]`, so resp
 data must never ride the bus (ADR-0009 and the Prompt 1 contract). It lives inside the model.
 
 The band is 20-150 s, which is why 1 sps LH? channels are enough and why the offline fixtures
-fit in a megabyte. Response removal, filtering and decimation are applied identically to the
-data and to the Green's functions, so convolution and filtering commute and the design matrix
-stays exact.
+fit in a megabyte.
+
+The same filter is applied to the data and to the Green's functions, but the design matrix is not
+exact. The filter runs both ways over responses that start at t = 0. What it moves to earlier times
+is dropped, and it reflects each response at its first sample, which distorts what is kept. The loss
+grows with the length of the force. No M2 force, mass or bearing should be relied on until this is
+repaired: `RELEASE_STATUS.md` known gap 82, `tests/unit/models/lfh/test_kernel_filter.py`.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
 azimuthal gap wider than the configured limit, and the caller is told to emit
