@@ -1,0 +1,86 @@
+"""The outlines the M4 benchmark is scored against cannot change without a test failing.
+
+They were traced before any runout model was run on these events. If one could be adjusted after a
+result is seen, the benchmark would show nothing. `SHA256SUMS` lists every frozen file, and its own
+hash is pinned here, so a change needs an edit to this file as well.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+OBS = ROOT / "data" / "benchmark" / "observations"
+SUMS = OBS / "SHA256SUMS"
+SUMS_SHA256 = "03bdd590343b5ff3e7d42b22a6352bad3b6c328979486d4e441e48c2d1fd1986"
+NOT_FROZEN = {"SHA256SUMS", "README.md"}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _listed() -> dict[str, str]:
+    rows = (line.split("  ", 1) for line in SUMS.read_text(encoding="utf-8").splitlines())
+    return {name: digest for digest, name in rows}
+
+
+@pytest.fixture(scope="module")
+def objects() -> list[dict[str, Any]]:
+    loaded: list[dict[str, Any]] = json.loads((OBS / "comparison.json").read_text())["objects"]
+    return loaded
+
+
+def test_the_list_itself_is_pinned() -> None:
+    assert _sha256(SUMS) == SUMS_SHA256
+
+
+def test_no_frozen_file_has_changed() -> None:
+    changed = [name for name, digest in _listed().items() if _sha256(OBS / name) != digest]
+    assert not changed
+
+
+def test_every_file_is_on_the_list() -> None:
+    here = {p.relative_to(OBS).as_posix() for p in OBS.rglob("*") if p.is_file()}
+    assert {n for n in here if not n.endswith(".DS_Store")} - NOT_FROZEN == set(_listed())
+
+
+def test_every_file_is_in_the_ledger() -> None:
+    prefix = "data/benchmark/observations/"
+    latest: dict[str, str] = {}
+    for line in (ROOT / "data" / "manifest.jsonl").read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if (row.get("path") or "").startswith(prefix):
+            latest[row["path"]] = row["sha256"]
+    for path in OBS.rglob("*"):
+        if path.is_file() and path.name != ".DS_Store":
+            assert latest.get(path.relative_to(ROOT).as_posix()) == _sha256(path), path
+
+
+def test_status_follows_the_rule(objects: list[dict[str, Any]]) -> None:
+    for record in objects:
+        expected = "single_tracing"
+        if "iou" in record:
+            expected = "resolved" if record["iou"] >= 0.7 else "unresolved"
+        assert record["status"] == expected, record["object"]
+        has_outline = (OBS / "outlines" / f"{record['object']}.geojson").exists()
+        assert has_outline == (expected == "resolved"), record["object"]
+
+
+def test_a_frozen_outline_file_holds_one_line_only(objects: list[dict[str, Any]]) -> None:
+    """The harness reads every shape in the file, so a band in it would be scored as deposit."""
+    for path in (OBS / "outlines").glob("*.geojson"):
+        features = json.loads(path.read_text())["features"]
+        assert [f["properties"]["line"] for f in features] == ["best"], path.name
+
+
+def test_best_area_lies_inside_the_disagreement_band(objects: list[dict[str, Any]]) -> None:
+    for record in objects:
+        if record["status"] == "resolved":
+            f = record["frozen"]
+            assert f["band_inner_km2"] <= f["best_km2"] <= f["band_outer_km2"], record["object"]

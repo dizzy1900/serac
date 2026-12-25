@@ -1,4 +1,4 @@
-"""Append ledger rows for the files under data/benchmark/observations/.
+"""Append ledger rows for data/benchmark/observations/ and the image windows behind it.
 
 Run after `scripts/freeze_benchmark_observations.py`. A file whose current hash is already the
 latest row for its path is skipped, so running this twice adds nothing.
@@ -8,11 +8,12 @@ latest row for its path is skipped, so running this twice adds nothing.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
-from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance, Retention
 
 ROOT = Path(__file__).resolve().parents[1]
 OBS = ROOT / "data" / "benchmark" / "observations"
@@ -45,7 +46,14 @@ def note_for(rel: str) -> str:
             f"Written by {tracer} before the freeze and copied unchanged. Traced by an automated "
             "agent from open Landsat (USGS, public domain) and Sentinel-2 scenes; " + SENTINEL + "."
         )
-    if rel.startswith(("outlines/", "images/")):
+    if rel.startswith("images/"):
+        return "Preview of both tracings over the satellite scenes, for people; " + SENTINEL + "."
+    if rel == "number_check.csv":
+        return (
+            "Each figure of section 7 of the pre-registration beside what its source says, with "
+            "the source's URL and hash. Quotes are at most 15 words and belong to their publishers."
+        )
+    if rel.startswith(("outlines/", "lines/")):
         return (
             "Made by scripts/freeze_benchmark_observations.py from the two tracings under the rule "
             "in FREEZE_RULE.md; " + SENTINEL + "."
@@ -53,9 +61,45 @@ def note_for(rel: str) -> str:
     return "Part of the frozen benchmark observations; see README.md in the same folder."
 
 
+def scene_entries() -> list[ManifestEntry]:
+    """One row for each image window a tracer read. The windows are not kept, only their hashes."""
+    return [
+        ManifestEntry(
+            source=DataSource.source_document,
+            product_id=f"benchmark_observations/{scene['tracer']}/{scene['site']}/{scene['scene']}",
+            url=scene["stac_item"],
+            params={"kind": "satellite_scene", "band_urls": scene["band_urls"]},
+            sha256=scene["window_sha256"],
+            size_bytes=scene["window_size_bytes"],
+            retrieved_at=scene["retrieved_at"],
+            licence=scene["licence"],
+            licence_source_url=scene["licence_source_url"],
+            provenance=Provenance.real,
+            status=ManifestStatus.listed,
+            retention=Retention.transient,
+            time_start=scene["acquired"],
+            time_end=scene["acquired"],
+            bbox_4326=scene["window_bbox_4326"],
+            adapter=ADAPTER,
+            adapter_version="0.1.0",
+            notes=(
+                "Hash and size are of the window the tracer cut to the site from the listed bands. "
+                f"Retrieval time: {scene['retrieved_at_basis']}."
+            ),
+        )
+        for scene in json.loads((OBS / "scenes.json").read_text())["scenes"]
+    ]
+
+
 def main() -> None:
     ledger = JsonlManifestLedger(ROOT / "data" / "manifest.jsonl")
-    latest = {e.path: e.sha256 for e in ledger.entries() if e.path}
+    before = list(ledger.entries())
+    latest = {e.path: e.sha256 for e in before if e.path}
+    known = {e.product_id for e in before}
+    scenes = [e for e in scene_entries() if e.product_id not in known]
+    for entry in scenes:
+        ledger.append(entry)
+    print(f"{len(scenes)} scene row(s) added")
     added = 0
     for path in sorted(p for p in OBS.rglob("*") if p.is_file() and p.name != ".DS_Store"):
         rel = path.relative_to(ROOT).as_posix()
@@ -81,7 +125,7 @@ def main() -> None:
             )
         )
         added += 1
-    print(f"{added} row(s) added")
+    print(f"{added} file row(s) added")
 
 
 if __name__ == "__main__":
