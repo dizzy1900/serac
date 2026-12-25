@@ -15,6 +15,7 @@ import pytest
 from serac.domain.geo import GridSpec
 from serac.models.runout.cascade import (
     DAMMING_V0_LABEL,
+    SURGE_CELERITY_FACTOR,
     Constriction,
     breach_hydrograph,
     damming_index,
@@ -317,7 +318,8 @@ def test_the_surge_assumption_names_the_depth_the_celerity_uses() -> None:
     surge = secondary_surge(indicator, breach_hydrograph(indicator), to_chainage_m=30_000.0)
     assert surge is not None
     assert surge.celerity_m_s == pytest.approx(1.5 * (9.80665 * 60.0) ** 0.5)
-    assert "celerity derived from the dam height" in surge.assumptions[0]
+    stated = f"celerity derived from the dam height, {SURGE_CELERITY_FACTOR:g} sqrt(g H)"
+    assert stated in surge.assumptions[0]
 
 
 def test_damming_probability_is_monotone_and_bounded() -> None:

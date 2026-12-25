@@ -68,10 +68,13 @@ BREACH_ASSUMPTION = (
     "is one third of the total; no routing, no sediment, no progressive erosion. It is a shape, "
     "not a breach model."
 )
+SURGE_CELERITY_FACTOR = 1.5
+"""The surge travels at this times `sqrt(g H)`, with H the dam height. Stated, not fitted."""
+
 SURGE_ASSUMPTION = (
     "Secondary-surge arrival v0 translates the breach peak downstream at a constant wave "
-    "celerity derived from the dam height, 1.5 sqrt(g H). It is not a solved flood "
-    "routing and ignores attenuation, tributary inflow and channel storage."
+    f"celerity derived from the dam height, {SURGE_CELERITY_FACTOR:g} sqrt(g H). It is not a "
+    "solved flood routing and ignores attenuation, tributary inflow and channel storage."
 )
 
 BREACH_SOURCE_REF = "costa-1985-usgs-ofr-85-560"
@@ -444,7 +447,7 @@ def secondary_surge(
     *,
     gravity: float = 9.80665,
 ) -> SecondarySurge | None:
-    """Translate the breach peak downstream at `sqrt(g h)` plus the mean flow speed.
+    """Translate the breach peak downstream at `1.5 sqrt(g H)`, with H the dam height.
 
     Returns None when the target is upstream of the dam. No attenuation: a real routing would
     reduce the peak over 50 km, so this over-states the surge downstream and that is stated
@@ -454,7 +457,7 @@ def secondary_surge(
     if distance <= 0.0:
         return None
     depth = max(indicator.dam_height_m, 1.0)
-    celerity = math.sqrt(gravity * depth) * 1.5
+    celerity = SURGE_CELERITY_FACTOR * math.sqrt(gravity * depth)
     return SecondarySurge(
         from_chainage_m=indicator.chainage_m,
         to_chainage_m=to_chainage_m,
