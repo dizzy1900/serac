@@ -31,6 +31,7 @@ from serac.models.watch import watch_reports_dir
 from serac.models.watch.aggregate import (
     MIN_PIXELS_PER_UNIT,
     days_since_epoch,
+    epoch_plus,
     watch_cube_path,
 )
 from serac.models.watch.anomaly import (
@@ -454,6 +455,7 @@ def tier_table(
     if not scored:
         return []
     final = scored[-1]
+    scored_at = max(d for s in steps if (d := days_since_epoch(s)) <= end)
     rows: list[dict[str, Any]] = [
         {
             "unit_id": s.unit_id,
@@ -463,11 +465,18 @@ def tier_table(
             "n_samples": s.n_samples,
             "reason": str(s.reason) if s.reason else None,
             "clear_fraction": series[s.unit_id].clear_fraction,
+            "last_value": _last_value(series[s.unit_id], scored_at),
         }
         for s in final.values()
     ]
     rows.sort(key=lambda r: (-float(r["score"]), str(r["unit_id"])))
     return rows
+
+
+def _last_value(series: UnitSeries, end: float) -> str | None:
+    """Date of the unit's last displacement by `end`. A tier can rest on data months old."""
+    measured = series.t_days[np.isfinite(series.los_mm) & (series.t_days <= end)]
+    return epoch_plus(float(measured[-1])).date().isoformat() if measured.size else None
 
 
 def observability_breakdown(

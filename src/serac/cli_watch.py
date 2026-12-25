@@ -443,7 +443,10 @@ def tiers_cmd(
     data = _data_dir(data_dir)
     rows = tier_table(data_dir=data, aoi_id=aoi, as_of=_parse_day(as_of) if as_of else None)
     table = Table(title=f"watch tiers — {aoi}")
-    for column in ("unit", "tier", "score", "los_velocity_mm_yr", "n_samples", "reason", "clear"):
+    for column in (
+        *("unit", "tier", "score", "los_velocity_mm_yr", "n_samples", "last_value"),
+        *("reason", "clear"),
+    ):
         table.add_column(column)
     for row in rows[:limit]:
         score = float(row["score"])
@@ -453,13 +456,15 @@ def tiers_cmd(
             "n/a" if score == float("-inf") else f"{score:.2f}",
             "n/a" if row["velocity"] is None else f"{float(row['velocity']):.1f}",
             str(row["n_samples"]),
+            str(row["last_value"] or "n/a"),
             str(row["reason"] or ""),
             "n/a" if row["clear_fraction"] is None else f"{float(row['clear_fraction']):.0%}",
         )
     console.print(table)
     console.print(
         "[dim]clear: share of the unit's pixels clear of layover and shadow. The tier is taken on "
-        "those alone.[/dim]"
+        "those alone. last_value: date of its last measurement, which can be months before the "
+        "tier.[/dim]"
     )
     console.print(
         "[dim]Tiers are ordinal. They are not calibrated probabilities and they are never a "

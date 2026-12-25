@@ -4,15 +4,18 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 import pytest
 
+from serac.models.watch import backtest
 from serac.models.watch.anomaly import Tier, UnitScore, UnitSeries, walk_forward
 from serac.models.watch.backtest import (
     monthly_steps,
     observability_breakdown,
     summarise_steps,
+    tier_table,
 )
 from serac.models.watch.writeup import backtest_markdown, langtang_markdown
 
@@ -158,6 +161,27 @@ def test_units_scored_on_a_few_clear_pixels_or_lost_to_a_changed_set_are_counted
     payload = {"summary": {"observability": breakdown}, "steps": []}
     for text in (backtest_markdown(payload, {}), langtang_markdown(payload, breakdown, {})):
         assert "1 units were scored although more than half" in " ".join(text.split())
+
+
+def test_the_tier_table_dates_the_last_measurement_behind_each_tier(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The samples end on 2019-03-24. On 1 June a unit is still scored on them, 69 days on."""
+    units = {u: _series(u) for u in ("a", "b", "c")}
+    units["never"] = replace(_series("never"), los_mm=np.full(160, np.nan))
+    monkeypatch.setattr(backtest, "load_series", lambda *_: units)
+
+    def last_values(as_of: datetime) -> dict[str, str | None]:
+        rows = tier_table(data_dir=tmp_path, aoi_id="x", as_of=as_of)
+        return {r["unit_id"]: r["last_value"] for r in rows if r["reason"] is None} | {
+            r["unit_id"]: r["last_value"] for r in rows if r["unit_id"] == "never"
+        }
+
+    march, never = "2019-03-24", {"never": None}
+    assert last_values(datetime(2019, 6, 1, tzinfo=UTC)) == dict.fromkeys("abc", march) | never
+    # The tier of 15 January is that of the step on the first, so nothing later is dated.
+    january = last_values(datetime(2018, 1, 15, tzinfo=UTC))
+    assert january == dict.fromkeys("abc", "2017-12-23") | never
 
 
 # -- the generated write-ups ----------------------------------------------------------------
