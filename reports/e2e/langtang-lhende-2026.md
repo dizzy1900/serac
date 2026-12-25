@@ -1,6 +1,6 @@
 # End-to-end replay: Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026
 
-`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-24T20:53:52.533814+00:00.
+`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-25T02:38:54.368940+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.1087,
+      "compute_seconds_total": 0.3086,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0972,
+      "compute_seconds_total": 0.287,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -96,7 +96,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 1.275
+  "wall_clock_s": 3.364
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
@@ -319,8 +319,8 @@ Missing from the exposure layer:
 
 ### Assumptions
 
-1. ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement curve comes from a debris flow in South Tyrol and the hydropower cost range from two per-megawatt figures; every other parameter in serac.cascade.damage is a stated assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.
-2. ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The default bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (see HYDROPOWER_COST_SOURCES); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.
+1. ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement curve comes from a debris flow in South Tyrol. Every other damage and warning parameter is a stated assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.
+2. ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf and https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.
 3. Lives in the warned zone are reported as null, not zero. The settlements in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carry resident population ranges, but these are ward census counts, map-frame grids or press surveys with no best value, and nothing was found for travellers, traders and workers at the border post, the bridge or the hydropower sites. serac also has no sourced estimate of how many people a warning would move. It therefore does not count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.
 4. ASSUMPTION: damage function 'hydropower-headworks-v0' for hydropower_plant is 1-exp(-(d/d0)^1.2) with d0 in [1, 6] m (central 2.5 m). No source: run-of-river headworks (weir, intake, desilting basin) sit in the channel, so they are loaded by the first metre of a debris-laden flow; the small d0 reflects that, and the interval is wide because no fragility study for Himalayan run-of-river intakes was fetched
 5. ASSUMPTION: damage function 'hydropower-powerhouse-v0' for hydropower_plant is 1-exp(-(d/d0)^1.5) with d0 in [2, 12] m (central 5 m). No source: powerhouses sit on a terrace above the normal channel and are built as reinforced concrete, so they tolerate more depth than the headworks before total loss; the steeper shape reflects the step from 'wet' to 'flooded to the machine hall'

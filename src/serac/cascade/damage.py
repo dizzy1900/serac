@@ -49,10 +49,9 @@ ASSUMPTION_MARKER = "ASSUMPTION"
 NO_CURVE_FETCHED = (
     f"{ASSUMPTION_MARKER}: serac fetched no depth-damage curve, asset valuation or "
     "evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement "
-    "curve comes from a debris flow in South Tyrol and the hydropower cost range from two "
-    "per-megawatt figures; every other parameter in serac.cascade.damage is a stated "
-    "assumption with no cited source, and the monetary outputs inherit that status. They are "
-    "not a loss estimate; they are what the stated parameters imply."
+    "curve comes from a debris flow in South Tyrol. Every other damage and warning parameter "
+    "is a stated assumption with no cited source, and the monetary outputs inherit that "
+    "status. They are not a loss estimate; they are what the stated parameters imply."
 )
 
 
@@ -254,6 +253,9 @@ class ReplacementValueRule(BaseModel):
     price_year: int = Field(default=2026, ge=1900, le=2100)
     hydropower_usd_per_mw_low: float = Field(default=1.584e6, gt=0)
     hydropower_usd_per_mw_high: float = Field(default=2.997e6, gt=0)
+    source_urls: tuple[str, ...] = Field(
+        default=HYDROPOWER_COST_SOURCES, description="Where the two hydropower bounds come from"
+    )
     provenance: ParameterProvenance = ParameterProvenance.assumption
 
     @model_validator(mode="after")
@@ -263,15 +265,26 @@ class ReplacementValueRule(BaseModel):
         return self
 
     @property
+    def rates_origin(self) -> str:
+        """Where the bounds come from; the published figures are named only while in use."""
+        if self == ReplacementValueRule(provenance=self.provenance):
+            return (
+                "The bounds are two published figures, the Nepal government's indicative rate "
+                "for this event and the project cost of Upper Trishuli-1 "
+                f"({' and '.join(self.source_urls)})"
+            )
+        if self.source_urls and self.source_urls != HYDROPOWER_COST_SOURCES:
+            return f"The caller supplied the bounds, from {' and '.join(self.source_urls)}"
+        return "The caller supplied the bounds and named no source for them"
+
+    @property
     def assumption(self) -> str:
         return (
             f"{ASSUMPTION_MARKER}: where a caller supplies no replacement value, a hydropower "
             f"plant is valued at {self.hydropower_usd_per_mw_low / 1e6:g}-"
             f"{self.hydropower_usd_per_mw_high / 1e6:g} million {self.currency} per installed "
-            f"MW ({self.price_year} prices). The default bounds are two published figures, the "
-            "Nepal government's indicative rate for this event and the project cost of Upper "
-            "Trishuli-1 (see HYDROPOWER_COST_SOURCES); applying them to every plant is the "
-            "assumption, and there is no central value. Bridges, settlements, border posts and "
+            f"MW ({self.price_year} prices). {self.rates_origin}; applying them to every plant is "
+            "the assumption, and there is no central value. Bridges, settlements, border posts and "
             "roads get NO derived value at all: serac holds no sourced unit cost that fits "
             "them, and a class-average figure applied to an asset serac knows little about "
             "would be a fabricated number. Those assets come back as 'undetermined', never as "
