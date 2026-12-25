@@ -34,8 +34,8 @@ PROTOCOL = BENCH / "protocol.json"
 TEXT = BENCH / "PREREGISTRATION.md"
 EVIDENCE = BENCH / "evidence"
 
-# sha256 of reports/runout_benchmark/protocol.json as registered on 2026-12-24.
-PROTOCOL_SHA256 = "42991133326d53da98438cf3f404e5d03ecab91c270be3c84324067741514aae"
+# sha256 of protocol.json: registered 2026-12-24, amended to version 1.1.0 on 2026-12-25 UTC.
+PROTOCOL_SHA256 = "575ad56e1754e97525b6797fd8e5b886d69b343b169710af1d085eef13a9dc1b"
 
 # Hashes the protocol quotes for files that live on other branches of this repository. They
 # cannot be recomputed here; the protocol names the branch and commit beside each.

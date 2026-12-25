@@ -1,0 +1,17 @@
+# Fetch ledger for amendments A10 to A16, 2026-12-25 UTC. Generic user agent, no credentials.
+# Part 1: terrain windows. event, grid, sha256 of the grid built from it, read (UTC), URL.
+blatten-2025	data/benchmark/runout/blatten-2025/terrain.tif	24ad5b4910652f1dedf7fffb28aec339ed9f63bad77ac74dce00076531630340	2026-12-25T00:33Z	https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif
+kolka-karmadon-2002	data/raw/runout_benchmark/kolka-karmadon-2002/terrain_nasadem.tif	23dc76c8f06e4f213505d22dfb0c5c3dd0f8e4bc430aa39f4705740700d5a2da	2026-12-25T00:39:42Z	https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n42e044.tif
+kolka-karmadon-2002	data/raw/runout_benchmark/kolka-karmadon-2002/terrain_nasadem.tif	23dc76c8f06e4f213505d22dfb0c5c3dd0f8e4bc430aa39f4705740700d5a2da	2026-12-25T00:39:42Z	https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n43e044.tif
+# Part 2: made from files already in the ledgers (Zenodo 21511788 and 4751059) by scripts/build_benchmark_terrain.py.
+blatten-2025	data/benchmark/runout/blatten-2025/release.tif	d5131776b5078a2505181346f199a98346212a9db67894fa6034546a437c7eb2
+chamoli-2021	data/raw/runout_benchmark/chamoli-2021/ravaflow_release30.tif	9aedd89d9c69c3697434eabf807083400e85e27728f2533b6e14f91d4fbd59a8
+# Part 3: papers. key, HTTP status, bytes, sha256, read (UTC), URL.
+petrakov2008	200 application/pdf	17017617	864e403d9c2d187bb18bcacab3c57f526927ae7c7b54e7f471876382c619b688	2026-12-25T00:36Z	https://adgeo.copernicus.org/articles/14/211/2008/adgeo-14-211-2008.pdf
+drobyshev2006	200 application/pdf	18662971	74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a	2026-12-25T00:36Z	https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf
+griswold2008	200 application/pdf	8746714	9b05883b22ec8374dec1d2dd2b5648f1744dc05e44474c10ae68f217e0cf0733	2026-12-25T00:36Z	https://pubs.usgs.gov/sir/2007/5276/sir2007-5276.pdf
+lucas2014	200 application/pdf	962357	f03ca56fa51b897d7a33a2159fb16a7bc30acb3795e3c0b9e546bc3439af0a2d	2026-12-25T00:36Z	https://hal.science/hal-01207415v1/document
+sati2022	200 application/pdf	2347890	9eb46ac2bf2931535ba03b70e9dc50d20c6334870a381c471876964949a7ae22	2026-12-25T00:32:14Z	https://lib.icimod.org/records/qv93j-bsq46/files/HimalDoc2022_JAflashFloodInRishiAndDhauliGangaValleys.pdf
+# Part 4: DOIs resolved on Crossref. doi, HTTP status, sha256 of the record, read (UTC).
+10.5194/adgeo-14-211-2008	200	0504ceee9e29d72b0a5f17ff76507d6f64e6dd6ea4c8ba311d27a67977ba3a51	2026-12-25T00:36Z	Advances in Geosciences | 2008 | Catastrophic glacial multi-phase mass movements: a special type of glacial hazard
+10.1016/j.nhres.2022.01.001	200	b81db9aef284e96598628d0a5fb44c98a8f2571c85b444b24152b6de8c67d3ac	2026-12-25T00:29:54Z	Natural Hazards Research | 2022 | Glacier bursts-triggered debris flow and flash flood in Rishi and Dhauli Ganga valleys

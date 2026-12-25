@@ -7,8 +7,14 @@ before the first run.
 These entries were written by the author of the harness while building it (2026-12-24, in the commit
 that adds this file). A2 to A9, D8 and D9 were added later the same day by a second session, which
 checked the registered numbers against their sources. **Nobody has reviewed the entries of either
-session.** They should be accepted or changed before the freeze of section 14, step 5. None changes
-a number in `protocol.json`, so its hash stands. Where an entry corrects section 7, the registered
+session.** They should be accepted or changed before the freeze of section 14, step 5. Neither of
+those sessions changed a number in `protocol.json`.
+
+A10 to A16, C10 to C14, D10 and D11 were added on 2026-12-25 UTC by a third session, after an
+automated review of the first two found one blocker and six major faults. They do change
+`protocol.json`, which is now version 1.1.0 with a new pinned hash. **No runout model had been run
+on any benchmark event when they were written**, and the harness still refuses to run one. No person
+has reviewed them either. Where an entry corrects section 7, the registered
 text is left as it was written and the entry is what counts.
 
 ## Departures from the protocol
@@ -116,6 +122,113 @@ bands 3 and 11 at 20 m, thresholds 0.2 to 0.5, the patch connected to the deposi
 - At Flat Creek 12 km is the distance to the river for both events. For 2013 the paper also states
   a travel distance of 11 km and does not reconcile the two.
 
+Added 2026-12-25 UTC:
+
+- Chamoli has a third published clock time. Sati et al. 2022 put the flood at Rishi Ganga at 10:30
+  local time (05:00 UTC) and at Tapovan at 10:45 (05:15). They give the same 10:30 for the collapse
+  itself, which seismometers have at 04:51, so these are rounded times of the event and not
+  arrivals. They are not used as a reading of A2.
+- Chamoli's onset of 04:51:10 (Tiwari et al.) is when the signal reached a station about 12 km away,
+  not corrected for travel time. The true onset is a few seconds earlier on that reading. The
+  interval 04:51:10 to 04:51:21 therefore mixes two quantities. The error is a few seconds in 279.
+- Chamoli's 57 to 60 m/s is the mean speed down the whole face, not the speed at section P0.
+  Descriptive.
+- At Bondo the clock times 09:42 to 09:48 are 702 to 1,062 s after the collapse at 09:30:18. The 630
+  to 1,020 s beside them in section 7 is a different interval, and is counted from two different
+  starts. Descriptive.
+- At Bondo the first surge carried 6 to 9% of the debris to the village, not "a few per cent".
+  Descriptive.
+
+### Changes after review (2026-12-25 UTC, before any run)
+
+**A10. The ground now goes on well past the observed reach, and leaving it is not stopping.**
+Blatten's grid ended at 5.2 km on the path, 0.46 km past the observed reach. A model that never
+stops would have been scored as 5.2 km, about 10% too far, which looks like a good forecast.
+
+- Blatten's grid now follows the Lonza to 12.6 km. Kolka's window was extended north, from 36 to 51
+  km. Bondo's already went to 19.6 km.
+- Every site scored on reach must have ground to at least twice the observed reach. The harness
+  refuses to score a site that does not, and a test checks the packs.
+- A member that touches the edge has reached "at least the edge". Its reach is scored as infinite,
+  which section 8 cuts at the end of the score window. It is never scored as a stop at the edge.
+- Baselines are still stopped at the end of the path, which can only help them.
+
+**A11. Chamoli runs on the whole GLO-30 window, not on the corridor.** The registered terrain,
+`ch_elev` of the r.avaflow package, has data in only 18% of its window: a corridor drawn around the
+path the flow took. Section 5 bars that, and a flow held in by missing cells cannot go wrong
+sideways. The model now runs on the GLO-30 window already in the repository.
+
+- Cells are 30 m, not 20 m, and the half-cell pairs are 15 m. The release grid is averaged to 30 m
+  and keeps its volume (26,966,893 m3).
+- The points either side of the trimlines are two cells away, so 60 m and not 40 m.
+- GLO-30 dates from 2011 to 2015 and is smoother than the 2 m survey. Narrow parts of the gorge will
+  be less well drawn. That is the price of not telling the model where to go.
+- This replaces an earlier plan to rerun Chamoli on a wider window if the flow touched the corridor.
+
+**A12. Blatten runs on the surface from before the collapse.** The registered bed `z.d` is the
+failure surface, surveyed after the event (D3). The bed is now the 2024 swissALTI3D crop from the
+same archive, averaged to 8 m, with Copernicus GLO-30 further down the valley. The release is laid on
+top of it.
+
+- GLO-30 is lowered by 1.27 m to match, with 3.8 m (NMAD) of scatter left, and mixed in over 160 m.
+  The seam is at about 7 km, past the observed reach.
+- The 2024 surface still carries the glacier, and the release contains that ice too. So the ice is
+  counted twice in height, and the release starts on average 20 m too high. That is 1.6% of the drop
+  to the valley floor. Taking the ice out would need the survey this entry removes.
+- The shape and thickness of the release still come from surveys after the event. Section 5 allows
+  that for every site. Blatten is still **not fully blind**, and its result must say so.
+- Distances were measured again on the new path. Reach (primary): 4.742 to 4.774 km, was 4.732 to
+  4.764. Valley floor: 2.86 to 3.16 km, was 2.78 to 3.08. Drop: 1,540.5 m, was 1,563.9. Mean front
+  speed: 35.8 to 77.1 m/s, was 34.8 to 75.1.
+
+**A13. A baseline that states one number is also scored with a spread, and the median counts.** B1
+and B3 gave one number each. Under the ranked probability score a vague forecast beats one number
+with the same centre, so M4 could have won by being vague. Two additions:
+
+- **B1s** and **B3s** are the same laws with a spread, and the blur of section 6.4 that M4 gets.
+  B3s uses the standard error the authors print for the 2/3 law: 0.45 in log10, 141 degrees of
+  freedom (table 4). B1's source gives no scatter in its text, so B1s uses the root-mean-square
+  residual about the law at the other five sites, Student-t with 5 degrees of freedom. B1 and B3 stay
+  as registered. M4 has to beat all of them.
+- R3 now also looks at the median. A site is won only if M4's score beats every baseline of the
+  family **and** M4's median is no further from the observed interval, in ln units, than the median
+  of the best-scoring baseline. The report prints both.
+
+**A14. New baseline B7, an area law fitted to the other sites.** B3 is a law for rock avalanches with
+a fixed cross-section, and it stops before the fan at Flat Creek. Beating it there shows nothing
+(D5). B7 is `c V^(2/3)`, with `c` and its scatter taken from the other sites, Student-t. It gives an
+area without saying where, so it applies directly to each kind of area: the deposit on land at Aru,
+the fan at Flat Creek and the footprint at Blatten. It does not enter R7, which scores maps.
+
+Its sites are Aru, Flat Creek, Blatten and Kolka, less the one being forecast. Chamoli and Bondo have
+no area on record. Kolka's is 12.7 km2 (Petrakov et al. 2008) to 15.7 km2 (Drobyshev 2006), the whole
+zone affected including the mudflow. These areas are not all the same quantity, and the scatter
+absorbs that.
+
+**A15. Arrival is judged at one place, Chamoli T3.** Bondo's sensor is at 5.5 to 6.5 km, and Bondo's
+primary endpoint is that the avalanche stopped at 3.2 to 3.4 km. The surge that reached the sensor
+was a debris flow that began afterwards. A model that gets the primary endpoint right never arrives
+at the sensor, so R5 and R6 demanded what R2 and R3 penalised. The arrival at Pra is now descriptive.
+R5 and R6 use Chamoli T3 alone.
+
+What may be said is narrower. This replaces the first bullet of "What may be said afterwards" in
+section 10:
+
+- R1 to R7 all pass: "On six sites that had no part in setting its friction, M4's forecasts were
+  consistent with honest 90% intervals and beat simple baselines at every site. Arrival was tested
+  at one place, about 14 to 17 km from the source and 5 to 13 minutes after release." Nothing
+  stronger. The p-value and the words "sign test" are dropped: the sites are few and share authors,
+  and the wins are not independent coin flips.
+- M4's arrival times may drive alert timing only if **R5 and R6 both pass at the same transect**. R5
+  alone permits nothing, because a forecast that is wide enough always passes it.
+- "Never" now covers any statement about arrivals beyond Chamoli T3, not beyond 29 km.
+
+**A16. Any failure of R1 loses the site.** The harness counted a site as lost only when the coarse
+and fine runs disagreed. A site with too few effective members, too much weight at the terrain edge
+or too many members still moving could still count as a hit and a win. Now any failure of R1 makes the
+site a miss in R2, a loss in R3, no win in R4, and a failure of R5, R6 and R7 where the site enters
+them. The harness reads this from a flag and not from the wording of a message.
+
 ## Readings, where the protocol leaves a choice
 
 **C1. Solver version.** The protocol asks for "a new solver version" and gives no number. Section 12
@@ -153,6 +266,28 @@ depth and tier A, and reused for the depth sensitivities, which would otherwise 
 **C9. Kolka's H/L.** The baselines use a drop of 3,000 m, from the headwall at about 4,300 m to about
 1,300 m at Karmadon, over the 18 to 20 km of A6.
 
+**C10. B6 is not one of the baselines in R3 (2026-12-25 UTC).** Section 9 lists B6 under "everything",
+and R3 says "every baseline of that family". B6 is M4 with nothing learned from other sites, so it is
+the same model. Whether learning helps is what R4 asks, with a limit of its own (4 of 6). Requiring
+it in R3 as well would turn that limit into 6 of 6. The report still prints B6's score at each site.
+
+**C11. What B1's law is a law of (2026-12-25 UTC).** The original of Lucas et al. 2014 has now been
+read. `V^-0.0774` is their fit to an effective friction, which they distinguish from the ratio of drop
+to length. For that ratio they give `1.2 V^-0.089`. B1 uses the first as an energy line, as
+registered. For the volumes here the two differ by at most 3.4%, so B1 is kept.
+
+**C12. Pairs in which one run leaves the terrain (2026-12-25 UTC).** The coarse and fine runs are
+compared where both give a finite answer. A pair in which either run leaves the terrain is not
+compared for reach. The weight of such members is limited by the 5% rule of R1.
+
+**C13. What the grid check covers.** "Twice the observed reach" is measured along the path. Flow that
+leaves the window sideways is caught by R1 and by A10.
+
+**C14. A site no member can explain (2026-12-25 UTC).** Since A10, a member that runs off the terrain
+gives the observed reach no likelihood. If that is true of every member, the site prefers no friction
+over another and is left out of the population for the other sites. The report says so. The site is
+still judged itself, and its forecast can hardly contain the observation.
+
 ## Disclosures
 
 **D1. The harness and the observations share an author.** Section 14 says the harness is written
@@ -168,21 +303,25 @@ part of this task. Whoever runs the solver can therefore see what M4 has to beat
 published surface `z.d` contains. It is the failure surface: the released mass is already taken out
 of it, and the rockfall that loaded the glacier is in the release grid. So the shape of the scar
 comes from a survey made after the event, which section 4 otherwise bars. The corridor below the
-scar is the 2024 surface. This should be read with Blatten's result.
+scar is the 2024 surface. This should be read with Blatten's result. *Since A12 no
+run uses `z.d`; what remains is the outline and thickness of the release.*
 
 **D4. Blatten hashes.** Section 17 says the hashes of the files inside the Blatten archive were in a
 ledger. They were not. They are now in `reports/runout_benchmark/evidence/ledger_harness.tsv`.
 
 **D5. The baselines miss what they are meant to describe in some places.** B3 stops at 2.6 km on
 Chamoli, before the first trimline at 2.9 km, and at 3.1 km on Flat Creek, before the fan at 6.7 km.
-It is applied as registered. Beating it at those two sites says little.
+It is applied as registered. Beating it at those two sites says little. *A14 adds a baseline that can
+compete there.*
 
 **D6. How much a perfect model could win by.** The error added to every M4 prediction (section 6.4)
 leaves a score that no model can go below. With the intervals first registered, Chamoli's best
 baseline scored 0.097 and the floor was 0.075, so R3, which needs a win at all six sites, could fail
 there for a good model. With the span of A2 the two are 0.268 and 0.174. On the seismic reading alone
 the baseline still scores 0.09, so the problem remains and R3 is judged on that reading as well. The
-table is in `reports/runout_benchmark/baselines.md`.
+table is in `reports/runout_benchmark/baselines.md`. *After A10 to A14 the best baseline and the floor
+are: Aru 0.235 and 0.054, Blatten 0.128 and 0.023, Bondo 0.479 and 0.025, Chamoli 0.269 and 0.174,
+Flat Creek 0.456 and 0.108, Kolka 0.374 and 0.027.*
 
 **D7. 128 members are too few at every site.** Published volumes are known to a few percent, while
 the design spreads volume over a factor of 16, so few members fall near the published value. In a
@@ -195,6 +334,14 @@ That is past the 120 at which section 13 shrinks every event, and should be sett
 freeze. The protocol also does not say what happens when a likelihood is still under 20 after two
 top-ups; the harness goes on with what it has.
 
+*Corrected 2026-12-25 UTC.* Section 13 used guesses for the grid sizes. With the grids now in the
+packs, the same formula gives 344 core-hours for the six sites at 192 members each and 574 at 384,
+without Langtang and the shakedown. (Flat Creek 2013 and 2015 are both counted.) It assumes that every
+cell is stepped to the time limit. The solver only steps the wet part of the grid, so the true cost is
+lower, by an amount nobody has measured. Section 13 already says the cost is to be measured before
+the freeze and that above 120 core-hours every event shrinks alike. That measurement is now needed,
+not optional. A pair at half cell size on Blatten also needs an estimated 1.3 GB of memory.
+
 **D8. These corrections were made knowing the baseline scores.** The baselines had been run and
 published in this folder before A2 to A8 were written. No runout model had been run on any of these
 events. Every scored interval was widened, except two that moved: Aru's area went down by 0.4 to 0.7
@@ -206,3 +353,19 @@ the points in Fig. S8 of the Flat Creek supplement, and the polygon around the F
 image tip was read twice, by two sessions, and agreed. The outlines still to be digitised (section 14)
 should replace the areas of A7 and A8. Sources and hashes are in
 `reports/runout_benchmark/evidence/ledger_number_check.tsv`.
+
+**D10. The strongest claim cannot be reached until Chamoli's T3 time is settled.** R3 needs a win at
+all six sites under both readings of A2. On the seismic reading B5 scores 0.092. A forecast with only
+the 0.20 blur beats that only if its median is near 310 to 380 s. R6, checked under both readings,
+needs a median of 456 to 517 s. No forecast does both. So "R1 to R7 all pass" is out of reach however
+good the model is, and the best possible outcome is "inconclusive" for R3 or R6. This was true from
+A2 on and was not said. The way out is to settle the time (Cook et al. 2021 in full, or the original
+PlanetScope scenes) before the freeze, not to choose a reading.
+
+**D11. A10 to A16 were written knowing the baseline scores, and no M4 result.** Nobody could know an M4
+result, because none exists. A13, A14 and A16 make the test harder for M4. A10 and A11 remove ways to
+look right by accident. A15 removes a demand that contradicted another, and narrows the claim to match.
+A12 moves Blatten's observed reach by 10 m. The best baseline's score on the primary endpoint fell at
+Aru (0.868 to 0.235), Flat Creek (1.645 to 0.456), Kolka (0.550 to 0.374) and Blatten (0.146 to
+0.128), and hardly moved at Bondo and Chamoli. Sources and hashes are in
+`reports/runout_benchmark/evidence/ledger_amendment_v1_1.tsv`.

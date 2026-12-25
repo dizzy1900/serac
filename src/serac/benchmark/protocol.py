@@ -25,7 +25,7 @@ from serac.errors import SeracError
 
 PROTOCOL_PATH = Path("reports/runout_benchmark/protocol.json")
 GATES_PATH = Path("reports/runout_benchmark/solver_gates.json")
-PROTOCOL_SHA256 = "42991133326d53da98438cf3f404e5d03ecab91c270be3c84324067741514aae"
+PROTOCOL_SHA256 = "575ad56e1754e97525b6797fd8e5b886d69b343b169710af1d085eef13a9dc1b"
 
 LAST_REFUSED_SOLVER = (0, 3, 0)
 """The newest solver version the registration records as not good enough."""
