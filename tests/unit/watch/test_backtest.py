@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import numpy as np
@@ -122,7 +123,7 @@ def test_observability_separates_never_observable_units_from_quiet_ones() -> Non
         "outside": _series("outside", inside=False),
     }
     scored = walk_forward(units, list(np.arange(760.0, 1500.0, 30.4)))
-    breakdown = observability_breakdown(scored)
+    breakdown = observability_breakdown(scored, units)
     assert breakdown["n_units"] == 4
     assert breakdown["units_never_observable"] == 2
     assert breakdown["units_observable_at_any_step"] == 2
@@ -133,7 +134,30 @@ def test_observability_separates_never_observable_units_from_quiet_ones() -> Non
 
 
 def test_observability_of_an_empty_walk_forward_is_not_a_crash() -> None:
-    assert observability_breakdown([]) == {"n_steps": 0}
+    assert observability_breakdown([], {}) == {"n_steps": 0}
+
+
+def test_units_scored_on_a_few_clear_pixels_or_lost_to_a_changed_set_are_counted() -> None:
+    """A tier table shows neither: the first reads Quiet, the second reads like an outage."""
+    n = 160
+    los = np.full(n, np.nan)
+    los[-10:] = 0.0
+    units = {
+        "clear": replace(_series("clear"), clear_fraction=0.9),
+        "unknown": _series("unknown"),
+        "mostly-laid-over": replace(_series("mostly-laid-over"), clear_fraction=0.06),
+        "replaced": replace(_series("replaced"), los_mm=los, enough_pixels=np.ones(n, dtype=bool)),
+    }
+    scored = walk_forward(units, list(np.arange(760.0, 1500.0, 30.4)))
+    breakdown = observability_breakdown(scored, units)
+    assert breakdown["units_scored_with_under_half_their_pixels_clear"] == 1
+    assert breakdown["final_step_quiet_with_under_half_their_pixels_clear"] == 1
+    assert breakdown["units_ever_lost_to_a_changed_pixel_set"] == 1
+    assert breakdown["unit_steps_insufficient_by_reason"]["pixel_set_changed"] == len(scored)
+    assert breakdown["unit_steps_insufficient_by_reason"]["too_few_samples"] == 0
+    payload = {"summary": {"observability": breakdown}, "steps": []}
+    for text in (backtest_markdown(payload, {}), langtang_markdown(payload, breakdown, {})):
+        assert "1 units were scored although more than half" in " ".join(text.split())
 
 
 # -- the generated write-ups ----------------------------------------------------------------

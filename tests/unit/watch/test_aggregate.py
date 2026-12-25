@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 import h5py
@@ -22,6 +25,7 @@ from serac.models.watch.aggregate import (
     write_watch_cube,
 )
 from serac.models.watch.anomaly import (
+    TRAILING_WINDOW_DAYS,
     InsufficientReason,
     Tier,
     UnitSeries,
@@ -143,6 +147,16 @@ def _random_archive(n: int) -> tuple[np.ndarray, list[Pair]]:
     return series, pairs
 
 
+CAUSAL_VARIABLES = (
+    "los_mm",
+    "coherence",
+    "coherence_loss",
+    "n_pixels_valid",
+    "n_pixels_coherent",
+    "series_segment",
+)
+
+
 def test_a_cube_built_from_a_truncated_stack_is_the_start_of_the_full_cube(tmp_path: Path) -> None:
     """The end-to-end causality check v1 did not have.
 
@@ -156,11 +170,11 @@ def test_a_cube_built_from_a_truncated_stack_is_the_start_of_the_full_cube(tmp_p
     full = _cube(tmp_path / "full", series, pairs)
     for end in (12, 41, 45, 60, 89):
         early = _cube(tmp_path / str(end), series[:end], [p for p in pairs if p[1] < end])
-        for name in ("los_mm", "coherence", "coherence_loss", "n_pixels_valid"):
+        for name in CAUSAL_VARIABLES:
             assert np.array_equal(
                 getattr(early, name),
                 getattr(full, name)[:, :end],
-                equal_nan=name != "n_pixels_valid",
+                equal_nan=getattr(full, name).dtype.kind == "f",
             ), (end, name)
     # The case is not vacuous: unit 1 was measured before it was lost, and is not now.
     assert np.isfinite(full.los_mm[0, 5:40]).all()
@@ -207,9 +221,12 @@ def test_a_changing_pixel_set_does_not_step_the_series() -> None:
     member = np.ones((9, 12), dtype=bool)
     member[:3, 6:] = False
     member[6:, :6] = False
-    assert level_referenced_median(values, member)[0].tolist() == [0.0] * 9
+    t_days = np.arange(9) * 12.0
+    assert level_referenced_median(values, member, t_days).los_mm.tolist() == [0.0] * 9
     moving = values + np.arange(9)[:, None] * 2.0
-    assert level_referenced_median(moving, member)[0].tolist() == [2.0 * k for k in range(9)]
+    out = level_referenced_median(moving, member, t_days)
+    assert out.los_mm.tolist() == [2.0 * k for k in range(9)]
+    assert out.segment.tolist() == [0] * 9
 
 
 def test_pixels_whose_level_is_unknown_do_not_restart_the_series() -> None:
@@ -219,10 +236,122 @@ def test_pixels_whose_level_is_unknown_do_not_restart_the_series() -> None:
     member[:4, :6] = True
     member[5:8, 6:] = True
     member[8, :6] = True
-    series, used = level_referenced_median(values, member)
-    assert series[[0, 1, 2, 3, 8]].tolist() == [0.0] * 5
-    assert np.isnan(series[4:8]).all()
-    assert used.tolist() == [6, 6, 6, 6, 0, 0, 0, 0, 6]
+    out = level_referenced_median(values, member, np.arange(9) * 12.0)
+    assert out.los_mm[[0, 1, 2, 3, 8]].tolist() == [0.0] * 5
+    assert np.isnan(out.los_mm[4:8]).all()
+    assert out.n_pixels.tolist() == [6, 6, 6, 6, 0, 0, 0, 0, 6]
+    assert out.segment.tolist() == [0] * 9
+
+
+def test_after_a_trailing_window_without_a_value_the_series_restarts() -> None:
+    """The same six pixels never come back. The restart waits until no velocity window can hold
+    samples of both sides, and it brings no level over from the first one."""
+    n = 60
+    values = np.tile(np.repeat([0.0, 100.0], 6), (n, 1))
+    member = np.zeros((n, 12), dtype=bool)
+    member[:20, :6] = True
+    member[24:, 6:] = True
+    out = level_referenced_median(values, member, np.arange(n) * 12.0)
+    assert np.isnan(out.los_mm[20:34]).all()
+    assert out.segment.tolist() == [0] * 34 + [1] * 26
+    assert TRAILING_WINDOW_DAYS == (34 - 19) * 12.0
+    assert out.los_mm[34:].tolist() == [100.0] * 26
+
+
+TURNOVER_SHAPE = (10, 20)
+
+
+def _turnover_cube(root: Path, n: int) -> UnitCube:
+    """Unit 1 has 100 pixels. Six are coherent for 30 epochs, none for a 12-epoch winter, then
+    98, of which four are from the first six. Unit 2 is coherent throughout."""
+    labels = np.repeat(np.repeat([1, 2], 10)[None, :], 10, axis=0).astype(np.int32)
+    pairs: list[Pair] = []
+    for k in range(1, n):
+        corr = np.full(TURNOVER_SHAPE, 0.8)
+        if k < 42:
+            corr[:, :10] = 0.05
+        if k < 30:
+            corr[0, :6] = 0.8
+        if k >= 42:
+            corr[0, 4:6] = 0.05
+        pairs.append((k - 1, k, corr))
+    series = np.random.default_rng(0).normal(0.0, 0.0005, (n, *TURNOVER_SHAPE))
+    series[:, :, :5] += 0.050  # half of each unit sits 50 mm above the rest
+    root.mkdir(parents=True, exist_ok=True)
+    return build_unit_cube(
+        timeseries_h5=_write_timeseries(root / "t.h5", series),
+        ifgram_stack_h5=_write_stack(root / "i.h5", pairs, n),
+        labels=labels,
+        unit_ids=UNIT_IDS,
+        los_sensitivity_signed={"su-1": 0.8, "su-2": 0.8},
+        terrain_blocked=np.zeros(TURNOVER_SHAPE, dtype=bool),
+    )
+
+
+def _state_at(cube: UnitCube, epoch: int) -> UnitState:
+    t = np.array([days_since_epoch(when) for when in cube.times])
+    unit = UnitSeries(
+        "su-1",
+        t,
+        cube.los_mm[0],
+        cube.coherence[0],
+        0.8,
+        segment=cube.series_segment[0],
+        enough_pixels=cube.n_pixels_coherent[0] >= MIN_PIXELS_PER_UNIT,
+    )
+    return unit_state(unit, float(t[epoch]))
+
+
+def test_a_unit_whose_coherent_pixels_are_replaced_says_so_and_is_measured_again(
+    tmp_path: Path,
+) -> None:
+    """Without the restart this unit stayed unmeasured for good, as `too_few_samples`, while 98
+    of its 100 pixels were coherent."""
+    n = 140
+    cube = _turnover_cube(tmp_path / "full", n)
+    restart = int(np.flatnonzero(cube.series_segment[0])[0])
+    assert np.isnan(cube.los_mm[0, 42:restart]).all()
+    assert np.isfinite(cube.los_mm[0, restart:]).all()
+    assert set(cube.series_segment[1]) == {0}
+
+    # While it waits the cube shows ground that is coherent and cannot be tied to the series.
+    assert cube.n_pixels_coherent[0, restart - 1] == 98
+    assert cube.n_pixels_valid[0, restart - 1] == 0
+    assert _state_at(cube, restart + 10).reason is InsufficientReason.pixel_set_changed
+
+    later = _state_at(cube, restart + 30)
+    assert later.reason is None
+    assert later.velocity == pytest.approx(0.0, abs=2.0)  # nothing moved: no step was read as one
+
+    early = _turnover_cube(tmp_path / "early", restart + 5)
+    assert np.array_equal(early.series_segment, cube.series_segment[:, : restart + 5])
+    assert np.array_equal(early.los_mm, cube.los_mm[:, : restart + 5], equal_nan=True)
+
+
+def test_coherent_epochs_that_could_not_be_tied_together_have_their_own_reason() -> None:
+    n = 100
+    t = np.arange(n) * 12.0
+    los = np.full(n, np.nan)
+    los[:20] = 0.0
+    los[60:] = 40.0
+    segment = np.repeat([0, 1], [60, 40]).astype(np.int32)
+    unit = UnitSeries(
+        "su-1",
+        t,
+        los,
+        np.full(n, 0.7),
+        0.8,
+        segment=segment,
+        enough_pixels=np.ones(n, dtype=bool),
+    )
+    assert unit_state(unit, float(t[70])).reason is InsufficientReason.pixel_set_changed
+    acquisitions_missing = replace(unit, enough_pixels=np.isfinite(los))
+    assert (
+        unit_state(acquisitions_missing, float(t[70])).reason is InsufficientReason.too_few_samples
+    )
+    state = unit_state(unit, float(t[95]))
+    assert state.reason is None
+    assert state.velocity == pytest.approx(0.0, abs=1e-6)
 
 
 # -- layover and shadow ---------------------------------------------------------------------
@@ -246,6 +375,8 @@ def test_laid_over_pixels_do_not_contribute_and_a_unit_without_others_says_so(
     assert out.coherence[0, 1] == pytest.approx(0.8)
     assert np.isnan(out.los_mm[1]).all()
     assert out.terrain_blocked.tolist() == [False, True]
+    assert out.n_pixels_clear.tolist() == [5, 0]
+    assert out.n_pixels_total.tolist() == [10, 10]
     assert out.inside_footprint.tolist() == [True, True]
 
 
@@ -298,13 +429,16 @@ def _static_ground(rng: np.random.Generator, level_sd_mm: float) -> np.ndarray:
     return rng.normal(0.0, 3.0, (N_EPOCHS, N_PIXELS)) + levels
 
 
-def _winter_dropout(rng: np.random.Generator) -> np.ndarray:
-    """Each winter 60 % of the pixels decorrelate for one to four months, as under snow."""
+def _winter_dropout(
+    rng: np.random.Generator, *, share: float = 0.6, epochs: tuple[int, int] = (3, 10)
+) -> np.ndarray:
+    """Each winter `share` of the pixels decorrelate, each for its own number of epochs. The
+    default is one to four months."""
     member = np.ones((N_EPOCHS, N_PIXELS), dtype=bool)
     for year in range(N_EPOCHS // 30 + 1):
-        for pixel in np.flatnonzero(rng.random(N_PIXELS) < 0.6):
+        for pixel in np.flatnonzero(rng.random(N_PIXELS) < share):
             start = year * 30 + 6 + int(rng.integers(0, 8))
-            member[start : start + int(rng.integers(3, 11)), pixel] = False
+            member[start : start + int(rng.integers(epochs[0], epochs[1] + 1)), pixel] = False
     return member
 
 
@@ -319,7 +453,7 @@ def test_winter_dropout_adds_little_velocity_noise_to_static_ground(level_sd_mm:
         values = _static_ground(rng, level_sd_mm)
         full = np.ones_like(values, dtype=bool)
         for member, out in ((full, steady), (_winter_dropout(rng), dropping)):
-            series, _ = level_referenced_median(values, member)
+            series = level_referenced_median(values, member, T_DAYS).los_mm
             for end in T_DAYS[[-1, -10, -20, -30]]:
                 velocity = trailing_slope(T_DAYS, series, end=float(end))
                 assert velocity is not None
@@ -327,16 +461,35 @@ def test_winter_dropout_adds_little_velocity_noise_to_static_ground(level_sd_mm:
     assert np.std(dropping) < 1.3 * np.std(steady)
 
 
-def test_snow_affected_units_are_not_put_at_watch_more_often_than_steady_ones() -> None:
-    """End to end through the scoring. High source zones lose pixels every winter, so noise
-    that follows dropout would put false alarms exactly where the events are. The chained
-    median gave the dropout units about 3 % Watch per unit-step, against 0.1 % for the others."""
+def _blackout(_: np.random.Generator) -> np.ndarray:
+    """Every pixel is lost together for five months each winter."""
+    return np.repeat((np.arange(N_EPOCHS) % 30 >= 12)[:, None], N_PIXELS, axis=1)
+
+
+@pytest.mark.parametrize(
+    ("winter", "limit"),
+    [
+        (_winter_dropout, 0.006),
+        (partial(_winter_dropout, share=0.9, epochs=(9, 15)), 0.03),
+        (_blackout, 0.05),
+    ],
+    ids=["60 % out", "90 % out", "all out together"],
+)
+def test_snow_puts_static_units_at_watch_no_more_often_than_registered(
+    winter: Callable[[np.random.Generator], np.ndarray], limit: float
+) -> None:
+    """End to end through the scoring. Under a mild winter these units alarm about as rarely as
+    steady ones; under a hard one they do so at 2 to 3 % of steps. PREREGISTRATION_v2.md (R5)
+    accepts that cost and the card states it. With three epochs enough for a velocity the last case
+    gave 10 %. This holds the rule to the figures; it does not say they are good."""
     steps = list(np.arange(760.0, float(T_DAYS[-1]), 30.4))
     rng = np.random.default_rng(11)
     units = {}
     for i in range(160):
-        member = _winter_dropout(rng) if i < 60 else np.ones((N_EPOCHS, N_PIXELS), dtype=bool)
-        series, _ = level_referenced_median(_static_ground(rng, 10.0), member)
+        member = np.ones((N_EPOCHS, N_PIXELS), dtype=bool)
+        if i < 60:
+            member = winter(rng)
+        series = level_referenced_median(_static_ground(rng, 10.0), member, T_DAYS).los_mm
         sensitivity = float(rng.choice([-1, 1]) * rng.uniform(0.35, 0.95))
         units[f"su-{i:03d}"] = UnitSeries(
             f"su-{i:03d}", T_DAYS, series, np.full(N_EPOCHS, 0.6), sensitivity
@@ -344,17 +497,17 @@ def test_snow_affected_units_are_not_put_at_watch_more_often_than_steady_ones() 
     scored = [s for step in walk_forward(units, steps) for s in step.values() if s.reason is None]
     dropout = [s.tier is Tier.watch for s in scored if int(s.unit_id[3:]) < 60]
     steady = [s.tier is Tier.watch for s in scored if int(s.unit_id[3:]) >= 60]
-    assert len(dropout) > 1500
-    assert np.mean(dropout) < 0.006
-    assert np.mean(dropout) < np.mean(steady) + 0.004
+    assert len(dropout) > 600
+    assert np.mean(dropout) < limit
+    assert np.mean(steady) < 0.003
 
 
 def test_a_unit_that_starts_moving_is_followed_through_dropout() -> None:
     rng = np.random.default_rng(5)
     onset = np.clip(T_DAYS - 1000.0, 0.0, None) / 365.25 * 80.0
-    series, _ = level_referenced_median(
-        _static_ground(rng, 10.0) + onset[:, None], _winter_dropout(rng)
-    )
+    series = level_referenced_median(
+        _static_ground(rng, 10.0) + onset[:, None], _winter_dropout(rng), T_DAYS
+    ).los_mm
     velocity = trailing_slope(T_DAYS, series, end=float(T_DAYS[-1]))
     assert velocity == pytest.approx(80.0, abs=5.0)
 
@@ -434,16 +587,22 @@ def test_a_v1_cube_is_refused_rather_than_scored(tmp_path: Path, cube: UnitCube)
     path = watch_cube_path(tmp_path, "test-aoi")
     write_watch_cube(cube, path, provenance={"aoi_id": "test-aoi", "path_number": 129})
     assert cube_path_number(tmp_path, "test-aoi") == 129
-    assert set(load_series(tmp_path, "test-aoi")) == {"su-1", "su-2"}
+    loaded = load_series(tmp_path, "test-aoi")
+    assert set(loaded) == {"su-1", "su-2"}
+    assert loaded["su-1"].clear_fraction == 1.0
+    assert loaded["su-1"].segment is not None
+    assert loaded["su-1"].enough_pixels is not None
+    assert loaded["su-1"].enough_pixels.tolist() == [False, True, True, True, True]
     dataset = xr.open_zarr(path, consolidated=False).load()
     dataset.rename({"spatial_coherence": "temporal_coherence"}).to_zarr(
         path, mode="w", zarr_format=3, consolidated=False
     )
     with pytest.raises(SeracError, match="run `serac watch aggregate` again"):
         load_series(tmp_path, "test-aoi")
-    dataset.drop_vars("terrain_blocked").to_zarr(path, mode="w", zarr_format=3, consolidated=False)
-    with pytest.raises(SeracError, match="run `serac watch aggregate` again"):
-        load_series(tmp_path, "test-aoi")
+    for name in ("terrain_blocked", "series_segment", "n_pixels_coherent", "n_pixels_clear"):
+        dataset.drop_vars(name).to_zarr(path, mode="w", zarr_format=3, consolidated=False)
+        with pytest.raises(SeracError, match=name):
+            load_series(tmp_path, "test-aoi")
 
 
 # -- time-series selection ------------------------------------------------------------------

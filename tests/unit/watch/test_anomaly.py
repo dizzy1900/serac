@@ -303,6 +303,15 @@ def test_a_unit_with_no_recent_velocity_is_never_quiet() -> None:
     assert {s.reason for s in outage.values()} == {InsufficientReason.too_few_samples}
 
 
+def test_a_few_weeks_of_samples_are_not_a_trailing_velocity() -> None:
+    """Seven epochs after a five-month outage span 72 days. That is not a 180-day velocity, and
+    its noise is several times that of one."""
+    t = np.concatenate([np.arange(0.0, 1189.0, 12.0), np.arange(1430.0, 1800.0, 12.0)])
+    unit = UnitSeries("su-1", t, np.zeros(t.size), np.full(t.size, 0.7), 0.8)
+    assert unit_state(unit, 1430.0 + 6 * 12.0).reason is InsufficientReason.too_few_samples
+    assert unit_state(unit, 1430.0 + 7 * 12.0).reason is None
+
+
 def test_an_unmeasured_acceleration_is_reported_as_missing_not_as_zero() -> None:
     """Velocity is measured again after the gap; the window before it still has no slope."""
     t = np.concatenate([np.arange(0.0, 1189.0, 12.0), np.arange(1430.0, 1800.0, 12.0)])

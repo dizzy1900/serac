@@ -23,7 +23,7 @@ from serac.domain.common import DOMAIN_CONFIG, SEMVER_PATTERN
 from serac.domain.watch import WatchTier
 
 WATCH_ANOMALY_SCORE_CONTRACT_VERSION = "0.2.0"
-"""0.2.0 adds the insufficient-data reason `layover_or_shadow`."""
+"""0.2.0 adds the insufficient-data reasons `layover_or_shadow` and `pixel_set_changed`."""
 
 SELF_SUPERVISED_CUBE_RECONSTRUCTION: Final = (
     "self-supervised reconstruction of cube layers; labels unused"
@@ -43,7 +43,7 @@ MASKED_MSE: Final = "masked_mse"
 class WatchScoreInsufficientReason(StrEnum):
     """Why `score_unit` did not assess the unit. A unit that cannot be scored is never Quiet.
 
-    The first six members match `WatchInsufficientReason` / the pre-registered v0 model so a
+    The first seven members match `WatchInsufficientReason` / the pre-registered v0 model so a
     wrapper can pass reasons through. The rest are port-level: no weights, missing cube layers,
     or a unit the view does not contain. This enum is *not* a change to `slope-watch-state`.
     """
@@ -52,6 +52,7 @@ class WatchScoreInsufficientReason(StrEnum):
     low_los_sensitivity = "low_los_sensitivity"
     layover_or_shadow = "layover_or_shadow"
     too_few_samples = "too_few_samples"
+    pixel_set_changed = "pixel_set_changed"
     low_coherence = "low_coherence"
     too_little_history = "too_little_history"
     not_fitted = "not_fitted"

@@ -8,7 +8,8 @@ Two aggregation choices worth stating:
 * **Median of level-referenced pixels, not mean.** A slope unit at 80 m pixels holds a few dozen
   to a few hundred pixels, and an unwrapping error in one of them is a whole 2-pi cycle. The
   median absorbs that; the mean does not. Each pixel is first referred to its own recent level,
-  so that pixels coming and going do not move the unit (`level_referenced_median`).
+  so that pixels coming and going do not move the unit (`level_referenced_median`). Where the
+  pixel set is replaced outright the series restarts, and `series_segment` says so.
 * **Membership decided at each epoch, from the past.** A pixel contributes at epoch `t` only if
   its mean spatial coherence over the trailing 180 days clears `MIN_COHERENCE`. A unit with too
   few such pixels gets NaN for that epoch rather than a median over three noisy pixels, which
@@ -104,10 +105,13 @@ class UnitCube:
     los_mm: FloatArray
     coherence: FloatArray
     n_pixels_valid: NDArray[np.int32]
+    n_pixels_coherent: NDArray[np.int32]
+    series_segment: NDArray[np.int32]
     coherence_loss: FloatArray
     los_sensitivity_signed: FloatArray
     inside_footprint: NDArray[np.bool_]
     terrain_blocked: NDArray[np.bool_]
+    n_pixels_clear: NDArray[np.int32]
     n_pixels_total: NDArray[np.int32]
     attrs: dict[str, Any]
 
@@ -217,10 +221,24 @@ def epoch_coherence(
     return EpochCoherence(at_epoch=at_epoch, trailing=trailing, n_pairs_used=n_pairs)
 
 
+@dataclass(frozen=True)
+class LevelledSeries:
+    """One unit's displacement, and what it was taken over, per epoch."""
+
+    los_mm: FloatArray
+    n_pixels: NDArray[np.int32]
+    segment: NDArray[np.int32]
+    """How often the series has restarted so far. Values of two segments share no level."""
+
+
 def level_referenced_median(
-    values: FloatArray, member: NDArray[np.bool_], *, level_epochs: int = LEVEL_EPOCHS
-) -> tuple[FloatArray, NDArray[np.int32]]:
-    """Unit displacement at each epoch, and how many pixels it was taken over.
+    values: FloatArray,
+    member: NDArray[np.bool_],
+    t_days: FloatArray,
+    *,
+    level_epochs: int = LEVEL_EPOCHS,
+) -> LevelledSeries:
+    """Unit displacement at each epoch, how many pixels it was taken over, and its restarts.
 
     Pixels of one unit sit at different levels, so when one joins or leaves, the plain median
     jumps although nothing moved. Each pixel is therefore compared with its own level: its mean
@@ -232,31 +250,46 @@ def level_referenced_median(
     Linking each epoch to the one before (what this replaced, before any v2 run) also removes
     the jump, but adds the noise of one epoch for good at every change of the pixel set. That is
     a random walk, and it is largest on slopes that lose pixels to snow every winter. Averaging
-    the level over about 180 days, and remembering it while the pixel is away, avoids it.
+    the level over about 180 days, and remembering it while the pixel is away, leaves almost none
+    of it: in simulation the level drifts by about 1 mm in 20 years, too slowly to show in a
+    180-day velocity.
 
-    Epochs with fewer than `MIN_PIXELS_PER_UNIT` such pixels are NaN. If every pixel with a level
-    is lost before others have one, nothing connects the two and the unit stays unmeasured until
-    enough of the first ones return. Only earlier epochs are used.
+    Epochs with fewer than `MIN_PIXELS_PER_UNIT` such pixels are NaN. If the pixels with a level
+    are lost before others have one, nothing connects the two. The unit then stays unmeasured
+    until enough of the first ones return, or until it has had no value for
+    `TRAILING_WINDOW_DAYS` and enough other pixels contribute. In the second case all levels are
+    forgotten and a new segment starts. The two segments cannot be compared, and after such a gap
+    no velocity window holds samples of both. Only earlier epochs are used.
     """
     n_time, n_pixels = values.shape
     out = np.full(n_time, np.nan)
     used = np.zeros(n_time, dtype=np.int32)
+    segment = np.zeros(n_time, dtype=np.int32)
     recent = np.zeros((level_epochs, n_pixels), dtype=np.float64)
     seen = np.zeros(n_pixels, dtype=np.int64)
-    started = False
+    last: int | None = None
     for k in range(n_time):
+        segment[k] = segment[k - 1] if k else 0
         now = member[k] & np.isfinite(values[k])
-        usable = now & (seen > 0) if started else now
+        usable = now if last is None else now & (seen > 0)
         if int(usable.sum()) < MIN_PIXELS_PER_UNIT:
-            continue
+            if (
+                last is None
+                or int(now.sum()) < MIN_PIXELS_PER_UNIT
+                or t_days[k] - t_days[last] < TRAILING_WINDOW_DAYS
+            ):
+                continue
+            segment[k] += 1
+            recent[:], seen[:] = 0.0, 0
+            usable = now
         level = recent[:, usable].sum(axis=0) / np.clip(seen[usable], 1, level_epochs)
         out[k] = float(np.median(values[k, usable] - level))
         used[k] = int(usable.sum())
-        started = True
+        last = k
         joined = np.flatnonzero(now)
         recent[seen[joined] % level_epochs, joined] = values[k, joined] - out[k]
         seen[joined] += 1
-    return out, used
+    return LevelledSeries(out, used, segment)
 
 
 def build_unit_cube(
@@ -272,7 +305,8 @@ def build_unit_cube(
 
     `terrain_blocked` marks pixels in layover or shadow on the processed track. Their phase mixes
     returns from other ground, so they enter neither the displacement nor the coherence, and a
-    unit they leave with too few pixels is flagged. The sensitivity floor does not do this: past
+    unit they leave with too few pixels is flagged. One they leave with few, but enough, is measured
+    on those, and `n_pixels_clear` says how many. The sensitivity floor does not do this: past
     the layover limit the sensitivity rises above it again.
 
     Given the displacements, every value at epoch `t` depends on pairs ending at or before `t`
@@ -281,6 +315,7 @@ def build_unit_cube(
     import h5py  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
     times = _dates(timeseries_h5)
+    t_days = np.array([days_since_epoch(t) for t in times], dtype=np.float64)
     n_time = len(times)
     pixels = np.isin(labels, list(unit_ids))
     if terrain_blocked.shape != labels.shape:
@@ -315,8 +350,11 @@ def build_unit_cube(
     los = np.full((n_units, n_time), np.nan, dtype=np.float64)
     coh = np.full((n_units, n_time), np.nan, dtype=np.float64)
     valid = np.zeros((n_units, n_time), dtype=np.int32)
+    coherent = np.zeros((n_units, n_time), dtype=np.int32)
+    segment = np.zeros((n_units, n_time), dtype=np.int32)
     loss = np.full((n_units, n_time), np.nan, dtype=np.float64)
     totals = np.zeros(n_units, dtype=np.int32)
+    n_clear = np.zeros(n_units, dtype=np.int32)
     inside = np.zeros(n_units, dtype=np.bool_)
     blocked = np.zeros(n_units, dtype=np.bool_)
 
@@ -332,6 +370,7 @@ def build_unit_cube(
         # footprint, which is a different statement from "decorrelated".
         inside[i] = bool(np.isfinite(own).any())
         columns = columns[clear[columns]]
+        n_clear[i] = columns.size
         blocked[i] = columns.size < min(MIN_PIXELS_PER_UNIT, int(totals[i]))
         if blocked[i]:
             continue
@@ -344,7 +383,9 @@ def build_unit_cube(
             # to fail.
             coh[i, k] = float(np.median(seen))
             loss[i, k] = float((seen < MIN_COHERENCE).mean())
-        los[i], valid[i] = level_referenced_median(series_mm[:, columns], member[:, columns])
+        levelled = level_referenced_median(series_mm[:, columns], member[:, columns], t_days)
+        los[i], valid[i], segment[i] = levelled.los_mm, levelled.n_pixels, levelled.segment
+        coherent[i] = member[:, columns].sum(axis=1)
 
     sensitivity = np.array(
         [los_sensitivity_signed.get(u, np.nan) for u in ordered], dtype=np.float64
@@ -355,10 +396,13 @@ def build_unit_cube(
         los_mm=los,
         coherence=coh,
         n_pixels_valid=valid,
+        n_pixels_coherent=coherent,
+        series_segment=segment,
         coherence_loss=loss,
         los_sensitivity_signed=sensitivity,
         inside_footprint=inside,
         terrain_blocked=blocked,
+        n_pixels_clear=n_clear,
         n_pixels_total=totals,
         attrs=_read_h5_attrs(timeseries_h5),
     )
@@ -425,6 +469,32 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
                     "processing": "zero distinguishes 'not measured' from 'measured as zero'",
                 },
             ),
+            "n_pixels_coherent": (
+                ("unit", "time"),
+                cube.n_pixels_coherent,
+                {
+                    **common,
+                    "long_name": "pixels that qualify at this epoch, with or without a level",
+                    "units": "count",
+                    "processing": (
+                        f"{MIN_PIXELS_PER_UNIT} or more here and zero in n_pixels_valid means the "
+                        "ground was coherent but nothing ties it to the earlier series"
+                    ),
+                },
+            ),
+            "series_segment": (
+                ("unit", "time"),
+                cube.series_segment,
+                {
+                    **common,
+                    "long_name": "number of times the unit's series has restarted so far",
+                    "units": "count",
+                    "processing": (
+                        f"restarts after {TRAILING_WINDOW_DAYS:.0f} days without a value; "
+                        "displacements of two segments share no level and must not be differenced"
+                    ),
+                },
+            ),
             "coherence_loss": (
                 ("unit", "time"),
                 cube.coherence_loss,
@@ -469,6 +539,19 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
                     "processing": (
                         "local-slope test on the 80 m product DEM at the delivered per-pixel "
                         "incidence and heading; does not see shadow cast by a distant ridge"
+                    ),
+                },
+            ),
+            "n_pixels_clear": (
+                ("unit",),
+                cube.n_pixels_clear,
+                {
+                    **common,
+                    "long_name": "pixels in the unit clear of layover and shadow",
+                    "units": "count",
+                    "note": (
+                        "the unit is measured on these alone, while los_sensitivity_signed uses "
+                        "the mean slope and aspect of all its pixels"
                     ),
                 },
             ),
@@ -566,6 +649,8 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
             "corrections_applied": CORRECTIONS_APPLIED.get(timeseries.name, "unknown"),
         },
     )
+    measured = np.isfinite(cube.los_mm).any(axis=1)
+    lost = (cube.n_pixels_coherent >= MIN_PIXELS_PER_UNIT) & (cube.n_pixels_valid == 0)
     summary = {
         "aoi_id": aoi_id,
         "cube_path": out.as_posix(),
@@ -573,9 +658,17 @@ def build_watch_cube(*, data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[
         "n_epochs": len(cube.times),
         "first_epoch": cube.times[0].isoformat() if cube.times else None,
         "last_epoch": cube.times[-1].isoformat() if cube.times else None,
-        "units_with_any_measurement": int(np.isfinite(cube.los_mm).any(axis=1).sum()),
+        "units_with_any_measurement": int(measured.sum()),
         "units_inside_footprint": int(cube.inside_footprint.sum()),
         "units_blocked_by_layover_or_shadow": int(cube.terrain_blocked.sum()),
+        "units_measured_with_under_half_their_pixels_clear": int(
+            (measured & (2 * cube.n_pixels_clear < cube.n_pixels_total)).sum()
+        ),
+        "units_with_epochs_lost_to_a_changed_pixel_set": int(lost.any(axis=1).sum()),
+        "unit_epochs_lost_to_a_changed_pixel_set": int(lost.sum()),
+        "units_whose_series_restarted": int((cube.series_segment[:, -1] > 0).sum())
+        if cube.times
+        else 0,
         "median_coherence_loss": float(np.nanmedian(cube.coherence_loss))
         if np.isfinite(cube.coherence_loss).any()
         else None,
@@ -633,6 +726,7 @@ __all__ = [
     "LEVEL_EPOCHS",
     "MIN_PIXELS_PER_UNIT",
     "MIN_PIXEL_TEMPORAL_COHERENCE",
+    "LevelledSeries",
     "UnitCube",
     "build_unit_cube",
     "build_watch_cube",

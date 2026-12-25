@@ -286,6 +286,9 @@ def test_the_watch_cube_leaves_out_what_the_processed_track_lays_over(
     summary = build_watch_cube(data_dir=tmp_path, reports_dir=tmp_path / "reports", aoi_id=aoi)
     assert summary["units_inside_footprint"] == 2
     assert summary["units_blocked_by_layover_or_shadow"] == 1
+    assert summary["units_measured_with_under_half_their_pixels_clear"] == 0
+    assert summary["unit_epochs_lost_to_a_changed_pixel_set"] == 0
+    assert summary["units_whose_series_restarted"] == 0
     units = load_series(tmp_path, aoi)
     assert units["su-west"].terrain_blocked
     assert np.isnan(units["su-west"].los_mm).all()
