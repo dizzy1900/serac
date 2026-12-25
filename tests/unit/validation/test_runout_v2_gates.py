@@ -210,6 +210,25 @@ def test_a_verification_block_cannot_be_dropped_after_it_was_seen(
     assert _broken(_judge(repo_root, copy)) == {"v2.nothing_left_out_of_the_manifest"}
 
 
+# -- the effect of entrainment -------------------------------------------------------------------
+
+
+def test_the_effect_of_entrainment_is_reported_with_its_sign(tmp_path: Path) -> None:
+    blocks = paired_blocks()
+    without = blocks["no_entrainment"]
+    blocks["no_entrainment"] = dataclasses.replace(without, peak_depth_m=without.peak_depth_m * 0.8)
+    _publish(tmp_path, library(640), blocks)
+    report = json.loads((tmp_path / "calibration.json").read_text(encoding="utf-8"))
+    first = report["entrainment"][0]
+    assert first["transect"] == "rasuwagadhi-gyirong"
+    arrived = int((library(640).members.status[:32, 0] == Status.arrived).sum())
+    assert first["pairs"] == 32 and first["both_arrive"] + first["only_with"] == arrived
+    # the made-up members without entrainment take 1.01 times as long and are 0.8 times as deep
+    assert first["arrival_median_log_ratio"] == pytest.approx(-np.log(1.01))
+    assert first["arrival_p90_abs_log_ratio"] == pytest.approx(np.log(1.01))
+    assert first["depth_median_log_ratio"] == pytest.approx(-np.log(0.8))
+
+
 def test_an_edited_reference_forecast_is_noticed(repo_root: Path, copy: Path) -> None:
     path = copy / "reference_forecast.json"
     path.write_text(path.read_text(encoding="utf-8").replace("Late:", "Later:"), encoding="utf-8")

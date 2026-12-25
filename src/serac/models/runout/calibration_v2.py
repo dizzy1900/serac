@@ -8,7 +8,7 @@ Misses are counted against the bounds **before** the allowances. The members tha
 60 m runs on the same bed, and the allowances are there for the difference to 30 m and to another
 bed, so counting after them would hide a bound that is wrong.
 
-`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2 and 4.
+`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2, 4 and 5.
 """
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ REFERENCE_FILENAME = "reference_forecast.json"
 VERIFICATION_BLOCK = "verification"
 SECOND_BLOCK = "verification2"
 """Run only after the first showed a failure. Both are reported."""
+NO_ENTRAINMENT_BLOCK = "no_entrainment"
 FOLDS = 8
 TWIN_VOLUME_HALF_WIDTH = math.log(1.5)
 TWIN_ARRIVAL_HALF_WIDTH = 0.13
@@ -91,7 +92,53 @@ def build(directory: Path, *, allow_superseded: bool = False) -> dict[str, Any]:
         "rows": _rows(forecaster, default, fresh),
         "twins": _twins(forecaster, fresh),
         "scores": _scores(forecaster, default, fresh),
+        "entrainment": _entrainment(directory, forecaster),
         "second": _second(directory, forecaster, default),
+    }
+
+
+def _entrainment(directory: Path, forecaster: EnsembleForecaster) -> list[dict[str, Any]] | None:
+    """What the entrainment closure does: the paired members with it, against those without.
+
+    Ratios are with over without, so a positive median says that entrainment makes the flow arrive
+    later, or deeper. No forecast uses this (amendment 5).
+    """
+    library = forecaster.library
+    if NO_ENTRAINMENT_BLOCK not in library.manifest.blocks:
+        return None
+    without = load_block(directory, library.manifest, NO_ENTRAINMENT_BLOCK)
+    position = {int(i): row for row, i in enumerate(library.members.index)}
+    pairs = library.members.take(np.asarray([position[int(i)] for i in without.index]))
+    ran = ~(pairs.failed | without.failed)
+    out = []
+    for j, tid in enumerate(library.manifest.transect_ids):
+        here = ran & (pairs.status[:, j] == Status.arrived)
+        there = ran & (without.status[:, j] == Status.arrived)
+        both = here & there
+        out.append(
+            {
+                "transect": tid,
+                "pairs": int(ran.sum()),
+                "both_arrive": int(both.sum()),
+                "only_with": int((here & ~there).sum()),
+                "only_without": int((there & ~here).sum()),
+                **_ratio("arrival", pairs.arrival_s[both, j], without.arrival_s[both, j]),
+                **_ratio("depth", pairs.peak_depth_m[both, j], without.peak_depth_m[both, j]),
+            }
+        )
+    return out
+
+
+def _ratio(
+    name: str, ours: NDArray[np.float64], theirs: NDArray[np.float64]
+) -> dict[str, float | None]:
+    """The median of `ln(ours / theirs)`, and the 90th percentile of its size by rank."""
+    n = len(ours)
+    ratio = np.log(ours / theirs)
+    rank = min(-(-9 * (n + 1) // 10), n)
+    return {
+        f"{name}_median_log_ratio": float(np.median(ratio)) if n else None,
+        f"{name}_p90_abs_log_ratio": float(np.sort(np.abs(ratio))[rank - 1]) if n else None,
     }
 
 

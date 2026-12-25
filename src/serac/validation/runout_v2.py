@@ -817,6 +817,7 @@ def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str,
             name: _scores(manifest, library, fresh, allowance[0], conditioned=conditioned)
             for name, conditioned in (("default", False), ("after_first_arrival", True))
         },
+        "entrainment": _entrainment(manifest, tables),
         "second": None
         if again is None
         else {
@@ -825,6 +826,33 @@ def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str,
             "twins": _twins(manifest, library, again, allowance[0]),
         },
     }
+
+
+def _entrainment(
+    manifest: LibraryManifest, tables: dict[str, _Table]
+) -> list[dict[str, Any]] | None:
+    """What the entrainment closure does at each transect. Reported, and judged by nothing."""
+    if "no_entrainment" not in tables:
+        return None
+    library, without = tables["library"], tables["no_entrainment"]
+    at = [library.index.tolist().index(i) for i in without.index.tolist()]
+    ran = ~library.failed[at] & ~without.failed
+    out = []
+    for j, tid in enumerate(manifest.transect_ids):
+        mine, theirs = library.arrived[at, j] & ran, without.arrived[:, j] & ran
+        row: dict[str, Any] = {
+            "transect": tid,
+            "pairs": int(ran.sum()),
+            "both_arrive": int((mine & theirs).sum()),
+            "only_with": int((mine & ~theirs).sum()),
+            "only_without": int((theirs & ~mine).sum()),
+        }
+        for what, name in (("arrival", "arrival"), ("peak_depth", "depth")):
+            ratio, _ = _log_ratios(library, without, j, what)
+            row[f"{name}_median_log_ratio"] = float(np.median(ratio)) if len(ratio) else None
+            row[f"{name}_p90_abs_log_ratio"] = _centre_and_p90(ratio)[1] if len(ratio) else None
+        out.append(row)
+    return out
 
 
 def _rows(
