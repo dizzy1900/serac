@@ -256,10 +256,11 @@ def level_referenced_median(
 
     Epochs with fewer than `MIN_PIXELS_PER_UNIT` such pixels are NaN. If the pixels with a level
     are lost before others have one, nothing connects the two. The unit then stays unmeasured
-    until enough of the first ones return, or until it has had no value for
-    `TRAILING_WINDOW_DAYS` and enough other pixels contribute. In the second case all levels are
-    forgotten and a new segment starts. The two segments cannot be compared, and after such a gap
-    no velocity window holds samples of both. Only earlier epochs are used.
+    until enough pixels with a level return, or until it has had no value for
+    `TRAILING_WINDOW_DAYS` and enough other pixels contribute. In the first case the series goes on
+    at its old level, however long the gap was. In the second all levels are forgotten and a new
+    segment starts. The two segments cannot be compared, and after such a gap no velocity window
+    holds samples of both. Only earlier epochs are used.
     """
     n_time, n_pixels = values.shape
     out = np.full(n_time, np.nan)
@@ -490,8 +491,11 @@ def write_watch_cube(cube: UnitCube, path: Path, *, provenance: dict[str, Any]) 
                     "long_name": "number of times the unit's series has restarted so far",
                     "units": "count",
                     "processing": (
-                        f"restarts after {TRAILING_WINDOW_DAYS:.0f} days without a value; "
-                        "displacements of two segments share no level and must not be differenced"
+                        f"restarts when, after {TRAILING_WINDOW_DAYS:.0f} days without a value, "
+                        f"{MIN_PIXELS_PER_UNIT} pixels contribute but fewer than "
+                        f"{MIN_PIXELS_PER_UNIT} of them have a level; if that many return, the "
+                        "series goes on however long the gap; displacements of two segments share "
+                        "no level and must not be differenced"
                     ),
                 },
             ),
