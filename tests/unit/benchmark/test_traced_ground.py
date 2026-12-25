@@ -21,6 +21,10 @@ from serac.benchmark.evaluate import (
     _footprint_score,
     _predictions,
     _traced_on,
+    learn,
+    load_event,
+    primary_events,
+    score_baselines,
     traced_cells,
 )
 from serac.benchmark.packs import (
@@ -31,6 +35,7 @@ from serac.benchmark.packs import (
     load_inputs,
     load_observations,
 )
+from serac.benchmark.protocol import load_protocol
 from serac.benchmark.report import render_baselines
 from serac.benchmark.simulate import MemberResult, Site, build_site, region_cells
 
@@ -187,8 +192,36 @@ def test_the_limits_are_read_at_cell_centres_and_leave_out_the_lake(
     assert np.flatnonzero(cells(land).any(axis=1)).tolist() == list(range(10, 20))
     assert cells(land)[10:20].all()
     assert not cells(land, on_land_only=True)[12, 3]
+    # Aru's only limit is an eastern one
+    east = cells(land, min_easting_m=window.west + 5 * window.cell)
+    assert np.flatnonzero(east.any(axis=0)).tolist() == list(range(5, land.shape[1]))
     with pytest.raises(PackError, match="traced ground is in EPSG:4326"):
         cells(land, epsg=4326)
+
+
+def test_the_limits_apply_to_the_baselines_that_fill_an_area(repo_root: Path) -> None:
+    """Aru's committed scores, recomputed from the committed terrain, with and without the limit."""
+    protocol = load_protocol(repo_root)
+    events = {
+        site: load_event(repo_root, event_id) for site, event_id in primary_events(protocol).items()
+    }
+    aru, learned = events["ARU"], learn(events, "ARU")
+    floors = protocol["structural_error_sigma_ln"]
+    limited = score_baselines(repo_root, aru, learned, floors)
+    table = json.loads(
+        (repo_root / "reports/runout_benchmark/baselines.json").read_text(encoding="utf-8")
+    )["sites"]["ARU"]["endpoints"]
+    free = Event(
+        aru.inputs,
+        aru.observed.model_copy(update={"traced_ground": None}),
+    )
+    unlimited = score_baselines(repo_root, free, learned, floors)
+    area = "deposit_area_on_land"
+    for name in ("B3", "B3s"):
+        for endpoint, key in ((area, "score_ln"), ("footprint", "score_km2")):
+            now = limited[endpoint][name][key]
+            assert now == pytest.approx(table[endpoint][name][key], abs=2e-6)
+            assert now != pytest.approx(unlimited[endpoint][name][key], rel=0.01)
 
 
 def test_a_traced_file_with_more_than_one_line_is_refused(

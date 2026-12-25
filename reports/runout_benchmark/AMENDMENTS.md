@@ -24,7 +24,7 @@ of the baselines were already known.** No person has reviewed these entries.
 
 A24 to A29, C15, D14 and D15 were added on 2026-12-25 UTC by a fifth session. They take up the
 proposals of `OBSERVATION_CHECK.md`, which followed from outlines traced in the meantime. The project
-lead's delegate decided on the proposals. `protocol.json` is now version 1.3.0 with a new pinned
+lead's delegate, an AI agent and not a person, decided on the proposals. `protocol.json` is now version 1.3.0 with a new pinned
 hash; 1.2.0 was already taken by A17 to A23. **No runout model had been run on any benchmark event,
 and the scores of the baselines were already known.** No person has reviewed these entries.
 
@@ -328,6 +328,9 @@ difference between them (5.47 to 6.59).
 measurement from the same scenes gave 5.85 to 6.55 km2. The paper does not say where its 8 km2
 begins, and it may include part of the gorge. The report prints this beside the score. The harness
 counts ground below 1,263.8 m, as before, and 0.12 km2 of the frozen outline lies above that.
+The interval was measured without that height limit. Below it, on the pack's grid, the same two lines
+enclose 4.73 and 7.02 km2, so the registered upper end is about 0.25 km2 (3.5%) generous. It is kept,
+and a person should settle it before the freeze.
 
 **A25. Aru, deposit area on land (primary): 7.3 to 9.0 km2 is kept.** The outline gives 8.26 km2, and
 the tracers' own uncertainty, 7.69 to 8.85, lies inside the interval of A7. It is not narrowed to the

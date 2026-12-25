@@ -4,7 +4,7 @@ Written 2026-12-24 for the author of the benchmark harness. **No runout model ha
 benchmark event.** Nothing here changes the protocol, a primary endpoint, a score or a rule. These are
 proposals, and no person has reviewed them.
 
-> **Adopted on 2026-12-25 UTC as protocol 1.3.0, before any run.** The project lead's delegate decided.
+> **Adopted on 2026-12-25 UTC as protocol 1.3.0, before any run.** The project lead's delegate, an AI agent and not a person, decided.
 > `AMENDMENTS.md` is what counts: P1 is A24, P2 is A25, P3 is A26, P4 and P5 are A28, P6 is A27, and N1
 > to N6 are A29. The text below is what was proposed.
 
