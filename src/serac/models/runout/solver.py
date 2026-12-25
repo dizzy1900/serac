@@ -204,10 +204,13 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 * **A cliff in a one-cell diagonal channel adds energy.** In a notch the whole fall is taken for
   slope, so 1 m of water at the edge pulls on the pool below: by 6% of what it can release at a
   drop of 150 m.
-* **Energy peaks above the start on very rough ground.** Every cell its own height, 300 m of relief,
-  no friction, `cos(theta) = 1`: by up to 2.9% in the first seconds on 6 of 12 random beds, and by
-  up to 1.3% on 2 of 12 as shipped. It then falls by about half. v0.4.0 peaked at 0.5%. With
-  friction it does not rise on the three worst beds.
+* **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell
+  at exactly zero speed, and rounding can decide which cells those are. Where a surge meets still
+  water in a corner of a 30% slope, 1e-12 m of noise in the bed changed depth by up to 4.6 m in a
+  cell, and 1% of the volume. v0.4.0: 0.4 m and 0.6%. No effect was found where the ground is dry.
+* **The first step is shortened**, to `sqrt(C dx / g)`: water at rest has no speed to limit it.
+  Before that, 0.3 m of water on 300 m of random relief gained up to 30% of its energy at once.
+  With it energy peaks above the start only at 1500 m of relief between cells, by 0.5%.
 * **Climbing an even slope adds energy.** Without friction and with `cos(theta) = 1` total energy
   rises by up to 2.3% at 60 m cells on 10 and 20% slopes, and by at most 0.5% at 30 m. With the
   `cos(theta)` that ships it rises more, because the equations themselves lift water
@@ -217,7 +220,7 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 * **Run-up depends on the cell size.** On a 10% adverse slope the tip of 5 m of water at 30 m/s gets
   to 65, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
 * **Friction holds a pile, not what drains onto it.** At the foot of a slope above yield, cells at
-  the angle of repose keep up to 0.5, 0.6 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
+  the angle of repose keep up to 0, 0.8 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
   onto them.
 * **A side branch can hold up a valley.** Where a branch leaves a one-cell diagonal valley through a
   face, if only millimetres lower, the valley's own corner is taken for one on a ridge and shut,
@@ -1498,6 +1501,10 @@ class VoellmySolver:
             wet = (h > self.s.dry_depth_m) & ground.mask
             celerity = self._celerity(h, ground.cos_theta)
             dt = self._cfl_step(np.hypot(u, v) + celerity, wet)
+            if step == 0:
+                # water at rest has no speed yet to limit the step, but gravity gives it one within
+                # it. Without this, thin water on rough ground gained energy in the first step
+                dt = min(dt, math.sqrt(self.s.cfl * self.dx / self.g))
             if dt < self.s.min_dt_s:
                 dt = self.s.min_dt_s
                 flags.dt_floor_steps += 1

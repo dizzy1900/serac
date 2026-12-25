@@ -1,6 +1,6 @@
 {
   "provenance": "simulated",
-  "generated_at": "2026-12-25T20:30:15+00:00",
+  "generated_at": "2026-12-25T21:30:07+00:00",
   "generated_by": "scripts/runout_independent_1d.py",
   "solver": "serac-swe-voellmy v0.5.0",
   "what_it_is": "Writes `reports/runout/independent_1d_v<solver version>.json`. The tests measure these beds against the runout solver's own answer on a fine grid, which cannot show that the answer is right. The scheme here shares no code with it: hydrostatic reconstruction (Audusse et al. 2004) with the pressure in the HLL flux, minmod slopes and Heun's method. The friction law is the same.",
@@ -22,7 +22,7 @@
           "error": -0.122
         },
         "60 m": {
-          "arrival_s": 905.5,
+          "arrival_s": 904.7,
           "error": -0.207
         }
       },
@@ -61,8 +61,8 @@
           "error": -0.091
         },
         "60 m": {
-          "arrival_s": 539.4,
-          "error": -0.211
+          "arrival_s": 538.8,
+          "error": -0.212
         }
       },
       "independent": {
@@ -100,8 +100,8 @@
           "error": -0.098
         },
         "60 m": {
-          "arrival_s": 854.8,
-          "error": -0.181
+          "arrival_s": 854.0,
+          "error": -0.182
         }
       },
       "independent": {
@@ -135,12 +135,12 @@
           "error": -0.057
         },
         "30 m": {
-          "arrival_s": 113.6,
-          "error": -0.115
+          "arrival_s": 113.5,
+          "error": -0.116
         },
         "60 m": {
-          "arrival_s": 111.3,
-          "error": -0.133
+          "arrival_s": 110.8,
+          "error": -0.137
         }
       },
       "independent": {
@@ -174,12 +174,12 @@
           "error": -0.075
         },
         "30 m": {
-          "arrival_s": 446.6,
-          "error": -0.134
+          "arrival_s": 446.4,
+          "error": -0.135
         },
         "60 m": {
-          "arrival_s": 385.7,
-          "error": -0.252
+          "arrival_s": 384.4,
+          "error": -0.255
         }
       },
       "independent": {
@@ -213,12 +213,12 @@
           "error": -0.086
         },
         "30 m": {
-          "arrival_s": 501.2,
+          "arrival_s": 501.0,
           "error": -0.147
         },
         "60 m": {
-          "arrival_s": 337.0,
-          "error": -0.426
+          "arrival_s": 338.4,
+          "error": -0.424
         }
       },
       "independent": {
@@ -252,12 +252,12 @@
           "error": -0.177
         },
         "30 m": {
-          "arrival_s": 879.2,
+          "arrival_s": 879.0,
           "error": -0.224
         },
         "60 m": {
-          "arrival_s": 601.7,
-          "error": -0.469
+          "arrival_s": 603.1,
+          "error": -0.468
         }
       },
       "independent": {

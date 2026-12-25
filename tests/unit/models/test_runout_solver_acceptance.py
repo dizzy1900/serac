@@ -43,12 +43,14 @@ from serac.models.runout.params import GRAVITY
 from serac.models.runout.solver import (
     RunResult,
     VoellmySolver,
+    _bare_share,
     _depths_at_face,
     terminal_velocity,
 )
 
 # fmt: off
 UNMET: dict[str, str] = {
+    "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": "4.50 m",
     "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.831",
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.869",
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.904",
@@ -62,13 +64,6 @@ UNMET: dict[str, str] = {
     "test_v13_discharge_over_a_sill[5.0]": "0.808",
     "test_v13_discharge_over_a_sill[2.5]": "0.808",
     "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.817, 0.810, 0.808, 0.808",
-    "test_total_energy_never_rises_on_rough_ground[1-300.0]": "+0.32%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[1]": "+1.63%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[2]": "+0.76%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[4]": "+1.07%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[5]": "+2.3%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[6]": "+0.03%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[9]": "+2.85%",
     "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": "906 s for 1080 s",
     "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": "539 s for 665 s",
     "test_flow_down_a_flight_of_flats_arrives_on_time[6 m every 600 m-60.0]": "855 s for 992 s",
@@ -1371,12 +1366,23 @@ def test_the_error_does_not_grow_under_refinement(name: str) -> None:
 
 
 @pytest.mark.usefixtures("plain_shallow_water")
-@pytest.mark.parametrize("seed", range(12))
-def test_energy_never_peaks_above_the_start_on_very_rough_ground(seed: int) -> None:
-    """300 m of relief with `cos(theta) = 1`, which the case above does not set, and more seeds.
-    From the review of the first v0.5.0. v0.4.0 rises on seeds 1 and 9, by 0.02 and 0.48%."""
-    bed, h0 = rough_box(seed, 300.0)
-    assert energy_rise(bed, h0 * 0.2, 120.0) < 0.0
+@pytest.mark.parametrize(
+    ("relief", "depth"), [(300.0, 1.0), (300.0, 0.3), (300.0, 0.1), (100.0, 0.3), (20.0, 0.03)]
+)
+def test_energy_never_peaks_above_the_start_on_rough_ground(relief: float, depth: float) -> None:
+    """Twelve beds with `cos(theta) = 1` and thinner water than the case above. v0.4.0 rose in
+    the first step on every bed at 300 m and 0.3 m or less, by up to 56%."""
+    rises = []
+    for seed in range(12):
+        bed, h0 = rough_box(seed, relief)
+        rises.append(energy_rise(bed, h0 * depth / 5.0, 120.0))
+    assert max(rises) < 0.0, rises
+
+
+def test_the_share_of_a_drop_that_is_bare() -> None:
+    """None where the step is under water, half where it is as high as the water above is deep."""
+    share = _bare_share(np.array([-3.0, 0.0, 1e-9, 2.0, 98.0]), np.full(5, 2.0))
+    assert share == pytest.approx([0.0, 0.0, 5e-10, 0.5, 0.98])
 
 
 def test_depths_at_a_face_close_the_jump_and_no_more() -> None:
@@ -1387,7 +1393,7 @@ def test_depths_at_a_face_close_the_jump_and_no_more() -> None:
         assert (left[0, 0], right[0, 0]) == pytest.approx(expected)
 
 
-# -- nothing hangs on a switch (from the review of the first v0.5.0) -------------------------------
+# -- rules that must not act as switches (from the review of the first v0.5.0) ---------------------
 
 
 def test_a_film_on_a_cliff_does_not_change_the_channel_below() -> None:
@@ -1436,3 +1442,18 @@ def test_a_bore_on_level_ground_keeps_the_depth_momentum_gives_it() -> None:
     speed = 2.0 * (math.sqrt(GRAVITY * 10.0) - math.sqrt(GRAVITY * low)) * low / (low - 1.0)
     middle = 200 + int(0.75 * speed * 300.0 / 30.0)
     assert result.final_depth[1, middle] == pytest.approx(low, rel=0.01)
+
+
+def test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water() -> None:
+    """The case above on an oblique plane in a closed box, at any time and not only at the end. The
+    slope of the depth is off beside a cell at exactly zero speed, and rounding decides which cells
+    those are. v0.4.0 misses this too, by less (0.3 to 0.4 m)."""
+    y, x = np.mgrid[:40, :40]
+    bed = 18.0 * (39 - x) + 9.0 * (39 - y)
+    h0 = np.where((abs(x - 8) < 4) & (abs(y - 12) < 4), 8.0, 0.0) + 1.0
+    noise = np.random.default_rng(0).uniform(-1.0, 1.0, bed.shape) * 1e-12
+    plain, noisy = (
+        run(b, h0, t_end=80.0, probe=lambda t, dt, h, u, v: h.copy(), mu=0.05, xi=1000.0)[3]
+        for b in (bed, bed + noise)
+    )
+    assert max(np.abs(a - b).max() for a, b in zip(plain, noisy, strict=True)) < 0.05

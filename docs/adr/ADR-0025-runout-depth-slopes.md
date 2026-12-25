@@ -22,7 +22,12 @@ The solver becomes v0.5.0. Three things change; no new constant is introduced.
 3. **That gradient acts on the same depth it was taken from**, so pressure cancels between cells. The exception is
    water that has just fallen in through a face over a bare step. It is not driven until the next step, in
    proportion to its share of the cell's water and to how much of the step was bare. Water falling through a
-   corner link is not counted; adding it changed energy by at most 0.02% of what the water could release.
+   corner link is not counted. Before item 4 was added, counting it lowered the energy peak on rough ground by 0.7 to
+   3.5 points of the starting energy.
+4. **The first step is shortened** to `sqrt(C dx / g)`. Water at rest has no speed to limit the step, but gravity gives
+   it one within it. Thin water on rough ground therefore gained energy at once: up to 56% in v0.4.0 and 106% in
+   v0.5.0 before this, with 0.1 m of water on 300 m of random relief. Now energy never peaks above the start on
+   twelve beds with 20 to 600 m of relief and 0.03 to 5 m of water. At 1,500 m of relief it does, by 0.5% (v0.4.0: 11%).
 
 **This is not a full second-order scheme.** Velocities, fronts, banks, corner links, and the climb and fall of a
 step stay first order. The recommended two-stage step was built and not adopted; see below.
@@ -44,7 +49,7 @@ Arrival error against the independent scheme at 7.5 m cells (negative is early;
 | 60 m every 600 m | -54% | -43% | -26% | -15% |
 | 100 m every 900 m | -60% | -47% | -36% | -22% |
 
-Of the 477 solver cases that existed before, it misses 38; v0.4.0 missed 41. Twelve are newly met and nine newly
+Of the 477 solver cases that existed before, it misses 37; v0.4.0 missed 41. Twelve are newly met and eight newly
 missed. The twelve are worth less than the count suggests:
 
 - **Four arrivals over drops.** Their references are v0.4.0's own fine-grid answers and were not moved. v0.5.0's
@@ -54,29 +59,31 @@ missed. The twelve are worth less than the count suggests:
   at 60, 30 and 15 m to 6.7, 6.6 and 7.4%: the coarse grid became as wrong as the fine one.
 - Six small gains of energy, and the growth of the error of the front at 45 degrees.
 
-A step costs 7% more than v0.4.0's on the 60 m corridor grid, measured on a quiet machine
+A step costs 7% more than v0.4.0's on the 60 m corridor grid, measured on a quiet machine before item 4
+was added, which touches the first step only
 (`reports/runout/step_cost_v0.5.0.json`).
 
 ## What got worse
 
-Nine cases that v0.4.0 met are now missed:
+Eight cases that v0.4.0 met are now missed:
 
 | Case | v0.4.0 | v0.5.0 | Bound |
 |---|---|---|---|
 | Discharge over a sill at 20 and 10 m cells (two cases) | 0.89, 0.86 | 0.82, 0.81 | within 15% |
 | Run-up tip on a 10% slope, 60 m cells against 15 m | 85 and 83 m | 73 and 81 m | within 10% |
 | Centre of mass run up a 10% diagonal channel, over its velocity head | met | 0.86 | within 10% |
-| Energy on rough ground with 300 m of relief, one bed of three, as shipped | never above the start | peaks 0.3% above it | never |
 | Speed on top of a 20 m step taken in two 15 m cells | 1.04 | 1.051 | 1.05 |
 | Mass speed in subcritical flow, falling error under refinement (two cases) | 1.6% at 60 m, 0.8% at 30 m | 0.04%, 0.13% | falls each time |
 | Oblique channel, falling error under refinement | met | errors below 0.003% | falls each time |
 
 The last two rows miss only because the error is already near zero. The others are real losses.
 
-**Energy on very rough ground is worse than that case shows.** The review ran twelve such beds with
-`cos(theta) = 1`. Energy peaks above the start on six, by up to 2.9%; with v0.4.0 on two, by up to 0.5%. The peak
-comes in the first seconds, and energy then falls by about half. With friction it does not rise on the three worst
-beds. The twelve are now a test, with six recorded misses, so the solver files hold 44 misses in all.
+**Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell at exactly zero
+speed, and rounding can decide which cells those are. Where a surge met still water in the corner of a closed box on
+an oblique plane falling 30%, 1e-12 m of noise in the bed changed depth by up to 4.6 m in one cell for a time, and
+1% of the volume. v0.4.0 has a smaller form of this (0.4 m, 0.6%). On slopes of 10 and 20% the two are within about
+three times of each other, and onto dry ground neither shows it. A test records the miss, so the solver files hold
+38 misses in all. Two repairs were tried by the reviewer and not adopted: one brought three new misses, the other one.
 
 The run-up tip at 90 m cells fell further, from 83.5 to 65.5 m. As shipped, short climbs taken in 15 m cells gain
 more energy: 20 m in two cells 1.6% (0.5%), 40 m in two 2.6% (2.2%) and 40 m in four 1.7% (1.3%).
@@ -87,7 +94,7 @@ cells, where it was 0.1% fast.
 
 ## Alternatives considered
 
-The figures in this section were measured while choosing and have no committed record. The review repeated those of
+The figures in this section were measured while choosing, before item 4, and have no committed record. The review repeated those of
 the last two entries; those of the two-stage form can only be had by building it again.
 
 - **Two stages a step (Heun), with slopes for depth and velocity.** Built and tested first. Arrivals were about
@@ -98,8 +105,7 @@ the last two entries; those of the two-stage form can only be had by building it
 - **Velocity slopes.** They added little to arrivals and are part of the two-stage form only.
 - **Rule 3 as a switch**, on as soon as anything fell in. This was the first form of v0.5.0. Its review found that
   1e-9 m of water on a cliff, or 1e-12 m of rounding in a sloping bed, changed the depth of a bore by 1 to 3 m,
-  and that the error did not shrink with the cell size. Two tests now guard this. The share that replaced it
-  gives more energy on rough ground (2.9% at worst, not 2.0%).
+  and that the error did not shrink with the cell size. Two tests now guard this.
 - **The gradient on v0.4.0's column everywhere.** Misses 41. A slug on level frictionless ground loses 2% of its
   momentum in 40 s.
 - **The gradient on the new depth everywhere.** Misses 40. It conserves momentum, but energy on rough ground rises
@@ -117,7 +123,9 @@ the last two entries; those of the two-stage form can only be had by building it
 - The version changes so that no result of v0.4.0 can be mixed with these. No ensemble was ever run with v0.4.0.
 - **Two AI agents reviewed the first form of v0.5.0 on 25 December 2026.** One found the switch above. The other
   withheld approval over claims in these documents that were wrong or too generous. Both sets of findings are
-  answered here. The answers have not been reviewed again, and no person has reviewed any of it.
+  answered here. A third AI agent then reviewed the answers and accepted them with limits: it corrected two claims
+  about energy, found the zero-speed switch, and proposed item 4. Item 4 has been tested but not reviewed since. No
+  person has reviewed any of it.
 - Run-up is lower on coarse cells because gravity now acts on water in the step it arrives: with v0.4.0's column it
   is as before. Sill discharge is lower because of the depth slope next to the lip. The review found neither to be
   a coding error, and new and old run-up agree at 7.5 m cells.

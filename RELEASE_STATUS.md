@@ -87,7 +87,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.5.0 closes the first of the two and brings 44 of its own (gap 84). The whole suite was not run
+Solver v0.5.0 closes the first of the two and brings 38 of its own (gap 84). The whole suite was not run
 locally on this tree either.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
@@ -454,7 +454,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13), 0025 (
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.5.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **44 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.5.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **38 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.5.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -1219,10 +1219,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
     flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
     separately, and **a corridor re-run cannot be interpreted before it is settled.**
-84. **v0.5.0 misses 44 of its verification cases.** Each is a strict expected failure with its measured
-    size in `tests/unit/models/test_runout_solver_acceptance.py` (40) or
-    `test_runout_solver_channels.py` (4). Six of the 44 are cases added by its review. Of the older ones it misses 38 and
-    v0.4.0 missed 41: twelve of those are now met, and nine cases it met are now missed. ADR-0025 lists both, and
+84. **v0.5.0 misses 38 of its verification cases.** Each is a strict expected failure with its measured
+    size in `tests/unit/models/test_runout_solver_acceptance.py` (34) or
+    `test_runout_solver_channels.py` (4). One of the 38 is a case added by its reviews. Of the older ones it misses 37 and
+    v0.4.0 missed 41: twelve of those are now met, and eight cases it met are now missed. ADR-0025 lists both, and
     says why the twelve are worth less than the count suggests.
     (a) **Flow over level ground broken by short drops arrives early**: 13 to 47 % at 60 m cells on seven beds
     with drops of 4 to 100 m, and 9 to 22 % at 30 m, against an independent scheme at 7.5 m cells
@@ -1249,17 +1249,22 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     mass rises 0.86 of its velocity head, against 10 %.
     (h) A slow slug going 8 m up a 5 % slope is 0.83 m off at 15 m cells, against 0.75 m. Flow on top of a 20 m
     step taken in two 15 m cells is 5.06 % fast, against 5 %.
-    (i) Where a flow has stopped at the foot of a slope, 2, 4 and 10 cells keep up to 0.5, 0.6 and
+    (i) Where a flow has stopped at the foot of a slope, 0, 4 and 10 cells keep up to 0, 0.8 and
     1.9 mm/s at 90, 60 and 30 m while a film drains onto them. The deposit does not creep.
-    (j) **Energy on very rough ground peaks above the start**: with 300 m of relief, no friction and
-    `cos(theta) = 1`, on six of twelve random beds, by up to 2.9 % in the first seconds, and as shipped on one bed of
-    three by 0.3 %. It then falls by about half. v0.4.0 peaked at 0.5 %.
-    Climbing adds energy: 0.6 and 2.2 % on even slopes of 10 and 20 % at 60 m cells with
+    (j) Climbing adds energy: 0.6 and 2.2 % on even slopes of 10 and 20 % at 60 m cells with
     `cos(theta) = 1`, and as shipped 4.2 % on a long ramp of 31 degrees and 11.8 % on one of 45. Most
     of the last two is in the equations, which lift water `u^2 / (2 g cos(theta))`.
     (k) A side branch holds up a filled diagonal valley: 7 % late for one of 3 cells, 40 % for 14.
     (l) Three errors do not fall at every refinement, as required. All are tiny: up to 0.2 % for the mass speed in subcritical flow (two cases) and below
     0.003 % for an oblique channel.
+    (m) **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell at exactly
+    zero speed, and rounding can decide which cells those are. Where a surge meets still water in a corner of a
+    30 % slope, 1e-12 m of noise in the bed changed depth by up to 4.6 m in one cell for a time, and 1 % of the
+    volume (v0.4.0: 0.4 m and 0.6 %). A cell depth there must not be read off one run.
+    **Found in review, not tested:** at a dry front on exactly level ground the same noise moves depth at the edge
+    by up to 0.8 m and the arrival in single cells by 3 to 8 s. v0.4.0 does this too, through the corner links.
+    Filled terrain has such flats. Energy still peaks 0.5 % above the start, without friction, where cells
+    differ by up to 1,500 m in height.
     **Found on v0.4.0, not tested, and not measured again on v0.5.0:** flow that climbs an even slope through a
     winding one-cell channel gets less far than it should, because a bend is charged as a step. Without
     friction the lift was 0.27 to 0.79 of the velocity head where a straight channel gives 0.75 to 0.96;

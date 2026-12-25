@@ -776,8 +776,8 @@ def run_onto_a_gentler_slope(dx: float) -> tuple[Any, ...]:
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
-    reason="unmet: at the foot of the 20% slope two cells at 90 m and four at 60 m keep up to 0.5 "
-    "and 0.6 mm/s, and the film that still drains down to them moves at 0.24 m/s",
+    reason="unmet: at the foot of the 20% slope four cells at 60 m keep up to 0.8 mm/s, "
+    "none at 90 m, and the film that still drains down to them moves at 0.24 m/s",
 )
 def test_a_flow_that_stops_stays_where_it_stopped() -> None:
     """Reach must not be a clock."""

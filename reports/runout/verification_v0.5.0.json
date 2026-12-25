@@ -257,8 +257,8 @@
       }
     },
     "delay_by_a_side_branch_of_a_filled_diagonal_valley": {
-      "10 cells long": 0.252,
-      "14 cells long": 0.404,
+      "10 cells long": 0.262,
+      "14 cells long": 0.403,
       "3 cells long": 0.069,
       "6 cells long": 0.135
     },
@@ -333,82 +333,82 @@
       "cases": {
         "100 m every 900 m, grid shifted 0 m": {
           "30 m": -0.093,
-          "60 m": -0.379,
+          "60 m": -0.378,
           "reference_s": 969
         },
         "100 m every 900 m, grid shifted 15 m": {
-          "30 m": -0.224,
-          "60 m": -0.349,
+          "30 m": -0.223,
+          "60 m": -0.347,
           "reference_s": 952
         },
         "100 m every 900 m, grid shifted 30 m": {
           "30 m": -0.093,
-          "60 m": -0.321,
+          "60 m": -0.322,
           "reference_s": 937
         },
         "100 m every 900 m, grid shifted 45 m": {
-          "30 m": -0.222,
-          "60 m": -0.472,
+          "30 m": -0.221,
+          "60 m": -0.473,
           "reference_s": 922
         },
         "30 m every 600 m, grid shifted 0 m": {
           "30 m": -0.097,
-          "60 m": -0.22,
+          "60 m": -0.223,
           "reference_s": 495
         },
         "30 m every 600 m, grid shifted 15 m": {
-          "30 m": -0.133,
-          "60 m": -0.305,
+          "30 m": -0.131,
+          "60 m": -0.308,
           "reference_s": 493
         },
         "30 m every 600 m, grid shifted 30 m": {
-          "30 m": -0.096,
-          "60 m": -0.342,
+          "30 m": -0.094,
+          "60 m": -0.344,
           "reference_s": 492
         },
         "30 m every 600 m, grid shifted 45 m": {
-          "30 m": -0.13,
-          "60 m": -0.284,
+          "30 m": -0.131,
+          "60 m": -0.281,
           "reference_s": 491
         },
         "40 m every 300 m, grid shifted 0 m": {
           "30 m": -0.102,
-          "60 m": -0.12,
+          "60 m": -0.124,
           "reference_s": 126
         },
         "40 m every 300 m, grid shifted 15 m": {
-          "30 m": -0.087,
-          "60 m": -0.125,
+          "30 m": -0.083,
+          "60 m": -0.129,
           "reference_s": 126
         },
         "40 m every 300 m, grid shifted 30 m": {
-          "30 m": -0.092,
-          "60 m": -0.126,
+          "30 m": -0.093,
+          "60 m": -0.13,
           "reference_s": 126
         },
         "40 m every 300 m, grid shifted 45 m": {
-          "30 m": -0.078,
-          "60 m": -0.105,
+          "30 m": -0.079,
+          "60 m": -0.11,
           "reference_s": 125
         },
         "60 m every 600 m, grid shifted 0 m": {
-          "30 m": -0.106,
-          "60 m": -0.399,
+          "30 m": -0.107,
+          "60 m": -0.397,
           "reference_s": 561
         },
         "60 m every 600 m, grid shifted 15 m": {
           "30 m": -0.22,
-          "60 m": -0.377,
+          "60 m": -0.374,
           "reference_s": 558
         },
         "60 m every 600 m, grid shifted 30 m": {
           "30 m": -0.107,
-          "60 m": -0.34,
+          "60 m": -0.342,
           "reference_s": 556
         },
         "60 m every 600 m, grid shifted 45 m": {
-          "30 m": -0.218,
-          "60 m": -0.471,
+          "30 m": -0.217,
+          "60 m": -0.473,
           "reference_s": 554
         }
       },
@@ -485,19 +485,19 @@
         },
         "pool 8 m, film 0.03 m": {
           "peak_kinetic_over_available": 0.0,
-          "peak_total_energy_rise_over_available": -0.014
+          "peak_total_energy_rise_over_available": -0.008
         },
         "pool 8 m, film 0.3 m": {
           "peak_kinetic_over_available": 0.0,
-          "peak_total_energy_rise_over_available": -0.044
+          "peak_total_energy_rise_over_available": -0.024
         },
         "pool 8 m, film 1 m": {
           "peak_kinetic_over_available": 0.001,
-          "peak_total_energy_rise_over_available": -0.08
+          "peak_total_energy_rise_over_available": -0.044
         },
         "pool 8 m, film 3 m": {
           "peak_kinetic_over_available": 0.008,
-          "peak_total_energy_rise_over_available": -0.136
+          "peak_total_energy_rise_over_available": -0.076
         }
       },
       "criterion": "total energy never rises in a closed frictionless box",
@@ -546,7 +546,7 @@
       "setup": "5 m of frictionless flow at 30 m/s climbing a plane"
     }
   },
-  "generated_utc": "2026-12-25T20:22:38.352677+00:00",
+  "generated_utc": "2026-12-25T21:39:18.048183+00:00",
   "generator": "scripts/runout_verification_report.py",
   "lake_at_rest": {
     "max_speed_m_s": 0.0,
@@ -554,10 +554,10 @@
     "steps": 137
   },
   "mass_conservation_closed_domain": {
-    "absolute_relative_error": 1.7656795303782794e-16,
+    "absolute_relative_error": 0.0,
     "expected_m3": 20603.84540059946,
-    "final_m3": 20603.845400599457,
-    "signed_relative_error": -1.7656795303782794e-16
+    "final_m3": 20603.84540059946,
+    "signed_relative_error": 0.0
   },
   "mass_transport": {
     "centroid_drift_by_slope_and_cell": {
@@ -585,15 +585,15 @@
     "centroid_drift_subcritical": {
       "against_the_mean_reported_speed_by_cell": {
         "15 m": -0.0012,
-        "30 m": -0.0013,
-        "60 m": -0.0004,
-        "90 m": 0.0022
+        "30 m": -0.0014,
+        "60 m": -0.0005,
+        "90 m": 0.0025
       },
       "against_the_terminal_speed_by_cell": {
         "15 m": -0.0012,
-        "30 m": -0.0013,
-        "60 m": -0.0004,
-        "90 m": 0.0022
+        "30 m": -0.0014,
+        "60 m": -0.0005,
+        "90 m": 0.0025
       },
       "criterion": 0.05,
       "criterion_met": true,
@@ -620,7 +620,7 @@
     "slab_below_yield_after_30_min": {
       "by_cell": {
         "30 m": {
-          "centroid_travel_m": 0.34,
+          "centroid_travel_m": 0.43,
           "front_travel_m": 30.0
         },
         "60 m": {
@@ -807,7 +807,7 @@
           },
           "60 m": {
             "arrival_s": 539,
-            "error": -0.189
+            "error": -0.19
           }
         },
         "6 m every 600 m": {
@@ -820,8 +820,8 @@
             "error": -0.051
           },
           "60 m": {
-            "arrival_s": 855,
-            "error": -0.138
+            "arrival_s": 854,
+            "error": -0.139
           }
         }
       },
@@ -895,12 +895,12 @@
     "60 m": {
       "cells": 4,
       "fastest_below_the_break_mm_s": 0.0,
-      "fastest_mm_s": 0.63
+      "fastest_mm_s": 0.76
     },
     "90 m": {
-      "cells": 2,
+      "cells": 0,
       "fastest_below_the_break_mm_s": 0.0,
-      "fastest_mm_s": 0.52
+      "fastest_mm_s": 0.0
     }
   },
   "thin_flow_speed_over_terminal_speed": {
@@ -930,12 +930,6 @@
     "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": "+11.8%",
     "test_climbing_an_even_slope_never_adds_energy[0.1]": "+0.6%",
     "test_climbing_an_even_slope_never_adds_energy[0.2]": "+2.2%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[1]": "+1.63%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[2]": "+0.76%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[4]": "+1.07%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[5]": "+2.3%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[6]": "+0.03%",
-    "test_energy_never_peaks_above_the_start_on_very_rough_ground[9]": "+2.85%",
     "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": "906 s for 1080 s",
     "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": "539 s for 665 s",
     "test_flow_down_a_flight_of_flats_arrives_on_time[6 m every 600 m-60.0]": "855 s for 992 s",
@@ -943,10 +937,10 @@
     "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": "352 s for 467 s",
     "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "293 s for 526 s",
     "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": "1.0506",
+    "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": "4.50 m",
     "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861",
     "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.04, 0.13, 0.12%",
     "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "+5.8% of what falls",
-    "test_total_energy_never_rises_on_rough_ground[1-300.0]": "+0.32%",
     "test_v13_discharge_over_a_sill[10.0]": "0.810",
     "test_v13_discharge_over_a_sill[2.5]": "0.808",
     "test_v13_discharge_over_a_sill[20.0]": "0.817",

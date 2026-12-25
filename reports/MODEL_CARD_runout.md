@@ -99,7 +99,7 @@ replaced an approach that looked more standard on paper:
 | Run-up tip on a 10% adverse slope, 5 m deep at 30 m/s | **65.5 / 73 / 77.5 / 81.2 m** at 90 / 60 / 30 / 15 m cells, below the 98.7 m bound. **It depends on the cell size** (v0.4.0: 83.5 / 85 / 83.5 / 82.8 m) |
 | Slow slug up a 5% slope (it moves 8 m), 15 m cells | **0.83 m off, against 0.75 m** |
 | Slab below its yield slope, 20% slope, mu 0.3, 30 min | does not move at 90 and 60 m; at 30 m its edge relaxes by one cell and the centroid by 0.3 m |
-| Flow that has come to rest | the deposit does not creep; **2, 4 and 10 cells at the foot of the slope keep up to 0.5, 0.6 and 1.9 mm/s** at 90, 60 and 30 m while a film drains onto them |
+| Flow that has come to rest | the deposit does not creep; **0, 4 and 10 cells at the foot of the slope keep up to 0, 0.8 and 1.9 mm/s** at 90, 60 and 30 m while a film drains onto them |
 | Water on a bank high above a channel | cannot set the channel moving faster than its own energy allows |
 | Total energy in a closed frictionless box | never rises, for 0.03 to 20 m of water going over a 150 m cliff in one cell into 8 or 40 m of water (v0.3.0: up to 16% of what the water can release) |
 | Total energy when 5 m of flow at 30 m/s climbs 10, 20 or 40 m in 1, 2 or 4 cells, meets a wall, or crosses an oblique edge | never rises, at 60, 30 and 15 m cells, **with `cos(theta)` set to 1. As shipped it rises in 4 of the 27 climbs, by up to 2.6% (v0.4.0: 2.2%)** |
@@ -114,9 +114,9 @@ replaced an approach that looked more standard on paper:
 | Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 40% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
 | Wall of cells that touch only at corners | **leaks 24% in 10 min** |
-| Total energy on random ground with 20 or 100 m of relief, water at rest or moving at random | never rises above the start |
-| The same with 300 m of relief, twelve beds, water at rest | **peaks up to 2.9% above the start on 6 of 12 with `cos(theta)` 1, and up to 1.3% on 2 of 12 as shipped** (v0.4.0: 0.5%, and never). It then falls by about half |
-| Depth after a dam break, with and without 1e-9 m of water on the cliffs beside it, or 1e-12 m of noise in the bed | the same to 1e-6 m, and to 0.05 m (first v0.5.0: 1 to 2 m apart) |
+| Total energy on random ground, twelve beds, 20 to 600 m of relief, 0.03 to 5 m of water at rest, no friction, `cos(theta)` 1 | never rises above the start (v0.4.0: up to 56% above). **At 1,500 m of relief it peaks 0.5% above** (v0.4.0: 11%) |
+| Depth after a dam break down a straight slope of 10 or 20%, with and without 1e-9 m of water on the cliffs beside it, or 1e-12 m of noise in the bed | the same to 1e-6 m, and to 0.05 m (first v0.5.0: 1 to 2 m apart) |
+| The same noise, where a surge meets still water in the corner of an oblique 30% slope | **up to 4.6 m apart in one cell for a time, and 1% of the volume** (v0.4.0: 0.4 m and 0.6%) |
 | Total energy at a 150 m cliff in a one-cell diagonal channel | **rises by 6%** of what 1 m of water can release |
 | Smooth frictionless bowl, ten periods | total energy rises by at most 0.6% (v0.4.0: 7%, against a 10% bound) |
 | Dam break onto a sill (case V13), over an energy-conserving estimate | **0.82 / 0.81 / 0.81 / 0.81** at 20 / 10 / 5 / 2.5 m, against a 15% bound; it falls under refinement, which is also a miss (v0.4.0: 0.89 / 0.86 / 0.85 / 0.84) |
@@ -126,7 +126,7 @@ replaced an approach that looked more standard on paper:
 These are v0.5.0's, from `reports/runout/verification_v0.5.0.json`, `independent_1d_v0.5.0.json` and the
 acceptance tests. The
 entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
-lists all forty-four. Records for older solvers are beside it: `verification_v0.4.0.json`,
+lists all thirty-eight. Records for older solvers are beside it: `verification_v0.4.0.json`,
 `verification_v0.3.0.json`, and `verification.json` for v0.2.0. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
 
@@ -329,7 +329,8 @@ over drops are less early on all seven beds, and most of the small gains of ener
 in climbs are gone.
 
 What got worse: discharge over a sill (0.82 at 20 m cells, 0.89 before), run-up on coarse cells (73 m at 60 m, 85
-before), energy on very rough ground (it peaks 2.9% above the start, 0.5% before), and channels at a very small angle to the grid (0.835 of their speed, 0.867 before). A step costs 7%
+before), channels at a very small angle to the grid (0.835 of their speed, 0.867 before), and how far
+rounding can move the depth in single cells where a surge meets still water (4.6 m, 0.4 m before). A step costs 7%
 more than v0.4.0's, and 4.0 times v0.3.0's (`reports/runout/step_cost_v0.5.0.json`).
 
 It is not a full second-order scheme: only the depth has slopes, and only away from fronts. Not re-run: everything
