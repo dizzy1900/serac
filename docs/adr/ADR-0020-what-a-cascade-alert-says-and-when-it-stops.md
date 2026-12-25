@@ -57,14 +57,18 @@ This decision is about messages that say what the forecast says. It does not mak
   a `Cancel`; the CLI has `cap --supersedes` and `cancel`. A Cancel says it is not an all-clear.
   An operator has to do either: **no lane does it automatically.**
 - **serac withdraws only its own alerts.** Both take the earlier document, not a description of it,
-  and check it (`read_own_alert`): valid CAP 1.2, from the configured sender, an `Alert` or
-  `Update`, and carrying a signature that verifies against the configured public key. An unsigned
-  or altered `Actual` is refused. An unsigned `Test` or `Exercise` is accepted on its sender alone,
-  because the lane may run without a key. What withdraws a signed alert is signed too, unless the
-  operator passes `--no-sign`, because a recipient that checks signatures would discard it.
+  and check it (`read_own_alert`): valid CAP 1.2, from serac's fixed sender name (the constant
+  `DEFAULT_SENDER`), an `Alert` or `Update`, and carrying a signature that verifies against the
+  configured public key. An altered message that still carries its signature is refused, and so is an
+  unsigned one that says `Actual`. An unsigned `Test` or `Exercise` is accepted on its sender alone,
+  because the lane may run without a key. So a real `Actual` whose signature was removed and whose
+  status was changed to `Test` is accepted; the Cancel is then `Test` and `Private` too. What
+  withdraws a signed alert is signed too, unless the operator passes `--no-sign`, because a
+  recipient that checks signatures would discard it.
 - **One identifier, one content.** The identifier holds the forecast id, its issue time, `sent` and
   a digest of the content, so an alert, its update and two cancels in one second all differ. A
-  detection's identifier names the detection. See ADR-0007 for redelivery.
+  detection's identifier names the detection. See ADR-0007 for redelivery. No
+  lane carries a forecast yet, so its 30 s rule for one is not in use.
 - **`verify` and the HTTP sink use one rule for currency** (`serac.alerting.currency`). A message is
   not in force when it has expired, was built from an out-of-date forecast or is dated more than
   2 min in the future; `verify` then exits 3 and the sink does not send. **The 2 min, for clocks
@@ -76,6 +80,19 @@ This decision is about messages that say what the forecast says. It does not mak
   not accepted, and 0 without a delivery only when `--sink http` was used without `--send`. All
   `serac alerting` commands exit 2 when an input cannot be used, so that `verify` exits 1 only for
   an alert that is unsigned or invalid.
+- **Asking to send without the HTTP sink is an error** (added 2026-12-24 after an independent review).
+  The default sink writes a file. `--send` or `--endpoint` given with it used to be ignored: nothing
+  went out, and the command printed `delivered=True` and exited 0. It now exits 2 before anything is
+  built or written.
+- **What is transmitted is stored first** (same review). Withdrawing takes the exact signed document,
+  and `--sink http --send` used to leave none. `cap` and `cancel` now write it to `--out-dir` before
+  posting and print the path. If the copy cannot be stored, `cap` sends nothing and exits 1: an alert
+  that cannot be taken back is worse than one that waits until the operator names another folder. A
+  `Cancel` is sent all the same, with an error printed, because the alert it withdraws still stands.
+  A stored copy shows what serac tried to send, not that it arrived.
+- **A key change keeps the old public key** (same review). `keygen` writes the public half of the
+  key it replaces beside the new one, named after its fingerprint. Withdrawing an alert signed before
+  the change needs it as `--public-key`, and the refusal without it names both keys.
 
 ## Consequences
 

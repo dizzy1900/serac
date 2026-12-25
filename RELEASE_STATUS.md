@@ -942,14 +942,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     are serac ids: no AOI record holds a time zone or local names. (e) Text is English only.
     (f) Software that shows only the first `info` block loses the surge warning when it expires.
     (g) A surge block has severity `Unknown`, because no surge stage is modelled, so a filter that
-    passes only `Extreme` and `Severe` drops it, however probable the dam. (h) A forecast handled
-    more than 30 s late goes out with a new identifier; if a first copy had gone out, a recipient
-    holds two stand-alone alerts for one forecast. Within those 30 s the stated lead time can be up
-    to 30 s too long. (i) Nothing checks that an `Update` concerns the same valley as the alert it
+    passes only `Extreme` and `Severe` drops it, however probable the dam. (h) The streaming lane
+    carries no forecasts yet: `CascadeForecast` is not registered with the message bus. The rules the
+    CAP stage has for one are tested but unused. Once it does, a forecast handled more than 30 s late
+    would go out with a new identifier, so a recipient of a first copy would hold two stand-alone
+    alerts, and within those 30 s the stated lead time could be up to 30 s too long. (i) Nothing checks that an `Update` concerns the same valley as the alert it
     replaces. (j) An unsigned `Test` or `Exercise` can be withdrawn on its sender name alone, which
-    anyone can write. (k) The signature check trusts one configured key; see gap 53. (l) `delivered`
+    anyone can write. That includes a real `Actual` whose signature was removed and whose status was
+    edited to `Test`: the Cancel that results is itself `Test` and `Private`, but it names the real
+    alert. (k) The signature check trusts one configured key; see gap 53. (l) `delivered`
     from the HTTP sink means that the endpoint answered with a 2xx status, not that anybody was
-    warned. A redirect is not followed and counts as not delivered.
+    warned. A redirect is not followed and counts as not delivered. A request that timed out may still
+    have arrived. (m) Withdrawing or replacing an alert needs the exact file that was sent. The CLI
+    stores a copy before it transmits, but nothing backs that folder up: if it is lost, the alert
+    can only be withdrawn with a copy from a recipient.
 78. **Range bounds are checked for some quantities only.** Found 2026-12-24. Probabilities,
     fractions, volumes at source, runout, velocity and counts of people are now bounded, in the
     models and in the exported schemas. **Still open:** stages, discharges, dam dimensions and lake
@@ -965,7 +971,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     it ran at, not whether the tree was clean then; only the stamp records that. (c) The rule against
     predicted failure dates reads names. Every field of every contract and watch report has to be on
     a reviewed list (`src/serac/validation/reviewed_names.py`), but a date written into the value of
-    a permitted field, or in plain words in a write-up, is not seen. (d) Those lists were made by the
+    a permitted field, or in plain words in a write-up, is not seen. It covers `contracts/`, `reports/watch/` and the
+    watch model card only: such a field in any other report passes. (d) Those lists were made by the
     Claude Code session that wrote the rule, and no person has checked them.
     (e) The AOI suite requires that transects and exposed assets are not empty, not that they are
     complete: a file cut down to one asset still passes.

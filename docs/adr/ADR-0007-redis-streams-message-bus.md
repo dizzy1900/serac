@@ -59,7 +59,8 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
 - Delivery is at-least-once, so a stage may see a message twice and may publish twice.
   The CAP stage takes `sent` from the input envelope's `produced_at_utc`, so both copies are the
   same message byte for byte and a consumer can de-duplicate on the `identifier`. The stage does
-  not suppress the second copy itself. A forecast handled more than 30 s after it was produced
+  not suppress the second copy itself. What follows about forecasts is not in use yet, because
+  `CascadeForecast` is not registered with the codec and cannot be published. A forecast handled more than 30 s after it was produced
   (`REPEATABLE_FOR`, an assumption), or after its last arrival window lapsed, is timed from the clock
   instead and gets a new identifier, because its content differs. Until 2026-12-24 that limit was
   5 min, and a forecast that had queued for most of it stated a lead time minutes too long; now the
