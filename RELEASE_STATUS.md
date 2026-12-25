@@ -68,6 +68,10 @@ receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting 
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
 the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
 
+On the slope-watch branch (pull request 12), GitHub CI passed the whole offline suite on `c8baf80`,
+1,631 passed and 2 skipped, and `serac validate all` with only the four allowed criteria unmet. That was
+before `main` was merged into it. Later commits are left to CI and are not claimed here.
+
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
 and `test_cited_repository_paths_exist[RELEASE_STATUS.md]` — and both were red for the same
