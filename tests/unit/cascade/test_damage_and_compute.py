@@ -6,6 +6,7 @@ Everything else is arithmetic; that one is the design.
 
 from __future__ import annotations
 
+import itertools
 import math
 
 import pytest
@@ -20,6 +21,7 @@ from serac.cascade.compute import (
 from serac.cascade.damage import (
     ASSUMPTION_MARKER,
     DAMAGE_FUNCTIONS,
+    HYDROPOWER_COMPONENT_SHARE,
     HYDROPOWER_HEADWORKS,
     HYDROPOWER_POWERHOUSE,
     SETTLEMENT,
@@ -30,6 +32,7 @@ from serac.cascade.damage import (
     damage_function_for,
 )
 from serac.domain.avoided_loss import (
+    AvoidedLossRequest,
     AvoidedLossStatus,
     ExposureItem,
     InterventionKind,
@@ -211,6 +214,117 @@ def test_a_warning_avoids_something_but_not_everything() -> None:
     assert warned.avoided_vs_baseline is not None
     assert warned.avoided_vs_baseline.high > 0
     assert baseline.avoided_vs_baseline is None
+
+
+def _one_asset_request(
+    asset_type: AssetType,
+    lead_min: tuple[float, float],
+    *,
+    depth_m: tuple[float, float] = (1.0, 6.0),
+    value_usd: tuple[float, float] = (100.0e6, 100.0e6),
+) -> AvoidedLossRequest:
+    """The fictional check request cut down to one asset, with a chosen lead time and depth."""
+    request = check_request()
+    forecast = request.forecast
+    arrival = forecast.transect_arrivals[0]
+    lead = Range(low=lead_min[0], high=lead_min[1], unit="min", source_refs=["fictional"])
+    depth = Range(low=depth_m[0], high=depth_m[1], unit="m", source_refs=["fictional"])
+    value = MoneyRange(
+        low=value_usd[0],
+        high=value_usd[1],
+        currency="USD",
+        price_year=2000,
+        basis="fictional test value",
+    )
+    return request.model_copy(
+        update={
+            "forecast": forecast.model_copy(
+                update={
+                    "transect_arrivals": [
+                        arrival.model_copy(update={"lead_time_min": lead, "peak_stage_m": depth})
+                    ]
+                }
+            ),
+            "exposure": [
+                request.exposure[0].model_copy(
+                    update={
+                        "asset_id": "fictional-asset",
+                        "asset_type": asset_type,
+                        "replacement_value": value,
+                    }
+                )
+            ],
+        }
+    )
+
+
+@pytest.mark.parametrize("asset_type", sorted(WARNING_BENEFITS, key=str))
+@pytest.mark.parametrize("lead_min", [(0.0, 0.0), (-10.0, -1.0), (-30.0, 0.0)])
+def test_a_warning_with_no_lead_time_avoids_exactly_nothing(
+    asset_type: AssetType, lead_min: tuple[float, float]
+) -> None:
+    """The baseline and the warned case are the same loss, so their difference is zero.
+
+    Crossing the interval ends credited this warning with 98.8 of a 100 million bridge.
+    """
+    result = compute_avoided_loss(_one_asset_request(asset_type, lead_min))
+    baseline, warned = result.response.losses
+    assert warned.expected_loss.low == baseline.expected_loss.low
+    assert warned.expected_loss.high == baseline.expected_loss.high
+    rows = [warned.avoided_vs_baseline, result.by_asset[1].avoided_vs_baseline]
+    for avoided in rows:
+        assert avoided is not None
+        assert (avoided.low, avoided.high) == (0.0, 0.0)
+
+
+@pytest.mark.parametrize("asset_type", sorted(WARNING_BENEFITS, key=str))
+def test_a_warning_never_avoids_more_than_its_stated_share(asset_type: AssetType) -> None:
+    benefit = WARNING_BENEFITS[asset_type]
+    result = compute_avoided_loss(_one_asset_request(asset_type, (200.0, 300.0)))
+    baseline, warned = result.response.losses
+    avoided = warned.avoided_vs_baseline
+    assert avoided is not None
+    assert avoided.low == pytest.approx(
+        benefit.max_avoidable_share_low * baseline.expected_loss.low
+    )
+    assert avoided.high == pytest.approx(
+        benefit.max_avoidable_share_high * baseline.expected_loss.high
+    )
+
+
+@pytest.mark.parametrize("asset_type", sorted(WARNING_BENEFITS, key=str))
+def test_avoided_bounds_are_the_extremes_over_shared_draws(asset_type: AssetType) -> None:
+    """Value, depth, damage curve, lead time and share are each drawn once, for both cases.
+
+    The damage comes from the curves themselves, not from the interval the engine reports. The
+    published interval must contain every such difference, and be no wider than their extremes.
+    The lead-time span straddles the ramp, so the share itself is uncertain.
+    """
+    request = _one_asset_request(
+        asset_type, (8.0, 40.0), depth_m=(1.0, 6.0), value_usd=(40.0e6, 100.0e6)
+    )
+    published = compute_avoided_loss(request).by_asset[1].avoided_vs_baseline
+    assert published is not None
+
+    benefit = WARNING_BENEFITS[asset_type]
+    # a hydropower plant is a weighted sum of its components; every other type has one curve
+    components = [
+        (f, HYDROPOWER_COMPONENT_SHARE.get(f.id, 1.0)) for f in damage_function_for(asset_type)
+    ]
+    assert sum(share for _, share in components) == pytest.approx(1.0)
+    differences = []
+    for v, d, c, t, k in itertools.product((0.0, 0.5, 1.0), repeat=5):
+        value = 40.0e6 + v * 60.0e6
+        damage = 0.0
+        for curve, component_share in components:
+            d0 = curve.d0_low_damage_m + c * (curve.d0_high_damage_m - curve.d0_low_damage_m)
+            damage += component_share * curve.fraction(1.0 + d * 5.0, d0)
+        share_low, share_high = benefit.avoidable_share(8.0 + t * 32.0)
+        baseline = value * damage
+        warned = baseline * (1.0 - (share_low + k * (share_high - share_low)))
+        differences.append(baseline - warned)
+    assert published.low == pytest.approx(min(differences), abs=1e-3)
+    assert published.high == pytest.approx(max(differences), rel=1e-9)
 
 
 def test_an_asset_with_no_usable_input_is_never_zero() -> None:
