@@ -11,9 +11,10 @@ response, which grows with the Nyquist frequency, so removing the response at 40
 quietly damps the long periods (r = 0.98 against the archived LH? channel instead of 0.9998).
 
 The same filter is applied to the data and to the Green's functions, but the design matrix is not
-exact: the filter is zero-phase, so it moves part of each Green's function to before t = 0, where
-the kernel does not reach. On noise-free synthetics that costs 17-19 % of the data power and a
-fifth of the peak force (`reports/m2/v0.3.0/README.md`). Known gap 74.
+exact. The filter runs both ways over responses that start at t = 0. What it moves to earlier times
+is dropped, and it reflects each response at its first sample, which distorts what is kept. The loss
+grows with the length of the force; `reports/m2/v0.3.0/README.md` has the numbers. No M2 force, mass
+or bearing should be relied on until this is repaired. Known gap 82.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
 azimuthal gap wider than the configured limit, and the caller is told to emit

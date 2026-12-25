@@ -20,6 +20,7 @@ from serac.models.lfh.acceptance import synthetic_force
 from serac.models.lfh.config import LfhConfig
 from serac.models.lfh.gsf import GreensCache
 from serac.models.lfh.inversion import predict
+from serac.models.lfh.report import KERNEL_WARNING
 from serac.models.lfh.waveforms import bandpass
 
 #: Both versions on this branch share the band, the filter and the kernel length.
@@ -112,7 +113,14 @@ def test_keeping_the_part_before_zero_is_not_enough(cache: GreensCache) -> None:
             for name, values in _padded(raw).items()
         }
 
-    misfit = _misfit_of_the_true_force(
-        cache, rejoined, shift=CONFIG.greens_shift_samples + PAD
-    )
+    misfit = _misfit_of_the_true_force(cache, rejoined, shift=CONFIG.greens_shift_samples + PAD)
     assert misfit > MAX_MISFIT
+
+
+def test_every_report_that_prints_a_force_carries_the_warning(repo_root: Path) -> None:
+    folder = repo_root / "reports/m2"
+    reports = [*folder.glob("*.md"), *folder.glob("v*/*/*.md")]
+    printing = [p for p in reports if "| Peak force |" in p.read_text(encoding="utf-8")]
+    assert len(printing) >= 9
+    silent = [p.name for p in printing if KERNEL_WARNING not in p.read_text(encoding="utf-8")]
+    assert not silent, f"these print a force without the known-fault warning: {silent}"

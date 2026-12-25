@@ -24,6 +24,14 @@ from serac.models.lfh.pipeline import InversionRun, Screening
 from serac.models.lfh.references import LfhReferences, LfhTarget
 from serac.models.lfh.trajectory import runout_azimuth
 
+#: Printed wherever a force or a mass is. Remove it only with the fault it describes.
+KERNEL_WARNING = (
+    "Do not rely on any force, mass or bearing here. In every M2 version so far the band-pass "
+    "damages the Green's functions: what it moves to before t = 0 is dropped, and its edge "
+    "handling distorts what is kept. How far this shifts the results of recorded events is not "
+    "known. See known gap 82 in `RELEASE_STATUS.md`."
+)
+
 
 def _spread(values: list[float]) -> dict[str, float] | None:
     if not values:
@@ -385,6 +393,8 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
         f"- Status: **{history.status}**",
         "",
     ]
+    if history.status == "computed" or run.screening is not None:
+        lines += [f"**{KERNEL_WARNING}**", ""]
 
     lines += ["## Station geometry", ""]
     if run.geometry is None:

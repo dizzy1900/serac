@@ -7,6 +7,8 @@
 - Wall clock: 83.3 s
 - Status: **computed**
 
+**Do not rely on any force, mass or bearing here. In every M2 version so far the band-pass damages the Green's functions: what it moves to before t = 0 is dropped, and its edge handling distorts what is kept. How far this shifts the results of recorded events is not known. See known gap 82 in `RELEASE_STATUS.md`.**
+
 ## Station geometry
 
 8 stations / 15 channels, azimuthal gap 76 deg, distance 0.61-5.04 deg, median pre-event SNR 3.07.

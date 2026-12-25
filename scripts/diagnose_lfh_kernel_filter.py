@@ -1,13 +1,18 @@
-"""Why synthetics come back low under LFH config 0.3.0: the filter cuts the Green's functions.
+"""Why synthetics come back low under LFH config 0.3.0: the filter damages the Green's functions.
 
-The band-pass is zero-phase, so it moves part of each response to before t = 0. The kernel
-starts at t = 0, so that part is lost, while the records keep theirs. Three variants, at the
-nominal node on the 1 s basis, on SYNTHETIC sources in recorded noise and on the three recorded
-development events:
+The band-pass runs both ways over a response that starts at t = 0. That does two things. Part of
+the response moves to before t = 0, where the kernel does not reach, and is dropped. And the filter
+reflects the response at its first sample, which distorts what is kept. The records start 120 s
+before the origin and are not damaged this way. Three variants, at the nominal node on the 1 s
+basis, on SYNTHETIC sources in recorded noise and on the three recorded development events:
 
     as_built   what 0.2.1 and 0.3.0 do
-    padded     the kernel keeps what the filter moved before t = 0
-    causal     a one-way filter on both sides, which moves nothing before t = 0
+    padded     zeros around the response before filtering, and both sides kept: repairs both faults
+    causal     a one-way filter on both sides, which has neither fault
+
+The synthetic force is one 90 s cycle. The loss depends on how long the force lasts, so these
+numbers hold for that force only. On recorded events the other two kernels show how sensitive the
+answer is. They are not corrections.
 
 A diagnosis for a later version, not a result of 0.3.0. Nothing here passes or refuses an event.
 

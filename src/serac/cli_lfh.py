@@ -50,7 +50,7 @@ from serac.models.lfh.config import (
 from serac.models.lfh.gsf import build_grid
 from serac.models.lfh.pipeline import invert_event
 from serac.models.lfh.references import LfhTarget, load_references
-from serac.models.lfh.report import write_event_report, write_run_json
+from serac.models.lfh.report import KERNEL_WARNING, write_event_report, write_run_json
 from serac.ports.greens import GreensRequest
 from serac.validation.result import git_sha
 
@@ -297,6 +297,7 @@ def run_inversion(
         typer.echo(
             f"  VR {history.variance_reduction:.3f}, gap {history.azimuthal_gap_deg:.0f} deg"
         )
+        typer.echo(f"  {KERNEL_WARNING}")
     typer.echo(f"  wall {wall_s:.1f} s -> {path}")
     if write_report:
         report = write_event_report(run, repo / reports_dir, references, wall_s=wall_s)
