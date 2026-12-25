@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from tests.unit.models.runout_synthetic import library, paired_blocks, table
+from tests.unit.models.runout_synthetic import before_launch, library, paired_blocks, table
 
 from serac.domain.forecast import ConfidenceTier
 from serac.domain.manifest import Provenance
@@ -565,7 +565,7 @@ def test_a_library_that_the_launch_record_does_not_name_is_noticed(
 
 @pytest.fixture
 def repo(repo_root: Path, tmp_path: Path) -> Path:
-    shutil.copytree(repo_root / DESIGN_V2_DIR, tmp_path / DESIGN_V2_DIR)
+    before_launch(repo_root, tmp_path)
     shutil.copytree(repo_root / "reports/runout", tmp_path / "reports/runout")
     return tmp_path
 

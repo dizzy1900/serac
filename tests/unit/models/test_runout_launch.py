@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from tests.unit.models.runout_synthetic import IDS, table
+from tests.unit.models.runout_synthetic import IDS, before_launch, table
 from typer.testing import CliRunner
 
 from serac.adapters.storage.manifest_ledger import sha256_of_file
@@ -40,6 +40,7 @@ from serac.models.runout.library import solver_source_sha256
 from serac.models.runout.member_run import MemberStore, StoredMember
 from serac.models.runout.preregistration import (
     PREREGISTRATION_SHA256,
+    _blanked,
     blanked_sha256,
     launch_record,
 )
@@ -125,15 +126,36 @@ GOOD_BED = BedMeasurement(
 """SYNTHETIC. The bed in the tree is not like this."""
 
 
+@pytest.fixture(autouse=True)
+def no_real_ensemble(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A test that gets past the conditions fails here, and does not start the solver."""
+
+    def refuse(*args: object) -> None:
+        raise AssertionError("a test reached the store of the real ensemble")
+
+    monkeypatch.setattr(launcher, "_store_at", refuse)
+
+
+@pytest.fixture
+def not_ready(tmp_path: Path, repo_root: Path) -> Path:
+    """A repository with the committed design and nothing else done."""
+    before_launch(repo_root, tmp_path)
+    return tmp_path
+
+
 @pytest.fixture
 def ready(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A synthetic repository in which every condition holds."""
+    return _make_ready(repo_root, tmp_path, monkeypatch)
+
+
+def _make_ready(source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Built from the design of `source` alone, whatever has been launched or decided there."""
     monkeypatch.setattr(launcher, "SOLVER_VERSION", VERSION)
     # its git history is not the real one; `test_runout_preregistration.py` tests that part
     monkeypatch.setattr(launcher, "history_problems", lambda repo, directory, text: [])
     monkeypatch.setattr(launcher, "_beds", lambda repo: [GOOD_BED, GOOD_BED])
-    directory = tmp_path / DESIGN_V2_DIR
-    shutil.copytree(repo_root / DESIGN_V2_DIR, directory)
+    directory = before_launch(source, tmp_path)
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "code.py").write_text("x = 1\n", encoding="utf-8")
     _write(tmp_path / RECORD, _event())
@@ -170,33 +192,61 @@ def _unmet(repo: Path) -> set[str]:
     return {c.name for c in check_conditions(repo) if not c.holds}
 
 
-# -- today ---------------------------------------------------------------------------------------
+# -- before anything has been done ---------------------------------------------------------------
+#
+# None of these may use the real repository. On the day its conditions hold, a refusal is all that
+# stands between such a test and 640 members of the solver.
 
 
-def test_the_ensemble_cannot_be_started_from_this_tree(repo_root: Path) -> None:
-    unmet = _unmet(repo_root)
+def test_the_ensemble_cannot_be_started_from_the_design_alone(not_ready: Path) -> None:
+    unmet = _unmet(not_ready)
     assert {"record", "L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9", "L11"} <= unmet
-    before = set((repo_root / "data").rglob("runout_v2*"))
     for name, pilot in (("library", True), ("library", False), ("verification", False)):
         with pytest.raises(LaunchRefusedError, match="no member is run"):
-            launch(repo_root, name, pilot=pilot)
-    assert set((repo_root / "data").rglob("runout_v2*")) == before
+            launch(not_ready, name, pilot=pilot)
+    assert not (not_ready / "data").exists()
 
 
-def test_the_command_refuses_and_says_which_conditions(repo_root: Path) -> None:
-    refused = CliRunner().invoke(app, ["launch-v2", "--repo", str(repo_root)])
+def test_the_command_refuses_and_says_which_conditions(not_ready: Path) -> None:
+    refused = CliRunner().invoke(app, ["launch-v2", "--repo", str(not_ready)])
     assert refused.exit_code == 1
     assert "L1:" in refused.output and "L9:" in refused.output
-    checked = CliRunner().invoke(app, ["launch-v2", "--check", "--repo", str(repo_root)])
+    checked = CliRunner().invoke(app, ["launch-v2", "--check", "--repo", str(not_ready)])
     assert checked.exit_code == 1
     assert checked.output.count("\n") == len(CONDITIONS)
 
 
-def test_no_decision_and_no_evidence_is_committed(repo_root: Path) -> None:
-    """Nobody has decided and nothing has been measured. Such a file would be a fabrication."""
+def test_past_the_conditions_a_test_is_stopped_before_the_solver(ready: Path) -> None:
+    with pytest.raises(AssertionError, match="store of the real ensemble"):
+        launch(ready, "library")
+    with pytest.raises(AssertionError, match="store of the real ensemble"):
+        launcher.assemble(ready)
+
+
+def test_these_tests_mean_the_same_after_the_real_launch(
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SYNTHETIC: a repository in which the record is filled in, decisions made, a library built."""
+    directory = before_launch(repo_root, tmp_path / "launched")
+    path = directory / "PREREGISTRATION.md"
+    other = {"`SOLVER_VERSION`": "0.9.0", "Library outcome table": "1" * 64, "Launch date": "x"}
+    path.write_text(_fill(path.read_text(encoding="utf-8"), other), encoding="utf-8")
+    for name in ("owner_decisions.json", "launch_evidence.json", "library.json"):
+        _write(directory / name, {"decided_by": "somebody else"})
+    repo = _make_ready(tmp_path / "launched", tmp_path / "copy", monkeypatch)
+    assert not _unmet(repo), check_conditions(repo)
+    assert not (repo / DESIGN_V2_DIR / "library.json").exists()
+
+
+def test_committed_decisions_and_evidence_have_their_form(repo_root: Path) -> None:
+    """Only a person decides and only a measurement fills the evidence. Neither file need exist."""
     directory = repo_root / DESIGN_V2_DIR
-    assert not (directory / "owner_decisions.json").exists()
-    assert not (directory / "launch_evidence.json").exists()
+    if (directory / "owner_decisions.json").exists():
+        decisions = json.loads((directory / "owner_decisions.json").read_text(encoding="utf-8"))
+        assert set(decisions) == set(DECISIONS) and str(decisions["decided_by"]).strip()
+    if (directory / "launch_evidence.json").exists():
+        evidence = json.loads((directory / "launch_evidence.json").read_text(encoding="utf-8"))
+        assert set(evidence) == set(launch_evidence_template())
 
 
 # -- one condition at a time ---------------------------------------------------------------------
@@ -458,7 +508,7 @@ def test_the_second_verification_block_waits_for_a_failure_of_the_first(
 
 
 def test_the_launch_record_reads_back_and_blanks_again(repo_root: Path) -> None:
-    text = (repo_root / DESIGN_V2_DIR / "PREREGISTRATION.md").read_text(encoding="utf-8")
+    text = _blanked((repo_root / DESIGN_V2_DIR / "PREREGISTRATION.md").read_text(encoding="utf-8"))
     assert launch_record(text) == {}
     filled = _fill(text, {"`SOLVER_VERSION`": "0.4.0", "Launch date": "2027-01-02"})
     assert launch_record(filled) == {
@@ -701,14 +751,14 @@ def test_the_finished_blocks_become_a_library_that_passes_its_gates(
     assert not broken, [c.details for c in result.checks if c.failed]
 
 
-def test_assembling_needs_the_conditions_of_the_launch(repo_root: Path) -> None:
+def test_assembling_needs_the_conditions_of_the_launch(not_ready: Path) -> None:
     with pytest.raises(LaunchRefusedError, match="pre-registered conditions do not hold"):
-        launcher.assemble(repo_root)
-    done = CliRunner().invoke(app, ["assemble-v2", "--repo", str(repo_root)])
+        launcher.assemble(not_ready)
+    done = CliRunner().invoke(app, ["assemble-v2", "--repo", str(not_ready)])
     assert done.exit_code == 1 and "L11:" in done.output
 
 
-def test_assembling_nothing_is_refused(repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_assembling_nothing_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     class Empty:
         ids = IDS
 
@@ -718,4 +768,4 @@ def test_assembling_nothing_is_refused(repo_root: Path, monkeypatch: pytest.Monk
     monkeypatch.setattr(launcher, "_store", lambda repo, which: Empty())
     monkeypatch.setattr(launcher, "require_launch", lambda repo, block_name: None)
     with pytest.raises(LaunchRefusedError, match="not complete"):
-        launcher.assemble(repo_root)
+        launcher.assemble(tmp_path)

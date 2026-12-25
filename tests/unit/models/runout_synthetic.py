@@ -7,7 +7,9 @@ generated in the tests and never written outside a temporary directory.
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
@@ -15,6 +17,7 @@ from numpy.typing import NDArray
 from serac.domain.manifest import Provenance
 from serac.models.runout.bed_check import BED_SHA256
 from serac.models.runout.design_v2 import (
+    DESIGN_V2_DIR,
     HORIZON_S,
     LIBRARY_SEED,
     PRIORS,
@@ -35,6 +38,7 @@ from serac.models.runout.library import (
     solver_source_sha256,
 )
 from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.preregistration import _blanked
 
 F64 = NDArray[np.float64]
 
@@ -50,6 +54,21 @@ BINS = np.arange(400) * 250.0 + 125.0
 CORRIDOR_M = 100_000.0
 
 Law = Callable[[dict[str, F64]], tuple[F64, F64]]
+
+
+def before_launch(source: Path, target: Path) -> Path:
+    """Copy the committed design of `source` into `target`, as it was before any launch.
+
+    The launch record is blanked, and evidence, decisions and libraries are left behind. A test that
+    needs a repository in a known state must not change its meaning on the day of the real launch.
+    """
+    directory = target / DESIGN_V2_DIR
+    directory.mkdir(parents=True)
+    for name in ("design.json", "evidence_v0.2.0.json"):
+        shutil.copy(source / DESIGN_V2_DIR / name, directory / name)
+    text = (source / DESIGN_V2_DIR / "PREREGISTRATION.md").read_text(encoding="utf-8")
+    (directory / "PREREGISTRATION.md").write_text(_blanked(text), encoding="utf-8")
+    return directory
 
 
 def draws(seed: int, indices: list[int]) -> dict[str, F64]:
