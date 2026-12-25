@@ -29,16 +29,23 @@ from test_runout_solver import (
 )
 from test_runout_solver_acceptance import (
     ANGLES,
+    DIAGONALS,
     FLIGHTS,
+    OTHER_FLIGHTS,
     RISES,
     STEPPED,
     UNMET,
     chain,
+    climb_along_a_diagonal,
     climb_over,
     dam_leak,
     flight_of_flats,
+    jet_onto_a_plateau,
     mass_drift,
+    other_flight,
+    ramp_energy_rise,
     run_up_centroid,
+    side_branch,
     sill_discharge,
     staircase,
     staircase_front_speed,
@@ -58,10 +65,12 @@ from test_runout_solver_channels import (
     oblique_channel,
     outflow_rate,
     ritter_in_a_channel,
+    run_onto_a_gentler_slope,
     sheet_speed,
     slab_creep,
 )
 
+from serac.models.runout import solver as solver_module
 from serac.models.runout.langtang import verification_path
 from serac.models.runout.params import (
     GRAVITY,
@@ -384,10 +393,11 @@ def raised_ground() -> dict[str, object]:
     return {
         "climb_of_5_m_at_30_m_s_without_friction": {
             "cases": climbs,
+            "cases_with_a_rise": sum(c["greatest_energy_rise"] > 0.0 for c in climbs.values()),
             "note": (
-                "With the bed's own cos(theta) in the equations, water climbs u^2 / 2g cos(theta), "
-                "so a small rise on steep ramps is theirs and not the scheme's. The tests set it "
-                "to 1."
+                "With the bed's own cos(theta) in the equations, as shipped. They lift water "
+                "u^2 / 2g cos(theta), so part of a rise on a ramp is theirs and not the scheme's. "
+                "The tests of these cases set it to 1, and then there is none."
             ),
         },
         "flight_of_flats_arrival_at_5_km": {
@@ -403,6 +413,104 @@ def raised_ground() -> dict[str, object]:
             "cases": held,
         },
     }
+
+
+def corners_and_edges() -> dict[str, object]:
+    """Climbs through corners, long ramps, jets over an edge, more flats: from the third review."""
+
+    def diagonals() -> dict[str, object]:
+        diagonal = {}
+        for kind in DIAGONALS:
+            for height in (10.0, 20.0, 40.0):
+                rise, late, past, speed = climb_along_a_diagonal(kind, height)
+                diagonal[f"{kind}, {height:g} m"] = {
+                    "greatest_energy_rise": round(rise, 5),
+                    "greatest_energy_rise_over_the_least_so_far": round(late, 6),
+                    "share_past": round(past, 3),
+                    "speed_past_over_energy_speed": round(
+                        speed / math.sqrt(900.0 - 2.0 * GRAVITY * height), 3
+                    ),
+                }
+        return diagonal
+
+    def ramps() -> dict[str, float]:
+        return {
+            f"slope {slope:g}, {depth:g} m deep, {dx:g} m cells": round(
+                ramp_energy_rise(slope, depth, 40.0, dx), 4
+            )
+            for slope in (0.1, 0.2, 0.3, 0.6, 1.0)
+            for depth in (5.0, 10.0)
+            for dx in (60.0, 30.0, 15.0)
+        }
+
+    shipped = (diagonals(), ramps())
+    own_cosine = solver_module._bed_cos_theta
+    solver_module._bed_cos_theta = lambda bed, mask, dx: np.ones_like(bed)
+    try:
+        plain = (diagonals(), ramps())
+        jets = {
+            f"{drop:g} m, {depth:g} m deep, {spare:+g} m/s": dict(
+                zip(
+                    ("speed_back_over_dam_break", "greatest_energy_rise"),
+                    (round(value, 5) for value in jet_onto_a_plateau(drop, depth, spare)),
+                    strict=True,
+                )
+            )
+            for drop, depth, spare in (
+                (50.0, 1.0, -0.3),
+                (50.0, 2.0, -1.0),
+                (150.0, 1.0, -0.3),
+                (150.0, 1.0, 0.3),
+            )
+        }
+    finally:
+        solver_module._bed_cos_theta = own_cosine
+    flats = {}
+    for name in OTHER_FLIGHTS:
+        for offset in (0.0, 15.0, 30.0, 45.0):
+            reference = other_flight(name, 7.5, offset)
+            flats[f"{name}, grid shifted {offset:g} m"] = {
+                "reference_s": round(reference),
+                **{
+                    f"{dx:g} m": round(other_flight(name, dx, offset) / reference - 1.0, 3)
+                    for dx in (60.0, 30.0)
+                },
+            }
+    return {
+        "climb_along_a_channel_at_45_degrees": {
+            "setup": "5 m at 30 m/s without friction, five cells before the step, 60 m cells",
+            "as_shipped": shipped[0],
+            "with_cos_theta_1": plain[0],
+        },
+        "energy_rise_on_a_ramp_too_long_to_climb": {
+            "setup": "40 m/s without friction",
+            "as_shipped": shipped[1],
+            "with_cos_theta_1": plain[1],
+        },
+        "jet_with_just_enough_speed_for_a_cliff": jets,
+        "flight_of_flats_on_other_beds_error_in_arrival": {
+            "reference": "the same solver at 7.5 m cells; negative is early",
+            "cases": flats,
+        },
+        "delay_by_a_side_branch_of_a_filled_diagonal_valley": {
+            f"{length} cells long": round(side_branch(length), 3) for length in (3, 6, 10, 14)
+        },
+    }
+
+
+def foot_of_a_slope() -> dict[str, object]:
+    """Cells over 0.5 m deep that still move an hour after a flow stopped where a 20% slope ends."""
+    out: dict[str, object] = {}
+    for dx in (90.0, 60.0, 30.0):
+        x, _, final, u = run_onto_a_gentler_slope(dx)
+        speed = np.abs(u[1])
+        moving = (x < 3000.0) & (final > 0.5) & (speed > 0.0)
+        out[f"{dx:g} m"] = {
+            "cells": int(moving.sum()),
+            "fastest_mm_s": round(1000.0 * float(speed[moving].max()), 2),
+            "fastest_below_the_break_mm_s": round(1000.0 * float(speed[x > 3000.0].max()), 2),
+        }
+    return out
 
 
 def holds(angle: float, share: float, level: float, dx: float) -> bool:
@@ -429,6 +537,8 @@ def main() -> None:
         "energy_and_run_up": energy_and_run_up(),
         "channels_that_turn_corners": corners(),
         "raised_ground_and_drops": raised_ground(),
+        "corners_and_edges": corners_and_edges(),
+        "still_moving_at_the_foot_of_a_slope": foot_of_a_slope(),
         "dam_break_over_a_sill": sill(),
         "unmet_acceptance_cases": UNMET,
         "production_cfl": PRODUCTION_CFL,

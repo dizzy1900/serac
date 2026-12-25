@@ -38,6 +38,7 @@ from tests.unit.models.test_runout_solver_channels import (
     slab_creep,
 )
 
+from serac.models.runout.connectivity import flood
 from serac.models.runout.params import GRAVITY
 from serac.models.runout.solver import RunResult, VoellmySolver, terminal_velocity
 
@@ -67,6 +68,22 @@ UNMET: dict[str, str] = {
     "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": "leaks up to 0.041",
     "test_a_diagonal_wall_one_cell_thick_holds_water": "leaks 0.245",
     "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "+17% of what falls",
+    "test_climbing_a_corner_from_close_by_never_adds_energy": "+0.05%",
+    "test_energy_only_falls_while_water_climbs_beside_a_bank[staircase-20.0-0.0]": "+0.005%",
+    "test_energy_only_falls_while_water_climbs_beside_a_bank[five cells-20.0-0.0]": "+0.002%",
+    "test_energy_only_falls_while_water_climbs_beside_a_bank[one cell-40.0-0.0]": "+0.24%",
+    "test_a_jet_that_just_clears_an_edge_never_adds_energy": "+0.14%",
+    "test_climbing_an_even_slope_never_adds_energy[0.1]": "+2.0%",
+    "test_climbing_an_even_slope_never_adds_energy[0.2]": "+2.8%",
+    "test_climbing_an_even_slope_never_adds_energy[0.3]": "+3.2%",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": "+7.3%",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": "+13.2%",
+    "test_flow_down_higher_drops_arrives_on_time[40 m every 300 m-123.0]": "108 s for 123 s",
+    "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": "291 s for 467 s",
+    "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "242 s for 526 s",
+    "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": "365 s for 866 s",
+    "test_a_side_branch_does_not_hold_up_the_valley[3]": "6% later",
+    "test_a_side_branch_does_not_hold_up_the_valley[14]": "36% later",
 }
 # fmt: on
 """Cases the solver in this tree misses, by test name, with the number it gives instead."""
@@ -650,20 +667,270 @@ def test_flow_on_a_step_has_paid_for_the_climb(height: float, cells: int, dx: fl
     assert speed < 1.05 * math.sqrt(30.0**2 - 2.0 * GRAVITY * height)
 
 
+DIAGONALS: dict[str, Callable[[np.ndarray, np.ndarray], np.ndarray]] = {
+    "one cell": lambda x, y: x == y,
+    "staircase": lambda x, y: (x == y) | (x == y + 1),
+    "three cells": lambda x, y: np.abs(x - y) <= 1,
+    "five cells": lambda x, y: np.abs(x - y) <= 2,
+}
+"""Channels at 45 degrees. The first is joined only at corners, the others through faces too."""
+
+
+def climb_along_a_diagonal(
+    kind: str, height: float, *, film: float = 0.0, gap: int = 5, turned: bool = False
+) -> tuple[float, float, float, float]:
+    """`climb_over` in a channel at 45 degrees between banks 450 m high, 60 m cells.
+
+    `film` is water at rest on top of the step, `gap` the cells between the block and the step.
+    The block goes down the rows, or up them if `turned`. Returns `(greatest rise of total energy
+    over the energy at the start, the same over the least energy so far, share of the moving water
+    past the step after 70 s, mean speed there)`.
+    """
+    y, x = np.mgrid[:72, :72]
+    channel, along = DIAGONALS[kind](x, y), (x + y) / 2.0
+    top = channel & (along >= 32)
+    bed = np.where(channel, np.where(top, height, 0.0), height + 450.0)
+    moving = channel & (along >= 11 - gap) & (along < 32 - gap)
+    h0 = np.where(moving, 5.0, np.where(top, film, 0.0))
+    launch = np.where(moving, 5.0 * 30.0 * math.sqrt(0.5), 0.0)
+    if turned:
+        bed, h0, launch, top, moving = (
+            np.ascontiguousarray(a[::-1, ::-1]) for a in (bed, h0, -launch, top, moving)
+        )
+
+    def energy(h: np.ndarray, speed_squared: Any) -> float:
+        return float((h * (speed_squared / 2.0 + GRAVITY * (bed + h / 2.0))).sum())
+
+    result, u, v, trace = run(
+        bed,
+        h0,
+        t_end=70.0,
+        hu=launch,
+        hv=launch,
+        probe=lambda t, dt, h, u, v: energy(h, u * u + v * v),
+        **FRICTIONLESS,
+    )
+    h = result.final_depth
+    start = energy(h0, 900.0 * moving)
+    energies = np.array([start, *trace])
+    return (
+        max(trace) / start - 1.0,
+        float((energies - np.minimum.accumulate(energies)).max() / start),
+        float((h[top].sum() - h0[top].sum()) / h0[moving].sum()),
+        float((h * np.hypot(u, v))[top].sum() / max(h[top].sum(), 1e-9)),
+    )
+
+
+@pytest.mark.parametrize("turned", [False, True])
+@pytest.mark.parametrize("film", [0.0, 1.0])
+@pytest.mark.parametrize("height", [10.0, 20.0, 40.0])
+@pytest.mark.parametrize("kind", ["one cell", "staircase", "three cells"])
+def test_climbing_through_corners_never_adds_energy(
+    kind: str, height: float, film: float, turned: bool
+) -> None:
+    """A corner link charged nothing for a step: up to 9.4% on a 40 m one in the staircase."""
+    rise, _, _, _ = climb_along_a_diagonal(kind, height, film=film, turned=turned)
+    assert rise < 1e-6
+
+
+def test_climbing_a_corner_from_close_by_never_adds_energy() -> None:
+    """The highest step in a one-cell channel, from two cells off: less energy is lost before."""
+    assert climb_along_a_diagonal("one cell", 40.0, gap=2)[0] < 1e-6
+
+
+@pytest.mark.parametrize(
+    ("kind", "height", "film"),
+    [
+        *itertools.product(["staircase", "five cells"], [10.0, 20.0], [0.0, 0.1]),
+        ("one cell", 40.0, 0.0),
+    ],
+)
+def test_energy_only_falls_while_water_climbs_beside_a_bank(
+    kind: str, height: float, film: float
+) -> None:
+    """At any time, and not only against the start. The flux through a corner charges for the
+    share of a step that the water on top does not touch, the source for the rest: a cell that
+    climbs has to feel the bare part of the step too, or this rises by up to 0.3%."""
+    assert climb_along_a_diagonal(kind, height, film=film)[1] < 1e-6
+
+
+@pytest.mark.parametrize("height", [10.0, 20.0])
+@pytest.mark.parametrize("kind", ["one cell", "staircase", "three cells"])
+def test_flow_on_a_step_in_a_diagonal_channel_has_paid_for_the_climb(
+    kind: str, height: float
+) -> None:
+    """The bound of `test_flow_on_a_step_has_paid_for_the_climb`."""
+    _, _, past, speed = climb_along_a_diagonal(kind, height)
+    assert past > 0.7
+    assert speed < 1.05 * math.sqrt(30.0**2 - 2.0 * GRAVITY * height)
+
+
+@pytest.mark.parametrize("slope", [0.05, 0.1])
+def test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane(
+    slope: float,
+) -> None:
+    """`run_up_centroid` in a one-cell channel at 45 degrees. An even slope is not a step: when
+    the links charged the whole fall between two cells for one, this gave 0.81 on 10%."""
+    y, x = np.mgrid[:75, :75]
+    along = (x + 0.5) * 60.0 * math.sqrt(2.0)
+    rise = np.maximum((along - 2000.0) * slope, 0.0)
+    h0 = np.where((x == y) & (along > 500.0) & (along < 1500.0), 5.0, 0.0)
+    launch = h0 * 30.0 * math.sqrt(0.5)
+    _, _, _, heights = run(
+        np.where(x == y, rise, rise + 450.0),
+        h0,
+        t_end=100.0,
+        hu=launch,
+        hv=launch,
+        probe=lambda t, dt, h, u, v: float((h * rise).sum() / h.sum()),
+        **FRICTIONLESS,
+    )
+    assert max(heights) / (900.0 / (2.0 * GRAVITY)) == pytest.approx(1.0, abs=0.1)
+
+
+def ramp_energy_rise(slope: float, depth: float, speed: float, dx: float) -> float:
+    """Greatest rise of total energy, over the energy at the start, when a block of `depth` at
+    `speed` runs off a flat up a plane longer than it can climb."""
+    x = (np.arange(int(3900 / dx)) + 0.5) * dx
+    bed = np.maximum((x - 1800.0) * slope, 0.0)
+    h0 = np.where((x > 600.0) & (x < 1500.0), depth, 0.0) * np.ones((3, 1))
+    _, _, _, trace = run(
+        bed * np.ones((3, 1)),
+        h0,
+        t_end=min(60.0, 2.2 * speed / (GRAVITY * slope) + 30.0),
+        dx=dx,
+        hu=h0 * speed,
+        probe=lambda t, dt, h, u, v: float(
+            (h[1] * (u[1] ** 2 / 2.0 + GRAVITY * (bed + h[1] / 2.0))).sum()
+        ),
+        **FRICTIONLESS,
+    )
+    return max(trace) / (h0[1].sum() * (speed**2 + GRAVITY * depth) / 2.0) - 1.0
+
+
+@pytest.mark.usefixtures("plain_shallow_water")
+@pytest.mark.parametrize("slope", [0.1, 0.2, 0.3])
+def test_climbing_an_even_slope_never_adds_energy(slope: float) -> None:
+    """At 60 m cells, with `cos(theta) = 1`: this is the scheme's own error. It shrinks with dx."""
+    assert ramp_energy_rise(slope, 5.0, 40.0, 60.0) < 1e-6
+
+
+@pytest.mark.parametrize(("slope", "dx"), [(0.6, 30.0), (1.0, 15.0)])
+def test_climbing_a_long_steep_ramp_never_adds_energy(slope: float, dx: float) -> None:
+    """With the `cos(theta)` that ships. The equations then lift water `u^2 / (2 g cos(theta))`, so
+    most of this is theirs: with `cos(theta) = 1` it is 1.2 and 0.4%."""
+    assert ramp_energy_rise(slope, 10.0, 40.0, dx) < 1e-6
+
+
+# -- water at an edge it is moving away from (from the third review of v0.4.0) ---------------------
+
+
+@pytest.mark.parametrize("away", [1e-3, 0.5])
+@pytest.mark.parametrize("dx", [60.0, 15.0])
+@pytest.mark.parametrize("drop", [10.0, 50.0, 150.0])
+def test_water_moving_away_from_an_edge_does_not_feel_the_drop(
+    drop: float, dx: float, away: float
+) -> None:
+    """2 m on a plateau creeps back from a cliff. Nothing came up it, so nothing is owed for a
+    climb: the edge starts to drain like a dam break, whose front is `2 sqrt(g h)` fast. The whole
+    drop used to pull on it: 97.7 m/s after one step at 150 m, and energy from nothing."""
+    plateau = np.arange(60) < 30
+    bed = np.where(plateau, drop, 0.0) * np.ones((3, 1))
+    h0 = np.where(plateau, 2.0, 0.0) * np.ones((3, 1))
+
+    def energy(h: np.ndarray, speed_squared: Any) -> float:
+        return float((h * (speed_squared / 2.0 + GRAVITY * (bed + h / 2.0))).sum())
+
+    _, _, _, trace = run(
+        bed,
+        h0,
+        t_end=20.0,
+        dx=dx,
+        hu=-h0 * away,
+        probe=lambda t, dt, h, u, v: (energy(h, u * u + v * v), abs(float(u[1, 29]))),
+        **FRICTIONLESS,
+    )
+    energies, at_the_edge = np.array(trace).T
+    assert np.diff(np.r_[energy(h0, away**2), energies]).max() <= 0.0
+    assert at_the_edge.max() < 2.0 * math.sqrt(GRAVITY * 2.0)
+
+
+def jet_onto_a_plateau(drop: float, depth: float, spare: float) -> tuple[float, float]:
+    """Water 600 m long and `depth` deep runs at a cliff with `spare` m/s more, or less, than takes
+    it up. 5 cm lie still on top.
+
+    Returns `(greatest speed back over the edge, over that of a dam break of the greatest depth the
+    edge has held; greatest rise of total energy over the start)`.
+    """
+    x = np.arange(60)
+    speed = math.sqrt(2.0 * GRAVITY * drop) + spare
+    bed = np.where(x >= 30, drop, 0.0) * np.ones((3, 1))
+    jet = (x >= 20) & (x < 30)
+    h0 = np.where(jet, depth, np.where(x >= 30, 0.05, 0.0)) * np.ones((3, 1))
+
+    def energy(h: np.ndarray, speed_squared: Any) -> float:
+        return float((h * (speed_squared / 2.0 + GRAVITY * (bed + h / 2.0))).sum())
+
+    _, _, _, trace = run(
+        bed,
+        h0,
+        t_end=20.0,
+        hu=h0 * speed * jet,
+        probe=lambda t, dt, h, u, v: (u[1, 30], h[1, 30], energy(h, u * u + v * v)),
+        **FRICTIONLESS,
+    )
+    at_edge, held, energies = np.array(trace).T
+    dam_break = 2.0 * math.sqrt(GRAVITY * max(0.05, float(held.max())))
+    return (
+        float(-at_edge.min() / dam_break),
+        float(energies.max() / energy(h0, jet * speed**2) - 1.0),
+    )
+
+
+@pytest.mark.usefixtures("plain_shallow_water")
+@pytest.mark.parametrize(
+    ("drop", "depth", "spare"), [(50.0, 1.0, -0.3), (50.0, 2.0, -1.0), (150.0, 1.0, -0.3)]
+)
+def test_a_trickle_that_tops_an_edge_is_not_dragged_back(
+    drop: float, depth: float, spare: float
+) -> None:
+    """What comes up pays for the climb out of its motion away from the edge. Once it moves back,
+    it is water at an edge like any other. If any flux from below let the whole drop pull, this was
+    2.7 at 150 m; it was 3.2 when any motion away did."""
+    back, _ = jet_onto_a_plateau(drop, depth, spare)
+    assert back < 1.0
+
+
+@pytest.mark.usefixtures("plain_shallow_water")
+def test_a_jet_that_just_clears_an_edge_never_adds_energy() -> None:
+    assert jet_onto_a_plateau(150.0, 1.0, 0.3)[1] < 1e-6
+
+
 def flight_of_flats(
-    dx: float, drop: float, spacing: float, ramp: float, station: float, mu: float, t_end: float
+    dx: float,
+    drop: float,
+    spacing: float,
+    ramp: float,
+    station: float,
+    mu: float,
+    t_end: float,
+    *,
+    depth: float = 15.0,
+    release: tuple[float, float] = (300.0, 1140.0),
+    offset: float = 0.0,
 ) -> float:
     """When 0.3 m of flow reaches `station` down level floors joined by a ramp every `spacing`.
 
     What a drainage fill leaves of a valley floor. Exact cell averages of one piecewise linear bed.
+    `offset` moves the grid along it.
     """
     fine = 8
-    edge = (np.arange(int(9000 / dx) * fine) + 0.5) * dx / fine
+    edge = (np.arange(int(9000 / dx) * fine) + 0.5) * dx / fine + offset
     phase = edge % spacing
     down = np.floor(edge / spacing) + np.maximum(phase - (spacing - ramp), 0.0) / ramp
     bed = 1000.0 - drop * down.reshape(-1, fine).mean(axis=1)
     x = (np.arange(bed.size) + 0.5) * dx
-    h0 = np.where((x > 300.0) & (x < 1140.0), 15.0, 0.0) * np.ones((3, 1))
+    h0 = np.where((x > release[0]) & (x < release[1]), depth, 0.0) * np.ones((3, 1))
     first = int(np.searchsorted(x, station))
     _, _, _, trace = run(
         bed * np.ones((3, 1)),
@@ -692,6 +959,37 @@ def test_flow_down_a_flight_of_flats_arrives_on_time(name: str, dx: float) -> No
     this is a test of convergence and not of truth. v0.3.0 has the same error."""
     flight, expected = FLIGHTS[name]
     assert flight_of_flats(dx, *flight, 1.5 * expected) == pytest.approx(expected, rel=0.1)
+
+
+OTHER_FLIGHTS = {
+    # drop, spacing, ramp, station, mu
+    "40 m every 300 m": (40.0, 300.0, 150.0, 2850.0, 0.02),
+    "30 m every 600 m": (30.0, 600.0, 60.0, 2850.0, 0.004),
+    "60 m every 600 m": (60.0, 600.0, 30.0, 2850.0, 0.004),
+    "100 m every 900 m": (100.0, 900.0, 30.0, 2850.0, 0.004),
+}
+"""Beds of the third review, with 10 m of flow released over 720 m."""
+
+
+def other_flight(name: str, dx: float, offset: float) -> float:
+    return flight_of_flats(
+        dx, *OTHER_FLIGHTS[name], 1200.0, depth=10.0, release=(240.0, 960.0), offset=offset
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("40 m every 300 m", 123.0),
+        ("30 m every 600 m", 467.0),
+        ("60 m every 600 m", 526.0),
+        ("100 m every 900 m", 866.0),
+    ],
+)
+def test_flow_down_higher_drops_arrives_on_time(name: str, expected: float) -> None:
+    """The case above on other beds, against 7.5 m cells: how early the front is grows with the
+    drop, and depends on where the grid falls. Here the grid is shifted by 45 m."""
+    assert other_flight(name, 60.0, 45.0) == pytest.approx(expected, rel=0.1)
 
 
 @pytest.mark.parametrize("dx", [60.0, 30.0])
@@ -828,6 +1126,85 @@ def test_total_energy_never_rises_on_rough_ground(seed: int, relief: float) -> N
         assert energy_rise(bed, h0 * depth, 120.0) < 0.0
 
 
+@pytest.mark.usefixtures("plain_shallow_water")
+@pytest.mark.parametrize("dx", [60.0, 30.0])
+@pytest.mark.parametrize("seed", range(3, 11))
+def test_moving_water_on_rough_ground_never_gains_energy(seed: int, dx: float) -> None:
+    """Every cell its own height, 300 m of relief, in five levels where the seed is odd; half of
+    them hold water, each with a random velocity. Before an edge asked whether anything had come up
+    it, energy rose on four of these seeds, by up to 1.9%, and two more reached the 120 m/s clip."""
+    rng = np.random.default_rng(seed)
+    bed = rng.random((14, 14)) * 300.0
+    if seed % 2:
+        bed = np.round(bed / 75.0) * 75.0
+    h0 = np.where(rng.random(bed.shape) < 0.5, rng.random(bed.shape) * 8.0, 0.0)
+    u0, v0 = (rng.normal(size=bed.shape) * 3.0 for _ in range(2))
+
+    def energy(h: np.ndarray, speed_squared: Any) -> float:
+        return float((h * (speed_squared / 2.0 + GRAVITY * (bed + h / 2.0))).sum())
+
+    _, _, _, trace = run(
+        bed,
+        h0,
+        t_end=30.0,
+        dx=dx,
+        hu=h0 * u0,
+        hv=h0 * v0,
+        probe=lambda t, dt, h, u, v: energy(h, u * u + v * v),
+        **FRICTIONLESS,
+    )
+    assert max(trace) < energy(h0, u0 * u0 + v0 * v0)
+
+
+def side_branch(length: int) -> float:
+    """How much later a front comes down a filled one-cell diagonal valley if a side branch joins.
+
+    The branch leaves by a face, 2 mm lower than the valley floor there, and comes back `length`
+    cells further down. Arrival over arrival with every corner open, less 1.
+    """
+    n = 50
+    y, x = np.mgrid[:n, :n]
+    valley = x == y
+    bed = np.where(valley, 100.0, 300.0) - 1.8 * x
+    top, foot = bed[25, 25] - 0.002, bed[25 + length, 25 + length] + 0.01
+    path = [(25 + k, 24) for k in range(length + 1)]
+    path += [(25 + length, 24 + k) for k in range(1, length + 1)]
+    for k, cell in enumerate(path):
+        bed[cell] = top + (foot - top) * k / len(path)
+    outflow = np.zeros(bed.shape, dtype=bool)
+    outflow[-1, -1] = True
+    bed, _ = flood(bed, np.ones(bed.shape, dtype=bool), outflow, 1e-3, neighbours=8)
+    h0 = np.where(valley & (x >= 2) & (x < 12), 6.0, 0.0)
+
+    def arrival() -> float:
+        _, _, _, trace = run(
+            bed,
+            h0,
+            t_end=700.0,
+            outflow=outflow,
+            mu=0.005,
+            xi=1000.0,
+            probe=lambda t, dt, h, u, v: (t, bool(h[40, 40] > 0.3)),
+        )
+        return next((float(t) for t, there in trace if there), math.inf)
+
+    with_rule = arrival()
+    with pytest.MonkeyPatch.context() as patch:
+        every = np.ones((n - 1, n - 1), dtype=bool)
+        patch.setattr(
+            "serac.models.runout.solver.draining_corners",
+            lambda *args: ({1.0: every, -1.0: every}, 0),
+        )
+        return with_rule / arrival() - 1.0
+
+
+@pytest.mark.parametrize("length", [3, 14])
+def test_a_side_branch_does_not_hold_up_the_valley(length: int) -> None:
+    """The corner of the valley is then taken for one on a ridge, because the ground above it
+    drains through a face as well, and the water has to go round by the branch."""
+    assert side_branch(length) < 0.05
+
+
 def test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel() -> None:
     """The whole fall along a channel of cells that touch only at corners is taken for slope, or its
     own walls would be climbed. A cliff in one then pulls on the pool below it."""
@@ -882,8 +1259,15 @@ def _chessboard_dam_break() -> tuple[np.ndarray, ...]:
     return bed, h0, np.zeros(h0.shape), np.zeros(h0.shape)
 
 
+def _rough_ground_in_motion() -> tuple[np.ndarray, ...]:
+    rng = np.random.default_rng(7)
+    bed = np.round(rng.random((14, 14)) * 4.0) * 75.0
+    h0 = np.where(rng.random(bed.shape) < 0.5, rng.random(bed.shape) * 8.0, 0.0)
+    return bed, h0, h0 * rng.normal(size=bed.shape) * 10.0, h0 * rng.normal(size=bed.shape) * 10.0
+
+
 @pytest.mark.parametrize("image", ["fliplr", "flipud", "transpose"])
-@pytest.mark.parametrize("case", [_staircase_slug, _chessboard_dam_break])
+@pytest.mark.parametrize("case", [_staircase_slug, _chessboard_dam_break, _rough_ground_in_motion])
 def test_mirror_images_agree_where_water_moves_through_corners(
     case: Callable[[], tuple[np.ndarray, ...]], image: str
 ) -> None:
