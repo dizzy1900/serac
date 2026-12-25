@@ -540,9 +540,9 @@ def test_an_endpoint_with_no_measured_grid_error_informs_no_other_site(
     assert [rule["usable"] for rule in report["rules"][:6]] == [False] * 6
 
 
-@pytest.mark.parametrize("weight_at_edge", [0.0, 0.8])
+@pytest.mark.parametrize(("weight_at_edge", "ours"), [(0.0, 0.0), (0.8, 3.0), (0.8, 0.0)])
 def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
-    admitted: Path, monkeypatch: pytest.MonkeyPatch, weight_at_edge: float
+    admitted: Path, monkeypatch: pytest.MonkeyPatch, weight_at_edge: float, ours: float
 ) -> None:
     """The case that used to slip through: most of the weight at the edge, yet a hit and a win.
 
@@ -554,8 +554,7 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     runner.protocol["inference"].update(max_top_ups=0, grid_points=SMALL_GRID)
     runner.protocol["validity"]["min_effective_sample_size_prediction"] = 0
     runner.forecast()
-    # where R1 fails the score is worse than flat friction's 1.0, and R4 has to be told
-    ours = 3.0 if weight_at_edge else 0.0
+    # flat friction scores 1.0; where R1 fails, a worse score still counts and a better one does not
     graded = {"score_ln": ours, "median_error_ln": 0.0, "miss": False}
 
     def perfect(self: Evaluation, run: Any, *_: Any) -> dict[str, Any]:
@@ -581,9 +580,13 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     assert rules["R1"]["verdict"] == ("failed" if lost else "passed")
     assert rules["R2"]["missed"] == (everything if lost else [])
     assert rules["R3"]["wins"] == ([] if lost else everything)
-    assert rules["R4"]["mean_skill"] == (-2.0 if lost else 1.0)
+    assert rules["R4"]["wins"] == ([] if lost else everything)
+    assert rules["R4"]["mean_skill"] == (min(1.0 - ours, 0.0) if lost else 1.0)
     # R3 reports the bad score as well; it used to report 0 for a site that failed R1
-    assert rules["R3"]["mean_skill"] < 0 if lost else rules["R3"]["mean_skill"] == 1.0
+    if ours:
+        assert rules["R3"]["mean_skill"] < 0
+    else:
+        assert rules["R3"]["mean_skill"] == (0.0 if lost else 1.0)
 
 
 def ragged(site: Site, members: Members, index: int) -> MemberResult:
