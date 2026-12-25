@@ -57,7 +57,7 @@ Consequences, all intended:
 |---|---|---|
 | `validate-events` | 80 | pass |
 | `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 16 | pass (2 warnings: 517 transient rows; two requests share one DEM path, gap 75) |
+| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows, 517 of them HyP3 zips and 82 image windows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
