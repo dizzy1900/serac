@@ -2,12 +2,16 @@
 
 A scene contributes when its B03, B11 and SCL windows are all in the ledger (Earth Search or
 CDSE rows share the same file layout). Bands are warped to the grid: B03/B11 by averaging
-(10/20 m -> 30 m), SCL by mode. NDSI = (B03 - B11) / (B03 + B11); pixels where either band is
-0 (nodata) or the sum is 0 are NaN. The slice time is the scene's acquisition instant.
+(10/20 m -> 30 m), SCL by mode. NDSI = (B03 - B11) / (B03 + B11) **on reflectance**, not on
+digital numbers: CDSE files still carry the -0.1 offset of processing baseline 04.00 and Earth
+Search files do not. The offset comes from the band's ledger params or from the STAC item stored
+beside it, and a band that states neither is refused. Pixels where either DN is 0 (nodata) or
+either reflectance is not positive are NaN. The slice time is the acquisition instant.
 """
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import datetime
@@ -17,8 +21,10 @@ import numpy as np
 import xarray as xr
 from rasterio.enums import Resampling
 
+from serac.adapters.eo.s2_radiometry import OFFSET_PARAM, SCALE_PARAM, reflectance_scaling
 from serac.domain.geo import GridSpec
 from serac.domain.manifest import DataSource, ManifestEntry
+from serac.errors import SeracError
 from serac.pipelines.layers._base import (
     coverage_fraction,
     empty_attrs,
@@ -40,7 +46,8 @@ S2_SOURCES: frozenset[DataSource] = frozenset(
 BANDS = ("B03", "B11", "SCL")
 NDSI_PROCESSING = (
     "B03 (10 m) and B11 (20 m) L2A surface reflectance windows warped to the grid by averaging; "
-    "NDSI = (B03 - B11) / (B03 + B11); NaN where a band is nodata (0) or the sum is 0"
+    "DN converted with each scene's own scale and offset; NDSI = (B03 - B11) / (B03 + B11); NaN "
+    "where a band is nodata (DN 0) or its reflectance is not positive"
 )
 CLOUD_PROCESSING = (
     "L2A Scene Classification Layer (20 m) warped to the grid by mode; values are SCL classes "
@@ -80,6 +87,25 @@ class S2NdsiLayerBuilder:
     def __init__(self, repo_root: Path) -> None:
         self.repo_root = repo_root
 
+    def _reflectance(self, entry: ManifestEntry, grid: GridSpec) -> np.ndarray:
+        """One band on the grid as reflectance; NaN where the source is nodata."""
+        path = resolve_path(self.repo_root, entry)
+        band = str(entry.params.get("band"))
+        scaling: tuple[float, float] | None = None
+        item_path = path.parent / "item.json"
+        if SCALE_PARAM in entry.params and OFFSET_PARAM in entry.params:
+            scaling = float(entry.params[SCALE_PARAM]), float(entry.params[OFFSET_PARAM])
+        elif item_path.is_file():
+            item = json.loads(item_path.read_text(encoding="utf-8"))
+            scaling = reflectance_scaling(item, band)
+        if scaling is None:
+            raise SeracError(
+                f"{entry.product_id} {band}: the ledger row and the STAC item do not say whether "
+                "the -0.1 reflectance offset is in the data; NDSI would be biased low if it is"
+            )
+        dn = reproject_to_grid(path, grid, resampling=Resampling.average, src_nodata=0)
+        return np.where(dn > 0, dn * scaling[0] + scaling[1], np.nan)
+
     def build(
         self, grid: GridSpec, entries: Sequence[ManifestEntry], window: tuple[datetime, datetime]
     ) -> xr.DataArray:
@@ -91,21 +117,10 @@ class S2NdsiLayerBuilder:
         used: list[ManifestEntry] = []
         coverage: list[float] = []
         for _pid, bands in found:
-            b03 = reproject_to_grid(
-                resolve_path(self.repo_root, bands["B03"]),
-                grid,
-                resampling=Resampling.average,
-                src_nodata=0,
-            )
-            b11 = reproject_to_grid(
-                resolve_path(self.repo_root, bands["B11"]),
-                grid,
-                resampling=Resampling.average,
-                src_nodata=0,
-            )
-            total = b03 + b11
+            b03 = self._reflectance(bands["B03"], grid)
+            b11 = self._reflectance(bands["B11"], grid)
             with np.errstate(invalid="ignore", divide="ignore"):
-                ndsi = np.where((total > 0) & (b03 > 0) & (b11 > 0), (b03 - b11) / total, np.nan)
+                ndsi = np.where((b03 > 0) & (b11 > 0), (b03 - b11) / (b03 + b11), np.nan)
             slices.append(ndsi.astype(np.float32))
             when = entry_time(bands["SCL"])
             assert when is not None

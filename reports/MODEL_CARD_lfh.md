@@ -1,13 +1,26 @@
 # Model card — M2, landslide force-history inversion (`serac.models.lfh`)
 
-**Version** 0.2.1 · **Contract** `force-history` 0.2.0 · **Status** implemented, **not validated**:
-two of four published reproductions compute (three required), and the motivating event is refused.
+**Version** 0.2.1 · **Contract** `force-history` 0.2.0 · **Status** implemented, **not validated, and
+with a known fault: do not rely on any force, mass or bearing below**. Two of four published
+reproductions compute (three required), and the motivating event is refused.
 
-**Do not rely on any force, mass or bearing on this card.** In every M2 version so far (0.1.0, 0.2.1
-and 0.3.0) the band-pass damages the Green's functions: what it moves to before t = 0 is dropped, and
-its edge handling distorts what is kept. How far this shifts the results of recorded events is not
-known. It is known gap 82 in `RELEASE_STATUS.md`; the measurements are in
-`reports/m2/v0.3.0/README.md`.
+> **The filter damages the Green's functions (found 2026-12-24, `RELEASE_STATUS.md` known gap 82).**
+> This is so in every M2 version so far (0.1.0, the sealed 0.2.1 and the candidate 0.3.0).
+> The two-way band-pass is run on modelled responses that start at t = 0. What it moves to earlier
+> times is dropped, and its edge handling distorts the start of what is kept. The records start
+> 120 s earlier and are not cut this way. On noise-free synthetics at the station distances of the
+> three events that 0.1.0 computed, peak force came back at 0.94–0.97 of the truth for a 40 s force,
+> 0.81–0.88 for 90 s and 0.45–0.53 for 150 s.
+>
+> The peak forces, masses and bearings of every computed event are therefore unreliable, by an unknown
+> amount: Bingham Canyon, Lamplugh and Blatten under 0.2.1, and Bingham Canyon, Taan Fiord and Lamplugh
+> under 0.1.0 and 0.3.0. The fits that led to the refusals of Langtang, Chamoli and Taan Fiord used the
+> same kernels. Whether the fault changed any refusal is untested. (Under 0.1.0 Langtang was refused on
+> station geometry, before any fit.)
+>
+> The fault is not repaired here, because the configuration is sealed and the kernel and the
+> regularisation have to be chosen again together, under a new pre-registration. The measurements are in
+> `reports/m2/v0.3.0/README.md`. The numbers below are kept as they were recorded.
 
 Long-period single-force inversion after Ekström & Stark (2013) and Allstadt (2013): modelled
 Green's functions from a 1-D Earth model in the 20–150 s band, a grid search over trial source
@@ -28,9 +41,11 @@ geometry can support it.
   movement occurred. It will fit a force history to a tectonic earthquake if handed one.
 - **Not a volume estimate.** It estimates *mass*, through an effective acceleration that
   depends on assumed friction. Converting to volume needs a density nobody measured.
-- **Not a substitute for a field or satellite survey, and not yet an input to a warning.** The two
-  medians that compute are within a factor of about 1.5 of the published masses, but they come from
-  damaged Green's functions, and the intervals span more than an order of magnitude.
+- **Not a substitute for a field or satellite survey, and not an input to a warning.** The masses
+  recorded so far are unreliable (see the warning at the top), and their intervals span more than an
+  order of magnitude. The medians of the two published events that compute are within a factor of about
+  1.5 of the published masses, but they come from damaged Green's functions. They are not fit for a
+  warning decision or for an engineering one.
 - **Not a small-event tool.** Below roughly 10⁷ m³, or beyond a few hundred kilometres of the
   nearest open long-period station, the signal is not in the records — see Chamoli below.
 - The `status="failed"` outcome is a **result**, not a bug. It is the honest output whenever
@@ -183,7 +198,10 @@ the two effects were not separated.
 
 Kept as history. "Sealed" and "passed" below refer to that configuration.
 
-### Published reproductions (three pass; the gate requires three)
+**Every force, mass and bearing in this section was computed with damaged Green's functions. See the
+warning at the top of this card.**
+
+### Published reproductions (three overlap; one of four is within stated uncertainty)
 
 | Event | Published mass (kg) | serac p05 / **p50** / p95 (kg) | Overlap | Median ÷ published centre | VR | Gap |
 |---|---|---|---|---|---|---|
@@ -200,15 +218,17 @@ Two other published quantities are checked where they exist, both for Taan Fiord
 | **Runout bearing** | "an eastward-moving (**bearing 96°**) landslide" | **81 / 99 / 114°** | inside the interval, **3° from the median** |
 | Duration | "lasting 90 seconds" | 293 / **296** / 297 s | **wrong — see below** |
 
-**Corrected 2026-12-24: this bearing is not support for M2.** An independent test of this
-configuration on the recorded Taan Fiord data moved the force azimuth from 280° to 6° when the damaged
-Green's functions were replaced by padded ones. The paragraph below is what the card said before.
-
-The bearing is the strongest independent check M2 has. Nothing in the inversion is fitted to
-a direction; it falls out of the three-component force history, compared as the force azimuth
-rotated by 180° because a slide pushes the ground opposite the way it travels. Both ways the
-Syngine force convention could have been wrong — a mirrored `F_north = -Ft`, or a flipped
-transverse sign — would move it conspicuously, and neither would show up in a misfit.
+**The bearing is not evidence that M2 works.** It is the force azimuth turned by 180°, because a slide
+pushes the ground opposite to the way it travels, and nothing in the inversion is fitted to it. This
+card used to call it the strongest independent check M2 has, because a wrong Syngine force convention (a
+mirrored `F_north = -Ft`, or a flipped transverse sign) would move it conspicuously and would not show
+up in a misfit. It is computed from the damaged kernels, and it is very sensitive to them. An
+independent test of this configuration (0.1.0) on the recorded Taan Fiord data moved the force azimuth
+from 280° to 6° when the damaged Green's functions were replaced by padded ones. Under config 0.3.0,
+changing only the kernel padding moved the bearing compared with published values from 108° to 139° for
+Taan Fiord, from 4° to 272° for Bingham Canyon and from 347° to 62° for Lamplugh
+(`reports/m2/v0.3.0/README.md`). Agreement to 3° at one event may be chance. The padded values are not
+corrections either.
 
 **Duration is not a usable output.** serac returns 296 s against a published 90 s. The source
 time series is 300 s long and the second-difference penalty spreads energy across it, so the
@@ -287,10 +307,12 @@ needs: `reports/m2/v0.3.0/README.md`.
   serac's 5-95 %. **0 of 4 targets meet it**: the medians of Bingham Canyon and Lamplugh fall
   outside the published intervals. Published peak force, duration and bearing exist only for Taan Fiord,
   which refuses, so none of the three can be checked. Mass, peak force and duration are
-  reported as unmet criteria, bearing as a warning.
-- **Fit**: variance reduction 0.36–0.38 on the two that pass.
+  reported as unmet criteria, not errors, and bearing as a warning. Under the superseded seal 1 of 4 met
+  it (Bingham Canyon), and Taan Fiord's duration (296 s) disagreed with the published 90 s.
+- **Fit**: variance reduction 0.36–0.38 on the two that pass (0.40–0.61 on three under the superseded
+  seal).
 - **Direction**: not checked under this seal. The 3° agreement on Taan Fiord belongs to the
-  superseded one.
+  superseded one, and does not count as a check while the kernels are damaged (see above).
 - **Location resolution**: the radius containing every grid node within 0.02 of the best
   variance reduction, reported per event as `uncertainty_radius_km`. It is a resolution
   statement about the grid search, not a confidence interval.
@@ -315,9 +337,9 @@ wall-clock totals.
 | Green's library, cold, full 0.5–15° at 0.05° (291 distances, 582 calls) | ~40 (measured 16.2 calls/s at 6 workers, 2.9 serial) |
 | **Cold total** | **~115** |
 
-**The ≤ 120 s target is met warm (~75 s) and, on this measurement, marginally met cold
-(~115 s).** Two caveats, and they are the reason the deployment prerequisite below still
-stands:
+This section used to conclude that the ≤ 120 s target is met warm (~75 s) and marginally met cold
+(~115 s). **That is withdrawn: see the correction below.** Two caveats were given with it, and they are
+the reason the deployment prerequisite below still stands:
 
 - The cold figure depends entirely on a third-party service answering in 60 ms per request. It
   was measured at 16 calls/s with six workers on uncached distances. Syngine's own endpoint
@@ -332,15 +354,27 @@ stands:
 `instaseis` database installed, before this component is put on a warning path. See
 `infra/jobs/m2-greens-library.yaml`.
 
+**Correction, 2026-12-24.** The table above has no committed run behind it. The reports of config 0.1.0,
+now only in the git history, record 376–417 s of wall clock for the three computed events, of which
+342–368 s is the bootstrap. The runs of 0.2.1 record 141 s (Bingham Canyon), 153 s (Lamplugh) and 302 s
+(Blatten), of which 124, 138 and 188 s is the bootstrap (`reports/m2/bingham-canyon-2013-1.json`,
+`reports/m2/lamplugh-glacier-2016.json`, `reports/m2/blatten-2025.json`). On committed evidence the
+≤ 120 s target is **not met**.
+
 ## Failure modes
 
-1. **No signal in the records.** Caught by the variance-reduction floor; Chamoli is the example.
+0. **Damaged Green's functions.** Not caught by any gate. See the warning at the top. The synthetic
+   round-trip test misses it because its data come from the same kernels.
+   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails until it is repaired.
+1. **No signal in the records.** Caught by the variance-reduction floor; Chamoli is the example. Under
+   0.1.0 Blatten was another.
 2. **Signal present but not fitted.** Caught by the same floor. Langtang is the example, and it is
    the motivating event. The floor cannot say why.
 3. **Quiet channels dominate the fit.** Weights are one over the trace RMS, so a near-dead or
    wrongly scaled channel can control the answer. The 20× cut removes only the extreme case; Taan
-   Fiord is lost to a milder one. Known gap, left for a later version.
-4. **Geometry too sparse.** Caught by the station-count and gap rules.
+   Fiord is lost to a milder one. Known gap 82(b), left for a later version.
+4. **Geometry too sparse.** Caught by the station-count and gap rules. Langtang was the example while
+   only LH? was read.
 5. **Regularisation bias.** The L-curve corner over-smooths. On the synthetic round trip it
    recovers the peak force at **0.36×** and the shape at r = 0.41, where a lightly regularised
    solution gives 1.09× and r = 0.81. The criterion is the one the brief specifies and was not
@@ -360,7 +394,13 @@ stands:
    sharply, is not one point force. Nothing here detects that.
 8. **One Earth model.** PREM only. The bootstrap does not resample the Earth model, so
    whatever a different model would change is outside every interval quoted.
-9. **Duration saturates the source window.** 296 s returned against 90 s published. See above.
+9. **Duration saturates the source window.** 291–294 s for the three events that compute under 0.2.1,
+   and 296 s against 90 s published under 0.1.0. See above.
+10. **The kernels are rotated with the wrong angle.** `rotate_to_zne` needs the direction in which the
+    wave travels at the station. It is given the direction at the source. The two differ by 3 to 8
+    degrees at the Langtang stations, which moves a synthetic peak force by a few per cent at most
+    ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). The effect at other events has not
+    been measured. It is not repaired, and it is not why Langtang is refused.
 
 ## Limitations
 
@@ -389,7 +429,7 @@ uv run python scripts/fetch_lfh_fixtures.py         # LH?/BH?/HH? waveforms, all
 uv run serac lfh greens build --cache data/interim/greens --workers 6           # ~40 s against Syngine
 uv run serac lfh run-all                            # all six events
 uv run serac lfh summary                            # the reproduction table
-uv run serac validate lfh                           # 26 checks, offline
+uv run serac validate lfh                           # 26 checks, offline; 4 are unmet
 ```
 
 `make validate-lfh` runs the gate alone. Everything except the first three commands works with

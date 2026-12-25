@@ -4,6 +4,14 @@ Written for a reader who assumes this is oversold and is looking for the catch. 
 below is read from a committed artefact under `reports/`; where a number could not be sourced,
 it is not here. Nothing in this document is a performance claim.
 
+> **Read this first (added 2026-12-24).** This is the record of September 2026. Its main argument, that the
+> data and not the methods were the limit in three cases of four, no longer stands. Faults of serac's own
+> have since been found in M1 (it raises alarms on ordinary background), M2 (a filter damages its Green's
+> functions), M3 (its backtests are withdrawn, `RELEASE_STATUS.md` known gap 31) and M4 (the solver slows
+> flow in narrow channels). Corrections are marked where they apply. M2's "~75 s" further down has no
+> committed run behind it; the committed runs took 376 to 417 s. For the current state read
+> `docs/HANDOVER.md`.
+
 ---
 
 ## 1. The result
@@ -36,11 +44,17 @@ one.
 
 ### The data could not support the method (three of the four)
 
-**M2 — geometry.** The inversion is not broken. It reproduces three published force histories
-under a sealed configuration. It refuses Langtang because eleven open long-period stations exist
+> **Corrected 2026-12-24.** The next paragraph used to begin "The inversion is not broken. It
+> reproduces three published force histories". That is withdrawn. The band-pass damages M2's Green's
+> functions, so every M2 force, mass and bearing in this document is unreliable by an unknown amount
+> (`RELEASE_STATUS.md` known gap 82). Repairing that would not by itself have given Langtang a result: too few
+> stations were usable. Config 0.2.1 reads broadband stations too and has ten there; Langtang is then
+> refused on fit, for a reason not established (known gap 24).
+
+**M2 — geometry.** It refuses Langtang because eleven open long-period stations exist
 within 15° of the event and **three held data**, leaving a 317° azimuthal gap across which the
-force azimuth is unconstrained. A denser open network in Nepal, Tibet and northern India would
-change this outcome and nothing in the code would need to move.
+force azimuth is unconstrained. A denser open network in Nepal, Tibet and northern India is needed,
+and so is the repair above.
 
 **M3 — footprint and line-of-sight geometry.** Langtang is *not* coherence-limited in the area
 it images: median temporal coherence over imaged pixels is **0.622**, and 83.9 % of them clear
@@ -50,7 +64,14 @@ different again and equally geometric: the labelled unit faces west (aspect 271�
 LOS sensitivity of **−0.074** on the chosen ascending track — the horizontal approach almost
 exactly cancels the vertical recession. A second track fixes both. No model change does.
 
-**M1 — archive coverage.** Eight days after the event, the open archives held usable
+**M1 — archive coverage.**
+
+> **Withdrawn 2026-12-24.** The paragraph below blames the archives. Six receivers in range had data when
+> they were queried again; the build chose twelve from station lists and used the two that had data. With
+> all six, M1 says `tectonic` 0.846 against `mass_movement` 0.125. This was the method, not the data
+> ([pull request 18](https://github.com/dizzy1900/serac/pull/18)).
+
+Eight days after the event, the open archives held usable
 response-removed data for 2 of the 12 receivers the dataset build selected. The window fell
 below the dataset's 3-receiver minimum and was excluded and recorded `not_fetched` — the
 threshold was deliberately **not** lowered to admit it, because moving a data-quality threshold
@@ -77,9 +98,10 @@ that mobility as an input and cannot predict it.
 
 ### And one that is neither: a physics floor
 
-**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** Measured
-on Chamoli: **210 s** (`sliding_180s`) and **540 s** (`batch_600s`), against theoretical floors
-of 153 s and 573 s. The floor is travel time to a ≥ 100 km receiver plus the record length a
+**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** The
+theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`). (Corrected 2026-12-24: the
+210 s and 540 s once quoted here as measured on Chamoli are withdrawn, because the detector also
+raises alarms before the failure.) The floor is travel time to a ≥ 100 km receiver plus the record length a
 20–100 s band requires. Reaching 60 s needs receivers inside 100 km and a shorter-period
 discriminant — a different component with different physics, not a faster version of this one.
 
@@ -109,7 +131,9 @@ And a leak vector survives all ten of the suite's leakage assertions: positives 
 average **+1.01** more receivers than their own matched negatives, and `n_stations` alone gives
 **ROC-AUC 0.587**. Some of the skill above may be archive density rather than source physics.
 
-**M2 inversion** — three published reproductions overlap by interval; the gate requires three:
+**M2 inversion** — three published mass intervals overlap serac's. **These numbers were computed with
+damaged Green's functions and should not be relied on (added 2026-12-24, known gap 82).** Only Bingham
+Canyon has its median inside the published interval:
 
 | Event | Published mass | serac median ÷ published centre | VR | Gap |
 |---|---|---|---|---|
@@ -123,11 +147,10 @@ below included. The band-pass damages M2's Green's functions, by an unknown amou
 four events compute, and Taan Fiord is not one of them.
 
 Overlap is a weak test: the serac intervals span an order of magnitude, and Taan Fiord at 0.36
-sits close to the [1/3, 3] sanity edge. The one genuinely independent check is stronger than the
-masses: Taan Fiord's published runout bearing of 96° against serac's **81 / 99 / 114°** — 3°
-from the median, on a quantity nothing in the inversion was fitted to. Two ways the Syngine
-force convention could have been wrong would have moved it conspicuously and would not have
-shown up in a misfit.
+sits close to the [1/3, 3] sanity edge. Taan Fiord's published runout bearing is 96° against serac's
+81 / 99 / 114°. This document used to call that the one genuinely independent check. It is not one
+(corrected 2026-12-24): the bearing comes from the same damaged kernels and moves by tens of degrees
+or more when they change.
 
 One published quantity disagrees outright: `duration_s` returns **296 s** against a published
 90 s, because the 300 s source window and the second-difference penalty spread energy across the
@@ -320,13 +343,13 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 2. **The production solver carries a confined flow at the right speed.** Today: v0.2.0 loses
    momentum into dry banks and the frozen ensemble stops at ≤ 28.72 km. A study-only flux without
    that loss does travel the corridor at low `mu` (corrected 2026-12-24).
-3. **The detector fires on the motivating event.** Today: neither streaming mode fires, and the
-   sealed model orders the classes the wrong way round on the receivers that exist.
+3. **The detector fires on the motivating event, and stays quiet otherwise.** Today: the sealed model
+   calls it `tectonic`, and raised 29 false alarms in 6 hours of ordinary background (updated
+   2026-12-24).
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is
    unreachable for a 20–100 s band at ≥ 100 km, and no roadmap should carry it forward as-is.
-5. **The stub is actually retired.** `serac replay --detector discriminator` now runs the
-   trained model, but `stub` is still the default and `serac stream run` — the live lane —
-   remains hardcoded to `DetectorStub`. On the Chamoli fixture the trained detector emits
+5. **The stub is actually retired.** `serac replay` and, since 2026-09-10, `serac stream run detector`
+   can run the trained model with `--detector discriminator`, but `stub` is still the default. On the Chamoli fixture the trained detector emits
    **0 detections against the stub's 4**, because two receivers are available and it requires
    three: selectable is not the same as retired.
 6. **Somebody with a mandate would act on the output.** Nothing in this repository can create

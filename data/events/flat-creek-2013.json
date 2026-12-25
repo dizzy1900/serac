@@ -71,7 +71,17 @@
     ],
     "unit": "m/s"
   },
-  "precursors_observed": [],
+  "precursors_observed": [
+    {
+      "description": "Jacquemart et al. (2020): thick, bulging ice behind a thin, crevasse-free tongue. Its maximum height was 70.2 ± 9.4 m, from shadows in an orthophoto of 13 July 2009. It had not moved between 2009 and 2011, and advanced by as much as 100 m between 2011 and 22 June 2013. This was found in satellite images afterwards; no warning was read, so no lead time is recorded.",
+      "kind": "glacier_bulge",
+      "lead_time_days": null,
+      "observed_utc": null,
+      "source_refs": [
+        "jacquemart-2020"
+      ]
+    }
+  ],
   "record": {
     "created_by": "benchmark harness author (Claude Code session 2026-12-24)",
     "created_utc": "2026-12-24T22:32:24Z",

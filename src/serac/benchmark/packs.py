@@ -17,7 +17,7 @@ import json
 import math
 from datetime import date
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Literal, Self
 
 import numpy as np
@@ -30,6 +30,9 @@ from serac.domain.manifest import Provenance
 from serac.errors import SeracError
 
 PACKS_DIR = Path("data/benchmark/runout")
+TRACINGS_DIR = PurePosixPath("data/benchmark/observations")
+FROZEN_OUTLINES_DIR = TRACINGS_DIR / "outlines"
+"""The only traced lines that may be scored. The files beside them hold several lines each."""
 SYNTHETIC_PREFIX = "tests/fixtures/synthetic/"
 _CONFIG = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
@@ -368,6 +371,17 @@ class Observation(BaseModel):
     )
     sources: list[Source] = Field(min_length=1)
     readings: list[Reading] = Field(default_factory=list)
+    on_traced_ground: bool = Field(
+        default=False,
+        exclude_if=lambda value: value is False,
+        description="count an area only inside the event's `traced_ground`",
+    )
+    caveat: str | None = Field(
+        default=None,
+        min_length=1,
+        exclude_if=lambda value: value is None,
+        description="what a reader must know about the figure; printed beside its score",
+    )
     notes: str | None = None
 
     @model_validator(mode="after")
@@ -389,6 +403,8 @@ class Observation(BaseModel):
             raise ValueError(f"{self.id}: an arrival, and only an arrival, names a transect")
         if (self.quantity is Quantity.area_km2) != (self.area_of is not None):
             raise ValueError(f"{self.id}: an area, and only an area, says what it is the area of")
+        if self.on_traced_ground and self.quantity is not Quantity.area_km2:
+            raise ValueError(f"{self.id}: only an area is counted on the traced ground")
         if self.value_basis is Basis.published and not any(s.quote for s in self.sources):
             raise ValueError(f"{self.id}: a published figure needs the words it was read from")
         if self.value_basis is Basis.design:
@@ -448,7 +464,55 @@ class Outline(BaseModel):
     committed: bool
     epsg: int
     source: Source
+    caveat: str | None = Field(
+        default=None,
+        min_length=1,
+        exclude_if=lambda value: value is None,
+        description="what a reader must know about the line; printed beside its score",
+    )
     notes: str | None = None
+
+    @model_validator(mode="after")
+    def _frozen_lines_only(self) -> Self:
+        path = PurePosixPath(self.path)
+        if ".." in path.parts:
+            raise ValueError(f"{self.path}: an outline is named by its plain path")
+        if path.is_relative_to(TRACINGS_DIR) and not self.traced:
+            raise ValueError(
+                f"{self.path}: only the frozen outlines in {FROZEN_OUTLINES_DIR}/ may be scored"
+            )
+        return self
+
+    @property
+    def traced(self) -> bool:
+        """True for a line of this project's own tracers, false for a published one."""
+        return PurePosixPath(self.path).parent == FROZEN_OUTLINES_DIR
+
+
+class TracedGround(BaseModel):
+    """The ground the tracers covered. Cells outside it count neither for nor against a forecast.
+
+    A traced line begins where its tracers chose to begin and not at the source, so flow above
+    that place is no error. A cell is inside when its centre is (AMENDMENTS.md, A26).
+    """
+
+    model_config = _CONFIG
+
+    epsg: int
+    min_easting_m: float | None = None
+    min_northing_m: float | None = None
+    max_northing_m: float | None = None
+    on_land_only: bool = Field(description="True to leave out the lake of the event's inputs")
+    rule: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _limits_something(self) -> Self:
+        south, north = self.min_northing_m, self.max_northing_m
+        if self.min_easting_m is None and south is None and north is None:
+            raise ValueError("traced ground needs at least one limit")
+        if south is not None and north is not None and south >= north:
+            raise ValueError("the southern limit lies north of the northern one")
+        return self
 
 
 class DepthRaster(BaseModel):
@@ -498,6 +562,7 @@ class EventObservations(BaseModel):
         description="area the event covered, for a site with no scored area; only B7 reads it",
     )
     outline: Outline | None = None
+    traced_ground: TracedGround | None = Field(default=None, exclude_if=lambda value: value is None)
     deposit: DepthRaster | None = None
     notes: list[str] = Field(default_factory=list)
 
@@ -508,6 +573,11 @@ class EventObservations(BaseModel):
             raise ValueError(f"{self.event_id}: duplicate endpoint ids")
         if self.other_area_km2 and any(o.quantity is Quantity.area_km2 for o in self.endpoints):
             raise ValueError(f"{self.event_id}: the area is already an endpoint")
+        if self.traced_ground is None:
+            if self.outline is not None and self.outline.traced:
+                raise ValueError(f"{self.event_id}: a traced outline needs its traced ground")
+            if any(o.on_traced_ground for o in self.endpoints):
+                raise ValueError(f"{self.event_id}: an endpoint names a traced ground not given")
         primary = [o for o in self.endpoints if o.role is Role.primary]
         if len(primary) > 1:
             raise ValueError(f"{self.event_id}: more than one primary endpoint")

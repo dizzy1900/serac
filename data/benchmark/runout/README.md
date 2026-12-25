@@ -34,6 +34,11 @@ lists them.
   (`reports/runout_benchmark/AMENDMENTS.md`, C2).
 - An observation with `readings` is contested: its sources disagree and nothing at hand settles it.
   `low` and `high` span all readings, and the rules are checked under each one (A2).
+- The outlines of Aru-1, Flat Creek and Kolka come from `data/benchmark/observations/outlines/`. Two AI
+  agents traced them separately, not human analysts, and no person has checked them. `traced_ground`
+  gives the ground they covered: footprints, and Aru's area on land, are scored only there (A26). The
+  source outlines are still missing.
+- A `caveat` is printed beside the score it belongs to.
 - Terrain windows are on a UTM or national grid, north up, rounded to 1/16 m (1/64 m at Blatten).
 - A window is never cut to the path the event took, and where reach is scored it follows the path to
   at least twice the observed reach (A10, A11).

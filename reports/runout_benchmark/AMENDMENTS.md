@@ -18,9 +18,21 @@ has reviewed them either. Where an entry corrects section 7, the registered
 text is left as it was written and the entry is what counts.
 
 A17 to A23, D12 and D13 were added later on 2026-12-25 UTC by a fourth session, after an independent
-automated review of the harness found five more major faults. `protocol.json` is now version 1.2.0
+automated review of the harness found five more major faults. `protocol.json` became version 1.2.0
 with a new pinned hash. **Still no runout model had been run on any benchmark event, and the scores
 of the baselines were already known.** No person has reviewed these entries.
+
+A24 to A29, C15, D14 and D15 were added on 2026-12-25 UTC by a fifth session. They take up the
+proposals of `OBSERVATION_CHECK.md`, which followed from outlines traced in the meantime. The project
+lead's delegate, an AI agent and not a person, decided on the proposals. `protocol.json` is now version 1.3.0 with a new pinned
+hash; 1.2.0 was already taken by A17 to A23. **No runout model had been run on any benchmark event,
+and the scores of the baselines were already known.** No person has reviewed these entries.
+
+A30 to A35 and D16 were added on 2026-12-25 UTC by a sixth session, after another automated review
+found two major faults and several smaller ones in the harness. `protocol.json` is now version 1.4.0
+with a new pinned hash. **No runout model had been run on any benchmark event, and the scores of the
+baselines were already known.** AI agents wrote these entries and the review that led to them. No
+person has reviewed either.
 
 ## Departures from the protocol
 
@@ -253,6 +265,7 @@ enough. Eleven pairs of twelve could disagree completely and R1 would pass. Now:
 - For reach, no number means that the run left the terrain. It went at least to the edge, so the pair
   differs by at least ln(end of the terrain / reach of the other run), and that figure is used.
 - If neither run gives a number the pair says nothing. It is not counted, so it cannot dilute an error.
+  *Corrected by A31: this holds only if neither gives one for the same reason.*
 - At least 3 pairs must be left. Below that the error is not measured, and a primary endpoint fails R1.
 
 One pair of twelve with a one-sided "never" gives an error of 0.46, which is over R1's limit of 0.20.
@@ -260,7 +273,8 @@ So a single such pair makes a site unresolved, and members whose flow only just 
 will cause that by chance. This is strict on purpose and makes the test harder to pass. The 3 is a
 design choice. Half of the pairs was considered and not used: the design goes down to a friction of
 0.001, and members with little friction are expected to leave the terrain at both cell sizes, so a
-site could have failed whatever the model did.
+site could have failed whatever the model did. *A30 says how this applies to an arrival, which is read
+at five places.*
 
 **A19. Places along the path are read on the line, not at its vertices.** Each cell took the chainage
 of the nearest vertex of the path. Vertices are one coarse cell apart, so on the half-cell grid some
@@ -295,7 +309,8 @@ refuses to start, to resume or to score unless all of these hold:
 - The gate report has not changed since the freeze.
 - Every registered event has its inputs and its observations in the freeze record.
 
-A second freeze is refused once forecast members of that solver version are on disk.
+A second freeze is refused once forecast members of that solver version are on disk. *A35 adds
+`uv.lock`.*
 
 **A23. Blatten's 2024 surface is in the repository.** Section 4 calls swissALTI3D proprietary and says
 such files are never committed until the owners answer. `blatten-2025/terrain.tif` contains a crop of
@@ -305,6 +320,164 @@ metadata `580f0d87...40a6`, in `reports/runout_benchmark/evidence/ledger_chamoli
 the README of the packs names swisstopo as the source. swisstopo's own catalogue entry still says "proprietary" (`f2e87449...ff5b`,
 same ledger). The review reports that swisstopo's terms of use allow redistribution with the source
 named. This project has not fetched and hashed that page, and it should before the freeze.
+
+### Changes after the outlines were traced (2026-12-25 UTC, before any run)
+
+Section 7 says that outlines digitised blind replace published figures. They now exist, in
+`data/benchmark/observations/`. **The two tracers were AI agents working separately, not human
+analysts.** The one that froze the lines was an AI agent too, and no person has checked them (D15).
+
+**A24. Flat Creek 2015, fan area (primary): 4.75 to 7.27 km2, was 5.0 to 9.6.** Section 7 keeps the
+published 8 km2 until a blind outline replaces it, and A8 set a wide interval while waiting. The
+frozen outline covers 5.98 km2. The interval runs from the ground inside both tracers' inner lines to
+the ground inside either one's outer line, so it holds their own uncertainty and not only the
+difference between them (5.47 to 6.59).
+
+**The published 8 km2 lies outside this interval.** Neither tracer reached it, and a separate
+measurement from the same scenes gave 5.85 to 6.55 km2. The paper does not say where its 8 km2
+begins, and it may include part of the gorge. The report prints this beside the score. The harness
+counts ground below 1,263.8 m, as before, and 0.12 km2 of the frozen outline lies above that.
+The interval was measured without that height limit. Below it, on the pack's grid, the same two lines
+enclose 4.73 and 7.02 km2, so the registered upper end is about 0.25 km2 (3.5%) generous. It is kept,
+and a person should settle it before the freeze.
+
+**A25. Aru, deposit area on land (primary): 7.3 to 9.0 km2 is kept.** The outline gives 8.26 km2, and
+the tracers' own uncertainty, 7.69 to 8.85, lies inside the interval of A7. It is not narrowed to the
+outline, because tracer A's blindness is not certain at Aru. A took the event date from a record that
+also prints the published 8 to 9 km2, and nothing shows how much of it A read. The report prints that
+beside the area score and the footprint score.
+
+**A26. Traced footprints, and Aru's area on land, are scored only on the ground that was traced.** The
+outlines leave out the source, and most of the path at three of the four events. As the harness was
+written, a correct model would have been penalised for flooding the upper valley.
+
+| Event | Zone | Scored cells |
+|---|---|---|
+| Aru, July 2016 | EPSG:32644 | east of 616,715 m, on land |
+| Flat Creek 2013 and 2015 | EPSG:32607 | north of 6,838,532 m |
+| Kolka | EPSG:32638 | north of 4,732,785 m and south of 4,746,380 m |
+
+Each upstream limit is midway between the two tracers' cuts. The northern limit at Kolka is the gorge
+entrance, below which nobody traced the mudflow. A cell is scored if its centre is inside. Cells
+outside count neither for nor against a forecast, whether it comes from M4 or from a baseline.
+
+- The limit at Aru also applies to the area on land, for M4 and for the area-filling baselines B3 and
+  B3s. B7 states an area without saying where it lies, so no limit can apply to it.
+- Flat Creek's fan area keeps the region it had. Reach, arrival, duration and speed have no limits,
+  and neither do Blatten and Chamoli.
+- The outline is good to two cells either side of its edge (section 8). The limit is not an edge of
+  the deposit, so the outline does not fade there.
+- The limits are observations. They are in `observations.json`, which the forecast runner cannot
+  open, and in `protocol.json`.
+
+On the real grids, a forecast equal to the outline gets the same score whether or not it also floods
+every cell outside the limits. Without them that flood would add 187 km2 of error at Flat Creek 2015,
+363 at Aru and 690 at Kolka. The frozen outlines lie inside the limits, except for 0.003 km2 at Flat
+Creek 2015 (cells of 20 m).
+
+**A27. The harness scores only the frozen outlines.** It merges every shape in an outline file, and
+the files in `data/benchmark/observations/lines/` hold several lines each. A pack that names any
+traced file outside `data/benchmark/observations/outlines/` is now refused, as is a frozen file with
+more than one shape. The hashes in the packs are those of `SHA256SUMS`.
+
+**A28. What the outlines do not settle.**
+
+- Bondo has no footprint score. The two tracings of the rock avalanche overlap by 0.68, under the
+  limit of 0.7 fixed beforehand, and no area is published. The two lines end 690 m apart, so they do
+  not sharpen the reach of 3.2 to 3.4 km either. That endpoint does not change.
+- Kolka's source is still not traced, because neither tracer drew the cirque. The missing source
+  outline goes on blocking the event. So do those of Bondo, Aru and Flat Creek.
+
+**A29. Notes on figures that do not change.** No interval in this entry moved.
+
+- *Kolka, reach (primary).* The figures mix two kinds of distance. 18 and 19.5 km are along the path,
+  19 km is horizontal, and the kind of the 20 km is not stated. The harness measures along its own
+  path. The report says so beside the score.
+- *Kolka, duration (in the likelihood).* **The whole motion is meant, not the strong phase alone.**
+  Section 7 calls the 385 s the "strong phase"; that label is wrong. Drobyshev 2006 reads 16:09:05 as
+  the start of the movement. The next 76 s, of "notable" growth, are the acceleration, and the 309 s
+  after them are the "substantial" part. Its table counts 385.62 s "from the motion onset" over
+  19,500 m. The paper calls this reading a hypothesis. The model's duration also starts at release, so
+  the two are the same quantity, and 355 to 415 s stays. It was not widened to take in 309 s.
+- *Chamoli, time zero.* 04:51:10 UTC is an arrival at a station about 12 km away, and 04:51:13 to
+  04:51:21 is corrected for travel time. They are pooled as if they were one quantity (A9). The
+  difference is a few seconds, small beside the interval of A2.
+- *Bondo, first surge at the village (not scored).* 702 to 1,062 s after the collapse, with 6 to 9% of
+  the debris flow (A9).
+- *Chamoli, 57 to 60 m/s (not scored).* This is the mean speed down the whole face, not the speed at
+  section P0 (A9).
+- *Blatten, 92 s (not scored).* The time of the second run-up follows the force of the whole mass and
+  not the front, like the 70 s of A5.
+- *Kolka, footprint.* Between 4,733.0 and 4,734.3 km N the east side lies in shadow, and about 0.13 of
+  the outline's 7.17 km2 follows no visible edge there. The report says so beside the score.
+
+### Changes after another review of the harness (2026-12-25 UTC, before any run)
+
+**A30. An arrival is compared place by place between the coarse and the fine run.** A transect's
+position is uncertain, so an arrival is read at five places. The grid check took the mean of the five
+first. That mean is infinite as soon as one place stays dry, so a flow that reached four places of five
+looked like one that never came. If the other run also missed a place, the pair counted as "neither
+gives a number" and was left out. Two cases gave an error of 0:
+
+- the coarse run reaches four places and the fine run none;
+- both reach four places, and one of them three times later.
+
+Now each place is compared by itself, by the rules of A18, and **the pair differs by its worst place**.
+A pair is left out only if no place can be compared. So one pair of twelve in which one run reaches a
+place and the other does not gives at least 0.46 and fails the site, as A18 meant.
+
+What this does to the error:
+
+- The figure for a pair that was already compared can go up and cannot go down. The worst of five ratios
+  is never smaller than the ratio of the means. (No transect lies inside a release, so arrival times
+  are above zero.)
+- Pairs that used to be left out now count, and also count towards the 3 that A18 needs. If such pairs
+  agree well, the error over all pairs can come out lower than before, or be measured where it was not.
+  They are real comparisons, so this is accepted.
+- The error also widens the blur of section 6.4. A larger error that stays within R1's limit therefore
+  gives a wider forecast, which makes a miss in R2 less likely. It also lowers the 5th percentile, so
+  **R5, the rule on late warnings, is easier to pass**, and it can improve the score that R3 and R4 use
+  when a forecast is off centre. The widening is as registered; what is new is the larger error.
+- **A site that failed R1 under 1.3.0 can pass it now**, if its partial pairs agree well enough to
+  bring the error down or to reach the 3 pairs. A reviewer built such a case. In 2,666 random sets with
+  partial pairs none went that way, and 1,534 went from passing R1 to failing it.
+
+The limits of 0.10 and 0.20 and the 3 pairs are unchanged. Only arrivals have more than one reading.
+Reach, area, duration and speed are compared as before.
+
+**A31. Covering nothing and leaving the terrain are opposite results.** A18 and `protocol.json` said
+that a pair says nothing if neither run gives a number. The harness was stricter: if one run covers
+nothing, so its reach is 0, and the other leaves the terrain, so its reach is infinite, it counts a
+difference of ln 5. The harness is right and the text was wrong. A pair says nothing only if both runs
+fail to give a number for the same reason. The code did not change.
+
+**A32. The 0.5 m wet depth really does choose the likelihood members.** C8 says so, and the harness did
+not do it. It read the runs at 0.5 m, but used the grid error, the blur and the list of usable
+endpoints of the depth being scored. Where the grid error differs between depths, the evaluations at
+0.1 and 1.0 m therefore drew other members. They were looked for on disk by number, and the runs made
+for the 0.5 m members were found and used instead, with the wrong friction beside them. This touched
+only the sensitivities at the two other depths. Now:
+
+- The 0.5 m depth supplies everything that goes into the choice.
+- If no endpoint has a measured grid error at 0.5 m but one has at the depth being scored, there is
+  nothing to choose more members with. The site then informs the others through its first stage alone.
+- Every run is saved with its friction, entrainment and volume. A file whose values are not those of the
+  member it is wanted for is refused, and so is one that does not say. This is checked whenever a run is
+  reused and when the forecast members are scored.
+
+**A33. R1 fails on an input that is not a number.** The checks asked whether a limit was broken. Any
+comparison with "not a number" is false, so a site with such an effective sample size, edge weight,
+time-limit weight or grid error passed. They now ask whether the limit is kept. The limits are the same.
+
+**A34. R3 reports the bad score of a site that failed R1.** The mean skill printed with R3 counted such
+a site as 0, which hid how bad it was. It now adds the lesser of its skill and 0, as in R4 (A17). A site
+that was never run adds 0. The verdict cannot change: the mean is only looked at when all six sites are
+won, and a site that failed R1 cannot be won.
+
+**A35. The freeze covers `uv.lock`.** The file names the version of every package the harness uses. Its
+hash is now in the freeze record, and a run or a score is refused if the file has changed. The check
+does not look at what is really installed, so whoever runs the benchmark has to install from the lock
+file.
 
 ## Readings, where the protocol leaves a choice
 
@@ -338,7 +511,8 @@ endpoint, enters the likelihood and the rules. The 2013 members are run and hash
 but the harness does not score them.
 
 **C8. Which members a likelihood run draws.** The second-stage members are chosen at the 0.5 m wet
-depth and tier A, and reused for the depth sensitivities, which would otherwise triple the runs.
+depth and tier A, and reused for the depth sensitivities, which would otherwise triple the runs. *The
+harness did not do this until A32.*
 
 **C9. Kolka's H/L.** The baselines use a drop of 3,000 m, from the headwall at about 4,300 m to about
 1,300 m at Karmadon, over the 18 to 20 km of A6.
@@ -364,6 +538,12 @@ leaves the window sideways is caught by R1 and by A10.
 gives the observed reach no likelihood. If that is true of every member, the site prefers no friction
 over another and is left out of the population for the other sites. The report says so. The site is
 still judged itself, and its forecast can hardly contain the observation.
+
+**C15. A deposit is not the same as a flooded area (2026-12-25 UTC).** Section 8 compares the
+probability of inundation with the mapped outline. The outlines at Aru and Flat Creek show debris left
+behind, and Kolka's shows path and deposit. Flow that crosses traced ground and leaves nothing visible
+therefore counts as an error. The registered comparison is kept. These footprints are secondary, and
+no rule uses them: R7 is judged at Blatten and Chamoli.
 
 ## Disclosures
 
@@ -398,7 +578,7 @@ there for a good model. With the span of A2 the two are 0.268 and 0.174. On the 
 the baseline still scores 0.09, so the problem remains and R3 is judged on that reading as well. The
 table is in `reports/runout_benchmark/baselines.md`. *After A10 to A14 the best baseline and the floor
 are: Aru 0.235 and 0.054, Blatten 0.128 and 0.023, Bondo 0.479 and 0.025, Chamoli 0.269 and 0.174,
-Flat Creek 0.456 and 0.108, Kolka 0.374 and 0.027.*
+Flat Creek 0.456 and 0.108, Kolka 0.374 and 0.027. D14 has the later changes.*
 
 **D7. 128 members are too few at every site.** Published volumes are known to a few percent, while
 the design spreads volume over a factor of 16, so few members fall near the published value. In a
@@ -464,3 +644,40 @@ A17 and A18 make the test harder for M4, and A22 makes it harder to change anyth
 A21 correct what a run would have reported or started from, and A20 removes likelihood a member had not
 earned; none of the three has a known direction. No threshold was loosened, and no baseline score
 changed.
+
+**D14. A24 to A29 were written knowing the baseline scores, and no M4 result.** No M4 result exists.
+The best baseline improved at both sites whose primary score moved, so M4 has more to beat there.
+
+| Primary endpoint | Baseline | Score before | Score now | Why |
+|---|---|---|---|---|
+| Aru, area on land | B3 | 0.868 | 1.609 | ground above the limit no longer counts: median 3.42 to 1.63 km2 |
+| | B3s | 0.502 | 0.766 | the same: median 3.37 to 1.58 km2 |
+| | B7 (best) | 0.235 | 0.207 | refitted: median 11.87 to 11.23 km2 |
+| Flat Creek, fan area | B3 | 1.645 | 1.624 | new interval |
+| | B3s | 1.382 | 1.328 | new interval |
+| | B7 (best) | 0.456 | 0.288 | new interval; the forecast is the same 4.00 km2 |
+
+B7 is fitted to the other sites' areas, and the middle of Flat Creek's interval fell from 6.93 to 5.88
+km2. Its coefficient elsewhere went from 97.8 to 83.0, and its secondary score at Blatten from 0.128 to
+0.098. The floor below which no M4 score can go fell at Flat Creek from 0.108 to 0.075. The best skill
+M4 could reach there went from 0.76 to 0.74, and at Aru from 0.77 to 0.74. Primary scores at Blatten,
+Bondo, Chamoli and Kolka did not change. Footprint scores for Aru, Flat Creek and Kolka are new. No
+threshold or rule changed.
+
+A26 helps any forecast that floods the upper valley, and a correct one has to. A24 narrows an interval
+around an area below the published one, which favours a model that spreads less. That direction was
+known when it was decided, but not what any runout model would give.
+
+**D15. Who traced the outlines.** Two AI agents working separately, not human analysts. A third froze
+the lines by a rule committed before any overlap was computed (`FREEZE_RULE.md`), and another audited
+them. All of these agents may share the same habits, so their agreement is weaker evidence than that of
+two people would be. Their blindness to published areas is their own account. The evidence, including what
+is uncertain about tracer A, is in `OBSERVATION_CHECK.md`. No person has checked a line.
+
+**D16. A30 to A35 were written knowing the baseline scores, and no M4 result.** No M4 result exists. AI
+agents found the faults and wrote the changes, every review so far was by AI agents too, and no person
+has reviewed them. No threshold was loosened. A33 can only make the test harder to pass. A30 does so in the cases it was written for,
+and can go the other way as it says: it can make R1, R2 and R5 easier to pass. A31 and A35 change no result, and A34 changes a printed figure and no
+verdict. A32 changes only the sensitivities at 0.1 and 1.0 m. The baselines were computed again and no
+score changed. A review by another AI agent then led to two more refusals, which change no rule: a
+second freeze over any scored run left on disk, and any run that changed after it was hashed.

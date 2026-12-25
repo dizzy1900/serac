@@ -302,4 +302,98 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
         units_with_any_measurement
         """
     ),
+    "reports/watch/v2/network_gap.json": _names(
+        """
+        aois burst_ids chamoli-rishiganga first generated_at generated_by largest_gap
+        largest_gap_days last lhende-khola-trishuli listing_sha256 method n_acquisitions
+        n_pairs new_acquisitions new_pairs ordered pairs_across_the_largest_gap pairs_to_order
+        path_number title v1_network v1_pairs_the_plan_no_longer_contains v2_plan
+        """
+    ),
+    # A synthetic study. Names with spaces are its made-up cases, and "watch" is an alert tier.
+    "reports/watch/v2/noise_study.json": _names(
+        """
+        adopted after_a_restart assumptions chained_median changing_pixel_sets
+        days_since_restart draws dropout epochs epochs_behind_a_velocity epochs_required
+        false_alarms_on_static_ground false_alarms_on_static_ground_by_winter generated_at
+        generated_by level_15_epochs_adopted level_15_epochs_adopted_level_change_sd_mm
+        level_15_epochs_adopted_mm_yr level_15_epochs_adopted_velocity_sd_mm_yr
+        level_30_epochs level_5_epochs level_all_epochs level_drift_without_dropout mean
+        median_days_to_watch median_days_to_watch_at_20_mm_yr median_days_to_watch_at_40_mm_yr
+        missed_detections_under_shared_los_noise moving no_restart notes
+        onset_days_after_restart pixel_noise_mm pixels_per_unit plain plain_median
+        plain_median_level_change_sd_mm plain_median_mm_yr plain_median_velocity_sd_mm_yr
+        provenance rate_change_mm_yr rate_mm_yr restarted_mm_yr revisit_days sd share_moving
+        share_of_dropout_unit_steps_scored share_of_static_unit_steps_scored
+        share_of_steps_not_scored share_of_steps_pixel_set_changed share_of_steps_quiet
+        share_of_units_never_scored share_reaching_elevated
+        share_reaching_elevated_highest_draw share_reaching_elevated_lowest_draw
+        share_reaching_watch share_reaching_watch_at_20_mm_yr share_reaching_watch_at_40_mm_yr
+        share_reaching_watch_highest_draw share_reaching_watch_lowest_draw share_scored
+        shared_los_noise_mm static title trailing_velocity_mm_yr unbroken_mm_yr
+        velocity_read_after_a_restart velocity_sd_mm_yr velocity_when_part_of_a_unit_moves
+        watch_rate watch_rate_dropout_units watch_rate_static_units
+        watch_rate_static_units_by_set watch_rate_steady_units watch_steps_per_static_unit
+        winter years
+        """
+    )
+    | {
+        "30 pixels every summer, 6 others for a month in half the winters",
+        "30 pixels, 192 days out, 6 others for one epoch in a quarter of the years",
+        "30 pixels, 192 days out, 6 others for one epoch in half the years",
+        "30 pixels, 192 days out, no strays",
+        "6 pixels replaced once by 36, of which 2 the same",
+        "60 % of pixels out, 1 to 4 months",
+        "60 % out, 5 mm extra noise within 3 epochs of a dropout",
+        "60 % out, each returning pixel shifted by sd 5 mm",
+        "60 % out, seasonal cycle of 0 to 20 mm per pixel",
+        "60 % start moving at 80 mm/yr, only they drop",
+        "75 % of pixels start moving at 80 mm/yr",
+        "90 % out, 3 to 6 months",
+        "all out together, 192 days",
+        "all out together, 5 months",
+        "all out, 2 to 6 months, staggered",
+        "all pixels start moving at 80 mm/yr",
+        "level_15_epochs_adopted, guard at 0.5",
+        "level_15_epochs_adopted, guard at 0.67",
+        "levels sd 0 mm, chained_median",
+        "levels sd 0 mm, level_15_epochs_adopted",
+        "levels sd 0 mm, plain_median",
+        "levels sd 10 mm, chained_median",
+        "levels sd 10 mm, level_15_epochs_adopted",
+        "levels sd 10 mm, plain_median",
+        "levels sd 30 mm, chained_median",
+        "levels sd 30 mm, level_15_epochs_adopted",
+        "levels sd 30 mm, plain_median",
+        "pixel rates sd 10 mm/yr, faster half drops",
+        "pixel rates sd 10 mm/yr, random dropout",
+        "restart, 8 scored steps of its own",
+        "restart, adopted",
+        "restart, no score for 15 months",
+        "restart, no score for a year",
+        "same pixels return, no restart",
+        "static, no dropout",
+        "static, winter dropout, equal levels",
+        "static, winter dropout, levels sd 10 mm",
+        "static, winter dropout, levels sd 30 mm",
+        "summers only, 4 pixels at 90 % a year, 36 at 15 %",
+        "summers only, 40 pixels at 30 % a year",
+        "summers only, 6 pixels at 90 % a year, 34 at 15 %",
+        "summers only, 8 pixels at 90 % a year, 32 at 30 %",
+    },
+    "reports/watch/v2/track_rescore.json": _names(
+        """
+        +2.7 -2.7 aois at_geometry_delivered_in_v1 at_mean_of_all_subswaths
+        at_processed_subswaths below_sensitivity_floor candidates chamoli-rishiganga
+        committed_listing coverage decided_whatever_the_incidence_error dem dem_sha256 east
+        eligible flight_direction generated_at generated_by heading_deg incidence_deg
+        incidence_error layover_fraction layover_or_shadow layover_shadow_fraction
+        lhende-khola-trishuli lost_ground_at_processed_subswaths max_gap_days method n_scenes
+        north path_number processed_subswaths refetched_listing rule_sha256 score
+        score_if_incidence_is_off_by score_v1 selected_at_mean_of_all_subswaths
+        selected_at_processed_subswaths selected_path selected_path_v1 sha256 shadow_fraction
+        share_of_ground_above_the_sensitivity_floor_that_is_blocked slope_mask_pixels
+        slope_mask_pixels_v1 south status subswaths title west
+        """
+    ),
 }

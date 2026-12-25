@@ -14,6 +14,7 @@ from serac.adapters.eo.cog_window import read_grid
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.benchmark import emplace
 from serac.benchmark.packs import (
+    FROZEN_OUTLINES_DIR,
     PACKS_DIR,
     Basis,
     EventInputs,
@@ -391,6 +392,78 @@ def test_the_committed_baseline_scores_follow_from_the_committed_packs(repo_root
         kept = committed["sites"][site]["b7_other_site_coefficients"]
         assert kept == [round(float(c), 1) for c in learn(events, site).area_coefficients]
         assert len(kept) == coefficients
+
+
+# -- traced outlines -------------------------------------------------------------------------------
+
+TRACED = ("aru-co-2016-07", "flat-creek-2013", "flat-creek-2015", "kolka-karmadon-2002")
+
+
+def test_traced_outlines_are_the_frozen_ones_and_come_with_their_limits(repo_root: Path) -> None:
+    frozen = repo_root / FROZEN_OUTLINES_DIR
+    listed = (frozen.parent / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    sums = {name: digest for digest, name in (line.split("  ", 1) for line in listed)}
+    limits = load_protocol(repo_root)["definitions"]["traced_ground"]
+    used = set()
+    for event_id in event_ids(repo_root / PACKS_DIR):
+        if event_id == SHAKEDOWN:
+            continue
+        observed = load_observations(repo_root / PACKS_DIR, event_id)
+        traced = observed.outline is not None and observed.outline.traced
+        assert traced == (event_id in TRACED) == (observed.traced_ground is not None)
+        if observed.outline is None or observed.traced_ground is None:
+            continue
+        name = Path(observed.outline.path).name
+        used.add(name)
+        assert observed.outline.sha256 == sums[f"outlines/{name}"]
+        ground = observed.traced_ground.model_dump(exclude={"rule"}, exclude_none=True)
+        assert ground == limits[event_id]
+    assert used == {path.name for path in frozen.iterdir() if path.suffix == ".geojson"}
+    assert set(limits) == {*TRACED, "meaning"}
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "data/benchmark/observations/lines/flat-creek-2015-fan.geojson",
+        "data/benchmark/observations/tracings/tracer-a/flat-creek-2015.geojson",
+        "data/benchmark/observations/outlines/../lines/flat-creek-2015-fan.geojson",
+        "data/benchmark/observations/outlines/old/flat-creek-2015-fan.geojson",
+    ],
+)
+def test_no_other_traced_line_can_be_scored(repo_root: Path, path: str) -> None:
+    observed = load_observations(repo_root / PACKS_DIR, "flat-creek-2015")
+    document = json.loads(dump_pack(observed))
+    document["outline"]["path"] = path
+    with pytest.raises(ValueError, match=r"only the frozen outlines|named by its plain path"):
+        type(observed).model_validate(document)
+
+
+def test_a_traced_outline_cannot_lose_its_limits(repo_root: Path) -> None:
+    observed = load_observations(repo_root / PACKS_DIR, "aru-co-2016-07")
+    document = json.loads(dump_pack(observed))
+    ground = document.pop("traced_ground")
+    with pytest.raises(ValueError, match="needs its traced ground"):
+        type(observed).model_validate(document)
+    document["outline"] = None
+    with pytest.raises(ValueError, match="names a traced ground not given"):
+        type(observed).model_validate(document)
+    document["traced_ground"] = {**ground, "min_easting_m": None}
+    with pytest.raises(ValueError, match="at least one limit"):
+        type(observed).model_validate(document)
+
+
+def test_the_two_traced_areas_use_the_intervals_that_were_decided(repo_root: Path) -> None:
+    comparison = repo_root / FROZEN_OUTLINES_DIR.parent / "comparison.json"
+    objects = json.loads(comparison.read_text(encoding="utf-8"))["objects"]
+    frozen = next(o["frozen"] for o in objects if o["object"] == "flat-creek-2015-fan")
+    fan = load_observations(repo_root / PACKS_DIR, "flat-creek-2015").primary
+    assert fan.low == round(frozen["tracers_inner_km2"], 2) == 4.75
+    assert fan.high == round(frozen["tracers_outer_km2"], 2) == 7.27
+    assert fan.caveat is not None and "8 km2 lies outside" in fan.caveat
+    aru = load_observations(repo_root / PACKS_DIR, "aru-co-2016-07").primary
+    assert (aru.low, aru.high) == (7.3, 9.0)
+    assert aru.on_traced_ground and aru.caveat is not None and "may have seen" in aru.caveat
 
 
 # -- emplacement (G12) -----------------------------------------------------------------------------

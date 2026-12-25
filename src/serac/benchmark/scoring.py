@@ -144,28 +144,37 @@ def skill(score: float, baseline: float) -> float:
 # -- maps ------------------------------------------------------------------------------------------
 
 
-def outline_probability(inside: BOOL, ramp_cells: float = 2.0) -> F64:
+def outline_probability(inside: BOOL, ramp_cells: float = 2.0, scored: BOOL | None = None) -> F64:
     """Probability each cell was hit, given a mapped outline good to `ramp_cells`.
 
     One well inside, zero well outside, and linear in distance across the boundary, where it is
     one half. Distance runs from a cell's centre to the boundary, half a cell from the nearest.
+
+    `scored` marks the ground that was mapped. Beyond it nothing is known, so an outline cut off at
+    its limit has no boundary there and does not fade. Values outside it mean nothing.
     """
     from scipy.ndimage import distance_transform_edt
 
     if not inside.any():
         return np.zeros(inside.shape)
-    if inside.all():
+    dry = ~inside if scored is None else ~inside & scored
+    if not dry.any():
         return np.ones(inside.shape)
-    signed = distance_transform_edt(inside) - distance_transform_edt(~inside)
+    signed = distance_transform_edt(~dry) - distance_transform_edt(~inside)
     signed = signed - 0.5 * np.sign(signed)
     ramp: F64 = np.clip(0.5 + signed / (2.0 * ramp_cells), 0.0, 1.0)
     return ramp
 
 
-def footprint_score_km2(probability: F64, observed: F64, cell_m: float) -> float:
-    """Expected squared error of an inundation probability map, summed as an area."""
+def footprint_score_km2(
+    probability: F64, observed: F64, cell_m: float, scored: BOOL | None = None
+) -> float:
+    """Expected squared error of an inundation probability map, summed as an area.
+
+    Only cells in `scored` are summed, if it is given.
+    """
     error = observed * (1.0 - probability) ** 2 + (1.0 - observed) * probability**2
-    return float(error.sum()) * cell_m**2 / 1e6
+    return float(error.sum() if scored is None else error[scored].sum()) * cell_m**2 / 1e6
 
 
 def paired_point_score(inside: F64, outside: F64) -> float:

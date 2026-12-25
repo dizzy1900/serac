@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Final
 
 import numpy as np
 import rasterio
@@ -28,6 +29,13 @@ FloatArray = NDArray[np.float64]
 
 DEM_RESAMPLING = Resampling.bilinear
 """Bilinear: the DEM is a continuous surface and cubic overshoots at cliff edges."""
+
+REGISTERED_DEM_SHA256: Final[dict[str, str]] = {
+    "chamoli-rishiganga": "8f57f3f47b655a176d0c7d675c90b627bc6d8a41dbbecff35d26ce8d78e8a9f8",
+    "lhende-khola-trishuli": "6d3bdb40f5c6727ffba4fa1037ef45dcfab5ebb56fd8a97e7b81bc1bf0123248",
+}
+"""The crop each AOI's slope units were cut from, as `reports/watch/slope_units_<aoi>.json` records
+it. `PREREGISTRATION_v2.md` keeps v1's inputs, so v2 uses the same bytes."""
 
 
 class DemNotFetchedError(SeracError):
@@ -66,11 +74,12 @@ def load_grid_spec(aoi_dir: Path) -> GridSpec:
     return GridSpec.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
-def find_dem_crop(data_dir: Path, aoi_id: str) -> Path:
-    """The largest GLO-30 crop fetched for `aoi_id` under `data/raw/dem_glo30/<aoi>/`.
+def find_dem_crop(data_dir: Path, aoi_id: str) -> tuple[Path, str]:
+    """The AOI's GLO-30 crop under `data/raw/dem_glo30/<aoi>/`, and the sha256 of its bytes.
 
-    "Largest" because the AOI-wide crop is what the watch layer needs, whereas a source-zone
-    fixture crop covering a corner of the same AOI would silently truncate every slope unit.
+    Crops with different buffers sit side by side there. For an AOI in `REGISTERED_DEM_SHA256` only
+    the crop with that checksum will do, whatever its size. Any other AOI gets its largest crop,
+    because a source-zone crop covering a corner of it would truncate every slope unit.
     """
     root = data_dir / "raw" / "dem_glo30" / aoi_id
     candidates = sorted(root.glob("**/*.tif")) if root.exists() else []
@@ -79,7 +88,18 @@ def find_dem_crop(data_dir: Path, aoi_id: str) -> Path:
             f"no GLO-30 crop under {root}; run "
             f"`serac ingest dem --aoi {aoi_id} --bbox <W,S,E,N> --yes` first"
         )
-    return max(candidates, key=lambda p: p.stat().st_size)
+    wanted = REGISTERED_DEM_SHA256.get(aoi_id)
+    if wanted is None:
+        largest = max(candidates, key=lambda p: p.stat().st_size)
+        return largest, sha256_of(largest)
+    found = {sha256_of(path): path for path in candidates}
+    if wanted not in found:
+        raise DemNotFetchedError(
+            f"the slope watch uses the GLO-30 crop {wanted} for {aoi_id}, and none under {root} "
+            f"has that checksum: {', '.join(f'{p} is {sha}' for sha, p in found.items())}. No "
+            "other crop is used in its place; the ledger row with that checksum has the request"
+        )
+    return found[wanted], wanted
 
 
 def load_gridded_dem(
@@ -126,5 +146,5 @@ def sha256_of(path: Path, chunk_size: int = 1 << 20) -> str:
 def aoi_dem(data_dir: Path, aoi_dir: Path, aoi_id: str) -> GriddedDem:
     """The AOI's DEM on its own grid: the one entry point the rest of the watch layer uses."""
     grid = load_grid_spec(aoi_dir)
-    crop = find_dem_crop(data_dir, aoi_id)
-    return load_gridded_dem(grid, crop, sha256=sha256_of(crop))
+    crop, sha256 = find_dem_crop(data_dir, aoi_id)
+    return load_gridded_dem(grid, crop, sha256=sha256)
