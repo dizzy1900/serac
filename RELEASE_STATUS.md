@@ -62,8 +62,9 @@ alongside the discriminator's, and fails if either stops being unmet. `validate-
 100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
 (surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four.
 
-`make test` passes: **1,951 offline tests** as of 2026-12-24, network blocked, with one strict
-expected failure (gap 74). It was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
+`make test` passed **1,833 offline tests** on 2026-12-24, network blocked, with one strict
+expected failure (gap 74). The fixes made after that run bring the collected count from 1,836 to
+1,954; the whole suite has not been run on them locally and is left to CI. It was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
 the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
