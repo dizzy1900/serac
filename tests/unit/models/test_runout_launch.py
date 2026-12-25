@@ -473,6 +473,36 @@ def test_code_changed_since_the_launch_commit_stops_it(ready: Path) -> None:
     assert _unmet(ready) == {"L8"}
 
 
+@pytest.mark.parametrize("name", ["src/late.py", "src/serac/_kernel.c", "src/notes for me.txt"])
+def test_a_file_nobody_committed_stops_it(ready: Path, name: str) -> None:
+    """`git diff` says nothing about it, and Python would import it."""
+    (ready / name).parent.mkdir(parents=True, exist_ok=True)
+    (ready / name).write_text("x = 1\n", encoding="utf-8")
+    assert _unmet(ready) == {"L8"}
+    found = next(c.found for c in check_conditions(ready) if c.name == "L8")
+    assert found.endswith(f"files under src that git does not hold: {name}")
+    _git(ready, "add", "-A")
+    assert _unmet(ready) == {"L8"}  # added, and still not what the launch commit holds
+    _git(ready, "commit", "-qm", "late")
+    assert _unmet(ready) == {"L8"}
+
+
+def test_an_ignored_file_stops_it_only_if_python_would_import_it(ready: Path) -> None:
+    (ready / ".git/info/exclude").write_text(
+        "*.so\n__pycache__/\n.DS_Store\nold.py\n*.pyc\n", encoding="utf-8"
+    )
+    (ready / "src/__pycache__").mkdir()
+    for name in ("__pycache__/code.cpython-312.pyc", ".DS_Store"):
+        (ready / "src" / name).write_bytes(b"\0")
+    (ready / "elsewhere.py").write_text("x = 1\n", encoding="utf-8")
+    assert not _unmet(ready), check_conditions(ready)
+    for name in ("_kernel.so", "old.py", "gone.pyc"):
+        (ready / "src" / name).write_bytes(b"\0")
+        assert _unmet(ready) == {"L8"}, name
+        (ready / "src" / name).unlink()
+    assert not _unmet(ready)
+
+
 def test_statistics_that_are_not_the_recorded_ones_stop_it(
     ready: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

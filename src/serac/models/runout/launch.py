@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import importlib.machinery
 import json
 import math
 import re
@@ -449,18 +450,41 @@ def _l7(at: _Situation) -> Condition:
     )
 
 
+def _never_committed(repo: Path) -> list[str] | None:
+    """Files under `src` that no commit holds, or None where git cannot say.
+
+    `git diff` is silent about them. An ignored file counts if Python could import it: a stale
+    module or a compiled kernel takes part in a run whatever `.gitignore` says about it. Bytecode in
+    `__pycache__` does not count, because it is only ever used for a source file that is there.
+    """
+    listing = ("ls-files", "-z", "--others", "--exclude-standard")
+    seen = git(repo, *listing, "--", "src")
+    ignored = git(repo, *listing, "--ignored", "--", "src")
+    if seen is None or ignored is None:
+        return None
+    importable = tuple(importlib.machinery.all_suffixes())
+    hidden = [f for f in ignored.split("\0") if f.endswith(importable) and "__pycache__/" not in f]
+    return sorted({f for f in seen.split("\0") if f} | set(hidden))
+
+
 def _l8(at: _Situation) -> Condition:
     named = recorded(at.text, "Forecast statistics and gates")
     commit = at.record.get("Launch commit", "")
     known = bool(re.fullmatch(r"[0-9a-f]{7,40}", commit))
     merged = known and git(at.repo, "merge-base", "--is-ancestor", commit, "HEAD") is not None
     same = known and git(at.repo, "diff", "--quiet", commit, "--", "src") is not None
+    loose = _never_committed(at.repo)
+    if loose is None:
+        stray = "cannot be listed"
+    else:
+        stray = ", ".join(loose[:4]) + (f" and {len(loose) - 4} more" if len(loose) > 4 else "")
     return Condition(
         "L8",
-        named == statistics_source_sha256() and merged and same,
+        named == statistics_source_sha256() and merged and same and loose == [],
         f"statistics and gates in the tree: {statistics_source_sha256()}; launch record: "
         f"{named or '(blank)'}; launch commit {commit or '(blank)'} is in the history: "
-        f"{merged}, and src is unchanged since: {same}",
+        f"{merged}, and src is unchanged since: {same}; files under src that git does not hold: "
+        f"{stray or 'none'}",
     )
 
 
