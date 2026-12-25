@@ -19,13 +19,13 @@ from serac.models.runout.cascade import (
     COSTA_LANDSLIDE_K,
     MIN_CHANNEL_DEPTH_M,
     Constriction,
-    assess,
     breach_hydrograph,
     breach_peak_discharge,
     breach_peak_envelope_m3s,
     constriction_at,
     damming_index,
     find_constrictions,
+    outside_the_fitted_dams,
     secondary_surge,
 )
 from serac.models.runout.corridor import CorridorFrame
@@ -144,8 +144,6 @@ def test_an_unmeasured_deposit_is_refused_rather_than_read_as_no_lake(deposit: f
     site = _site(valley)
     with pytest.raises(ValueError, match="deposit"):
         damming_index(site, deposit)
-    with pytest.raises(ValueError, match="deposit"):
-        assess(CHAINAGE, 4000.0 - 0.02 * CHAINAGE, np.full_like(CHAINAGE, deposit), valley=valley)
     with pytest.raises(ValueError, match="crest"):
         site.basin.fill(math.nan)
 
@@ -292,6 +290,8 @@ def test_the_peak_range_is_as_wide_as_the_scatter_and_widens_away_from_the_data(
     assert far.high / far.low > middle.high / middle.low
     assert "Extrapolated" in (far.notes or "")
     assert "Extrapolated" not in (middle.notes or "")
+    assert outside_the_fitted_dams(5.0, 2.0e3)
+    assert not outside_the_fitted_dams(40.0, 10.0e6)
     observed = [breach_peak_discharge(h, v * 1e6) for _, h, v, _ in COSTA_LANDSLIDE_CASES]
     for peak, (*_, q) in zip(observed, COSTA_LANDSLIDE_CASES, strict=True):
         assert peak.low < q < peak.high

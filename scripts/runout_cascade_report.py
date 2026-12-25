@@ -28,6 +28,7 @@ from serac.models.runout.cascade import (
     BREACH_ASSUMPTION,
     DAMMING_V0_LABEL,
     MIN_CHANNEL_DEPTH_M,
+    SURGE_CELERITY_FACTOR,
     breach_hydrograph,
     constriction_at,
     damming_index,
@@ -35,11 +36,16 @@ from serac.models.runout.cascade import (
     index_to_probability,
     secondary_surge,
 )
-from serac.models.runout.corridor import load_frame, transect_chainages
+from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
 from serac.models.runout.driver import INDEX_FILENAME, iter_index
 from serac.models.runout.params import NOT_RAVAFLOW, RESOLUTION_LIMITATION
 from serac.models.runout.terrain import corridor_terrain, find_corridor_dem
-from serac.models.runout.valley import BANK_HALF_WIDTH_M, BANK_SENSITIVITY_M, measure_valley
+from serac.models.runout.valley import (
+    BANK_HALF_WIDTH_M,
+    BANK_SENSITIVITY_M,
+    ValleyGeometry,
+    measure_valley,
+)
 
 AOI = "lhende-khola-trishuli"
 BINS = 400
@@ -92,64 +98,28 @@ def fmt(value: float) -> str:
     return f"{float(f'{value:.2g}'):,.0f}"
 
 
-def fmt_range(peak: dict[str, Any]) -> str:
-    mark = " *" if "Extrapolated" in peak["notes"] else ""
+def fmt_range(peak: dict[str, Any], *, lower_bound: bool, extrapolated: bool) -> str:
+    mark = " *" if extrapolated else ""
     low, best, high = (fmt(peak[k]) for k in ("low", "best", "high"))
-    if "lower bound" in peak["notes"]:
+    if lower_bound:
         return f"at least {best} (at least {low} to at least {high}){mark}"
     return f"{best} ({low} to {high}){mark}"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("repo", nargs="?", type=Path, default=Path("."))
-    parser.add_argument("--dem", type=Path, default=None)
-    args = parser.parse_args()
-    repo: Path = args.repo
-    reports = repo / "reports" / "runout"
+def assess_sites(
+    valley: ValleyGeometry,
+    deposits: dict[float, tuple[float, float]],
+    transects: list[TransectChainage],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """`(assessed, unmeasured, without deposit)` from the median and p95 deposit per chainage.
 
-    dem_path, dem_sha256 = ledgered_dem(repo, args.dem)
-    terrain = corridor_terrain(repo, aoi_id=AOI, resolution_m=30.0, dem=(dem_path, dem_sha256))
-    frame = load_frame(repo / "data" / "aoi" / AOI, terrain.grid.epsg)
-    transects = transect_chainages(repo / "data" / "aoi" / AOI, frame)
-    valley = measure_valley(terrain, frame)
-    chainage, bed = terrain.thalweg_profile(BINS)
-    confined = find_constrictions(chainage, bed, valley=valley, n_sites=12)
-
-    old = json.loads((reports / SUPERSEDED).read_text(encoding="utf-8"))
-    old_sites = {float(s["chainage_m"]): s for s in old["sites"]}
-    members = member_deposits(repo, reports)
-    if members is not None:
-        at, stack, uncorrected = members
-        members_used = len(stack)
-        deposits = {}
-        for site in confined:
-            column = stack[:, int(np.argmin(np.abs(at - site.chainage_m)))]
-            deposits[site.chainage_m] = (
-                float(np.median(column)),
-                float(np.percentile(column, 95)),
-            )
-        deposit_source = f"the {members_used} valid ensemble members' corridor profiles"
-        selection = "The sites are the most confined reaches, found on the corrected bank relief."
-    else:
-        uncorrected = True
-        members_used = int(old["members_used"])
-        deposits = {
-            s: (float(o["deposit_depth_median_m"]), float(o["deposit_depth_p95_m"]))
-            for s, o in old_sites.items()
-        }
-        deposit_source = f"`reports/runout/{SUPERSEDED}`"
-        selection = (
-            "The ensemble's member profiles are not available, and the superseded report holds "
-            "deposit depths at its own seven sites only. So these are still the seven sites the "
-            "old rule picked, which favoured steep reaches rather than confined ones. The most "
-            "confined reaches are listed further down without damming numbers."
-        )
-
+    Every chainage given comes back in exactly one of the three lists.
+    """
     centres = np.asarray(sorted(deposits), dtype=np.float64)
     relief = {w: valley.bank_relief_at(centres, w) for w in BANK_SENSITIVITY_M}
     sites: list[dict[str, Any]] = []
     unmeasured: list[dict[str, Any]] = []
+    without_deposit: list[dict[str, Any]] = []
     for i, s in enumerate(centres):
         median, p95 = deposits[float(s)]
         site = constriction_at(valley, float(s))
@@ -169,6 +139,18 @@ def main() -> None:
             )
             continue
         if p95 == 0.0:
+            without_deposit.append(
+                {
+                    "chainage_m": round(float(s), 1),
+                    "channel_depth_m": round(site.channel_depth_m, 1),
+                    "deposit_depth_median_m": median,
+                    "deposit_depth_p95_m": p95,
+                    "notes": (
+                        "The 95th-percentile deposit is zero, so there is no dam to assess. Up to "
+                        "5 % of members may still leave a deposit here."
+                    ),
+                }
+            )
             continue
         central = damming_index(site, median)
         upper = damming_index(site, p95)
@@ -206,8 +188,51 @@ def main() -> None:
                 "secondary_surges": surges,
             }
         )
+    return sites, unmeasured, without_deposit
 
-    payload = {
+
+def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str, Any]:
+    """Everything `cascade_v0.json` holds; `old` is the superseded report."""
+    reports = repo / "reports" / "runout"
+    dem_path, dem_sha256 = ledgered_dem(repo, dem)
+    terrain = corridor_terrain(repo, aoi_id=AOI, resolution_m=30.0, dem=(dem_path, dem_sha256))
+    frame = load_frame(repo / "data" / "aoi" / AOI, terrain.grid.epsg)
+    transects = transect_chainages(repo / "data" / "aoi" / AOI, frame)
+    valley = measure_valley(terrain, frame)
+    chainage, bed = terrain.thalweg_profile(BINS)
+    confined = find_constrictions(chainage, bed, valley=valley, n_sites=12)
+
+    old_sites = {float(s["chainage_m"]): s for s in old["sites"]}
+    members = member_deposits(repo, reports)
+    if members is not None:
+        at, stack, uncorrected = members
+        members_used = len(stack)
+        deposits = {}
+        for site in confined:
+            column = stack[:, int(np.argmin(np.abs(at - site.chainage_m)))]
+            deposits[site.chainage_m] = (
+                float(np.median(column)),
+                float(np.percentile(column, 95)),
+            )
+        deposit_source = f"the {members_used} valid ensemble members' corridor profiles"
+        selection = "The sites are the most confined reaches, found on the corrected bank relief."
+    else:
+        uncorrected = True
+        members_used = int(old["members_used"])
+        deposits = {
+            s: (float(o["deposit_depth_median_m"]), float(o["deposit_depth_p95_m"]))
+            for s, o in old_sites.items()
+        }
+        deposit_source = f"`reports/runout/{SUPERSEDED}`"
+        selection = (
+            "The ensemble's member profiles are not available, and the superseded report holds "
+            "deposit depths at its own seven sites only. So these are still the seven sites the "
+            "old rule picked, which favoured steep reaches rather than confined ones. The most "
+            "confined reaches are listed further down without damming numbers."
+        )
+
+    sites, unmeasured, without_deposit = assess_sites(valley, deposits, transects)
+    return {
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "label": DAMMING_V0_LABEL,
         "supersedes": f"reports/runout/{SUPERSEDED}",
@@ -225,20 +250,82 @@ def main() -> None:
         "dem_sha256": dem_sha256,
         "sites": sites,
         "unmeasured_sites": unmeasured,
+        "sites_without_deposit": without_deposit,
         "most_confined_reaches": [
             {
                 "chainage_m": round(c.chainage_m, 1),
                 "channel_depth_m": round(c.channel_depth_m, 1),
+                # for the page: rounding the line above a second time can be a metre out
+                "channel_depth_whole_m": round(c.channel_depth_m),
                 "deposit_depth_median_m": deposits.get(c.chainage_m, (None, None))[0],
                 "deposit_depth_p95_m": deposits.get(c.chainage_m, (None, None))[1],
             }
             for c in confined
         ],
     }
-    (reports / "cascade_v0.json").write_text(
-        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+
+
+def site_peak(site: dict[str, Any], peak: dict[str, Any]) -> str:
+    """A breach or surge peak with the qualifiers of the breach it comes from."""
+    breach = site["breach_at_p95_deposit"]
+    return fmt_range(
+        peak, lower_bound=breach["lake_is_lower_bound"], extrapolated=breach["extrapolated"]
     )
 
+
+def comparison(payload: dict[str, Any], old: dict[str, Any]) -> str:
+    """What the corrected rules changed, or nothing when more than the rules changed.
+
+    Old and new numbers are comparable only at the same sites with the same deposits, which holds
+    while the deposits are read from the superseded report itself.
+    """
+    old_sites = {s["chainage_m"]: s for s in old["sites"]}
+    pairs = [(s, old_sites.get(s["chainage_m"])) for s in payload["sites"]]
+    keys = ("deposit_depth_median_m", "deposit_depth_p95_m")
+    if not pairs or any(o is None or any(s[k] != o[k] for k in keys) for s, o in pairs):
+        return ""
+    change_rows = "\n".join(
+        f"| {s['chainage_m'] / 1000:.1f} | "
+        f"{o['channel_depth_m']:.0f} → {s['channel_depth_m']:.0f} | "
+        f"{o['damming_index_at_p95_deposit']:.2f} → {s['at_p95_deposit']['damming_index']:.2f} | "
+        f"{o['breach_at_p95_deposit']['lake_volume_m3'] / 1e6:.3g} → "
+        f"{'at least ' if s['at_p95_deposit']['lake_truncated'] else ''}"
+        f"{s['at_p95_deposit']['lake_volume_m3'] / 1e6:.3g} | "
+        f"{fmt(o['breach_at_p95_deposit']['peak_discharge_m3s'])} → "
+        f"{'at least ' if s['breach_at_p95_deposit']['lake_is_lower_bound'] else ''}"
+        f"{fmt(s['breach_at_p95_deposit']['peak_discharge_m3s']['best'])} |"
+        for s, o in pairs
+    )
+    taller = [
+        f"{s['chainage_m'] / 1000:.1f}"
+        for s, o in pairs
+        if s["at_p95_deposit"]["dam_height_m"] > o["breach_at_p95_deposit"]["dam_height_m"] + 1.0
+    ]
+    return f"""
+## What changed from the superseded report
+
+The version of 2026-09-03 is kept at `reports/runout/{SUPERSEDED}` and
+`reports/runout/superseded/CASCADE_V0_2026-09-03.md`. It measured channel depth as the river's own
+descent over the 1.5 km upstream, computed every lake as if the bed sloped at 1 %, and took breach
+peaks from two constants that match no published regression. All values are at the 95th-percentile
+deposit; the deposits themselves are the same.
+
+Dam height used to be capped at that channel depth and is now capped at the valley's depth within
+600 m. The dam is taller than before at km {", ".join(taller) or "(none)"}, so secondary surges from
+there also travel faster than in the old report.
+
+| Chainage (km) | Channel (m) | Index | Lake (10^6 m3) | Breach peak (m3/s) |
+|---|---|---|---|---|
+{change_rows}
+"""
+
+
+def render(payload: dict[str, Any], old: dict[str, Any]) -> str:
+    """The write-up, from `cascade_v0.json` and the superseded report and nothing else."""
+    sites = payload["sites"]
+    unmeasured = payload["unmeasured_sites"]
+    members_used, source = payload["members_used"], payload["deposit_source"]
+    k = f"{SURGE_CELERITY_FACTOR:g}"
     site_rows = "\n".join(
         f"| {s['chainage_m'] / 1000:.1f} | {s['channel_depth_m']:.0f} | "
         f"{s['deposit_depth_median_m']:.1f} | {s['deposit_depth_p95_m']:.1f} | "
@@ -247,7 +334,7 @@ def main() -> None:
         f"{s['at_p95_deposit']['dam_height_m']:.0f} | "
         f"{s['at_p95_deposit']['lake_volume_m3'] / 1e6:.3g}"
         f"{' (at least)' if s['at_p95_deposit']['lake_truncated'] else ''} | "
-        f"{fmt_range(s['breach_at_p95_deposit']['peak_discharge_m3s'])} | "
+        f"{site_peak(s, s['breach_at_p95_deposit']['peak_discharge_m3s'])} | "
         f"{fmt(s['breach_at_p95_deposit']['constructed_dam_envelope_m3s'])}"
         f"{' (at least)' if s['breach_at_p95_deposit']['lake_is_lower_bound'] else ''} |"
         for s in sites
@@ -266,30 +353,11 @@ def main() -> None:
         + " |"
         for s in sites
     )
-    change_rows = "\n".join(
-        f"| {s['chainage_m'] / 1000:.1f} | "
-        f"{o['channel_depth_m']:.0f} → {s['channel_depth_m']:.0f} | "
-        f"{o['damming_index_at_p95_deposit']:.2f} → {s['at_p95_deposit']['damming_index']:.2f} | "
-        f"{o['breach_at_p95_deposit']['lake_volume_m3'] / 1e6:.3g} → "
-        f"{'at least ' if s['at_p95_deposit']['lake_truncated'] else ''}"
-        f"{s['at_p95_deposit']['lake_volume_m3'] / 1e6:.3g} | "
-        f"{fmt(o['breach_at_p95_deposit']['peak_discharge_m3s'])} → "
-        f"{'at least ' if s['breach_at_p95_deposit']['lake_is_lower_bound'] else ''}"
-        f"{fmt(s['breach_at_p95_deposit']['peak_discharge_m3s']['best'])} |"
-        for s in sites
-        if (o := old_sites.get(s["chainage_m"])) is not None
-    )
     over_envelope = sum(
         s["breach_at_p95_deposit"]["peak_discharge_m3s"]["high"]
         > s["breach_at_p95_deposit"]["constructed_dam_envelope_m3s"]
         for s in sites
     )
-    taller = [
-        f"{s['chainage_m'] / 1000:.1f}"
-        for s in sites
-        if (o := old_sites.get(s["chainage_m"])) is not None
-        and s["at_p95_deposit"]["dam_height_m"] > o["breach_at_p95_deposit"]["dam_height_m"] + 1.0
-    ]
     unmeasured_text = (
         "\nNo damming number is given at km "
         + ", ".join(f"{u['chainage_m'] / 1000:.1f}" for u in unmeasured)
@@ -297,27 +365,38 @@ def main() -> None:
         if unmeasured
         else ""
     )
+    no_deposit = payload["sites_without_deposit"]
+    no_deposit_text = (
+        "\nNo dam is assessed at km "
+        + ", ".join(f"{u['chainage_m'] / 1000:.1f}" for u in no_deposit)
+        + ": the 95th-percentile deposit there is zero, though up to 5 % of members may still "
+        "leave one.\n"
+        if no_deposit
+        else ""
+    )
     confined_rows = "\n".join(
-        f"| {c.chainage_m / 1000:.1f} | {c.channel_depth_m:.0f} |" for c in confined
+        f"| {c['chainage_m'] / 1000:.1f} | {c['channel_depth_whole_m']} |"
+        for c in payload["most_confined_reaches"]
     )
     surge_rows = "\n".join(
         f"| {s['chainage_m'] / 1000:.1f} | `{surge['transect_id']}` | "
         f"{surge['travel_time_s'] / 60:.1f} | {surge['celerity_m_s']:.1f} | "
-        f"{fmt_range(surge['peak_discharge_m3s'])} |"
+        f"{site_peak(s, surge['peak_discharge_m3s'])} |"
         for s in sites[:3]
         for surge in s["secondary_surges"]
     )
 
+    uncorrected = payload["uncorrected_solver"]
     solver_warning = (
-        f"> **These numbers still rest on the uncorrected solver.** {UNCORRECTED_SOLVER}\n\n"
-        if uncorrected
+        f"> **These numbers still rest on the uncorrected solver.** {uncorrected}\n\n"
+        if uncorrected is not None
         else ""
     )
-    text = f"""# Cascade rules v0 — damming, breach, secondary surge
+    return f"""# Cascade rules v0 — damming, breach, secondary surge
 
-> {NOT_RAVAFLOW}
+> {payload["disclaimer"]}
 
-{solver_warning}**Read this before using any number below.** {RESOLUTION_LIMITATION}
+{solver_warning}**Read this before using any number below.** {payload["resolution_limitation"]}
 
 These are a dimensionless index and a set of parametric relations, not an engineering estimate
 of a landslide dam. In particular:
@@ -335,13 +414,13 @@ of a landslide dam. In particular:
   a solved flood routing, and it ignores attenuation, so it **over-states** the surge downstream.
 
 Deposit depths are the ensemble median and 95th percentile per chainage bin over
-{members_used} valid members, read from {deposit_source}. {DEPOSIT_IS_A_BIN_MAXIMUM}
+{members_used} valid members, read from {source}. {DEPOSIT_IS_A_BIN_MAXIMUM}
 Dam height, lake, breach and surge use the 95th percentile, so they are an upper case rather than
 a central one.
 
 ## Damming sites
 
-{selection}
+{payload["site_selection"]}
 
 Breach peaks are the regression's central value with its 90 % prediction interval, to two
 significant figures. The interval covers the scatter of the regression only, not the uncertainty
@@ -364,7 +443,7 @@ Depths and heights are in m, lakes in 10^6 m3, peaks and envelopes in m3/s.
 | km | Channel | p50 | p95 | Index p50 | Index p95 | Dam | Lake | Peak | Envelope |
 |---|---|---|---|---|---|---|---|---|---|
 {site_rows or "| (none found) | — | — | — | — | — | — | — | — | — |"}
-{unmeasured_text}
+{unmeasured_text}{no_deposit_text}
 ## How much the bank search distance matters
 
 Channel depth, and the index at the 95th-percentile deposit, looking for a bank within 150, 300
@@ -383,30 +462,28 @@ depth within 600 m.
 
 ## Secondary-surge arrivals from the three most upstream sites
 
-Minutes after the breach begins, not after the detachment. Celerity is 1.5 √(g H) with H the dam
+Minutes after the breach begins, not after the detachment. Celerity is {k} √(g H) with H the dam
 height, so a taller dam gives an earlier arrival. "At least" applies to the peak only.
 
 | Dam at (km) | Transect | Travel (min) | Celerity (m/s) | Peak (m3/s) |
 |---|---|---|---|---|
 {surge_rows or "| (none) | — | — | — | — |"}
+{comparison(payload, old)}"""
 
-## What changed from the superseded report
 
-The version of 2026-09-03 is kept at `reports/runout/{SUPERSEDED}` and
-`reports/runout/superseded/CASCADE_V0_2026-09-03.md`. It measured channel depth as the river's own
-descent over the 1.5 km upstream, computed every lake as if the bed sloped at 1 %, and took breach
-peaks from two constants that match no published regression. All values are at the 95th-percentile
-deposit; the deposits themselves are the same.
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", nargs="?", type=Path, default=Path("."))
+    parser.add_argument("--dem", type=Path, default=None)
+    args = parser.parse_args()
+    reports: Path = args.repo / "reports" / "runout"
 
-Dam height used to be capped at that channel depth and is now capped at the valley's depth within
-600 m. The dam is taller than before at km {", ".join(taller) or "(none)"}, so secondary surges from
-there also travel faster than in the old report.
-
-| Chainage (km) | Channel (m) | Index | Lake (10^6 m3) | Breach peak (m3/s) |
-|---|---|---|---|---|
-{change_rows}
-"""
-    (reports / "CASCADE_V0.md").write_text(text, encoding="utf-8")
+    old = json.loads((reports / SUPERSEDED).read_text(encoding="utf-8"))
+    payload = build_payload(args.repo, args.dem, old)
+    (reports / "cascade_v0.json").write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    (reports / "CASCADE_V0.md").write_text(render(payload, old), encoding="utf-8")
     print(f"wrote {reports / 'cascade_v0.json'} and CASCADE_V0.md")  # noqa: T201
 
 

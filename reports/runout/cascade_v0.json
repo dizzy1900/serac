@@ -2,79 +2,91 @@
   "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
   "deposit_source": "`reports/runout/superseded/cascade_v0_2026-09-03.json`",
   "disclaimer": "NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy v0.2.0, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); cross-validation against r.avaflow is outstanding.",
-  "generated_utc": "2026-12-24T21:37:56.040087+00:00",
+  "generated_utc": "2026-12-25T02:56:36.420407+00:00",
   "label": "cascade rules v0",
   "members_used": 230,
   "most_confined_reaches": [
     {
       "chainage_m": 1374.9,
       "channel_depth_m": 129.4,
+      "channel_depth_whole_m": 129,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 6124.4,
       "channel_depth_m": 119.6,
+      "channel_depth_whole_m": 120,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 10374.0,
       "channel_depth_m": 115.7,
+      "channel_depth_whole_m": 116,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 14623.5,
       "channel_depth_m": 150.2,
+      "channel_depth_whole_m": 150,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 17123.3,
       "channel_depth_m": 95.1,
+      "channel_depth_whole_m": 95,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 24622.5,
       "channel_depth_m": 108.7,
+      "channel_depth_whole_m": 109,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 28122.2,
       "channel_depth_m": 118.2,
+      "channel_depth_whole_m": 118,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 32621.7,
       "channel_depth_m": 137.5,
+      "channel_depth_whole_m": 137,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 36871.3,
       "channel_depth_m": 121.0,
+      "channel_depth_whole_m": 121,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 40121.0,
       "channel_depth_m": 91.1,
+      "channel_depth_whole_m": 91,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 44620.5,
       "channel_depth_m": 128.0,
+      "channel_depth_whole_m": 128,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     },
     {
       "chainage_m": 51119.9,
       "channel_depth_m": 105.4,
+      "channel_depth_whole_m": 105,
       "deposit_depth_median_m": null,
       "deposit_depth_p95_m": null
     }
@@ -145,6 +157,7 @@
         ],
         "constructed_dam_envelope_m3s": 321.7,
         "dam_height_m": 6.03,
+        "extrapolated": true,
         "label": "cascade rules v0",
         "lake_is_lower_bound": false,
         "lake_volume_m3": 9170.2,
@@ -329,6 +342,7 @@
         ],
         "constructed_dam_envelope_m3s": 9094.0,
         "dam_height_m": 61.16,
+        "extrapolated": false,
         "label": "cascade rules v0",
         "lake_is_lower_bound": false,
         "lake_volume_m3": 1797023.2,
@@ -513,6 +527,7 @@
         ],
         "constructed_dam_envelope_m3s": 60791.8,
         "dam_height_m": 187.12,
+        "extrapolated": false,
         "label": "cascade rules v0",
         "lake_is_lower_bound": true,
         "lake_volume_m3": 44067004.5,
@@ -697,6 +712,7 @@
         ],
         "constructed_dam_envelope_m3s": 38583.0,
         "dam_height_m": 133.06,
+        "extrapolated": false,
         "label": "cascade rules v0",
         "lake_is_lower_bound": false,
         "lake_volume_m3": 22051242.2,
@@ -881,6 +897,7 @@
         ],
         "constructed_dam_envelope_m3s": 25738.3,
         "dam_height_m": 98.63,
+        "extrapolated": false,
         "label": "cascade rules v0",
         "lake_is_lower_bound": false,
         "lake_volume_m3": 11854607.1,
@@ -1065,6 +1082,7 @@
         ],
         "constructed_dam_envelope_m3s": 9414.8,
         "dam_height_m": 37.06,
+        "extrapolated": false,
         "label": "cascade rules v0",
         "lake_is_lower_bound": false,
         "lake_volume_m3": 3209248.6,
@@ -1249,6 +1267,7 @@
         ],
         "constructed_dam_envelope_m3s": 19202.7,
         "dam_height_m": 71.25,
+        "extrapolated": false,
         "label": "cascade rules v0",
         "lake_is_lower_bound": false,
         "lake_volume_m3": 8432972.7,
@@ -1349,6 +1368,7 @@
       "valley_depth_m": 345.8
     }
   ],
+  "sites_without_deposit": [],
   "supersedes": "reports/runout/superseded/cascade_v0_2026-09-03.json",
   "uncorrected_solver": "The deposit depths come from the frozen ensemble of serac-swe-voellmy v0.2.0, which leaks momentum from a channel into its dry banks. They have not been corrected. The channel depths, lake geometry and breach relation below are corrected, but every damming index, dam height, lake volume, breach peak and surge still rests on those deposits and will change when the ensemble is re-run.",
   "unmeasured_sites": []

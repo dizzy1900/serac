@@ -276,6 +276,23 @@ def breach_peak_envelope_m3s(dam_height_m: float, lake_volume_m3: float) -> floa
     return COSTA_ENVELOPE_K * math.pow(dam_height_m * lake_volume_m3 / 1.0e6, COSTA_ENVELOPE_A)
 
 
+def _fitted_factors() -> F64:
+    """`ln(H V)` of the nine dams behind the regression, `V` in 10^6 m3."""
+    return np.log([h * v for _, h, v, _ in COSTA_LANDSLIDE_CASES])
+
+
+def outside_the_fitted_dams(dam_height_m: float, lake_volume_m3: float) -> bool:
+    """Whether height x volume is smaller or larger than at any dam behind the regression.
+
+    False with no lake: the regression is not used there.
+    """
+    if dam_height_m <= 0.0 or lake_volume_m3 <= 0.0:
+        return False
+    x = math.log(dam_height_m * lake_volume_m3 / 1.0e6)
+    factors = _fitted_factors()
+    return not factors.min() <= x <= factors.max()
+
+
 def breach_peak_discharge(
     dam_height_m: float, lake_volume_m3: float, *, lake_is_lower_bound: bool = False
 ) -> Range:
@@ -299,7 +316,7 @@ def breach_peak_discharge(
             source_refs=[BREACH_SOURCE_REF],
             notes="No water is impounded, so there is nothing to release.",
         )
-    factors = np.log([h * v for _, h, v, _ in COSTA_LANDSLIDE_CASES])
+    factors = _fitted_factors()
     peaks = np.log([q for *_, q in COSTA_LANDSLIDE_CASES])
     residuals = peaks - (math.log(COSTA_LANDSLIDE_K) + COSTA_LANDSLIDE_A * factors)
     n = len(factors)
@@ -313,7 +330,7 @@ def breach_peak_discharge(
         "Costa (1985) eq. 22 for landslide dams with the 90 % prediction interval of its nine "
         "cases (table 6)."
     )
-    if not factors.min() <= x <= factors.max():
+    if outside_the_fitted_dams(dam_height_m, lake_volume_m3):
         notes += " Extrapolated: height x volume lies outside the fitted dams."
     if lake_is_lower_bound:
         notes += f" {LOWER_BOUND_LAKE_NOTE}"
@@ -343,6 +360,8 @@ class BreachHydrograph:
     dam_height_m: float
     lake_is_lower_bound: bool
     """The lake was cut off at the corridor edge: volume, peak and times are all lower bounds."""
+    extrapolated: bool
+    """Height x volume lies outside the dams the peak's regression was fitted to."""
 
     @property
     def central_peak_m3s(self) -> float:
@@ -375,6 +394,7 @@ class BreachHydrograph:
             "total_time_range_s": [round(t, 1) for t in self.total_time_range_s],
             "lake_volume_m3": round(self.lake_volume_m3, 1),
             "lake_is_lower_bound": self.lake_is_lower_bound,
+            "extrapolated": self.extrapolated,
             "dam_height_m": round(self.dam_height_m, 2),
             "assumptions": self.assumptions,
         }
@@ -410,6 +430,7 @@ def breach_hydrograph(indicator: DammingIndicator) -> BreachHydrograph:
         lake_volume_m3=volume,
         dam_height_m=indicator.dam_height_m,
         lake_is_lower_bound=indicator.lake_truncated,
+        extrapolated=outside_the_fitted_dams(indicator.dam_height_m, volume),
     )
 
 
@@ -464,32 +485,3 @@ def secondary_surge(
         celerity_m_s=celerity,
         peak_discharge_m3s=hydrograph.peak_discharge_m3s,
     )
-
-
-def assess(
-    chainage_m: F64,
-    bed_min_m: F64,
-    deposit_depth_m: F64,
-    *,
-    valley: ValleyGeometry,
-    n_sites: int = 12,
-) -> list[dict[str, Any]]:
-    """Full v0 cascade assessment along one member's corridor profile."""
-    out: list[dict[str, Any]] = []
-    for constriction in find_constrictions(chainage_m, bed_min_m, valley=valley, n_sites=n_sites):
-        idx = int(np.argmin(np.abs(chainage_m - constriction.chainage_m)))
-        deposit = float(deposit_depth_m[idx])
-        if deposit == 0.0:
-            continue
-        indicator = damming_index(constriction, deposit)
-        hydrograph = breach_hydrograph(indicator)
-        out.append(
-            {
-                **indicator.as_dict(),
-                "probability_uncalibrated": round(index_to_probability(indicator.index), 4),
-                "probability_low": round(index_to_probability(indicator.index_low), 4),
-                "probability_high": round(index_to_probability(indicator.index_high), 4),
-                "breach": hydrograph.as_dict(),
-            }
-        )
-    return out
