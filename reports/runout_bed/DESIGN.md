@@ -1,5 +1,7 @@
 # River bed for the runout model: diagnosis, design and acceptance rules
 
+**Amended on 2026-12-24: see Amendment 1 at the end, which replaces sections 3.1 and 4 in part.**
+
 Status: **design only, written before any implementation.** Nothing in `src/serac/models/runout/`
 is changed by this document and no model run was made for it. Every figure below is a
 measurement of terrain data; none was chosen by looking at modelled or observed arrival times or
@@ -411,3 +413,122 @@ document by more than 1 %.
   this document before the implementation is judged.
 - SRTM and AW3D30 licences were not verified at source in this session (NASA policy page
   HTTP 403; JAXA terms page showed an outage notice).
+
+---
+
+# Amendment 1 (2026-12-24, after an independent review of the first beds)
+
+Sections 1 to 7 above are kept as written. **This amendment was written after the first beds had
+been built and judged**, so its author knew how they did. It was committed before any bed was rebuilt.
+No existing limit is loosened. One rule (R3b) is read differently, as stated in A5. Nothing here
+was chosen by looking at an arrival time or a reach.
+
+## A1. The corridor edge: extend the domain where the ground returns to the river
+
+Section 3.1 says material crossing the edge "leaves the model" and is "a hazard outside the domain".
+**That is wrong for this corridor.** The ground beyond the edge was followed downhill to see where it
+goes. Two terrain windows were used, because section 3.1 looked only 3 cells past the corridor:
+
+| Window for following the ground | Side outlets (60 m) whose lower ground never returns |
+|---|---|
+| Rectangle 3 cells wider than the corridor | 34 of 1,864; 120 after extension, 56 of them in the head reach |
+| The whole AOI grid (up to 7.6 km wider) | 12 after extension, all beside the downstream outlet at 100 km |
+
+So every side outlet above 95 km was a false exit, as every wall pond was a false wall.
+
+**Rule for the domain.** It is the smallest set of cells that contains the corridor and, for each of
+its cells, every lower neighbour whose steepest descent path returns to the corridor, plus that path.
+Paths are followed on the unmasked filled surface over eight neighbours, on the AOI grid. A cell
+becomes a side outlet only where lower ground beyond it never returns within that window. There is
+no width or distance to tune. Measured while the method was being chosen:
+
+| | 60 m | 30 m |
+|---|---|---|
+| Corridor cells | 82,429 | 325,553 |
+| Cells added | 27,737 (99.9 km²) | 95,627 (86.1 km²) |
+| Side outlets left | 12 | 38 |
+| Corridor cells that drain sideways | 0 | 0 |
+
+A buffer around each return path was tried and dropped: at 120 m and 300 m wide the domain was still
+growing after 40 rounds.
+
+Consequences:
+
+- Added cells carry flow only. They are never release cells, and their chainage and offset are those
+  of the nearest river point, so profiles binned by chainage must leave them out.
+- In a side valley the domain can be a few cells wide. Its walls are real higher ground, but a
+  deep flow there would be too narrow.
+- The warp of the elevation model depends on the window: on the AOI grid 6,619 of 82,429 corridor
+  cells differ by more than 1 m from today's bed, 6.3 m at most, with the same source and the same
+  cell centres. The conditioned beds use the AOI grid. Today's bed keeps its own.
+
+## A2. The channel floor: only the channel, and the same resampling
+
+Step 1 of section 3.2 gave every belt cell the lowest native value, which mostly lowered banks.
+Now:
+
+- A cell takes the lowest native value only if that value is within **4.7 m** (the default vertical
+  error of section 3.2) of the **local floor**: the lowest native belt value in its 60 m of chainage,
+  interpolated between bins, and never below its own bin's value. Other belt cells keep their average.
+- The native layer is resampled like the bed (bilinear), so at 30 m the step does nothing.
+- In `multi-source`, a belt cell is first shifted by the mean change of source under it. Then the
+  same channel rule applies.
+
+## A3. A fourth bed that keeps the evidenced barriers
+
+| Bed | River | Stands for |
+|---|---|---|
+| **K** `kept-barriers` | as A, but a depression present in every elevation source is neither cut nor filled: it stays an open basin that must fill before it spills | the evidenced barriers are real |
+
+Section 4 says F stands for "the most ponding the data allow" and brackets A and B from the other side.
+**Both statements are withdrawn.** F replaces basins with solid ground and stores nothing. Where a
+barrier is real, F, A and B all let material pass too early. K is the only bed on the slow side,
+and it is not a bound: depressions seen in fewer sources are still cut in it.
+
+Every bed must state the direction of this bias in its assumptions.
+
+## A4. Barriers cut despite the evidence
+
+Each depression present in every source that is cut by more than the record threshold is listed in the
+results, and named by chainage and depth in the assumptions of the bed that cuts it.
+
+## A5. Rules added, and one reading changed
+
+Limits set before the rebuild. "First beds" gives the reviewer's or the earlier measured value.
+
+**R9 Rejoining drainage.**
+- a. No domain cell has a lower neighbour outside the domain whose path returns to the corridor.
+  First beds: 1,830 of 1,864 outlets.
+- b. No corridor cell drains to a side outlet and would return. No v0.2.0 member's release does so.
+  First beds: up to 36.1 % of a release drained sideways.
+- c. The added area agrees within 30 % between 60 m and 30 m. (Already measured above: 1.16.)
+
+**R10 Channel step.**
+- a. No cell is lowered by the native minimum where that minimum is more than 4.7 m above the
+  local floor. First bed A: 71 % of the volume was more than 5 m above it.
+- b. At 30 m the step changes no cell by more than 0.01 m in A and K.
+
+**R11 Refinement of the channel's size.** Within 300 m of the river line, in 500 m of chainage from 2
+to 98 km, the cross-section of a flow 10 m and 20 m deep over the local floor:
+- a. The median ratio of 60 m to 30 m is between 0.8 and 1.25 at both depths. Today: 1.22 at
+  10 m. First bed A: 1.62.
+- b. The altered volume agrees within a factor of 1.5. First bed A: 2.3.
+
+**R12 Barriers.**
+- a. Every cut of a depression present in every source is named in the assumptions.
+- b. K keeps at least 95 % of the volume of each such depression below its spill level.
+- c. In an idealised trough with sills, a flow over K arrives no earlier than over the unaltered
+  sills, and over F and A it arrives earlier.
+- d. Every bed's assumptions state the direction of the arrival bias.
+
+**R4a, second measure.** Flatness is also judged as a slope: at most 5 % of steps fall by less than
+5 in 10,000, at both resolutions, in A and B. The 2 mm count stays.
+
+**R3b, changed reading.** The "conditioned floor" is the set of channel cells of A2, because banks no
+longer take the native value. The old reading over the whole belt is reported beside it.
+
+**K** is judged by every rule except R4a to R4d, R1a and R1b inside its kept basins, and R7h inside
+them. Those rules assume that nothing is left standing.
+
+Unchanged: the 80 m and 1,200 m cut limits, the budget of R2b, and drainage across faces only. If a
+bed still fails them, it fails.
