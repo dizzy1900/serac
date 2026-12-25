@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -20,7 +21,7 @@ from tests.unit.models.runout_synthetic import before_launch, library, paired_bl
 
 from serac.domain.forecast import ConfidenceTier
 from serac.domain.manifest import Provenance
-from serac.models.runout import calibration_v2, orderstats
+from serac.models.runout import calibration_v2, ensemble_forecast, orderstats
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, HORIZON_S, SECOND_VERIFICATION_SEED
 from serac.models.runout.ensemble_forecast import EnsembleForecaster
 from serac.models.runout.library import Library, MemberTable, Status, paired_sensitivity
@@ -149,7 +150,64 @@ def test_a_missing_file_is_not_a_pass(repo_root: Path, copy: Path, name: str) ->
     if name == "library.json":
         assert any(c.name == "v2.library_present" and not c.ok for c in result.checks)
     else:
-        assert _broken(result) == {"v2.library_loads"}
+        file = "report" if name == "calibration.json" else "library"
+        assert _broken(result) == {f"v2.{file}_loads"}
+
+
+# -- between the library and its verification block ----------------------------------------------
+
+
+@pytest.fixture
+def alone(tmp_path: Path) -> Path:
+    """What `assemble` writes once the library block is finished, and nothing else is."""
+    lib = library(640, with_grid=False, with_bed=False)
+    calibration_v2.write_reference(EnsembleForecaster(lib), tmp_path)
+    lib.save(tmp_path)
+    return tmp_path
+
+
+def test_a_library_waiting_for_its_verification_block_is_not_broken(
+    repo_root: Path, alone: Path
+) -> None:
+    """It has to be committed in this state before the block may run."""
+    result = _judge(repo_root, alone)
+    assert not _broken(result), [c.details for c in result.checks if c.failed]
+    check = next(c for c in result.checks if c.name == "v2.verification_present")
+    assert not check.ok and not check.failed and "unscored" in check.details
+
+
+def test_a_library_waiting_for_its_verification_block_is_still_checked(
+    repo_root: Path, alone: Path
+) -> None:
+    recorded = _broken(_judge(repo_root, alone, provenance=Provenance.derived))
+    assert {"v2.provenance", "v2.library_is_the_recorded_one"} <= recorded
+    path = alone / "library.parquet"
+    path.write_bytes(path.read_bytes() + b"\0")
+    assert _broken(_judge(repo_root, alone)) == {"v2.library_loads"}
+
+
+def test_bad_members_are_noticed_before_the_verification_block(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    lib = library(640, with_grid=False, with_bed=False)
+    lib = Library(lib.manifest, _another_draw(lib.members))
+    calibration_v2.write_reference(EnsembleForecaster(lib), tmp_path)
+    lib.save(tmp_path)
+    assert "v2.members_are_the_design" in _broken(_judge(repo_root, tmp_path))
+
+
+@pytest.mark.parametrize("name", ["calibration.json", "verification.parquet"])
+def test_a_verification_block_cannot_be_dropped_after_it_was_seen(
+    repo_root: Path, copy: Path, name: str
+) -> None:
+    """Taking it out of the manifest would otherwise turn a failure into a warning."""
+    path = copy / "library.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    del manifest["blocks"]["verification"]
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    for other in {"calibration.json", "verification.parquet"} - {name}:
+        (copy / other).unlink()
+    assert _broken(_judge(repo_root, copy)) == {"v2.nothing_left_out_of_the_manifest"}
 
 
 def test_an_edited_reference_forecast_is_noticed(repo_root: Path, copy: Path) -> None:
@@ -512,7 +570,12 @@ def test_a_closed_upper_bound_over_a_cut_off_transect_is_noticed(
     forecast = calibration_v2.reference_forecast(EnsembleForecaster.load(copy))
     last = forecast.transect_arrivals[-1]
     assert last.arrival_time_min.high * 60 == HORIZON_S
-    window = last.arrival_time_min.model_copy(update={"notes": "Given arrival."})
+    notes = last.arrival_time_min.notes or ""
+    assert runout_v2.OPEN_END in notes
+    # A regime whose own bound is open says "at least" too. That does not open the published one.
+    kept = re.sub(r"(: [\d.]+ to )", r"\1at least ", notes.replace(runout_v2.OPEN_END, ""))
+    assert "at least" in kept
+    window = last.arrival_time_min.model_copy(update={"notes": kept})
     arrivals = [
         *forecast.transect_arrivals[:-1],
         last.model_copy(update={"arrival_time_min": window}),
@@ -558,6 +621,25 @@ def test_a_library_that_the_launch_record_does_not_name_is_noticed(
 ) -> None:
     broken = _broken(_judge(repo_root, published, provenance=Provenance.derived))
     assert "v2.library_is_the_recorded_one" in broken
+
+
+def test_the_forecaster_and_the_gates_use_the_same_limits() -> None:
+    """The gates work every number out again. The limits they are held to must be the same ones."""
+    assert (
+        ensemble_forecast.PAIRED_MEDIAN_MAX,
+        ensemble_forecast.PAIRED_P90_MAX,
+        ensemble_forecast.PAIRED_REACH_DISAGREEMENTS_MAX,
+        ensemble_forecast.DEPTH_MEDIAN_MAX,
+        ensemble_forecast.DEPTH_P90_MAX,
+        ensemble_forecast.CUT_OFF_MAX,
+    ) == (
+        runout_v2.PAIRED_MEDIAN_MAX,
+        runout_v2.PAIRED_P90_MAX,
+        runout_v2.PAIRED_DISAGREE_MAX,
+        runout_v2.DEPTH_MEDIAN_MAX,
+        runout_v2.DEPTH_P90_MAX,
+        runout_v2.CUT_OFF_MAX,
+    )
 
 
 # -- before launch -------------------------------------------------------------------------------

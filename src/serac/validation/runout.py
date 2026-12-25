@@ -72,8 +72,8 @@ MODEL_CARD = Path("reports") / "MODEL_CARD_runout.md"
 RUNOUT_REPORTS = Path("reports") / "runout"
 DISCLAIMER_MARKER = "NOT r.avaflow"
 MIN_VALID_MEMBERS = 200
-MISS_TARGET = (0.02, 0.08)
-"""How often a 5 % bound may be missed, on one side (`reports/runout_v2/PREREGISTRATION.md`)."""
+MISS_TARGET = runout_v2.MISS_RATE
+"""How often a 5 % bound may be missed, on one side. The same for both generations of forecast."""
 
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do

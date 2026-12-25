@@ -102,6 +102,8 @@ FOLDS = 8
 REGION_TAIL = Fraction(1, 200)
 WET_M = 1.0
 SPLIT_MU = 0.02
+OPEN_END = "The upper end is the horizon: read it as 'at least'."
+"""Said of the published bound itself. The notes also say "at least" of a single regime."""
 
 
 @dataclass(frozen=True)
@@ -378,7 +380,6 @@ def run_checks(
             if found != entry.sha256:
                 raise LibraryError(f"{entry.file} has sha256 {found}, manifest {entry.sha256}")
             tables[name] = _read(file, manifest.transect_ids)
-        report = json.loads((directory / CALIBRATION_FILENAME).read_text(encoding="utf-8"))
         reference = (directory / REFERENCE_FILENAME).read_text(encoding="utf-8")
         forecaster = EnsembleForecaster.load(directory, allow_superseded=True)
     except (OSError, ValueError, KeyError) as exc:
@@ -396,14 +397,6 @@ def run_checks(
         manifest.provenance == provenance,
         f"the library says it is {manifest.provenance}",
     )
-    missing = {b.name for b in BLOCKS if not b.only_after_failure} - set(tables)
-    suite.check(
-        "v2.every_block_present", not missing, _listed(sorted(missing), "all blocks present")
-    )
-    if missing:
-        return
-
-    _check_solver(suite, manifest, forecaster.library)
     if provenance == Provenance.derived:
         text = (repo / DESIGN_V2_DIR / PREREGISTRATION_FILENAME).read_text(encoding="utf-8")
         named = recorded(text, "Library outcome table")
@@ -412,10 +405,25 @@ def run_checks(
             named == manifest.blocks["library"].sha256,
             f"the launch record names {named or 'no library'}",
         )
+    _check_solver(suite, manifest, forecaster.library)
     _check_design(suite, tables)
     _check_fronts(suite, tables)
-    library = tables["library"]
-    _check_members(suite, manifest, library)
+    _check_members(suite, manifest, tables["library"])
+    if "verification" not in tables:
+        _check_library_alone(suite, directory, manifest)
+        return
+
+    missing = {b.name for b in BLOCKS if not b.only_after_failure} - set(tables)
+    suite.check(
+        "v2.every_block_present", not missing, _listed(sorted(missing), "all blocks present")
+    )
+    try:
+        report = json.loads((directory / CALIBRATION_FILENAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        suite.check("v2.report_loads", False, f"{type(exc).__name__}: {exc}")
+        return
+    if missing:
+        return
     _check_paired(suite, manifest, tables)
     _check_ranks(suite, manifest, tables, rebuilt)
     _check_report(suite, manifest.transect_ids, tables, recompute(manifest, tables), report)
@@ -424,6 +432,24 @@ def run_checks(
     p95 = times[math.ceil(0.95 * len(times)) - 1]
     suite.criterion(
         "v2.latency", p95 <= LATENCY_MAX_S, f"p95 {p95:.3f} s to load and forecast (gate <= 2 s)"
+    )
+
+
+def _check_library_alone(suite: Suite, directory: Path, manifest: LibraryManifest) -> None:
+    """The library has to be committed before the verification block may run (amendment 5)."""
+    names = (CALIBRATION_FILENAME, *(f"{b.name}.parquet" for b in BLOCKS if b.name != "library"))
+    known = {entry.file for entry in manifest.blocks.values()}
+    stray = [name for name in names if name not in known and (directory / name).exists()]
+    suite.check(
+        "v2.nothing_left_out_of_the_manifest",
+        not stray,
+        _listed([f"{name} is here and not listed" for name in stray], "no other table or report"),
+    )
+    suite.warn(
+        "v2.verification_present",
+        False,
+        "the library is there and its verification block has not been run, so the statistical "
+        "gates are unscored",
     )
 
 
@@ -742,7 +768,8 @@ def _check_ranks(
         above = int((times > high * (1 + slack)).sum())
         clipped_low = math.isclose(window.low * 60, floor)
         clipped_high = math.isclose(window.high * 60, manifest.horizon_s)
-        if cut_off[j] > CUT_OFF_MAX and not (clipped_high and "at least" in (window.notes or "")):
+        open_end = clipped_high and OPEN_END in (window.notes or "")
+        if cut_off[j] > CUT_OFF_MAX and not open_end:
             problems.append(f"{tid}: {cut_off[j]:.0%} cut off, and the upper bound is not open")
         if beneath != expected and not (clipped_low and beneath <= max(expected, 0)):
             problems.append(f"{tid}: {beneath} members below the lower bound, not {expected}")
