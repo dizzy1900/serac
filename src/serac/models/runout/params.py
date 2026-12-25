@@ -38,8 +38,8 @@ SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {
     ),
     "0.4.0": (
         "v0.4.0 was first order. It drained level floors too fast, so flow over level ground "
-        "broken by drops arrived 16 to 60% early at 60 m cells on seven test beds. No ensemble was "
-        "run with it."
+        "broken by drops arrived 16 to 60% early at 60 m cells on seven test beds, against an "
+        "independent one-dimensional scheme. No ensemble was run with it."
     ),
 }
 """Solver versions whose committed results are kept as evidence, and what is wrong with each.

@@ -69,7 +69,7 @@ The counts in this table, except the row of `validate-runout` and the total, wer
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
 slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
 unmet criteria. The four unmet criteria were the only ones. The row of `validate-runout` was measured
-on 2026-12-24 with solver v0.4.0 in the tree (gap 74): the suite passed until the solver changed. Its three
+on 2026-12-25 with solver v0.5.0 in the tree (gap 74): the suite passed until the solver changed. Its three
 unmet criteria are **not** in CI's `--allow-unmet` list, so that step is red. Adding them there, or
 running a new ensemble, is a decision for the owner and has not been taken.
 
@@ -87,7 +87,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.5.0 closes the first of the two and brings 38 of its own (gap 84). The whole suite was not run
+Solver v0.5.0 closes the first of the two and brings 44 of its own (gap 84). The whole suite was not run
 locally on this tree either.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
@@ -372,7 +372,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
-by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
+by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13), 0025 (24).
 
 ### Foundations (Prompt 1)
 
@@ -454,7 +454,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.5.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **38 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.5.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **44 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.5.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -1219,20 +1219,22 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
     flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
     separately, and **a corridor re-run cannot be interpreted before it is settled.**
-84. **v0.5.0 misses 38 of its verification cases.** Each is a strict expected failure with its measured
-    size in `tests/unit/models/test_runout_solver_acceptance.py` (34) or
-    `test_runout_solver_channels.py` (4). v0.4.0 missed 41: eleven of those are now met, and eight cases it met
-    are now missed. ADR-0025 lists both.
+84. **v0.5.0 misses 44 of its verification cases.** Each is a strict expected failure with its measured
+    size in `tests/unit/models/test_runout_solver_acceptance.py` (40) or
+    `test_runout_solver_channels.py` (4). Six of the 44 are cases added by its review. Of the older ones it misses 38 and
+    v0.4.0 missed 41: twelve of those are now met, and nine cases it met are now missed. ADR-0025 lists both, and
+    says why the twelve are worth less than the count suggests.
     (a) **Flow over level ground broken by short drops arrives early**: 13 to 47 % at 60 m cells on seven beds
     with drops of 4 to 100 m, and 9 to 22 % at 30 m, against an independent scheme at 7.5 m cells
     (`reports/runout/independent_1d_v0.5.0.json`). v0.4.0 was 16 to 60 % and 14 to 36 % early. Six cases are
-    missed, all at 60 m, with a 10 % bound; their recorded references are the solver's own fine-grid answers,
-    3 to 5 % earlier than the independent ones on three beds. Where the grid falls on the bed moves the error by
+    missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
+    which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
+    case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
     up to 15 points.
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
-    (c) A wall one cell thick that runs diagonally leaks 23 % in 10 min.
+    (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
     A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 6 % of what
     1 m of water can release over 150 m.
     (d) Channels at a small angle to the grid are slow: 0.84 and 0.85 of the analytic speed at 5.7°
@@ -1247,14 +1249,16 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     mass rises 0.86 of its velocity head, against 10 %.
     (h) A slow slug going 8 m up a 5 % slope is 0.83 m off at 15 m cells, against 0.75 m. Flow on top of a 20 m
     step taken in two 15 m cells is 5.06 % fast, against 5 %.
-    (i) Where a flow has stopped at the foot of a slope, 1, 4 and 10 cells keep up to 0.4, 0.6 and
+    (i) Where a flow has stopped at the foot of a slope, 2, 4 and 10 cells keep up to 0.5, 0.6 and
     1.9 mm/s at 90, 60 and 30 m while a film drains onto them. The deposit does not creep.
-    (j) Climbing adds energy: 0.6 and 1.6 % on even slopes of 10 and 20 % at 60 m cells with
+    (j) **Energy on very rough ground peaks above the start**: with 300 m of relief, no friction and
+    `cos(theta) = 1`, on six of twelve random beds, by up to 2.9 % in the first seconds, and as shipped on one bed of
+    three by 0.3 %. It then falls by about half. v0.4.0 peaked at 0.5 %.
+    Climbing adds energy: 0.6 and 2.2 % on even slopes of 10 and 20 % at 60 m cells with
     `cos(theta) = 1`, and as shipped 4.2 % on a long ramp of 31 degrees and 11.8 % on one of 45. Most
     of the last two is in the equations, which lift water `u^2 / (2 g cos(theta))`.
     (k) A side branch holds up a filled diagonal valley: 7 % late for one of 3 cells, 40 % for 14.
-    (l) Four errors do not fall at every refinement, as required. The front at 45° is 0.3, 1.6 and 1.3 % off.
-    The other three are tiny: up to 0.2 % for the mass speed in subcritical flow (two cases) and below
+    (l) Three errors do not fall at every refinement, as required. All are tiny: up to 0.2 % for the mass speed in subcritical flow (two cases) and below
     0.003 % for an oblique channel.
     **Found on v0.4.0, not tested, and not measured again on v0.5.0:** flow that climbs an even slope through a
     winding one-cell channel gets less far than it should, because a bend is charged as a step. Without

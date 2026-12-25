@@ -56,21 +56,21 @@ directions accumulated from the same state). Second order in the depth where it 
 first order in the rest. The advective part is an HLL flux; pressure is **not**
 in it, and it is **not** the full Audusse scheme.
 
-* **The depth has a slope in each cell.** At a face each side's depth is carried on along the minmod
-  slope of the depth in its cell. That closes the difference between the interface depths below and
-  no more (`_depths_at_face`), so a lake at rest stays exactly at rest. The slope is zero beside a
-  dry cell or a wall, and in or beside a cell that friction holds, so fronts, banks and stopped
-  deposits stay first order; so are velocities, corner links and the climb and fall of a step. Up
-  to v0.4.0 the depth was constant in a cell. HLL's viscosity then took the steady fall in depth
-  along a level floor for a jump and drained every floor too fast.
+* **The depth has a slope in each cell.** At a face each side's depth is carried on along the
+  minmod slope of the depth in its cell. That closes the difference between the interface depths
+  below and no more (`_depths_at_face`), so a lake at rest stays exactly at rest. The slope is zero
+  beside a dry cell or a wall, and in or beside a cell whose water is not moving, so fronts, banks
+  and stopped deposits stay first order; so are velocities, corner links and the climb and fall of
+  a step. Up to v0.4.0 the depth was constant in a cell. HLL's viscosity then took the steady fall
+  in depth along a level floor for a jump and drained every floor too fast.
 * **Depth first, then gravity.** The surface gradient below is taken from the depth the fluxes have
   just left, not the one they started from. Without it the slopes doubled the energy of water
   swinging in a smooth bowl. With it that energy stays within 1%. The gradient also acts on that
-  same depth, so that pressure cancels between cells and level ground takes no momentum, except in a
-  cell that water falls into over a bare step: there new water is not driven until the next step, or
-  rough ground adds energy. Heun's method, two stages a step,
-  does the same at twice the cost; but its mean of two states leaves speed where friction or a wall
-  had stopped the flow.
+  same depth, so that pressure cancels between cells and level ground takes no momentum, except by
+  the share of a cell's water that has just fallen in through a face over a bare step. That share
+  is not driven until the next step, or rough ground adds more energy than it does. Heun's method,
+  two stages a step, does the same at twice the cost; but its mean of two states leaves speed where
+  friction or a wall had stopped the flow.
 * **HLL flux for the advective part only.** At the face between cells `L` and `R`, with normal and
   transverse velocities `un`, `ut` and `c = sqrt(g h* cos(theta))`:
 
@@ -159,11 +159,10 @@ in it, and it is **not** the full Audusse scheme.
   terminal speed; v0.3.0 weighted the neighbours by the water they hold, so any film on one bank
   gave the channel `cos(theta) = 0.37`.
 * **Well-balanced and positivity-preserving.** A lake at rest over arbitrary ground stays exactly
-  at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). The two
-  faces of one axis drain at most `(|U| + c) h dt / dx`, so depth stays non-negative for
-  `C <= 0.5` without corner links. With them, at a larger `C`, or at the floor of `dt`, a
-  conservative limiter scales what a cell gives away to what it holds. Gravity drives only the
-  water that stays; driving all of it left films at the 120 m/s clip.
+  at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). A slope can
+  raise the depth at a face to 1.5 times the depth of its cell, so no step size alone keeps depth
+  from going negative. A conservative limiter scales what a cell gives away to what it holds.
+  Gravity drives only the water that stays; driving all of it left films at the 120 m/s clip.
 * **Wetting and drying** via a `dry_depth_m` threshold: velocities are reconstructed as
   `hu / h` only where `h > dry_depth_m`, and are zero elsewhere, so a thin film cannot produce
   an unbounded velocity and a vanishing CFL step.
@@ -190,7 +189,7 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 * **Channels within about 15 degrees of a grid axis run 10 to 17% slow**, and so does one 120 m
   wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
   *carved* through faces in a mixed pattern (EED) runs its front at 0.78; the same channel left
-  joined at corners runs at 1.03.
+  joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
   seven beds with drops of 4 to 100 m it is 13 to 47% early at 60 m cells and 9 to 22% at 30 m,
   against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
@@ -201,12 +200,16 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
   one cell thick that runs diagonally between two valley floors cannot be told from a diagonal
   valley floor, and leaks.
 * **Flow about one cell wide depends on where the channel falls on the grid**, by up to 40% in
-  arrival time.
+  arrival time (measured on v0.4.0).
 * **A cliff in a one-cell diagonal channel adds energy.** In a notch the whole fall is taken for
   slope, so 1 m of water at the edge pulls on the pool below: by 6% of what it can release at a
   drop of 150 m.
+* **Energy peaks above the start on very rough ground.** Every cell its own height, 300 m of relief,
+  no friction, `cos(theta) = 1`: by up to 2.9% in the first seconds on 6 of 12 random beds, and by
+  up to 1.3% on 2 of 12 as shipped. It then falls by about half. v0.4.0 peaked at 0.5%. With
+  friction it does not rise on the three worst beds.
 * **Climbing an even slope adds energy.** Without friction and with `cos(theta) = 1` total energy
-  rises by up to 1.7% at 60 m cells on 10 and 20% slopes, and by less than 0.5% at 30 m. With the
+  rises by up to 2.3% at 60 m cells on 10 and 20% slopes, and by at most 0.5% at 30 m. With the
   `cos(theta)` that ships it rises more, because the equations themselves lift water
   `u^2 / (2 g cos(theta))` up a slope: 4 to 6% on a 31 degree ramp and 7 to 12% on a 45 degree one,
   at 30 and 15 m cells, if it is long enough to stop the flow, and up to 2.6% on 4 of 27 short
@@ -214,7 +217,7 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 * **Run-up depends on the cell size.** On a 10% adverse slope the tip of 5 m of water at 30 m/s gets
   to 65, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
 * **Friction holds a pile, not what drains onto it.** At the foot of a slope above yield, cells at
-  the angle of repose keep up to 0.4, 0.6 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
+  the angle of repose keep up to 0.5, 0.6 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
   onto them.
 * **A side branch can hold up a valley.** Where a branch leaves a one-cell diagonal valley through a
   face, if only millimetres lower, the valley's own corner is taken for one on a ridge and shut,
@@ -636,6 +639,16 @@ def _bare_step(bed: F64, w: F64, slope: F64, me: Any, nb: Any) -> F64:
     down = np.minimum(np.maximum(bed[me] - w[nb], 0.0), np.maximum(-step, 0.0))
     bare: F64 = up - down
     return bare
+
+
+def _bare_share(bare: F64, donor: F64) -> F64:
+    """How much of a drop is bare, from 0 on a slope under water to 1 at a cliff.
+
+    `bare` is the clear height of the step and `donor` the depth above it, both in metres.
+    """
+    clear = np.maximum(bare, 0.0)
+    share: F64 = clear / np.maximum(clear + donor, 1e-300)
+    return share
 
 
 def _fall_gain(un: F64, bare: F64, given: F64, weight: F64) -> F64:
@@ -1343,16 +1356,21 @@ class VoellmySolver:
             [fluxes[0] for fluxes in corners],
         )
         # The gradient acts on the depth it was taken from, or pressure would not cancel between
-        # cells and level ground would take momentum. A cell that water falls into over a bare step
-        # is the exception. That water is not driven until the next step, or rough ground adds
-        # energy; and a climb there is paid by all the water that made it.
-        fed = np.zeros(h.shape, dtype=bool)
+        # cells and level ground would take momentum. Water that has just fallen in over a bare
+        # step is the exception: it is not driven until the next step, or rough ground adds more
+        # energy. It counts by the share of the cell's water that fell in and how much of the step
+        # was bare. As a switch, a film of 1e-9 m on a cliff, or rounding in the bed, moved a bore
+        # by metres of depth.
+        fallen = np.zeros(h.shape)
         for axis, (bare, fluxes) in enumerate(zip(bare_steps, faces, strict=True)):
             left, right = _sides(h.ndim, axis)
-            fed[left] |= (bare > 0.0) & (fluxes[0] < 0.0)
-            fed[right] |= (bare < 0.0) & (fluxes[0] > 0.0)
-        climbing = u * dwdx + v * dwdy > 0.0
-        column = np.where(fed, np.where(climbing, h, np.minimum(h, level)), level)
+            from_right, from_left = np.zeros(h.shape), np.zeros(h.shape)
+            from_right[left] = np.maximum(-fluxes[0], 0.0) * _bare_share(bare, h[right])
+            from_left[right] = np.maximum(fluxes[0], 0.0) * _bare_share(-bare, h[left])
+            # the two sides of an axis first, or a mirrored run rounds differently
+            fallen += scale * (from_right + from_left)
+        share = np.minimum(fallen / np.maximum(level, self.s.dry_depth_m), 1.0)
+        column = level - share * np.maximum(level - h, 0.0)
         drive = weight * column
         dhu -= dt * drive * dwdx
         dhv -= dt * drive * dwdy

@@ -145,6 +145,7 @@ def main() -> None:
             for scheme in ("solver", "independent")
         }
     report = {
+        "provenance": "simulated",
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "generated_by": "scripts/runout_independent_1d.py",
         "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",

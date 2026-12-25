@@ -68,7 +68,7 @@ spec:
       reports/runout/ensemble_summary.json (`wall_time_total_core_s`) before committing spend:
       this is an extrapolation from a 230-member sample, not a measurement of 10^4.
       TOO LOW FOR THE CURRENT SOLVER: the timings are v0.2.0's. A step of v0.5.0 costs about
-      4.2 times v0.3.0's (reports/runout/step_cost_v0.5.0.json, 60 m grid), which cost 1.2 to
+      4.0 times v0.3.0's (reports/runout/step_cost_v0.5.0.json, 60 m grid), which cost 1.2 to
       1.35 times v0.2.0's. Runs also last longer or shorter in simulated time by an unknown
       amount, so time a few members before committing spend.
     wall_clock_hours_at_200_shards: 5

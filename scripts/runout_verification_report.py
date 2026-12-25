@@ -522,6 +522,7 @@ def main() -> None:
     payload = {
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "generator": "scripts/runout_verification_report.py",
+        "provenance": "simulated",
         "solver": SOLVER_NAME,
         "solver_version": SOLVER_VERSION,
         "note": (
