@@ -305,6 +305,16 @@ def test_no_lake_means_no_breach_wave() -> None:
     assert hydrograph.discharge_at(10.0) == 0.0
 
 
+def test_a_breach_outside_the_fitted_dams_says_so() -> None:
+    valley = _valley(0.02, left_bank_m=100.0, right_bank_m=100.0)
+    tiny = breach_hydrograph(damming_index(_site(valley), 2.0))
+    assert tiny.lake_volume_m3 > 0.0
+    fitted = breach_hydrograph(damming_index(_site(valley), 60.0))
+    for hydrograph, expected in ((tiny, True), (fitted, False)):
+        assert hydrograph.extrapolated is expected
+        assert hydrograph.as_dict()["extrapolated"] is expected
+
+
 def test_a_higher_peak_empties_the_lake_sooner() -> None:
     valley = _valley(0.02, left_bank_m=100.0, right_bank_m=100.0)
     hydrograph = breach_hydrograph(damming_index(_site(valley), 30.0))
