@@ -29,13 +29,23 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
 4. **Members are independent draws from the prior**, each a function of `(seed, index)`. A Latin
    hypercube would void the guarantee.
 5. **The library is a parquet table and a JSON manifest** with its sha256, solver version and solver
-   source hash. A forecast from another solver is refused unless the caller overrides it, and is then
-   `unqualified` and says SUPERSEDED.
+   source hash, and the hash of the bed it ran on. A forecast from another solver or another bed is
+   refused unless the caller overrides it, and then says SUPERSEDED.
 6. **The gates recompute.** The v2 checks of `validate-runout` rank the table themselves and read no
    stored verdict.
 7. **The v0 surrogate is retired, not deleted.** `reports/runout/surrogate.pt` stays as evidence and
    loads. `RunoutSurrogate.predict()` refuses it without an override.
-8. **Nothing runs until the preregistered launch conditions hold.** The launcher checks them.
+8. **Nothing runs until the preregistered launch conditions hold.** The launcher checks them, and
+   measures the bed itself. The present bed fails: most of its fill lies in side valleys that the
+   edge of the corridor cuts off.
+9. **Every v2.0 forecast is `unqualified`**, because none has an allowance for model error. It lists
+   all its reasons.
+10. **No consumer reads a v2 forecast yet.** Alerting and avoided loss take a listed transect for one
+    the flow will reach. A test keeps them from importing the forecaster until the contract carries
+    the reach probability.
+11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
+    the file before it, and git is asked whether any member outcome existed. Four were made on
+    2026-12-24, before any member had been run.
 
 ## Waiting for the owner
 
@@ -56,6 +66,9 @@ the probability is returned beside the forecast and written into its notes and `
 - An interval is the simulator's spread under the prior. It carries no allowance for the difference
   between the simulator and a real flow, and every forecast says so. **Its early bound is not a safe
   earliest time for a real flow.**
+- The interval holds for one bed. A paired block on a second bed measures how much that matters, and
+  widens arrival and depth by it. Until that block exists, every forecast says it is conditional.
+- An upper arrival bound that the six-hour horizon cut off is published as "at least".
 - Intervals will be wide until an upstream arrival is observed. That is the honest width.
 - The brief's IoU and arrival-MAE gates were written for an emulator at a known friction. They keep
   their thresholds and will very probably be reported unmet.

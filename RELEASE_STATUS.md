@@ -51,10 +51,10 @@ Consequences, all intended:
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
-| **`validate-runout`** | **37** | **FAIL — 5 unmet criteria** (the solver is v0.3.0 and the only ensemble and surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 1 warning: no v2 ensemble, so its statistical gates are unscored |
+| **`validate-runout`** | **39** | **FAIL — 5 unmet criteria** (the solver is v0.3.0 and the only ensemble and surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model on this machine, so the bed was not rebuilt |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **412** | |
+| **total** | **414** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -63,7 +63,8 @@ criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the s
 alongside the discriminator's, and fails if either stops being unmet.
 `validate-runout` 30 -> 31 and pass -> FAIL was measured on 2026-12-24, when the solver moved to
 v0.3.0 (gap 74), and 31 -> 37 with 2 -> 5 unmet criteria later that day, when the suite stopped
-believing the pass flags stored in the metrics file (gap 77). Its criteria are **not** in CI's `--allow-unmet` list, so that step is red.
+believing the pass flags stored in the metrics file (gap 77), and 37 -> 39 with the same 5 unmet when
+the history of the v2 pre-registration and the bed of the solver became checks. Its criteria are **not** in CI's `--allow-unmet` list, so that step is red.
 Adding them there, or running a new ensemble, is a decision for the owner and has not been taken.
 
 `make test` passes: **1,483 offline tests** as of 2026-09-10, network blocked (1,466 before the
@@ -933,15 +934,18 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `gate_pass` flags out of the file it was judging. It now works from the numbers.
     Its replacement (ADR-0019) selects and ranks members of a stored ensemble. It is built and tested
     on synthetic members with known answers, and **has no ensemble to read**. `serac runout launch-v2`
-    refuses to start one until eleven pre-registered conditions hold; `--check` lists them. Still
-    open: solver v0.4 and a compiled kernel for it, the three owner decisions of section 9 of
+    refuses to start one until twelve pre-registered conditions hold; `--check` lists them. Still
+    open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
+    corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); solver v0.4 and a compiled kernel for it, the three owner decisions of section 9 of
     `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
     of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
     range and is not on its list of estimates left out.
-    Limits that will remain once it has run: an interval is the simulator's spread and holds **no
+    The pre-registration was amended four times on 2026-12-24, before any member had been run.
+    Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the simulator's spread and holds **no
     allowance for model error**, so its early bound is not a safe earliest time for a real flow. After
     an arrival is observed upstream, few of 640 members match: about 12, 8 and 5 at the three
     transects below in the synthetic trial. Such an interval is the range of those members and not a
     5 % bound, and the gate on it (G-twin) has little power. The reach probability of a transect has
     no field in the contract, and the alert generator reads every listed transect as one the flow will
-    reach.
+    reach. A test keeps alerting, avoided loss, streaming and the pipelines from importing the v2
+    forecaster until that field exists.

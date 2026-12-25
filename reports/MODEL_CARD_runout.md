@@ -19,7 +19,9 @@
 > unit died in training, and its interval is the network's own error at a friction nobody will know.
 > Forecasts are to come from ranking the members of a stored ensemble (ADR-0019,
 > `reports/runout_v2/PREREGISTRATION.md`). That code has been tried on synthetic members only. **There
-> is no ensemble for it, and so no runout forecast.**
+> is no ensemble for it, and so no runout forecast.** None may be run on the present bed: 73 % of its
+> fill at 60 m lies in side valleys cut off by the corridor's edge, and up to 67 m of it is in the
+> river. Every v2.0 forecast will be `unqualified`.
 
 | | |
 |---|---|
