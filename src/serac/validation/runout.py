@@ -69,7 +69,7 @@ MIN_VALID_MEMBERS = 200
 
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
-not edit", and holds no result to supersede (ADR-0018)."""
+not edit", and holds no result to supersede (ADR-0024)."""
 
 
 def _load(path: Path) -> dict[str, Any] | None:

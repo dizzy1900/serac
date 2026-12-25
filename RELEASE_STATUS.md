@@ -403,7 +403,7 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.4.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018, ADR-0021) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **25 verification cases unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.4.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **25 verification cases unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.4.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -900,7 +900,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the 230-member ensemble, the surrogate, the convergence study, the damming report, the
     Langtang comparison, and the committed e2e record's runout prior. All of them stay readable and
     name v0.2.0; `validate-runout` is red until an ensemble for the current solver exists. The
-    v0.2.0 verification had no case with banks, which is why it passed. ADR-0018.
+    v0.2.0 verification had no case with banks, which is why it passed. ADR-0024.
 75. **The corridor bed drains across corners, and it has false basins.** `priority_flood_fill` in
     `src/serac/models/runout/terrain.py` drains the bed through eight neighbours. Up to v0.3.0 the
     solver moved mass through four faces, so a valley floor one cell wide and diagonal was a dam.
@@ -912,7 +912,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     is for comparison. A corner between two higher cells can also be a low point of a ridge. The
     solver keeps such a corner shut where the ground above it drains through a face: 160, 273 and 824
     of them at 90, 60 and 30 m. **Two things are open.** Two reviews of the first draft of the
-    links found that they lowered oblique dams; that is fixed (ADR-0021), and the fix has not been
+    links found that they lowered oblique dams; that is fixed (ADR-0022), and the fix has not been
     reviewed. And the fill itself turns false basins into
     flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being
     worked on separately, and **a corridor re-run cannot be interpreted before it is settled.**

@@ -145,7 +145,7 @@ of 3 to 20%), mass outrunning the velocity won, and the front was early.
 * **The corridor bed as conditioned.** Depression filling turns real and false basins alike into
   flats. The corners the fill leaves between cells are passed by the solver's corner links; how many
   there are is in `reports/runout/connectivity.json`. Two independent reviews of the links found
-  defects, which are fixed (ADR-0021); the fixes have not been reviewed.
+  defects, which are fixed (ADR-0022); the fixes have not been reviewed.
 * **Water levels behind a barrier, at 60 m cells.** Averaging over a cell lowers a crest. Whether and
   when a dam is overtopped, and the level of the lake behind it, cannot be read off a 60 m run.
 * **Flow narrower than about two cells.** Its arrival changes by up to 40% with where the channel
@@ -240,7 +240,7 @@ anything, the choice of the new scheme included.
 ### v0.4.0 — slopes, corners and run-up
 
 Decision, alternatives and where it departs from the design study:
-`docs/adr/ADR-0021-runout-slopes-corners-and-velocity-head.md`. The acceptance cases were committed
+`docs/adr/ADR-0022-runout-slopes-corners-and-velocity-head.md`. The acceptance cases were committed
 first, against v0.3.0, which missed 53 of 127.
 
 1. **A slope was taken for a flight of steps.** Where the bed fell by more than the depth per cell,
@@ -256,7 +256,7 @@ cuts it until it drains through faces.
 
 6. **Water did not pay for a climb, and a bare drop pulled on the water at its edge.** The first was
    introduced by the first draft of v0.4.0, the second is older. Two independent reviews found them,
-   with other defects; ADR-0021 lists each with what was done.
+   with other defects; ADR-0022 lists each with what was done.
 
 What got worse: the cost of a step, about 3.4 times v0.3.0's on the 60 m corridor grid.
 
@@ -265,7 +265,7 @@ Not re-run: everything listed under v0.3.0 below.
 ### v0.3.0 — flow between banks, friction, and what counts as stopped
 
 Five defects. The first two were in flow beside high ground; the other three were found by an
-adversarial review of the first draft of this version. Decision and alternatives: `docs/adr/ADR-0018-runout-interface-depths-and-superseded-ensembles.md`.
+adversarial review of the first draft of this version. Decision and alternatives: `docs/adr/ADR-0024-runout-interface-depths-and-superseded-ensembles.md`.
 
 1. **Momentum leaked into dry banks.** The flux used the interface depth only in the viscous part of
    the mass equation. The rest used the full depth of the wet cell, so each step passed part of the

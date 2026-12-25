@@ -1,4 +1,4 @@
-# ADR-0018 — Interface depths in every runout flux, and what happens to a superseded ensemble
+# ADR-0024 — Interface depths in every runout flux, and what happens to a superseded ensemble
 
 - Status: accepted
 - Date: 2026-12-24

@@ -1,9 +1,10 @@
-# ADR-0021 — Runout solver v0.4.0: slopes are not steps, corners pass water, moving water climbs
+# ADR-0022 — Runout solver v0.4.0: slopes are not steps, corners pass water, moving water climbs
 
 - Status: accepted; two independent reviews on 2026-12-24 found defects, answered below. The fixes
   themselves have not been reviewed
 - Date: 2026-12-24
-- Extends ADR-0018. Numbered past 0019 and 0020, which other open branches use.
+- Extends ADR-0024, which was decided first. The two were first numbered 0021 and 0018; other open
+  branches hold those numbers.
 
 ## Context
 
