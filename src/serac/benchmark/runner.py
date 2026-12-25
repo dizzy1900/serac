@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
-from collections.abc import Callable
+import zipfile
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 import serac
@@ -34,7 +36,7 @@ from serac.benchmark.protocol import (
     load_protocol,
     require_admitted,
 )
-from serac.benchmark.simulate import Simulator, build_site, simulate, summary
+from serac.benchmark.simulate import Simulator, build_site, saved_parameters, simulate, summary
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.errors import SeracError
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
@@ -156,6 +158,27 @@ def _gates_or_none(root: Path) -> GateReport | None:
     return load_gates(root) if (root / GATES_PATH).is_file() else None
 
 
+def check_members(paths: Sequence[Path], members: Members, start: int = 0) -> None:
+    """Refuse any file in `paths` that was not run with the parameters of its member.
+
+    A file is found by its number, and the members of a later stage depend on scores, so the same
+    number can come to mean another member. The tolerance only allows for rounding.
+    """
+    for index, path in enumerate(paths, start):
+        if not path.is_file():
+            continue
+        try:
+            ran = saved_parameters(path)
+        except (OSError, EOFError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+            raise FreezeError(f"{path} does not say which parameters it was run with") from exc
+        wanted = members.parameters(index)
+        if ran.shape != wanted.shape or not np.allclose(ran, wanted, rtol=1e-9, atol=1e-12):
+            raise FreezeError(
+                f"{path} was run with other parameters than member {index} has now: "
+                f"{ran.round(4).tolist()} against {wanted.round(4).tolist()}"
+            )
+
+
 @dataclass
 class Runner:
     """One benchmark run. Construction is the gate: an inadmissible solver never gets further."""
@@ -259,9 +282,13 @@ class Runner:
     def run_members(
         self, event_id: str, members: Members, stage: str, *, refinement: int = 1, start: int = 0
     ) -> list[Path]:
-        """Run and ledger members `start` onward, skipping any already on disk."""
+        """Run and ledger members `start` onward, skipping any already on disk.
+
+        A file already there is used only if it was run with the same parameters.
+        """
         folder = self.root / MEMBERS_DIR / f"v{self.solver_version}" / event_id / stage
         paths = [folder / f"{index:04d}.npz" for index in range(start, members.size)]
+        check_members(paths, members, start)
         if all(path.is_file() for path in paths):
             return paths
         site = build_site(self.root, self.inputs(event_id), refinement=refinement)
@@ -269,7 +296,7 @@ class Runner:
             if path.is_file():
                 continue
             result = self.simulator(site, members, index)
-            result.save(path)
+            result.save(path, members.parameters(index))
             self.echo(f"{event_id} {stage} {index}: {summary(site, result)}")
         self._ledger(event_id, stage, paths)
         return paths

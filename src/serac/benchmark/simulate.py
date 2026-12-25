@@ -274,7 +274,8 @@ class MemberResult:
     hit_time_limit: bool
     mass_error: float
 
-    def save(self, path: Path) -> None:
+    def save(self, path: Path, parameters: F64) -> None:
+        """Write the run with the parameters it was made from (`Members.parameters`)."""
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("wb") as fh:
             np.savez_compressed(
@@ -283,6 +284,7 @@ class MemberResult:
                 final_depth=self.final_depth,
                 first_wet=np.stack(self.first_wet),
                 meta=np.array([self.end_s, float(self.hit_time_limit), self.mass_error]),
+                parameters=parameters,
             )
 
     @classmethod
@@ -297,6 +299,13 @@ class MemberResult:
                 bool(meta[1]),
                 float(meta[2]),
             )
+
+
+def saved_parameters(path: Path) -> F64:
+    """The parameters a run on disk was made from."""
+    with np.load(path, allow_pickle=False) as data:
+        out: F64 = data["parameters"]
+        return out
 
 
 Simulator = Callable[[Site, Members, int], MemberResult]

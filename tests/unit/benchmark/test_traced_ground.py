@@ -159,7 +159,7 @@ def test_a_deposit_area_is_counted_below_the_cut_only(
     for first_m in (0.0, CUT_M + 100.0):
         depth = np.where(flooded(site, first_m, END_M), 5.0, 0.0).astype(np.float32)
         members.append(tmp_path / f"{first_m:.0f}.npz")
-        MemberResult(depth, depth, (depth,) * 3, 100.0, False, 0.0).save(members[-1])
+        MemberResult(depth, depth, (depth,) * 3, 100.0, False, 0.0).save(members[-1], np.zeros(4))
     whole, part = _predictions(event, site, members, obs, 0)[:, 0]
     expected = flooded(site, 0.0, END_M) & _traced_on(event, site)
     assert whole == pytest.approx(expected.sum() * site.cell_m**2 / 1e6)

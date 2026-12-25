@@ -67,7 +67,7 @@ from serac.benchmark.rules import (
     r7_footprint,
     settle,
 )
-from serac.benchmark.runner import FreezeError, Runner
+from serac.benchmark.runner import FreezeError, Runner, check_members
 from serac.benchmark.scoring import (
     WINDOW,
     Forecast,
@@ -537,25 +537,37 @@ def _grid_error(
     return float(np.sqrt(np.mean(gap[compared] ** 2)))
 
 
-@dataclass
+CHOOSING_DEPTH = 0
+"""Index of the 0.5 m wet depth, which chooses the likelihood members whatever depth is scored."""
+
+
+@dataclass(frozen=True)
+class _Blur:
+    """What the coarse and fine runs of one site say about its endpoints, at one wet depth."""
+
+    wet_index: int
+    sigma: dict[str, float]
+    grid_error: dict[str, float]
+    """Infinite where it could not be measured. Such an endpoint is scored with the floor of
+    section 6.4 but kept out of the likelihood, and a primary one fails R1."""
+
+
+@dataclass(frozen=True)
 class _SiteRun:
     event: Event
     site: Site
     stage1: Members
     forecast_paths: list[Path]
-    fine_paths: list[Path]
-    fine_site: Site
-    sigma: dict[str, float]
-    grid_error: dict[str, float]
-    """Infinite where it could not be measured. Such an endpoint is scored with the floor of
-    section 6.4 but kept out of the likelihood, and a primary one fails R1."""
-    predicted: dict[str, F64]
+    choosing: _Blur
+    """At `CHOOSING_DEPTH`."""
+    scored: _Blur
+    """At the wet depth being scored."""
 
-    def likelihood_endpoints(self) -> list[Observation]:
+    def likelihood_endpoints(self, blur: _Blur) -> list[Observation]:
         return [
             obs
             for obs in self.event.observed.likelihood_endpoints
-            if math.isfinite(self.grid_error.get(obs.id, math.inf))
+            if math.isfinite(blur.grid_error.get(obs.id, math.inf))
         ]
 
 
@@ -690,21 +702,26 @@ class Evaluation:
                 f"{event_id}: the terrain ends {grid_end_km(site):.1f} km down the path, too close "
                 f"to the observed {primary.high:.1f} km to show a model that goes too far"
             )
+        forecast = self._existing(event_id, "forecast", stage1)
+        fine = self._existing(event_id, "fine", stage1.head(design["fine_pairs"]))
         fine_site = build_site(runner.root, event.inputs, refinement=2)
-        forecast = self._existing(event_id, "forecast", stage1.size)
-        fine = self._existing(event_id, "fine", design["fine_pairs"])
-        floors = self.protocol["structural_error_sigma_ln"]
-        sigma, grid_error, predicted = {}, {}, {}
-        for obs in self._scored(site_key, event):
-            predicted[obs.id] = _predictions(event, site, forecast, obs, self.wet_index)
-            half = _predictions(event, fine_site, fine, obs, self.wet_index)
-            edge = grid_end_km(site) if obs.quantity is Quantity.reach_km else math.inf
-            grid_error[obs.id] = _grid_error(predicted[obs.id], half, self.protocol, edge=edge)
-            extra = grid_error[obs.id] if math.isfinite(grid_error[obs.id]) else 0.0
-            sigma[obs.id] = math.hypot(floors[obs.family.value], extra)
-        return _SiteRun(
-            event, site, stage1, forecast, fine, fine_site, sigma, grid_error, predicted
-        )
+
+        def blur_at(wet_index: int) -> _Blur:
+            floors = self.protocol["structural_error_sigma_ln"]
+            blur = _Blur(wet_index, {}, {})
+            for obs in self._scored(site_key, event):
+                coarse = _predictions(event, site, forecast[: len(fine)], obs, wet_index)
+                half = _predictions(event, fine_site, fine, obs, wet_index)
+                edge = grid_end_km(site) if obs.quantity is Quantity.reach_km else math.inf
+                error = _grid_error(coarse, half, self.protocol, edge=edge)
+                blur.grid_error[obs.id] = error
+                extra = error if math.isfinite(error) else 0.0
+                blur.sigma[obs.id] = math.hypot(floors[obs.family.value], extra)
+            return blur
+
+        choosing = blur_at(CHOOSING_DEPTH)
+        scored = choosing if self.wet_index == CHOOSING_DEPTH else blur_at(self.wet_index)
+        return _SiteRun(event, site, stage1, forecast, choosing, scored)
 
     def _scored(self, site_key: str, event: Event) -> list[Observation]:
         out = []
@@ -717,12 +734,13 @@ class Evaluation:
                 out.append(obs)
         return out
 
-    def _existing(self, event_id: str, stage: str, n: int) -> list[Path]:
+    def _existing(self, event_id: str, stage: str, members: Members) -> list[Path]:
         from serac.benchmark.runner import MEMBERS_DIR
 
         folder = (
             self.runner.root / MEMBERS_DIR / f"v{self.runner.solver_version}" / event_id / stage
         )
+        n = members.size
         paths = [folder / f"{i:04d}.npz" for i in range(n)]
         missing = [p.name for p in paths if not p.is_file()]
         listing = folder.with_suffix(".sha256")
@@ -735,57 +753,49 @@ class Evaluation:
         for path in paths:
             if recorded.get(path.name) != sha256_of_file(path):
                 raise FreezeError(f"{path} is not the member that was hashed before scoring")
+        check_members(paths, members)
         return paths
 
     # -- likelihood ----------------------------------------------------------------------------
 
-    def _ln_like(self, run: _SiteRun, predicted: Mapping[str, F64]) -> F64:
-        total = np.zeros(next(iter(predicted.values())).shape[0])
-        for obs in run.likelihood_endpoints():
-            if obs.id in predicted:
-                total = total + ln_likelihood(obs, predicted[obs.id], run.sigma[obs.id])
-        return total
-
     def evidence(self) -> dict[str, Evidence]:
-        """Each site's members, second stage included, with their likelihoods."""
+        """Each site's members, second stage included, with their likelihoods.
+
+        The members are chosen with the grid error, blur and endpoints of the 0.5 m wet depth,
+        whatever is being scored. So the depth sensitivities use the same runs, which are found on
+        disk by number, and do not triple them (AMENDMENTS.md, C8).
+        """
         out = {}
         for key, run in self.runs.items():
-            wanted = run.likelihood_endpoints()
-            if not wanted:
-                # nothing with a measured error to compare with, so the site informs no other
-                nothing = np.full(run.stage1.size, -np.inf)
-                out[key] = Evidence(run.stage1, nothing, run.event.inputs.release)
-                continue
+            release = run.event.inputs.release
 
-            def ln_like_at(
-                members: Members,
-                wet_index: int,
-                run: _SiteRun = run,
-                wanted: Sequence[Observation] = wanted,
-            ) -> F64:
+            def ln_like_at(members: Members, blur: _Blur, run: _SiteRun = run) -> F64:
                 paths = list(run.forecast_paths)
                 if members.size > run.stage1.size:
                     paths += self.runner.run_members(
                         run.event.inputs.event_id, members, "likelihood", start=run.stage1.size
                     )
-                x = {
-                    obs.id: _predictions(run.event, run.site, paths, obs, wet_index)
-                    for obs in wanted
-                }
-                return self._ln_like(run, x)
+                total = np.zeros(members.size)
+                for obs in run.likelihood_endpoints(blur):
+                    x = _predictions(run.event, run.site, paths, obs, blur.wet_index)
+                    total = total + ln_likelihood(obs, x, blur.sigma[obs.id])
+                return total
 
-            # The primary wet depth chooses the members whatever is being scored, so the depth
-            # sensitivities reuse them instead of tripling the runs.
-            members, ln_like, _ = likelihood_members(
-                self.protocol,
-                self.runner.box,
-                run.stage1,
-                partial(ln_like_at, wet_index=0),
-                run.event.inputs.release,
-            )
-            if self.wet_index != 0:
-                ln_like = ln_like_at(members, self.wet_index)
-            out[key] = Evidence(members, ln_like, run.event.inputs.release)
+            members, ln_like = run.stage1, np.full(run.stage1.size, -np.inf)
+            if run.likelihood_endpoints(run.scored):
+                if run.likelihood_endpoints(run.choosing):
+                    members, ln_like, _ = likelihood_members(
+                        self.protocol,
+                        self.runner.box,
+                        run.stage1,
+                        partial(ln_like_at, blur=run.choosing),
+                        release,
+                    )
+                # Otherwise nothing at 0.5 m can choose a second stage, and the first has to do.
+                if run.scored is not run.choosing:
+                    ln_like = ln_like_at(members, run.scored)
+            # With no measured error at the scored depth, the site informs no other.
+            out[key] = Evidence(members, ln_like, release)
         return out
 
     # -- the report ----------------------------------------------------------------------------
@@ -822,9 +832,9 @@ class Evaluation:
                 grid, [surface for other, surface in surfaces.items() if other != key]
             )
             entry["informs_other_sites"] = surfaces.get(key) is not None
-            entry["grid_error_ln"] = dict(run.grid_error)
+            entry["grid_error_ln"] = dict(run.scored.grid_error)
             entry["grid_error_not_measured"] = sorted(
-                name for name, error in run.grid_error.items() if math.isinf(error)
+                name for name, error in run.scored.grid_error.items() if math.isinf(error)
             )
             forecast = self._held_out(run, grid, posterior, f"{scale_multiplier:g}")
             entry.update(forecast)
@@ -833,7 +843,7 @@ class Evaluation:
                 forecast["edge_weight"],
                 forecast["time_limit_weight"],
                 primary.family is not Family.arrival,
-                run.grid_error[primary.id],
+                run.scored.grid_error[primary.id],
             )
             r1 = r1_validity(key, validity, self.protocol)
             outcomes.append(r1)
@@ -891,7 +901,9 @@ class Evaluation:
         for obs in self._scored(run.event.inputs.site, run.event):
             x = _predictions(run.event, run.site, paths, obs, self.wet_index)
             for name, w in (("endpoints", weights), ("flat", flat)):
-                readings = [Forecast.of(x[:, k], w, run.sigma[obs.id]) for k in range(x.shape[1])]
+                readings = [
+                    Forecast.of(x[:, k], w, run.scored.sigma[obs.id]) for k in range(x.shape[1])
+                ]
                 out[name][obs.id] = score_scalar(obs, readings)
                 if obs.readings:
                     out[name][obs.id]["by_reading"] = {
@@ -900,7 +912,7 @@ class Evaluation:
                 if obs.caveat:
                     out[name][obs.id]["caveat"] = obs.caveat
             out["_pooled"][obs.id] = Forecast.of(
-                x.ravel(), np.repeat(weights / x.shape[1], x.shape[1]), run.sigma[obs.id]
+                x.ravel(), np.repeat(weights / x.shape[1], x.shape[1]), run.scored.sigma[obs.id]
             )
         edge = limit = 0.0
         probability = np.zeros(run.site.bed.shape)

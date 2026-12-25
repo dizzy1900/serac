@@ -7,6 +7,7 @@ import json
 import math
 import shutil
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from typer.testing import CliRunner
 
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import runner as runner_module
-from serac.benchmark.evaluate import Evaluation, _grid_error
+from serac.benchmark.evaluate import Evaluation, _Blur, _grid_error
 from serac.benchmark.inference import Members, design_members
 from serac.benchmark.packs import EventInputs, PackError, Quantity, load_inputs
 from serac.benchmark.profile import FlowPath, energy_line_stop
@@ -35,6 +36,7 @@ from serac.benchmark.simulate import (
     build_site,
     grid_end_km,
     predict,
+    saved_parameters,
     simulate,
     touches_edge,
 )
@@ -142,7 +144,8 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
 
 
 def make(root: Path, **kwargs: Any) -> Runner:
-    return Runner(root, simulator=stand_in, packs_dir=PACKS, **{"solver_version": NEW, **kwargs})
+    settings = {"simulator": stand_in, "packs_dir": PACKS, "solver_version": NEW, **kwargs}
+    return Runner(root, **settings)
 
 
 def write_freeze(root: Path) -> FreezeRecord:
@@ -485,7 +488,7 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
 
     def perfect(self: Evaluation, run: Any, *_: Any) -> dict[str, Any]:
         primary = run.event.observed.primary
-        run.grid_error[primary.id] = 0.0
+        run.scored.grid_error[primary.id] = 0.0
         row = {**graded, "by_reading": {k: graded for k in primary.alone()}}
         flat = {**row, "score_ln": 1.0}
         return {
@@ -507,6 +510,103 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     assert rules["R2"]["missed"] == (everything if lost else [])
     assert rules["R3"]["wins"] == ([] if lost else everything)
     assert rules["R4"]["mean_skill"] == (-2.0 if lost else 1.0)
+
+
+def ragged(site: Site, members: Members, index: int) -> MemberResult:
+    """`stand_in` with a front that thins out, by an amount that depends on the cell size.
+
+    The two cell sizes agree on the reach and the arrival at 0.5 m, and not at 0.1 or 1.0 m.
+    """
+    whole = stand_in(site, members, index)
+    stop = min((whole.end_s - 30.0) * 30.0, 4200.0)  # short of the rim, or no reach is measured
+    fine = site.cell_m < site.inputs.terrain.cell_m
+    ends = (stop, stop * (1.3 if fine else 1.02), stop * (0.8 if fine else 0.98))
+    near = (site.chainage_m > 60.0) & (site.offset_m <= 150.0)
+    depth = np.zeros(site.bed.shape, dtype=np.float32)
+    for k, metres in ((1, 0.2), (0, 0.7), (2, 5.0)):
+        depth[near & (site.chainage_m <= ends[k])] = metres
+    speeds = (30.0, 40.0 if fine else 30.0, 20.0 if fine else 30.0)
+    first = tuple(
+        np.where(near & (site.chainage_m <= end), site.chainage_m / v, np.nan).astype(np.float32)
+        for end, v in zip(ends, speeds, strict=True)
+    )
+    return MemberResult(depth, depth, first, whole.end_s, False, 0.0)
+
+
+@pytest.fixture
+def ragged_run(admitted: Path) -> Runner:
+    """Every forecast of a small design, made with `ragged`."""
+    write_freeze(admitted)
+    runner = make(admitted, simulator=ragged)
+    runner.protocol["design"].update(stage1_members=32, stage2_members=8, fine_pairs=8)
+    runner.protocol["inference"].update(top_up_members=8, max_top_ups=1, grid_points=SMALL_GRID)
+    runner.forecast()
+    return runner
+
+
+def test_every_wet_depth_is_scored_on_the_members_chosen_at_half_a_metre(
+    ragged_run: Runner,
+) -> None:
+    """The files are found by number. Each depth used to draw members of its own from its own grid
+    error, and then read the runs of the members that the 0.5 m depth had drawn."""
+    by_depth = {w: Evaluation(ragged_run, wet_index=w) for w in (0, 1, 2)}
+    evidence = {w: evaluation.evidence() for w, evaluation in by_depth.items()}
+    for site, chosen in evidence[0].items():
+        errors = [by_depth[w].runs[site].scored.grid_error for w in (0, 1, 2)]
+        assert errors[1] != errors[0] != errors[2], "the test needs an error that differs by depth"
+        assert all(math.isfinite(e) for one in errors for e in one.values())
+        members = chosen.members
+        assert members.size > 32
+        for w in (1, 2):
+            other = evidence[w][site]
+            for index in range(members.size):
+                assert (other.members.parameters(index) == members.parameters(index)).all()
+            assert not np.array_equal(other.ln_like, chosen.ln_like)
+        event_id = by_depth[0].events[site].inputs.event_id
+        folder = ragged_run.root / runner_module.MEMBERS_DIR / f"v{NEW}" / event_id / "likelihood"
+        files = sorted(folder.glob("*.npz"))
+        assert [int(f.stem) for f in files] == list(range(32, members.size))
+        for file in files:
+            assert (saved_parameters(file) == members.parameters(int(file.stem))).all()
+
+
+def test_a_site_that_cannot_choose_members_uses_its_first_stage(ragged_run: Runner) -> None:
+    """Nothing measured at 0.5 m, something at 0.1 m: there is nothing to draw more members from."""
+    evaluation = Evaluation(ragged_run, wet_index=1)
+    evaluation.runs = {
+        site: replace(run, choosing=_Blur(0, {}, {})) for site, run in evaluation.runs.items()
+    }
+    evidence = evaluation.evidence()
+    assert all(site.members.size == 32 for site in evidence.values())
+    assert np.isfinite(evidence["BLA"].ln_like).any()
+    assert not list(ragged_run.root.glob("data/interim/runout_benchmark/*/*/likelihood"))
+
+
+def test_a_run_on_disk_is_not_reused_for_another_member(admitted: Path) -> None:
+    write_freeze(admitted)
+    runner = make(admitted)
+    event, seed = "blatten-2025", runner.protocol["design"]["seed"]
+    members = design_members(runner.box, 4, seed)
+    paths = runner.run_members(event, members, "likelihood", start=2)
+    assert runner.run_members(event, members, "likelihood", start=2) == paths
+    for name in ("ln_mu", "ln_xi", "entrainment", "ln_volume_factor"):
+        moved = getattr(members, name).copy()
+        moved[3] += 0.01
+        with pytest.raises(FreezeError, match=r"0003\.npz was run with other parameters"):
+            runner.run_members(event, replace(members, **{name: moved}), "likelihood", start=2)
+    # the density changes whenever members are added, and is not something a run depends on
+    denser = replace(members, ln_density=members.ln_density + 1.0)
+    assert runner.run_members(event, denser, "likelihood", start=2) == paths
+    paths[1].write_bytes(b"")
+    with pytest.raises(FreezeError, match="does not say which parameters"):
+        runner.run_members(event, members, "likelihood", start=2)
+
+    # nor are forecast members scored as the members of another design
+    runner.protocol["design"].update(stage1_members=8, stage2_members=8, fine_pairs=2)
+    runner.forecast()
+    runner.protocol["design"]["seed"] = seed + 1
+    with pytest.raises(FreezeError, match=r"0000\.npz was run with other parameters"):
+        Evaluation(runner)
 
 
 def test_a_reach_site_without_room_to_overshoot_is_refused(admitted: Path) -> None:
