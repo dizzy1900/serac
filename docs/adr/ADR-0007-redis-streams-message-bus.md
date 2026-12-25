@@ -20,7 +20,9 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
   amendment nothing read a pending entry back and a crashed stage lost its batch. The port now
   has `pending_entries` and `claim`, and every `StageRunner.step` starts by taking back what its
   own consumer name left pending, plus what other consumers have held idle for 60 s. A consumer
-  name therefore belongs to one live process per group.
+  name therefore belongs to one live process per group. `serac stream run detector` and `cap`
+  take it as `--consumer` (default `c0`): a second process on the same bus needs its own name.
+  Nothing detects two live processes that share one.
 - Dead letters (same amendment): a message delivered 5 times without acknowledgement, or
   trimmed by `MAXLEN` while pending, goes to `<topic>.dead` with its reason (`dead_letter`,
   `dead_letters`). Both limits are assumptions, not measured figures. Nothing consumes that

@@ -11,10 +11,13 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
+from serac import cli_stream
 from serac.adapters.bus.redis_streams import RedisStreamsBus
 from serac.cli_stream import _run_stage, app
 from serac.domain import topics
 from serac.domain.codec import wrap
+from serac.domain.detection import DetectionCandidate
+from serac.domain.seismic import Sncl
 from serac.streaming.detector_stub import DetectorStub, DetectorStubConfig
 from serac.streaming.synthetic import synthetic_chunks
 
@@ -262,3 +265,54 @@ def test_a_stage_that_lost_messages_says_so_and_exits_nonzero(
     err = capsys.readouterr().err
     assert "1 message(s) DEAD-LETTERED" in err
     assert "4 message(s) LOST" in err
+
+
+@pytest.mark.parametrize("command", ["detector", "cap"])
+def test_a_second_process_with_its_own_name_leaves_the_first_ones_messages_alone(
+    command: str, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every process was `c0`, so a second one took what the first was still handling."""
+    server = fakeredis.FakeServer()
+    monkeypatch.setattr(
+        cli_stream, "_bus", lambda name: RedisStreamsBus(fakeredis.FakeRedis(server=server))
+    )
+    first = RedisStreamsBus(fakeredis.FakeRedis(server=server))
+    topic = topics.WAVEFORMS if command == "detector" else topics.DETECTIONS
+    chunk = next(iter(synthetic_chunks(start_utc=T0, n_chunks=1, chunk_seconds=1)))
+    payload = chunk if command == "detector" else _candidate()
+    first.ensure_group(topic, command)
+    first.publish(wrap(payload, topic=topic, producer="t", stream_time_utc=T0))
+    assert len(first.read(topic, command, "c0")) == 1  # the first process is handling it
+
+    run = ["run", command, "--bus", "redis", "--max-seconds", "0.3"]
+    run += ["--allow-synthetic"] if command == "detector" else ["--repo", str(repo_root)]
+    second = runner.invoke(app, [*run, "--consumer", "c1"])
+    assert second.exit_code == 0, second.output
+    assert "processed 0" in second.output
+    (held,) = first.pending_entries(topic, command)
+    assert (held.consumer, held.delivery_count) == ("c0", 1)
+
+    # The default name is the first process's, so a restart recovers its message.
+    assert "processed 1" in runner.invoke(app, run).output
+
+
+def test_a_consumer_needs_a_name() -> None:
+    result = runner.invoke(app, ["run", "detector", "--consumer", " ", "--max-seconds", "0"])
+    assert result.exit_code == 2
+
+
+def _candidate() -> DetectionCandidate:
+    return DetectionCandidate(
+        detection_id="t/NK.KKN..BHZ/1",
+        sncl=Sncl(network="NK", station="KKN", location="", channel="BHZ"),
+        detector="t",
+        detector_version="0",
+        window_start_utc=T0,
+        window_end_utc=T0,
+        detected_at_stream_utc=T0,
+        score=1.0,
+        threshold=1.0,
+        source_location=None,
+        is_stub=True,
+        input_trace_ids=[],
+    )

@@ -42,6 +42,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MAX_DELIVERIES = 5
 DEFAULT_CLAIM_IDLE_MS = 60_000
+DEFAULT_CONSUMER = "c0"
 
 
 class UnusableMessageError(SeracError):
@@ -84,7 +85,7 @@ class StageRunner:
         bus: MessageBus,
         stage: Stage,
         *,
-        consumer: str = "c0",
+        consumer: str = DEFAULT_CONSUMER,
         batch: int = 100,
         max_deliveries: int = DEFAULT_MAX_DELIVERIES,
         claim_idle_ms: int = DEFAULT_CLAIM_IDLE_MS,

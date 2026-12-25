@@ -31,7 +31,7 @@ from serac.streaming.golden import (
     write_golden,
 )
 from serac.streaming.replay_source import FixtureNotFetchedError
-from serac.streaming.stage import Stage, StageRunner
+from serac.streaming.stage import DEFAULT_CONSUMER, Stage, StageRunner
 
 BusName = Literal["in_memory", "redis"]
 
@@ -45,6 +45,26 @@ BusOption = Annotated[
     str, typer.Option("--bus", help="in_memory (single process) or redis (SERAC_REDIS_URL).")
 ]
 RepoOption = Annotated[Path, typer.Option("--repo", help="Repository root.")]
+
+
+def _consumer_name(value: str) -> str:
+    if not value.strip():
+        raise typer.BadParameter("a consumer needs a name")
+    return value
+
+
+ConsumerOption = Annotated[
+    str,
+    typer.Option(
+        "--consumer",
+        callback=_consumer_name,
+        help=(
+            "This process's name in the stage's consumer group. Only one live process may use a "
+            "name: a second one with the same name takes the messages the first is still "
+            "handling. Keep the name across restarts, so that a restart recovers its own work."
+        ),
+    ),
+]
 
 
 @app.callback()
@@ -62,9 +82,14 @@ def _bus(name: str) -> MessageBus:
     raise typer.BadParameter(f"unknown bus {name!r}; use in_memory or redis")
 
 
-def _run_stage(stage: Stage, bus: MessageBus, max_seconds: float | None) -> None:
+def _run_stage(
+    stage: Stage,
+    bus: MessageBus,
+    max_seconds: float | None,
+    consumer: str = DEFAULT_CONSUMER,
+) -> None:
     """Run until stopped. Exits 1 when any message was dead-lettered or lost, and says how many."""
-    runner = StageRunner(bus, stage)
+    runner = StageRunner(bus, stage, consumer=consumer)
     deadline = None if max_seconds is None else time.monotonic() + max_seconds
     try:
         processed = runner.run_forever(
@@ -130,6 +155,7 @@ def run_seedlink(
 @run_app.command("detector")
 def run_detector(
     bus: BusOption = "in_memory",
+    consumer: ConsumerOption = DEFAULT_CONSUMER,
     max_seconds: Annotated[float | None, typer.Option("--max-seconds")] = None,
     allow_synthetic: Annotated[bool, typer.Option("--allow-synthetic")] = False,
     detector: Annotated[
@@ -173,6 +199,7 @@ def run_detector(
             DetectorStub(DetectorStubConfig(allow_synthetic=allow_synthetic)),
             _bus(bus),
             max_seconds,
+            consumer,
         )
         return
 
@@ -191,12 +218,13 @@ def run_detector(
         f"detector={info.name} version={info.version} is_stub={info.is_stub}; the CAP stage "
         "downstream emits status=Test (research output, not an alert system)"
     )
-    _run_stage(DetectorStage(trained), _bus(bus), max_seconds)
+    _run_stage(DetectorStage(trained), _bus(bus), max_seconds, consumer)
 
 
 @run_app.command("cap")
 def run_cap(
     bus: BusOption = "in_memory",
+    consumer: ConsumerOption = DEFAULT_CONSUMER,
     max_seconds: Annotated[float | None, typer.Option("--max-seconds")] = None,
     repo: RepoOption = Path("."),
     cap: Annotated[
@@ -218,7 +246,7 @@ def run_cap(
         raise typer.Exit(1) from exc
     xsd = repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
     typer.echo(cap_lane_banner(kind))
-    _run_stage(build_cap_stage(kind, xsd_path=xsd), _bus(bus), max_seconds)
+    _run_stage(build_cap_stage(kind, xsd_path=xsd), _bus(bus), max_seconds, consumer)
 
 
 @app.command("golden")
