@@ -71,7 +71,17 @@
     ],
     "unit": "m/s"
   },
-  "precursors_observed": [],
+  "precursors_observed": [
+    {
+      "description": "Jacquemart et al. (2020): loose ice that covered the 2013 detachment zone detached 'sometime between 18 July and 25 July 2015' and travelled 10 km down the valley, before the main detachment of 30 July. The day is not known. No lead time is recorded because no warning was read.",
+      "kind": "smaller_detachment",
+      "lead_time_days": null,
+      "observed_utc": null,
+      "source_refs": [
+        "jacquemart-2020"
+      ]
+    }
+  ],
   "record": {
     "created_by": "benchmark harness author (Claude Code session 2026-12-24)",
     "created_utc": "2026-12-24T22:32:24Z",
