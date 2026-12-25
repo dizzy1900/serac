@@ -320,6 +320,7 @@ def score(repo: Path, work: Path) -> None:
     far = synthetic["chamoli-2021"]
     taan = runs["multiband", "taan-fiord-2015"]
     bearing = taan["screening"]["runout_bearing_deg"] if taan else None
+    azimuth = _median(taan, "force_azimuth_deg")
     peaks = {key: _median(run, "peak_force_n") for key, run in runs.items()}
 
     def ratio(event: str) -> float | None:
@@ -356,6 +357,16 @@ def score(repo: Path, work: Path) -> None:
         "scored_at_utc": datetime.now(tz=UTC).isoformat(),
         "accepted_for_sealing": all(rule.holds for rule in rules),
         "rules": [rule.as_dict() for rule in rules],
+        "reported_only": {
+            "taan_bearing_by_the_definition_of_validate_lfh_deg": (
+                None if azimuth is None else round((azimuth + 180.0) % 360.0, 1)
+            ),
+            "why": (
+                "validate-lfh compares the force azimuth turned by 180 degrees with the "
+                "published bearing. ADR-0019 reading 10, fixed before the run, uses the net "
+                "displacement instead, and rule P4 is scored on that."
+            ),
+        },
         "counts": {
             "week_all": acc.tally(everything),
             **{f"week/{e}": acc.tally(r) for e, r in week.items()},
