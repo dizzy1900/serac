@@ -31,15 +31,6 @@ def vertical_depth(normal_thickness: F64, bed: F64, cell_m: float) -> F64:
     return out
 
 
-def coarsen(grid: F64, factor: int) -> F64:
-    """Block means. Trailing rows and columns that do not fill a block are padded with zero."""
-    rows, cols = grid.shape
-    padded = np.pad(grid, ((0, -rows % factor), (0, -cols % factor)))
-    r, c = padded.shape
-    out: F64 = padded.reshape(r // factor, factor, c // factor, factor).mean(axis=(1, 3))
-    return out
-
-
 def refine(grid: F64, factor: int) -> F64:
     """Each cell split into `factor` x `factor` equal ones, for the half-cell reruns."""
     return np.asarray(np.repeat(np.repeat(grid, factor, axis=0), factor, axis=1), dtype=np.float64)

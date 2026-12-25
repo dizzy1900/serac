@@ -5,8 +5,9 @@ moment a cell passes its 2 cm dry depth; the protocol's is the first moment at 0
 and 1.0 m as sensitivities. `FirstWet` records those as the run goes.
 
 The domain is the whole terrain window. It is never cut to the path the event took, because that
-is an outcome. Every edge is open, and a run that reaches one is counted by rule R1. Where such a
-run would have stopped is not known, so its reach is infinite and never the place it left from.
+is an outcome. Every edge is open, and a run that reaches one is counted by rule R1. Where and when
+such a run would have stopped is not known, so its reach and its duration are infinite and never
+those of the place it left from.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from serac.benchmark.emplace import (
     EmplacementError,
     refine,
     scale_to_volume,
+    uniform_release,
     vertical_depth,
 )
 from serac.benchmark.inference import Members
@@ -107,11 +109,11 @@ def build_site(root: Path, inputs: EventInputs, *, refinement: int = 1) -> Site:
             window.height * refinement,
         )
     domain = np.isfinite(surface)
+    rim = _next_to(~np.pad(domain, 1))[1:-1, 1:-1] & domain
     filled = np.where(domain, surface, np.nanmax(surface) + 1000.0)
-    shape = _release_shape(root, inputs, filled, window, refinement)
+    shape = _release_shape(root, inputs, domain & ~rim, window, refinement)
     if inputs.terrain.includes_release:
         filled = filled - shape
-    rim = _next_to(~np.pad(domain, 1))[1:-1, 1:-1] & domain
     lake = np.zeros_like(domain)
     if inputs.sink is not None:
         lake = domain & (filled <= inputs.sink.max_elevation_m)
@@ -132,8 +134,8 @@ def build_site(root: Path, inputs: EventInputs, *, refinement: int = 1) -> Site:
         ],
         axis=1,
     )
-    offset, nearest = cKDTree(line).query(centres)
-    offset = offset.reshape(filled.shape)
+    offset, chainage = along_path(line, traced.profile.chainage_m, centres)
+    offset, chainage = offset.reshape(filled.shape), chainage.reshape(filled.shape)
     slope = slope_degrees(filled, window.cell)
     mantle = (
         EROSION_MAX_DEPTH_M
@@ -149,9 +151,31 @@ def build_site(root: Path, inputs: EventInputs, *, refinement: int = 1) -> Site:
         lake,
         np.where(domain & ~lake, mantle, 0.0),
         shape,
-        traced.profile.chainage_m[nearest].reshape(filled.shape),
+        chainage,
         offset,
     )
+
+
+def along_path(line: F64, chainage_m: F64, points: F64) -> tuple[F64, F64]:
+    """How far each point is from the path, and the chainage of the nearest place on it.
+
+    That place is found on the line itself and not among its vertices. Vertices are one cell of the
+    path's own terrain apart, so on a finer grid whole bands of chainage would belong to no cell,
+    and a transect in such a band would never see an arrival.
+    """
+    _, nearest = cKDTree(line).query(points)
+    offset = np.full(points.shape[0], np.inf)
+    along = np.zeros(points.shape[0])
+    for first in (nearest - 1, nearest):
+        a = np.clip(first, 0, line.shape[0] - 2)
+        step = line[a + 1] - line[a]
+        square = np.maximum((step**2).sum(axis=1), 1e-12)
+        share = np.clip(((points - line[a]) * step).sum(axis=1) / square, 0.0, 1.0)
+        away = np.hypot(*(points - line[a] - share[:, None] * step).T)
+        here = chainage_m[a] + share * (chainage_m[a + 1] - chainage_m[a])
+        along = np.where(away < offset, here, along)
+        offset = np.minimum(away, offset)
+    return offset, along
 
 
 def load_path(root: Path, inputs: EventInputs) -> TracedPath:
@@ -207,8 +231,12 @@ def _refine_surface(surface: F64, factor: int) -> F64:
 
 
 def _release_shape(
-    root: Path, inputs: EventInputs, bed: F64, window: GridWindow, refinement: int
+    root: Path, inputs: EventInputs, open_cells: BOOL, window: GridWindow, refinement: int
 ) -> F64:
+    """The published release as an upright thickness in metres, whichever way it was published.
+
+    `build_site` digs this out of a surface that still holds the release, so it may not be a mask.
+    """
     release = inputs.release
     if release.grid is not None:
         depth, grid = read_grid(_checked(root, release.grid.path, release.grid.sha256))
@@ -217,17 +245,18 @@ def _release_shape(
             surface, _ = read_grid(root / inputs.terrain.path)
             depth = vertical_depth(depth, surface, grid.cell)
         depth = refine(depth, refinement) if refinement > 1 else depth
-        if depth.shape != bed.shape:
+        if depth.shape != open_cells.shape:
             raise EmplacementError("the release grid and the terrain are on different grids")
         return depth
-    if release.outline_path is None:
+    if release.outline_path is None or release.outline_sha256 is None:
         raise PackError(f"{inputs.event_id}: {release.missing}")
     import geopandas as gpd
     from rasterio.features import geometry_mask
 
-    shapes = gpd.read_file(root / release.outline_path).to_crs(window.epsg)
-    inside = ~geometry_mask(list(shapes.geometry), bed.shape, window.transform)
-    return np.asarray(inside, dtype=np.float64)
+    outline = _checked(root, release.outline_path, release.outline_sha256)
+    shapes = gpd.read_file(outline).to_crs(window.epsg)
+    inside = ~geometry_mask(list(shapes.geometry), open_cells.shape, window.transform)
+    return uniform_release(inside, release.volume_m3.middle, window.cell, open_cells)
 
 
 # -- one run ---------------------------------------------------------------------------------------
@@ -329,6 +358,8 @@ def predict(
     An arrival comes back as several equally likely readings, one for each place the transect
     might be. Infinity means it never happened: never arrived, or still moving at the limit. A
     member that left the terrain has infinite reach, which the score reads as "past the window".
+    Its end was not seen either, so its duration is infinite and its mean speed zero, as for a
+    member still moving at the limit.
     """
     wet_m = WET_DEPTHS_M[wet_index]
     ever = result.max_depth >= wet_m
@@ -336,10 +367,10 @@ def predict(
         if transect_id is None:
             raise ValueError("an arrival needs a transect")
         return _arrival(site, result.first_wet[wet_index], transect_id)
+    left = touches_edge(site, result, wet_index)
     if quantity is Quantity.reach_km:
-        left = touches_edge(site, result, wet_index)
         return np.array([np.inf if left else _reach_km(site, ever)])
-    end = np.inf if result.hit_time_limit else result.end_s
+    end = np.inf if left or result.hit_time_limit else result.end_s
     if quantity is Quantity.duration_s:
         return np.array([end])
     if quantity is Quantity.speed_m_s:

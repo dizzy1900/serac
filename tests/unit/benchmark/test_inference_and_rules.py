@@ -247,6 +247,17 @@ def test_r4_to_r7(protocol: dict[str, Any]) -> None:
     assert rules.r4_learning(by_site(*[0.3] * 4, 0.41, 0.41), flat, protocol).verdict == "passed"
     assert rules.r4_learning(by_site(*[0.3] * 3, *[None] * 3), flat, protocol).verdict == "failed"
 
+    # Four narrow wins and two bad losses. Failing R1 at the two bad sites used to turn this into a
+    # pass, because their losses left the mean and the wins stayed.
+    bad = by_site(*[0.39] * 4, 2.0, 2.0)
+    ran = rules.r4_learning(bad, flat, protocol)
+    failed_r1 = rules.r4_learning(bad, flat, protocol, invalid={"ARU", "FLA"})
+    assert ran.verdict == failed_r1.verdict == "failed"
+    assert ran.detail["mean_skill"] == pytest.approx(failed_r1.detail["mean_skill"])
+    good = rules.r4_learning(by_site(*[0.1] * 6), flat, protocol, invalid={"CHA", "BLA", "BON"})
+    assert good.detail == {"wins": ["ARU", "FLA", "KOL"], "mean_skill": pytest.approx(0.375)}
+    assert good.verdict == "failed"
+
     def check(median: float, sigma: float) -> rules.ArrivalCheck:
         forecast = Forecast.of(np.array([median]), None, sigma)
         return rules.ArrivalCheck("CHA:T3", forecast, 280.0, 410.0)

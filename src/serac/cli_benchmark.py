@@ -188,7 +188,12 @@ def evaluate(
     root: RootOption = Path("."),
     out: Annotated[Path, typer.Option(help="Where the result goes.")] = BENCH / "result.json",
 ) -> None:
-    """Steps 7 and 9: likelihood members, scores and rules, with every sensitivity."""
+    """Steps 7 and 9: likelihood members, scores and rules R1 to R7.
+
+    Sensitivities reported: spread halved and doubled, tier F, and the two other wet depths. Still
+    to be written before the freeze: pooling within class, results without entrainment, Blatten's
+    deposit depth, rule R8 and the Langtang-conditioned friction (AMENDMENTS.md, D12).
+    """
     from serac.benchmark.evaluate import Evaluation
     from serac.benchmark.inference import Tier
 

@@ -182,6 +182,12 @@ class Release(BaseModel):
     outline_path: str | None = Field(
         default=None, description="GeoJSON source outline, for sites without a thickness grid"
     )
+    outline_sha256: str | None = Field(
+        default=None,
+        pattern=SHA256_PATTERN,
+        exclude_if=lambda value: value is None,
+        description="hash of `outline_path`; required with it, and left out of a pack without one",
+    )
     missing: str | None = Field(
         default=None, description="what still has to be produced before a run, if anything"
     )
@@ -190,6 +196,8 @@ class Release(BaseModel):
     def _runnable_or_says_why(self) -> Self:
         if self.grid is None and self.outline_path is None and not self.missing:
             raise ValueError("a release with neither grid nor outline must say what is missing")
+        if (self.outline_path is None) != (self.outline_sha256 is None):
+            raise ValueError("a source outline comes with its sha256, and only then")
         return self
 
 

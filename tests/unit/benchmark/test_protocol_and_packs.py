@@ -412,12 +412,10 @@ def test_blattens_release_grid_is_read_as_slope_normal(
 
 
 def test_regridding_a_release_keeps_its_volume() -> None:
-    depth = np.zeros((40, 40))
-    depth[7:18, 9:23] = 13.0
+    coarse = np.zeros((20, 20))
+    coarse[4:9, 5:11] = 13.0
     everywhere = np.ones((20, 20), dtype=bool)
-    coarse = emplace.coarsen(depth, 2)
-    assert coarse.sum() * 4 == pytest.approx(depth.sum())
-    assert emplace.refine(coarse, 2).sum() == pytest.approx(depth.sum())
+    assert emplace.refine(coarse, 2).sum() == pytest.approx(4 * coarse.sum())
     placed = emplace.scale_to_volume(coarse, 2.5e6, 20.0, everywhere)
     assert abs(emplace.check_volume(placed, 2.5e6, 20.0)) < 1e-12
     with pytest.raises(emplace.EmplacementError, match="off by"):

@@ -2,6 +2,10 @@
 
 This is the only module that opens an observation file. `baseline_table` needs no simulation and
 can be run at any time. `evaluate` needs every unblocked event's members and refuses otherwise.
+
+Five registered analyses are not computed here yet: pooling within class only, results with and
+without the zero-entrainment members (section 6.3), Blatten's deposit depth, rule R8, and friction
+conditioned on Langtang (section 15). They are due before the freeze (AMENDMENTS.md, D12).
 """
 
 from __future__ import annotations
@@ -457,13 +461,29 @@ def _predictions(site: Site, paths: Sequence[Path], obs: Observation, wet_index:
     )
 
 
-def _grid_error(coarse: F64, fine: F64) -> float:
-    """Root-mean-square of ln(coarse/fine) over pairs where both are finite and positive."""
+def _grid_error(
+    coarse: F64, fine: F64, protocol: Mapping[str, Any], *, edge: float = math.inf
+) -> float:
+    """Root-mean-square of ln(coarse/fine) over the pairs that can be compared.
+
+    A pair in which only one run gives a number, because the other never arrives or stays at zero,
+    disagrees by the whole score window. For reach, infinity means the run left the terrain, so the
+    two differ by at least ln(edge/reach), with `edge` the end of the terrain along the path. A
+    pair in which neither gives a number says nothing. Infinity comes back when too few pairs are
+    left for the error to be called measured.
+    """
     a, b = coarse[: fine.shape[0]].mean(axis=1), fine.mean(axis=1)
-    ok = np.isfinite(a) & np.isfinite(b) & (a > 0) & (b > 0)
-    if not ok.any():
+    number_a, number_b = np.isfinite(a) & (a > 0), np.isfinite(b) & (b > 0)
+    both = number_a & number_b
+    compared = both | (np.isinf(a) != np.isinf(b)) | (number_a != number_b)
+    if compared.sum() < protocol["validity"]["resolution_min_comparable_pairs"]:
         return math.inf
-    return float(np.sqrt(np.mean(np.log(a[ok] / b[ok]) ** 2)))
+    gap = np.where(compared, math.log(WINDOW[1]), 0.0)
+    gap[both] = np.log(a[both] / b[both])
+    if math.isfinite(edge):
+        left = compared & (np.isinf(a) | np.isinf(b)) & (number_a | number_b)
+        gap[left] = np.log(np.maximum(edge / np.minimum(a, b)[left], 1.0))
+    return float(np.sqrt(np.mean(gap[compared] ** 2)))
 
 
 @dataclass
@@ -476,7 +496,16 @@ class _SiteRun:
     fine_site: Site
     sigma: dict[str, float]
     grid_error: dict[str, float]
+    """Infinite where it could not be measured. Such an endpoint is scored with the floor of
+    section 6.4 but kept out of the likelihood, and a primary one fails R1."""
     predicted: dict[str, F64]
+
+    def likelihood_endpoints(self) -> list[Observation]:
+        return [
+            obs
+            for obs in self.event.observed.likelihood_endpoints
+            if math.isfinite(self.grid_error.get(obs.id, math.inf))
+        ]
 
 
 @dataclass(frozen=True)
@@ -484,8 +513,9 @@ class _Judged:
     """What rules R2 to R6 are told about one site, under one reading of its observations."""
 
     model: Graded | None
-    flat: Graded | None
     miss: bool | None
+    ran: tuple[float, float] | None
+    """Scores of the model and of flat friction whenever the site was run, valid or not."""
     baselines: dict[str, Graded]
     check: ArrivalCheck | None
 
@@ -494,14 +524,15 @@ def _judge(
     event: Event,
     table: Mapping[str, Any],
     forecast: Mapping[str, Any] | None,
+    usable: bool,
     *,
     contested: str = "",
     label: str = "",
 ) -> _Judged:
     """One site as the rules see it, with `contested` taken at its reading `label`, if given.
 
-    `forecast` is None when the site was not run or failed R1, and every rule then counts it
-    against the model.
+    `forecast` is None when the site was not run, and `usable` false when it failed R1. Every rule
+    then counts it against the model.
     """
 
     def of(rows: Mapping[str, Any], endpoint: str) -> Mapping[str, Any]:
@@ -509,6 +540,12 @@ def _judge(
         return found["by_reading"][label] if endpoint == contested else found
 
     key, primary = event.inputs.site, event.observed.primary.id
+    ran = None
+    if forecast is not None:
+        learned, flat = (of(forecast[name], primary) for name in ("endpoints", "flat"))
+        ran = float(learned["score_ln"]), float(flat["score_ln"])
+    if not usable:
+        forecast = None
     check = None
     if key in ARRIVAL_RULE_ENDPOINTS:
         obs = event.observed.endpoint(ARRIVAL_RULE_ENDPOINTS[key])
@@ -517,23 +554,23 @@ def _judge(
         check = ArrivalCheck(f"{key}:{obs.transect_id}", pooled, *seen.plausible())
     return _Judged(
         _graded(of(forecast["endpoints"], primary)) if forecast else None,
-        _graded(of(forecast["flat"], primary)) if forecast else None,
         of(forecast["endpoints"], primary)["miss"] if forecast else None,
+        ran,
         baseline_scores(of(table, primary)),
         check,
     )
 
 
 def _readings_of_site(
-    event: Event, table: Mapping[str, Any], forecast: Mapping[str, Any] | None
+    event: Event, table: Mapping[str, Any], forecast: Mapping[str, Any] | None, usable: bool
 ) -> dict[str, _Judged]:
     """The site as recorded, under "", and once for each reading of an endpoint the rules use."""
-    out = {"": _judge(event, table, forecast)}
+    out = {"": _judge(event, table, forecast, usable)}
     used = {event.observed.primary.id, ARRIVAL_RULE_ENDPOINTS.get(event.inputs.site, "")} - {""}
     for endpoint in sorted(used):
         for label in event.observed.endpoint(endpoint).alone():
             out[f"{event.inputs.site}:{endpoint}:{label}"] = _judge(
-                event, table, forecast, contested=endpoint, label=label
+                event, table, forecast, usable, contested=endpoint, label=label
             )
     return out
 
@@ -549,13 +586,14 @@ def _settled(
 
     def rules(sites: Mapping[str, _Judged]) -> list[Outcome]:
         graded = {site: j.model for site, j in sites.items()}
-        model = {site: g.score if g else None for site, g in graded.items()}
-        flat = {site: j.flat.score if j.flat else None for site, j in sites.items()}
+        model = {site: j.ran[0] if j.ran else None for site, j in sites.items()}
+        flat = {site: j.ran[1] if j.ran else None for site, j in sites.items()}
+        invalid = {site for site, g in graded.items() if g is None}
         checks = [c for site in ARRIVAL_RULE_ENDPOINTS if (c := sites[site].check) is not None]
         return [
             r2_calibration({site: j.miss for site, j in sites.items()}, protocol),
             r3_skill(graded, {site: j.baselines for site, j in sites.items()}, protocol),
-            r4_learning(model, flat, protocol),
+            r4_learning(model, flat, protocol, invalid=invalid),
             r5_no_late_surprises(checks, protocol),
             r6_arrival_accuracy(checks, protocol),
         ]
@@ -609,7 +647,8 @@ class Evaluation:
         for obs in self._scored(site_key, event):
             predicted[obs.id] = _predictions(site, forecast, obs, self.wet_index)
             half = _predictions(fine_site, fine, obs, self.wet_index)
-            grid_error[obs.id] = _grid_error(predicted[obs.id], half)
+            edge = grid_end_km(site) if obs.quantity is Quantity.reach_km else math.inf
+            grid_error[obs.id] = _grid_error(predicted[obs.id], half, self.protocol, edge=edge)
             extra = grid_error[obs.id] if math.isfinite(grid_error[obs.id]) else 0.0
             sigma[obs.id] = math.hypot(floors[obs.family.value], extra)
         return _SiteRun(
@@ -651,7 +690,7 @@ class Evaluation:
 
     def _ln_like(self, run: _SiteRun, predicted: Mapping[str, F64]) -> F64:
         total = np.zeros(next(iter(predicted.values())).shape[0])
-        for obs in run.event.observed.likelihood_endpoints:
+        for obs in run.likelihood_endpoints():
             if obs.id in predicted:
                 total = total + ln_likelihood(obs, predicted[obs.id], run.sigma[obs.id])
         return total
@@ -660,9 +699,12 @@ class Evaluation:
         """Each site's members, second stage included, with their likelihoods."""
         out = {}
         for key, run in self.runs.items():
-            wanted = [
-                obs for obs in run.event.observed.likelihood_endpoints if obs.id in run.predicted
-            ]
+            wanted = run.likelihood_endpoints()
+            if not wanted:
+                # nothing with a measured error to compare with, so the site informs no other
+                nothing = np.full(run.stage1.size, -np.inf)
+                out[key] = Evidence(run.stage1, nothing, run.event.inputs.release)
+                continue
 
             def ln_like_at(
                 members: Members,
@@ -719,13 +761,17 @@ class Evaluation:
             sites[key] = entry
             if key not in self.runs:
                 entry["not_run"] = self.blocked[key]
-                judged[key] = _readings_of_site(event, table, None)
+                judged[key] = _readings_of_site(event, table, None, usable=False)
                 continue
             run = self.runs[key]
             posterior = population_posterior(
                 grid, [surface for other, surface in surfaces.items() if other != key]
             )
             entry["informs_other_sites"] = surfaces.get(key) is not None
+            entry["grid_error_ln"] = dict(run.grid_error)
+            entry["grid_error_not_measured"] = sorted(
+                name for name, error in run.grid_error.items() if math.isinf(error)
+            )
             forecast = self._held_out(run, grid, posterior, f"{scale_multiplier:g}")
             entry.update(forecast)
             validity = Validity(
@@ -738,7 +784,7 @@ class Evaluation:
             r1 = r1_validity(key, validity, self.protocol)
             outcomes.append(r1)
             usable = r1.verdict is not Verdict.failed
-            judged[key] = _readings_of_site(event, table, forecast if usable else None)
+            judged[key] = _readings_of_site(event, table, forecast, usable)
             if usable:
                 foot[key] = (forecast.get("footprint") or {}).get(
                     "score_km2" if key == "BLA" else "score_pairs"

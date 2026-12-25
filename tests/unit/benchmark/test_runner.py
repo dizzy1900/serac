@@ -2,25 +2,35 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import math
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 
+from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import runner as runner_module
-from serac.benchmark.evaluate import Evaluation
+from serac.benchmark.evaluate import Evaluation, _grid_error
 from serac.benchmark.inference import Members, design_members
-from serac.benchmark.packs import PackError, Quantity, load_inputs
+from serac.benchmark.packs import EventInputs, PackError, Quantity, load_inputs
 from serac.benchmark.profile import FlowPath, energy_line_stop
-from serac.benchmark.protocol import GATE_IDS, SolverNotAdmittedError, load_protocol
-from serac.benchmark.runner import FreezeError, Runner, freeze
+from serac.benchmark.protocol import (
+    GATE_IDS,
+    LAST_REFUSED_SOLVER,
+    SolverNotAdmittedError,
+    load_protocol,
+    parse_version,
+)
+from serac.benchmark.runner import FreezeError, FreezeRecord, Runner, freeze
 from serac.benchmark.simulate import (
     MemberResult,
     Site,
+    along_path,
     build_site,
     grid_end_km,
     predict,
@@ -50,16 +60,39 @@ def stand_in(site: Site, members: Members, index: int) -> MemberResult:
     return MemberResult(depth, depth, (first,) * 3, 30.0 + stop / 30.0, False, 0.0)
 
 
+def git(root: Path, *args: str) -> str:
+    who = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+    done = subprocess.run(
+        ["git", "-C", str(root), *who, *args], check=True, capture_output=True, text=True
+    )
+    return done.stdout.strip()
+
+
 @pytest.fixture
 def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A throw-away repository: the registered protocol, six synthetic sites, all gates met."""
+    """A throw-away repository: the registered protocol, six synthetic sites, all gates met.
+
+    It has its own copy of the solver and the harness, committed, which the freeze is checked
+    against. The code that runs is still the real one.
+    """
     monkeypatch.chdir(repo_root)
     bench = tmp_path / "reports/runout_benchmark"
     bench.mkdir(parents=True)
     shutil.copy(repo_root / "reports/runout_benchmark/protocol.json", bench)
+    for part in runner_module.HARNESS_CODE:
+        source, copy = repo_root / "src/serac" / part, tmp_path / "src/serac" / part
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_dir():
+            shutil.copytree(source, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copy(source, copy)
+    monkeypatch.setattr(runner_module, "PACKAGE", tmp_path / "src/serac")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "src")
+    git(tmp_path, "commit", "-q", "-m", "code")
     report = {
         "solver_version": NEW,
-        "solver_commit": "b" * 40,
+        "solver_commit": git(tmp_path, "rev-parse", "HEAD"),
         "gates": [
             {"id": g, "status": "met", "measured": "stand-in", "evidence": "stand-in"}
             for g in GATE_IDS
@@ -110,13 +143,20 @@ def make(root: Path, **kwargs: Any) -> Runner:
     return Runner(root, simulator=stand_in, packs_dir=PACKS, **{"solver_version": NEW, **kwargs})
 
 
+def write_freeze(root: Path) -> FreezeRecord:
+    record = freeze(root, commit=git(root, "rev-parse", "HEAD"), packs_dir=PACKS)
+    (root / runner_module.FREEZE_PATH).write_text(record.model_dump_json())
+    return record
+
+
 def test_the_repository_as_it_stands_refuses_to_start(repo_root: Path) -> None:
     """The solver on this branch is one the protocol calls wrong. This must hold until it is not."""
     from serac.models.runout.params import SOLVER_VERSION
 
-    if tuple(int(p) for p in SOLVER_VERSION.split(".")) <= (0, 3, 0):
-        with pytest.raises(SolverNotAdmittedError, match="will not start"):
-            Runner(repo_root)
+    if parse_version(SOLVER_VERSION) > LAST_REFUSED_SOLVER:
+        pytest.skip(f"solver v{SOLVER_VERSION} may be admitted; its gate report decides")
+    with pytest.raises(SolverNotAdmittedError, match="will not start"):
+        Runner(repo_root)
 
 
 def test_an_old_solver_is_refused_even_with_every_gate_marked_met(admitted: Path) -> None:
@@ -132,9 +172,7 @@ def test_nothing_runs_before_the_freeze_or_after_a_change(admitted: Path) -> Non
     runner = make(admitted)
     with pytest.raises(FreezeError, match="step 5 comes before any run"):
         runner.forecast()
-    record = freeze(admitted, commit="c" * 40, packs_dir=PACKS)
-    path = admitted / runner_module.FREEZE_PATH
-    path.write_text(record.model_dump_json())
+    record = write_freeze(admitted)
     assert runner.check_frozen() == record
     changed = admitted / PACKS / "blatten-2025/inputs.json"
     changed.write_text(changed.read_text().replace("Synthetic plane", "Another plane"))
@@ -142,9 +180,78 @@ def test_nothing_runs_before_the_freeze_or_after_a_change(admitted: Path) -> Non
         runner.forecast()
 
 
+@pytest.mark.parametrize(
+    ("file", "named"),
+    [
+        ("benchmark/evaluate.py", "the frozen harness"),
+        ("models/runout/solver.py", "the frozen solver"),
+        ("models/runout/params.py", "the gate report's solver"),
+    ],
+)
+def test_changed_code_stops_a_run_that_was_frozen(admitted: Path, file: str, named: str) -> None:
+    """The version string is not enough: code can change without it, half way through a run."""
+    write_freeze(admitted)
+    code = admitted / "src/serac" / file
+    code.write_text(code.read_text() + "\n# one more line\n")
+    with pytest.raises(FreezeError, match=rf"not that of {named} .*{file}"):
+        make(admitted).forecast()
+    # committing the change does not help, and nor does a file that was not there before
+    git(admitted, "commit", "-q", "-a", "-m", "change")
+    with pytest.raises(FreezeError, match=file):
+        make(admitted).check_frozen()
+    git(admitted, "revert", "--no-edit", "HEAD")
+    assert make(admitted).check_frozen()
+    (admitted / "src/serac/benchmark/extra.py").write_text("")
+    with pytest.raises(FreezeError, match=r"benchmark/extra\.py"):
+        make(admitted).check_frozen()
+
+
+def test_a_freeze_names_real_commits_and_every_event(admitted: Path) -> None:
+    good = write_freeze(admitted)
+    path = admitted / runner_module.FREEZE_PATH
+    some = dict(list(good.inputs_sha256.items())[1:])
+    for change, message in (
+        ({"harness_commit": "c" * 40}, "frozen harness names commit cccc.*not in this repository"),
+        ({"solver_commit": "c" * 40}, "frozen solver names commit cccc.*not in this repository"),
+        ({"inputs_sha256": {}}, "blatten-2025: its inputs were not frozen"),
+        ({"inputs_sha256": some}, "its inputs were not frozen"),
+        ({"observations_sha256": {}}, "blatten-2025: its observations were not frozen"),
+    ):
+        path.write_text(good.model_copy(update=change).model_dump_json())
+        with pytest.raises(FreezeError, match=message):
+            make(admitted).check_frozen()
+    path.write_text(good.model_dump_json())
+    gates = admitted / "reports/runout_benchmark/solver_gates.json"
+    report = json.loads(gates.read_text())
+    gates.write_text(json.dumps({**report, "solver_commit": "b" * 40}))
+    with pytest.raises(FreezeError, match=r"gate report has changed.*names commit bbbb"):
+        make(admitted).check_frozen()
+    with pytest.raises(FreezeError, match="cannot freeze: the gate report's solver names commit"):
+        write_freeze(admitted)
+
+
+def test_there_is_no_second_freeze_over_members_already_run(admitted: Path) -> None:
+    write_freeze(admitted)
+    member = admitted / runner_module.MEMBERS_DIR / f"v{NEW}" / "blatten-2025/forecast/0000.npz"
+    member.parent.mkdir(parents=True)
+    member.write_bytes(b"")
+    with pytest.raises(FreezeError, match="already on disk"):
+        write_freeze(admitted)
+
+
+def test_the_solver_code_that_is_checked_is_all_of_it() -> None:
+    """If the solver starts importing another module, that module has to be frozen as well."""
+    for part in runner_module.SOLVER_CODE:
+        tree = ast.parse((runner_module.PACKAGE / part).read_text(encoding="utf-8"))
+        used = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+        used |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        ours = {name for name in used if name.split(".")[0] == "serac"}
+        files = {name.removeprefix("serac.").replace(".", "/") + ".py" for name in ours}
+        assert files <= set(runner_module.SOLVER_CODE)
+
+
 def test_the_run_hashes_forecasts_before_scores_and_then_judges(admitted: Path) -> None:
-    record = freeze(admitted, commit="c" * 40, packs_dir=PACKS)
-    (admitted / runner_module.FREEZE_PATH).write_text(record.model_dump_json())
+    write_freeze(admitted)
     runner = make(admitted)
     # a smaller design keeps this test quick; the numbers of the real one are pinned elsewhere
     runner.protocol["design"].update(stage1_members=32, stage2_members=8, fine_pairs=2)
@@ -154,6 +261,7 @@ def test_the_run_hashes_forecasts_before_scores_and_then_judges(admitted: Path) 
         min_effective_sample_size_prediction=0,
         max_weight_touching_terrain_edge=1.0,
         resolution_agreement_ln_limit=5.0,
+        resolution_min_comparable_pairs=1,
     )
     with pytest.raises(FreezeError, match="forecast before any is scored"):
         Evaluation(runner)
@@ -180,7 +288,9 @@ def test_the_run_hashes_forecasts_before_scores_and_then_judges(admitted: Path) 
     usable = {rule["says"][:3]: rule["usable"] for rule in report["rules"][:6]}
     assert usable["CHA"]
     assert {site for site, ok in usable.items() if not ok} <= set(by_rule["R2"]["missed"])
-    assert all(entry["informs_other_sites"] for entry in report["sites"].values())
+    for entry in report["sites"].values():
+        assert entry["grid_error_ln"].keys() == entry["endpoints"].keys()
+        assert entry["informs_other_sites"] or entry["grid_error_not_measured"]
 
     # a member altered after it was hashed is noticed
     stale = done["blatten-2025"][0]
@@ -215,6 +325,124 @@ def test_a_member_that_leaves_the_terrain_has_no_reach(
 
     assert reach(2500.0) == pytest.approx(2.5, abs=0.04)
     assert math.isinf(reach(1e9))
+    # when it would have stopped is not known either
+    depth = np.where(site.domain, 5.0, 0.0).astype(np.float32)
+    left = MemberResult(depth, depth, (depth,) * 3, 100.0, False, 0.0)
+    assert math.isinf(predict(site, left, Quantity.duration_s)[0])
+    assert predict(site, left, Quantity.speed_m_s)[0] == 0.0
+
+
+@pytest.mark.parametrize("refinement", [1, 2, 3])
+def test_flow_that_covers_everything_arrives_everywhere(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch, refinement: int
+) -> None:
+    """The path's vertices are one coarse cell apart. A finer grid must not fall between them."""
+    monkeypatch.chdir(repo_root)
+    inputs = load_inputs(repo_root / PACKS, "plane")
+    toe = inputs.transect("toe")
+    wide = toe.model_copy(
+        update={"chainage_km": toe.chainage_km.model_copy(update={"low": 1.7, "high": 2.1})}
+    )
+    site = build_site(
+        repo_root, inputs.model_copy(update={"transects": [wide]}), refinement=refinement
+    )
+    wet = np.full(site.bed.shape, 5.0, dtype=np.float32)
+    first = np.full(site.bed.shape, 100.0, dtype=np.float32)
+    member = MemberResult(wet, wet, (first,) * 3, 200.0, False, 0.0)
+    assert (predict(site, member, Quantity.arrival_s, transect_id="toe") == 100.0).all()
+
+
+def test_chainage_is_read_on_the_line_and_not_at_its_vertices() -> None:
+    line = np.array([[0.0, 0.0], [40.0, 0.0], [40.0, 40.0]])
+    points = np.array([[13.0, 5.0], [40.0, 27.0], [45.0, -3.0], [-4.0, 3.0]])
+    offset, chainage = along_path(line, np.array([0.0, 40.0, 80.0]), points)
+    assert chainage == pytest.approx([13.0, 67.0, 40.0, 0.0])
+    assert offset == pytest.approx([5.0, 0.0, math.hypot(5.0, 3.0), 5.0])
+
+
+def test_a_release_outline_is_dug_out_at_its_full_thickness(
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Where the terrain still holds the release, its top is the ground before the event."""
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    monkeypatch.chdir(repo_root)
+    shutil.copytree(repo_root / PACKS / "plane", tmp_path / PACKS / "plane")
+    inputs = load_inputs(repo_root / PACKS, "plane")
+    before = build_site(tmp_path, inputs)
+    rows, cols = np.nonzero(before.release_shape > 0)
+    w = before.window
+    outline = box(
+        w.west + cols.min() * w.cell,
+        w.north - (rows.max() + 1) * w.cell,
+        w.west + (cols.max() + 1) * w.cell,
+        w.north - rows.min() * w.cell,
+    )
+    file = tmp_path / "outline.geojson"
+    gpd.GeoDataFrame(geometry=[outline], crs=w.epsg).to_file(file, driver="GeoJSON")
+    document = json.loads(inputs.model_dump_json())
+    document["terrain"]["includes_release"] = True
+    document["release"].update(grid=None, outline_path=file.name)
+    with pytest.raises(ValueError, match="comes with its sha256"):
+        EventInputs.model_validate(document)
+    document["release"]["outline_sha256"] = sha256_of_file(file)
+    outlined = EventInputs.model_validate(document)
+    for refinement in (1, 2):
+        ground = build_site(tmp_path, inputs, refinement=refinement).bed
+        site = build_site(tmp_path, outlined, refinement=refinement)
+        volume = inputs.release.volume_m3.middle
+        assert site.release_shape.sum() * site.cell_m**2 == pytest.approx(volume)
+        assert site.release_shape.max() > 5.0
+        assert site.bed + site.release_shape == pytest.approx(ground)
+    file.write_text(file.read_text() + " ")
+    with pytest.raises(PackError, match="hashes to"):
+        build_site(tmp_path, outlined)
+
+
+def test_the_grid_check_counts_a_flow_that_arrives_at_one_cell_size_only(repo_root: Path) -> None:
+    protocol = load_protocol(repo_root)
+    never = math.inf
+
+    def error(coarse: list[float], fine: list[float], **kwargs: float) -> float:
+        a, b = (np.array(x, dtype=np.float64)[:, None] for x in (coarse, fine))
+        return _grid_error(a, b, protocol, **kwargs)
+
+    limit = protocol["validity"]["resolution_agreement_ln_limit"]
+    assert error([300.0] * 12, [300.0] * 12) == 0.0
+    assert error([330.0] * 12, [300.0] * 12) == pytest.approx(math.log(1.1))
+    # this one used to be 0.0: only the pair that agreed was looked at
+    one_agrees = error([300.0] * 12, [never] * 11 + [300.0])
+    assert one_agrees == pytest.approx(math.log(5.0) * math.sqrt(11 / 12))
+    assert error([300.0] * 11 + [never], [300.0] * 12) > limit
+    assert error([8.0] * 11 + [0.0], [8.0] * 12) > limit
+    assert error([0.0] * 12, [never] * 12) == pytest.approx(math.log(5.0))
+    # pairs that agree on "never" do not dilute an error, and too few of the rest measure nothing
+    assert error([330.0] * 3 + [never] * 9, [300.0] * 3 + [never] * 9) == pytest.approx(
+        math.log(1.1)
+    )
+    assert math.isinf(error([300.0] * 2 + [never] * 10, [300.0] * 2 + [never] * 10))
+    # for reach, infinity is a run that left the terrain: it went at least as far as the edge
+    left = error([6.0] * 12, [never] * 12, edge=12.0)
+    assert left == pytest.approx(math.log(2.0))
+
+
+def test_an_endpoint_with_no_measured_grid_error_informs_no_other_site(
+    admitted: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_freeze(admitted)
+    runner = make(admitted)
+    runner.protocol["design"].update(stage1_members=16, stage2_members=8, fine_pairs=2)
+    runner.protocol["inference"].update(max_top_ups=0, grid_points=SMALL_GRID)
+    runner.forecast()  # two pairs can never be the three that are needed
+    evaluation = Evaluation(runner)
+    assert all(np.isneginf(site.ln_like).all() for site in evaluation.evidence().values())
+    report = evaluation.report()
+    for site, entry in report["sites"].items():
+        primary = runner.protocol["sites"][site]["primary_endpoint"]
+        assert primary in entry["grid_error_not_measured"]
+        assert primary in entry["endpoints"] and not entry["informs_other_sites"]
+    assert [rule["usable"] for rule in report["rules"][:6]] == [False] * 6
 
 
 @pytest.mark.parametrize("weight_at_edge", [0.0, 0.8])
@@ -225,8 +453,7 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
 
     `evidence` is empty here, as when no member explains any site; the report still comes out.
     """
-    record = freeze(admitted, commit="c" * 40, packs_dir=PACKS)
-    (admitted / runner_module.FREEZE_PATH).write_text(record.model_dump_json())
+    write_freeze(admitted)
     runner = make(admitted)
     runner.protocol["design"].update(stage1_members=16, stage2_members=8, fine_pairs=2)
     runner.protocol["inference"].update(max_top_ups=0, grid_points=SMALL_GRID)
@@ -257,6 +484,8 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     assert rules["R1"]["verdict"] == ("failed" if lost else "passed")
     assert rules["R2"]["missed"] == (everything if lost else [])
     assert rules["R3"]["wins"] == ([] if lost else everything)
+    # the skill was 1 everywhere, and an invalid site may not bring it to the mean
+    assert rules["R4"]["mean_skill"] == (0.0 if lost else 1.0)
 
 
 def test_a_reach_site_without_room_to_overshoot_is_refused(admitted: Path) -> None:
@@ -264,8 +493,7 @@ def test_a_reach_site_without_room_to_overshoot_is_refused(admitted: Path) -> No
     document = json.loads(observed.read_text())
     document["endpoints"][0].update(low=3.4, high=3.6)  # the synthetic ground ends at 6.1 km
     observed.write_text(json.dumps(document))
-    record = freeze(admitted, commit="c" * 40, packs_dir=PACKS)
-    (admitted / runner_module.FREEZE_PATH).write_text(record.model_dump_json())
+    write_freeze(admitted)
     runner = make(admitted)
     runner.protocol["design"].update(stage1_members=8, stage2_members=8, fine_pairs=2)
     runner.forecast()

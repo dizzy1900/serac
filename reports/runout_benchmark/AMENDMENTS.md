@@ -12,10 +12,15 @@ those sessions changed a number in `protocol.json`.
 
 A10 to A16, C10 to C14, D10 and D11 were added on 2026-12-25 UTC by a third session, after an
 automated review of the first two found one blocker and six major faults. They do change
-`protocol.json`, which is now version 1.1.0 with a new pinned hash. **No runout model had been run
+`protocol.json`, which became version 1.1.0 with a new pinned hash. **No runout model had been run
 on any benchmark event when they were written**, and the harness still refuses to run one. No person
 has reviewed them either. Where an entry corrects section 7, the registered
 text is left as it was written and the entry is what counts.
+
+A17 to A23, D12 and D13 were added later on 2026-12-25 UTC by a fourth session, after an independent
+automated review of the harness found five more major faults. `protocol.json` is now version 1.2.0
+with a new pinned hash. **Still no runout model had been run on any benchmark event, and the scores
+of the baselines were already known.** No person has reviewed these entries.
 
 ## Departures from the protocol
 
@@ -229,6 +234,78 @@ or too many members still moving could still count as a hit and a win. Now any f
 site a miss in R2, a loss in R3, no win in R4, and a failure of R5, R6 and R7 where the site enters
 them. The harness reads this from a flag and not from the wording of a message.
 
+### Changes after the second review (2026-12-25 UTC, before any run)
+
+**A17. Failing R1 cannot help R4.** R4 averages skill over the six sites. A site that failed R1 was
+left out of the sum, so its bad score vanished and a failed R4 could turn into a pass. Now:
+
+- A site that ran and failed R1 adds the lesser of its real skill and 0. It can lower the mean, never
+  raise it, and it cannot count as a win.
+- A site that was never run has no skill to add. It adds 0 and cannot win. That leaves the sign of the
+  mean, which is all R4 looks at, to the sites that ran.
+
+**A18. A flow that arrives at one cell size and never at the other is a disagreement.** This replaces
+C12. The coarse and fine runs were compared only where both gave a number, and one such pair was
+enough. Eleven pairs of twelve could disagree completely and R1 would pass. Now:
+
+- If one run of a pair gives a number and the other gives none (never arrives, never stops, or covers
+  nothing), the pair differs by ln 5 = 1.61. That is the upper end of the score window of section 8.
+- For reach, no number means that the run left the terrain. It went at least to the edge, so the pair
+  differs by at least ln(end of the terrain / reach of the other run), and that figure is used.
+- If neither run gives a number the pair says nothing. It is not counted, so it cannot dilute an error.
+- At least 3 pairs must be left. Below that the error is not measured, and a primary endpoint fails R1.
+
+One pair of twelve with a one-sided "never" gives an error of 0.46, which is over R1's limit of 0.20.
+So a single such pair makes a site unresolved, and members whose flow only just reaches a transect
+will cause that by chance. This is strict on purpose and makes the test harder to pass. The 3 is a
+design choice. Half of the pairs was considered and not used: the design goes down to a friction of
+0.001, and members with little friction are expected to leave the terrain at both cell sizes, so a
+site could have failed whatever the model did.
+
+**A19. Places along the path are read on the line, not at its vertices.** Each cell took the chainage
+of the nearest vertex of the path. Vertices are one coarse cell apart, so on the half-cell grid some
+readings of a transect belonged to no cell, and flow that covered them was reported as never arriving.
+That happened at Blatten's valley floor and at Chamoli's T2 and T4. Chainage is now interpolated along
+the line. Two consequences are fixed at the same time:
+
+- The harness used the floor of section 6.4 when a grid error could not be measured, and said nothing.
+  Such an endpoint is now left out of the likelihood, so the site does not inform the others through
+  it. It is still scored with the floor, because leaving it out would hide a bad score. The report
+  lists it under `grid_error_not_measured`, and prints every measured error.
+- Distance from the path is now measured to the line as well. It is never larger than before.
+
+**A20. A member that leaves the terrain has no duration and no speed.** A10 made its reach infinite,
+but its mean speed was still its reach at the edge over the length of the run, and its duration was
+the time at which the grid had emptied. Neither says anything about where the flow would have stopped.
+Its duration is now infinite and its mean speed zero, as for a member still moving at the time limit.
+As in C14, such a member gives those endpoints no likelihood.
+
+**A21. A release given as an outline is dug out of the terrain at its real thickness.** Where the
+surface still holds the released mass, the harness lowers the ground by the release before laying the
+release on it. For an outline it lowered the ground by 1 m, whatever the thickness, so the mass stood
+on top of itself. It now lowers it by the uniform thickness that gives the published middle volume.
+Bondo, Kolka, Aru and Flat Creek are waiting for outlines and would all have been affected. An
+outline must also come with its sha256, which is checked before use.
+
+**A22. The freeze is checked against the code, not only against a version number.** The run now
+refuses to start, to resume or to score unless all of these hold:
+
+- The solver and harness files that are running are the same as in the frozen commits, and those
+  commits exist. The commit named by the gate report has the same solver files.
+- The gate report has not changed since the freeze.
+- Every registered event has its inputs and its observations in the freeze record.
+
+A second freeze is refused once forecast members of that solver version are on disk.
+
+**A23. Blatten's 2024 surface is in the repository.** Section 4 calls swissALTI3D proprietary and says
+such files are never committed until the owners answer. `blatten-2025/terrain.tif` contains a crop of
+it, averaged to 8 m. A12 brought it in without saying that this departs from section 4. The basis is
+the licence of the archive the crop was taken from: Zenodo record 21511788 is CC-BY-4.0 (record
+metadata `580f0d87...40a6`, in `reports/runout_benchmark/evidence/ledger_chamoli_blatten.txt`), and
+the README of the packs names swisstopo as the source. swisstopo's own catalogue entry still says "proprietary" (`f2e87449...ff5b`,
+same ledger). The review reports that swisstopo's terms of use allow redistribution with the source
+named. This project has not fetched and hashed that page, and it should before the freeze.
+
 ## Readings, where the protocol leaves a choice
 
 **C1. Solver version.** The protocol asks for "a new solver version" and gives no number. Section 12
@@ -276,7 +353,7 @@ read. `V^-0.0774` is their fit to an effective friction, which they distinguish 
 to length. For that ratio they give `1.2 V^-0.089`. B1 uses the first as an energy line, as
 registered. For the volumes here the two differ by at most 3.4%, so B1 is kept.
 
-**C12. Pairs in which one run leaves the terrain (2026-12-25 UTC).** The coarse and fine runs are
+**C12. Pairs in which one run leaves the terrain (2026-12-25 UTC).** *Replaced by A18.* The coarse and fine runs are
 compared where both give a finite answer. A pair in which either run leaves the terrain is not
 compared for reach. The weight of such members is limited by the 5% rule of R1.
 
@@ -369,3 +446,21 @@ A12 moves Blatten's observed reach by 10 m. The best baseline's score on the pri
 Aru (0.868 to 0.235), Flat Creek (1.645 to 0.456), Kolka (0.550 to 0.374) and Blatten (0.146 to
 0.128), and hardly moved at Bondo and Chamoli. Sources and hashes are in
 `reports/runout_benchmark/evidence/ledger_amendment_v1_1.tsv`.
+
+**D12. Some registered analyses are not written yet.** `serac benchmark evaluate` used to say that it
+reports every sensitivity. It reports the spread halved and doubled, tier F, and the wet depths of 0.1
+and 1.0 m. These are registered and missing:
+
+- pooling within one class of event only (section 6.2);
+- results with and without the members that have no entrainment (section 6.3);
+- the score of deposit depth at Blatten (section 8);
+- rule R8, the consistency check on Langtang (section 15);
+- friction conditioned on Langtang's arrivals and used at the six sites (section 15).
+
+They have to be written before the freeze, because A22 stops the harness from changing after it.
+
+**D13. A17 to A23 were written knowing the baseline scores, and no M4 result.** No M4 result exists.
+A17 and A18 make the test harder for M4, and A22 makes it harder to change anything afterwards. A19 and
+A21 correct what a run would have reported or started from, and A20 removes likelihood a member had not
+earned; none of the three has a known direction. No threshold was loosened, and no baseline score
+changed.

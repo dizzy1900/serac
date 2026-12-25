@@ -1,8 +1,8 @@
 {
   "protocol": "serac-m4-hindcast-benchmark",
-  "protocol_version": "1.1.0",
+  "protocol_version": "1.2.0",
   "registered_utc_date": "2026-12-24",
-  "status": "registered; amended 2026-12-25 UTC before any benchmark run; no benchmark run exists",
+  "status": "registered; amended twice on 2026-12-25 UTC, both times before any benchmark run; no benchmark run exists",
   "normative_text": "reports/runout_benchmark/PREREGISTRATION.md",
   "note": "Machine-readable copy of the frozen numbers. Where this file and PREREGISTRATION.md disagree, neither wins: the disagreement is a defect and is resolved by a dated amendment before any run. Values marked design_assumption are choices of this protocol, not measurements.",
   "sites": {
@@ -175,7 +175,8 @@
     "thickness": 0.35,
     "run_up": 0.35,
     "basis": "design_assumption",
-    "added_in_quadrature": "root-mean-square ln(coarse/fine) over the fine pairs of the event"
+    "added_in_quadrature": "root-mean-square ln(coarse/fine) over the fine pairs of the event",
+    "where_it_cannot_be_measured": "the endpoint does not enter the likelihood; it is scored with the floor and named in the report; a primary endpoint fails R1"
   },
   "definitions": {
     "wet_depth_m": 0.5,
@@ -191,6 +192,7 @@
     },
     "central_interval": 0.9,
     "reach_of_a_member_that_leaves_the_terrain": "infinite: at least the chainage of the edge, never a stop there",
+    "duration_and_speed_of_a_member_that_leaves_the_terrain": "duration infinite and mean speed zero, as for a member still moving at the time limit",
     "median_error_ln": "distance in ln units from the forecast median to the nearer end of the observed interval; 0 inside it; at most ln of the upper score window factor",
     "min_terrain_beyond_observed_reach_factor": 2.0
   },
@@ -201,6 +203,9 @@
     "max_weight_censored_by_time_limit": 0.1,
     "resolution_agreement_ln_ok": 0.1,
     "resolution_agreement_ln_limit": 0.2,
+    "resolution_min_comparable_pairs": 3,
+    "resolution_pair_where_one_run_gives_no_number": "differs by ln of the upper score window factor; for reach, where the run left the terrain, by at least ln(end of the terrain / reach)",
+    "resolution_pair_where_neither_run_gives_a_number": "not comparable",
     "consequence_of_any_failure": "the same as a blocked primary endpoint, whichever limit was broken"
   },
   "acceptance": {
@@ -219,7 +224,9 @@
     },
     "R4_learning": {
       "min_wins_over_flat_prior": 4,
-      "min_mean_skill": 0.0
+      "min_mean_skill": 0.0,
+      "site_that_ran_and_failed_R1": "adds the lesser of its skill and 0 to the mean, and cannot win",
+      "site_that_was_not_run": "adds 0 to the mean, and cannot win"
     },
     "R5_dangerous_miss": {
       "quantile": 0.05,
@@ -257,5 +264,5 @@
     "B6": "the same members weighted by the design distribution, with no learning from other sites",
     "B7": "area = c V^(2/3), ln c and its scatter from the other sites that have an area, Student-t predictive; applied to whichever area is asked for"
   },
-  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A16"
+  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A22"
 }

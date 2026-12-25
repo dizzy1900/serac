@@ -10,6 +10,7 @@ will be scored against even by accident.
 from __future__ import annotations
 
 import hashlib
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -18,6 +19,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+import serac
 from serac import __version__
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.benchmark.inference import Box, Members, design_members
@@ -41,9 +43,56 @@ FREEZE_PATH = Path("reports/runout_benchmark/FREEZE.json")
 MEMBERS_DIR = Path("data/interim/runout_benchmark")
 SHAKEDOWN_EVENT = "aru-co-2016-09"
 
+PACKAGE = Path(serac.__file__).parent
+"""The code that will actually run, whatever tree `root` is."""
+SOLVER_CODE = ("models/runout/solver.py", "models/runout/params.py")
+"""What the gates of section 12 were measured on."""
+HARNESS_CODE = (
+    "benchmark",
+    "models/runout",
+    "adapters/eo/cog_window.py",
+    "cli_benchmark.py",
+)
+"""Files and folders that decide what a member, a score or a verdict comes out as."""
+
 
 class FreezeError(SeracError):
     """The tree is not the one that was frozen."""
+
+
+def _git(root: Path, *args: str) -> str | None:
+    """What git prints, or None if it fails, for example because a commit is unknown."""
+    try:
+        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    except OSError as exc:
+        raise FreezeError(f"git is needed to check the frozen code: {exc}") from exc
+    return done.stdout if done.returncode == 0 else None
+
+
+def code_changes(root: Path, commit: str, code: tuple[str, ...], what: str) -> list[str]:
+    """How the code that is running differs from that of a commit. Empty means it does not."""
+    listed = _git(root, "ls-tree", "-r", commit, "--", *(f"src/serac/{part}" for part in code))
+    if listed is None:
+        return [f"{what} names commit {commit[:12]}, which is not in this repository"]
+    then = {}
+    for line in listed.splitlines():
+        entry, name = line.split("\t")
+        if name.endswith(".py"):
+            then[name.removeprefix("src/serac/")] = entry.split()[2]
+    now = {}
+    for part in code:
+        place = PACKAGE / part
+        for file in place.rglob("*.py") if place.is_dir() else [place]:
+            if file.is_file():
+                data = file.read_bytes()
+                blob = b"blob %d\0" % len(data) + data
+                now[file.relative_to(PACKAGE).as_posix()] = hashlib.sha1(
+                    blob, usedforsecurity=False
+                ).hexdigest()
+    changed = sorted(name for name in then.keys() | now.keys() if then.get(name) != now.get(name))
+    if not changed:
+        return []
+    return [f"the running code is not that of {what} ({commit[:12]}): {', '.join(changed)}"]
 
 
 class FreezeRecord(BaseModel):
@@ -56,27 +105,51 @@ class FreezeRecord(BaseModel):
     solver_version: str
     solver_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     harness_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
+    gates_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     inputs_sha256: dict[str, str]
     observations_sha256: dict[str, str]
 
 
 def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRecord:
-    """Hash everything the run depends on. Observation files are hashed, not read."""
+    """Hash everything the run depends on. Observation files are hashed, not read.
+
+    Refused once forecast members of this solver version exist: a second freeze would let them be
+    scored by code they were not frozen with.
+    """
     gates = require_admitted(SOLVER_VERSION, _gates_or_none(root))
     load_protocol(root)
     hashes: dict[str, dict[str, str]] = {"inputs": {}, "observations": {}}
     for kind, out in hashes.items():
         for path in sorted((root / packs_dir).glob(f"*/{kind}.json")):
             out[path.parent.name] = sha256_of_file(path)
-    return FreezeRecord(
+    done = sorted((root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/forecast/*.npz"))
+    if done:
+        raise FreezeError(
+            f"{len(done)} forecast members of solver v{SOLVER_VERSION} are already on disk; "
+            "this is a one-shot test and it cannot be frozen again over them"
+        )
+    record = FreezeRecord(
         frozen_at=datetime.now(UTC),
         protocol_sha256=PROTOCOL_SHA256,
         solver_version=gates.solver_version,
         solver_commit=commit,
         harness_commit=commit,
+        gates_sha256=sha256_of_file(root / GATES_PATH),
         inputs_sha256=hashes["inputs"],
         observations_sha256=hashes["observations"],
     )
+    problems = _code_problems(root, record, gates)
+    if problems:
+        raise FreezeError("cannot freeze: " + "; ".join(problems))
+    return record
+
+
+def _code_problems(root: Path, record: FreezeRecord, gates: GateReport) -> list[str]:
+    return [
+        *code_changes(root, record.harness_commit, HARNESS_CODE, "the frozen harness"),
+        *code_changes(root, record.solver_commit, SOLVER_CODE, "the frozen solver"),
+        *code_changes(root, gates.solver_commit, SOLVER_CODE, "the gate report's solver"),
+    ]
 
 
 def _gates_or_none(root: Path) -> GateReport | None:
@@ -124,7 +197,7 @@ class Runner:
         return load_inputs(self.root / self.packs_dir, event_id)
 
     def check_frozen(self) -> FreezeRecord:
-        """The freeze record, if the protocol, solver and inputs are still what it says."""
+        """The freeze record, if the protocol, code, gates and packs are still what it says."""
         path = self.root / FREEZE_PATH
         if not path.is_file():
             raise FreezeError(f"no freeze record at {FREEZE_PATH}; step 5 comes before any run")
@@ -134,6 +207,13 @@ class Runner:
             problems.append("the protocol has changed")
         if record.solver_version != self.solver_version:
             problems.append(f"it froze solver v{record.solver_version}, not v{self.solver_version}")
+        if sha256_of_file(self.root / GATES_PATH) != record.gates_sha256:
+            problems.append("the gate report has changed")
+        problems += _code_problems(self.root, record, self.gates)
+        for event_id in self.benchmark_events():
+            for kind in ("inputs", "observations"):
+                if event_id not in getattr(record, f"{kind}_sha256"):
+                    problems.append(f"{event_id}: its {kind} were not frozen")
         for event_id, frozen in record.inputs_sha256.items():
             file = self.root / self.packs_dir / event_id / "inputs.json"
             if not file.is_file() or sha256_of_file(file) != frozen:

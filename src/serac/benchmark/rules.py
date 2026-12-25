@@ -3,12 +3,13 @@
 Each rule takes scores already computed and returns a verdict with its reasons. Thresholds come
 from the protocol, never from here. A site that was blocked, or that failed R1 for any reason, is
 passed in as `None`, and is a miss in R2 and a loss in R3 to R7: a site cannot be dropped, or
-counted as a success, by failing to run properly.
+counted as a success, by failing to run properly. R4 averages over sites, so it is also told what
+an invalid site scored: failing R1 must not take a bad score out of the mean.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -123,17 +124,26 @@ def r3_skill(
 
 
 def r4_learning(
-    model: Mapping[str, float | None], flat: Mapping[str, float | None], protocol: Mapping[str, Any]
+    model: Mapping[str, float | None],
+    flat: Mapping[str, float | None],
+    protocol: Mapping[str, Any],
+    *,
+    invalid: Collection[str] = (),
 ) -> Outcome:
+    """`None` is a site that was never run. `invalid` names those that ran and failed R1.
+
+    An invalid site adds the lesser of its skill and zero, so it can lower the mean and never raise
+    it or win. A site that was never run has no skill, adds zero, and cannot win either.
+    """
     limits = protocol["acceptance"]["R4_learning"]
     _all_sites(model, protocol)
-    gains = {
-        site: skill(score, other)
-        for site, score in model.items()
-        if score is not None and (other := flat[site]) is not None
-    }
+    gains = {}
+    for site, score in model.items():
+        other = flat[site]
+        gain = 0.0 if score is None or other is None else skill(score, other)
+        gains[site] = min(gain, 0.0) if site in invalid else gain
     wins = sorted(site for site, gain in gains.items() if gain > 0)
-    mean = sum(gains.values()) / len(model)
+    mean = sum(gains.values()) / len(gains)
     ok = len(wins) >= limits["min_wins_over_flat_prior"] and mean > limits["min_mean_skill"]
     return Outcome(
         "R4",
