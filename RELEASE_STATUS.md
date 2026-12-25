@@ -897,18 +897,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     for 1 m of depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed here:** a fix
     changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run and a new
     frozen ensemble. Until then the 10,000-member job is a no-go.
-75. **Two different requests can be ledgered under one DEM path.** Found 2026-12-24. The GLO-30
-    adapter's path names the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
+75. **Two different requests are ledgered under one DEM path.** Found 2026-12-24. The GLO-30
+    adapter's path named the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
     Lhende crop with a 1,000 m buffer (`c00e9032…`, the DEM of the frozen ensemble) and the slope
     watch fetched it 106 s later with a 2,000 m buffer (`6d3bdb40…`). Both rows give the same path,
     so `validate-ingest` failed whenever the ensemble's version was the one on disk.
     **Fixed in the check:** a DVC-tracked file must match the newest row of one of the requests, and
     `ingest.paths_shared_by_requests` warns and names which. A repeat of the same request, a row
     that records no request and any committed file are still held to the newest row alone.
-    `find_corridor_dem` now returns the checksum of the bytes on disk; it returned the larger row's
-    before. **Still open:** the adapter still writes both to one path, so fetching one overwrites
-    the other, and the feature cube's DEM layer still cites the newest row without checking the
-    bytes.
+    **Fixed at the cause 2026-12-24:** new crops carry the buffer in their product id and path
+    (`glo30_crop_<aoi>_b1000`). The two old rows stand, so the warning stays. The runout lane chooses
+    its DEM in one place, `find_corridor_dem`, by the frozen ensemble's checksum and never by size or
+    age, and the feature cube's DEM layer cites the row whose checksum matches the file.
+    **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
+    it. The slope watch still takes the largest crop on disk (`src/serac/models/watch/raster.py`).
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
     fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
