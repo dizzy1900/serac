@@ -201,11 +201,11 @@ def _own_season(rng: np.random.Generator, values: np.ndarray, _: np.ndarray) -> 
     return values + np.outer(np.sin(2.0 * np.pi * YEARS), rng.uniform(0.0, 20.0, N_PIXELS))
 
 
-def _blackout(_: np.random.Generator) -> np.ndarray:
-    """Every pixel is lost together for five months each winter."""
+def _blackout(_: np.random.Generator, *, epochs: int = 12) -> np.ndarray:
+    """Every pixel is lost together for `epochs` each winter, and the same ones return."""
     out = np.zeros((N_EPOCHS, N_PIXELS), dtype=bool)
-    for start in range(12, N_EPOCHS, 30):
-        out[start : start + 18] = True
+    for start in range(epochs, N_EPOCHS, 30):
+        out[start : start + 30 - epochs] = True
     return out
 
 
@@ -214,6 +214,7 @@ WINTERS: dict[str, dict[str, Any]] = {
     "90 % out, 3 to 6 months": {"share": 0.9, "epochs": (9, 15)},
     "all out, 2 to 6 months, staggered": {"share": 1.0, "epochs": (6, 15)},
     "all out together, 5 months": {"member": _blackout},
+    "all out together, 192 days": {"member": partial(_blackout, epochs=16)},
     "60 % out, 5 mm extra noise within 3 epochs of a dropout": {"extra": _noise_near_dropout},
     "60 % out, each returning pixel shifted by sd 5 mm": {"extra": _shift_on_return},
     "60 % out, seasonal cycle of 0 to 20 mm per pixel": {"extra": _own_season},
@@ -316,8 +317,11 @@ def heavier_winter_table(
     return out
 
 
-def velocity_epochs_table(n_seeds: int = 5) -> list[dict[str, Any]]:
+def velocity_epochs_table(n_sets: int = 3, n_seeds: int = 5) -> list[dict[str, Any]]:
     """What asking for more epochs behind a trailing velocity buys and costs.
+
+    The rates are over `n_sets` sets of `n_seeds` archives. The false-alarm rate is also given per
+    set, because it comes from few and clustered steps and moves from one set to the next.
 
     Of 200 units, 30 are static and 20 start to move at 20 or 40 mm/yr downslope on day 1200; those
     50 have the winter named. The other 150 are static and steady.
@@ -325,7 +329,7 @@ def velocity_epochs_table(n_seeds: int = 5) -> list[dict[str, Any]]:
     out = []
     for name in ("all out together, 5 months", "all out, 2 to 6 months, staggered"):
         archives = []
-        for seed in range(300, 300 + n_seeds):
+        for seed in range(300, 300 + n_sets * n_seeds):
             rng = np.random.default_rng(seed)
             units = {}
             for i in range(200):
@@ -349,11 +353,14 @@ def velocity_epochs_table(n_seeds: int = 5) -> list[dict[str, Any]]:
             archives.append(units)
         for minimum in (3, 6, 8, 10, 12):
             static: list[UnitScore] = []
+            by_set: list[list[bool]] = [[] for _ in range(n_sets)]
             first: dict[float, list[float | None]] = {40.0: [], 20.0: []}
             with mock.patch.object(anomaly, "MIN_VELOCITY_SAMPLES", minimum):
                 runs = [walk_forward(units, STEPS) for units in archives]
-            for scored in runs:
-                static += [step[str(i)] for step in scored for i in range(30)]
+            for k, scored in enumerate(runs):
+                found = [step[str(i)] for step in scored for i in range(30)]
+                static += found
+                by_set[k // n_seeds] += [s.tier is Tier.watch for s in found if s.reason is None]
                 for i in range(30, 50):
                     at_watch = [
                         end - 1200.0
@@ -366,7 +373,8 @@ def velocity_epochs_table(n_seeds: int = 5) -> list[dict[str, Any]]:
                 "winter": name,
                 "epochs_required": minimum,
                 "watch_rate_static_units": round(float(np.mean(rows)), 4),
-                "watch_steps_per_static_unit": round(sum(rows) / (30 * n_seeds), 2),
+                "watch_rate_static_units_by_set": [round(float(np.mean(s)), 4) for s in by_set],
+                "watch_steps_per_static_unit": round(sum(rows) / (30 * len(archives)), 2),
                 "share_of_static_unit_steps_scored": round(len(rows) / len(static), 3),
             }
             for rate, days in first.items():
@@ -447,6 +455,20 @@ def _replaced_once(_: np.random.Generator) -> np.ndarray:
     return out
 
 
+def _long_winter(strays: float) -> Callable[..., np.ndarray]:
+    """30 pixels lost for 192 days each winter. In a share `strays` of the years, six others are
+    coherent at the epoch before the 30 return."""
+
+    def member(rng: np.random.Generator) -> np.ndarray:
+        out = np.zeros((N_EPOCHS, N_PIXELS), dtype=bool)
+        for start in range(16, N_EPOCHS, 30):
+            out[start : start + 14, :30] = True
+            out[start - 1, 30:36] = rng.random() < strays
+        return out
+
+    return member
+
+
 def _stray_winter_pixels(rng: np.random.Generator) -> np.ndarray:
     out = np.zeros((N_EPOCHS, N_PIXELS), dtype=bool)
     for start in range(0, N_EPOCHS, 30):
@@ -464,6 +486,9 @@ TURNOVER: dict[str, Callable[..., np.ndarray]] = {
     "summers only, 40 pixels at 30 % a year": _summers(0, 0.0, 0.3),
     "6 pixels replaced once by 36, of which 2 the same": _replaced_once,
     "30 pixels every summer, 6 others for a month in half the winters": _stray_winter_pixels,
+    "30 pixels, 192 days out, no strays": _long_winter(0.0),
+    "30 pixels, 192 days out, 6 others for one epoch in a quarter of the years": _long_winter(0.25),
+    "30 pixels, 192 days out, 6 others for one epoch in half the years": _long_winter(0.5),
 }
 
 
@@ -523,39 +548,245 @@ def turnover_table(n_seeds: int = 5, n_steady: int = 160, n_changing: int = 40) 
     return out
 
 
-def missed_detection_table(n_units: int = 300, n_moving: int = 20) -> list[dict[str, float]]:
-    """Share of units given a downslope rate change that ever reach a tier, as noise shared by
-    every unit along the line of sight grows."""
-    rng = np.random.default_rng(7)
-    sensitivity = np.concatenate(
-        [rng.uniform(0.30, 0.98, 2 * n_units // 3), -rng.uniform(0.30, 0.98, n_units // 3)]
-    )
-    targets = np.random.default_rng(5).choice(n_units, n_moving, replace=False)
+RESTART_EPOCHS = 200
+RESTART_T = np.arange(RESTART_EPOCHS) * 12.0
+LOST, BACK = 100, 116
+RESTART_DAY = float(RESTART_T[BACK])
+RESTART_GROUPS: tuple[tuple[float, float], ...] = (
+    *((0.0, 0.0),) * 3,
+    *((rate, after) for rate in (20.0, 40.0) for after in (200.0, 300.0)),
+)
+"""Rate in mm/yr and onset in days after the restart; the three groups at rate 0 never move."""
+AGES = ((270, 365), (365, 550), (550, 730))
+
+
+def _restart_archive(
+    seed: int, *, replaced: bool, per_group: int
+) -> tuple[dict[str, UnitSeries], dict[str, tuple[float, float]]]:
+    """20 of 40 pixels are coherent. The units in a group lose them for 204 days, after which the
+    other 20 appear (`replaced`) or the same 20 return. 150 more units are static and steady."""
+    rng = np.random.default_rng(seed)
+    units: dict[str, UnitSeries] = {}
+    group: dict[str, tuple[float, float]] = {}
+    n_affected = per_group * len(RESTART_GROUPS)
+    for i in range(n_affected + 150):
+        values = rng.normal(0.0, PIXEL_NOISE_MM, (RESTART_EPOCHS, N_PIXELS))
+        values += rng.normal(0.0, 10.0, N_PIXELS)
+        sensitivity = float(rng.choice([-1, 1]) * rng.uniform(0.35, 0.95))
+        member = np.zeros(values.shape, dtype=bool)
+        member[:, :20] = True
+        if i < n_affected:
+            rate, after = group[str(i)] = RESTART_GROUPS[i // per_group]
+            member[LOST:] = False
+            member[BACK:, 20 if replaced else 0 : 40 if replaced else 20] = True
+            moved = np.clip(RESTART_T - RESTART_DAY - after, 0.0, None) / 365.25 * rate
+            values += (moved * sensitivity)[:, None]
+        levelled = level_referenced_median(values, member, RESTART_T)
+        units[str(i)] = UnitSeries(
+            str(i),
+            RESTART_T,
+            levelled.los_mm,
+            np.full(RESTART_EPOCHS, 0.6),
+            sensitivity,
+            segment=levelled.segment,
+            enough_pixels=member.sum(axis=1) >= MIN_PIXELS_PER_UNIT,
+        )
+    return units, group
+
+
+def _walk_after_restart(
+    states_by_step: list[tuple[float, dict[str, UnitState]]],
+    affected: set[str],
+    *,
+    wait_days: float = 0.0,
+    own_history: bool = False,
+) -> list[dict[str, UnitScore]]:
+    """The walk-forward under two rules considered for a restarted unit and not adopted: no score
+    until `wait_days` after the restart, and no use of the steps scored before it."""
+    history: dict[str, list[tuple[float, UnitState]]] = {}
     out = []
-    for rate in (20.0, 40.0, 80.0):
-        for shared_mm in (0.0, 2.0, 5.0, 10.0):
-            shared = np.random.default_rng(99).normal(0.0, 1.0, N_EPOCHS) * shared_mm
-            noise = np.random.default_rng(0)
-            units = {}
-            for i, s in enumerate(sensitivity):
-                downslope = noise.normal(0.0, 3.0) * YEARS
-                if i in targets:
-                    downslope = downslope + np.clip(T_DAYS - 1200.0, 0.0, None) / 365.25 * rate
-                los = downslope * s + noise.normal(0.0, 0.5, N_EPOCHS) + shared
-                units[str(i)] = UnitSeries(str(i), T_DAYS, los, np.full(N_EPOCHS, 0.7), float(s))
-            scored = walk_forward(units, STEPS)
-            late = [r for end, r in zip(STEPS, scored, strict=True) if end > 1200.0]
-            tiers = [{step[str(i)].tier for step in late} for i in targets]
+    for end, states in states_by_step:
+        now = dict(states)
+        for u in affected:
+            if now[u].reason is None and 0.0 <= end - RESTART_DAY < wait_days:
+                now[u] = replace(
+                    now[u],
+                    velocity=None,
+                    acceleration=None,
+                    reason=InsufficientReason.pixel_set_changed,
+                )
+        past = {
+            u: [
+                state
+                for at, state in history.get(u, [])
+                if not (own_history and u in affected and at < RESTART_DAY <= end)
+            ]
+            for u in now
+        }
+        out.append(score_step(now, past))
+        for u, state in now.items():
+            history.setdefault(u, []).append((end, state))
+    return out
+
+
+def restart_table(n_seeds: int = 20, per_group: int = 8) -> dict[str, dict[str, Any]]:
+    """What the first two years after a restart read, against the same gap without a restart."""
+    steps = [float(s) for s in np.arange(760.0, RESTART_T[-1], 30.4)]
+    rules: dict[str, dict[str, Any]] = {
+        "same pixels return, no restart": {},
+        "restart, adopted": {},
+        "restart, no score for a year": {"wait_days": 365.0},
+        "restart, no score for 15 months": {"wait_days": 456.0},
+        "restart, 8 scored steps of its own": {"own_history": True},
+    }
+    seen: dict[str, dict[tuple[float, float], list[list[tuple[float, UnitScore]]]]] = {
+        rule: {g: [] for g in RESTART_GROUPS} for rule in rules
+    }
+    for seed in range(700, 700 + n_seeds):
+        for replaced in (False, True):
+            units, group = _restart_archive(seed, replaced=replaced, per_group=per_group)
+            states = [(end, {u: unit_state(s, end) for u, s in units.items()}) for end in steps]
+            for rule, spec in rules.items():
+                if rule.startswith("restart") is not replaced:
+                    continue
+                scored = _walk_after_restart(states, set(group), **spec)
+                for u, g in group.items():
+                    seen[rule][g].append(
+                        [
+                            (end - RESTART_DAY, step[u])
+                            for end, step in zip(steps, scored, strict=True)
+                        ]
+                    )
+    return {
+        rule: {
+            "static": [_static_after_restart(by_group[0.0, 0.0], *age) for age in AGES],
+            "moving": [
+                _moving_after_restart(by_group[rate, after], rate, after)
+                for rate, after in RESTART_GROUPS
+                if rate
+            ],
+        }
+        for rule, by_group in seen.items()
+    }
+
+
+def _static_after_restart(
+    runs: list[list[tuple[float, UnitScore]]], low: int, high: int
+) -> dict[str, Any]:
+    found = [score for run in runs for age, score in run if low <= age < high]
+    scored = [s for s in found if s.reason is None]
+    return {
+        "days_since_restart": [low, high],
+        "share_scored": round(len(scored) / len(found), 3),
+        "watch_rate": round(float(np.mean([s.tier is Tier.watch for s in scored])), 4)
+        if scored
+        else None,
+        "velocity_sd_mm_yr": round(float(np.std([s.velocity_mm_yr or 0.0 for s in scored])), 1)
+        if scored
+        else None,
+    }
+
+
+def _moving_after_restart(
+    runs: list[list[tuple[float, UnitScore]]], rate: float, after: float
+) -> dict[str, Any]:
+    """Tiers from 90 to 400 days after the onset, and the time to the first Watch."""
+    tiers = [s.tier for run in runs for age, s in run if after + 90.0 <= age <= after + 400.0]
+    first = [
+        next((age - after for age, s in run if age > after and s.tier is Tier.watch), None)
+        for run in runs
+    ]
+    reached = [f for f in first if f is not None]
+    return {
+        "rate_mm_yr": rate,
+        "onset_days_after_restart": after,
+        "share_of_steps_quiet": round(float(np.mean([t is Tier.quiet for t in tiers])), 3),
+        "share_of_steps_not_scored": round(
+            float(np.mean([t is Tier.insufficient_data for t in tiers])), 3
+        ),
+        "share_reaching_watch": round(len(reached) / len(first), 3),
+        "median_days_to_watch": round(float(np.median(reached))) if reached else None,
+    }
+
+
+def velocity_after_restart_table() -> list[dict[str, float]]:
+    """Noise-free: what a restarted and an unbroken series read of ground that starts to move at
+    40 mm/yr. The seasonal fit has only the new segment to separate a trend from a yearly cycle."""
+    out = []
+    for after in (120.0, 200.0, 250.0):
+        los = np.clip(RESTART_T - RESTART_DAY - after, 0.0, None) / 365.25 * 40.0
+        lost = (np.arange(RESTART_EPOCHS) >= LOST) & (RESTART_T < RESTART_DAY)
+        whole = UnitSeries("u", RESTART_T, los, np.full(RESTART_EPOCHS, 0.6), 1.0)
+        broken = replace(
+            whole,
+            los_mm=np.where(lost, np.nan, los),
+            segment=(RESTART_T >= RESTART_DAY).astype(np.int32),
+        )
+        for age in (300.0, 365.0, 420.0, 500.0):
+            read = [unit_state(u, RESTART_DAY + age).velocity for u in (broken, whole)]
+            assert read[0] is not None
+            assert read[1] is not None
             out.append(
                 {
-                    "rate_change_mm_yr": rate,
-                    "shared_los_noise_mm": shared_mm,
-                    "share_reaching_watch": float(np.mean([Tier.watch in t for t in tiers])),
-                    "share_reaching_elevated": float(
-                        np.mean([bool(t & {Tier.watch, Tier.elevated}) for t in tiers])
-                    ),
+                    "onset_days_after_restart": after,
+                    "days_since_restart": age,
+                    "restarted_mm_yr": round(read[0], 1),
+                    "unbroken_mm_yr": round(read[1], 1),
                 }
             )
+    return out
+
+
+def missed_detection_table(
+    n_draws: int = 30, n_units: int = 300, n_moving: int = 20
+) -> list[dict[str, float]]:
+    """Share of units given a downslope rate change that ever reach a tier, as noise shared by
+    every unit along the line of sight grows.
+
+    One draw is one history of the shared noise, one set of units and one choice of which move. All
+    units of a draw share that history, so the share depends strongly on the draw: the mean, the
+    lowest and the highest are reported.
+    """
+    found: dict[tuple[float, float], list[tuple[float, float]]] = {}
+    for draw in range(n_draws):
+        rng = np.random.default_rng([99, draw])
+        sensitivity = np.concatenate(
+            [rng.uniform(0.30, 0.98, 2 * n_units // 3), -rng.uniform(0.30, 0.98, n_units // 3)]
+        )
+        targets = rng.choice(n_units, n_moving, replace=False)
+        history = rng.normal(0.0, 1.0, N_EPOCHS)
+        own = np.outer(rng.normal(0.0, 3.0, n_units), YEARS) * sensitivity[:, None]
+        own += rng.normal(0.0, 0.5, own.shape)
+        for rate in (20.0, 40.0, 80.0):
+            for shared_mm in (0.0, 2.0, 5.0, 10.0):
+                los = own + history * shared_mm
+                moved = np.clip(T_DAYS - 1200.0, 0.0, None) / 365.25 * rate
+                los[targets] += np.outer(sensitivity[targets], moved)
+                scored = walk_forward(
+                    {
+                        str(i): UnitSeries(
+                            str(i), T_DAYS, los[i], np.full(N_EPOCHS, 0.7), float(sensitivity[i])
+                        )
+                        for i in range(n_units)
+                    },
+                    STEPS,
+                )
+                late = [r for end, r in zip(STEPS, scored, strict=True) if end > 1200.0]
+                tiers = [{step[str(i)].tier for step in late} for i in targets]
+                found.setdefault((rate, shared_mm), []).append(
+                    (
+                        float(np.mean([Tier.watch in t for t in tiers])),
+                        float(np.mean([bool(t & {Tier.watch, Tier.elevated}) for t in tiers])),
+                    )
+                )
+    out = []
+    for (rate, shared_mm), draws in found.items():
+        row = {"rate_change_mm_yr": rate, "shared_los_noise_mm": shared_mm, "draws": n_draws}
+        for name, shares in zip(("watch", "elevated"), zip(*draws, strict=True), strict=True):
+            row[f"share_reaching_{name}"] = round(float(np.mean(shares)), 3)
+            row[f"share_reaching_{name}_lowest_draw"] = min(shares)
+            row[f"share_reaching_{name}_highest_draw"] = max(shares)
+        out.append(row)
     return out
 
 
@@ -586,6 +817,8 @@ def main() -> None:
         "velocity_when_part_of_a_unit_moves": partial_motion_table(),
         "level_drift_without_dropout": drift_table(),
         "changing_pixel_sets": turnover_table(),
+        "after_a_restart": restart_table(),
+        "velocity_read_after_a_restart": velocity_after_restart_table(),
         "missed_detections_under_shared_los_noise": missed_detection_table(),
     }
     out = Path(__file__).resolve().parents[1] / "reports/watch/v2/noise_study.json"
