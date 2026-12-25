@@ -274,7 +274,8 @@ class MemberResult:
     hit_time_limit: bool
     mass_error: float
 
-    def save(self, path: Path) -> None:
+    def save(self, path: Path, parameters: F64) -> None:
+        """Write the run with the parameters it was made from (`Members.parameters`)."""
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("wb") as fh:
             np.savez_compressed(
@@ -283,6 +284,7 @@ class MemberResult:
                 final_depth=self.final_depth,
                 first_wet=np.stack(self.first_wet),
                 meta=np.array([self.end_s, float(self.hit_time_limit), self.mass_error]),
+                parameters=parameters,
             )
 
     @classmethod
@@ -297,6 +299,13 @@ class MemberResult:
                 bool(meta[1]),
                 float(meta[2]),
             )
+
+
+def saved_parameters(path: Path) -> F64:
+    """The parameters a run on disk was made from."""
+    with np.load(path, allow_pickle=False) as data:
+        out: F64 = data["parameters"]
+        return out
 
 
 Simulator = Callable[[Site, Members, int], MemberResult]
@@ -352,8 +361,11 @@ def predict(
     region_id: str | None = None,
     footprint: bool = False,
     wet_index: int = 0,
+    counted: BOOL | None = None,
 ) -> F64:
     """The member's value of one observed quantity.
+
+    `counted` marks the cells an area may include, where that is less than the whole region.
 
     An arrival comes back as several equally likely readings, one for each place the transect
     might be. Infinity means it never happened: never arrived, or still moving at the limit. A
@@ -377,6 +389,8 @@ def predict(
         return np.array([1000.0 * _reach_km(site, ever) / end])
     if quantity is Quantity.area_km2:
         covered = ever if footprint else result.final_depth >= wet_m
+        if counted is not None:
+            covered = covered & counted
         return np.array([float((covered & region_cells(site, region_id)).sum()) * _km2(site)])
     raise ValueError(f"no member value is defined for {quantity.value}; it is descriptive")
 

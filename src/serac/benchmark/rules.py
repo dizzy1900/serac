@@ -1,10 +1,10 @@
 """The acceptance rules R1 to R7 of section 10, and R8 of section 15.
 
 Each rule takes scores already computed and returns a verdict with its reasons. Thresholds come
-from the protocol, never from here. A site that was blocked, or that failed R1 for any reason, is
-passed in as `None`, and is a miss in R2 and a loss in R3 to R7: a site cannot be dropped, or
-counted as a success, by failing to run properly. R4 averages over sites, so it is also told what
-an invalid site scored: failing R1 must not take a bad score out of the mean.
+from the protocol, never from here. A site that was blocked, or that failed R1 for any reason, is a
+miss in R2 and a loss in R3 to R7: a site cannot be dropped, or counted as a success, by failing to
+run properly. R3 and R4 average over sites, so they are also told what an invalid site scored:
+failing R1 must not take a bad score out of the mean. The other rules are given `None` for it.
 """
 
 from __future__ import annotations
@@ -43,21 +43,26 @@ class Validity:
 
 
 def r1_validity(site: str, v: Validity, protocol: Mapping[str, Any]) -> Outcome:
-    """Any failure makes the site invalid; `usable` is what the later rules go by."""
+    """Any failure makes the site invalid; `usable` is what the later rules go by.
+
+    Each check asks whether the limit is kept, and not whether it is broken, because every
+    comparison with NaN is false: an input that could not be computed must fail.
+    """
     limits = protocol["validity"]
     problems = []
-    if v.effective_sample_size < limits["min_effective_sample_size_prediction"]:
+    if not v.effective_sample_size >= limits["min_effective_sample_size_prediction"]:
         problems.append(f"effective sample size {v.effective_sample_size:.0f}")
-    if v.edge_weight >= limits["max_weight_touching_terrain_edge"]:
+    if not v.edge_weight < limits["max_weight_touching_terrain_edge"]:
         problems.append(f"{v.edge_weight:.0%} of weight reached the terrain edge")
-    if v.stopping_endpoint and v.time_limit_weight >= limits["max_weight_censored_by_time_limit"]:
+    still_moving_max = limits["max_weight_censored_by_time_limit"]
+    if v.stopping_endpoint and not v.time_limit_weight < still_moving_max:
         problems.append(f"{v.time_limit_weight:.0%} of weight still moving at the time limit")
     gap = abs(v.resolution_error_ln)
-    if gap > limits["resolution_agreement_ln_limit"]:
+    if not gap <= limits["resolution_agreement_ln_limit"]:
         problems.append(f"coarse and fine runs differ by {gap:.2f} in ln units")
     if problems:
         return Outcome("R1", Verdict.failed, f"{site}: " + "; ".join(problems), {"usable": False})
-    if gap > limits["resolution_agreement_ln_ok"]:
+    if not gap <= limits["resolution_agreement_ln_ok"]:
         return Outcome(
             "R1",
             Verdict.inconclusive,
@@ -96,21 +101,29 @@ def r3_skill(
     model: Mapping[str, Graded | None],
     baselines: Mapping[str, Mapping[str, Graded]],
     protocol: Mapping[str, Any],
+    *,
+    invalid: Collection[str] = (),
 ) -> Outcome:
     """`baselines[site]` holds every baseline of that site's primary family.
 
     B6 is not among them; it is the subject of R4 (AMENDMENTS.md, C10). A site is won when the
     score is better than every baseline's and the median is no further out than that of the
     baseline with the best score, so that a site cannot be won by being vaguer alone.
+
+    `None` is a site that was never run, and `invalid` names those that ran and failed R1. Neither
+    can win. The mean counts them as in `r4_learning`. It cannot change the verdict, because the
+    mean is only looked at when every site has been won.
     """
     limits = protocol["acceptance"]["R3_skill"]
     _all_sites(model, protocol)
     wins, gains = [], []
     for site, ours in model.items():
         best = min(baselines[site].values(), key=lambda graded: graded.score)
-        # A site that was not run has no skill to average, and is not allowed to improve the mean.
-        gains.append(skill(ours.score, best.score) if ours is not None else 0.0)
-        if ours and ours.score < best.score and ours.median_error <= best.median_error:
+        gain = 0.0 if ours is None else skill(ours.score, best.score)
+        gains.append(min(gain, 0.0) if site in invalid else gain)
+        if ours is None or site in invalid:
+            continue
+        if ours.score < best.score and ours.median_error <= best.median_error:
             wins.append(site)
     mean = sum(gains) / len(gains)
     n = len(wins)

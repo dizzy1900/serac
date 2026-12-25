@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
-from collections.abc import Callable
+import zipfile
+import zlib
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 import serac
 from serac import __version__
@@ -34,12 +37,13 @@ from serac.benchmark.protocol import (
     load_protocol,
     require_admitted,
 )
-from serac.benchmark.simulate import Simulator, build_site, simulate, summary
+from serac.benchmark.simulate import Simulator, build_site, saved_parameters, simulate, summary
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.errors import SeracError
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 
 FREEZE_PATH = Path("reports/runout_benchmark/FREEZE.json")
+LOCK_PATH = Path("uv.lock")
 MEMBERS_DIR = Path("data/interim/runout_benchmark")
 SHAKEDOWN_EVENT = "aru-co-2016-09"
 
@@ -106,6 +110,9 @@ class FreezeRecord(BaseModel):
     solver_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     harness_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     gates_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    lock_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    """Of `uv.lock`, which names the version of every package a run uses. What is really installed
+    is not looked at."""
     inputs_sha256: dict[str, str]
     observations_sha256: dict[str, str]
 
@@ -113,8 +120,8 @@ class FreezeRecord(BaseModel):
 def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRecord:
     """Hash everything the run depends on. Observation files are hashed, not read.
 
-    Refused once forecast members of this solver version exist: a second freeze would let them be
-    scored by code they were not frozen with.
+    Refused once any member of this solver version exists, the shakedown's apart: a second freeze
+    would let it be scored by code it was not frozen with.
     """
     gates = require_admitted(SOLVER_VERSION, _gates_or_none(root))
     load_protocol(root)
@@ -122,12 +129,18 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
     for kind, out in hashes.items():
         for path in sorted((root / packs_dir).glob(f"*/{kind}.json")):
             out[path.parent.name] = sha256_of_file(path)
-    done = sorted((root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/forecast/*.npz"))
+    done = [
+        path
+        for path in (root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/*/*.npz")
+        if not path.parent.name.startswith("shakedown")
+    ]
     if done:
         raise FreezeError(
-            f"{len(done)} forecast members of solver v{SOLVER_VERSION} are already on disk; "
+            f"{len(done)} members of solver v{SOLVER_VERSION} are already on disk; "
             "this is a one-shot test and it cannot be frozen again over them"
         )
+    if not (root / LOCK_PATH).is_file():
+        raise FreezeError(f"cannot freeze: there is no {LOCK_PATH} to say which packages are used")
     record = FreezeRecord(
         frozen_at=datetime.now(UTC),
         protocol_sha256=PROTOCOL_SHA256,
@@ -135,6 +148,7 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
         solver_commit=commit,
         harness_commit=commit,
         gates_sha256=sha256_of_file(root / GATES_PATH),
+        lock_sha256=sha256_of_file(root / LOCK_PATH),
         inputs_sha256=hashes["inputs"],
         observations_sha256=hashes["observations"],
     )
@@ -154,6 +168,43 @@ def _code_problems(root: Path, record: FreezeRecord, gates: GateReport) -> list[
 
 def _gates_or_none(root: Path) -> GateReport | None:
     return load_gates(root) if (root / GATES_PATH).is_file() else None
+
+
+def check_members(paths: Sequence[Path], members: Members, start: int = 0) -> None:
+    """Refuse any file in `paths` that was not run with the parameters of its member.
+
+    A file is found by its number, and the members of a later stage depend on scores, so the same
+    number can come to mean another member. The tolerance only allows for rounding.
+    """
+    for index, path in enumerate(paths, start):
+        if not path.is_file():
+            continue
+        try:
+            ran = saved_parameters(path)
+        except (OSError, EOFError, KeyError, ValueError, zipfile.BadZipFile, zlib.error) as exc:
+            raise FreezeError(f"{path} does not say which parameters it was run with") from exc
+        wanted = members.parameters(index)
+        if ran.shape != wanted.shape or not np.allclose(ran, wanted, rtol=1e-9, atol=1e-12):
+            raise FreezeError(
+                f"{path} was run with other parameters than member {index} has now: "
+                f"{ran.round(4).tolist()} against {wanted.round(4).tolist()}"
+            )
+
+
+def recorded_hashes(stage: Path) -> dict[str, str]:
+    """File name to sha256, as listed when a stage was run. Empty if it was never listed."""
+    listing = stage.with_suffix(".sha256")
+    if not listing.is_file():
+        return {}
+    lines = listing.read_text(encoding="utf-8").splitlines()
+    return {name: digest for digest, name in (line.split("  ") for line in lines)}
+
+
+def check_hashes(paths: Sequence[Path], recorded: Mapping[str, str]) -> None:
+    """Refuse any listed file that is no longer what was listed."""
+    for path in paths:
+        if path.name in recorded and sha256_of_file(path) != recorded[path.name]:
+            raise FreezeError(f"{path} is not the member that was hashed when it was run")
 
 
 @dataclass
@@ -197,11 +248,14 @@ class Runner:
         return load_inputs(self.root / self.packs_dir, event_id)
 
     def check_frozen(self) -> FreezeRecord:
-        """The freeze record, if the protocol, code, gates and packs are still what it says."""
+        """The freeze record, if protocol, code, packages, gates and packs are what it says."""
         path = self.root / FREEZE_PATH
         if not path.is_file():
             raise FreezeError(f"no freeze record at {FREEZE_PATH}; step 5 comes before any run")
-        record = FreezeRecord.model_validate_json(path.read_text(encoding="utf-8"))
+        try:
+            record = FreezeRecord.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValidationError as exc:
+            raise FreezeError(f"{FREEZE_PATH} is not a complete freeze record: {exc}") from exc
         problems = []
         if record.protocol_sha256 != PROTOCOL_SHA256:
             problems.append("the protocol has changed")
@@ -209,6 +263,9 @@ class Runner:
             problems.append(f"it froze solver v{record.solver_version}, not v{self.solver_version}")
         if sha256_of_file(self.root / GATES_PATH) != record.gates_sha256:
             problems.append("the gate report has changed")
+        lock = self.root / LOCK_PATH
+        if not lock.is_file() or sha256_of_file(lock) != record.lock_sha256:
+            problems.append(f"{LOCK_PATH} has changed or is missing")
         problems += _code_problems(self.root, record, self.gates)
         for event_id in self.benchmark_events():
             for kind in ("inputs", "observations"):
@@ -259,17 +316,24 @@ class Runner:
     def run_members(
         self, event_id: str, members: Members, stage: str, *, refinement: int = 1, start: int = 0
     ) -> list[Path]:
-        """Run and ledger members `start` onward, skipping any already on disk."""
+        """Run and ledger members `start` onward, skipping any already on disk.
+
+        A file already there is used only if it was run with the same parameters and has not
+        changed since.
+        """
         folder = self.root / MEMBERS_DIR / f"v{self.solver_version}" / event_id / stage
         paths = [folder / f"{index:04d}.npz" for index in range(start, members.size)]
-        if all(path.is_file() for path in paths):
+        check_members(paths, members, start)
+        recorded = recorded_hashes(folder)
+        check_hashes([path for path in paths if path.is_file()], recorded)
+        if all(path.is_file() and path.name in recorded for path in paths):
             return paths
         site = build_site(self.root, self.inputs(event_id), refinement=refinement)
         for index, path in zip(range(start, members.size), paths, strict=True):
             if path.is_file():
                 continue
             result = self.simulator(site, members, index)
-            result.save(path)
+            result.save(path, members.parameters(index))
             self.echo(f"{event_id} {stage} {index}: {summary(site, result)}")
         self._ledger(event_id, stage, paths)
         return paths

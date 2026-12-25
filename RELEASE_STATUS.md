@@ -413,14 +413,17 @@ Prompt 2.
 | Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.2.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes; five registered analyses, no | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
+| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.4.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes; five registered analyses, no | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
 
 **The hindcast benchmark is present and has no result.** It asks whether M4 predicts events that had no
 part in setting its friction, and does so better than simple laws. Added 2026-12-24 and
 amended since, always before any run (`reports/runout_benchmark/AMENDMENTS.md`). No
 person has reviewed the protocol or its amendments. The baselines were scored first, so what M4 has to
-beat is known. Nothing should be frozen or run until all of this is done. The code enforces only the
-first item: `serac benchmark freeze` does not check the others.
+beat is known. The deposits at Aru, Flat Creek and Kolka were traced from satellite scenes by two AI
+agents working separately, not by human analysts, and no person has checked the lines. Forecasts are
+scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4.75 to 7.27 km2, leaves
+out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
+only the first item: `serac benchmark freeze` does not check the others.
 
 - **A solver that passes its gates.** v0.3.0 and older are refused. Of the 14 gates, G5, G7, G8, G9 and
   G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
@@ -431,10 +434,13 @@ first item: `serac benchmark freeze` does not check the others.
   result (rules R1 to R7 all passed) is out of reach for any model.
 - **The five missing analyses** (D12 of the amendments), and a measured cost: the upper bound of the
   estimate, 344 core-hours or more, is past the budget of 120.
-- **Two harness faults**, found by the second review. Neither can affect a result while the solver is
-  refused. The runs at other wet depths can reuse members run at a different friction when the grid
-  error differs between depths. And the grid check averages the five readings of a transect, so it
-  misses a flow that reaches only some of them at one cell size.
+- **A person's review.** So far AI agents have written and reviewed the harness and its rules.
+
+Two major faults that a review found in the harness are fixed as of protocol 1.4.0, before any run
+(A30 and A32 of the amendments). The scores at wet depths of 0.1 and 1.0 m could use runs made with
+another friction than the one they were credited to. And the check between coarse and fine cells missed
+a flow that reached only some of the five places where an arrival is read. The freeze record now also
+holds the hash of `uv.lock`, but nothing checks that the installed packages are the locked ones.
 
 ### M5 — avoided loss and alerting
 
