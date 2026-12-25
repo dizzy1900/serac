@@ -290,27 +290,113 @@ def test_verify_does_not_pass_off_an_expired_alert_as_current(
     assert "Exercise Alert, sent" in fresh.output and "in force" in fresh.output
 
 
+def _alert_and_key(tmp_path: Path, repo_root: Path, tier: str = "low") -> tuple[Path, Path]:
+    """A signed alert written five minutes ago, and the private key it was signed with."""
+    from serac.alerting.example import check_forecast
+    from serac.alerting.generator import build_alert
+    from serac.alerting.keys import generate_keypair, write_private_key
+    from serac.domain.forecast import ConfidenceTier, ModelProvenance
+
+    sent = datetime.now(tz=UTC) - timedelta(minutes=5)
+    forecast = check_forecast(
+        provenance=ModelProvenance.surrogate,
+        confidence_tier=ConfidenceTier(tier),
+        origin_time_utc=sent,
+    )
+    key = generate_keypair()
+    xsd = repo_root / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
+    message = build_alert(forecast, sent=sent, private_key=key, xsd_path=xsd).message
+    alert = tmp_path / "alert.cap.xml"
+    alert.write_text(message.xml or "", encoding="utf-8")
+    return alert, write_private_key(key, tmp_path / "k.pem", allow_tracked=True)
+
+
+def _withdraw(
+    command: str, alert: Path, tmp_path: Path, repo_root: Path, *options: str
+) -> tuple[Result, list[str]]:
+    """Run `cancel` or `cap --supersedes` on one stored alert; return what it wrote."""
+    out = tmp_path / f"out-{len(list(tmp_path.glob('out-*')))}"
+    if command == "cancel":
+        args = ["cancel", str(alert), "--reason", "The dam did not form."]
+    else:
+        origin = datetime.now(tz=UTC) - timedelta(minutes=1)
+        forecast = _write_forecast(tmp_path / "f.json", origin)
+        args = ["cap", "--forecast", str(forecast), "--supersedes", str(alert)]
+    result = runner.invoke(
+        alerting_app, [*args, "--repo", str(repo_root), "--out-dir", str(out), *options]
+    )
+    return result, [p.read_text(encoding="utf-8") for p in out.glob("*.cap.xml")]
+
+
+@pytest.fixture(autouse=True)
+def _no_configured_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("SERAC_CAP_SIGNING_KEY", "SERAC_CAP_PUBLIC_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+
 def test_cancel_withdraws_a_stored_alert_and_is_not_an_all_clear(
     tmp_path: Path, repo_root: Path
 ) -> None:
-    alert, _ = _signed_alert(tmp_path, repo_root, age=timedelta(hours=1))
-    out = tmp_path / "out"
-    args = ["cancel", str(alert), "--repo", str(repo_root), "--out-dir", str(out)]
-    result = runner.invoke(alerting_app, [*args, "--reason", "The dam did not form."])
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    result, written = _withdraw("cancel", alert, tmp_path, repo_root, "--signing-key", str(key))
     assert result.exit_code == 0, result.output
-    (written,) = out.glob("*.cap.xml")
-    xml = written.read_text(encoding="utf-8")
+    (xml,) = written
     assert "<msgType>Cancel</msgType>" in xml and "<status>Exercise</status>" in xml
     assert "The dam did not form." in xml and "not an all-clear" in xml
     assert "serac-cascade-fictional-check-forecast" in xml.split("<references>")[1]
 
 
 def test_cap_can_replace_a_stored_alert(tmp_path: Path, repo_root: Path) -> None:
-    alert, _ = _signed_alert(tmp_path, repo_root, age=timedelta(minutes=5))
-    forecast = _write_forecast(tmp_path / "f.json", datetime.now(tz=UTC) - timedelta(minutes=1))
-    args = ["cap", "--repo", str(repo_root), "--forecast", str(forecast)]
-    result = runner.invoke(
-        alerting_app, [*args, "--supersedes", str(alert), "--out-dir", str(tmp_path / "out")]
-    )
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    result, _ = _withdraw("cap", alert, tmp_path, repo_root, "--signing-key", str(key))
     assert result.exit_code == 0, result.output
     assert "update     : of cap@serac.invalid,serac-cascade-" in result.output
+
+
+@pytest.mark.parametrize("command", ["cancel", "cap"])
+def test_withdrawing_a_signed_alert_signs_unless_told_not_to(
+    command: str, tmp_path: Path, repo_root: Path
+) -> None:
+    alert, key = _alert_and_key(tmp_path, repo_root)
+    _, (signed,) = _withdraw(command, alert, tmp_path, repo_root, "--signing-key", str(key))
+    assert "SignatureValue" in signed
+
+    public = tmp_path / "k.pub.pem"
+    from serac.alerting.keys import load_private_key, write_public_key
+
+    write_public_key(load_private_key(key).public_key(), public)
+    result, written = _withdraw(command, alert, tmp_path, repo_root, "--public-key", str(public))
+    assert (result.exit_code, written) == (2, [])
+    assert "--no-sign" in result.output
+
+    result, (unsigned,) = _withdraw(
+        command, alert, tmp_path, repo_root, "--public-key", str(public), "--no-sign"
+    )
+    assert result.exit_code == 0, result.output
+    assert "SignatureValue" not in unsigned
+    assert "UNSIGNED" in result.output
+
+
+@pytest.mark.parametrize("command", ["cancel", "cap"])
+def test_the_cli_refuses_to_withdraw_what_serac_did_not_write(
+    command: str, tmp_path: Path, repo_root: Path
+) -> None:
+    """These used to exit 0 and write a signed Actual/Public Cancel in the other sender's name."""
+    alert, key = _alert_and_key(tmp_path, repo_root, tier="high")
+    genuine = alert.read_text(encoding="utf-8")
+    foreign = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>NOT-SERAC</identifier>'
+        "<sender>warnings@authority.example</sender><sent>2026-12-24T10:00:00+05:45</sent>"
+        "<status>Actual</status><msgType>Alert</msgType><scope>Public</scope></alert>\n"
+    )
+    for xml in (
+        foreign,
+        genuine.replace("cap@serac.invalid", "someone@else.invalid"),
+        genuine.split("<ds:Signature")[0] + "</alert>",
+        "",
+    ):
+        alert.write_text(xml, encoding="utf-8")
+        result, written = _withdraw(command, alert, tmp_path, repo_root, "--signing-key", str(key))
+        assert result.exit_code == 2, result.output
+        assert written == []

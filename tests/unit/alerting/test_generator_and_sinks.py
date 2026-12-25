@@ -31,6 +31,8 @@ from serac.alerting.generator import (
     status_for,
     urgency_for,
 )
+from serac.alerting.keys import generate_keypair
+from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
 from serac.domain.cap import CAPInfo, CAPMessage
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
 from serac.ports.alert_sink import AlertSinkError
@@ -476,33 +478,131 @@ def test_a_headline_keeps_what_matters_when_the_forecast_id_is_long(
 # -- replacing and withdrawing ------------------------------------------------------------------
 
 
+KEY = generate_keypair()
+"""A throwaway key that never leaves memory."""
+
+
+def _xml(message: CAPMessage) -> str:
+    assert message.xml is not None
+    return message.xml
+
+
+def _signed(forecast: CascadeForecast, after_origin_min: float, validator: CapValidator) -> str:
+    return _xml(_message(forecast, after_origin_min, validator, private_key=KEY))
+
+
+def _cancel(earlier: str, validator: CapValidator, **kwargs: Any) -> CAPMessage:
+    sent = datetime(2000, 1, 2, tzinfo=UTC)
+    options = {"sent": sent, "reason": "It was wrong.", "private_key": KEY, **kwargs}
+    return build_cancel(earlier, validator=validator, **options)
+
+
+def _edited(xml: str, tag: str, value: str) -> str:
+    return re.sub(rf"<{tag}>[^<]*</{tag}>", f"<{tag}>{value}</{tag}>", xml, count=1)
+
+
 def test_a_later_forecast_can_replace_an_earlier_alert(validator: CapValidator) -> None:
     forecast = _arriving((10.0, 30.0), damming=_damming())
-    first = _message(forecast, 5.0, validator)
-    update = _message(forecast, 95.0, validator, supersedes=[first])
+    first = _message(forecast, 5.0, validator, private_key=KEY)
+    update = _message(forecast, 95.0, validator, supersedes=[_xml(first)], private_key=KEY)
     assert update.msg_type == "Update"
     assert update.references == f"{first.sender},{first.identifier},2000-01-01T00:05:00-00:00"
-    exercise = _message(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator)
+    exercise = _signed(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator)
     with pytest.raises(CapGenerationError, match="cannot replace"):
-        _message(forecast, 95.0, validator, supersedes=[exercise])
+        _message(forecast, 95.0, validator, supersedes=[exercise], private_key=KEY)
 
 
 def test_an_alert_can_be_withdrawn_after_the_flow_and_that_is_not_an_all_clear(
     validator: CapValidator,
 ) -> None:
-    first = _message(_arriving((10.0, 30.0), damming=_damming()), 5.0, validator)
-    cancel = build_cancel(
-        first,
-        sent=first.sent + timedelta(days=1),
-        reason="A later forecast rules the dam out.",
-        validator=validator,
-    )
-    assert validator.errors(cancel.xml or "") == []
+    first = _message(_arriving((10.0, 30.0), damming=_damming()), 5.0, validator, private_key=KEY)
+    cancel = _cancel(_xml(first), validator, reason="A later forecast rules the dam out.")
+    assert validator.errors(_xml(cancel)) == []
     assert (cancel.msg_type, cancel.status, cancel.scope) == ("Cancel", "Actual", "Public")
     assert first.identifier in (cancel.references or "")
     assert "rules the dam out" in (cancel.note or "") and "not an all-clear" in (cancel.note or "")
     with pytest.raises(CapGenerationError, match="say why"):
-        build_cancel(first, sent=first.sent, reason=" ", validator=validator)
+        _cancel(_xml(first), validator, reason=" ")
+
+
+def _replace(earlier: str, validator: CapValidator, **kwargs: Any) -> CAPMessage:
+    """The other way to withdraw a warning: an Update that references it."""
+    forecast = _arriving((10.0, 30.0), damming=_damming())
+    options = {"private_key": KEY, **kwargs}
+    return _message(forecast, 95.0, validator, supersedes=[earlier], **options)
+
+
+@pytest.mark.parametrize("withdraw", [_cancel, _replace])
+def test_serac_withdraws_only_what_it_wrote(withdraw: Any, validator: CapValidator) -> None:
+    """A Cancel or an Update takes a warning away, so it must never touch somebody else's."""
+    actual = _message(_arriving((10.0, 30.0)), 5.0, validator)
+    foreign = _xml(actual).replace(actual.sender, "warnings@authority.example")
+    refused = {
+        "another sender, unsigned": foreign,
+        "another sender, signed by the key serac trusts": sign_cap_xml(foreign, KEY).decode(),
+        "unsigned": _xml(actual),
+        "signed by a key serac does not trust": sign_cap_xml(
+            _xml(actual), generate_keypair()
+        ).decode(),
+        "edited after signing": _edited(
+            _signed(_arriving((10.0, 30.0)), 5.0, validator), "identifier", "serac-other"
+        ),
+        "not schema-valid": _edited(_signed(_arriving((10.0, 30.0)), 5.0, validator), "sent", "x"),
+        "not XML": "not xml",
+    }
+    for label, xml in refused.items():
+        with pytest.raises(CapGenerationError):
+            withdraw(xml, validator)
+            pytest.fail(f"withdrew a message that is {label}")
+    genuine = withdraw(_signed(_arriving((10.0, 30.0)), 5.0, validator), validator)
+    assert genuine.sender == "cap@serac.invalid"
+    assert verify_cap_signature(_xml(genuine), KEY.public_key())
+
+
+def test_an_altered_exercise_is_refused_too(validator: CapValidator) -> None:
+    exercise = _signed(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator)
+    assert _cancel(exercise, validator).status == "Exercise"
+    with pytest.raises(CapGenerationError, match="does not verify"):
+        _cancel(_edited(exercise, "addresses", "everybody"), validator)
+    with pytest.raises(CapGenerationError, match="public key"):
+        _cancel(exercise, validator, private_key=None, allow_unsigned=True)
+
+
+def test_a_cancel_keeps_seracs_own_audience_whatever_the_file_says(
+    validator: CapValidator,
+) -> None:
+    """An unsigned Exercise can be edited freely; its Cancel must not become public for that."""
+    exercise = _xml(_message(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator))
+    edited = _edited(_edited(exercise, "scope", "Public"), "addresses", "everybody")
+    cancel = _cancel(edited, validator)
+    assert (cancel.scope, cancel.addresses) == ("Private", "serac-operators")
+
+
+def test_a_withdrawal_cannot_itself_be_withdrawn(validator: CapValidator) -> None:
+    cancel = _xml(_cancel(_signed(_arriving((10.0, 30.0)), 5.0, validator), validator))
+    later = datetime(2000, 1, 3, tzinfo=UTC)
+    with pytest.raises(CapGenerationError, match="msgType is Cancel"):
+        _cancel(cancel, validator, sent=later)
+
+
+@pytest.mark.parametrize("withdraw", [_cancel, _replace])
+def test_a_signed_alert_is_withdrawn_by_a_signed_message(
+    withdraw: Any, validator: CapValidator
+) -> None:
+    """A recipient that checks signatures would throw an unsigned withdrawal away."""
+    signed = _signed(_arriving((10.0, 30.0)), 5.0, validator)
+    unsigned = {"private_key": None, "public_key": KEY.public_key()}
+    with pytest.raises(CapGenerationError, match="is signed"):
+        withdraw(signed, validator, **unsigned)
+    on_purpose = withdraw(signed, validator, **unsigned, allow_unsigned=True)
+    assert not is_signed(_xml(on_purpose))
+
+
+def test_a_reference_repeats_the_sent_time_as_it_was_written(validator: CapValidator) -> None:
+    """The triple is matched as text, so the same instant in another zone matches nothing."""
+    exercise = _xml(_message(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator))
+    cancel = _cancel(_edited(exercise, "sent", "2000-01-01T05:50:00+05:45"), validator)
+    assert (cancel.references or "").endswith(",2000-01-01T05:50:00+05:45")
 
 
 # -- what a person reads agrees with what software reads ----------------------------------------

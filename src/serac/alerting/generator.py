@@ -41,8 +41,9 @@ told what it was told:
   `area` and a `serac:area_absent` parameter. An `Actual` alert needs a polygon, because the
   geocodes are serac's own names and mean nothing to anybody else.
 * A later message can replace an earlier one (`build_alert(..., supersedes=...)`, `Update`) or
-  withdraw it (`build_cancel`, `Cancel`). Both are deliberate acts by a caller that holds the
-  earlier message; nothing in the streaming lane does either by itself.
+  withdraw it (`build_cancel`, `Cancel`). Both take the earlier document itself and go through
+  `read_own_alert`, because either one takes a warning away: serac withdraws only what it wrote.
+  Nothing in the streaming lane does either by itself.
 * Every transect arrival becomes `parameter` blocks: ETA, peak stage, and the lead time
   the alert actually delivers (arrival minus `sent`), each as its own low/best/high triple.
 
@@ -60,10 +61,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 
-from serac.adapters.cap.cap12 import cap_datetime, render
-from serac.alerting.signing import sign_cap_xml
+from serac.adapters.cap.cap12 import read_header, read_sent_text, render
+from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
 from serac.domain.cap import (
     CAPArea,
     CAPCertainty,
@@ -675,7 +679,9 @@ def build_alert(
     validator: CapValidator | None = None,
     xsd_path: Path | None = None,
     replay_run_id: str | None = None,
-    supersedes: Sequence[CAPMessage] = (),
+    supersedes: Sequence[bytes | str] = (),
+    public_key: Ed25519PublicKey | None = None,
+    allow_unsigned: bool = False,
 ) -> AlertBuild:
     """Render, XSD-validate and optionally sign one CAP alert for one forecast.
 
@@ -683,9 +689,11 @@ def build_alert(
     expiry and lead time are all measured from it. A forecast with nothing left in force is
     refused as an `Actual` alert and marked out of date in any other.
 
-    `supersedes` names earlier messages this one replaces; it becomes an `Update` that references
-    them. The identifier is built from the forecast, its issue time and `sent`, so the same
-    arguments give the same bytes and different content never shares an identifier.
+    `supersedes` holds the CAP XML of earlier messages this one replaces; it becomes an `Update`
+    that references them. `public_key` and `allow_unsigned` are as in `build_cancel`.
+
+    The identifier is built from the forecast, its issue time and `sent`, so the same arguments give
+    the same bytes and different content never shares an identifier.
     """
     if sent.tzinfo is None:
         raise CapGenerationError("sent must be a timezone-aware datetime")
@@ -699,6 +707,8 @@ def build_alert(
     if expires_after <= timedelta(0):
         raise CapGenerationError(f"expires_after must be positive, got {expires_after}")
     status, status_rule = status_for(forecast)
+    checker = validator or CapValidator(xsd_path)
+    replaced = _earlier(supersedes, sender, private_key, public_key, allow_unsigned, checker)
     timing = timing_for(forecast, sent, expires_after)
     surge = possible_surge(forecast, sent)
     if status == "Actual" and not _polygons(forecast.footprint):
@@ -750,32 +760,127 @@ def build_alert(
         sender=sender,
         sent=sent,
         status=status,
-        msg_type="Update" if supersedes else "Alert",
+        msg_type="Update" if replaced else "Alert",
         source=GENERATOR_NAME,
         scope=SCOPE_BY_STATUS[status],
         addresses=OPERATOR_ADDRESSES if SCOPE_BY_STATUS[status] == "Private" else None,
         note=_note(status, identifier, NOT_VALIDATED_NOTE),
-        references=_references(supersedes, status=status, sent=sent) if supersedes else None,
+        references=_references(replaced, status=status, sent=sent) if replaced else None,
         info=infos,
     )
     return AlertBuild(
-        message=_finish(message, private_key, validator or CapValidator(xsd_path)),
+        message=_finish(message, private_key, checker),
         status_rule=status_rule,
         signed=private_key is not None,
         stale_reason=timing.stale_reason if surge is None else None,
     )
 
 
+@dataclass(frozen=True)
+class OwnAlert:
+    """An earlier message `read_own_alert` accepted. Nothing else should construct one."""
+
+    header: CAPMessage
+    sent_text: str
+    """`sent` as it was written: `references` is matched as text."""
+
+    signed: bool
+
+
+def read_own_alert(
+    xml: bytes | str,
+    *,
+    sender: str = DEFAULT_SENDER,
+    public_key: Ed25519PublicKey | None = None,
+    validator: CapValidator,
+) -> OwnAlert:
+    """Read a message serac may replace or withdraw, or refuse it.
+
+    Withdrawing takes a warning away, so the message must be serac's: schema-valid, from `sender`,
+    and with a signature that verifies against `public_key`. An unsigned Test or Exercise is
+    accepted on its sender alone, because the lane may run without a key and nobody acts on one.
+    An unsigned `Actual` is not: anyone can write serac's name in a file.
+    """
+    raw = xml.encode("utf-8") if isinstance(xml, str) else xml
+    problems = validator.errors(raw)
+    if problems:
+        raise CapGenerationError(f"the earlier message is not valid CAP 1.2: {problems}")
+    signed = is_signed(raw)
+    if signed:
+        if public_key is None:
+            raise CapGenerationError(
+                "the earlier message is signed and there is no public key to check it with"
+            )
+        check = verify_cap_signature(raw, public_key)
+        if not check.valid or check.verified_xml is None:
+            raise CapGenerationError(
+                f"the earlier message's signature does not verify: {check.reason}. serac withdraws "
+                "only what it wrote"
+            )
+        raw = check.verified_xml
+    try:
+        header = read_header(raw)
+    except ValueError as exc:
+        raise CapGenerationError(f"the earlier message cannot be read: {exc}") from exc
+    if header.sender != sender:
+        raise CapGenerationError(
+            f"{header.identifier} was sent by {header.sender}, not by {sender}. serac withdraws "
+            "only its own alerts"
+        )
+    if header.msg_type not in ("Alert", "Update"):
+        raise CapGenerationError(
+            f"{header.identifier} warns about nothing that could be withdrawn: its msgType is "
+            f"{header.msg_type}"
+        )
+    if not signed and header.status not in ("Test", "Exercise"):
+        raise CapGenerationError(
+            f"{header.identifier} has status {header.status} and no signature, so nothing shows "
+            "that serac wrote it"
+        )
+    return OwnAlert(header, read_sent_text(raw), signed)
+
+
+def _earlier(
+    documents: Sequence[bytes | str],
+    sender: str,
+    private_key: Ed25519PrivateKey | None,
+    public_key: Ed25519PublicKey | None,
+    allow_unsigned: bool,
+    validator: CapValidator,
+) -> list[OwnAlert]:
+    """Every document as an `OwnAlert`, or a refusal of the first that is not one."""
+    if public_key is None and private_key is not None:
+        public_key = private_key.public_key()
+    earlier = [
+        read_own_alert(xml, sender=sender, public_key=public_key, validator=validator)
+        for xml in documents
+    ]
+    signed = next((e for e in earlier if e.signed), None)
+    if signed is not None and private_key is None and not allow_unsigned:
+        raise CapGenerationError(
+            f"{signed.header.identifier} is signed, so the message that withdraws it has to be "
+            "signed too: a recipient that checks signatures would discard an unsigned one"
+        )
+    return earlier
+
+
 def build_cancel(
-    earlier: CAPMessage,
+    earlier: bytes | str,
     *,
     sent: datetime,
     reason: str,
+    sender: str = DEFAULT_SENDER,
     private_key: Ed25519PrivateKey | None = None,
+    public_key: Ed25519PublicKey | None = None,
+    allow_unsigned: bool = False,
     validator: CapValidator | None = None,
     xsd_path: Path | None = None,
 ) -> CAPMessage:
-    """Withdraw `earlier`, saying why. It has the same status and audience as what it withdraws.
+    """Withdraw `earlier`, one of serac's own alerts given as CAP XML, saying why.
+
+    It has the status of what it withdraws and the audience serac gives that status. `public_key`
+    checks the earlier signature and defaults to the public half of `private_key`. Withdrawing a
+    signed alert without signing is refused unless `allow_unsigned` says it is deliberate.
 
     A Cancel carries no `info`, and its note says that withdrawing a warning is not an all-clear:
     serac can know that a forecast was wrong, never that a valley is safe.
@@ -784,39 +889,43 @@ def build_cancel(
         raise CapGenerationError("sent must be a timezone-aware datetime")
     if not reason.strip():
         raise CapGenerationError("a Cancel must say why the earlier message is withdrawn")
-    identifier = f"{earlier.identifier}-cancel-{identifier_stamp(sent)}"
+    checker = validator or CapValidator(xsd_path)
+    (own,) = _earlier([earlier], sender, private_key, public_key, allow_unsigned, checker)
+    status = own.header.status
+    scope = SCOPE_BY_STATUS[status]
+    identifier = f"{own.header.identifier}-cancel-{identifier_stamp(sent)}"
     message = CAPMessage(
         identifier=identifier,
-        sender=earlier.sender,
+        sender=sender,
         sent=sent.astimezone(UTC),
-        status=earlier.status,
+        status=status,
         msg_type="Cancel",
         source=GENERATOR_NAME,
-        scope=earlier.scope,
-        restriction=earlier.restriction,
-        addresses=earlier.addresses,
+        scope=scope,
+        addresses=OPERATOR_ADDRESSES if scope == "Private" else None,
         note=_note(
-            earlier.status,
+            status,
             identifier,
             f"Withdrawn: {reason.strip()} This withdraws serac's message. It is not an "
             f"all-clear: follow the responsible authority. {NOT_AN_AUTHORITY_NOTE}",
         ),
-        references=_references([earlier], status=earlier.status, sent=sent),
+        references=_references([own], status=status, sent=sent),
     )
-    return _finish(message, private_key, validator or CapValidator(xsd_path))
+    return _finish(message, private_key, checker)
 
 
-def _references(earlier: Sequence[CAPMessage], *, status: CAPStatus, sent: datetime) -> str:
+def _references(earlier: Sequence[OwnAlert], *, status: CAPStatus, sent: datetime) -> str:
     """CAP `references`: `sender,identifier,sent` of each message, separated by spaces."""
-    for message in earlier:
-        if message.status != status:
+    for own in earlier:
+        header = own.header
+        if header.status != status:
             raise CapGenerationError(
                 f"a message with status {status} cannot replace or withdraw "
-                f"{message.identifier}, whose status is {message.status}"
+                f"{header.identifier}, whose status is {header.status}"
             )
-        if message.sent > sent:
-            raise CapGenerationError(f"{message.identifier} was sent after this message")
-    return " ".join(f"{m.sender},{m.identifier},{cap_datetime(m.sent)}" for m in earlier)
+        if header.sent > sent:
+            raise CapGenerationError(f"{header.identifier} was sent after this message")
+    return " ".join(f"{e.header.sender},{e.header.identifier},{e.sent_text}" for e in earlier)
 
 
 def _note(status: CAPStatus, identifier: str, text: str) -> str:

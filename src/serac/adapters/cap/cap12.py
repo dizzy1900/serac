@@ -134,7 +134,9 @@ def render(message: CAPMessage) -> bytes:
 def read_header(xml: bytes) -> CAPMessage:
     """The alert-level fields of a CAP document, with no `info`: enough to reference or cancel it.
 
-    Verifies nothing. Raises `ValueError` when the document is not a CAP 1.2 alert.
+    Verifies nothing, so what it returns may have been written by anybody: to replace or withdraw a
+    message, use `serac.alerting.generator.read_own_alert`. Raises `ValueError` when the document is
+    not a CAP 1.2 alert.
     """
     try:
         alert = etree.fromstring(xml, etree.XMLParser(no_network=True, resolve_entities=False))
@@ -155,6 +157,12 @@ def read_header(xml: bytes) -> CAPMessage:
     }
     found = {field: alert.findtext(_tag(name)) for name, field in names.items()}
     return CAPMessage.model_validate({k: v for k, v in found.items() if v is not None})
+
+
+def read_sent_text(xml: bytes) -> str:
+    """`sent` exactly as the document writes it, for a `references` triple matched as text."""
+    alert = etree.fromstring(xml, etree.XMLParser(no_network=True, resolve_entities=False))
+    return (alert.findtext(_tag("sent")) or "").strip()
 
 
 def with_xml(message: CAPMessage) -> CAPMessage:

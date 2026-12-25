@@ -18,12 +18,16 @@ and `secrets/`. Distribute the **public** PEM to anyone who must verify serac's 
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
 import typer
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 from lxml import etree
 
 from serac.adapters.alerting.file_sink import FileAlertSink
@@ -58,6 +62,21 @@ app = typer.Typer(help="CAP 1.2 alerting: signing keys, message generation, sink
 
 REPO_OPTION = typer.Option(Path(), "--repo", help="Repository root.")
 DEFAULT_KEY_PATH = Path("secrets") / "cap-signing.pem"
+SignOption = Annotated[
+    bool | None,
+    typer.Option(
+        "--sign/--no-sign",
+        help="Sign with the CAP key. Default: only when withdrawing or replacing a signed alert.",
+    ),
+]
+PublicKeyOption = Annotated[
+    Path | None,
+    typer.Option(
+        "--public-key",
+        help="PEM that an earlier alert must verify against; "
+        f"defaults to ${PUBLIC_KEY_ENV}, then to the signing key's own public half.",
+    ),
+]
 EXIT_NOT_CURRENT = 3
 """`verify`: the signature is genuine and nothing in the message is still in force."""
 
@@ -119,10 +138,11 @@ def cap(
     out_dir: Annotated[
         Path | None, typer.Option("--out-dir", help="Where the file sink writes.")
     ] = None,
-    sign: Annotated[bool, typer.Option("--sign/--no-sign", help="Sign with the CAP key.")] = False,
+    sign: SignOption = None,
     signing_key: Annotated[
         Path | None, typer.Option("--signing-key", help=f"PEM; defaults to ${SIGNING_KEY_ENV}.")
     ] = None,
+    public_key: PublicKeyOption = None,
     sink: Annotated[str, typer.Option("--sink", help="file | http")] = "file",
     endpoint: Annotated[
         str | None, typer.Option("--endpoint", help="Required for --sink http.")
@@ -140,7 +160,8 @@ def cap(
     """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink."""
     sent = datetime.now(tz=UTC)
     forecast = _load_forecast(forecast_json, now=sent)
-    key = _signing_key(signing_key) if sign else None
+    earlier = [_read_file(path) for path in supersedes or []]
+    keys = _keys(earlier, sign=sign, signing_key=signing_key, public_key=public_key)
     validator = CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
     # The real clock, never the forecast's own issue time: a forecast read back from a file may
     # be minutes or years old, and its urgency, expiry and lead time depend on how old.
@@ -149,8 +170,10 @@ def cap(
             forecast,
             sent=sent,
             validator=validator,
-            private_key=key,
-            supersedes=[_read_message(path) for path in supersedes or []],
+            private_key=keys.signing,
+            public_key=keys.verifying,
+            allow_unsigned=sign is False,
+            supersedes=earlier,
         )
     except CapGenerationError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
@@ -183,10 +206,11 @@ def cancel(
     reason: Annotated[str, typer.Option("--reason", help="Why; it goes into the message.")],
     repo: Path = REPO_OPTION,
     out_dir: Annotated[Path | None, typer.Option("--out-dir")] = None,
-    sign: Annotated[bool, typer.Option("--sign/--no-sign", help="Sign with the CAP key.")] = False,
+    sign: SignOption = None,
     signing_key: Annotated[
         Path | None, typer.Option("--signing-key", help=f"PEM; defaults to ${SIGNING_KEY_ENV}.")
     ] = None,
+    public_key: PublicKeyOption = None,
     sink: Annotated[str, typer.Option("--sink", help="file | http")] = "file",
     endpoint: Annotated[
         str | None, typer.Option("--endpoint", help="Required for --sink http.")
@@ -195,13 +219,21 @@ def cancel(
         bool, typer.Option("--send", help="Actually transmit on the HTTP sink. Off by default.")
     ] = False,
 ) -> None:
-    """Withdraw an earlier message with a CAP `Cancel`. This is not an all-clear."""
+    """Withdraw one of serac's own messages with a CAP `Cancel`. This is not an all-clear.
+
+    Refuses a message from another sender, one whose signature does not verify, and an unsigned
+    Actual one. The Cancel of a signed message is signed unless --no-sign says otherwise.
+    """
+    document = _read_file(earlier)
+    keys = _keys([document], sign=sign, signing_key=signing_key, public_key=public_key)
     try:
         message = build_cancel(
-            _read_message(earlier),
+            document,
             sent=datetime.now(tz=UTC),
             reason=reason,
-            private_key=_signing_key(signing_key) if sign else None,
+            private_key=keys.signing,
+            public_key=keys.verifying,
+            allow_unsigned=sign is False,
             validator=CapValidator(repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"),
         )
     except CapGenerationError as exc:
@@ -212,23 +244,55 @@ def cancel(
     _deliver(message, repo=repo, out_dir=out_dir, sink=sink, endpoint=endpoint, send=send)
 
 
-def _signing_key(path: Path | None) -> Ed25519PrivateKey:
-    location = resolve_key_location(private_path=path)
-    if location.private_path is None:
-        typer.secho(f"--sign needs a key: pass --signing-key or set {SIGNING_KEY_ENV}", fg="red")
-        raise typer.Exit(2)
+@dataclass(frozen=True)
+class _Keys:
+    signing: Ed25519PrivateKey | None
+    verifying: Ed25519PublicKey | None
+
+
+def _keys(
+    earlier: list[bytes], *, sign: bool | None, signing_key: Path | None, public_key: Path | None
+) -> _Keys:
+    """The key to sign with, if any, and the key the earlier messages have to verify against."""
+    location = resolve_key_location(private_path=signing_key, public_path=public_key)
+    withdraws_signed = any(_has_signature(xml) for xml in earlier)
+    if withdraws_signed and sign is False:
+        typer.secho(
+            "UNSIGNED by request: a recipient that checks signatures will ignore this message and "
+            "keep the alert it is about",
+            fg=typer.colors.YELLOW,
+        )
     try:
-        return load_private_key(location.private_path)
+        signing = None
+        if sign or (withdraws_signed and sign is None):
+            if location.private_path is None:
+                why = "--sign" if sign else "the earlier message is signed, so this one"
+                raise SeracError(
+                    f"{why} needs a key: pass --signing-key or set {SIGNING_KEY_ENV}"
+                    + ("" if sign else ", or pass --no-sign")
+                )
+            signing = load_private_key(location.private_path)
+        verifying = None
+        if earlier and location.public_path is not None:
+            verifying = load_public_key(location.public_path)
     except SeracError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
         raise typer.Exit(2) from exc
+    return _Keys(signing, verifying)
 
 
-def _read_message(path: Path) -> CAPMessage:
+def _has_signature(xml: bytes) -> bool:
     try:
-        return read_header(path.read_bytes())
-    except (OSError, ValueError) as exc:
-        typer.secho(f"{path}: not a readable CAP message: {exc}", fg=typer.colors.RED)
+        return is_signed(xml)
+    except SeracError:
+        return False  # not XML at all, which the generator refuses with the reason
+
+
+def _read_file(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except OSError as exc:
+        typer.secho(f"{path}: cannot be read: {exc}", fg=typer.colors.RED)
         raise typer.Exit(2) from exc
 
 
