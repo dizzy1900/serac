@@ -403,7 +403,7 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.4.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018, ADR-0021) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **15 verification cases unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.4.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018, ADR-0021) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **25 verification cases unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.4.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -625,8 +625,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 43. **The solver's arrival times are biased, and not all in one direction.** The release is emplaced
     *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the Langtang Lirung
     flank contributes no initial kinetic energy: late. Channels at a small angle to the grid run 10
-    to 15 % slow and flow over a lip is 11 to 16 % low (gap 76): late. Energy gained at a one-cell
-    cliff (gap 76): early. This entry used to say "biased late, twice over", citing a
+    to 15 % slow (gap 76): late. **Flow over level ground broken by short drops arrives 22 to 29 %
+    early at 60 m cells and 12 to 17 % early at 30 m** (gap 76), and a drainage fill leaves
+    such ground. An earlier version of this entry gave flow over a lip as late; that was the wrong sign.
+    The net effect on a corridor run is not known. This entry used to say "biased late, twice over", citing a
     terminal velocity 8.7 to 9.8 % low from operator splitting. That is gone since v0.3.0, and in
     v0.2.0 it was outweighed in every front that was timed (8 m deep, 3-20 % slopes): all were early.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
@@ -907,28 +909,43 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     98, 98 and 95 % of the corridor lies behind a sill of more than 1 m. Removing them all takes
     555, 853 and 1,528 cuts. v0.4.0 passes water across such corners itself, at 1.00 to 1.04 of the
     analytic front speed on test channels. `build_terrain(connectivity="carve")` makes the cuts; it
-    is for comparison. **Two things are open.** The corner links are new, depart from their design
-    study (ADR-0021) and have had no independent review. And the fill itself turns false basins into
+    is for comparison. A corner between two higher cells can also be a low point of a ridge. The
+    solver keeps such a corner shut where the ground above it drains through a face: 160, 273 and 824
+    of them at 90, 60 and 30 m. **Two things are open.** Two reviews of the first draft of the
+    links found that they lowered oblique dams; that is fixed (ADR-0021), and the fix has not been
+    reviewed. And the fill itself turns false basins into
     flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being
     worked on separately, and **a corridor re-run cannot be interpreted before it is settled.**
-76. **v0.4.0 misses 15 of its verification cases.** Each is a strict expected failure with its measured
+76. **v0.4.0 misses 25 of its verification cases.** Each is a strict expected failure with its measured
     size in `tests/unit/models/test_runout_solver_acceptance.py` or
-    `test_runout_solver_channels.py`. v0.3.0 missed 53 of the 127 acceptance cases it
-    was given; v0.4.0 misses 13 of 136.
-    (a) Channels at a small angle to the grid are slow: 0.87 and 0.85 of the analytic speed at 5.7°
+    `test_runout_solver_channels.py`. Of the acceptance cases it misses 24 of 250: 13 of the first
+    136, and 11 of those added after two independent reviews.
+    (a) **Flow over level ground broken by short drops arrives early**: 29, 22 and 23 % at 60 m cells
+    on three such beds and 17, 13 and 12 % at 30 m, against the same solver at 3.75 m cells, with a
+    10 % bound. An even slope with the same mean fall is within 3 %. v0.3.0 has the same error.
+    (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
+    depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
+    cells it holds 24 to 26 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
+    (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
+    A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 17 % of what
+    1 m of water can release over 150 m.
+    (d) Channels at a small angle to the grid are slow: 0.87 and 0.85 of the analytic speed at 5.7°
     (240 and 120 m wide, 60 m cells), 0.90 and 0.84 at 14°, and 0.87 at 36.9° and 120 m, against a
     5 % bound.
-    (b) A one-cell channel carved through faces in a mixed pattern runs its front at 0.79 and 0.80,
+    (e) A one-cell channel carved through faces in a mixed pattern runs its front at 0.79 and 0.80,
     against 10 %. This concerns `carve` mode only.
-    (c) Discharge over a sill is 0.85 and 0.84 of the critical-flow value at 5 and 2.5 m cells against
+    (f) Discharge over a sill is 0.85 and 0.84 of the critical-flow value at 5 and 2.5 m cells against
     15 %, and falls as the grid is refined from 20 m (0.89).
-    (d) Two errors grow under refinement: run-up of the centre of mass on a 10 % slope (1, 6 and 7 %
-    at 60, 30 and 15 m) and the front at 45° (0.7, 1.8 and 1.4 %).
-    (e) A slow slug going 8 m up a 5 % slope is 0.80 m off at 15 m cells, against 0.75 m.
-    (f) Total energy rises by 18 to 25 % of what 0.03 to 3 m of water can release going over a 150 m
-    cliff in one cell. **This is worse than v0.3.0** (up to 16 %).
-    (g) Where a flow has stopped at the foot of a slope, two to four cells keep about 1 mm/s while a
-    film drains onto them. The deposit does not creep.
+    (g) Two errors grow under refinement: run-up of the centre of mass on a 10 % slope (5, 6 and 7 %
+    at 60, 30 and 15 m) and the front at 45° (0.4, 1.7 and 1.3 %).
+    (h) A slow slug going 8 m up a 5 % slope is 0.80 m off at 15 m cells, against 0.75 m.
+    (i) Where a flow has stopped at the foot of a slope, a few cells keep under 1 mm/s while a film
+    drains onto them. The deposit does not creep.
+    Two further limits have no bound to miss. Flow about one cell wide changes its arrival by up to
+    40 % with where the channel falls on the grid (a reviewer's measurement). And total energy
+    rises by 4 % in a smooth frictionless bowl.
+    Total energy over a one-cell cliff, which the first draft of v0.4.0 missed and v0.3.0 before it,
+    is now met.
     The run-up tip, the subcritical mass speed and the sill at 10 m, which this entry listed for
-    v0.3.0, are now within their bounds. (a), (c) and (f) bear on arrival time and qualify any
+    v0.3.0, are now within their bounds. (a), (b), (d) and (f) bear on arrival time and qualify any
     corridor re-run.

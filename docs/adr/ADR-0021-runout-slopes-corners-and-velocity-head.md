@@ -1,6 +1,7 @@
 # ADR-0021 — Runout solver v0.4.0: slopes are not steps, corners pass water, moving water climbs
 
-- Status: accepted; needs an independent review of the corner links before an ensemble is frozen
+- Status: accepted; two independent reviews on 2026-12-24 found defects, answered below. The fixes
+  themselves have not been reviewed
 - Date: 2026-12-24
 - Extends ADR-0018. Numbered past 0019 and 0020, which other open branches use.
 
@@ -33,8 +34,8 @@ them had already run a prototype. Nothing was chosen on Langtang arrivals or rea
    round the corner cannot carry, so it is zero in open water and in flow along one axis.
 
 **In the source.** The surface gradient is a least-squares fit over the neighbours that touch the
-cell's water, one-sided beside a wall. `cos(theta)` belongs to the ground alone. The drive never
-exceeds `g`.
+cell's water, one-sided beside a wall. `cos(theta)` belongs to the ground alone. Only the water that
+stays in a cell is driven.
 
 **In the terrain.** `build_terrain(connectivity=...)` is `links` by default: the bed is only filled,
 and the solver passes the corners. `carve` cuts the bed until it drains through faces. Either way
@@ -52,6 +53,27 @@ The study's prototype failed three cases that its own list did not contain, so t
 - Momentum that a cell's own water can carry neither way is spent. Water falling in from a bank used
   to keep it alive.
 
+## What two independent reviews found, and what was done
+
+The first draft (commit `09ece8b`) was reviewed twice, separately, and neither review passed it. The
+version number stays 0.4.0, because that draft was never released and no ensemble was run with it.
+
+| Finding | Answer |
+|---|---|
+| Energy rose by 6 to 47% when moving water climbed a step | **Fixed.** Beside water at least as deep as its own, a cell did not feel the ground it was climbing. That was an error in the fit, not a limit. The rest of the climb, which the source cannot see, is now taken from the momentum that crosses. Total energy does not rise in any of 27 climbs, 6 walls, 18 oblique edges and 9 patches of rough ground. One case still fails: a cliff in a one-cell diagonal channel, found while testing the fix (17% at 150 m) |
+| Flow over level ground broken by drops arrives 30 to 42% early, and the documents said late | **Partly fixed, and the documents were wrong.** A bare drop no longer pulls on the water at its edge. On three such beds arrivals are still 22 to 29% early at 60 m cells and 12 to 17% at 30 m, against the same scheme at 3.75 m. v0.3.0 has the same error (36, 22 and 24% at 60 m). Six strict expected failures |
+| Corner links lower a dam that runs oblique to the grid | **Fixed.** A corner between two higher cells is shut when the ground its upper cell belongs to drains through a face. The dam then holds exactly what its faces hold. That is still too little at 60 m cells: 16 to 24 m of a 30 m dam. Three strict expected failures |
+| A diagonal wall one cell thick leaks | **Not fixed.** To the scheme it is the same as a diagonal valley floor. One strict expected failure; `connectivity.json` now counts such corners |
+| A cell that empties keeps the momentum its whole column was given, up to the 120 m/s clip | **Fixed** |
+| Energy grows by 19% in a smooth bowl | **Mostly fixed**: 4%, and then it stays |
+| Three rules had no test that failed without them | The cap of the drive at `g` had no use and is **deleted**. The other two now have one |
+| No record of the corridor stability runs | `reports/runout/corridor_stability_v0.4.0.json`, from `scripts/runout_stability_report.py` |
+| The kernel is still plain numpy | **Not done.** It needs a new dependency, which is the owner's decision |
+
+Two other remedies were tried and dropped. Charging the whole climb in the flux let 68 to 77% of a
+flow over a 40 m step that hydraulics says is choked. Giving falling water no speed at all made flow
+down smooth curved slopes up to 38% late.
+
 ## Alternatives considered
 
 - **`carve` as the default.** It needs 853 cuts at 60 m cells, up to 44 m deep (1,528, up to 32 m, at
@@ -67,17 +89,17 @@ The study's prototype failed three cases that its own list did not contain, so t
 
 ## Consequences
 
-- Thirteen acceptance cases and two older criteria are unmet. They are strict expected failures with
-  their measured size, listed in gap 76. **No ensemble should be frozen on v0.4.0 until the owner
-  accepts them or they are fixed.**
-- One quantity is worse than in v0.3.0: total energy rises by up to 25% (was 16%) of what the water
-  can release at a one-cell 150 m cliff. The faster wave speeds that improve the sill discharge cause
-  it.
-- On the 60 m corridor bed it is stable: seven runs of 300 to 1,200 s, `mu` 0.002 to 0.3, on the
+- Twenty-four acceptance cases and one older criterion are unmet. They are strict expected failures
+  with their measured size, listed in gap 76. **No ensemble should be frozen on v0.4.0 until the
+  owner accepts them or they are fixed.** The early arrival over flats matters most, because a
+  drainage fill turns valley floors into flights of flats.
+- A 60 against 30 m comparison is not evidence of convergence on such ground.
+- On the 60 m corridor bed it is stable: six runs of 300 to 1,200 s, `mu` 0.002 to 0.3, on the
   filled, the carved and the raw bed, with mass closed to 3e-16 and no repair, clipped velocity or
-  step at the floor of `dt`. Only stability and cost were read.
-- A step costs 2.0 to 2.4 times what it did in v0.3.0 on the 60 m corridor grid (measured on a busy
-  machine).
+  step at the floor of `dt` (`reports/runout/corridor_stability_v0.4.0.json`). No arrival or reach
+  was read.
+- A step costs about 3.4 times what it did in v0.3.0 on the 60 m corridor grid (15 against 4.5 ms
+  over the first 200 s of one run, on a busy machine).
 - `validate-runout` stays red: there is still no ensemble for the current solver. CI's
   `--allow-unmet` list is unchanged.
 - The files under `reports/runout/` that belong to v0.2.0 are left byte for byte as they were. Their
