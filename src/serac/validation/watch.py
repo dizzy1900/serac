@@ -87,9 +87,14 @@ FALSE_CLAIMS: tuple[re.Pattern[str], ...] = (
 )
 """Never true of this component, in any version: only the scoring and the cube mask are causal."""
 
-DENIAL = re.compile(r"(?:\b(?:not|never|cannot)|n't)(?! only\b)(?:\s+\w+){0,3}\s+$", re.IGNORECASE)
+DENIAL = re.compile(
+    r"(?:\b(?:do|does|did|can|could|will|would)(?: not|n't)|\b(?:cannot|never))"
+    r"(?: by itself| on its own| alone)?\s+$",
+    re.IGNORECASE,
+)
 """Ends the text before a false claim when the sentence denies it: "does not by itself prove
-causality". At most three words may stand between, so an unrelated "not" does not excuse a claim."""
+causality". Only a direct denial of the verb counts: "it is not in doubt that causality is proved"
+has a "not" too. "Causality is not proved" matches no claim and needs no denial."""
 
 V1_ONLY_FIGURES: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b0 (?:of|/) 780\b"),
@@ -97,6 +102,10 @@ V1_ONLY_FIGURES: tuple[re.Pattern[str], ...] = (
 )
 """Figures the defects produced. They may be quoted as v1's, never on their own. The second is the
 optical noise floor; "0.0 m" of anything else is not v1's."""
+
+ATTRIBUTED_TO_V1 = re.compile(r"(?<!unlike )\bv1\b", re.IGNORECASE)
+"""Must come before the figure in the same statement: "in v1, 0 of 780". A "v1" after it, or
+"unlike v1", does not say whose figure it is."""
 
 M3_ENTRY = re.compile(r"\bM3\b|\bslope[- ]watch\b|\bvalidate-watch\b", re.IGNORECASE)
 """What makes a heading, or a single statement of `RELEASE_STATUS.md`, about this component."""
@@ -276,6 +285,16 @@ def _claims(text: str) -> list[str]:
     ]
 
 
+def _unattributed_v1_figures(text: str) -> list[str]:
+    """The `V1_ONLY_FIGURES` that `text` quotes without first saying that they are v1's."""
+    return [
+        m.group(0)
+        for figure in V1_ONLY_FIGURES
+        for m in figure.finditer(text)
+        if not ATTRIBUTED_TO_V1.search(text[: m.end()])
+    ]
+
+
 def check_v1_superseded(suite: Suite, repo: Path) -> None:
     """The v1 evidence is labelled, untouched, and not quoted as if it were current."""
     path = repo / PREREGISTRATION_V2_PATH
@@ -305,9 +324,7 @@ def check_v1_superseded(suite: Suite, repo: Path) -> None:
         statements = _statements if relative == MODEL_CARD else _m3_statements
         for statement in statements(source.read_text(encoding="utf-8")):
             plain = statement.replace("*", "").replace("`", "")
-            hits = _claims(plain)
-            if not re.search(r"\bv1\b", plain):
-                hits += [m.group(0) for c in V1_ONLY_FIGURES if (m := c.search(plain))]
+            hits = _claims(plain) + _unattributed_v1_figures(plain)
             offenders += [f"{relative}: {hit!r} in {plain[:80]!r}" for hit in hits]
     suite.check(
         "no_invalidated_v1_claim_stated_as_current",

@@ -483,6 +483,12 @@ def test_a_v2_backtest_must_come_after_the_v2_rules_and_freeze_them(repo: Path) 
         ("This doesn't prove causality.", True),
         ("The test not only proves causality, it is fast.", False),
         ("This is not a toy; it proves causality.", False),
+        ("It is not in doubt that causality is proved.", False),
+        ("There is no doubt: it can not only prove causality, it is fast.", False),
+        ("Causality is not proved.", True),
+        ("The test never proves causality.", True),
+        ("0 of 780 units were measurable, unlike what v1 of the card said.", False),
+        ("Unlike v1, 0 of 780 units were measurable.", False),
     ],
 )
 def test_invalidated_claims_may_not_survive_in_the_ledger(repo: Path, claim: str, ok: bool) -> None:
