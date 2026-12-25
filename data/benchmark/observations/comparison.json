@@ -1,0 +1,1140 @@
+{
+ "iou_threshold": 0.7,
+ "grid_m": 5.0,
+ "objects": [
+  {
+   "object": "bondo-2017-rock-avalanche",
+   "event_id": "piz-cengalo-bondo-2017",
+   "epsg": 32632,
+   "tracer_b": {
+    "file": "tracings/tracer-b/bondo_2017_rock_avalanche_deposit.geojson",
+    "inner_km2": 0.9302,
+    "best_km2": 1.1526,
+    "outer_km2": 1.5034
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/piz-cengalo-bondo-2017-rock-avalanche.geojson",
+    "inner_km2": 1.0352,
+    "best_km2": 1.3677,
+    "outer_km2": 1.8894
+   },
+   "iou": 0.6768,
+   "area_a_minus_b_km2": 0.2151,
+   "line_gap": {
+    "median_m": 63.5,
+    "p90_m": 199.9,
+    "max_m": 690.3
+   },
+   "only_a_km2": 0.3505,
+   "only_b_km2": 0.1354,
+   "largest_only_a": [
+    {
+     "area_km2": 0.2433,
+     "centre_utm_m": [
+      546395,
+      5129020
+     ],
+     "bounds_utm_m": [
+      545750,
+      5128000,
+      547100,
+      5130020
+     ]
+    },
+    {
+     "area_km2": 0.055,
+     "centre_utm_m": [
+      545858,
+      5129130
+     ],
+     "bounds_utm_m": [
+      545510,
+      5128640,
+      546030,
+      5129627
+     ]
+    },
+    {
+     "area_km2": 0.0438,
+     "centre_utm_m": [
+      545440,
+      5130055
+     ],
+     "bounds_utm_m": [
+      545250,
+      5129960,
+      545738,
+      5130150
+     ]
+    },
+    {
+     "area_km2": 0.0058,
+     "centre_utm_m": [
+      546192,
+      5128300
+     ],
+     "bounds_utm_m": [
+      546150,
+      5128170,
+      546239,
+      5128455
+     ]
+    },
+    {
+     "area_km2": 0.0017,
+     "centre_utm_m": [
+      546059,
+      5128725
+     ],
+     "bounds_utm_m": [
+      546040,
+      5128665,
+      546093,
+      5128780
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 0.0816,
+     "centre_utm_m": [
+      545224,
+      5129855
+     ],
+     "bounds_utm_m": [
+      544560,
+      5129627,
+      545520,
+      5130110
+     ]
+    },
+    {
+     "area_km2": 0.0529,
+     "centre_utm_m": [
+      546331,
+      5128025
+     ],
+     "bounds_utm_m": [
+      546242,
+      5127880,
+      546748,
+      5128160
+     ]
+    }
+   ],
+   "iou_in_shared_extent": 0.7354,
+   "status": "unresolved"
+  },
+  {
+   "object": "bondo-2017-debris-flow",
+   "event_id": "piz-cengalo-bondo-2017",
+   "epsg": 32632,
+   "tracer_b": {
+    "file": "tracings/tracer-b/bondo_2017_debris_flow_deposit.geojson",
+    "inner_km2": 0.0323,
+    "best_km2": 0.0737,
+    "outer_km2": 0.145
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/piz-cengalo-bondo-2017-debris-flow-to-30aug.geojson",
+    "inner_km2": 0.1252,
+    "best_km2": 0.1819,
+    "outer_km2": 0.2833
+   },
+   "iou": 0.1413,
+   "area_a_minus_b_km2": 0.1082,
+   "line_gap": {
+    "median_m": 894.0,
+    "p90_m": 2418.8,
+    "max_m": 2643.9
+   },
+   "only_a_km2": 0.1503,
+   "only_b_km2": 0.0421,
+   "largest_only_a": [
+    {
+     "area_km2": 0.1257,
+     "centre_utm_m": [
+      543870,
+      5130245
+     ],
+     "bounds_utm_m": [
+      543430,
+      5129900,
+      545260,
+      5130590
+     ]
+    },
+    {
+     "area_km2": 0.0137,
+     "centre_utm_m": [
+      542735,
+      5131540
+     ],
+     "bounds_utm_m": [
+      542492,
+      5131460,
+      542802,
+      5131650
+     ]
+    },
+    {
+     "area_km2": 0.0051,
+     "centre_utm_m": [
+      544995,
+      5130055
+     ],
+     "bounds_utm_m": [
+      544920,
+      5130020,
+      545060,
+      5130090
+     ]
+    },
+    {
+     "area_km2": 0.0019,
+     "centre_utm_m": [
+      544851,
+      5130075
+     ],
+     "bounds_utm_m": [
+      544790,
+      5130050,
+      544890,
+      5130100
+     ]
+    },
+    {
+     "area_km2": 0.0011,
+     "centre_utm_m": [
+      542500,
+      5131655
+     ],
+     "bounds_utm_m": [
+      542450,
+      5131632,
+      542526,
+      5131680
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 0.0163,
+     "centre_utm_m": [
+      542327,
+      5131520
+     ],
+     "bounds_utm_m": [
+      542030,
+      5131450,
+      542464,
+      5131580
+     ]
+    },
+    {
+     "area_km2": 0.0153,
+     "centre_utm_m": [
+      542771,
+      5131595
+     ],
+     "bounds_utm_m": [
+      542710,
+      5131470,
+      542870,
+      5131718
+     ]
+    },
+    {
+     "area_km2": 0.0049,
+     "centre_utm_m": [
+      542567,
+      5131685
+     ],
+     "bounds_utm_m": [
+      542520,
+      5131630,
+      542706,
+      5131750
+     ]
+    },
+    {
+     "area_km2": 0.0013,
+     "centre_utm_m": [
+      542430,
+      5131601
+     ],
+     "bounds_utm_m": [
+      542400,
+      5131580,
+      542480,
+      5131632
+     ]
+    },
+    {
+     "area_km2": 0.0013,
+     "centre_utm_m": [
+      542839,
+      5131415
+     ],
+     "bounds_utm_m": [
+      542802,
+      5131362,
+      542870,
+      5131460
+     ]
+    }
+   ],
+   "status": "unresolved"
+  },
+  {
+   "object": "kolka-2002-path-and-deposit",
+   "event_id": "kolka-karmadon-2002",
+   "epsg": 32638,
+   "tracer_b": {
+    "file": "tracings/tracer-b/kolka_2002_avalanche_path_and_deposit.geojson",
+    "inner_km2": 6.5677,
+    "best_km2": 7.5421,
+    "outer_km2": 8.6859
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/kolka-karmadon-2002.geojson",
+    "inner_km2": 6.3963,
+    "best_km2": 6.9183,
+    "outer_km2": 9.6588
+   },
+   "iou": 0.8274,
+   "area_a_minus_b_km2": -0.6238,
+   "line_gap": {
+    "median_m": 18.3,
+    "p90_m": 130.1,
+    "max_m": 418.3
+   },
+   "only_a_km2": 0.371,
+   "only_b_km2": 0.9948,
+   "largest_only_a": [
+    {
+     "area_km2": 0.1009,
+     "centre_utm_m": [
+      459279,
+      4740780
+     ],
+     "bounds_utm_m": [
+      459060,
+      4740292,
+      459705,
+      4741297
+     ]
+    },
+    {
+     "area_km2": 0.0468,
+     "centre_utm_m": [
+      457860,
+      4735140
+     ],
+     "bounds_utm_m": [
+      457785,
+      4734855,
+      458055,
+      4735395
+     ]
+    },
+    {
+     "area_km2": 0.029,
+     "centre_utm_m": [
+      457865,
+      4735500
+     ],
+     "bounds_utm_m": [
+      457796,
+      4735335,
+      458115,
+      4735635
+     ]
+    },
+    {
+     "area_km2": 0.026,
+     "centre_utm_m": [
+      457342,
+      4735125
+     ],
+     "bounds_utm_m": [
+      457215,
+      4734855,
+      457382,
+      4735395
+     ]
+    },
+    {
+     "area_km2": 0.0232,
+     "centre_utm_m": [
+      460258,
+      4742640
+     ],
+     "bounds_utm_m": [
+      460048,
+      4742271,
+      460515,
+      4742981
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 0.6051,
+     "centre_utm_m": [
+      458122,
+      4733467
+     ],
+     "bounds_utm_m": [
+      457140,
+      4732575,
+      458310,
+      4734301
+     ]
+    },
+    {
+     "area_km2": 0.0778,
+     "centre_utm_m": [
+      461399,
+      4744238
+     ],
+     "bounds_utm_m": [
+      461265,
+      4743963,
+      461535,
+      4744520
+     ]
+    },
+    {
+     "area_km2": 0.0221,
+     "centre_utm_m": [
+      457766,
+      4737750
+     ],
+     "bounds_utm_m": [
+      457667,
+      4737375,
+      457785,
+      4738147
+     ]
+    },
+    {
+     "area_km2": 0.0177,
+     "centre_utm_m": [
+      460508,
+      4743930
+     ],
+     "bounds_utm_m": [
+      460346,
+      4743585,
+      460605,
+      4744127
+     ]
+    },
+    {
+     "area_km2": 0.0159,
+     "centre_utm_m": [
+      458052,
+      4738725
+     ],
+     "bounds_utm_m": [
+      457861,
+      4738373,
+      458205,
+      4738965
+     ]
+    }
+   ],
+   "iou_in_shared_extent": 0.8514,
+   "status": "resolved",
+   "frozen": {
+    "best_km2": 7.1734,
+    "band_inner_km2": 6.5473,
+    "band_outer_km2": 7.9131,
+    "tracers_inner_km2": 5.8813,
+    "tracers_outer_km2": 11.132
+   }
+  },
+  {
+   "object": "kolka-2002-karmadon-ice-dam",
+   "event_id": "kolka-karmadon-2002",
+   "epsg": 32638,
+   "tracer_b": {
+    "file": "tracings/tracer-b/kolka_2002_karmadon_ice_dam_deposit.geojson",
+    "inner_km2": 1.645,
+    "best_km2": 1.8872,
+    "outer_km2": 2.125
+   },
+   "status": "single_tracing"
+  },
+  {
+   "object": "aru-1-2016-on-land",
+   "event_id": "aru-co-2016-07",
+   "epsg": 32644,
+   "tracer_b": {
+    "file": "tracings/tracer-b/aru1_2016_deposit.geojson",
+    "inner_km2": 8.263,
+    "best_km2": 8.5544,
+    "outer_km2": 8.8065
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/aru-1-2016.geojson",
+    "inner_km2": 7.8114,
+    "best_km2": 7.9924,
+    "outer_km2": 8.0763
+   },
+   "iou": 0.921,
+   "area_a_minus_b_km2": -0.562,
+   "line_gap": {
+    "median_m": 11.7,
+    "p90_m": 209.4,
+    "max_m": 626.1
+   },
+   "only_a_km2": 0.0592,
+   "only_b_km2": 0.6212,
+   "largest_only_a": [
+    {
+     "area_km2": 0.006,
+     "centre_utm_m": [
+      620395,
+      3770055
+     ],
+     "bounds_utm_m": [
+      620283,
+      3769844,
+      620590,
+      3770260
+     ]
+    },
+    {
+     "area_km2": 0.0045,
+     "centre_utm_m": [
+      618995,
+      3769435
+     ],
+     "bounds_utm_m": [
+      618920,
+      3769320,
+      619061,
+      3769550
+     ]
+    },
+    {
+     "area_km2": 0.0043,
+     "centre_utm_m": [
+      620733,
+      3767805
+     ],
+     "bounds_utm_m": [
+      620610,
+      3767690,
+      620830,
+      3767910
+     ]
+    },
+    {
+     "area_km2": 0.0041,
+     "centre_utm_m": [
+      620409,
+      3767525
+     ],
+     "bounds_utm_m": [
+      620256,
+      3767410,
+      620560,
+      3767640
+     ]
+    },
+    {
+     "area_km2": 0.0036,
+     "centre_utm_m": [
+      619175,
+      3769575
+     ],
+     "bounds_utm_m": [
+      619100,
+      3769554,
+      619264,
+      3769600
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 0.5627,
+     "centre_utm_m": [
+      617178,
+      3767395
+     ],
+     "bounds_utm_m": [
+      616430,
+      3766840,
+      618049,
+      3767950
+     ]
+    },
+    {
+     "area_km2": 0.0141,
+     "centre_utm_m": [
+      617440,
+      3767920
+     ],
+     "bounds_utm_m": [
+      617390,
+      3767740,
+      617516,
+      3768092
+     ]
+    },
+    {
+     "area_km2": 0.0082,
+     "centre_utm_m": [
+      621524,
+      3768775
+     ],
+     "bounds_utm_m": [
+      621410,
+      3768611,
+      621684,
+      3768934
+     ]
+    },
+    {
+     "area_km2": 0.0061,
+     "centre_utm_m": [
+      617662,
+      3768150
+     ],
+     "bounds_utm_m": [
+      617550,
+      3768080,
+      617760,
+      3768228
+     ]
+    },
+    {
+     "area_km2": 0.0031,
+     "centre_utm_m": [
+      620926,
+      3769540
+     ],
+     "bounds_utm_m": [
+      620890,
+      3769480,
+      620973,
+      3769598
+     ]
+    }
+   ],
+   "iou_in_shared_extent": 0.9468,
+   "status": "resolved",
+   "frozen": {
+    "best_km2": 8.2623,
+    "band_inner_km2": 7.9332,
+    "band_outer_km2": 8.6136,
+    "tracers_inner_km2": 7.6941,
+    "tracers_outer_km2": 8.8519
+   }
+  },
+  {
+   "object": "aru-2-2016",
+   "event_id": "aru-co-2016-09",
+   "epsg": 32644,
+   "tracer_b": {
+    "file": "tracings/tracer-b/aru2_2016_deposit.geojson",
+    "inner_km2": 5.8089,
+    "best_km2": 6.1029,
+    "outer_km2": 6.4023
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/aru-2-2016.geojson",
+    "inner_km2": 3.1331,
+    "best_km2": 4.0086,
+    "outer_km2": 7.3207
+   },
+   "iou": 0.6081,
+   "area_a_minus_b_km2": -2.0943,
+   "line_gap": {
+    "median_m": 44.4,
+    "p90_m": 697.2,
+    "max_m": 1140.0
+   },
+   "only_a_km2": 0.1848,
+   "only_b_km2": 2.2791,
+   "largest_only_a": [
+    {
+     "area_km2": 0.0896,
+     "centre_utm_m": [
+      619715,
+      3765860
+     ],
+     "bounds_utm_m": [
+      619420,
+      3765520,
+      619958,
+      3766153
+     ]
+    },
+    {
+     "area_km2": 0.0402,
+     "centre_utm_m": [
+      619101,
+      3764854
+     ],
+     "bounds_utm_m": [
+      618900,
+      3764800,
+      619331,
+      3764930
+     ]
+    },
+    {
+     "area_km2": 0.0145,
+     "centre_utm_m": [
+      620923,
+      3764885
+     ],
+     "bounds_utm_m": [
+      620812,
+      3764828,
+      621393,
+      3764940
+     ]
+    },
+    {
+     "area_km2": 0.0083,
+     "centre_utm_m": [
+      621679,
+      3764825
+     ],
+     "bounds_utm_m": [
+      621620,
+      3764790,
+      622153,
+      3764840
+     ]
+    },
+    {
+     "area_km2": 0.0072,
+     "centre_utm_m": [
+      618953,
+      3765508
+     ],
+     "bounds_utm_m": [
+      618900,
+      3765345,
+      618979,
+      3765566
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 1.8641,
+     "centre_utm_m": [
+      622034,
+      3765720
+     ],
+     "bounds_utm_m": [
+      620810,
+      3764780,
+      622930,
+      3766770
+     ]
+    },
+    {
+     "area_km2": 0.3041,
+     "centre_utm_m": [
+      618655,
+      3765080
+     ],
+     "bounds_utm_m": [
+      618150,
+      3764720,
+      618900,
+      3765380
+     ]
+    },
+    {
+     "area_km2": 0.0574,
+     "centre_utm_m": [
+      619098,
+      3765885
+     ],
+     "bounds_utm_m": [
+      618979,
+      3765566,
+      619293,
+      3766220
+     ]
+    },
+    {
+     "area_km2": 0.0293,
+     "centre_utm_m": [
+      620547,
+      3764910
+     ],
+     "bounds_utm_m": [
+      619844,
+      3764840,
+      620812,
+      3764990
+     ]
+    },
+    {
+     "area_km2": 0.0091,
+     "centre_utm_m": [
+      619587,
+      3764890
+     ],
+     "bounds_utm_m": [
+      619331,
+      3764820,
+      619701,
+      3764933
+     ]
+    }
+   ],
+   "iou_in_shared_extent": 0.639,
+   "status": "unresolved"
+  },
+  {
+   "object": "flat-creek-2013-fan",
+   "event_id": "flat-creek-2013",
+   "epsg": 32607,
+   "tracer_b": {
+    "file": "tracings/tracer-b/flat_creek_2013_fan_debris.geojson",
+    "inner_km2": 1.1011,
+    "best_km2": 1.3565,
+    "outer_km2": 1.6628
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/flat-creek-2013.geojson",
+    "inner_km2": 1.3775,
+    "best_km2": 1.4295,
+    "outer_km2": 1.5988
+   },
+   "iou": 0.8334,
+   "area_a_minus_b_km2": 0.073,
+   "line_gap": {
+    "median_m": 11.0,
+    "p90_m": 41.4,
+    "max_m": 303.8
+   },
+   "only_a_km2": 0.163,
+   "only_b_km2": 0.09,
+   "largest_only_a": [
+    {
+     "area_km2": 0.0809,
+     "centre_utm_m": [
+      473910,
+      6838545
+     ],
+     "bounds_utm_m": [
+      473655,
+      6838400,
+      474105,
+      6838725
+     ]
+    },
+    {
+     "area_km2": 0.0131,
+     "centre_utm_m": [
+      473076,
+      6840735
+     ],
+     "bounds_utm_m": [
+      472944,
+      6840555,
+      473172,
+      6840971
+     ]
+    },
+    {
+     "area_km2": 0.0116,
+     "centre_utm_m": [
+      474121,
+      6838995
+     ],
+     "bounds_utm_m": [
+      474081,
+      6838755,
+      474195,
+      6839232
+     ]
+    },
+    {
+     "area_km2": 0.0102,
+     "centre_utm_m": [
+      473974,
+      6839588
+     ],
+     "bounds_utm_m": [
+      473865,
+      6839480,
+      474015,
+      6839685
+     ]
+    },
+    {
+     "area_km2": 0.0041,
+     "centre_utm_m": [
+      473432,
+      6839955
+     ],
+     "bounds_utm_m": [
+      473355,
+      6839895,
+      473500,
+      6840060
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 0.0274,
+     "centre_utm_m": [
+      473514,
+      6843135
+     ],
+     "bounds_utm_m": [
+      473388,
+      6843043,
+      473700,
+      6843255
+     ]
+    },
+    {
+     "area_km2": 0.0084,
+     "centre_utm_m": [
+      473774,
+      6840217
+     ],
+     "bounds_utm_m": [
+      473715,
+      6840105,
+      473863,
+      6840315
+     ]
+    },
+    {
+     "area_km2": 0.005,
+     "centre_utm_m": [
+      473220,
+      6842977
+     ],
+     "bounds_utm_m": [
+      473175,
+      6842925,
+      473265,
+      6843011
+     ]
+    },
+    {
+     "area_km2": 0.005,
+     "centre_utm_m": [
+      473012,
+      6842617
+     ],
+     "bounds_utm_m": [
+      472960,
+      6842535,
+      473055,
+      6842750
+     ]
+    },
+    {
+     "area_km2": 0.0027,
+     "centre_utm_m": [
+      472770,
+      6841260
+     ],
+     "bounds_utm_m": [
+      472755,
+      6841185,
+      472785,
+      6841305
+     ]
+    }
+   ],
+   "iou_in_shared_extent": 0.88,
+   "status": "resolved",
+   "frozen": {
+    "best_km2": 1.3723,
+    "band_inner_km2": 1.2665,
+    "band_outer_km2": 1.5195,
+    "tracers_inner_km2": 1.0738,
+    "tracers_outer_km2": 1.836
+   }
+  },
+  {
+   "object": "flat-creek-2015-fan",
+   "event_id": "flat-creek-2015",
+   "epsg": 32607,
+   "tracer_b": {
+    "file": "tracings/tracer-b/flat_creek_2015_fan_debris.geojson",
+    "inner_km2": 4.956,
+    "best_km2": 5.6809,
+    "outer_km2": 6.5205
+   },
+   "tracer_a": {
+    "file": "tracings/tracer-a/flat-creek-2015.geojson",
+    "inner_km2": 5.8332,
+    "best_km2": 6.3831,
+    "outer_km2": 6.7017
+   },
+   "iou": 0.83,
+   "area_a_minus_b_km2": 0.7022,
+   "line_gap": {
+    "median_m": 15.9,
+    "p90_m": 150.0,
+    "max_m": 586.7
+   },
+   "only_a_km2": 0.9115,
+   "only_b_km2": 0.2093,
+   "largest_only_a": [
+    {
+     "area_km2": 0.425,
+     "centre_utm_m": [
+      474105,
+      6843240
+     ],
+     "bounds_utm_m": [
+      473025,
+      6842729,
+      474615,
+      6843735
+     ]
+    },
+    {
+     "area_km2": 0.1659,
+     "centre_utm_m": [
+      473914,
+      6838530
+     ],
+     "bounds_utm_m": [
+      473535,
+      6838400,
+      474375,
+      6838665
+     ]
+    },
+    {
+     "area_km2": 0.1503,
+     "centre_utm_m": [
+      475221,
+      6839633
+     ],
+     "bounds_utm_m": [
+      474945,
+      6839187,
+      475995,
+      6840075
+     ]
+    },
+    {
+     "area_km2": 0.0246,
+     "centre_utm_m": [
+      473517,
+      6843178
+     ],
+     "bounds_utm_m": [
+      473265,
+      6843075,
+      473670,
+      6843285
+     ]
+    },
+    {
+     "area_km2": 0.0141,
+     "centre_utm_m": [
+      473221,
+      6841327
+     ],
+     "bounds_utm_m": [
+      473132,
+      6841140,
+      473310,
+      6841515
+     ]
+    }
+   ],
+   "largest_only_b": [
+    {
+     "area_km2": 0.0155,
+     "centre_utm_m": [
+      473669,
+      6838800
+     ],
+     "bounds_utm_m": [
+      473571,
+      6838665,
+      473715,
+      6838872
+     ]
+    },
+    {
+     "area_km2": 0.0126,
+     "centre_utm_m": [
+      474062,
+      6840697
+     ],
+     "bounds_utm_m": [
+      474045,
+      6840465,
+      474139,
+      6840885
+     ]
+    },
+    {
+     "area_km2": 0.0117,
+     "centre_utm_m": [
+      472875,
+      6840930
+     ],
+     "bounds_utm_m": [
+      472815,
+      6840855,
+      472965,
+      6841005
+     ]
+    },
+    {
+     "area_km2": 0.011,
+     "centre_utm_m": [
+      473549,
+      6839790
+     ],
+     "bounds_utm_m": [
+      473393,
+      6839658,
+      473625,
+      6839921
+     ]
+    },
+    {
+     "area_km2": 0.0099,
+     "centre_utm_m": [
+      473130,
+      6840750
+     ],
+     "bounds_utm_m": [
+      473055,
+      6840675,
+      473205,
+      6840825
+     ]
+    }
+   ],
+   "iou_in_shared_extent": 0.8514,
+   "status": "resolved",
+   "frozen": {
+    "best_km2": 5.9784,
+    "band_inner_km2": 5.4716,
+    "band_outer_km2": 6.5924,
+    "tracers_inner_km2": 4.7531,
+    "tracers_outer_km2": 7.2683
+   }
+  }
+ ]
+}

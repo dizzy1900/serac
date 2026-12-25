@@ -83,6 +83,11 @@ class Members:
     def size(self) -> int:
         return int(self.ln_mu.size)
 
+    def parameters(self, index: int) -> F64:
+        """What the solver is given for one member. Its density is no part of that."""
+        row = (self.ln_mu, self.ln_xi, self.entrainment, self.ln_volume_factor)
+        return np.array([column[index] for column in row], dtype=np.float64)
+
     def head(self, n: int) -> Members:
         return Members(
             self.ln_mu[:n],

@@ -110,6 +110,31 @@ def test_footprint_score_is_the_wrongly_mapped_area() -> None:
     assert footprint_score_km2(np.full((10, 10), 0.5), observed, 100.0) == pytest.approx(0.25)
 
 
+def test_an_outline_cut_off_at_its_limit_has_no_edge_there() -> None:
+    inside = np.zeros((9, 20), dtype=bool)
+    inside[:, 8:14] = True  # traced from column 8, where the tracers chose to begin
+    scored = np.zeros_like(inside)
+    scored[:, 8:] = True
+    assert outline_probability(inside)[4, 8:10] == pytest.approx([0.625, 0.875])
+    limited = outline_probability(inside, scored=scored)[4]
+    assert limited[8:16] == pytest.approx([1, 1, 1, 1, 0.875, 0.625, 0.375, 0.125])
+    everything = outline_probability(inside, scored=np.ones_like(inside))
+    assert everything == pytest.approx(outline_probability(inside))
+
+
+def test_ground_that_was_not_mapped_is_not_scored() -> None:
+    observed = np.zeros((10, 10))
+    observed[:, :5] = 1.0
+    scored = np.zeros((10, 10), dtype=bool)
+    scored[:, :8] = True
+    forecast = observed.copy()
+    forecast[:, 8:] = 1.0
+    assert footprint_score_km2(forecast, observed, 100.0) == pytest.approx(0.2)
+    assert footprint_score_km2(forecast, observed, 100.0, scored) == 0.0
+    forecast[:, 7] = 1.0  # one wrong column on the mapped ground still costs its area
+    assert footprint_score_km2(forecast, observed, 100.0, scored) == pytest.approx(0.1)
+
+
 def test_paired_points() -> None:
     assert paired_point_score(np.ones(4), np.zeros(4)) == 0.0
     assert paired_point_score(np.full(4, 0.5), np.full(4, 0.5)) == 0.25

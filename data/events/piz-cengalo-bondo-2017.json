@@ -87,6 +87,15 @@
       "source_refs": [
         "mergili-2020"
       ]
+    },
+    {
+      "description": "Walter et al. (2020): a precursory rockfall of 0.10–0.15 × 10⁶ m³ on 21 August 2017, two days before the collapse, credited there to a personal communication from Canton Grisons. The paper gives no time of day, so none is recorded.",
+      "kind": "rockfall",
+      "lead_time_days": null,
+      "observed_utc": null,
+      "source_refs": [
+        "walter-2020"
+      ]
     }
   ],
   "record": {

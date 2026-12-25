@@ -221,7 +221,8 @@
     "unit": "m/s"
   },
   "notes": [
-    "The gorge entry (51 s) and second run-up (92 s) are phases of a seismic force history with no place given in words; they are not scored."
+    "The gorge entry (51 s) and second run-up (92 s) are phases of a seismic force history with no place given in words; they are not scored.",
+    "Like the 70 s (A5), the 92 s of the second run-up follows the force of the whole mass and not the front (A29)."
   ],
   "other_area_km2": null,
   "outline": {

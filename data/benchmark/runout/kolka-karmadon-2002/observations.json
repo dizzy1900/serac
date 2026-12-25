@@ -3,6 +3,7 @@
   "endpoints": [
     {
       "area_of": null,
+      "caveat": "The sources mix two kinds of distance: 18 and 19.5 km are along the path, 19 km is horizontal, and the kind of the 20 km is not stated. The harness measures along its own path (AMENDMENTS.md, A29).",
       "high": 20.0,
       "id": "reach",
       "in_likelihood": false,
@@ -56,7 +57,7 @@
       "in_likelihood": true,
       "low": 355.0,
       "lower_bound_only": false,
-      "notes": "The 385.62 s was fitted to the 385 s on the seismogram, so the two are not independent.",
+      "notes": "The whole motion is meant, not the strong phase alone (A29). The 385 s run from 16:09:05, which the paper reads as the start of the movement, to 16:15:30: 76 s of notable growth, which it calls the acceleration, and 309 s of substantial growth. The 385.62 s was fitted to them, so the two are not independent. The 340 s in which the record fades are not counted.",
       "quantity": "duration_s",
       "readings": [],
       "region_id": null,
@@ -73,7 +74,7 @@
       ],
       "transect_id": null,
       "uncertainty_basis": "design",
-      "uncertainty_note": "plus or minus 30 s, the spread between computed and seismogram times in the same paper",
+      "uncertainty_note": "the whole motion, plus or minus 30 s, the spread between computed and seismogram times in the same paper",
       "value_basis": "published"
     }
   ],
@@ -169,7 +170,7 @@
     "basis": "measured",
     "high": 56.3,
     "low": 43.4,
-    "notes": "Reach over the duration of the strong phase.",
+    "notes": "Reach over the duration of the whole motion.",
     "sources": [
       {
         "doi": "10.2205/2006ES000207",
@@ -212,7 +213,30 @@
     ],
     "unit": "km2"
   },
-  "outline": null,
+  "outline": {
+    "caveat": "Between 4,733.0 and 4,734.3 km N the east side lies in mountain shadow and the line follows no visible edge. It runs up to about 150 m past the last visible debris there, which adds about 0.13 of 7.17 km2.",
+    "committed": true,
+    "epsg": 32638,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/kolka-2002-path-and-deposit.geojson",
+    "sha256": "77885393b4b017f1411c4c04aca2868c81cc1066127f7049d562f171905c8d15",
+    "source": {
+      "doi": null,
+      "key": "le7-kolka-20021006-tracer-a",
+      "quote": null,
+      "sha256": "87a7ee61acbcb4e973692fd94afc11cbb404e090acdb5c14130b8fde2a9cf50c",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20021006_02_T1"
+    }
+  },
   "provenance": "real",
-  "site": "KOL"
+  "site": "KOL",
+  "traced_ground": {
+    "epsg": 32638,
+    "max_northing_m": 4746380.0,
+    "min_easting_m": null,
+    "min_northing_m": 4732785.0,
+    "on_land_only": false,
+    "rule": "Midway between the two tracers' own cuts, where each began its line; in the north the gorge entrance, below which nobody traced the mudflow."
+  }
 }

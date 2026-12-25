@@ -7,15 +7,18 @@ import json
 import math
 import shutil
 import subprocess
+import zlib
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
+from typer.testing import CliRunner
 
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import runner as runner_module
-from serac.benchmark.evaluate import Evaluation, _grid_error
+from serac.benchmark.evaluate import Evaluation, _Blur, _grid_error
 from serac.benchmark.inference import Members, design_members
 from serac.benchmark.packs import EventInputs, PackError, Quantity, load_inputs
 from serac.benchmark.profile import FlowPath, energy_line_stop
@@ -34,9 +37,11 @@ from serac.benchmark.simulate import (
     build_site,
     grid_end_km,
     predict,
+    saved_parameters,
     simulate,
     touches_edge,
 )
+from serac.cli_benchmark import app
 
 PACKS = Path("tests/fixtures/synthetic/runout_benchmark")
 NEW = "0.4.0"
@@ -99,6 +104,7 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         ],
     }
     (bench / "solver_gates.json").write_text(json.dumps(report))
+    (tmp_path / "uv.lock").write_text("synthetic stand-in for the lock file\n")
     shutil.copytree(repo_root / PACKS / "plane", tmp_path / PACKS / "plane")
     protocol = load_protocol(tmp_path)
     for n, (site, spec) in enumerate(protocol["sites"].items()):
@@ -140,7 +146,8 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
 
 
 def make(root: Path, **kwargs: Any) -> Runner:
-    return Runner(root, simulator=stand_in, packs_dir=PACKS, **{"solver_version": NEW, **kwargs})
+    settings = {"simulator": stand_in, "packs_dir": PACKS, "solver_version": NEW, **kwargs}
+    return Runner(root, **settings)
 
 
 def write_freeze(root: Path) -> FreezeRecord:
@@ -230,13 +237,57 @@ def test_a_freeze_names_real_commits_and_every_event(admitted: Path) -> None:
         write_freeze(admitted)
 
 
-def test_there_is_no_second_freeze_over_members_already_run(admitted: Path) -> None:
-    write_freeze(admitted)
-    member = admitted / runner_module.MEMBERS_DIR / f"v{NEW}" / "blatten-2025/forecast/0000.npz"
-    member.parent.mkdir(parents=True)
-    member.write_bytes(b"")
+def test_the_locked_packages_are_part_of_the_freeze(admitted: Path) -> None:
+    lock = admitted / "uv.lock"
+    assert write_freeze(admitted).lock_sha256 == sha256_of_file(lock)
+    before = lock.read_text()
+    lock.write_text(before + "one more package\n")
+    with pytest.raises(FreezeError, match=r"uv\.lock has changed"):
+        make(admitted).forecast()
+    lock.write_text(before)
+    assert make(admitted).check_frozen()
+    lock.unlink()
+    with pytest.raises(FreezeError, match=r"uv\.lock has changed or is missing"):
+        make(admitted).check_frozen()
+    with pytest.raises(FreezeError, match=r"there is no uv\.lock"):
+        write_freeze(admitted)
+    # a record made before the lock was part of it is not accepted either
+    lock.write_text(before)
+    path = admitted / runner_module.FREEZE_PATH
+    old = {k: v for k, v in json.loads(path.read_text()).items() if k != "lock_sha256"}
+    path.write_text(json.dumps(old))
+    with pytest.raises(FreezeError, match=r"not a complete freeze record[\s\S]*lock_sha256"):
+        make(admitted).check_frozen()
+
+
+@pytest.mark.parametrize("stage", ["forecast", "fine", "likelihood", "top_up_primary_w0_s1"])
+def test_there_is_no_second_freeze_over_members_already_run(admitted: Path, stage: str) -> None:
+    folder = admitted / runner_module.MEMBERS_DIR / f"v{NEW}" / "blatten-2025"
+    for name in ("shakedown", "shakedown_fine", stage):
+        write_freeze(admitted)  # the shakedown comes before the freeze and is never scored
+        member = folder / name / "0000.npz"
+        member.parent.mkdir(parents=True)
+        member.write_bytes(b"")
     with pytest.raises(FreezeError, match="already on disk"):
         write_freeze(admitted)
+
+
+def test_a_freeze_without_git_or_a_commit_is_refused_in_words(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both used to end in a traceback."""
+
+    def refusal() -> str:
+        result = CliRunner().invoke(app, ["freeze", "--root", str(tmp_path)])
+        assert result.exit_code == 2 and isinstance(result.exception, SystemExit)
+        return result.output
+
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert "git finds none in" in refusal() and "not a git repository" in refusal()
+    git(tmp_path, "init", "-q")
+    assert "git finds none in" in refusal()  # a repository with no commit yet
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert "a freeze needs git, which could not be run" in refusal()
 
 
 def test_the_solver_code_that_is_checked_is_all_of_it() -> None:
@@ -295,7 +346,7 @@ def test_the_run_hashes_forecasts_before_scores_and_then_judges(admitted: Path) 
     # a member altered after it was hashed is noticed
     stale = done["blatten-2025"][0]
     stale.write_bytes(stale.read_bytes() + b"\0")
-    with pytest.raises(FreezeError, match="hashed before scoring"):
+    with pytest.raises(FreezeError, match="not the member that was hashed"):
         Evaluation(runner)
 
 
@@ -427,6 +478,54 @@ def test_the_grid_check_counts_a_flow_that_arrives_at_one_cell_size_only(repo_ro
     assert left == pytest.approx(math.log(2.0))
 
 
+def test_the_grid_check_compares_an_arrival_place_by_place(repo_root: Path) -> None:
+    """An arrival has five readings. Their mean is infinite as soon as one place stays dry, so a
+    flow that got part of the way looked like one that never came, and was not compared."""
+    protocol = load_protocol(repo_root)
+    limit = protocol["validity"]["resolution_agreement_ln_limit"]
+    times = [300.0, 310.0, 320.0, 330.0, 340.0]
+
+    def reaches(places: int, slower: float = 1.0) -> list[float]:
+        return [t * slower if k < places else math.inf for k, t in enumerate(times)]
+
+    def error(coarse: list[list[float]], fine: list[list[float]]) -> float:
+        return _grid_error(np.array(coarse), np.array(fine), protocol)
+
+    everywhere, window = reaches(5), math.log(5.0)
+    # nine pairs of twelve reach four places at one cell size and none at the other: was 0.0
+    nine = error([reaches(4)] * 9 + [everywhere] * 3, [reaches(0)] * 9 + [everywhere] * 3)
+    assert nine == pytest.approx(window * math.sqrt(9 / 12))
+    # both reach the same four places, one of them three times later: was 0.0
+    late = error([reaches(4)] * 9 + [everywhere] * 3, [reaches(4, 3.0)] * 9 + [everywhere] * 3)
+    assert late == pytest.approx(math.log(3.0) * math.sqrt(9 / 12))
+    # one such pair is enough to fail the site (A18), at whichever cell size and however many places
+    for one, other in ((4, 0), (0, 4), (4, 3), (5, 4), (1, 0)):
+        single = error([reaches(one)] + [everywhere] * 11, [reaches(other)] + [everywhere] * 11)
+        assert single == pytest.approx(window * math.sqrt(1 / 12)) and single > limit
+    # a pair differs by its worst place, not by the mean of the five
+    worst = error([everywhere] * 12, [[330.0, *times[1:]]] * 12)
+    assert worst == pytest.approx(math.log(1.1))
+    # places that stay dry at both cell sizes say nothing, and nor does a pair with no other place
+    assert error([reaches(4)] * 12, [reaches(4)] * 12) == 0.0
+    dry = [reaches(0)] * 9
+    assert error([reaches(4)] * 3 + dry, [reaches(4, 1.1)] * 3 + dry) == pytest.approx(
+        math.log(1.1)
+    )
+    assert math.isinf(error([reaches(4)] * 2 + dry, [reaches(4)] * 2 + dry))
+
+
+def test_covering_nothing_and_leaving_the_terrain_are_not_the_same(repo_root: Path) -> None:
+    """Neither run gives a reach, but for opposite reasons: that is a full disagreement (A31)."""
+    protocol = load_protocol(repo_root)
+
+    def error(coarse: float, fine: float) -> float:
+        a, b = (np.full((12, 1), x) for x in (coarse, fine))
+        return _grid_error(a, b, protocol, edge=12.0)
+
+    assert error(0.0, math.inf) == error(math.inf, 0.0) == pytest.approx(math.log(5.0))
+    assert math.isinf(error(0.0, 0.0)) and math.isinf(error(math.inf, math.inf))
+
+
 def test_an_endpoint_with_no_measured_grid_error_informs_no_other_site(
     admitted: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -445,9 +544,9 @@ def test_an_endpoint_with_no_measured_grid_error_informs_no_other_site(
     assert [rule["usable"] for rule in report["rules"][:6]] == [False] * 6
 
 
-@pytest.mark.parametrize("weight_at_edge", [0.0, 0.8])
+@pytest.mark.parametrize(("weight_at_edge", "ours"), [(0.0, 0.0), (0.8, 3.0), (0.8, 0.0)])
 def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
-    admitted: Path, monkeypatch: pytest.MonkeyPatch, weight_at_edge: float
+    admitted: Path, monkeypatch: pytest.MonkeyPatch, weight_at_edge: float, ours: float
 ) -> None:
     """The case that used to slip through: most of the weight at the edge, yet a hit and a win.
 
@@ -459,13 +558,12 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     runner.protocol["inference"].update(max_top_ups=0, grid_points=SMALL_GRID)
     runner.protocol["validity"]["min_effective_sample_size_prediction"] = 0
     runner.forecast()
-    # where R1 fails the score is worse than flat friction's 1.0, and R4 has to be told
-    ours = 3.0 if weight_at_edge else 0.0
+    # flat friction scores 1.0; where R1 fails, a worse score still counts and a better one does not
     graded = {"score_ln": ours, "median_error_ln": 0.0, "miss": False}
 
     def perfect(self: Evaluation, run: Any, *_: Any) -> dict[str, Any]:
         primary = run.event.observed.primary
-        run.grid_error[primary.id] = 0.0
+        run.scored.grid_error[primary.id] = 0.0
         row = {**graded, "by_reading": {k: graded for k in primary.alone()}}
         flat = {**row, "score_ln": 1.0}
         return {
@@ -486,7 +584,134 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     assert rules["R1"]["verdict"] == ("failed" if lost else "passed")
     assert rules["R2"]["missed"] == (everything if lost else [])
     assert rules["R3"]["wins"] == ([] if lost else everything)
-    assert rules["R4"]["mean_skill"] == (-2.0 if lost else 1.0)
+    assert rules["R4"]["wins"] == ([] if lost else everything)
+    assert rules["R4"]["mean_skill"] == (min(1.0 - ours, 0.0) if lost else 1.0)
+    # R3 reports the bad score as well; it used to report 0 for a site that failed R1
+    if ours:
+        assert rules["R3"]["mean_skill"] < 0
+    else:
+        assert rules["R3"]["mean_skill"] == (0.0 if lost else 1.0)
+
+
+def ragged(site: Site, members: Members, index: int) -> MemberResult:
+    """`stand_in` with a front that thins out, by an amount that depends on the cell size.
+
+    The two cell sizes agree on the reach and the arrival at 0.5 m, and not at 0.1 or 1.0 m.
+    """
+    whole = stand_in(site, members, index)
+    stop = min((whole.end_s - 30.0) * 30.0, 4200.0)  # short of the rim, or no reach is measured
+    fine = site.cell_m < site.inputs.terrain.cell_m
+    ends = (stop, stop * (1.3 if fine else 1.02), stop * (0.8 if fine else 0.98))
+    near = (site.chainage_m > 60.0) & (site.offset_m <= 150.0)
+    depth = np.zeros(site.bed.shape, dtype=np.float32)
+    for k, metres in ((1, 0.2), (0, 0.7), (2, 5.0)):
+        depth[near & (site.chainage_m <= ends[k])] = metres
+    speeds = (30.0, 40.0 if fine else 30.0, 20.0 if fine else 30.0)
+    first = tuple(
+        np.where(near & (site.chainage_m <= end), site.chainage_m / v, np.nan).astype(np.float32)
+        for end, v in zip(ends, speeds, strict=True)
+    )
+    return MemberResult(depth, depth, first, whole.end_s, False, 0.0)
+
+
+@pytest.fixture
+def ragged_run(admitted: Path) -> Runner:
+    """Every forecast of a small design, made with `ragged`."""
+    write_freeze(admitted)
+    runner = make(admitted, simulator=ragged)
+    runner.protocol["design"].update(stage1_members=32, stage2_members=8, fine_pairs=8)
+    runner.protocol["inference"].update(top_up_members=8, max_top_ups=1, grid_points=SMALL_GRID)
+    runner.forecast()
+    return runner
+
+
+def test_every_wet_depth_is_scored_on_the_members_chosen_at_half_a_metre(
+    ragged_run: Runner,
+) -> None:
+    """The files are found by number. Each depth used to draw members of its own from its own grid
+    error, and then read the runs of the members that the 0.5 m depth had drawn."""
+    by_depth = {w: Evaluation(ragged_run, wet_index=w) for w in (0, 1, 2)}
+    evidence = {w: evaluation.evidence() for w, evaluation in by_depth.items()}
+    for site, chosen in evidence[0].items():
+        errors = [by_depth[w].runs[site].scored.grid_error for w in (0, 1, 2)]
+        assert errors[1] != errors[0] != errors[2], "the test needs an error that differs by depth"
+        assert all(math.isfinite(e) for one in errors for e in one.values())
+        members = chosen.members
+        assert members.size > 32
+        for w in (1, 2):
+            other = evidence[w][site]
+            for index in range(members.size):
+                assert (other.members.parameters(index) == members.parameters(index)).all()
+            assert not np.array_equal(other.ln_like, chosen.ln_like)
+        event_id = by_depth[0].events[site].inputs.event_id
+        folder = ragged_run.root / runner_module.MEMBERS_DIR / f"v{NEW}" / event_id / "likelihood"
+        files = sorted(folder.glob("*.npz"))
+        assert [int(f.stem) for f in files] == list(range(32, members.size))
+        for file in files:
+            assert (saved_parameters(file) == members.parameters(int(file.stem))).all()
+
+
+def test_a_site_that_cannot_choose_members_uses_its_first_stage(ragged_run: Runner) -> None:
+    """Nothing measured at 0.5 m, something at 0.1 m: there is nothing to draw more members from."""
+    evaluation = Evaluation(ragged_run, wet_index=1)
+    evaluation.runs = {
+        site: replace(run, choosing=_Blur(0, {}, {})) for site, run in evaluation.runs.items()
+    }
+    evidence = evaluation.evidence()
+    assert all(site.members.size == 32 for site in evidence.values())
+    assert np.isfinite(evidence["BLA"].ln_like).any()
+    assert not list(ragged_run.root.glob("data/interim/runout_benchmark/*/*/likelihood"))
+
+
+def test_a_run_on_disk_is_not_reused_for_another_member(
+    admitted: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_freeze(admitted)
+    runner = make(admitted)
+    event, seed = "blatten-2025", runner.protocol["design"]["seed"]
+    members = design_members(runner.box, 4, seed)
+    paths = runner.run_members(event, members, "likelihood", start=2)
+    assert runner.run_members(event, members, "likelihood", start=2) == paths
+    for name in ("ln_mu", "ln_xi", "entrainment", "ln_volume_factor"):
+        moved = getattr(members, name).copy()
+        moved[3] += 0.01
+        with pytest.raises(FreezeError, match=r"0003\.npz was run with other parameters"):
+            runner.run_members(event, replace(members, **{name: moved}), "likelihood", start=2)
+    # the density changes whenever members are added, and is not something a run depends on
+    denser = replace(members, ln_density=members.ln_density + 1.0)
+    assert runner.run_members(event, denser, "likelihood", start=2) == paths
+    # nor is a run whose depths were changed after it was hashed
+    whole = paths[1].read_bytes()
+    with np.load(paths[1]) as saved:
+        content = dict(saved)
+    changed = {k: v if k == "parameters" else np.zeros_like(v) for k, v in content.items()}
+    np.savez_compressed(paths[1], **changed)
+    with pytest.raises(FreezeError, match="not the member that was hashed"):
+        runner.run_members(event, members, "likelihood", start=2)
+    paths[1].write_bytes(whole)
+    # a stage stopped before its list was written is listed when it is taken up again
+    listing = paths[0].parent.with_suffix(".sha256")
+    listing.unlink()
+    assert runner.run_members(event, members, "likelihood", start=2) == paths
+    assert listing.is_file()
+
+    def corrupt(_: Path) -> None:
+        raise zlib.error("invalid block type")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runner_module, "saved_parameters", corrupt)
+        with pytest.raises(FreezeError, match="does not say which parameters"):
+            runner.run_members(event, members, "likelihood", start=2)
+    paths[1].write_bytes(b"")
+    with pytest.raises(FreezeError, match="does not say which parameters"):
+        runner.run_members(event, members, "likelihood", start=2)
+
+    # nor are forecast members scored as the members of another design
+    runner.protocol["design"].update(stage1_members=8, stage2_members=8, fine_pairs=2)
+    runner.forecast()
+    runner.protocol["design"]["seed"] = seed + 1
+    with pytest.raises(FreezeError, match=r"0000\.npz was run with other parameters"):
+        Evaluation(runner)
 
 
 def test_a_reach_site_without_room_to_overshoot_is_refused(admitted: Path) -> None:

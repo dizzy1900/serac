@@ -1,0 +1,2251 @@
+{
+ "note": "Every image window the two tracers saved. Each hash is of the saved window (several bands cut to the site), which is not kept in this repository.",
+ "scenes": [
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20020920_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-09-20T07:30:58.160179Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20020920_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "5f2438082a42827e45dfd985b4f618fe40eac37e806afab13079538f6171fe4d",
+   "window_size_bytes": 5552614,
+   "retrieved_at": "2026-12-24T22:30:02.030669+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LE07_L2SP_171030_20020927_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-09-27T07:37:08.018720Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_171030_20020927_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/171/030/LE07_L2SP_171030_20020927_20200916_02_T1/LE07_L2SP_171030_20020927_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/171/030/LE07_L2SP_171030_20020927_20200916_02_T1/LE07_L2SP_171030_20020927_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/171/030/LE07_L2SP_171030_20020927_20200916_02_T1/LE07_L2SP_171030_20020927_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/171/030/LE07_L2SP_171030_20020927_20200916_02_T1/LE07_L2SP_171030_20020927_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/171/030/LE07_L2SP_171030_20020927_20200916_02_T1/LE07_L2SP_171030_20020927_20200916_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "bf31bd6c4f3ba3e8aa324b07eb164b1920bfc66fb900660e0aac298fc5b9079a",
+   "window_size_bytes": 2266434,
+   "retrieved_at": "2026-12-24T22:30:10.795043+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20021006_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-10-06T07:30:54.311489Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20021006_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "87a7ee61acbcb4e973692fd94afc11cbb404e090acdb5c14130b8fde2a9cf50c",
+   "window_size_bytes": 5836436,
+   "retrieved_at": "2026-12-24T22:30:21.257586+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20020904_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-09-04T07:31:11.234175Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20020904_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "2f1206e41d6ef48d6faa27b1935ad20ba1be9a2188f3c057d63f04463d05f631",
+   "window_size_bytes": 6051772,
+   "retrieved_at": "2026-12-24T22:30:30.941307+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20020819_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-08-19T07:31:20.384395Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20020819_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "fe4f24f6b0410dd359b98e981aeb7f576cc2a2c1bedd137151ed0b60b6f00615",
+   "window_size_bytes": 5921416,
+   "retrieved_at": "2026-12-24T22:30:40.388991+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "S2A_MSIL2A_20170815T102021_R065_T32TNS_20210713T024636",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-15T10:20:21.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20170815T102021_R065_T32TNS_20210713T024636",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/15/S2A_MSIL2A_20170815T102021_N0300_R065_T32TNS_20210713T024636.SAFE/GRANULE/L2A_T32TNS_A011216_20170815T102513/IMG_DATA/R10m/T32TNS_20170815T102021_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/15/S2A_MSIL2A_20170815T102021_N0300_R065_T32TNS_20210713T024636.SAFE/GRANULE/L2A_T32TNS_A011216_20170815T102513/IMG_DATA/R10m/T32TNS_20170815T102021_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/15/S2A_MSIL2A_20170815T102021_N0300_R065_T32TNS_20210713T024636.SAFE/GRANULE/L2A_T32TNS_A011216_20170815T102513/IMG_DATA/R10m/T32TNS_20170815T102021_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/15/S2A_MSIL2A_20170815T102021_N0300_R065_T32TNS_20210713T024636.SAFE/GRANULE/L2A_T32TNS_A011216_20170815T102513/IMG_DATA/R10m/T32TNS_20170815T102021_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/15/S2A_MSIL2A_20170815T102021_N0300_R065_T32TNS_20210713T024636.SAFE/GRANULE/L2A_T32TNS_A011216_20170815T102513/IMG_DATA/R20m/T32TNS_20170815T102021_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "d4e7ccb19bcf5abfcbe33b3ac493ef8477a95be261a29b214643695dd764a4da",
+   "window_size_bytes": 5954274,
+   "retrieved_at": "2026-12-24T22:31:08.369136+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "S2B_MSIL2A_20170820T102019_R065_T32TNS_20201019T224359",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-20T10:20:19.027000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2B_MSIL2A_20170820T102019_R065_T32TNS_20201019T224359",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R20m/T32TNS_20170820T102019_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "5351a5d2e134b336f40e54fd535059a0c1dbe1e1e2ddfc6538bd4c6ea7c60b3b",
+   "window_size_bytes": 5936672,
+   "retrieved_at": "2026-12-24T22:31:12.617837+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "LC08_L2SP_193028_20170821_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2017-08-21T10:04:37.257920Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_193028_20170821_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170821_20200903_02_T1/LC08_L2SP_193028_20170821_20200903_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170821_20200903_02_T1/LC08_L2SP_193028_20170821_20200903_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170821_20200903_02_T1/LC08_L2SP_193028_20170821_20200903_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170821_20200903_02_T1/LC08_L2SP_193028_20170821_20200903_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170821_20200903_02_T1/LC08_L2SP_193028_20170821_20200903_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "368959895a8bb2967b8b6b8782c677ce8127f0ce93b158289aeb814beecda37d",
+   "window_size_bytes": 744846,
+   "retrieved_at": "2026-12-24T22:31:19.038484+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "LE07_L2SP_194028_20170820_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2017-08-20T10:13:20.243053Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_194028_20170820_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170820_20200830_02_T1/LE07_L2SP_194028_20170820_20200830_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170820_20200830_02_T1/LE07_L2SP_194028_20170820_20200830_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170820_20200830_02_T1/LE07_L2SP_194028_20170820_20200830_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170820_20200830_02_T1/LE07_L2SP_194028_20170820_20200830_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170820_20200830_02_T1/LE07_L2SP_194028_20170820_20200830_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "5a56d3344fa377c2f3ff47a9772cf6312757b52bd46e30d0989d752ff465a338",
+   "window_size_bytes": 569342,
+   "retrieved_at": "2026-12-24T22:31:22.898373+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "S2A_MSIL2A_20170825T102021_R065_T32TNS_20210712T234556",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-25T10:20:21.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20170825T102021_R065_T32TNS_20210712T234556",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R20m/T32TNS_20170825T102021_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "34f9a95fde3d77e2385ccbfb7402e00054ba68a19380850599b97382440d3e5c",
+   "window_size_bytes": 5990044,
+   "retrieved_at": "2026-12-24T22:31:26.711628+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "LE07_L2SP_193028_20170829_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2017-08-29T10:07:09.625998Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_193028_20170829_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/193/028/LE07_L2SP_193028_20170829_20200831_02_T1/LE07_L2SP_193028_20170829_20200831_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/193/028/LE07_L2SP_193028_20170829_20200831_02_T1/LE07_L2SP_193028_20170829_20200831_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/193/028/LE07_L2SP_193028_20170829_20200831_02_T1/LE07_L2SP_193028_20170829_20200831_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/193/028/LE07_L2SP_193028_20170829_20200831_02_T1/LE07_L2SP_193028_20170829_20200831_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/193/028/LE07_L2SP_193028_20170829_20200831_02_T1/LE07_L2SP_193028_20170829_20200831_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "50e661d2a6cb6017e538fbdd2f19522a66b687682753536fe562506733608446",
+   "window_size_bytes": 469122,
+   "retrieved_at": "2026-12-24T22:31:30.470852+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "S2B_MSIL2A_20170830T102019_R065_T32TNS_20210201T151858",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-30T10:20:19.027000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2B_MSIL2A_20170830T102019_R065_T32TNS_20210201T151858",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R20m/T32TNS_20170830T102019_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "ffbd0ed93ac41232e70417593114dd70952c32c7637b94b32e9b725bf9affe3e",
+   "window_size_bytes": 5943790,
+   "retrieved_at": "2026-12-24T22:31:34.506312+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "S2A_MSIL2A_20170904T102021_R065_T32TNS_20201119T130543",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-09-04T10:20:21.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20170904T102021_R065_T32TNS_20201119T130543",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/09/04/S2A_MSIL2A_20170904T102021_N0212_R065_T32TNS_20201119T130543.SAFE/GRANULE/L2A_T32TNS_A011502_20170904T102511/IMG_DATA/R10m/T32TNS_20170904T102021_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/09/04/S2A_MSIL2A_20170904T102021_N0212_R065_T32TNS_20201119T130543.SAFE/GRANULE/L2A_T32TNS_A011502_20170904T102511/IMG_DATA/R10m/T32TNS_20170904T102021_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/09/04/S2A_MSIL2A_20170904T102021_N0212_R065_T32TNS_20201119T130543.SAFE/GRANULE/L2A_T32TNS_A011502_20170904T102511/IMG_DATA/R10m/T32TNS_20170904T102021_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/09/04/S2A_MSIL2A_20170904T102021_N0212_R065_T32TNS_20201119T130543.SAFE/GRANULE/L2A_T32TNS_A011502_20170904T102511/IMG_DATA/R10m/T32TNS_20170904T102021_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/09/04/S2A_MSIL2A_20170904T102021_N0212_R065_T32TNS_20201119T130543.SAFE/GRANULE/L2A_T32TNS_A011502_20170904T102511/IMG_DATA/R20m/T32TNS_20170904T102021_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "a50a982972d130f53e0cc8a489322e8af995b7e0fdb224e7c8950d0e52f8e5fb",
+   "window_size_bytes": 4597750,
+   "retrieved_at": "2026-12-24T22:31:38.323122+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "LE07_L2SP_194028_20170905_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2017-09-05T10:13:20.139288Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_194028_20170905_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170905_20200830_02_T1/LE07_L2SP_194028_20170905_20200830_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170905_20200830_02_T1/LE07_L2SP_194028_20170905_20200830_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170905_20200830_02_T1/LE07_L2SP_194028_20170905_20200830_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170905_20200830_02_T1/LE07_L2SP_194028_20170905_20200830_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2017/194/028/LE07_L2SP_194028_20170905_20200830_02_T1/LE07_L2SP_194028_20170905_20200830_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "8651c1680a59fd171e8c6c25e0cc2b74a041a22fa713d18810369059977b4e33",
+   "window_size_bytes": 588460,
+   "retrieved_at": "2026-12-24T22:31:42.177827+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "bondo",
+   "scene": "LC08_L2SP_193028_20170906_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2017-09-06T10:04:39.419207Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_193028_20170906_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170906_20200903_02_T1/LC08_L2SP_193028_20170906_20200903_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170906_20200903_02_T1/LC08_L2SP_193028_20170906_20200903_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170906_20200903_02_T1/LC08_L2SP_193028_20170906_20200903_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170906_20200903_02_T1/LC08_L2SP_193028_20170906_20200903_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2017/193/028/LC08_L2SP_193028_20170906_20200903_02_T1/LC08_L2SP_193028_20170906_20200903_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    9.53,
+    46.275,
+    9.64,
+    46.35
+   ],
+   "window_sha256": "901416c72268e0f69ebd86f7a12d1963fa1c653ba9d43c6864b8971650c2514d",
+   "window_size_bytes": 780124,
+   "retrieved_at": "2026-12-24T22:31:46.149042+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LC08_L2SP_144036_20160624_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-06-24T05:04:40.691832Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20160624_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "33e78fa56e1ac006f1c573c17dfedcbc4a524ae35482c464feba7a9b42b44cb3",
+   "window_size_bytes": 4609908,
+   "retrieved_at": "2026-12-24T22:31:54.066100+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LC08_L2SP_144037_20160624_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-06-24T05:05:04.582869Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144037_20160624_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/037/LC08_L2SP_144037_20160624_20200906_02_T1/LC08_L2SP_144037_20160624_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/037/LC08_L2SP_144037_20160624_20200906_02_T1/LC08_L2SP_144037_20160624_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/037/LC08_L2SP_144037_20160624_20200906_02_T1/LC08_L2SP_144037_20160624_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/037/LC08_L2SP_144037_20160624_20200906_02_T1/LC08_L2SP_144037_20160624_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/037/LC08_L2SP_144037_20160624_20200906_02_T1/LC08_L2SP_144037_20160624_20200906_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "582dcd2221fde2b89c4be397d25dcbff1490cb51750292a62cbb842e00634bf3",
+   "window_size_bytes": 3302182,
+   "retrieved_at": "2026-12-24T22:31:59.888214+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LE07_L2SP_144036_20160702_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-07-02T05:07:27.655083Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20160702_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160702_20200902_02_T1/LE07_L2SP_144036_20160702_20200902_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160702_20200902_02_T1/LE07_L2SP_144036_20160702_20200902_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160702_20200902_02_T1/LE07_L2SP_144036_20160702_20200902_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160702_20200902_02_T1/LE07_L2SP_144036_20160702_20200902_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160702_20200902_02_T1/LE07_L2SP_144036_20160702_20200902_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "9ee00e90b853c815f7ddd9355f5427020f7967d07bc81f198a73d386e3804995",
+   "window_size_bytes": 3781342,
+   "retrieved_at": "2026-12-24T22:32:04.334682+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LC08_L2SP_144036_20160710_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-07-10T05:04:49.070591Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20160710_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160710_20200906_02_T1/LC08_L2SP_144036_20160710_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160710_20200906_02_T1/LC08_L2SP_144036_20160710_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160710_20200906_02_T1/LC08_L2SP_144036_20160710_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160710_20200906_02_T1/LC08_L2SP_144036_20160710_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160710_20200906_02_T1/LC08_L2SP_144036_20160710_20200906_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "49420c873d75162df85576952938faa7f638d70dee2e45e2e74e115f5c1a13a5",
+   "window_size_bytes": 4798006,
+   "retrieved_at": "2026-12-24T22:32:08.812930+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LE07_L2SP_144036_20160718_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-07-18T05:07:28.267346Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20160718_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160718_20200902_02_T1/LE07_L2SP_144036_20160718_20200902_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160718_20200902_02_T1/LE07_L2SP_144036_20160718_20200902_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160718_20200902_02_T1/LE07_L2SP_144036_20160718_20200902_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160718_20200902_02_T1/LE07_L2SP_144036_20160718_20200902_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160718_20200902_02_T1/LE07_L2SP_144036_20160718_20200902_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "af6d161e1d915e29b69f44c2d6887fba4eb7ab1db433a81bae5536263f5242ba",
+   "window_size_bytes": 3777004,
+   "retrieved_at": "2026-12-24T22:32:13.627085+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LC08_L2SP_144036_20160726_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-07-26T05:04:53.964809Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20160726_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160726_20200906_02_T1/LC08_L2SP_144036_20160726_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160726_20200906_02_T1/LC08_L2SP_144036_20160726_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160726_20200906_02_T1/LC08_L2SP_144036_20160726_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160726_20200906_02_T1/LC08_L2SP_144036_20160726_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160726_20200906_02_T1/LC08_L2SP_144036_20160726_20200906_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "7ecec1ff67ec70ab464c8719fed23429875a47624c5a893aef1e483d2749ce4f",
+   "window_size_bytes": 4854316,
+   "retrieved_at": "2026-12-24T22:32:18.262099+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LE07_L2SP_144036_20160803_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-08-03T05:07:30.851915Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20160803_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160803_20200902_02_T1/LE07_L2SP_144036_20160803_20200902_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160803_20200902_02_T1/LE07_L2SP_144036_20160803_20200902_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160803_20200902_02_T1/LE07_L2SP_144036_20160803_20200902_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160803_20200902_02_T1/LE07_L2SP_144036_20160803_20200902_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160803_20200902_02_T1/LE07_L2SP_144036_20160803_20200902_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "bc039ab46f4f35a2156414a72f85447cc7320b564c9be7ca9e086fa9b176dad0",
+   "window_size_bytes": 3606934,
+   "retrieved_at": "2026-12-24T22:32:22.821100+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20130717_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-07-17T20:44:53.359920Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20130717_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130717_20200912_02_T1/LC08_L2SP_064017_20130717_20200912_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130717_20200912_02_T1/LC08_L2SP_064017_20130717_20200912_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130717_20200912_02_T1/LC08_L2SP_064017_20130717_20200912_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130717_20200912_02_T1/LC08_L2SP_064017_20130717_20200912_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130717_20200912_02_T1/LC08_L2SP_064017_20130717_20200912_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "dedd071231d5db7308db1d06ec4f5b1cb5719ce9cebc9ea42d648dd328940d1a",
+   "window_size_bytes": 5091300,
+   "retrieved_at": "2026-12-24T22:32:47.468400+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20130802_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-02T20:44:55.413076Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20130802_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "3ea9e298ec6d86a91286b72c92cb6abc57bf1bc49d48a6fa140244e31a6733fe",
+   "window_size_bytes": 4957448,
+   "retrieved_at": "2026-12-24T22:32:52.500954+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_063017_20130803_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-03T20:31:59.378042Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_063017_20130803_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/063/017/LE07_L2SP_063017_20130803_20200907_02_T1/LE07_L2SP_063017_20130803_20200907_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/063/017/LE07_L2SP_063017_20130803_20200907_02_T1/LE07_L2SP_063017_20130803_20200907_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/063/017/LE07_L2SP_063017_20130803_20200907_02_T1/LE07_L2SP_063017_20130803_20200907_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/063/017/LE07_L2SP_063017_20130803_20200907_02_T1/LE07_L2SP_063017_20130803_20200907_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/063/017/LE07_L2SP_063017_20130803_20200907_02_T1/LE07_L2SP_063017_20130803_20200907_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "c7f7a7bad8638ffba40e829f483bcfaaea01e57bfe52ae4da25b26627fb73f5f",
+   "window_size_bytes": 3502706,
+   "retrieved_at": "2026-12-24T22:32:56.923322+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_064017_20130810_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-10T20:38:07.850459Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_064017_20130810_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/064/017/LE07_L2SP_064017_20130810_20200907_02_T1/LE07_L2SP_064017_20130810_20200907_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/064/017/LE07_L2SP_064017_20130810_20200907_02_T1/LE07_L2SP_064017_20130810_20200907_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/064/017/LE07_L2SP_064017_20130810_20200907_02_T1/LE07_L2SP_064017_20130810_20200907_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/064/017/LE07_L2SP_064017_20130810_20200907_02_T1/LE07_L2SP_064017_20130810_20200907_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2013/064/017/LE07_L2SP_064017_20130810_20200907_02_T1/LE07_L2SP_064017_20130810_20200907_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "42cf5a5a911485886667fc5c815d905124483a825d6f49d1f0717b149d78d795",
+   "window_size_bytes": 3871216,
+   "retrieved_at": "2026-12-24T22:33:01.354894+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20130811_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-11T20:38:44.649697Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20130811_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "919f63901af0eb676dd4e2149c66b39e10852f4406d02484bdc46cbdc7207c67",
+   "window_size_bytes": 4957348,
+   "retrieved_at": "2026-12-24T22:33:08.646646+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20130827_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-27T20:38:46.996259Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20130827_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130827_20200912_02_T1/LC08_L2SP_063017_20130827_20200912_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130827_20200912_02_T1/LC08_L2SP_063017_20130827_20200912_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130827_20200912_02_T1/LC08_L2SP_063017_20130827_20200912_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130827_20200912_02_T1/LC08_L2SP_063017_20130827_20200912_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130827_20200912_02_T1/LC08_L2SP_063017_20130827_20200912_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "ba5f7e713c74a7a326f4f2df3e1d5df99f78ba7862e4ceaca5b3c1346f103ebe",
+   "window_size_bytes": 5091064,
+   "retrieved_at": "2026-12-24T22:33:14.020575+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_065017_20150706_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-06T20:48:47.406728Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_065017_20150706_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150706_20200904_02_T1/LE07_L2SP_065017_20150706_20200904_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150706_20200904_02_T1/LE07_L2SP_065017_20150706_20200904_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150706_20200904_02_T1/LE07_L2SP_065017_20150706_20200904_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150706_20200904_02_T1/LE07_L2SP_065017_20150706_20200904_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150706_20200904_02_T1/LE07_L2SP_065017_20150706_20200904_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "12085b73d6010cdbc87fb674e09446f03fda57cd84517dc710ff842c36f7eabf",
+   "window_size_bytes": 213570,
+   "retrieved_at": "2026-12-24T22:33:19.797635+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20150716_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-16T20:36:17.616555Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20150716_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150716_20200909_02_T1/LC08_L2SP_063017_20150716_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150716_20200909_02_T1/LC08_L2SP_063017_20150716_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150716_20200909_02_T1/LC08_L2SP_063017_20150716_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150716_20200909_02_T1/LC08_L2SP_063017_20150716_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150716_20200909_02_T1/LC08_L2SP_063017_20150716_20200909_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "2cd8137b327b09112abb444f30b25dc80caef032dca6c58840c0945618fbb0f1",
+   "window_size_bytes": 5295714,
+   "retrieved_at": "2026-12-24T22:33:24.269301+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_065017_20150722_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-22T20:48:50.947944Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_065017_20150722_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150722_20200903_02_T1/LE07_L2SP_065017_20150722_20200903_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150722_20200903_02_T1/LE07_L2SP_065017_20150722_20200903_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150722_20200903_02_T1/LE07_L2SP_065017_20150722_20200903_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150722_20200903_02_T1/LE07_L2SP_065017_20150722_20200903_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150722_20200903_02_T1/LE07_L2SP_065017_20150722_20200903_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "fd9c8fdf9830a96eab8ae25d51f3bfad59058d368e3612d6c85aa4e32dcb9698",
+   "window_size_bytes": 219580,
+   "retrieved_at": "2026-12-24T22:33:29.001509+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20150723_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-23T20:42:30.645575Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150723_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150723_20200908_02_T1/LC08_L2SP_064017_20150723_20200908_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150723_20200908_02_T1/LC08_L2SP_064017_20150723_20200908_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150723_20200908_02_T1/LC08_L2SP_064017_20150723_20200908_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150723_20200908_02_T1/LC08_L2SP_064017_20150723_20200908_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150723_20200908_02_T1/LC08_L2SP_064017_20150723_20200908_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "15bb584e160fb6574d97e2b80aa2db639430a4a34fdae812418248abc736b927",
+   "window_size_bytes": 5329548,
+   "retrieved_at": "2026-12-24T22:33:33.468544+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_063017_20150724_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-24T20:36:29.392551Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_063017_20150724_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150724_20200903_02_T1/LE07_L2SP_063017_20150724_20200903_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150724_20200903_02_T1/LE07_L2SP_063017_20150724_20200903_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150724_20200903_02_T1/LE07_L2SP_063017_20150724_20200903_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150724_20200903_02_T1/LE07_L2SP_063017_20150724_20200903_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150724_20200903_02_T1/LE07_L2SP_063017_20150724_20200903_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "aa709c8b781adbb79214fc52bf4a1075855dda91a890214827260a502847ff8d",
+   "window_size_bytes": 3663450,
+   "retrieved_at": "2026-12-24T22:33:38.141978+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_064017_20150731_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-31T20:42:41.648861Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_064017_20150731_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150731_20200903_02_T1/LE07_L2SP_064017_20150731_20200903_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150731_20200903_02_T1/LE07_L2SP_064017_20150731_20200903_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150731_20200903_02_T1/LE07_L2SP_064017_20150731_20200903_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150731_20200903_02_T1/LE07_L2SP_064017_20150731_20200903_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150731_20200903_02_T1/LE07_L2SP_064017_20150731_20200903_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "27fc2a19b8e9bab4d407896482864de01a7e33b98b06c12834bf31c1369f1331",
+   "window_size_bytes": 2628104,
+   "retrieved_at": "2026-12-24T22:33:43.336185+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20150801_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-08-01T20:36:21.363211Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20150801_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150801_20200908_02_T1/LC08_L2SP_063017_20150801_20200908_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150801_20200908_02_T1/LC08_L2SP_063017_20150801_20200908_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150801_20200908_02_T1/LC08_L2SP_063017_20150801_20200908_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150801_20200908_02_T1/LC08_L2SP_063017_20150801_20200908_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150801_20200908_02_T1/LC08_L2SP_063017_20150801_20200908_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "0fbe377a3261080ff378407f0d0652b987d293088af40c92d8c23012c52ff0c1",
+   "window_size_bytes": 5313906,
+   "retrieved_at": "2026-12-24T22:33:48.369707+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_065017_20150807_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-08-07T20:48:54.904983Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_065017_20150807_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150807_20200903_02_T1/LE07_L2SP_065017_20150807_20200903_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150807_20200903_02_T1/LE07_L2SP_065017_20150807_20200903_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150807_20200903_02_T1/LE07_L2SP_065017_20150807_20200903_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150807_20200903_02_T1/LE07_L2SP_065017_20150807_20200903_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/065/017/LE07_L2SP_065017_20150807_20200903_02_T1/LE07_L2SP_065017_20150807_20200903_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "89b02f257dc8e40356b1eb35a74d7c7e6fc78c03c43e9fa3e280062668ffaac0",
+   "window_size_bytes": 226258,
+   "retrieved_at": "2026-12-24T22:33:52.991450+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20150808_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-08-08T20:42:33.715656Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "327fdaee090009534913a2668df5beab4d957af5f7521176f78c1023c73222c0",
+   "window_size_bytes": 4977810,
+   "retrieved_at": "2026-12-24T22:33:58.032053+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LT05_L2SP_171030_20020802_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-08-02T07:24:28.002081Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LT05_L2SP_171030_20020802_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/171/030/LT05_L2SP_171030_20020802_20200905_02_T1/LT05_L2SP_171030_20020802_20200905_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/171/030/LT05_L2SP_171030_20020802_20200905_02_T1/LT05_L2SP_171030_20020802_20200905_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/171/030/LT05_L2SP_171030_20020802_20200905_02_T1/LT05_L2SP_171030_20020802_20200905_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/171/030/LT05_L2SP_171030_20020802_20200905_02_T1/LT05_L2SP_171030_20020802_20200905_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/171/030/LT05_L2SP_171030_20020802_20200905_02_T1/LT05_L2SP_171030_20020802_20200905_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "0b651e8dd118e76edb01175cfb03b3e81d403fb895706b9e1fa05eb0e819f709",
+   "window_size_bytes": 1868870,
+   "retrieved_at": "2026-12-24T22:34:49.180026+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LT05_L2SP_170030_20020710_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-07-10T07:18:47.884063Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LT05_L2SP_170030_20020710_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020710_20200905_02_T1/LT05_L2SP_170030_20020710_20200905_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020710_20200905_02_T1/LT05_L2SP_170030_20020710_20200905_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020710_20200905_02_T1/LT05_L2SP_170030_20020710_20200905_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020710_20200905_02_T1/LT05_L2SP_170030_20020710_20200905_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020710_20200905_02_T1/LT05_L2SP_170030_20020710_20200905_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "dbbd5f453c9b7ddf9be7015b1fb2a1728452168125017dfd17448da01876d284",
+   "window_size_bytes": 6007010,
+   "retrieved_at": "2026-12-24T22:34:59.677302+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20021022_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-10-22T07:30:59.199829Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20021022_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021022_20200916_02_T1/LE07_L2SP_170030_20021022_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021022_20200916_02_T1/LE07_L2SP_170030_20021022_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021022_20200916_02_T1/LE07_L2SP_170030_20021022_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021022_20200916_02_T1/LE07_L2SP_170030_20021022_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021022_20200916_02_T1/LE07_L2SP_170030_20021022_20200916_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "3fbbd42117e437ddf7c4625688d0307be44e617b63d1798b574f5520298d74c0",
+   "window_size_bytes": 5478162,
+   "retrieved_at": "2026-12-24T22:35:09.596962+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "kolka",
+   "scene": "LT05_L2SP_170030_20020726_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-07-26T07:18:30.039094Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LT05_L2SP_170030_20020726_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020726_20200905_02_T1/LT05_L2SP_170030_20020726_20200905_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020726_20200905_02_T1/LT05_L2SP_170030_20020726_20200905_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020726_20200905_02_T1/LT05_L2SP_170030_20020726_20200905_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020726_20200905_02_T1/LT05_L2SP_170030_20020726_20200905_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/tm/2002/170/030/LT05_L2SP_170030_20020726_20200905_02_T1/LT05_L2SP_170030_20020726_20200905_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    44.38,
+    42.7,
+    44.62,
+    42.98
+   ],
+   "window_sha256": "54965925ea8cebb6fefbf963ac5be6009eec183a82e59dd3241de53af652d629",
+   "window_size_bytes": 6032982,
+   "retrieved_at": "2026-12-24T22:35:19.567875+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160701T051652_R062_T44SPC_20210528T222115",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-07-01T05:16:52.027000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160701T051652_R062_T44SPC_20210528T222115",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/01/S2A_MSIL2A_20160701T051652_N0300_R062_T44SPC_20210528T222115.SAFE/GRANULE/L2A_T44SPC_A005350_20160701T052640/IMG_DATA/R10m/T44SPC_20160701T051652_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/01/S2A_MSIL2A_20160701T051652_N0300_R062_T44SPC_20210528T222115.SAFE/GRANULE/L2A_T44SPC_A005350_20160701T052640/IMG_DATA/R10m/T44SPC_20160701T051652_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/01/S2A_MSIL2A_20160701T051652_N0300_R062_T44SPC_20210528T222115.SAFE/GRANULE/L2A_T44SPC_A005350_20160701T052640/IMG_DATA/R10m/T44SPC_20160701T051652_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/01/S2A_MSIL2A_20160701T051652_N0300_R062_T44SPC_20210528T222115.SAFE/GRANULE/L2A_T44SPC_A005350_20160701T052640/IMG_DATA/R10m/T44SPC_20160701T051652_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/01/S2A_MSIL2A_20160701T051652_N0300_R062_T44SPC_20210528T222115.SAFE/GRANULE/L2A_T44SPC_A005350_20160701T052640/IMG_DATA/R20m/T44SPC_20160701T051652_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "6b84cb182950a04cfbf67e719de2a92885eebb9025cbbc5ec03c4caa054f1ec2",
+   "window_size_bytes": 14103182,
+   "retrieved_at": "2026-12-24T22:41:08.696860+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160708T050702_R019_T44SPC_20210212T023025",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-07-08T05:07:02.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160708T050702_R019_T44SPC_20210212T023025",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/08/S2A_MSIL2A_20160708T050702_N0212_R019_T44SPC_20210212T023025.SAFE/GRANULE/L2A_T44SPC_A005450_20160708T051159/IMG_DATA/R10m/T44SPC_20160708T050702_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/08/S2A_MSIL2A_20160708T050702_N0212_R019_T44SPC_20210212T023025.SAFE/GRANULE/L2A_T44SPC_A005450_20160708T051159/IMG_DATA/R10m/T44SPC_20160708T050702_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/08/S2A_MSIL2A_20160708T050702_N0212_R019_T44SPC_20210212T023025.SAFE/GRANULE/L2A_T44SPC_A005450_20160708T051159/IMG_DATA/R10m/T44SPC_20160708T050702_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/08/S2A_MSIL2A_20160708T050702_N0212_R019_T44SPC_20210212T023025.SAFE/GRANULE/L2A_T44SPC_A005450_20160708T051159/IMG_DATA/R10m/T44SPC_20160708T050702_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/08/S2A_MSIL2A_20160708T050702_N0212_R019_T44SPC_20210212T023025.SAFE/GRANULE/L2A_T44SPC_A005450_20160708T051159/IMG_DATA/R20m/T44SPC_20160708T050702_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "39dd0835c6aac29b33768257cdf916a52ca1bb54df8f9422f6336c4ec40899d1",
+   "window_size_bytes": 14680936,
+   "retrieved_at": "2026-12-24T22:41:13.943519+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160721T051652_R062_T44SPC_20210212T063423",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-07-21T05:16:52.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160721T051652_R062_T44SPC_20210212T063423",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R20m/T44SPC_20160721T051652_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "13f3480d34a9558326dfb670fb1d6389f653b2cb111671ae90a4ed61fb60ccc8",
+   "window_size_bytes": 14284028,
+   "retrieved_at": "2026-12-24T22:41:18.679402+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160728T050702_R019_T44SPC_20210212T084116",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-07-28T05:07:02.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160728T050702_R019_T44SPC_20210212T084116",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/28/S2A_MSIL2A_20160728T050702_N0212_R019_T44SPC_20210212T084116.SAFE/GRANULE/L2A_T44SPC_A005736_20160728T051200/IMG_DATA/R10m/T44SPC_20160728T050702_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/28/S2A_MSIL2A_20160728T050702_N0212_R019_T44SPC_20210212T084116.SAFE/GRANULE/L2A_T44SPC_A005736_20160728T051200/IMG_DATA/R10m/T44SPC_20160728T050702_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/28/S2A_MSIL2A_20160728T050702_N0212_R019_T44SPC_20210212T084116.SAFE/GRANULE/L2A_T44SPC_A005736_20160728T051200/IMG_DATA/R10m/T44SPC_20160728T050702_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/28/S2A_MSIL2A_20160728T050702_N0212_R019_T44SPC_20210212T084116.SAFE/GRANULE/L2A_T44SPC_A005736_20160728T051200/IMG_DATA/R10m/T44SPC_20160728T050702_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/28/S2A_MSIL2A_20160728T050702_N0212_R019_T44SPC_20210212T084116.SAFE/GRANULE/L2A_T44SPC_A005736_20160728T051200/IMG_DATA/R20m/T44SPC_20160728T050702_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "74578e6f05e82cf720961e297840028399bc1b38ec824b917d8d9027a15a6b73",
+   "window_size_bytes": 14236454,
+   "retrieved_at": "2026-12-24T22:41:23.942174+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160906T050652_R019_T44SPC_20210212T215712",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-09-06T05:06:52.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160906T050652_R019_T44SPC_20210212T215712",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/06/S2A_MSIL2A_20160906T050652_N0212_R019_T44SPC_20210212T215712.SAFE/GRANULE/L2A_T44SPC_A006308_20160906T051151/IMG_DATA/R10m/T44SPC_20160906T050652_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/06/S2A_MSIL2A_20160906T050652_N0212_R019_T44SPC_20210212T215712.SAFE/GRANULE/L2A_T44SPC_A006308_20160906T051151/IMG_DATA/R10m/T44SPC_20160906T050652_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/06/S2A_MSIL2A_20160906T050652_N0212_R019_T44SPC_20210212T215712.SAFE/GRANULE/L2A_T44SPC_A006308_20160906T051151/IMG_DATA/R10m/T44SPC_20160906T050652_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/06/S2A_MSIL2A_20160906T050652_N0212_R019_T44SPC_20210212T215712.SAFE/GRANULE/L2A_T44SPC_A006308_20160906T051151/IMG_DATA/R10m/T44SPC_20160906T050652_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/06/S2A_MSIL2A_20160906T050652_N0212_R019_T44SPC_20210212T215712.SAFE/GRANULE/L2A_T44SPC_A006308_20160906T051151/IMG_DATA/R20m/T44SPC_20160906T050652_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "dbc90eab5b3ed3b0c8255b6398aa8bb76fa49dad6428068f9a4968c85994164f",
+   "window_size_bytes": 14709428,
+   "retrieved_at": "2026-12-24T22:41:29.206371+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160919T051642_R062_T44SPC_20210213T022627",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-09-19T05:16:42.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160919T051642_R062_T44SPC_20210213T022627",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R20m/T44SPC_20160919T051642_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "d3da5a10d647bb80ee7d8f470689823ad58ef4f3031508b3e5db397c98ed288d",
+   "window_size_bytes": 14705348,
+   "retrieved_at": "2026-12-24T22:41:34.305658+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2",
+   "scene": "S2A_MSIL2A_20160926T050652_R019_T44SPC_20210213T044203",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-09-26T05:06:52.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160926T050652_R019_T44SPC_20210213T044203",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/26/S2A_MSIL2A_20160926T050652_N0212_R019_T44SPC_20210213T044203.SAFE/GRANULE/L2A_T44SPC_A006594_20160926T051147/IMG_DATA/R10m/T44SPC_20160926T050652_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/26/S2A_MSIL2A_20160926T050652_N0212_R019_T44SPC_20210213T044203.SAFE/GRANULE/L2A_T44SPC_A006594_20160926T051147/IMG_DATA/R10m/T44SPC_20160926T050652_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/26/S2A_MSIL2A_20160926T050652_N0212_R019_T44SPC_20210213T044203.SAFE/GRANULE/L2A_T44SPC_A006594_20160926T051147/IMG_DATA/R10m/T44SPC_20160926T050652_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/26/S2A_MSIL2A_20160926T050652_N0212_R019_T44SPC_20210213T044203.SAFE/GRANULE/L2A_T44SPC_A006594_20160926T051147/IMG_DATA/R10m/T44SPC_20160926T050652_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/26/S2A_MSIL2A_20160926T050652_N0212_R019_T44SPC_20210213T044203.SAFE/GRANULE/L2A_T44SPC_A006594_20160926T051147/IMG_DATA/R20m/T44SPC_20160926T050652_B11_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.235,
+    33.965,
+    82.365,
+    34.1
+   ],
+   "window_sha256": "796266f338dd19f328b3fa7afa333f983086e2f549cc967a2c8d23bfffd01579",
+   "window_size_bytes": 14080734,
+   "retrieved_at": "2026-12-24T22:41:40.676420+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LC08_L2SP_144036_20160912_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-09-12T05:05:07.439286Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20160912_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160912_20200906_02_T1/LC08_L2SP_144036_20160912_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160912_20200906_02_T1/LC08_L2SP_144036_20160912_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160912_20200906_02_T1/LC08_L2SP_144036_20160912_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160912_20200906_02_T1/LC08_L2SP_144036_20160912_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160912_20200906_02_T1/LC08_L2SP_144036_20160912_20200906_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "a5f4ff68eb32bfd90a17289cd69ed2c739b7201a07e524bffe47e76100e8a11f",
+   "window_size_bytes": 4805222,
+   "retrieved_at": "2026-12-24T22:41:48.652452+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LE07_L2SP_144036_20160920_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-09-20T05:07:37.564644Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20160920_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "d4460fb23f6a67c4494682e90a1d9436319ba65c98e016eae374335f6badae42",
+   "window_size_bytes": 3332472,
+   "retrieved_at": "2026-12-24T22:41:52.871110+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru",
+   "scene": "LC08_L2SP_144036_20160928_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-09-28T05:05:07.624359Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20160928_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160928_20200906_02_T1/LC08_L2SP_144036_20160928_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160928_20200906_02_T1/LC08_L2SP_144036_20160928_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160928_20200906_02_T1/LC08_L2SP_144036_20160928_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160928_20200906_02_T1/LC08_L2SP_144036_20160928_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160928_20200906_02_T1/LC08_L2SP_144036_20160928_20200906_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.2,
+    33.93,
+    82.45,
+    34.1
+   ],
+   "window_sha256": "7c40463776545537f369c25aa33e90b1b57899100f6f2d6f90bc4ab45b683809",
+   "window_size_bytes": 4840408,
+   "retrieved_at": "2026-12-24T22:41:56.946699+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_064017_20150715_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-15T20:42:39.402278Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_064017_20150715_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150715_20201008_02_T1/LE07_L2SP_064017_20150715_20201008_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150715_20201008_02_T1/LE07_L2SP_064017_20150715_20201008_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150715_20201008_02_T1/LE07_L2SP_064017_20150715_20201008_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150715_20201008_02_T1/LE07_L2SP_064017_20150715_20201008_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150715_20201008_02_T1/LE07_L2SP_064017_20150715_20201008_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "0454160369d01a371408c6e06ffaf84d0f65a9f93109f45bd0b56d3f0dd984af",
+   "window_size_bytes": 3952682,
+   "retrieved_at": "2026-12-24T22:42:04.443161+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_063017_20150708_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-08T20:36:26.618188Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_063017_20150708_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150708_20201020_02_T1/LE07_L2SP_063017_20150708_20201020_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150708_20201020_02_T1/LE07_L2SP_063017_20150708_20201020_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150708_20201020_02_T1/LE07_L2SP_063017_20150708_20201020_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150708_20201020_02_T1/LE07_L2SP_063017_20150708_20201020_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150708_20201020_02_T1/LE07_L2SP_063017_20150708_20201020_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "910df4af0b65ad48dd921fcbb1c7c02dcf34846a9d3eb83709c73a25920b9bee",
+   "window_size_bytes": 3675478,
+   "retrieved_at": "2026-12-24T22:42:08.895339+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20150707_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-07-07T20:42:23.626232Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150707_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150707_20200909_02_T1/LC08_L2SP_064017_20150707_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150707_20200909_02_T1/LC08_L2SP_064017_20150707_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150707_20200909_02_T1/LC08_L2SP_064017_20150707_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150707_20200909_02_T1/LC08_L2SP_064017_20150707_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150707_20200909_02_T1/LC08_L2SP_064017_20150707_20200909_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "74c5714cec72f5b5510b49fb4cb6e0d824052b1cf6786c5993127dd307ea705e",
+   "window_size_bytes": 5223680,
+   "retrieved_at": "2026-12-24T22:42:13.139533+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20150630_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-06-30T20:36:08.142025Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20150630_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150630_20200909_02_T1/LC08_L2SP_063017_20150630_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150630_20200909_02_T1/LC08_L2SP_063017_20150630_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150630_20200909_02_T1/LC08_L2SP_063017_20150630_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150630_20200909_02_T1/LC08_L2SP_063017_20150630_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150630_20200909_02_T1/LC08_L2SP_063017_20150630_20200909_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "26ec8d99f7354487743448fe7bea9e6ccb45661f6f09949727f59c0d8bcc5f30",
+   "window_size_bytes": 5067352,
+   "retrieved_at": "2026-12-24T22:42:17.557233+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_064017_20150629_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-06-29T20:42:33.650563Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_064017_20150629_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150629_20200904_02_T1/LE07_L2SP_064017_20150629_20200904_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150629_20200904_02_T1/LE07_L2SP_064017_20150629_20200904_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150629_20200904_02_T1/LE07_L2SP_064017_20150629_20200904_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150629_20200904_02_T1/LE07_L2SP_064017_20150629_20200904_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/064/017/LE07_L2SP_064017_20150629_20200904_02_T1/LE07_L2SP_064017_20150629_20200904_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "0e51daa7d63838119acf942677fc9ff7ec94dfaaecd1109030ec2bbf169def18",
+   "window_size_bytes": 3873226,
+   "retrieved_at": "2026-12-24T22:42:22.488143+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LE07_L2SP_063017_20150622_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-06-22T20:36:20.668620Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_063017_20150622_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150622_20200904_02_T1/LE07_L2SP_063017_20150622_20200904_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150622_20200904_02_T1/LE07_L2SP_063017_20150622_20200904_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150622_20200904_02_T1/LE07_L2SP_063017_20150622_20200904_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150622_20200904_02_T1/LE07_L2SP_063017_20150622_20200904_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2015/063/017/LE07_L2SP_063017_20150622_20200904_02_T1/LE07_L2SP_063017_20150622_20200904_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "520cc2dbab4f6c2fc67699b2bd9db2e14f7409496975eb9e46d17132cfedb2b2",
+   "window_size_bytes": 3260276,
+   "retrieved_at": "2026-12-24T22:42:26.881587+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20150621_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-06-21T20:42:13.936868Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150621_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150621_20200909_02_T1/LC08_L2SP_064017_20150621_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150621_20200909_02_T1/LC08_L2SP_064017_20150621_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150621_20200909_02_T1/LC08_L2SP_064017_20150621_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150621_20200909_02_T1/LC08_L2SP_064017_20150621_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150621_20200909_02_T1/LC08_L2SP_064017_20150621_20200909_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "b2297a02ecd38814c09d4961559822e0d4ba0276cf0d163a369f8c167cb93b75",
+   "window_size_bytes": 5196242,
+   "retrieved_at": "2026-12-24T22:42:31.759622+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20150614_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-06-14T20:36:01.124952Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20150614_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.8,
+    61.58,
+    -141.35,
+    61.76
+   ],
+   "window_sha256": "f79fc745a810b9c048224712d0c54ef7922c2553507674e30e75e43d561a1fa2",
+   "window_size_bytes": 5038086,
+   "retrieved_at": "2026-12-24T22:42:38.024907+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2s",
+   "scene": "LE07_L2SP_144036_20161006_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-10-06T05:07:39.324487Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20161006_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161006_20200901_02_T1/LE07_L2SP_144036_20161006_20200901_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161006_20200901_02_T1/LE07_L2SP_144036_20161006_20200901_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161006_20200901_02_T1/LE07_L2SP_144036_20161006_20200901_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161006_20200901_02_T1/LE07_L2SP_144036_20161006_20200901_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161006_20200901_02_T1/LE07_L2SP_144036_20161006_20200901_02_T1_SR_B5.TIF"
+   ],
+   "window_bbox_4326": [
+    82.245,
+    33.975,
+    82.335,
+    34.03
+   ],
+   "window_sha256": "bf015bafc7e5991e68eba04c93cac570ed3f66bb57cd2358a2252812f5128eb3",
+   "window_size_bytes": 446908,
+   "retrieved_at": "2026-12-24T23:33:42.816895+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-a",
+   "site": "aru2s",
+   "scene": "LC08_L2SP_144036_20161014_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-10-14T05:05:13.350628Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20161014_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20161014_20200905_02_T1/LC08_L2SP_144036_20161014_20200905_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20161014_20200905_02_T1/LC08_L2SP_144036_20161014_20200905_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20161014_20200905_02_T1/LC08_L2SP_144036_20161014_20200905_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20161014_20200905_02_T1/LC08_L2SP_144036_20161014_20200905_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20161014_20200905_02_T1/LC08_L2SP_144036_20161014_20200905_02_T1_SR_B6.TIF"
+   ],
+   "window_bbox_4326": [
+    82.245,
+    33.975,
+    82.335,
+    34.03
+   ],
+   "window_sha256": "4e11a0ae9e57b81c77b2d8370c6a1ad1d6de5f0e03222f2ea794f735385d33f9",
+   "window_size_bytes": 571818,
+   "retrieved_at": "2026-12-24T23:33:52.682099+00:00",
+   "retrieved_at_basis": "recorded by the tracer",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "cengalo",
+   "scene": "S2B_MSIL2A_20170820T102019_R065_T32TNS_20201019T224359",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-20T10:20:19.027000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2B_MSIL2A_20170820T102019_R065_T32TNS_20201019T224359",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R10m/T32TNS_20170820T102019_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R20m/T32TNS_20170820T102019_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/20/S2B_MSIL2A_20170820T102019_N0212_R065_T32TNS_20201019T224359.SAFE/GRANULE/L2A_T32TNS_A002379_20170820T102346/IMG_DATA/R20m/T32TNS_20170820T102019_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.54,
+    46.285,
+    9.63,
+    46.345
+   ],
+   "window_sha256": "87794962399d8898372998e8651f8c25bdb475a07782bfa7e73658a048837f0b",
+   "window_size_bytes": 5856847,
+   "retrieved_at": "2026-12-24T22:32:53.613555+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "cengalo",
+   "scene": "S2A_MSIL2A_20170825T102021_R065_T32TNS_20210712T234556",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-25T10:20:21.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20170825T102021_R065_T32TNS_20210712T234556",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R10m/T32TNS_20170825T102021_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R20m/T32TNS_20170825T102021_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/25/S2A_MSIL2A_20170825T102021_N0300_R065_T32TNS_20210712T234556.SAFE/GRANULE/L2A_T32TNS_A011359_20170825T102114/IMG_DATA/R20m/T32TNS_20170825T102021_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.54,
+    46.285,
+    9.63,
+    46.345
+   ],
+   "window_sha256": "0b0e40b246d15d86916cec1473de23cef551fbaaabc8c0e6cf60e806acd3daf1",
+   "window_size_bytes": 5939085,
+   "retrieved_at": "2026-12-24T22:32:57.479904+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "cengalo",
+   "scene": "S2B_MSIL2A_20170830T102019_R065_T32TNS_20210201T151858",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-08-30T10:20:19.027000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2B_MSIL2A_20170830T102019_R065_T32TNS_20210201T151858",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R10m/T32TNS_20170830T102019_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R20m/T32TNS_20170830T102019_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/08/30/S2B_MSIL2A_20170830T102019_N0212_R065_T32TNS_20210201T151858.SAFE/GRANULE/L2A_T32TNS_A002522_20170830T102531/IMG_DATA/R20m/T32TNS_20170830T102019_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.54,
+    46.285,
+    9.63,
+    46.345
+   ],
+   "window_sha256": "8c99bcefc7c4b7bc55aa18004b14be7c01eb3c8a2ed3053441e746f63c577220",
+   "window_size_bytes": 5929487,
+   "retrieved_at": "2026-12-24T22:33:01.654876+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "cengalo",
+   "scene": "S2A_MSIL2A_20171004T102021_R065_T32TNS_20210202T134604",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2017-10-04T10:20:21.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20171004T102021_R065_T32TNS_20210202T134604",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/10/04/S2A_MSIL2A_20171004T102021_N0212_R065_T32TNS_20210202T134604.SAFE/GRANULE/L2A_T32TNS_A011931_20171004T102021/IMG_DATA/R10m/T32TNS_20171004T102021_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/10/04/S2A_MSIL2A_20171004T102021_N0212_R065_T32TNS_20210202T134604.SAFE/GRANULE/L2A_T32TNS_A011931_20171004T102021/IMG_DATA/R10m/T32TNS_20171004T102021_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/10/04/S2A_MSIL2A_20171004T102021_N0212_R065_T32TNS_20210202T134604.SAFE/GRANULE/L2A_T32TNS_A011931_20171004T102021/IMG_DATA/R10m/T32TNS_20171004T102021_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/10/04/S2A_MSIL2A_20171004T102021_N0212_R065_T32TNS_20210202T134604.SAFE/GRANULE/L2A_T32TNS_A011931_20171004T102021/IMG_DATA/R10m/T32TNS_20171004T102021_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/10/04/S2A_MSIL2A_20171004T102021_N0212_R065_T32TNS_20210202T134604.SAFE/GRANULE/L2A_T32TNS_A011931_20171004T102021/IMG_DATA/R20m/T32TNS_20171004T102021_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/32/T/NS/2017/10/04/S2A_MSIL2A_20171004T102021_N0212_R065_T32TNS_20210202T134604.SAFE/GRANULE/L2A_T32TNS_A011931_20171004T102021/IMG_DATA/R20m/T32TNS_20171004T102021_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    9.54,
+    46.285,
+    9.63,
+    46.345
+   ],
+   "window_sha256": "02a9583cc7bda008f1d54b8bb5b3c913d48699e5d52986573c8fb03ee7a645b4",
+   "window_size_bytes": 5571365,
+   "retrieved_at": "2026-12-24T22:33:05.874296+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "LC08_L2SP_144036_20160624_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-06-24T05:04:40.691832Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_144036_20160624_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B6.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2016/144/036/LC08_L2SP_144036_20160624_20200906_02_T1/LC08_L2SP_144036_20160624_20200906_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LC08/01/144/036/LC08_L1TP_144036_20160624_20170323_01_T1/LC08_L1TP_144036_20160624_20170323_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "ddd9c49db5b5eb0c81777d3e1efe4297d6ce1d7cc0b67409fe0389a4ecb540b8",
+   "window_size_bytes": 31222355,
+   "retrieved_at": "2026-12-24T22:33:12.242064+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "S2A_MSIL2A_20160721T051652_R062_T44SPC_20210212T063423",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-07-21T05:16:52.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160721T051652_R062_T44SPC_20210212T063423",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R10m/T44SPC_20160721T051652_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R20m/T44SPC_20160721T051652_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/07/21/S2A_MSIL2A_20160721T051652_N0212_R062_T44SPC_20210212T063423.SAFE/GRANULE/L2A_T44SPC_A005636_20160721T052642/IMG_DATA/R20m/T44SPC_20160721T051652_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "d0c2f62774d6a67511a1df1088a8d7a4e2e230fa5d86acc227fd4975311cc113",
+   "window_size_bytes": 20220380,
+   "retrieved_at": "2026-12-24T22:33:18.829275+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "LE07_L2SP_144036_20160920_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-09-20T05:07:37.564644Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20160920_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20160920_20200902_02_T1/LE07_L2SP_144036_20160920_20200902_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LE07/01/144/036/LE07_L1TP_144036_20160920_20161020_01_T1/LE07_L1TP_144036_20160920_20161020_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "6f211bcd29c5e5bfc11f18c35ab648b74e40b4199c496b0f9d73d6134510115c",
+   "window_size_bytes": 21524132,
+   "retrieved_at": "2026-12-24T22:33:23.917788+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "S2A_MSIL2A_20161009T051722_R062_T44SPC_20210213T085454",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-10-09T05:17:22.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20161009T051722_R062_T44SPC_20210213T085454",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/09/S2A_MSIL2A_20161009T051722_N0212_R062_T44SPC_20210213T085454.SAFE/GRANULE/L2A_T44SPC_A006780_20161009T052701/IMG_DATA/R10m/T44SPC_20161009T051722_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/09/S2A_MSIL2A_20161009T051722_N0212_R062_T44SPC_20210213T085454.SAFE/GRANULE/L2A_T44SPC_A006780_20161009T052701/IMG_DATA/R10m/T44SPC_20161009T051722_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/09/S2A_MSIL2A_20161009T051722_N0212_R062_T44SPC_20210213T085454.SAFE/GRANULE/L2A_T44SPC_A006780_20161009T052701/IMG_DATA/R10m/T44SPC_20161009T051722_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/09/S2A_MSIL2A_20161009T051722_N0212_R062_T44SPC_20210213T085454.SAFE/GRANULE/L2A_T44SPC_A006780_20161009T052701/IMG_DATA/R10m/T44SPC_20161009T051722_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/09/S2A_MSIL2A_20161009T051722_N0212_R062_T44SPC_20210213T085454.SAFE/GRANULE/L2A_T44SPC_A006780_20161009T052701/IMG_DATA/R20m/T44SPC_20161009T051722_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/09/S2A_MSIL2A_20161009T051722_N0212_R062_T44SPC_20210213T085454.SAFE/GRANULE/L2A_T44SPC_A006780_20161009T052701/IMG_DATA/R20m/T44SPC_20161009T051722_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "076c98ab7856bccdc9e4ecb6c748376cc90e4059da2c83df2edf47b0c95254f5",
+   "window_size_bytes": 21411841,
+   "retrieved_at": "2026-12-24T22:33:30.580339+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "LE07_L2SP_144036_20161022_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2016-10-22T05:07:37.008474Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_144036_20161022_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161022_20200901_02_T1/LE07_L2SP_144036_20161022_20200901_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161022_20200901_02_T1/LE07_L2SP_144036_20161022_20200901_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161022_20200901_02_T1/LE07_L2SP_144036_20161022_20200901_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161022_20200901_02_T1/LE07_L2SP_144036_20161022_20200901_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161022_20200901_02_T1/LE07_L2SP_144036_20161022_20200901_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2016/144/036/LE07_L2SP_144036_20161022_20200901_02_T1/LE07_L2SP_144036_20161022_20200901_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LE07/01/144/036/LE07_L1TP_144036_20161022_20170302_01_T1/LE07_L1TP_144036_20161022_20170302_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "e7483ba9e29d7eb1bdf558b4dbb53f688d0d66dda2ff194f65b363bd2820446d",
+   "window_size_bytes": 23778831,
+   "retrieved_at": "2026-12-24T22:33:35.993287+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "S2A_MSIL2A_20161016T050802_R019_T44SPC_20210213T110353",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-10-16T05:08:02.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20161016T050802_R019_T44SPC_20210213T110353",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/16/S2A_MSIL2A_20161016T050802_N0212_R019_T44SPC_20210213T110353.SAFE/GRANULE/L2A_T44SPC_A006880_20161016T051302/IMG_DATA/R10m/T44SPC_20161016T050802_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/16/S2A_MSIL2A_20161016T050802_N0212_R019_T44SPC_20210213T110353.SAFE/GRANULE/L2A_T44SPC_A006880_20161016T051302/IMG_DATA/R10m/T44SPC_20161016T050802_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/16/S2A_MSIL2A_20161016T050802_N0212_R019_T44SPC_20210213T110353.SAFE/GRANULE/L2A_T44SPC_A006880_20161016T051302/IMG_DATA/R10m/T44SPC_20161016T050802_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/16/S2A_MSIL2A_20161016T050802_N0212_R019_T44SPC_20210213T110353.SAFE/GRANULE/L2A_T44SPC_A006880_20161016T051302/IMG_DATA/R10m/T44SPC_20161016T050802_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/16/S2A_MSIL2A_20161016T050802_N0212_R019_T44SPC_20210213T110353.SAFE/GRANULE/L2A_T44SPC_A006880_20161016T051302/IMG_DATA/R20m/T44SPC_20161016T050802_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/10/16/S2A_MSIL2A_20161016T050802_N0212_R019_T44SPC_20210213T110353.SAFE/GRANULE/L2A_T44SPC_A006880_20161016T051302/IMG_DATA/R20m/T44SPC_20161016T050802_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "4866ff9fc3fe2dc11cd813a524abbcfbe21c5bcd2377b0b5992c100178f517a0",
+   "window_size_bytes": 20204219,
+   "retrieved_at": "2026-12-24T22:33:42.622795+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "S2A_MSIL2A_20161118T052112_R062_T44SPC_20210414T140321",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-11-18T05:21:12.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20161118T052112_R062_T44SPC_20210414T140321",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/11/18/S2A_MSIL2A_20161118T052112_N0212_R062_T44SPC_20210414T140321.SAFE/GRANULE/L2A_T44SPC_A007352_20161118T052127/IMG_DATA/R10m/T44SPC_20161118T052112_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/11/18/S2A_MSIL2A_20161118T052112_N0212_R062_T44SPC_20210414T140321.SAFE/GRANULE/L2A_T44SPC_A007352_20161118T052127/IMG_DATA/R10m/T44SPC_20161118T052112_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/11/18/S2A_MSIL2A_20161118T052112_N0212_R062_T44SPC_20210414T140321.SAFE/GRANULE/L2A_T44SPC_A007352_20161118T052127/IMG_DATA/R10m/T44SPC_20161118T052112_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/11/18/S2A_MSIL2A_20161118T052112_N0212_R062_T44SPC_20210414T140321.SAFE/GRANULE/L2A_T44SPC_A007352_20161118T052127/IMG_DATA/R10m/T44SPC_20161118T052112_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/11/18/S2A_MSIL2A_20161118T052112_N0212_R062_T44SPC_20210414T140321.SAFE/GRANULE/L2A_T44SPC_A007352_20161118T052127/IMG_DATA/R20m/T44SPC_20161118T052112_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/11/18/S2A_MSIL2A_20161118T052112_N0212_R062_T44SPC_20210414T140321.SAFE/GRANULE/L2A_T44SPC_A007352_20161118T052127/IMG_DATA/R20m/T44SPC_20161118T052112_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "56340db31038b84331641de4ce581f6f87d79fe7fcd886c1ef59808784c5ef2d",
+   "window_size_bytes": 20884330,
+   "retrieved_at": "2026-12-24T22:33:49.262329+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "aru",
+   "scene": "S2A_MSIL2A_20160919T051642_R062_T44SPC_20210213T022627",
+   "collection": "sentinel-2-l2a",
+   "acquired": "2016-09-19T05:16:42.026000Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160919T051642_R062_T44SPC_20210213T022627",
+   "band_urls": [
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B02_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B03_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B04_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R10m/T44SPC_20160919T051642_B08_10m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R20m/T44SPC_20160919T051642_B11_20m.tif",
+    "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/44/S/PC/2016/09/19/S2A_MSIL2A_20160919T051642_N0212_R062_T44SPC_20210213T022627.SAFE/GRANULE/L2A_T44SPC_A006494_20160919T052629/IMG_DATA/R20m/T44SPC_20160919T051642_B12_20m.tif"
+   ],
+   "window_bbox_4326": [
+    82.22,
+    33.965,
+    82.37,
+    34.075
+   ],
+   "window_sha256": "f92a6143f3328e35b9193f325d0e228665ce828f53ea3b80901437a4455a4621",
+   "window_size_bytes": 21534651,
+   "retrieved_at": "2026-12-24T22:33:56.754167+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "Copernicus Sentinel data: free, full and open access under the Legal Notice on the use of Copernicus Sentinel Data and Service Information (attribution 'Contains modified Copernicus Sentinel data [year]')",
+   "licence_source_url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20020904_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-09-04T07:31:11.234175Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20020904_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020904_20200916_02_T1/LE07_L2SP_170030_20020904_20200916_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LE07/01/170/030/LE07_L1TP_170030_20020904_20170128_01_T1/LE07_L1TP_170030_20020904_20170128_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    44.42,
+    42.7,
+    44.58,
+    42.92
+   ],
+   "window_sha256": "1aec81e76eafd2f72af35c0db12be3eac9df50ca6aa7ab5ad59b1b49ecf1ec49",
+   "window_size_bytes": 22841122,
+   "retrieved_at": "2026-12-24T22:34:02.284706+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20020920_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-09-20T07:30:58.160179Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20020920_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020920_20200916_02_T1/LE07_L2SP_170030_20020920_20200916_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LE07/01/170/030/LE07_L1TP_170030_20020920_20170129_01_T1/LE07_L1TP_170030_20020920_20170129_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    44.42,
+    42.7,
+    44.58,
+    42.92
+   ],
+   "window_sha256": "817230f26dac637dbd7255dc57c26e9b4ccc288cde466fecf754436e49f00735",
+   "window_size_bytes": 23143802,
+   "retrieved_at": "2026-12-24T22:34:07.651762+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20021006_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-10-06T07:30:54.311489Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20021006_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20021006_20200916_02_T1/LE07_L2SP_170030_20021006_20200916_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LE07/01/170/030/LE07_L1TP_170030_20021006_20170127_01_T1/LE07_L1TP_170030_20021006_20170127_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    44.42,
+    42.7,
+    44.58,
+    42.92
+   ],
+   "window_sha256": "0156472cc136a2d44772ca411462930f3d96ec9817ebe9bd3e94a0a99b5914bf",
+   "window_size_bytes": 21574853,
+   "retrieved_at": "2026-12-24T22:34:12.662566+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "kolka",
+   "scene": "LE07_L2SP_170030_20020819_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2002-08-19T07:31:20.384395Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LE07_L2SP_170030_20020819_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B1.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/etm/2002/170/030/LE07_L2SP_170030_20020819_20200916_02_T1/LE07_L2SP_170030_20020819_20200916_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LE07/01/170/030/LE07_L1TP_170030_20020819_20170130_01_T1/LE07_L1TP_170030_20020819_20170130_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    44.42,
+    42.7,
+    44.58,
+    42.92
+   ],
+   "window_sha256": "ccd1a9b35adb3c7615ad5fafda6bc0f7ac21877906f5b161cc1d76b1f2431a22",
+   "window_size_bytes": 23645408,
+   "retrieved_at": "2026-12-24T22:34:17.807344+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20130802_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-02T20:44:55.413076Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20130802_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B6.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/064/017/LC08_L2SP_064017_20130802_20200912_02_T1/LC08_L2SP_064017_20130802_20200912_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LC08/01/064/017/LC08_L1TP_064017_20130802_20170309_01_T1/LC08_L1TP_064017_20130802_20170309_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.66,
+    61.6,
+    -141.38,
+    61.73
+   ],
+   "window_sha256": "23daa86f636ab19fb6e7c2993654340cac6161b0f619e537c819c8d2335e0438",
+   "window_size_bytes": 16720252,
+   "retrieved_at": "2026-12-24T22:34:25.813004+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20130811_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2013-08-11T20:38:44.649697Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20130811_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B6.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2013/063/017/LC08_L2SP_063017_20130811_20200912_02_T1/LC08_L2SP_063017_20130811_20200912_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LC08/01/063/017/LC08_L1TP_063017_20130811_20170309_01_T1/LC08_L1TP_063017_20130811_20170309_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.66,
+    61.6,
+    -141.38,
+    61.73
+   ],
+   "window_sha256": "6dcdeac1be98cc2ae21561c269dde3b1bc0ebaa76567db6b71455adb246e2830",
+   "window_size_bytes": 16956238,
+   "retrieved_at": "2026-12-24T22:34:30.833961+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20150614_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-06-14T20:36:01.124952Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20150614_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B6.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LC08/01/063/017/LC08_L1TP_063017_20150614_20170226_01_T1/LC08_L1TP_063017_20150614_20170226_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.66,
+    61.6,
+    -141.38,
+    61.73
+   ],
+   "window_sha256": "f03add57a706577cf842a4d8677b640580782cc8f6c4e9813753f261184d8eda",
+   "window_size_bytes": 17532712,
+   "retrieved_at": "2026-12-24T22:34:36.521938+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "flat",
+   "scene": "LC08_L2SP_064017_20150808_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-08-08T20:42:33.715656Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B6.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/064/017/LC08_L2SP_064017_20150808_20200909_02_T1/LC08_L2SP_064017_20150808_20200909_02_T1_SR_B7.TIF",
+    "https://storage.googleapis.com/gcp-public-data-landsat/LC08/01/064/017/LC08_L1TP_064017_20150808_20170226_01_T1/LC08_L1TP_064017_20150808_20170226_01_T1_B8.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.66,
+    61.6,
+    -141.38,
+    61.73
+   ],
+   "window_sha256": "9ab186ce852f365d056838b5d038f94f4c7d6ff7ca45c1595917c95d75ca4c51",
+   "window_size_bytes": 17536493,
+   "retrieved_at": "2026-12-24T22:34:41.568091+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  },
+  {
+   "tracer": "tracer-b",
+   "site": "flat",
+   "scene": "LC08_L2SP_063017_20150902_02_T1",
+   "collection": "landsat-c2-l2",
+   "acquired": "2015-09-02T20:36:32.948771Z",
+   "stac_item": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20150902_02_T1",
+   "band_urls": [
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B2.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B3.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B4.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B5.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B6.TIF",
+    "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B7.TIF"
+   ],
+   "window_bbox_4326": [
+    -141.66,
+    61.6,
+    -141.38,
+    61.73
+   ],
+   "window_sha256": "7b5fc298ead7ed91ce1cb5cd43f029451b725b3525092d4adaa283ad30937757",
+   "window_size_bytes": 16691196,
+   "retrieved_at": "2026-12-24T22:34:45.913521+00:00",
+   "retrieved_at_basis": "modification time of the saved window",
+   "licence": "USGS Landsat Collection 2: public domain, no restrictions",
+   "licence_source_url": "https://www.usgs.gov/landsat-missions/landsat-data-access"
+  }
+ ]
+}
