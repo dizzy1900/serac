@@ -160,7 +160,7 @@ def _check_grid(suite: Suite, repo: Path, ds: xr.Dataset, aoi: str) -> None:
         except ValueError as exc:
             suite.check("cube.grid_matches_committed", False, f"{committed}: {exc}")
     else:
-        suite.warn(
+        suite.check(
             "cube.grid_matches_committed",
             False,
             f"not checked: no committed grid at {committed.relative_to(repo)}",

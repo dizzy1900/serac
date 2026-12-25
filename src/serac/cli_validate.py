@@ -25,6 +25,7 @@ from serac.validation.promote import (
 from serac.validation.result import (
     EXIT_CRITERION_UNMET,
     EXIT_ERROR,
+    Check,
     SuiteResult,
     print_result,
     write_report,
@@ -192,7 +193,8 @@ def run_all(
         result = _load_runner(name)(repo)
         write_report(result, reports_dir)
         print_result(result)
-        reported |= {c.name for c in result.checks}
+        # A warning is not an evaluation: it cannot say that a criterion was met.
+        reported |= {c.name for c in result.checks if c.severity in Check.FAILING_SEVERITIES}
         if absent := missing_required_checks(result):
             vanished[name] = absent
         if result.passed:
@@ -211,12 +213,12 @@ def run_all(
     for name in sorted(allowed - reported):
         # Not good news: a criterion nobody evaluated has not been met.
         typer.echo(
-            f"{name} is in --allow-unmet but was not reported by any suite. Its evidence is "
+            f"{name} is in --allow-unmet but was not evaluated by any suite. Its evidence is "
             "missing or the check was renamed; either way it is not known to be met.",
             err=True,
         )
     for name, absent in vanished.items():
-        typer.echo(f"criterion not reported by {name}: {', '.join(absent)}", err=True)
+        typer.echo(f"criterion not evaluated by {name}: {', '.join(absent)}", err=True)
     for resolved in sorted((allowed - seen) & reported):
         # Good news, and it must not pass unnoticed: the write-up still says it is unmet.
         typer.echo(

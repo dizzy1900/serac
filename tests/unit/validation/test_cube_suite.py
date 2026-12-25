@@ -89,7 +89,7 @@ def test_passes_on_acceptance_cube(repo_root: Path, built: Path) -> None:
 def test_missing_cube_is_built_from_fixtures(repo_root: Path, tmp_path: Path) -> None:
     fake_repo = tmp_path / "repo"
     (fake_repo / "data").mkdir(parents=True)
-    for name in ("fixtures", "manifest.jsonl"):
+    for name in ("fixtures", "manifest.jsonl", "aoi"):
         src = repo_root / "data" / name
         if src.is_dir():
             shutil.copytree(src, fake_repo / "data" / name)
@@ -217,7 +217,7 @@ def test_missing_schemas_or_committed_grid_do_not_pass_quietly(built: Path, tmp_
     result = run_suite(tmp_path, built / "cube.zarr", schemas_dir=tmp_path / "absent")
     assert "cube.stac_schema_valid" in failed(result)
     grid = next(c for c in result.checks if c.name == "cube.grid_matches_committed")
-    assert not grid.ok and "not checked" in grid.details
+    assert grid.failed and "not checked" in grid.details
 
 
 def test_report_written_is_valid_json(built: Path) -> None:

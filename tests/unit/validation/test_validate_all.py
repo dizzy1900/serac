@@ -185,7 +185,7 @@ class TestRunAll:
         code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
         assert code == EXIT_ERROR
         assert "no longer unmet" not in output
-        assert "known_gap" in output and "was not reported by any suite" in output
+        assert "known_gap" in output and "was not evaluated by any suite" in output
 
     def test_a_suite_that_drops_a_criterion_of_the_brief_is_broken(
         self, tmp_path: Path, fake_suites: FakeSuites
@@ -195,6 +195,25 @@ class TestRunAll:
         code, output = _invoke(tmp_path)
         assert code == EXIT_ERROR
         assert "inundation_iou_gate" in output
+
+    def test_a_criterion_reported_only_as_a_warning_was_not_evaluated(
+        self, tmp_path: Path, fake_suites: FakeSuites
+    ) -> None:
+        """Neither the required table nor --allow-unmet may read a warning as good news."""
+
+        def _warned(name: str) -> Check:
+            return Check(name=name, ok=False, severity=Severity.warning, details="not checked")
+
+        kept = [_ok(n) for n in REQUIRED_CHECKS["cube"][1:]]
+        fake_suites["cube"] = _result("cube", _warned(REQUIRED_CHECKS["cube"][0]), *kept)
+        code, output = _invoke(tmp_path)
+        assert code == EXIT_ERROR
+        assert "cube.grid_matches_committed" in output
+
+        fake_suites["cube"] = _complete("cube", _warned("known_gap"))
+        code, output = _invoke(tmp_path, "--allow-unmet", "known_gap")
+        assert code == EXIT_ERROR
+        assert "no longer unmet" not in output
 
     def test_the_discriminator_is_a_required_suite(self) -> None:
         # Excluded, a passing stamp -- and therefore `make promote` -- would be reachable

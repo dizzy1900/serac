@@ -23,7 +23,7 @@ from serac.validation.promote import (
     promotion_blockers,
     write_stamp,
 )
-from serac.validation.result import Check, SuiteResult, write_report
+from serac.validation.result import Check, Severity, SuiteResult, write_report
 
 # Track the real list, so adding a gate cannot leave these fixtures silently stale.
 SUITES = REQUIRED_SUITES
@@ -298,3 +298,67 @@ def test_a_stamp_that_does_not_say_everything_passed_is_refused(
 
 def test_every_required_suite_names_a_check_it_must_report() -> None:
     assert set(REQUIRED_CHECKS) == set(REQUIRED_SUITES)
+
+
+# -- a required check counts only when it was performed and passed ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("ok", "severity"),
+    [
+        (False, Severity.warning),
+        (False, Severity.info),
+        # Saying ok at a severity that could never have failed is not a check either.
+        (True, Severity.warning),
+        (True, Severity.info),
+    ],
+)
+def test_a_required_check_that_could_not_fail_was_not_performed(
+    repo: Path, ok: bool, severity: Severity
+) -> None:
+    """`warn(name, False, "not checked")` used to satisfy the list of checks that must run."""
+    reports = _reports(repo)
+    for suite in SUITES:
+        payload = json.loads((reports / f"{suite}.json").read_text())
+        for check in payload["checks"]:
+            if check["name"] == REQUIRED_CHECKS[suite][0]:
+                check.update(ok=ok, severity=severity.value)
+        (reports / f"{suite}.json").write_text(json.dumps(payload))
+    refusal = _refusal(repo, reports)
+    assert all(f"{suite}:{REQUIRED_CHECKS[suite][0]}" in refusal for suite in SUITES)
+
+
+def test_a_second_report_of_a_required_check_cannot_be_hidden_behind_the_first(
+    repo: Path,
+) -> None:
+    reports = _reports(repo)
+    payload = json.loads((reports / "cube.json").read_text())
+    required = REQUIRED_CHECKS["cube"][0]
+    payload["checks"].append({"name": required, "ok": False, "severity": "warning"})
+    (reports / "cube.json").write_text(json.dumps(payload))
+    assert f"cube:{required}" in _refusal(repo, reports)
+
+
+def _hand_written_stamp(repo: Path, reports: Path) -> None:
+    """The stamp of a perfect run, with nothing behind it."""
+    stamp = make_stamp(repo, _reports(repo))
+    assert stamp.passed
+    for path in reports.glob("*.json"):
+        path.unlink()
+    write_stamp(stamp, reports)
+
+
+def test_a_stamp_with_no_reports_behind_it_certifies_nothing(repo: Path) -> None:
+    reports = repo / "reports" / "validation"
+    _hand_written_stamp(repo, reports)
+    with pytest.raises(PromotionRefusedError, match="suites or criteria not run"):
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
+    assert not (repo / "reports" / "promotion").exists()
+
+
+def test_a_stamp_that_says_more_than_the_reports_is_refused(repo: Path) -> None:
+    reports = _reports(repo)
+    write_stamp(make_stamp(repo, reports), reports)
+    _reports(repo, failing="cube")  # run again after the stamp was written, and it failed
+    with pytest.raises(PromotionRefusedError, match="suites failed: cube"):
+        promote(repo, reports, repo / "reports" / "promotion", APPROVER)
