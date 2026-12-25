@@ -1,0 +1,23 @@
+{
+  "measured_at_utc": "2026-12-25T03:53:39.613403Z",
+  "detector": "discriminator-lgbm",
+  "mode": "sliding_180s",
+  "threshold": 0.5,
+  "model_sha256": "49e15139d3af4efa706b894cebbb8f5578953c38873dbdf781d0903aeccf009d",
+  "exposure_days": 0.25,
+  "n_alarms": 29,
+  "per_day": 116.0,
+  "per_day_low_95_two_sided": 77.68702055019176,
+  "per_day_high_95_two_sided": 166.5953497543464,
+  "streams": [
+    "background/hma-2022-02-24: 2022-02-24T00:00:00+00:00, 3 h, 88 windows scored",
+    "background/ak-2022-02-24: 2022-02-24T00:00:00+00:00, 3 h, 85 windows scored"
+  ],
+  "notes": [
+    "The model is the shipped one. The streaming code is the version repaired on 2026-12-24, so station choice and gap handling differ from the published runs.",
+    "Six hours is enough to show a rate of many per day and too little for a precise one.",
+    "Earthquakes within 1500 km of a training event may have been training negatives; this record was not checked against them.",
+    "After each alarm the detector is silent for 600 s, so 144 per day is the ceiling.",
+    "Both streams are development background of the v2 study, not its test set, which is unopened."
+  ]
+}

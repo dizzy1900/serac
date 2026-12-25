@@ -9,9 +9,8 @@ actually been run and passed on `main`.
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
 first failure. (Corrected 2026-12-24: `validate-discriminator` now also fails because the detector
 alarms before the Chamoli origin, because Langtang was never streamed from an hour before its
-origin, and because no false-alarm rate is published. Three
-more cover window alignment and earthquakes shared between folds, and one says the replacement
-detector stopped in development. None of the seven is on CI's
+origin, and because v2 stopped in development. Three
+more cover window alignment and earthquakes shared between folds. None of the six is on CI's
 `--allow-unmet` list, so CI is red until they are met. See gaps 86 to 88.) `validate-discriminator`
 fails on an unmet criterion of the brief:
 
@@ -54,7 +53,7 @@ Consequences, all intended:
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
-| **`validate-discriminator`** | **34** | **FAIL — 9 unmet criteria, 4 warnings** (measured 2026-12-24) |
+| **`validate-discriminator`** | **34** | **FAIL — 8 unmet criteria, 4 warnings** (measured 2026-12-24) |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
@@ -376,7 +375,7 @@ Prompt 2.
 | Training-set build (`serac data build-discriminator-set`) — 1,925 windows / 308 groups, 297 positives | yes (card) | yes | yes | yes — 2.62 GB fetched 2026-09-03; 265 windows recorded `not_fetched` | n/a | no |
 | Baseline classifier `lgbm-3class` 0.1.0 + sigmoid calibrator | yes (card) | yes | yes | n/a | **no — `validate-discriminator` fails: Langtang not detected under either split scheme** | no |
 | Deep model `cnn-station-transformer` (120,091 params) | yes (card) | yes | yes | n/a | **no — not promoted; ΔF1 −0.016 [−0.205, +0.163], baseline retained** | no |
-| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — alarms on background: 4 `mass_movement` alarms in the hour before the Chamoli failure, and before 3 of 4 earthquakes streamed (gap 86); fired in neither mode on Langtang, where 2 of the 12 selected receivers had data; no false-alarm rate published** | no |
+| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — alarms on background: 4 `mass_movement` alarms in the hour before the Chamoli failure, and before 3 of 4 earthquakes streamed (gap 86); fired in neither mode on Langtang, where 2 of the 12 selected receivers had data; about 116 false alarms per day on background** | no |
 | Continuous long-period detector, v2 (`lp_detector.py`) | yes (registration 2) | yes | yes | development records only | **no — stopped in development, test set unopened (gap 88)** | no |
 | Anti-tuning seal (`reports/m1/seal.json`, `seal_version` 2) | yes (card) | yes | yes | n/a | n/a | no |
 
@@ -535,7 +534,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     been executed, and its own notes say that executing it is expected to change nothing — the
     binding constraint on M1 is 9 held-out positives, not epochs.
 
-86. **M1 v0's only streaming "detection" was a background alarm, and no false-alarm rate exists.**
+86. **M1 v0's only streaming "detection" was a background alarm. It raises about 116 false
+    alarms per day.**
     (Numbered 86 to stay clear of entries on branches not yet merged.) The published 210 s and
     540 s Chamoli figures came from streams that began 60 s before the origin and stopped at the
     first alarm. Fed continuous data from an hour before, `sliding_180s` raises `mass_movement`
@@ -544,10 +544,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     everywhere they were quoted; the original reports are kept under `reports/m1/superseded/` and
     the runs are in `reports/m1/streaming_review_2026-12-24.json`. `validate-discriminator` now
     counts an alarm before the origin as a failure and a missing false-alarm rate as an unmet
-    criterion. A first run on ordinary 2022 background in High Mountain Asia is unfinished: 10
-    `mass_movement` alarms in the 2.1 hours covered, close to the most the 600 s cooldown allows
-    (`reports/m1/v0_background_partial.json`). The criterion stays unmet until the planned six
-    hours over two regions are done.
+    criterion. The rate is now measured: 29 `mass_movement` alarms in six hours of ordinary 2022
+    background, 14 in High Mountain Asia and 15 in Alaska, or 116 per day (95% 78 to 167; the
+    600 s cooldown caps it at 144). See `reports/m1/false_alarm_rate.json`. Publishing it meets
+    that one criterion and shows the detector is unusable on a continuous stream.
 87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
     model is not refitted.** (a) Receivers were chosen from metadata without asking which had
     data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on

@@ -181,6 +181,8 @@ def run() -> None:
             "Earthquakes within 1500 km of a training event may have been training negatives; "
             "this record was not checked against them.",
             "After each alarm the detector is silent for 600 s, so 144 per day is the ceiling.",
+            "Both streams are development background of the v2 study, not its test set, "
+            "which is unopened.",
         ],
     )
     (REPO / FALSE_ALARM_RATE_PATH).write_text(rate.model_dump_json(indent=2) + "\n")

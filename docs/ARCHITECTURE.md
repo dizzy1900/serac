@@ -249,8 +249,8 @@ origin as a failure; `reports/m1/latency_chamoli-2021.json` records the result, 
 | `sliding_180s` | 3,600 s before | 4 | none | 153 s |
 | `batch_600s` | 60 s before | not observed | none | 573 s |
 
-No false-alarm rate has been published for it either, which `validate-discriminator` reports as
-an unmet criterion. An unfinished run raised 10 alarms in 2.1 hours of ordinary background. Its
+On six hours of ordinary background it raised 29 alarms, about 116 per day
+(`reports/m1/false_alarm_rate.json`); its 600 s cooldown caps it at 144. Its
 intended replacement, v2, stopped in development (`reports/m1/v2/REPORT.md`).
 
 The floors are travel time to a ≥ 100 km receiver plus the record length a 20–100 s band needs,

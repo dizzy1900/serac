@@ -62,10 +62,8 @@ fixed before any threshold or count was looked at, and the rule still fails.
 ## Departures from the registration
 
 1. The gap handling was corrected after registration, as above. No registered constant changed.
-2. v0 was run on development background, not test background, so that it did not need the test
-   set, and the run is **unfinished**: 2.1 of 6 hours, one region of two. It raised 10
-   `mass_movement` alarms in that time (`../v0_background_partial.json`). No rate is published
-   from it.
+2. v0's false-alarm rate was measured on development background, not test background, so that it
+   did not need the test set: 29 alarms in six hours (`../false_alarm_rate.json`).
 3. Two settings off the grid were computed after the stop (`development_detail.json`, marked).
 
 **Chamoli and Langtang were not scored by v2.** There are no sealed thresholds to score them with.
