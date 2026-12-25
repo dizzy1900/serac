@@ -126,3 +126,38 @@ this. Those periods are reported as registered and marked unreliable, and no con
 from them.
 
 Not carried out: recovery for the other ten events, stopped to free a shared processor.
+
+## 2026-12-24: the registered analysis stops at its floor, and an exploratory one replaces nothing
+
+*Results seen when this was written: every broadband measurement; the narrow-band delays beside
+the GDM52 prediction for the same path; and the best broadband correlation of each channel with
+plain PREM, GDM52-corrected PREM and ak135f. Not seen: any held-out score, any force recovered
+from delayed synthetics.*
+
+**The registered verdict is UNRESOLVED.** No event keeps three primary stations with a passing
+broadband Rayleigh measurement, under protocol 1.1.0 or 1.0.0. The rule that removes them is
+correlation of at least 0.7 with the PREM synthetic, and it removes records with a signal-to-noise
+ratio over 100. The protocol assumed a wrong model would show up as a *delay* of an otherwise
+similar waveform. On these paths the error differs so much between 25 s and 60 s that the waveform
+itself changes. The rule therefore discards the evidence in proportion to how wrong the model is.
+That is a fault in the protocol, found after looking, so the rule is not changed and the verdict
+stands.
+
+What follows is **exploratory**. It was designed after seeing the results listed above and cannot
+return any of the registered verdicts.
+
+- *Channels*: Z and T at primary stations of tier-A events, signal to noise at least 5, radiation
+  ratio at least 0.3, station not flagged. Similarity to any model plays no part. An event needs
+  three stations.
+- *Delays*: narrow-band only, each passing its own registered rules, whether or not the broadband
+  measurement did.
+- *Score*: as registered (one shift and one gain per event, median over channels, median over
+  events, bootstrap over events), in 20-150 s and in 40-150 s.
+- *Methods*: those that need no broadband delay: none, ak135f, gdm52, regional_phase_velocity and
+  sector_phase_velocity, the last two fitted without the scored event, then without its region.
+- *GDM52 reference*: the registered definition needs the phase velocity of the synthetics. Measured
+  between two distances, as planned, it is not smooth in period (Rayleigh 3.99, 4.11 and 3.99 km/s
+  at 45, 50 and 60 s), which no PREM is. The PREM velocities printed in the GDM52 files are used as
+  a second version. Both are reported.
+- *Force test*: the registered synthetic test, with the GDM52 prediction for the Langtang paths in
+  place of the measured table, and event-to-event scatter from the narrow-band residuals.
