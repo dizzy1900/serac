@@ -1,8 +1,10 @@
 """Measure gap 75: where the conditioned corridor bed drains only across a corner.
 
 Writes `reports/runout/connectivity.json`. At each resolution, in `links` mode, it lists the cells
-that depend on the solver's corner links; in `carve` mode, every cell `carve_corners` lowered. No
-flow is run and no arrival time is read.
+that depend on the solver's corner links over a sill of more than 1 m; in `carve` mode, every cell
+`carve_corners` lowered. The totals cover them all. `notches` counts the corners between two higher
+cells, and how many of them the solver keeps shut because they lie on a ridge. No flow is run and
+no arrival time is read.
 
     python scripts/runout_connectivity_report.py [--repo .] [--dem path/to/glo30_crop.tif]
 
@@ -59,9 +61,9 @@ def terrain(
     )
 
 
-def table(cells: list[dict[str, Any]], depth: str) -> dict[str, Any]:
-    """The cells more than 1 m deep as columns and rows. The totals beside it cover them all."""
-    deep = [cell for cell in cells if cell[depth] is None or cell[depth] > 1.0]
+def table(cells: list[dict[str, Any]], depth: str, over_m: float) -> dict[str, Any]:
+    """The cells more than `over_m` deep as columns and rows."""
+    deep = [cell for cell in cells if cell[depth] is None or cell[depth] > over_m]
     columns = sorted(deep[0]) if deep else []
     rounded = [
         [round(v, 3) if isinstance(v := cell[name], float) else v for name in columns]
@@ -79,9 +81,9 @@ def main() -> None:
     for resolution_m in RESOLUTIONS:
         for connectivity in CONNECTIVITIES:
             row = terrain(args.repo, args.dem, resolution_m, connectivity).connectivity_report()
-            for key, depth in (("cuts", "depth_m"), ("corner_saddles", "rise_m")):
-                row[key]["cells"] = table(row[key]["cells"], depth)
-                row[key]["cells_listed"] = "deeper than 1 m"
+            for key, depth, over_m in (("cuts", "depth_m", 0.0), ("corner_saddles", "rise_m", 1.0)):
+                row[key]["cells"] = table(row[key]["cells"], depth, over_m)
+                row[key]["cells_listed"] = f"deeper than {over_m:g} m" if over_m else "all"
             rows.append(row)
             print(  # noqa: T201
                 f"{resolution_m:g} m {connectivity}: "
@@ -92,6 +94,7 @@ def main() -> None:
                             key: {k: v for k, v in row[key].items() if k != "cells"}
                             for key in ("cuts", "corner_saddles")
                         },
+                        "notches": row["notches"],
                         "active": row["active_cells"],
                         "undrained": row["cells_undrained_through_faces"],
                         "behind_a_sill_over_1_m": row["cells_behind_a_sill_over_1_m"],

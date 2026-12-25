@@ -5,7 +5,8 @@ four faces met a dam wherever the filled valley floor steps diagonally. There ar
 `build_terrain(connectivity=...)` chooses:
 
 * `links` (the default) leaves the bed alone. `VoellmySolver` v0.4.0 passes water through such a
-  corner itself. The report lists the corners that depend on it.
+  corner itself. The report lists the corners that depend on it, and counts those that look the
+  same but lie on a ridge, which the solver keeps shut (`draining_corners`).
 * `carve` lowers the bed until every cell drains through faces. It is there for comparison, and as
   the fallback should the solver's corner links be withdrawn. It makes the bed worse in two ways:
   it digs trenches the terrain does not have, and a carved channel is longer than the diagonal one
@@ -30,6 +31,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.domain.geo import GridSpec
+from serac.models.runout.solver import draining_corners
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
@@ -259,6 +261,25 @@ def corner_saddles(
     return out
 
 
+def notch_rises(bed: F64, mask: BOOL, outflow: BOOL) -> dict[str, list[float]]:
+    """How far the ground beside each notch stands above the two cells that share it, in metres.
+
+    `open` are the notches the solver's links may pass, `shut` those it takes for a ridge.
+    """
+    ground = np.where(mask, bed, np.inf)
+    a, b, c, d = ground[:-1, :-1], ground[:-1, 1:], ground[1:, :-1], ground[1:, 1:]
+    may_open, _ = draining_corners(bed, mask, outflow)
+    out: dict[str, list[float]] = {"open": [], "shut": []}
+    for side, ends, others in ((1.0, (a, d), (b, c)), (-1.0, (b, c), (a, d))):
+        floor = np.maximum(*ends)
+        inside = np.isfinite(floor)
+        rise = np.minimum(*others)[inside] - floor[inside]
+        passes = may_open[side][inside]
+        out["open"] += [float(v) for v in rise[passes & (rise > 0.0)]]
+        out["shut"] += [float(v) for v in rise[~passes]]
+    return out
+
+
 def array_sha256(values: NDArray[Any]) -> str:
     return hashlib.sha256(np.ascontiguousarray(values).tobytes()).hexdigest()
 
@@ -308,6 +329,7 @@ def connectivity_report(
     order = np.argsort(raised, axis=None)[::-1][:10]
     largest = [np.unravel_index(int(i), raised.shape) for i in order]
     saddles = corner_saddles(bed, mask, outflow)
+    notches = notch_rises(bed, mask, outflow)
     report: dict[str, Any] = {
         "connectivity": connectivity,
         "resolution_m": grid.resolution_m,
@@ -338,6 +360,9 @@ def connectivity_report(
             "cells": [
                 {**place(cut.row, cut.col), **asdict(cut), "depth_m": cut.depth_m} for cut in cuts
             ],
+        },
+        "notches": {
+            kind: {"count": len(rises), "rise": _spread(rises)} for kind, rises in notches.items()
         },
         "corner_saddles": {
             "count": len(saddles),

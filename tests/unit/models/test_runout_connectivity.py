@@ -7,12 +7,15 @@ import pytest
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.connectivity import (
+    CORNERS,
+    FACES,
     carve_corners,
     connectivity_report,
     corner_saddles,
     flood,
     undrained_through_faces,
 )
+from serac.models.runout.solver import draining_corners
 from serac.models.runout.terrain import FILL_EPSILON_M, priority_flood_fill
 
 EPS = FILL_EPSILON_M
@@ -116,6 +119,58 @@ def test_a_diagonal_channel_gets_one_cut_for_each_step(steps: int) -> None:
     assert behind > undrained_through_faces(filled, reached, seeds, climb_m=150.0) == 0
 
 
+def drained(bed: np.ndarray, mask: np.ndarray, seeds: np.ndarray) -> np.ndarray:
+    """The cells with a way to a seed that never climbs, through faces and the corners a link may
+    open."""
+    may_open, _ = draining_corners(bed, mask, seeds)
+    height, width = bed.shape
+    reached = seeds & mask
+    stack = [(int(r), int(c)) for r, c in np.argwhere(reached)]
+    while stack:
+        r, c = stack.pop()
+        for dr, dc in FACES + CORNERS:
+            to = (r + dr, c + dc)
+            if not (0 <= to[0] < height and 0 <= to[1] < width) or reached[to] or not mask[to]:
+                continue
+            if dr and dc and not may_open[float(dr * dc)][min(r, to[0]), min(c, to[1])]:
+                continue
+            if bed[to] >= bed[r, c]:
+                reached[to] = True
+                stack.append(to)
+    return reached
+
+
+@pytest.mark.parametrize("epsilon", [0.0, EPS])
+@pytest.mark.parametrize("seed", range(6))
+def test_a_filled_bed_still_drains_with_its_ridges_shut(seed: int, epsilon: float) -> None:
+    """With `epsilon = 0` the fill leaves flats that only a corner drains."""
+    elevation, mask, seeds = random_ground(seed)
+    bed, reached = flood(elevation, mask, seeds, epsilon, neighbours=8)
+    _, shut = draining_corners(bed, mask, seeds)
+    assert shut > 0, "a case with no ridge in it"
+    assert np.array_equal(drained(bed, reached, seeds), reached)
+
+
+def test_a_corner_on_a_ridge_is_shut_and_one_on_a_valley_floor_is_open() -> None:
+    floor = np.eye(6, dtype=bool)
+    no_way_out = np.zeros((6, 6), dtype=bool)
+    everywhere = np.ones((6, 6), dtype=bool)
+    valley, shut = draining_corners(np.where(floor, 0.0, 50.0), everywhere, no_way_out)
+    assert shut == 0 and valley[1.0].all()
+
+    # the crest runs along the diagonal; the ground falls away from it on both sides
+    y, x = np.mgrid[:6, :6]
+    ridge, shut = draining_corners(50.0 - 10.0 * np.abs(x - y), everywhere, no_way_out)
+    along_the_crest = np.eye(5, dtype=bool)
+    assert not ridge[-1.0][along_the_crest].any()
+    assert shut == 5
+
+    # a spur one cell thick on a level floor: the water has a way round its end
+    spur = np.where((x == y) & (x < 4), 50.0, 0.0)
+    around, _ = draining_corners(spur, everywhere, no_way_out)
+    assert not around[-1.0][[0, 1, 2], [0, 1, 2]].any()
+
+
 def test_a_corner_within_the_tolerance_is_filled_and_not_cut() -> None:
     elevation, mask, seeds = gorge([(k + 1, k + 1) for k in range(6)], (8, 8))
     elevation[elevation == 200.0] = 100.5
@@ -165,6 +220,7 @@ def test_the_report_adds_up() -> None:
         dem_sha256="0" * 64,
     )
     assert report["cells_undrained_through_faces"] == 0
+    assert report["notches"]["shut"]["count"] == draining_corners(bed, reached, seeds)[1]
     listed = report["cuts"]["cells"]
     assert report["cuts"]["count"] == len(listed) == sum(report["cuts"]["per_10_km_of_chainage"])
     assert report["cuts"]["volume_m3"] == pytest.approx(sum(c["depth_m"] for c in listed) * 900.0)
