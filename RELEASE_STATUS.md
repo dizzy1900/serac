@@ -625,12 +625,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 43. **The solver's arrival times are biased, and not all in one direction.** The release is emplaced
     *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the Langtang Lirung
     flank contributes no initial kinetic energy: late. Channels at a small angle to the grid run 10
-    to 15 % slow (gap 76): late. **Flow over level ground broken by short drops arrives 22 to 29 %
-    early at 60 m cells and 12 to 17 % early at 30 m** (gap 76), and a drainage fill leaves
-    such ground. An earlier version of this entry gave flow over a lip as late; that was the wrong sign.
-    The net effect on a corridor run is not known. This entry used to say "biased late, twice over", citing a
-    terminal velocity 8.7 to 9.8 % low from operator splitting. That is gone since v0.3.0, and in
-    v0.2.0 it was outweighed in every front that was timed (8 m deep, 3-20 % slopes): all were early.
+    to 15 % slow (gap 76): late. **Flow over level ground broken by short drops arrives early: 12 to
+    58 % at 60 m cells and 9 to 31 % at 30 m, on seven beds with drops of 4 to 100 m** (gap 76). It
+    grows with the drop and depends on where the grid falls. A drainage fill leaves such ground. An
+    earlier version of this entry gave flow over a lip as late; that was the wrong sign. The net
+    effect on a corridor run is not known. This entry used to say "biased late, twice over", citing
+    a terminal velocity 8.7 to 9.8 % low from operator splitting. That is gone since v0.3.0, and in
+    v0.2.0 it was outweighed in every front that was timed (8 m deep, 3-20 % slopes): all were
+    early.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
     cannot produce a fluid-rich front running ahead of a solid-rich body, a mechanism proposed for
     the long fast runout of real rock-ice cascades. This limit is real, but it has not been shown to
@@ -907,22 +909,26 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Measured 2026-12-24 (`reports/runout/connectivity.json`): 423, 640 and 1,113 cells at 90, 60 and
     30 m drain only across a corner, over sills up to 65, 44 and 28 m high. By way of faces alone,
     98, 98 and 95 % of the corridor lies behind a sill of more than 1 m. Removing them all takes
-    555, 853 and 1,528 cuts. v0.4.0 passes water across such corners itself, at 1.00 to 1.04 of the
+    555, 853 and 1,528 cuts. v0.4.0 passes water across such corners itself, at 1.00 to 1.05 of the
     analytic front speed on test channels. `build_terrain(connectivity="carve")` makes the cuts; it
     is for comparison. A corner between two higher cells can also be a low point of a ridge. The
     solver keeps such a corner shut where the ground above it drains through a face: 160, 273 and 824
-    of them at 90, 60 and 30 m. **Two things are open.** Two reviews of the first draft of the
-    links found that they lowered oblique dams; that is fixed (ADR-0021), and the fix has not been
-    reviewed. And the fill itself turns false basins into
-    flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being
-    worked on separately, and **a corridor re-run cannot be interpreted before it is settled.**
-76. **v0.4.0 misses 25 of its verification cases.** Each is a strict expected failure with its measured
+    of them at 90, 60 and 30 m. The rule can also shut a valley's own corner, on a filled bed too,
+    where a side branch only millimetres lower leaves beside it: the front is then 6 to 36 % late.
+    **Two things are open.** Two reviews of the first draft of the links found that they lowered
+    oblique dams. That is fixed. A third found that climbing through a link cost nothing, also fixed
+    (ADR-0021); that last fix has not been reviewed. And the fill itself turns false basins into
+    flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
+    separately, and **a corridor re-run cannot be interpreted before it is settled.**
+76. **v0.4.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
     size in `tests/unit/models/test_runout_solver_acceptance.py` or
-    `test_runout_solver_channels.py`. Of the acceptance cases it misses 24 of 250: 13 of the first
-    136, and 11 of those added after two independent reviews.
+    `test_runout_solver_channels.py`. Of the acceptance cases it misses 40 of 350: 13 of the first
+    136, 11 of 114 added after two independent reviews, and 16 of 100 added after a third.
     (a) **Flow over level ground broken by short drops arrives early**: 29, 22 and 23 % at 60 m cells
     on three such beds and 17, 13 and 12 % at 30 m, against the same solver at 3.75 m cells, with a
-    10 % bound. An even slope with the same mean fall is within 3 %. v0.3.0 has the same error.
+    10 % bound. An even slope with the same mean fall is within 3 %. v0.3.0 has the same error. On four
+    more beds with drops of 30 to 100 m it is 12 to 58 % early at 60 m and 9 to 31 % at 30 m, against
+    7.5 m cells (four cases). Where the grid falls on the bed moves it by up to 13 points.
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 26 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
@@ -939,8 +945,15 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (g) Two errors grow under refinement: run-up of the centre of mass on a 10 % slope (5, 6 and 7 %
     at 60, 30 and 15 m) and the front at 45° (0.4, 1.7 and 1.3 %).
     (h) A slow slug going 8 m up a 5 % slope is 0.80 m off at 15 m cells, against 0.75 m.
-    (i) Where a flow has stopped at the foot of a slope, a few cells keep under 1 mm/s while a film
-    drains onto them. The deposit does not creep.
+    (i) Where a flow has stopped at the foot of a slope, 2, 4 and 10 cells keep up to 0.4, 1.1 and
+    1.8 mm/s at 90, 60 and 30 m while a film drains onto them. The deposit does not creep.
+    (j) Climbing adds energy: 2.0, 2.8 and 3.2 % on even slopes of 10, 20 and 30 % at 60 m cells with
+    `cos(theta) = 1`, and as shipped 7.3 % on a long ramp of 31 degrees and 13.2 % on one of 45. Most
+    of the last two is in the equations, which lift water `u^2 / (2 g cos(theta))`.
+    (k) A side branch holds up a filled diagonal valley: 6 % late for one of 3 cells, 36 % for 14.
+    (l) Five small gains of energy: 0.05 % for a 40 m climb through corners from close by, 0.24 % for
+    a moment on the same from further off, 0.005 and 0.002 % for a moment on 20 m ones, and 0.14 %
+    where a jet only just clears a 150 m cliff.
     Two further limits have no bound to miss. Flow about one cell wide changes its arrival by up to
     40 % with where the channel falls on the grid (a reviewer's measurement). And total energy
     rises by 4 % in a smooth frictionless bowl.

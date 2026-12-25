@@ -61,9 +61,10 @@ spec:
       376 s. Core-hours = 10000 x 330 / 3600. Substitute the realised mean from
       reports/runout/ensemble_summary.json (`wall_time_total_core_s`) before committing spend:
       this is an extrapolation from a 230-member sample, not a measurement of 10^4.
-      TOO LOW FOR THE CURRENT SOLVER: the timings are v0.2.0's. A step of v0.4.0 costs about 3.4
-      times v0.3.0's, which cost 1.2 to 1.35 times v0.2.0's. Runs also last longer or shorter in
-      simulated time by an unknown amount, so time a few members before committing spend.
+      TOO LOW FOR THE CURRENT SOLVER: the timings are v0.2.0's. A step of v0.4.0 costs about
+      3.6 times v0.3.0's (reports/runout/step_cost_v0.4.0.json, 60 m grid), which cost 1.2 to
+      1.35 times v0.2.0's. Runs also last longer or shorter in simulated time by an unknown
+      amount, so time a few members before committing spend.
     wall_clock_hours_at_200_shards: 5
     wall_clock_basis: "core_hours / (200 shards x 8 vCPU), plus ~10% scheduling overhead."
 
@@ -77,7 +78,7 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
-    - "BLOCKED until the false basins of the filled corridor bed are dealt with and the fixes made to solver v0.4.0 after its two reviews are themselves reviewed (RELEASE_STATUS.md Known gap 75), and the owner accepts or closes its unmet verification cases (gap 76). Arrivals over flats are 22 to 29% early at 60 m cells."
+    - "BLOCKED until the false basins of the filled corridor bed are dealt with and the last fixes made to solver v0.4.0, after its third review, are themselves reviewed (RELEASE_STATUS.md Known gap 75), and the owner accepts or closes its unmet verification cases (gap 76). Arrivals over flats broken by drops are 12 to 58% early at 60 m cells on the seven beds measured, more for higher drops."
     - "Do not read dam overtopping or barrier-lake levels off 60 m members (gap 76)."
     - "The kernel is plain numpy; compiling it needs a new dependency and the owner's decision."
     - "BLOCKED until an ensemble design is frozen for solver_version above; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."

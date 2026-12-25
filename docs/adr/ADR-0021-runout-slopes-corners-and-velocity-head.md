@@ -1,7 +1,7 @@
 # ADR-0021 — Runout solver v0.4.0: slopes are not steps, corners pass water, moving water climbs
 
-- Status: accepted; two independent reviews on 2026-12-24 found defects, answered below. The fixes
-  themselves have not been reviewed
+- Status: accepted; two independent reviews on 2026-12-24 found defects, and a third review of the
+  fixes found more. All are answered below. The answers to the third have not been reviewed
 - Date: 2026-12-24
 - Extends ADR-0018. Numbered past 0019 and 0020, which other open branches use.
 
@@ -60,25 +60,52 @@ version number stays 0.4.0, because that draft was never released and no ensembl
 
 | Finding | Answer |
 |---|---|
-| Energy rose by 6 to 47% when moving water climbed a step | **Fixed.** Beside water at least as deep as its own, a cell did not feel the ground it was climbing. That was an error in the fit, not a limit. The rest of the climb, which the source cannot see, is now taken from the momentum that crosses. Total energy does not rise in any of 27 climbs, 6 walls, 18 oblique edges and 9 patches of rough ground. One case still fails: a cliff in a one-cell diagonal channel, found while testing the fix (17% at 150 m) |
-| Flow over level ground broken by drops arrives 30 to 42% early, and the documents said late | **Partly fixed, and the documents were wrong.** A bare drop no longer pulls on the water at its edge. On three such beds arrivals are still 22 to 29% early at 60 m cells and 12 to 17% at 30 m, against the same scheme at 3.75 m. v0.3.0 has the same error (36, 22 and 24% at 60 m). Six strict expected failures |
+| Energy rose by 6 to 47% when moving water climbed a step | **Fixed.** Beside water at least as deep as its own, a cell did not feel the ground it was climbing. That was an error in the fit, not a limit. The rest of the climb, which the source cannot see, is now taken from the momentum that crosses. With `cos(theta)` set to 1, total energy does not rise in any of 27 climbs, 6 walls, 18 oblique edges and 9 patches of rough ground. **The solver as shipped does not have it at 1**, and there energy rises in 4 of the 27, by up to 2.2%. Long ramps gain more; see the third review. One case still fails: a cliff in a one-cell diagonal channel, found while testing the fix (17% at 150 m) |
+| Flow over level ground broken by drops arrives 30 to 42% early, and the documents said late | **Partly fixed, and the documents were wrong.** A bare drop no longer pulls on the water at its edge. On three such beds arrivals are still 22 to 29% early at 60 m cells and 12 to 17% at 30 m, against the same scheme at 3.75 m. That range holds for those beds only; see the third review. v0.3.0 has the same error (36, 22 and 24% at 60 m). Six strict expected failures |
 | Corner links lower a dam that runs oblique to the grid | **Fixed.** A corner between two higher cells is shut when the ground its upper cell belongs to drains through a face. The dam then holds exactly what its faces hold. That is still too little at 60 m cells: 16 to 24 m of a 30 m dam. Three strict expected failures |
 | A diagonal wall one cell thick leaks | **Not fixed.** To the scheme it is the same as a diagonal valley floor. One strict expected failure; `connectivity.json` now counts such corners |
 | A cell that empties keeps the momentum its whole column was given, up to the 120 m/s clip | **Fixed** |
 | Energy grows by 19% in a smooth bowl | **Mostly fixed**: 4%, and then it stays |
-| Three rules had no test that failed without them | The cap of the drive at `g` had no use and is **deleted**. The other two now have one |
+| Three rules had no test that failed without them | The cap of the drive at `g` is **deleted**. This record said that it had no use. That was wrong: it limited the defect at an edge that the third review found. The other two now have a test |
 | No record of the corridor stability runs | `reports/runout/corridor_stability_v0.4.0.json`, from `scripts/runout_stability_report.py` |
 | The kernel is still plain numpy | **Not done.** It needs a new dependency, which is the owner's decision |
 
-Two other remedies were tried and dropped. Charging the whole climb in the flux let 68 to 77% of a
-flow over a 40 m step that hydraulics says is choked. Giving falling water no speed at all made flow
-down smooth curved slopes up to 38% late.
+## What a third review found in those fixes
+
+It reviewed commit `50dda75`. Before and after are the measured values.
+
+| Finding | Before | Answer | After |
+|---|---|---|---|
+| Water at a cliff edge that moves away from the drop, at 1 mm/s, felt the whole drop | 98 m/s after one step from 2 m of water at 150 m; energy created | **Fixed.** The whole drop pulls only on water that moves away from the edge while more comes up over it. That is what pays for a climb | 1.3 m/s, as for water at rest; energy falls in every step |
+| The same on random ground with 300 m of relief, water moving at random | energy up by as much as 1.9% on 4 of 8 grounds, and the 120 m/s clip on 2 more | **Fixed** by the same rule | no rise and no clip on any |
+| A corner link charged nothing for a step climbed through it | energy up by 9.4% at a 40 m step in a staircase channel, 54% of the water past it at twice the energy-conserving speed | **Fixed.** Links charge as faces do | no rise; 0.97 of the energy-conserving speed |
+| Arrivals over flats: 22 to 29% early holds for the three recorded beds only | | **Not fixed, now measured.** On four more beds, with drops of 30 to 100 m, 12 to 58% early at 60 m cells and 9 to 31% at 30 m. It grows with the drop, and moves by up to 13 points with where the grid falls | four more strict expected failures |
+| Climbing an even slope adds energy | | **Not fixed, now recorded.** 2 to 3% at 60 m cells on 10 to 30% slopes with `cos(theta) = 1`; as shipped, 7% on a long ramp of 31 degrees and 10 to 13% at 45 degrees, at 30 and 15 m cells. Most of that is in the equations, which lift water `u^2 / (2 g cos(theta))` | five strict expected failures |
+| The ridge rule can shut the main corner of a valley beside a side branch only millimetres lower, on a filled bed too | | **Not fixed, now recorded.** The front is 6 to 36% late, more the longer the branch. This record and the others admitted the unfilled case only | two strict expected failures |
+| Two rules could be removed without a test failing | | The scaling of the climb tolls by the limiter is **gone**: the tolls are now part of the flux that is scaled. The rule for a bare step at a link has a test | |
+
+The review proposed to charge a link with the whole step of the bed. That also charges an even slope:
+run up a 10% slope along a one-cell diagonal channel, the centre of mass reached 0.81 of its velocity
+head, against 0.99 along an axis. The link now charges the step less what is slope along the
+diagonal, as a face does, and it reaches 0.98.
+
+**The cap of the drive did not come back.** With the fix no case needs it, and with it the long ramps
+get worse: with `cos(theta) = 1`, 14.5% instead of 0.4% at 45 degrees and 15 m cells.
+
+What the fixes leave: energy still rises by 0.05% when a block climbs 40 m through corners from close
+by. For a moment in a run, though not above the start, it rises by 0.24% on such a climb from further
+off, and by 0.002 and 0.005% in two wider diagonal channels. It rises by 0.14% where a jet only just
+clears a 150 m cliff, which is older than the fixes. All five are strict expected failures.
+
+Two other remedies were tried and dropped after the first two reviews. Charging the whole climb in
+the flux let 68 to 77% of a flow over a 40 m step that hydraulics says is choked. Giving falling
+water no speed at all made flow down smooth curved slopes up to 38% late.
 
 ## Alternatives considered
 
 - **`carve` as the default.** It needs 853 cuts at 60 m cells, up to 44 m deep (1,528, up to 32 m, at
   30 m): trenches the ground does not have. The carved channel is also longer: fronts along mixed carved chains run at 0.79 and 0.80 of the analytic
-  speed, against 1.04 and 1.02 with links.
+  speed, against 1.05 and 1.03 with links.
 - **Filling through four neighbours.** It needs no solver change and turns valley reaches into flats
   on which a Coulomb rheology stops.
 - **An eight-neighbour flux everywhere.** It would change every open-water and one-directional
@@ -89,7 +116,7 @@ down smooth curved slopes up to 38% late.
 
 ## Consequences
 
-- Twenty-four acceptance cases and one older criterion are unmet. They are strict expected failures
+- Forty acceptance cases and one older criterion are unmet. They are strict expected failures
   with their measured size, listed in gap 76. **No ensemble should be frozen on v0.4.0 until the
   owner accepts them or they are fixed.** The early arrival over flats matters most, because a
   drainage fill turns valley floors into flights of flats.
@@ -98,8 +125,9 @@ down smooth curved slopes up to 38% late.
   filled, the carved and the raw bed, with mass closed to 3e-16 and no repair, clipped velocity or
   step at the floor of `dt` (`reports/runout/corridor_stability_v0.4.0.json`). No arrival or reach
   was read.
-- A step costs about 3.4 times what it did in v0.3.0 on the 60 m corridor grid (15 against 4.5 ms
-  over the first 200 s of one run, on a busy machine).
+- A step costs about 3.6 times what it did in v0.3.0 on the 60 m corridor grid, over the first 200
+  s of one run (`reports/runout/step_cost_v0.4.0.json`). The answers to the third review add 4% to
+  a step, within the noise.
 - `validate-runout` stays red: there is still no ensemble for the current solver. CI's
   `--allow-unmet` list is unchanged.
 - The files under `reports/runout/` that belong to v0.2.0 are left byte for byte as they were. Their
