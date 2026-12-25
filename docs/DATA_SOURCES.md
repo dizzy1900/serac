@@ -170,11 +170,11 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | static |
 | Latency | n/a |
 | Credentials | none. NASADEM needs an anonymous read token, which `serac.adapters.eo.cog_window` requests |
-| Adapter | `src/serac/adapters/eo/cog_window.py` (adapter name `serac.adapters.eo.cog_window`) reads one window of a remote file; `serac benchmark fetch-terrain <event>` repeats a read and compares it with the pack |
+| Adapter | `src/serac/adapters/eo/cog_window.py` (adapter name `serac.adapters.eo.cog_window`) reads one window of a remote file; `serac benchmark fetch-terrain <event>` repeats a read and compares it with the pack. `scripts/build_benchmark_terrain.py` (adapter name the same) builds the Blatten surface and release and the Chamoli release at 30 m, which are made from archives |
 | Ledger source | `dem_glo30`, `source_document` |
 | Fixture | made-up rasters written by `tests/unit/benchmark/test_terrain.py` |
 | Ledger state | one row for each grid in `data/benchmark/runout/`, and one for each file kept locally under `data/raw/runout_benchmark/` |
-| Known gaps | no surface acquired after an event may be used, and `serac.benchmark.packs` refuses one. The Chamoli and Blatten grids come from archives and cannot be repeated by `fetch-terrain`. The registered IFSAR terrain for Flat Creek 2013 was not fetched |
+| Known gaps | no surface acquired after an event may be used, and `serac.benchmark.packs` refuses one. The Blatten grids and the Chamoli release come from archives and cannot be repeated by `fetch-terrain`. Blatten's `failure_surface.tif` is from after the collapse; it only turns the published thickness upright and no run reads it. The registered IFSAR terrain for Flat Creek 2013 was not fetched |
 
 ## ERA5 via cdsapi
 

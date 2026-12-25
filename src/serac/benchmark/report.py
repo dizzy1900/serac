@@ -6,7 +6,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-NAMES = ("B1", "B2", "B3", "B4", "B5")
+NAMES = ("B1", "B1s", "B2", "B3", "B3s", "B4", "B5", "B7")
 UNITS = {"reach_km": "km", "arrival_s": "s", "area_km2": "km2"}
 
 
@@ -23,14 +23,18 @@ def render_baselines(table: Mapping[str, Any]) -> str:
         "Written by `serac benchmark baselines`; do not edit. The numbers are in `baselines.json`.",
         "",
         "No runout model was run. These are the scores M4 will have to beat "
-        "(`PREREGISTRATION.md`, sections 8 and 9). The score is the ranked probability score in "
-        "natural-log units: 0 is perfect, and for a single-valued forecast 0.10 means about 10% "
-        "off. B2, B4 and B5 never saw the site they are scored on. "
-        '"Miss" means the whole observed interval lies outside the forecast\'s central 90%; B1 '
-        "and B3 give one value and no interval, so it does not apply to them.",
+        "(`PREREGISTRATION.md`, sections 8 and 9). The score is the ranked probability "
+        "score in natural-log units, and 0 is perfect. B1 and B3 state one number each; B1s "
+        "and B3s are the same laws with a spread, and M4 has to beat both. B2, B4, B5 and "
+        'B7, and the spread of B1s, never saw the site they are scored on. "Median off by" '
+        "is how far the median lies outside the observed interval, in ln units; M4 has to "
+        'be no further out than the baseline with the best score. "Miss" means the whole '
+        "observed interval lies outside the forecast's central 90%, which any single number "
+        "that is not exactly right does.",
         "",
-        "| Site | Endpoint | Observed | Baseline | Median forecast | Central 90% | Score | Miss |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Site | Endpoint | Observed | Baseline | Median forecast | Central 90% | Score | "
+        "Median off by | Miss |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for site, entry in table.items():
         for endpoint, rows in entry["endpoints"].items():
@@ -43,15 +47,14 @@ def render_baselines(table: Mapping[str, Any]) -> str:
                 if name not in rows:
                     continue
                 row = rows[name]
-                single = name in ("B1", "B3")
-                interval = "-" if single else f"{_number(row['low90'])} to {_number(row['high90'])}"
-                miss = "-" if single else ("yes" if row["miss"] else "no")
+                interval = f"{_number(row['low90'])} to {_number(row['high90'])}"
+                miss = "yes" if row["miss"] else "no"
                 off = row.get("beyond_path_share", 0.0)
                 note = f"; {off:.0%} ran off the path" if off else ""
                 lines.append(
                     f"| {site} | {endpoint}{star} | {_number(low)} to {_number(high)} {unit} | "
                     f"{name} | {_number(row['median'])}{note} | {interval} | "
-                    f"{row['score_ln']:.2f} | {miss} |"
+                    f"{row['score_ln']:.2f} | {row['median_error_ln']:.2f} | {miss} |"
                 )
     contested = [
         (site, endpoint, label, one)
@@ -101,15 +104,18 @@ def render_baselines(table: Mapping[str, Any]) -> str:
             f"| {site} | {entry['primary_endpoint']} | {name} | {score:.3f} | {least:.3f} | "
             f"{1 - least / score:+.2f} |"
         )
-    lines += ["", "## Footprints, B3 only", ""]
-    for site, entry in table.items():
-        row = entry["endpoints"].get("footprint", {}).get("B3")
-        if row is None:
-            continue
+    lines += ["", "## Footprints", ""]
+    maps = [
+        (f"{site}, {name}", row)
+        for site, entry in table.items()
+        for name, row in entry["endpoints"].get("footprint", {}).items()
+        if row is not None
+    ]
+    for site, row in maps:
         if "score_km2" in row:
             lines.append(
                 f"- {site}: squared error {row['score_km2']:.2f} km2. Forecasting nothing at all "
-                f"scores {row['score_km2_if_nothing_forecast']:.2f} km2. B3 covers "
+                f"scores {row['score_km2_if_nothing_forecast']:.2f} km2. It covers "
                 f"{row['forecast_km2']:.2f} km2 of a mapped {row['observed_km2']:.2f} km2."
             )
         elif "score_pairs" in row:

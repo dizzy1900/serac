@@ -189,6 +189,29 @@
     "unit": "m/s"
   },
   "notes": [],
+  "other_area_km2": {
+    "basis": "published",
+    "high": 15.7,
+    "low": 12.7,
+    "notes": "The whole zone affected, the mudflow below the gorge included. It is not scored; it is one of the figures B7 learns its coefficient from.",
+    "sources": [
+      {
+        "doi": "10.5194/adgeo-14-211-2008",
+        "key": "petrakov2008",
+        "quote": "rectly affected by the disaster was 12.7 km2",
+        "sha256": "864e403d9c2d187bb18bcacab3c57f526927ae7c7b54e7f471876382c619b688",
+        "url": "https://adgeo.copernicus.org/articles/14/211/2008/adgeo-14-211-2008.pdf"
+      },
+      {
+        "doi": "10.2205/2006ES000207",
+        "key": "drobyshev2006",
+        "quote": "covering an area of 15.7 km2",
+        "sha256": "74b372464a0a24d5836d7faf95a0aabfe514813ee43ec7f9ce49769801df7f0a",
+        "url": "https://rjes.wdcb.ru/v08/2006ES000207/2006ES000207.pdf"
+      }
+    ],
+    "unit": "km2"
+  },
   "outline": null,
   "provenance": "real",
   "site": "KOL"

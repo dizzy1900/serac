@@ -313,26 +313,34 @@ def _truncated_t(x: F64, location: F64, scale: F64, bounds: tuple[float, float])
     return out
 
 
-def ln_site_surface(grid: PopulationGrid, site: Evidence, tier: Tier = Tier.A) -> F64:
-    """Log likelihood of one site at every population point, up to a constant."""
+def ln_site_surface(grid: PopulationGrid, site: Evidence, tier: Tier = Tier.A) -> F64 | None:
+    """Log likelihood of one site at every population point, up to a constant.
+
+    None if no member explains the site at all, for example because every one ran off the terrain.
+    Such a site prefers no friction over another.
+    """
     ln_c = (
         site.ln_like
         + ln_volume_prior(site.release, tier, site.members.ln_volume_factor)
         - site.members.ln_density
     )
     if not np.isfinite(ln_c).any():
-        raise ValueError("no member of a site explains its observations at all")
+        return None
     mu, xi = grid.densities(site.members)
     with np.errstate(divide="ignore"):
         out: F64 = np.log((mu * np.exp(ln_c - np.max(ln_c))) @ xi)
     return out
 
 
-def population_posterior(grid: PopulationGrid, ln_surfaces: Sequence[F64]) -> F64:
-    """Posterior weight of every (mu centre and spread) x (xi centre and spread) point."""
+def population_posterior(grid: PopulationGrid, ln_surfaces: Sequence[F64 | None]) -> F64:
+    """Posterior weight of every (mu centre and spread) x (xi centre and spread) point.
+
+    A site whose surface is None says nothing and is passed over.
+    """
     ln_post = grid.ln_prior_mu[:, None] + grid.ln_prior_xi[None, :]
     for surface in ln_surfaces:
-        ln_post = ln_post + surface
+        if surface is not None:
+            ln_post = ln_post + surface
     post = np.exp(ln_post - float(ln_post.max()))
     out: F64 = post / post.sum()
     return out

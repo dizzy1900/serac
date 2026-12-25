@@ -90,11 +90,11 @@
       "in_likelihood": false,
       "low": 240.0,
       "lower_bound_only": false,
-      "notes": "Amended (A4). The 3.5 min once used as the lower end is, by the paper that quotes it, more likely counted from the start of the debris flow. This is the first debris-flow surge, a second process.",
+      "notes": "Amended (A4, A15). The first debris-flow surge, which began after the avalanche had come to rest 2 km higher up. A model that gets the avalanche right never arrives here, so it is reported and not scored. The 3.5 min once used as the lower end is, by the paper that quotes it, more likely counted from the start of the debris flow.",
       "quantity": "arrival_s",
       "readings": [],
       "region_id": null,
-      "role": "secondary",
+      "role": "descriptive",
       "shape": "interval",
       "sources": [
         {
@@ -209,6 +209,7 @@
     "unit": "m/s"
   },
   "notes": [],
+  "other_area_km2": null,
   "outline": null,
   "provenance": "real",
   "site": "BON"

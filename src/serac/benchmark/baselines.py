@@ -1,7 +1,12 @@
-"""Baselines B1 to B5: a ruler, two scaling laws and an average speed. None runs a simulation.
+"""Baselines B1 to B5 and B7: a ruler, scaling laws, an average speed. None runs a simulation.
 
-B2, B4 and B5 learn from the benchmark's own sites and are always called with the held-out site
-already removed. B6, the model without learning, is `inference.flat_weights`.
+B2, B4, B5 and B7 learn from the benchmark's own sites and are always called with the held-out
+site already removed; so does the spread of B1. B6, the model without learning, is
+`inference.flat_weights`.
+
+B1 and B3 state one number each, and one number loses to any forecast that is merely vaguer about
+it. Each is therefore scored a second time, as B1s and B3s, with the scatter of its law and the
+same blur the model gets (AMENDMENTS.md, A13). The model has to beat both.
 
 A baseline is given the same knowledge of the release as the model: its volume is averaged over
 the published uncertainty (tier A), not taken as exact.
@@ -22,7 +27,7 @@ from serac.benchmark.profile import (
     FlowPath,
     TracedPath,
     energy_line_stop,
-    fill_down_path,
+    fill_order,
     sliding_block_arrival_s,
 )
 from serac.benchmark.scoring import Forecast
@@ -35,6 +40,9 @@ LUCAS_EXPONENT = -0.0774
 PLANIMETRIC_COEFFICIENT = 20.0
 CROSS_SECTION_COEFFICIENT = 0.2
 """Griswold and Iverson 2008, rock avalanches: B = 20 V^(2/3), A = 0.2 V^(2/3)."""
+PLANIMETRIC_SD_LOG10 = 0.45
+PLANIMETRIC_DOF = 141
+"""Their standard error of log10 B about the 2/3 law, and its degrees of freedom (table 4)."""
 
 VOLUME_POINTS = 11
 QUANTILE_POINTS = 201
@@ -57,10 +65,13 @@ def lucas_tangent(volume_m3: float) -> float:
     return float(volume_m3**LUCAS_EXPONENT)
 
 
-def b1_reach_km(path: FlowPath, volume_m3: float) -> tuple[float, bool]:
-    """B1: where the published law's energy line stops, and whether it ran off the path."""
-    stop = energy_line_stop(path, lucas_tangent(volume_m3))
-    return stop.chainage_m / 1000.0, stop.beyond_path
+def lucas_scatter(volumes_m3: F64, tangents: F64) -> float:
+    """Root-mean-square of ln(H/L) about the published law. No centre is fitted.
+
+    The source gives no scatter, so it is measured on the other sites of the benchmark.
+    """
+    law = np.array([lucas_tangent(float(v)) for v in volumes_m3])
+    return float(np.sqrt(np.mean(np.log(tangents / law) ** 2)))
 
 
 @dataclass(frozen=True)
@@ -109,12 +120,30 @@ class ReachForecast:
     """Share of the forecast that ran off the end of the known path and is counted there."""
 
 
-def b2_reach_km(path: FlowPath, release: Release, fit: LogLogFit) -> ReachForecast:
-    stops = [energy_line_stop(path, float(t)) for t in fit.tangents(release)]
+def _reach(path: FlowPath, tangents: F64, sigma_ln: float) -> ReachForecast:
+    stops = [energy_line_stop(path, float(t)) for t in tangents]
     return ReachForecast(
-        Forecast.of(np.array([stop.chainage_m / 1000.0 for stop in stops])),
+        Forecast.of(np.array([stop.chainage_m / 1000.0 for stop in stops]), None, sigma_ln),
         float(np.mean([stop.beyond_path for stop in stops])),
     )
+
+
+def b1_reach_km(path: FlowPath, release: Release) -> ReachForecast:
+    """B1: where the published law's energy line stops, for the published volume."""
+    return _reach(path, np.array([lucas_tangent(release.volume_m3.middle)]), 0.0)
+
+
+def b1s_reach_km(
+    path: FlowPath, release: Release, scatter: float, sites: int, sigma_ln: float
+) -> ReachForecast:
+    """B1 with a spread: the scatter `sites` others show about the law, Student-t, and a blur."""
+    t = stats.t.ppf((np.arange(QUANTILE_POINTS) + 0.5) / QUANTILE_POINTS, sites)
+    tangents = [lucas_tangent(float(v)) * np.exp(scatter * t) for v in volume_quantiles(release)]
+    return _reach(path, np.concatenate(tangents), sigma_ln)
+
+
+def b2_reach_km(path: FlowPath, release: Release, fit: LogLogFit) -> ReachForecast:
+    return _reach(path, fit.tangents(release), 0.0)
 
 
 # -- arrival ---------------------------------------------------------------------------------------
@@ -151,12 +180,68 @@ def b3_cross_section_m2(volume_m3: float) -> float:
     return float(CROSS_SECTION_COEFFICIENT * volume_m3 ** (2.0 / 3.0))
 
 
-def b3_footprint(dem: F64, traced: TracedPath, cell_m: float, volume_m3: float) -> BOOL:
-    """B3: the published cross-section filled down the path until the published area is used."""
-    return fill_down_path(
-        dem,
-        traced,
-        cell_m,
-        cross_section_m2=b3_cross_section_m2(volume_m3),
-        planimetric_m2=b3_planimetric_m2(volume_m3),
-    )
+def b3_planimetric_quantiles_m2(release: Release, points: int = QUANTILE_POINTS) -> F64:
+    """Equally likely areas: the law with its published scatter, over the release volume."""
+    t = stats.t.ppf((np.arange(points) + 0.5) / points, PLANIMETRIC_DOF)
+    factor = 10.0 ** (PLANIMETRIC_SD_LOG10 * t)
+    areas = [b3_planimetric_m2(float(v)) * factor for v in volume_quantiles(release)]
+    return np.sort(np.concatenate(areas))
+
+
+@dataclass(frozen=True)
+class AreaFilling:
+    """B3 and B3s on one event's ground: the published cross-section filled down the path."""
+
+    order_m2: F64
+    """`profile.fill_order`, with the cross-section of the published volume."""
+    planimetric_m2: F64
+    """Equally likely total areas, ascending."""
+    central_m2: float
+    """The one area the law gives for the published volume."""
+    cell_m: float
+
+    @classmethod
+    def on(cls, dem: F64, traced: TracedPath, cell_m: float, release: Release) -> AreaFilling:
+        section = b3_cross_section_m2(release.volume_m3.middle)
+        return cls(
+            fill_order(dem, traced, cell_m, cross_section_m2=section),
+            b3_planimetric_quantiles_m2(release),
+            b3_planimetric_m2(release.volume_m3.middle),
+            cell_m,
+        )
+
+    def b3_covered(self) -> BOOL:
+        covered: BOOL = self.order_m2 < self.central_m2
+        return covered
+
+    def b3_area_km2(self, where: BOOL) -> Forecast:
+        return Forecast.of(np.array([(self.b3_covered() & where).sum() * self.cell_m**2 / 1e6]))
+
+    def b3s_probability(self) -> F64:
+        """Chance that each cell is covered."""
+        covered = np.searchsorted(self.planimetric_m2, self.order_m2, side="right")
+        out: F64 = 1.0 - covered / self.planimetric_m2.size
+        return out
+
+    def b3s_area_km2(self, where: BOOL, sigma_ln: float) -> Forecast:
+        """Area covered inside `where`."""
+        order = np.sort(self.order_m2[where])
+        cells = np.searchsorted(order, self.planimetric_m2, side="left")
+        return Forecast.of(cells.astype(np.float64) * self.cell_m**2 / 1e6, None, sigma_ln)
+
+
+def b7_area_km2(release: Release, coefficients: F64) -> Forecast:
+    """B7: `c V^(2/3)`, with ln c and its scatter from the other sites, Student-t.
+
+    `coefficients` are area over V^(2/3) at sites other than this one, in m2 and m3. What is
+    predicted is the area asked for, whichever kind it is: fan, deposit on land or footprint.
+    """
+    y = np.log(coefficients)
+    n = y.size
+    if n < 2:
+        raise ValueError("a mean and its scatter need at least two sites")
+    spread = float(y.std(ddof=1)) * math.sqrt(1 + 1 / n)
+    t = stats.t.ppf((np.arange(QUANTILE_POINTS) + 0.5) / QUANTILE_POINTS, n - 1)
+    c = np.exp(float(y.mean()) + spread * t)
+    volumes = volume_quantiles(release)
+    return Forecast.of(np.concatenate([c * v ** (2.0 / 3.0) for v in volumes]) / 1e6)

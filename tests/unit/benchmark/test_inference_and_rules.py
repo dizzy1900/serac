@@ -161,6 +161,10 @@ def test_five_agreeing_sites_move_the_forecast_and_flat_weights_do_not(
     assert abs(np.median(members.ln_mu[128:]) - truth) < 0.5
     surface = ln_site_surface(grid, Evidence(members, like(members), release))
     posterior = population_posterior(grid, [surface] * 5)
+    # a site no member explains, because every one left the terrain, says nothing about friction
+    nothing = ln_site_surface(grid, Evidence(members, np.full(members.size, -np.inf), release))
+    assert nothing is None
+    assert (population_posterior(grid, [surface] * 5 + [nothing]) == posterior).all()
     learned = forecast_weights(grid, posterior, stage1, release)
     flat = flat_weights(box, stage1, release)
     assert abs(float(learned @ stage1.ln_mu) - truth) < 0.4
@@ -197,9 +201,16 @@ def test_r1_names_what_is_wrong(protocol: dict[str, Any]) -> None:
     carried = rules.Validity(60, 0.0, 0.0, True, 0.15)
     assert rules.r1_validity("BLA", carried, protocol).verdict == "inconclusive"
     coarse = rules.r1_validity("BLA", rules.Validity(60, 0.0, 0.0, True, -0.21), protocol)
-    assert coarse.verdict == "failed" and "unresolved" in coarse.says
-    still = rules.Validity(60, 0.0, 0.2, True, 0.0)
-    assert rules.r1_validity("BLA", still, protocol).verdict == "failed"
+    assert coarse.verdict == "failed" and coarse.detail["usable"] is False
+    for bad in (
+        rules.Validity(39, 0.0, 0.0, True, 0.0),  # too few members carry the forecast
+        rules.Validity(60, 0.05, 0.0, True, 0.0),  # too much of it left the terrain
+        rules.Validity(60, 0.0, 0.2, True, 0.0),  # too much was still moving
+        rules.Validity(60, 0.0, 0.0, True, math.inf),  # no pair could be compared
+    ):
+        outcome = rules.r1_validity("BLA", bad, protocol)
+        assert outcome.verdict == "failed" and outcome.detail["usable"] is False
+    assert rules.r1_validity("BLA", carried, protocol).detail["usable"] is True
     arrival = rules.Validity(60, 0.0, 0.2, False, 0.0)
     assert rules.r1_validity("CHA", arrival, protocol).verdict == "passed"
 
@@ -216,16 +227,19 @@ def test_r2_counts_a_site_that_was_not_run_as_a_miss(protocol: dict[str, Any]) -
 
 
 def test_r3_needs_every_site_and_every_baseline(protocol: dict[str, Any]) -> None:
-    base = {site: {"B1": 0.5, "B2": 0.4} for site in SITES}
+    base = {site: {"B1": rules.Graded(0.5, 0.1), "B2": rules.Graded(0.4, 0.3)} for site in SITES}
 
-    def outcome(*scores: float | None) -> rules.Outcome:
-        return rules.r3_skill(by_site(*scores), base, protocol)
+    def outcome(*scores: float | None, median_error: float = 0.3) -> rules.Outcome:
+        ours = [s if s is None else rules.Graded(s, median_error) for s in scores]
+        return rules.r3_skill(by_site(*ours), base, protocol)
 
     assert outcome(*[0.2] * 6).verdict == "passed"
     assert outcome(*[0.39] * 6).verdict == "inconclusive"  # six wins, mean skill under 0.10
     assert outcome(*[0.2] * 5, 0.45).says == "suggestive"  # beats B1 but not B2
     assert outcome(*[0.2] * 5, None).detail["wins"] == sorted(SITES[:5])
     assert outcome(*[0.2] * 2, *[None] * 4).verdict == "failed"
+    # a better score around a worse centre wins nothing; the centre to match is B2's, not B1's
+    assert outcome(*[0.2] * 6, median_error=0.31).detail["wins"] == []
 
 
 def test_r4_to_r7(protocol: dict[str, Any]) -> None:

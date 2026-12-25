@@ -1,8 +1,9 @@
 """The acceptance rules R1 to R7 of section 10, and R8 of section 15.
 
 Each rule takes scores already computed and returns a verdict with its reasons. Thresholds come
-from the protocol, never from here. A site that was blocked or unresolved is passed in as
-`None`, and is a miss in R2 and a loss in R3: a site cannot be dropped by failing to run.
+from the protocol, never from here. A site that was blocked, or that failed R1 for any reason, is
+passed in as `None`, and is a miss in R2 and a loss in R3 to R7: a site cannot be dropped, or
+counted as a success, by failing to run properly.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ class Validity:
 
 
 def r1_validity(site: str, v: Validity, protocol: Mapping[str, Any]) -> Outcome:
+    """Any failure makes the site invalid; `usable` is what the later rules go by."""
     limits = protocol["validity"]
     problems = []
     if v.effective_sample_size < limits["min_effective_sample_size_prediction"]:
@@ -51,14 +53,17 @@ def r1_validity(site: str, v: Validity, protocol: Mapping[str, Any]) -> Outcome:
         problems.append(f"{v.time_limit_weight:.0%} of weight still moving at the time limit")
     gap = abs(v.resolution_error_ln)
     if gap > limits["resolution_agreement_ln_limit"]:
-        problems.append(f"coarse and fine runs differ by {gap:.2f} in ln units: unresolved")
+        problems.append(f"coarse and fine runs differ by {gap:.2f} in ln units")
     if problems:
-        return Outcome("R1", Verdict.failed, f"{site}: " + "; ".join(problems))
+        return Outcome("R1", Verdict.failed, f"{site}: " + "; ".join(problems), {"usable": False})
     if gap > limits["resolution_agreement_ln_ok"]:
         return Outcome(
-            "R1", Verdict.inconclusive, f"{site}: grid error {gap:.2f} is carried in the blur"
+            "R1",
+            Verdict.inconclusive,
+            f"{site}: grid error {gap:.2f} is carried in the blur",
+            {"usable": True},
         )
-    return Outcome("R1", Verdict.passed, f"{site}: valid")
+    return Outcome("R1", Verdict.passed, f"{site}: valid", {"usable": True})
 
 
 def r2_calibration(misses: Mapping[str, bool | None], protocol: Mapping[str, Any]) -> Outcome:
@@ -76,20 +81,35 @@ def r2_calibration(misses: Mapping[str, bool | None], protocol: Mapping[str, Any
     return Outcome("R2", verdict, f"{n} of {len(misses)} outside the interval", {"missed": missed})
 
 
+@dataclass(frozen=True)
+class Graded:
+    """How one forecast did on one observation."""
+
+    score: float
+    """Ranked probability score, ln units."""
+    median_error: float
+    """How far the median lies outside the observed interval, ln units; zero inside it."""
+
+
 def r3_skill(
-    model: Mapping[str, float | None],
-    baselines: Mapping[str, Mapping[str, float]],
+    model: Mapping[str, Graded | None],
+    baselines: Mapping[str, Mapping[str, Graded]],
     protocol: Mapping[str, Any],
 ) -> Outcome:
-    """`baselines[site]` holds every baseline of that site's primary family (B6 excluded)."""
+    """`baselines[site]` holds every baseline of that site's primary family.
+
+    B6 is not among them; it is the subject of R4 (AMENDMENTS.md, C10). A site is won when the
+    score is better than every baseline's and the median is no further out than that of the
+    baseline with the best score, so that a site cannot be won by being vaguer alone.
+    """
     limits = protocol["acceptance"]["R3_skill"]
     _all_sites(model, protocol)
     wins, gains = [], []
-    for site, score in model.items():
-        best = min(baselines[site].values())
+    for site, ours in model.items():
+        best = min(baselines[site].values(), key=lambda graded: graded.score)
         # A site that was not run has no skill to average, and is not allowed to improve the mean.
-        gains.append(skill(score, best) if score is not None else 0.0)
-        if score is not None and score < best:
+        gains.append(skill(ours.score, best.score) if ours is not None else 0.0)
+        if ours and ours.score < best.score and ours.median_error <= best.median_error:
             wins.append(site)
     mean = sum(gains) / len(gains)
     n = len(wins)
@@ -149,7 +169,7 @@ def r6_arrival_accuracy(checks: Sequence[ArrivalCheck], protocol: Mapping[str, A
     problems = []
     for c in checks:
         if c.forecast is None:
-            problems.append(f"{c.transect}: not run")
+            problems.append(f"{c.transect}: not run, or its site failed R1")
             continue
         low, median, high = (c.forecast.quantile(p) for p in (0.05, 0.5, 0.95))
         middle = 0.5 * (c.low_s + c.high_s)
@@ -174,7 +194,7 @@ def r7_footprint(
 ) -> Outcome:
     limits = protocol["acceptance"]["R7_footprint"]
     if blatten is None or chamoli_pairs is None:
-        return Outcome("R7", Verdict.failed, "a footprint was not run")
+        return Outcome("R7", Verdict.failed, "a footprint was not run, or its site failed R1")
     problems = []
     if not skill(blatten, blatten_b3) > limits["blatten_brier_skill_over_area_scaling_min"]:
         problems.append("Blatten footprint does not beat B3")

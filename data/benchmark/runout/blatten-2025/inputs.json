@@ -5,16 +5,20 @@
   "event_id": "blatten-2025",
   "flow_path": {
     "epsg": 2056,
-    "length_km": 25.028,
+    "length_km": 12.552,
     "path": "data/benchmark/runout/blatten-2025/path.csv",
-    "sha256": "48893dca1ecf271d126024c2aa73196d9c2322e8f10d1f97b3df6ff70dd806a8",
-    "start_cell": null,
-    "start_rule": "highest cell of the published release grid",
-    "traced_on": "the 8 m base grid z.d as far as its edge at 5.2 km, then Copernicus DEM GLO-30 shifted to meet it"
+    "sha256": "60e87b22bcc9fd008706bffd772527e24a68b97d42f4d3ad42e8f6d7b4cdc698",
+    "start_cell": [
+      448,
+      979
+    ],
+    "start_rule": "highest cell of the published release grid on the 2024 surface",
+    "traced_on": "the terrain below: the 2024 surface to 7 km, then Copernicus GLO-30"
   },
   "name": "Blatten rock-ice avalanche",
   "notes": [
-    "About 3.5 million m3 of rock fell onto the glacier before the collapse. The published release exceeds the difference between the 2024 surface and the failure surface by 6.7 million m3 in the release area, so that load is in the release grid."
+    "About 3.5 million m3 of rock fell onto the glacier before the collapse. That load is in the release grid and not in the 2024 surface.",
+    "The release grid was drawn by its authors after the event, on a surface surveyed after it (`failure_surface.tif`). Section 5 allows it, but Blatten is therefore not fully blind. That surface is kept only to turn the published thickness upright; no run reads it."
   ],
   "provenance": "real",
   "regions": [],
@@ -22,9 +26,9 @@
     "grid": {
       "committed": true,
       "integrated_volume_m3": 9358021.0,
-      "path": "data/benchmark/runout/blatten-2025/release_normal.tif",
-      "sha256": "111b05b421e2bd5610b92102d41488d892749efd183b955eb65bfc72ecceca16",
-      "slope_normal": true,
+      "path": "data/benchmark/runout/blatten-2025/release.tif",
+      "sha256": "d5131776b5078a2505181346f199a98346212a9db67894fa6034546a437c7eb2",
+      "slope_normal": false,
       "source": {
         "doi": "10.5281/zenodo.21511788",
         "key": "zen21511788",
@@ -53,15 +57,15 @@
     },
     "top_elevation_m": {
       "basis": "measured",
-      "high": 2970.3,
-      "low": 2970.3,
-      "notes": "Failure surface at the highest release cell; the published grid releases the glacier and the rock lying on it, below the rock scar.",
+      "high": 2946.8,
+      "low": 2946.8,
+      "notes": "2024 surface at the highest release cell; the published grid releases the glacier and the rock lying on it, below the rock scar.",
       "sources": [
         {
           "doi": "10.5281/zenodo.21511788",
           "key": "zen21511788",
           "quote": null,
-          "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+          "sha256": "5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad",
           "url": "https://zenodo.org/api/records/21511788/files"
         }
       ],
@@ -88,7 +92,7 @@
   "sink": null,
   "site": "BLA",
   "terrain": {
-    "acquired_from": "2024-01-01",
+    "acquired_from": "2011-01-01",
     "acquired_source": {
       "doi": "10.1038/s43247-026-03983-1",
       "key": "kang",
@@ -98,40 +102,41 @@
     },
     "acquired_to": "2024-12-31",
     "bounds": [
-      2626999.0,
-      1138401.0,
-      2631103.0,
-      1141577.0
+      2623199.0,
+      1133577.0,
+      2632103.0,
+      1142377.0
     ],
     "cell_m": 8.0,
     "committed": true,
     "epsg": 2056,
     "includes_release": false,
-    "licence": "CC-BY-4.0",
-    "notes": "Georeferenced by matching to the 2024 swissALTI3D crop in the same record: rows run south to north, 8 m nodes, 1,390.94 m added, residual 0.70 m (NMAD). Inside the rock and glacier scars the grid lies 20 to 46 m below the 2024 surface, and under the deposit it matches it: it is the failure surface with the release removed, and the scar can only have come from a survey made after the collapse.",
+    "licence": "CC-BY-4.0 for the 2024 crop (swissALTI3D, Federal Office of Topography swisstopo). Copernicus DEM licence, attribution required: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "notes": "Built by scripts/build_benchmark_terrain.py. The 2 m crop is averaged to 8 m; outside it GLO-30 (2011 to 2015) is lowered by the median difference over the shared cells and mixed in over the last 160 m. The spread left between the two is 3.8 m (NMAD), and in the gorge below 7 km GLO-30 has pits of up to 7 m. The 2024 surface still carries the glacier, whose ice is also part of the release, so the release starts on average 20 m higher than on the failure surface, 1.6% of the drop to the valley floor. Taking that ice out would need a survey made after the collapse.",
     "path": "data/benchmark/runout/blatten-2025/terrain.tif",
-    "product": "SHALTOP base grid z.d of Kang et al. 2026",
+    "product": "swissALTI3D 2024 (crop in the archive of Kang et al. 2026), joined to Copernicus DEM GLO-30",
     "resampling": "none",
-    "sha256": "1ef6fcc34eaa70eefde04c48b74179e959c8f67f3d46ab11e654f07ce4f1a112",
+    "sha256": "24ad5b4910652f1dedf7fffb28aec339ed9f63bad77ac74dce00076531630340",
     "urls": [
-      "https://zenodo.org/api/records/21511788/files"
+      "https://zenodo.org/api/records/21511788/files",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif"
     ],
-    "vertical_datum": "LN02 to within the fitted offset"
+    "vertical_datum": "LN02; GLO-30 lowered by 1.27 m to meet it"
   },
   "time_limit_s": 600.0,
   "transects": [
     {
       "chainage_km": {
         "basis": "measured",
-        "high": 3.08,
-        "low": 2.78,
+        "high": 3.16,
+        "low": 2.86,
         "notes": "Sharpest 400 m bend of the traced path, plus or minus 150 m (design).",
         "sources": [
           {
             "doi": "10.5281/zenodo.21511788",
             "key": "zen21511788",
             "quote": null,
-            "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+            "sha256": "5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad",
             "url": "https://zenodo.org/api/records/21511788/files"
           }
         ],

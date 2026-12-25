@@ -7,11 +7,11 @@
   "event_id": "kolka-karmadon-2002",
   "flow_path": {
     "epsg": 32638,
-    "length_km": 36.277,
+    "length_km": 50.958,
     "path": "data/raw/runout_benchmark/kolka-karmadon-2002/path.csv",
-    "sha256": "690f4e879f29243daf5f633c5ce7f723ed9aa23291e4a490705360fd499f03e7",
+    "sha256": "d19bc106822b54326bd20008f36b8a41cd322dcfe0a26d24d1ea61c18a1986f5",
     "start_cell": [
-      1035,
+      1372,
       182
     ],
     "start_rule": "cell at or above 4,300 m nearest the published position of the glacier",
@@ -90,20 +90,21 @@
       447540.0,
       4725330.0,
       469050.0,
-      4760910.0
+      4771020.0
     ],
     "cell_m": 30.0,
     "committed": false,
     "epsg": 32638,
     "includes_release": true,
     "licence": "NASA data use policy (https://earthdata.nasa.gov/earth-observation-data/data-use-policy) as linked by the CMR record; the page refused the request on 2026-12-24, so its terms were not read and the grid is not committed",
-    "notes": "Warped to UTM at 30 m and rounded to 1/16 m; cut at 43 N, where the tile ends.",
+    "notes": "Warped to UTM at 30 m and rounded to 1/16 m. Two tiles, joined at 43 N.",
     "path": "data/raw/runout_benchmark/kolka-karmadon-2002/terrain_nasadem.tif",
     "product": "NASADEM_HGT v001 (SRTM)",
     "resampling": "bilinear",
-    "sha256": "3b72e7b2636c05e0f70878f855d613c740da5612ef8670c6c9dca989aaf9471f",
+    "sha256": "23dc76c8f06e4f213505d22dfb0c5c3dd0f8e4bc430aa39f4705740700d5a2da",
     "urls": [
-      "https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n42e044.tif"
+      "https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n42e044.tif",
+      "https://nasademeuwest.blob.core.windows.net/nasadem-cog/v001/NASADEM_HGT_n43e044.tif"
     ],
     "vertical_datum": "EGM96"
   },

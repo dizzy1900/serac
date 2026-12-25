@@ -485,6 +485,10 @@ class EventObservations(BaseModel):
     endpoints: list[Observation] = Field(min_length=1)
     fall: FallGeometry
     mean_front_speed_m_s: Interval
+    other_area_km2: Interval | None = Field(
+        default=None,
+        description="area the event covered, for a site with no scored area; only B7 reads it",
+    )
     outline: Outline | None = None
     deposit: DepthRaster | None = None
     notes: list[str] = Field(default_factory=list)
@@ -494,6 +498,8 @@ class EventObservations(BaseModel):
         ids = [o.id for o in self.endpoints]
         if len(set(ids)) != len(ids):
             raise ValueError(f"{self.event_id}: duplicate endpoint ids")
+        if self.other_area_km2 and any(o.quantity is Quantity.area_km2 for o in self.endpoints):
+            raise ValueError(f"{self.event_id}: the area is already an endpoint")
         primary = [o for o in self.endpoints if o.role is Role.primary]
         if len(primary) > 1:
             raise ValueError(f"{self.event_id}: more than one primary endpoint")
@@ -510,6 +516,13 @@ class EventObservations(BaseModel):
             if candidate.role is Role.primary:
                 return candidate
         raise PackError(f"{self.event_id}: no primary endpoint")
+
+    @property
+    def area_km2(self) -> float | None:
+        """One figure for the area covered, scored or not: the geometric middle of its interval."""
+        found = [o for o in self.endpoints if o.quantity is Quantity.area_km2]
+        area = found[0] if found else self.other_area_km2
+        return None if area is None else math.sqrt(area.low * area.high)
 
     def endpoint(self, endpoint_id: str) -> Observation:
         for candidate in self.endpoints:

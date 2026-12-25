@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -17,12 +18,13 @@ from serac.benchmark.packs import (
     Basis,
     EventInputs,
     PackError,
+    Quantity,
     dump_pack,
     event_ids,
     load_inputs,
     load_observations,
 )
-from serac.benchmark.profile import drainage, trace
+from serac.benchmark.profile import drainage, energy_line_stop, trace
 from serac.benchmark.protocol import (
     GATE_IDS,
     PROTOCOL_SHA256,
@@ -35,7 +37,6 @@ from serac.benchmark.protocol import (
     refusals,
     require_admitted,
 )
-from serac.benchmark.scoring import Forecast
 
 SYNTHETIC = Path("tests/fixtures/synthetic/runout_benchmark")
 SHAKEDOWN = "aru-co-2016-09"
@@ -209,10 +210,11 @@ def test_every_committed_file_is_ledgered_and_unchanged(repo_root: Path) -> None
 
 
 def test_unlicensed_files_are_not_committed(repo_root: Path, packs: dict[str, EventInputs]) -> None:
-    kept_back = [packs["chamoli-2021"].terrain, packs["kolka-karmadon-2002"].terrain]
-    for terrain in kept_back:
-        assert not terrain.committed
-        assert terrain.path.startswith("data/raw/")
+    release = packs["chamoli-2021"].release.grid
+    assert release is not None
+    for kept_back in (release, packs["kolka-karmadon-2002"].terrain):
+        assert not kept_back.committed
+        assert kept_back.path.startswith("data/raw/")
     for pack in packs.values():
         for terrain in (pack.terrain, pack.path_terrain):
             assert terrain.committed == terrain.path.startswith(PACKS_DIR.as_posix())
@@ -227,8 +229,8 @@ def test_paths_can_be_retraced_from_the_committed_terrain(
     from serac.benchmark.simulate import load_path
 
     for event_id, pack in packs.items():
-        if not pack.path_terrain.committed or event_id == "blatten-2025":
-            continue  # Blatten's path continues past its grid; Kolka's terrain is not committed
+        if not pack.path_terrain.committed:
+            continue  # Kolka
         dem, window = read_grid(repo_root / pack.path_terrain.path)
         kept = load_path(repo_root, pack)
         assert pack.flow_path.start_cell == (kept.rows[0], kept.cols[0])
@@ -242,6 +244,78 @@ def test_terrain_measured_after_the_event_cannot_be_used(packs: dict[str, EventI
     document["terrain"]["acquired_to"] = "2019-07-01"  # the open swissALTI3D tiles
     with pytest.raises(ValueError, match="section 4 bars terrain acquired after the event"):
         EventInputs.model_validate(document)
+
+
+def test_a_model_that_goes_too_far_has_ground_to_go_too_far_on(
+    repo_root: Path, packs: dict[str, EventInputs]
+) -> None:
+    """A grid that ends just past the observed reach hides a model that never stops (A10)."""
+    from serac.benchmark.evaluate import primary_events
+    from serac.benchmark.simulate import load_path
+
+    protocol = load_protocol(repo_root)
+    room = protocol["definitions"]["min_terrain_beyond_observed_reach_factor"]
+    checked = []
+    for site, event_id in primary_events(protocol).items():
+        primary = load_observations(repo_root / PACKS_DIR, event_id).primary
+        if primary.quantity is not Quantity.reach_km:
+            continue
+        pack = packs[event_id]
+        assert pack.path_terrain is pack.terrain, "the path must be on the ground the model runs on"
+        end = pack.flow_path.length_km
+        if pack.terrain.committed:
+            surface, window = read_grid(repo_root / pack.terrain.path)
+            path = load_path(repo_root, pack)
+            assert np.isfinite(surface[path.rows, path.cols]).all()
+            assert end == pytest.approx(path.profile.length_m / 1000.0, abs=1e-3)
+            assert window.cell == pack.terrain.cell_m
+        assert end > room * primary.high, event_id
+        checked.append(site)
+    assert sorted(checked) == ["BLA", "BON", "KOL"]
+
+
+def test_arrival_is_judged_where_the_protocol_says_and_nowhere_else(repo_root: Path) -> None:
+    from serac.benchmark.evaluate import ARRIVAL_RULE_ENDPOINTS, primary_events
+
+    protocol = load_protocol(repo_root)
+    events = primary_events(protocol)
+    packs_dir = repo_root / PACKS_DIR
+    judged = [
+        f"{site}:{load_observations(packs_dir, events[site]).endpoint(name).transect_id}"
+        for site, name in ARRIVAL_RULE_ENDPOINTS.items()
+    ]
+    assert judged == protocol["acceptance"]["R5_dangerous_miss"]["transects"]
+    assert judged == protocol["acceptance"]["R6_arrival"]["transects"] == ["CHA:T3"]
+    pra = load_observations(repo_root / PACKS_DIR, "piz-cengalo-bondo-2017").endpoint("arrival_pra")
+    assert pra.role == "descriptive"
+
+
+def test_no_model_domain_is_cut_to_the_path_the_event_took(
+    repo_root: Path, packs: dict[str, EventInputs]
+) -> None:
+    """The corridor first used for Chamoli had 18% of its cells filled (A11)."""
+    for event_id, pack in packs.items():
+        assert pack.baseline_terrain is None, event_id
+        if pack.terrain.committed:
+            surface, _ = read_grid(repo_root / pack.terrain.path)
+            assert np.isfinite(surface).mean() > 0.8, event_id
+
+
+def test_blattens_terrain_is_from_before_the_collapse(
+    repo_root: Path, packs: dict[str, EventInputs]
+) -> None:
+    """The failure surface has the scar in it. It may turn the thickness upright, nothing more."""
+    folder = PACKS_DIR / "blatten-2025"
+    pack = packs["blatten-2025"]
+    assert pack.release.grid is not None
+    assert "failure_surface" not in pack.terrain.path + pack.release.grid.path
+    surface, window = read_grid(repo_root / pack.terrain.path)
+    failure, small = read_grid(repo_root / folder / "failure_surface.tif")
+    released, _ = read_grid(repo_root / folder / "release_normal.tif")
+    row = round((window.north - small.north) / window.cell)
+    col = round((small.west - window.west) / window.cell)
+    above = surface[row : row + small.height, col : col + small.width] - failure
+    assert above[released > 0].mean() > 10.0  # the glacier is still there
 
 
 def test_a_published_number_needs_its_words(repo_root: Path) -> None:
@@ -266,6 +340,7 @@ def test_the_committed_baseline_scores_follow_from_the_committed_packs(repo_root
     """Every reach and arrival score is recomputed here; areas need terrain that may be absent."""
     from serac.benchmark import baselines as bl
     from serac.benchmark.evaluate import (
+        learn,
         load_event,
         primary_events,
         score_scalar,
@@ -291,14 +366,31 @@ def test_the_committed_baseline_scores_follow_from_the_committed_packs(repo_root
     # Bondo by hand: the energy line of B1 against the registered 3.2 to 3.4 km
     bondo = events["BON"]
     path = load_path(repo_root, bondo.inputs).profile
-    reach, _ = bl.b1_reach_km(path, bondo.inputs.release.volume_m3.middle)
-    row = committed["sites"]["BON"]["endpoints"]["reach_rock_avalanche"]["B1"]
-    assert reach == pytest.approx(row["median"], abs=1e-3)
-    observed = np.linspace(3.2, 3.4, 2001)
-    assert row["score_ln"] == pytest.approx(np.mean(np.log(reach / observed)), abs=2e-3)
-    assert score_scalar(bondo.observed.primary, [Forecast.of(np.array([reach]))])[
-        "score_ln"
-    ] == pytest.approx(row["score_ln"], abs=1e-5)
+    release = bondo.inputs.release
+    rows = committed["sites"]["BON"]["endpoints"]["reach_rock_avalanche"]
+    row = rows["B1s"]
+    others = [e.observed.fall for site, e in events.items() if site != "BON"]
+    off = [math.log(f.tangent * f.volume_m3.middle**0.0774) for f in others]
+    scatter = math.sqrt(sum(x * x for x in off) / 5)
+    assert committed["sites"]["BON"]["b1_scatter_ln"] == pytest.approx(scatter, abs=1e-5)
+    assert learn(events, "BON").sites == 5
+    b1s = bl.b1s_reach_km(path, release, scatter, 5, 0.10).forecast
+    alone = energy_line_stop(path, release.volume_m3.middle**-0.0774).chainage_m / 1000.0
+    assert row["median"] == pytest.approx(alone, rel=0.03)
+    assert row["median_error_ln"] == pytest.approx(math.log(row["median"] / 3.4), abs=1e-5)
+    # one number would score its own log error; with a spread it scores better than that
+    one_number = float(np.mean(np.log(alone / np.linspace(3.2, 3.4, 2001))))
+    assert rows["B1"]["score_ln"] == pytest.approx(one_number, abs=2e-3)
+    assert rows["B1"]["median"] == pytest.approx(alone, abs=1e-3)
+    assert row["score_ln"] < one_number
+    assert score_scalar(bondo.observed.primary, [b1s])["score_ln"] == pytest.approx(
+        row["score_ln"], abs=1e-5
+    )
+    # B7 learns from every other site that has an area, and never from its own
+    for site, coefficients in (("ARU", 3), ("FLA", 3), ("BLA", 3), ("CHA", 4), ("BON", 4)):
+        kept = committed["sites"][site]["b7_other_site_coefficients"]
+        assert kept == [round(float(c), 1) for c in learn(events, site).area_coefficients]
+        assert len(kept) == coefficients
 
 
 # -- emplacement (G12) -----------------------------------------------------------------------------
@@ -308,9 +400,12 @@ def test_blattens_release_grid_is_read_as_slope_normal(
     repo_root: Path, packs: dict[str, EventInputs]
 ) -> None:
     pack = packs["blatten-2025"]
-    assert pack.release.grid is not None
-    bed, window = read_grid(repo_root / pack.terrain.path)
-    normal, _ = read_grid(repo_root / pack.release.grid.path)
+    assert pack.release.grid is not None and not pack.release.grid.slope_normal
+    kept, grid = read_grid(repo_root / pack.release.grid.path)
+    assert kept.sum() * grid.cell**2 == pytest.approx(9.358e6, rel=1e-3)
+    folder = repo_root / PACKS_DIR / "blatten-2025"
+    bed, window = read_grid(folder / "failure_surface.tif")
+    normal, _ = read_grid(folder / "release_normal.tif")
     depth = emplace.vertical_depth(normal, bed, window.cell)
     assert depth.sum() * window.cell**2 == pytest.approx(9.358e6, rel=1e-3)
     assert normal.sum() * window.cell**2 == pytest.approx(7.92e6, rel=2e-3)

@@ -109,7 +109,7 @@ def baselines(
     root: RootOption = Path("."),
     out: Annotated[Path, typer.Option(help="Where the table goes.")] = BENCH / "baselines.json",
 ) -> None:
-    """Score B1 to B5 on the real events. No simulation is involved."""
+    """Score B1 to B5 and B7 on the real events. No simulation is involved."""
     from serac.benchmark.evaluate import baseline_table
 
     try:

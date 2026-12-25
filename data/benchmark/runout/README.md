@@ -9,6 +9,8 @@ One folder per event of the pre-registered hindcast
 | `observations.json` | What happened, with the words and the hash each figure rests on | only the scoring step |
 | `path.csv` | Steepest-descent path from the top of the release, on pre-event terrain | both |
 | `terrain*.tif` | The terrain window, where its licence allows it to be here | both |
+| `release.tif` | Released thickness, measured upright, on the same grid | the forecast runner |
+| `failure_surface.tif`, `release_normal.tif` | Blatten only: the published grids `release.tif` was made from. The failure surface is from after the collapse and is never run on | `scripts/build_benchmark_terrain.py` |
 
 Every number is marked `published`, `measured` (by this project, from a downloaded open file) or
 `design` (a choice of the protocol, evidence of nothing). An unknown is `null`.
@@ -17,7 +19,7 @@ Every number is marked `published`, `measured` (by this project, from a download
 
 | Event | Missing | Reason |
 |---|---|---|
-| `chamoli-2021` | Corridor terrain, release grid, trimlines | The r.avaflow package states no licence. Fetch Zenodo record 4751059 and regrid; the hashes are in `inputs.json` |
+| `chamoli-2021` | Release grid, trimlines | The r.avaflow package states no licence. Fetch Zenodo record 4751059 and run `scripts/build_benchmark_terrain.py chamoli`; the hashes are in `inputs.json`. Its corridor terrain is no longer used (A11) |
 | `kolka-karmadon-2002` | NASADEM terrain, and the path traced on it | NASA's terms could not be read (the page refused the request), so neither is committed. `serac benchmark fetch-terrain kolka-karmadon-2002` rebuilds both and checks their hashes |
 | `piz-cengalo-bondo-2017`, `kolka-karmadon-2002`, `aru-co-2016-*`, `flat-creek-*` | Source outline | None is open as data. It has to be digitised by someone who has not seen model output |
 | `flat-creek-2013` | The registered IFSAR terrain | Not fetched |
@@ -32,12 +34,16 @@ lists them.
   (`reports/runout_benchmark/AMENDMENTS.md`, C2).
 - An observation with `readings` is contested: its sources disagree and nothing at hand settles it.
   `low` and `high` span all readings, and the rules are checked under each one (A2).
-- Terrain windows are on a UTM or national grid, north up, rounded to 1/16 m except at Blatten.
+- Terrain windows are on a UTM or national grid, north up, rounded to 1/16 m (1/64 m at Blatten).
+- A window is never cut to the path the event took, and where reach is scored it follows the path to
+  at least twice the observed reach (A10, A11).
 - `aru-co-2016-09` is the shakedown event. It has no observations file, because it is never scored.
 
 ## Attribution
 
 Copernicus GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
 and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights
-reserved. Blatten grids and outline: Kang et al. 2026, Zenodo 21511788, CC-BY-4.0, regridded.
+reserved. Blatten grids and outline: Kang et al. 2026, Zenodo 21511788, CC-BY-4.0, regridded. The
+2024 surface in that record is swissALTI3D, source: Federal Office of Topography swisstopo; below
+7 km `blatten-2025/terrain.tif` is Copernicus GLO-30.
 Flat Creek: ArcticDEM strips, Polar Geospatial Center, CC-BY-4.0, averaged to 20 m.

@@ -4,7 +4,7 @@
     "error_m": 1.0,
     "error_share": 0.2,
     "path": "data/benchmark/runout/blatten-2025/deposit.tif",
-    "sha256": "03cf50d6c81d0a27cfa18db1c391302536a023436916f0ea1f9f4097839ebc67",
+    "sha256": "d954a7ceb0ee7111d7bce7662d7a6d04986f6dc30c314dbb1d7a7d4df243cb67",
     "source": {
       "doi": "10.5281/zenodo.21511788",
       "key": "zen21511788",
@@ -16,10 +16,10 @@
   "endpoints": [
     {
       "area_of": null,
-      "high": 4.764,
+      "high": 4.774,
       "id": "reach_down_valley",
       "in_likelihood": false,
-      "low": 4.732,
+      "low": 4.742,
       "lower_bound_only": false,
       "notes": "Last point of the traced path inside the mapped boundary.",
       "quantity": "reach_km",
@@ -134,15 +134,15 @@
   "fall": {
     "drop_m": {
       "basis": "measured",
-      "high": 1563.9,
-      "low": 1563.9,
+      "high": 1540.5,
+      "low": 1540.5,
       "notes": null,
       "sources": [
         {
           "doi": "10.5281/zenodo.21511788",
           "key": "zen21511788",
           "quote": null,
-          "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+          "sha256": "5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad",
           "url": "https://zenodo.org/api/records/21511788/files"
         },
         {
@@ -157,8 +157,8 @@
     },
     "length_km": {
       "basis": "measured",
-      "high": 4.748,
-      "low": 4.748,
+      "high": 4.758,
+      "low": 4.758,
       "notes": null,
       "sources": [
         {
@@ -192,8 +192,8 @@
   },
   "mean_front_speed_m_s": {
     "basis": "measured",
-    "high": 75.1,
-    "low": 34.8,
+    "high": 77.1,
+    "low": 35.8,
     "notes": "Chainage of the valley floor over the interval used for its arrival.",
     "sources": [
       {
@@ -214,7 +214,7 @@
         "doi": "10.5281/zenodo.21511788",
         "key": "zen21511788",
         "quote": null,
-        "sha256": "cb5b6da6bdb42880f429a2b1bb84f43743880d307de8ac0cd63ae6e48f81b713",
+        "sha256": "5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad",
         "url": "https://zenodo.org/api/records/21511788/files"
       }
     ],
@@ -223,6 +223,7 @@
   "notes": [
     "The gorge entry (51 s) and second run-up (92 s) are phases of a seismic force history with no place given in words; they are not scored."
   ],
+  "other_area_km2": null,
   "outline": {
     "committed": true,
     "epsg": 2056,

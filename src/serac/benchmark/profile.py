@@ -276,24 +276,24 @@ def sliding_block_arrival_s(path: FlowPath, tan_alpha: float, chainage_m: float)
 # -- area filling ----------------------------------------------------------------------------------
 
 
-def fill_down_path(
+def fill_order(
     dem: F64,
     traced: TracedPath,
     cell_m: float,
     *,
     cross_section_m2: float,
-    planimetric_m2: float,
     max_half_width_m: float = 2000.0,
-) -> BOOL:
-    """Cells flooded by a constant cross-section until the planimetric area is used up.
+) -> F64:
+    """Area (m2) already flooded upstream when a constant cross-section reaches each cell.
 
     At each path cell a section is cut at right angles to the path and filled from the path
-    outwards to the level at which it holds `cross_section_m2`. Sections are added downstream
-    until the flooded cells cover `planimetric_m2`.
+    outwards to the level at which it holds `cross_section_m2`. Sections are added downstream to
+    the end of the path. A flow with planimetric area `B` covers the cells with a value below
+    `B`; cells no section reaches are infinite.
     """
     rows, cols = dem.shape
-    wet = np.zeros(dem.shape, dtype=bool)
-    target = planimetric_m2 / cell_m**2
+    before = np.full(dem.shape, np.inf)
+    count = 0
     offsets = np.arange(0.0, max_half_width_m / cell_m, 0.5)
     tx, ty = np.gradient(traced.x_cells), np.gradient(traced.y_cells)
     norm = np.maximum(np.hypot(tx, ty), 1e-12)
@@ -313,10 +313,11 @@ def fill_down_path(
         level = _section_level([side[2] for side in sides], 0.5 * cell_m, cross_section_m2)
         for rr, cc, lip in sides:
             flooded = lip < level
-            wet[rr[flooded], cc[flooded]] = True
-        if wet.sum() >= target:
-            break
-    return wet
+            rf, cf = rr[flooded], cc[flooded]
+            new = np.isinf(before[rf, cf])
+            before[rf[new], cf[new]] = count * cell_m**2
+        count = int(np.isfinite(before).sum())
+    return before
 
 
 def _section_level(lips: list[F64], spacing_m: float, area_m2: float) -> float:

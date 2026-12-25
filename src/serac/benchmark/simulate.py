@@ -5,7 +5,8 @@ moment a cell passes its 2 cm dry depth; the protocol's is the first moment at 0
 and 1.0 m as sensitivities. `FirstWet` records those as the run goes.
 
 The domain is the whole terrain window. It is never cut to the path the event took, because that
-is an outcome; every edge is open, and a run that reaches one is counted by rule R1.
+is an outcome. Every edge is open, and a run that reaches one is counted by rule R1. Where such a
+run would have stopped is not known, so its reach is infinite and never the place it left from.
 """
 
 from __future__ import annotations
@@ -57,8 +58,13 @@ class FirstWet:
         self.times = [np.where(initial_depth >= d, 0.0, np.nan) for d in thresholds_m]
 
     def __call__(self, t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+        # Flow covers little of a grid that is wide enough not to steer it, so only wet cells are
+        # looked at.
+        deep = np.nonzero(h >= min(self.thresholds_m))
+        h_deep = h[deep]
         for depth, times in zip(self.thresholds_m, self.times, strict=True):
-            times[np.isnan(times) & (h >= depth)] = t
+            new = np.isnan(times[deep]) & (h_deep >= depth)
+            times[deep[0][new], deep[1][new]] = t
 
 
 @dataclass(frozen=True)
@@ -321,7 +327,8 @@ def predict(
     """The member's value of one observed quantity.
 
     An arrival comes back as several equally likely readings, one for each place the transect
-    might be. Infinity means it never happened: never arrived, or still moving at the limit.
+    might be. Infinity means it never happened: never arrived, or still moving at the limit. A
+    member that left the terrain has infinite reach, which the score reads as "past the window".
     """
     wet_m = WET_DEPTHS_M[wet_index]
     ever = result.max_depth >= wet_m
@@ -330,7 +337,8 @@ def predict(
             raise ValueError("an arrival needs a transect")
         return _arrival(site, result.first_wet[wet_index], transect_id)
     if quantity is Quantity.reach_km:
-        return np.array([_reach_km(site, ever)])
+        left = touches_edge(site, result, wet_index)
+        return np.array([np.inf if left else _reach_km(site, ever)])
     end = np.inf if result.hit_time_limit else result.end_s
     if quantity is Quantity.duration_s:
         return np.array([end])
@@ -349,6 +357,11 @@ def _km2(site: Site) -> float:
 def _reach_km(site: Site, wet: BOOL) -> float:
     on_path = wet & (site.offset_m <= 1.5 * site.cell_m)
     return float(site.chainage_m[on_path].max()) / 1000.0 if on_path.any() else 0.0
+
+
+def grid_end_km(site: Site) -> float:
+    """How far along the path flow can be followed before it leaves the terrain."""
+    return _reach_km(site, site.domain & ~site.edge)
 
 
 def _arrival(site: Site, first_wet: F32, transect_id: str) -> F64:
