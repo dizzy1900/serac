@@ -25,7 +25,8 @@ from serac.adapters.seismic.syngine import (
     geocentric_distance_azimuth,
     nearest_request,
 )
-from serac.models.lfh.bootstrap import plan_draw
+from serac.domain.force_history import ForceHistory
+from serac.models.lfh.bootstrap import BootstrapDraws, plan_draw
 from serac.models.lfh.config import (
     CANDIDATE_CONFIG_VERSION,
     LFH_CONFIG_VERSION,
@@ -39,6 +40,7 @@ from serac.models.lfh.gsf import NodeSystems, TrialLocation, kernels_for
 from serac.models.lfh.inversion import accumulate, correlate_basis, design_matrix, predict
 from serac.models.lfh.pipeline import (
     EventWithheldError,
+    InversionRun,
     Screening,
     fixture_dir_for,
     invert_event,
@@ -46,6 +48,7 @@ from serac.models.lfh.pipeline import (
     short_window,
 )
 from serac.models.lfh.references import load_references
+from serac.models.lfh.report import runout_bearing
 from serac.models.lfh.support import Support, peak_of, support_tests
 from serac.models.lfh.waveforms import (
     StationChannel,
@@ -472,6 +475,21 @@ def test_all_tests_are_reported_when_one_fails() -> None:
     result = _screen(_network(2e11, scramble=True))
     assert len(result.tests) == 5
     assert result.refusal is not None and result.refusal.count("R") >= 2
+
+
+def test_the_runout_bearing_is_opposite_the_first_push() -> None:
+    """The mass is thrown east-north-east, so the ground is pushed west-south-west first."""
+    draws = BootstrapDraws(forces=np.stack([-_force(2e11), -_force(1e11)]))
+    run = InversionRun(
+        force_history=ForceHistory(),
+        target=None,  # type: ignore[arg-type]
+        config=V03,
+        draws=draws,
+    )
+    bearing = runout_bearing(run)
+    assert bearing is not None
+    assert bearing["p50"] == pytest.approx(math.degrees(math.atan2(1.0, 0.3)), abs=1.0)
+    assert runout_bearing(replace(run, draws=None)) is None
 
 
 # --- the floors, one at a time ----------------------------------------------------------------

@@ -85,6 +85,9 @@ VERSION_OPTION = typer.Option(
 STATION_SET_OPTION = typer.Option(
     "multiband", "--station-set", help="multiband, or lh for the LH-only regression set."
 )
+BOOTSTRAP_WORKERS_OPTION = typer.Option(
+    None, "--bootstrap-workers", min=1, help="Threads for the bootstrap; changes no number."
+)
 TARGET_ARGUMENT = typer.Argument(..., help="Target id from data/references/lfh_published.json")
 FIXTURE_CACHE = Path("data/fixtures/greens/lfh")
 INTERIM_CACHE = Path("data/interim/greens")
@@ -241,6 +244,7 @@ def run_inversion(
     warm: bool = False,
     config_version: str = LFH_CONFIG_VERSION,
     station_set: str = "multiband",
+    bootstrap_workers: int | None = None,
 ) -> Path:
     """Invert one event, write its artefacts and return the run JSON path.
 
@@ -248,6 +252,9 @@ def run_inversion(
     command as a plain function passes `OptionInfo` sentinels rather than defaults.
     """
     config = config_for_version(config_version)
+    if bootstrap_workers is not None:
+        bootstrap = config.bootstrap.model_copy(update={"max_workers": bootstrap_workers})
+        config = config.model_copy(update={"bootstrap": bootstrap})
     if config_version != LFH_CONFIG_VERSION and reports_dir == Path("reports/m2"):
         # Results of another version never land on the sealed ones.
         reports_dir = CANDIDATE_REPORTS / station_set
@@ -308,6 +315,7 @@ def invert(
     warm: bool = WARM_FLAG,
     config_version: str = VERSION_OPTION,
     station_set: str = STATION_SET_OPTION,
+    bootstrap_workers: int | None = BOOTSTRAP_WORKERS_OPTION,
 ) -> None:
     """Invert one event and write the force history plus a report."""
     run_inversion(
@@ -320,6 +328,7 @@ def invert(
         warm=warm,
         config_version=config_version,
         station_set=station_set,
+        bootstrap_workers=bootstrap_workers,
     )
 
 

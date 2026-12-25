@@ -19,8 +19,10 @@ from pathlib import Path
 
 import numpy as np
 
+from serac.models.lfh.bootstrap import azimuth_interval
 from serac.models.lfh.pipeline import InversionRun, Screening
 from serac.models.lfh.references import LfhReferences, LfhTarget
+from serac.models.lfh.trajectory import runout_azimuth
 
 
 def _spread(values: list[float]) -> dict[str, float] | None:
@@ -50,6 +52,19 @@ def elevated_background(run: InversionRun) -> bool | None:
     return sum(r > limit for r in ratios) * 2 >= len(ratios)
 
 
+def runout_bearing(run: InversionRun) -> dict[str, float] | None:
+    """Bearing the centre of mass travelled, over the bootstrap draws.
+
+    Not the published force azimuth turned around: that one is weighted by squared force and
+    points along whichever of the push-off and the braking was stronger.
+    """
+    if run.draws is None:
+        return None
+    bearings = [runout_azimuth(forces, dt=run.config.dt_s) for forces in run.draws.forces]
+    p05, p50, p95 = azimuth_interval(bearings)
+    return {"p05": p05, "p50": p50, "p95": p95}
+
+
 def screening_payload(run: InversionRun) -> dict[str, object]:
     """What config 0.3 measured before deciding. Section 4.6 items are marked as reported only."""
     screening = run.screening
@@ -69,6 +84,7 @@ def screening_payload(run: InversionRun) -> dict[str, object]:
             }
             for c in sorted(screening.pre_gate, key=lambda c: c.key)
         },
+        "runout_bearing_deg": runout_bearing(run),
         "reported_only": {
             "pre_gate_equal_weight_variance_reduction": screening.pre_gate_variance_reduction,
             "peak_force_n_at_gate": screening.gate_sensitivity,

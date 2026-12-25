@@ -59,6 +59,20 @@ The pre-registration leaves these open or says them loosely.
 5. **Duration** in the published history is the 5-95 % span of cumulative squared force under
    0.3.0. The older figure is in the run payload as `duration_above_5pct_of_peak_s`. The
    `force-history` contract does not change. Duration stays labelled not validated.
+6. **"The same lambda"** in leave-one-station-out is serac's normalised lambda, which is scaled
+   by the trace of the normal matrix being solved. Without a station the matrix is smaller and
+   the penalty shrinks with it.
+7. **A usable null window** (P1) is one whose channels meet the geometry limits before the
+   noise gate. Windows that do not are run and listed, but do not count towards the 1,500.
+8. **The 40 windows before a multiband set** are evenly spaced from 8 h to 1 h before origin.
+9. **P5 near field** is judged for each of the three station sets separately, at each force, on
+   the median over every realisation that reaches an inversion, computed or refused. That is
+   stricter than pooling the sets. The noise comes from every second one of those 40 windows. At the Chamoli geometry the forces are 5e11, 1e12 and 3e12 N.
+10. **The median runout bearing** (P4) is the median over the bootstrap draws of serac's own
+    runout bearing, the net displacement of a unit mass. It is not the force azimuth turned
+    around.
+
+The rules are code in `serac.models.lfh.acceptance`; `scripts/run_lfh_acceptance.py` runs them.
 
 ## Consequences
 
