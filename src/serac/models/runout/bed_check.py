@@ -92,7 +92,8 @@ def refuse_unaccounted_openings(thing: object) -> None:
 def fingerprint(terrain: CorridorTerrain) -> str:
     """sha256 over the grid and the bytes of every array of the bed that the solver reads.
 
-    Side outlets and added ground are part of it where a bed has them.
+    Side outlets and added ground are part of it where a bed has them, and so is the connectivity
+    of a bed that was carved. A bed that was only filled has the hash it always had.
     """
     digest = hashlib.sha256()
     digest.update(json.dumps(terrain.grid.model_dump(mode="json"), sort_keys=True).encode())
@@ -102,6 +103,8 @@ def fingerprint(terrain: CorridorTerrain) -> str:
         inside = np.where(terrain.domain_mask, array, np.zeros((), dtype=array.dtype))
         digest.update(f"{name} {inside.dtype.str} {inside.shape}\n".encode())
         digest.update(inside.tobytes())
+    for name, text in sorted(terrain.connectivity_identity().items()):
+        digest.update(f"{name} {text}\n".encode())
     for name, value in sorted(declared_openings(terrain).items()):
         digest.update(f"{name}\n".encode() + np.ascontiguousarray(value).tobytes())
     return digest.hexdigest()

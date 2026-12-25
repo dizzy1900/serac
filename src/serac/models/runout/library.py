@@ -50,7 +50,7 @@ SLAB_HALF_WIDTH_M = 125.0
 STOPPED_WINDOW_S = 1800.0
 """A front that advanced by less than one cell in the last half hour has stopped."""
 
-SOLVER_SOURCES = ("params.py", "release.py", "solver.py", "terrain.py")
+SOLVER_SOURCES = ("connectivity.py", "params.py", "release.py", "solver.py", "terrain.py")
 """`params.py` holds gravity, the densities and the settings' defaults."""
 RECORDING_SOURCES = ("corridor.py", "member_outcome.py", "member_run.py", "runner.py")
 """What turns the fields of a run into the numbers stored for a member."""

@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+import rasterio
+from rasterio.crs import CRS
+from rasterio.transform import Affine
 
 from serac.models.watch.optical import (
     NOT_AUTORIFT,
@@ -197,13 +202,12 @@ def test_an_unmeasurable_floor_counts_as_heavy_tailed() -> None:
 
 
 def test_a_zero_median_floor_is_flagged_degenerate() -> None:
-    """On stable ground most chips match at exactly zero, collapsing the median floor."""
+    """A zero floor makes the significance test vacuous, whatever produced it."""
     floor = NoiseFloor(
         median_abs_displacement_m=0.0, p95_abs_displacement_m=2.0, n_stable_chips=6000
     )
     assert floor.degenerate
     assert floor.heavy_tailed
-    # The pre-registered rule stays as written, which is what makes it vacuous here.
     assert floor.is_significant(0.001)
 
 
@@ -213,3 +217,73 @@ def test_a_healthy_floor_is_neither_degenerate_nor_heavy_tailed() -> None:
     )
     assert not floor.degenerate
     assert not floor.heavy_tailed
+
+
+# -- no data is not zero displacement ------------------------------------------------------
+
+
+def _write_band(path: Path, dn: np.ndarray, transform: Affine) -> Path:
+    profile = {
+        "driver": "GTiff",
+        "dtype": "uint16",
+        "count": 1,
+        "width": dn.shape[1],
+        "height": dn.shape[0],
+        "crs": CRS.from_epsg(32645),
+        "transform": transform,
+    }
+    with rasterio.open(path, "w", **profile) as dst:
+        dst.write(dn.astype(np.uint16), 1)
+    return path
+
+
+def test_ground_outside_the_tile_or_at_dn_zero_is_nan_not_a_dark_pixel(tmp_path: Path) -> None:
+    """The AOI is larger than one Sentinel-2 tile; what the tile does not image has no value.
+
+    The scene covers the northern 64 rows of a 128-row tracking grid, and its own first 16
+    columns are DN 0, which is the L2A no-data value.
+    """
+    from serac.models.watch.optical_io import read_tracking_band
+
+    transform = Affine(10.0, 0.0, 300_000.0, 0.0, -10.0, 3_200_000.0)
+    dn = np.full((64, 128), 1500)
+    dn[:, :16] = 0
+    path = _write_band(tmp_path / "B03.tif", dn, transform)
+    band = read_tracking_band(path, transform, CRS.from_epsg(32645), (128, 128))
+    assert np.isnan(band[64:, :]).all()
+    assert np.isnan(band[:, :16]).all()
+    assert (band[:64, 16:] == 1500.0).all()
+
+
+def test_a_half_covered_scene_has_the_noise_floor_of_its_covered_half(tmp_path: Path) -> None:
+    """The defect behind the published 0.0 m Langtang floor, end to end on fictional scenes.
+
+    With the uncovered half filled with zeros every chip there "matched" at exactly zero, and
+    once they outnumbered the imaged chips the median floor was 0.0 m whatever the imagery
+    showed.
+    """
+    from serac.models.watch.optical_io import read_tracking_band
+
+    transform = Affine(10.0, 0.0, 300_000.0, 0.0, -10.0, 3_200_000.0)
+    terrain = _texture((160, 160))
+    noise = [2000 + 400 * terrain + 60 * _texture((160, 160)) for _ in range(2)]
+    paths = [_write_band(tmp_path / f"{i}.tif", dn, transform) for i, dn in enumerate(noise)]
+    crs = CRS.from_epsg(32645)
+
+    def floor(rows: int) -> NoiseFloor:
+        a, b = (read_tracking_band(p, transform, crs, (rows, 160)) for p in paths)
+        return measure_noise_floor(track_pair(a, b), np.ones((rows, 160), dtype=bool), 10.0)
+
+    covered, mostly_uncovered = floor(160), floor(480)
+    assert covered.median_abs_displacement_m > 0.0
+    assert mostly_uncovered == covered
+
+
+def test_failed_matches_do_not_enter_the_noise_floor() -> None:
+    """`match_chip` returns (0, 0, 0) when it fails; that is a failure, not a still pixel."""
+    stable = np.ones((20, 20), dtype=bool)
+    failed = [ChipMatch(row=1, col=c, dx_px=0.0, dy_px=0.0, quality=0.0) for c in range(12)]
+    good = [ChipMatch(row=2, col=c, dx_px=0.2, dy_px=0.0, quality=1.0) for c in range(5)]
+    floor = measure_noise_floor(failed + good, stable, pixel_m=10.0)
+    assert floor.n_stable_chips == 5
+    assert floor.median_abs_displacement_m == pytest.approx(2.0)

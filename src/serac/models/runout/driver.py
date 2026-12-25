@@ -38,18 +38,27 @@ from serac.models.runout.params import (
     VoellmyParameters,
 )
 from serac.models.runout.runner import MemberOutcome, RunoutRunner
-from serac.models.runout.terrain import CorridorTerrain, corridor_terrain
+from serac.models.runout.terrain import (
+    ENSEMBLE_DEM_SHA256,
+    CorridorTerrain,
+    corridor_terrain,
+    find_corridor_dem,
+)
 
 INDEX_FILENAME = "ensemble_index.jsonl"
 
-_TERRAIN_CACHE: dict[tuple[str, float], CorridorTerrain] = {}
+_TERRAIN_CACHE: dict[tuple[str, float, str], CorridorTerrain] = {}
 
 
-def cached_terrain(repo: Path, aoi_id: str, resolution_m: float) -> CorridorTerrain:
+def cached_terrain(
+    repo: Path, aoi_id: str, resolution_m: float, dem: Path, dem_sha256: str
+) -> CorridorTerrain:
     """Conditioned terrain for one resolution, built once per process."""
-    key = (aoi_id, resolution_m)
+    key = (aoi_id, resolution_m, dem_sha256)
     if key not in _TERRAIN_CACHE:
-        _TERRAIN_CACHE[key] = corridor_terrain(repo, aoi_id=aoi_id, resolution_m=resolution_m)
+        _TERRAIN_CACHE[key] = corridor_terrain(
+            repo, aoi_id=aoi_id, resolution_m=resolution_m, dem=dem, dem_sha256=dem_sha256
+        )
     return _TERRAIN_CACHE[key]
 
 
@@ -63,10 +72,12 @@ class MemberTask:
     design_hash: str = ""
 
 
-def _run_member(repo_str: str, aoi_id: str, task: MemberTask) -> tuple[int, dict[str, Any]]:
+def _run_member(
+    repo_str: str, aoi_id: str, task: MemberTask, dem_str: str, dem_sha256: str
+) -> tuple[int, dict[str, Any]]:
     """Worker entry point. Returns the index and a compact summary of the outcome."""
     repo = Path(repo_str)
-    terrain = cached_terrain(repo, aoi_id, task.resolution_m)
+    terrain = cached_terrain(repo, aoi_id, task.resolution_m, Path(dem_str), dem_sha256)
     runner = RunoutRunner(repo, terrain, aoi_id=aoi_id)
     outcome = runner.run(task.run_id, task.parameters, task.settings)
     return task.index, summarise(task, outcome)
@@ -78,7 +89,8 @@ def summarise(task: MemberTask, outcome: MemberOutcome, design_hash: str = "") -
     `solver_version` and `design_hash` are carried explicitly. The 230-member ensemble committed
     here predates those fields: for those rows the solver version survives only in the output
     path (`.../v0.2.0/<run_id>/`) and the design hash only in `ensemble_summary.json`, which is
-    recoverable but not self-describing.
+    recoverable but not self-describing. They predate `dem_sha256` too; all of them used
+    `ENSEMBLE_DEM_SHA256`.
     """
     run_json = outcome.run_json
     results = run_json["results"]
@@ -88,6 +100,7 @@ def summarise(task: MemberTask, outcome: MemberOutcome, design_hash: str = "") -
         "input_hash": outcome.input_hash,
         "solver_version": run_json["solver"]["version"],
         "design_hash": task.design_hash,
+        "dem_sha256": run_json["terrain"]["dem_sha256"],
         "resolution_m": task.resolution_m,
         "cached": outcome.cached,
         "valid": outcome.valid,
@@ -160,11 +173,16 @@ def run_ensemble(
     workers: int | None = None,
     limit: int | None = None,
     progress: bool = True,
+    dem: Path | None = None,
+    dem_sha256: str | None = None,
 ) -> Path:
     """Run every member not already in the index; return the index path.
 
     Refuses when the design, or any row already in the index, belongs to another solver version.
     Resuming would report old members as finished runs of the current solver, or mix the two.
+
+    The DEM is chosen here, before any member starts. A missing one is then an error, and not a
+    crash that every member records in the index. One index holds members of one DEM.
     """
     if design.solver_version != SOLVER_VERSION:
         raise SolverVersionMismatchError(
@@ -188,6 +206,14 @@ def run_ensemble(
     if not pending:
         return index_path
 
+    dem_path, dem_sha = find_corridor_dem(repo, aoi_id, path=dem, sha256=dem_sha256)
+    others = {str(r.get("dem_sha256", ENSEMBLE_DEM_SHA256)) for r in done.values()} - {dem_sha}
+    if others:
+        raise ValueError(
+            f"{index_path} already holds members run on DEM {', '.join(sorted(others))}; refusing "
+            f"to add members run on {dem_sha}. Use another --reports-dir"
+        )
+
     n_workers = workers or max(1, (os.cpu_count() or 2) - 1)
     started = datetime.now(tz=UTC)
     completed = 0
@@ -196,7 +222,10 @@ def run_ensemble(
         index_path.open("a", encoding="utf-8") as handle,
     ):
         futures = {
-            pool.submit(_run_member, repo.as_posix(), aoi_id, task): task for task in pending
+            pool.submit(
+                _run_member, repo.as_posix(), aoi_id, task, dem_path.as_posix(), dem_sha
+            ): task
+            for task in pending
         }
         for future in as_completed(futures):
             task = futures[future]
@@ -208,6 +237,7 @@ def run_ensemble(
                     "run_id": task.run_id,
                     "solver_version": SOLVER_VERSION,
                     "design_hash": task.design_hash,
+                    "dem_sha256": dem_sha,
                     "resolution_m": task.resolution_m,
                     "cached": False,
                     "valid": False,

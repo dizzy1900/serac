@@ -84,7 +84,8 @@ BASE_ASSUMPTIONS: tuple[str, ...] = (
 def terrain_fingerprint(terrain: CorridorTerrain) -> str:
     """Hash of everything about the ground that can move a number: the arrays themselves.
 
-    It used to hash the fill volume and the cell counts, which two different beds can share.
+    It used to hash the fill volume and the cell counts, which two different beds can share. How a
+    bed was made to drain counts too: `fingerprint` covers it wherever a bed is not only filled.
     """
     return fingerprint(terrain)
 

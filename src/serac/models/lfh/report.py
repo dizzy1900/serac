@@ -22,6 +22,14 @@ import numpy as np
 from serac.models.lfh.pipeline import InversionRun
 from serac.models.lfh.references import LfhReferences, LfhTarget
 
+#: Printed wherever a force or a mass is. Remove it only with the fault it describes.
+KERNEL_WARNING = (
+    "Do not rely on any force, mass or bearing here. In every M2 version so far the band-pass "
+    "damages the Green's functions: what it moves to before t = 0 is dropped, and its edge "
+    "handling distorts what is kept. How far this shifts the results of recorded events is not "
+    "known. See known gap 82 in `RELEASE_STATUS.md`."
+)
+
 
 def run_payload(run: InversionRun, *, wall_s: float, config_hash: str) -> dict[str, object]:
     grid = run.grid
@@ -238,6 +246,8 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
         f"- Status: **{history.status}**",
         "",
     ]
+    if history.status == "computed":
+        lines += [f"**{KERNEL_WARNING}**", ""]
 
     lines += ["## Station geometry", ""]
     if run.geometry is None:

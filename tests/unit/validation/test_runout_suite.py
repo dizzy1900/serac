@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from serac.models.runout.ensemble import EnsembleDesign, design_from_payload, write_frozen
+from serac.models.runout.langtang import render
 from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
 from serac.validation.result import EXIT_CRITERION_UNMET, EXIT_ERROR
 from serac.validation.runout import run_suite
@@ -25,13 +26,23 @@ def _design() -> EnsembleDesign:
 
 
 def _metrics(**overrides: Any) -> dict[str, Any]:
-    """Numbers only. The suite works out the verdicts."""
+    """The flags say "pass" throughout. The suite works out the verdicts from the numbers."""
     base: dict[str, Any] = {
         "solver": {"name": "serac-swe-voellmy", "version": SOLVER_VERSION},
-        "inundation": {"threshold_m": 1.0, "median_iou": 0.81},
-        "latency": {"p95_s": 0.02, "device": "cpu"},
+        "inundation": {
+            "threshold_m": 1.0,
+            "median_iou": 0.81,
+            "members_scored": 35,
+            "gate_pass": True,
+        },
+        "arrival_mae_worst_s": 42.0,
+        "arrival_gate_pass": True,
+        "latency": {"p95_s": 0.02, "gate_pass": True, "device": "cpu"},
         "coverage": _coverage(),
-        "transects": {"rasuwagadhi-gyirong": {"arrival_mae_s": 42.0, "reached_members": 9}},
+        "transects": {
+            "rasuwagadhi-gyirong": {"reached_members": 3, "arrival_mae_s": 42.0},
+            "syabrubesi": {"reached_members": 0, "arrival_mae_s": None},
+        },
         "split": {"train": ["a", "b"], "val": ["c"], "test": ["d"]},
     }
     base.update(overrides)
@@ -41,7 +52,10 @@ def _metrics(**overrides: Any) -> dict[str, Any]:
 def _coverage(**overrides: Any) -> dict[str, Any]:
     return {
         "max_depth_5_95": 0.9,
+        "wet_bins_scored": 1934,
         "arrival_5_95": 0.9,
+        "depth_gate_pass": True,
+        "arrival_gate_pass": True,
         "max_depth_miss_rates": {"below_low": 0.05, "above_high": 0.05},
         "arrival_miss_rates": {"below_low": 0.05, "above_high": 0.05},
         **overrides,
@@ -162,6 +176,21 @@ def test_a_superseded_ensemble_is_an_unmet_criterion_not_a_pass(
     assert "A written-down defect." in _check(result, "frozen_solver_version_matches").details
 
 
+def test_a_surrogate_of_a_superseded_solver_is_an_unmet_criterion(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Like the ensemble it learned from: nothing is broken, and there is no current one."""
+    monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
+    reports = repo / "reports" / "runout"
+    metrics = _metrics(solver={"name": "serac-swe-voellmy", "version": "0.0.9"})
+    (reports / "surrogate_metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+
+    result = run_suite(repo, reports_dir=reports)
+
+    assert result.unmet_criteria == ["surrogate_solver_version_matches"]
+    assert result.exit_code == EXIT_CRITERION_UNMET
+
+
 def test_an_unexplained_solver_mismatch_is_an_error(repo: Path) -> None:
     """Only a version whose defect is written down may be reported as merely unmet."""
     result = run_suite(repo, reports_dir=_freeze_as(repo, "0.0.9"))
@@ -226,9 +255,12 @@ def test_the_suite_never_opens_a_checkpoint(
 
 
 def test_metrics_that_name_no_solver_leave_the_disclaimer_unchecked(repo: Path) -> None:
-    check = _check(_suite_with(repo, solver={}), "forecast_assumptions_disclaim_ravaflow")
+    result = _suite_with(repo, solver={})
+    check = _check(result, "forecast_assumptions_disclaim_ravaflow")
     assert not check.ok
     assert check.severity == "warning"
+    assert _check(result, "surrogate_solver_version_matches").severity == "error"
+    assert result.exit_code == EXIT_ERROR
 
 
 @pytest.mark.parametrize("word", ["calibrated", "tuning", "best-fit", "fitted to"])
@@ -322,13 +354,10 @@ def test_a_number_that_is_not_one_fails_the_gate(repo: Path, value: Any) -> None
     assert _check(result, "inundation_iou_gate").failed
 
 
-def test_a_surrogate_of_a_superseded_solver_is_an_unmet_criterion(repo: Path) -> None:
+def test_a_surrogate_of_an_unexplained_solver_is_an_error(repo: Path) -> None:
     """AG-5: nothing compared the surrogate's solver with the one in the tree."""
     name = "surrogate_solver_version_matches"
     assert _check(run_suite(repo, reports_dir=repo / "reports" / "runout"), name).ok
-    old = _suite_with(repo, solver={"version": "0.2.0"})
-    assert name in old.unmet_criteria
-    assert old.exit_code == EXIT_CRITERION_UNMET
     assert _suite_with(repo, solver={"version": "9.9.9"}).exit_code == EXIT_ERROR
     assert _suite_with(repo, solver={}).exit_code == EXIT_ERROR
 
@@ -449,13 +478,26 @@ def test_a_missing_frozen_solver_version_fails_the_gate(repo: Path) -> None:
 
 @pytest.fixture
 def repo_with_record(repo: Path, repo_root: Path) -> Path:
-    """The passing repository plus the committed event record and its committed comparison."""
+    """The passing repository plus the committed event record and its committed comparison.
+
+    The comparison is made to state this repository's own design, as it would after a run here.
+    """
     events = repo / "data" / "events"
     events.mkdir(parents=True)
     shutil.copy(repo_root / "data" / "events" / "langtang-lhende-2026.json", events)
-    for name in ("langtang_sanity.json", "langtang_sanity.md"):
-        shutil.copy(repo_root / "reports" / "runout" / name, repo / "reports" / "runout" / name)
+    payload = json.loads(
+        (repo_root / "reports" / "runout" / "langtang_sanity.json").read_text(encoding="utf-8")
+    )
+    payload["frozen_design_hash"] = _design().design_hash
+    payload["frozen_solver_version"] = payload["solver"]["version"] = SOLVER_VERSION
+    _write_comparison(repo, payload)
     return repo
+
+
+def _write_comparison(repo: Path, payload: dict[str, Any]) -> None:
+    reports = repo / "reports" / "runout"
+    (reports / "langtang_sanity.json").write_text(json.dumps(payload), encoding="utf-8")
+    (reports / "langtang_sanity.md").write_text(render(payload), encoding="utf-8")
 
 
 def test_a_comparison_that_matches_its_record_passes(repo_with_record: Path) -> None:
@@ -463,7 +505,35 @@ def test_a_comparison_that_matches_its_record_passes(repo_with_record: Path) -> 
 
     assert _check(result, "langtang_targets_come_from_the_event_record").ok
     assert _check(result, "langtang_sanity_md_renders_from_its_json").ok
+    assert _check(result, "langtang_sanity_is_of_the_frozen_ensemble").ok
     assert result.passed, [c.name for c in result.checks if c.failed]
+
+
+@pytest.mark.parametrize("wrong", ["version", "solver_block", "hash", "members"])
+def test_a_comparison_of_another_ensemble_fails_the_gate(
+    repo_with_record: Path, wrong: str
+) -> None:
+    """Rendered again, so the prose agrees with the payload: only the ensemble can tell."""
+    reports = repo_with_record / "reports" / "runout"
+    payload = json.loads((reports / "langtang_sanity.json").read_text(encoding="utf-8"))
+    if wrong == "version":
+        payload["frozen_solver_version"] = payload["solver"]["version"] = "0.3.0"
+    elif wrong == "solver_block":
+        payload["solver"]["version"] = "0.3.0"
+    elif wrong == "hash":
+        payload["frozen_design_hash"] = "0" * 64
+    else:
+        (reports / "ensemble_index.jsonl").write_text(
+            json.dumps({"index": 0, "valid": True, "solver_version": "0.3.0"}) + "\n",
+            encoding="utf-8",
+        )
+    _write_comparison(repo_with_record, payload)
+
+    result = run_suite(repo_with_record, reports_dir=reports)
+
+    assert _check(result, "langtang_sanity_md_renders_from_its_json").ok
+    assert _check(result, "langtang_sanity_is_of_the_frozen_ensemble").failed
+    assert result.exit_code == EXIT_ERROR
 
 
 def test_a_target_the_record_refuses_fails_the_gate(repo_with_record: Path) -> None:
@@ -529,3 +599,44 @@ def test_a_repository_without_the_event_record_warns_rather_than_passing(repo: P
     warning = _check(result, "langtang_event_record_present")
     assert not warning.ok
     assert warning.severity == "warning"
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "gate"),
+    [
+        (("inundation", "median_iou"), 0.01, "inundation_iou_gate"),
+        (("arrival_mae_worst_s",), 99999.0, "arrival_time_mae_gate"),
+        (("transects",), {"t": {"arrival_mae_s": 400.0}}, "arrival_time_mae_gate"),
+        (("latency", "p95_s"), 500.0, "inference_latency_gate"),
+        (("coverage", "max_depth_5_95"), 0.02, "depth_interval_coverage"),
+        (("inundation", "median_iou"), None, "inundation_iou_gate"),
+        (("latency", "p95_s"), "fast", "inference_latency_gate"),
+        (("coverage", "depth_gate_pass"), False, "depth_interval_coverage"),
+        (("solver", "version"), "0.0.1", "surrogate_solver_version_matches"),
+        # The evidence behind the number: another depth, no members, no transects, not a number.
+        (("inundation", "threshold_m"), 0.01, "inundation_iou_gate"),
+        (("inundation", "threshold_m"), None, "inundation_iou_gate"),
+        (("inundation", "members_scored"), 0, "inundation_iou_gate"),
+        (("inundation", "members_scored"), None, "inundation_iou_gate"),
+        (("transects",), {}, "arrival_time_mae_gate"),
+        (("transects",), None, "arrival_time_mae_gate"),
+        (("transects", "rasuwagadhi-gyirong", "arrival_mae_s"), None, "arrival_time_mae_gate"),
+        (("transects", "rasuwagadhi-gyirong", "arrival_mae_s"), "99999", "arrival_time_mae_gate"),
+        (("transects", "rasuwagadhi-gyirong", "arrival_mae_s"), 30.0, "arrival_time_mae_gate"),
+        (("transects", "syabrubesi", "reached_members"), 2, "arrival_time_mae_gate"),
+        (("arrival_mae_worst_s",), 40.0, "arrival_time_mae_gate"),
+        (("coverage", "wet_bins_scored"), 0, "depth_interval_coverage"),
+    ],
+)
+def test_a_gate_judges_the_number_not_the_flag_beside_it(
+    repo: Path, path: tuple[str, ...], value: Any, gate: str
+) -> None:
+    """Every `gate_pass` stays true here: a suite that reads the flags calls all of these a pass."""
+    metrics = _metrics()
+    block = metrics
+    for key in path[:-1]:
+        block = block[key]
+    block[path[-1]] = value
+    reports = repo / "reports" / "runout"
+    (reports / "surrogate_metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+    assert _check(run_suite(repo, reports_dir=reports), gate).failed

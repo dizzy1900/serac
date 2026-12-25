@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+import textwrap
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,34 @@ def fmt(value: Any, digits: int = 2) -> str:
     return str(value)
 
 
+def comparison_sentence(sanity: dict[str, Any] | None) -> str:
+    """What `langtang_sanity.json` found, read from it so this file cannot go stale by hand."""
+    if sanity is None:
+        return "`langtang_sanity.json` has not been written, so there is no comparison to report."
+    blocks = sanity["per_transect"]
+    missed: list[str] = []
+    parts: list[str] = []
+    for name, block in blocks.items():
+        gap = block["mismatch_min"]
+        if gap is not None:
+            parts.append(
+                f"{block['members_reaching']} of {block['members_total']} members reach `{name}`, "
+                f"{gap['min']:+.2f} to {gap['max']:+.2f} minutes from the recorded interval "
+                "(positive is late)"
+            )
+        elif block["members_reaching"] == 0:
+            missed.append(f"`{name}`")
+    if missed:
+        parts.append("no member reaches " + ", ".join(missed))
+    return textwrap.fill(
+        f"The **event record** holds an arrival time at {sanity['n_comparison_targets']} of the "
+        f"{len(blocks)} transects. {'; '.join(parts)}. The full mismatch distribution is in "
+        "`langtang_sanity.md`; nothing was adjusted as a result of it.",
+        width=100,
+        break_on_hyphens=False,
+    )
+
+
 def main() -> None:
     from serac.models.runout.langtang import verification_path
     from serac.models.runout.params import superseded_notice
@@ -57,11 +86,12 @@ def main() -> None:
         "confined-channel errors are\nnumerical. How far those members travelled is therefore "
         "**not** evidence that single-phase\nphysics stops short of the ~100 km the 26 August "
         "2026 cascade is reported to have travelled. An\nearlier version of this section said it "
-        "was. The question is open until the ensemble is re-run."
+        "was. How far the current solver carries the flow is open until the\nensemble is re-run."
         if superseded
         else "How far the members travelled depends on the solver's numerics and the conditioned "
         "terrain\nas well as on the rheology."
     )
+    comparison = comparison_sentence(load("langtang_sanity.json"))
 
     # `timing.json` keys are `per_resolution` (the fresh study, one parameter vector) and
     # `pre_ensemble_measurements.runs` (the mu-varying runs the ensemble was sized against).
@@ -100,7 +130,7 @@ def main() -> None:
         "complete\nstall. Mass also moved faster than the reported velocity, so the sign of the "
         "error in an arrival\ntime is not known (`RELEASE_STATUS.md` gap 74)."
         if superseded
-        else "What the scheme still gets wrong is in `RELEASE_STATUS.md` gap 76."
+        else "What the scheme still gets wrong is in `RELEASE_STATUS.md` gap 84."
     )
 
     reach = summary.get("reach_km", {})
@@ -304,18 +334,18 @@ Splits are by `run_id` and disjoint: {metrics.get("splits_disjoint_by_run_id")}
 |---|---|---|---|
 {transect_rows or "| (not trained) | — | — | — |"}
 
-## 6. What the corridor's slope does and does not show
+## 6. Why the frozen ensemble stops short
 
 {thalweg_sentence_text} — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
-`terrain.json`, never written here.
+`terrain.json`, never written here. It does not explain the frozen
+ensemble's short reach on its own: `reports/runout_range/REPORT.md` finds that solver v0.2.0 loses
+momentum into dry channel banks, and that single-phase flow does travel the corridor once that is
+removed and `mu` is low enough.
 
 {reach_paragraph}
 
-The comparison against the transect arrival times the **event record** holds — one of
-the four transects; the other three carry `arrival_time_min: null` and the record's reason for
-refusing the figures that circulate for them — and the full mismatch distribution, are in
-`langtang_sanity.md`; nothing was adjusted as a result of it.
+{comparison}
 """
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "SUMMARY.md").write_text(text, encoding="utf-8")

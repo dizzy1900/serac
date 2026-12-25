@@ -3,9 +3,9 @@
 The regression these tests exist for: M4 held four transect timings as a literal in its own
 source (`PUBLIC_TIMINGS_MIN = {7.5, 13.5, 45.0, 30.0}`) and the write-up called all four
 "press-attributed figures … the corresponding fields carry `best: null`". Two of the four are
-not in `data/events/langtang-lhende-2026.json` at all — the record refuses them, in as many
-words, because no retrievable source states them — one is a **stage-rise** window and not an
-arrival time, and the fourth was a midpoint of a span the record does not carry either.
+not in `data/events/langtang-lhende-2026.json` at all — the record refused them, in as many
+words, because no retrievable source stated them — one is a **stage-rise** window and not an
+arrival time, and the fourth was a midpoint of a span the record did not carry either.
 
 So the tests here are about provenance, not arithmetic:
 
@@ -19,6 +19,7 @@ So the tests here are about provenance, not arithmetic:
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 import shutil
@@ -28,7 +29,7 @@ from typing import Any
 import pytest
 
 from serac.models.runout import langtang, observed
-from serac.models.runout.langtang import SANITY_FILENAME, SANITY_JSON, render
+from serac.models.runout.langtang import SANITY_FILENAME, SANITY_JSON, render, renders_from
 from serac.models.runout.observed import (
     ObservedTimingError,
     TransectTarget,
@@ -37,6 +38,7 @@ from serac.models.runout.observed import (
     targets_from_record,
     verify_targets_against_record,
 )
+from serac.models.runout.params import SOLVER_VERSION
 
 REFUSED_PUBLIC_FIGURES = (7.5, 45.0, 30.0, 13.5)
 """The four numbers the module used to hold. None of them may reappear as a target: 7.5 and 45
@@ -56,17 +58,20 @@ def payload(repo_root: Path) -> dict[str, Any]:
 # -- what the record holds -------------------------------------------------------------------
 
 
-def test_only_the_sourced_arrival_becomes_a_comparison_target(
+def test_every_sourced_arrival_becomes_a_comparison_target(
     targets: tuple[TransectTarget, ...],
 ) -> None:
+    """All four transects hold a sourced interval since the December 2026 literature update."""
     compared = comparison_targets(targets)
-    assert set(compared) == {"syabrubesi"}, (
-        "syabrubesi is the only transect whose arrival_time_min is a Range in the record"
-    )
-    syabrubesi = compared["syabrubesi"]
-    assert (syabrubesi.arrival_low_min, syabrubesi.arrival_high_min) == (13.0, 13.0)
-    assert syabrubesi.arrival_best_min is None, "press-only, so the record asserts no best"
-    assert syabrubesi.arrival_source_refs == ("kp-2026-09-02-alert",)
+    held = {k: (t.arrival_low_min, t.arrival_high_min) for k, t in compared.items()}
+    assert held == {
+        "rasuwagadhi-gyirong": (6.8, 8.8),
+        "syabrubesi": (12.8, 22.8),
+        "betrawati": (37.8, 52.8),
+        "galchhi": (96.0, 132.0),
+    }
+    best = {k: t.arrival_best_min for k, t in compared.items() if t.arrival_best_min is not None}
+    assert best == {"rasuwagadhi-gyirong": 7.0}, "elsewhere the qualifying sources disagree"
 
 
 def test_the_refused_public_figures_are_not_targets(
@@ -79,20 +84,13 @@ def test_the_refused_public_figures_are_not_targets(
             )
 
 
-def test_every_untargeted_transect_carries_the_records_own_reason(
-    targets: tuple[TransectTarget, ...],
-) -> None:
-    absent = {t.transect_id: t for t in targets if not t.is_comparison_target}
-    assert set(absent) == {"rasuwagadhi-gyirong", "betrawati", "galchhi"}
-    for target in absent.values():
-        assert target.absent_reason and "null" in target.absent_reason
-        assert target.arrival_source_refs == ()
-    assert "without attribution" in (absent["rasuwagadhi-gyirong"].absent_reason or "")
-    assert "without attribution" in (absent["betrawati"].absent_reason or "")
+def test_a_stage_rise_is_reported_as_a_stage_rise(targets: tuple[TransectTarget, ...]) -> None:
     # Galchhi's 30 minutes is the window of a stage rise, so the record's stage figure must be
     # reported as what it is and never as an arrival.
-    assert absent["galchhi"].other_observations, "the +9 m stage rise must still be reported"
-    assert "stage_rise_m" in absent["galchhi"].other_observations[0]
+    galchhi = next(t for t in targets if t.transect_id == "galchhi")
+    assert galchhi.other_observations, "the +9 m stage rise must still be reported"
+    assert "stage_rise_m" in galchhi.other_observations[0]
+    assert galchhi.arrival_low_min is not None and galchhi.arrival_low_min > 30.0
 
 
 def test_every_target_carries_the_records_sources(targets: tuple[TransectTarget, ...]) -> None:
@@ -152,7 +150,12 @@ def test_signed_gap_is_zero_inside_the_recorded_interval() -> None:
 def test_no_mismatch_can_be_computed_where_there_is_no_recorded_arrival(
     targets: tuple[TransectTarget, ...],
 ) -> None:
-    betrawati = next(t for t in targets if t.transect_id == "betrawati")
+    betrawati = dataclasses.replace(
+        next(t for t in targets if t.transect_id == "betrawati"),
+        arrival_low_min=None,
+        arrival_high_min=None,
+        arrival_best_min=None,
+    )
     with pytest.raises(ObservedTimingError, match="holds no arrival time"):
         betrawati.signed_gap_min(45.0)
 
@@ -183,7 +186,7 @@ def test_the_committed_artifact_matches_the_committed_record(
     repo_root: Path, payload: dict[str, Any]
 ) -> None:
     assert verify_targets_against_record(payload, repo_root) == []
-    assert payload["n_comparison_targets"] == 1
+    assert payload["n_comparison_targets"] == 4
     assert payload["observation_source"] == "data/events/langtang-lhende-2026.json"
     assert payload["member_arrivals_source"]
 
@@ -192,10 +195,24 @@ def test_the_committed_write_up_is_exactly_what_the_artifact_renders(
     repo_root: Path, payload: dict[str, Any]
 ) -> None:
     committed = (repo_root / "reports" / "runout" / SANITY_FILENAME).read_text(encoding="utf-8")
-    assert render(payload) == committed, (
+    assert renders_from(payload, committed), (
         "the write-up must be a pure function of the gated payload, so prose cannot come to "
         "claim what the record does not hold"
     )
+
+
+def test_a_write_up_may_differ_only_in_which_solver_was_current(
+    repo_root: Path, payload: dict[str, Any]
+) -> None:
+    """It names the solver current when it was written, so a new one leaves the evidence alone."""
+    committed = (repo_root / "reports" / "runout" / SANITY_FILENAME).read_text(encoding="utf-8")
+    notice = re.compile(r"current solver \(v[^)]*\)")
+    assert len(notice.findall(committed)) == 1
+    assert renders_from(payload, notice.sub(f"current solver (v{SOLVER_VERSION})", committed))
+    assert not renders_from(payload, notice.sub("current solver (v9.9.9)", committed))
+    assert not renders_from(payload, notice.sub("current solver (v0.2.0)", committed))
+    assert not renders_from(payload, notice.sub("", committed))
+    assert not renders_from(payload, committed.replace("not an adjustment", "an adjustment", 1))
 
 
 def test_the_write_up_never_presents_a_refused_figure_as_a_target(
@@ -214,14 +231,51 @@ def test_the_write_up_never_presents_a_refused_figure_as_a_target(
             f"{figure:g} is presented as a figure the record holds"
         )
     assert "press-attributed" not in text.lower(), (
-        "only one of these figures is attributed at all; the write-up must not describe the set "
-        "as press-attributed"
+        "the recorded intervals rest on agency, peer-reviewed and preprint sources too; the "
+        "write-up must not describe the set as press-attributed"
     )
     mismatch_section = text.split("## Mismatch against the recorded arrivals")[1].split("##")[0]
-    for transect_id in ("rasuwagadhi-gyirong", "betrawati", "galchhi"):
-        assert transect_id not in mismatch_section, (
-            f"{transect_id} has no recorded arrival, so it cannot appear in a mismatch table"
+    for transect_id, block in payload["per_transect"].items():
+        assert (f"`{transect_id}`" in mismatch_section) == block["is_comparison_target"], (
+            f"{transect_id}: a mismatch row exists exactly when the record holds an arrival"
         )
+
+
+def test_the_frozen_ensemble_reaches_only_the_first_recorded_transect(
+    payload: dict[str, Any],
+) -> None:
+    """Counted from the per-member arrivals and the event record, not from the summary block."""
+    recorded = {t["transect_id"]: t for t in payload["transect_targets"]}
+    gaps: dict[str, list[float]] = {name: [] for name in recorded}
+    for member in payload["all_members"]:
+        for name, minutes in member["modelled_arrival_min"].items():
+            if minutes is not None:
+                gaps[name].append(minutes - recorded[name]["arrival_high_min"])
+    reached = {name: len(values) for name, values in gaps.items()}
+    assert len(payload["all_members"]) == 230
+    assert reached == {"rasuwagadhi-gyirong": 45, "syabrubesi": 0, "betrawati": 0, "galchhi": 0}
+    late = gaps["rasuwagadhi-gyirong"]
+    assert min(late) == pytest.approx(6.06, abs=0.01)
+    assert max(late) == pytest.approx(40.73, abs=0.01)
+    block = payload["per_transect"]["rasuwagadhi-gyirong"]
+    assert block["members_reaching"] == 45
+    assert (block["mismatch_min"]["min"], block["mismatch_min"]["max"]) == (6.06, 40.73)
+
+
+def test_the_write_up_says_not_reached_where_the_record_does_hold_an_arrival(
+    payload: dict[str, Any],
+) -> None:
+    """ "No recorded arrival" is false for a transect the record does hold and no member reached."""
+    text = render(payload)
+    assert "(no recorded arrival)" not in text
+    assert "| `galchhi` | not reached | — (not reached) |" in text
+    doctored = json.loads(json.dumps(payload))
+    doctored["per_transect"]["galchhi"]["is_comparison_target"] = False
+    entry = next(t for t in doctored["transect_targets"] if t["transect_id"] == "galchhi")
+    entry.update(is_comparison_target=False, absent_reason="a reason from the record")
+    text = render(doctored)
+    assert "| `galchhi` | not reached | — (no recorded arrival) |" in text
+    assert "a reason from the record" in text
 
 
 # -- the gate ---------------------------------------------------------------------------------
@@ -251,8 +305,15 @@ def test_the_gate_catches_a_target_the_record_refuses(
 
 
 def test_the_gate_catches_a_per_transect_arrival_the_record_does_not_hold(
-    repo_root: Path, payload: dict[str, Any]
+    repo_root: Path, payload: dict[str, Any], tmp_path: Path
 ) -> None:
+    # Every transect holds an arrival now, so the refusal is tested on a record without one.
+    relative = Path("data") / "events" / "langtang-lhende-2026.json"
+    record = json.loads((repo_root / relative).read_text(encoding="utf-8"))
+    betrawati = next(t for t in record["transect_observations"] if t["transect_id"] == "betrawati")
+    betrawati["arrival_time_min"] = None
+    (tmp_path / relative).parent.mkdir(parents=True)
+    (tmp_path / relative).write_text(json.dumps(record), encoding="utf-8")
     doctored = json.loads(json.dumps(payload))
     doctored["per_transect"]["betrawati"]["recorded_arrival_min"] = {
         "low": 45.0,
@@ -261,7 +322,7 @@ def test_the_gate_catches_a_per_transect_arrival_the_record_does_not_hold(
         "unit": "min",
         "source_refs": [],
     }
-    problems = verify_targets_against_record(doctored, repo_root)
+    problems = verify_targets_against_record(doctored, tmp_path)
     assert any("betrawati" in p and "holds none" in p for p in problems), problems
 
 
@@ -349,8 +410,9 @@ def test_the_committed_comparison_reproduces_from_the_record_and_the_artifact(
 
     written = langtang.write_sanity_check(repo_root, reports_dir=reports, from_artifact=True)
 
-    assert written.read_text(encoding="utf-8") == (source / SANITY_FILENAME).read_text(
-        encoding="utf-8"
+    current = re.compile(r"current solver \(v[^)]*\)")  # as of when each was written
+    assert current.sub("", written.read_text(encoding="utf-8")) == current.sub(
+        "", (source / SANITY_FILENAME).read_text(encoding="utf-8")
     )
     rebuilt = json.loads((reports / SANITY_JSON).read_text(encoding="utf-8"))
     committed = json.loads((source / SANITY_JSON).read_text(encoding="utf-8"))

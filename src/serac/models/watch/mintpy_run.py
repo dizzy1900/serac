@@ -11,10 +11,20 @@ re-runs. `reports/watch/PREREGISTRATION.md` section 6 fixes the rule instead:
 > temporal coherence; break ties by lowest row index, then lowest column index.
 
 Temporal coherence only exists after `invert_network`, and `reference_point` runs before it, so
-this is done in **two passes**: pass 1 runs the app with MintPy's own reference to produce
-`temporalCoherence.h5`, the rule is then applied to that raster, and pass 2 re-runs the whole
-app in a separate directory with `mintpy.reference.yx` pinned. Pass 2 is the product. The grid
-here is 369 x 421 pixels, so running twice costs minutes, not hours.
+this is done in **two passes**: pass 1 produces `temporalCoherence.h5`, the rule is then applied
+to that raster, and pass 2 re-runs the whole app in a separate directory with
+`mintpy.reference.yx` pinned. Pass 2 is the product.
+
+Pass 1 needs a reference too, and in v1 it was left to MintPy. That defeated the rule twice:
+MintPy draws its default with `random.choice`, and `ifgram_inversion` then writes 1.0 into the
+temporal coherence *of the reference pixel*, so wherever the random pixel happened to be
+eligible, the rule "highest temporal coherence" returned it. The published Langtang reference has
+coherence exactly 1.0 for that reason. Now pass 1 is pinned by `choose_bootstrap_reference`, a
+rule on the input coherence, and its pixel is removed before the pre-registered rule is applied
+(`exclude_reference_pixel`): its 1.0 is a definition, not a measurement.
+
+Both choices read the whole stack, so the reference point is **not causal**. A backtest step
+uses a pixel picked with interferograms from after that step.
 
 **The tropospheric correction.** GACOS needs an email round trip and ERA5 needs a CDS key that
 this environment does not have, so the correction is MintPy's `height_correlation`. That is a
@@ -31,6 +41,7 @@ import json
 import shutil
 import subprocess
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,6 +51,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from serac.errors import SeracError
+from serac.models.watch import watch_interim_dir, watch_reports_dir
 
 REFERENCE_MIN_TEMPORAL_COHERENCE: Final[float] = 0.85
 REFERENCE_MAX_SLOPE_DEG: Final[float] = 15.0
@@ -49,24 +61,6 @@ TROPO_CAVEAT: Final[str] = (
     "an email workflow and ERA5 needs a CDS key, neither of which was available. It removes only "
     "the elevation-correlated part of the delay, so turbulent monsoon-season wet delay survives "
     "it. This is the largest known error source in these velocities."
-)
-
-STEPS: Final[tuple[str, ...]] = (
-    "load_data",
-    "modify_network",
-    "reference_point",
-    "quick_overview",
-    "correct_unwrap_error",
-    "invert_network",
-    "correct_LOD",
-    "correct_SET",
-    "correct_troposphere",
-    "deramp",
-    "correct_topography",
-    "residual_RMS",
-    "deramp",
-    "velocity",
-    "geocode",
 )
 
 
@@ -138,6 +132,13 @@ class MintPyConfig(BaseModel):
         ).hexdigest()
 
 
+BOOTSTRAP_RULE: Final[str] = (
+    "highest mean spatial coherence over all pairs, among pixels with coherence and unwrapped "
+    "phase in every pair, slope < 15 deg, and no layover or shadow on the selected track; ties "
+    "broken by lowest row then lowest column"
+)
+
+
 @dataclass(frozen=True)
 class ReferencePoint:
     """The pixel the time series is referenced to, and the evidence for choosing it."""
@@ -206,23 +207,75 @@ def choose_reference_point(
     )
 
 
+def exclude_reference_pixel(
+    temporal_coherence: np.ndarray, attributes: Mapping[str, Any], pinned: tuple[int, int]
+) -> np.ndarray:
+    """Blank the pixel whose temporal coherence MintPy set to 1.0 by construction.
+
+    Refuses when the raster's own `REF_Y`/`REF_X` are not the pinned pixel: some other pixel
+    would then be carrying the artificial 1.0 and would win the rule.
+    """
+    found = (attributes.get("REF_Y"), attributes.get("REF_X"))
+    if None in found or (int(found[0]), int(found[1])) != pinned:  # type: ignore[arg-type]
+        raise SeracError(
+            f"pass 1 was pinned to reference {pinned} but temporalCoherence.h5 records {found}"
+        )
+    out: np.ndarray = temporal_coherence.astype(np.float64).copy()
+    out[pinned] = np.nan
+    return out
+
+
+def choose_bootstrap_reference(
+    pair_dirs: Sequence[Path], slope_deg: np.ndarray, layover_or_shadow: np.ndarray
+) -> dict[str, Any]:
+    """`BOOTSTRAP_RULE` applied to the delivered `_corr` and `_unw_phase` crops."""
+    from serac.models.watch.mintpy_prep import COR_SUFFIX, UNW_SUFFIX, read_crop
+
+    total = np.zeros(slope_deg.shape, dtype=np.float64)
+    eligible = (slope_deg < REFERENCE_MAX_SLOPE_DEG) & ~layover_or_shadow
+    n_pairs = 0
+    for pair in pair_dirs:
+        corr = read_crop(pair, COR_SUFFIX)
+        phase = read_crop(pair, UNW_SUFFIX)
+        if corr is None or phase is None:
+            continue
+        eligible &= (corr > 0.0) & (phase != 0.0)
+        total += corr
+        n_pairs += 1
+    if n_pairs == 0 or not eligible.any():
+        raise SeracError(
+            f"no pixel satisfies the pass-1 reference rule over {n_pairs} pairs: {BOOTSTRAP_RULE}"
+        )
+    mean = np.where(eligible, total / n_pairs, -np.inf)
+    row, col = divmod(int(np.argmax(mean)), mean.shape[1])
+    return {
+        "row": row,
+        "col": col,
+        "mean_spatial_coherence": round(float(mean[row, col]), 6),
+        "n_candidates": int(eligible.sum()),
+        "n_pairs": n_pairs,
+        "rule": BOOTSTRAP_RULE,
+    }
+
+
 def mintpy_dir(data_dir: Path, aoi_id: str, pass_name: str = "pass2") -> Path:
-    return data_dir / "interim" / "watch" / "mintpy" / aoi_id / pass_name
+    return watch_interim_dir(data_dir) / "mintpy" / aoi_id / pass_name
 
 
 def build_config(
-    data_dir: Path, aoi_id: str, *, reference_yx: tuple[int, int] | None
+    data_dir: Path, aoi_id: str, path_number: int, *, reference_yx: tuple[int, int] | None
 ) -> MintPyConfig:
     """Point MintPy at the ROI_PAC binaries, using absolute globs so the cwd cannot matter."""
     from serac.models.watch.mintpy_prep import GEOMETRY_SUBDIRS, mintpy_inputs_dir
 
     root = mintpy_inputs_dir(data_dir, aoi_id).resolve()
+    track = f"S1_{path_number:03d}_*"
     return MintPyConfig(
         aoi_id=aoi_id,
-        unw_glob=f"{root}/*.unw",
-        cor_glob=f"{root}/*.cor",
-        dem_glob=f"{root}/{GEOMETRY_SUBDIRS['height']}/*.hgt",
-        inc_angle_glob=f"{root}/{GEOMETRY_SUBDIRS['incidence']}/*.hgt",
+        unw_glob=f"{root}/{track}.unw",
+        cor_glob=f"{root}/{track}.cor",
+        dem_glob=f"{root}/{GEOMETRY_SUBDIRS['height']}/{track}.hgt",
+        inc_angle_glob=f"{root}/{GEOMETRY_SUBDIRS['incidence']}/{track}.hgt",
         reference_yx=reference_yx,
     )
 
@@ -256,29 +309,56 @@ def _run_app(config: MintPyConfig, work_dir: Path, *, timeout_s: float) -> dict[
         "elapsed_s": round(elapsed, 2),
         "config_path": cfg_path.as_posix(),
         "config_sha256": config.digest(),
-        "step_timings_s": _step_timings(completed.stdout),
         "stdout_tail": completed.stdout[-4000:],
         "stderr_tail": completed.stderr[-4000:],
     }
 
 
-def _step_timings(stdout: str) -> dict[str, float]:
-    """Per-step wall clock, parsed from smallbaselineApp's own step banners."""
-    timings: dict[str, float] = {}
-    current: str | None = None
-    started = 0.0
-    marker = "Run routine processing with smallbaselineApp.py on steps: "
-    del marker
-    for line in stdout.splitlines():
-        stripped = line.strip()
-        for step in STEPS:
-            if stripped.startswith(f"step - {step}") or stripped == f"step - {step}":
-                if current is not None:
-                    timings[current] = round(time.monotonic() - started, 2)
-                current = step
-                started = time.monotonic()
-                break
-    return timings
+@dataclass(frozen=True)
+class ViewingTerrain:
+    """The processed track's view of the ground, on the crop grid, from the delivered products."""
+
+    slope_deg: np.ndarray
+    aspect_deg: np.ndarray
+    blocked: np.ndarray
+    """Layover, shadow, or no elevation: the phase there is not the pixel's own."""
+    mean_incidence_deg: float
+    heading_deg: float
+
+
+def viewing_terrain(data_dir: Path, aoi_id: str, plan: Any) -> ViewingTerrain:
+    """Slope, aspect and the layover/shadow mask at the delivered incidence and heading.
+
+    Both the reference point and the slope-unit aggregation use this one mask. Incidence is the
+    product's own per-pixel value; the mean fills pixels the crop does not image.
+    """
+    from serac.models.watch.geometry import layover_shadow_masks, slope_aspect
+    from serac.models.watch.mintpy_prep import (
+        DEM_SUFFIX,
+        LV_THETA_SUFFIX,
+        product_dirs,
+        read_crop,
+    )
+
+    pair = product_dirs(data_dir, aoi_id, plan.path_number)[0]
+    dem = read_crop(pair, DEM_SUFFIX)
+    elevation_rad = read_crop(pair, LV_THETA_SUFFIX)
+    if dem is None or elevation_rad is None or not dem.any():
+        raise SeracError(f"{pair} has no DEM or look-vector crop")
+    no_dem = dem == 0.0
+    slope, aspect = slope_aspect(
+        np.where(no_dem, float(np.median(dem[~no_dem])), dem),
+        plan.watch_grid.resolution_m,
+        plan.watch_grid.resolution_m,
+    )
+    imaged = elevation_rad != 0.0
+    incidence = 90.0 - np.degrees(elevation_rad)
+    mean_incidence = float(incidence[imaged].mean()) if imaged.any() else _nominal_incidence(plan)
+    heading = _heading_from_products(data_dir, aoi_id, plan.path_number)
+    layover, shadow = layover_shadow_masks(
+        slope, aspect, np.where(imaged, incidence, mean_incidence), heading
+    )
+    return ViewingTerrain(slope, aspect, layover | shadow | no_dem, mean_incidence, heading)
 
 
 def run_smallbaseline(
@@ -290,18 +370,17 @@ def run_smallbaseline(
     timeout_s: float = 4 * 3600,
 ) -> dict[str, Any]:
     """Two-pass `smallbaselineApp` with the pre-registered reference point. Writes the report."""
-    from serac.models.watch.geometry import layover_shadow_masks, slope_aspect
-    from serac.models.watch.mintpy_prep import prepare_stack
+    from serac.models.watch.mintpy_prep import prepare_stack, product_dirs
     from serac.models.watch.plan import load_network_plan
 
     plan = load_network_plan(data_dir, aoi_id)
     started_at = datetime.now(tz=UTC)
-    prepared = prepare_stack(data_dir, aoi_id)
+    prepared = prepare_stack(data_dir, aoi_id, plan.path_number)
     pass1_dir = mintpy_dir(data_dir, aoi_id, "pass1")
     pass2_dir = mintpy_dir(data_dir, aoi_id, "pass2")
-    bootstrap = build_config(data_dir, aoi_id, reference_yx=None)
 
     if dry_run:
+        bootstrap = build_config(data_dir, aoi_id, plan.path_number, reference_yx=None)
         pass1_dir.mkdir(parents=True, exist_ok=True)
         (pass1_dir / "serac_smallbaselineApp.cfg").write_text(bootstrap.render(), encoding="utf-8")
         return {
@@ -316,6 +395,16 @@ def run_smallbaseline(
     if shutil.which("smallbaselineApp.py") is None:
         raise SeracError("smallbaselineApp.py is not on PATH; install the `insar` extra")
 
+    # `aggregate` trusts this report to say what is in the pass-2 folder, so an older one must not
+    # outlive a run that stops with an exception.
+    _report_path(reports_dir, aoi_id).unlink(missing_ok=True)
+    pairs = product_dirs(data_dir, aoi_id, plan.path_number)
+    terrain = viewing_terrain(data_dir, aoi_id, plan)
+    slope, blocked = terrain.slope_deg, terrain.blocked
+
+    first = choose_bootstrap_reference(pairs, slope, blocked)
+    first_yx = (int(first["row"]), int(first["col"]))
+    bootstrap = build_config(data_dir, aoi_id, plan.path_number, reference_yx=first_yx)
     pass1 = _run_app(bootstrap, pass1_dir, timeout_s=timeout_s)
     if pass1["returncode"] != 0:
         return _write_report(
@@ -326,32 +415,24 @@ def run_smallbaseline(
                 "status": "failed",
                 "failed_pass": 1,
                 "started_at": started_at.isoformat(),
+                "path_number": plan.path_number,
+                "plan_sha256": plan.plan_sha256,
                 "prepared_stack": prepared,
                 "pass1": pass1,
                 "tropospheric_correction": TROPO_CAVEAT,
             },
         )
 
-    coherence, _ = _read_h5(pass1_dir / "temporalCoherence.h5", "temporalCoherence")
-    dem_raster, _ = _read_h5(pass1_dir / "inputs" / "geometryGeo.h5", "height")
-    if dem_raster is None:
-        dem_raster, _ = _read_h5(pass1_dir / "inputs" / "geometryRadar.h5", "height")
-    if coherence is None or dem_raster is None:
-        raise SeracError("pass 1 produced no temporalCoherence.h5 / geometry height raster")
-    slope, aspect = slope_aspect(
-        np.nan_to_num(dem_raster.astype(np.float64), nan=float(np.nanmedian(dem_raster))),
-        plan.watch_grid.resolution_m,
-        plan.watch_grid.resolution_m,
+    coherence, attributes = _read_h5(pass1_dir / "temporalCoherence.h5", "temporalCoherence")
+    if coherence is None:
+        raise SeracError("pass 1 produced no temporalCoherence.h5")
+    reference = choose_reference_point(
+        exclude_reference_pixel(coherence, attributes, first_yx), slope, blocked
     )
-    incidence, _ = _read_h5(pass1_dir / "inputs" / "geometryGeo.h5", "incidenceAngle")
-    mean_incidence = (
-        float(np.nanmean(incidence)) if incidence is not None else _nominal_incidence(plan)
-    )
-    heading = _heading_from_products(data_dir, aoi_id)
-    layover, shadow = layover_shadow_masks(slope, aspect, mean_incidence, heading)
-    reference = choose_reference_point(coherence.astype(np.float64), slope, layover | shadow)
 
-    final = build_config(data_dir, aoi_id, reference_yx=(reference.row, reference.col))
+    final = build_config(
+        data_dir, aoi_id, plan.path_number, reference_yx=(reference.row, reference.col)
+    )
     pass2 = _run_app(final, pass2_dir, timeout_s=timeout_s)
 
     payload = {
@@ -362,11 +443,14 @@ def run_smallbaseline(
         "finished_at": datetime.now(tz=UTC).isoformat(),
         "prepared_stack": prepared,
         "path_number": plan.path_number,
+        "plan_sha256": plan.plan_sha256,
         "n_pairs_planned": len(plan.pairs),
         "grid": plan.crop_grid,
-        "mean_incidence_deg": round(mean_incidence, 3),
-        "heading_deg": round(heading, 3),
+        "mean_incidence_deg": round(terrain.mean_incidence_deg, 3),
+        "heading_deg": round(terrain.heading_deg, 3),
         "reference_point": reference.as_dict(),
+        "pass1_reference_point": first,
+        "reference_point_uses_future_data": True,
         "config_sha256": final.digest(),
         "config_path": pass2["config_path"],
         "pass1": {k: v for k, v in pass1.items() if k not in ("stdout_tail", "stderr_tail")},
@@ -379,8 +463,34 @@ def run_smallbaseline(
     return _write_report(reports_dir, aoi_id, payload)
 
 
+def _report_path(reports_dir: Path, aoi_id: str) -> Path:
+    return watch_reports_dir(reports_dir) / f"mintpy_{aoi_id}.json"
+
+
+def load_report(reports_dir: Path, aoi_id: str, plan: Any) -> dict[str, Any]:
+    """The report of the MintPy run that `plan` describes, or an error.
+
+    The work folder is per AOI, not per track. Without this check a re-plan on another track, or a
+    failed run, would leave an older time series to be labelled with the new plan's track.
+    """
+    path = _report_path(reports_dir, aoi_id)
+    if not path.exists():
+        raise SeracError(f"no MintPy report at {path}; run `serac watch mintpy` first")
+    report: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    if report.get("status") != "ok":
+        raise SeracError(f"{path} records status {report.get('status')!r}, not a finished run")
+    for field in ("path_number", "plan_sha256"):
+        found, planned = report.get(field), getattr(plan, field)
+        if not found or found != planned:
+            raise SeracError(
+                f"{path} records {field} {found} but the current network plan has {planned}; "
+                "run `serac watch mintpy` again on this plan"
+            )
+    return report
+
+
 def _write_report(reports_dir: Path, aoi_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    out = reports_dir / "watch" / f"mintpy_{aoi_id}.json"
+    out = _report_path(reports_dir, aoi_id)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
     payload["report_path"] = out.as_posix()
@@ -407,16 +517,18 @@ def _nominal_incidence(plan: Any) -> float:
     return float(np.mean(values))
 
 
-def _heading_from_products(data_dir: Path, aoi_id: str) -> float:
+def _heading_from_products(data_dir: Path, aoi_id: str, path_number: int) -> float:
     """Satellite heading from a delivered product's own metadata sidecar.
 
     HyP3 writes `Heading: -12.689...` (degrees, signed from north) into the product text file.
     Taking it from the product rather than from the footprint geometry means the number used in
     the layover/shadow test at reference-point time is ASF's, not serac's estimate.
     """
-    root = data_dir / "raw" / "hyp3_burst_insar" / aoi_id
-    for txt in sorted(root.glob("S1_*/*.txt")):
+    from serac.models.watch.mintpy_prep import product_dirs
+
+    pairs = product_dirs(data_dir, aoi_id, path_number)
+    for txt in sorted(t for pair in pairs for t in pair.glob("*.txt")):
         for line in txt.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("Heading:"):
                 return float(line.split(":", 1)[1].strip()) % 360.0
-    raise SeracError(f"no HyP3 product metadata under {root} to read the heading from")
+    raise SeracError(f"no HyP3 product metadata under {pairs[0].parent} to read the heading from")

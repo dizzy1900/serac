@@ -563,3 +563,40 @@ def test_kinetic_criterion_does_not_fire_while_the_flow_is_still_accelerating() 
         "a sheet still accelerating on a 25 degree slope must run to the time limit"
     )
     assert speeds[-1] > speeds[0]
+
+
+@pytest.mark.parametrize("side", ["wall", "bank"])
+def test_narrow_channel_reaches_the_terminal_velocity(side: str) -> None:
+    """One 60 m cell of 10 m deep flow on a 2% slope, between steep sides.
+
+    `wall` closes the sides with the domain mask; `bank` leaves them open and dry, 200 m above the
+    bed, which is what a gorge looks like to the solver. No mass crosses in either case, so the
+    speed must be the same. In v0.2.0 it was not: the viscous momentum flux acted on a dry-bank face
+    too, and the banked channel ran at about 7% of the analytic speed.
+    """
+    slope, depth, mu, xi, dx = 0.02, 10.0, 0.0025, 1000.0, 60.0
+    n = 300
+    bed = np.repeat((3000.0 - slope * dx * np.arange(n))[None, :], 5, axis=0)
+    bed[[0, 1, 3, 4]] += 200.0
+    mask = np.ones(bed.shape, dtype=bool)
+    if side == "wall":
+        mask[[0, 1, 3, 4]] = False
+    outflow = np.zeros(bed.shape, dtype=bool)
+    outflow[2, -1] = True
+    solver = VoellmySolver(
+        bed=bed,
+        domain_mask=mask,
+        outflow_mask=outflow,
+        erodible_depth=np.zeros(bed.shape),
+        parameters=make_parameters(mu=mu, xi_m_s2=xi),
+        settings=SolverSettings(resolution_m=dx, max_time_s=200.0, stop_kinetic_fraction=0.0),
+    )
+    initial = np.zeros(bed.shape)
+    initial[2] = depth
+    speeds: list[float] = []
+
+    def observe(t: float, dt: float, h: np.ndarray, u: np.ndarray, v: np.ndarray) -> None:
+        speeds.append(float(u[2, n // 2]))
+
+    solver.run(initial, observers=[observe])
+    assert speeds[-1] == pytest.approx(terminal_velocity(depth, math.atan(slope), mu, xi), rel=0.1)

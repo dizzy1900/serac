@@ -908,6 +908,45 @@ an arrival on the river, and volume could leave sideways without being noticed. 
 To run on such a bed, the added ground must first be left out of slabs, front and bins, side outflow must
 be counted apart, and an amendment made before any member runs must say how.
 
+### Amendment 7 (2026-12-25): solver v0.4.0 is in the tree
+
+- sha256 of this file before it: `91f198480a11e4529c65588a4b1a22656e69b36ccc11609398436a5317c597bf`
+- Touches the design: no
+- Member outcomes existed: no
+
+**Why.** Solver v0.4.0 has been merged into this branch, and some sentences above describe the tree as it
+was before. No member of any block has been run, and nobody has seen a result. No threshold, prior, seed,
+block or design hash changes.
+
+**Gap numbers.** The header names gaps 74 to 76 of `RELEASE_STATUS.md`. The last two are now 83 (the
+corridor bed) and 84 (the cases that solver v0.4.0 misses).
+
+**Known directions of bias (section 3.3).** Loss of momentum at grid corners and creep of a resting layer
+belonged to earlier solvers. For v0.4.0 the list is:
+
+- late: the release at rest and the unmodelled fall, as before; and channels at a small angle to the grid,
+  which run 10 to 15 % slow;
+- early: flow over level ground broken by short drops, by 22 to 29 % at 60 m cells on three test beds,
+  and by 12 to 58 % on other beds in a review. A drainage-filled bed has such ground;
+- dams and barriers hold back too little at 60 m cells: one 30 m high held 16 to 24 m.
+
+The net direction on this corridor is not known. That the early bound is not a safe earliest time for a
+real flow stands. The 30 m block (section 3.4) does not settle this: a 30 m run is 12 to 17 % early on the
+same three beds, so agreement between the two grids is not evidence that either is right.
+
+**L2.** v0.4.0 misses 25 of its own verification cases. L2 says that each miss is listed in the launch record
+with its measured effect on arrival. None has been measured on the corridor. The launch program checks
+four criteria by name and does not ask for these 25, so its answer on L2 alone is not enough. That has to
+be settled, in the code and by an amendment, before anything is launched.
+
+**Hashes.** The solver source hash also covers `connectivity.py`, which now decides which cells exchange
+flow. The bed fingerprint also covers the connectivity of a bed that was carved. A bed that was only
+filled keeps its fingerprint: the bed of amendment 1 was built again at 60 m with this code, from the same
+elevation model, and is the same to the bit.
+
+**The contract field for reach (sections 2.6 and 9)** was to be version 0.3.0 of `CascadeForecast`. Another
+change has taken that number, so the field would come with the next one. The decision is still the owner's.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

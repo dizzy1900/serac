@@ -18,9 +18,11 @@ from serac.pipelines.aoi_build import (
     StatedLocation,
     TransectSpec,
     build_aoi,
+    iter_aoi_dirs,
     write_aoi_dir,
 )
 from serac.validation.aoi import run_suite
+from serac.validation.promote import REQUIRED_CHECKS, missing_required_checks
 from serac.validation.result import Severity
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
@@ -257,3 +259,44 @@ def test_directory_name_must_match_id(repo: Path) -> None:
     src = repo / "data" / "aoi" / "test-aoi"
     shutil.move(str(src), str(repo / "data" / "aoi" / "other-aoi"))
     assert "other-aoi:id_matches_directory" in _failed(run_suite(repo))
+
+
+def _event(repo: Path, event_id: str, aoi_id: str | None) -> None:
+    path = repo / "data" / "events" / f"{event_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"event_id": event_id, "aoi_id": aoi_id}))
+
+
+def test_an_aoi_an_event_names_must_exist(repo: Path) -> None:
+    """Deleting a whole AOI used to remove its checks and leave the suite passing."""
+    _event(repo, "has-aoi", "test-aoi")
+    _event(repo, "no-aoi", None)
+    assert run_suite(repo).passed
+    _event(repo, "orphan", "deleted-aoi")
+    result = run_suite(repo)
+    assert _failed(result) == {"event_aois_present"}
+    details = next(c for c in result.checks if c.name == "event_aois_present").details
+    assert "deleted-aoi" in details
+
+
+def test_every_committed_aoi_is_required_by_the_aggregate(repo_root: Path) -> None:
+    """The table is written out by hand, so an AOI added without a row would not be guarded."""
+    committed = {f"{p.name}:files_present" for p in iter_aoi_dirs(repo_root)}
+    assert committed == set(REQUIRED_CHECKS["aoi"])
+
+
+def test_a_deleted_aoi_leaves_a_required_check_unreported(repo_root: Path, tmp_path: Path) -> None:
+    shutil.copytree(repo_root / "data" / "aoi", tmp_path / "data" / "aoi")
+    assert missing_required_checks(run_suite(tmp_path)) == []
+    shutil.rmtree(tmp_path / "data" / "aoi" / "blatten-lotschental")
+    assert missing_required_checks(run_suite(tmp_path)) == ["blatten-lotschental:files_present"]
+
+
+@pytest.mark.parametrize("name", ["transects.geojson", "exposed_assets.geojson"])
+def test_an_aoi_emptied_of_transects_or_assets_fails(repo: Path, name: str) -> None:
+    """Every other check is over a list, and an empty list satisfies all of them."""
+    path = repo / "data" / "aoi" / "test-aoi" / name
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["features"] = []
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    assert "test-aoi:has_transects_and_assets" in _failed(run_suite(repo))

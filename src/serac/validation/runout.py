@@ -15,13 +15,14 @@ Checks, in the order they matter:
 5. **Ensemble size recorded**, with the valid count and the flagged-but-retained count.
 6. **The surrogate gates**: IoU >= 0.70 at 1 m, arrival MAE <= 90 s per transect, p95 latency
    <= 2 s, 5-95% coverage in [0.85, 0.95], and each side of an interval missed 2 to 8% of the
-   time. Judged from the recorded numbers: the `gate_pass` flags beside them are ignored. The
-   solver the surrogate learned from must be the one in the tree.
+   time. Judged from the recorded numbers: a `gate_pass` flag beside one is only checked for
+   agreement. The solver the surrogate learned from must be the one in the tree.
 7. **The Langtang comparison compares only against the event record.** Every comparison target
    in `langtang_sanity.json` is re-derived from `data/events/langtang-lhende-2026.json` and must
    match it in bounds and in `source_refs`, and no transect the record leaves `null` may carry
    one. The write-up is then re-rendered from that payload and must equal the committed file, so
-   the prose cannot describe a figure the record does not hold.
+   the prose cannot describe a figure the record does not hold. The solver version and the design
+   hash it states must be those of the frozen design and of the members in the index.
 8. **The v2 gates** (`serac.validation.runout_v2`, ADR-0019).
 
 A gate that fails is an `error` and the suite fails. A gate whose *inputs* do not exist yet is a
@@ -33,12 +34,17 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 from serac.models.runout.assumptions import forecast_assumptions
 from serac.models.runout.design_v2 import DESIGN_V2_DIR
-from serac.models.runout.driver import INDEX_FILENAME
+from serac.models.runout.driver import (
+    INDEX_FILENAME,
+    ensemble_solver_version,
+    iter_index,
+)
 from serac.models.runout.ensemble import (
     DESIGN_FILENAME,
     FROZEN_FILENAME,
@@ -49,14 +55,16 @@ from serac.models.runout.langtang import (
     FORBIDDEN_VOCABULARY,
     SANITY_FILENAME,
     SANITY_JSON,
-    render,
+    renders_from,
 )
 from serac.models.runout.observed import record_path, verify_targets_against_record
 from serac.models.runout.params import (
     SOLVER_VERSION,
     SUPERSEDED_SOLVER_VERSIONS,
+    SolverVersionMismatchError,
 )
 from serac.models.runout.summary import SUMMARY_FILENAME
+from serac.models.runout.surrogate import DEPTH_THRESHOLD_M
 from serac.models.runout.training import (
     ARRIVAL_MAE_GATE_S,
     COVERAGE_TARGET,
@@ -77,7 +85,7 @@ MISS_TARGET = runout_v2.MISS_RATE
 
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
-not edit", and holds no result to supersede (ADR-0018)."""
+not edit", and holds no result to supersede (ADR-0024)."""
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -111,79 +119,6 @@ def _check_version(suite: Suite, name: str, recorded: str | None, what: str = "e
         suite.check(
             name, False, f"{what} built with {recorded!r}, current solver {SOLVER_VERSION!r}"
         )
-
-
-def _number(value: Any) -> float | None:
-    """A finite number, or None. A string, a boolean or a NaN is not a measurement."""
-    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
-        return None
-    return float(value)
-
-
-def _check_surrogate(suite: Suite, metrics: dict[str, Any]) -> None:
-    """Judge the surrogate's numbers. Any `gate_pass` in the file is ignored, not believed."""
-    recorded = (metrics.get("solver") or {}).get("version")
-    _check_version(suite, "surrogate_solver_version_matches", recorded, "surrogate")
-
-    inundation = metrics.get("inundation") or {}
-    iou = _number(inundation.get("median_iou"))
-    suite.check(
-        "inundation_iou_gate",
-        iou is not None and iou >= IOU_GATE,
-        f"median IoU at {inundation.get('threshold_m')} m = {inundation.get('median_iou')} "
-        f"(gate >= {IOU_GATE})",
-    )
-    transects = metrics.get("transects") or {}
-    errors = {
-        name: error
-        for name, block in transects.items()
-        if (error := _number(block.get("arrival_mae_s"))) is not None
-    }
-    suite.check(
-        "arrival_time_mae_gate",
-        bool(errors) and max(errors.values()) <= ARRIVAL_MAE_GATE_S,
-        f"arrival MAE {errors} s (gate <= {ARRIVAL_MAE_GATE_S} s at each); "
-        f"not scored at {sorted(set(transects) - set(errors))}",
-    )
-    latency = metrics.get("latency") or {}
-    p95 = _number(latency.get("p95_s"))
-    suite.check(
-        "inference_latency_gate",
-        p95 is not None and p95 <= LATENCY_GATE_S,
-        f"p95 = {latency.get('p95_s')} s on {latency.get('device')} (gate <= {LATENCY_GATE_S} s)",
-    )
-    coverage = metrics.get("coverage") or {}
-    depth = _number(coverage.get("max_depth_5_95"))
-    suite.check(
-        "depth_interval_coverage",
-        depth is not None and COVERAGE_TARGET[0] <= depth <= COVERAGE_TARGET[1],
-        f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
-        f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
-    )
-    arrival = _number(coverage.get("arrival_5_95"))
-    suite.criterion(
-        "arrival_interval_coverage",
-        arrival is not None and COVERAGE_TARGET[0] <= arrival <= COVERAGE_TARGET[1],
-        f"5-95% arrival coverage = {coverage.get('arrival_5_95')} "
-        f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
-    )
-    low, high = MISS_TARGET
-    outside = []
-    for name in ("max_depth_miss_rates", "arrival_miss_rates"):
-        rates = coverage.get(name) or {}
-        for side in ("below_low", "above_high"):
-            rate = _number(rates.get(side))
-            if rate is None:
-                outside.append(f"{name}.{side} not recorded")
-            elif not low <= rate <= high:
-                outside.append(f"{name}.{side} = {rate}")
-    suite.criterion(
-        "each_side_of_the_intervals_is_missed_as_stated",
-        not outside,
-        f"a 5 % bound is missed {low:.0%} to {high:.0%} of the time, on each side separately; a "
-        "bound that is never missed says nothing. "
-        + ("All four are." if not outside else f"Outside: {'; '.join(outside)}"),
-    )
 
 
 def _check_superseded_labels(suite: Suite, frozen: str, reports: Path, card: Path) -> None:
@@ -229,6 +164,189 @@ def _check_forecast_assumptions(suite: Suite, metrics: dict[str, Any] | None) ->
         f"forecasts disclaim r.avaflow and name solver v{version}, which the surrogate learned from"
         if not problems
         else "; ".join(problems),
+    )
+
+
+def _comparison_ensemble_problems(payload: dict[str, Any], reports: Path) -> list[str]:
+    """Where the Langtang comparison describes another ensemble than the one on disk.
+
+    `renders_from` accepts a notice that names any solver this repository has had as the current
+    one, so the write-up alone cannot show that the version it states is the members' own.
+    """
+    design = design_from_payload(read_frozen_design(reports))
+    stated = {
+        "frozen_solver_version": payload.get("frozen_solver_version"),
+        "solver.version": (payload.get("solver") or {}).get("version"),
+    }
+    problems = [
+        f"{field} is {version!r}, the frozen design is for {design.solver_version!r}"
+        for field, version in stated.items()
+        if version != design.solver_version
+    ]
+    if payload.get("frozen_design_hash") != design.design_hash:
+        problems.append(
+            f"frozen_design_hash is {payload.get('frozen_design_hash')!r}, the frozen design "
+            f"hashes to {design.design_hash!r}"
+        )
+    index = reports / INDEX_FILENAME
+    members = [row for row in iter_index(index) if row.get("valid")] if index.exists() else []
+    if members:
+        try:
+            ran = ensemble_solver_version(members)
+        except SolverVersionMismatchError as exc:
+            problems.append(str(exc))
+        else:
+            if ran != design.solver_version:
+                problems.append(f"the members were run with solver v{ran}")
+    return problems
+
+
+def _is_number(value: Any) -> TypeGuard[float]:
+    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _gate(
+    suite: Suite,
+    name: str,
+    value: Any,
+    stored_flag: Any,
+    ok: Callable[[float], bool],
+    details: str,
+    *,
+    lacking: str | None = None,
+) -> None:
+    """Judge the recorded number itself. The flag stored beside it is only checked for agreement.
+
+    The flags were written when the surrogate was trained. A gate that reads them passes whatever
+    the number next to them says. `lacking` says what evidence for the number is missing, if any:
+    a figure with nothing behind it has not met a gate.
+    """
+    if lacking is not None:
+        suite.check(name, False, f"{details}; {lacking}")
+        return
+    if not _is_number(value):
+        suite.check(name, False, f"{details}; no number is recorded")
+        return
+    passed = ok(float(value))
+    if stored_flag is not None and bool(stored_flag) != passed:
+        suite.check(name, False, f"{details}; the file says pass={stored_flag}, which is not so")
+        return
+    suite.check(name, passed, details)
+
+
+def _covered(value: float) -> bool:
+    return COVERAGE_TARGET[0] <= value <= COVERAGE_TARGET[1]
+
+
+def _inundation_lacks(inundation: dict[str, Any]) -> str | None:
+    """What is missing behind the median IoU, or None."""
+    if inundation.get("threshold_m") != DEPTH_THRESHOLD_M:
+        return f"the gate is for depths above {DEPTH_THRESHOLD_M:g} m"
+    if not _is_count(inundation.get("members_scored")):
+        return "it does not say that any test member was scored"
+    return None
+
+
+def _arrival_lacks(transects: Any, worst: Any) -> str | None:
+    """What is missing behind the worst arrival error, or None.
+
+    The test members do not reach every transect, and one nobody reached has no error to report.
+    One that was reached and has none is missing evidence.
+    """
+    if not isinstance(transects, dict) or not transects:
+        return "no transect is reported"
+    errors: list[float] = []
+    for name, block in transects.items():
+        reached, error = block.get("reached_members"), block.get("arrival_mae_s")
+        if reached == 0 and error is None:
+            continue
+        if not _is_count(reached) or not _is_number(error) or error < 0:
+            return f"{name} records {reached!r} members reached and an error of {error!r}"
+        errors.append(float(error))
+    if not errors:
+        return "no test member reached any transect"
+    if not _is_number(worst) or not math.isclose(max(errors), worst, abs_tol=1e-6):
+        return f"the largest error among the transects is {max(errors):g} s"
+    return None
+
+
+def _check_surrogate(suite: Suite, metrics: dict[str, Any]) -> None:
+    """Judge the surrogate's numbers. A stored `gate_pass` can fail a gate and never pass one."""
+    recorded = (metrics.get("solver") or {}).get("version")
+    _check_version(suite, "surrogate_solver_version_matches", recorded, "surrogate")
+
+    inundation = metrics.get("inundation") or {}
+    iou = inundation.get("median_iou")
+    _gate(
+        suite,
+        "inundation_iou_gate",
+        iou,
+        inundation.get("gate_pass"),
+        lambda v: IOU_GATE <= v <= 1.0,
+        f"median IoU at {inundation.get('threshold_m')} m = {iou} over "
+        f"{inundation.get('members_scored')} test members (gate >= {IOU_GATE})",
+        lacking=_inundation_lacks(inundation),
+    )
+    worst = metrics.get("arrival_mae_worst_s")
+    _gate(
+        suite,
+        "arrival_time_mae_gate",
+        worst,
+        metrics.get("arrival_gate_pass"),
+        lambda v: 0.0 <= v <= ARRIVAL_MAE_GATE_S,
+        f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
+        lacking=_arrival_lacks(metrics.get("transects"), worst),
+    )
+    latency = metrics.get("latency") or {}
+    _gate(
+        suite,
+        "inference_latency_gate",
+        latency.get("p95_s"),
+        latency.get("gate_pass"),
+        lambda v: 0.0 < v <= LATENCY_GATE_S,
+        f"p95 = {latency.get('p95_s')} s on {latency.get('device')} (gate <= {LATENCY_GATE_S} s)",
+    )
+    coverage = metrics.get("coverage") or {}
+    _gate(
+        suite,
+        "depth_interval_coverage",
+        coverage.get("max_depth_5_95"),
+        coverage.get("depth_gate_pass"),
+        _covered,
+        f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
+        f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+        lacking=(
+            None
+            if _is_count(coverage.get("wet_bins_scored"))
+            else "it does not say that any wet bin was scored"
+        ),
+    )
+    arrival = coverage.get("arrival_5_95")
+    suite.criterion(
+        "arrival_interval_coverage",
+        _is_number(arrival) and _covered(float(arrival)),
+        f"5-95% arrival coverage = {arrival} (target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+    )
+    low, high = MISS_TARGET
+    outside = []
+    for name in ("max_depth_miss_rates", "arrival_miss_rates"):
+        rates = coverage.get(name) or {}
+        for side in ("below_low", "above_high"):
+            rate = rates.get(side)
+            if not _is_number(rate):
+                outside.append(f"{name}.{side} not recorded")
+            elif not low <= rate <= high:
+                outside.append(f"{name}.{side} = {rate}")
+    suite.criterion(
+        "each_side_of_the_intervals_is_missed_as_stated",
+        not outside,
+        f"a 5 % bound is missed {low:.0%} to {high:.0%} of the time, on each side separately; a "
+        "bound that is never missed says nothing. "
+        + ("All four are." if not outside else f"Outside: {'; '.join(outside)}"),
     )
 
 
@@ -423,6 +541,15 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         if sanity_payload is None:
             suite.check("langtang_sanity_json_readable", False, f"{sanity_json} is not JSON")
         else:
+            if (reports / DESIGN_FILENAME).exists():
+                foreign = _comparison_ensemble_problems(sanity_payload, reports)
+                suite.check(
+                    "langtang_sanity_is_of_the_frozen_ensemble",
+                    not foreign,
+                    "the comparison, the frozen design and the members name one solver and design"
+                    if not foreign
+                    else "; ".join(foreign),
+                )
             problems = verify_targets_against_record(sanity_payload, repo)
             suite.check(
                 "langtang_targets_come_from_the_event_record",
@@ -441,7 +568,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
                     "does not hold"
                 )
                 try:
-                    matches = render(sanity_payload) == sanity.read_text(encoding="utf-8")
+                    matches = renders_from(sanity_payload, sanity.read_text(encoding="utf-8"))
                     details = advice
                 except (KeyError, TypeError, ValueError) as exc:
                     matches = False

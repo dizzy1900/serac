@@ -318,8 +318,9 @@ class RunoutSurrogate:
             "m3",
             notes=(
                 "The release volume is an input to the surrogate, not a prediction: it comes "
-                "from the caller (in the replay lane, from the LFH mass estimate). The interval "
-                "is degenerate here because this model does not estimate volume."
+                "from the caller. Nothing in serac turns an M2 mass into a release volume; the "
+                "end-to-end lane stops if M2 returns one. The interval is degenerate here "
+                "because this model does not estimate volume."
             ),
         )
 

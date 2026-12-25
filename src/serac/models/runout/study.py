@@ -86,12 +86,16 @@ def run_one(
     aoi_id: str = "lhende-khola-trishuli",
     parameters: VoellmyParameters = STUDY_PARAMETERS,
     max_time_s: float = 7200.0,
+    dem: Path | None = None,
+    dem_sha256: str | None = None,
 ) -> ResolutionResult:
     """Run the study vector at one resolution and reduce it to the corridor."""
     import time as _time
 
     t0 = _time.perf_counter()
-    terrain = corridor_terrain(repo, aoi_id=aoi_id, resolution_m=resolution_m)
+    terrain = corridor_terrain(
+        repo, aoi_id=aoi_id, resolution_m=resolution_m, dem=dem, dem_sha256=dem_sha256
+    )
     build = _time.perf_counter() - t0
 
     settings = SolverSettings(resolution_m=resolution_m, cfl=0.45, max_time_s=max_time_s)
@@ -174,6 +178,8 @@ def run_study(
     aoi_id: str = "lhende-khola-trishuli",
     reports_dir: Path | None = None,
     max_time_s: float = 7200.0,
+    dem: Path | None = None,
+    dem_sha256: str | None = None,
 ) -> tuple[Path, Path]:
     """Run the timing and grid-convergence study; write both reports; return their paths.
 
@@ -190,7 +196,10 @@ def run_study(
             )
     reports.mkdir(parents=True, exist_ok=True)
 
-    results = [run_one(repo, r, aoi_id=aoi_id, max_time_s=max_time_s) for r in resolutions]
+    results = [
+        run_one(repo, r, aoi_id=aoi_id, max_time_s=max_time_s, dem=dem, dem_sha256=dem_sha256)
+        for r in resolutions
+    ]
     frame = load_frame(repo / "data" / "aoi" / aoi_id, results[0].terrain.grid.epsg)
     transects = transect_chainages(repo / "data" / "aoi" / aoi_id, frame)
 

@@ -7,6 +7,7 @@ rows that point at committed fixtures must re-hash exactly.
 
 from __future__ import annotations
 
+import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -25,6 +26,8 @@ SUITE_NAME = "ingest"
 SYNTHETIC_PREFIX = "tests/fixtures/synthetic/"
 FIXTURES_PREFIX = "data/fixtures/"
 DVC_PREFIXES = ("data/raw/", "data/interim/", "data/features/")
+REQUEST_PARAM = "request"
+"""`ManifestEntry.params` key under which an ingest adapter records what it was asked for."""
 DOC_NAMES = {"FIXTURES.md", ".gitkeep", "README.md", "manifest.json"}
 """`manifest.json` is the seismic lane's per-directory index, not a fixture (see FIXTURES.md)."""
 
@@ -38,6 +41,45 @@ def _latest_by_path(entries: list[ManifestEntry]) -> dict[str, ManifestEntry]:
         if prev is None or e.recorded_at >= prev.recorded_at:
             latest[e.path] = e
     return latest
+
+
+def _requests_sharing_a_path(entries: list[ManifestEntry]) -> dict[str, list[ManifestEntry]]:
+    """DVC paths that two *different* requests were written to, with the newest row of each.
+
+    An adapter's path names the product and not every request parameter, so two worktrees that
+    asked for different things can ledger different bytes under one path. That happened with the
+    Lhende GLO-30 crop: the runout lane fetched it with a 1,000 m buffer and the slope watch 106 s
+    later with a 2,000 m buffer. Neither row supersedes the other. Each describes the file its
+    own lane used, and the frozen runout ensemble was built on the older one.
+
+    A row that repeats an earlier request *does* supersede it, so only the newest row per request
+    is returned. Rows that record no request (a re-run of a solver member, say) are left out, and
+    so are committed paths: for both of those the newest row stays the only acceptable one.
+    """
+    newest: dict[str, dict[str, ManifestEntry]] = defaultdict(dict)
+    for e in entries:
+        if e.path is None or not e.path.startswith(DVC_PREFIXES):
+            continue
+        if e.status is not ManifestStatus.fetched or REQUEST_PARAM not in e.params:
+            continue
+        request = json.dumps(e.params[REQUEST_PARAM], sort_keys=True, default=str)
+        prev = newest[e.path].get(request)
+        if prev is None or e.recorded_at >= prev.recorded_at:
+            newest[e.path][request] = e
+    return {
+        path: list(by_request.values())
+        for path, by_request in newest.items()
+        if len({e.sha256 for e in by_request.values()}) > 1
+    }
+
+
+def _matches(file: Path, entry: ManifestEntry) -> bool:
+    return file.stat().st_size == entry.size_bytes and sha256_of_file(file) == entry.sha256
+
+
+def _describe(entry: ManifestEntry) -> str:
+    request = json.dumps(entry.params[REQUEST_PARAM], sort_keys=True, default=str)
+    return f"{(entry.sha256 or '')[:8]} from request {request}"
 
 
 def run_suite(repo: Path) -> SuiteResult:
@@ -57,7 +99,7 @@ def run_suite(repo: Path) -> SuiteResult:
     )
 
     latest = _latest_by_path(entries)
-    _check_rehash(suite, repo, latest)
+    _check_rehash(suite, repo, latest, _requests_sharing_a_path(entries))
     _check_transient_rows(suite, entries)
     _check_not_fetched(suite, repo, entries)
     _check_synthetic_boundaries(suite, repo, entries)
@@ -94,8 +136,19 @@ def _check_transient_rows(suite: Suite, entries: list[ManifestEntry]) -> None:
     )
 
 
-def _check_rehash(suite: Suite, repo: Path, latest: dict[str, ManifestEntry]) -> None:
+def _check_rehash(
+    suite: Suite,
+    repo: Path,
+    latest: dict[str, ManifestEntry],
+    shared: dict[str, list[ManifestEntry]],
+) -> None:
+    """Every file on disk must be the bytes the ledger says it is.
+
+    Where two different requests share a path (`_requests_sharing_a_path`), the file must be the
+    newest bytes of one of them, and `ingest.paths_shared_by_requests` names which.
+    """
     mismatched: list[str] = []
+    sharing: list[str] = []
     checked = 0
     missing_fixture: list[str] = []
     unpulled = 0
@@ -107,6 +160,18 @@ def _check_rehash(suite: Suite, repo: Path, latest: dict[str, ManifestEntry]) ->
         ):
             continue
         file = repo / path
+        rivals = shared.get(path, [])
+        if rivals:
+            on_disk = next((r for r in rivals if file.exists() and _matches(file, r)), None)
+            state = (
+                f"on disk: {_describe(on_disk)}"
+                if on_disk is not None
+                else ("on disk: none of them" if file.exists() else "not on disk")
+            )
+            sharing.append(f"{path} ({'; '.join(_describe(r) for r in rivals)}; {state})")
+            if on_disk is not None:
+                checked += 1
+                continue
         if not file.exists():
             if path.startswith(DVC_PREFIXES):
                 unpulled += 1
@@ -117,7 +182,7 @@ def _check_rehash(suite: Suite, repo: Path, latest: dict[str, ManifestEntry]) ->
         if e.sha256 is None or e.size_bytes is None:
             mismatched.append(f"{path}: no sha256/size recorded")
             continue
-        if file.stat().st_size != e.size_bytes or sha256_of_file(file) != e.sha256:
+        if not _matches(file, e):
             mismatched.append(f"{path}: bytes differ from the ledger")
     suite.check(
         "ingest.fetched_rows_rehash",
@@ -128,6 +193,11 @@ def _check_rehash(suite: Suite, repo: Path, latest: dict[str, ManifestEntry]) ->
         "ingest.committed_files_present",
         not missing_fixture,
         "; ".join(missing_fixture) if missing_fixture else "every committed path exists",
+    )
+    suite.warn(
+        "ingest.paths_shared_by_requests",
+        not sharing,
+        "; ".join(sharing) or "no path holds the output of two different requests",
     )
     if unpulled:
         suite.info("ingest.dvc_paths_not_pulled", f"{unpulled} DVC-tracked path(s) absent locally")

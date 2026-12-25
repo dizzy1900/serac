@@ -74,12 +74,41 @@ def test_transect_arrivals_unique(make_range: RangeFactory) -> None:
     assert fc.transect_arrivals[0].peak_stage_m is None
 
 
+@pytest.mark.parametrize(
+    ("field", "unit"),
+    [("arrival_time_min", "s"), ("peak_stage_m", "cm"), ("peak_discharge_m3s", "l/s")],
+)
+def test_an_arrival_in_the_wrong_unit_is_refused(
+    make_range: RangeFactory, field: str, unit: str
+) -> None:
+    """600-1200 s in `arrival_time_min` was published as 600-1200 min, 60 times too late."""
+    fields = {"arrival_time_min": make_range(unit="min")}
+    fields[field] = make_range(low=600.0, high=1200.0, unit=unit)
+    with pytest.raises(ValidationError, match=f"unit must be .* got '{unit}'") as caught:
+        TransectArrival(transect_id="test-t", **fields)
+    assert caught.value.errors()[0]["loc"] == (field,)
+
+
+def test_an_arrival_before_the_origin_is_refused(make_range: RangeFactory) -> None:
+    with pytest.raises(ValidationError, match="must not be below 0"):
+        TransectArrival(
+            transect_id="test-t", arrival_time_min=make_range(low=-50.0, high=-10.0, unit="min")
+        )
+
+
+def test_the_forecast_scalars_carry_their_unit(make_range: RangeFactory) -> None:
+    with pytest.raises(ValidationError, match="unit must be 'm3'"):
+        _forecast(make_range, source_volume_m3=make_range(unit="km3"))
+    with pytest.raises(ValidationError, match="unit must be 'km'"):
+        _forecast(make_range, runout_km=make_range(unit="m"))
+
+
 def test_damming_probability_bounds(make_range: RangeFactory) -> None:
     with pytest.raises(ValidationError, match="unit must be 'probability'"):
         DammingEstimate(probability=make_range(low=0.1, high=0.5, unit="fraction"))
-    with pytest.raises(ValidationError, match=r"within \[0, 1\]"):
+    with pytest.raises(ValidationError, match="must not be above 1 probability"):
         DammingEstimate(probability=make_range(low=0.1, high=1.5, unit="probability"))
-    with pytest.raises(ValidationError, match=r"within \[0, 1\]"):
+    with pytest.raises(ValidationError, match="must not be below 0 probability"):
         DammingEstimate(probability=make_range(low=-0.1, high=0.5, unit="probability"))
     dam = DammingEstimate(
         probability=make_range(low=0.1, high=0.5, unit="probability"),

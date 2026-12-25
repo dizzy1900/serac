@@ -71,6 +71,16 @@ def test_one_changed_cell_of_any_array_changes_the_fingerprint(
     assert fingerprint(dataclasses.replace(slope, **{name: array})) != fingerprint(slope)
 
 
+def test_a_carved_bed_is_not_the_filled_one_even_with_the_same_ground(
+    slope: CorridorTerrain,
+) -> None:
+    """The solver exchanges flow differently on it, so a run on one says nothing of the other."""
+    assert slope.connectivity == "links"
+    carved = dataclasses.replace(slope, connectivity="carve")
+    assert fingerprint(carved) != fingerprint(slope)
+    assert terrain_fingerprint(carved) == fingerprint(carved)
+
+
 def test_ground_outside_the_corridor_does_not_count(slope: CorridorTerrain) -> None:
     outside = slope.elevation.copy()
     outside[0, 0] = np.nan

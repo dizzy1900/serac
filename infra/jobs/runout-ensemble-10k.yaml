@@ -9,7 +9,11 @@ metadata:
   name: runout-ensemble-10k
   component: M4
   solver: serac-swe-voellmy
-  solver_version: "0.3.0"
+  solver_version: "0.4.0"
+  launch_decision: >-
+    NO-GO as of 2026-12-24. No ensemble design is frozen for solver v0.4.0; see `preconditions`.
+    The design in reports/runout/ is for v0.2.0, which loses momentum into dry channel banks, so more
+    members of it would sample a solver defect (reports/runout_range/REPORT.md).
   disclaimer: >-
     NOT r.avaflow. This job runs the in-repo single-phase Voellmy-Salm substitute; see
     infra/docker/ravaflow/README.md. Cross-validation against r.avaflow is outstanding.
@@ -54,6 +58,8 @@ spec:
   compute:
     core_hours: 917
     basis: >-
+      STALE: this describes the frozen design (mu >= 0.02, 3600 s limit). A revised design runs
+      longer per member and a compiled kernel runs much faster, so re-time before any launch.
       MEASURED per-member wall clock at 30 m (reports/runout/timing.json): 1077.6 s at mu=0.03
       and 326.8 s at mu=0.10, i.e. cost ~ k/mu with k = 32.5 s. Over the log-uniform mu range
       [0.02, 0.30] that gives a 560 s mean at a 7200 s simulated-time limit and about 330 s at
@@ -61,6 +67,9 @@ spec:
       376 s. Core-hours = 10000 x 330 / 3600. Substitute the realised mean from
       reports/runout/ensemble_summary.json (`wall_time_total_core_s`) before committing spend:
       this is an extrapolation from a 230-member sample, not a measurement of 10^4.
+      TOO LOW FOR THE CURRENT SOLVER: the timings are v0.2.0's. A step of v0.4.0 costs about 3.4
+      times v0.3.0's, which cost 1.2 to 1.35 times v0.2.0's. Runs also last longer or shorter in
+      simulated time by an unknown amount, so time a few members before committing spend.
     wall_clock_hours_at_200_shards: 5
     wall_clock_basis: "core_hours / (200 shards x 8 vCPU), plus ~10% scheduling overhead."
 
@@ -74,8 +83,11 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
-    - "BLOCKED until the corridor bed drains through cell faces (RELEASE_STATUS.md Known gap 75): a run on the present terrain cannot be interpreted."
-    - "BLOCKED until an ensemble design is frozen for solver_version above; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
+    - "BLOCKED until the false basins of the filled corridor bed are dealt with and the fixes made to solver v0.4.0 after its two reviews are themselves reviewed (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats are 22 to 29% early at 60 m cells."
+    - "Do not read dam overtopping or barrier-lake levels off 60 m members (gap 84)."
+    - "The kernel is plain numpy; compiling it needs a new dependency and the owner's decision."
+    - "BLOCKED until a new design is frozen for solver_version above, with the ranges and limits proposed in reports/runout_range/REPORT.md; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
+    - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.4.0 does; v0.2.0 did not."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."

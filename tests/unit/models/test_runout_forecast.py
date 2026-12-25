@@ -16,6 +16,7 @@ import torch
 
 from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
+from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
 from serac.models.runout.forecast import MODEL_SOURCE_REF, RunoutSurrogate
 from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.surrogate import Dataset, corridor_features, parameter_vector
@@ -150,6 +151,17 @@ def test_the_committed_checkpoint_names_the_solver_it_imitates() -> None:
     )
     assert loaded.solver_version == "0.2.0"
     assert "serac-swe-voellmy v0.2.0" in _forecast(loaded, allow_superseded=True).assumptions[0]
+
+
+def test_damming_is_null_and_the_forecast_says_it_was_not_assessed(
+    surrogate: RunoutSurrogate,
+) -> None:
+    """A bare null could be read as "no dam expected", so the reason must travel with it."""
+    forecast = _forecast(surrogate)
+    assert forecast.damming is None
+    assert DAMMING_NO_GEOMETRY in forecast.assumptions
+    assert "does not mean no dam is expected" in DAMMING_NO_GEOMETRY
+    assert not any("Damming numbers are" in a for a in forecast.assumptions)
 
 
 def test_an_unreached_transect_is_omitted_rather_than_given_a_made_up_time(

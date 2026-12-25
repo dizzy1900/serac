@@ -89,7 +89,7 @@ def test_passes_on_acceptance_cube(repo_root: Path, built: Path) -> None:
 def test_missing_cube_is_built_from_fixtures(repo_root: Path, tmp_path: Path) -> None:
     fake_repo = tmp_path / "repo"
     (fake_repo / "data").mkdir(parents=True)
-    for name in ("fixtures", "manifest.jsonl"):
+    for name in ("fixtures", "manifest.jsonl", "aoi"):
         src = repo_root / "data" / name
         if src.is_dir():
             shutil.copytree(src, fake_repo / "data" / name)
@@ -210,6 +210,14 @@ def test_committed_grid_mismatch_is_reported(repo_root: Path, built: Path, tmp_p
     write_grid(matching, fake_repo / "data" / "aoi" / "chamoli-rishiganga" / "grid.json")
     good = run_suite(fake_repo, built / "cube.zarr")
     assert "cube.grid_matches_committed" not in failed(good)
+
+
+def test_missing_schemas_or_committed_grid_do_not_pass_quietly(built: Path, tmp_path: Path) -> None:
+    """Both used to vanish into an `ok` line when the file they compare against was absent."""
+    result = run_suite(tmp_path, built / "cube.zarr", schemas_dir=tmp_path / "absent")
+    assert "cube.stac_schema_valid" in failed(result)
+    grid = next(c for c in result.checks if c.name == "cube.grid_matches_committed")
+    assert grid.failed and "not checked" in grid.details
 
 
 def test_report_written_is_valid_json(built: Path) -> None:

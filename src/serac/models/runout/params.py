@@ -14,7 +14,7 @@ from typing import Any, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SOLVER_NAME = "serac-swe-voellmy"
-SOLVER_VERSION = "0.3.0"
+SOLVER_VERSION = "0.4.0"
 """Bumping this invalidates every cached run and the frozen ensemble design."""
 
 RUNOUT_CONTRACT_VERSION = "0.1.0"
@@ -33,6 +33,13 @@ SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {
         "below its yield slope went on sliding downhill at zero reported speed until the run "
         "ended. The errors oppose each other, so neither the size nor the sign of the change in "
         "reach or arrival time is known."
+    ),
+    "0.3.0": (
+        "v0.3.0 carried mass up to 45% faster than the reported speed in subcritical flow down a "
+        "bed that drops by more than the flow depth per cell, stopped flow too early on ground "
+        "that rises (49 m of run-up at 60 m cells against 71 m at 15 m), and passed nothing "
+        "between cells that share only a corner, so a diagonal channel one cell wide was a dam. "
+        "It never ran on the corridor: its only record is its verification."
     ),
 }
 """Solver versions whose committed results are kept as evidence, and what is wrong with each.
@@ -57,13 +64,16 @@ NOT_RAVAFLOW = not_ravaflow(SOLVER_VERSION)
 use `not_ravaflow` with the version recorded there instead."""
 
 
-def superseded_notice(solver_version: str) -> str | None:
-    """What to say beside results from `solver_version`, or None if it is the current solver."""
-    if solver_version == SOLVER_VERSION:
+def superseded_notice(solver_version: str, *, current: str = SOLVER_VERSION) -> str | None:
+    """What to say beside results from `solver_version`, or None if it is the current solver.
+
+    `current` differs from the solver in this tree only to reproduce a notice written earlier.
+    """
+    if solver_version == current:
         return None
     return (
         f"SUPERSEDED: produced by serac-swe-voellmy v{solver_version}, not by the current solver "
-        f"(v{SOLVER_VERSION}), and not re-run. "
+        f"(v{current}), and not re-run. "
         + SUPERSEDED_SOLVER_VERSIONS.get(
             solver_version, "What changed between the two is not recorded for this version."
         )

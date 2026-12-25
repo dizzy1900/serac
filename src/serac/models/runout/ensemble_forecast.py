@@ -114,11 +114,15 @@ MODEL_ERROR_PREFIX = "Model-error term:"
 
 BIAS_DIRECTIONS = (
     "Known directions of bias. Late: the release starts at rest, so the fall from the detachment "
-    "adds no speed, and flow loses momentum where the grid turns a channel into corners. Early: "
-    "slow flow over a bed that drops by more than its depth per cell outruns its own velocity. The "
-    "early bound is therefore not a safe earliest time for a real flow."
+    "adds no speed, and a channel at a small angle to the grid runs 10 to 15 % slow. Early: over "
+    "level ground broken by short drops, which a drainage-filled bed has, flow arrives 22 to 29 % "
+    "too soon at 60 m cells on three test beds, and 12 to 58 % on others in a review. The net "
+    "direction on this corridor is not known. The early bound is therefore not a safe earliest "
+    "time for a real flow. Dams and barriers hold back too little at 60 m cells: a 30 m dam held "
+    "16 to 24 m. Total energy rises in some verification cases where it should not. "
+    "RELEASE_STATUS.md gap 84 lists the cases this solver misses."
 )
-STATED_FOR = ("0.3.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
+STATED_FOR = ("0.4.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
 """The solver and the bed that `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` describe. A test fails
 when either one changes, so that somebody reads those sentences again before they are published."""
 REACH_NOT_IN_CONTRACT = (
@@ -134,7 +138,7 @@ class OutsideDesignError(ValueError):
 class BankRelief(Protocol):
     """The part of the measured valley geometry that damming needs.
 
-    `serac.models.runout.valley.ValleyGeometry`, on the branch that measures it, satisfies this.
+    `serac.models.runout.valley.ValleyGeometry` satisfies this.
     """
 
     def bank_relief_at(self, chainage_m: F64) -> F64:
