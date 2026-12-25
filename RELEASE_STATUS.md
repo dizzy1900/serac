@@ -63,8 +63,11 @@ alongside the discriminator's, and fails if either stops being unmet. `validate-
 (surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four.
 
 `make test` passed **1,833 offline tests** on 2026-12-24, network blocked, with one strict
-expected failure (gap 74). The fixes made after that run bring the collected count from 1,836 to
-1,954; the whole suite has not been run on them locally and is left to CI. It was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
+expected failure (gap 74). GitHub CI then passed on commit `fe31685`: of 1,954 offline
+tests, 1,951 passed, 2 were skipped and 1 failed as expected (gap 74), and `serac validate all`
+reported only the four unmet criteria above. Later commits fix what a code review of the alerting
+branch found, and add tests. The whole suite has not been run locally on them; it is left to CI.
+The count was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
 per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
 the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
@@ -700,7 +703,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     them automatically. Messages trimmed before a stage read them are counted and reported but
     cannot be recovered, and that count relies on stream counters that only fakeredis has supplied
     so far. Each loss is counted once per process; a restart reports a gap that is still open again,
-    and the count can be too high when more is lost before the stage has caught up.
+    and the count can be too high when more is lost before the stage has caught up. Two live
+    processes need different `--consumer` names, and nothing notices when they share one. A dead
+    letter carries the last error only when the process that gave up on the message also saw it fail.
 60. **Docker Compose has never been run.** This entry previously read "no Docker is installed
     on the dev machine"; that stopped being true on 2026-09-04, when the deployment image was
     built and run there (Docker Engine 29.7.2). `compose.yaml` itself has still never been
@@ -942,7 +947,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     holds two stand-alone alerts for one forecast. Within those 30 s the stated lead time can be up
     to 30 s too long. (i) Nothing checks that an `Update` concerns the same valley as the alert it
     replaces. (j) An unsigned `Test` or `Exercise` can be withdrawn on its sender name alone, which
-    anyone can write. (k) The signature check trusts one configured key; see gap 53.
+    anyone can write. (k) The signature check trusts one configured key; see gap 53. (l) `delivered`
+    from the HTTP sink means that the endpoint answered with a 2xx status, not that anybody was
+    warned. A redirect is not followed and counts as not delivered.
 78. **Range bounds are checked for some quantities only.** Found 2026-12-24. Probabilities,
     fractions, volumes at source, runout, velocity and counts of people are now bounded, in the
     models and in the exported schemas. **Still open:** stages, discharges, dam dimensions and lake

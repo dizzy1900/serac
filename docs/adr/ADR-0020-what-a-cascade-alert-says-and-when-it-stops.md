@@ -69,6 +69,13 @@ This decision is about messages that say what the forecast says. It does not mak
   not in force when it has expired, was built from an out-of-date forecast or is dated more than
   2 min in the future; `verify` then exits 3 and the sink does not send. **The 2 min, for clocks
   that disagree, is an assumption.**
+- **A message that did not arrive is never reported as delivered** (added after the code review of
+  2026-12-24). The HTTP sink does not follow redirects: a 301, 302 or 303 turns the POST into a GET
+  without the alert, and a 307 or 308 hands it to a host the operator did not name. Any answer
+  outside 2xx is `delivered=False`. `cap` and `cancel` exit 1 when the message was not written or
+  not accepted, and 0 without a delivery only when `--sink http` was used without `--send`. All
+  `serac alerting` commands exit 2 when an input cannot be used, so that `verify` exits 1 only for
+  an alert that is unsigned or invalid.
 
 ## Consequences
 
