@@ -24,7 +24,7 @@ from typer.testing import CliRunner
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.cli_runout import app
 from serac.models.runout import launch as launcher
-from serac.models.runout.bed_check import BED_SHA256, BedMeasurement
+from serac.models.runout.bed_check import BED_SHA256, BedMeasurement, UnaccountedOpeningError
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, LIBRARY_SEED, block, design_hash
 from serac.models.runout.launch import (
     CONDITIONS,
@@ -44,7 +44,7 @@ from serac.models.runout.preregistration import (
     blanked_sha256,
     launch_record,
 )
-from serac.models.runout.solver import VoellmySolver
+from serac.models.runout.solver import RunResult, VoellmySolver
 
 VERSION = "0.4.0"
 RECORD = Path("data/events/langtang-lhende-2026.json")
@@ -429,8 +429,9 @@ def test_the_recorded_projection_must_be_the_pilots(ready: Path) -> None:
         [dataclasses.replace(GOOD_BED, river_fill_max_m=10.1), GOOD_BED],
         [GOOD_BED, dataclasses.replace(GOOD_BED, edge_fill_volume_m3=7.6e7)],
         [dataclasses.replace(GOOD_BED, fingerprint="0" * 64), GOOD_BED],
+        [GOOD_BED, dataclasses.replace(GOOD_BED, unaccounted=("bed.side_outlet_mask",))],
     ],
-    ids=["fill at the edge", "fill in the river", "the 30 m bed", "another bed"],
+    ids=["fill at the edge", "fill in the river", "the 30 m bed", "another bed", "a side outlet"],
 )
 def test_the_wrong_bed_stops_it(
     ready: Path, monkeypatch: pytest.MonkeyPatch, beds: list[BedMeasurement]
@@ -439,6 +440,18 @@ def test_the_wrong_bed_stops_it(
     assert _unmet(ready) == {"L11"}
     with pytest.raises(LaunchRefusedError, match="L11"):
         require_launch(ready, "library", pilot=True)
+
+
+def test_the_refusal_names_what_opens_the_corridor(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bed = dataclasses.replace(GOOD_BED, unaccounted=("bed.extension_mask", "bed.side_outlet_mask"))
+    monkeypatch.setattr(launcher, "_beds", lambda repo: [bed, bed])
+    with pytest.raises(LaunchRefusedError) as refused:
+        require_launch(ready, "library")
+    said = str(refused.value)
+    assert said.count("bed.extension_mask: this code cannot count it") == 1
+    assert said.count("bed.side_outlet_mask: this code cannot count it") == 1
 
 
 def test_a_bed_that_cannot_be_measured_stops_it(
@@ -802,6 +815,54 @@ def test_a_member_recorded_by_other_code_is_not_used_again(
     )
     assert not _slope_member(changed).cached
     assert _slope_member(changed).cached
+
+
+def test_a_member_keeps_when_each_bin_of_the_corridor_was_reached(
+    slope_store: MemberStore,
+) -> None:
+    row = _slope_member(slope_store).row
+    times, depths = row.arrival_bins_s[0], row.max_depth_bins_m[0]
+    np.testing.assert_array_equal(np.isfinite(times), depths > 0.5)
+    reached = times[np.isfinite(times)]
+    assert reached[0] == 0.0 and (np.diff(reached) >= 0.0).all() and reached[-1] > 30.0
+
+
+@pytest.mark.parametrize("which", ["side", "extended"])
+def test_no_member_is_run_on_a_bed_that_opens_the_corridor(
+    slope_store: MemberStore, which: str
+) -> None:
+    from tests.unit.models.test_runout_bed_check import opened
+
+    def store(terrain: Any) -> MemberStore:
+        return MemberStore(slope_store.repo, terrain, slope_store.transects, aoi_id="test-aoi")
+
+    with pytest.raises(UnaccountedOpeningError, match="recorded as an arrival on the river"):
+        store(opened(slope_store.terrain, **{which: True}))
+    assert store(opened(slope_store.terrain)).terrain_hash == slope_store.terrain_hash
+
+
+@pytest.mark.parametrize("named", [True, False], ids=["a term named so", "a term with any name"])
+def test_volume_that_leaves_by_a_side_outlet_stops_the_ensemble(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch, named: bool
+) -> None:
+    """SYNTHETIC: a solver that closes its balance with a term this code has never heard of."""
+    advance = VoellmySolver.run
+    term = "lateral_outflow_volume_m3" if named else "seepage_m3"
+
+    class Open(RunResult):
+        @property
+        def mass_balance(self) -> dict[str, float]:
+            return {**super().mass_balance, term: 5.0e3, "relative_error": 0.0}
+
+    def leaky(self: VoellmySolver, *args: Any, **kwargs: Any) -> RunResult:
+        done = advance(self, *args, **kwargs)
+        known = {f.name: getattr(done, f.name) for f in dataclasses.fields(done)}
+        return Open(**{**known, "final_volume_m3": done.final_volume_m3 - 5.0e3})
+
+    monkeypatch.setattr(VoellmySolver, "run", leaky)
+    with pytest.raises(UnaccountedOpeningError, match=term if named else "unnamed"):
+        _slope_member(slope_store)
+    assert not list(slope_store.root.rglob("run.json"))
 
 
 def test_a_member_that_breaks_once_is_run_again_at_half_the_step(

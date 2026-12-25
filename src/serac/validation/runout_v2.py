@@ -31,7 +31,7 @@ from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
 from serac.domain.manifest import Provenance
-from serac.models.runout.bed_check import BED_SHA256, measure, tree_bed
+from serac.models.runout.bed_check import BED_SHA256, UNACCOUNTED, measure, tree_bed
 from serac.models.runout.calibration_v2 import (
     CALIBRATION_FILENAME,
     REFERENCE_FILENAME,
@@ -344,7 +344,7 @@ def _check_bed(suite: Suite, repo: Path) -> None:
         f"the tree builds bed {found.fingerprint[:12]} and the code names {BED_SHA256[:12]}; "
         f"{found.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's edge, "
         f"{found.river_fill_max_m:.1f} m deepest in the river; fit for an ensemble: "
-        f"{found.acceptable}",
+        f"{found.acceptable}" + "".join(f"; {name}: {UNACCOUNTED}" for name in found.unaccounted),
     )
 
 

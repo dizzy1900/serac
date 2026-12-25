@@ -118,6 +118,9 @@ BIAS_DIRECTIONS = (
     "slow flow over a bed that drops by more than its depth per cell outruns its own velocity. The "
     "early bound is therefore not a safe earliest time for a real flow."
 )
+STATED_FOR = ("0.3.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
+"""The solver and the bed that `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` describe. A test fails
+when either one changes, so that somebody reads those sentences again before they are published."""
 REACH_NOT_IN_CONTRACT = (
     "The forecast contract has no field for a reach probability, so it is stated here. A transect "
     "listed under transect_arrivals is one that at least one member reached, however unlikely."

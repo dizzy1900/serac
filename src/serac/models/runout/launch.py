@@ -35,6 +35,7 @@ from serac.models.runout.bed_check import (
     BED_SHA256,
     EDGE_FILL_MAX_M3,
     RIVER_FILL_MAX_M,
+    UNACCOUNTED,
     BedMeasurement,
     alternative,
     measure,
@@ -535,7 +536,11 @@ def _l11(at: _Situation) -> Condition:
         "L11",
         same and all(bed.acceptable for bed in beds),
         f"{found}; at most {EDGE_FILL_MAX_M3:.3g} m3 and {RIVER_FILL_MAX_M:g} m; the 60 m bed, the "
-        f"code and the launch record name the same one: {same}",
+        f"code and the launch record name the same one: {same}"
+        + "".join(
+            f"; {name}: {UNACCOUNTED}"
+            for name in sorted({n for bed in beds for n in bed.unaccounted})
+        ),
     )
 
 

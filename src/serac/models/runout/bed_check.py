@@ -21,6 +21,7 @@ import json
 import math
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -54,8 +55,45 @@ FILLED_M = 0.01
 NEIGHBOURS = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
 
 
+OPENING_NAMES = ("side_outlet", "lateral", "extension")
+UNACCOUNTED = (
+    "this code cannot count it. A flow in a side valley would be recorded as an arrival on the "
+    "river, and what leaves by a side outlet would not be told apart from outflow at the end"
+)
+
+
+class UnaccountedOpeningError(ValueError):
+    """A terrain or a run has side outlets or added ground that this code does not account for."""
+
+
+def declared_openings(thing: object) -> dict[str, Any]:
+    """What a terrain, the bed it carries, or a run says of side outlets and of added ground.
+
+    Beds with both are made on another branch (`terrain.bed.side_outlet_mask`, `extension_mask`).
+    They are looked for by name, so this works before and after that branch is merged. An empty
+    mask, a zero and None declare nothing. A dictionary is searched by its keys.
+    """
+    out: dict[str, Any] = {}
+    for prefix, part in (("", thing), ("bed.", getattr(thing, "bed", None))):
+        entries = part if isinstance(part, dict) else getattr(part, "__dict__", {})
+        for name, value in entries.items():
+            if any(n in name for n in OPENING_NAMES) and value is not None and np.any(value):
+                out[prefix + name] = value
+    return out
+
+
+def refuse_unaccounted_openings(thing: object) -> None:
+    """Raise unless `thing` has one way out, at the downstream end, and no ground was added."""
+    found = declared_openings(thing)
+    if found:
+        raise UnaccountedOpeningError(f"{', '.join(sorted(found))} is set, and {UNACCOUNTED}")
+
+
 def fingerprint(terrain: CorridorTerrain) -> str:
-    """sha256 over the grid and the bytes of every array of the bed that the solver reads."""
+    """sha256 over the grid and the bytes of every array of the bed that the solver reads.
+
+    Side outlets and added ground are part of it where a bed has them.
+    """
     digest = hashlib.sha256()
     digest.update(json.dumps(terrain.grid.model_dump(mode="json"), sort_keys=True).encode())
     for name in ("elevation", "domain_mask", "outflow_mask", "erodible_depth", "chainage_m"):
@@ -64,6 +102,8 @@ def fingerprint(terrain: CorridorTerrain) -> str:
         inside = np.where(terrain.domain_mask, array, np.zeros((), dtype=array.dtype))
         digest.update(f"{name} {inside.dtype.str} {inside.shape}\n".encode())
         digest.update(inside.tobytes())
+    for name, value in sorted(declared_openings(terrain).items()):
+        digest.update(f"{name}\n".encode() + np.ascontiguousarray(value).tobytes())
     return digest.hexdigest()
 
 
@@ -85,11 +125,14 @@ class BedMeasurement:
     """Deepest fill within `RIVER_HALF_WIDTH_M` of the centreline."""
     river_cut_max_m: float
     """Deepest cut there, if the bed was carved. Reported, and not limited."""
+    unaccounted: tuple[str, ...] = ()
+    """Side outlets and added ground that the bed has and this code cannot count."""
 
     @property
     def acceptable(self) -> bool:
         return (
-            self.edge_fill_volume_m3 <= EDGE_FILL_MAX_M3
+            not self.unaccounted
+            and self.edge_fill_volume_m3 <= EDGE_FILL_MAX_M3
             and self.river_fill_max_m <= RIVER_FILL_MAX_M
         )
 
@@ -130,6 +173,7 @@ def measure(terrain: CorridorTerrain) -> BedMeasurement:
         edge_fill_volume_m3=float(fill[edge].sum() * terrain.cell_area_m2),
         river_fill_max_m=float(fill[river].max()),
         river_cut_max_m=float(max(0.0, -change[river].min())),
+        unaccounted=tuple(sorted(declared_openings(terrain))),
     )
 
 

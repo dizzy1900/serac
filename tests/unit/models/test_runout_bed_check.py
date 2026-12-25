@@ -10,7 +10,14 @@ import pytest
 from numpy.typing import NDArray
 from tests.unit.models.test_runout_pipeline import _ramp_terrain
 
-from serac.models.runout.bed_check import alternative, breach, fingerprint, measure
+from serac.models.runout.bed_check import (
+    UnaccountedOpeningError,
+    alternative,
+    breach,
+    fingerprint,
+    measure,
+    refuse_unaccounted_openings,
+)
 from serac.models.runout.runner import terrain_fingerprint
 from serac.models.runout.terrain import (
     FILL_EPSILON_M,
@@ -131,3 +138,63 @@ def test_every_cell_of_a_breached_bed_drains() -> None:
     refilled, reached = priority_flood_fill(bed, mask, seeds, 0.5e-3)
     assert reached[mask].all()
     np.testing.assert_allclose(refilled, bed, atol=1e-9)
+
+
+# -- side outlets and added ground ---------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class OtherBed:
+    """SYNTHETIC. What `terrain.bed` looks like on the branch that opens the corridor's edge."""
+
+    side_outlet_mask: NDArray[np.bool_]
+    extension_mask: NDArray[np.bool_]
+    bed_id: str = "synthetic"
+
+
+@dataclasses.dataclass(frozen=True)
+class OpenTerrain(CorridorTerrain):
+    """SYNTHETIC. `CorridorTerrain` with the field that branch adds to it."""
+
+    bed: OtherBed | None = None
+
+
+def opened(terrain: CorridorTerrain, *, side: bool = False, extended: bool = False) -> OpenTerrain:
+    known = {f.name: getattr(terrain, f.name) for f in dataclasses.fields(CorridorTerrain)}
+    out, added = np.zeros(terrain.shape, dtype=bool), np.zeros(terrain.shape, dtype=bool)
+    out[14, 40], added[25, 50:60] = side, extended
+    return OpenTerrain(**known, bed=OtherBed(out, added))
+
+
+@pytest.mark.parametrize(
+    ("which", "name"), [("side", "bed.side_outlet_mask"), ("extended", "bed.extension_mask")]
+)
+def test_a_bed_that_opens_the_corridor_is_not_acceptable(
+    slope: CorridorTerrain, which: str, name: str
+) -> None:
+    open_bed = opened(slope, **{which: True})
+    found = measure(open_bed)
+    assert found.unaccounted == (name,) and not found.acceptable
+    assert dataclasses.replace(found, unaccounted=()).acceptable
+    with pytest.raises(UnaccountedOpeningError, match=f"{name} is set, and this code cannot"):
+        refuse_unaccounted_openings(open_bed)
+    # the second bed of the paired block is made from the first, and says the same
+    assert measure(alternative(open_bed)).unaccounted == (name,)
+    assert fingerprint(open_bed) != fingerprint(slope)
+
+
+def test_a_bed_with_nothing_opened_is_as_good_as_no_bed(slope: CorridorTerrain) -> None:
+    for terrain in (slope, opened(slope), dataclasses.replace(opened(slope), bed=None)):
+        refuse_unaccounted_openings(terrain)
+        assert measure(terrain).acceptable and fingerprint(terrain) == fingerprint(slope)
+
+
+def test_two_beds_that_open_in_different_places_have_different_fingerprints(
+    slope: CorridorTerrain,
+) -> None:
+    one, two = opened(slope, side=True), opened(slope, extended=True)
+    assert one.bed is not None
+    elsewhere = dataclasses.replace(
+        one, bed=dataclasses.replace(one.bed, side_outlet_mask=one.bed.side_outlet_mask[:, ::-1])
+    )
+    assert len({fingerprint(t) for t in (one, two, elsewhere)}) == 3

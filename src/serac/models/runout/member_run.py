@@ -22,6 +22,7 @@ Nothing here decides whether a member may be run. `serac.models.runout.launch` d
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import time
@@ -36,6 +37,11 @@ import pyarrow.parquet as pq
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.models.runout.bed_check import (
+    UnaccountedOpeningError,
+    declared_openings,
+    refuse_unaccounted_openings,
+)
 from serac.models.runout.design_v2 import RETRY_CFL_FACTOR, Block, member, member_values
 from serac.models.runout.library import (
     ARRIVAL_DEPTH_M,
@@ -83,6 +89,24 @@ class StoredMember:
     cached: bool
 
 
+def _refuse_unaccounted_loss(result: RunResult) -> None:
+    """Raise if volume left the run by a way that is not the outflow this code stores.
+
+    Told by name, or by the arithmetic: the terms known here must close the balance exactly as well
+    as the solver says that it closes. A run that did not close at all is the gates' business.
+    """
+    balance = result.mass_balance
+    supplied = math.fsum(balance[f"{k}_volume_m3"] for k in ("initial", "entrained", "repaired"))
+    kept = balance["final_volume_m3"] + balance["outflow_volume_m3"]
+    unknown = balance["relative_error"] - (kept - supplied) / max(supplied, 1e-9)
+    named = sorted({**declared_openings(result), **declared_openings(balance)})
+    if named or abs(unknown) > 1e-9:
+        raise UnaccountedOpeningError(
+            f"the solver's volume balance has a term that is not stored: {named or 'unnamed'}, and "
+            f"{unknown:.3g} of the volume supplied is in it. A side outlet must be counted apart"
+        )
+
+
 class MemberStore:
     """Runs members and keeps them by input hash."""
 
@@ -97,6 +121,7 @@ class MemberStore:
         aoi_id: str,
         data_dir: Path | None = None,
     ) -> None:
+        refuse_unaccounted_openings(terrain)
         self.repo = repo
         self.terrain = terrain
         self.transects = list(transects)
@@ -278,6 +303,7 @@ class MemberStore:
         settings: SolverSettings,
     ) -> tuple[MemberRun, dict[str, Any]]:
         """The run as the row needs it, and the rest of `run.json`. Writes the rasters."""
+        _refuse_unaccounted_loss(result)
         terrain = self.terrain
         profile = reduce_to_corridor(terrain, result)
         for name, data in (

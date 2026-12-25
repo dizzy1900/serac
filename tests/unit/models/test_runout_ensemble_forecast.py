@@ -28,10 +28,12 @@ from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, TransectArrival
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
+from serac.models.runout.bed_check import BED_SHA256
 from serac.models.runout.ensemble_forecast import (
     MODEL_ERROR_PREFIX,
     MODEL_SOURCE_REF,
     NO_MODEL_ERROR_PREFIX,
+    STATED_FOR,
     ArrivalObservation,
     EnsembleForecast,
     EnsembleForecaster,
@@ -66,6 +68,12 @@ def lib() -> Library:
 def fresh() -> MemberTable:
     """20,000 draws from the same prior and simulator that no library has seen."""
     return table(987_654, list(range(20_000)))
+
+
+def test_what_a_forecast_says_of_solver_and_bed_was_written_for_the_ones_in_the_tree() -> None:
+    """If this fails, read `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` again, correct what the new
+    solver or bed has made untrue, and only then change `STATED_FOR`."""
+    assert (SOLVER_VERSION, BED_SHA256) == STATED_FOR
 
 
 def test_a_forecast_issued_before_its_event_is_refused(lib: Library) -> None:
