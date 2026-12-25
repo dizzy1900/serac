@@ -27,6 +27,7 @@ from serac.ports.bus import Received
 from serac.ports.clock import VirtualClock
 from serac.streaming.cap_stage import (
     DETECTION_INSTRUCTION,
+    REPEATABLE_FOR,
     CapStage,
     CapStageError,
     build_cap_stage,
@@ -293,7 +294,7 @@ def test_a_redelivered_message_is_the_same_message(kind: str, xsd: Path) -> None
     """Delivery is at-least-once. One identifier must mean one content, byte for byte."""
     payload = detection() if kind == "detection" else check_forecast(origin_time_utc=T0)
     first = _published(payload, xsd, at=T0 + timedelta(seconds=2))
-    again = _published(payload, xsd, at=T0 + timedelta(seconds=90))
+    again = _published(payload, xsd, at=T0 + timedelta(seconds=20))
     assert first.xml == again.xml
     # A replay of the same event is a different message, not a redelivery of the live one.
     replayed = _published(payload, xsd, at=T0 + timedelta(seconds=2), run_id="run-1")
@@ -308,6 +309,34 @@ def test_a_forecast_handled_much_later_is_a_new_message_timed_from_now(xsd: Path
     late = _published(forecast, xsd, at=late_at)
     assert late.sent == late_at
     assert late.identifier != first.identifier
+
+
+def test_a_detection_stamped_ahead_of_this_clock_is_still_one_message(xsd: Path) -> None:
+    """Two machines never agree to the second; the redelivery used to differ from the first."""
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(T0), load_key_from_env=False)
+    first = stage.build_detection(detection(), produced=T0 + timedelta(seconds=1))
+    later = CapStage(
+        xsd_path=xsd, clock=VirtualClock(T0 + timedelta(seconds=9)), load_key_from_env=False
+    )
+    assert later.build_detection(detection(), produced=T0 + timedelta(seconds=1)).xml == first.xml
+
+
+def test_a_queue_delay_is_not_reported_as_lead_time(xsd: Path) -> None:
+    """Handled 4.9 min late, the alert still said the flow was that much further away."""
+    produced = T0 + timedelta(minutes=5)
+    handled = produced + timedelta(minutes=4.9)
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(handled), load_key_from_env=False)
+    message = stage.build_forecast(check_forecast(origin_time_utc=T0), produced=produced)
+    assert message.sent == handled
+    assert timedelta(seconds=30) >= REPEATABLE_FOR
+
+
+def test_a_forecast_published_before_it_was_issued_is_timed_from_the_clock(xsd: Path) -> None:
+    forecast = check_forecast(origin_time_utc=T0)
+    forecast = forecast.model_copy(update={"issued_utc": T0 + timedelta(seconds=10)})
+    now = T0 + timedelta(seconds=12)
+    stage = CapStage(xsd_path=xsd, clock=VirtualClock(now), load_key_from_env=False)
+    assert stage.build_forecast(forecast, produced=T0 + timedelta(seconds=5)).sent == now
 
 
 def test_detections_whose_ids_differ_only_in_punctuation_get_different_identifiers() -> None:

@@ -13,11 +13,12 @@ polygon, or severity is invented from a detection. That is the same no-geometry 
 A `CascadeForecast` payload is handed to `build_alert` so `STATUS_BY_TIER` applies. High/Actual
 remains unreachable from current models; this stage does not change that table.
 
-One CAP identifier always means one content. Delivery is at-least-once, so `sent` is normally the
-time the incoming message was produced, which a redelivery repeats, and the second copy is byte for
-byte the first. A forecast that has waited longer than `REPEATABLE_FOR`, or whose hazard ran out
-while it waited, is timed from the stage's clock instead and gets a new identifier: by then what a
-reader should do has changed, and an old message must not be overwritten by a different one.
+Delivery is at-least-once, so `sent` is normally the time the incoming message was produced, which
+a redelivery repeats, and the second copy is byte for byte the first. A detection's identifier
+names the detection. A forecast that has waited longer than `REPEATABLE_FOR`, or whose hazard ran
+out while it waited, is timed from the stage's clock instead and gets a new identifier: by then
+what a reader should do has changed, and an old message must not be overwritten by a different one.
+If the first copy did go out, the second is another stand-alone Alert, not an Update of it.
 
 `CapStub` stays in the tree. Select it with `--cap stub` when a fixture pins stub XML.
 """
@@ -63,10 +64,11 @@ from serac.validation.cap import CapValidator
 CapKind = Literal["xsd", "stub"]
 
 GENERATOR_NAME = "serac.streaming.cap_stage"
-GENERATOR_VERSION = "0.3.0"
-REPEATABLE_FOR = timedelta(minutes=5)
-"""How long a forecast message keeps the send time a redelivery repeats. **An assumption**: longer
-than a crashed stage takes to be taken over, short against the bands urgency is measured in."""
+GENERATOR_VERSION = "0.4.0"
+REPEATABLE_FOR = timedelta(seconds=30)
+"""How long a forecast message keeps the send time a redelivery repeats, and so the most by which
+the lead time it states can be too long. **An assumption**: it covers the retries of a running stage
+(15 s of waiting in all) and a quick restart, not another consumer taking over after a minute."""
 
 STAGE_NAME = "cap"
 DETECTION_EVENT = (
@@ -295,12 +297,12 @@ class CapStage(Stage):
         """Render, validate, optionally sign a detection-path Test message.
 
         `produced` is when the detection was published. Nothing in this message but its own
-        timestamps depends on the send time, so a redelivery repeats it however late it comes.
+        timestamps depends on the send time, so a redelivery repeats it however late it comes, and
+        even when the clock that stamped it runs ahead of this one.
         """
-        now = self.clock.now()
         message = cap_message_for_detection(
             detection,
-            sent=produced if produced is not None and produced <= now else now,
+            sent=produced or self.clock.now(),
             expires_after=self.expires_after,
             replay_run_id=replay_run_id,
         )
@@ -309,7 +311,7 @@ class CapStage(Stage):
     def _forecast_sent(self, forecast: CascadeForecast, produced: datetime | None) -> datetime:
         """The send time a redelivery repeats, or the clock when that would describe the past."""
         now = self.clock.now()
-        if produced is None or not forecast.origin_time_utc <= produced <= now:
+        if produced is None or not forecast.issued_utc <= produced <= now:
             return now
         if now - produced > REPEATABLE_FOR:
             return now

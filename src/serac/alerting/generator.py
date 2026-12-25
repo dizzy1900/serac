@@ -20,8 +20,9 @@ told what it was told:
   puts on a block. The **primary flow** block may say `Evacuate`. The **dam-breach surge** block
   is conditional on a dam forming and then breaching, so it says `Prepare`, never `Evacuate`,
   and has its own certainty, onset and expiry. A possible surge therefore cannot keep an
-  evacuation in force, and the end of the flow does not silence it. A dam whose probability is
-  zero produces no block; one above zero produces a block even when no surge transect is listed.
+  evacuation in force, and the end of the flow does not silence it. A dam at or above
+  `SURGE_PROBABILITY_FLOOR` produces a block even when no surge transect is listed; one below it
+  is only described in the text.
 * `urgency`, `onset` and `expires` come from the modelled arrival windows **as seen from the
   send time**, never from origin. `expires` is never earlier than the latest arrival that block
   warns about.
@@ -34,7 +35,8 @@ told what it was told:
 * `severity` comes from the largest modelled peak stage still to come through
   `SEVERITY_BY_STAGE_M` -- a threshold table that is an **assumption**, not a calibrated
   relation, and says so in `serac:severity_rule`. A transect with no modelled stage makes it
-  `Unknown`, never low.
+  `Unknown`, never low. A block that says `Evacuate` is never below `EVACUATION_SEVERITY`, so a
+  relay that passes on only severe messages cannot drop an order to leave.
 * `area` is emitted only when the forecast has a footprint or reaches a transect. A footprint
   becomes a CAP `polygon` (CAP orders vertices `lat,lon`, GeoJSON stores `lon,lat`); transects at
   risk become `geocode` entries. **No geometry is invented**: a forecast with neither gets no
@@ -92,7 +94,7 @@ from serac.errors import SeracError
 from serac.validation.cap import CapValidator
 
 GENERATOR_NAME = "serac.alerting.generator"
-GENERATOR_VERSION = "0.4.0"
+GENERATOR_VERSION = "0.5.0"
 DEFAULT_SENDER = "cap@serac.invalid"
 OPERATOR_ADDRESSES = "serac-operators"
 DEFAULT_EXPIRES_AFTER = timedelta(hours=6)
@@ -155,6 +157,19 @@ IMMEDIATE_WITHIN_MIN = EXPECTED_ACTION_WITHIN_MIN + EVACUATION_ALLOWANCE_MIN
 flow is further away than that hour plus the time needed to get clear, so anything nearer is
 `Immediate`. `Future` is not used for the primary flow: relays drop it, and serac does not
 re-send a message as the flow gets closer."""
+
+EVACUATION_SEVERITY: CAPSeverity = "Severe"
+"""The lowest severity a block that says `Evacuate` may carry. **An assumption.**
+
+A shallow or unmodelled stage gives `Minor` or `Unknown`, and relays commonly pass on only
+`Extreme` and `Severe`. Dropping `Evacuate` below some stage would hide the warning just as well,
+and no study fetched says which stage is safe to stand in, so severity is raised instead."""
+
+SURGE_PROBABILITY_FLOOR = 0.01
+"""Upper dam probability below which a surge gets no block of its own. **An assumption**: a round
+number, not a risk criterion. Without one, 1e-12 keeps a public message alive for the whole breach
+window. The damming figure is not a calibrated probability either (RELEASE_STATUS.md, Known gap
+47). The text and `serac:damming_probability` still give it."""
 
 RESPONSE_BY_STATUS: dict[CAPStatus, list[CAPResponseType]] = {
     "Test": ["None"],
@@ -285,7 +300,9 @@ class AlertTiming:
 
 def primary_windows(forecast: CascadeForecast) -> list[ArrivalWindow]:
     """The primary flow's arrival window at each transect it is modelled to reach."""
-    origin = forecast.origin_time_utc
+    # In UTC whatever the forecast holds: minutes added in a local zone are wrong across a change
+    # of its offset, and `model_copy` runs none of the forecast's own validators.
+    origin = forecast.origin_time_utc.astimezone(UTC)
     return [
         ArrivalWindow(
             arrival.transect_id,
@@ -299,22 +316,22 @@ def primary_windows(forecast: CascadeForecast) -> list[ArrivalWindow]:
 def possible_surge(forecast: CascadeForecast, sent: datetime) -> PossibleSurge | None:
     """The dam-breach surge the forecast still allows at `sent`, or None.
 
-    Any dam probability above zero is a hazard, whether or not the forecast lists where a surge
-    would go. A surge is timed from the breach, and the breach from the formation of the dam,
-    which the forecast does not date. **Assumption**: the dam forms no earlier than origin and no
-    later than the latest primary arrival, so the window runs from origin plus the shortest
+    A dam at or above `SURGE_PROBABILITY_FLOOR` is a hazard, whether or not the forecast lists where
+    a surge would go. A surge is timed from the breach, and the breach from the formation of the
+    dam, which the forecast does not date. **Assumption**: the dam forms no earlier than origin and
+    no later than the latest primary arrival, so the window runs from origin plus the shortest
     delays to that arrival plus the longest. With no modelled breach time, no transect, or no
     primary arrival to bound the dam's formation, the surge is undated and the forecast speaks
     for it only for `UNDATED_FORECAST_VALID_FOR` after it was issued.
     """
     damming = forecast.damming
-    if damming is None or damming.probability.high <= 0:
+    if damming is None or damming.probability.high < SURGE_PROBABILITY_FLOOR:
         return None
     breach = damming.breach_time_after_formation_min
     primaries = primary_windows(forecast)
     windows: list[ArrivalWindow] = []
     if breach is not None and primaries:
-        origin = forecast.origin_time_utc
+        origin = forecast.origin_time_utc.astimezone(UTC)
         formed_by = max(w.end for w in primaries)
         windows = [
             ArrivalWindow(
@@ -624,7 +641,7 @@ def _arrival_parameters(forecast: CascadeForecast, sent: datetime) -> list[CAPKe
 
 
 def _absolute_eta(forecast: CascadeForecast, arrival: Range) -> list[tuple[str, str]]:
-    origin = forecast.origin_time_utc
+    origin = forecast.origin_time_utc.astimezone(UTC)
     out: list[tuple[str, str]] = []
     for label, minutes in (("earliest", arrival.low), ("latest", arrival.high)):
         out.append(((origin + timedelta(minutes=minutes)).isoformat(), label))
@@ -692,8 +709,9 @@ def build_alert(
     `supersedes` holds the CAP XML of earlier messages this one replaces; it becomes an `Update`
     that references them. `public_key` and `allow_unsigned` are as in `build_cancel`.
 
-    The identifier is built from the forecast, its issue time and `sent`, so the same arguments give
-    the same bytes and different content never shares an identifier.
+    The identifier names the forecast, its issue time and `sent`, and ends in a digest of what the
+    message says: the same arguments give the same message, and different content never shares an
+    identifier. A signature does not count as content.
     """
     if sent.tzinfo is None:
         raise CapGenerationError("sent must be a timezone-aware datetime")
@@ -704,13 +722,23 @@ def build_alert(
             f"{forecast.origin_time_utc.isoformat()}: nothing can be warned about before it "
             "happened, so one of the two clocks is wrong"
         )
+    if sent < forecast.issued_utc:
+        raise CapGenerationError(
+            f"sent {sent.isoformat()} precedes issued_utc {forecast.issued_utc.isoformat()}: a "
+            "forecast cannot be sent before it exists, so one of the two clocks is wrong"
+        )
     if expires_after <= timedelta(0):
         raise CapGenerationError(f"expires_after must be positive, got {expires_after}")
     status, status_rule = status_for(forecast)
     checker = validator or CapValidator(xsd_path)
     replaced = _earlier(supersedes, sender, private_key, public_key, allow_unsigned, checker)
-    timing = timing_for(forecast, sent, expires_after)
-    surge = possible_surge(forecast, sent)
+    try:
+        timing = timing_for(forecast, sent, expires_after)
+        surge = possible_surge(forecast, sent)
+    except OverflowError as exc:
+        raise CapGenerationError(
+            f"a time in this forecast is too far away to be written as a date: {exc}"
+        ) from exc
     if status == "Actual" and not _polygons(forecast.footprint):
         # A public alert nobody can place on a map is the worst message this generator could
         # send: an evacuation instruction with no geographic extent. serac's transect geocodes do
@@ -751,12 +779,11 @@ def build_alert(
             )
         )
 
-    identifier = (
-        f"serac-cascade-{forecast.forecast_id}-{identifier_stamp(forecast.issued_utc)}"
-        f"-{identifier_stamp(sent)}{replay_suffix(replay_run_id)}"
-    )
     message = CAPMessage(
-        identifier=identifier,
+        identifier=(
+            f"serac-cascade-{forecast.forecast_id}-{identifier_stamp(forecast.issued_utc)}"
+            f"-{identifier_stamp(sent)}{replay_suffix(replay_run_id)}"
+        ),
         sender=sender,
         sent=sent,
         status=status,
@@ -764,7 +791,7 @@ def build_alert(
         source=GENERATOR_NAME,
         scope=SCOPE_BY_STATUS[status],
         addresses=OPERATOR_ADDRESSES if SCOPE_BY_STATUS[status] == "Private" else None,
-        note=_note(status, identifier, NOT_VALIDATED_NOTE),
+        note=NOT_VALIDATED_NOTE,
         references=_references(replaced, status=status, sent=sent) if replaced else None,
         info=infos,
     )
@@ -893,9 +920,8 @@ def build_cancel(
     (own,) = _earlier([earlier], sender, private_key, public_key, allow_unsigned, checker)
     status = own.header.status
     scope = SCOPE_BY_STATUS[status]
-    identifier = f"{own.header.identifier}-cancel-{identifier_stamp(sent)}"
     message = CAPMessage(
-        identifier=identifier,
+        identifier=f"{own.header.identifier}-cancel-{identifier_stamp(sent)}",
         sender=sender,
         sent=sent.astimezone(UTC),
         status=status,
@@ -903,11 +929,9 @@ def build_cancel(
         source=GENERATOR_NAME,
         scope=scope,
         addresses=OPERATOR_ADDRESSES if scope == "Private" else None,
-        note=_note(
-            status,
-            identifier,
+        note=(
             f"Withdrawn: {reason.strip()} This withdraws serac's message. It is not an "
-            f"all-clear: follow the responsible authority. {NOT_AN_AUTHORITY_NOTE}",
+            f"all-clear: follow the responsible authority. {NOT_AN_AUTHORITY_NOTE}"
         ),
         references=_references([own], status=status, sent=sent),
     )
@@ -928,15 +952,24 @@ def _references(earlier: Sequence[OwnAlert], *, status: CAPStatus, sent: datetim
     return " ".join(f"{e.header.sender},{e.header.identifier},{e.sent_text}" for e in earlier)
 
 
-def _note(status: CAPStatus, identifier: str, text: str) -> str:
-    """CAP 1.2 section 3.2.1: for an Exercise the exercise identifier SHOULD appear in `note`."""
-    return f"Exercise {identifier}. {text}" if status == "Exercise" else text
+def _identified(message: CAPMessage) -> CAPMessage:
+    """The message with a digest of its own content at the end of its identifier.
+
+    CAP 1.2 section 3.2.1: for an Exercise the exercise identifier SHOULD appear in `note`.
+    """
+    digest = hashlib.sha256(render(message)).hexdigest()[:12]
+    identifier = f"{message.identifier}-{digest}"
+    note = message.note
+    if message.status == "Exercise":
+        note = f"Exercise {identifier}. {note}"
+    return message.model_copy(update={"identifier": identifier, "note": note})
 
 
 def _finish(
     message: CAPMessage, private_key: Ed25519PrivateKey | None, checker: CapValidator
 ) -> CAPMessage:
-    """Render, validate, and when there is a key, sign and validate again."""
+    """Identify, render, validate, and when there is a key, sign and validate again."""
+    message = _identified(message)
     xml = render(message)
     problems = checker.errors(xml)
     if problems:
@@ -1008,6 +1041,19 @@ def _primary_info(
 ) -> CAPInfo:
     severity, severity_rule = severity_for(forecast, sent)
     area, area_rule = area_for(forecast, sent, aoi_name)
+    ahead = [w for w in primary_windows(forecast) if w.in_force(sent)]
+    response = RESPONSE_BY_STATUS[status]
+    if timing.stale_reason is not None:
+        response = ["None"]
+    elif status == "Actual" and not ahead:
+        response = ["Monitor"]  # a forecast that reaches no named place gives nowhere to leave
+    if "Evacuate" in response and severity not in (EVACUATION_SEVERITY, "Extreme"):
+        severity_rule = (
+            f"{EVACUATION_SEVERITY}, raised from {severity} because this block says Evacuate and a "
+            f"filter on severity must not drop it. THAT FLOOR IS AN ASSUMPTION. Before it: "
+            f"{severity_rule}"
+        )
+        severity = EVACUATION_SEVERITY
     parameters = parameters + _rule_parameters(
         timing, severity_rule=severity_rule, area_rule=area_rule
     )
@@ -1015,12 +1061,6 @@ def _primary_info(
         parameters.append(CAPKeyValue(value_name=STALE_PARAMETER, value=timing.stale_reason))
     if area is None:
         parameters.append(CAPKeyValue(value_name="serac:area_absent", value=area_rule))
-    ahead = [w for w in primary_windows(forecast) if w.in_force(sent)]
-    response = RESPONSE_BY_STATUS[status]
-    if timing.stale_reason is not None:
-        response = ["None"]
-    elif status == "Actual" and not ahead:
-        response = ["Monitor"]  # a forecast that reaches no named place gives nowhere to leave
     return CAPInfo(
         language="en-US",
         category=["Geo", "Safety"],
@@ -1072,8 +1112,8 @@ def _surge_info(
         else "time unknown"
     )
     headline = (
-        f"{_prefix(status)}Landslide-dam outburst flood possible at {surge.where}, {when}; dam "
-        f"probability {surge.probability_text}; forecast {forecast.forecast_id}"
+        f"{_prefix(status)}Landslide-dam outburst flood possible, {when}; dam probability "
+        f"{surge.probability_text}; at {surge.where}; forecast {forecast.forecast_id}"
     )
     lines = _surge_lines(surge)
     if primary_over is not None:
@@ -1248,9 +1288,13 @@ def _description(
         # Repeated from the surge block for a reader whose software shows only the first one.
         lines += _surge_lines(surge)
     elif damming is not None and damming.probability.high > 0:
+        highest = damming.probability.high
+        given = f"This forecast gave a landslide dam a probability of up to {highest:g}"
         lines.append(
-            f"This forecast gave a landslide dam a probability of up to "
-            f"{damming.probability.high:g} and is too old to say what became of it."
+            f"{given}, below the {SURGE_PROBABILITY_FLOOR:g} at which serac announces a possible "
+            "surge. That limit is an assumption, not a finding that no surge can happen."
+            if highest < SURGE_PROBABILITY_FLOOR
+            else f"{given} and is too old to say what became of it."
         )
     return "\n".join([*lines, *_provenance_lines(forecast, status)])
 

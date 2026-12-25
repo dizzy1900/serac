@@ -627,7 +627,9 @@ def test_a_transect_with_no_modelled_stage_is_not_read_as_low_severity(
     payload["transect_arrivals"][0]["peak_stage_m"] = None
     payload["transect_arrivals"][1]["peak_stage_m"].update(low=0.1, best=None, high=0.4)
     info = _info(CascadeForecast.model_validate(payload), 0.0, validator)
-    assert info.severity == "Unknown"
+    forecast = CascadeForecast.model_validate(payload)
+    assert severity_for(forecast, forecast.origin_time_utc)[0] == "Unknown"
+    assert info.severity == "Severe"  # it says Evacuate; see the test of that rule below
     assert "fictional-transect-0" in (info_parameter(info, "serac:severity_rule") or "")
     payload["transect_arrivals"][1]["peak_stage_m"].update(high=7.0)  # nothing could raise this
     assert _info(CascadeForecast.model_validate(payload), 0.0, validator).severity == "Extreme"
@@ -878,3 +880,113 @@ def test_a_test_status_alert_may_still_carry_no_area() -> None:
     ).model_copy(update={"transect_arrivals": []})
     built = build_alert(bare, sent=datetime(2026, 8, 26, 12, tzinfo=UTC))
     assert built.message.status == "Test"
+
+
+# -- an evacuation cannot be filtered out, and one identifier has one content ---------------------
+
+
+@pytest.mark.parametrize("stage", [(0.0, 0.0), (0.1, 0.4), (0.6, 1.9), None])
+def test_an_evacuation_is_never_labelled_below_severe(
+    stage: tuple[float, float] | None, validator: CapValidator
+) -> None:
+    """A relay that passes on only Extreme and Severe used to drop an order to evacuate."""
+    payload = _arriving((10.0, 30.0), damming=_damming()).model_dump(mode="json")
+    peak = payload["transect_arrivals"][0]["peak_stage_m"]
+    if stage is None:
+        payload["transect_arrivals"][0]["peak_stage_m"] = None
+    else:
+        peak.update(low=stage[0], best=None, high=stage[1])
+    message = _message(CascadeForecast.model_validate(payload), 0.0, validator)
+    for info in message.info:
+        if "Evacuate" in info.response_type:
+            assert info.severity == "Severe"
+            rule = info_parameter(info, "serac:severity_rule") or ""
+            assert "ASSUMPTION" in rule and "Evacuate" in rule
+    assert "Evacuate" in message.info[0].response_type
+    # Nothing else is raised: an Exercise orders nobody to leave.
+    payload["confidence_tier"] = "low"
+    exercise = _message(CascadeForecast.model_validate(payload), 0.0, validator).info[0]
+    assert exercise.severity not in ("Severe", "Extreme")
+
+
+@pytest.mark.parametrize(
+    ("probability", "announced"), [(1e-12, False), (0.009, False), (0.01, True)]
+)
+def test_a_dam_too_improbable_to_announce_is_still_reported(
+    probability: float, announced: bool, validator: CapValidator
+) -> None:
+    """1e-12 used to keep a public message alive for the whole breach window."""
+    dam = _damming(probability=(0.0, probability))
+    message = _message(_arriving((10.0, 30.0), damming=dam), 0.0, validator)
+    assert (_surge(message) is not None) is announced
+    info = message.info[0]
+    assert f"{probability:g}" in (info_parameter(info, "serac:damming_probability") or "")
+    if not announced:
+        assert f"{probability:g}" in (info.description or "")
+        assert "0.01" in (info.description or "") and "assum" in (info.description or "").lower()
+        assert "too old" not in (info.description or "")
+        with pytest.raises(CapGenerationError, match="stale forecast"):
+            _message(_arriving((10.0, 30.0), damming=dam), 1440.0, validator)
+
+
+def test_different_content_never_shares_an_identifier(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0), tier=ConfidenceTier.low)
+    first = _message(forecast, 5.0, validator)
+    messages = [
+        first,
+        _message(forecast, 5.0, validator, aoi_name="Elsewhere"),
+        _message(forecast, 5.0, validator, expires_after=timedelta(hours=7)),
+        _message(forecast, 5.0, validator, sender="other@serac.invalid"),
+        _message(forecast, 5.0, validator, supersedes=[_xml(first)]),
+        _cancel(_xml(first), validator, reason="One."),
+        _cancel(_xml(first), validator, reason="Two."),
+    ]
+    assert len({m.identifier for m in messages}) == len(messages)
+    for message in messages:
+        assert f"<identifier>{message.identifier}</identifier>" in _xml(message)
+        assert (message.note or "").startswith(f"Exercise {message.identifier}. ")
+    # The same arguments still give the same message, signed or not.
+    assert _message(forecast, 5.0, validator).xml == first.xml
+    assert _message(forecast, 5.0, validator, private_key=KEY).identifier == first.identifier
+
+
+def test_a_message_sent_before_its_forecast_was_issued_is_refused(validator: CapValidator) -> None:
+    forecast = _arriving((10.0, 30.0))
+    late = forecast.model_copy(update={"issued_utc": forecast.origin_time_utc + timedelta(hours=9)})
+    with pytest.raises(CapGenerationError, match="issued_utc"):
+        _message(late, 5.0, validator)
+
+
+def test_an_arrival_no_calendar_can_hold_is_refused_not_a_crash(validator: CapValidator) -> None:
+    with pytest.raises(CapGenerationError, match="date"):
+        _message(_arriving((10.0, 1e12)), 5.0, validator)
+
+
+def test_a_zoned_origin_that_skipped_validation_does_not_shift_arrivals(
+    validator: CapValidator,
+) -> None:
+    """`model_copy(update=...)` runs no validator, and a zone changes its offset mid-window."""
+    origin = datetime(2026, 10, 25, 1, 30, tzinfo=ZoneInfo("Europe/Zurich"))
+    forecast = _arriving((120.0, 150.0), damming=_damming()).model_copy(
+        update={"origin_time_utc": origin, "issued_utc": origin}
+    )
+    sent = origin.astimezone(UTC)
+    message = build_alert(forecast, sent=sent, validator=validator).message
+    assert message.info[0].onset == datetime(2026, 10, 25, 1, 30, tzinfo=UTC)
+    surge = _surge(message)
+    assert surge is not None and surge.onset == sent + timedelta(minutes=35)
+    eta = info_parameter(message.info[0], "serac:eta_utc_earliest:fictional-transect-0")
+    assert eta == "2026-10-25T01:30:00+00:00"
+
+
+def test_a_surge_headline_keeps_its_time_however_many_places_it_names(
+    validator: CapValidator,
+) -> None:
+    dam = _damming()
+    dam["secondary_surges"] = [
+        {**dam["secondary_surges"][0], "transect_id": f"a-very-long-fictional-transect-{i}"}
+        for i in range(8)
+    ]
+    surge = _surge(_message(_arriving((10.0, 30.0), damming=dam), 0.0, validator))
+    assert surge is not None
+    assert "2000-01-01 00:35 UTC" in (surge.headline or "") and "0.05-0.4" in (surge.headline or "")
