@@ -48,7 +48,7 @@ from serac.models.watch.geometry import (
     los_sensitivity,
     slope_aspect,
 )
-from serac.models.watch.network import MULTI_BURST_ONE_CREDIT_MAX
+from serac.models.watch.network import MULTI_BURST_ONE_CREDIT_MAX, PLANNED_LOOKS
 from serac.models.watch.raster import GriddedDem
 
 STEEP_SLOPE_MIN_DEG: Final[float] = 25.0
@@ -74,9 +74,6 @@ whose granules mix polarisations. VV is the co-polarised channel with the higher
 and the better coherence over rock and ice, and it is the channel acquired on every pass here,
 whereas VH is not.
 """
-
-PLANNED_LOOKS: Final[str] = "20x4"
-"""The looks `plan-network` defaults to, which cap how many bursts one job can hold."""
 
 SELECTION_RULE: Final[str] = """\
 Frozen track-selection rule (serac M3, committed before the first run)

@@ -27,6 +27,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from serac.models.watch.network import DEFAULT_MAX_BT_DAYS, DEFAULT_N_CONN, PLANNED_LOOKS
 from serac.settings import get_settings
 
 app = typer.Typer(no_args_is_help=True, help="M3 slope watch: InSAR/optical kinematic anomalies.")
@@ -199,9 +200,9 @@ def plan_network_cmd(
         int | None,
         typer.Option("--path", help="Defaults to the registered track, then the selected one."),
     ] = None,
-    n_conn: Annotated[int, typer.Option("--n-conn")] = 2,
-    max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = 36.0,
-    looks: Annotated[str, typer.Option("--looks")] = "20x4",
+    n_conn: Annotated[int, typer.Option("--n-conn")] = DEFAULT_N_CONN,
+    max_bt_days: Annotated[float, typer.Option("--max-bt-days")] = DEFAULT_MAX_BT_DAYS,
+    looks: Annotated[str, typer.Option("--looks")] = PLANNED_LOOKS,
     data_dir: DATA_DIR_OPT = None,
     reports_dir: REPORTS_DIR_OPT = None,
     dry_run: Annotated[

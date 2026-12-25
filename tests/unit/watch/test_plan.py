@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -10,7 +12,14 @@ from pathlib import Path
 import pytest
 
 import serac.models.watch.plan as plan_module
-from serac.models.watch.plan import REGISTERED_PATHS, NetworkPlan, build_network_plan
+from serac.cli_watch import plan_network_cmd
+from serac.models.watch.network import DEFAULT_MAX_BT_DAYS, DEFAULT_N_CONN, PLANNED_LOOKS
+from serac.models.watch.plan import (
+    REGISTERED_PATHS,
+    REGISTERED_WINDOWS,
+    NetworkPlan,
+    build_network_plan,
+)
 
 AOI = "lhende-khola-trishuli"
 START = datetime(2022, 1, 1, tzinfo=UTC)
@@ -67,6 +76,28 @@ def test_the_registered_track_wins_over_a_fresh_selection(
 ) -> None:
     assert REGISTERED_PATHS[AOI] == 121
     assert plan_for(None).path_number == 121
+
+
+def test_the_registered_windows_are_the_ones_the_v2_rules_state(repo_root: Path) -> None:
+    text = (repo_root / "reports/watch/PREREGISTRATION_v2.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| window |"))
+    stated = [cell.strip() for cell in row.split("|")[2:4]]
+    assert [f"{a:%Y-%m-%d} to {b:%Y-%m-%d}" for a, b in REGISTERED_WINDOWS.values()] == stated
+
+
+def test_the_published_studies_use_the_network_that_is_run(repo_root: Path) -> None:
+    """Both scripts used to carry their own copy of the windows, and one of the pair rules."""
+    defaults = inspect.signature(plan_network_cmd).parameters
+    for option, value in (
+        ("n_conn", DEFAULT_N_CONN),
+        ("max_bt_days", DEFAULT_MAX_BT_DAYS),
+        ("looks", PLANNED_LOOKS),
+    ):
+        assert defaults[option].default == value
+    for name in ("watch_network_gap", "watch_track_rescore"):
+        source = (repo_root / "scripts" / f"{name}.py").read_text(encoding="utf-8")
+        assert "REGISTERED_WINDOWS" in source
+        assert not re.search(r"20160101|20220101|n_conn=\d|max_bt_days=\d", source)
 
 
 def test_an_explicit_path_is_still_the_operators_choice(
