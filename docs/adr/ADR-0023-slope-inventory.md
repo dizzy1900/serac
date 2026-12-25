@@ -1,4 +1,4 @@
-# ADR-0021: L0 slope inventory: separate columns, no score, relief as the only candidate order
+# ADR-0023: L0 slope inventory: separate columns, no score, relief as the only candidate order
 
 Date: 2026-12-24
 

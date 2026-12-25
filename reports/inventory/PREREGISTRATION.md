@@ -2,7 +2,7 @@
 
 **Written 2026-12-24, before any L0 code exists and before any factor was computed on a real slope.**
 Corrected the same day after a review; the last section lists what changed. The design is
-`docs/adr/ADR-0021-slope-inventory.md`. The rules freeze at the commit that adds the test code; its
+`docs/adr/ADR-0023-slope-inventory.md`. The rules freeze at the commit that adds the test code; its
 hash goes in the report. Until then this file may be corrected, with the reason. After the test has
 run, nothing here changes.
 
