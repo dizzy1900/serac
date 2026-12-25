@@ -1,20 +1,30 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-09-04, after the five Prompt 2 model components
-(M1–M5) merged to `main` at `a287542`. A cell is `yes` only when the corresponding command has
-actually been run and passed on `main`.
+Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged. A cell is `yes` only when the corresponding command has
+actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
+
+**In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
+forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
+frozen runs stop short of the motivating event. M5 has never costed an asset. L0 is a design. What does
+work is the machinery around them: sourced event records, a provenance ledger, refusals, sealed
+configurations and gates that go red.
 
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and ten pass. `validate-discriminator` fails on an unmet criterion of the brief:
+first failure — and nine pass. Two fail, on four unmet criteria of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
 > `forced_groups_detected[time_forward]`, severity `criterion_unmet`
 
-Nothing is broken. The criterion is not met, the suite says so rather than reporting green,
-and **M1 therefore stays at `validated-against-events: no`** as the brief requires ("if a gate
+> the brief requires at least 3 published reproductions within stated uncertainty; 1 of 4 meets it. The
+> one published duration is not reproduced. — `reports/validation/lfh.json`,
+> `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`
+
+"Detected" for Chamoli means that one window, cut around the known origin, was classified correctly. It
+is not a detection on a live stream (gap 20). No suite is broken: the criteria are not met, and the suites
+say so rather than reporting green. **M1 therefore stays at `validated-against-events: no`** as the brief requires ("if a gate
 fails, the component stays at its previous maturity level and the failure is described").
 
 Consequences, all intended:
@@ -23,15 +33,15 @@ Consequences, all intended:
   `reports/validation/latest.json` is stale — it is stamped at `0b70091` and lists only seven
   suites. The most recent promotion record, `reports/promotion/71f3426c….json`, is from before
   any Prompt 2 component existed. **Nothing has been promoted since.** `discriminator` is one of
-  the suites the stamp requires, so no fix to the harness can make `promote` reachable while
-  this criterion is unmet. **`promote` now also refuses without a named human**: it takes an
+  the suites the stamp requires, and so is `lfh`, so no fix to the harness can make `promote` reachable while
+  these criteria are unmet. **`promote` now also refuses without a named human**: it takes an
   approver from `PROMOTE_APPROVED_BY` (or `--approved-by`), writes that name into the promotion
   record, and rejects placeholders such as `1`, `yes`, `ci` or `bot`. Nothing defaults it — not
   the Makefile, not `.env.example`, not CI — so no automated path can promote anything. The
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the two
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the four
   criteria above, so CI is green while they stay unmet and **fails on any other unmet criterion
   or any broken suite**. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
@@ -46,37 +56,32 @@ Consequences, all intended:
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
-| **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration) |
+| **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
 | `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
 | **total** | **434** | |
 
-Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
-`validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
-criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the same day, when
-`watch-anomaly-score` became the 23rd contract; CI's `--allow-unmet` names its two unmet criteria
-alongside the discriminator's, and fails if either stops being unmet. `validate-events` 64 -> 65
-(the null target volume must be explained), `validate-ingest` 15 -> 16 (gap 75), `validate-aoi`
-100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
-(surrogate's solver version) were measured on 2026-12-24; the four unmet criteria are the same four. `validate-watch`
-37 -> 44 was measured the same day, when the v1 backtests were superseded, and `validate-events`
-65 -> 80 when the hindcast benchmark added three event records.
+The counts in this table were read from GitHub run
+[51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
+slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
+unmet criteria. The four unmet criteria were the only ones.
 
-`make test` passed **1,833 offline tests** on 2026-12-24, network blocked, with one strict
-expected failure (gap 74). GitHub CI then passed on commit `fe31685`: of 1,954 offline
-tests, 1,951 passed, 2 were skipped and 1 failed as expected (gap 74), and `serac validate all`
-reported only the four unmet criteria above. Later commits fix what a code review of the alerting
-branch found, and add tests. The whole suite has not been run locally on them; it is left to CI.
-The count was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
-receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
-per-asset-contract checks below; 1,316 before the documentation checks of gap 72; 1,388 before
-the provenance checks of gap 73). Two of the 1,418 were **red**; see the correction below.
+Whole-suite test counts, each read from a GitHub run, network blocked:
 
-On the slope-watch branch (pull request 12), GitHub CI passed the whole offline suite on `c8baf80`,
-1,631 passed and 2 skipped, and `serac validate all` with only the four allowed criteria unmet. That was
-before `main` was merged into it. Later commits are left to CI and are not claimed here.
+| Commit | What it is | Passed | Skipped | Expected failures |
+|---|---|---|---|---|
+| `5ae7bb1` | `main` after pull request 9 | 1,588 | 2 | 1 |
+| `d58db8b` | `main` after 10 | 1,651 | 2 | 1 |
+| `a6d91cb` | `main` after 11 | 2,098 | 2 | 1 |
+| `fe5c47c` | `main` after 16 | 2,227 | 2 | 1 |
+| `2279658` | `main` after 17 | 2,274 | 2 | 1 |
+| `ba2135e` | `main` after 12 | 2,396 | 2 | 1 |
+| `508b667` | the L0 design branch (21), with that `main` merged in | 2,396 | 2 | 1 |
+
+The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
+them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -106,23 +111,41 @@ timestamps are part of their meaning, and `.gitignore`'s own comment ("validatio
 regenerated") records the opposite intent. If that intent changes, `serac.validation.drift` is
 the machinery that would make it safe.
 
-**No serac model is validated against events, and none has been promoted.** Four of the five
-components returned a negative or a refusal on the motivating event (Langtang Lirung / Lhende
-Khola, 26 August 2026) for four unrelated physical reasons; the fifth had no input to run on.
-`reports/PROMPT2_SUMMARY.md` is the write-up.
+**No serac model is validated against events, and none has been promoted.** No component produced a
+usable result for the motivating event (Langtang Lirung / Lhende Khola, 26 August 2026).
+`reports/PROMPT2_SUMMARY.md` is the write-up of September 2026. It blamed the data in three cases of
+four. Since then faults of serac's own were found in M1, M2, M3 and M4, and the corrections are marked
+there.
+
+## Open pull requests
+
+These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
+it says so. `docs/HANDOVER.md` says what would close each one.
+
+| Pull request | What it does | Why it is open |
+|---|---|---|
+| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | red by design until a new ensemble is run with the new solver |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
+| [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
+| [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
+| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
 
 ## Deferred — read this before starting new work
 
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
-closed in `f592b28`. Ten of the remainder are major, and most of those are the same shape: a
+closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The minor
+ones have not been gone through again. Most of the ten were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
 whose premise is that its reports can be trusted, that is the more serious half of the list.
 
 The ten majors, in the order I would take them:
 
-1. **The ledger misdescribes what the detector stub does on Langtang.** It says pre-event
-   background noise; the stub actually fires 45 s after origin. A factual error about a result.
+1. ~~**The ledger misdescribes what the detector stub does on Langtang.** It says pre-event
+   background noise; the stub actually fires 45 s after origin.~~ **Closed 2026-12-24.** The stub was
+   run again on both fixtures and gap 57 now states the two results separately. Item 2 of the "never
+   claim" list in `CLAUDE.md` still says "both real fixtures"; changing that list is left to the owner.
 2. ~~**`serac watch` is not a registered CLI command**, so M3's documented reproduction sequence
    cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all eleven
    commands are reachable, and `tests/unit/test_cli_mounting.py` now fails if any `cli_*` module
@@ -158,8 +181,10 @@ The ten majors, in the order I would take them:
    docstrings that described contract 0.0.0 are corrected, and the unit test named
    `test_a_forecast_with_no_depths_produces_an_insufficient_input_response` — which asserted
    `not_implemented` — now asserts what its name always said.
-6. **M2's "≤120 s met warm (~75 s)" latency claim traces to no committed artefact**, and the
-   timings that are committed contradict it.
+6. ~~**M2's "≤120 s met warm (~75 s)" latency claim traces to no committed artefact**, and the
+   timings that are committed contradict it.~~ **Closed 2026-12-24 by withdrawing the claim.** The
+   three computed runs in `reports/m2` record 376 to 417 s of wall clock, 342 to 368 s of it the
+   bootstrap. The target is not met on committed evidence.
 7. ~~**`validate-lfh`'s pass criterion is weaker than the brief's** "within stated
    uncertainty".~~ **Closed 2026-09-10, and the gate went red as a result — which is the point.**
    The suite compared reproductions by interval *overlap*, and overlap is a weaker relation than
@@ -183,16 +208,22 @@ The ten majors, in the order I would take them:
    comparison set, distinguish "no publication states this quantity" from "no computed run to
    compare against", and report their coverage (`1 of 1 published duration value(s) compared`).
 
+   **Added 2026-12-24:** this comparison was made with damaged Green's functions (gap 82), so the 1 of
+   4 is itself unreliable.
+
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
    `passed` until the suite is re-run on a sealed tree.
-8. **DVC tracking is nominal**: no `dvc.lock` is committed, so 5,606 `fetched` ledger rows are
-   not recoverable from the repository alone.
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 5,763
+   retained `fetched` ledger rows, 5,201 point under `data/raw`, `data/interim` or `data/features`,
+   which git does not carry, so those bytes cannot be recovered from the repository (counted
+   2026-12-24).
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
    products**, and Known gap 11 misstates the reason.~~ **Addressed in code 2026-09-27, not yet
    exercised on the real crops** — see Known gap 11.
-10. **The v1 self-supervised autoencoder interface over the feature cube** was never designed;
-    the brief asks for the interface, not the model.
+10. ~~**The v1 self-supervised autoencoder interface over the feature cube** was never designed;
+    the brief asks for the interface, not the model.~~ **Closed 2026-09-27** (pull request 6). The
+    interface is `CubeAutoencoderWatch`; no model has been trained.
 
 
 Everything below was **found, understood and deliberately not fixed** in the time available. It
@@ -317,8 +348,8 @@ entry. Ordered by what blocks the most.
 
 **Cheap and worth doing**
 
-- M2's 200-draw bootstrap is serial and embarrassingly parallel; ~90 % of the warm inversion
-  cost. Ten cores should take the warm total from ~75 s to near 20 s.
+- M2's 200-draw bootstrap can run in threads since 2026-09-10 (`BootstrapConfig.max_workers`). The
+  gain has not been measured. The committed runs were serial and took 376 to 417 s.
 - Exposure valuation. 14 of 14 Lhende assets carry no replacement value. The three settlements
   have carried sourced resident population ranges since 2026-12-24, with no `best`. That changed no
   M5 output: every asset is still `undetermined`, because the model does not reach it, reports no
@@ -332,8 +363,9 @@ the real service), **validated-against-events** (checked against event-library r
 `validate-*` suite or a replay), **production** (deployed and operated; nothing is).
 
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
-rather than an ADR; only ADR-0016 (modelled data is derived, not synthetic) was written for
-Prompt 2.
+rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
+stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
+by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 
 ### Foundations (Prompt 1)
 
@@ -355,7 +387,7 @@ Prompt 2.
 | Copernicus GLO-30 DEM adapter | yes | yes | yes (real crops) | yes (smoke 2026-09-03) | no | no |
 | ERA5 adapter | yes | yes | yes (fakes) | no (no CDS key) | no | no |
 | GACOS request/poll adapter | yes | yes | yes (fakes) | no (email workflow) | no | no |
-| Feature cube (`build_cube`, Zarr v3, STAC) + `serac cube build/describe` | yes | yes | yes (`validate-cube` 23 checks) | n/a | no | no |
+| Feature cube (`build_cube`, Zarr v3, STAC) + `serac cube build/describe` | yes | yes | yes (`validate-cube` 24 checks) | n/a | no | no |
 | DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
@@ -366,10 +398,10 @@ Prompt 2.
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
 | GEOGLOWS ECMWF hydrometric adapter (modelled discharge, not a gauge) | yes | yes | yes (38-day cut of one real retrospective payload) | partial — the cut's 38 values were re-checked against the live `retrospectivedaily/441020026` response on 2026-09-27 and matched exactly; the adapter's own HTTP client has not run online | no | no |
 | RGI 7.0 glacier outlines (Bremen mirror) | yes | yes | yes | fetched live 2026-09-03 | n/a | no |
-| Detector **stub** (`detector_stub.py`) | yes | yes (placeholder LP/SP ratio, threshold 10 untuned) | yes (golden on chamoli-2021) | n/a | **no — fires on pre-event background noise in both real fixtures** | no |
+| Detector **stub** (`detector_stub.py`) | yes | yes (placeholder LP/SP ratio, threshold 10 untuned) | yes (golden on chamoli-2021) | n/a | **no — on Chamoli it fires on background noise before the event; on Langtang it first fires 45 s after origin** (gap 57) | no |
 | CAP 1.2 renderer + **stub** + XSD validation | yes | yes | yes (offline XSD) | n/a | n/a | no |
-| Replay + latency report (`serac replay`) | yes | yes | yes (chamoli-2021, langtang-2026, synthetic-lp-burst) | no | plumbing only — **defaults to `DetectorStub`**; `--detector discriminator` runs the real model, `serac stream run` cannot | no |
-| Validation harness (`validate-*`, `validate-serac`, `promote`) | yes | yes | yes (**11 suites, 385 checks**; `promote` additionally requires a named human in `PROMOTE_APPROVED_BY`) | n/a | n/a | no |
+| Replay + latency report (`serac replay`) | yes | yes | yes (chamoli-2021, langtang-2026, synthetic-lp-burst) | no | plumbing only — **defaults to `DetectorStub`**; `--detector discriminator` runs the trained model, here and in `serac stream run detector` | no |
+| Validation harness (`validate-*`, `validate-serac`, `promote`) | yes | yes | yes (**11 suites, 434 checks**; `promote` additionally requires a named human in `PROMOTE_APPROVED_BY`) | n/a | n/a | no |
 | `underwriting-check` (runs the Lhende avoided-loss table) | yes | yes | yes | n/a | n/a | no |
 | Ingest port + `BaseIngestAdapter` (dry-run, 5 GiB gate, credentials path, ledger) | yes | yes | yes | n/a | n/a | no |
 | Seismic contracts (`SeismicTrace`, `Envelope`+codec, `DetectionCandidate`, `ForceHistory`, `CAPMessage`, `ReplayReport`) | yes | yes | yes | n/a | no | no |
@@ -387,17 +419,17 @@ Prompt 2.
 | Training-set build (`serac data build-discriminator-set`) — 1,925 windows / 308 groups, 297 positives | yes (card) | yes | yes | yes — 2.62 GB fetched 2026-09-03; 265 windows recorded `not_fetched` | n/a | no |
 | Baseline classifier `lgbm-3class` 0.1.0 + sigmoid calibrator | yes (card) | yes | yes | n/a | **no — `validate-discriminator` fails: Langtang not detected under either split scheme** | no |
 | Deep model `cnn-station-transformer` (120,091 params) | yes (card) | yes | yes | n/a | **no — not promoted; ΔF1 −0.016 [−0.205, +0.163], baseline retained** | no |
-| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — fired on Chamoli (`sliding_180s` 210 s, `batch_600s` 540 s); fired in neither mode on Langtang, 0 windows scored in 702 polls on the same 12-receiver selection** | no |
+| `DiscriminatorDetector` behind the `Detector` port | yes (card) | yes | yes | n/a | **no — the Chamoli detections once listed here are withdrawn: the detector also alarms before the failure, and raised 29 alarms in 6 hours of ordinary background ([pull request 18](https://github.com/dizzy1900/serac/pull/18)). On Langtang it scored 0 windows in 702 polls on the recorded 12-receiver selection** | no |
 | Anti-tuning seal (`reports/m1/seal.json`, `seal_version` 2) | yes (card) | yes | yes | n/a | n/a | no |
 
 ### M2 — landslide force-history inversion
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 22 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **partial — 3 of 4 published reproductions overlap by interval (Bingham Canyon, Taan Fiord, Lamplugh), but only 1 of 4 (Bingham Canyon) agrees within stated uncertainty, and Taan Fiord's duration (296 s) disagrees with the published 90 s; Chamoli refused** | no |
-| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | as above; medians 0.36–1.40 × published centres | no |
-| Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on all three new events — Langtang (3 stations, 317° gap), Chamoli (VR 0.089), Blatten (VR 0.191)** | no |
-| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable) | yes — 419 rows | n/a | no |
+| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 25 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **no — the filter damages the Green's functions, so the forces, masses and bearings for Bingham Canyon, Taan Fiord and Lamplugh are unreliable by an unknown amount (gap 82).** As recorded: 3 of 4 published masses overlap by interval, 1 of 4 (Bingham Canyon) agrees within stated uncertainty, Taan Fiord's duration (296 s) disagrees with the published 90 s, Chamoli refused | no |
+| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.36–1.40 × published centres | no |
+| Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (3 stations, 317° gap), Chamoli (VR 0.089) and Blatten (VR 0.191). The last two were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
+| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The stored responses are sound; the filter applied to them is not (gap 82) | yes — 419 rows | n/a | no |
 
 ### M3 — slope watch (L0/L1)
 
@@ -454,11 +486,17 @@ holds the hash of `uv.lock`, but nothing checks that the installed packages are 
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| Avoided-loss computation (`AvoidedLossRequest → AvoidedLossResponse`) | yes (card) | yes | yes (`validate-e2e` 15 checks; an asset with no usable input is never zero) | n/a | **no — costed 0 of 14 Lhende assets; all 14 reported `undetermined`** | no |
+| Avoided-loss computation (`AvoidedLossRequest → AvoidedLossResponse`) | yes (card) | yes | yes (`validate-e2e` 23 checks; an asset with no usable input is never zero) | n/a | **no — costed 0 of 14 Lhende assets; all 14 reported `undetermined`** | no |
 | Damage functions (5 parameter sets) | yes (card) | yes | yes (assumption marker asserted per function) | n/a | **no — only the settlement curve is published, and it was fitted to 51 buildings in South Tyrol; the other four sets are unsourced assumptions** | no |
 | CAP 1.2 generator + Ed25519 enveloped XML-Signature (RFC 9231) | ADR-0012 | yes | yes (signed and unsigned validate against the vendored XSD) | n/a | **n/a — no CAP message was produced on either replay** | no |
 | `AlertSink` port + file/log and HTTP POST adapters | yes (card) | yes | yes | **no — nothing has ever been transmitted anywhere** | n/a | no |
 | End-to-end replay lane (`serac cascade e2e`) | yes (card) | yes | yes | n/a | **no — both replays stop at the detection stage; no forecast and no CAP exist for Chamoli 2021 or Langtang 2026** | no |
+
+### L0 — slope inventory
+
+| Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
+|---|---|---|---|---|---|---|
+| Slope inventory: which slopes deserve monitoring | ADR-0023, status Proposed; test plan in `reports/inventory/PREREGISTRATION.md` | **no — only the slope units it would group, from M3** | no | no | **no — no factor or score has been computed on a real slope. The planned test will probably end "not settled"** | no |
 
 ## Known gaps
 
@@ -533,14 +571,16 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 ### M1 — discriminator
 
 14. **`validate-discriminator` fails by design, and M1 is not validated.** The brief requires
-    Langtang and Chamoli both detected; Langtang is not, under either split scheme. See the
-    Gate status section above.
-15. **M1 classifies the motivating event as `tectonic`.** On the Langtang window as the open
-    archives held it eight days after the event — 2 of 12 selected receivers with
-    response-removed data — the sealed model returns `tectonic` 0.464 against `mass_movement`
-    0.447 (calibrated P(mass movement) 0.369). It would not have prevented the "M4.4
-    earthquake" misreport. The receiver threshold was deliberately not lowered to admit the
-    window.
+    Langtang and Chamoli both detected; Langtang is not, under either split scheme. The gate counts
+    Chamoli because one window cut around the known origin is classified correctly, which is not a
+    detection on a live stream (gap 20). See the Gate status section above.
+15. **M1 classifies the motivating event as `tectonic`.** With the two receivers used in September the
+    sealed model returns `tectonic` 0.464 against `mass_movement` 0.447. With the six that had data
+    on 2026-12-24 it returns 0.846 against 0.125
+    ([case study](https://github.com/dizzy1900/serac/blob/feat/m1-continuous-detector/reports/m1/case_study_langtang-lhende-2026.json)).
+    It would not have prevented the "M4.4 earthquake" misreport. This entry used to blame thin
+    archives. That was wrong: the build chose 12 receivers from station lists without asking which had
+    data.
 16. **The headline F1 rests on 9 positives.** LORO-HMA: mass_movement F1 **0.516
     [0.333, 0.692]**, ROC-AUC 0.868 [0.631, 0.991], on 56 test windows over 9 groups. The
     time-forward fold is smaller still (7 positives, F1 0.375 [0.075, 0.714]). No point
@@ -559,10 +599,16 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     behaviour without moving a constant, so `config_hash()` did not trip and the re-seal was a
     manual version bump. Read the seal as protection against hyperparameter tuning between
     scorings, not against all behavioural change.
-20. **The ≤ 60 s detection budget is physically unreachable for this component.** Measured on
-    Chamoli: 210 s (`sliding_180s`) and 540 s (`batch_600s`), against theoretical floors of
-    153 s and 573 s set by travel time to a ≥ 100 km receiver plus the record length a
-    20–100 s band needs. No amount of compute moves the floor.
+20. **The ≤ 60 s detection budget is physically unreachable for this component, and it has no measured
+    latency.** The theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`), set by travel
+    time to a ≥ 100 km receiver plus the record length a 20–100 s band needs. No amount of compute
+    moves them.
+    **The 210 s and 540 s once quoted here for Chamoli are withdrawn (2026-12-24).** Those streams began
+    60 s before the origin and stopped at the first alarm. Fed data from an hour before, `sliding_180s`
+    raises `mass_movement` alarms 3,360, 2,550, 1,920 and 570 s before the failure, and before the origin
+    of 3 of 4 ordinary earthquakes. In 6 hours of ordinary background it raised 29, or 116 per day,
+    against a ceiling of 144. `reports/m1/latency_chamoli-2021.json` and `reports/e2e/chamoli-2021.md`
+    still hold the old figures; [pull request 18](https://github.com/dizzy1900/serac/pull/18) replaces both.
 21. **The discriminator Zarr store is not committed**, so the byte-level re-hash assertion is
     skipped on a fresh clone. The window index and `chunk_hashes.tsv` are committed, so every
     other leakage assertion still runs.
@@ -578,26 +624,36 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 24. **M2 refuses every event serac cares about.** Langtang (3 contributing stations against a
     minimum of 5, 317° azimuthal gap), Chamoli (variance reduction 0.089, median pre-event SNR
     0.70, 180° gap) and Blatten (VR 0.191 against a 0.20 floor) all return
-    `status: failed`. The refusals are results, not defects — but they mean serac has produced
-    no mass for any recent event, and therefore no release volume for M4.
+    `status: failed`. serac has produced no mass for any of them. Langtang is refused on station
+    geometry, before any fit. Chamoli and Blatten are refused on a fit that used damaged kernels, and
+    whether that decided either refusal is untested (gap 82). M4 would not use a mass anyway: in
+    `src/serac/pipelines/e2e.py` a computed mass stops the chain, because no stage turns it into a
+    release.
 25. **`duration_s` is not a usable output.** serac returns 296 s for Taan Fiord against a
     published 90 s: the 300 s source window and the second-difference penalty spread energy
     across the whole window, so the 5 %-of-peak threshold reads back the window length. It is
-    published because the contract has a field for it, and it should not be believed.
+    published because the contract has a field for it, and it should not be believed. The damaged
+    kernels (gap 82) get worse as the force gets longer; their share of this error is not known.
 26. **The three passing reproductions pass by interval overlap, not by agreement.** Median ÷
     published centre is 0.96 (Bingham Canyon), 1.40 (Lamplugh) and **0.36** (Taan Fiord); the
-    intervals span an order of magnitude. Taan Fiord is close to the [1/3, 3] sanity edge.
+    intervals span an order of magnitude. Taan Fiord is close to the [1/3, 3] sanity edge. **All
+    three were computed with damaged Green's functions, so even the overlap is not evidence that M2
+    works (gap 82).** The Taan Fiord bearing, 3° from the published one, is no better: it comes from
+    the same kernels and is very sensitive to them.
 27. **A systematic low bias in peak force is possible and uncorrected.** On the synthetic round
     trip the L-curve corner recovers peak force at **0.36×** and shape at r = 0.41, where a
     lightly regularised solution gives 1.09× and r = 0.81. The criterion is the one the brief
-    specifies and was not changed after this was measured.
+    specifies and was not changed after this was measured. This test takes its data from the damaged
+    kernels, so it does not include the loss described in gap 82.
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
     model would change lies outside every published interval.
-29. **The cold latency figure depends on a third-party service.** ~115 s cold assumes Syngine
-    answers at 16 calls/s; the endpoint proved intermittent during the session. A per-AOI
-    Green's-function library or a local `instaseis` database is a **deployment prerequisite**
-    (`infra/jobs/m2-greens-library.yaml`). 90 % of the warm cost is a serial 200-draw bootstrap
-    that is embarrassingly parallel and was not parallelised.
+29. **M2 has no measured latency that meets its target, and a cold start depends on a third-party
+    service.** The committed runs took 376 to 417 s against a target of 120 s, 342 to 368 s of it a
+    200-draw bootstrap run one draw at a time. The "~75 s warm, ~115 s cold" quoted here until
+    2026-12-24 has no committed run behind it. The bootstrap can use threads since 2026-09-10
+    (`BootstrapConfig.max_workers`); no timing with them is committed. A cold start fetches Green's
+    functions from Syngine, whose endpoint proved intermittent, so a per-AOI library or a local
+    `instaseis` database is a **deployment prerequisite** (`infra/jobs/m2-greens-library.yaml`).
 30. **Chamoli's comparison interval is derived, not published.** No paper retrieved in session
     gives a Chamoli mass; 5.9–6.5 × 10¹⁰ kg comes from a published volume and an assumed
     density range.
@@ -759,8 +815,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     committed fixtures carry 2 receivers against the detector's 3-station minimum, so no window
     is ever scored on a fresh clone; and both events would stop again at M2's refusal even with
     the full receiver set. **No end-to-end latency has been measured**, and the 187.6 s
-    (Langtang) / 217.1 s (Chamoli) figures in the reports are counterfactuals assembled from
-    per-stage measurements, never delivered lead times.
+    (Langtang) / 217.1 s (Chamoli) figures in the reports are counterfactuals built from M1's
+    theoretical floor and other stages' timings, never delivered lead times.
 53. **The CAP signature proves bytes, not identity.** No certificate chain, no revocation, no
     trust store. A recipient who treats a valid signature as authorisation is mistaken. serac is
     not a warning authority in any jurisdiction and has no dissemination path.
@@ -777,17 +833,19 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### Streaming, infrastructure and process
 
-56. **The live stream lane still runs `DetectorStub`, and replay still defaults to it.**
-    `serac replay --detector discriminator` now runs the trained model, but `stub` is the
-    default and `cli_stream.py` — the lane a real deployment would use — still imports the
-    placeholder unconditionally. `validate-stream`'s 33 checks are therefore checks on the stub.
-    Note what selecting the real detector shows: on the Chamoli fixture it emits **0 detections
-    against the stub's 4**, because two receivers are available and it needs three. Selectable
-    is not retired.
-57. **The detector stub fires on pre-event background noise.** On both real fixtures the
-    placeholder LP/SP ratio exceeds the placeholder threshold in the first evaluable window
-    (Chamoli `NK.KKN..BHZ`, 2021-02-07T04:49:59Z, ratio 233; `IC.LSA.00.BHZ` ratio 2056). The
-    threshold was deliberately not tuned to change this.
+56. **Both lanes still default to `DetectorStub`.** `serac replay` and, since 2026-09-10,
+    `serac stream run detector` can run the trained model with `--detector discriminator`, but `stub`
+    is the default in both, and `validate-stream`'s 33 checks are checks on the stub. On the Chamoli
+    fixture the trained model emits **0 detections against the stub's 4**, because two receivers are
+    available and it needs three. Selectable is not retired. Given gap 20, the trained model should not
+    be made the default.
+57. **The detector stub is not a detector.** Run again on 2026-12-24 on both real fixtures
+    (`src/serac/streaming/golden.py`). On Chamoli it fires in the first window it can score, on
+    background noise before the event (`NK.KKN..BHZ` ratio 233 and `IC.LSA.00.BHZ` ratio 2056, against a
+    threshold of 10, window ending 2021-02-07T04:49:59Z). On Langtang the first windows give ratios of
+    0.06 and 1.6, and it first fires at 02:52:54Z on `NK.KKN..BHZ` (ratio 23), 45 s after origin. This
+    entry used to say that it fires on noise in both. Firing after the origin on one record is not
+    evidence that it detects anything. The threshold was deliberately not tuned.
 58. **SeedLink endpoint unverified.** `geofon.gfz.de:18000` is configuration, not a verified
     endpoint. No live SeedLink stream has ever reached this code.
 59. **Redis Streams untested against a live server.** `RedisStreamsBus` is unit-tested with
@@ -824,15 +882,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 64. **`reports/validation/latest.json` is stale**, because `validate-serac` reaches no stamp
     while a required suite reports an unmet criterion. It records `0b70091` and seven suites.
     Do not read it as current; the per-suite reports in `reports/validation/` are.
-65. **No GitHub issues can be opened until `gh auth login`.** `TODO`s therefore reference
-    entries in this list.
-66. **Running the gates dirties the tree, and `make promote` requires a clean one.**
-    `validate-e2e` rewrites the tracked `reports/e2e/*.json` and `.md` with fresh timestamps and
-    wall-clock timings on every run, so `make validate-serac` leaves the working tree modified
-    and a `promote` immediately afterwards would refuse on `tree_clean: false`. Masked today
-    because promotion is blocked by gap-free reasons above, but it must be resolved — by
-    excluding the volatile fields from the committed artefacts, or by not tracking them — before
-    any component can be promoted.
+65. **No GitHub issues have been opened.** `TODO`s reference entries in this list. (Until 2026-12-24
+    this said that none could be opened without `gh auth login`; the GitHub tool is signed in on the
+    machine that wrote this.)
+66. ~~**Running the gates dirties the tree, and `make promote` requires a clean one.**~~ Fixed
+    2026-09-10: `validate-e2e` replays into an untracked folder and compares the committed
+    `reports/e2e/*` with what it just ran. See the Deferred section above.
 67. **The one promotion record on disk names no approver.**
     `reports/promotion/71f3426c0d2316448647e4b9233c10fbed08dc5a.json` was written on
     2026-09-03, before `promote` required `PROMOTE_APPROVED_BY`, so it has no `approved_by`
@@ -848,8 +903,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     "built from infra/docker/Dockerfile" — a tag nobody had pushed, built from a file that did
     not exist. `infra/docker/Dockerfile` now exists and was built and exercised (see the build
     record in `infra/docker/README.md`): `serac --version` reports `serac 0.1.0` inside the
-    container, and `schema export --check` in the container reproduces all 22 committed
-    contracts. What is still **not** true, and is what this entry is about:
+    container, and `schema export --check` in the container reproduced all 22 contracts
+    committed at that time (there are 23 now, and the image has not been rebuilt). What is still **not** true, and is what this entry is about:
 
     * **Nothing has been pushed to any registry.** No job manifest can be submitted without an
       operator building and tagging the image first. The manifests therefore name the
@@ -939,8 +994,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
     The document now carries a dated revision, a new section 3.4 for the five model components,
     a rewritten section 4.2 for the lane as it actually runs, and a section 4.3 that reports the
-    **measured** detection latency (210 s `sliding_180s`, 540 s `batch_600s`, against a 60 s
-    budget and floors of 153 s and 573 s, gap 20) instead of promising the measurement.
+    detection latency then believed measured (210 s `sliding_180s`, 540 s `batch_600s`, against a 60 s
+    budget and floors of 153 s and 573 s) instead of promising the measurement. Both latencies were
+    withdrawn on 2026-12-24 (gap 20).
 
     The deeper failure was that gap 70's fix was written for one document. Three of its checks
     were never specific to `docs/DATA_SOURCES.md` — paths resolve, nothing already in the tree
@@ -1090,3 +1146,26 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     removes, and leaving it in cut the median NDSI of a real snow scene from 0.66 to 0.38; no CDSE
     scene had been fetched. HyP3's `los_disp` is positive **towards** the satellite; the layer said
     away, and its values are unchanged. Cubes built before this carry the old text.
+82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in the sealed
+    config 0.1.0. The two-way band-pass is run on responses that start at t = 0. What it spreads to
+    earlier times is dropped, and its edge handling distorts the start of what is kept. The records,
+    which start 120 s earlier, are not cut this way. On noise-free synthetics at the station distances
+    of the three computed events, peak force came back at 0.94–0.97 of the truth for a 40 s force,
+    0.81–0.88 for 90 s and 0.45–0.53 for 150 s. The peak forces, masses and bearings for Bingham
+    Canyon, Taan Fiord and Lamplugh are therefore unreliable, by an unknown amount. The synthetic
+    round-trip test misses this: its data come from the same kernels. The fits on which Chamoli and
+    Blatten are refused used these kernels too; whether that decided either refusal is untested.
+    `test_the_true_force_explains_noise_free_data` in `tests/unit/models/lfh/test_kernel_filter.py` is a
+    strict expected failure until it is repaired. The scripts behind the synthetic figures above are
+    not in the repository; that test shows the same fault.
+    Padding the responses with zeros before filtering repairs both faults on synthetics. It is **not
+    applied here**: the configuration is sealed, and with repaired kernels and recorded noise the
+    present regularisation overshoots a known 2 × 10¹¹ N force, by 1.15 to 2.5 times for a 90 s force.
+    Kernel and regularisation have to be chosen together, under a new pre-registration. Results from
+    padded kernels on recorded events are not corrections. The study is on
+    [pull request 19](https://github.com/dizzy1900/serac/pull/19).
+    **A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
+    where it needs the wave's direction of arrival at the station. At Langtang's stations the two differ
+    by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most
+    ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). It is not repaired either, and it is
+    not why Langtang is refused.
