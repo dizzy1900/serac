@@ -38,8 +38,10 @@ from typing import Any, Final
 
 import numpy as np
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from shapely.errors import GEOSException
 from shapely.geometry import Polygon, box
 
+from serac.errors import SeracError
 from serac.models.watch.geometry import (
     INCIDENCE_BASIS,
     IW_NOMINAL_INCIDENCE_DEG,
@@ -210,6 +212,9 @@ def stable_burst_ids(
     Ranking by the area each burst shares with the AOI, rather than by burst number, means a
     burst that only clips a corner is the one dropped when the count has to be capped to stay
     inside HyP3's one-credit tier.
+
+    A footprint that cannot be read is an error. Counted as no overlap, it would change which
+    bursts are processed, and so the track score, without a word.
     """
     passes: set[str] = {b.acquisition.strftime("%Y-%m-%dT%H") for b in bursts}
     counts: dict[str, set[str]] = {}
@@ -220,9 +225,12 @@ def stable_burst_ids(
         counts.setdefault(key, set()).add(b.acquisition.strftime("%Y-%m-%dT%H"))
         if key not in overlap:
             try:
-                overlap[key] = float(Polygon(b.footprint).intersection(aoi).area)
-            except Exception:
-                overlap[key] = 0.0
+                footprint = Polygon(b.footprint)
+                overlap[key] = float(footprint.intersection(aoi).area)
+            except (ValueError, GEOSException) as exc:
+                raise SeracError(f"burst {b.scene_name or key}: bad footprint: {exc}") from exc
+            if footprint.is_empty:
+                raise SeracError(f"burst {b.scene_name or key}: empty footprint")
     threshold = BURST_PRESENCE_FRACTION * max(len(passes), 1)
     stable = [k for k, v in counts.items() if len(v) >= threshold and overlap.get(k, 0.0) > 0.0]
     stable.sort(key=lambda k: (-overlap[k], k))

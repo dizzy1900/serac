@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
 
 from serac.domain.geo import GridSpec
+from serac.errors import SeracError
 from serac.models.watch.raster import GriddedDem
-from serac.models.watch.track_select import BurstScene, rule_digest, select_track
+from serac.models.watch.track_select import (
+    BurstScene,
+    rule_digest,
+    select_track,
+    stable_burst_ids,
+)
 
 START = datetime(2020, 1, 1, tzinfo=UTC)
 END = START + timedelta(days=1452)
@@ -104,6 +111,25 @@ def test_a_track_is_scored_at_the_subswaths_that_would_be_processed() -> None:
     assert track.subswaths == ["IW1", "IW2"]
     assert track.processed_subswaths == ["IW1"]
     assert track.incidence_deg == pytest.approx(32.9)
+
+
+@pytest.mark.parametrize(
+    "footprint",
+    [
+        [(79.0, 30.0), (79.8, 30.0)],
+        [(79.0, 30.0), (79.8, 30.2), (79.8, 30.0), (79.0, 30.2)],
+        [],
+    ],
+    ids=["two points", "crossed", "empty"],
+)
+def test_a_malformed_footprint_is_an_error_that_names_the_burst(
+    footprint: list[tuple[float, float]],
+) -> None:
+    """Counted as "no overlap" it would quietly change which bursts are processed."""
+    good = _burst(1, "ASCENDING", START)
+    bad = replace(good, full_burst_id="001_2_IW2", footprint=footprint)
+    with pytest.raises(SeracError, match="001_2_IW2"):
+        stable_burst_ids([good, bad], aoi_bbox=AOI_BBOX, max_bursts=4)
 
 
 def test_the_frozen_rule_text_is_unchanged() -> None:
