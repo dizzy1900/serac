@@ -12,7 +12,9 @@ What the rule weighs
    fraction of downslope motion the track can see at all. A track that cannot see the motion
    cannot flag it however good its coherence.
 2. **Layover and shadow** — the fraction of that same steep terrain the track geometrically
-   cannot image. This is the reason north faces are so often invisible.
+   cannot image. Sentinel-1 looks roughly east or west, so this is west-facing ground on an
+   ascending pass and east-facing ground on a descending one. North faces are hardly touched by
+   it; what they lose, they lose to snow.
 3. **Sampling** — the scene count over the window and the largest gap between consecutive
    acquisitions. A track with a six-month hole cannot support a monthly walk-forward.
 
@@ -36,7 +38,10 @@ from typing import Any, Final
 
 import numpy as np
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from shapely.errors import GEOSException
+from shapely.geometry import Polygon, box
 
+from serac.errors import SeracError
 from serac.models.watch.geometry import (
     INCIDENCE_BASIS,
     IW_NOMINAL_INCIDENCE_DEG,
@@ -45,6 +50,7 @@ from serac.models.watch.geometry import (
     los_sensitivity,
     slope_aspect,
 )
+from serac.models.watch.network import MULTI_BURST_ONE_CREDIT_MAX, PLANNED_LOOKS
 from serac.models.watch.raster import GriddedDem
 
 STEEP_SLOPE_MIN_DEG: Final[float] = 25.0
@@ -54,6 +60,22 @@ MIN_SCENES: Final[int] = 100
 MAX_GAP_DAYS: Final[float] = 90.0
 MAX_LAYOVER_SHADOW_FRACTION: Final[float] = 0.35
 NOMINAL_REVISIT_DAYS: Final[float] = 12.0
+
+BURST_PRESENCE_FRACTION: Final[float] = 0.90
+"""A burst must appear in this fraction of the track's passes to be part of the stable set.
+
+Below it, requiring the burst would throw away most of the archive; the alternative — letting
+the burst set vary per pair — would make the product extent depend on delivery order.
+"""
+
+PROCESSED_POLARIZATION: Final[str] = "VV"
+"""Co-polarised VV only.
+
+Dual-polarisation Sentinel-1 acquisitions deliver each burst twice, and HyP3 refuses a job
+whose granules mix polarisations. VV is the co-polarised channel with the higher backscatter
+and the better coherence over rock and ice, and it is the channel acquired on every pass here,
+whereas VH is not.
+"""
 
 SELECTION_RULE: Final[str] = """\
 Frozen track-selection rule (serac M3, committed before the first run)
@@ -88,6 +110,10 @@ class TrackMetrics(BaseModel):
     path_number: int
     flight_direction: str
     subswaths: list[str]
+    processed_subswaths: list[str] = Field(
+        default_factory=list,
+        description="Subswaths of the bursts that would be processed; they set incidence_deg",
+    )
     heading_deg: float
     incidence_deg: float
     incidence_basis: str = INCIDENCE_BASIS
@@ -178,6 +204,52 @@ def bursts_from_features(features: Sequence[dict[str, Any]]) -> list[BurstScene]
     return out
 
 
+def stable_burst_ids(
+    bursts: Sequence[BurstScene], *, aoi_bbox: tuple[float, float, float, float], max_bursts: int
+) -> list[str]:
+    """The burst set to process: present in nearly every pass, ranked by AOI overlap.
+
+    Ranking by the area each burst shares with the AOI, rather than by burst number, means a
+    burst that only clips a corner is the one dropped when the count has to be capped to stay
+    inside HyP3's one-credit tier.
+
+    A footprint that cannot be read is an error. Counted as no overlap, it would change which
+    bursts are processed, and so the track score, without a word.
+    """
+    passes: set[str] = {b.acquisition.strftime("%Y-%m-%dT%H") for b in bursts}
+    counts: dict[str, set[str]] = {}
+    overlap: dict[str, float] = {}
+    aoi = box(*aoi_bbox)
+    for b in bursts:
+        key = b.full_burst_id
+        counts.setdefault(key, set()).add(b.acquisition.strftime("%Y-%m-%dT%H"))
+        if key not in overlap:
+            try:
+                footprint = Polygon(b.footprint)
+                overlap[key] = float(footprint.intersection(aoi).area)
+            except (ValueError, GEOSException) as exc:
+                raise SeracError(f"burst {b.scene_name or key}: bad footprint: {exc}") from exc
+            if footprint.is_empty:
+                raise SeracError(f"burst {b.scene_name or key}: empty footprint")
+    threshold = BURST_PRESENCE_FRACTION * max(len(passes), 1)
+    stable = [k for k, v in counts.items() if len(v) >= threshold and overlap.get(k, 0.0) > 0.0]
+    stable.sort(key=lambda k: (-overlap[k], k))
+    return sorted(stable[:max_bursts])
+
+
+def processed_subswaths(
+    bursts: Sequence[BurstScene], *, aoi_bbox: tuple[float, float, float, float]
+) -> list[str]:
+    """Subswaths of the bursts `plan-network` would take, or of every burst if it takes none."""
+    usable = [b for b in bursts if b.polarization.upper() == PROCESSED_POLARIZATION]
+    chosen = set(
+        stable_burst_ids(
+            usable, aoi_bbox=aoi_bbox, max_bursts=MULTI_BURST_ONE_CREDIT_MAX[PLANNED_LOOKS]
+        )
+    )
+    return sorted({b.subswath for b in bursts if b.full_burst_id in chosen or not chosen} - {""})
+
+
 def steep_mask(
     dem: GriddedDem, min_slope_deg: float = STEEP_SLOPE_MIN_DEG
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -206,6 +278,7 @@ def evaluate_track(
     bursts: Sequence[BurstScene],
     dem: GriddedDem,
     *,
+    aoi_bbox: tuple[float, float, float, float],
     window_start: datetime,
     window_end: datetime,
     mask: np.ndarray,
@@ -218,14 +291,15 @@ def evaluate_track(
     path = bursts[0].path_number
     direction = bursts[0].flight_direction
     subswaths = sorted({b.subswath for b in bursts if b.subswath})
+    processed = processed_subswaths(bursts, aoi_bbox=aoi_bbox)
     heading = float(
         np.median([heading_from_footprint(b.footprint, b.flight_direction) for b in bursts])
     )
     incidence = float(
         np.mean(
-            [IW_NOMINAL_INCIDENCE_DEG.get(s, IW_NOMINAL_INCIDENCE_DEG["IW2"]) for s in subswaths]
+            [IW_NOMINAL_INCIDENCE_DEG.get(s, IW_NOMINAL_INCIDENCE_DEG["IW2"]) for s in processed]
         )
-        if subswaths
+        if processed
         else IW_NOMINAL_INCIDENCE_DEG["IW2"]
     )
 
@@ -267,6 +341,7 @@ def evaluate_track(
         path_number=path,
         flight_direction=direction,
         subswaths=subswaths,
+        processed_subswaths=processed,
         heading_deg=round(heading, 3),
         incidence_deg=round(incidence, 3),
         n_scenes=len(dates),
@@ -291,6 +366,7 @@ def select_track(
     dem: GriddedDem,
     *,
     aoi_id: str,
+    aoi_bbox: tuple[float, float, float, float],
     window_start: datetime,
     window_end: datetime,
     min_slope_deg: float = STEEP_SLOPE_MIN_DEG,
@@ -304,6 +380,7 @@ def select_track(
         evaluate_track(
             group,
             dem,
+            aoi_bbox=aoi_bbox,
             window_start=window_start,
             window_end=window_end,
             mask=mask,

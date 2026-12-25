@@ -22,8 +22,16 @@ inherits no external conventions; everything it needs is defined in this reposit
 #   brew install libomp
 uv sync --all-extras
 make lint typecheck test
-make validate-serac
+make validate-serac         # fails today, on six criteria of the brief that are not met
 ```
+
+`uv run serac validate all` tells the two kinds of failure apart: exit code 1 means something is broken,
+3 means every suite ran and a criterion is not met. CI allows exactly the four known ones by name. Only
+the project's owner decides whether to add to that list.
+
+**Merge pull requests with a merge commit. Never squash or rebase them.** Several plans were written
+before their results, and the git history is the proof of the order. `validate-watch` checks it.
+Squashing would destroy it.
 
 Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 `TODO` comments must reference an issue or a numbered entry in `RELEASE_STATUS.md`.

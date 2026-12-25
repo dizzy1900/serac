@@ -14,7 +14,8 @@ The same filter is applied to the data and to the Green's functions, but the des
 exact. The filter runs both ways over responses that start at t = 0. What it moves to earlier times
 is dropped, and it reflects each response at its first sample, which distorts what is kept. The loss
 grows with the length of the force; `reports/m2/v0.3.0/README.md` has the numbers. No M2 force, mass
-or bearing should be relied on until this is repaired. Known gap 82.
+or bearing should be relied on until this is repaired: `RELEASE_STATUS.md` known gap 82,
+`tests/unit/models/lfh/test_kernel_filter.py`.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
 azimuthal gap wider than the configured limit, and the caller is told to emit

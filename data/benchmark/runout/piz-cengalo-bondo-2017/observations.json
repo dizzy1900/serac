@@ -208,7 +208,10 @@
     ],
     "unit": "m/s"
   },
-  "notes": [],
+  "notes": [
+    "The first surge reached the village at 09:42 to 09:48 local time, 702 to 1,062 s after the collapse at 09:30:18, with 6 to 9% of the debris. Section 7 has other figures. Not scored (A9, A29).",
+    "There is no footprint to score. The two tracings of the rock avalanche overlap by 0.68, under the limit of 0.7, and no area is published (A28)."
+  ],
   "other_area_km2": null,
   "outline": null,
   "provenance": "real",

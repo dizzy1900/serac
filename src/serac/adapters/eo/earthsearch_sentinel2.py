@@ -35,6 +35,7 @@ from serac.adapters.eo.s2_cloud import (
     collapse_reprocessings,
     select_scenes,
 )
+from serac.adapters.eo.s2_radiometry import scaling_params
 from serac.domain.manifest import DataSource
 from serac.ports.ingest import Bbox4326, DryRunPlan, IngestRequest, ProductRecord
 
@@ -366,6 +367,7 @@ class EarthSearchSentinel2Adapter(BaseIngestAdapter):
                         "aoi_cloud_fraction": aoi_fraction,
                         "eo:cloud_cover": product.properties.get("eo:cloud_cover"),
                         **({"scl_histogram": histogram} if stem == "SCL" else {}),
+                        **scaling_params(item, stem),
                     },
                     notes=(
                         "windowed read of the public COG at native resolution, item CRS, "

@@ -65,7 +65,7 @@ instead of a `field_notes` entry.
 | `kind` | `peer_reviewed`, `preprint`, `conference_abstract`, `usgs_comcat`, `agency_official`, `dataset`, `press_report` |
 | `title`, `authors`, `year`, `publisher`, `url`, `doi` | bibliographic; `doi` only if it resolved via Crossref in-session (the fetch command refuses otherwise); `url` is the final URL after redirects, or the publisher's own address when the redirect ends in a signed link that expires |
 | `accessed_utc`, `sha256`, `content_type` | of the bytes actually retrieved — mandatory; a source enters a record only after a successful fetch |
-| `licence`, `stored_copy` | licence as stated; a repo path for CC-BY / public-domain / ODbL copies under `data/raw/sources/<event_id>/` (gitignored, DVC-tracked once the DVC layer lands), `null` for cited-only paywalled sources |
+| `licence`, `stored_copy` | licence as stated; a repo path for CC-BY / public-domain / ODbL copies under `data/raw/sources/<event_id>/` (gitignored; not in git, and no DVC remote holds them), `null` for cited-only paywalled sources |
 | `claims_supported` | list of field paths in the record this source supports; every `Range` path must appear in some source's `claims_supported` (list items are claimed by leaf path, e.g. `precursors_observed[0].lead_time_days`) |
 | `excerpt`, `peer_reviewed` | short quote supporting the claim; boolean |
 
@@ -128,8 +128,8 @@ booleans (see "Known limits").
    record). The suite's "index: up to date" check compares `json_sha256` with the files.
 4. `serac events validate [--repo .]` (= `make validate-events`) runs the `events` suite
    (`src/serac/validation/events.py`) and writes `reports/validation/events.json`; exit 1
-   on any error-severity check. Missing AOI transect files are warnings until the AOI
-   branch lands.
+   on any error-severity check. A missing AOI transect file is a warning
+   here; `validate-aoi` fails when an event's AOI is missing.
 5. `serac events report [--format table|json|markdown] [--out PATH] [--repo .]
    [--events-dir DIR] [--ledger PATH]` prints the coverage
    matrix (rows = records; columns = `s1_slc, s1_grd, hyp3_insar, s2_l2a, nisar, dem_glo30,
@@ -194,8 +194,8 @@ Other per-record content:
 | `marmolada-2022` | null (earthquake trigger excluded) | meltwater overpressure since mid-June | — | — | early afternoon, clock time not read |
 | `south-lhonak-2023` | null | — | — | Chungthang hydropower destroyed, 13 bridges | GLOF is the primary flood: `secondary_surge: false` |
 | `blatten-2025` | press-reported magnitude 3.1, no best | evacuation order 19 May (**lead time 9 days**, Canton Valais + Federal Council), rockfall 17 May, acceleration ~2 weeks before, radar/camera velocities | — | Blatten evacuated (19 May) and destroyed (28 May), Wiler/Kippel partly evacuated | one person missing per admin.ch; one fatality per Kang et al. (2026) |
-| `piz-cengalo-bondo-2017` | ML 3.0 (Swiss Seismological Service, via Walter et al. 2020) | rockfall and faster movement in early August, major rockfall on 21 August (no lead time) | — | Bondo damaged | debris-flow surges followed for days: `secondary_surge: true` |
-| `flat-creek-2013` / `-2015` | null (recorded at one station, no catalogue entry) | — | — | — | the table in Kääb et al. (2021) prints a latitude that disagrees with its own GLIMS identifier; the identifier is used |
+| `piz-cengalo-bondo-2017` | ML 3.0 (Swiss Seismological Service, via Walter et al. 2020) | rockfall and faster movement in early August, rockfall of 0.10–0.15 × 10⁶ m³ on 21 August (Walter et al. 2020; no time of day, no lead time) | — | Bondo damaged | debris-flow surges followed for days: `secondary_surge: true` |
+| `flat-creek-2013` / `-2015` | null (recorded at one station, no catalogue entry) | 2013: a bulge 70.2 ± 9.4 m high in 2009, which advanced by up to 100 m between 2011 and June 2013. 2015: loose ice slid 10 km between 18 and 25 July (no lead times) | — | — | the table in Kääb et al. (2021) prints a latitude that disagrees with its own GLIMS identifier; the identifier is used |
 | `langtang-2015` | Gorkha `us20002926` M 7.8 mww | — | — | Langtang village destroyed | time = Gorkha origin |
 | `langtang-lhende-2026` | `us7000tbwb` M 5.2 ms_vx (agencies 5.2–5.69: GFZ gives Mw 5.69); related `us7000tc90` M 4.2 | — | arrivals in min after origin: `rasuwagadhi-gyirong` 6.8–8.8 (best 7), `syabrubesi` 12.8–22.8 (**disputed**), `betrawati` 37.8–52.8, `galchhi` 96–132; stage rise 7–35 m at the first two (**disputed**), 7.8–9.8 m at `galchhi` | border post, Rasuwagadhi 111 MW washed away, Chilime 22 MW buried, Upper Trishuli 3A 60 MW, Timure, Syabrubesi, 41 bridges | `initially_reported_as` "magnitude 4.4 earthquake" (ComCat text); fall height **disputed** (1,000–2,200 m), mostly because sources measure different parts of the descent |
 
@@ -222,7 +222,7 @@ Other per-record content:
 - `dammed_river` and `secondary_surge` are non-nullable booleans in the contract. Where the
   retrieved sources do not state them they are recorded as `false` and the record's `notes`
   say that `false` means "not established in the retrieved text". A nullable tri-state would
-  be more honest; that is a contract change for the domain-modeller of the next phase.
+  be more honest; that is a contract change and has not been made.
 - Coordinates for Kolka, Aru and Sedongpu come from Kääb et al. (2021) Table 1 (0.01°
   precision); Chamoli, South Lhonak, Blatten and Langtang 2015 use OpenStreetMap features
   as proxies with 1.5–3 km radii.

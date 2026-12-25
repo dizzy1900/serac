@@ -32,6 +32,9 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 DEFAULT_N_CONN: Final[int] = 2
 DEFAULT_MAX_BT_DAYS: Final[float] = 36.0
+PLANNED_LOOKS: Final[str] = "20x4"
+"""The looks `plan-network` defaults to, which cap how many bursts one job can hold."""
+
 ANNUAL_TARGET_DAYS: Final[float] = 365.25
 ANNUAL_TOLERANCE_DAYS: Final[float] = 30.0
 ANCHOR_MONTHS: Final[tuple[int, ...]] = (1, 7)

@@ -121,7 +121,7 @@ affected, because no asset has been costed.
 |---|---|---|
 | waveform (committed fixture) | produced — 2 receivers, 8 min window | produced — 2 receivers, 8 min window |
 | detection, M1 executed here | **did not fire** — 2 receivers vs a 3-station minimum; no window was ever scored | **did not fire** — same |
-| detection, M1's own recorded run | fired: `sliding_180s` at 210 s after origin, p = 0.585, class `mass_movement` | **no mode fired at all** on 12 receivers |
+| detection, M1's own recorded run | **withdrawn 2026-12-24**: the recorded alarm at 210 s (`sliding_180s`) cannot be told apart from the detector's background alarms (`reports/MODEL_CARD_discriminator.md`) | **no mode fired at all** on 12 receivers |
 | LFH, M2 | **refused** — variance reduction 0.057 vs a 0.20 floor (M2 re-run 2026-12-24) | **refused** — variance reduction 0.164 vs a 0.20 floor, 10 stations, azimuthal gap 131° (M2 re-run 2026-12-24) |
 | runout, M4 | not reached | not reached |
 | CAP, M5 | not reached | not reached |
@@ -234,8 +234,10 @@ exist. In descending order of how much they matter:
   even the reached transect has no depth.
 * **No exposure values.** The AOI layer has none, and its populations are resident ranges with
   no `best`.
-* **No detection.** M1 classifies Langtang as `tectonic` (0.464 vs 0.447) on the two receivers
-  with response-removed data, and did not fire in either streaming mode.
+* **No detection.** M1 classifies Langtang as `tectonic`: 0.464 vs 0.447 on the two receivers used
+  in September, 0.846 vs 0.125 on the six that had data on 2026-12-24
+  ([pull request 18](https://github.com/dizzy1900/serac/pull/18)). On continuous data its alarms cannot be told apart from
+  background.
 
 ## Reproducing
 

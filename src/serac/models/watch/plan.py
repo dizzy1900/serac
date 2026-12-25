@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from shapely.geometry import Polygon, box, shape
@@ -19,6 +19,7 @@ from shapely.ops import unary_union
 from serac.adapters.eo.asf_bursts import read_listing
 from serac.domain.geo import GridSpec
 from serac.errors import SeracError
+from serac.models.watch import watch_interim_dir, watch_reports_dir
 from serac.models.watch.crop import WatchGrid, watch_grid
 from serac.models.watch.network import (
     LOOKS_PIXEL_M,
@@ -30,23 +31,29 @@ from serac.models.watch.network import (
     plan_pairs,
 )
 from serac.models.watch.raster import load_grid_spec
-from serac.models.watch.track_select import BurstScene, bursts_from_features
+from serac.models.watch.track_select import (
+    PROCESSED_POLARIZATION,
+    BurstScene,
+    bursts_from_features,
+    stable_burst_ids,
+)
 
-BURST_PRESENCE_FRACTION = 0.90
-"""A burst must appear in this fraction of the track's passes to be part of the stable set.
+REGISTERED_PATHS: Final[dict[str, int]] = {
+    "chamoli-rishiganga": 129,
+    "lhende-khola-trishuli": 121,
+}
+"""The track each AOI's v2 re-analysis is registered on, `PREREGISTRATION_v2.md` R2.
 
-Below it, requiring the burst would throw away most of the archive; the alternative — letting
-the burst set vary per pair — would make the product extent depend on delivery order.
+It comes before a fresh `select-track` report, because the catalogue keeps growing and the rule
+would then choose again after the rules were fixed. `validate-watch` checks that the document
+says the same and that a v2 backtest ran on it.
 """
 
-PROCESSED_POLARIZATION = "VV"
-"""Co-polarised VV only.
-
-Dual-polarisation Sentinel-1 acquisitions deliver each burst twice, and HyP3 refuses a job
-whose granules mix polarisations. VV is the co-polarised channel with the higher backscatter
-and the better coherence over rock and ice, and it is the channel acquired on every pass here,
-whereas VH is not.
-"""
+REGISTERED_WINDOWS: Final[dict[str, tuple[datetime, datetime]]] = {
+    "chamoli-rishiganga": (datetime(2016, 1, 1, tzinfo=UTC), datetime(2021, 2, 7, tzinfo=UTC)),
+    "lhende-khola-trishuli": (datetime(2022, 1, 1, tzinfo=UTC), datetime(2026, 8, 26, tzinfo=UTC)),
+}
+"""The window of each AOI's v2 network, from the table in `PREREGISTRATION_v2.md`."""
 
 RETAINED_RASTERS_PER_PAIR = 2
 """`_unw_phase` and `_corr` per pair; the geometry rasters are kept once for the whole stack."""
@@ -97,7 +104,7 @@ class NetworkPlan(BaseModel):
 
 
 def network_plan_path(data_dir: Path, aoi_id: str) -> Path:
-    return data_dir / "interim" / "watch" / f"network_{aoi_id}.json"
+    return watch_interim_dir(data_dir) / f"network_{aoi_id}.json"
 
 
 def load_network_plan(data_dir: Path, aoi_id: str) -> NetworkPlan:
@@ -115,31 +122,11 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def stable_burst_ids(
-    bursts: list[BurstScene], *, aoi_bbox: tuple[float, float, float, float], max_bursts: int
-) -> list[str]:
-    """The burst set to process: present in nearly every pass, ranked by AOI overlap.
-
-    Ranking by the area each burst shares with the AOI, rather than by burst number, means a
-    burst that only clips a corner is the one dropped when the count has to be capped to stay
-    inside HyP3's one-credit tier.
-    """
-    passes: set[str] = {b.acquisition.strftime("%Y-%m-%dT%H") for b in bursts}
-    counts: dict[str, set[str]] = {}
-    overlap: dict[str, float] = {}
-    aoi = box(*aoi_bbox)
-    for b in bursts:
-        key = b.full_burst_id
-        counts.setdefault(key, set()).add(b.acquisition.strftime("%Y-%m-%dT%H"))
-        if key not in overlap:
-            try:
-                overlap[key] = float(Polygon(b.footprint).intersection(aoi).area)
-            except Exception:
-                overlap[key] = 0.0
-    threshold = BURST_PRESENCE_FRACTION * max(len(passes), 1)
-    stable = [k for k, v in counts.items() if len(v) >= threshold and overlap.get(k, 0.0) > 0.0]
-    stable.sort(key=lambda k: (-overlap[k], k))
-    return sorted(stable[:max_bursts])
+def aoi_bbox_4326(data_dir: Path, aoi_id: str) -> tuple[float, float, float, float]:
+    """The AOI's cube extent in longitude and latitude, from its committed definition."""
+    raw = json.loads((data_dir / "aoi" / aoi_id / "aoi.json").read_text(encoding="utf-8"))
+    west, south, east, north = (float(v) for v in raw["cube_extent_bbox_4326"])
+    return west, south, east, north
 
 
 def build_network_plan(
@@ -154,14 +141,19 @@ def build_network_plan(
     max_bt_days: float,
     looks: str,
 ) -> NetworkPlan:
-    """Assemble the plan from the committed track selection and the cached burst listing."""
-    selection_path = reports_dir / "watch" / f"track_selection_{aoi_id}.json"
+    """Assemble the plan from the cached burst listing.
+
+    Without `path_number` it takes the registered track, or the selected one for an AOI that has
+    none registered.
+    """
+    selection_path = watch_reports_dir(reports_dir) / f"track_selection_{aoi_id}.json"
     if not selection_path.exists():
         raise SeracError(
             f"no track selection at {selection_path}; run `serac watch select-track` first"
         )
     selection = json.loads(selection_path.read_text(encoding="utf-8"))
-    chosen = path_number if path_number is not None else selection.get("selected_path")
+    default = REGISTERED_PATHS.get(aoi_id, selection.get("selected_path"))
+    chosen = path_number if path_number is not None else default
     if chosen is None:
         raise SeracError(
             "the frozen rule selected no track; pass --path explicitly and say so in the report"
@@ -175,15 +167,7 @@ def build_network_plan(
     if not bursts:
         raise SeracError(f"the burst listing holds no granules for path {chosen}")
 
-    raw_bbox = json.loads((data_dir / "aoi" / aoi_id / "aoi.json").read_text())[
-        "cube_extent_bbox_4326"
-    ]
-    aoi_bbox: tuple[float, float, float, float] = (
-        float(raw_bbox[0]),
-        float(raw_bbox[1]),
-        float(raw_bbox[2]),
-        float(raw_bbox[3]),
-    )
+    aoi_bbox = aoi_bbox_4326(data_dir, aoi_id)
     max_bursts = MULTI_BURST_ONE_CREDIT_MAX[looks]
     burst_ids = stable_burst_ids(bursts, aoi_bbox=aoi_bbox, max_bursts=max_bursts)
     if not burst_ids:

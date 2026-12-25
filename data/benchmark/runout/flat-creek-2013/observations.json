@@ -127,7 +127,29 @@
   },
   "notes": [],
   "other_area_km2": null,
-  "outline": null,
+  "outline": {
+    "committed": true,
+    "epsg": 32607,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/flat-creek-2013-fan.geojson",
+    "sha256": "888ee0ad7833b33626d2ecf9c0f524111482317a78ee2225241769c3db431473",
+    "source": {
+      "doi": null,
+      "key": "l8-flat-20130811-tracer-a",
+      "quote": null,
+      "sha256": "919f63901af0eb676dd4e2149c66b39e10852f4406d02484bdc46cbdc7207c67",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_063017_20130811_02_T1"
+    }
+  },
   "provenance": "real",
-  "site": "FLA"
+  "site": "FLA",
+  "traced_ground": {
+    "epsg": 32607,
+    "max_northing_m": null,
+    "min_easting_m": null,
+    "min_northing_m": 6838532.0,
+    "on_land_only": false,
+    "rule": "Midway between the two tracers' own cuts, where each began its line."
+  }
 }

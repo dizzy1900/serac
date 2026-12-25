@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -215,6 +216,20 @@ def test_r1_names_what_is_wrong(protocol: dict[str, Any]) -> None:
     assert rules.r1_validity("CHA", arrival, protocol).verdict == "passed"
 
 
+@pytest.mark.parametrize(
+    "missing",
+    ["effective_sample_size", "edge_weight", "time_limit_weight", "resolution_error_ln"],
+)
+def test_r1_fails_on_a_number_that_could_not_be_computed(
+    protocol: dict[str, Any], missing: str
+) -> None:
+    """Every comparison with NaN is false, so asking whether a limit is broken lets it through."""
+    good = rules.Validity(60, 0.0, 0.0, True, 0.05)
+    outcome = rules.r1_validity("BLA", replace(good, **{missing: math.nan}), protocol)
+    assert outcome.verdict == "failed" and outcome.detail["usable"] is False
+    assert "nan" in outcome.says
+
+
 def test_r2_counts_a_site_that_was_not_run_as_a_miss(protocol: dict[str, Any]) -> None:
     def verdict(*misses: bool | None) -> str:
         return rules.r2_calibration(by_site(*misses), protocol).verdict
@@ -240,6 +255,30 @@ def test_r3_needs_every_site_and_every_baseline(protocol: dict[str, Any]) -> Non
     assert outcome(*[0.2] * 2, *[None] * 4).verdict == "failed"
     # a better score around a worse centre wins nothing; the centre to match is B2's, not B1's
     assert outcome(*[0.2] * 6, median_error=0.31).detail["wins"] == []
+
+
+def test_r3_reports_the_bad_score_of_a_site_that_failed_r1(protocol: dict[str, Any]) -> None:
+    base = {site: {"B1": rules.Graded(0.4, 0.3)} for site in SITES}
+
+    def outcome(*scores: float | None, invalid: tuple[str, ...] = ()) -> rules.Outcome:
+        ours = by_site(*[s if s is None else rules.Graded(s, 0.0) for s in scores])
+        return rules.r3_skill(ours, base, protocol, invalid=invalid)
+
+    # it used to add 0, which hid it: five sites at +0.5 and one at -4
+    bad = outcome(*[0.2] * 5, 2.0, invalid=("FLA",))
+    assert bad.detail == {"wins": sorted(SITES[:5]), "mean_skill": pytest.approx(-0.25)}
+    # a good score there neither wins nor raises the mean, and a site never run adds 0
+    good = outcome(*[0.2] * 5, 0.1, invalid=("FLA",))
+    never = outcome(*[0.2] * 5, None, invalid=("FLA",))
+    assert good.detail == never.detail
+    assert good.detail == {"wins": sorted(SITES[:5]), "mean_skill": pytest.approx(2.5 / 6)}
+    # the verdict is the one that counting it as 0 gives, however many sites fail and however badly
+    for n in range(1, 7):
+        for score in (0.0, 0.39, 0.4, 50.0):
+            scores = [0.2] * (6 - n)
+            told = outcome(*scores, *[score] * n, invalid=SITES[6 - n :])
+            hidden = outcome(*scores, *[None] * n, invalid=SITES[6 - n :])
+            assert (told.verdict, told.says) == (hidden.verdict, hidden.says)
 
 
 def test_r4_to_r7(protocol: dict[str, Any]) -> None:
