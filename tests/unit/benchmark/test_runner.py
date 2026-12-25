@@ -103,6 +103,7 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         ],
     }
     (bench / "solver_gates.json").write_text(json.dumps(report))
+    (tmp_path / "uv.lock").write_text("synthetic stand-in for the lock file\n")
     shutil.copytree(repo_root / PACKS / "plane", tmp_path / PACKS / "plane")
     protocol = load_protocol(tmp_path)
     for n, (site, spec) in enumerate(protocol["sites"].items()):
@@ -233,6 +234,29 @@ def test_a_freeze_names_real_commits_and_every_event(admitted: Path) -> None:
         make(admitted).check_frozen()
     with pytest.raises(FreezeError, match="cannot freeze: the gate report's solver names commit"):
         write_freeze(admitted)
+
+
+def test_the_locked_packages_are_part_of_the_freeze(admitted: Path) -> None:
+    lock = admitted / "uv.lock"
+    assert write_freeze(admitted).lock_sha256 == sha256_of_file(lock)
+    before = lock.read_text()
+    lock.write_text(before + "one more package\n")
+    with pytest.raises(FreezeError, match=r"uv\.lock has changed"):
+        make(admitted).forecast()
+    lock.write_text(before)
+    assert make(admitted).check_frozen()
+    lock.unlink()
+    with pytest.raises(FreezeError, match=r"uv\.lock has changed or is missing"):
+        make(admitted).check_frozen()
+    with pytest.raises(FreezeError, match=r"there is no uv\.lock"):
+        write_freeze(admitted)
+    # a record made before the lock was part of it is not accepted either
+    lock.write_text(before)
+    path = admitted / runner_module.FREEZE_PATH
+    old = {k: v for k, v in json.loads(path.read_text()).items() if k != "lock_sha256"}
+    path.write_text(json.dumps(old))
+    with pytest.raises(FreezeError, match=r"not a complete freeze record[\s\S]*lock_sha256"):
+        make(admitted).check_frozen()
 
 
 def test_there_is_no_second_freeze_over_members_already_run(admitted: Path) -> None:
@@ -450,6 +474,54 @@ def test_the_grid_check_counts_a_flow_that_arrives_at_one_cell_size_only(repo_ro
     assert left == pytest.approx(math.log(2.0))
 
 
+def test_the_grid_check_compares_an_arrival_place_by_place(repo_root: Path) -> None:
+    """An arrival has five readings. Their mean is infinite as soon as one place stays dry, so a
+    flow that got part of the way looked like one that never came, and was not compared."""
+    protocol = load_protocol(repo_root)
+    limit = protocol["validity"]["resolution_agreement_ln_limit"]
+    times = [300.0, 310.0, 320.0, 330.0, 340.0]
+
+    def reaches(places: int, slower: float = 1.0) -> list[float]:
+        return [t * slower if k < places else math.inf for k, t in enumerate(times)]
+
+    def error(coarse: list[list[float]], fine: list[list[float]]) -> float:
+        return _grid_error(np.array(coarse), np.array(fine), protocol)
+
+    everywhere, window = reaches(5), math.log(5.0)
+    # nine pairs of twelve reach four places at one cell size and none at the other: was 0.0
+    nine = error([reaches(4)] * 9 + [everywhere] * 3, [reaches(0)] * 9 + [everywhere] * 3)
+    assert nine == pytest.approx(window * math.sqrt(9 / 12))
+    # both reach the same four places, one of them three times later: was 0.0
+    late = error([reaches(4)] * 9 + [everywhere] * 3, [reaches(4, 3.0)] * 9 + [everywhere] * 3)
+    assert late == pytest.approx(math.log(3.0) * math.sqrt(9 / 12))
+    # one such pair is enough to fail the site (A18), at whichever cell size and however many places
+    for one, other in ((4, 0), (0, 4), (4, 3), (5, 4), (1, 0)):
+        single = error([reaches(one)] + [everywhere] * 11, [reaches(other)] + [everywhere] * 11)
+        assert single == pytest.approx(window * math.sqrt(1 / 12)) and single > limit
+    # a pair differs by its worst place, not by the mean of the five
+    worst = error([everywhere] * 12, [[330.0, *times[1:]]] * 12)
+    assert worst == pytest.approx(math.log(1.1))
+    # places that stay dry at both cell sizes say nothing, and nor does a pair with no other place
+    assert error([reaches(4)] * 12, [reaches(4)] * 12) == 0.0
+    dry = [reaches(0)] * 9
+    assert error([reaches(4)] * 3 + dry, [reaches(4, 1.1)] * 3 + dry) == pytest.approx(
+        math.log(1.1)
+    )
+    assert math.isinf(error([reaches(4)] * 2 + dry, [reaches(4)] * 2 + dry))
+
+
+def test_covering_nothing_and_leaving_the_terrain_are_not_the_same(repo_root: Path) -> None:
+    """Neither run gives a reach, but for opposite reasons: that is a full disagreement (A31)."""
+    protocol = load_protocol(repo_root)
+
+    def error(coarse: float, fine: float) -> float:
+        a, b = (np.full((12, 1), x) for x in (coarse, fine))
+        return _grid_error(a, b, protocol, edge=12.0)
+
+    assert error(0.0, math.inf) == error(math.inf, 0.0) == pytest.approx(math.log(5.0))
+    assert math.isinf(error(0.0, 0.0)) and math.isinf(error(math.inf, math.inf))
+
+
 def test_an_endpoint_with_no_measured_grid_error_informs_no_other_site(
     admitted: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -510,6 +582,8 @@ def test_a_site_that_fails_r1_is_a_miss_and_a_loss(
     assert rules["R2"]["missed"] == (everything if lost else [])
     assert rules["R3"]["wins"] == ([] if lost else everything)
     assert rules["R4"]["mean_skill"] == (-2.0 if lost else 1.0)
+    # R3 reports the bad score as well; it used to report 0 for a site that failed R1
+    assert rules["R3"]["mean_skill"] < 0 if lost else rules["R3"]["mean_skill"] == 1.0
 
 
 def ragged(site: Site, members: Members, index: int) -> MemberResult:

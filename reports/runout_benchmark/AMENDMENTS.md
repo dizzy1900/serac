@@ -28,6 +28,12 @@ lead's delegate, an AI agent and not a person, decided on the proposals. `protoc
 hash; 1.2.0 was already taken by A17 to A23. **No runout model had been run on any benchmark event,
 and the scores of the baselines were already known.** No person has reviewed these entries.
 
+A30 to A35 and D16 were added on 2026-12-25 UTC by a sixth session, after another automated review
+found two major faults and several smaller ones in the harness. `protocol.json` is now version 1.4.0
+with a new pinned hash. **No runout model had been run on any benchmark event, and the scores of the
+baselines were already known.** AI agents wrote these entries and the review that led to them. No
+person has reviewed either.
+
 ## Departures from the protocol
 
 **A1. Flat Creek 2015 uses the ArcticDEM strip of 2014-10-12, not the one of 2015-05-22.**
@@ -259,6 +265,7 @@ enough. Eleven pairs of twelve could disagree completely and R1 would pass. Now:
 - For reach, no number means that the run left the terrain. It went at least to the edge, so the pair
   differs by at least ln(end of the terrain / reach of the other run), and that figure is used.
 - If neither run gives a number the pair says nothing. It is not counted, so it cannot dilute an error.
+  *Corrected by A31: this holds only if neither gives one for the same reason.*
 - At least 3 pairs must be left. Below that the error is not measured, and a primary endpoint fails R1.
 
 One pair of twelve with a one-sided "never" gives an error of 0.46, which is over R1's limit of 0.20.
@@ -266,7 +273,8 @@ So a single such pair makes a site unresolved, and members whose flow only just 
 will cause that by chance. This is strict on purpose and makes the test harder to pass. The 3 is a
 design choice. Half of the pairs was considered and not used: the design goes down to a friction of
 0.001, and members with little friction are expected to leave the terrain at both cell sizes, so a
-site could have failed whatever the model did.
+site could have failed whatever the model did. *A30 says how this applies to an arrival, which is read
+at five places.*
 
 **A19. Places along the path are read on the line, not at its vertices.** Each cell took the chainage
 of the nearest vertex of the path. Vertices are one coarse cell apart, so on the half-cell grid some
@@ -301,7 +309,8 @@ refuses to start, to resume or to score unless all of these hold:
 - The gate report has not changed since the freeze.
 - Every registered event has its inputs and its observations in the freeze record.
 
-A second freeze is refused once forecast members of that solver version are on disk.
+A second freeze is refused once forecast members of that solver version are on disk. *A35 adds
+`uv.lock`.*
 
 **A23. Blatten's 2024 surface is in the repository.** Section 4 calls swissALTI3D proprietary and says
 such files are never committed until the owners answer. `blatten-2025/terrain.tif` contains a crop of
@@ -402,6 +411,69 @@ more than one shape. The hashes in the packs are those of `SHA256SUMS`.
 - *Kolka, footprint.* Between 4,733.0 and 4,734.3 km N the east side lies in shadow, and about 0.13 of
   the outline's 7.17 km2 follows no visible edge there. The report says so beside the score.
 
+### Changes after another review of the harness (2026-12-25 UTC, before any run)
+
+**A30. An arrival is compared place by place between the coarse and the fine run.** A transect's
+position is uncertain, so an arrival is read at five places. The grid check took the mean of the five
+first. That mean is infinite as soon as one place stays dry, so a flow that reached four places of five
+looked like one that never came. If the other run also missed a place, the pair counted as "neither
+gives a number" and was left out. Two cases gave an error of 0:
+
+- the coarse run reaches four places and the fine run none;
+- both reach four places, and one of them three times later.
+
+Now each place is compared by itself, by the rules of A18, and **the pair differs by its worst place**.
+A pair is left out only if no place can be compared. So one pair of twelve in which one run reaches a
+place and the other does not gives at least 0.46 and fails the site, as A18 meant.
+
+What this does to the error:
+
+- The figure for a pair that was already compared can go up and cannot go down. The worst of five ratios
+  is never smaller than the ratio of the means. (No transect lies inside a release, so arrival times
+  are above zero.)
+- Pairs that used to be left out now count, and also count towards the 3 that A18 needs. If such pairs
+  agree well, the error over all pairs can come out lower than before, or be measured where it was not.
+  They are real comparisons, so this is accepted.
+- The error also widens the blur of section 6.4. A larger error that stays within R1's limit therefore
+  gives a wider forecast, which makes a miss in R2 less likely.
+
+The limits of 0.10 and 0.20 and the 3 pairs are unchanged. Only arrivals have more than one reading.
+Reach, area, duration and speed are compared as before.
+
+**A31. Covering nothing and leaving the terrain are opposite results.** A18 and `protocol.json` said
+that a pair says nothing if neither run gives a number. The harness was stricter: if one run covers
+nothing, so its reach is 0, and the other leaves the terrain, so its reach is infinite, it counts a
+difference of ln 5. The harness is right and the text was wrong. A pair says nothing only if both runs
+fail to give a number for the same reason. The code did not change.
+
+**A32. The 0.5 m wet depth really does choose the likelihood members.** C8 says so, and the harness did
+not do it. It read the runs at 0.5 m, but used the grid error, the blur and the list of usable
+endpoints of the depth being scored. Where the grid error differs between depths, the evaluations at
+0.1 and 1.0 m therefore drew other members. They were looked for on disk by number, and the runs made
+for the 0.5 m members were found and used instead, with the wrong friction beside them. This touched
+only the sensitivities at the two other depths. Now:
+
+- The 0.5 m depth supplies everything that goes into the choice.
+- If no endpoint has a measured grid error at 0.5 m but one has at the depth being scored, there is
+  nothing to choose more members with. The site then informs the others through its first stage alone.
+- Every run is saved with its friction, entrainment and volume. A file whose values are not those of the
+  member it is wanted for is refused, and so is one that does not say. This is checked whenever a run is
+  reused and when the forecast members are scored.
+
+**A33. R1 fails on an input that is not a number.** The checks asked whether a limit was broken. Any
+comparison with "not a number" is false, so a site with such an effective sample size, edge weight,
+time-limit weight or grid error passed. They now ask whether the limit is kept. The limits are the same.
+
+**A34. R3 reports the bad score of a site that failed R1.** The mean skill printed with R3 counted such
+a site as 0, which hid how bad it was. It now adds the lesser of its skill and 0, as in R4 (A17). A site
+that was never run adds 0. The verdict cannot change: the mean is only looked at when all six sites are
+won, and a site that failed R1 cannot be won.
+
+**A35. The freeze covers `uv.lock`.** The file names the version of every package the harness uses. Its
+hash is now in the freeze record, and a run or a score is refused if the file has changed. The check
+does not look at what is really installed, so whoever runs the benchmark has to install from the lock
+file.
+
 ## Readings, where the protocol leaves a choice
 
 **C1. Solver version.** The protocol asks for "a new solver version" and gives no number. Section 12
@@ -434,7 +506,8 @@ endpoint, enters the likelihood and the rules. The 2013 members are run and hash
 but the harness does not score them.
 
 **C8. Which members a likelihood run draws.** The second-stage members are chosen at the 0.5 m wet
-depth and tier A, and reused for the depth sensitivities, which would otherwise triple the runs.
+depth and tier A, and reused for the depth sensitivities, which would otherwise triple the runs. *The
+harness did not do this until A32.*
 
 **C9. Kolka's H/L.** The baselines use a drop of 3,000 m, from the headwall at about 4,300 m to about
 1,300 m at Karmadon, over the 18 to 20 km of A6.
@@ -595,3 +668,10 @@ the lines by a rule committed before any overlap was computed (`FREEZE_RULE.md`)
 them. All of these agents may share the same habits, so their agreement is weaker evidence than that of
 two people would be. Their blindness to published areas is their own account. The evidence, including what
 is uncertain about tracer A, is in `OBSERVATION_CHECK.md`. No person has checked a line.
+
+**D16. A30 to A35 were written knowing the baseline scores, and no M4 result.** No M4 result exists. AI
+agents found the faults and wrote the changes, every review so far was by AI agents too, and no person
+has reviewed them. No threshold was loosened. A33 can only make the test harder to pass. A30 does so in the cases it was written for, and
+can go the other way as it says. A31 and A35 change no result, and A34 changes a printed figure and no
+verdict. A32 changes only the sensitivities at 0.1 and 1.0 m. The baselines were computed again and no
+score changed.

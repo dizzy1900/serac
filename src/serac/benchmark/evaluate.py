@@ -515,26 +515,32 @@ def _predictions(
 def _grid_error(
     coarse: F64, fine: F64, protocol: Mapping[str, Any], *, edge: float = math.inf
 ) -> float:
-    """Root-mean-square of ln(coarse/fine) over the pairs that can be compared.
+    """Root-mean-square over the pairs of how far coarse and fine runs differ, in ln units.
 
-    A pair in which only one run gives a number, because the other never arrives or stays at zero,
-    disagrees by the whole score window. For reach, infinity means the run left the terrain, so the
-    two differ by at least ln(edge/reach), with `edge` the end of the terrain along the path. A
-    pair in which neither gives a number says nothing. Infinity comes back when too few pairs are
-    left for the error to be called measured.
+    A row is a pair and a column one reading of it: an arrival has five, one for each place the
+    transect might be, and everything else has one. Readings are compared one by one, and a pair
+    differs by its worst reading (AMENDMENTS.md, A30).
+
+    A reading for which only one run gives a number, because the other never arrives or stays at
+    zero, differs by the whole score window. For reach, infinity means the run left the terrain, so
+    the two differ by at least ln(edge/reach), with `edge` the end of the terrain along the path.
+    Zero against infinity is a disagreement of the whole window too. Two zeros or two infinities say
+    nothing, and a pair with no other reading is not counted. Infinity comes back when too few
+    pairs are left for the error to be called measured.
     """
-    a, b = coarse[: fine.shape[0]].mean(axis=1), fine.mean(axis=1)
+    a, b = coarse[: fine.shape[0]], fine
     number_a, number_b = np.isfinite(a) & (a > 0), np.isfinite(b) & (b > 0)
     both = number_a & number_b
     compared = both | (np.isinf(a) != np.isinf(b)) | (number_a != number_b)
-    if compared.sum() < protocol["validity"]["resolution_min_comparable_pairs"]:
+    pairs = compared.any(axis=1)
+    if pairs.sum() < protocol["validity"]["resolution_min_comparable_pairs"]:
         return math.inf
     gap = np.where(compared, math.log(WINDOW[1]), 0.0)
-    gap[both] = np.log(a[both] / b[both])
+    gap[both] = np.abs(np.log(a[both] / b[both]))
     if math.isfinite(edge):
         left = compared & (np.isinf(a) | np.isinf(b)) & (number_a | number_b)
         gap[left] = np.log(np.maximum(edge / np.minimum(a, b)[left], 1.0))
-    return float(np.sqrt(np.mean(gap[compared] ** 2)))
+    return float(np.sqrt(np.mean(gap[pairs].max(axis=1) ** 2)))
 
 
 CHOOSING_DEPTH = 0
@@ -575,10 +581,11 @@ class _SiteRun:
 class _Judged:
     """What rules R2 to R6 are told about one site, under one reading of its observations."""
 
-    model: Graded | None
+    usable: bool
+    """The site was run and passed R1."""
     miss: bool | None
-    ran: tuple[float, float] | None
-    """Scores of the model and of flat friction whenever the site was run, valid or not."""
+    ran: tuple[Graded, Graded] | None
+    """How the model and flat friction did whenever the site was run, valid or not."""
     baselines: dict[str, Graded]
     check: ArrivalCheck | None
 
@@ -606,7 +613,7 @@ def _judge(
     ran = None
     if forecast is not None:
         learned, flat = (of(forecast[name], primary) for name in ("endpoints", "flat"))
-        ran = float(learned["score_ln"]), float(flat["score_ln"])
+        ran = _graded(learned), _graded(flat)
     if not usable:
         forecast = None
     check = None
@@ -616,7 +623,7 @@ def _judge(
         seen = obs.alone()[label] if obs.id == contested else obs
         check = ArrivalCheck(f"{key}:{obs.transect_id}", pooled, *seen.plausible())
     return _Judged(
-        _graded(of(forecast["endpoints"], primary)) if forecast else None,
+        forecast is not None,
         of(forecast["endpoints"], primary)["miss"] if forecast else None,
         ran,
         baseline_scores(of(table, primary)),
@@ -648,15 +655,24 @@ def _settled(
         cases |= {name: {**recorded, site: one} for name, one in readings.items() if name}
 
     def rules(sites: Mapping[str, _Judged]) -> list[Outcome]:
-        graded = {site: j.model for site, j in sites.items()}
         model = {site: j.ran[0] if j.ran else None for site, j in sites.items()}
         flat = {site: j.ran[1] if j.ran else None for site, j in sites.items()}
-        invalid = {site for site, g in graded.items() if g is None}
+        invalid = {site for site, j in sites.items() if not j.usable}
         checks = [c for site in ARRIVAL_RULE_ENDPOINTS if (c := sites[site].check) is not None]
         return [
             r2_calibration({site: j.miss for site, j in sites.items()}, protocol),
-            r3_skill(graded, {site: j.baselines for site, j in sites.items()}, protocol),
-            r4_learning(model, flat, protocol, invalid=invalid),
+            r3_skill(
+                model,
+                {site: j.baselines for site, j in sites.items()},
+                protocol,
+                invalid=invalid,
+            ),
+            r4_learning(
+                {site: g.score if g else None for site, g in model.items()},
+                {site: g.score if g else None for site, g in flat.items()},
+                protocol,
+                invalid=invalid,
+            ),
             r5_no_late_surprises(checks, protocol),
             r6_arrival_accuracy(checks, protocol),
         ]

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 import serac
 from serac import __version__
@@ -42,6 +42,7 @@ from serac.errors import SeracError
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 
 FREEZE_PATH = Path("reports/runout_benchmark/FREEZE.json")
+LOCK_PATH = Path("uv.lock")
 MEMBERS_DIR = Path("data/interim/runout_benchmark")
 SHAKEDOWN_EVENT = "aru-co-2016-09"
 
@@ -108,6 +109,9 @@ class FreezeRecord(BaseModel):
     solver_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     harness_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     gates_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    lock_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    """Of `uv.lock`, which names the version of every package a run uses. What is really installed
+    is not looked at."""
     inputs_sha256: dict[str, str]
     observations_sha256: dict[str, str]
 
@@ -130,6 +134,8 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
             f"{len(done)} forecast members of solver v{SOLVER_VERSION} are already on disk; "
             "this is a one-shot test and it cannot be frozen again over them"
         )
+    if not (root / LOCK_PATH).is_file():
+        raise FreezeError(f"cannot freeze: there is no {LOCK_PATH} to say which packages are used")
     record = FreezeRecord(
         frozen_at=datetime.now(UTC),
         protocol_sha256=PROTOCOL_SHA256,
@@ -137,6 +143,7 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
         solver_commit=commit,
         harness_commit=commit,
         gates_sha256=sha256_of_file(root / GATES_PATH),
+        lock_sha256=sha256_of_file(root / LOCK_PATH),
         inputs_sha256=hashes["inputs"],
         observations_sha256=hashes["observations"],
     )
@@ -220,11 +227,14 @@ class Runner:
         return load_inputs(self.root / self.packs_dir, event_id)
 
     def check_frozen(self) -> FreezeRecord:
-        """The freeze record, if the protocol, code, gates and packs are still what it says."""
+        """The freeze record, if protocol, code, packages, gates and packs are what it says."""
         path = self.root / FREEZE_PATH
         if not path.is_file():
             raise FreezeError(f"no freeze record at {FREEZE_PATH}; step 5 comes before any run")
-        record = FreezeRecord.model_validate_json(path.read_text(encoding="utf-8"))
+        try:
+            record = FreezeRecord.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValidationError as exc:
+            raise FreezeError(f"{FREEZE_PATH} is not a complete freeze record: {exc}") from exc
         problems = []
         if record.protocol_sha256 != PROTOCOL_SHA256:
             problems.append("the protocol has changed")
@@ -232,6 +242,9 @@ class Runner:
             problems.append(f"it froze solver v{record.solver_version}, not v{self.solver_version}")
         if sha256_of_file(self.root / GATES_PATH) != record.gates_sha256:
             problems.append("the gate report has changed")
+        lock = self.root / LOCK_PATH
+        if not lock.is_file() or sha256_of_file(lock) != record.lock_sha256:
+            problems.append(f"{LOCK_PATH} has changed or is missing")
         problems += _code_problems(self.root, record, self.gates)
         for event_id in self.benchmark_events():
             for kind in ("inputs", "observations"):

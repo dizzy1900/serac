@@ -1,8 +1,8 @@
 {
   "protocol": "serac-m4-hindcast-benchmark",
-  "protocol_version": "1.3.0",
+  "protocol_version": "1.4.0",
   "registered_utc_date": "2026-12-24",
-  "status": "registered; amended three times on 2026-12-25 UTC, each time before any benchmark run; no benchmark run exists",
+  "status": "registered; amended four times on 2026-12-25 UTC, each time before any benchmark run; no benchmark run exists",
   "normative_text": "reports/runout_benchmark/PREREGISTRATION.md",
   "note": "Machine-readable copy of the frozen numbers. Where this file and PREREGISTRATION.md disagree, neither wins: the disagreement is a defect and is resolved by a dated amendment before any run. Values marked design_assumption are choices of this protocol, not measurements.",
   "sites": {
@@ -153,6 +153,7 @@
       "scale_ln_xi": 20
     },
     "stage2_proposal": "normal in (ln mu, ln xi) fitted to the likelihood-weighted stage-1 members, covariance x 4, truncated to the box; other parameters from the design distribution",
+    "stage2_chosen_at": "the primary wet depth and tier A, with the grid error of that depth, whatever is being scored; where no endpoint has a measured error at that depth, another depth uses stage 1 alone",
     "forecast_members": "stage 1 only",
     "likelihood_endpoints": "the primary endpoint plus at most one named secondary endpoint from each other family",
     "top_up_members": 64,
@@ -175,7 +176,7 @@
     "thickness": 0.35,
     "run_up": 0.35,
     "basis": "design_assumption",
-    "added_in_quadrature": "root-mean-square ln(coarse/fine) over the fine pairs of the event",
+    "added_in_quadrature": "root-mean-square over the fine pairs of the event of ln(coarse/fine), each pair at its worst reading",
     "where_it_cannot_be_measured": "the endpoint does not enter the likelihood; it is scored with the floor and named in the report; a primary endpoint fails R1"
   },
   "definitions": {
@@ -229,8 +230,11 @@
     "resolution_agreement_ln_ok": 0.1,
     "resolution_agreement_ln_limit": 0.2,
     "resolution_min_comparable_pairs": 3,
-    "resolution_pair_where_one_run_gives_no_number": "differs by ln of the upper score window factor; for reach, where the run left the terrain, by at least ln(end of the terrain / reach)",
-    "resolution_pair_where_neither_run_gives_a_number": "not comparable",
+    "resolution_readings_of_a_pair": "compared one by one, and the pair differs by its worst reading; an arrival has five readings, one for each place the transect might be, and every other endpoint has one",
+    "resolution_reading_where_one_run_gives_no_number": "differs by ln of the upper score window factor; for reach, where the run left the terrain, by at least ln(end of the terrain / reach)",
+    "resolution_reading_where_neither_run_gives_a_number": "not comparable if both cover nothing or both leave the terrain or never arrive; if one covers nothing and the other leaves the terrain, differs by ln of the upper score window factor",
+    "resolution_pair_with_no_comparable_reading": "not counted",
+    "input_that_is_not_a_number": "fails the limit it belongs to",
     "consequence_of_any_failure": "the same as a blocked primary endpoint, whichever limit was broken"
   },
   "acceptance": {
@@ -245,7 +249,9 @@
       "suggestive_wins": 5,
       "refuted_max_wins": 2,
       "min_mean_skill": 0.1,
-      "win": "score better than every baseline of the family, and median_error_ln no larger than that of the best-scoring baseline"
+      "win": "score better than every baseline of the family, and median_error_ln no larger than that of the best-scoring baseline",
+      "site_that_ran_and_failed_R1": "adds the lesser of its skill and 0 to the mean, and cannot win",
+      "site_that_was_not_run": "adds 0 to the mean, and cannot win"
     },
     "R4_learning": {
       "min_wins_over_flat_prior": 4,
@@ -289,5 +295,5 @@
     "B6": "the same members weighted by the design distribution, with no learning from other sites",
     "B7": "area = c V^(2/3), ln c and its scatter from the other sites that have an area, Student-t predictive; applied to whichever area is asked for"
   },
-  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A29"
+  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A35"
 }
