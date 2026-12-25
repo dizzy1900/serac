@@ -187,19 +187,18 @@ def find_constrictions(
     chainage_m: F64,
     bed_min_m: F64,
     *,
-    valley: ValleyGeometry | None = None,
+    valley: ValleyGeometry,
     n_sites: int = 12,
     min_separation_m: float = 2000.0,
 ) -> list[Constriction]:
     """The most deeply confined chainage bins, as candidate damming sites.
 
     Channel depth is the height of the lower bank above the river, measured across the valley.
-    Without `valley` there is nothing to measure it from and no site is returned: a bed profile
-    only records how far the river itself descends. An empty list then means "geometry not
-    supplied", not "no confined reach". Bins shallower than `MIN_CHANNEL_DEPTH_M`
-    are dropped, because the DEM is not resolving a channel there.
+    `valley` has no default: a bed profile only records how far the river itself descends, and an
+    empty list must not stand for "geometry not supplied". Bins shallower than
+    `MIN_CHANNEL_DEPTH_M` are dropped, because the DEM is not resolving a channel there.
     """
-    if valley is None or np.isfinite(bed_min_m).sum() < 5:
+    if np.isfinite(bed_min_m).sum() < 5:
         return []
     depth = valley.bank_relief_at(chainage_m)
     usable = np.isfinite(depth) & np.isfinite(bed_min_m) & (depth >= MIN_CHANNEL_DEPTH_M)

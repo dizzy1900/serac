@@ -646,11 +646,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     this repository. Channel depth depends on how far out a bank is looked for: at 600 m instead
     of 150 m the indices fall by a factor of 4 to 12.
 
-    **No forecast carries a damming number at present.** `RunoutSurrogate` does not yet pass the
-    valley geometry to the damming rules, so `CascadeForecast.damming` is always `null` and CAP
-    says `serac:damming = null`. That means "not assessed", not "no damming expected", although the
-    forecast's assumptions still describe a damming number. The one test of that number is skipped
-    for this reason.
+    **No forecast carries a damming number at present.** `RunoutSurrogate` has no valley geometry
+    to give the damming rules, so `CascadeForecast.damming` is always `null` and CAP says
+    `serac:damming = null`. That means "not assessed", not "no damming expected", and the
+    forecast's assumptions say so.
 48. **The corridor `(x, y) → (s, n)` frame is invalid outside 38.8 % of the buffer mask at
     30 m.** That set is published as `CorridorTerrain.frame_valid` rather than averaged in;
     chainage binning needs only `s` and is unaffected, but any future use of `n` must respect

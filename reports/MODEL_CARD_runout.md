@@ -174,9 +174,9 @@ What the interval does not say:
 peaks fell by factors of 2 to 40; the old report is in `reports/runout/superseded/`.
 
 **Not corrected.** The committed report still takes its deposit depths from solver v0.2.0, at the
-seven sites the old rule chose. `RunoutSurrogate` does not yet pass the valley geometry to these
-rules, so `CascadeForecast.damming` is always `null` for now. That means "not assessed", not "no
-damming expected".
+seven sites the old rule chose. `RunoutSurrogate` has no valley geometry to give these rules, so
+`CascadeForecast.damming` is always `null` for now. That means "not assessed", not "no damming
+expected", and every forecast's assumptions say so.
 
 ## Failure modes
 

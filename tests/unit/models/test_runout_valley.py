@@ -106,7 +106,6 @@ def _site(valley: ValleyGeometry) -> Constriction:
 def test_a_slope_with_no_channel_has_no_damming_site(slope: float) -> None:
     """These ramps used to report channels 7.5, 75 and 450 m deep: the river's own descent."""
     bed = 4000.0 - slope * CHAINAGE
-    assert find_constrictions(CHAINAGE, bed) == []
     valley = _valley(slope)
     assert np.nanmax(valley.bank_relief_at(CHAINAGE)) == pytest.approx(0.0, abs=1e-3)
     assert find_constrictions(CHAINAGE, bed, valley=valley) == []

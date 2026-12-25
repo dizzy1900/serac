@@ -358,12 +358,11 @@ def test_secondary_surge_refuses_to_travel_upstream() -> None:
     assert any("not a solved flood routing" in a for a in downstream.assumptions)
 
 
-def test_a_bed_profile_alone_yields_no_damming_site() -> None:
+def test_a_bed_profile_alone_is_refused_rather_than_read_as_no_damming_site() -> None:
+    """A bed says nothing about banks: this one used to report 75 m channels, then none at all."""
     chainage = np.arange(0.0, 100_000.0, 250.0)
-    flat = np.full_like(chainage, 500.0)
-    assert find_constrictions(chainage, flat) == []
-    # a descending bed says nothing about banks either: this one used to report 75 m channels
-    assert find_constrictions(chainage, 5000.0 - 0.05 * chainage) == []
+    with pytest.raises(TypeError, match="valley"):
+        find_constrictions(chainage, 5000.0 - 0.05 * chainage)  # type: ignore[call-arg]
 
 
 # -- the disclaimer travels ----------------------------------------------------------------------
