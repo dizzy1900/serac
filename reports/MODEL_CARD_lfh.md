@@ -3,6 +3,12 @@
 **Version** 0.2.1 · **Contract** `force-history` 0.2.0 · **Status** implemented, **not validated**:
 two of four published reproductions compute (three required), and the motivating event is refused.
 
+**Do not rely on any force, mass or bearing on this card.** In every M2 version so far (0.1.0, 0.2.1
+and 0.3.0) the band-pass damages the Green's functions: what it moves to before t = 0 is dropped, and
+its edge handling distorts what is kept. How far this shifts the results of recorded events is not
+known. It is known gap 82 in `RELEASE_STATUS.md`; the measurements are in
+`reports/m2/v0.3.0/README.md`.
+
 Long-period single-force inversion after Ekström & Stark (2013) and Allstadt (2013): modelled
 Green's functions from a 1-D Earth model in the 20–150 s band, a grid search over trial source
 locations by variance reduction (gSF), a regularised least-squares inversion for a
@@ -22,9 +28,9 @@ geometry can support it.
   movement occurred. It will fit a force history to a tectonic earthquake if handed one.
 - **Not a volume estimate.** It estimates *mass*, through an effective acceleration that
   depends on assumed friction. Converting to volume needs a density nobody measured.
-- **Not a substitute for a field or satellite survey.** The reproductions agree with published
-  masses to within a factor of about 1.5 on the median and span an order of magnitude in the
-  interval. That is useful for a warning decision and useless for an engineering one.
+- **Not a substitute for a field or satellite survey, and not yet an input to a warning.** The two
+  medians that compute are within a factor of about 1.5 of the published masses, but they come from
+  damaged Green's functions, and the intervals span more than an order of magnitude.
 - **Not a small-event tool.** Below roughly 10⁷ m³, or beyond a few hundred kilometres of the
   nearest open long-period station, the signal is not in the records — see Chamoli below.
 - The `status="failed"` outcome is a **result**, not a bug. It is the honest output whenever
@@ -194,6 +200,10 @@ Two other published quantities are checked where they exist, both for Taan Fiord
 | **Runout bearing** | "an eastward-moving (**bearing 96°**) landslide" | **81 / 99 / 114°** | inside the interval, **3° from the median** |
 | Duration | "lasting 90 seconds" | 293 / **296** / 297 s | **wrong — see below** |
 
+**Corrected 2026-12-24: this bearing is not support for M2.** An independent test of this
+configuration on the recorded Taan Fiord data moved the force azimuth from 280° to 6° when the damaged
+Green's functions were replaced by padded ones. The paragraph below is what the card said before.
+
 The bearing is the strongest independent check M2 has. Nothing in the inversion is fitted to
 a direction; it falls out of the three-component force history, compared as the force azimuth
 rotated by 180° because a slide pushes the ground opposite the way it travels. Both ways the
@@ -245,10 +255,28 @@ minutes before the "gegen 15.30 Uhr" in the event library, whose own stated unce
 Config 0.3.0 (ADR-0021, pre-registered in `reports/m2/PREREGISTRATION_v03.md`) measures each
 channel's noise, drops channels under twice that noise, and adds prediction and amplitude tests.
 Bingham Canyon, Taan Fiord and Lamplugh compute under it, Chamoli refuses, and none of 2,012
-noise windows and 191 earthquake windows computes. It breaks two of its six pre-seal rules:
-synthetic peak forces come back at 0.82–0.85, and the Taan Fiord runout bearing is 126° off by the
-definition fixed in advance. It is not sealed, its ten validation events were not run, and the
-results on this card remain those of 0.2.1. Details: `reports/m2/v0.3.0/README.md`.
+noise windows and 191 earthquake windows computes. The method was designed after a similar noise null
+on the same networks, so the noise result is not an unseen test. It breaks two of its six pre-seal
+rules: the peak of a 90 s synthetic force comes back at 0.82–0.85, and the Taan Fiord runout bearing
+is 126° off by the definition fixed in advance. It is not sealed, its ten validation events were not
+inverted or scored, and the results on this card remain those of 0.2.1.
+
+**Mass was not among the rules, and it does not agree.** Medians on the multiband inputs:
+
+| Event | Published mass (kg) | 0.3.0 median (kg) | Estimator A ÷ B |
+|---|---|---|---|
+| Bingham Canyon 1, 2013 | 5.6–8.4 × 10¹⁰ | 4.94 × 10¹⁰ | 3.7 |
+| Taan Fiord, 2015 | 1.0–1.5 × 10¹¹ | 4.35 × 10¹⁰ | 5.0 |
+| Lamplugh Glacier, 2016 | 1.34–1.41 × 10¹¹ | 1.72 × 10¹¹ | 9.2 |
+
+None lies inside its published interval. On LH?-only inputs Bingham Canyon's does, just
+(5.63 × 10¹⁰), and the estimators disagree by 4.1 to 14.3.
+
+**The agreement on peak force may come from errors that cancel.** Taan Fiord reads 1.96 × 10¹¹ N against
+a published 2 × 10¹¹ N, and synthetics at Chamoli's far stations read about 1.0 of the truth, both
+through the damaged Green's functions. With undamaged ones Taan Fiord reads 5.4 to 7.1 × 10¹¹ N. The far
+result rests on 17 realisations at one force and one geometry. Details, and what a next version
+needs: `reports/m2/v0.3.0/README.md`.
 
 ## Metrics
 
@@ -319,10 +347,11 @@ stands:
    changed after this was measured; the λ jitter in the bootstrap carries part of the spread
    into the published interval, but a systematic low bias in peak force — and therefore in
    mass — is possible and is not corrected for.
-   **The larger low bias comes from somewhere else**: the zero-phase filter cuts each Green's
-   function at t = 0. On noise-free synthetics the peak force reads 0.80 of the truth, and with a
-   correct kernel the recorded peaks move by factors of 1.3 to 4.1. This affects every result on
-   this card. See `reports/m2/v0.3.0/README.md`.
+   **Another low bias comes from the Green's functions**, which the filter damages at t = 0. On
+   noise-free synthetics the peak force reads 0.94–0.97 of the truth for a 40 s force, 0.81–0.88 for
+   90 s and 0.45–0.53 for 150 s (measured on config 0.1.0; the filter has not changed). With padded
+   Green's functions the recorded peaks move by factors of 1.4 to 4.1 under 0.3.0. Those are not
+   corrections. This affects every result on this card. See `reports/m2/v0.3.0/README.md`.
 6. **Timing and geometry bookkeeping.** Three bugs of this kind occurred, none of which raised
    an error: a 120-sample Green's-function shift, a DEM profile drawn along the force azimuth
    instead of the direction of motion, and a naive great-circle station distance where Syngine

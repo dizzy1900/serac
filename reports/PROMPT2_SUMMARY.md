@@ -117,6 +117,11 @@ average **+1.01** more receivers than their own matched negatives, and `n_statio
 | Lamplugh Glacier 2016 | 1.34–1.41 × 10¹¹ kg | 1.40 | 0.61 | 172° |
 | Taan Fiord 2015 | 1.0–1.5 × 10¹¹ kg | **0.36** | 0.40 | 129° |
 
+**Updated 2026-12-24:** no M2 force, mass or bearing should be relied on, this table and the bearing
+below included. The band-pass damages M2's Green's functions, by an unknown amount on recorded events
+(`RELEASE_STATUS.md` known gap 82). The text here describes config 0.1.0. Under the sealed 0.2.1 two of
+four events compute, and Taan Fiord is not one of them.
+
 Overlap is a weak test: the serac intervals span an order of magnitude, and Taan Fiord at 0.36
 sits close to the [1/3, 3] sanity edge. The one genuinely independent check is stronger than the
 masses: Taan Fiord's published runout bearing of 96° against serac's **81 / 99 / 114°** — 3°

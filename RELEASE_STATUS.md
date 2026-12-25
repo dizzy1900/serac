@@ -60,13 +60,14 @@ criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the s
 alongside the discriminator's, and fails if either stops being unmet. `validate-events` 64 -> 65
 (the null target volume must be explained), `validate-ingest` 15 -> 16 (gap 75), `validate-aoi`
 100 -> 104 (event AOIs present; transects and assets not empty) and `validate-runout` 30 -> 31
-(surrogate's solver version) were measured on 2026-12-24. On the branch that carries the multiband runs `validate-lfh` goes
-25 -> 26 and reports four unmet criteria instead of two, so the total is six.
+(surrogate's solver version) were measured on 2026-12-24. On the branch that carries the multiband
+runs `validate-lfh` goes 25 -> 26 and reports four unmet criteria instead of two, so the total is six.
 
 `make test` passed **1,833 offline tests** on 2026-12-24, network blocked, with one strict
 expected failure (gap 74). GitHub CI then passed on commit `fe31685`: of 1,954 offline
 tests, 1,951 passed, 2 were skipped and 1 failed as expected (gap 74), and `serac validate all`
-reported only the four criteria that were unmet on `main` at that commit. Later commits fix what a code review of the alerting
+reported only the four criteria that were unmet on `main` at that commit. The multiband branch adds
+tests and a second strict expected failure (gap 82). Later commits fix what a code review of the alerting
 branch found, and add tests. The whole suite has not been run locally on them; it is left to CI.
 The count was 1,564 before the alerting and gate changes, 1,483 on 2026-09-10 (1,466 before the
 receiver-balancing and live-detector work; 1,418 before the drift, CLI-mounting and
@@ -397,9 +398,9 @@ Prompt 2.
 |---|---|---|---|---|---|---|
 | gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 26 checks; offline re-inversion of Bingham Canyon to 4.9 %) | yes — Syngine + FDSN 2026-12-24 | **no — 2 of 4 published reproductions compute and overlap (Bingham Canyon, Lamplugh), 0 of 4 agree within stated uncertainty; Taan Fiord and Chamoli refused** | no |
 | Broadband input: BH?/HH? decimated to 1 sps (ADR-0018) | yes | yes | yes (BH? against archived LH? at two stations, r > 0.999) | yes — FDSN 2026-12-24 | **no — the four reproductions came out worse than on LH? alone** | no |
-| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | as above; medians 0.68 and 0.91 × published centres, neither inside the published interval | no |
+| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | as above; medians 0.68 and 0.91 × published centres, neither inside the published interval; unreliable, gap 82 | no |
 | Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (VR 0.164; 10 stations, 131° gap), Chamoli (VR 0.057) and Taan Fiord (VR 0.169). Not on Blatten (VR 0.388), whose mass is exploratory** | no |
-| Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not run** (`reports/m2/v0.3.0/README.md`) | no |
+| Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not inverted** (`reports/m2/v0.3.0/README.md`, gap 82) | no |
 | Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable) | yes — 419 rows | n/a | no |
 
 ### M3 — slope watch (L0/L1)
@@ -556,25 +557,28 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     floor. The cause has not been diagnosed. Chamoli refuses at 0.057. Blatten computes 2.0 × 10¹⁰
     kg (2.1 × 10⁹ to 1.2 × 10¹¹) at 0.388, but it is **exploratory only and must not feed M4 or
     M5**: the sealed configuration misses the three-reproduction bar, the two mass estimators
-    disagree by a factor of 5.9 and the terrain solve failed. M4 still has no release volume.
+    disagree by a factor of 5.9 and the terrain solve failed. The kernels are damaged too (gap 82).
+    M4 still has no release volume.
 25. **`duration_s` is not a usable output.** serac returns 291–294 s for the three events that
     compute: the 300 s source window and the second-difference penalty spread energy across the
     whole window, so the 5 %-of-peak threshold reads back the window length. The one published
     duration (Taan Fiord, 90 s) has no computed run to compare against under the current seal. The
     field is published because the contract has it, and it should not be believed.
 26. **Two of four published reproductions compute, and neither agrees with its publication.** They
-    pass by interval overlap only: median ÷ published centre is 0.68 (Bingham Canyon) and 0.91
-    (Lamplugh), both outside the published interval, and serac's intervals span factors of 16 and
-    71. Taan Fiord (0.169) and Chamoli (0.057) refuse. **Lamplugh also depends on a rule added
-    after seeing it fail**: channels under 1/20 of the median amplitude are now dropped, which
-    removes ZQ.GAGA HH2 (1/237 of the median by peak, 0.048 by trace RMS). The first run is kept in
+    pass by interval overlap only, and with damaged kernels (gap 82). Median ÷ published centre is
+    0.68 (Bingham Canyon) and 0.91 (Lamplugh), both outside the published interval, and serac's
+    intervals span factors of 16 and 71. Taan Fiord (0.169) and Chamoli (0.057) refuse. **Lamplugh also
+    depends on a rule added after seeing it fail**: channels under 1/20 of the median amplitude are now
+    dropped, which removes ZQ.GAGA HH2 (1/237 of the median by peak, 0.048 by trace RMS). The first
+    run is kept in
     `reports/m2/superseded/2026-12-24-one-sided-cut/`. See ADR-0018.
 27. **A systematic low bias in peak force is possible and uncorrected.** On the synthetic round
     trip the L-curve corner recovers peak force at **0.36×** and shape at r = 0.41, where a
     lightly regularised solution gives 1.09× and r = 0.81. The criterion is the one the brief
     specifies and was not changed after this was measured.
     Those kernels are random. With PREM kernels and recorded noise, config 0.3.0 recovers
-    0.82–0.85 of a 2 × 10¹¹ N peak, and the cause is not the L-curve but gap 82 (b).
+    0.82–0.85 of the peak of a 2 × 10¹¹ N force lasting 90 s. The cause there is not the L-curve but
+    the damaged kernels of gap 82, and the loss is larger for longer forces.
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
     model would change lies outside every published interval.
 29. **The cold latency figure depends on a third-party service.** ~115 s cold assumes Syngine
@@ -1033,21 +1037,29 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Claude Code session that wrote the rule, and no person has checked them.
     (e) The AOI suite requires that transects and exposed assets are not empty, not that they are
     complete: a file cut down to one asset still passes.
-82. **M2 weights each channel by one over its trace RMS, so the quietest channels control the
-    fit.** A near-dead or wrongly scaled channel can dominate and force a refusal. Found
-    2026-12-24. The 20× amplitude cut removes only the extreme case; the horizontals of CN.YUK4, at
-    0.06–0.07 of the median, stay in and hold Taan Fiord down. Whether this also explains Langtang's
-    refusal is untested. It was left alone because changing the weights after seeing the results
-    would be tuning. A later version should fix the weighting in advance and then re-run all four
-    reproductions before any new event.
-    **(a) That version was built and not accepted (2026-12-24).** Config 0.3.0 was pre-registered
-    with a noise gate, new weights and five refusal tests. Bingham Canyon, Taan Fiord and Lamplugh
-    compute; none of 2,012 noise windows and none of 191 earthquake windows does. It breaks two of
-    its six pre-seal rules, so it is not sealed and its ten validation events were not run.
-    **(b) The Green's functions are cut by their own filter, in every version including the sealed
-    0.2.1.** The zero-phase band-pass moves part of each response to before t = 0, where the kernel
-    stops. On noise-free synthetics the true force then misses 17–19 % of the data power and the
-    peak reads 0.80. A correct kernel moves the recorded peak forces by factors of 1.3 to 4.1,
-    outside the stated intervals, and with real noise overshoots synthetics by 1.15 to 2.5 times.
-    Kernel and regularisation have to be fixed together. Until then no M2 peak force or mass should
-    be relied on. Evidence: `reports/m2/v0.3.0/README.md`.
+82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in every
+    config so far: 0.1.0, the sealed 0.2.1 and the candidate 0.3.0. The two-way band-pass is run on
+    responses that start at t = 0. What it spreads to earlier times is dropped, and its edge handling
+    distorts the start of what is kept. The records, which start 120 s earlier, are not cut this way.
+    On noise-free synthetics at the station distances of the three events 0.1.0 computed, peak force
+    came back at 0.94–0.97 of the truth for a 40 s force, 0.81–0.88 for 90 s and 0.45–0.53 for 150 s.
+    The peak forces, masses and bearings of every computed event are therefore unreliable, by an
+    unknown amount: Bingham Canyon and Lamplugh under 0.2.1, with Blatten as an exploratory run, and
+    Bingham Canyon, Taan Fiord and Lamplugh under 0.1.0 and 0.3.0. The synthetic round-trip test
+    misses this: its data come from the same kernels. The fits on which Langtang, Chamoli and Taan
+    Fiord are refused used these kernels too; whether that decided any refusal is untested.
+    `test_the_true_force_explains_noise_free_data` is a strict expected failure until it is repaired.
+    Padding each response with zeros before filtering repairs both faults on synthetics. It is **not
+    applied here**, because with undamaged kernels and recorded noise the solution overshoots a known
+    2 × 10¹¹ N, 90 s force by 1.15 to 2.5 times. Kernel and regularisation have to be chosen together,
+    under a new pre-registration. Results from padded kernels on recorded events are not corrections.
+    Evidence: `reports/m2/v0.3.0/README.md`.
+    **(a) Config 0.3.0 was built, tested and not accepted.** It was pre-registered with a noise gate,
+    new weights and five refusal tests. Bingham Canyon, Taan Fiord and Lamplugh compute; none of 2,012
+    noise windows and none of 191 earthquake windows does. It breaks two of its six pre-seal rules, so
+    it is not sealed and its ten validation events were not inverted or scored. On the multiband inputs
+    no mass median lies inside its published interval, and no rule tested that.
+    **(b) The sealed 0.2.1 weights each channel by one over its trace RMS, so the quietest channels
+    control the fit.** A near-dead or wrongly scaled channel can force a refusal. The 20× amplitude cut
+    removes only the extreme case; the horizontals of CN.YUK4, at 0.06–0.07 of the median, stay in and
+    hold Taan Fiord down. Whether this also explains Langtang's refusal is untested.

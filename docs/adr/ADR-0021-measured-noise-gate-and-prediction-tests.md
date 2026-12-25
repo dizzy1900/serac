@@ -78,6 +78,10 @@ The pre-registration leaves these open or says them loosely.
 bearing with the force azimuth turned by 180 degrees. P4 holds by that definition and is broken by
 reading 10. The reading was not changed after its result was known. P5 is broken regardless.
 
+**Also found after the run**: the band-pass damages the Green's functions in this and every earlier
+version (`RELEASE_STATUS.md` known gap 82), so its forces, masses and bearings are unreliable. The
+kernels are not changed here. That needs a new pre-registration and a new choice of regularisation.
+
 The rules are code in `serac.models.lfh.acceptance`; `scripts/run_lfh_acceptance.py` runs them.
 
 ## Consequences
