@@ -200,10 +200,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous archive |
 | Latency | archive; not real-time |
 | Credentials | none for open networks |
-| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), and `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`) |
+| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), and `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`), and `scripts/fetch_lfh_path_data.py` (adapter name `fetch_lfh_path_data`) for the earthquake records of the M2 path calibration, one of which `scripts/record_lfh_path_fixture.py` (adapter name `record_lfh_path_fixture`) copies into `data/fixtures/lfh_paths/record/` |
 | Ledger source | `fdsn_waveforms` |
 | Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Since 2026-12-24 M2 reads `data/fixtures/lfh/multiband/<target>/` instead: LH? where archived, otherwise BH?/HH? decimated to 1 sps (ADR-0018). `data/fixtures/lfh/band_equivalence/` (adapter name `band_equivalence_fixture`) holds raw BH? beside LH? from the same sensors. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
-| Ledger state | 860 rows: 594 `fetched` (6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 2 discriminator index files by `DiscriminatorSetBuilder`, and 23 fdsnws-station text responses by `lfh_paths_preregistration` under `data/fixtures/lfh_paths/stations/` — channel epochs only, **no waveform**, read to pre-register the M2 path calibration) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
+| Ledger state | 860 rows: 594 `fetched` (6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 2 discriminator index files by `DiscriminatorSetBuilder`, and 23 fdsnws-station text responses by `lfh_paths_preregistration` under `data/fixtures/lfh_paths/stations/` — channel epochs only, **no waveform**, read to pre-register the M2 path calibration; the 278 files that calibration then fetched under `data/raw/lfh_paths/`, its 2 committed copies and its 300 `not_fetched` requests, for which the data centre had nothing, are counted separately) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
 | Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The M1 fixture rows carry no `event_id`/`aoi_id` (`RELEASE_STATUS.md` known gap 8) |
 
 ## SeedLink (real-time waveforms)
@@ -233,7 +233,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/seismic/syngine.py` (`SyngineGreensLibrary` behind the `GreensLibrary` port) for unit forces; `src/serac/adapters/seismic/syngine_tensor.py` (`SyngineTensorLibrary`) for moment-tensor sources, used only by the M2 path calibration; plus `serac lfh fixtures` for the committed convention probes |
 | Ledger source | `iris_syngine` |
 | Fixture | `data/fixtures/greens/lfh/prem_a_20s/` (the committed, byte-stable library M2 inverts against) and `data/fixtures/greens/convention/` (`az90_probe.npz`, `rotation.npz`, `symmetry.npz` — the per-azimuth probes that pin the force convention in `tests/unit/adapters/test_greens_convention.py` — and `tensor_couples.npz`, which pins the moment-tensor convention against force couples in `tests/unit/adapters/test_syngine_tensor.py`) |
-| Ledger state | 419 rows, all `fetched`: 405 under `data/interim/greens/prem_a_20s/` and 14 committed fixtures |
+| Ledger state | 419 rows for M2, all `fetched`: 405 under `data/interim/greens/prem_a_20s/` and 14 committed fixtures. The path calibration added 135 moment-tensor sets under `data/interim/greens_tensor/` (117 `prem_a_20s`, 18 `ak135f_5s`) and 2 files under `data/fixtures/lfh_paths/record/` |
 | Provenance | **`derived`, never `synthetic`** (ADR-0016). Green's functions are physics evaluated from a published 1-D Earth model (PREM, `prem_a_20s`) by AxiSEM/Instaseis — modelled, reproducible from stated inputs, and not a fabricated stand-in. Every row carries `params.modelled = true` |
 | Known gaps | the M2 cold-latency figure depends on this third-party service being reachable (`RELEASE_STATUS.md` known gap 29); Green's functions are never published on the bus |
 
@@ -332,6 +332,21 @@ or fails; it never synthesises discharges.
 | Ledger state | 3 rows, all `fetched` |
 | Known gaps | verified 2026-09-03: `waterway=river` ways exist for Lhende Khola / Bhote Koshi / Trishuli; if Overpass is unavailable the fallback is a hand-digitised line flagged `hand_digitised_approximate`. `aoi-build` also writes `source_document` rows for the agency and gazetteer pages it reads (below) |
 
+## GDM52 surface-wave phase-velocity maps (Ekström 2011)
+
+| | |
+|---|---|
+| URL | `https://www.ldeo.columbia.edu/~ekstrom/Projects/SWP/GDM52/` |
+| Licence | `null: see licence_source_url` → `https://www.ldeo.columbia.edu/~ekstrom/Projects/SWP/GDM52/dispersion_maps.html`. The page states none; cite Ekström (2011), doi:10.1111/j.1365-246X.2011.05225.x |
+| Cadence | n/a (published model) |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | `scripts/fetch_lfh_path_data.py` fetches; `read_gdm52` in `src/serac/models/lfh/paths/correct.py` reads |
+| Ledger source | `source_document` |
+| Fixture | none; the unit tests build a small map of their own |
+| Ledger state | 26 rows, all `fetched`, under `data/raw/lfh_paths/gdm52/` (gitignored): Rayleigh and Love at 25–150 s |
+| Known gaps | nothing shorter than 25 s, while M2's band starts at 20 s; one-degree cells and a global inversion, so it is smooth under the Himalaya |
+
 ## Primary literature via Crossref
 
 | | |
@@ -344,7 +359,7 @@ or fails; it never synthesises discharges.
 | Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py` |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 60 rows: 18 `fetched`, 42 `listed` (metadata resolved, bytes deliberately not stored) |
+| Ledger state | 60 rows (GDM52 has its own section): 18 `fetched`, 42 `listed` (metadata resolved, bytes deliberately not stored) |
 | Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Langtang 2026 figures are largely press-attributed, with `best: null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)

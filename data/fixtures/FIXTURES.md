@@ -170,8 +170,8 @@ Three notes worth keeping:
 
 What the pre-registration in `reports/lfh_paths/` was written from, and what
 `tests/unit/models/lfh/test_path_protocol.py` re-derives its event list from. **No waveform
-is here**: these are catalogue responses and station metadata, fetched on 2026-12-24 before
-any earthquake record. Every file has a `status: fetched` row in `data/manifest.jsonl`; for
+is in `catalogue/` or `stations/`**: these are catalogue responses and station metadata, fetched on 2026-12-24 before
+any earthquake record; the `record/` folder came later and is described last. Every file has a `status: fetched` row in `data/manifest.jsonl`; for
 the gzipped ones the row's `sha256` is of the committed file and `params.fetched_sha256` is of
 the bytes the service sent.
 
@@ -184,6 +184,14 @@ the bytes the service sent.
 | `lfh_paths/stations/primary_<id>.txt` | 78 kB, 18 files | EarthScope fdsnws-station (text, channel level): epochs of the ten Langtang stations over each earthquake's window | `real`, `fdsn_waveforms` (metadata only) |
 | `lfh_paths/stations/primary_epochs_all_time.txt` | 5.6 kB | EarthScope fdsnws-station: every vertical LH/BH/HH channel epoch of the ten Langtang stations, all time. KC.MRZ1 is absent from it | `real`, `fdsn_waveforms` (metadata only) |
 | `lfh_paths/stations/radius15_<date>.txt` | 34 kB, 4 files | Every station with a vertical long-period or broadband channel within 0.5-15 deg of the Langtang source at four epochs | `real`, `fdsn_waveforms` (metadata only) |
+
+| `lfh_paths/record/us6000b26j.II.NIL.LH.mseed` | 45 kB | One earthquake record (M 6.3, 2020-07-22, 11.4 deg), byte for byte as EarthScope sent it | `real`, `fdsn_waveforms` |
+| `lfh_paths/record/II.NIL.xml.gz` | 5.9 kB | Its StationXML, gzipped | `real`, `fdsn_waveforms` |
+| `lfh_paths/record/us6000b26j.II.NIL.prem_a_20s.npz` | 55 kB | PREM elementary moment-tensor traces at that distance and depth, cut from one Syngine tensor set | `derived`, `iris_syngine` |
+| `lfh_paths/record/prem_force_langtang_to_manem.NERT.mseed` | 16 kB | PREM response at TJ.MANEM to a horizontal force at Langtang, as N, E, R and T from Syngine itself: shows the direction waves arrive in | `derived`, `iris_syngine` |
+
+`tests/unit/models/lfh/test_path_real_record.py` runs the whole measurement on `record/`.
+`scripts/record_lfh_path_fixture.py` wrote it. The PREM files are computed, not observed.
 
 An open channel epoch in these files is not evidence that data exist: EarthScope's
 availability service is retired and has-data filtering returned HTTP 410 on the day.
