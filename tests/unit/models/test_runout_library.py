@@ -14,6 +14,7 @@ from serac.models.runout.design_v2 import LIBRARY_SEED
 from serac.models.runout.library import (
     Library,
     LibraryError,
+    MemberTable,
     Status,
     load_block,
     paired_sensitivity,
@@ -82,6 +83,33 @@ def test_a_member_listed_twice_is_refused() -> None:
     members = library(20).members
     with pytest.raises(LibraryError, match="twice"):
         members.take(np.asarray([0, 1, 1]))
+
+
+PER_MEMBER = [
+    f.name
+    for f in dataclasses.fields(MemberTable)
+    if f.name not in ("parameters", "status") and getattr(library(2).members, f.name).ndim == 1
+]
+
+
+@pytest.mark.parametrize("name", [*PER_MEMBER, "max_depth_bins_m", "deposit_bins_m", "arrival_s"])
+def test_a_column_of_another_length_is_refused(name: str) -> None:
+    members = library(20).members
+    with pytest.raises(LibraryError, match=r"is \(19|bins are"):
+        dataclasses.replace(members, **{name: getattr(members, name)[:19]})
+
+
+def test_bins_that_do_not_line_up_are_refused() -> None:
+    members = library(20).members
+    with pytest.raises(LibraryError, match="bins are"):
+        dataclasses.replace(members, deposit_bins_m=members.deposit_bins_m[:, :399])
+
+
+def test_an_end_status_nobody_defined_is_refused() -> None:
+    members = library(20).members
+    ends = np.where(np.arange(20) == 7, "gave up", members.end_status)
+    with pytest.raises(LibraryError, match="unknown end status"):
+        dataclasses.replace(members, end_status=ends)
 
 
 def test_simulation_output_may_not_be_called_real() -> None:

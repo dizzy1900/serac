@@ -69,6 +69,15 @@ class Status(StrEnum):
     failed = "failed"
 
 
+class EndStatus(StrEnum):
+    """How a run ended."""
+
+    stopped = "stopped"
+    moving = "moving"
+    left_corridor = "left_corridor"
+    failed = "failed"
+
+
 def _source_sha256(root: Path, names: Iterable[str]) -> str:
     digest = hashlib.sha256()
     for name in sorted(names):
@@ -121,6 +130,7 @@ class MemberTable:
     release_entry_m: F64
     """Furthest chainage at which released material first meets the river (launch condition L3)."""
     end_status: NDArray[np.str_]
+    """`(n,)`, values of `EndStatus`."""
     cfl: F64
     """The CFL number the outcome was run at. Half its block's for a member that failed once."""
     final_advance_m: F64
@@ -136,19 +146,24 @@ class MemberTable:
             rounded = np.round(getattr(self, name), 2).astype(np.float32).astype(np.float64)
             object.__setattr__(self, name, rounded)
         n, t = self.status.shape
-        problems: list[str] = []
-        for name in ("arrival_s", "first_2cm_s", "first_2m_s", "peak_depth_m"):
-            if getattr(self, name).shape != (n, t):
-                problems.append(f"{name} is not ({n}, {t})")
-        if self.peak_discharge_m3s.shape != (n, t):
-            problems.append(f"peak_discharge_m3s is not ({n}, {t})")
-        if any(len(v) != n for v in (self.index, self.seed, *self.parameters.values())):
-            problems.append("a member column has the wrong length")
+        columns = {name: getattr(self, name) for name in _PER_MEMBER_ALL} | self.parameters
+        problems = [f"{k} is {v.shape}, not ({n},)" for k, v in columns.items() if v.shape != (n,)]
+        for name in _PER_TRANSECT:
+            if (shape := getattr(self, name).shape) != (n, t):
+                problems.append(f"{name} is {shape}, not ({n}, {t})")
+        bins = self.max_depth_bins_m.shape
+        if len(bins) != 2 or bins[0] != n or self.deposit_bins_m.shape != bins:
+            problems.append(f"the bins are {bins} and {self.deposit_bins_m.shape} for {n} members")
+        if problems:
+            raise LibraryError("; ".join(problems))
         if set(self.parameters) != {p.name for p in PRIORS}:
             problems.append(f"parameters are {sorted(self.parameters)}")
         unknown = set(np.unique(self.status)) - {str(s) for s in Status}
         if unknown:
             problems.append(f"unknown status {sorted(unknown)}")
+        unknown = set(np.unique(self.end_status)) - {str(s) for s in EndStatus}
+        if unknown:
+            problems.append(f"unknown end status {sorted(unknown)}")
         keys = set(zip(self.seed.tolist(), self.index.tolist(), strict=True))
         if len(keys) != n:
             problems.append("a member appears twice")
@@ -250,6 +265,7 @@ _PER_MEMBER = (
     "cfl",
     "final_advance_m",
 )
+_PER_MEMBER_ALL = ("seed", "index", "runout_open", "end_status", *_PER_MEMBER)
 _PER_BIN = ("max_depth_bins_m", "deposit_bins_m")
 
 

@@ -21,6 +21,7 @@ from serac.models.runout.library import (
     RUNOUT_DEPTH_M,
     SLAB_HALF_WIDTH_M,
     STOPPED_WINDOW_S,
+    EndStatus,
     MemberTable,
     Status,
 )
@@ -31,7 +32,6 @@ BOOL = NDArray[np.bool_]
 THRESHOLDS_M: tuple[float, float, float] = (0.02, ARRIVAL_DEPTH_M, 2.0)
 FRONT_INTERVAL_S = 60.0
 HYDROGRAPH_INTERVAL_S = 30.0
-FAILED = "failed"
 
 
 @dataclass
@@ -165,13 +165,14 @@ def outcome(
             mass_error=np.asarray([np.nan]),
             last_clip_s=np.asarray([np.nan]),
             release_entry_m=np.asarray([np.nan]),
-            end_status=np.asarray([FAILED]),
+            end_status=np.asarray([str(EndStatus.failed)]),
             final_advance_m=np.asarray([np.nan]),
             max_depth_bins_m=np.zeros((1, n_bins)),
             deposit_bins_m=np.zeros((1, n_bins)),
         )
     moving = not run.emptied and front_is_moving(run.front_s, run.front_m, resolution_m)
     left = run.outflow_m3 > 0.0
+    ended = EndStatus.moving if moving else EndStatus.stopped
     arrival = run.first_s[1]
     waiting = Status.censored if moving else Status.stopped_short
     deep = run.max_depth_bins_m > RUNOUT_DEPTH_M
@@ -188,7 +189,7 @@ def outcome(
         mass_error=np.asarray([abs(run.mass_error)]),
         last_clip_s=np.asarray([run.last_clip_s]),
         release_entry_m=np.asarray([run.release_entry_m]),
-        end_status=np.asarray(["left_corridor" if left else "moving" if moving else "stopped"]),
+        end_status=np.asarray([str(EndStatus.left_corridor if left else ended)]),
         # nothing advances in a corridor that has emptied
         final_advance_m=np.asarray(
             [0.0 if run.emptied else final_advance_m(run.front_s, run.front_m)]
