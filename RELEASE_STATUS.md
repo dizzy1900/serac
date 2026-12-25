@@ -919,3 +919,27 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (1.06 and 0.92). (a) and (c) bear on reach and arrival time, so they qualify any corridor re-run,
     as gap 75 does. Two criteria this entry listed for the first draft of v0.3.0 are now met: mass
     speed on a 3 % slope, and a pile below its yield slope staying put.
+95. **Three conditioned river beds exist and none passes its acceptance rules.** They address gap 75.
+    `src/serac/models/runout/bed.py` builds them, off by default, and `RunoutRunner` refuses them.
+    Over the three beds 52 rule outcomes pass, 28 fail and 3 could not be evaluated. The false wall
+    at the corridor edge is gone. The failures are listed rule by rule in
+    `reports/runout_bed/RESULTS.md`. **No ensemble should run on any of them yet, and gap 75 stays open.**
+96. **The release region puts material where it does not belong, on the old bed and the new ones.**
+    On the v0.2.0 60 m bed, 139 of 222 members placed release on a false basin at chainage 0.5 km:
+    median 4.5 % and at most 8.3 % of the volume. On the new beds the same parameters put a median
+    of 18.7 % and at most 36.1 % on ground that drains out of the corridor sideways, in every
+    member. `release.py` must be restricted to ground that drains downstream before a re-run.
+97. **The conditioning design needs three decisions before the next attempt.** (a) Taking the lowest
+    30 m value for each 60 m river cell moves 1.8e8 m³ in the breached bed, against a budget of
+    2.9e7 m³ for all changes, and lowers any uniform slope. (b) River ponds at 13.6, 22.0 and
+    38.8 km stay because they miss the cut limits by 4 to 15 %. (c) Fill that drains only across
+    faces needs 2.4e7 m³ more at 60 m than fill that may cross corners, so the fill-only bed cannot
+    meet both rules. To be settled on terrain evidence, never on modelled arrival or reach.
+98. **No conditioned bed is checked against independent levels.** No surveyed river or ground level
+    is held for the corridor, so rule R3a is `null`. The multi-source bed also depends on AW3D30,
+    whose licence was not verified at source; its cells and profile are not committed. The crest and
+    pond levels of the 16 mapped river structures are `null`, and no bed contains them.
+99. **Side outflow cannot be reported apart from downstream outflow.** Solver v0.3.0 has one outflow
+    mask and one total, so `lateral_outflow_volume_m3` is `null` and rule R5a is a strict expected
+    failure. When the solver takes a second mask, also add the bed id to `terrain_fingerprint` and the
+    bed's assumptions to the run's, then lift the refusal in `RunoutRunner`.
