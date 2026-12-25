@@ -824,6 +824,47 @@ members. Only "outside" the envelope refutes the solver with this prior. If more
 arrivals at a transect are censored, the envelope has no upper end there, and a window later than all
 members is "not assessed".
 
+### Amendment 5 (2026-12-24): what the hashes cover, what a failure is, and two promises of 5.3
+
+- sha256 of this file before it: `ae8ac58d3679fd6cae1c54f5efad6aa508d95b7bf3e55ab96d65bf3611758705`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** A review of the code found places where a member could be kept that should not be, and two
+sentences of section 5.3 that the code did not carry out. No member of any block has been run.
+
+**Solver source sha256 (section 10, L1)** also covers `params.py`, which holds gravity, the densities
+and the default settings, and the source of any kernel. The name of the field cannot be edited and
+still lists the shorter set.
+
+**When a stored member may be used again.** Only if the code that reduced its run to a row is unchanged
+too: `member_outcome.py`, `member_run.py`, `runner.py`, `corridor.py`, and the depths, slab width and time
+window of sections 2.1 and 5.4. `run.json` records them. Otherwise the member is run again. The hash of
+L8 now includes `params.py`, `runner.py` and `corridor.py` as well.
+
+**A failed member.** In amendment 2, "it raised" means that the solver raised while it was advancing the
+member. An error in setting a run up, in reducing it or in writing it stops the ensemble, and nothing is
+stored for that member. Such an error is a mistake in the code or in the configuration, not an outcome.
+
+**The verification block is not merged into the library.** Section 5.3 says that it is, making 768. That
+is withdrawn. The library's hash is written once (amendment 2), and members that have judged a library
+may not then become part of it. The precision targets of 5.3 were worked out for 640 members and do not
+change.
+
+**The effect of entrainment** (block `no_entrainment`) is in `calibration.json`: at each transect, over the
+pairs that ran, how many arrive with entrainment only and without it only; and over the pairs where both
+arrive, the median of `ln(T/T0)` and of `ln(D/D0)` with its sign, and the 90th percentile of the size of
+each, where `T0` and `D0` are arrival and peak depth without entrainment. The gate works the numbers out
+again. No limit applies to them and no forecast uses them.
+
+**Between the library and the verification block** the library is committed alone (section 5.3), so there
+is nothing yet to score it with. `validate-runout` then checks the library itself and says that the
+statistical gates are unscored. A calibration report or a verification table that the manifest does not
+list is an error.
+
+**`design.json`** no longer says that nothing has been launched, which would have become false. It points to
+section 10. The priors, seeds, blocks and design hashes are unchanged.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
