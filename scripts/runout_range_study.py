@@ -36,21 +36,12 @@ from serac.models.runout.params import (
 )
 from serac.models.runout.release import emplace_release
 from serac.models.runout.solver import VoellmySolver, terminal_velocity
-from serac.models.runout.terrain import (
-    CorridorTerrain,
-    build_terrain,
-    coarsen_grid,
-    crop_grid_to_mask,
-    rasterise_mask,
-    read_corridor_polygons,
-)
-from serac.pipelines.grid import grid_path, load_grid
+from serac.models.runout.terrain import CorridorTerrain, corridor_terrain
 
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "reports" / "runout_range"
 FROZEN = REPO / "reports" / "runout"
 AOI = "lhende-khola-trishuli"
-DEM = REPO / "data/raw/dem_glo30" / AOI / f"glo30_crop_{AOI}" / "glo30_crop.tif"
 DEM_SHA256 = "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3"
 KERNEL = Path(__file__).with_name("runout_range_kernel.py")
 
@@ -143,18 +134,8 @@ def design() -> dict[str, Any]:
 
 
 def terrain(resolution_m: float) -> CorridorTerrain:
-    """`corridor_terrain`, but against one named DEM whose bytes are checked."""
-    found = hashlib.sha256(DEM.read_bytes()).hexdigest()
-    if found != DEM_SHA256:
-        raise SystemExit(f"{DEM} is {found}, not the DEM the frozen ensemble used")
-    base = load_grid(grid_path(REPO / "data", AOI))
-    grid = coarsen_grid(base, round(resolution_m / base.resolution_m))
-    geoms = read_corridor_polygons(REPO / "data" / "aoi" / AOI)
-    grid = crop_grid_to_mask(grid, rasterise_mask(grid, geoms))
-    frame = load_frame(REPO / "data" / "aoi" / AOI, grid.epsg, half_width_m=1500.0)
-    return build_terrain(
-        dem_path=DEM, dem_sha256=found, grid=grid, corridor_geoms_4326=geoms, frame=frame
-    )
+    """The corridor terrain on the DEM this study froze, whatever the current default is."""
+    return corridor_terrain(REPO, aoi_id=AOI, resolution_m=resolution_m, dem_sha256=DEM_SHA256)
 
 
 _CACHE: dict[float, CorridorTerrain] = {}

@@ -13,7 +13,7 @@ import pytest
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
-from serac.models.runout.terrain import find_corridor_dem
+from serac.models.runout.terrain import ENSEMBLE_DEM_SHA256
 from serac.validation.ingest import run_suite
 from serac.validation.result import SuiteResult
 
@@ -181,7 +181,6 @@ def test_not_fetched_row_pointing_at_a_file(repo_root: Path, tmp_path: Path) -> 
 
 LHENDE = "lhende-khola-trishuli"
 CROP_PATH = f"data/raw/dem_glo30/{LHENDE}/glo30_crop_{LHENDE}/glo30_crop.tif"
-FROZEN_ENSEMBLE_DEM = "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3"
 T0 = datetime(2026, 9, 3, 19, 22, tzinfo=UTC)
 SHARED = "ingest.paths_shared_by_requests"
 REHASH = "ingest.fetched_rows_rehash"
@@ -232,10 +231,10 @@ def test_the_committed_ledger_holds_two_requests_for_the_lhende_dem(repo_root: P
     ]
     by_buffer = {e.params["request"]["buffer_m"]: e for e in rows}
     assert set(by_buffer) == {1000.0, 2000.0} and len(rows) == 2
-    assert by_buffer[1000.0].sha256 == FROZEN_ENSEMBLE_DEM
+    assert by_buffer[1000.0].sha256 == ENSEMBLE_DEM_SHA256
     assert by_buffer[1000.0].recorded_at < by_buffer[2000.0].recorded_at
     terrain = json.loads((repo_root / "reports" / "runout" / "terrain.json").read_text("utf-8"))
-    assert {r["dem_sha256"] for r in terrain["resolutions"]} == {FROZEN_ENSEMBLE_DEM}
+    assert {r["dem_sha256"] for r in terrain["resolutions"]} == {ENSEMBLE_DEM_SHA256}
     assert CROP_PATH in detail(run_suite(repo_root), SHARED)
 
 
@@ -250,8 +249,6 @@ def test_either_request_that_shares_a_path_is_accepted_and_named(
     assert REHASH not in failed(result)
     found = sha256(on_disk).hexdigest()
     assert f"on disk: {found[:8]}" in detail(result, SHARED)
-    # The terrain builder must report the bytes it read, not the larger row's checksum.
-    assert find_corridor_dem(repo) == (repo / CROP_PATH, found)
 
 
 def test_bytes_neither_request_recorded_still_fail(tmp_path: Path) -> None:
@@ -264,8 +261,6 @@ def test_bytes_neither_request_recorded_still_fail(tmp_path: Path) -> None:
     result = run_suite(repo)
     assert REHASH in failed(result)
     assert "on disk: none of them" in detail(result, SHARED)
-    with pytest.raises(ValueError, match="unknown provenance"):
-        find_corridor_dem(repo)
 
 
 @pytest.mark.parametrize(

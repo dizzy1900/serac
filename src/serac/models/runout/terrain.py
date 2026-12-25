@@ -2,7 +2,7 @@
 
 The committed `data/fixtures/dem_glo30/lhende-khola-trishuli/glo30_crop.tif` covers only the
 source zone (203 x 219 px). The corridor DEM is fetched separately into `data/raw/` by
-`serac runout terrain --fetch` (or `serac ingest dem` with the AOI bbox) and ledgered.
+`serac ingest dem` with the AOI bbox, and ledgered. `find_corridor_dem` picks it by checksum.
 
 Pipeline
 --------
@@ -382,46 +382,72 @@ def thalweg_is_draining(terrain: CorridorTerrain, n_bins: int = 400) -> tuple[bo
 
 DEFAULT_AOI = "lhende-khola-trishuli"
 DEM_PRODUCT_ID = "glo30_crop_lhende-khola-trishuli"
+ENSEMBLE_DEM_SHA256 = "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3"
+"""The 1,000 m buffer crop of `DEFAULT_AOI` that the frozen ensemble's terrain was built from, as
+recorded in `reports/runout/terrain.json`. A new ensemble on another DEM changes this value."""
 
 
-def find_corridor_dem(repo: Path, aoi_id: str = DEFAULT_AOI) -> tuple[Path, str]:
-    """The largest `fetched` GLO-30 crop for `aoi_id` on disk, as `(path, sha256)`.
+def find_corridor_dem(
+    repo: Path,
+    aoi_id: str = DEFAULT_AOI,
+    *,
+    path: Path | None = None,
+    sha256: str | None = None,
+) -> tuple[Path, str]:
+    """The corridor DEM as `(path, sha256 of its bytes)`. The only place that chooses one.
 
-    Largest, because the committed fixture crop covers only the source zone; the corridor crop
-    fetched by `serac ingest dem` with the AOI bbox is an order of magnitude bigger. Raising
-    here rather than falling back to the fixture is deliberate: a silently-source-zone-only
-    corridor would produce runs that stop after 3 km.
+    * By default, the crop the frozen ensemble was built on (`ENSEMBLE_DEM_SHA256`).
+    * `sha256` asks for another ledgered crop.
+    * `path` names a file, for instance one kept outside `data/raw/`. With `sha256` too, the file
+      must be that crop.
 
-    The checksum is of the bytes on disk, which some row must record. The ledger holds two rows
-    for the Lhende crop's path, one per buffer width, and taking the larger row's word for it
-    would stamp the 2,000 m crop's checksum on terrain built from the 1,000 m crop.
+    The file is always hashed, and a `fetched` GLO-30 row for `aoi_id` must record the result.
+    Size and age never decide: the slope watch's 2,000 m crop is both larger and newer than the
+    1,000 m crop the ensemble used.
     """
     from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
     from serac.domain.manifest import DataSource, ManifestStatus
 
-    ledger = JsonlManifestLedger(repo / "data" / "manifest.jsonl")
-    recorded: dict[Path, set[str]] = {}
-    for entry in ledger.entries():
-        if entry.source != DataSource.dem_glo30 or entry.status != ManifestStatus.fetched:
-            continue
-        if entry.aoi_id != aoi_id or entry.path is None or entry.sha256 is None:
-            continue
-        path = repo / entry.path
-        if path.exists():
-            recorded.setdefault(path, set()).add(entry.sha256)
-    if not recorded:
+    rows = [
+        e
+        for e in JsonlManifestLedger(repo / "data" / "manifest.jsonl").entries()
+        if e.source == DataSource.dem_glo30
+        and e.status == ManifestStatus.fetched
+        and e.aoi_id == aoi_id
+        and e.sha256 is not None
+    ]
+    if path is not None:
+        found = sha256_of_file(path)
+        if found not in {e.sha256 for e in rows}:
+            raise ValueError(
+                f"{path} hashes to {found}, which no fetched GLO-30 row for {aoi_id} in "
+                "data/manifest.jsonl records; refusing a DEM of unknown provenance"
+            )
+        if sha256 is not None and found != sha256:
+            raise ValueError(f"{path} hashes to {found}, not the requested {sha256}")
+        return path, found
+
+    wanted = sha256 or ENSEMBLE_DEM_SHA256
+    matching = [e for e in rows if e.sha256 == wanted]
+    if not matching:
         raise FileNotFoundError(
-            f"no fetched GLO-30 crop for {aoi_id} in data/manifest.jsonl; run "
-            f"`serac runout terrain --fetch` (or `serac ingest dem --aoi {aoi_id} --bbox ...`)"
+            f"no fetched GLO-30 row for {aoi_id} in data/manifest.jsonl records {wanted}"
         )
-    largest = max(recorded, key=lambda p: p.stat().st_size)
-    sha256 = sha256_of_file(largest)
-    if sha256 not in recorded[largest]:
-        raise ValueError(
-            f"{largest} hashes to {sha256}, which no row of data/manifest.jsonl records; "
-            "refusing to build terrain from a DEM of unknown provenance"
-        )
-    return largest, sha256
+    looked: list[str] = []
+    for relative in dict.fromkeys(e.path for e in matching if e.path is not None):
+        candidate = repo / relative
+        if not candidate.exists():
+            looked.append(f"{relative} is not on disk")
+            continue
+        found = sha256_of_file(candidate)
+        if found == wanted:
+            return candidate, found
+        looked.append(f"{relative} hashes to {found}")
+    raise FileNotFoundError(
+        f"the GLO-30 crop {wanted} for {aoi_id} is not available ({'; '.join(looked)}). It was "
+        f"fetched with {matching[-1].params.get('request')}; `serac ingest dem --aoi {aoi_id} "
+        "--bbox ... --buffer-m ...` repeats a request. No other crop is used in its place"
+    )
 
 
 def corridor_terrain(
@@ -430,8 +456,13 @@ def corridor_terrain(
     aoi_id: str = DEFAULT_AOI,
     resolution_m: float = 30.0,
     half_width_m: float = 1500.0,
+    dem: Path | None = None,
+    dem_sha256: str | None = None,
 ) -> CorridorTerrain:
-    """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry."""
+    """Assemble the conditioned corridor terrain at `resolution_m` from committed AOI geometry.
+
+    `dem` and `dem_sha256` are the `path` and `sha256` of `find_corridor_dem`, which checks them.
+    """
     from serac.models.runout.corridor import load_frame
     from serac.pipelines.grid import grid_path, load_grid
 
@@ -447,7 +478,7 @@ def corridor_terrain(
     mask = rasterise_mask(grid, geoms)
     grid = crop_grid_to_mask(grid, mask)
     frame = load_frame(aoi_dir, grid.epsg, half_width_m=half_width_m)
-    dem_path, dem_sha = find_corridor_dem(repo, aoi_id)
+    dem_path, dem_sha = find_corridor_dem(repo, aoi_id, path=dem, sha256=dem_sha256)
     return build_terrain(
         dem_path=dem_path,
         dem_sha256=dem_sha,
