@@ -142,11 +142,11 @@ at rest, and too late further down. This is a comparison and not evidence for an
 **r.avaflow:** still unavailable. It is not in the GRASS addons list, its GRASS manual page returns
 404, and only third-party mirrors were found.
 
-**D-Claw: feasible.** The maintained code is
-[geoflows/dclaw](https://github.com/geoflows/dclaw) 1.0.0 (USGS, BSD-3-Clause). The repository named in
-the task, `geoflows/D-Claw`, is its Python 2 predecessor. It built on arm64 Linux in a container after
-three GeoClaw storm modules were added to its Makefile, and an hour of simulated flow took under half
-an hour on one core. It solves two phases with evolving pore pressure.
+**D-Claw: feasible.** The maintained code is [geoflows/dclaw](https://github.com/geoflows/dclaw)
+1.0.0 (USGS, BSD-3-Clause). The older repository, `geoflows/D-Claw`, is its Python 2 predecessor. It
+built on arm64 Linux in a container after three GeoClaw storm modules were added to its Makefile,
+and an hour of simulated flow took under half an hour on one core. It solves two phases with
+evolving pore pressure.
 
 *Ideal channels.* The same 10 m deep water flow in each code, Manning n 0.03 (m/s):
 
