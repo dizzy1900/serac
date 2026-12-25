@@ -1,8 +1,8 @@
 """CAP stage: detections (and forecasts, if the lane ever carries them) -> XSD-valid CAP 1.2.
 
-This is the default CAP stage on the replay and live stream lanes. It renders through
-`serac.adapters.cap.cap12.render` — the same XSD path as `serac.alerting.generator` — and
-optionally signs with Ed25519 when `SERAC_CAP_SIGNING_KEY` points at a readable key.
+This is the default CAP stage on the replay and live stream lanes. It finishes a message through
+`serac.alerting.generator.render_and_sign`, as every other serac alert does: rendered, checked
+against the XSD, and signed with Ed25519 when `SERAC_CAP_SIGNING_KEY` points at a readable key.
 
 Detection-path messages are always `status=Test`, `scope=Private`, with Unknown
 urgency/severity/certainty and **no `area`**. The detector is not validated
@@ -32,7 +32,6 @@ from typing import Literal
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import BaseModel
 
-from serac.adapters.cap.cap12 import render
 from serac.alerting.generator import (
     DEFAULT_EXPIRES_AFTER,
     DEFAULT_SENDER,
@@ -44,11 +43,11 @@ from serac.alerting.generator import (
     ClockDisagreementError,
     build_alert,
     identifier_token,
+    render_and_sign,
     replay_suffix,
     timing_for,
 )
 from serac.alerting.keys import lane_signing_key
-from serac.alerting.signing import sign_cap_xml
 from serac.domain import topics
 from serac.domain.cap import CAPInfo, CAPKeyValue, CAPMessage, CAPStatus
 from serac.domain.codec import wrap
@@ -206,7 +205,7 @@ def cap_message_for_detection(
 
     Reuses generator constants (`SCOPE_BY_STATUS`, `RESPONSE_BY_STATUS`, sender, operators
     list, the not-validated note) that do not require a `CascadeForecast`. Does not call
-    `severity_for`, `urgency_for`, or `area_for`: those derive from modelled stage and
+    `severity_for`, `timing_for`, or `area_for`: those derive from modelled stage and
     arrivals a detection does not have.
     """
     if sent.tzinfo is None:
@@ -274,24 +273,6 @@ class CapStage(Stage):
         self.rendered = 0
         self.signed = 0
 
-    def _attach_xml(self, message: CAPMessage, xml: bytes) -> CAPMessage:
-        problems = self.validator.errors(xml)
-        if problems:
-            raise UnusableForCapError(
-                f"refusing to publish {message.identifier}: CAP 1.2 XSD errors: {problems}"
-            )
-        signed_xml = xml
-        if self.private_key is not None:
-            signed_xml = sign_cap_xml(xml, self.private_key)
-            problems = self.validator.errors(signed_xml)
-            if problems:
-                raise UnusableForCapError(
-                    f"{message.identifier}: the signed rendering failed the CAP 1.2 XSD: {problems}"
-                )
-            self.signed += 1
-        self.rendered += 1
-        return message.model_copy(update={"xml": signed_xml.decode("utf-8")})
-
     def build_detection(
         self,
         detection: DetectionCandidate,
@@ -311,7 +292,14 @@ class CapStage(Stage):
             expires_after=self.expires_after,
             replay_run_id=replay_run_id,
         )
-        return self._attach_xml(message, render(message))
+        try:
+            finished = render_and_sign(message, self.private_key, self.validator)
+        except CapGenerationError as exc:
+            raise UnusableForCapError(str(exc)) from exc
+        self.rendered += 1
+        if self.private_key is not None:
+            self.signed += 1
+        return finished
 
     def _forecast_sent(self, forecast: CascadeForecast, produced: datetime | None) -> datetime:
         """The send time a redelivery repeats, or the clock when that would describe the past."""

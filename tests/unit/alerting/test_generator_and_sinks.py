@@ -30,7 +30,7 @@ from serac.alerting.generator import (
     delivered_lead_time_min,
     severity_for,
     status_for,
-    urgency_for,
+    timing_for,
 )
 from serac.alerting.keys import generate_keypair
 from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
@@ -115,9 +115,9 @@ def test_severity_is_unknown_when_no_stage_was_modelled() -> None:
 
 def test_urgency_is_unknown_when_no_transect_is_reached() -> None:
     forecast = check_forecast().model_copy(update={"transect_arrivals": []})
-    urgency, rule = urgency_for(forecast, forecast.origin_time_utc)
-    assert urgency == "Unknown"
-    assert "reaches no transect" in rule
+    timing = timing_for(forecast, forecast.origin_time_utc)
+    assert timing.urgency == "Unknown"
+    assert "reaches no transect" in timing.urgency_rule
 
 
 def test_area_uses_the_footprint_and_orders_vertices_lat_lon() -> None:

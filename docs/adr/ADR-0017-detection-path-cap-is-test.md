@@ -30,7 +30,7 @@ and replay lanes call by default.
 - `DetectionCandidate` inputs map to `status=Test`, `scope=Private`, Unknown
   urgency/severity/certainty, and **no `area`**. Instruction text states this is research
   output, not an operational alert. Helpers from `serac.alerting.generator` that do not
-  require a `CascadeForecast` are reused; `severity_for`, `urgency_for`, and `area_for` are
+  require a `CascadeForecast` are reused; `severity_for`, `timing_for`, and `area_for` are
   not, because those derive arrival times, polygons, and severity a detection does not have.
   `DetectionCandidate.source_location` may be recorded as a parameter; it is never turned
   into a CAP polygon or circle.

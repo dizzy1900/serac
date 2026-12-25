@@ -205,8 +205,3 @@ def read_sent_text(xml: bytes) -> str:
     """`sent` exactly as the document writes it, for a `references` triple matched as text."""
     alert = etree.fromstring(xml, etree.XMLParser(no_network=True, resolve_entities=False))
     return (alert.findtext(_tag("sent")) or "").strip()
-
-
-def with_xml(message: CAPMessage) -> CAPMessage:
-    """Copy of `message` whose `xml` field holds its rendering."""
-    return message.model_copy(update={"xml": render(message).decode("utf-8")})

@@ -60,7 +60,6 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from lxml import etree
 
 from serac.alerting.keys import public_key_fingerprint
-from serac.domain.cap import CAPMessage
 from serac.errors import SeracError
 
 DS_NS = "http://www.w3.org/2000/09/xmldsig#"
@@ -321,17 +320,3 @@ def verify_cap_signature(xml: bytes | str, public_key: Ed25519PublicKey) -> Sign
             method,
         )
     return SignatureCheck(True, f"verified against {expected}", key_name, method, canonical)
-
-
-def sign_message(message: CAPMessage, private_key: Ed25519PrivateKey) -> CAPMessage:
-    """Copy of `message` whose `xml` field holds the signed rendering.
-
-    Requires `message.xml` to be populated already: signing a re-rendering would sign bytes
-    nobody validated.
-    """
-    if not message.xml:
-        raise CapSignatureError(
-            f"{message.identifier}: no rendered XML to sign; render and XSD-validate first"
-        )
-    signed = sign_cap_xml(message.xml, private_key)
-    return message.model_copy(update={"xml": signed.decode("utf-8")})

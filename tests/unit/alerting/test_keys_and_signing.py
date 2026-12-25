@@ -40,7 +40,6 @@ from serac.alerting.signing import (
     CapSignatureError,
     is_signed,
     sign_cap_xml,
-    sign_message,
     signature_key_name,
     verify_cap_signature,
 )
@@ -252,19 +251,6 @@ def test_refuses_to_sign_twice() -> None:
 def test_refuses_a_non_cap_root() -> None:
     with pytest.raises(CapSignatureError, match=r"expected a CAP 1\.2 alert"):
         sign_cap_xml(b"<other/>", generate_keypair())
-
-
-def test_sign_message_needs_rendered_xml() -> None:
-    from serac.alerting.example import check_forecast
-    from serac.alerting.generator import build_alert
-
-    forecast = check_forecast()
-    build = build_alert(forecast, sent=forecast.issued_utc, xsd_path=_xsd())
-    stripped = build.message.model_copy(update={"xml": None})
-    with pytest.raises(CapSignatureError, match="no rendered XML"):
-        sign_message(stripped, generate_keypair())
-    signed = sign_message(build.message, generate_keypair())
-    assert signed.xml and is_signed(signed.xml)
 
 
 # -- content the digest cannot see ----------------------------------------------------------------

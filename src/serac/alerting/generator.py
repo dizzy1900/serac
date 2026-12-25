@@ -514,12 +514,6 @@ def surge_certainty_for(
     )
 
 
-def urgency_for(forecast: CascadeForecast, sent: datetime) -> tuple[CAPUrgency, str]:
-    """Urgency of the earliest primary arrival in force at `sent`, and the rule that gave it."""
-    timing = timing_for(forecast, sent)
-    return timing.urgency, timing.urgency_rule
-
-
 def area_for(
     forecast: CascadeForecast, sent: datetime, aoi_name: str | None = None
 ) -> tuple[CAPArea | None, str]:
@@ -646,10 +640,10 @@ def _arrival_parameters(forecast: CascadeForecast, sent: datetime) -> list[CAPKe
 
 def _absolute_eta(forecast: CascadeForecast, arrival: Range) -> list[tuple[str, str]]:
     origin = forecast.origin_time_utc.astimezone(UTC)
-    out: list[tuple[str, str]] = []
-    for label, minutes in (("earliest", arrival.low), ("latest", arrival.high)):
-        out.append(((origin + timedelta(minutes=minutes)).isoformat(), label))
-    return [(value, label) for value, label in out]
+    return [
+        ((origin + timedelta(minutes=minutes)).isoformat(), label)
+        for label, minutes in (("earliest", arrival.low), ("latest", arrival.high))
+    ]
 
 
 def delivered_lead_time_min(forecast: CascadeForecast, arrival: Range, sent: datetime) -> Range:
@@ -795,7 +789,7 @@ def build_alert(
         info=infos,
     )
     return AlertBuild(
-        message=_finish(message, private_key, checker),
+        message=render_and_sign(_identified(message), private_key, checker),
         status_rule=status_rule,
         signed=private_key is not None,
         stale_reason=timing.stale_reason if surge is None else None,
@@ -934,7 +928,7 @@ def build_cancel(
         ),
         references=_references([own], status=status, sent=sent),
     )
-    return _finish(message, private_key, checker)
+    return render_and_sign(_identified(message), private_key, checker)
 
 
 def _references(earlier: Sequence[OwnAlert], *, status: CAPStatus, sent: datetime) -> str:
@@ -964,11 +958,13 @@ def _identified(message: CAPMessage) -> CAPMessage:
     return message.model_copy(update={"identifier": identifier, "note": note})
 
 
-def _finish(
+def render_and_sign(
     message: CAPMessage, private_key: Ed25519PrivateKey | None, checker: CapValidator
 ) -> CAPMessage:
-    """Identify, render, validate, and when there is a key, sign and validate again."""
-    message = _identified(message)
+    """Render, validate, and when there is a key, sign and validate again.
+
+    The only way serac puts XML on a message, for forecasts, withdrawals and detections alike.
+    """
     xml = render(message)
     problems = checker.errors(xml)
     if problems:
