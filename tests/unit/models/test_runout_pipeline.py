@@ -41,6 +41,7 @@ from serac.models.runout.ensemble import (
 from serac.models.runout.langtang import FORBIDDEN_VOCABULARY
 from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION, VoellmyParameters
 from serac.models.runout.release import emplace_release
+from serac.models.runout.runner import terrain_fingerprint
 from serac.models.runout.study import CONVERGENCE_FILENAME, TIMING_FILENAME, run_study
 from serac.models.runout.terrain import CorridorTerrain, priority_flood_fill
 
@@ -122,6 +123,16 @@ def test_priority_flood_reports_cells_it_cannot_reach() -> None:
 
     assert reached[0, 0]
     assert not reached[4, 4]
+
+
+def test_the_fingerprint_tells_a_carved_bed_from_a_filled_one(tmp_path: Path) -> None:
+    """Two carved beds can agree in every total the fingerprint had, so the bed itself counts."""
+    filled = _ramp_terrain(tmp_path)
+    carved = replace(filled, connectivity="carve")
+    swapped = filled.elevation.copy()
+    swapped[20, [10, 11]] = swapped[20, [11, 10]]
+    prints = {terrain_fingerprint(t) for t in (filled, carved, replace(carved, elevation=swapped))}
+    assert len(prints) == 3
 
 
 # -- release emplacement ----------------------------------------------------------------------
