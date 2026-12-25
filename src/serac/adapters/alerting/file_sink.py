@@ -6,6 +6,9 @@ replay or a validation suite can list what was emitted without re-parsing the XM
 A stored message is never replaced: it is the record of what was said. The same bytes delivered
 again change nothing. Different bytes under a name that is taken go beside the first copy, under a
 name that carries their digest.
+
+A message appears under its name whole or not at all: it is written to a `.part` file first and then
+renamed. Delivering a stored message again adds its index row if an earlier attempt failed to.
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +38,19 @@ def safe_filename(identifier: str) -> str:
     if not cleaned:
         raise AlertSinkError(f"identifier {identifier!r} has no filesystem-safe form")
     return cleaned[:180] + SUFFIX
+
+
+def _write_whole(path: Path, data: bytes) -> None:
+    """Put `data` at `path` in one step, so that a write cut short leaves nothing under the name."""
+    part = path.with_name(f".{path.name}.{os.getpid()}.part")
+    try:
+        with part.open("wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(part, path)
+    finally:
+        part.unlink(missing_ok=True)
 
 
 class FileAlertSink(AlertSink):
@@ -66,11 +83,15 @@ class FileAlertSink(AlertSink):
                 digest = hashlib.sha256(data).hexdigest()[:12]
                 detail = f"{path.name} holds a different message, so this one is stored beside it"
                 path = path.with_name(path.name.removesuffix(SUFFIX) + f".{digest}{SUFFIX}")
-            if path.exists():
-                detail = "already stored, byte for byte"
-            else:
-                path.write_bytes(data)
+            stored = path.exists()
+            if not stored:
+                _write_whole(path, data)
+            if not self._is_indexed(path):
                 self._append_index(message, path, attempted)
+                if stored:
+                    detail = "already stored, byte for byte; added its missing index row"
+            elif stored:
+                detail = "already stored, byte for byte"
         except OSError as exc:
             return AlertDelivery(
                 sink=self.name,
@@ -101,6 +122,18 @@ class FileAlertSink(AlertSink):
             signed=signed,
         )
 
+    def _is_indexed(self, path: Path) -> bool:
+        index = self.directory / INDEX_FILENAME
+        if not index.exists():
+            return False
+        for line in index.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                if json.loads(line)["path"] == path.name:
+                    return True
+            except (ValueError, KeyError, TypeError):
+                continue  # half a row, from an append that was cut short
+        return False
+
     def _append_index(self, message: CAPMessage, path: Path, attempted: datetime) -> None:
         row = {
             "identifier": message.identifier,
@@ -114,5 +147,9 @@ class FileAlertSink(AlertSink):
             "signed": is_signed(message.xml or ""),
             "key_name": signature_key_name(message.xml or ""),
         }
-        with (self.directory / INDEX_FILENAME).open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(row, sort_keys=True) + "\n")
+        index = self.directory / INDEX_FILENAME
+        # After half a row, start a new line, or this row would be lost with it.
+        written = index.read_bytes() if index.exists() else b""
+        torn = bool(written) and not written.endswith(b"\n")
+        with index.open("a", encoding="utf-8") as handle:
+            handle.write(("\n" if torn else "") + json.dumps(row, sort_keys=True) + "\n")

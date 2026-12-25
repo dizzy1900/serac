@@ -758,6 +758,66 @@ def test_file_sink_never_replaces_what_was_said_first(
     assert stored == [first.xml, second.xml]
 
 
+def _index_rows(directory: Path) -> list[str]:
+    rows = []
+    for line in (directory / INDEX_FILENAME).read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line)["path"])
+        except ValueError:
+            continue
+    return rows
+
+
+@pytest.mark.parametrize("torn", [False, True])
+def test_file_sink_adds_the_index_row_an_earlier_attempt_could_not(
+    torn: bool, tmp_path: Path, validator: CapValidator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The retry used to say `already stored` and leave the message out of the index for good."""
+    forecast = _arriving((10.0, 30.0), tier=ConfidenceTier.low)
+    message = _message(forecast, 5.0, validator)
+    sink = FileAlertSink(tmp_path)
+
+    def disk_full(*args: Any) -> None:
+        if torn:
+            (tmp_path / INDEX_FILENAME).write_text('{"identifier": "ser', encoding="utf-8")
+        raise OSError("no space left on device")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(sink, "_append_index", disk_full)
+        assert not sink.deliver(message).delivered
+
+    again = sink.deliver(message)
+    assert again.delivered and "missing index row" in again.detail
+    assert _index_rows(tmp_path) == [Path(again.target or "").name]
+    assert sink.deliver(message).detail == "already stored, byte for byte"
+    assert len(_index_rows(tmp_path)) == 1
+
+
+def test_file_sink_leaves_nothing_under_the_name_when_a_write_is_cut_short(
+    tmp_path: Path, validator: CapValidator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Half a message used to keep the name, and the whole one was stored beside it."""
+    message = _message(_arriving((10.0, 30.0), tier=ConfidenceTier.low), 5.0, validator)
+    sink = FileAlertSink(tmp_path)
+    real_open = Path.open
+
+    def cut_short(self: Path, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
+        if mode == "wb":
+            with real_open(self, "wb") as handle:
+                handle.write(b"<alert")
+            raise OSError("no space left on device")
+        return real_open(self, mode, *args, **kwargs)
+
+    with monkeypatch.context() as broken:
+        broken.setattr(Path, "open", cut_short)
+        assert not sink.deliver(message).delivered
+    assert list(tmp_path.iterdir()) == []
+
+    stored = sink.deliver(message)
+    assert Path(stored.target or "").name == safe_filename(message.identifier)
+    assert Path(stored.target or "").read_text(encoding="utf-8") == message.xml
+
+
 def test_safe_filename_refuses_an_identifier_with_no_safe_form() -> None:
     with pytest.raises(AlertSinkError):
         safe_filename("///")
