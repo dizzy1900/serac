@@ -177,7 +177,7 @@
     "source_refs": [
       "kang-2026"
     ],
-    "unit": "1"
+    "unit": "fraction"
   },
   "role": "evacuation_counterfactual",
   "runout_km": null,
