@@ -944,7 +944,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Blatten one 1,963 of 7,013. The terrain summary now counts the cells left out, as
     `corridor_cells_without_dem`.
     **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
-    it. The slope watch still takes the largest crop on disk (`src/serac/models/watch/raster.py`).
+    it. The slope watch now takes the crop its slope units were cut from, by checksum
+    (`REGISTERED_DEM_SHA256` in `src/serac/models/watch/raster.py`), and stops if it is not on disk; an area
+    with no registered crop still gets its largest.
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
     fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
