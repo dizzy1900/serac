@@ -10,8 +10,10 @@ response removal. The order matters: the water level is relative to the peak of 
 response, which grows with the Nyquist frequency, so removing the response at 40 or 100 sps
 quietly damps the long periods (r = 0.98 against the archived LH? channel instead of 0.9998).
 
-Filtering is applied identically to the data and to the Green's functions, so convolution and
-filtering commute and the design matrix stays exact.
+The same filter is applied to the data and to the Green's functions, but the design matrix is not
+exact: the filter is zero-phase, so it moves part of each Green's function to before t = 0, where
+the kernel does not reach. On noise-free synthetics that costs 17-19 % of the data power and a
+fifth of the peak force (`reports/m2/v0.3.0/README.md`). Known gap 74.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
 azimuthal gap wider than the configured limit, and the caller is told to emit
