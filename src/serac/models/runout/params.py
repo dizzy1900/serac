@@ -14,7 +14,7 @@ from typing import Any, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SOLVER_NAME = "serac-swe-voellmy"
-SOLVER_VERSION = "0.4.0"
+SOLVER_VERSION = "0.5.0"
 """Bumping this invalidates every cached run and the frozen ensemble design."""
 
 RUNOUT_CONTRACT_VERSION = "0.1.0"
@@ -35,6 +35,11 @@ SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {
         "that rises (49 m of run-up at 60 m cells against 71 m at 15 m), and passed nothing "
         "between cells that share only a corner, so a diagonal channel one cell wide was a dam. "
         "It never ran on the corridor: its only record is its verification."
+    ),
+    "0.4.0": (
+        "v0.4.0 was first order. It drained level floors too fast, so flow over level ground "
+        "broken by drops arrived 16 to 60% early at 60 m cells on seven test beds. No ensemble was "
+        "run with it."
     ),
 }
 """Solver versions whose committed results are kept as evidence, and what is wrong with each.

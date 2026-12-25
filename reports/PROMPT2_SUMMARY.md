@@ -17,7 +17,7 @@ it is not here. Nothing in this document is a performance claim.
 > v0.2.0, which slowed flow in narrow channels by up to a factor of ten for numerical reasons, on a bed it
 > could not fully drain (`RELEASE_STATUS.md` gaps 74 and 83). A follow-up study found that the same
 > equations do travel the corridor under other settings (`reports/runout_range/REPORT.md`). The solver has
-> been replaced twice since (v0.3.0, v0.4.0) and the ensemble has not been re-run, so how far the current
+> been replaced three times since (v0.3.0, v0.4.0, v0.5.0) and the ensemble has not been re-run, so how far the current
 > solver goes is not known. The reach figures below are unchanged and describe v0.2.0.
 
 ---
@@ -99,7 +99,7 @@ cascade reported to have travelled ~100 km.
 > below the frozen lower bound of 0.02. The old argument (**87.4 % of the thalweg lies below
 > 4.57°**, median 0.42° over 499 binned segments at 30 m) holds for `mu` above 0.08 and says
 > nothing about lower values. More members on the same solver, v0.2.0, would still change nothing.
-> Solver v0.4.0 no longer has that loss, and no ensemble has been run with it.
+> Solver v0.5.0 no longer has that loss, and no ensemble has been run with it.
 
 Multi-phase physics may still be needed to explain *why* the flow was so mobile. This solver takes
 that mobility as an input and cannot predict it. It also cannot put a fluid-rich front ahead of a
@@ -345,7 +345,7 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 
 1. **A mass estimate exists for at least one recent High Mountain Asia event.** Today: none. M2
    refused all three it was given.
-2. **A solver that carries a confined flow at the right speed has run the corridor.** Today: v0.4.0
+2. **A solver that carries a confined flow at the right speed has run the corridor.** Today: v0.5.0
    holds the right speed in a straight channel between dry banks, but has run on the corridor only to
    check stability. The frozen ensemble is v0.2.0's, which lost momentum into dry banks, and stops at
    ≤ 28.72 km. A study-only flux without that loss does travel the corridor at low `mu` (corrected
