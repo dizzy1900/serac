@@ -31,6 +31,7 @@ filter or adjust anything. If the closest member is far off, that is the result.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,6 +56,8 @@ from serac.models.runout.params import (
     RESOLUTION_LIMITATION,
     SINGLE_PHASE_LIMITATION,
     SOLVER_NAME,
+    SOLVER_VERSION,
+    SUPERSEDED_SOLVER_VERSIONS,
     not_ravaflow,
     superseded_notice,
 )
@@ -525,7 +528,21 @@ Its parameters, for the record and for no other purpose:
 ```"""
 
 
-def render(payload: dict[str, Any]) -> str:
+def renders_from(payload: dict[str, Any], text: str) -> bool:
+    """Is `text` exactly the write-up of `payload`, as of the solver that was current then?
+
+    The notice on a superseded result names the solver that was current when it was written. A
+    later solver must not force the evidence to be rewritten, so the notice may name any version
+    this repository has had. Everything else has to match to the byte.
+    """
+    named = re.search(r"not by the current solver \(v([^)]*)\)", text)
+    current = named[1] if named else SOLVER_VERSION
+    if current not in (SOLVER_VERSION, *SUPERSEDED_SOLVER_VERSIONS):
+        return False
+    return render(payload, current_solver=current) == text
+
+
+def render(payload: dict[str, Any], *, current_solver: str = SOLVER_VERSION) -> str:
     """The write-up, as a pure function of the artifact.
 
     `validate-runout` re-renders the committed payload and fails if the committed markdown
@@ -538,7 +555,7 @@ def render(payload: dict[str, Any]) -> str:
     held, absent = _recorded_rows(payload)
     n_targets = payload["n_comparison_targets"]
     solver_version = payload["frozen_solver_version"]
-    superseded = superseded_notice(solver_version)
+    superseded = superseded_notice(solver_version, current=current_solver)
     banner = f"\n> **{superseded}**\n" if superseded else ""
     verification = verification_path(Path("reports") / "runout", solver_version).as_posix()
     reach_caveat = (

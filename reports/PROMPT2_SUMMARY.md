@@ -7,8 +7,8 @@ it is not here. Nothing in this document is a performance claim.
 > **Correction, 2026-12-24 — M4.** This document said the runout ensemble stopped short because the
 > rheology is wrong for the corridor. That conclusion is **withdrawn as unsupported**. The ensemble
 > came from solver v0.2.0, which slowed flow in narrow channels by up to a factor of ten for
-> numerical reasons (`RELEASE_STATUS.md` gaps 74 and 75). The solver is fixed in v0.3.0 and the
-> ensemble has not been re-run, so whether single-phase physics is the limit is open. The affected
+> numerical reasons (`RELEASE_STATUS.md` gaps 74 and 75). The solver has been replaced twice since
+> (v0.3.0, v0.4.0) and the ensemble has not been re-run, so whether single-phase physics is the limit is open. The affected
 > passages are corrected below. The reach figures are unchanged and describe v0.2.0.
 
 ---
@@ -311,8 +311,8 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 1. **A mass estimate exists for at least one recent High Mountain Asia event.** Today: none. M2
    refused all three it was given.
 2. **A runout model shown to carry the flow ~100 km down this corridor exists in the tree.** Today:
-   none. The v0.2.0 ensemble stops at ≤ 28.72 km for reasons not separated, and v0.3.0 has not been
-   run on the corridor.
+   none. The v0.2.0 ensemble stops at ≤ 28.72 km for reasons not separated, and v0.4.0 has run on
+   the corridor only to check stability.
 3. **The detector fires on the motivating event.** Today: neither streaming mode fires, and the
    sealed model orders the classes the wrong way round on the receivers that exist.
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is

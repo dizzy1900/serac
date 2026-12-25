@@ -2,11 +2,11 @@
 
 Writes `reports/runout/verification_v<SOLVER_VERSION>.json`. One file per version: the
 unversioned `verification.json` is v0.2.0's, belongs to the frozen ensemble that solver ran, and is
-never rewritten. Every case here is asserted in `tests/unit/models/test_runout_solver.py` or
-`tests/unit/models/test_runout_solver_channels.py`; this script records the numbers, the tests
-gate them. The dam break over a sill is the exception: it is a diagnostic and nothing gates it, and
-it misses the tolerance its specification asked for. Cases the solver does not meet are recorded
-with `criterion_met: false`; the tests carry them as strict expected failures.
+never rewritten. Every case here is asserted in `tests/unit/models/test_runout_solver.py`,
+`test_runout_solver_channels.py` or `test_runout_solver_acceptance.py`; this script records the
+numbers, the tests gate them. Cases the solver does not meet are recorded with
+`criterion_met: false` or under `unmet_acceptance_cases`; the tests carry them as strict expected
+failures.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "unit" / "models"))
 
 from test_runout_solver import (
@@ -26,8 +27,18 @@ from test_runout_solver import (
     _terminal_velocity_error,
     make_parameters,
 )
+from test_runout_solver_acceptance import (
+    ANGLES,
+    STEPPED,
+    UNMET,
+    chain,
+    mass_drift,
+    run_up_centroid,
+    sill_discharge,
+    staircase,
+    staircase_front_speed,
+)
 from test_runout_solver_channels import (
-    FRICTIONLESS,
     REFLECTED_DEPTH,
     SUBCRITICAL,
     SUPERCRITICAL,
@@ -39,7 +50,6 @@ from test_runout_solver_channels import (
     channel_speed,
     film_over_a_cliff,
     front_speed,
-    march,
     oblique_channel,
     outflow_rate,
     ritter_in_a_channel,
@@ -143,30 +153,6 @@ def lake_at_rest() -> dict[str, float]:
     }
 
 
-SILL_DISCHARGE = 9.794
-"""m^2/s. Simple wave upstream, energy conserved over the lip, critical flow on the plateau.
-Conserving energy across a step is an assumption beyond the differential equations, and
-well-balanced schemes are known to differ there, so the ratio below is reported and not gated."""
-
-
-def dam_break_over_a_sill(dx: float) -> float:
-    """Discharge onto a dry plateau 12 m high from still water 16 m deep, over the estimate."""
-    nx = int(2000 / dx)
-    x = (np.arange(nx) + 0.5) * dx
-    plateau = x > 1000.0
-    _, _, _, trace = march(
-        np.where(plateau, 12.0, 0.0) * np.ones((3, 1)),
-        np.where(plateau, 0.0, 16.0) * np.ones((3, 1)),
-        t_end=60.0,
-        dx=dx,
-        probe=lambda t, dt, h, u, v: (t, float(h[1, plateau].sum() * dx)),
-        **FRICTIONLESS,
-    )
-    t, volume = (np.array(column) for column in zip(*trace, strict=True))
-    late = t > 30.0
-    return float(np.polyfit(t[late], volume[late], 1)[0] / SILL_DISCHARGE)
-
-
 def confined_channels() -> dict[str, object]:
     """Speeds as a fraction of the analytic Voellmy value; see the channel tests for the setups."""
 
@@ -206,27 +192,70 @@ def confined_channels() -> dict[str, object]:
     }
 
 
-SILL_V0_2_0 = {"20 m": 1.142, "10 m": 1.0628, "5 m": 0.9918, "2.5 m": 0.918}
-"""The same case on solver v0.2.0, measured 2026-12-24 from its source at f84ba19."""
+def sill_before() -> dict[str, object]:
+    """The same case on earlier solvers, read back from v0.3.0's own record."""
+    path = verification_path(REPO / "reports" / "runout", "0.3.0")
+    recorded = json.loads(path.read_text(encoding="utf-8"))["dam_break_over_a_sill"]
+    return {
+        "0.2.0": recorded["discharge_ratio_solver_v0.2.0"],
+        "0.3.0": recorded["discharge_ratio"],
+    }
 
 
 def sill() -> dict[str, object]:
-    ratio = {f"{dx:g} m": round(dam_break_over_a_sill(dx), 4) for dx in (20.0, 10.0, 5.0, 2.5)}
+    ratio = {f"{dx:g} m": round(sill_discharge(dx), 4) for dx in (20.0, 10.0, 5.0, 2.5)}
+    values = list(ratio.values())
     return {
         "discharge_ratio": ratio,
-        "discharge_ratio_solver_v0.2.0": SILL_V0_2_0,
-        "tolerance_at_10_m": 0.15,
-        "tolerance_met": abs(ratio["10 m"] - 1.0) <= 0.15,
+        "discharge_ratio_by_earlier_solver": sill_before(),
+        "tolerance": 0.15,
+        "criterion_met_by_cell": {k: abs(v - 1.0) <= 0.15 for k, v in ratio.items()},
+        "does_not_fall_under_refinement": values == sorted(values),
         "note": (
-            "Diagnostic, not a gate: discharge over an energy-conserving estimate. The "
-            "specification asked for 15% at 10 m and an error that does not grow under "
-            "refinement. Neither is met, and v0.2.0 was closer at 10 m and finer."
+            "Discharge of a 16 m dam break onto a dry 12 m plateau over 9.794 m2/s, which assumes "
+            "that energy is conserved over the lip and the flow is critical on the plateau. That "
+            "is more than the differential equations say, and well-balanced schemes are known to "
+            "differ there."
         ),
+    }
+
+
+def corners() -> dict[str, object]:
+    """Fronts along channels that turn corners, 60 m cells, over the analytic speed."""
+
+    def oblique(width: float) -> dict[str, float]:
+        return {
+            f"{angle:g} deg": round(oblique_channel(angle, width, "open")[0], 4) for angle in ANGLES
+        }
+
+    return {
+        "tolerance": 0.1,
+        "one_cell_wide_joined_only_at_corners": {
+            pattern: round(staircase_front_speed(*chain(pattern, carved=False)), 4)
+            for pattern in ("E", "D", "ED", "EED", "EEEED")
+        },
+        "one_cell_wide_carved_through_faces": {
+            pattern: round(staircase_front_speed(*chain(pattern, carved=True)), 4)
+            for pattern in ("D", "ED", "EED", "EEEED")
+        },
+        "staircases": {
+            f"{cells} cells wide, one up in {run_length}": round(
+                staircase_front_speed(*staircase(run_length, cells)), 4
+            )
+            for cells in (2, 4)
+            for run_length in (1, 2, 3)
+        },
+        "speed_in_oblique_channels": {
+            "tolerance": 0.05,
+            "240 m": oblique(240.0),
+            "120 m": oblique(120.0),
+        },
     }
 
 
 def mass_transport() -> dict[str, object]:
     """Does mass move at the speed the solver reports, and only then? Zero is exact."""
+    stepped = {f"{dx:g} m": round(mass_drift(*STEPPED, dx, 60.0), 4) for dx in (90, 60, 30, 15)}
     return {
         "centroid_drift_by_slope_and_cell": {
             f"slope {slope:g}": {
@@ -236,12 +265,13 @@ def mass_transport() -> dict[str, object]:
         },
         "centroid_drift_subcritical": {
             "setup": "slope 5%, depth 2 m, mu 0.04, xi 300 m/s2: Froude number 0.55",
-            "by_cell": {
+            "against_the_terminal_speed_by_cell": {
                 f"{dx:g} m": round(centroid_drift(dx=dx, **SUBCRITICAL), 4)
                 for dx in (90, 60, 30, 15)
             },
+            "against_the_mean_reported_speed_by_cell": stepped,
             "criterion": 0.05,
-            "criterion_met": False,
+            "criterion_met": max(abs(value) for value in stepped.values()) < 0.05,
         },
         "front_speed_over_terminal_speed": {
             f"slope {slope:g}": {f"{dx:g} m": round(front_speed(slope, dx), 4) for dx in (90, 60)}
@@ -286,23 +316,31 @@ def energy_and_run_up() -> dict[str, object]:
                 "peak_kinetic_over_available": round(kinetic, 3),
                 "peak_total_energy_rise_over_available": round(rise, 3),
             }
+    tips = {
+        f"slope {slope:g}": {
+            f"{dx:g} m": round(adverse_run_up(slope, dx), 1) for dx in (90.0, 60.0, 30.0, 15.0, 7.5)
+        }
+        for slope in (0.05, 0.1, 0.3)
+    }
     return {
         "film_over_a_150_m_cliff": {
             "cases": cliff,
             "criterion": "total energy never rises in a closed frictionless box",
-            "criterion_met": False,
+            "criterion_met": all(
+                case["peak_total_energy_rise_over_available"] <= 0.0 for case in cliff.values()
+            ),
         },
         "run_up_on_an_adverse_slope_m": {
             "setup": "5 m of frictionless flow at 30 m/s climbing a plane",
-            "by_slope_and_cell": {
-                f"slope {slope:g}": {
-                    f"{dx:g} m": round(adverse_run_up(slope, dx), 1)
-                    for dx in (90.0, 60.0, 30.0, 15.0, 7.5)
-                }
-                for slope in (0.05, 0.1, 0.3)
-            },
-            "criterion": "60 m cells within 10% of 15 m cells",
-            "criterion_met": False,
+            "by_slope_and_cell": tips,
+            "criterion": "60 m cells within 10% of 15 m cells, on the 10% slope",
+            "criterion_met": abs(tips["slope 0.1"]["60 m"] / tips["slope 0.1"]["15 m"] - 1) <= 0.1,
+        },
+        "run_up_of_the_centre_of_mass_over_velocity_head": {
+            f"slope {slope:g}": {
+                f"{dx:g} m": round(run_up_centroid(slope, dx), 4) for dx in (90.0, 60.0, 30.0, 15.0)
+            }
+            for slope in (0.05, 0.1)
         },
     }
 
@@ -315,9 +353,8 @@ def main() -> None:
         "solver": SOLVER_NAME,
         "solver_version": SOLVER_VERSION,
         "note": (
-            "Every case here except dam_break_over_a_sill is also asserted in "
-            "tests/unit/models/test_runout_solver.py or test_runout_solver_channels.py; this file "
-            "records the numbers, the tests gate them."
+            "Every case here is also asserted in tests/unit/models/test_runout_solver*.py; this "
+            "file records the numbers, the tests gate them."
         ),
         "mass_conservation_closed_domain": mass_conservation(),
         "lake_at_rest": lake_at_rest(),
@@ -326,7 +363,9 @@ def main() -> None:
         "mass_transport": mass_transport(),
         "thin_flow_speed_over_terminal_speed": thin_flow(),
         "energy_and_run_up": energy_and_run_up(),
+        "channels_that_turn_corners": corners(),
         "dam_break_over_a_sill": sill(),
+        "unmet_acceptance_cases": UNMET,
         "production_cfl": PRODUCTION_CFL,
         "voellmy_terminal_velocity_relative_error_by_cfl": errors,
         "voellmy_terminal_velocity_at_production_cfl": errors[f"{PRODUCTION_CFL:g}"],

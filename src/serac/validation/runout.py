@@ -44,7 +44,7 @@ from serac.models.runout.langtang import (
     FORBIDDEN_VOCABULARY,
     SANITY_FILENAME,
     SANITY_JSON,
-    render,
+    renders_from,
 )
 from serac.models.runout.observed import record_path, verify_targets_against_record
 from serac.models.runout.params import (
@@ -392,7 +392,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
                     "does not hold"
                 )
                 try:
-                    matches = render(sanity_payload) == sanity.read_text(encoding="utf-8")
+                    matches = renders_from(sanity_payload, sanity.read_text(encoding="utf-8"))
                     details = advice
                 except (KeyError, TypeError, ValueError) as exc:
                     matches = False

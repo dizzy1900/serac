@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from serac.models.runout import langtang, observed
-from serac.models.runout.langtang import SANITY_FILENAME, SANITY_JSON, render
+from serac.models.runout.langtang import SANITY_FILENAME, SANITY_JSON, renders_from
 from serac.models.runout.observed import (
     ObservedTimingError,
     TransectTarget,
@@ -37,6 +37,7 @@ from serac.models.runout.observed import (
     targets_from_record,
     verify_targets_against_record,
 )
+from serac.models.runout.params import SOLVER_VERSION
 
 REFUSED_PUBLIC_FIGURES = (7.5, 45.0, 30.0, 13.5)
 """The four numbers the module used to hold. None of them may reappear as a target: 7.5 and 45
@@ -192,10 +193,24 @@ def test_the_committed_write_up_is_exactly_what_the_artifact_renders(
     repo_root: Path, payload: dict[str, Any]
 ) -> None:
     committed = (repo_root / "reports" / "runout" / SANITY_FILENAME).read_text(encoding="utf-8")
-    assert render(payload) == committed, (
+    assert renders_from(payload, committed), (
         "the write-up must be a pure function of the gated payload, so prose cannot come to "
         "claim what the record does not hold"
     )
+
+
+def test_a_write_up_may_differ_only_in_which_solver_was_current(
+    repo_root: Path, payload: dict[str, Any]
+) -> None:
+    """It names the solver current when it was written, so a new one leaves the evidence alone."""
+    committed = (repo_root / "reports" / "runout" / SANITY_FILENAME).read_text(encoding="utf-8")
+    notice = re.compile(r"current solver \(v[^)]*\)")
+    assert len(notice.findall(committed)) == 1
+    assert renders_from(payload, notice.sub(f"current solver (v{SOLVER_VERSION})", committed))
+    assert not renders_from(payload, notice.sub("current solver (v9.9.9)", committed))
+    assert not renders_from(payload, notice.sub("current solver (v0.2.0)", committed))
+    assert not renders_from(payload, notice.sub("", committed))
+    assert not renders_from(payload, committed.replace("not an adjustment", "an adjustment", 1))
 
 
 def test_the_write_up_never_presents_a_refused_figure_as_a_target(
@@ -349,8 +364,9 @@ def test_the_committed_comparison_reproduces_from_the_record_and_the_artifact(
 
     written = langtang.write_sanity_check(repo_root, reports_dir=reports, from_artifact=True)
 
-    assert written.read_text(encoding="utf-8") == (source / SANITY_FILENAME).read_text(
-        encoding="utf-8"
+    current = re.compile(r"current solver \(v[^)]*\)")  # as of when each was written
+    assert current.sub("", written.read_text(encoding="utf-8")) == current.sub(
+        "", (source / SANITY_FILENAME).read_text(encoding="utf-8")
     )
     rebuilt = json.loads((reports / SANITY_JSON).read_text(encoding="utf-8"))
     committed = json.loads((source / SANITY_JSON).read_text(encoding="utf-8"))

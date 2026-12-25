@@ -9,7 +9,7 @@ metadata:
   name: runout-ensemble-10k
   component: M4
   solver: serac-swe-voellmy
-  solver_version: "0.3.0"
+  solver_version: "0.4.0"
   disclaimer: >-
     NOT r.avaflow. This job runs the in-repo single-phase Voellmy-Salm substitute; see
     infra/docker/ravaflow/README.md. Cross-validation against r.avaflow is outstanding.
@@ -61,6 +61,9 @@ spec:
       376 s. Core-hours = 10000 x 330 / 3600. Substitute the realised mean from
       reports/runout/ensemble_summary.json (`wall_time_total_core_s`) before committing spend:
       this is an extrapolation from a 230-member sample, not a measurement of 10^4.
+      TOO LOW FOR THE CURRENT SOLVER: the timings are v0.2.0's. A step of v0.4.0 costs 2.0 to 2.4
+      times v0.3.0's, which cost 1.2 to 1.35 times v0.2.0's. Runs also last longer or shorter in
+      simulated time by an unknown amount, so time a few members before committing spend.
     wall_clock_hours_at_200_shards: 5
     wall_clock_basis: "core_hours / (200 shards x 8 vCPU), plus ~10% scheduling overhead."
 
@@ -74,7 +77,7 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
-    - "BLOCKED until the corridor bed drains through cell faces (RELEASE_STATUS.md Known gap 75): a run on the present terrain cannot be interpreted."
+    - "BLOCKED until the false basins of the filled corridor bed are dealt with and the corner links of solver v0.4.0 are reviewed (RELEASE_STATUS.md Known gap 75), and the owner accepts or closes its unmet verification cases (gap 76)."
     - "BLOCKED until an ensemble design is frozen for solver_version above; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
