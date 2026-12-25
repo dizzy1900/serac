@@ -1,0 +1,252 @@
+{
+ "provenance": "derived",
+ "model": "prem_a_20s",
+ "meaning": "fundamental-mode phase velocity of the synthetics used in the path study",
+ "method": "exact modes of PREM without an ocean, plus the phase slope between Syngine's prem_a_20s and prem_a_5s over 6-36 degrees; source 15 km deep",
+ "tensor_sets_sha256": {
+  "mt_prem_a_20s_z15000_dt1_T1700_n31_1a362da1ac8f": "d35c3684d04266eb5738c28331d8ca6c6c0a39495ea1148881b5b0c19f35f1f6",
+  "mt_prem_a_5s_z15000_dt1_T3300_n55_4eca80e4d6e7": "c044fa8192e06247138d22209167cde6f2f7f541d1b1ed574e1211068d928f45"
+ },
+ "rows": {
+  "rayleigh/25": {
+   "phase_velocity_km_s": 3.8595,
+   "exact_prem_without_ocean_km_s": 3.8564,
+   "exact_prem_with_ocean_km_s": 3.8501,
+   "printed_in_gdm52_km_s": 3.85019,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.8587,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.28,
+   "intercept_s": 0.02,
+   "scatter_s": 0.01
+  },
+  "rayleigh/27": {
+   "phase_velocity_km_s": 3.8801,
+   "exact_prem_without_ocean_km_s": 3.8755,
+   "exact_prem_with_ocean_km_s": 3.8689,
+   "printed_in_gdm52_km_s": 3.86887,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.8784,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.4,
+   "intercept_s": 0.02,
+   "scatter_s": 0.02
+  },
+  "rayleigh/30": {
+   "phase_velocity_km_s": 3.9032,
+   "exact_prem_without_ocean_km_s": 3.8961,
+   "exact_prem_with_ocean_km_s": 3.8894,
+   "printed_in_gdm52_km_s": 3.88935,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.898,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.62,
+   "intercept_s": 0.01,
+   "scatter_s": 0.03
+  },
+  "rayleigh/32": {
+   "phase_velocity_km_s": 3.9153,
+   "exact_prem_without_ocean_km_s": 3.9062,
+   "exact_prem_with_ocean_km_s": 3.8998,
+   "printed_in_gdm52_km_s": 3.89973,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9081,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.79,
+   "intercept_s": 0.0,
+   "scatter_s": 0.03
+  },
+  "rayleigh/35": {
+   "phase_velocity_km_s": 3.9304,
+   "exact_prem_without_ocean_km_s": 3.9181,
+   "exact_prem_with_ocean_km_s": 3.9123,
+   "printed_in_gdm52_km_s": 3.91217,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9192,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -1.06,
+   "intercept_s": 0.01,
+   "scatter_s": 0.03
+  },
+  "rayleigh/40": {
+   "phase_velocity_km_s": 3.9505,
+   "exact_prem_without_ocean_km_s": 3.9326,
+   "exact_prem_with_ocean_km_s": 3.9281,
+   "printed_in_gdm52_km_s": 3.92787,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9326,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -1.53,
+   "intercept_s": -0.01,
+   "scatter_s": 0.05
+  },
+  "rayleigh/45": {
+   "phase_velocity_km_s": 3.9673,
+   "exact_prem_without_ocean_km_s": 3.9439,
+   "exact_prem_with_ocean_km_s": 3.9406,
+   "printed_in_gdm52_km_s": 3.94032,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9427,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -1.99,
+   "intercept_s": -0.06,
+   "scatter_s": 0.05
+  },
+  "rayleigh/50": {
+   "phase_velocity_km_s": 3.9824,
+   "exact_prem_without_ocean_km_s": 3.9538,
+   "exact_prem_with_ocean_km_s": 3.9517,
+   "printed_in_gdm52_km_s": 3.9514,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9511,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -2.43,
+   "intercept_s": -0.13,
+   "scatter_s": 0.08
+  },
+  "rayleigh/60": {
+   "phase_velocity_km_s": 4.0113,
+   "exact_prem_without_ocean_km_s": 3.9734,
+   "exact_prem_with_ocean_km_s": 3.9733,
+   "printed_in_gdm52_km_s": 3.97306,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9679,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -3.18,
+   "intercept_s": -0.29,
+   "scatter_s": 0.1
+  },
+  "rayleigh/75": {
+   "phase_velocity_km_s": 4.0563,
+   "exact_prem_without_ocean_km_s": 4.0077,
+   "exact_prem_with_ocean_km_s": 4.01,
+   "printed_in_gdm52_km_s": 4.00989,
+   "prem_a_5s_fitted_30_60_deg_km_s": 3.9989,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -3.99,
+   "intercept_s": -0.54,
+   "scatter_s": 0.18
+  },
+  "rayleigh/100": {
+   "phase_velocity_km_s": 4.1407,
+   "exact_prem_without_ocean_km_s": 4.0826,
+   "exact_prem_with_ocean_km_s": 4.0876,
+   "printed_in_gdm52_km_s": 4.08817,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.0683,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -4.58,
+   "intercept_s": -0.95,
+   "scatter_s": 0.35
+  },
+  "rayleigh/125": {
+   "phase_velocity_km_s": 4.2371,
+   "exact_prem_without_ocean_km_s": 4.1773,
+   "exact_prem_with_ocean_km_s": 4.184,
+   "printed_in_gdm52_km_s": 4.18543,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.1592,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -4.51,
+   "intercept_s": -1.33,
+   "scatter_s": 0.35
+  },
+  "love/25": {
+   "phase_velocity_km_s": 4.1126,
+   "exact_prem_without_ocean_km_s": 4.1119,
+   "exact_prem_with_ocean_km_s": 4.2363,
+   "printed_in_gdm52_km_s": 4.23685,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.1126,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.06,
+   "intercept_s": 0.0,
+   "scatter_s": 0.01
+  },
+  "love/27": {
+   "phase_velocity_km_s": 4.1718,
+   "exact_prem_without_ocean_km_s": 4.1702,
+   "exact_prem_with_ocean_km_s": 4.2826,
+   "printed_in_gdm52_km_s": 4.28303,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.1707,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.12,
+   "intercept_s": 0.01,
+   "scatter_s": 0.02
+  },
+  "love/30": {
+   "phase_velocity_km_s": 4.2452,
+   "exact_prem_without_ocean_km_s": 4.2418,
+   "exact_prem_with_ocean_km_s": 4.3369,
+   "printed_in_gdm52_km_s": 4.33724,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.2424,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.26,
+   "intercept_s": 0.04,
+   "scatter_s": 0.06
+  },
+  "love/32": {
+   "phase_velocity_km_s": 4.2853,
+   "exact_prem_without_ocean_km_s": 4.2803,
+   "exact_prem_with_ocean_km_s": 4.3652,
+   "printed_in_gdm52_km_s": 4.36552,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.2807,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.36,
+   "intercept_s": 0.06,
+   "scatter_s": 0.08
+  },
+  "love/35": {
+   "phase_velocity_km_s": 4.335,
+   "exact_prem_without_ocean_km_s": 4.3271,
+   "exact_prem_with_ocean_km_s": 4.399,
+   "printed_in_gdm52_km_s": 4.39928,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.3274,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.56,
+   "intercept_s": 0.11,
+   "scatter_s": 0.14
+  },
+  "love/40": {
+   "phase_velocity_km_s": 4.3983,
+   "exact_prem_without_ocean_km_s": 4.3839,
+   "exact_prem_with_ocean_km_s": 4.4399,
+   "printed_in_gdm52_km_s": 4.44008,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.3819,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -0.99,
+   "intercept_s": 0.31,
+   "scatter_s": 0.2
+  },
+  "love/45": {
+   "phase_velocity_km_s": 4.4436,
+   "exact_prem_without_ocean_km_s": 4.4238,
+   "exact_prem_with_ocean_km_s": 4.4694,
+   "printed_in_gdm52_km_s": 4.46947,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.4261,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -1.35,
+   "intercept_s": 0.38,
+   "scatter_s": 0.22
+  },
+  "love/50": {
+   "phase_velocity_km_s": 4.4783,
+   "exact_prem_without_ocean_km_s": 4.4539,
+   "exact_prem_with_ocean_km_s": 4.4926,
+   "printed_in_gdm52_km_s": 4.49256,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.4582,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -1.63,
+   "intercept_s": 0.37,
+   "scatter_s": 0.18
+  },
+  "love/60": {
+   "phase_velocity_km_s": 4.5318,
+   "exact_prem_without_ocean_km_s": 4.499,
+   "exact_prem_with_ocean_km_s": 4.5294,
+   "printed_in_gdm52_km_s": 4.52928,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.5006,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -2.15,
+   "intercept_s": 0.36,
+   "scatter_s": 0.22
+  },
+  "love/75": {
+   "phase_velocity_km_s": 4.593,
+   "exact_prem_without_ocean_km_s": 4.5504,
+   "exact_prem_with_ocean_km_s": 4.5746,
+   "printed_in_gdm52_km_s": 4.57443,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.5429,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -2.73,
+   "intercept_s": 0.33,
+   "scatter_s": 0.46
+  },
+  "love/100": {
+   "phase_velocity_km_s": 4.6781,
+   "exact_prem_without_ocean_km_s": 4.6227,
+   "exact_prem_with_ocean_km_s": 4.6426,
+   "printed_in_gdm52_km_s": 4.64216,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.6081,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -3.41,
+   "intercept_s": 0.28,
+   "scatter_s": 0.7
+  },
+  "love/125": {
+   "phase_velocity_km_s": 4.7511,
+   "exact_prem_without_ocean_km_s": 4.6919,
+   "exact_prem_with_ocean_km_s": 4.7097,
+   "printed_in_gdm52_km_s": 4.70868,
+   "prem_a_5s_fitted_30_60_deg_km_s": 4.681,
+   "prem_a_20s_minus_prem_a_5s_s_per_12_deg": -3.55,
+   "intercept_s": -0.28,
+   "scatter_s": 0.59
+  }
+ }
+}

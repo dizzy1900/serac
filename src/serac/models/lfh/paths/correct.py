@@ -274,6 +274,32 @@ def apply_delay(data: np.ndarray, dt: float, periods: np.ndarray, delays: np.nda
     return np.asarray(shifted[..., :n], dtype=float)
 
 
+def slowness_difference(
+    first: np.ndarray, second: np.ndarray, km: np.ndarray, *, dt: float, period_s: float
+) -> tuple[float, float, float]:
+    """(s/km, intercept s, scatter s): how much later `first` arrives than `second` per km.
+
+    Rows are traces of the same source at the distances `km`, starting at the origin. Comparing
+    two models trace by trace takes out what a phase velocity fitted to one of them alone keeps:
+    the source, overtones and near-source terms, which are nearly the same in both.
+    """
+    n = first.shape[-1]
+    t = np.arange(n) * dt
+    n_fft = 2 ** math.ceil(math.log2(n + 8 * period_s / dt))
+    f = np.fft.rfftfreq(n_fft, dt)
+    narrow = np.exp(-(((f - 1.0 / period_s) * period_s / 0.1) ** 2))
+    phase = []
+    for a, b, x in zip(first, second, km, strict=True):
+        rise = np.clip((t - x / 4.9 + 60.0) / 60.0, 0.0, 1.0)
+        fall = np.clip((x / 2.7 + 150.0 - t) / 60.0, 0.0, 1.0)
+        window = np.sin(np.pi / 2.0 * rise * fall) ** 2
+        cross = np.fft.rfft(a * window, n_fft) * np.conj(np.fft.rfft(b * window, n_fft))
+        phase.append(np.angle(np.sum(cross * narrow)))
+    late = -np.unwrap(phase) * period_s / (2.0 * np.pi)
+    slope, intercept = np.polyfit(km, late, 1)
+    return float(slope), float(intercept), float(np.std(late - slope * km - intercept))
+
+
 # --- GDM52 --------------------------------------------------------------------------------
 
 
