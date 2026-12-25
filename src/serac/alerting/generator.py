@@ -209,6 +209,10 @@ class CapGenerationError(SeracError):
     """The generator refused to produce a message, or produced one the XSD rejected."""
 
 
+class ClockDisagreementError(CapGenerationError):
+    """`sent` precedes the event or the forecast. Unlike the other refusals, waiting can cure it."""
+
+
 def identifier_stamp(when: datetime) -> str:
     """An instant in a form an identifier may contain."""
     return when.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -717,13 +721,13 @@ def build_alert(
         raise CapGenerationError("sent must be a timezone-aware datetime")
     sent = sent.astimezone(UTC)
     if sent < forecast.origin_time_utc:
-        raise CapGenerationError(
+        raise ClockDisagreementError(
             f"sent {sent.isoformat()} precedes origin_time_utc "
             f"{forecast.origin_time_utc.isoformat()}: nothing can be warned about before it "
             "happened, so one of the two clocks is wrong"
         )
     if sent < forecast.issued_utc:
-        raise CapGenerationError(
+        raise ClockDisagreementError(
             f"sent {sent.isoformat()} precedes issued_utc {forecast.issued_utc.isoformat()}: a "
             "forecast cannot be sent before it exists, so one of the two clocks is wrong"
         )

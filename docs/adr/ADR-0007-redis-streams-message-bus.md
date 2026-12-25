@@ -31,7 +31,10 @@ for a port so NATS or Kafka can replace it later. The dev machine has no Redis.
   has its own backoff (1, 2, 4, 8 s) and the stage keeps reading meanwhile. A single shared pause
   let two channels that never decode delay every other station. A message the stage knows it can
   never process (`UnusableMessageError`, or an envelope the codec rejects) is dead-lettered at
-  once.
+  once. That includes a payload of a type the stage does not take, an alert that fails the CAP
+  schema and a forecast the generator refuses, except when the refusal is that a clock runs ahead,
+  which waiting can cure. The dead-letter reason ends with the last error the process saw. A
+  process that restarted has not seen it, and the reason then says to look in the earlier log.
 - Messages trimmed by `MAXLEN` before a group read them never appear as pending, so nothing used to
   report them. `trimmed_unread` counts them from Redis's own stream counters, the runner logs each
   increase as an error, and `serac stream run` exits 1. They cannot be recovered. A server that

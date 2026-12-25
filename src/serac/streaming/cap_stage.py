@@ -41,6 +41,7 @@ from serac.alerting.generator import (
     RESPONSE_BY_STATUS,
     SCOPE_BY_STATUS,
     CapGenerationError,
+    ClockDisagreementError,
     build_alert,
     identifier_token,
     replay_suffix,
@@ -58,7 +59,7 @@ from serac.errors import SeracError
 from serac.ports.bus import Received
 from serac.ports.clock import Clock, WallClock
 from serac.streaming.cap_stub import CapStub
-from serac.streaming.stage import Stage
+from serac.streaming.stage import Stage, UnusableMessageError
 from serac.validation.cap import CapValidator
 
 CapKind = Literal["xsd", "stub"]
@@ -91,6 +92,10 @@ LANE_DISCLAIMER = (
 
 class CapStageError(SeracError):
     """The stage could not produce a valid CAP message."""
+
+
+class UnusableForCapError(CapStageError, UnusableMessageError):
+    """No retry can turn this message into an alert: wrong type, invalid CAP, or refused."""
 
 
 def parse_cap_kind(value: str) -> CapKind:
@@ -272,7 +277,7 @@ class CapStage(Stage):
     def _attach_xml(self, message: CAPMessage, xml: bytes) -> CAPMessage:
         problems = self.validator.errors(xml)
         if problems:
-            raise CapStageError(
+            raise UnusableForCapError(
                 f"refusing to publish {message.identifier}: CAP 1.2 XSD errors: {problems}"
             )
         signed_xml = xml
@@ -280,7 +285,7 @@ class CapStage(Stage):
             signed_xml = sign_cap_xml(xml, self.private_key)
             problems = self.validator.errors(signed_xml)
             if problems:
-                raise CapStageError(
+                raise UnusableForCapError(
                     f"{message.identifier}: the signed rendering failed the CAP 1.2 XSD: {problems}"
                 )
             self.signed += 1
@@ -335,8 +340,10 @@ class CapStage(Stage):
                 validator=self.validator,
                 replay_run_id=replay_run_id,
             )
+        except ClockDisagreementError as exc:
+            raise CapStageError(str(exc)) from exc  # worth a retry: this clock may catch up
         except CapGenerationError as exc:
-            raise CapStageError(str(exc)) from exc
+            raise UnusableForCapError(str(exc)) from exc
         self.rendered += 1
         if built.signed:
             self.signed += 1
@@ -358,7 +365,7 @@ class CapStage(Stage):
             message = self.build_forecast(payload, replay_run_id=run_id, produced=produced)
             stream_time = payload.issued_utc
         else:
-            raise CapStageError(
+            raise UnusableForCapError(
                 f"expected DetectionCandidate or CascadeForecast on {self.input_topic}, "
                 f"got {type(payload).__name__}"
             )

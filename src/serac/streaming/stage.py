@@ -13,8 +13,9 @@ live process per group. Deliveries held by other consumers are taken over only a
 `claim_idle_ms`, when their owner has presumably died.
 
 A message delivered `max_deliveries` times and never acknowledged is dead-lettered: kept, with
-the reason, off the lane. One that no retry can help (it cannot be decoded or does not satisfy its
-contract) is dead-lettered at the first failure.
+the last error this process saw, off the lane. One that no retry can help (it cannot be decoded,
+does not satisfy its contract or is of a type the stage does not take) is dead-lettered at the
+first failure.
 
 `run_forever` never lets one message hold up another: a failing message is set aside with its own
 retry time and the lane carries on. `step` is strict instead, so that a replay stops at the first
@@ -43,6 +44,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_MAX_DELIVERIES = 5
 DEFAULT_CLAIM_IDLE_MS = 60_000
 DEFAULT_CONSUMER = "c0"
+MAX_REASON_CHARS = 500
 
 
 class UnusableMessageError(SeracError):
@@ -103,6 +105,7 @@ class StageRunner:
         self.dead_lettered = 0
         self.lost_unread = 0
         self._retry_at: dict[str, datetime] = {}
+        self._last_error: dict[str, str] = {}
         bus.ensure_group(stage.input_topic, stage.group)
 
     def _handle(self, received: Received) -> bool:
@@ -125,11 +128,15 @@ class StageRunner:
             self.dead_lettered += 1
             settled = True
         except Exception as exc:
-            if retry is None or _is_bus_failure(exc):
+            if _is_bus_failure(exc):
+                raise
+            cause = f"{type(exc).__name__}: {exc}"
+            self._last_error[message_id] = cause
+            if retry is None:
                 raise
             if isinstance(exc, HOPELESS):
                 logger.exception("%s: message %s is unusable", self.stage.name, message_id)
-                self._set_aside(message_id, f"unusable: {type(exc).__name__}: {exc}"[:500])
+                self._set_aside(message_id, f"unusable: {cause}")
                 settled = True
             else:
                 logger.exception(
@@ -137,15 +144,20 @@ class StageRunner:
                 )
                 self._retry_at[message_id] = retry.due(deliveries)
                 return False
-        self._retry_at.pop(message_id, None)
+        self._forget(message_id)
         return settled
+
+    def _forget(self, message_id: str) -> None:
+        self._retry_at.pop(message_id, None)
+        self._last_error.pop(message_id, None)
 
     def _set_aside(self, message_id: str, reason: str) -> None:
         topic, group = self.stage.input_topic, self.stage.group
+        reason = reason[:MAX_REASON_CHARS]
         self.bus.dead_letter(topic, group, message_id, reason=reason)
         logger.error("dead-lettered %s on %s: %s", message_id, topic, reason)
         self.dead_lettered += 1
-        self._retry_at.pop(message_id, None)
+        self._forget(message_id)
 
     def _reclaim(self, message_id: str, min_idle_ms: int) -> bool:
         received = self.bus.claim(
@@ -177,9 +189,13 @@ class StageRunner:
         settled = 0
         for message_id, (min_idle_ms, deliveries) in entries.items():
             if deliveries >= self.max_deliveries:
+                cause = self._last_error.get(
+                    message_id, "not seen by this process; look in the log of the one before it"
+                )
                 self._set_aside(
                     message_id,
-                    f"not acknowledged after {deliveries} deliveries to {self.stage.name}",
+                    f"not acknowledged after {deliveries} deliveries to {self.stage.name}; "
+                    f"last error: {cause}",
                 )
                 settled += 1
                 continue

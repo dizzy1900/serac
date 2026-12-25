@@ -36,7 +36,7 @@ from serac.streaming.cap_stage import (
     parse_cap_kind,
 )
 from serac.streaming.cap_stub import CapStub
-from serac.streaming.stage import StageRunner
+from serac.streaming.stage import StageRunner, UnusableMessageError
 from serac.validation.cap import CapValidator
 
 T0 = datetime(2026, 8, 26, 2, 53, tzinfo=UTC)
@@ -158,8 +158,16 @@ def test_a_forecast_payload_uses_build_alert_and_status_by_tier(xsd: Path) -> No
 
     # The same forecast reaching the stage 26 years later has nothing left to warn about.
     late = CapStage(xsd_path=xsd, clock=VirtualClock(T0), load_key_from_env=False)
-    with pytest.raises(CapStageError, match="stale forecast"):
+    with pytest.raises(UnusableMessageError, match="stale forecast"):
         late.build(high)
+
+
+def test_a_forecast_ahead_of_this_clock_is_retried_and_not_given_up_on(xsd: Path) -> None:
+    """Of all the refusals this is the one that waiting can cure."""
+    early = VirtualClock(CHECK_TIME - timedelta(seconds=5))
+    with pytest.raises(CapStageError, match="precedes") as refused:
+        CapStage(xsd_path=xsd, clock=early, load_key_from_env=False).build(check_forecast())
+    assert not isinstance(refused.value, UnusableMessageError)
 
 
 def test_naive_sent_is_refused(xsd: Path) -> None:
@@ -173,8 +181,9 @@ def test_refuses_to_publish_when_validation_fails(xsd: Path) -> None:
             return ["forced failure"]
 
     stage = CapStage(validator=Rejecting(xsd), clock=VirtualClock(T0), load_key_from_env=False)
-    with pytest.raises(CapStageError, match="refusing to publish"):
+    with pytest.raises(CapStageError, match="refusing to publish") as refused:
         stage.build(detection())
+    assert isinstance(refused.value, UnusableMessageError)  # it would fail again every time
     assert stage.rendered == 0
 
 

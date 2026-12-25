@@ -51,6 +51,10 @@ class SyntheticInputRefusedError(DetectorStubError, UnusableMessageError):
     """A synthetic chunk reached the detector without `allow_synthetic`. It stays synthetic."""
 
 
+class NotAChunkError(DetectorStubError, UnusableMessageError):
+    """The message is not a waveform chunk at all."""
+
+
 class DetectorStubConfig(BaseModel):
     """Parameters of the placeholder; every value is a stated assumption, none is tuned."""
 
@@ -273,7 +277,7 @@ class DetectorStub(Stage):
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         chunk = received.envelope.payload
         if not isinstance(chunk, SeismicTrace):
-            raise DetectorStubError(
+            raise NotAChunkError(
                 f"expected SeismicTrace on {self.input_topic}, got {type(chunk).__name__}"
             )
         candidate = self.evaluate(chunk)

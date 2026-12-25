@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from pathlib import Path
 
 import fakeredis
 import pytest
@@ -20,9 +21,15 @@ from serac.adapters.bus.redis_streams import RedisStreamsBus
 from serac.domain import topics
 from serac.domain.codec import wrap
 from serac.domain.envelope import Envelope
+from serac.domain.force_history import ForceHistory
 from serac.domain.seismic import SeismicTrace
 from serac.ports.bus import BusError, MessageBus, Received
 from serac.ports.clock import VirtualClock
+from serac.streaming.cap_stage import CapStage
+from serac.streaming.cap_stub import CapStub
+from serac.streaming.detector_port import StubDetector
+from serac.streaming.detector_stage import DetectorStage
+from serac.streaming.detector_stub import DetectorStub
 from serac.streaming.stage import Stage, StageRunner, UnusableMessageError
 from serac.streaming.synthetic import synthetic_chunks
 
@@ -120,6 +127,7 @@ def test_a_poison_message_is_dead_lettered_and_its_neighbours_are_not(bus: Messa
     letters = bus.dead_letters(topics.WAVEFORMS)
     assert len(letters) == 1
     assert "3 deliveries" in letters[0].reason
+    assert "not seen by this process" in letters[0].reason  # each restart forgot the error
 
 
 def test_run_forever_survives_a_poison_message(
@@ -138,6 +146,9 @@ def test_run_forever_survives_a_poison_message(
     assert processed == 2
     assert runner.dead_lettered == 1
     assert "cannot process 0" in caplog.text, "a swallowed failure must at least be logged"
+    (letter,) = bus.dead_letters(topics.WAVEFORMS)
+    assert "2 deliveries" in letter.reason
+    assert "OSError: cannot process 0" in letter.reason, "an operator cannot see why it failed"
 
 
 def test_run_forever_does_not_swallow_a_dead_bus() -> None:
@@ -230,6 +241,43 @@ def test_a_message_that_cannot_ever_work_is_set_aside_on_the_first_failure(
     assert stage.attempts.count(0) == 1
     assert stage.done == [1]
     assert "unusable" in bus.dead_letters(topics.WAVEFORMS)[0].reason
+
+
+def test_a_strict_step_also_remembers_why_a_message_failed(bus: MessageBus) -> None:
+    publish(bus, 1)
+    runner = StageRunner(bus, Recorder(fail_on={0: 10_000}), max_deliveries=2)
+    for _ in range(2):
+        with pytest.raises(OSError):
+            runner.step()
+    runner.step()
+    assert "OSError: cannot process 0" in bus.dead_letters(topics.WAVEFORMS)[0].reason
+
+
+@pytest.mark.parametrize("name", ["cap", "cap-stub", "detector", "detector-stub"])
+def test_a_payload_of_the_wrong_type_is_set_aside_on_its_first_delivery(
+    name: str, bus: MessageBus, repo_root: Path
+) -> None:
+    """It used to be retried for 15 s and then dead-lettered without its cause."""
+    xsd = repo_root / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
+    stage: Stage = {
+        "cap": lambda: CapStage(xsd_path=xsd, load_key_from_env=False),
+        "cap-stub": lambda: CapStub(xsd_path=xsd),
+        "detector": lambda: DetectorStage(StubDetector()),
+        "detector-stub": DetectorStub,
+    }[name]()
+    runner = StageRunner(bus, stage)
+    bus.publish(wrap(ForceHistory(), topic=stage.input_topic, producer="t", stream_time_utc=T0))
+    steps = 0
+
+    def after_one_step() -> bool:
+        nonlocal steps
+        steps += 1
+        return steps > 1
+
+    runner.run_forever(clock=VirtualClock(T0), block_ms=0, should_stop=after_one_step)
+    (letter,) = bus.dead_letters(stage.input_topic)
+    assert "unusable" in letter.reason and "got ForceHistory" in letter.reason
+    assert bus.pending(stage.input_topic, stage.group) == 0
 
 
 def test_messages_trimmed_while_pending_are_counted_and_logged(
