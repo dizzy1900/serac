@@ -72,6 +72,29 @@ def fetch_terrain(
     return f"{terrain.path}: fetched"
 
 
+def join_surfaces(
+    fine: NDArray[np.float64], coarse: NDArray[np.float64], blend_cells: int
+) -> tuple[NDArray[np.float64], float]:
+    """`fine` where it exists, `coarse` elsewhere, on one grid; also the height added to `coarse`.
+
+    Two products differ in datum and in what they call the ground, so `coarse` is first raised by
+    the median difference over the cells they share. Inside the last `blend_cells` of `fine` the
+    two are mixed linearly, so what difference is left becomes a slope and not a step.
+    """
+    from scipy.ndimage import distance_transform_edt
+
+    both = np.isfinite(fine) & np.isfinite(coarse)
+    if not both.any():
+        raise PackError("the two surfaces share no cell, so nothing fixes one against the other")
+    shift = float(np.median(fine[both] - coarse[both]))
+    inside = distance_transform_edt(np.isfinite(fine))
+    weight = np.where(np.isfinite(coarse), np.clip(inside / blend_cells, 0.0, 1.0), 1.0)
+    weight = np.where(np.isfinite(fine), weight, 0.0)
+    out: NDArray[np.float64] = weight * np.nan_to_num(fine) + (1.0 - weight) * (coarse + shift)
+    out = np.where((weight == 1.0) & np.isfinite(fine), fine, out)
+    return out, shift
+
+
 def retrace_path(root: Path, inputs: EventInputs) -> str:
     """Write a missing path file from the terrain on disk. It carries the terrain's licence."""
     spec = inputs.flow_path

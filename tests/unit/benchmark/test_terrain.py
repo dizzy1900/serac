@@ -11,7 +11,7 @@ import pytest
 from serac.adapters.eo.cog_window import GridWindow, read_grid, read_window, write_grid
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark.packs import PackError, Source, Terrain
-from serac.benchmark.terrain import STEP_M, fetch_terrain, read_source
+from serac.benchmark.terrain import STEP_M, fetch_terrain, join_surfaces, read_source
 
 SOURCE = Source(key="s", url="https://example.org", sha256="0" * 64, quote="synthetic")
 
@@ -88,6 +88,24 @@ def test_a_missing_grid_is_fetched_and_checked_against_its_hash(
     write_grid(path, kept + 1.0, window, {})
     with pytest.raises(PackError, match=r"differs by up to 1\.00 m"):
         fetch_terrain(tmp_path, known)
+
+
+def test_two_surfaces_meet_without_a_step() -> None:
+    slope = np.linspace(100.0, 50.0, 60)[None, :] * np.ones((5, 1))
+    fine = np.where(np.arange(60) < 30, slope, np.nan)
+    coarse = slope - 7.0  # another datum
+    out, shift = join_surfaces(fine, coarse, 10)
+    assert shift == pytest.approx(7.0)
+    assert out == pytest.approx(slope)
+    # what the shift cannot remove is spread over the blend and is not left as a wall
+    tilted, _ = join_surfaces(fine, coarse + 0.2 * np.arange(60), 10)
+    assert np.abs(np.diff(tilted - slope, axis=1)).max() < 1.0
+    assert tilted[:, :19] == pytest.approx(slope[:, :19])
+    holes = coarse.copy()
+    holes[:, 5] = np.nan
+    assert np.isfinite(join_surfaces(fine, holes, 10)[0]).all()
+    with pytest.raises(PackError, match="share no cell"):
+        join_surfaces(fine, np.where(np.isfinite(fine), np.nan, coarse), 10)
 
 
 def test_a_grid_from_an_archive_says_so(remote: Path) -> None:
