@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -19,6 +20,16 @@ from serac.validation.result import Suite
 
 ORIGIN = datetime(2021, 2, 7, 4, 51, 18, tzinfo=UTC)
 SHA = "a" * 64
+
+
+def _script(name: str) -> ModuleType:
+    """`scripts/` is not a package, so a script is loaded from its file."""
+    path = REPO_ROOT / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"{name}_under_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class _ScriptedDetector:
@@ -233,8 +244,7 @@ def test_stopping_in_development_is_unmet_and_only_a_full_pass_is_met(tmp_path: 
 
 def test_v2_ran_with_the_constants_it_registered() -> None:
     """Any later change to a detector constant, a scoring rule or the split shows up here."""
-    import scripts.m1v2_registration_2 as registration
-
+    registration = _script("m1v2_registration_2")
     text = json.dumps(registration.build(REPO_ROOT), indent=2, sort_keys=True, ensure_ascii=False)
     assert (REPO_ROOT / registration.OUTPUT).read_text("utf-8") == text + "\n"
 
@@ -258,8 +268,7 @@ def test_the_withdrawn_figures_are_not_presented_as_a_detection() -> None:
 
 
 def test_the_committed_latency_reports_are_their_registered_derivation() -> None:
-    import scripts.m1_apply_streaming_review as review
-
+    review = _script("m1_apply_streaming_review")
     for event_id in STREAMED_EVENTS:
         committed = (REPO_ROOT / f"reports/m1/latency_{event_id}.json").read_text("utf-8")
         assert committed == review.build(REPO_ROOT, event_id)
