@@ -152,25 +152,18 @@ def broadband(split: str, stream_id: str) -> list[Path]:
     return sorted((RAW / split / stream_id).glob("bh*.mseed"))
 
 
-def broadband_done(split: str, stream_id: str, label: str = "bh") -> bool:
-    base = RAW / split / stream_id
-    return any((base / f"{label}{suffix}").exists() for suffix in (".mseed", ".empty"))
+def spans_path(split: str, stream_id: str) -> Path:
+    return WORK / split / f"{stream_id}.spans.json"
 
 
-def missing_windows(split: str, record: StreamRecord, triggers: list[Trigger]) -> Any:
-    """Spans still to fetch, and the label to file them under."""
-    spans = ms.windows_needed(record, triggers)
-    if not broadband_done(split, record.spec.stream_id):
-        return "bh", spans
-    if record.spec.origin_utc is None or broadband_done(split, record.spec.stream_id, "bh2"):
-        return "bh", []
-    # Development events were fetched once from origin - 2400 s to origin + 1800 s.
-    origin = record.spec.origin_utc.timestamp()
-    legacy = split == "development" and record.spec.kind == "mass_movement"
-    rest = [
-        s for s in spans if s[0].timestamp() < origin - 2400.0 or s[1].timestamp() > origin + 1800.0
+def missing_windows(split: str, record: StreamRecord, triggers: list[Trigger]) -> list[Any]:
+    """Broadband spans these triggers need that have not been asked for yet."""
+    have = load(spans_path(split, record.spec.stream_id), [])
+    return [
+        (first, last)
+        for first, last in ms.windows_needed(record, triggers)
+        if not any(a <= first.timestamp() and last.timestamp() <= b for a, b in have)
     ]
-    return "bh2", rest if legacy else []
 
 
 def fetch(split: str) -> None:
@@ -187,15 +180,26 @@ def fetch(split: str) -> None:
         record = done[spec.stream_id]
         if len(record.sites) < MIN_SITES:
             continue
-        if spec.kind == "background" and not broadband_done(split, spec.stream_id, "probe"):
+        probe = RAW / split / spec.stream_id / "probe.mseed"
+        if spec.kind == "background" and not (
+            probe.exists() or probe.with_suffix(".empty").exists()
+        ):
             fetcher.fetch_short_period(record, ms.probe_windows(spec), "probe")
         path = trigger_path(split, spec.stream_id)
         if not path.exists():
             left += 1
             continue
-        label, spans = missing_windows(split, record, TRIGGERS.validate_json(path.read_text()))
+        spans = missing_windows(split, record, TRIGGERS.validate_json(path.read_text()))
         if spans:
+            folder = RAW / split / spec.stream_id
+            taken = {p.stem for p in folder.glob("bh*")}
+            label = next(n for n in ("bh", *(f"bh{i}" for i in range(2, 99))) if n not in taken)
             fetcher.fetch_short_period(record, spans, label)
+            have = load(spans_path(split, spec.stream_id), [])
+            dump(
+                spans_path(split, spec.stream_id),
+                have + [[a.timestamp(), b.timestamp()] for a, b in spans],
+            )
             say(spec.stream_id, label, len(spans), f"{fetcher.on_disk() / 1e6:.0f} MB")
     say("DONE" if left == 0 else f"WAITING for triggers of {left} streams")
 
@@ -229,8 +233,7 @@ def score(split: str, budget_s: float) -> None:
                 path.write_bytes(TRIGGERS.dump_json(triggers))
                 say(stream_id, len(triggers), f"{time.process_time() - clock:.1f} cpu s")
             triggers = TRIGGERS.validate_json(path.read_text())
-            _, spans = missing_windows(split, record, triggers)
-            if spans:
+            if missing_windows(split, record, triggers):
                 waiting += 1
                 continue
         segments: dict[str, list[Segment]] = (
