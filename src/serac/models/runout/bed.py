@@ -204,6 +204,8 @@ class ConditionedBed:
     depressions: tuple[Depression, ...]
     assumptions: tuple[str, ...]
     dropped_cells: int
+    unconnected_cells: int
+    """Ground that belongs to the domain but touches it only at a corner, and is left out."""
 
     @property
     def bed_id(self) -> str:
@@ -368,9 +370,9 @@ def extend_domain(raw: F64, mask: BOOL, outflow: BOOL) -> tuple[BOOL, BOOL]:
     """`(domain, side outlets)`: add the ground outside `mask` that leads back into it.
 
     The smallest set that holds `mask` and, for each of its cells, every lower neighbour whose free
-    descent returns to `mask`, with that descent. "Free" is over the filled surface of all the
-    ground supplied, which may only drain at the limit of the data. A cell with lower ground
-    beyond the domain that never returns becomes a side outlet.
+    descent returns to `mask`, with that descent and a cell beside each corner it crosses. "Free"
+    is over the filled surface of all the ground supplied, which may only drain at the limit of the
+    data. A cell with lower ground beyond the domain that never returns becomes a side outlet.
     """
     height, width = raw.shape
     valid = np.isfinite(raw)
@@ -398,12 +400,21 @@ def extend_domain(raw: F64, mask: BOOL, outflow: BOOL) -> tuple[BOOL, BOOL]:
     inside: list[bool] = np.pad(mask, 1).ravel().tolist()
     stack = np.flatnonzero(np.pad(mask, 1).ravel()).tolist()
     steps = [dr * stride + dc for dr, dc in _ALL]
+    between = {dr * stride + dc: (dr * stride, dc) for dr, dc in _ALL if dr and dc}
     while stack:
         i = stack.pop()
         for j in (*(i + s for s in steps if z[i + s] < z[i]), follow[i]):
-            if back[j] and not inside[j]:
-                inside[j] = True
-                stack.append(j)
+            if not back[j] or inside[j]:
+                continue
+            inside[j] = True
+            stack.append(j)
+            # water that leaves across a corner needs a way round it: the fill uses faces only
+            beside = [i + s for s in between.get(j - i, ())]
+            if beside and not any(inside[k] for k in beside):
+                k = min((k for k in beside if back[k]), key=lambda k: z[k], default=0)
+                if k:
+                    inside[k] = True
+                    stack.append(k)
     domain = np.asarray(inside, dtype=bool).reshape(height + 2, stride)[1:-1, 1:-1]
     side, _ = side_outlets(raw, domain, outflow)
     return domain, side
@@ -893,6 +904,7 @@ def condition_bed(
         depressions=tuple(depressions),
         assumptions=_assumptions(spec, structures, depressions),
         dropped_cells=dropped,
+        unconnected_cells=int((mask & ~corridor & ~reached).sum()),
     )
 
 
