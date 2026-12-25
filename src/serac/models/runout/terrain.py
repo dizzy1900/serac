@@ -257,6 +257,8 @@ class CorridorTerrain:
     unreachable_cells: int
     dem_sha256: str
     dem_path: str
+    cells_without_dem: int = 0
+    """Corridor cells the DEM does not cover. They are left out of the domain."""
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -306,6 +308,7 @@ class CorridorTerrain:
             ),
             "dem_sha256": self.dem_sha256,
             "dem_path": self.dem_path,
+            "corridor_cells_without_dem": self.cells_without_dem,
         }
 
 
@@ -322,6 +325,7 @@ def build_terrain(
     mask = rasterise_mask(grid, corridor_geoms_4326)
     elevation_raw = reproject_dem(dem_path, grid)
     valid = np.isfinite(elevation_raw)
+    without_dem = int((mask & ~valid).sum())
     mask = mask & valid
     if not mask.any():
         raise ValueError("domain mask is empty after intersecting with valid DEM cells")
@@ -366,6 +370,7 @@ def build_terrain(
         unreachable_cells=dropped,
         dem_sha256=dem_sha256,
         dem_path=dem_path.as_posix(),
+        cells_without_dem=without_dem,
     )
 
 
@@ -382,6 +387,9 @@ def thalweg_is_draining(terrain: CorridorTerrain, n_bins: int = 400) -> tuple[bo
 
 DEFAULT_AOI = "lhende-khola-trishuli"
 DEM_PRODUCT_ID = "glo30_crop_lhende-khola-trishuli"
+"""Matches only crops ledgered before 2026-12-24; newer ids end in `_b<buffer>`. Use
+`find_corridor_dem` to choose a DEM. Kept for
+`scripts/runout_bed_report.py`, which is on another branch."""
 ENSEMBLE_DEM_SHA256 = "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3"
 """The 1,000 m buffer crop of `DEFAULT_AOI` that the frozen ensemble's terrain was built from, as
 recorded in `reports/runout/terrain.json`. A new ensemble on another DEM changes this value."""
@@ -396,7 +404,9 @@ def find_corridor_dem(
 ) -> tuple[Path, str]:
     """The corridor DEM as `(path, sha256 of its bytes)`. The only place that chooses one.
 
-    * By default, the crop the frozen ensemble was built on (`ENSEMBLE_DEM_SHA256`).
+    * For `DEFAULT_AOI`, the default is the crop the frozen ensemble was built on
+      (`ENSEMBLE_DEM_SHA256`). Any other AOI has no default: the caller must choose, because the
+      only crops committed for Chamoli and Blatten cover the source zone and not the corridor.
     * `sha256` asks for another ledgered crop.
     * `path` names a file, for instance one kept outside `data/raw/`. With `sha256` too, the file
       must be that crop.
@@ -427,7 +437,14 @@ def find_corridor_dem(
             raise ValueError(f"{path} hashes to {found}, not the requested {sha256}")
         return path, found
 
-    wanted = sha256 or ENSEMBLE_DEM_SHA256
+    wanted = sha256 or (ENSEMBLE_DEM_SHA256 if aoi_id == DEFAULT_AOI else None)
+    if wanted is None:
+        crops = [f"{e.sha256} ({e.path}, {e.params.get('request')})" for e in rows]
+        raise ValueError(
+            f"{aoi_id} has no default DEM. Choose one with --dem-sha256 or --dem. Fetched GLO-30 "
+            f"crops in data/manifest.jsonl: {'; '.join(crops) or 'none'}. A small crop may cover "
+            "only part of the corridor; `serac runout terrain` reports corridor_cells_without_dem"
+        )
     matching = [e for e in rows if e.sha256 == wanted]
     if not matching:
         raise FileNotFoundError(

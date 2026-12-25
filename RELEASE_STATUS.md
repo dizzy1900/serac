@@ -890,13 +890,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure for
     v0.2.0 only, so a later solver version has to pass it.
     A second, smaller error has the same sign: gravity is scaled by the cosine of the full bed
-    slope, cross-channel part included, so cells beside a steep bank are driven too weakly. With 150 m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason
-    alone. It cancels in a channel one cell wide, so the new test does not cover it, and on this
-    corridor it moves arrivals by about 5 % at most. A third error has the opposite sign: the mass
-    viscosity acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s
-    for 1 m of depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed here:** a fix
-    changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run and a new
-    frozen ensemble. Until then the 10,000-member job is a no-go.
+    slope, cross-channel part included, so cells beside a steep bank are driven too weakly. With 150
+    m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason alone. It
+    cancels in a channel one cell wide, so the new test does not cover it, and on this corridor it
+    moves arrivals by about 5 % at most. A third error has the opposite sign: the mass viscosity
+    acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s for 1 m of
+    depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed
+    here:** a fix changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run
+    and a new frozen ensemble. Until then the 10,000-member job is a no-go.
 75. **Two different requests are ledgered under one DEM path.** Found 2026-12-24. The GLO-30
     adapter's path named the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
     Lhende crop with a 1,000 m buffer (`c00e9032…`, the DEM of the frozen ensemble) and the slope
@@ -909,6 +910,11 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (`glo30_crop_<aoi>_b1000`). The two old rows stand, so the warning stays. The runout lane chooses
     its DEM in one place, `find_corridor_dem`, by the frozen ensemble's checksum and never by size or
     age, and the feature cube's DEM layer cites the row whose checksum matches the file.
+    Only the Lhende corridor has a default. For another area the runout commands now stop and list its
+    ledgered crops, and `--dem-sha256` or `--dem` chooses one. The largest crop used to be taken
+    without comment: at 90 m the committed Chamoli fixture covers 2,156 of 12,691 corridor cells and the
+    Blatten one 1,963 of 7,013. The terrain summary now counts the cells left out, as
+    `corridor_cells_without_dem`.
     **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
     it. The slope watch still takes the largest crop on disk (`src/serac/models/watch/raster.py`).
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources

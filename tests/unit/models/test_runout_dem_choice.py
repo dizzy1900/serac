@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
+from serac.cli_runout import app
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
-from serac.models.runout import terrain
+from serac.models.runout import driver, terrain
+from serac.models.runout.ensemble import EnsembleDesign
 from serac.models.runout.terrain import DEFAULT_AOI, corridor_terrain, find_corridor_dem
 
 NARROW = b"narrow"
@@ -127,3 +131,69 @@ def test_corridor_terrain_does_not_take_a_checksum_on_trust(
         corridor_terrain(
             repo_root, resolution_m=60.0, dem=tampered, dem_sha256=terrain.ENSEMBLE_DEM_SHA256
         )
+
+
+CHAMOLI = "chamoli-rishiganga"
+CHAMOLI_FIXTURE = f"data/fixtures/dem_glo30/{CHAMOLI}/glo30_crop.tif"
+
+
+def test_another_area_has_no_default_and_is_told_its_own_crops(repo: Path) -> None:
+    """The ensemble's checksum belongs to Lhende, so it must not be asked of another area."""
+    other = write(repo, "data/raw/other.tif", ELSEWHERE)
+    with pytest.raises(ValueError, match="no default DEM") as error:
+        find_corridor_dem(repo, CHAMOLI)
+    assert digest(ELSEWHERE) in str(error.value)
+    assert digest(NARROW) not in str(error.value)
+    chosen = (other, digest(ELSEWHERE))
+    assert find_corridor_dem(repo, CHAMOLI, sha256=digest(ELSEWHERE)) == chosen
+    assert find_corridor_dem(repo, CHAMOLI, path=other) == chosen
+    with pytest.raises(ValueError, match="none"):
+        find_corridor_dem(repo, "blatten-lotschental")
+
+
+@pytest.mark.parametrize("option", ["--dem-sha256", "--dem"])
+def test_the_terrain_command_runs_for_chamoli_on_its_fixture(repo_root: Path, option: str) -> None:
+    """Real data. The fixture covers the source zone only, and the summary has to say so."""
+    fixture = repo_root / CHAMOLI_FIXTURE
+    sha = digest(fixture.read_bytes())
+    value = sha if option == "--dem-sha256" else str(fixture)
+    args = ["terrain", "--repo", str(repo_root), "--aoi", CHAMOLI, "--resolution-m", "90"]
+    result = CliRunner().invoke(app, [*args, option, value])
+    assert result.exit_code == 0, result.output
+    summary = json.loads(result.stdout)
+    assert summary["dem_sha256"] == sha
+    assert summary["corridor_cells_without_dem"] > summary["cells_active"] > 0
+
+
+def test_study_and_run_pass_the_choice_on(
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[dict[str, object]] = []
+
+    def record(*_: object, **kwargs: object) -> tuple[Path, Path]:
+        seen.append(kwargs)
+        return tmp_path, tmp_path
+
+    monkeypatch.setattr("serac.models.runout.study.run_study", record)
+    monkeypatch.setattr(driver, "run_ensemble", record)
+    choice = ["--dem", "x.tif", "--dem-sha256", "ab"]
+    for command in ("study", "run"):
+        result = CliRunner().invoke(app, [command, "--repo", str(repo_root), *choice])
+        assert result.exit_code == 0, result.output
+    assert [(k["dem"], k["dem_sha256"]) for k in seen] == [(Path("x.tif"), "ab")] * 2
+
+
+def test_run_checks_the_dem_before_it_writes_to_the_index(repo: Path) -> None:
+    """A missing DEM must not become one crashed row per member, and one index holds one DEM."""
+    design = EnsembleDesign(n_members=2, seed=1, resolutions=((90.0, 2),), settings_template={})
+    index = repo / "reports" / "runout" / driver.INDEX_FILENAME
+    with pytest.raises(FileNotFoundError, match="not available"):
+        driver.run_ensemble(repo, design)
+    assert not index.exists()
+
+    write(repo, path_of(2000), WIDE)
+    before = json.dumps({"index": 0}) + "\n"  # no dem_sha256, as in the frozen ensemble's rows
+    index.write_text(before, encoding="utf-8")
+    with pytest.raises(ValueError, match="already holds members run on DEM"):
+        driver.run_ensemble(repo, design, dem_sha256=digest(WIDE))
+    assert index.read_text(encoding="utf-8") == before
