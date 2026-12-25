@@ -24,10 +24,12 @@ Parameter ranges, and where they come from
   (`thalweg_fraction_below_mu_threshold`) and are rendered by
   `serac.models.runout.terrain.thalweg_sentence`; they are deliberately not repeated here,
   because an earlier draft of this docstring quoted a figure at a different threshold from the
-  one it was arguing about. This docstring used to add that members above that `mu` stop within
-  about 15 km, and called it a result about single-phase Voellmy rheology. **Withdrawn:** the
-  distance came from runs of solver v0.2.0, which is superseded, and is not evidence about the
-  rheology (`RELEASE_STATUS.md` gaps 40 and 74).
+  one it was arguing about. The slope argument holds for mu above 0.08 only. The lower bound of
+  0.02 excludes the values two preprints on this event use in the gorge. This docstring used to
+  add that members above mu ~ 0.08 stop within about 15 km, and called it a result about
+  single-phase Voellmy rheology. **Withdrawn:** the distance came from runs of solver v0.2.0,
+  which is superseded and lost momentum at dry banks (`reports/runout_range/REPORT.md`,
+  `RELEASE_STATUS.md` gaps 40 and 74).
 """
 
 from __future__ import annotations

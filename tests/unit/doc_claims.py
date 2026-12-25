@@ -102,6 +102,27 @@ LIST_ITEM = re.compile(r"^(?:[-*+]\s|\d+\.\s|>\s|#)")
 _NOT_A_LITERAL_PATH = ("*", "{", "}", "<", ">", "…", " ", ",", "?")
 
 
+KNOWN_GAPS_HEADING = "\n## Known gaps\n"
+_GAP_ENTRY = re.compile(r"^(\d+)\. ", re.MULTILINE)
+_GAP_CITATION = re.compile(r"\bgaps?\s+(\d+(?:(?:,\s*|,?\s+and\s+)\d+)*)\b", re.IGNORECASE)
+_GAP_TODO = re.compile(r"RELEASE_STATUS(?:\.md)?#(\d+)")
+_WRAPPED = re.compile(r"""["']?[ \t]*\n\s*(?:#\s*|f?["'])?""")
+"""A line break inside a sentence, with the quote or comment marks source code puts around it."""
+
+
+def known_gap_numbers(ledger: str) -> list[int]:
+    """The number of every entry in the Known gaps section, in the order written."""
+    section = ledger.split(KNOWN_GAPS_HEADING, 1)[1].split("\n## ", 1)[0]
+    return [int(n) for n in _GAP_ENTRY.findall(section)]
+
+
+def cited_gaps(text: str) -> set[int]:
+    """Every gap `text` cites as `gap 7`, `Known gaps 7 and 8` or `RELEASE_STATUS#7`."""
+    flat = _WRAPPED.sub(" ", text)
+    listed = " ".join(_GAP_CITATION.findall(flat))
+    return {int(n) for n in re.findall(r"\d+", listed)} | {int(n) for n in _GAP_TODO.findall(flat)}
+
+
 def read_doc(repo_root: Path, relative_path: str) -> str:
     path = repo_root / relative_path
     assert path.exists(), f"{relative_path} is missing"

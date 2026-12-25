@@ -3,11 +3,25 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
+import fakeredis
+import pytest
+import typer
 from typer.testing import CliRunner
 
-from serac.cli_stream import app
+from serac import cli_stream
+from serac.adapters.bus.redis_streams import RedisStreamsBus
+from serac.cli_stream import _run_stage, app
+from serac.domain import topics
+from serac.domain.codec import wrap
+from serac.domain.detection import DetectionCandidate
+from serac.domain.seismic import Sncl
+from serac.streaming.detector_stub import DetectorStub, DetectorStubConfig
+from serac.streaming.synthetic import synthetic_chunks
+
+T0 = datetime(2026, 8, 26, 2, 50, tzinfo=UTC)
 
 runner = CliRunner()
 
@@ -232,3 +246,73 @@ def test_a_missing_artifact_is_an_error_not_a_silent_fallback(tmp_path: Path) ->
     assert result.exit_code == 1
     assert "no trained discriminator" in result.output
     assert "stub" not in result.output.split("no trained discriminator")[0]
+
+
+def test_a_stage_that_lost_messages_says_so_and_exits_nonzero(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client)
+    stage = DetectorStub(DetectorStubConfig(allow_synthetic=True))
+    bus.ensure_group(topics.WAVEFORMS, stage.group)
+    for chunk in synthetic_chunks(start_utc=T0, n_chunks=5, chunk_seconds=1):
+        bus.publish(wrap(chunk, topic=topics.WAVEFORMS, producer="t", stream_time_utc=T0))
+    client.xadd(topics.WAVEFORMS, {b"envelope": b"not json"})
+    client.xtrim(topics.WAVEFORMS, maxlen=2, approximate=False)
+    with pytest.raises(typer.Exit) as stopped:
+        _run_stage(stage, bus, max_seconds=0.5)
+    assert stopped.value.exit_code == 1
+    err = capsys.readouterr().err
+    assert "1 message(s) DEAD-LETTERED" in err
+    assert "4 message(s) LOST" in err
+
+
+@pytest.mark.parametrize("command", ["detector", "cap"])
+def test_a_second_process_with_its_own_name_leaves_the_first_ones_messages_alone(
+    command: str, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every process was `c0`, so a second one took what the first was still handling."""
+    server = fakeredis.FakeServer()
+    monkeypatch.setattr(
+        cli_stream, "_bus", lambda name: RedisStreamsBus(fakeredis.FakeRedis(server=server))
+    )
+    first = RedisStreamsBus(fakeredis.FakeRedis(server=server))
+    topic = topics.WAVEFORMS if command == "detector" else topics.DETECTIONS
+    chunk = next(iter(synthetic_chunks(start_utc=T0, n_chunks=1, chunk_seconds=1)))
+    payload = chunk if command == "detector" else _candidate()
+    first.ensure_group(topic, command)
+    first.publish(wrap(payload, topic=topic, producer="t", stream_time_utc=T0))
+    assert len(first.read(topic, command, "c0")) == 1  # the first process is handling it
+
+    run = ["run", command, "--bus", "redis", "--max-seconds", "0.3"]
+    run += ["--allow-synthetic"] if command == "detector" else ["--repo", str(repo_root)]
+    second = runner.invoke(app, [*run, "--consumer", "c1"])
+    assert second.exit_code == 0, second.output
+    assert "processed 0" in second.output
+    (held,) = first.pending_entries(topic, command)
+    assert (held.consumer, held.delivery_count) == ("c0", 1)
+
+    # The default name is the first process's, so a restart recovers its message.
+    assert "processed 1" in runner.invoke(app, run).output
+
+
+def test_a_consumer_needs_a_name() -> None:
+    result = runner.invoke(app, ["run", "detector", "--consumer", " ", "--max-seconds", "0"])
+    assert result.exit_code == 2
+
+
+def _candidate() -> DetectionCandidate:
+    return DetectionCandidate(
+        detection_id="t/NK.KKN..BHZ/1",
+        sncl=Sncl(network="NK", station="KKN", location="", channel="BHZ"),
+        detector="t",
+        detector_version="0",
+        window_start_utc=T0,
+        window_end_utc=T0,
+        detected_at_stream_utc=T0,
+        score=1.0,
+        threshold=1.0,
+        source_location=None,
+        is_stub=True,
+        input_trace_ids=[],
+    )

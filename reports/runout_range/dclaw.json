@@ -1,0 +1,86 @@
+{
+ "not_in_design": true,
+ "not_r_avaflow": true,
+ "code": "D-Claw 1.0.0, geoflows/dclaw commit 0e568b95a590acc37044a31ce0cab84a29dff26e, Clawpack 5.13.1",
+ "corridor_arrival_min": {
+  "water": {
+   "reach_km_at_3600s": 37.58,
+   "rasuwagadhi-gyirong": 6.62,
+   "syabrubesi": 32.27,
+   "betrawati": null,
+   "galchhi": null
+  },
+  "liquefied": {
+   "reach_km_at_3600s": 34.57,
+   "rasuwagadhi-gyirong": 7.51,
+   "syabrubesi": 40.13,
+   "betrawati": null,
+   "galchhi": null
+  }
+ },
+ "corridor_setup": "60 m grid, bed cut at 42 km, 56 million m3 at rest, Manning n 0.03, 3600 s, no entrainment",
+ "corridor_volume_m3": {
+  "water": {
+   "first": 55993234.0,
+   "max": 56150773.6,
+   "last": 54440644.7
+  },
+  "liquefied": {
+   "first": 55993234.0,
+   "max": 56105340.8,
+   "last": 53672210.1
+  }
+ },
+ "channels": [
+  {
+   "channel": "straight",
+   "cells_wide": 1,
+   "speed_m_s": {
+    "analytic": 15.47,
+    "dclaw": 15.36,
+    "corrected": 16.1,
+    "production": 0.88
+   }
+  },
+  {
+   "channel": "straight",
+   "cells_wide": 2,
+   "speed_m_s": {
+    "analytic": 15.47,
+    "dclaw": 17.31,
+    "corrected": 16.1,
+    "production": 1.4
+   }
+  },
+  {
+   "channel": "straight",
+   "cells_wide": 5,
+   "speed_m_s": {
+    "analytic": 15.47,
+    "dclaw": 15.37,
+    "corrected": 16.1,
+    "production": 8.24
+   }
+  },
+  {
+   "channel": "stair",
+   "cells_wide": 1,
+   "speed_m_s": {
+    "analytic": 18.4,
+    "dclaw": 0.37,
+    "corrected": 7.35,
+    "production": 1.04
+   }
+  },
+  {
+   "channel": "stair",
+   "cells_wide": 3,
+   "speed_m_s": {
+    "analytic": 18.4,
+    "dclaw": 1.93,
+    "corrected": 13.35,
+    "production": 5.07
+   }
+  }
+ ]
+}

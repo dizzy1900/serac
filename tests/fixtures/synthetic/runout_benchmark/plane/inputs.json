@@ -1,0 +1,136 @@
+{
+  "baseline_terrain": null,
+  "blockers": [],
+  "event_date": "2020-01-01",
+  "event_id": "plane",
+  "flow_path": {
+    "epsg": 32632,
+    "length_km": 6.15,
+    "path": "tests/fixtures/synthetic/runout_benchmark/plane/path.csv",
+    "sha256": "88717d20de151ebc211418cd0a2a1211c470c9e57157467c1bcff2ec9e553b07",
+    "start_cell": null,
+    "start_rule": "top of the release",
+    "traced_on": "the synthetic plane"
+  },
+  "name": "Synthetic plane",
+  "notes": [
+    "Synthetic: invented to test the harness, and describes no real event."
+  ],
+  "provenance": "synthetic",
+  "regions": [
+    {
+      "id": "flat",
+      "max_elevation_m": 1042.0,
+      "rule": "the flat"
+    }
+  ],
+  "release": {
+    "grid": {
+      "committed": true,
+      "integrated_volume_m3": 378000.0,
+      "path": "tests/fixtures/synthetic/runout_benchmark/plane/release.tif",
+      "sha256": "f7006d94083dc7f4ae5616c670710793db1a2e5afaa01dbe2f7eaa16130bd0d2",
+      "slope_normal": false,
+      "source": {
+        "doi": null,
+        "key": "synthetic",
+        "quote": "made up for a test",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "url": "https://example.org/synthetic"
+      }
+    },
+    "missing": null,
+    "outline_path": null,
+    "rock_fraction": null,
+    "top_elevation_m": {
+      "basis": "published",
+      "high": 1982.5,
+      "low": 1982.5,
+      "notes": null,
+      "sources": [
+        {
+          "doi": null,
+          "key": "synthetic",
+          "quote": "made up for a test",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "url": "https://example.org/synthetic"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 415800.00000000006,
+      "low": 340200.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": null,
+          "key": "synthetic",
+          "quote": "made up for a test",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "url": "https://example.org/synthetic"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "SYN",
+  "terrain": {
+    "acquired_from": "2019-01-01",
+    "acquired_source": {
+      "doi": null,
+      "key": "synthetic",
+      "quote": "made up for a test",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "url": "https://example.org/synthetic"
+    },
+    "acquired_to": "2019-01-01",
+    "bounds": [
+      500000.0,
+      4993700.0,
+      501230.0,
+      5000000.0
+    ],
+    "cell_m": 30.0,
+    "committed": true,
+    "epsg": 32632,
+    "includes_release": false,
+    "licence": "Apache-2.0",
+    "notes": null,
+    "path": "tests/fixtures/synthetic/runout_benchmark/plane/terrain.tif",
+    "product": "synthetic plane",
+    "resampling": "none",
+    "sha256": "3e485b02e308918e7447b06f1ac8a814d0edf89c7734d7526474d08e04836795",
+    "urls": [
+      "https://example.org/synthetic"
+    ],
+    "vertical_datum": "none"
+  },
+  "time_limit_s": 120.0,
+  "transects": [
+    {
+      "chainage_km": {
+        "basis": "published",
+        "high": 1.9,
+        "low": 1.9,
+        "notes": null,
+        "sources": [
+          {
+            "doi": null,
+            "key": "synthetic",
+            "quote": "made up for a test",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "url": "https://example.org/synthetic"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "toe",
+      "name": "Foot of the plane"
+    }
+  ]
+}

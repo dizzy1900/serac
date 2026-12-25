@@ -1,4 +1,4 @@
-"""How a depression-filled bed lets water through where two cells share only a corner (gap 75).
+"""How a depression-filled bed lets water through where two cells share only a corner (gap 83).
 
 `priority_flood_fill` drains through eight neighbours. A solver that moved mass only through the
 four faces met a dam wherever the filled valley floor steps diagonally. There are two answers, and

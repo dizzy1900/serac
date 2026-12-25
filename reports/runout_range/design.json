@@ -1,0 +1,6636 @@
+{
+ "arrival_depth_m": 0.5,
+ "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
+ "design_hash": "d0d089c293255a48f4bf3f61dc3f562de8bbe7eebd62a03ced2d1f1b0e7e441c",
+ "kernel_sha256": "fb00cbb20c0bcd47b472fe7c4a663c7594d4acd1c0ab54e349297d42f17bed80",
+ "members": [
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v27-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v27-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v27-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v56-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v56-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v56-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v116-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v116-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.001-v116-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v27-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v27-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v27-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v56-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v56-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v56-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v116-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v116-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.0025-v116-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v27-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v27-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v27-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v56-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v56-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v56-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v116-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v116-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.005-v116-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v27-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v27-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v27-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v56-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v56-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v56-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v116-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v116-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.01-v116-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v27-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v27-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v27-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v56-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v56-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v56-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v116-ce0-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v116-ce0.001-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "corrected",
+   "id": "A-mu0.02-v116-ce0.01-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.001-xi500-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.001-xi3000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.001-xi6000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.0025-xi500-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.0025-xi3000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.0025-xi6000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.005-xi500-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.005-xi3000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.005-xi6000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.01-xi500-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.01-xi3000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.01-xi6000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.02-xi500-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.02-xi3000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "corrected",
+   "id": "X-mu0.02-xi6000-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "corrected",
+   "id": "N-cfl0.225-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.225,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "corrected",
+   "id": "N-vmax300-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "max_velocity_m_s": 300.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "corrected",
+   "id": "N-dry0.005-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.005,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "corrected",
+   "id": "N-res30-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 30.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v27-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v27-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v27-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v56-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v56-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v56-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v116-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v116-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.001-v116-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v27-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v27-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v27-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v56-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v56-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v56-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v116-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v116-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.0025-v116-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v27-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v27-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v27-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v56-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v56-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v56-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v116-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v116-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.005-v116-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v27-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v27-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v27-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v56-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v56-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v56-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v116-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v116-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.01-v116-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v27-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v27-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v27-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 27000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v56-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v56-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v56-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v116-ce0-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v116-ce0.001-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "A",
+   "flux": "production",
+   "id": "A-mu0.02-v116-ce0.01-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 116000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.001-xi500-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.001-xi3000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.001-xi6000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.001,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.0025-xi500-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.0025-xi3000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.0025-xi6000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.005-xi500-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.005-xi3000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.005-xi6000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.005,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.01-xi500-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.01-xi3000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.01-xi6000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.01,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.02-xi500-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 500.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.02-xi3000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 3000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "X",
+   "flux": "production",
+   "id": "X-mu0.02-xi6000-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.02,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 6000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "production",
+   "id": "N-cfl0.225-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.225,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "production",
+   "id": "N-vmax300-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "max_velocity_m_s": 300.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "production",
+   "id": "N-dry0.005-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.005,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "N",
+   "flux": "production",
+   "id": "N-res30-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001,
+    "ice_fraction": 0.2,
+    "mu": 0.0025,
+    "release_elevation_band_m": [
+     3800.0,
+     4600.0
+    ],
+    "release_volume_m3": 56000000.0,
+    "xi_m_s2": 1000.0
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 30.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0000-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0023036510285681907,
+    "ice_fraction": 0.3473913043478261,
+    "mu": 0.09080443670273884,
+    "release_elevation_band_m": [
+     4306.521739130435,
+     5174.347826086957
+    ],
+    "release_volume_m3": 69072652.24114174,
+    "xi_m_s2": 668.586529015018
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0003-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0014741953150239802,
+    "ice_fraction": 0.5352173913043479,
+    "mu": 0.1579205910361139,
+    "release_elevation_band_m": [
+     3789.1304347826085,
+     4670.869565217391
+    ],
+    "release_volume_m3": 66656721.249379985,
+    "xi_m_s2": 226.3190535997921
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0006-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.003975197614836497,
+    "ice_fraction": 0.7986956521739133,
+    "mu": 0.027647101231591552,
+    "release_elevation_band_m": [
+     4132.608695652174,
+     4551.739130434783
+    ],
+    "release_volume_m3": 14942806.97679012,
+    "xi_m_s2": 2441.3837537689756
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0009-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0008129667973681721,
+    "ice_fraction": 0.36043478260869566,
+    "mu": 0.06685865290150185,
+    "release_elevation_band_m": [
+     4554.347826086957,
+     5126.521739130435
+    ],
+    "release_volume_m3": 244463312.50335175,
+    "xi_m_s2": 522.126067968939
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0012-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0010679325538309483,
+    "ice_fraction": 0.592608695652174,
+    "mu": 0.049810581930000764,
+    "release_elevation_band_m": [
+     4445.652173913044,
+     5476.956521739131
+    ],
+    "release_volume_m3": 26413572.409567885,
+    "xi_m_s2": 329.8763697635885
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0015-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00016625966245208834,
+    "ice_fraction": 0.37086956521739134,
+    "mu": 0.06926246484754459,
+    "release_elevation_band_m": [
+     3697.826086956522,
+     4628.260869565218
+    ],
+    "release_volume_m3": 281878811.2748624,
+    "xi_m_s2": 2912.9810143453915
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0018-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009010974750167435,
+    "ice_fraction": 0.6343478260869566,
+    "mu": 0.15607211670506166,
+    "release_elevation_band_m": [
+     4310.869565217391,
+     5262.173913043478
+    ],
+    "release_volume_m3": 67853935.2314451,
+    "xi_m_s2": 1929.1555427979292
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0021-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0032598527556947717,
+    "ice_fraction": 0.24304347826086958,
+    "mu": 0.030737643200053854,
+    "release_elevation_band_m": [
+     4123.913043478261,
+     4842.173913043478
+    ],
+    "release_volume_m3": 9747336.722775426,
+    "xi_m_s2": 402.97647253736267
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0024-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0031800056488426776,
+    "ice_fraction": 0.6734782608695653,
+    "mu": 0.05603456671662734,
+    "release_elevation_band_m": [
+     3636.9565217391305,
+     4170.869565217391
+    ],
+    "release_volume_m3": 126521191.63838007,
+    "xi_m_s2": 234.45604740763542
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0027-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0006037146292857615,
+    "ice_fraction": 0.4360869565217392,
+    "mu": 0.04641314247663974,
+    "release_elevation_band_m": [
+     3763.0434782608695,
+     4564.782608695652
+    ],
+    "release_volume_m3": 15484399.629451243,
+    "xi_m_s2": 354.02330172214744
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0030-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00010378991077876535,
+    "ice_fraction": 0.31086956521739134,
+    "mu": 0.02637520486920296,
+    "release_elevation_band_m": [
+     4158.695652173913,
+     5005.652173913044
+    ],
+    "release_volume_m3": 17539290.368785907,
+    "xi_m_s2": 203.56361562230904
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0033-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0009913649222939973,
+    "ice_fraction": 0.33173913043478265,
+    "mu": 0.033773656895080474,
+    "release_elevation_band_m": [
+     4093.478260869565,
+     4776.95652173913
+    ],
+    "release_volume_m3": 140782874.38668635,
+    "xi_m_s2": 622.984125596936
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0036-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.017602091241987774,
+    "ice_fraction": 0.3056521739130435,
+    "mu": 0.20461357639526248,
+    "release_elevation_band_m": [
+     4510.869565217391,
+     4961.304347826087
+    ],
+    "release_volume_m3": 88621975.29681425,
+    "xi_m_s2": 1714.876474484053
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0039-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00025980562990116654,
+    "ice_fraction": 0.441304347826087,
+    "mu": 0.028305868401804976,
+    "release_elevation_band_m": [
+     3793.478260869565,
+     4859.565217391304
+    ],
+    "release_volume_m3": 9922407.557249065,
+    "xi_m_s2": 836.2054367275798
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0042-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0013349796854417652,
+    "ice_fraction": 0.4204347826086957,
+    "mu": 0.04922754471168561,
+    "release_elevation_band_m": [
+     3850.0,
+     4745.652173913044
+    ],
+    "release_volume_m3": 159465770.18872198,
+    "xi_m_s2": 1045.8474738384316
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0045-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0289045435870418,
+    "ice_fraction": 0.6917391304347827,
+    "mu": 0.060848531271185925,
+    "release_elevation_band_m": [
+     3867.391304347826,
+     4822.173913043478
+    ],
+    "release_volume_m3": 41960006.35491945,
+    "xi_m_s2": 1471.4927245890522
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0048-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.007031870249388296,
+    "ice_fraction": 0.6473913043478261,
+    "mu": 0.02059745659327039,
+    "release_elevation_band_m": [
+     4245.652173913044,
+     5360.434782608696
+    ],
+    "release_volume_m3": 43480820.4283888,
+    "xi_m_s2": 458.6987258429289
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0051-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0010947473881906314,
+    "ice_fraction": 0.6786956521739131,
+    "mu": 0.13080481069516994,
+    "release_elevation_band_m": [
+     4184.782608695652,
+     5070.0
+    ],
+    "release_volume_m3": 19866879.82758348,
+    "xi_m_s2": 1096.281569201294
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0054-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00015055893179143138,
+    "ice_fraction": 0.22217391304347828,
+    "mu": 0.04324743279619071,
+    "release_elevation_band_m": [
+     3806.521739130435,
+     4903.913043478261
+    ],
+    "release_volume_m3": 25947531.66930483,
+    "xi_m_s2": 221.05189272739125
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0057-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0028797018261626853,
+    "ice_fraction": 0.6160869565217393,
+    "mu": 0.059432393310387445,
+    "release_elevation_band_m": [
+     3906.521739130435,
+     4750.0
+    ],
+    "release_volume_m3": 100382746.18215096,
+    "xi_m_s2": 645.3826726557754
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0060-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.023122526422574553,
+    "ice_fraction": 0.5273913043478261,
+    "mu": 0.14714927245890533,
+    "release_elevation_band_m": [
+     3702.1739130434785,
+     4528.260869565218
+    ],
+    "release_volume_m3": 257873651.17377907,
+    "xi_m_s2": 2170.2094370544596
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0063-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.007960151082968936,
+    "ice_fraction": 0.7960869565217392,
+    "mu": 0.12776056864017385,
+    "release_elevation_band_m": [
+     4150.0,
+     5007.391304347826
+    ],
+    "release_volume_m3": 267220119.6791631,
+    "xi_m_s2": 213.38010135232156
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0066-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002868989293199705,
+    "ice_fraction": 0.41260869565217395,
+    "mu": 0.05669822439241232,
+    "release_elevation_band_m": [
+     4202.173913043478,
+     4903.043478260869
+    ],
+    "release_volume_m3": 10654705.030954074,
+    "xi_m_s2": 296.7086750733015
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0069-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.004969235222193011,
+    "ice_fraction": 0.71,
+    "mu": 0.12045633211898327,
+    "release_elevation_band_m": [
+     3971.7391304347825,
+     4630.869565217391
+    ],
+    "release_volume_m3": 109727259.9877323,
+    "xi_m_s2": 1818.863231791957
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0072-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.014434559285059542,
+    "ice_fraction": 0.7517391304347827,
+    "mu": 0.25291603866728785,
+    "release_elevation_band_m": [
+     4180.434782608696,
+     5267.391304347826
+    ],
+    "release_volume_m3": 53835758.813166626,
+    "xi_m_s2": 375.4905827218473
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0075-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00030905744130129586,
+    "ice_fraction": 0.558695652173913,
+    "mu": 0.07175270258323714,
+    "release_elevation_band_m": [
+     4067.391304347826,
+     4643.04347826087
+    ],
+    "release_volume_m3": 84013320.25601041,
+    "xi_m_s2": 1655.3602478463513
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0078-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0013022805810412265,
+    "ice_fraction": 0.2665217391304348,
+    "mu": 0.24702988174995347,
+    "release_elevation_band_m": [
+     4336.95652173913,
+     5190.869565217391
+    ],
+    "release_volume_m3": 7331426.597949476,
+    "xi_m_s2": 279.7454573630838
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0081-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009706933401662843,
+    "ice_fraction": 0.6995652173913044,
+    "mu": 0.2589424492373788,
+    "release_elevation_band_m": [
+     4210.869565217391,
+     5228.260869565217
+    ],
+    "release_volume_m3": 26887983.655910496,
+    "xi_m_s2": 366.7517281101412
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0084-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002411783283266076,
+    "ice_fraction": 0.5769565217391306,
+    "mu": 0.06845174163826519,
+    "release_elevation_band_m": [
+     4319.565217391304,
+     5382.173913043478
+    ],
+    "release_volume_m3": 9240440.861208616,
+    "xi_m_s2": 761.0364621138044
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0087-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00040598521813908545,
+    "ice_fraction": 0.7752173913043479,
+    "mu": 0.15065550296765576,
+    "release_elevation_band_m": [
+     4506.521739130435,
+     5047.391304347826
+    ],
+    "release_volume_m3": 11855721.405843755,
+    "xi_m_s2": 779.1702198765558
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0090-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0027403582162989406,
+    "ice_fraction": 0.6213043478260871,
+    "mu": 0.03667517281101415,
+    "release_elevation_band_m": [
+     3823.913043478261,
+     4437.826086956522
+    ],
+    "release_volume_m3": 71576147.13415113,
+    "xi_m_s2": 417.46494361210245
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0093-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00048294855185372924,
+    "ice_fraction": 0.6004347826086958,
+    "mu": 0.1135696882222256,
+    "release_elevation_band_m": [
+     3663.0434782608695,
+     4746.521739130434
+    ],
+    "release_volume_m3": 82530990.2872749,
+    "xi_m_s2": 358.2162543112665
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0096-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0011792997187805173,
+    "ice_fraction": 0.6421739130434783,
+    "mu": 0.2878884316780294,
+    "release_elevation_band_m": [
+     4563.04347826087,
+     5030.869565217392
+    ],
+    "release_volume_m3": 292095331.7294491,
+    "xi_m_s2": 1204.5633211898314
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0099-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0004950749594398177,
+    "ice_fraction": 0.5847826086956522,
+    "mu": 0.07521284637585399,
+    "release_elevation_band_m": [
+     4441.304347826087,
+     5010.0
+    ],
+    "release_volume_m3": 29390954.97352092,
+    "xi_m_s2": 1218.8298309697575
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0102-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.002035008502215463,
+    "ice_fraction": 0.2847826086956522,
+    "mu": 0.10336057376791236,
+    "release_elevation_band_m": [
+     4289.130434782609,
+     5230.0
+    ],
+    "release_volume_m3": 17229827.34953158,
+    "xi_m_s2": 1635.9841113545076
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0105-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0007546794626770768,
+    "ice_fraction": 0.5091304347826088,
+    "mu": 0.23566534825448426,
+    "release_elevation_band_m": [
+     4167.391304347826,
+     4892.608695652174
+    ],
+    "release_volume_m3": 9406407.395297477,
+    "xi_m_s2": 303.7785639784165
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0108-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0026077571939605625,
+    "ice_fraction": 0.7204347826086956,
+    "mu": 0.13392159007359883,
+    "release_elevation_band_m": [
+     3897.826086956522,
+     4970.869565217392
+    ],
+    "release_volume_m3": 14420157.428701127,
+    "xi_m_s2": 237.2328790066581
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0111-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.020938950718158645,
+    "ice_fraction": 0.3369565217391305,
+    "mu": 0.0210882468602094,
+    "release_elevation_band_m": [
+     4058.695652173913,
+     5149.130434782608
+    ],
+    "release_volume_m3": 153888189.42666957,
+    "xi_m_s2": 660.7606652130714
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0114-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001122235519135532,
+    "ice_fraction": 0.5795652173913044,
+    "mu": 0.15243982444638435,
+    "release_elevation_band_m": [
+     4236.95652173913,
+     5021.304347826086
+    ],
+    "release_volume_m3": 91834023.12421517,
+    "xi_m_s2": 2412.807143388521
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0117-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0026732356522728216,
+    "ice_fraction": 0.6578260869565218,
+    "mu": 0.1840405337240658,
+    "release_elevation_band_m": [
+     4502.173913043478,
+     5331.739130434782
+    ],
+    "release_volume_m3": 11441047.814418906,
+    "xi_m_s2": 251.61821706556566
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0120-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.014796998200228305,
+    "ice_fraction": 0.23260869565217393,
+    "mu": 0.03710954326077344,
+    "release_elevation_band_m": [
+     3828.2608695652175,
+     4282.173913043478
+    ],
+    "release_volume_m3": 13915788.4185687,
+    "xi_m_s2": 1149.1477572341648
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0123-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00022950814130078098,
+    "ice_fraction": 0.42565217391304355,
+    "mu": 0.18188632317919579,
+    "release_elevation_band_m": [
+     3854.3478260869565,
+     5000.434782608696
+    ],
+    "release_volume_m3": 13670258.422270866,
+    "xi_m_s2": 1488.9206712790638
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0126-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0024815724974224383,
+    "ice_fraction": 0.7308695652173913,
+    "mu": 0.09406918674221836,
+    "release_elevation_band_m": [
+     3715.217391304348,
+     4242.173913043478
+    ],
+    "release_volume_m3": 44261774.62464719,
+    "xi_m_s2": 601.3629389036647
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0129-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0003586408533415516,
+    "ice_fraction": 0.683913043478261,
+    "mu": 0.05221260679689392,
+    "release_elevation_band_m": [
+     4371.739130434783,
+     5441.304347826088
+    ],
+    "release_volume_m3": 33291345.214058165,
+    "xi_m_s2": 997.7335834726526
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0132-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00016218728433322585,
+    "ice_fraction": 0.47521739130434787,
+    "mu": 0.2714294786608954,
+    "release_elevation_band_m": [
+     3684.782608695652,
+     4131.739130434782
+    ],
+    "release_volume_m3": 138298903.11698493,
+    "xi_m_s2": 1524.3982444638427
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0135-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0066916106517656785,
+    "ice_fraction": 0.7386956521739132,
+    "mu": 0.11491477572341653,
+    "release_elevation_band_m": [
+     3615.217391304348,
+     4354.347826086957
+    ],
+    "release_volume_m3": 64325291.46565875,
+    "xi_m_s2": 2529.1603866728774
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0138-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00461295563304815,
+    "ice_fraction": 0.6186956521739131,
+    "mu": 0.025161821706556578,
+    "release_elevation_band_m": [
+     4254.347826086956,
+     5313.478260869565
+    ],
+    "release_volume_m3": 212014201.74089092,
+    "xi_m_s2": 2384.5650247321073
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0141-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0001146134296164819,
+    "ice_fraction": 0.7543478260869567,
+    "mu": 0.0974513164297339,
+    "release_elevation_band_m": [
+     4076.086956521739,
+     5096.95652173913
+    ],
+    "release_volume_m3": 29918842.658078652,
+    "xi_m_s2": 918.7989895656261
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0144-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01275125898261018,
+    "ice_fraction": 0.2091304347826087,
+    "mu": 0.17351869899747838,
+    "release_elevation_band_m": [
+     4263.04347826087,
+     4849.130434782609
+    ],
+    "release_volume_m3": 75502545.59437056,
+    "xi_m_s2": 448.0233543152074
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0147-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00015433933234470197,
+    "ice_fraction": 0.3552173913043479,
+    "mu": 0.2778970221502514,
+    "release_elevation_band_m": [
+     4345.652173913044,
+     5345.652173913044
+    ],
+    "release_volume_m3": 32126924.997801054,
+    "xi_m_s2": 1009.5504599090962
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0150-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00017471374754323075,
+    "ice_fraction": 0.26130434782608697,
+    "mu": 0.15424527892773646,
+    "release_elevation_band_m": [
+     4141.304347826087,
+     4605.652173913044
+    ],
+    "release_volume_m3": 21333103.20373493,
+    "xi_m_s2": 245.76226456562895
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0153-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.015549406090592306,
+    "ice_fraction": 0.3447826086956522,
+    "mu": 0.06765050801506267,
+    "release_elevation_band_m": [
+     3676.086956521739,
+     4512.608695652174
+    ],
+    "release_volume_m3": 16045621.96761063,
+    "xi_m_s2": 1998.5157069397953
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0156-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0017107067978890333,
+    "ice_fraction": 0.3656521739130435,
+    "mu": 0.024867300382630894,
+    "release_elevation_band_m": [
+     3671.7391304347825,
+     4595.217391304348
+    ],
+    "release_volume_m3": 10846073.007037302,
+    "xi_m_s2": 1454.2687735394334
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0159-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0009433945506014483,
+    "ice_fraction": 0.21434782608695654,
+    "mu": 0.07260252144716262,
+    "release_elevation_band_m": [
+     4415.217391304348,
+     5376.956521739131
+    ],
+    "release_volume_m3": 128793624.73766662,
+    "xi_m_s2": 215.90731536360104
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0162-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00019777779984447074,
+    "ice_fraction": 0.3395652173913044,
+    "mu": 0.10582341976837907,
+    "release_elevation_band_m": [
+     3871.7391304347825,
+     5059.565217391304
+    ],
+    "release_volume_m3": 276905345.0646113,
+    "xi_m_s2": 1109.2656203121255
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0165-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002184026537077879,
+    "ice_fraction": 0.27956521739130435,
+    "mu": 0.02576137035160956,
+    "release_elevation_band_m": [
+     4054.3478260869565,
+     4647.391304347826
+    ],
+    "release_volume_m3": 15211193.076625226,
+    "xi_m_s2": 717.5270258323711
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0168-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00023527088612123112,
+    "ice_fraction": 0.37347826086956526,
+    "mu": 0.284518672404256,
+    "release_elevation_band_m": [
+     3667.391304347826,
+     4695.217391304348
+    ],
+    "release_volume_m3": 11040878.122127552,
+    "xi_m_s2": 1355.0771978626587
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0171-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009237232292816776,
+    "ice_fraction": 0.26913043478260873,
+    "mu": 0.2022185565864463,
+    "release_elevation_band_m": [
+     4223.913043478261,
+     5262.173913043478
+    ],
+    "release_volume_m3": 177441021.56120354,
+    "xi_m_s2": 407.749212737401
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0174-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0005889271925131824,
+    "ice_fraction": 0.3134782608695652,
+    "mu": 0.0293235674079099,
+    "release_elevation_band_m": [
+     3989.1304347826085,
+     4999.565217391304
+    ],
+    "release_volume_m3": 122095902.35128756,
+    "xi_m_s2": 1797.5732785717755
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0177-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0014028616460401344,
+    "ice_fraction": 0.5691304347826087,
+    "mu": 0.14889206712790645,
+    "release_elevation_band_m": [
+     3928.2608695652175,
+     4385.652173913044
+    ],
+    "release_volume_m3": 5514307.906849091,
+    "xi_m_s2": 1083.4494975444009
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0180-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00816002338014928,
+    "ice_fraction": 0.30043478260869566,
+    "mu": 0.03624588670536271,
+    "release_elevation_band_m": [
+     4432.608695652174,
+     5011.739130434783
+    ],
+    "release_volume_m3": 79644331.51934832,
+    "xi_m_s2": 1122.4034508788798
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0183-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0006834113101747418,
+    "ice_fraction": 0.7778260869565219,
+    "mu": 0.135507719786266,
+    "release_elevation_band_m": [
+     4389.130434782609,
+     5149.130434782609
+    ],
+    "release_volume_m3": 107791233.5889251,
+    "xi_m_s2": 2221.92056284819
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0186-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.011547093883767037,
+    "ice_fraction": 0.3526086956521739,
+    "mu": 0.1797573278571777,
+    "release_elevation_band_m": [
+     4558.695652173913,
+     5666.521739130435
+    ],
+    "release_volume_m3": 5714170.533161486,
+    "xi_m_s2": 2046.1357639526232
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0189-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0008333796688862739,
+    "ice_fraction": 0.7178260869565218,
+    "mu": 0.08362054367275798,
+    "release_elevation_band_m": [
+     4397.826086956522,
+     5213.478260869566
+    ],
+    "release_volume_m3": 95162489.60749604,
+    "xi_m_s2": 2144.806945770183
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0192-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.011837031116898659,
+    "ice_fraction": 0.5117391304347827,
+    "mu": 0.043759643247970104,
+    "release_elevation_band_m": [
+     3841.304347826087,
+     4267.391304347826
+    ],
+    "release_volume_m3": 231750358.70507783,
+    "xi_m_s2": 337.7365689508046
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0195-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001511211045132013,
+    "ice_fraction": 0.6291304347826088,
+    "mu": 0.07091283092344575,
+    "release_elevation_band_m": [
+     3997.8260869565215,
+     4858.695652173913
+    ],
+    "release_volume_m3": 240150004.884085,
+    "xi_m_s2": 1862.202581338076
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0198-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0056252265375499565,
+    "ice_fraction": 0.4178260869565218,
+    "mu": 0.04029764725373629,
+    "release_elevation_band_m": [
+     3936.9565217391305,
+     4370.0
+    ],
+    "release_volume_m3": 96871692.53543487,
+    "xi_m_s2": 1058.2341976837906
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0201-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00044832255732159325,
+    "ice_fraction": 0.6447826086956523,
+    "mu": 0.29129810143453927,
+    "release_elevation_band_m": [
+     4189.130434782609,
+     4900.434782608696
+    ],
+    "release_volume_m3": 14679156.27793393,
+    "xi_m_s2": 453.329617135546
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0204-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00038634032111090815,
+    "ice_fraction": 0.715217391304348,
+    "mu": 0.1884257985874734,
+    "release_elevation_band_m": [
+     3836.9565217391305,
+     4478.695652173913
+    ],
+    "release_volume_m3": 35748326.33036852,
+    "xi_m_s2": 263.75204869202935
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0207-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002130530807870714,
+    "ice_fraction": 0.20130434782608697,
+    "mu": 0.19985157069397963,
+    "release_elevation_band_m": [
+     4250.0,
+     5434.347826086956
+    ],
+    "release_volume_m3": 204598652.11220068,
+    "xi_m_s2": 1694.8036953536587
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0210-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0005333118550824874,
+    "ice_fraction": 0.7621739130434784,
+    "mu": 0.06303625746699065,
+    "release_elevation_band_m": [
+     4063.0434782608695,
+     4485.652173913043
+    ],
+    "release_volume_m3": 51952763.53266586,
+    "xi_m_s2": 1420.4233351633675
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0213-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009469170960652354,
+    "ice_fraction": 0.5952173913043479,
+    "mu": 0.14037971557839055,
+    "release_elevation_band_m": [
+     4363.04347826087,
+     4900.434782608696
+    ],
+    "release_volume_m3": 5044702.392508008,
+    "xi_m_s2": 608.4853127118593
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0216-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.003599799841540643,
+    "ice_fraction": 0.741304347826087,
+    "mu": 0.05160145366741183,
+    "release_elevation_band_m": [
+     4454.347826086956,
+     5231.739130434782
+    ],
+    "release_volume_m3": 65480630.89579636,
+    "xi_m_s2": 856.1302991808142
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "corrected",
+   "id": "F-m0219-r060-corrected",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00011180607865706031,
+    "ice_fraction": 0.7491304347826089,
+    "mu": 0.13873655872883361,
+    "release_elevation_band_m": [
+     3876.086956521739,
+     4406.521739130435
+    ],
+    "release_volume_m3": 105889366.41561332,
+    "xi_m_s2": 371.0954326077344
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0000-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0023036510285681907,
+    "ice_fraction": 0.3473913043478261,
+    "mu": 0.09080443670273884,
+    "release_elevation_band_m": [
+     4306.521739130435,
+     5174.347826086957
+    ],
+    "release_volume_m3": 69072652.24114174,
+    "xi_m_s2": 668.586529015018
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0003-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0014741953150239802,
+    "ice_fraction": 0.5352173913043479,
+    "mu": 0.1579205910361139,
+    "release_elevation_band_m": [
+     3789.1304347826085,
+     4670.869565217391
+    ],
+    "release_volume_m3": 66656721.249379985,
+    "xi_m_s2": 226.3190535997921
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0006-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.003975197614836497,
+    "ice_fraction": 0.7986956521739133,
+    "mu": 0.027647101231591552,
+    "release_elevation_band_m": [
+     4132.608695652174,
+     4551.739130434783
+    ],
+    "release_volume_m3": 14942806.97679012,
+    "xi_m_s2": 2441.3837537689756
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0009-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0008129667973681721,
+    "ice_fraction": 0.36043478260869566,
+    "mu": 0.06685865290150185,
+    "release_elevation_band_m": [
+     4554.347826086957,
+     5126.521739130435
+    ],
+    "release_volume_m3": 244463312.50335175,
+    "xi_m_s2": 522.126067968939
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0012-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0010679325538309483,
+    "ice_fraction": 0.592608695652174,
+    "mu": 0.049810581930000764,
+    "release_elevation_band_m": [
+     4445.652173913044,
+     5476.956521739131
+    ],
+    "release_volume_m3": 26413572.409567885,
+    "xi_m_s2": 329.8763697635885
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0015-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00016625966245208834,
+    "ice_fraction": 0.37086956521739134,
+    "mu": 0.06926246484754459,
+    "release_elevation_band_m": [
+     3697.826086956522,
+     4628.260869565218
+    ],
+    "release_volume_m3": 281878811.2748624,
+    "xi_m_s2": 2912.9810143453915
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0018-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009010974750167435,
+    "ice_fraction": 0.6343478260869566,
+    "mu": 0.15607211670506166,
+    "release_elevation_band_m": [
+     4310.869565217391,
+     5262.173913043478
+    ],
+    "release_volume_m3": 67853935.2314451,
+    "xi_m_s2": 1929.1555427979292
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0021-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0032598527556947717,
+    "ice_fraction": 0.24304347826086958,
+    "mu": 0.030737643200053854,
+    "release_elevation_band_m": [
+     4123.913043478261,
+     4842.173913043478
+    ],
+    "release_volume_m3": 9747336.722775426,
+    "xi_m_s2": 402.97647253736267
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0024-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0031800056488426776,
+    "ice_fraction": 0.6734782608695653,
+    "mu": 0.05603456671662734,
+    "release_elevation_band_m": [
+     3636.9565217391305,
+     4170.869565217391
+    ],
+    "release_volume_m3": 126521191.63838007,
+    "xi_m_s2": 234.45604740763542
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0027-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0006037146292857615,
+    "ice_fraction": 0.4360869565217392,
+    "mu": 0.04641314247663974,
+    "release_elevation_band_m": [
+     3763.0434782608695,
+     4564.782608695652
+    ],
+    "release_volume_m3": 15484399.629451243,
+    "xi_m_s2": 354.02330172214744
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0030-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00010378991077876535,
+    "ice_fraction": 0.31086956521739134,
+    "mu": 0.02637520486920296,
+    "release_elevation_band_m": [
+     4158.695652173913,
+     5005.652173913044
+    ],
+    "release_volume_m3": 17539290.368785907,
+    "xi_m_s2": 203.56361562230904
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0033-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0009913649222939973,
+    "ice_fraction": 0.33173913043478265,
+    "mu": 0.033773656895080474,
+    "release_elevation_band_m": [
+     4093.478260869565,
+     4776.95652173913
+    ],
+    "release_volume_m3": 140782874.38668635,
+    "xi_m_s2": 622.984125596936
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0036-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.017602091241987774,
+    "ice_fraction": 0.3056521739130435,
+    "mu": 0.20461357639526248,
+    "release_elevation_band_m": [
+     4510.869565217391,
+     4961.304347826087
+    ],
+    "release_volume_m3": 88621975.29681425,
+    "xi_m_s2": 1714.876474484053
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0039-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00025980562990116654,
+    "ice_fraction": 0.441304347826087,
+    "mu": 0.028305868401804976,
+    "release_elevation_band_m": [
+     3793.478260869565,
+     4859.565217391304
+    ],
+    "release_volume_m3": 9922407.557249065,
+    "xi_m_s2": 836.2054367275798
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0042-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0013349796854417652,
+    "ice_fraction": 0.4204347826086957,
+    "mu": 0.04922754471168561,
+    "release_elevation_band_m": [
+     3850.0,
+     4745.652173913044
+    ],
+    "release_volume_m3": 159465770.18872198,
+    "xi_m_s2": 1045.8474738384316
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0045-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0289045435870418,
+    "ice_fraction": 0.6917391304347827,
+    "mu": 0.060848531271185925,
+    "release_elevation_band_m": [
+     3867.391304347826,
+     4822.173913043478
+    ],
+    "release_volume_m3": 41960006.35491945,
+    "xi_m_s2": 1471.4927245890522
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0048-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.007031870249388296,
+    "ice_fraction": 0.6473913043478261,
+    "mu": 0.02059745659327039,
+    "release_elevation_band_m": [
+     4245.652173913044,
+     5360.434782608696
+    ],
+    "release_volume_m3": 43480820.4283888,
+    "xi_m_s2": 458.6987258429289
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0051-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0010947473881906314,
+    "ice_fraction": 0.6786956521739131,
+    "mu": 0.13080481069516994,
+    "release_elevation_band_m": [
+     4184.782608695652,
+     5070.0
+    ],
+    "release_volume_m3": 19866879.82758348,
+    "xi_m_s2": 1096.281569201294
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0054-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00015055893179143138,
+    "ice_fraction": 0.22217391304347828,
+    "mu": 0.04324743279619071,
+    "release_elevation_band_m": [
+     3806.521739130435,
+     4903.913043478261
+    ],
+    "release_volume_m3": 25947531.66930483,
+    "xi_m_s2": 221.05189272739125
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0057-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0028797018261626853,
+    "ice_fraction": 0.6160869565217393,
+    "mu": 0.059432393310387445,
+    "release_elevation_band_m": [
+     3906.521739130435,
+     4750.0
+    ],
+    "release_volume_m3": 100382746.18215096,
+    "xi_m_s2": 645.3826726557754
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0060-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.023122526422574553,
+    "ice_fraction": 0.5273913043478261,
+    "mu": 0.14714927245890533,
+    "release_elevation_band_m": [
+     3702.1739130434785,
+     4528.260869565218
+    ],
+    "release_volume_m3": 257873651.17377907,
+    "xi_m_s2": 2170.2094370544596
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0063-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.007960151082968936,
+    "ice_fraction": 0.7960869565217392,
+    "mu": 0.12776056864017385,
+    "release_elevation_band_m": [
+     4150.0,
+     5007.391304347826
+    ],
+    "release_volume_m3": 267220119.6791631,
+    "xi_m_s2": 213.38010135232156
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0066-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002868989293199705,
+    "ice_fraction": 0.41260869565217395,
+    "mu": 0.05669822439241232,
+    "release_elevation_band_m": [
+     4202.173913043478,
+     4903.043478260869
+    ],
+    "release_volume_m3": 10654705.030954074,
+    "xi_m_s2": 296.7086750733015
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0069-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.004969235222193011,
+    "ice_fraction": 0.71,
+    "mu": 0.12045633211898327,
+    "release_elevation_band_m": [
+     3971.7391304347825,
+     4630.869565217391
+    ],
+    "release_volume_m3": 109727259.9877323,
+    "xi_m_s2": 1818.863231791957
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0072-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.014434559285059542,
+    "ice_fraction": 0.7517391304347827,
+    "mu": 0.25291603866728785,
+    "release_elevation_band_m": [
+     4180.434782608696,
+     5267.391304347826
+    ],
+    "release_volume_m3": 53835758.813166626,
+    "xi_m_s2": 375.4905827218473
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0075-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00030905744130129586,
+    "ice_fraction": 0.558695652173913,
+    "mu": 0.07175270258323714,
+    "release_elevation_band_m": [
+     4067.391304347826,
+     4643.04347826087
+    ],
+    "release_volume_m3": 84013320.25601041,
+    "xi_m_s2": 1655.3602478463513
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0078-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0013022805810412265,
+    "ice_fraction": 0.2665217391304348,
+    "mu": 0.24702988174995347,
+    "release_elevation_band_m": [
+     4336.95652173913,
+     5190.869565217391
+    ],
+    "release_volume_m3": 7331426.597949476,
+    "xi_m_s2": 279.7454573630838
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0081-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009706933401662843,
+    "ice_fraction": 0.6995652173913044,
+    "mu": 0.2589424492373788,
+    "release_elevation_band_m": [
+     4210.869565217391,
+     5228.260869565217
+    ],
+    "release_volume_m3": 26887983.655910496,
+    "xi_m_s2": 366.7517281101412
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0084-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002411783283266076,
+    "ice_fraction": 0.5769565217391306,
+    "mu": 0.06845174163826519,
+    "release_elevation_band_m": [
+     4319.565217391304,
+     5382.173913043478
+    ],
+    "release_volume_m3": 9240440.861208616,
+    "xi_m_s2": 761.0364621138044
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0087-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00040598521813908545,
+    "ice_fraction": 0.7752173913043479,
+    "mu": 0.15065550296765576,
+    "release_elevation_band_m": [
+     4506.521739130435,
+     5047.391304347826
+    ],
+    "release_volume_m3": 11855721.405843755,
+    "xi_m_s2": 779.1702198765558
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0090-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0027403582162989406,
+    "ice_fraction": 0.6213043478260871,
+    "mu": 0.03667517281101415,
+    "release_elevation_band_m": [
+     3823.913043478261,
+     4437.826086956522
+    ],
+    "release_volume_m3": 71576147.13415113,
+    "xi_m_s2": 417.46494361210245
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0093-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00048294855185372924,
+    "ice_fraction": 0.6004347826086958,
+    "mu": 0.1135696882222256,
+    "release_elevation_band_m": [
+     3663.0434782608695,
+     4746.521739130434
+    ],
+    "release_volume_m3": 82530990.2872749,
+    "xi_m_s2": 358.2162543112665
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0096-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0011792997187805173,
+    "ice_fraction": 0.6421739130434783,
+    "mu": 0.2878884316780294,
+    "release_elevation_band_m": [
+     4563.04347826087,
+     5030.869565217392
+    ],
+    "release_volume_m3": 292095331.7294491,
+    "xi_m_s2": 1204.5633211898314
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0099-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0004950749594398177,
+    "ice_fraction": 0.5847826086956522,
+    "mu": 0.07521284637585399,
+    "release_elevation_band_m": [
+     4441.304347826087,
+     5010.0
+    ],
+    "release_volume_m3": 29390954.97352092,
+    "xi_m_s2": 1218.8298309697575
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0102-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.002035008502215463,
+    "ice_fraction": 0.2847826086956522,
+    "mu": 0.10336057376791236,
+    "release_elevation_band_m": [
+     4289.130434782609,
+     5230.0
+    ],
+    "release_volume_m3": 17229827.34953158,
+    "xi_m_s2": 1635.9841113545076
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0105-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0007546794626770768,
+    "ice_fraction": 0.5091304347826088,
+    "mu": 0.23566534825448426,
+    "release_elevation_band_m": [
+     4167.391304347826,
+     4892.608695652174
+    ],
+    "release_volume_m3": 9406407.395297477,
+    "xi_m_s2": 303.7785639784165
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0108-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0026077571939605625,
+    "ice_fraction": 0.7204347826086956,
+    "mu": 0.13392159007359883,
+    "release_elevation_band_m": [
+     3897.826086956522,
+     4970.869565217392
+    ],
+    "release_volume_m3": 14420157.428701127,
+    "xi_m_s2": 237.2328790066581
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0111-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.020938950718158645,
+    "ice_fraction": 0.3369565217391305,
+    "mu": 0.0210882468602094,
+    "release_elevation_band_m": [
+     4058.695652173913,
+     5149.130434782608
+    ],
+    "release_volume_m3": 153888189.42666957,
+    "xi_m_s2": 660.7606652130714
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0114-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001122235519135532,
+    "ice_fraction": 0.5795652173913044,
+    "mu": 0.15243982444638435,
+    "release_elevation_band_m": [
+     4236.95652173913,
+     5021.304347826086
+    ],
+    "release_volume_m3": 91834023.12421517,
+    "xi_m_s2": 2412.807143388521
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0117-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0026732356522728216,
+    "ice_fraction": 0.6578260869565218,
+    "mu": 0.1840405337240658,
+    "release_elevation_band_m": [
+     4502.173913043478,
+     5331.739130434782
+    ],
+    "release_volume_m3": 11441047.814418906,
+    "xi_m_s2": 251.61821706556566
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0120-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.014796998200228305,
+    "ice_fraction": 0.23260869565217393,
+    "mu": 0.03710954326077344,
+    "release_elevation_band_m": [
+     3828.2608695652175,
+     4282.173913043478
+    ],
+    "release_volume_m3": 13915788.4185687,
+    "xi_m_s2": 1149.1477572341648
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0123-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00022950814130078098,
+    "ice_fraction": 0.42565217391304355,
+    "mu": 0.18188632317919579,
+    "release_elevation_band_m": [
+     3854.3478260869565,
+     5000.434782608696
+    ],
+    "release_volume_m3": 13670258.422270866,
+    "xi_m_s2": 1488.9206712790638
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0126-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0024815724974224383,
+    "ice_fraction": 0.7308695652173913,
+    "mu": 0.09406918674221836,
+    "release_elevation_band_m": [
+     3715.217391304348,
+     4242.173913043478
+    ],
+    "release_volume_m3": 44261774.62464719,
+    "xi_m_s2": 601.3629389036647
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0129-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0003586408533415516,
+    "ice_fraction": 0.683913043478261,
+    "mu": 0.05221260679689392,
+    "release_elevation_band_m": [
+     4371.739130434783,
+     5441.304347826088
+    ],
+    "release_volume_m3": 33291345.214058165,
+    "xi_m_s2": 997.7335834726526
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0132-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00016218728433322585,
+    "ice_fraction": 0.47521739130434787,
+    "mu": 0.2714294786608954,
+    "release_elevation_band_m": [
+     3684.782608695652,
+     4131.739130434782
+    ],
+    "release_volume_m3": 138298903.11698493,
+    "xi_m_s2": 1524.3982444638427
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0135-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0066916106517656785,
+    "ice_fraction": 0.7386956521739132,
+    "mu": 0.11491477572341653,
+    "release_elevation_band_m": [
+     3615.217391304348,
+     4354.347826086957
+    ],
+    "release_volume_m3": 64325291.46565875,
+    "xi_m_s2": 2529.1603866728774
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0138-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00461295563304815,
+    "ice_fraction": 0.6186956521739131,
+    "mu": 0.025161821706556578,
+    "release_elevation_band_m": [
+     4254.347826086956,
+     5313.478260869565
+    ],
+    "release_volume_m3": 212014201.74089092,
+    "xi_m_s2": 2384.5650247321073
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0141-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0001146134296164819,
+    "ice_fraction": 0.7543478260869567,
+    "mu": 0.0974513164297339,
+    "release_elevation_band_m": [
+     4076.086956521739,
+     5096.95652173913
+    ],
+    "release_volume_m3": 29918842.658078652,
+    "xi_m_s2": 918.7989895656261
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0144-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.01275125898261018,
+    "ice_fraction": 0.2091304347826087,
+    "mu": 0.17351869899747838,
+    "release_elevation_band_m": [
+     4263.04347826087,
+     4849.130434782609
+    ],
+    "release_volume_m3": 75502545.59437056,
+    "xi_m_s2": 448.0233543152074
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0147-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00015433933234470197,
+    "ice_fraction": 0.3552173913043479,
+    "mu": 0.2778970221502514,
+    "release_elevation_band_m": [
+     4345.652173913044,
+     5345.652173913044
+    ],
+    "release_volume_m3": 32126924.997801054,
+    "xi_m_s2": 1009.5504599090962
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0150-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00017471374754323075,
+    "ice_fraction": 0.26130434782608697,
+    "mu": 0.15424527892773646,
+    "release_elevation_band_m": [
+     4141.304347826087,
+     4605.652173913044
+    ],
+    "release_volume_m3": 21333103.20373493,
+    "xi_m_s2": 245.76226456562895
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0153-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.015549406090592306,
+    "ice_fraction": 0.3447826086956522,
+    "mu": 0.06765050801506267,
+    "release_elevation_band_m": [
+     3676.086956521739,
+     4512.608695652174
+    ],
+    "release_volume_m3": 16045621.96761063,
+    "xi_m_s2": 1998.5157069397953
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0156-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0017107067978890333,
+    "ice_fraction": 0.3656521739130435,
+    "mu": 0.024867300382630894,
+    "release_elevation_band_m": [
+     3671.7391304347825,
+     4595.217391304348
+    ],
+    "release_volume_m3": 10846073.007037302,
+    "xi_m_s2": 1454.2687735394334
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0159-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0009433945506014483,
+    "ice_fraction": 0.21434782608695654,
+    "mu": 0.07260252144716262,
+    "release_elevation_band_m": [
+     4415.217391304348,
+     5376.956521739131
+    ],
+    "release_volume_m3": 128793624.73766662,
+    "xi_m_s2": 215.90731536360104
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0162-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00019777779984447074,
+    "ice_fraction": 0.3395652173913044,
+    "mu": 0.10582341976837907,
+    "release_elevation_band_m": [
+     3871.7391304347825,
+     5059.565217391304
+    ],
+    "release_volume_m3": 276905345.0646113,
+    "xi_m_s2": 1109.2656203121255
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0165-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002184026537077879,
+    "ice_fraction": 0.27956521739130435,
+    "mu": 0.02576137035160956,
+    "release_elevation_band_m": [
+     4054.3478260869565,
+     4647.391304347826
+    ],
+    "release_volume_m3": 15211193.076625226,
+    "xi_m_s2": 717.5270258323711
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0168-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00023527088612123112,
+    "ice_fraction": 0.37347826086956526,
+    "mu": 0.284518672404256,
+    "release_elevation_band_m": [
+     3667.391304347826,
+     4695.217391304348
+    ],
+    "release_volume_m3": 11040878.122127552,
+    "xi_m_s2": 1355.0771978626587
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0171-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009237232292816776,
+    "ice_fraction": 0.26913043478260873,
+    "mu": 0.2022185565864463,
+    "release_elevation_band_m": [
+     4223.913043478261,
+     5262.173913043478
+    ],
+    "release_volume_m3": 177441021.56120354,
+    "xi_m_s2": 407.749212737401
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0174-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0005889271925131824,
+    "ice_fraction": 0.3134782608695652,
+    "mu": 0.0293235674079099,
+    "release_elevation_band_m": [
+     3989.1304347826085,
+     4999.565217391304
+    ],
+    "release_volume_m3": 122095902.35128756,
+    "xi_m_s2": 1797.5732785717755
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0177-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0014028616460401344,
+    "ice_fraction": 0.5691304347826087,
+    "mu": 0.14889206712790645,
+    "release_elevation_band_m": [
+     3928.2608695652175,
+     4385.652173913044
+    ],
+    "release_volume_m3": 5514307.906849091,
+    "xi_m_s2": 1083.4494975444009
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0180-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00816002338014928,
+    "ice_fraction": 0.30043478260869566,
+    "mu": 0.03624588670536271,
+    "release_elevation_band_m": [
+     4432.608695652174,
+     5011.739130434783
+    ],
+    "release_volume_m3": 79644331.51934832,
+    "xi_m_s2": 1122.4034508788798
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0183-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0006834113101747418,
+    "ice_fraction": 0.7778260869565219,
+    "mu": 0.135507719786266,
+    "release_elevation_band_m": [
+     4389.130434782609,
+     5149.130434782609
+    ],
+    "release_volume_m3": 107791233.5889251,
+    "xi_m_s2": 2221.92056284819
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0186-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.011547093883767037,
+    "ice_fraction": 0.3526086956521739,
+    "mu": 0.1797573278571777,
+    "release_elevation_band_m": [
+     4558.695652173913,
+     5666.521739130435
+    ],
+    "release_volume_m3": 5714170.533161486,
+    "xi_m_s2": 2046.1357639526232
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0189-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0008333796688862739,
+    "ice_fraction": 0.7178260869565218,
+    "mu": 0.08362054367275798,
+    "release_elevation_band_m": [
+     4397.826086956522,
+     5213.478260869566
+    ],
+    "release_volume_m3": 95162489.60749604,
+    "xi_m_s2": 2144.806945770183
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0192-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.011837031116898659,
+    "ice_fraction": 0.5117391304347827,
+    "mu": 0.043759643247970104,
+    "release_elevation_band_m": [
+     3841.304347826087,
+     4267.391304347826
+    ],
+    "release_volume_m3": 231750358.70507783,
+    "xi_m_s2": 337.7365689508046
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0195-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.001511211045132013,
+    "ice_fraction": 0.6291304347826088,
+    "mu": 0.07091283092344575,
+    "release_elevation_band_m": [
+     3997.8260869565215,
+     4858.695652173913
+    ],
+    "release_volume_m3": 240150004.884085,
+    "xi_m_s2": 1862.202581338076
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0198-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0056252265375499565,
+    "ice_fraction": 0.4178260869565218,
+    "mu": 0.04029764725373629,
+    "release_elevation_band_m": [
+     3936.9565217391305,
+     4370.0
+    ],
+    "release_volume_m3": 96871692.53543487,
+    "xi_m_s2": 1058.2341976837906
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0201-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00044832255732159325,
+    "ice_fraction": 0.6447826086956523,
+    "mu": 0.29129810143453927,
+    "release_elevation_band_m": [
+     4189.130434782609,
+     4900.434782608696
+    ],
+    "release_volume_m3": 14679156.27793393,
+    "xi_m_s2": 453.329617135546
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0204-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00038634032111090815,
+    "ice_fraction": 0.715217391304348,
+    "mu": 0.1884257985874734,
+    "release_elevation_band_m": [
+     3836.9565217391305,
+     4478.695652173913
+    ],
+    "release_volume_m3": 35748326.33036852,
+    "xi_m_s2": 263.75204869202935
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0207-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0002130530807870714,
+    "ice_fraction": 0.20130434782608697,
+    "mu": 0.19985157069397963,
+    "release_elevation_band_m": [
+     4250.0,
+     5434.347826086956
+    ],
+    "release_volume_m3": 204598652.11220068,
+    "xi_m_s2": 1694.8036953536587
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0210-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.0005333118550824874,
+    "ice_fraction": 0.7621739130434784,
+    "mu": 0.06303625746699065,
+    "release_elevation_band_m": [
+     4063.0434782608695,
+     4485.652173913043
+    ],
+    "release_volume_m3": 51952763.53266586,
+    "xi_m_s2": 1420.4233351633675
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0213-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.009469170960652354,
+    "ice_fraction": 0.5952173913043479,
+    "mu": 0.14037971557839055,
+    "release_elevation_band_m": [
+     4363.04347826087,
+     4900.434782608696
+    ],
+    "release_volume_m3": 5044702.392508008,
+    "xi_m_s2": 608.4853127118593
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0216-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.003599799841540643,
+    "ice_fraction": 0.741304347826087,
+    "mu": 0.05160145366741183,
+    "release_elevation_band_m": [
+     4454.347826086956,
+     5231.739130434782
+    ],
+    "release_volume_m3": 65480630.89579636,
+    "xi_m_s2": 856.1302991808142
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  },
+  {
+   "block": "F",
+   "flux": "production",
+   "id": "F-m0219-r060-production",
+   "parameters": {
+    "critical_shear_pa": 500.0,
+    "entrainment_coefficient": 0.00011180607865706031,
+    "ice_fraction": 0.7491304347826089,
+    "mu": 0.13873655872883361,
+    "release_elevation_band_m": [
+     3876.086956521739,
+     4406.521739130435
+    ],
+    "release_volume_m3": 105889366.41561332,
+    "xi_m_s2": 371.0954326077344
+   },
+   "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 14400.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 1e-06
+   }
+  }
+ ],
+ "solver_version": "0.2.0",
+ "transect_half_width_m": 125.0
+}

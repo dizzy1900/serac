@@ -40,6 +40,7 @@ import rasterio
 from numpy.typing import NDArray
 
 from serac.errors import SeracError
+from serac.models.watch import watch_interim_dir
 
 UNW_SUFFIX: Final[str] = "_unw_phase.tif"
 COR_SUFFIX: Final[str] = "_corr.tif"
@@ -51,7 +52,20 @@ GEOMETRY_STEM: Final[str] = "geometry"
 
 
 def mintpy_inputs_dir(data_dir: Path, aoi_id: str) -> Path:
-    return data_dir / "interim" / "watch" / "mintpy_inputs" / aoi_id
+    return watch_interim_dir(data_dir) / "mintpy_inputs" / aoi_id
+
+
+def product_dirs(data_dir: Path, aoi_id: str, path_number: int) -> list[Path]:
+    """The harvested pairs of **one** relative orbit, in date order.
+
+    Crops of every track ever processed for an AOI share a directory. Interferograms from two
+    orbits cannot be inverted together, and "the first product" is not on the planned track.
+    """
+    root = data_dir / "raw" / "hyp3_burst_insar" / aoi_id
+    found = sorted(p for p in root.glob(f"S1_{path_number:03d}_*") if p.is_dir())
+    if not found:
+        raise SeracError(f"no harvested pairs for path {path_number} under {root}")
+    return found
 
 
 def raster_metadata(path: Path) -> dict[str, Any]:
@@ -98,6 +112,12 @@ def _read_band(path: Path) -> NDArray[np.float32]:
             data = np.where(data == np.float32(src.nodata), np.float32(0.0), data)
     clean: NDArray[np.float32] = np.nan_to_num(data, nan=0.0, posinf=0.0, neginf=0.0)
     return clean
+
+
+def read_crop(pair_dir: Path, suffix: str) -> NDArray[np.float64] | None:
+    """One of a pair's crops with no-data as 0.0, as the converted binaries carry it."""
+    path = next(iter(pair_dir.glob(f"*{suffix}")), None)
+    return None if path is None else _read_band(path).astype(np.float64)
 
 
 def write_bil_pair(amplitude: NDArray[np.float32], value: NDArray[np.float32], dest: Path) -> Path:
@@ -220,13 +240,12 @@ def prepare_geometry(pair_dir: Path, out_dir: Path) -> dict[str, Path]:
     return out
 
 
-def prepare_stack(data_dir: Path, aoi_id: str, *, force: bool = False) -> dict[str, Any]:
-    """Convert every harvested pair. Skips pairs already converted unless `force`."""
-    source_root = data_dir / "raw" / "hyp3_burst_insar" / aoi_id
+def prepare_stack(
+    data_dir: Path, aoi_id: str, path_number: int, *, force: bool = False
+) -> dict[str, Any]:
+    """Convert every harvested pair of one track. Skips pairs already converted unless `force`."""
     out_dir = mintpy_inputs_dir(data_dir, aoi_id)
-    pair_dirs = sorted(p for p in source_root.glob("S1_*") if p.is_dir())
-    if not pair_dirs:
-        raise SeracError(f"no harvested pairs under {source_root}")
+    pair_dirs = product_dirs(data_dir, aoi_id, path_number)
     prepared: list[str] = []
     skipped: list[str] = []
     failed: list[dict[str, str]] = []

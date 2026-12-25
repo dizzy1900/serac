@@ -1,4 +1,4 @@
-"""Conditioning a bed so that it drains through faces, and reporting where it does not (gap 75)."""
+"""Conditioning a bed so that it drains through faces, and reporting where it does not (gap 83)."""
 
 from __future__ import annotations
 

@@ -1,0 +1,718 @@
+{
+  "score_units": "ln",
+  "simulated": false,
+  "sites": {
+    "ARU": {
+      "b1_scatter_ln": 0.489842,
+      "b2_fit": {
+        "intercept": 4.228226,
+        "median_tangent": 0.13931,
+        "observed_tangent": 0.097561,
+        "residual_sd_ln": 0.388401,
+        "slope": -0.343736
+      },
+      "b5_other_site_speeds_m_s": [
+        56.4,
+        42.9,
+        38.7,
+        32.0,
+        49.8
+      ],
+      "b7_other_site_coefficients": [
+        63.2,
+        83.0,
+        58.5
+      ],
+      "best_possible_score_ln": 0.053932,
+      "endpoints": {
+        "deposit_area_on_land": {
+          "B3": {
+            "high90": 1.6272,
+            "low90": 1.6272,
+            "median": 1.6272,
+            "median_error_ln": 1.501014,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 1.609339
+          },
+          "B3s": {
+            "high90": 11.695282,
+            "low90": 0.0,
+            "median": 1.576861,
+            "median_error_ln": 1.532438,
+            "miss": false,
+            "probability_of_observed_interval": 0.052166,
+            "score_ln": 0.766344
+          },
+          "B7": {
+            "high90": 20.830075,
+            "low90": 6.056686,
+            "median": 11.231299,
+            "median_error_ln": 0.22148,
+            "miss": false,
+            "probability_of_observed_interval": 0.113071,
+            "score_ln": 0.206673
+          },
+          "caveat": "The interval is that of A7 and not of the traced outline (8.26 km2), which lies inside it. One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
+          "observed": [
+            7.3,
+            9.0
+          ],
+          "quantity": "area_km2"
+        },
+        "footprint": {
+          "B3": {
+            "caveat": "One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
+            "forecast_km2": 1.6272,
+            "observed_km2": 8.2548,
+            "score_km2": 8.419441,
+            "score_km2_if_nothing_forecast": 8.241996,
+            "traced_ground_only": true
+          },
+          "B3s": {
+            "caveat": "One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
+            "forecast_km2": 3.156599,
+            "observed_km2": 8.2548,
+            "score_km2": 6.643354,
+            "score_km2_if_nothing_forecast": 8.241996,
+            "traced_ground_only": true
+          }
+        }
+      },
+      "event_id": "aru-co-2016-07",
+      "primary_endpoint": "deposit_area_on_land"
+    },
+    "BLA": {
+      "b1_scatter_ln": 0.640957,
+      "b2_fit": {
+        "intercept": 4.499108,
+        "median_tangent": 0.25474,
+        "observed_tangent": 0.32377,
+        "residual_sd_ln": 0.407063,
+        "slope": -0.365623
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        42.9,
+        38.7,
+        32.0,
+        49.8
+      ],
+      "b7_other_site_coefficients": [
+        48.7,
+        83.0,
+        58.5
+      ],
+      "best_possible_score_ln": 0.023384,
+      "endpoints": {
+        "arrival_valley_floor": {
+          "B4": {
+            "high90": null,
+            "low90": 38.910499,
+            "median": 47.61789,
+            "median_error_ln": 0.0,
+            "miss": false,
+            "probability_of_observed_interval": 0.709634,
+            "score_ln": 0.177833
+          },
+          "B5": {
+            "high90": 115.35967,
+            "low90": 50.999697,
+            "median": 76.763154,
+            "median_error_ln": 0.0,
+            "miss": false,
+            "probability_of_observed_interval": 0.565174,
+            "score_ln": 0.190428
+          },
+          "observed": [
+            41.0,
+            80.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "footprint": {
+          "B3": {
+            "forecast_km2": 0.88704,
+            "observed_km2": 2.79872,
+            "score_km2": 2.420878,
+            "score_km2_if_nothing_forecast": 2.799051,
+            "traced_ground_only": false
+          },
+          "B3s": {
+            "forecast_km2": 1.319412,
+            "observed_km2": 2.79872,
+            "score_km2": 1.976655,
+            "score_km2_if_nothing_forecast": 2.799051,
+            "traced_ground_only": false
+          }
+        },
+        "footprint_area": {
+          "B3": {
+            "high90": 0.88704,
+            "low90": 0.88704,
+            "median": 0.88704,
+            "median_error_ln": 1.079215,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 1.148717
+          },
+          "B3s": {
+            "high90": 4.180331,
+            "low90": 0.155599,
+            "median": 0.891498,
+            "median_error_ln": 1.074202,
+            "miss": false,
+            "probability_of_observed_interval": 0.029841,
+            "score_ln": 0.65615
+          },
+          "B7": {
+            "high90": 6.822404,
+            "low90": 1.094585,
+            "median": 2.730427,
+            "median_error_ln": 0.0,
+            "miss": false,
+            "probability_of_observed_interval": 0.150158,
+            "score_ln": 0.097667
+          },
+          "observed": [
+            2.61,
+            2.99
+          ],
+          "quantity": "area_km2"
+        },
+        "reach_down_valley": {
+          "B1": {
+            "beyond_path_share": 0.0,
+            "high90": 5.407471,
+            "low90": 5.407471,
+            "median": 5.407471,
+            "median_error_ln": 0.124597,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.127956
+          },
+          "B1s": {
+            "beyond_path_share": 0.175034,
+            "high90": 13.330941,
+            "low90": 0.035541,
+            "median": 5.412088,
+            "median_error_ln": 0.12545,
+            "miss": false,
+            "probability_of_observed_interval": 0.003404,
+            "score_ln": 0.233588
+          },
+          "B2": {
+            "beyond_path_share": 0.169154,
+            "high90": 12.55218,
+            "low90": 0.194134,
+            "median": 6.253951,
+            "median_error_ln": 0.270029,
+            "miss": false,
+            "probability_of_observed_interval": 0.004071,
+            "score_ln": 0.2068
+          },
+          "observed": [
+            4.742,
+            4.774
+          ],
+          "quantity": "reach_km"
+        }
+      },
+      "event_id": "blatten-2025",
+      "primary_endpoint": "reach_down_valley"
+    },
+    "BON": {
+      "b1_scatter_ln": 0.608529,
+      "b2_fit": {
+        "intercept": 3.038251,
+        "median_tangent": 0.309303,
+        "observed_tangent": 0.5,
+        "residual_sd_ln": 0.387011,
+        "slope": -0.281625
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        56.4,
+        38.7,
+        32.0,
+        49.8
+      ],
+      "b7_other_site_coefficients": [
+        48.7,
+        63.2,
+        83.0,
+        58.5
+      ],
+      "best_possible_score_ln": 0.024585,
+      "endpoints": {
+        "reach_rock_avalanche": {
+          "B1": {
+            "beyond_path_share": 0.0,
+            "high90": 7.732473,
+            "low90": 7.732473,
+            "median": 7.732473,
+            "median_error_ln": 0.821653,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.851659
+          },
+          "B1s": {
+            "beyond_path_share": 0.134328,
+            "high90": 20.460901,
+            "low90": 0.751042,
+            "median": 7.713417,
+            "median_error_ln": 0.819186,
+            "miss": false,
+            "probability_of_observed_interval": 0.015391,
+            "score_ln": 0.479315
+          },
+          "B2": {
+            "beyond_path_share": 0.158299,
+            "high90": 19.58504,
+            "low90": 0.0,
+            "median": 7.856562,
+            "median_error_ln": 0.837574,
+            "miss": false,
+            "probability_of_observed_interval": 0.014473,
+            "score_ln": 0.493034
+          },
+          "observed": [
+            3.2,
+            3.4
+          ],
+          "quantity": "reach_km"
+        }
+      },
+      "event_id": "piz-cengalo-bondo-2017",
+      "primary_endpoint": "reach_rock_avalanche"
+    },
+    "CHA": {
+      "b1_scatter_ln": 0.596266,
+      "b2_fit": {
+        "intercept": 4.907409,
+        "median_tangent": 0.184283,
+        "observed_tangent": 0.155332,
+        "residual_sd_ln": 0.414658,
+        "slope": -0.385716
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        56.4,
+        42.9,
+        32.0,
+        49.8
+      ],
+      "b7_other_site_coefficients": [
+        48.7,
+        63.2,
+        83.0,
+        58.5
+      ],
+      "best_possible_score_ln": 0.17426,
+      "endpoints": {
+        "arrival_T2": {
+          "B4": {
+            "high90": null,
+            "low90": 70.35483,
+            "median": 84.593681,
+            "median_error_ln": 0.15726,
+            "miss": false,
+            "probability_of_observed_interval": 0.090457,
+            "score_ln": 0.862792
+          },
+          "B5": {
+            "high90": 398.737656,
+            "low90": 130.895451,
+            "median": 228.621259,
+            "median_error_ln": 0.0,
+            "miss": false,
+            "probability_of_observed_interval": 0.971144,
+            "score_ln": 0.357205
+          },
+          "by_reading": {
+            "satellite_image": {
+              "B4": {
+                "high90": null,
+                "low90": 70.35483,
+                "median": 84.593681,
+                "median_error_ln": 1.551102,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 1.113558
+              },
+              "B5": {
+                "high90": 398.737656,
+                "low90": 130.895451,
+                "median": 228.621259,
+                "median_error_ln": 0.556895,
+                "miss": true,
+                "probability_of_observed_interval": 0.037811,
+                "score_ln": 0.574864
+              },
+              "observed": [
+                399.0,
+                574.0
+              ]
+            },
+            "seismic": {
+              "B4": {
+                "high90": null,
+                "low90": 70.35483,
+                "median": 84.593681,
+                "median_error_ln": 0.15726,
+                "miss": false,
+                "probability_of_observed_interval": 0.090457,
+                "score_ln": 0.44173
+              },
+              "B5": {
+                "high90": 398.737656,
+                "low90": 130.895451,
+                "median": 228.621259,
+                "median_error_ln": 0.0,
+                "miss": false,
+                "probability_of_observed_interval": 0.492537,
+                "score_ln": 0.258269
+              },
+              "observed": [
+                99.0,
+                230.0
+              ]
+            }
+          },
+          "observed": [
+            99.0,
+            574.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "arrival_T3": {
+          "B4": {
+            "high90": null,
+            "low90": 95.725914,
+            "median": 125.279333,
+            "median_error_ln": 0.800666,
+            "miss": false,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.801604
+          },
+          "B5": {
+            "high90": 627.491428,
+            "low90": 205.989508,
+            "median": 359.37905,
+            "median_error_ln": 0.0,
+            "miss": false,
+            "probability_of_observed_interval": 0.78209,
+            "score_ln": 0.269095
+          },
+          "by_reading": {
+            "satellite_image": {
+              "B4": {
+                "high90": null,
+                "low90": 95.725914,
+                "median": 125.279333,
+                "median_error_ln": 1.569712,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.900334
+              },
+              "B5": {
+                "high90": 627.491428,
+                "low90": 205.989508,
+                "median": 359.37905,
+                "median_error_ln": 0.51588,
+                "miss": false,
+                "probability_of_observed_interval": 0.038806,
+                "score_ln": 0.471082
+              },
+              "observed": [
+                602.0,
+                765.0
+              ]
+            },
+            "seismic": {
+              "B4": {
+                "high90": null,
+                "low90": 95.725914,
+                "median": 125.279333,
+                "median_error_ln": 0.800666,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.632106
+              },
+              "B5": {
+                "high90": 627.491428,
+                "low90": 205.989508,
+                "median": 359.37905,
+                "median_error_ln": 0.0,
+                "miss": false,
+                "probability_of_observed_interval": 0.482587,
+                "score_ln": 0.091665
+              },
+              "observed": [
+                279.0,
+                410.0
+              ]
+            }
+          },
+          "observed": [
+            279.0,
+            765.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "arrival_T4": {
+          "B4": {
+            "high90": null,
+            "low90": 135.421572,
+            "median": null,
+            "median_error_ln": 1.609438,
+            "miss": false,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.838918
+          },
+          "B5": {
+            "high90": 980.332167,
+            "low90": 323.330987,
+            "median": 563.301454,
+            "median_error_ln": 0.44497,
+            "miss": false,
+            "probability_of_observed_interval": 0.074627,
+            "score_ln": 0.621929
+          },
+          "by_reading": {
+            "satellite_image": {
+              "B4": {
+                "high90": null,
+                "low90": 135.421572,
+                "median": null,
+                "median_error_ln": 1.609438,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.840888
+              },
+              "B5": {
+                "high90": 980.332167,
+                "low90": 323.330987,
+                "median": 563.301454,
+                "median_error_ln": 0.534159,
+                "miss": false,
+                "probability_of_observed_interval": 0.048756,
+                "score_ln": 0.655453
+              },
+              "observed": [
+                961.0,
+                1663.0
+              ]
+            },
+            "seismic": {
+              "B4": {
+                "high90": null,
+                "low90": 135.421572,
+                "median": null,
+                "median_error_ln": 1.609438,
+                "miss": false,
+                "probability_of_observed_interval": 0.0,
+                "score_ln": 0.844081
+              },
+              "B5": {
+                "high90": 980.332167,
+                "low90": 323.330987,
+                "median": 563.301454,
+                "median_error_ln": 0.44497,
+                "miss": false,
+                "probability_of_observed_interval": 0.036816,
+                "score_ln": 0.357645
+              },
+              "observed": [
+                879.0,
+                1010.0
+              ]
+            }
+          },
+          "observed": [
+            879.0,
+            1663.0
+          ],
+          "quantity": "arrival_s"
+        },
+        "footprint": {
+          "B3": {
+            "coin_flip": 0.25,
+            "pairs": 423,
+            "score_pairs": 0.5
+          },
+          "B3s": {
+            "coin_flip": 0.25,
+            "pairs": 423,
+            "score_pairs": 0.376414
+          }
+        }
+      },
+      "event_id": "chamoli-2021",
+      "primary_endpoint": "arrival_T3"
+    },
+    "FLA": {
+      "b1_scatter_ln": 0.556996,
+      "b2_fit": {
+        "intercept": 5.193931,
+        "median_tangent": 0.224582,
+        "observed_tangent": 0.133333,
+        "residual_sd_ln": 0.323689,
+        "slope": -0.399202
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        56.4,
+        42.9,
+        38.7,
+        49.8
+      ],
+      "b7_other_site_coefficients": [
+        48.7,
+        63.2,
+        58.5
+      ],
+      "best_possible_score_ln": 0.075123,
+      "endpoints": {
+        "fan_area_2015": {
+          "B3": {
+            "high90": 0.0,
+            "low90": 0.0,
+            "median": 0.0,
+            "median_error_ln": 1.609438,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 1.624493
+          },
+          "B3s": {
+            "high90": 5.078342,
+            "low90": 0.0,
+            "median": 0.0,
+            "median_error_ln": 1.609438,
+            "miss": false,
+            "probability_of_observed_interval": 0.023434,
+            "score_ln": 1.328081
+          },
+          "B7": {
+            "high90": 6.314492,
+            "low90": 2.530481,
+            "median": 3.996429,
+            "median_error_ln": 0.172744,
+            "miss": false,
+            "probability_of_observed_interval": 0.161465,
+            "score_ln": 0.28815
+          },
+          "caveat": "The published 8 km2 lies outside this interval. Two AI agents traced the fan separately and neither reached it; no person has checked their lines (AMENDMENTS.md, A24).",
+          "observed": [
+            4.75,
+            7.27
+          ],
+          "quantity": "area_km2"
+        },
+        "footprint": {
+          "B3": {
+            "caveat": "Where the two tracings differ most, on the braided plain of the White River, at the top of the fan and along an eastern channel, the line runs midway between them and follows no visible edge.",
+            "forecast_km2": 0.0,
+            "observed_km2": 5.9752,
+            "score_km2": 5.975241,
+            "score_km2_if_nothing_forecast": 5.975241,
+            "traced_ground_only": true
+          },
+          "B3s": {
+            "caveat": "Where the two tracings differ most, on the braided plain of the White River, at the top of the fan and along an eastern channel, the line runs midway between them and follows no visible edge.",
+            "forecast_km2": 0.802318,
+            "observed_km2": 5.9752,
+            "score_km2": 5.339791,
+            "score_km2_if_nothing_forecast": 5.975241,
+            "traced_ground_only": true
+          }
+        }
+      },
+      "event_id": "flat-creek-2015",
+      "primary_endpoint": "fan_area_2015"
+    },
+    "KOL": {
+      "b1_scatter_ln": 0.616698,
+      "b2_fit": {
+        "intercept": 7.670506,
+        "median_tangent": 0.065195,
+        "observed_tangent": 0.157895,
+        "residual_sd_ln": 0.216047,
+        "slope": -0.559475
+      },
+      "b5_other_site_speeds_m_s": [
+        35.0,
+        56.4,
+        42.9,
+        38.7,
+        32.0
+      ],
+      "b7_other_site_coefficients": [
+        48.7,
+        63.2,
+        83.0
+      ],
+      "best_possible_score_ln": 0.027008,
+      "endpoints": {
+        "footprint": {
+          "B3": {
+            "caveat": "Between 4,733.0 and 4,734.3 km N the east side lies in mountain shadow and the line follows no visible edge. It runs up to about 150 m past the last visible debris there, which adds about 0.13 of 7.17 km2.",
+            "forecast_km2": 0.1953,
+            "observed_km2": 7.2243,
+            "score_km2": 7.216366,
+            "score_km2_if_nothing_forecast": 7.228516,
+            "traced_ground_only": true
+          },
+          "B3s": {
+            "caveat": "Between 4,733.0 and 4,734.3 km N the east side lies in mountain shadow and the line follows no visible edge. It runs up to about 150 m past the last visible debris there, which adds about 0.13 of 7.17 km2.",
+            "forecast_km2": 2.473468,
+            "observed_km2": 7.2243,
+            "score_km2": 4.268313,
+            "score_km2_if_nothing_forecast": 7.228516,
+            "traced_ground_only": true
+          }
+        },
+        "reach": {
+          "B1": {
+            "beyond_path_share": 0.0,
+            "high90": 10.957144,
+            "low90": 10.957144,
+            "median": 10.957144,
+            "median_error_ln": 0.49638,
+            "miss": true,
+            "probability_of_observed_interval": 0.0,
+            "score_ln": 0.549985
+          },
+          "B1s": {
+            "beyond_path_share": 0.059701,
+            "high90": 48.363637,
+            "low90": 0.086422,
+            "median": 10.956624,
+            "median_error_ln": 0.496428,
+            "miss": false,
+            "probability_of_observed_interval": 0.038576,
+            "score_ln": 0.373816
+          },
+          "B2": {
+            "beyond_path_share": 0.645409,
+            "high90": 50.95763,
+            "low90": 25.047448,
+            "median": 50.95763,
+            "median_error_ln": 0.935262,
+            "miss": true,
+            "probability_of_observed_interval": 0.006784,
+            "score_ln": 0.771616
+          },
+          "caveat": "The sources mix two kinds of distance: 18 and 19.5 km are along the path, 19 km is horizontal, and the kind of the 20 km is not stated. The harness measures along its own path (AMENDMENTS.md, A29).",
+          "observed": [
+            18.0,
+            20.0
+          ],
+          "quantity": "reach_km"
+        }
+      },
+      "event_id": "kolka-karmadon-2002",
+      "primary_endpoint": "reach"
+    }
+  }
+}

@@ -99,20 +99,56 @@ def test_apparent_dip_is_the_full_slope_along_the_aspect_and_zero_across_it() ->
 
 
 def test_layover_when_the_slope_facing_the_sensor_is_steeper_than_the_incidence() -> None:
-    """Look azimuth 80 deg: a slope descending towards 80 deg faces the sensor."""
+    """Heading 350, look azimuth 80: the satellite is to the west, so aspect 260 faces it.
+
+    By hand: a point one metre up a 50 degree slope of aspect 260 is cot(50) = 0.84 m further
+    from the satellite horizontally, which adds 0.84 sin(35) = 0.48 m of slant range, and one
+    metre higher, which removes cos(35) = 0.82 m. The top is imaged nearer than the foot.
+    """
     slope = np.array([[20.0, 50.0]])
-    aspect = np.array([[80.0, 80.0]])
+    aspect = np.array([[260.0, 260.0]])
     layover, shadow = layover_shadow_masks(slope, aspect, 35.0, 350.0)
     assert layover.tolist() == [[False, True]]
     assert shadow.tolist() == [[False, False]]
 
 
 def test_shadow_when_the_back_slope_is_steeper_than_ninety_minus_incidence() -> None:
+    """Aspect 80 falls away from a satellite in the west; beyond 55 degrees it is unlit."""
     slope = np.array([[40.0, 70.0]])
-    aspect = np.array([[260.0, 260.0]])
+    aspect = np.array([[80.0, 80.0]])
     layover, shadow = layover_shadow_masks(slope, aspect, 35.0, 350.0)
     assert layover.tolist() == [[False, False]]
     assert shadow.tolist() == [[False, True]]
+
+
+@pytest.mark.parametrize("heading", [350.0, 190.0])
+def test_masks_agree_with_an_independent_slant_range_calculation(heading: float) -> None:
+    """Layover and shadow re-derived from the surface and the line of sight, not from the dip.
+
+    Walk one horizontal metre away from the satellite along the look azimuth, staying on the
+    surface. Layover is slant range *decreasing* on that walk; shadow is a surface normal at 90
+    degrees or more from the line of sight. The first version of the masks had both tests on
+    the wrong side of the hill, and its unit tests had been written with the same mistake, so
+    this one uses `los_unit_vector` and `local_incidence_deg` as the referee.
+    """
+    incidence = 35.0
+    slope, aspect = np.meshgrid(np.arange(2.0, 80.0, 3.0), np.arange(0.0, 360.0, 7.0))
+    layover, shadow = layover_shadow_masks(slope, aspect, incidence, heading)
+
+    phi = math.radians((heading + 90.0) % 360.0)
+    walk_e, walk_n = math.sin(phi), math.cos(phi)
+    ne, nn, nu = surface_normal(slope, aspect)
+    walk_u = -(ne * walk_e + nn * walk_n) / nu  # stay on the plane: n . step = 0
+    le, ln, lu = los_unit_vector(incidence, heading)
+    slant_range_change = -(walk_e * le + walk_n * ln + walk_u * lu)
+    assert np.array_equal(layover, slant_range_change <= 0.0)
+
+    assert np.array_equal(shadow, local_incidence_deg(slope, aspect, incidence, heading) >= 90.0)
+    assert layover.any() and shadow.any()
+    # Laid-over ground faces the satellite; shadowed ground faces away from it.
+    towards = ne * le + nn * ln
+    assert (towards[layover] > 0).all()
+    assert (towards[shadow] < 0).all()
 
 
 def test_slope_aspect_on_a_plane_tilted_to_the_south() -> None:

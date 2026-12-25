@@ -11,6 +11,7 @@ from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.common import BEST_QUALIFYING_KINDS, SourceKind, iter_ranges
 from serac.domain.events import EventRole, FailureType, MassMovementEvent
 from serac.pipelines.sources import dump_record
+from serac.validation.events import TARGET_VOLUME_NULL_REASON
 
 EXPECTED_IDS = {
     "kolka-karmadon-2002",
@@ -24,6 +25,9 @@ EXPECTED_IDS = {
     "blatten-2025",
     "langtang-2015",
     "langtang-lhende-2026",
+    "piz-cengalo-bondo-2017",
+    "flat-creek-2013",
+    "flat-creek-2015",
 }
 
 
@@ -48,7 +52,7 @@ def ledger_shas(repo_root: Path) -> set[str]:
     return {e.sha256 for e in ledger.entries() if e.sha256}
 
 
-def test_all_eleven_records_present(records: dict[str, MassMovementEvent]) -> None:
+def test_every_expected_record_is_present(records: dict[str, MassMovementEvent]) -> None:
     assert set(records) == EXPECTED_IDS
 
 
@@ -82,6 +86,8 @@ def test_event_groups(records: dict[str, MassMovementEvent]) -> None:
     assert records["aru-co-2016-09"].event_group == "aru-co-2016"
     assert records["sedongpu-2017"].event_group == "sedongpu-2017-2018"
     assert records["sedongpu-2018-10"].event_group == "sedongpu-2017-2018"
+    assert records["flat-creek-2013"].event_group == "flat-creek-2013-2015"
+    assert records["flat-creek-2015"].event_group == "flat-creek-2013-2015"
 
 
 def test_aoi_ids(records: dict[str, MassMovementEvent]) -> None:
@@ -98,9 +104,33 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
     note = target.field_notes["source_volume_m3"]
     assert note.public_estimates, "public estimates must be attributed in the FieldNote"
     assert all(e.source_ref in {s.id for s in target.sources} for e in note.public_estimates)
-    assert target.fall_height_m is None
-    assert "fall_height_m" in target.field_notes
+    # The reason `validate-events` gives for the null, measured on the record it describes.
+    assert "including peer-reviewed ones, disagree by more than a factor of ten" in (
+        TARGET_VOLUME_NULL_REASON
+    )
+    kind_of = {s.id: s.kind for s in target.sources}
+    peer_reviewed = [
+        e for e in note.public_estimates if kind_of[e.source_ref] is SourceKind.peer_reviewed
+    ]
+    for estimates in (note.public_estimates, peer_reviewed):
+        assert max(e.high for e in estimates) > 10 * min(e.low for e in estimates)
+    # The span the note states is the span of the estimates it lists.
+    low, high = (
+        min(e.low for e in note.public_estimates),
+        max(e.high for e in note.public_estimates),
+    )
+    assert f"from about {low / 1e6:.0f} to {high / 1e6:.0f} million m3" in note.notes
+    # Published fall heights exist but mean different things, so the record picks none.
+    assert target.fall_height_m is not None and target.fall_height_m.disputed
+    assert target.fall_height_m.best is None
     assert target.seismic is not None and target.seismic.usgs_id == "us7000tbwb"
+    # USGS and GFZ use different magnitude scales, so the agency spread carries no best.
+    agencies = target.seismic.agency_range
+    assert agencies is not None and agencies.best is None
+    assert {e.source_ref for e in agencies.estimates} == {
+        "usgs-comcat-us7000tbwb",
+        "gfz-geofon-gfz2026qrfy",
+    }
     assert [s.usgs_id for s in target.related_seismic] == ["us7000tc90"]
     assert target.initially_reported_as is not None
     assert {t.transect_id for t in target.transect_observations} == {
@@ -110,10 +140,11 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
         "galchhi",
     }
     # Press-only transect figures never carry a best.
+    kinds = {s.id: s.kind for s in target.sources}
     for obs in target.transect_observations:
         for rng in (obs.arrival_time_min, obs.stage_rise_m):
-            if rng is not None:
-                assert rng.best is None
+            if rng is not None and rng.best is not None:
+                assert {kinds[r] for r in rng.source_refs} & BEST_QUALIFYING_KINDS
 
 
 def test_co_seismic_reference_uses_gorkha(records: dict[str, MassMovementEvent]) -> None:
@@ -183,3 +214,16 @@ def test_dois_only_with_publisher_or_crossref_metadata(
                 assert source.authors or source.publisher, (
                     f"{source.id}: DOI without resolved metadata"
                 )
+
+
+def test_no_committed_source_url_is_a_signed_link(repo_root: Path) -> None:
+    """Signed storage links expire within the hour, so nobody could check the source later."""
+    paths = [*repo_root.glob("data/events/*.json"), *repo_root.glob("data/aoi/*/aoi.json")]
+    assert paths
+    signed = [
+        f"{path.name}: {source['id']}"
+        for path in paths
+        for source in json.loads(path.read_text(encoding="utf-8")).get("sources", [])
+        if any(mark in source["url"] for mark in ("X-Amz-Signature=", "&sig=", "?sig="))
+    ]
+    assert signed == []

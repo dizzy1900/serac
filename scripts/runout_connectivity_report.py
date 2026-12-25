@@ -1,4 +1,4 @@
-"""Measure gap 75: where the conditioned corridor bed drains only across a corner.
+"""Measure gap 83: where the conditioned corridor bed drains only across a corner.
 
 Writes `reports/runout/connectivity.json`. At each resolution, in `links` mode, it lists the cells
 that depend on the solver's corner links over a sill of more than 1 m; in `carve` mode, every cell
@@ -9,7 +9,7 @@ no arrival time is read.
     python scripts/runout_connectivity_report.py [--repo .] [--dem path/to/glo30_crop.tif]
 
 The DEM is the ledgered Copernicus GLO-30 crop. It is not committed; `--dem` names a copy outside
-the repository, and a file whose sha256 is not in the ledger is refused.
+the repository. `find_corridor_dem` hashes it and refuses one the ledger does not record.
 """
 
 from __future__ import annotations
@@ -20,20 +20,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.models.runout.connectivity import CONNECTIVITIES, Connectivity
-from serac.models.runout.corridor import load_frame
-from serac.models.runout.terrain import (
-    DEFAULT_AOI,
-    CorridorTerrain,
-    build_terrain,
-    coarsen_grid,
-    corridor_terrain,
-    crop_grid_to_mask,
-    rasterise_mask,
-    read_corridor_polygons,
-)
-from serac.pipelines.grid import grid_path, load_grid
+from serac.models.runout.terrain import DEFAULT_AOI, CorridorTerrain, corridor_terrain
 
 RESOLUTIONS = (90.0, 60.0, 30.0)
 
@@ -41,24 +29,7 @@ RESOLUTIONS = (90.0, 60.0, 30.0)
 def terrain(
     repo: Path, dem: Path | None, resolution_m: float, connectivity: Connectivity
 ) -> CorridorTerrain:
-    if dem is None:
-        return corridor_terrain(repo, resolution_m=resolution_m, connectivity=connectivity)
-    sha = sha256_of_file(dem)
-    if sha not in (repo / "data" / "manifest.jsonl").read_text(encoding="utf-8"):
-        raise SystemExit(f"{dem} has sha256 {sha}, which no row of data/manifest.jsonl records")
-    aoi_dir = repo / "data" / "aoi" / DEFAULT_AOI
-    base = load_grid(grid_path(repo / "data", DEFAULT_AOI))
-    grid = coarsen_grid(base, round(resolution_m / base.resolution_m))
-    geoms = read_corridor_polygons(aoi_dir)
-    grid = crop_grid_to_mask(grid, rasterise_mask(grid, geoms))
-    return build_terrain(
-        dem_path=dem,
-        dem_sha256=sha,
-        grid=grid,
-        corridor_geoms_4326=geoms,
-        frame=load_frame(aoi_dir, grid.epsg, half_width_m=1500.0),
-        connectivity=connectivity,
-    )
+    return corridor_terrain(repo, resolution_m=resolution_m, connectivity=connectivity, dem=dem)
 
 
 def table(cells: list[dict[str, Any]], depth: str, over_m: float) -> dict[str, Any]:

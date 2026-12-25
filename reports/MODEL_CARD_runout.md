@@ -22,7 +22,7 @@
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
 | Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`); **all from solver v0.2.0** |
-| Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.2.0 |
+| Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.3.0 |
 
 **The ensemble is not 230 equivalent 30 m runs.** 222 of the 230 members ran on the 60 m grid,
 because a 30 m member costs 9-11x a 60 m one and this machine was shared. The convergence study
@@ -36,7 +36,7 @@ in `reports/runout/ENSEMBLE_FROZEN.md`.
 
 Given a source location, mass, rock/ice fraction and friction parameters, produce a
 **probabilistic** estimate of downstream flow depth along the corridor, arrival time and peak
-stage at the committed transects, and a v0 indicator of channel damming — fast enough
+stage at the committed transects — fast enough
 (≤ 2 s) to sit inside an alerting lane. Every output is a `Range`, and the interval is the
 model's own 5th-to-95th percentile spread over the frozen ensemble.
 
@@ -46,7 +46,8 @@ model's own 5th-to-95th percentile spread over the frozen ensemble.
 * **Not a damming prediction.** The damming index is a dimensionless deposit-to-channel-depth
   ratio mapped through a stated logistic whose midpoint and scale were chosen, not estimated
   from data. It is not a probability derived from
-  an inventory, because no inventory of landslide dams exists for this corridor.
+  an inventory, because no inventory of landslide dams exists for this corridor. See
+  "The damming and breach rules" below for what goes into it.
 * **Not a substitute for r.avaflow or any validated multi-phase code.**
 * **Not transferable off this corridor** without rebuilding the terrain and re-running the
   ensemble: the surrogate's static features are this corridor's bed profile.
@@ -113,7 +114,7 @@ replaced an approach that looked more standard on paper:
 | Outflow | mass balance closes to < 1e-10 |
 
 These are v0.4.0's, from `reports/runout/verification_v0.4.0.json` and the acceptance tests. The
-entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 76
+entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
 lists all twenty-five. Records for solvers v0.3.0 and v0.2.0 are in `verification_v0.3.0.json` and
 `verification.json` beside it. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
@@ -135,8 +136,13 @@ of 3 to 20%), mass outrunning the velocity won, and the front was early.
 * **Two- and three-phase physics, and phase separation between rock, ice and fluid.** The solver
   is single-phase. Ice fraction enters only through the mixture density; it cannot produce a
   fluid-rich front running ahead of a solid-rich body, a mechanism proposed for the long fast
-  runout of real rock-ice cascades. How much of the shortfall below this explains is not known. Ice melt, pore-pressure evolution and fluidisation are
-  subsumed into the Voellmy coefficients, not resolved.
+  runout of real rock-ice cascades. Ice melt, pore-pressure evolution and fluidisation are subsumed
+  into the Voellmy coefficients, not resolved. A very low `mu` can stand in for them, but the
+  solver cannot say when a flow becomes that mobile.
+* **Flow in a channel a few cells wide, in the committed results.** Solver v0.2.0 lost momentum into
+  dry banks, so a confined flow ran far too slowly (see "Why the frozen ensemble stops short"). That
+  was a defect of the scheme, not a property of the rheology. It is fixed since v0.3.0, but every
+  committed ensemble result still has it.
 * **The sub-60 m gorge.** The Bhote Koshi gorge is under 60 m wide in places, so it spans fewer
   than two cells at 30 m. Superelevation, run-up on valley walls and channel blocking are
   unresolved. This is stated again next to the damming numbers, not only here.
@@ -191,6 +197,42 @@ The conditioned thalweg drains to the outlet at 30 m and 60 m. **At 90 m it does
 rasterised corridor pinches into fragments the flood cannot reach — which is one reason the
 ensemble runs at 60 m and 30 m only and 90 m appears solely in the convergence study.
 
+## The damming and breach rules
+
+`src/serac/models/runout/cascade.py` and `valley.py`; results in `reports/runout/CASCADE_V0.md`.
+
+| Quantity | How it is obtained |
+|---|---|
+| Channel depth | Height of the lower river bank within 150 m of the river, on cross-sections of the 30 m DEM. The distance is a stated choice: in this V-shaped valley the indices fall by a factor of 4 to 12 if the search goes out to 600 m |
+| Dam height | The deposit depth, capped at the valley's depth within 600 m |
+| Lake volume | The actual bed upstream filled level to the crest, within the modelled corridor |
+| Breach peak | Costa (1985, doi:10.3133/ofr85560) eq. 22 for landslide dams, `Qmax = 181 (H V)^0.43`, with `Qmax` in m³/s, `H` in m and `V` in 10⁶ m³. Published as the 90 % prediction interval of its nine cases, about a factor of ten either side |
+
+The breach interval contains the observed peaks of two landslide dams outside the fit: Tangjiashan
+2008, 6,500 m³/s (Fan et al. 2012, doi:10.5194/nhess-12-3031-2012), and Xiaogangjian 2008,
+3,000 m³/s (Chang and Zhang 2010, doi:10.5194/nhess-10-933-2010). Both failed through man-made
+channels, one excavated and one blasted, so both are mitigated peaks and a weak test of the upper
+end.
+
+What the interval does not say:
+
+* It covers the regression's scatter only, not the uncertainty in the deposit, dam or lake.
+* Costa offers eq. 22 for reconstructing past peaks. Where lives are at risk he recommends envelope
+  curves of historic failures. The top of the interval lies above his envelope for constructed dams
+  (eq. 9) at all seven committed sites, and the report prints that envelope beside each peak.
+* Where the lake reaches the edge of the modelled corridor, its volume is a lower bound, and so are
+  the peak, both ends of its range and the drain times. This is the case at km 7.9, the largest
+  committed peak: at least 8,700 m³/s (range at least 810 to at least 95,000).
+
+**Corrected 2026-12-24.** Channel depth used to be the river's own descent, lake volume assumed a
+1 % slope, and the breach constants (0.0026, 0.79) matched no published regression. Central breach
+peaks fell by factors of 2 to 40; the old report is in `reports/runout/superseded/`.
+
+**Not corrected.** The committed report still takes its deposit depths from solver v0.2.0, at the
+seven sites the old rule chose. `RunoutSurrogate` has no valley geometry to give these rules, so
+`CascadeForecast.damming` is always `null` for now. That means "not assessed", not "no damming
+expected", and every forecast's assumptions say so.
+
 ## Failure modes
 
 * A member whose friction exceeds the local driving force **stops**, and on this corridor that
@@ -206,7 +248,33 @@ ensemble runs at 60 m and 30 m only and 90 m appears solely in the convergence s
   out-of-corridor validity and its intervals do not include structural error in the solver, the
   DEM or the corridor geometry — only its own spread over the ensemble.
 
-## How flat the corridor is, and what that does not show
+## Why the frozen ensemble stops short
+
+**Corrected 2026-12-24.** Earlier versions of this card said a single-phase Voellmy rheology
+cannot travel this corridor, and called that a finding about the rheology. **That conclusion is
+withdrawn.** The study in `reports/runout_range/REPORT.md` contradicts it: the same equations reach
+the last transect at 97 km once the momentum flux is corrected, `mu` is low enough and the run is
+long enough. None of the three is enough alone. The members behind the old claim (longest reach
+28.72 km) came from solver v0.2.0. Five things shortened or may have shortened their runs:
+
+1. **v0.2.0 lost momentum into dry banks**, which slowed flow in narrow channels by up to a factor of
+   ten. Its Rusanov viscosity acted on momentum at every open face, including the face between a wet
+   channel cell and a dry, higher bank. No mass crossed, but momentum did, and it was then discarded.
+   A finer grid reduced this drag only where the channel became several cells wide. The gorge does
+   not at 30 m, so the 60 to 30 m convergence check could not show it. None of v0.2.0's verification
+   cases had banks. Fixed since v0.3.0; the ensemble has not been re-run.
+2. **`mu` was sampled from 0.02 to 0.30.** Two preprints on this event use effective values near
+   or below 0.005 in the gorge.
+3. **`xi` was capped at 3000 m/s²**, below the hydraulic roughness one of those preprints uses.
+4. **Runs ended at 3600 s of simulated time**, while many of the longest were still moving.
+5. **The bed had dams that v0.2.0 could not drain**, because it moved mass through four faces and the
+   bed drains through eight neighbours (`RELEASE_STATUS.md` gap 83). How much this shortened the runs
+   was not measured.
+
+Reaching a transect is not validation. A low `mu` is an effective value that both preprints infer
+from this event's own timing.
+
+### The slope argument, which still holds for `mu` above 0.08
 
 **87.4% of this corridor's thalweg is below 4.57 degrees** — the slope at which a Voellmy
 Coulomb coefficient of 0.08 stops being able to drive the flow — with a median slope of 0.42
@@ -220,20 +288,18 @@ An earlier draft of this card said "92% below 6.8 degrees". That figure was real
 measured at the **mu = 0.12** threshold, was never committed anywhere, and was attached to a
 sentence arguing about mu = 0.08 — so it overstated in the direction that strengthens the
 card's own conclusion. Every write-up now renders the number from the committed measurement.
+The argument says nothing about `mu` below 0.08, and most of the corridor is steeper than the
+values the preprints use. The frozen ensemble's own reach is reported in
+`reports/runout/langtang_sanity.md` as a comparison against the arrival times
+`data/events/langtang-lhende-2026.json` holds, which since 2026-12-24 cover all four transects. 45
+of 230 members reach `rasuwagadhi-gyirong`, 6.06 to 40.73 minutes later than the recorded
+interval, and none reaches the other three. That comparison describes solver v0.2.0. It is **not**
+used to adjust anything, the choice of the new scheme included.
 
-**What this does not show.** Earlier versions of this card went on to say that a single-phase
-Voellmy rheology therefore stops far short of the ~100 km the 26 August 2026 cascade is reported
-to have travelled, and called that a finding about the rheology. **That conclusion is unsupported
-and is withdrawn until the ensemble is re-run.** The members behind it (longest reach 28.72 km) came
-from solver v0.2.0, which slowed flow in narrow channels by up to a factor of ten, on a bed with
-dams the solver cannot drain, with `mu` sampled no lower than 0.02 and every run cut at 3600 s of
-simulated time. The slope figure bears only on coefficients above 0.08.
-
-The opposite is not shown either. v0.4.0 has run on the corridor only for minutes of simulated time, to
-check stability, mass balance and cost. No arrival or reach was read, and nothing here says it reaches further, or agrees better with what was observed. The comparison against the arrival
-times `data/events/langtang-lhende-2026.json` holds — one transect of four, the rest `null` — is in
-`reports/runout/langtang_sanity.md`, describes solver v0.2.0, and was **not** used to adjust
-anything, the choice of the new scheme included.
+**How far v0.4.0 goes is not known.** It has run on the corridor only for minutes of simulated time,
+to check stability, mass balance and cost. No arrival or reach was read. Nothing here says that it
+reaches further than v0.2.0, or agrees better with what was observed. The range study used its own
+corrected flux, not this solver.
 
 ## Change log
 

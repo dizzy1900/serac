@@ -1,0 +1,253 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": "deposit",
+      "caveat": "The published 8 km2 lies outside this interval. Two AI agents traced the fan separately and neither reached it; no person has checked their lines (AMENDMENTS.md, A24).",
+      "high": 7.27,
+      "id": "fan_area_2015",
+      "in_likelihood": false,
+      "low": 4.75,
+      "lower_bound_only": false,
+      "notes": "Amended (A8, then A24). The frozen outline covers 5.98 km2 and the two tracings 5.68 and 6.38. The paper does not say where its 8 km2 begins, and it may include part of the gorge.",
+      "quantity": "area_km2",
+      "readings": [],
+      "region_id": "fan",
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": null,
+          "key": "l8-flat-20150808-tracer-a",
+          "quote": null,
+          "sha256": "327fdaee090009534913a2668df5beab4d957af5f7521176f78c1023c73222c0",
+          "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1"
+        },
+        {
+          "doi": null,
+          "key": "l8-flat-20150808-tracer-b",
+          "quote": null,
+          "sha256": "9ab186ce852f365d056838b5d038f94f4c7d6ff7ca45c1595917c95d75ca4c51",
+          "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1"
+        },
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "spread debris over 8 km2 of the alluvial fan",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "measured",
+      "uncertainty_note": "from the ground inside both tracers' inner lines to the ground inside either one's outer line",
+      "value_basis": "measured"
+    },
+    {
+      "area_of": null,
+      "high": 40.0,
+      "id": "mean_speed",
+      "in_likelihood": true,
+      "low": 24.0,
+      "lower_bound_only": false,
+      "notes": "Amended (A8). Supplement, Fig. S8: about 33 and 40 m/s from the seismic record of 2015, read by eye.",
+      "quantity": "speed_m_s",
+      "readings": [],
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "30 m/s for both events",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        },
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020-supp",
+          "quote": null,
+          "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+          "url": "https://ndownloader.figshare.com/files/22263624"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "about 30 m/s with none stated, less 20% (design), up to the higher of two points read off a figure of the supplement",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 12.0,
+      "id": "reaches_river",
+      "in_likelihood": false,
+      "low": 12.0,
+      "lower_bound_only": true,
+      "notes": "12 km is the distance to the river.",
+      "quantity": "reach_km",
+      "readings": [],
+      "region_id": null,
+      "role": "secondary",
+      "shape": "at_least",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "reached the White River (12 km downstream)",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "it reached the river, which bounds the reach below",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 76.0,
+      "id": "run_up",
+      "in_likelihood": false,
+      "low": 76.0,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "run_up_m",
+      "readings": [],
+      "region_id": null,
+      "role": "descriptive",
+      "shape": "at_least",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "ran an average of 76 m up the back of West Hill",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        },
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020-supp",
+          "quote": null,
+          "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+          "url": "https://ndownloader.figshare.com/files/22263624"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "an average, and a lower bound because the supplement says the flow went over the hill; descriptive until gate G9 holds",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "flat-creek-2015",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 1600.0,
+      "low": 1600.0,
+      "notes": "2,650 m less 1,050 m.",
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "drainage divide at 2650 m asl",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        },
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "White River at 1050 m asl",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 12.0,
+      "low": 12.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "reached the White River (12 km downstream)",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": "It reached a river; where it would have stopped is not known.",
+    "stopped_naturally": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 20100000.0,
+      "low": 17600000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "17.6 ± 0.2 × 106 m3 to 20.1 ± 0.3 × 106 m3",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "published",
+    "high": 40.0,
+    "low": 24.0,
+    "notes": "The interval used for the mean speed.",
+    "sources": [
+      {
+        "doi": "10.1130/G47211.1",
+        "key": "jacquemart2020",
+        "quote": "30 m/s for both events",
+        "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+        "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+      },
+      {
+        "doi": "10.1130/G47211.1",
+        "key": "jacquemart2020-supp",
+        "quote": null,
+        "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+        "url": "https://ndownloader.figshare.com/files/22263624"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "other_area_km2": null,
+  "outline": {
+    "caveat": "Where the two tracings differ most, on the braided plain of the White River, at the top of the fan and along an eastern channel, the line runs midway between them and follows no visible edge.",
+    "committed": true,
+    "epsg": 32607,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/flat-creek-2015-fan.geojson",
+    "sha256": "aa3a590edfe38f817284f167b74b70fbb7f39d17893cd7f4b0e13bdeba176d98",
+    "source": {
+      "doi": null,
+      "key": "l8-flat-20150808-tracer-a",
+      "quote": null,
+      "sha256": "327fdaee090009534913a2668df5beab4d957af5f7521176f78c1023c73222c0",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1"
+    }
+  },
+  "provenance": "real",
+  "site": "FLA",
+  "traced_ground": {
+    "epsg": 32607,
+    "max_northing_m": null,
+    "min_easting_m": null,
+    "min_northing_m": 6838532.0,
+    "on_land_only": false,
+    "rule": "Midway between the two tracers' own cuts, where each began its line."
+  }
+}

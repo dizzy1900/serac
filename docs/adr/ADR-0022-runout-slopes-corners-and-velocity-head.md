@@ -9,7 +9,7 @@
 ## Context
 
 v0.3.0 made a dry bank a wall by using the interface depth `h*` everywhere. On a coarse grid that
-rule is too strong in three places (`RELEASE_STATUS.md` gaps 75 and 76):
+rule is too strong in three places (`RELEASE_STATUS.md` gaps 83 and 84):
 
 - It takes the whole fall of the bed between two cells for a step. Where the bed falls by more than
   the flow depth per cell, subcritical flow carried mass 16 to 45% faster than `h U`. On ground that
@@ -91,7 +91,7 @@ down smooth curved slopes up to 38% late.
 ## Consequences
 
 - Twenty-four acceptance cases and one older criterion are unmet. They are strict expected failures
-  with their measured size, listed in gap 76. **No ensemble should be frozen on v0.4.0 until the
+  with their measured size, listed in gap 84. **No ensemble should be frozen on v0.4.0 until the
   owner accepts them or they are fixed.** The early arrival over flats matters most, because a
   drainage fill turns valley floors into flights of flats.
 - A 60 against 30 m comparison is not evidence of convergence on such ground.
@@ -103,8 +103,12 @@ down smooth curved slopes up to 38% late.
   over the first 200 s of one run, on a busy machine).
 - `validate-runout` stays red: there is still no ensemble for the current solver. CI's
   `--allow-unmet` list is unchanged.
-- The files under `reports/runout/` that belong to v0.2.0 are left byte for byte as they were. Their
-  notice says "not by the current solver (v0.3.0)", which was true when it was written.
-  `validate-runout` compares `langtang_sanity.md` with a fresh render, which would name v0.4.0. It now
-  accepts the notice naming any solver version this repository has had; every other byte must match.
+- No number that v0.2.0 produced is changed. `langtang_sanity.md`, `SUMMARY.md` and `CASCADE_V0.md`
+  carry a notice that names the solver current when they were written, so `validate-runout` accepts any
+  solver version this repository has had there; every other byte of `langtang_sanity.md` must match a
+  fresh render. When this branch took in `main`, the three were generated again, because the recorded
+  arrivals and the cascade rules had changed; the notice now names v0.4.0.
+- The notice alone cannot show which ensemble a report is about. `langtang_sanity_is_of_the_frozen_ensemble`
+  therefore requires the solver version and design hash the comparison states to be those of the frozen
+  design and of the members in the index. A mismatch is an error, not an unmet criterion.
 - A bed's fingerprint covers the connectivity and the carved bed when `carve` is used.

@@ -5,6 +5,8 @@ All series here are fictional and constructed in the test; nothing is read from 
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -22,6 +24,7 @@ from serac.models.watch.anomaly import (
     robust_scale,
     robust_z,
     score_step,
+    spatial_z,
     tier_for,
     trailing_slope,
     unit_state,
@@ -145,6 +148,14 @@ def test_a_unit_below_the_sensitivity_floor_is_never_quiet() -> None:
     assert unit_state(series, 1000.0).reason is InsufficientReason.low_los_sensitivity
 
 
+def test_a_laid_over_unit_is_never_quiet_even_when_it_is_coherent_and_well_oriented() -> None:
+    """Past the layover limit the sensitivity climbs over the floor again, so nothing else
+    catches a steep slope whose phase mixes returns from different ground."""
+    unit = replace(_series("su-1", sensitivity=0.6), terrain_blocked=True)
+    assert unit_state(unit, 1500.0).reason is InsufficientReason.layover_or_shadow
+    assert walk_forward({"su-1": unit}, [1500.0])[0]["su-1"].tier is Tier.insufficient_data
+
+
 def test_a_unit_below_the_coherence_floor_is_never_quiet() -> None:
     series = _series("su-1", coherence=0.1)
     assert unit_state(series, 1500.0).reason is InsufficientReason.low_coherence
@@ -179,22 +190,147 @@ def test_one_accelerating_unit_among_steady_neighbours_reaches_watch() -> None:
     assert Tier.watch in target, "an accelerating unit should reach watch against steady peers"
 
 
-def test_a_common_mode_ramp_on_every_unit_does_not_trigger_watch() -> None:
-    """The point of `min(z_temporal, z_spatial)`: atmosphere moves everything together."""
-    units: dict[str, UnitSeries] = {}
-    for i in range(30):
-        series = _series(f"su-{i:02d}", rate_mm_yr=1.0, noise_mm=0.5)
-        ramp = np.clip(series.t_days - 900.0, 0.0, None) * 0.4
+MIXED_SENSITIVITIES = [*np.linspace(0.7, 0.95, 22), 0.32, 0.36, 0.45, -0.35, -0.6, -0.9]
+"""A valley seen from one track: most slopes face it well, a few are near the 0.30 floor or
+recede. The few are where dividing a shared LOS error by the sensitivity makes outliers."""
+
+
+def _creeping_valley() -> dict[str, UnitSeries]:
+    """28 units whose downslope rates and accelerations are evenly spread, so none stands out.
+
+    Even spacing rather than Gaussian noise on purpose: noise puts the odd unit past three MADs
+    by chance, and the test could not then tell that from the ramp.
+    """
+    n = len(MIXED_SENSITIVITIES)
+    rates = np.linspace(-10.0, 10.0, n)
+    accelerations = RNG.permutation(np.linspace(-3.0, 3.0, n))
+    units = {}
+    for i, sensitivity in enumerate(MIXED_SENSITIVITIES):
+        t = np.arange(160, dtype=np.float64) * 12.0
+        years = t / 365.25
+        downslope = rates[i] * years + 0.5 * accelerations[i] * years**2
         units[f"su-{i:02d}"] = UnitSeries(
-            unit_id=f"su-{i:02d}",
-            t_days=series.t_days,
-            los_mm=series.los_mm + ramp * series.los_sensitivity_signed,
-            coherence=series.coherence,
-            los_sensitivity_signed=series.los_sensitivity_signed,
+            f"su-{i:02d}", t, downslope * sensitivity, np.full(t.size, 0.7), float(sensitivity)
         )
-    scored = walk_forward(units, list(np.arange(760.0, 1900.0, 30.4)))
-    n_watch = [sum(1 for s in step.values() if s.tier is Tier.watch) for step in scored]
-    assert max(n_watch) == 0, "a ramp shared by every unit must not raise any of them to watch"
+    return units
+
+
+def test_a_common_los_ramp_on_every_unit_does_not_trigger_watch() -> None:
+    """Atmosphere and orbit errors are common along the **line of sight**, not downslope.
+
+    The same ramp in LOS millimetres is added to units of every slope orientation. Dividing it
+    by each unit's sensitivity, 0.32 to 0.95 and of either sign, turns one shared error into
+    ones that differ threefold and in direction. The first version of this test scaled the
+    ramp by the sensitivity and gave every unit 0.8, so it could not see that.
+    """
+    steps = list(np.arange(760.0, 1900.0, 30.4))
+
+    def most_at_watch(units: dict[str, UnitSeries]) -> int:
+        scored = walk_forward(units, steps)
+        return max(sum(s.tier is Tier.watch for s in step.values()) for step in scored)
+
+    valley = _creeping_valley()
+    assert most_at_watch(valley) == 0
+    ramped = {
+        u: replace(s, los_mm=s.los_mm + np.clip(s.t_days - 900.0, 0.0, None) * 0.4)
+        for u, s in valley.items()
+    }
+    assert most_at_watch(ramped) == 0, "a LOS ramp shared by every unit must raise none of them"
+
+
+def test_a_shared_los_offset_cancels_exactly_in_the_spatial_z() -> None:
+    velocities = RNG.normal(0.0, 5.0, size=len(MIXED_SENSITIVITIES))
+    sensitivity = np.array(MIXED_SENSITIVITIES)
+    los = velocities * sensitivity
+    for v, s in zip(velocities, sensitivity, strict=True):
+        clean = spatial_z(v, los, sensitivity=s)
+        shifted = spatial_z(v + 146.0 / s, los + 146.0, sensitivity=s)
+        assert shifted == pytest.approx(clean, abs=1e-9)
+
+
+@pytest.mark.parametrize("sensitivity", [0.5, -0.5])
+def test_downslope_acceleration_reaches_watch_whichever_way_the_slope_faces(
+    sensitivity: float,
+) -> None:
+    """Comparing in LOS must not lose the sign: a slope receding from the satellite counts too."""
+    units = {
+        f"su-{i:02d}": _series(
+            f"su-{i:02d}",
+            rate_mm_yr=RNG.normal(0, 2),
+            noise_mm=1.0,
+            sensitivity=MIXED_SENSITIVITIES[i % len(MIXED_SENSITIVITIES)],
+        )
+        for i in range(28)
+    }
+
+    def tiers(rate: float) -> list[Tier]:
+        target = _series(
+            "su-target",
+            rate_mm_yr=1.0,
+            noise_mm=1.0,
+            sensitivity=sensitivity,
+            accelerate_after=900.0,
+            accel_rate_mm_yr=rate,
+        )
+        steps = list(np.arange(760.0, 1900.0, 30.4))
+        return [s["su-target"].tier for s in walk_forward({**units, "su-target": target}, steps)]
+
+    assert Tier.watch in tiers(140.0)
+    # Not a general rule: a large upslope velocity that slackens is a positive acceleration, and
+    # the larger of the two terms counts. The model card lists it as a failure mode.
+    assert Tier.watch not in tiers(-140.0), "a steady upslope rate change must not reach watch here"
+
+
+# -- acquisition gaps ------------------------------------------------------------------------
+
+
+def test_a_unit_with_no_recent_velocity_is_never_quiet() -> None:
+    """After a 100-day outage the trailing window holds too few samples to fit a slope.
+
+    12-day sampling to day 1188, then days 1290 and 1350: at step 1369 the trailing 180 days
+    hold two samples. The two-year sample count and the coherence are still fine, so nothing
+    else catches it, and the first version scored the unmeasured velocity as 0 and `quiet`.
+    """
+    t = np.concatenate([np.arange(0.0, 1189.0, 12.0), [1290.0, 1350.0, 1380.0]])
+    units = {}
+    for i in range(15):
+        los = i * t / 365.25 + RNG.normal(0.0, 0.5, size=t.size)
+        units[f"su-{i}"] = UnitSeries(f"su-{i}", t, los, np.full(t.size, 0.7), 0.8)
+    steps = [*np.arange(760.0, 1190.0, 30.4), 1369.0]
+    outage = walk_forward(units, steps)[-1]
+    assert {s.velocity_mm_yr for s in outage.values()} == {None}
+    assert {s.tier for s in outage.values()} == {Tier.insufficient_data}
+    assert {s.reason for s in outage.values()} == {InsufficientReason.too_few_samples}
+
+
+def test_a_few_weeks_of_samples_are_not_a_trailing_velocity() -> None:
+    """Seven epochs after a five-month outage span 72 days. That is not a 180-day velocity, and
+    its noise is several times that of one."""
+    t = np.concatenate([np.arange(0.0, 1189.0, 12.0), np.arange(1430.0, 1800.0, 12.0)])
+    unit = UnitSeries("su-1", t, np.zeros(t.size), np.full(t.size, 0.7), 0.8)
+    assert unit_state(unit, 1430.0 + 6 * 12.0).reason is InsufficientReason.too_few_samples
+    assert unit_state(unit, 1430.0 + 7 * 12.0).reason is None
+
+
+def test_an_unmeasured_acceleration_is_reported_as_missing_not_as_zero() -> None:
+    """Velocity is measured again after the gap; the window before it still has no slope."""
+    t = np.concatenate([np.arange(0.0, 1189.0, 12.0), np.arange(1430.0, 1800.0, 12.0)])
+    units = {
+        f"su-{i}": UnitSeries(
+            f"su-{i}",
+            t,
+            i * t / 365.25 + RNG.normal(0.0, 0.5, size=t.size),
+            np.full(t.size, 0.7),
+            0.8,
+        )
+        for i in range(15)
+    }
+    steps = [*np.arange(760.0, 1190.0, 30.4), 1560.0]
+    for score in walk_forward(units, steps)[-1].values():
+        assert score.velocity_mm_yr is not None
+        assert score.acceleration_mm_yr2 is None
+        assert score.z_acceleration is None
+        assert score.score == score.z_velocity
 
 
 def test_score_step_with_no_history_gives_insufficient_not_a_zero_score() -> None:

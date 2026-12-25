@@ -1,11 +1,13 @@
 {
   "$defs": {
     "WatchScoreInsufficientReason": {
-      "description": "Why `score_unit` did not assess the unit. A unit that cannot be scored is never Quiet.\n\nThe first five members match `WatchInsufficientReason` / the pre-registered v0 model so a\nwrapper can pass reasons through. The rest are port-level: no weights, missing cube layers,\nor a unit the view does not contain. This enum is *not* a change to `slope-watch-state`.",
+      "description": "Why `score_unit` did not assess the unit. A unit that cannot be scored is never Quiet.\n\nThe first seven members match `WatchInsufficientReason` / the pre-registered v0 model so a\nwrapper can pass reasons through. The rest are port-level: no weights, missing cube layers,\nor a unit the view does not contain. This enum is *not* a change to `slope-watch-state`.",
       "enum": [
         "outside_footprint",
         "low_los_sensitivity",
+        "layover_or_shadow",
         "too_few_samples",
+        "pixel_set_changed",
         "low_coherence",
         "too_little_history",
         "not_fitted",
@@ -38,7 +40,7 @@
       "type": "string"
     },
     "contract_version": {
-      "default": "0.1.0",
+      "default": "0.2.0",
       "title": "Contract Version",
       "type": "string"
     },

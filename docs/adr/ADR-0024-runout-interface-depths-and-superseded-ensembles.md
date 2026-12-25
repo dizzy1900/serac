@@ -19,7 +19,7 @@ A straight channel between dry banks, on a 60 m grid, ran at 0.10 of the analyti
 
 The frozen 230-member ensemble, the surrogate and the Langtang comparison were all built on v0.2.0.
 A new ensemble cannot be run yet, and could not be interpreted if it were (`RELEASE_STATUS.md`
-gap 75).
+gap 83).
 
 ## Decision
 
@@ -55,7 +55,7 @@ consulted.
    says "do not edit", names its solver version, and states no result.
 3. `SUPERSEDED_SOLVER_VERSIONS` states what was wrong with each version. For a version listed there,
    `validate-runout` reports an unmet criterion (exit 3). Any other mismatch is an error (exit 1).
-   Neither passes.
+   Neither passes. The surrogate's own version is judged in the same way.
 4. The ensemble driver refuses to resume an index from another version, and the resolution study
    refuses to write beside one.
 5. Each solver version writes its own verification record.
@@ -65,7 +65,7 @@ consulted.
 - **The full Audusse scheme, pressure included.** It clips the driving force where the bed drops by
   more than the flow depth in one cell, which on a 60 m grid happens on any steep, shallow reach.
 - **Admitting velocity head at a sill (`u^2 / 2g`).** It would raise run-up on adverse ground, which is
-  too low (gap 76). Not tried: it touches the rule that makes a bank a wall.
+  too low (gap 84). Not tried: it touches the rule that makes a bank a wall.
 - **Deleting or re-labelling the old ensemble.** The first loses evidence. The second would be false.
 - **Not bumping the version, to keep the gate green.** The version exists to prevent exactly this.
 
@@ -80,6 +80,6 @@ consulted.
   against the exact speed at the end of the run instead of its limit. V15 checks that the flow stops
   inside the step that contains the analytic stopping time.
 - Three criteria are recorded as unmet rather than relaxed, and the sill diagnostic misses its
-  tolerance by more than v0.2.0 did (gap 76).
+  tolerance by more than v0.2.0 did (gap 84).
 - A step costs about 1.2 to 1.35 times what it did in v0.2.0 on a fully wet grid.
 - Before any corridor re-run, the terrain has to be conditioned for flow through four faces.
