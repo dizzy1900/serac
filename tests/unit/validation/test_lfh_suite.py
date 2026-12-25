@@ -15,10 +15,16 @@ from pathlib import Path
 
 import pytest
 
-from serac.models.lfh.config import LfhConfig, seal_config, write_seal
+from serac.models.lfh.config import (
+    CANDIDATE_CONFIG_VERSION,
+    LfhConfig,
+    config_for_version,
+    seal_config,
+    write_seal,
+)
 from serac.models.lfh.references import load_references, write_references
-from serac.validation.lfh import agreement, compare, run_suite
-from serac.validation.result import Severity, SuiteResult
+from serac.validation.lfh import _check_candidate, agreement, compare, run_suite
+from serac.validation.result import Severity, Suite, SuiteResult
 
 #: What the committed tree is expected to leave unmet. The brief's criterion is reproduction
 #: "within stated uncertainty", and no committed run meets it. Only two of four reproductions
@@ -454,3 +460,53 @@ def test_a_mirrored_bearing_is_caught(tree: Path) -> None:
     check = next(c for c in result.checks if c.name == "lfh.runout_bearing_matches_published")
     assert not check.ok
     assert "from the published one" in check.details
+
+
+CANDIDATE_CHECK = "lfh.candidate_config_respects_its_pre_registration"
+
+
+def _candidate_problems(tree: Path) -> list[str]:
+    """Run the one check on its own: the whole suite takes a minute."""
+    suite = Suite("lfh", tree)
+    _check_candidate(suite, tree, load_references(tree))
+    return [c.details for c in suite.result().checks if c.name == CANDIDATE_CHECK and not c.ok]
+
+
+def _record_acceptance(tree: Path, **changes: object) -> None:
+    config = config_for_version(CANDIDATE_CONFIG_VERSION)
+    record = {
+        "config_hash": config.config_hash(),
+        "accepted_for_sealing": True,
+        "rules": [{"rule": f"P{k}", "holds": True, "detail": ""} for k in range(1, 7)],
+    }
+    folder = tree / "reports" / "m2" / f"v{CANDIDATE_CONFIG_VERSION}"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "acceptance_pre_seal.json").write_text(json.dumps(record | changes))
+
+
+def test_a_rejected_candidate_is_fine_until_it_is_sealed(tree: Path) -> None:
+    rules = [{"rule": f"P{k}", "holds": k != 4, "detail": ""} for k in range(1, 7)]
+    _record_acceptance(tree, accepted_for_sealing=False, rules=rules)
+    assert _candidate_problems(tree) == []
+    write_seal(
+        seal_config(config_for_version(CANDIDATE_CONFIG_VERSION), git_sha=None, reproductions=[]),
+        tree,
+    )
+    assert "without having been accepted" in _candidate_problems(tree)[0]
+    _record_acceptance(tree)
+    assert _candidate_problems(tree) == []
+
+
+def test_a_candidate_run_of_a_withheld_event_is_caught(tree: Path) -> None:
+    _record_acceptance(tree, accepted_for_sealing=False)
+    folder = tree / "reports" / "m2" / f"v{CANDIDATE_CONFIG_VERSION}" / "multiband"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "langtang-lhende-2026.json").write_text("{}")
+    assert "langtang-lhende-2026 ran under" in _candidate_problems(tree)[0]
+
+
+def test_an_acceptance_that_contradicts_its_own_rules_is_caught(tree: Path) -> None:
+    _record_acceptance(tree, rules=[{"rule": "P1", "holds": False, "detail": ""}])
+    assert "its own rules do not" in _candidate_problems(tree)[0]
+    _record_acceptance(tree, config_hash="0" * 64)
+    assert "different configuration" in _candidate_problems(tree)[0]

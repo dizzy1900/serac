@@ -1,0 +1,150 @@
+{
+  "baseline_terrain": null,
+  "blockers": [],
+  "event_date": "2025-05-28",
+  "event_id": "blatten-2025",
+  "flow_path": {
+    "epsg": 2056,
+    "length_km": 12.552,
+    "path": "data/benchmark/runout/blatten-2025/path.csv",
+    "sha256": "60e87b22bcc9fd008706bffd772527e24a68b97d42f4d3ad42e8f6d7b4cdc698",
+    "start_cell": [
+      448,
+      979
+    ],
+    "start_rule": "highest cell of the published release grid on the 2024 surface",
+    "traced_on": "the terrain below: the 2024 surface to 7 km, then Copernicus GLO-30"
+  },
+  "name": "Blatten rock-ice avalanche",
+  "notes": [
+    "About 3.5 million m3 of rock fell onto the glacier before the collapse. That load is in the release grid and not in the 2024 surface.",
+    "The release grid was drawn by its authors after the event, on a surface surveyed after it (`failure_surface.tif`). Section 5 allows it, but Blatten is therefore not fully blind. That surface is kept only to turn the published thickness upright; no run reads it."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": {
+      "committed": true,
+      "integrated_volume_m3": 9358021.0,
+      "path": "data/benchmark/runout/blatten-2025/release.tif",
+      "sha256": "d5131776b5078a2505181346f199a98346212a9db67894fa6034546a437c7eb2",
+      "slope_normal": false,
+      "source": {
+        "doi": "10.5281/zenodo.21511788",
+        "key": "zen21511788",
+        "quote": null,
+        "sha256": "6db5ede1e20a397d19c137ce92d2e2d7d611b1094c226f55f7fd51cc6bab31e1",
+        "url": "https://zenodo.org/api/records/21511788/files"
+      }
+    },
+    "missing": null,
+    "outline_path": null,
+    "rock_fraction": {
+      "basis": "published",
+      "high": 0.677,
+      "low": 0.677,
+      "notes": "One minus 3.0/9.3.",
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "including≈ 3.0 × 106 m3 of ice",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "unit": "1"
+    },
+    "top_elevation_m": {
+      "basis": "measured",
+      "high": 2946.8,
+      "low": 2946.8,
+      "notes": "2024 surface at the highest release cell; the published grid releases the glacier and the rock lying on it, below the rock scar.",
+      "sources": [
+        {
+          "doi": "10.5281/zenodo.21511788",
+          "key": "zen21511788",
+          "quote": null,
+          "sha256": "5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad",
+          "url": "https://zenodo.org/api/records/21511788/files"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "design",
+      "high": 10230000.0,
+      "low": 8370000.0,
+      "notes": "9.3 million m3 as published; no uncertainty is stated, so plus or minus 10%.",
+      "sources": [
+        {
+          "doi": "10.1038/s43247-026-03983-1",
+          "key": "kang",
+          "quote": "an estimated volume of 9.3 × 106 m",
+          "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "BLA",
+  "terrain": {
+    "acquired_from": "2011-01-01",
+    "acquired_source": {
+      "doi": "10.1038/s43247-026-03983-1",
+      "key": "kang",
+      "quote": "Pre-event (2024) aerial view",
+      "sha256": "b5e6b5f6332a89f79e4b15052a46321aca3a7858a381dbd5de73fe3fa49dbb96",
+      "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:44242/PDF/view"
+    },
+    "acquired_to": "2024-12-31",
+    "bounds": [
+      2623199.0,
+      1133577.0,
+      2632103.0,
+      1142377.0
+    ],
+    "cell_m": 8.0,
+    "committed": true,
+    "epsg": 2056,
+    "includes_release": false,
+    "licence": "CC-BY-4.0 for the 2024 crop (swissALTI3D, Federal Office of Topography swisstopo). Copernicus DEM licence, attribution required: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "notes": "Built by scripts/build_benchmark_terrain.py. The 2 m crop is averaged to 8 m; outside it GLO-30 (2011 to 2015) is lowered by the median difference over the shared cells and mixed in over the last 160 m. The spread left between the two is 3.8 m (NMAD), and in the gorge below 7 km GLO-30 has pits of up to 7 m. The 2024 surface still carries the glacier, whose ice is also part of the release, so the release starts on average 20 m higher than on the failure surface, 1.6% of the drop to the valley floor. Taking that ice out would need a survey made after the collapse.",
+    "path": "data/benchmark/runout/blatten-2025/terrain.tif",
+    "product": "swissALTI3D 2024 (crop in the archive of Kang et al. 2026), joined to Copernicus DEM GLO-30",
+    "resampling": "none",
+    "sha256": "24ad5b4910652f1dedf7fffb28aec339ed9f63bad77ac74dce00076531630340",
+    "urls": [
+      "https://zenodo.org/api/records/21511788/files",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif"
+    ],
+    "vertical_datum": "LN02; GLO-30 lowered by 1.27 m to meet it"
+  },
+  "time_limit_s": 600.0,
+  "transects": [
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 3.16,
+        "low": 2.86,
+        "notes": "Sharpest 400 m bend of the traced path, plus or minus 150 m (design).",
+        "sources": [
+          {
+            "doi": "10.5281/zenodo.21511788",
+            "key": "zen21511788",
+            "quote": null,
+            "sha256": "5b3f713c72bf8a72fb3a686aca207ef4705239a6298e751989135ca98c9e36ad",
+            "url": "https://zenodo.org/api/records/21511788/files"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "valley_floor",
+      "name": "Foot of the slope, where the path turns into the Lonza valley"
+    }
+  ]
+}

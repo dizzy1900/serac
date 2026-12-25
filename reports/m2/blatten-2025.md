@@ -7,6 +7,8 @@
 - Wall clock: 302.2 s
 - Status: **computed**
 
+**Do not rely on any force, mass or bearing here. In every M2 version so far the band-pass damages the Green's functions: what it moves to before t = 0 is dropped, and its edge handling distorts what is kept. How far this shifts the results of recorded events is not known. See known gap 82 in `RELEASE_STATUS.md`.**
+
 > **Exploratory, not validated.** Added by hand after the run. The sealed configuration computes
 > only two of the three published reproductions its gate requires. The two mass estimators below
 > disagree by a factor of 5.9 and the terrain solve failed. This mass must not feed M4 or M5.

@@ -36,12 +36,18 @@ from typing import Any
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.force_history import ForceHistory, MassEstimate
 from serac.domain.manifest import DataSource, Provenance
-from serac.models.lfh.config import LfhConfig, read_seal
+from serac.models.lfh.config import (
+    CANDIDATE_CONFIG_VERSION,
+    LfhConfig,
+    config_for_version,
+    read_seal,
+)
 from serac.models.lfh.references import LfhReferences, LfhTarget, load_references
 from serac.validation.result import Severity, Suite, SuiteResult
 
 SUITE_NAME = "lfh"
 REPORTS_DIR = Path("reports/m2")
+CANDIDATE_DIR = REPORTS_DIR / f"v{CANDIDATE_CONFIG_VERSION}"
 GREENS_FIXTURE_DIR = Path("data/fixtures/greens")
 WAVEFORM_FIXTURE_DIR = Path("data/fixtures/lfh")
 
@@ -1014,6 +1020,46 @@ def _check_offline_reinversion(
     )
 
 
+def _check_candidate(suite: Suite, repo: Path, references: LfhReferences) -> None:
+    """The successor config may be sealed, or meet a withheld event, only if it was accepted.
+
+    `reports/m2/PREREGISTRATION_v03.md` section 8.1: if any of P1-P6 fails, 0.3.0 is not
+    accepted and nothing else is run under it. This is a check on the order of work, not on how
+    good the candidate is, so an honest rejection passes it.
+    """
+    path = repo / CANDIDATE_DIR / "acceptance_pre_seal.json"
+    accepted, status = False, f"config {CANDIDATE_CONFIG_VERSION} has no recorded acceptance run"
+    problems: list[str] = []
+    if path.exists():
+        record: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        broken = [str(rule["rule"]) for rule in record["rules"] if not rule["holds"]]
+        accepted = bool(record["accepted_for_sealing"])
+        status = f"config {CANDIDATE_CONFIG_VERSION} " + (
+            "met every pre-seal rule"
+            if accepted
+            else f"was not accepted: {', '.join(broken)} broken"
+        )
+        if accepted and (broken or len(record["rules"]) != 6):
+            problems.append("the record says accepted, but its own rules do not")
+        if record["config_hash"] != config_for_version(CANDIDATE_CONFIG_VERSION).config_hash():
+            problems.append("the acceptance run was made under a different configuration")
+    try:
+        seal = read_seal(repo)
+    except ValueError:
+        seal = None  # reported by lfh.seal_present
+    if seal is not None and seal.config.config_version == CANDIDATE_CONFIG_VERSION and not accepted:
+        problems.append(f"{CANDIDATE_CONFIG_VERSION} is sealed without having been accepted")
+    withheld = {t.target_id for t in references.targets if t.role == "new_event"}
+    ran = sorted(p.stem for p in (repo / CANDIDATE_DIR).glob("**/*.json") if p.stem in withheld)
+    if ran and not accepted:
+        problems.append(f"{', '.join(ran)} ran under a config that was not accepted")
+    suite.check(
+        "lfh.candidate_config_respects_its_pre_registration",
+        not problems,
+        "; ".join(problems) or status,
+    )
+
+
 def run_suite(repo: Path, m2_dir: Path = REPORTS_DIR) -> SuiteResult:
     """Every check the force-history component must survive to count as validated."""
     suite = Suite(SUITE_NAME, repo)
@@ -1038,4 +1084,5 @@ def run_suite(repo: Path, m2_dir: Path = REPORTS_DIR) -> SuiteResult:
     _check_offline_reinversion(suite, repo, references, m2_dir)
     _check_seal(suite, repo, references, m2_dir)
     _check_new_events(suite, repo, references, m2_dir)
+    _check_candidate(suite, repo, references)
     return suite.result()

@@ -5,7 +5,8 @@ warning/intervention scenarios (always including the `none` baseline);
 `AvoidedLossResponse` returns expected loss per scenario, and `by_asset` returns the rows
 behind that total, each either costed or explicitly blocked with the input that stopped it.
 
-`contract_version` is `"0.1.0"`. The three statuses are distinct on purpose:
+The response's `contract_version` is `"0.1.0"`, the request's `"0.2.0"`. The three statuses
+are distinct on purpose:
 `not_implemented` means no computation was attempted, `insufficient_input` means it ran and
 its upstream inputs did not arrive, and `computed` carries numbers. Collapsing the middle one
 into either of the others is how an engine that works comes to look unbuilt, or how an
@@ -17,15 +18,20 @@ being true.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Final, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
-from serac.domain.common import DOMAIN_CONFIG, Range, Slug
+from serac.domain.common import DOMAIN_CONFIG, Range, RangeUnit, Slug
 from serac.domain.events import AssetType
 from serac.domain.forecast import CascadeForecast, ForecastModel
 
 AVOIDED_LOSS_CONTRACT_VERSION: Final = "0.1.0"
+"""Version of the response. serac writes it, so its row units are not enforced by the schema."""
+
+AVOIDED_LOSS_REQUEST_CONTRACT_VERSION: Final = "0.2.0"
+"""0.2.0: units are enforced on the request, which other systems write. A 0.1.0 request that
+already used the units its field names state is still accepted."""
 
 
 class MoneyRange(BaseModel):
@@ -63,7 +69,7 @@ class WarningScenario(BaseModel):
 
     scenario_id: Slug
     intervention: InterventionKind
-    lead_time_min: Range | None = Field(
+    lead_time_min: Annotated[Range, RangeUnit("min")] | None = Field(
         default=None, description="Warning lead time; must be absent for the 'none' baseline"
     )
     description: str = Field(min_length=1)
@@ -89,7 +95,7 @@ class ExposureItem(BaseModel):
     asset_type: AssetType
     transect_id: Slug | None = None
     replacement_value: MoneyRange | None = None
-    population: Range | None = None
+    population: Annotated[Range, RangeUnit("persons", minimum=0)] | None = None
 
 
 class AvoidedLossRequest(BaseModel):
@@ -97,7 +103,7 @@ class AvoidedLossRequest(BaseModel):
 
     model_config = DOMAIN_CONFIG
 
-    contract_version: Literal["0.1.0"] = AVOIDED_LOSS_CONTRACT_VERSION
+    contract_version: Literal["0.1.0", "0.2.0"] = AVOIDED_LOSS_REQUEST_CONTRACT_VERSION
     request_id: Slug
     requested_utc: AwareDatetime
     requester: str | None = None

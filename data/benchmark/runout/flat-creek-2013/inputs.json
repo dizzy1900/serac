@@ -1,0 +1,101 @@
+{
+  "baseline_terrain": null,
+  "blockers": [
+    "source outline not digitised",
+    "the registered IFSAR terrain has not been fetched"
+  ],
+  "event_date": "2013-08-05",
+  "event_id": "flat-creek-2013",
+  "flow_path": {
+    "epsg": 32607,
+    "length_km": 17.178,
+    "path": "data/benchmark/runout/flat-creek-2013/path.csv",
+    "sha256": "b53760e5b9a1d9b3d1df98dac4176c4e23efcba6f5248731db2e6bf71f892ec4",
+    "start_cell": [
+      905,
+      323
+    ],
+    "start_rule": "cell at or above 2,270 m nearest the published position",
+    "traced_on": "ArcticDEM 2 m strip SETSM_s2s041_W1W2_20111021_1020010015481C00_103001000F918300_2m_lsf_seg1"
+  },
+  "name": "Flat Creek glacier detachment, 2013",
+  "notes": [
+    "Auxiliary twin of flat-creek-2015: no rule depends on it."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": null,
+    "missing": "No open source outline exists as data. Section 7 requires one digitised from open pre- and post-event imagery by someone with no access to model output.",
+    "outline_path": null,
+    "rock_fraction": null,
+    "top_elevation_m": {
+      "basis": "published",
+      "high": 2270.0,
+      "low": 2270.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "(below 2270 m asl) detached and traveled 11 km",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 11200000.0,
+      "low": 6800000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.1130/G47211.1",
+          "key": "jacquemart2020",
+          "quote": "6.8 ± 0.2 × 106 m3 to 11.2 ± 0.7 × 106 m3",
+          "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+          "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "FLA",
+  "terrain": {
+    "acquired_from": "2011-10-21",
+    "acquired_source": {
+      "doi": null,
+      "key": "arcticdem-flat",
+      "quote": "SETSM_s2s041_W1W2_20111021_1020010015481C00_103001000F918300_2m_lsf_seg1",
+      "sha256": "ca1810a2fa36e454bbd3906d606280b012b6f3618a0b1006e851cd97d514f5f0",
+      "url": "https://stac.pgc.umn.edu/api/v1/search?collections=arcticdem-strips-s2s041-2m&bbox=-141.70,61.60,-141.40,61.72&limit=200"
+    },
+    "acquired_to": "2011-10-21",
+    "bounds": [
+      463900.0,
+      6828540.0,
+      482620.0,
+      6852100.0
+    ],
+    "cell_m": 20.0,
+    "committed": true,
+    "epsg": 32607,
+    "includes_release": true,
+    "licence": "CC-BY-4.0",
+    "notes": "The registered surface is the 5 m IFSAR model, whose date the supplement confirms (14 August to 8 September 2012); it has not been fetched, and this strip is a stand-in for the path only. Averaged to 20 m and rounded to 1/16 m.",
+    "path": "data/benchmark/runout/flat-creek-2013/terrain_arcticdem.tif",
+    "product": "ArcticDEM 2 m strip SETSM_s2s041_W1W2_20111021_1020010015481C00_103001000F918300_2m_lsf_seg1",
+    "resampling": "average",
+    "sha256": "58b3826523f445352b7915d2c0d149205750f8db090bde3e861646ff7a44d941",
+    "urls": [
+      "https://pgc-opendata-dems.s3.us-west-2.amazonaws.com/arcticdem/strips/s2s041/2m/n61w142/SETSM_s2s041_W1W2_20111021_1020010015481C00_103001000F918300_2m_lsf_seg1_dem.tif"
+    ],
+    "vertical_datum": "WGS 84 ellipsoid"
+  },
+  "time_limit_s": 1200.0,
+  "transects": []
+}

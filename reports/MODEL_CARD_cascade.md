@@ -1,11 +1,12 @@
 # Model card — M5 cascade: avoided-loss computation and CAP alerting
 
-> **No damage function, replacement value or warning-benefit parameter in this component has a
-> cited source.** Every one is a stated parametric assumption, declared
-> `provenance=assumption` in `src/serac/cascade/damage.py` and repeated verbatim in
-> `AvoidedLossResponse.assumptions[]`. serac fetched no vulnerability curve, asset valuation or
-> evacuation-effectiveness study for this corridor. The monetary outputs are what the stated
-> parameters imply; they are not a loss estimate.
+> **No damage function, replacement value or warning-benefit parameter in this component was
+> measured on this corridor.** Since 2026-12-24 two inputs come from published documents: the
+> settlement curve, fitted to a debris flow in South Tyrol, and the two per-megawatt costs that
+> bound the hydropower value. Applying them here is still an assumption. Every other parameter has
+> no source and is declared `provenance=assumption` in `src/serac/cascade/damage.py`. All of them
+> are repeated verbatim in `AvoidedLossResponse.assumptions[]`. The monetary outputs are what the
+> stated parameters imply; they are not a loss estimate.
 
 > **On both end-to-end replays the chain stops before a forecast exists.** serac produced no
 > cascade forecast and no CAP alert for Chamoli 2021 or Langtang 2026. See
@@ -34,16 +35,17 @@ and its own replacement values through `AvoidedLossRequest` and reads
 
 ## Out-of-scope use
 
-* **Not a loss estimate for any real event.** No damage function is sourced and no asset in
-  either committed AOI carries a replacement value. A figure this component produces from
+* **Not a loss estimate for any real event.** Only the settlement curve is published, and it is
+  from another mountain range. No asset in either committed AOI carries a replacement value. A figure this component produces from
   serac's own data is the output of stated assumptions applied to a hazard input that is
   itself unvalidated.
 * **Not an underwriting model, a rating basis, or a reserve calculation.** The intervals do
   not represent a loss distribution: they are the span implied by the stated parameter ranges,
   summed comonotonically across assets.
 * **Not a life-safety count.** Expected fatalities and lives-in-warned-zone are always `null`.
-  Every settlement in `data/aoi/lhende-khola-trishuli/exposed_assets.geojson` carries
-  `population: null`, so there is no population at risk to multiply by anything.
+  The settlements in `data/aoi/lhende-khola-trishuli/exposed_assets.geojson` carry resident
+  population ranges with no `best`, nothing covers travellers, traders or workers, and serac has
+  no sourced estimate of how many people a warning would move.
 * **Not an operational warning system.** A CAP message serac produces is `status: Test` or
   `Exercise` under the current confidence tiers. serac is not a warning authority in any
   jurisdiction and has no dissemination path.
@@ -64,31 +66,34 @@ and the small `d0` for its high end, so it brackets the parameter uncertainty.
 | `hydropower-headworks-v0` | hydropower_plant | 1.0 / 2.5 / 6.0 | 1.2 | **none — assumption** |
 | `hydropower-powerhouse-v0` | hydropower_plant | 2.0 / 5.0 / 12.0 | 1.5 | **none — assumption** |
 | `bridge-v0` | bridge | 1.5 / 4.0 / 9.0 | 2.0 | **none — assumption** |
-| `settlement-v0` | settlement | 2.0 / 5.0 / 10.0 | 1.0 | **none — assumption** |
+| `settlement-papathoma-koehle-2012` | settlement | 2.0 (single value) | 2.974 | Papathoma-Köhle et al. (2012), eq. 1; **its use here is an assumption** |
 | `built-other-v0` | border_post, road, other | 2.0 / 5.0 / 10.0 | 1.0 | **none — assumption** |
 
 The reasoning behind each shape is in the `rationale` field of the corresponding
 `DamageFunction` and is qualitative: headworks sit in the channel and are loaded by the first
 metre; a powerhouse sits on a terrace; a bridge is unaffected until the deck is loaded and then
-fails over a narrow band (hence `p = 2`); a settlement is a mixture of structures failing at
-different depths (hence `p = 1`). A run-of-river plant is split 35% headworks / 65% everything
+fails over a narrow band (hence `p = 2`). The settlement curve is not reasoned but fitted, by its
+authors, to 51 buildings hit by the 1987 Martell debris flow. Its input is deposit height at a
+building and not flow depth in a channel, few of its data exceed 2 m, and the paper prints no
+parameter uncertainty, so a settlement's loss interval reflects depth uncertainty only. A run-of-river plant is split 35% headworks / 65% everything
 downstream — also an assumption, and also unsourced.
 
-**Why nothing is cited.** `CLAUDE.md`'s citation rule requires a document retrieved and hashed
-in-session before a number may claim a source. No depth-damage curve for Himalayan run-of-river
-hydropower, Nepali highway bridges or Nepali settlement building stock was fetched, and the
-generic flood curves that do exist in open form describe a different asset class in a different
-country. Applying one and calling it a source would be worse than the honest marker.
+**Why the rest is not cited.** `CLAUDE.md`'s citation rule requires a document retrieved and
+hashed in-session before a number may claim a source. No depth-damage curve for Himalayan
+run-of-river hydropower, Nepali highway bridges or Nepali settlement building stock was fetched.
+The settlement curve describes buildings in another country, which is why it carries the
+`ASSUMPTION` marker as well as its source.
 
 ## Replacement values
 
 * A value supplied by the caller in `ExposureItem.replacement_value` always wins.
 * Otherwise, a **hydropower plant** with a sourced installed capacity is valued at
-  **1.5–4.0 million USD per MW (2026 prices)**, with `best: null`. That is an assumption.
+  **1.584–2.997 million USD per MW (2026 prices)**, with `best: null`. The bounds are the Nepal
+  government's indicative rate for this event and the project cost of Upper Trishuli-1. Applying
+  them to every plant is an assumption.
 * Otherwise the asset's value is **undetermined**. Bridges, settlements, border posts and roads
-  get no derived value at all: serac holds no span, no building count and no population for any
-  of them, and a class average applied to an asset serac knows nothing about is a fabricated
-  number, not an estimate.
+  get no derived value at all: serac holds no sourced unit cost that fits them, and a class
+  average applied to an asset serac knows little about is a fabricated number, not an estimate.
 
 ## Warning benefit
 
@@ -101,6 +106,12 @@ between a threshold and a saturation lead time. All assumptions.
 | bridge | 0–2% | 5 → 30 | a warning cannot protect a bridge; only what is standing on it. The life-safety benefit of closing it is real and is not a monetary saving. |
 | settlement | 0–5% | 10 → 60 | movable contents, livestock, vehicles. Buildings cannot be moved; the benefit that matters is lives, which serac cannot count. |
 | border_post / road / other | 0–5% | 5–10 → 30–60 | catch-alls; replace before using any figure derived from them. |
+
+Avoided loss is the baseline loss times this share, with the same draw of value and damage in both
+cases: `low × low share` to `high × high share`. With lead time at or below the threshold it is
+exactly zero. Until 2026-12-24 the engine subtracted opposite ends of the two loss intervals
+instead, which credited a useless warning with nearly the whole asset. No committed figure was
+affected, because no asset has been costed.
 
 ## What the chain actually did
 
@@ -132,8 +143,9 @@ of the 26 August 2026 event, for which no release volume exists.
 
 * **10 assets** sit at `syabrubesi`, `betrawati` or no transect at all. No ensemble member
   reaches `syabrubesi`, `betrawati` or `galchhi` (0 of 230 each). They are reported
-  `undetermined`, **not** zero: 87.4% of this corridor's thalweg is below 4.57°, which biases
-  the solver against reaching anywhere, and the real cascade reached ~100 km.
+  `undetermined`, **not** zero: the frozen ensemble stops short because of its parameter ranges,
+  its time limit and a solver error (`reports/runout_range/REPORT.md`), and the real cascade
+  reached ~100 km.
 * **4 assets** sit at `rasuwagadhi-gyirong`, which 45 of 230 members reach, with modelled
   arrivals of 15.7–43.6 min after origin. The committed ensemble artifacts record arrival
   times and not stages, so there is no flow depth to put into a damage function. Filling it
@@ -157,16 +169,21 @@ a `parameter` so a recipient can see why they were told what they were told.
 |---|---|
 | `status` | `unqualified → Test`, `low → Exercise`, `medium → Exercise`, `high → Actual`. A `stub`-provenance forecast is forced to `Test` regardless. `Actual` is reserved for `high`, which no serac model reaches. |
 | `scope` | follows `status`: only `Actual` is `Public`; `Test` and `Exercise` are `Private`, addressed to the operators list. |
-| `urgency` | earliest modelled arrival: ≤ 30 min `Immediate`, ≤ 180 min `Expected`, else `Future`; `Unknown` when no transect is reached. |
-| `severity` | largest modelled peak stage through a threshold table (5 / 2 / 0.5 m). **An assumption**, stated as such in `serac:severity_rule`. `Unknown` when no stage was modelled. |
+| `urgency` | main flow, **measured from the send time**: earliest arrival still in force ≤ 90 min away `Immediate`, further `Expected`, `Unknown` when no transect is reached or nothing is in force. A place stays in force for 1 h after its arrival window closes. The 90 min allow 30 min to get clear. **Both the hour and the 30 min are assumptions.** `Past` is never emitted. |
+| `onset`, `expires` | per block. `onset` is the earliest arrival in force, never before `sent`. `expires` is the later of `sent` + 6 h and the latest arrival that block warns about + 1 h. |
+| dam-breach surge | its own `info` block, conditional on a dam forming and breaching: `Prepare`, never `Evacuate`, severity `Unknown`, own certainty and times. No block when the upper dam probability is below 0.01 (**an assumption**); the text then still gives the probability. |
+| stale forecast | nothing is in force: refused as `Actual`; as Test or Exercise it carries `responseType` `None`, `serac:stale_forecast` and a headline starting `OUT-OF-DATE FORECAST`, and the HTTP sink will not transmit it. |
+| `severity` | largest modelled peak stage in force through a threshold table (5 / 2 / 0.5 m). `Unknown` when a transect has no modelled stage, unless another gives `Extreme`. A block that says `Evacuate` is at least `Severe`, so a severity filter cannot drop it. **The table and that floor are assumptions**, stated as such in `serac:severity_rule`. |
 | `certainty` | from the tier. `Observed` is never emitted: serac forecasts, it does not observe. |
-| `area` | emitted only when the forecast has a footprint or reaches a transect. A footprint becomes a CAP `polygon` (`lat,lon`; interior rings are dropped because CAP cannot express a hole); reached transects become `geocode` entries. **No geometry is invented.** |
+| `area` | emitted only when the forecast has a footprint or reaches a transect. A footprint becomes a CAP `polygon` (`lat,lon`; interior rings are dropped because CAP cannot express a hole); transects still in force become `geocode` entries. **No geometry is invented**, and an `Actual` alert is refused without a polygon. |
+| `identifier` | forecast id, issue time, send time and a digest of the content, so different content never shares one. |
 | `parameter` | per-transect ETA, absolute earliest/latest UTC, peak stage, peak discharge, delivered lead time (negative when the flow arrives first), damming, secondary surges, and every forecast assumption. |
 
 Signing: an enveloped `ds:Signature` (exclusive C14N, SHA-256 digest, Ed25519 per RFC 9231) is
 appended as the last child of `alert`, which the vendored CAP 1.2 XSD admits through its
 `xmldsig` wildcard. A signed message still validates against the XSD — asserted in
-`validate-e2e` and in the unit tests. Key handling is documented in `docs/CREDENTIALS.md`.
+`validate-e2e` and in the unit tests. An `Update` or `Cancel` is built only from one of serac's
+own alerts, checked against the sender and the configured key (ADR-0020). Key handling is documented in `docs/CREDENTIALS.md`.
 
 Sinks: `AlertSink` (`src/serac/ports/alert_sink.py`) with a file/log adapter and an HTTP POST
 adapter. **Nothing is sent anywhere by default.** The HTTP sink cannot be constructed without
@@ -210,13 +227,13 @@ exist. In descending order of how much they matter:
 * **No mass.** M2 refuses Langtang and Chamoli on variance reduction, and its Blatten mass is
   exploratory and must not be used here. Without a mass there is no release volume, so the surrogate cannot be run for a
   real event at all.
-* **No reach.** M4's ensemble reaches one of four Lhende transects, and its own write-up
-  measures why: 87.4% of the thalweg lies below the slope a Voellmy Coulomb coefficient above
-  0.08 can sustain motion on.
+* **No reach.** M4's ensemble reaches one of four Lhende transects. The causes are the sampled
+  friction range, the 3600 s limit and a solver error in narrow channels, together
+  (`reports/runout_range/REPORT.md`).
 * **No stage.** The committed M4 artifacts record arrival times, not stages at transects, so
   even the reached transect has no depth.
-* **No exposure values, no populations.** The AOI layer has neither. This is the cheapest of
-  the gaps to close and the one that most directly limits what the component can say.
+* **No exposure values.** The AOI layer has none, and its populations are resident ranges with
+  no `best`.
 * **No detection.** M1 classifies Langtang as `tectonic` (0.464 vs 0.447) on the two receivers
   with response-removed data, and did not fire in either streaming mode.
 

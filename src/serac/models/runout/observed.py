@@ -7,14 +7,15 @@ The Langtang comparison used to hold its targets as a literal in the source:
     PUBLIC_TIMINGS_MIN = {"rasuwagadhi-gyirong": 7.5, "syabrubesi": 13.5,
                           "betrawati": 45.0, "galchhi": 30.0}
 
-Three of those four numbers were not observations the event library holds. `~7.5 min`
-(Rasuwagadhi) and `~45 min` (Betrawati) circulate publicly with no retrievable source, and
-`data/events/langtang-lhende-2026.json` records them as refused, with `arrival_time_min: null`
-and a description saying so; `30 min` at Galchhi is the window of a **stage rise** (+9 m),
-not an arrival time; and `13.5` was a midpoint of a "13-14 min" span the record does not carry
-either — the record has 13 min, the difference of two clock times a source states. The write-up
-nevertheless described all four as "press-attributed figures … the corresponding fields carry
-`best: null`", which is a claim of provenance for figures that have none.
+None of those four numbers was an observation the event library held when they were typed. In
+September 2026 `~7.5 min` (Rasuwagadhi) and `~45 min` (Betrawati) circulated publicly with no
+retrievable source, and `data/events/langtang-lhende-2026.json` recorded them as refused, with
+`arrival_time_min: null` and a description saying so; `30 min` at Galchhi was the window of a
+**stage rise** (+9 m), not an arrival time; and `13.5` was a midpoint of a "13-14 min" span the
+record did not carry either. (Since 24 December 2026 the record holds a sourced interval at all
+four transects. They came from documents that were retrieved and hashed, not from this list.)
+The write-up nevertheless described all four as "press-attributed figures … the corresponding
+fields carry `best: null`", which is a claim of provenance for figures that have none.
 
 A literal in a module cannot be checked against anything, so the fix is not to correct the four
 numbers: it is to remove the place where a number can be typed. `load_transect_targets` reads

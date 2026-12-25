@@ -20,13 +20,25 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from serac.ports.greens import EarthModel
 
 #: 0.2.1 differs from 0.2.0 only in what `amplitude_outlier_factor` does (both directions, not
 #: loud channels alone). The version is in the hash, so runs from before the change do not match.
 LFH_CONFIG_VERSION = "0.2.1"
+
+#: The pre-registered successor (`reports/m2/PREREGISTRATION_v03.md`, ADR-0021). It is built
+#: only by `config_for_version`; `LfhConfig()` stays the sealed 0.2.1 until 0.3.0 is accepted.
+CANDIDATE_CONFIG_VERSION = "0.3.0"
 
 #: Where the seal lives. The path is part of the contract with `validate-lfh`.
 SEAL_PATH = Path("reports/m2/seal.json")
@@ -227,6 +239,46 @@ class BootstrapConfig(BaseModel):
     depths_m: tuple[float, ...] = (500.0, 1000.0, 2000.0)
 
 
+class NoiseConfig(BaseModel):
+    """What config 0.3.0 adds: a measured noise level, and refusal tests that use it.
+
+    Every value was fixed in `reports/m2/PREREGISTRATION_v03.md` before this class existed,
+    after seeing the four development events. None of them may be tuned.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    #: The record each channel needs, relative to origin.
+    record_before_s: float = Field(default=7260.0, gt=0)
+    record_after_s: float = Field(default=840.0, gt=0)
+    #: Cosine taper at each end of the record, in seconds. This is 0.2.1's 5 % of its 1,020 s
+    #: record. Kept as a length: 5 % of the longer record would taper the data window itself.
+    taper_s: float = Field(default=51.0, gt=0)
+    #: Noise blocks: nothing from the first `run_in_s` of the gap-free run or the last
+    #: `guard_before_origin_s` before origin.
+    run_in_s: float = Field(default=300.0, ge=0)
+    guard_before_origin_s: float = Field(default=300.0, ge=0)
+    block_s: float = Field(default=900.0, gt=0)
+    block_stride_s: float = Field(default=450.0, gt=0)
+    min_blocks: int = Field(default=5, ge=1)
+    #: A channel is kept only if its data-window RMS is this many times its noise.
+    min_signal_to_noise: float = Field(default=2.0, gt=0)
+    #: Assumed relative waveform error of the 1-D Earth model. 1.0 gives the 0.2.1 weights.
+    weight_eps: float = Field(default=0.3, ge=0)
+    min_prediction_vr: float = Field(default=0.20, ge=0, le=1)
+    min_station_prediction_vr: float = Field(default=0.20, ge=0, le=1)
+    min_supporting_stations: int = Field(default=5, ge=1)
+    max_supporting_gap_deg: float = Field(default=200.0, gt=0, le=360)
+    min_peak_to_noise: float = Field(default=5.0, gt=0)
+    min_noise_windows: int = Field(default=5, ge=1)
+    #: Reported, never used to pass or refuse (section 4.6 of the pre-registration).
+    report_gates: tuple[float, ...] = (1.5, 3.0)
+    elevated_background_ratio: float = Field(default=3.0, gt=0)
+    max_lag_s: float = Field(default=15.0, ge=0)
+    lag_base_s: float = Field(default=1.0, ge=0)
+    lag_per_degree_s: float = Field(default=2.0, ge=0)
+
+
 class LfhConfig(BaseModel):
     """Everything the inversion depends on, hashed into the seal."""
 
@@ -251,6 +303,26 @@ class LfhConfig(BaseModel):
     inputs: InputConfig = InputConfig()
     mass: MassConfig = MassConfig()
     bootstrap: BootstrapConfig = BootstrapConfig()
+    #: None is 0.2.1 and earlier, and is then left out of the serialised form, so those
+    #: configs still hash to what their seals recorded.
+    noise: NoiseConfig | None = None
+
+    @model_validator(mode="after")
+    def _version_matches_method(self) -> Self:
+        if (self.noise is not None) != (self.config_version == CANDIDATE_CONFIG_VERSION):
+            raise ValueError(
+                f"config_version {self.config_version} and noise="
+                f"{'set' if self.noise is not None else 'None'} describe different methods; "
+                "use config_for_version()"
+            )
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_noise(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.noise is None:
+            payload.pop("noise", None)
+        return payload
 
     def canonical_json(self) -> str:
         """Key-sorted, whitespace-free JSON: the bytes the hash is taken over."""
@@ -286,6 +358,18 @@ class LfhConfig(BaseModel):
         value and that symptom.
         """
         return -round((self.window_before_s - self.source_lead_s) / self.dt_s)
+
+
+def config_for_version(version: str) -> LfhConfig:
+    """The frozen default configuration of a known version."""
+    if version == LFH_CONFIG_VERSION:
+        return LfhConfig()
+    if version == CANDIDATE_CONFIG_VERSION:
+        return LfhConfig(config_version=CANDIDATE_CONFIG_VERSION, noise=NoiseConfig())
+    raise ValueError(
+        f"unknown LFH config version {version!r}; known: {LFH_CONFIG_VERSION}, "
+        f"{CANDIDATE_CONFIG_VERSION}"
+    )
 
 
 class Seal(BaseModel):
@@ -339,6 +423,7 @@ def seal_config(
     supersedes: str | None = None,
 ) -> Seal:
     kwargs: dict[str, Any] = {
+        "contract_version": config.config_version,
         "config_hash": config.config_hash(),
         "git_sha": git_sha,
         "config": config,

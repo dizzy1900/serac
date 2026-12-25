@@ -15,14 +15,13 @@ from serac.domain import topics
 from serac.domain.codec import wrap
 from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace
-from serac.errors import SeracError
 from serac.ports.bus import Received
 from serac.ports.detector import Detector
-from serac.streaming.stage import Stage
+from serac.streaming.stage import Stage, UnusableMessageError
 
 
-class DetectorStageError(SeracError):
-    """The stage received something that is not a waveform chunk."""
+class DetectorStageError(UnusableMessageError):
+    """The stage received something that is not a waveform chunk, and never will be one."""
 
 
 class DetectorStage(Stage):

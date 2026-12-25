@@ -158,8 +158,23 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/eo/dem_glo30.py` (`Glo30DemAdapter`, adapter name `dem_glo30`; windowed reads; `src/serac/ports/dem.py` hook for licensed DEMs; `serac ingest dem`) |
 | Ledger source | `dem_glo30` |
 | Fixture | real DEM crops for all three AOIs under `data/fixtures/dem_glo30/` |
-| Ledger state | 6 rows, all `fetched` (3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`) |
-| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12) |
+| Ledger state | 9 rows, all `fetched` (3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 3 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`) |
+| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). Crops fetched before 2026-12-24 have no buffer in their path (known gap 75) |
+
+## Terrain and release grids for the runout benchmark
+
+| | |
+|---|---|
+| URL | GLO-30 on `copernicus-dem-30m.s3.amazonaws.com`; ArcticDEM 2 m strips on `pgc-opendata-dems.s3.us-west-2.amazonaws.com`; NASADEM on `nasademeuwest.blob.core.windows.net`; the Blatten and Chamoli model packages on `zenodo.org` (records 21511788 and 4751059) |
+| Licence | GLO-30: Copernicus licence with attribution. ArcticDEM and the Blatten package: CC-BY-4.0. **NASADEM: terms not read**, because the policy page refused the request. **Chamoli package: none stated.** The last two are kept out of git |
+| Cadence | static |
+| Latency | n/a |
+| Credentials | none. NASADEM needs an anonymous read token, which `serac.adapters.eo.cog_window` requests |
+| Adapter | `src/serac/adapters/eo/cog_window.py` (adapter name `serac.adapters.eo.cog_window`) reads one window of a remote file; `serac benchmark fetch-terrain <event>` repeats a read and compares it with the pack. `scripts/build_benchmark_terrain.py` (adapter name the same) builds the Blatten surface and release and the Chamoli release at 30 m, which are made from archives |
+| Ledger source | `dem_glo30`, `source_document` |
+| Fixture | made-up rasters written by `tests/unit/benchmark/test_terrain.py` |
+| Ledger state | one row for each grid in `data/benchmark/runout/`, and one for each file kept locally under `data/raw/runout_benchmark/` |
+| Known gaps | no surface acquired after an event may be used, and `serac.benchmark.packs` refuses one. The Blatten grids and the Chamoli release come from archives and cannot be repeated by `fetch-terrain`. Blatten's `failure_surface.tif` is from after the collapse; it only turns the published thickness upright and no run reads it. The registered IFSAR terrain for Flat Creek 2013 was not fetched |
 
 ## ERA5 via cdsapi
 
@@ -200,10 +215,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous archive |
 | Latency | archive; not real-time |
 | Credentials | none for open networks |
-| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), and `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`), and `scripts/fetch_lfh_path_data.py` (adapter name `fetch_lfh_path_data`) for the earthquake records of the M2 path calibration, one of which `scripts/record_lfh_path_fixture.py` (adapter name `record_lfh_path_fixture`) copies into `data/fixtures/lfh_paths/record/` |
+| Adapter | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; records the resolved base URL, never the alias — ADR-0015). Bulk fetchers: `scripts/fetch_seismic_fixtures.py` (adapter name `fixture-fetch`), `scripts/fetch_lfh_fixtures.py` (adapter name `fetch_lfh_fixtures`, data centres `EARTHSCOPE, GEOFON, ORFEUS, RESIF, INGV`), `scripts/fetch_lfh_records.py` (adapter name `fetch_lfh_records`: the two-hour records and noise and earthquake windows of LFH config 0.3.0, plus one ComCat row for the earthquake list), `src/serac/pipelines/discriminator_build.py` (`DiscriminatorSetBuilder`), and `scripts/fetch_lfh_path_data.py` (adapter name `fetch_lfh_path_data`) for the earthquake records of the M2 path calibration, one of which `scripts/record_lfh_path_fixture.py` (adapter name `record_lfh_path_fixture`) copies into `data/fixtures/lfh_paths/record/` |
 | Ledger source | `fdsn_waveforms` |
 | Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Since 2026-12-24 M2 reads `data/fixtures/lfh/multiband/<target>/` instead: LH? where archived, otherwise BH?/HH? decimated to 1 sps (ADR-0018). `data/fixtures/lfh/band_equivalence/` (adapter name `band_equivalence_fixture`) holds raw BH? beside LH? from the same sensors. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
-| Ledger state | 860 rows: 594 `fetched` (6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 2 discriminator index files by `DiscriminatorSetBuilder`, and 23 fdsnws-station text responses by `lfh_paths_preregistration` under `data/fixtures/lfh_paths/stations/` — channel epochs only, **no waveform**, read to pre-register the M2 path calibration; the 278 files that calibration then fetched under `data/raw/lfh_paths/`, its 2 committed copies and its 300 `not_fetched` requests, for which the data centre had nothing, are counted separately) and 266 `not_fetched`. 265 of those are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the 266th records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
+| Ledger state | 2,117 rows: 1,551 `fetched` (677 by `fetch_lfh_records`, of which 216 are committed fixtures and the rest sit under `data/interim/lfh_nulls/`, 6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 2 discriminator index files by `DiscriminatorSetBuilder`; for the M2 path calibration, 278 files under `data/raw/lfh_paths/`, their 2 committed copies and 23 fdsnws-station text responses under `data/fixtures/lfh_paths/stations/`, which hold channel epochs and **no waveform**) and 566 `not_fetched`. 300 of those are path-calibration requests for which the data centre had nothing. 265 are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the last records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
 | Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The M1 fixture rows carry no `event_id`/`aoi_id` (`RELEASE_STATUS.md` known gap 8) |
 
 ## SeedLink (real-time waveforms)
@@ -233,7 +248,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/seismic/syngine.py` (`SyngineGreensLibrary` behind the `GreensLibrary` port) for unit forces; `src/serac/adapters/seismic/syngine_tensor.py` (`SyngineTensorLibrary`) for moment-tensor sources, used only by the M2 path calibration; plus `serac lfh fixtures` for the committed convention probes |
 | Ledger source | `iris_syngine` |
 | Fixture | `data/fixtures/greens/lfh/prem_a_20s/` (the committed, byte-stable library M2 inverts against) and `data/fixtures/greens/convention/` (`az90_probe.npz`, `rotation.npz`, `symmetry.npz` — the per-azimuth probes that pin the force convention in `tests/unit/adapters/test_greens_convention.py` — and `tensor_couples.npz`, which pins the moment-tensor convention against force couples in `tests/unit/adapters/test_syngine_tensor.py`) |
-| Ledger state | 419 rows for M2, all `fetched`: 405 under `data/interim/greens/prem_a_20s/` and 14 committed fixtures. The path calibration added 137 moment-tensor sets under `data/interim/greens_tensor/` (118 `prem_a_20s`, 18 `ak135f_5s`, 1 `prem_a_5s`) and 2 files under `data/fixtures/lfh_paths/record/` |
+| Ledger state | 1,067 rows, all `fetched`: 906 under `data/interim/greens/` (PREM, and ak135f for the synthetics of LFH config 0.3.0), 137 moment-tensor sets for the path calibration under `data/interim/greens_tensor/` (118 `prem_a_20s`, 18 `ak135f_5s`, 1 `prem_a_5s`) and 24 committed fixtures, 2 of them under `data/fixtures/lfh_paths/record/` |
 | Provenance | **`derived`, never `synthetic`** (ADR-0016). Green's functions are physics evaluated from a published 1-D Earth model (PREM, `prem_a_20s`) by AxiSEM/Instaseis — modelled, reproducible from stated inputs, and not a fabricated stand-in. Every row carries `params.modelled = true` |
 | Known gaps | the M2 cold-latency figure depends on this third-party service being reachable (`RELEASE_STATUS.md` known gap 29); Green's functions are never published on the bus |
 
@@ -261,10 +276,10 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | continuous; events revised over time |
 | Latency | minutes to days for revisions |
 | Credentials | none |
-| Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`). The M2 path-calibration pre-registration (`reports/lfh_paths/`, adapter name `lfh_paths_preregistration`) recorded three catalogue queries and 18 event details with their moment-tensor products under `data/fixtures/lfh_paths/catalogue/`; `src/serac/models/lfh/paths/protocol.py` reads them |
+| Adapter | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`). `scripts/fetch_lfh_records.py` (adapter name `fetch_lfh_records`) asks the same service for the earthquakes behind M2's null windows. The path-calibration pre-registration (`reports/lfh_paths/`, adapter name `lfh_paths_preregistration`) recorded three catalogue queries and 18 event details with their moment tensors under `data/fixtures/lfh_paths/catalogue/`; `src/serac/models/lfh/paths/protocol.py` reads them |
 | Ledger source | `usgs_comcat` |
-| Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/` |
-| Ledger state | 25 rows, all `fetched`: 4 landslide-catalogue pages and 21 path-calibration files |
+| Fixture | the real 57-event landslide response and the `us7000tbwb` / `us7000tc90` / `us20002926` geojson under `data/fixtures/usgs_comcat/`; the earthquake list is `data/references/lfh_null_windows.json` |
+| Ledger state | 26 rows, all `fetched`: 4 landslide-catalogue pages, 1 earthquake list and 21 path-calibration files |
 | Known gaps | `eventtype=landslide` returns only **57 events since 2000, mostly Alaska ml 1–2**; **Chamoli 2021 is absent**; the labelled set is small, and zero of those 57 events are in the built M1 store (`RELEASE_STATUS.md` known gap 6). Verified: `us7000tbwb` M5.2 `ms_vx`, type landslide, 2026-08-26T02:52:10Z, 28.271N 85.515E; `us7000tc90` M4.2 `ms_vx` landslide, 2026-08-26T06:00:35Z |
 
 ## RGI 7.0 glacier outlines (Bremen mirror)
@@ -356,11 +371,11 @@ or fails; it never synthesises discharges.
 | Cadence | n/a |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py` |
+| Adapter | `src/serac/pipelines/sources.py` (`serac sources fetch`) → `ManifestEntry(source=source_document)` + `SourceRef`; also `aoi-build` and `scripts/build_lfh_references.py`. Five rows of 2026-12-24 (`http get, generic user agent`) list papers fetched outside this command; their hashes are of the bytes received |
 | Ledger source | `source_document` |
 | Fixture | fetched landing pages under `data/raw/sources/`; the M2 published-reproduction table is `data/references/lfh_published.json` |
-| Ledger state | 60 rows (GDM52 has its own section): 18 `fetched`, 42 `listed` (metadata resolved, bytes deliberately not stored) |
-| Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Langtang 2026 figures are largely press-attributed, with `best: null` (`RELEASE_STATUS.md` known gap 7) |
+| Ledger state | 126 rows (GDM52 has its own section): 42 `fetched`, 84 `listed` (metadata resolved, bytes deliberately not stored). 20 of the fetched rows are benchmark grids and packages, described under "Terrain and release grids for the runout benchmark" |
+| Known gaps | DOIs recalled from memory were frequently wrong in recon; a DOI is cited only after it resolved in-session (citation rule in `CLAUDE.md`). Wikipedia, blogs and social media are never sources. Several papers on Langtang 2026 could not be retrieved, and its published source volumes disagree by more than a factor of ten, so that value stays `null` (`RELEASE_STATUS.md` known gap 7) |
 
 ## Vendored schemas (OASIS CAP 1.2, W3C XML Signature)
 
@@ -401,11 +416,11 @@ or fails; it never synthesises discharges.
 | Cadence | n/a |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | none yet |
+| Adapter | `src/serac/benchmark/packs.py` (adapter name `serac.benchmark`) |
 | Ledger source | `serac_artefact` |
 | Fixture | n/a |
-| Ledger state | **no rows.** The value exists in `DataSource` for a file serac authors that is neither an observation nor a simulation output |
-| Known gaps | the one file in that class, `data/regions/discriminator_regions.geojson` — hand-drawn rectangles used to stratify the M1 evaluation, explicitly *not* an authoritative tectonic, physiographic or political boundary — was ledgered as `simulation_output` before this value existed, with a `SOURCE LABEL CAVEAT` in its `notes` saying so. The ledger is append-only and was not rewritten, so the mislabel stands and is recorded rather than hidden |
+| Ledger state | the event packs of the runout benchmark: `inputs.json`, `observations.json` and `path.csv` under `data/benchmark/runout/`. Their figures are quoted from hashed sources; the files are serac's |
+| Known gaps | one earlier file of that class, `data/regions/discriminator_regions.geojson` — hand-drawn rectangles used to stratify the M1 evaluation, explicitly *not* an authoritative tectonic, physiographic or political boundary — was ledgered as `simulation_output` before this value existed, with a `SOURCE LABEL CAVEAT` in its `notes` saying so. The ledger is append-only and was not rewritten, so the mislabel stands and is recorded rather than hidden |
 
 ## Labelled synthetic stand-ins
 
@@ -419,5 +434,5 @@ or fails; it never synthesises discharges.
 | Adapter | `scripts/make_synthetic_fixtures.py` (adapter name `synthetic-fixture`) |
 | Ledger source | `synthetic` |
 | Fixture | everything under `tests/fixtures/synthetic/`, and nowhere else — `ManifestEntry` rejects a synthetic entry with any other path, and rejects anything synthetic under `data/` |
-| Ledger state | **no rows carry this source.** A synthetic double is recorded under the source it stands in for, with `status: synthetic` and `provenance: synthetic`; three such rows exist (two HyP3 rasters, one ERA5 regridding sample) |
+| Ledger state | a synthetic double is recorded under the source it stands in for, with `status: synthetic` and `provenance: synthetic`; three such rows exist (two HyP3 rasters, one ERA5 regridding sample). The made-up valley under `tests/fixtures/synthetic/runout_benchmark/` stands in for no dataset, so its files carry this source |
 | Known gaps | `synthetic` means a fabricated stand-in and never modelled physics: Syngine Green's functions and runout outputs are `derived` (ADR-0016). Any layer or fixture flagged synthetic must be described as synthetic wherever it is mentioned |
