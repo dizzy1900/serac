@@ -47,11 +47,6 @@
       "public_estimates": [],
       "reason": "no_peer_reviewed_estimate"
     },
-    "rock_fraction": {
-      "notes": "'rock and glacier ice' (Shugar et al. 2021); the ratio was not read in the retrieved abstracts.",
-      "public_estimates": [],
-      "reason": "no_peer_reviewed_estimate"
-    },
     "runout_km": {
       "notes": "The flow descended the Ronti Gad, Rishiganga and Dhauliganga valleys; no total runout distance was read (the 13 and 19.7 km figures are distances to the two plants).",
       "public_estimates": [],
@@ -131,7 +126,18 @@
     "reviewed_by": null
   },
   "related_seismic": [],
-  "rock_fraction": null,
+  "rock_fraction": {
+    "best": 0.8,
+    "disputed": false,
+    "estimates": [],
+    "high": 0.8,
+    "low": 0.8,
+    "notes": "'~80% rock and ~20% glacier ice by volume' (Shugar et al. 2021); approximate, no interval stated",
+    "source_refs": [
+      "shugar-2021-manuscript"
+    ],
+    "unit": "fraction"
+  },
   "role": "reference",
   "runout_km": null,
   "schema_version": "0.1.0",
@@ -203,14 +209,22 @@
         "qualifier": "'a 26.9 ×10^6 m3 wedge of rock and ice'",
         "source_ref": "vanwykdevries-2022",
         "unit": "m3"
+      },
+      {
+        "high": 27300000.0,
+        "low": 26500000.0,
+        "qualifier": "'about 26.9x10^6 m3 (95% confidence interval: 26.5-27.3x10^6 m3)'",
+        "source_ref": "shugar-2021-manuscript",
+        "unit": "m3"
       }
     ],
-    "high": 27000000.0,
-    "low": 26900000.0,
-    "notes": null,
+    "high": 27300000.0,
+    "low": 26500000.0,
+    "notes": "low and high are the 95% confidence interval of Shugar et al. (2021).",
     "source_refs": [
       "shugar-2021",
-      "vanwykdevries-2022"
+      "vanwykdevries-2022",
+      "shugar-2021-manuscript"
     ],
     "unit": "m3"
   },
@@ -291,6 +305,7 @@
       "licence": "all-rights-reserved; cited-only (abstract read via Europe PMC)",
       "peer_reviewed": true,
       "publisher": "American Association for the Advancement of Science (AAAS)",
+      "related_url": null,
       "sha256": "3de10ffcbe8eed4cbb526bb0d08237ae79737eca37acc6b2608c4732c77c41e8",
       "stored_copy": null,
       "title": "A massive rock and ice avalanche caused the 2021 disaster at Chamoli, Indian Himalaya",
@@ -329,6 +344,7 @@
       "licence": "all-rights-reserved; cited-only (abstract read via Europe PMC)",
       "peer_reviewed": true,
       "publisher": "American Association for the Advancement of Science (AAAS)",
+      "related_url": null,
       "sha256": "486f09df9b28c6a963f2a4df629ec4d43b040987d494c40828bab96e2b62dc74",
       "stored_copy": null,
       "title": "Detection and potential early warning of catastrophic flow events with regional seismic networks",
@@ -362,6 +378,7 @@
       "licence": "CC-BY-4.0",
       "peer_reviewed": true,
       "publisher": "Copernicus GmbH",
+      "related_url": null,
       "sha256": "bc2c2ed0a0e34061de64a8b67a925ca910bbc85373c4098c10ca005320713ebb",
       "stored_copy": "data/raw/sources/chamoli-2021/vanwykdevries-2022.html",
       "title": "Pre-collapse motion of the February 2021 Chamoli rock–ice avalanche, Indian Himalaya",
@@ -397,6 +414,7 @@
       "licence": "CC-BY-4.0",
       "peer_reviewed": true,
       "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
       "sha256": "6b237799c8fe7aa0a906dfef1b005c6b9d21be0fd218d8d91cd4d308a37cb563",
       "stored_copy": null,
       "title": "Potential seismic precursors and surficial dynamics of a deadly Himalayan disaster: an early warning approach",
@@ -442,6 +460,7 @@
       "licence": "all-rights-reserved; cited-only",
       "peer_reviewed": true,
       "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
       "sha256": "1785f219e02b5d37594fa58ecd44280c6493de4062f202a570b859cfa5b6c0b8",
       "stored_copy": null,
       "title": "Early Warning Potential of Regional Seismic Network: Seismic Assessment of One of the Precursors of Chamoli 2021 Disaster",
@@ -462,11 +481,142 @@
       "licence": "ODbL-1.0",
       "peer_reviewed": false,
       "publisher": null,
+      "related_url": null,
       "sha256": "8b6babfbbc80cdfa0105f0295f5035bfcf54a14214eab33ba6df128a31c39e63",
       "stored_copy": "data/raw/sources/chamoli-2021/osm-ronti-glacier.json",
       "title": "OpenStreetMap Nominatim search result: Ronti Glacier, Chamoli, Uttarakhand (way 682961415)",
       "url": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Ronti%20Glacier",
       "year": null
+    },
+    {
+      "accessed_utc": "2026-12-24T22:30:05.564994Z",
+      "authors": [
+        "Shugar, D. H.",
+        "Jacquemart, M.",
+        "Shean, D.",
+        "Bhushan, S.",
+        "Upadhyay, K.",
+        "Sattar, A.",
+        "Schwanghart, W.",
+        "McBride, S.",
+        "de Vries, M. Van Wyk",
+        "Mergili, M.",
+        "Emmer, A.",
+        "Deschamps-Berger, C.",
+        "McDonnell, M.",
+        "Bhambri, R.",
+        "Allen, S.",
+        "Berthier, E.",
+        "Carrivick, J. L.",
+        "Clague, J. J.",
+        "Dokukin, M.",
+        "Dunning, S. A.",
+        "Frey, H.",
+        "Gascoin, S.",
+        "Haritashya, U. K.",
+        "Huggel, C.",
+        "Kääb, A.",
+        "Kargel, J. S.",
+        "Kavanaugh, J. L.",
+        "Lacroix, P.",
+        "Petley, D.",
+        "Rupper, S.",
+        "Azam, M. F.",
+        "Cook, S. J.",
+        "Dimri, A. P.",
+        "Eriksson, M.",
+        "Farinotti, D.",
+        "Fiddes, J.",
+        "Gnyawali, K. R.",
+        "Harrison, S.",
+        "Jha, M.",
+        "Koppes, M.",
+        "Kumar, A.",
+        "Leinss, S.",
+        "Majeed, U.",
+        "Mal, S.",
+        "Muhuri, A.",
+        "Noetzli, J.",
+        "Paul, F.",
+        "Rashid, I.",
+        "Sain, K.",
+        "Steiner, J.",
+        "Ugalde, F.",
+        "Watson, C. S.",
+        "Westoby, M. J."
+      ],
+      "claims_supported": [
+        "source_volume_m3",
+        "rock_fraction"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.1126/science.abh4455",
+      "excerpt": "the collapsed mass comprised ~80% rock and ~20% glacier ice by volume",
+      "id": "shugar-2021-manuscript",
+      "kind": "peer_reviewed",
+      "licence": "all-rights-reserved; cited-only",
+      "peer_reviewed": true,
+      "publisher": "American Association for the Advancement of Science (AAAS)",
+      "related_url": null,
+      "sha256": "ef58980acc779dd4d2da85d0c29adb2c77a51b305f0eb71a56d081b91597ef71",
+      "stored_copy": null,
+      "title": "A massive rock and ice avalanche caused the 2021 disaster at Chamoli, Indian Himalaya (accepted manuscript)",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/175202/1/Shugar%20et%20al%20Uttarakhand%20FINAL%20Maintext%20wFigs.pdf",
+      "year": 2021
+    },
+    {
+      "accessed_utc": "2026-12-24T22:30:12.729685Z",
+      "authors": [
+        "Tiwari, Anil",
+        "Sain, Kalachand",
+        "Kumar, Amit",
+        "Tiwari, Jyoti",
+        "Paul, Ajay",
+        "Kumar, Naresh",
+        "Haldar, Chinmay",
+        "Kumar, Sushil",
+        "Pandey, Chhavi P"
+      ],
+      "claims_supported": [
+        "transect_observations",
+        "transect_observations[0].arrival_time_min",
+        "transect_observations[1].arrival_time_min"
+      ],
+      "content_type": "application/xml",
+      "doi": "10.1038/s41598-022-07491-y",
+      "excerpt": "1st wave of debris material that hit the Tapovan (NTPC) HEP; 05:07 UTC",
+      "id": "tiwari-2022-fulltext",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "Springer Science and Business Media LLC",
+      "related_url": null,
+      "sha256": "a65620d8202834036a497d106b2021011459afb119a288057223a9217475830f",
+      "stored_copy": null,
+      "title": "Potential seismic precursors and surficial dynamics of a deadly Himalayan disaster: an early warning approach (full text)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8904521/fullTextXML",
+      "year": 2022
+    },
+    {
+      "accessed_utc": "2026-12-24T22:28:08Z",
+      "authors": [],
+      "claims_supported": [
+        "transect_observations[0].arrival_time_min"
+      ],
+      "content_type": "text/html",
+      "doi": "10.3390/rs14040949",
+      "excerpt": "image taken at 5:01:51 GMT (Figure 13), shows the SF2 front at the exact bend before Raini village",
+      "id": "bhardwaj-2022",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "MDPI AG",
+      "related_url": null,
+      "sha256": "1d7de4e9c078cadec453454bfe3c1da82e1f06c6bcdeda8f27b2cd1c0c81ce5c",
+      "stored_copy": null,
+      "title": "Reconstruction and Characterisation of Past and the Most Recent Slope Failure Events at the 2021 Rock-Ice Avalanche Site in Chamoli, Indian Himalaya",
+      "url": "https://www.mdpi.com/2072-4292/14/4/949",
+      "year": 2022
     }
   ],
   "time": {
@@ -481,19 +631,67 @@
   },
   "transect_observations": [
     {
-      "arrival_time_min": null,
-      "description": "No arrival time or stage was read. Rawat et al. (2024) estimate a seismic 'warning period of approximately 10 ... min at distances of 13 ... km' for the Rishiganga project site.",
+      "arrival_time_min": {
+        "best": null,
+        "disputed": true,
+        "estimates": [
+          {
+            "high": 6.7,
+            "low": 4.7,
+            "qualifier": "04:57 UTC, from seismograms; one minute allowed either way",
+            "source_ref": "tiwari-2022-fulltext",
+            "unit": "min"
+          },
+          {
+            "high": 10.7,
+            "low": 9.7,
+            "qualifier": "front at Raini in the satellite image of 5:01 UTC; the whole minute is allowed",
+            "source_ref": "shugar-2021-manuscript",
+            "unit": "min"
+          },
+          {
+            "high": 10.6,
+            "low": 10.5,
+            "qualifier": "image of 05:01:51 UTC 'shows the SF2 front at the exact bend before Raini village', so the arrival is no earlier on this reading",
+            "source_ref": "bhardwaj-2022",
+            "unit": "min"
+          }
+        ],
+        "high": 10.7,
+        "low": 4.7,
+        "notes": "Contested. Minutes after the 04:51:18 UTC onset used by this record. The seismic reading and the satellite image differ by about five minutes. The image shows a dust and debris cloud, whose tip need not be the front of the flow.",
+        "source_refs": [
+          "tiwari-2022-fulltext",
+          "shugar-2021-manuscript",
+          "bhardwaj-2022"
+        ],
+        "unit": "min"
+      },
+      "description": "Tiwari et al. (2022): 'damaged Rishiganaga hydro project (HEP), bridges and then hits Dhauliganga at the confluence point'. No stage was read. Rawat et al. (2024) estimate a seismic 'warning period of approximately 10 ... min at distances of 13 ... km' for the Rishiganga project site.",
       "source_refs": [
-        "kumar-2023"
+        "kumar-2023",
+        "tiwari-2022-fulltext"
       ],
       "stage_rise_m": null,
       "transect_id": "raini"
     },
     {
-      "arrival_time_min": null,
-      "description": "No arrival time or stage was read. Rawat et al. (2024) estimate a seismic 'warning period of approximately ... 14 min at distances of ... 19.7 km' for the Tapovan Vishnugad project site.",
+      "arrival_time_min": {
+        "best": null,
+        "disputed": false,
+        "estimates": [],
+        "high": 16.7,
+        "low": 14.7,
+        "notes": "Tiwari et al. (2022) read 05:07 UTC from seismograms. Minutes after the 04:51:18 UTC onset used by this record. The clock time is printed to the minute, so the range allows one minute either way; that allowance is serac's, not theirs. The same paper's time for Raini is contested by a satellite image, so this one may be early too.",
+        "source_refs": [
+          "tiwari-2022-fulltext"
+        ],
+        "unit": "min"
+      },
+      "description": "Tiwari et al. (2022): '1st wave of debris material that hit the Tapovan (NTPC) HEP'; a second wave at 05:12 UTC. No stage was read. Rawat et al. (2024) estimate a seismic 'warning period of approximately ... 14 min at distances of ... 19.7 km' for the Tapovan Vishnugad project site.",
       "source_refs": [
-        "kumar-2023"
+        "kumar-2023",
+        "tiwari-2022-fulltext"
       ],
       "stage_rise_m": null,
       "transect_id": "tapovan"

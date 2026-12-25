@@ -1,0 +1,21 @@
+{
+  "solver_version": "0.3.0",
+  "solver_commit": "deb5e57",
+  "expected_failures": ["G7", "G8", "G9"],
+  "gates": [
+    {"id": "G1", "status": "met", "measured": "mass and a lake at rest close to 0.0", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
+    {"id": "G2", "status": "met", "measured": "terminal speed ratio 1.0; fronts 0.991 to 1.008", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
+    {"id": "G3", "status": "met", "measured": "slab below yield moves 0, 0 and 1.4 m", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
+    {"id": "G4", "status": "met", "measured": "straight channel 0.998 of the analytic speed", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
+    {"id": "G5", "status": "not_met", "measured": "oblique channel 0.65 to 0.87 of the analytic speed; 0.90 needed", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G6", "status": "not_measured", "measured": "not measured on v0.3.0; 0.77 in the range study", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G7", "status": "not_met", "measured": "subcritical flow on a stepped bed 16 to 45% fast; 5% allowed", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G8", "status": "not_met", "measured": "energy rises by up to 16% over a 150 m cliff; 2% allowed", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G9", "status": "not_met", "measured": "run-up 49 m on 60 m cells against 71 m on 15 m", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G10", "status": "not_met", "measured": "dam break over a sill 0.78, and worse when refined", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G11", "status": "met", "measured": "D-Claw 15.4 against 16.1 m/s in the range study", "evidence": "PREREGISTRATION.md, section 12"},
+    {"id": "G12", "status": "not_met", "measured": "emplacement is built and refuses errors above 0.5%, tested on synthetic grids and on Blatten's; not yet exercised by an admitted solver", "evidence": "src/serac/benchmark/emplace.py"},
+    {"id": "G13", "status": "not_met", "measured": "the harness half passes with a formula as the forward model; the half that uses the solver's own output has not been run", "evidence": "reports/runout_benchmark/twin_harness.json"},
+    {"id": "G14", "status": "not_met", "measured": "three tests are strict expected failures: G7, G8 and G9", "evidence": "tests/unit/models/test_runout_solver_channels.py at deb5e57"}
+  ]
+}

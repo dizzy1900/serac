@@ -1,0 +1,106 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 2.6,
+      "id": "reach",
+      "in_likelihood": false,
+      "low": 2.4,
+      "lower_bound_only": false,
+      "notes": null,
+      "quantity": "reach_km",
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": null,
+          "key": "synthetic",
+          "quote": "made up for a test",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "url": "https://example.org/synthetic"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "design",
+      "uncertainty_note": "invented",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "plane",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 1000.0,
+      "low": 1000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": null,
+          "key": "synthetic",
+          "quote": "made up for a test",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "url": "https://example.org/synthetic"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 2.5,
+      "low": 2.5,
+      "notes": null,
+      "sources": [
+        {
+          "doi": null,
+          "key": "synthetic",
+          "quote": "made up for a test",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "url": "https://example.org/synthetic"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": null,
+    "stopped_naturally": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 378000.0,
+      "low": 378000.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": null,
+          "key": "synthetic",
+          "quote": "made up for a test",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "url": "https://example.org/synthetic"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "published",
+    "high": 30.0,
+    "low": 30.0,
+    "notes": null,
+    "sources": [
+      {
+        "doi": null,
+        "key": "synthetic",
+        "quote": "made up for a test",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "url": "https://example.org/synthetic"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [
+    "Synthetic: invented to test the harness, and describes no real event."
+  ],
+  "outline": null,
+  "provenance": "synthetic",
+  "site": "SYN"
+}

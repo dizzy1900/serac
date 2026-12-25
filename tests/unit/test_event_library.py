@@ -25,6 +25,9 @@ EXPECTED_IDS = {
     "blatten-2025",
     "langtang-2015",
     "langtang-lhende-2026",
+    "piz-cengalo-bondo-2017",
+    "flat-creek-2013",
+    "flat-creek-2015",
 }
 
 
@@ -49,7 +52,7 @@ def ledger_shas(repo_root: Path) -> set[str]:
     return {e.sha256 for e in ledger.entries() if e.sha256}
 
 
-def test_all_eleven_records_present(records: dict[str, MassMovementEvent]) -> None:
+def test_every_expected_record_is_present(records: dict[str, MassMovementEvent]) -> None:
     assert set(records) == EXPECTED_IDS
 
 
@@ -83,6 +86,8 @@ def test_event_groups(records: dict[str, MassMovementEvent]) -> None:
     assert records["aru-co-2016-09"].event_group == "aru-co-2016"
     assert records["sedongpu-2017"].event_group == "sedongpu-2017-2018"
     assert records["sedongpu-2018-10"].event_group == "sedongpu-2017-2018"
+    assert records["flat-creek-2013"].event_group == "flat-creek-2013-2015"
+    assert records["flat-creek-2015"].event_group == "flat-creek-2013-2015"
 
 
 def test_aoi_ids(records: dict[str, MassMovementEvent]) -> None:

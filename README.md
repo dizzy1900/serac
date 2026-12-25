@@ -37,6 +37,7 @@ See `RELEASE_STATUS.md` for what is real, what is stubbed and what is missing. I
 - The live stream lane emits **test-status CAP messages only**: the CAP stage renders real CAP 1.2 through the same XSD path as the forecast generator (ADR-0017), and every detection-path message is `status=Test`, `scope=Private`, with no area (`--cap stub` still selects the old stub). The trained discriminator can now be selected in the live lane as well as in a replay (`serac stream run detector --detector discriminator`, 2026-09-10), and the **stub remains the default** while `validate-discriminator` reports an unmet criterion. Mounting a real detector does not make this an alert system and the command says so. See `RELEASE_STATUS.md` for what exists.
 - Numbers in the event library are `null` when no reliable estimate is published, or when the published ones disagree too widely to choose between. The Langtang 2026 source volume is the second case: thirteen attributed estimates, some peer reviewed, more than a factor of ten apart.
 - The runout model has not reproduced the motivating event. Of the 230 frozen simulations, 45 reach the first river transect, 6 to 41 minutes later than recorded, and none reaches the other three. `reports/runout_range/REPORT.md` explains why the runs stop short.
+- The runout model has not been tested on other events either. A benchmark on six past sites it was not fitted to is in the tree, with rules fixed in advance and simple baselines scored (`reports/runout_benchmark/PREREGISTRATION.md`). **No runout model has been run or scored on it**, and the harness refuses the current solver.
 - The ≤ 180 s detachment-to-alert figure is a design budget, not a measured result: no end-to-end latency has ever been measured. The detection stage alone was measured at 210 s on Chamoli against a 60 s budget, and the budget is unreachable for that component (`docs/ARCHITECTURE.md` §4.3).
 - serac owns no satellites and no seismic network: the constellation is bought, not built.
 
@@ -95,10 +96,12 @@ Known gap 68).
 contracts/            published JSON Schemas (generated)
 data/events, data/aoi event records and AOI definitions (committed)
 data/fixtures/        tiny real samples for offline tests
+data/benchmark/       event packs for the runout benchmark: inputs and outcomes kept apart
 data/raw|interim|features   DVC-tracked, gitignored
 data/manifest.jsonl   provenance ledger
 src/serac/{domain,ports,adapters,pipelines,streaming,validation,cli.py}
 src/serac/models/{discriminator,lfh,watch,runout}, src/serac/cascade, src/serac/alerting
+src/serac/benchmark/  hindcast benchmark for the runout model (no model scored yet)
 tests/{unit,integration,contract}; tests/fixtures/synthetic (the only home for synthetic data)
 infra/{docker,jobs}
 ```
