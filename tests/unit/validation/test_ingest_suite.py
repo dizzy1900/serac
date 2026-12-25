@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.models.runout.terrain import ENSEMBLE_DEM_SHA256
 from serac.validation.ingest import run_suite
 from serac.validation.result import SuiteResult
 
@@ -171,3 +176,116 @@ def test_not_fetched_row_pointing_at_a_file(repo_root: Path, tmp_path: Path) -> 
         )
     )
     assert failed(run_suite(fake)) == {"ingest.not_fetched_rows_have_no_file"}
+
+
+# -- one path, two requests ---------------------------------------------------------------------
+
+LHENDE = "lhende-khola-trishuli"
+CROP_PATH = f"data/raw/dem_glo30/{LHENDE}/glo30_crop_{LHENDE}/glo30_crop.tif"
+T0 = datetime(2026, 9, 3, 19, 22, tzinfo=UTC)
+SHARED = "ingest.paths_shared_by_requests"
+REHASH = "ingest.fetched_rows_rehash"
+
+
+def crop_row(content: bytes, minutes: int, path: str = CROP_PATH, **params: Any) -> ManifestEntry:
+    return ManifestEntry(
+        source=DataSource.dem_glo30,
+        product_id=f"glo30_crop_{LHENDE}",
+        aoi_id=LHENDE,
+        path=path,
+        url="https://example.invalid/dem",
+        params=params,
+        sha256=sha256(content).hexdigest(),
+        size_bytes=len(content),
+        recorded_at=T0 + timedelta(minutes=minutes),
+        retrieved_at=T0,
+        licence="test",
+        provenance=Provenance.real,
+        status=ManifestStatus.fetched,
+        adapter="test",
+        adapter_version="0",
+    )
+
+
+def ledger_repo(root: Path, on_disk: bytes, *rows: ManifestEntry) -> Path:
+    """A repository holding these ledger rows and one file at the first row's path."""
+    assert rows[0].path is not None
+    target = root / rows[0].path
+    target.parent.mkdir(parents=True)
+    target.write_bytes(on_disk)
+    ledger = JsonlManifestLedger(root / "data" / "manifest.jsonl")
+    for row in rows:
+        ledger.append(row)
+    return root
+
+
+def detail(result: SuiteResult, name: str) -> str:
+    return next(c.details for c in result.checks if c.name == name)
+
+
+def test_the_committed_ledger_holds_two_requests_for_the_lhende_dem(repo_root: Path) -> None:
+    """The case below is real: these rows are why the frozen ensemble's DEM used to fail."""
+    rows = [
+        e
+        for e in JsonlManifestLedger(repo_root / "data" / "manifest.jsonl").entries()
+        if e.path == CROP_PATH
+    ]
+    by_buffer = {e.params["request"]["buffer_m"]: e for e in rows}
+    assert set(by_buffer) == {1000.0, 2000.0} and len(rows) == 2
+    assert by_buffer[1000.0].sha256 == ENSEMBLE_DEM_SHA256
+    assert by_buffer[1000.0].recorded_at < by_buffer[2000.0].recorded_at
+    terrain = json.loads((repo_root / "reports" / "runout" / "terrain.json").read_text("utf-8"))
+    assert {r["dem_sha256"] for r in terrain["resolutions"]} == {ENSEMBLE_DEM_SHA256}
+    assert CROP_PATH in detail(run_suite(repo_root), SHARED)
+
+
+@pytest.mark.parametrize("on_disk", [b"narrow", b"wide crop"])
+def test_either_request_that_shares_a_path_is_accepted_and_named(
+    tmp_path: Path, on_disk: bytes
+) -> None:
+    narrow = crop_row(b"narrow", 0, request={"buffer_m": 1000.0})
+    wide = crop_row(b"wide crop", 2, request={"buffer_m": 2000.0})
+    repo = ledger_repo(tmp_path, on_disk, wide, narrow)
+    result = run_suite(repo)
+    assert REHASH not in failed(result)
+    found = sha256(on_disk).hexdigest()
+    assert f"on disk: {found[:8]}" in detail(result, SHARED)
+
+
+def test_bytes_neither_request_recorded_still_fail(tmp_path: Path) -> None:
+    repo = ledger_repo(
+        tmp_path,
+        b"tampered",
+        crop_row(b"narrow", 0, request={"buffer_m": 1000.0}),
+        crop_row(b"wide crop", 2, request={"buffer_m": 2000.0}),
+    )
+    result = run_suite(repo)
+    assert REHASH in failed(result)
+    assert "on disk: none of them" in detail(result, SHARED)
+
+
+@pytest.mark.parametrize(
+    ("path", "old", "new"),
+    [
+        # A repeat of the same request supersedes the earlier row.
+        (CROP_PATH, {"request": {"buffer_m": 1000.0}}, {"request": {"buffer_m": 1000.0}}),
+        # Rows that record no request cannot claim to be a different one.
+        (CROP_PATH, {"mode": "a"}, {"mode": "b"}),
+        # A committed file has one right version, whatever was asked for.
+        (
+            "data/fixtures/dem/crop.tif",
+            {"request": {"buffer_m": 1000.0}},
+            {"request": {"buffer_m": 2000.0}},
+        ),
+    ],
+)
+def test_a_superseded_version_still_fails(
+    tmp_path: Path, path: str, old: dict[str, Any], new: dict[str, Any]
+) -> None:
+    repo = ledger_repo(
+        tmp_path,
+        b"old bytes",
+        crop_row(b"old bytes", 0, path, **old),
+        crop_row(b"new bytes", 2, path, **new),
+    )
+    assert REHASH in failed(run_suite(repo))

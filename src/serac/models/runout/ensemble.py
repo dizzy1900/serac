@@ -25,8 +25,10 @@ Parameter ranges, and where they come from
   (`thalweg_fraction_below_mu_threshold`) and are rendered by
   `serac.models.runout.terrain.thalweg_sentence`; they are deliberately not repeated here,
   because an earlier draft of this docstring quoted a figure at a different threshold from the
-  one it was arguing about. That is a result about single-phase Voellmy rheology on this
-  corridor, and it is reported as one.
+  one it was arguing about. The slope argument holds for mu above 0.08 only. The lower bound of
+  0.02 excludes the values two preprints on this event use in the gorge, and the solver has a
+  separate momentum loss at dry banks, so this ensemble's short reach is not a result about
+  single-phase rheology: see `reports/runout_range/REPORT.md`.
 """
 
 from __future__ import annotations

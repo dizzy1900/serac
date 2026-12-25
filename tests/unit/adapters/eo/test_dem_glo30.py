@@ -178,13 +178,29 @@ def test_plan_window_mode_is_offline_and_counts_pixels(tmp_path: Path) -> None:
     assert plan.source is DataSource.dem_glo30 and plan.adapter == "dem_glo30"
     assert len(plan.products) == 1
     crop = plan.products[0]
-    assert crop.product_id == "glo30_crop_chamoli-rishiganga"
+    assert crop.product_id == "glo30_crop_chamoli-rishiganga_b0"
     assert crop.properties["tiles"] == ["Copernicus_DSM_COG_10_N30_00_E079_00_DEM"]
     assert crop.properties["window_shape"] == [325, 433]
     assert plan.estimated_bytes == 325 * 433 * 4 == crop.estimated_bytes
     assert "325 x 433 px" in plan.estimate_basis and "float32" in plan.estimate_basis
     assert plan.warnings == [] and plan.requires_credentials == []
     assert crop.licence_source_url and crop.licence_source_url.startswith("https://")
+
+
+def test_two_buffers_of_one_aoi_never_share_a_path(tmp_path: Path) -> None:
+    """Known gap 75: a 1,000 m and a 2,000 m crop overwrote each other at one path."""
+    adapter = _adapter(tmp_path, http=FakeHttp({}))
+    ids = {
+        params.get("buffer_m"): adapter.plan(
+            IngestRequest(aoi_id="x", bbox_4326=CHAMOLI, params=params)
+        )
+        .products[0]
+        .product_id
+        for params in ({}, {"buffer_m": 1000}, {"buffer_m": 1000.0005}, {"buffer_m": 1000.0006})
+    }
+    assert ids[None] == "glo30_crop_x_b2000" and ids[1000] == "glo30_crop_x_b1000"
+    paths = {adapter.product_dir(tmp_path, "x", product_id) for product_id in ids.values()}
+    assert len(paths) == 4
 
 
 def test_plan_full_tiles_uses_head_and_admits_unknown(tmp_path: Path) -> None:
@@ -269,7 +285,7 @@ def test_fetch_window_writes_cog_and_ledger(fixtures_dir: Path, tmp_path: Path) 
     assert len(entries) == 1
     entry = entries[0]
     assert entry.status is ManifestStatus.fetched and entry.source is DataSource.dem_glo30
-    assert entry.path == f"data/raw/dem_glo30/{aoi_id}/glo30_crop_{aoi_id}/glo30_crop.tif"
+    assert entry.path == f"data/raw/dem_glo30/{aoi_id}/glo30_crop_{aoi_id}_b0/glo30_crop.tif"
     assert entry.url == tile_url(tile) and entry.product_level == "GLO-30"
     assert entry.params["tiles"] == [tile] and entry.params["window_shape"] == list(shape)
     out = tmp_path / entry.path

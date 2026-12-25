@@ -1,8 +1,8 @@
 {
   "protocol": "serac-m4-hindcast-benchmark",
-  "protocol_version": "1.0.0",
+  "protocol_version": "1.2.0",
   "registered_utc_date": "2026-12-24",
-  "status": "registered; no benchmark run exists",
+  "status": "registered; amended twice on 2026-12-25 UTC, both times before any benchmark run; no benchmark run exists",
   "normative_text": "reports/runout_benchmark/PREREGISTRATION.md",
   "note": "Machine-readable copy of the frozen numbers. Where this file and PREREGISTRATION.md disagree, neither wins: the disagreement is a defect and is resolved by a dated amendment before any run. Values marked design_assumption are choices of this protocol, not measurements.",
   "sites": {
@@ -157,7 +157,7 @@
     "likelihood_endpoints": "the primary endpoint plus at most one named secondary endpoint from each other family",
     "top_up_members": 64,
     "max_top_ups": 2,
-    "blocked_primary_endpoint": "not run; a miss in R2 and a loss in R3"
+    "blocked_primary_endpoint": "not run; a miss in R2, a loss in R3, no win in R4, and a failure of R5, R6 and R7 where the site enters them"
   },
   "volume_tiers": {
     "A": "published release volume and its stated uncertainty (primary)",
@@ -175,7 +175,8 @@
     "thickness": 0.35,
     "run_up": 0.35,
     "basis": "design_assumption",
-    "added_in_quadrature": "root-mean-square ln(coarse/fine) over the fine pairs of the event"
+    "added_in_quadrature": "root-mean-square ln(coarse/fine) over the fine pairs of the event",
+    "where_it_cannot_be_measured": "the endpoint does not enter the likelihood; it is scored with the floor and named in the report; a primary endpoint fails R1"
   },
   "definitions": {
     "wet_depth_m": 0.5,
@@ -189,7 +190,11 @@
       "low": 0.2,
       "high": 5.0
     },
-    "central_interval": 0.9
+    "central_interval": 0.9,
+    "reach_of_a_member_that_leaves_the_terrain": "infinite: at least the chainage of the edge, never a stop there",
+    "duration_and_speed_of_a_member_that_leaves_the_terrain": "duration infinite and mean speed zero, as for a member still moving at the time limit",
+    "median_error_ln": "distance in ln units from the forecast median to the nearer end of the observed interval; 0 inside it; at most ln of the upper score window factor",
+    "min_terrain_beyond_observed_reach_factor": 2.0
   },
   "validity": {
     "min_effective_sample_size_prediction": 40,
@@ -197,7 +202,11 @@
     "max_weight_touching_terrain_edge": 0.05,
     "max_weight_censored_by_time_limit": 0.1,
     "resolution_agreement_ln_ok": 0.1,
-    "resolution_agreement_ln_limit": 0.2
+    "resolution_agreement_ln_limit": 0.2,
+    "resolution_min_comparable_pairs": 3,
+    "resolution_pair_where_one_run_gives_no_number": "differs by ln of the upper score window factor; for reach, where the run left the terrain, by at least ln(end of the terrain / reach)",
+    "resolution_pair_where_neither_run_gives_a_number": "not comparable",
+    "consequence_of_any_failure": "the same as a blocked primary endpoint, whichever limit was broken"
   },
   "acceptance": {
     "n_sites": 6,
@@ -210,22 +219,27 @@
       "supported_wins": 6,
       "suggestive_wins": 5,
       "refuted_max_wins": 2,
-      "min_mean_skill": 0.1
+      "min_mean_skill": 0.1,
+      "win": "score better than every baseline of the family, and median_error_ln no larger than that of the best-scoring baseline"
     },
     "R4_learning": {
       "min_wins_over_flat_prior": 4,
-      "min_mean_skill": 0.0
+      "min_mean_skill": 0.0,
+      "site_that_ran_and_failed_R1": "adds the lesser of its skill and 0 to the mean, and cannot win",
+      "site_that_was_not_run": "adds 0 to the mean, and cannot win"
     },
     "R5_dangerous_miss": {
       "quantile": 0.05,
-      "allowed_at_primary_arrival_transects": 0
+      "allowed_at_primary_arrival_transects": 0,
+      "transects": [
+        "CHA:T3"
+      ]
     },
     "R6_arrival": {
       "median_within_factor": 1.5,
       "max_interval_ratio": 4.0,
       "transects": [
-        "CHA:T3",
-        "BON:pra"
+        "CHA:T3"
       ]
     },
     "R7_footprint": {
@@ -236,14 +250,19 @@
       "min_probability_reaching_last_transect_in_6h": 0.05,
       "max_transects_outside_interval": 1,
       "dangerous_misses_allowed": 0
-    }
+    },
+    "alert_timing": "M4 arrival times may drive alert timing only if R5 and R6 both pass, at the same transect; neither is enough alone"
   },
   "baselines": {
     "B1": "energy line, tan(alpha) = V^-0.0774 with V in m3 (Lucas et al. 2014 as quoted by Kang et al. 2026)",
+    "B1s": "B1 with a spread: Student-t, 5 degrees of freedom, scale the root-mean-square residual of ln(H/L) about the B1 law at the other five sites, over the Tier A volume, with the structural error of the reach family",
     "B2": "energy line, ln(H/L) regressed on ln(V) over the other sites, Student-t predictive",
     "B3": "area scaling, cross-section 0.2 V^(2/3) and planimetric area 20 V^(2/3) (Griswold and Iverson 2008, rock avalanches)",
+    "B3s": "B3 with a spread: planimetric area Student-t in log10, standard error 0.45 and 141 degrees of freedom (Griswold and Iverson 2008, table 4), over the Tier A volume, with the structural error of the area family",
     "B4": "sliding block on the B2 energy line, for arrival",
     "B5": "mean front speed of the other sites, Student-t predictive in ln speed, for arrival",
-    "B6": "the same members weighted by the design distribution, with no learning from other sites"
-  }
+    "B6": "the same members weighted by the design distribution, with no learning from other sites",
+    "B7": "area = c V^(2/3), ln c and its scatter from the other sites that have an area, Student-t predictive; applied to whichever area is asked for"
+  },
+  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A22"
 }

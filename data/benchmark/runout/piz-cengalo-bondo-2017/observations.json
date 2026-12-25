@@ -1,0 +1,216 @@
+{
+  "deposit": null,
+  "endpoints": [
+    {
+      "area_of": null,
+      "high": 3.4,
+      "id": "reach_rock_avalanche",
+      "in_likelihood": false,
+      "low": 3.2,
+      "lower_bound_only": false,
+      "notes": "Walter et al. give 3.2 km in the abstract and 3.3 km, stated as horizontal, in the text.",
+      "quantity": "reach_km",
+      "readings": [],
+      "region_id": null,
+      "role": "primary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-abs",
+          "quote": "The resulting rock avalanche traveled for 3.2 km",
+          "sha256": "c930ad4de0cec119002684a1f895d0f09f4701e80c80fecb107dc0f484cca415",
+          "url": "https://api.openalex.org/works/doi:10.1016/j.geomorph.2019.106933"
+        },
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "derived from the travel distance of 3.4 km and the vertical drop of 1.7 km",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        },
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-dora-pdf",
+          "quote": "horizontal travel distance of L =3.3 km",
+          "sha256": "a5b269796287a9ac63e62aca7035cc2631ca2adc630687919a08a0dbf4c89c5f",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:22029/PDF/view"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "the spread between two papers",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 110.0,
+      "id": "time_to_rest",
+      "in_likelihood": true,
+      "low": 60.0,
+      "lower_bound_only": false,
+      "notes": "Amended (A4). The timeline is a table read by eye: collapse 09:30:18, run-out and deposition 09:32:08 local time.",
+      "quantity": "duration_s",
+      "readings": [],
+      "region_id": null,
+      "role": "secondary",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "whereas the seismic signals ceased 90 s after release",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        },
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-dora-pdf",
+          "quote": "About 60 s after the first",
+          "sha256": "a5b269796287a9ac63e62aca7035cc2631ca2adc630687919a08a0dbf4c89c5f",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:22029/PDF/view"
+        },
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-supp",
+          "quote": null,
+          "sha256": "a93f50b9b24f6ec5c48ed0b6eb7c22eb40966d851b39bf4c279dc60544938bcd",
+          "url": "https://ars.els-cdn.com/content/image/1-s2.0-S0169555X19304246-mmc1.pdf"
+        }
+      ],
+      "transect_id": null,
+      "uncertainty_basis": "published",
+      "uncertainty_note": "60 s is counted from the first impact, so it bounds the time from release below; 110 s is from the collapse to the row \"run-out and deposition\" of the authors' timeline",
+      "value_basis": "published"
+    },
+    {
+      "area_of": null,
+      "high": 318.0,
+      "id": "arrival_pra",
+      "in_likelihood": false,
+      "low": 240.0,
+      "lower_bound_only": false,
+      "notes": "Amended (A4, A15). The first debris-flow surge, which began after the avalanche had come to rest 2 km higher up. A model that gets the avalanche right never arrives here, so it is reported and not scored. The 3.5 min once used as the lower end is, by the paper that quotes it, more likely counted from the start of the debris flow.",
+      "quantity": "arrival_s",
+      "readings": [],
+      "region_id": null,
+      "role": "descriptive",
+      "shape": "interval",
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020-pdf",
+          "quote": "travel time of roughly 4 min between the initial release and the arrival of",
+          "sha256": "699bac75703830cef6870d6b93391f1551ce3139781f0ce8ff1dcdece623e00d",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.pdf"
+        },
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-supp",
+          "quote": null,
+          "sha256": "a93f50b9b24f6ec5c48ed0b6eb7c22eb40966d851b39bf4c279dc60544938bcd",
+          "url": "https://ars.els-cdn.com/content/image/1-s2.0-S0169555X19304246-mmc1.pdf"
+        }
+      ],
+      "transect_id": "pra",
+      "uncertainty_basis": "published",
+      "uncertainty_note": "about 4 min from release by one report, 318 s from collapse to the sensor by the timeline of another",
+      "value_basis": "published"
+    }
+  ],
+  "event_id": "piz-cengalo-bondo-2017",
+  "fall": {
+    "drop_m": {
+      "basis": "published",
+      "high": 1700.0,
+      "low": 1700.0,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "derived from the travel distance of 3.4 km and the vertical drop of 1.7 km",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "m"
+    },
+    "length_km": {
+      "basis": "published",
+      "high": 3.4,
+      "low": 3.4,
+      "notes": null,
+      "sources": [
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "derived from the travel distance of 3.4 km and the vertical drop of 1.7 km",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "km"
+    },
+    "notes": null,
+    "stopped_naturally": true,
+    "volume_m3": {
+      "basis": "published",
+      "high": 3270000.0,
+      "low": 2980000.0,
+      "notes": "Rock only. 3.00 +/- 0.02 (repeated laser scans) to 3.27 million m3 (differenced surface models); the two surveys differ by more than the error either states.",
+      "sources": [
+        {
+          "doi": "10.1016/j.geomorph.2019.106933",
+          "key": "walter-dora-pdf",
+          "quote": "of 3.00 × 106 ± 0.02 m3 collapsed at the Pizzo Cengalo NE face",
+          "sha256": "a5b269796287a9ac63e62aca7035cc2631ca2adc630687919a08a0dbf4c89c5f",
+          "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:22029/PDF/view"
+        },
+        {
+          "doi": "10.5194/nhess-20-505-2020",
+          "key": "mergili2020",
+          "quote": "detached rock volume of 3.27×106 m3",
+          "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+          "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "mean_front_speed_m_s": {
+    "basis": "measured",
+    "high": 56.7,
+    "low": 29.1,
+    "notes": "Reach over the time to rest.",
+    "sources": [
+      {
+        "doi": "10.5194/nhess-20-505-2020",
+        "key": "mergili2020",
+        "quote": "whereas the seismic signals ceased 90 s after release",
+        "sha256": "db98097b616407483d165b9f735e8604e633f4a22850989aca60c2d876167dff",
+        "url": "https://nhess.copernicus.org/articles/20/505/2020/nhess-20-505-2020.html"
+      },
+      {
+        "doi": "10.1016/j.geomorph.2019.106933",
+        "key": "walter-dora-pdf",
+        "quote": "About 60 s after the first",
+        "sha256": "a5b269796287a9ac63e62aca7035cc2631ca2adc630687919a08a0dbf4c89c5f",
+        "url": "https://www.dora.lib4ri.ch/wsl/dload/wsl:22029/PDF/view"
+      },
+      {
+        "doi": "10.1016/j.geomorph.2019.106933",
+        "key": "walter-supp",
+        "quote": null,
+        "sha256": "a93f50b9b24f6ec5c48ed0b6eb7c22eb40966d851b39bf4c279dc60544938bcd",
+        "url": "https://ars.els-cdn.com/content/image/1-s2.0-S0169555X19304246-mmc1.pdf"
+      }
+    ],
+    "unit": "m/s"
+  },
+  "notes": [],
+  "other_area_km2": null,
+  "outline": null,
+  "provenance": "real",
+  "site": "BON"
+}

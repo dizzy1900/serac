@@ -150,6 +150,32 @@ def test_a_hydropower_value_is_derived_from_capacity_and_says_so() -> None:
     assert value.high == pytest.approx(299.7e6)
     assert value.best is None  # no qualifying source supports a central value
     assert "assumption" in value.basis
+    assert "serac.cascade" not in value.basis
+
+
+def test_the_published_rates_are_cited_by_url_and_only_while_in_use() -> None:
+    """A consumer reads JSON, not serac's source, so the URLs must be in the sentence itself."""
+    default = ReplacementValueRule()
+    assert len(default.source_urls) == 2
+    assert all(url in default.assumption for url in default.source_urls)
+
+    unsourced = ReplacementValueRule(hydropower_usd_per_mw_high=5.0e6)
+    assert "1.584-5 million USD" in unsourced.assumption
+    assert "named no source" in unsourced.assumption
+    sourced = ReplacementValueRule(
+        hydropower_usd_per_mw_high=5.0e6, source_urls=("https://example.invalid/costs",)
+    )
+    assert "https://example.invalid/costs" in sourced.assumption
+    for overridden in (unsourced, sourced):
+        assert "published figures" not in overridden.assumption
+        assert not any(url in overridden.assumption for url in default.source_urls)
+
+
+def test_the_response_never_points_a_consumer_at_serac_internals() -> None:
+    """CLAUDE.md: consumers integrate through the JSON contracts and never import serac."""
+    response = compute_avoided_loss(check_request()).response.model_dump_json()
+    assert "serac.cascade." not in response  # `serac.cascade v0.1.0` names the model, not a module
+    assert "HYDROPOWER_COST_SOURCES" not in response
 
 
 @pytest.mark.parametrize(

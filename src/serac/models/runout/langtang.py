@@ -15,16 +15,15 @@ afterwards. What the check does is:
 Where the comparison targets come from
 --------------------------------------
 Nowhere in this module. `data/events/langtang-lhende-2026.json` is the only source of an
-observed figure here, and it holds an `arrival_time_min` for exactly one transect
-(`syabrubesi`, 13 min, the difference between two clock times the Kathmandu Post states, press
-only, `best: null`). Rasuwagadhi and Betrawati carry `arrival_time_min: null` because the ~7.5
-and ~45 min figures that circulate publicly have no retrievable source; Galchhi carries a +9 m
-stage rise over 30 minutes, which is a stage-rise window and not an arrival time. An earlier
-version of this module held all four as a `PUBLIC_TIMINGS_MIN` literal and the write-up called
-them press-attributed — see `serac.models.runout.observed` for why the literal is gone rather
-than corrected.
+observed figure here. A transect is a comparison target when that record holds an
+`arrival_time_min` interval for it, and is reported with the record's own reason when it does
+not. No recorded figure is repeated in this docstring, because the record changes: it held one
+arrival in September 2026 and has held four since the literature update of 24 December 2026. An
+earlier version of this module held four timings as a `PUBLIC_TIMINGS_MIN` literal and the
+write-up called them press-attributed — see `serac.models.runout.observed` for why the literal
+is gone rather than corrected.
 
-The recorded figure is quoted as the comparison target and is **not** used to select, weight,
+The recorded figures are quoted as comparison targets and are **not** used to select, weight,
 filter or adjust anything. If the closest member is far off, that is the result.
 """
 
@@ -423,10 +422,37 @@ def _best_sentence(payload: dict[str, Any]) -> str:
             "one. The comparison uses the recorded `low`-`high` interval, not a midpoint of it."
         )
     named = ", ".join(f"`{t}`" for t in with_best)
+    verb = "carries" if len(with_best) == 1 else "carry"
     return (
-        f"{named} carry a `best`; the comparison still uses the recorded `low`-`high` interval, "
+        f"{named} {verb} a `best`; the comparison still uses the recorded `low`-`high` interval, "
         "not the `best` and not a midpoint."
     )
+
+
+def _absent_section(absent: list[str]) -> str:
+    """The transects with no arrival time, or one sentence saying there are none."""
+    if not absent:
+        return (
+            "None. Every transect the event record observes holds an arrival time, so every one "
+            "of them is a comparison target."
+        )
+    return f"""These are **not** comparison targets. The event library examined the figures that
+circulate for them and declined to record them; the reason below is the record's own sentence.
+Quoting one of these numbers here as a target would be asserting a provenance the record refuses.
+
+| Transect | What the record does hold | Why there is no arrival time |
+|---|---|---|
+{chr(10).join(absent)}"""
+
+
+def _mismatch_cell(payload: dict[str, Any], best: dict[str, Any], transect_id: str) -> str:
+    """The closest member's mismatch, or which of the two reasons there is none."""
+    gap = best["mismatch_min"].get(transect_id)
+    if gap is not None:
+        return f"{gap:+.2f}"
+    if payload["per_transect"][transect_id]["is_comparison_target"]:
+        return "— (not reached)"
+    return "— (no recorded arrival)"
 
 
 def _mismatch_rows(payload: dict[str, Any]) -> list[str]:
@@ -487,13 +513,7 @@ def _closest_block(payload: dict[str, Any]) -> str:
     lines = [
         f"| `{k}` | "
         + (f"{v:.2f}" if v is not None else "not reached")
-        + " | "
-        + (
-            f"{best['mismatch_min'][k]:+.2f}"
-            if best["mismatch_min"].get(k) is not None
-            else "— (no recorded arrival)"
-        )
-        + " |"
+        + f" | {_mismatch_cell(payload, best, k)} |"
         for k, v in best["modelled_arrival_min"].items()
     ]
     params = json.dumps(best["parameters"], indent=2, sort_keys=True)
@@ -550,13 +570,7 @@ compares against. Modelled arrivals come from {payload["member_arrivals_source"]
 
 ### Transects with no recorded arrival time
 
-These are **not** comparison targets. The event library examined the figures that circulate for
-them and declined to record them; the reason below is the record's own sentence. Quoting one of
-these numbers here as a target would be asserting a provenance the record refuses.
-
-| Transect | What the record does hold | Why there is no arrival time |
-|---|---|---|
-{chr(10).join(absent) if absent else "| — | — | — |"}
+{_absent_section(absent)}
 
 ## Modelled arrivals across the whole ensemble
 
@@ -585,9 +599,11 @@ Three structural properties of the model bear directly on these numbers, and all
 known before the comparison ran:
 
 1. **{RELEASE_AT_REST_ASSUMPTION}** Arrival times are therefore biased late at every transect.
-2. **{SINGLE_PHASE_LIMITATION}** The observed cascade travelled roughly 100 km, which a
-   water-dominated flood wave does readily and a Coulomb-plus-turbulent avalanche rheology does
-   not: {thalweg}, whatever else is varied ({thalweg_source}).
+2. **{SINGLE_PHASE_LIMITATION}** The observed cascade travelled roughly 100 km.
+   On slope alone, {thalweg} ({thalweg_source}).
+   That does not rule out single-phase flow at lower coefficients: `reports/runout_range/REPORT.md`
+   finds it does travel the corridor once a momentum loss at dry channel banks is removed. That
+   loss is present in the solver that produced this ensemble, and it makes arrivals later still.
 3. **{RESOLUTION_LIMITATION}**
 
 The operator-splitting error measured in `reports/runout/verification.json` adds a further
