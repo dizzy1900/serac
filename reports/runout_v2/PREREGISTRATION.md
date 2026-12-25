@@ -647,6 +647,183 @@ Filled at launch and not before. Filling these blanks is the only permitted edit
 None. A change after this commit is appended here with its date, its reason and whether any member
 outcome existed when it was made. Earlier text is never rewritten.
 
+### Amendment 1 (2026-12-24): the bed the ensemble runs on
+
+- sha256 of this file before it: `7438b88f00aac42004efdb8dc4923233ce346439df749208fb3b14f7f30f515b`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** This file never mentions the bed. The elevation model's closed basins are filled to their
+rims (`terrain.py`), and most of that fill is not real. *[measured with
+`src/serac/models/runout/bed_check.py` on the corridor elevation crop, sha256 `c00e9032...`]*
+
+| Grid | Fill | of which in basins touching the corridor's edge | Deepest fill within 90 m of the centreline |
+|---|---|---|---|
+| 60 m | 117.4 million m³ | 85.6 million m³ (73 %) | 67.3 m |
+| 30 m | 109.8 million m³ | 76.3 million m³ (69 %) | 78.5 m |
+
+A side valley cut off by the edge of the corridor has no outlet inside it, and a gorge narrower than
+a cell shows a wall across the river. Filled ground is nearly flat, and flat ground holds back a
+flow. The expected errors are reach probabilities too low, arrivals too late and a damming index too
+high. Their size has not been measured. All of L1 to L10 could hold with this bed in place.
+
+**L11, a new launch condition.** On the bed in the tree, at 60 m and at 30 m, measured by the
+launcher itself each time and not read from a file:
+
+- fill in basins that touch the corridor's edge is at most 0.5 million m³, which is 5 % of the
+  smallest release in the design;
+- the deepest fill within 90 m of the centreline is at most 10 m, the lower end of the flow depths
+  behind the `xi` prior (5.1). A flat reach made by a deeper fill is as large as the flow.
+
+Both limits are choices, made without a member. Neither may be excused by a measured effect, as L2
+allows for solver criteria. The pilot is refused too.
+
+**Which bed it was.** "Corridor elevation model sha256" in section 10 is the sha256 over every array
+of the conditioned 60 m bed that the solver reads (`bed_check.fingerprint`), not of the elevation
+file. It must equal both the hash of the bed in the tree and the constant `BED_SHA256` in the code.
+The library manifest records it, every forecast states it, and a forecast from a library of another
+bed is refused exactly as for another solver source.
+
+**A paired block, `bed_alt`.** The first 32 library members again at 60 m on a second bed. The second
+bed is the elevation model with obstacles cut through instead of filled up to. If the bed in the tree
+is itself exactly that one, the second bed is the filled one. Nothing else differs. This gives 884
+runs instead of 852, about 0.6 core-hours more *[planned]*.
+
+- **Bed allowance:** computed from these pairs as the grid allowance is from the 30 m pairs (3.4),
+  and applied on top of it: the two log factors are added.
+- **G-bed** (criterion): the limits of G-grid, including at most 3 of 32 pairs that disagree on reach.
+  A transect that misses them is named in every forecast as not resolved by the bed.
+- Until the block exists, every forecast says that its guarantee is conditional on one bed.
+
+The bed is not sampled per member, and no noise is added to the elevation model. Sampling it would be
+considered only if this block shows that the bed matters more than the grid.
+
+### Amendment 2 (2026-12-24): sample size, failed members, and what follows a failed check
+
+- sha256 of this file before it: `209b3320c5a5cedcbb2980e15e5f9d2db68fb0e29207889b7d797a6ebe2ee732`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Section 5.3 and the gates left choices open that could have been made after seeing results.
+
+**Extension.** The library grows by 128 only if G-size is unmet at its present size. It stops at the
+first size that meets G-size, or at 1,280. It ends before the library's hash is written into section
+10, and that blank is filled once. G-design checks each step again from the table: a library of 768 is
+an error if 640 already met G-size. The launcher applies the rule. Nobody chooses.
+
+**A failed member** (it raised, or ended early while still wet) is run once more at half the CFL
+number of its block. That result stands, whatever it is. The CFL number each outcome was run at is a
+column of the table. The rule is the same for every draw, so members stay exchangeable.
+
+**G-failed is tightened.** Two per cent of 640 is 12 members, but each failed member is charged against
+each bound at every transect. With the 129 arrivals planned at Galchhi, 6 failures leave no lower bound
+*[exact]*. The 2 % limits stay, and in addition, at every transect with at least 100 arrived members,
+`(k - f)/(r + f + 1)` must be at least 0.02. That is the lowest miss rate the bounds could have if
+every failed member would have arrived beyond them, and it is G-cov's own lower limit, so the two
+gates no longer contradict each other. At Galchhi it allows 3 failures. At a transect with fewer
+arrivals, `f >= k` still means that no bound is published (2.5), and the forecast says so.
+
+**After a failure of G-ver, G-cov or G-twin.** Running the same seed again is not a new test, and no
+member is added, dropped or redrawn. One further block may be run, and only then: `verification2`, 128
+members, seed `20261226`, same solver, same library. It is run once, and both results are reported side
+by side.
+
+- G-ver and G-twin then take their verdict from the second block, which must pass at every transect.
+  A correct library fails at least one of the 12 counts of G-ver up to 11 % of the time *[exact, if
+  they were independent]*, which is why a second look is allowed. Its price is that a wrong library
+  also gets a second chance.
+- G-cov is scored on the library itself, so no block can change it. Its failure stands.
+- Running `verification2` when the first block had passed is an error.
+- If the second block fails, this library is not used. A corrected solver or a new library needs a new
+  pre-registration.
+
+**Creep.** Section 5.6 says that `H` falls to three hours if a resting layer still creeps, and L2 lets
+a missed criterion pass with its measured effect. Those two conflict. The creep criterion of L2 can no
+longer be excused: with creep of a cell or more in six hours nothing is launched under this design, and
+a shorter `H` needs a further amendment before any member runs.
+
+**The volume estimates.** The updated event record (`integrate/evidence-and-runout-study`) now also
+holds 10 to 40, 100 and 110 million m³, inside the range of 5.1, and 100 to 200 million m³, a press
+report quoting an ICIMOD researcher, partly outside it. This amendment does not settle whether to leave
+that last one out or to widen the range. It is part of question 3 of section 9. L6 blocks launch until
+the owner has answered and the answer is written here.
+
+### Amendment 3 (2026-12-24): what a forecast publishes
+
+- sha256 of this file before it: `33e2cb786a069cbedd5b73162d1287d31ab5d30d1f30b89b51079d7f47c86bb0`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Confidence tier.** Under S-none **every v2.0 forecast is `unqualified`**, whatever was known and
+however many members it rests on. Sections 2.3 to 2.5 name cases that lose a higher tier. There is no
+higher tier to lose. The reasons are still found and listed in `assumptions[]`: a bound from fewer than
+19 members, in the whole selection or in a regime, is one of them.
+
+**Consumers.** No v2 forecast is connected to alerting or to avoided loss until the contract has the
+reach field of 2.6 and both consumers weight by it. Both read a listed transect as one the flow will
+reach. v2 lists every transect that any selected member reached.
+
+**Building the library.** The step that assembles the library from finished members needs the same
+complete launch record as the launch.
+
+**G-bounds.** The published `low` must be at least chainage over the velocity cap, with no exception. The
+forecaster publishes what the members did, even if that is faster than the cap allows, and the gate then
+fails. **G-member** also flags a member that arrives sooner than the cap allows from where its release
+entered: `(chainage - 125 m - release entry) / cap`, the 125 m being the half-width of the slab.
+
+**Censoring.** The upper arrival bound holds among members that arrive within `H`. A flow that arrives
+later lies above it, and counting such members the true miss rate is higher: 8 % instead of 5 % at the
+last transect in one synthetic trial.
+
+- **G-horizon** now limits, at each transect, `censored / (arrived + censored)` to 0.10. It used to divide
+  by all members. At a reach share of 0.20 that let a third of the possible arrivals be cut off.
+- Where a selection exceeds 0.10, the published `high` is `H`, the notes say "at least", and the forecast
+  lists the transect. The same holds for each regime.
+- The table stores how far each front advanced in the last 1,800 s, taken from the front series. The gate
+  works every `censored` and `stopped_short` out again from that number and compares it with the run's end
+  status. One disagreement is an error.
+
+This makes G-horizon stricter. At four hours 40 of 60 low-friction fronts were still moving (5.3), so it
+may well be unmet at Galchhi.
+
+**Peak depth.** Section 3.4 gave depth no allowance, while S-none says that each interval is widened. The
+gorge is narrower than a cell in places, so depth depends on the grid most of all. It now gets the same
+treatment, from the same pairs (`grid30` and `bed_alt`): the order-statistic 90 % bounds on
+`ln(D60/D30)` and on its inverse, each floored at zero. The published `low` never falls below 0.5 m, the
+depth that defines arrival. **G-depth** (criterion): at each transect the median absolute log ratio is at
+most 0.20 and the 90th percentile at most 0.40, twice the limits for arrival. Those limits are a choice.
+A transect that misses them is named in every forecast as having no resolved depth. Runout distance has
+no allowance, and S-none says so.
+
+### Amendment 4 (2026-12-24): scoring rules that existed only in code
+
+- sha256 of this file before it: `a52e923b2c873eb9fb959745182f09229aae088c8c2c75e41f9b076cedcac42d`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Misses are counted before the allowances.** The members that play the truth are 60 m runs on the bed in
+the tree. The allowances are for the difference to another grid and another bed. Counting after them would
+hide a bound that is wrong.
+
+**G-cov does not go through `predict()`.** Each fold's bounds come from the order-statistic functions the
+forecaster calls, applied to seven eighths of the library. That departs from G-default. G-rank and the
+comparison of the report with the tables cover the step from those functions to the published interval.
+
+**G-twin's acceptance region** is taken at the median, over the twins, of the number of arrived members
+and of the rank, as if all twins shared one bound. It is wider than the truth and has little power. The
+report also gives the number of misses the forecasts themselves stated.
+
+**The Langtang windows (section 6).** A recorded window `[a, b]` against an interval `[x, y]`:
+
+- **inside:** `x <= a` and `b <= y`;
+- **outside:** `b < x` or `a > y`;
+- **overlapping:** anything else. It is reported as overlapping and never counted as inside.
+
+Each window gets one of the three words against the published interval and one against the envelope of all
+members. Only "outside" the envelope refutes the solver with this prior. If more than 10 % of the possible
+arrivals at a transect are censored, the envelope has no upper end there, and a window later than all
+members is "not assessed".
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
