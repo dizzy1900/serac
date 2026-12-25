@@ -53,3 +53,9 @@ an image shows that a frozen line is wrong, that is reported as an open problem.
 
 **10. Extra figure, decides nothing.** The IoU inside the extent both tracers covered, to separate
 "where does it start" from "where is the edge".
+
+---
+
+**Note added 2026-12-25 UTC. The rule above is unchanged.** The two tracers were AI agents working
+separately, not human analysts. "The person freezing the outlines" was an AI agent as well. No person
+has checked the lines.

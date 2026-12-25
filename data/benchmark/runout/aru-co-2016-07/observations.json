@@ -3,12 +3,14 @@
   "endpoints": [
     {
       "area_of": "deposit",
+      "caveat": "The interval is that of A7 and not of the traced outline (8.26 km2), which lies inside it. One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
       "high": 9.0,
       "id": "deposit_area_on_land",
       "in_likelihood": false,
       "low": 7.3,
       "lower_bound_only": false,
-      "notes": "Amended (A7). Neither paper says its figure is for land only. Measured by this project on a Sentinel-2 image of 21 July 2016: 9.2 to 9.4 km2 of ice debris in all, 0.73 km2 of it below the lake level, so 8.5 to 8.6 km2 on land.",
+      "notes": "Amended (A7). Neither paper says its figure is for land only. Measured by this project on a Sentinel-2 image of 21 July 2016: 9.2 to 9.4 km2 of ice debris in all, 0.73 km2 of it below the lake level, so 8.5 to 8.6 km2 on land. Kept in A25. Counted only on the traced ground, east of the tracers' cut (A26).",
+      "on_traced_ground": true,
       "quantity": "area_km2",
       "readings": [],
       "region_id": null,
@@ -189,7 +191,30 @@
   },
   "notes": [],
   "other_area_km2": null,
-  "outline": null,
+  "outline": {
+    "caveat": "One of the two AI agents that traced the outline took the event date from a record that also prints the published 8 to 9 km2, and may have seen that figure before drawing (AMENDMENTS.md, A25).",
+    "committed": true,
+    "epsg": 32644,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/aru-1-2016-on-land.geojson",
+    "sha256": "513c98f80dd8ffdcfc8fce2c4b01ca82394c774ec1ce60cdaf5e2f604c7d1ea6",
+    "source": {
+      "doi": null,
+      "key": "s2-aru-20160721-tracer-a",
+      "quote": null,
+      "sha256": "13f3480d34a9558326dfb670fb1d6389f653b2cb111671ae90a4ed61fb60ccc8",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20160721T051652_R062_T44SPC_20210212T063423"
+    }
+  },
   "provenance": "real",
-  "site": "ARU"
+  "site": "ARU",
+  "traced_ground": {
+    "epsg": 32644,
+    "max_northing_m": null,
+    "min_easting_m": 616715.0,
+    "min_northing_m": null,
+    "on_land_only": true,
+    "rule": "Midway between the two tracers' own cuts, where each began its line; the lake is left out."
+  }
 }

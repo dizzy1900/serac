@@ -2,7 +2,14 @@
 
 Written 2026-12-24 for the author of the benchmark harness. **No runout model has been run on any
 benchmark event.** Nothing here changes the protocol, a primary endpoint, a score or a rule. These are
-proposals, and nobody has reviewed them.
+proposals, and no person has reviewed them.
+
+> **Adopted on 2026-12-25 UTC as protocol 1.3.0, before any run.** The project lead's delegate decided.
+> `AMENDMENTS.md` is what counts: P1 is A24, P2 is A25, P3 is A26, P4 and P5 are A28, P6 is A27, and N1
+> to N6 are A29. The text below is what was proposed.
+
+**The two tracers were AI agents working separately, not human analysts.** So were the one that froze
+the outlines and the one that audited them. No person has checked the lines.
 
 Read against `AMENDMENTS.md` as it stands on `feat/m4-hindcast-benchmark` at commit `333b5ed`. What
 that file already settles (A1 to A9, C1 to C9) is not repeated here. That covers most of the
@@ -14,8 +21,8 @@ The outlines are in `data/benchmark/observations/`, with a README. The full numb
 An independent audit read the outlines and this file later the same day. What it changed is marked
 "audit" below. No outline, line, area or status changed.
 
-**P1, P2 and P3 have to be settled in `AMENDMENTS.md` before the first run.** Text that can be copied
-is at the end of that section.
+**P1, P2 and P3 had to be settled in `AMENDMENTS.md` before the first run, and are.** The text drafted
+for it is at the end of that section.
 
 ## From the frozen outlines
 
@@ -141,7 +148,7 @@ What still differs:
 
 ## What limits this check
 
-- The person who froze the outlines had read the published values and the areas of both tracers. The
+- The AI agent that froze the outlines had read the published values and the areas of both tracers. The
   overlap rule was therefore fixed and committed first, and uses no published figure.
 - Both tracers knew these events from the literature in a general way. Both said they had read no
   published area before saving their lines. For tracer A at Aru that is not certain, as the next
@@ -207,10 +214,29 @@ Thu Dec 24 23:01:55 UTC 2026
 For future tracings: give tracers the event dates in a file that holds no areas, and commit each
 tracer's hashes before the lines are compared.
 
+### What was taken over (2026-12-25 UTC)
+
+Only corrections whose source was already in the ledger were made.
+
+| Record | Outcome |
+|---|---|
+| Flat Creek 2015, precursor | added, from Jacquemart et al. 2020 |
+| Flat Creek 2013, precursor | added from the same paper: a bulge 70.2 ± 9.4 m high in 2009, which advanced by up to 100 m between 2011 and June 2013. The "2011 to 2013" above is the advance, not the height |
+| Bondo, rockfall of 21 August 2017 | added with its volume, from Walter et al. 2020. The time of day comes only from a report that is not in the ledger, so it stays `null` |
+| Bondo, `secondary_surge` | not changed. What the field means has not been decided |
+| Bondo, `source_location` | not changed. On the GLO-30 terrain of the event pack, the OpenStreetMap point is within 100 m of the local high point, at 3,190 m. The point printed as the summit lies at 2,792 m, on the flank to the north-east |
+| Flat Creek, volumes, fall height and elevation | not changed, as suggested |
+| Flat Creek 2013, reach | not changed. The record already notes the 12 km |
+
 ## Files changed after the freeze
 
-None of the files in `SHA256SUMS` changed, so its pinned hash is still `03bdd590...`. Two things around
-them did:
+No outline, line, tracing, image or comparison has changed. `FREEZE_RULE.md` gained a dated note at its
+end on 2026-12-25 UTC, saying that the tracers were AI agents. Its rule is the same, byte for byte, and
+a test checks that. Its line in `SHA256SUMS` changed with it, and so the pinned hash of that list, from
+`03bdd590343b5ff3e7d42b22a6352bad3b6c328979486d4e441e48c2d1fd1986` to
+`438da8914c531631228847b707ce1377714fe53302a16be94d91ad0a3d0ddb5e`.
+
+Before that, no file in `SHA256SUMS` had changed, but two things around them had:
 
 - `README.md`, which is not on that list, gained the section on blindness, the Kolka shadow stretch and
   the image credits. Old hash `a13d0b30af7cbfd888af52f594b760e5e8240f1a32016b37f3bfbc489e38b869`, new hash

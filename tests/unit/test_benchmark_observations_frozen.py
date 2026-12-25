@@ -17,7 +17,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 OBS = ROOT / "data" / "benchmark" / "observations"
 SUMS = OBS / "SHA256SUMS"
-SUMS_SHA256 = "03bdd590343b5ff3e7d42b22a6352bad3b6c328979486d4e441e48c2d1fd1986"
+SUMS_SHA256 = "438da8914c531631228847b707ce1377714fe53302a16be94d91ad0a3d0ddb5e"
+RULE_SHA256 = "6c52db374977fb36febcb67c3f8620b48587c50d24912fe94b733db1b795a692"
+"""The freeze rule as it was committed before any overlap was computed (`a7a7611`)."""
 NOT_FROZEN = {"SHA256SUMS", "README.md"}
 
 
@@ -38,6 +40,12 @@ def objects() -> list[dict[str, Any]]:
 
 def test_the_list_itself_is_pinned() -> None:
     assert _sha256(SUMS) == SUMS_SHA256
+
+
+def test_the_rule_is_as_committed_and_only_a_note_follows_it() -> None:
+    rule, note = (OBS / "FREEZE_RULE.md").read_bytes().split(b"\n---\n")
+    assert hashlib.sha256(rule).hexdigest() == RULE_SHA256
+    assert b"AI agents" in note
 
 
 def test_no_frozen_file_has_changed() -> None:

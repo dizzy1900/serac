@@ -3,12 +3,13 @@
   "endpoints": [
     {
       "area_of": "deposit",
-      "high": 9.6,
+      "caveat": "The published 8 km2 lies outside this interval. Two AI agents traced the fan separately and neither reached it; no person has checked their lines (AMENDMENTS.md, A24).",
+      "high": 7.27,
       "id": "fan_area_2015",
       "in_likelihood": false,
-      "low": 5.0,
+      "low": 4.75,
       "lower_bound_only": false,
-      "notes": "Amended (A8). Measured by this project on Landsat 8 images of 14 June and 2 September 2015: 5.0 to 6.7 km2 of bare debris on the fan, which misses thin deposits under standing vegetation and includes the channel that was bare before. An article by the same first author has almost 3,700 acres (15.0 km2) without saying it is the fan; the images rule that out for the fan alone.",
+      "notes": "Amended (A8, then A24). The frozen outline covers 5.98 km2 and the two tracings 5.68 and 6.38. The paper does not say where its 8 km2 begins, and it may include part of the gorge.",
       "quantity": "area_km2",
       "readings": [],
       "region_id": "fan",
@@ -16,52 +17,31 @@
       "shape": "interval",
       "sources": [
         {
+          "doi": null,
+          "key": "l8-flat-20150808-tracer-a",
+          "quote": null,
+          "sha256": "327fdaee090009534913a2668df5beab4d957af5f7521176f78c1023c73222c0",
+          "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1"
+        },
+        {
+          "doi": null,
+          "key": "l8-flat-20150808-tracer-b",
+          "quote": null,
+          "sha256": "9ab186ce852f365d056838b5d038f94f4c7d6ff7ca45c1595917c95d75ca4c51",
+          "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1"
+        },
+        {
           "doi": "10.1130/G47211.1",
           "key": "jacquemart2020",
           "quote": "spread debris over 8 km2 of the alluvial fan",
           "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
           "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf"
-        },
-        {
-          "doi": null,
-          "key": "nps-aps-18-1-3",
-          "quote": "almost 3,700 acres",
-          "sha256": "29b463dfb250e99d9732761872dc714c08c20d1ee93e54f4d9f32e86678af7d3",
-          "url": "https://www.nps.gov/articles/aps-18-1-3.htm"
-        },
-        {
-          "doi": null,
-          "key": "l8-flat-20150614-red",
-          "quote": null,
-          "sha256": "487cf8214fe058d6fbbbe37747e3e7a9801048168829c4a7efca93ca9a4e559b",
-          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B4.TIF"
-        },
-        {
-          "doi": null,
-          "key": "l8-flat-20150614-nir",
-          "quote": null,
-          "sha256": "f0b8a7ff3933efcb3bef03285fd26f60a7a840d6bdf2b57dd56afad12a3410c4",
-          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150614_20200909_02_T1/LC08_L2SP_063017_20150614_20200909_02_T1_SR_B5.TIF"
-        },
-        {
-          "doi": null,
-          "key": "l8-flat-20150902-red",
-          "quote": null,
-          "sha256": "63a211cb4f43a4e29949b3fb4bb1222449cbb964342b4f6733a5499cfa66e981",
-          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B4.TIF"
-        },
-        {
-          "doi": null,
-          "key": "l8-flat-20150902-nir",
-          "quote": null,
-          "sha256": "e1a0470637e8d516d95a09bb77e2a64f9d297a32fb24c4b3f027c459bf6d8a93",
-          "url": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2015/063/017/LC08_L2SP_063017_20150902_20200908_02_T1/LC08_L2SP_063017_20150902_20200908_02_T1_SR_B5.TIF"
         }
       ],
       "transect_id": null,
       "uncertainty_basis": "measured",
-      "uncertainty_note": "upper end 8 km2 plus 20% (design); lower end the least area found on a satellite image",
-      "value_basis": "published"
+      "uncertainty_note": "from the ground inside both tracers' inner lines to the ground inside either one's outer line",
+      "value_basis": "measured"
     },
     {
       "area_of": null,
@@ -244,7 +224,30 @@
   },
   "notes": [],
   "other_area_km2": null,
-  "outline": null,
+  "outline": {
+    "caveat": "Where the two tracings differ most, on the braided plain of the White River, at the top of the fan and along an eastern channel, the line runs midway between them and follows no visible edge.",
+    "committed": true,
+    "epsg": 32607,
+    "kind": "polygon",
+    "notes": "The line midway between those of two AI agents that traced the scene separately, frozen by the rule in data/benchmark/observations/FREEZE_RULE.md. The source is one image window as the first of them read it. No person has checked the line.",
+    "path": "data/benchmark/observations/outlines/flat-creek-2015-fan.geojson",
+    "sha256": "aa3a590edfe38f817284f167b74b70fbb7f39d17893cd7f4b0e13bdeba176d98",
+    "source": {
+      "doi": null,
+      "key": "l8-flat-20150808-tracer-a",
+      "quote": null,
+      "sha256": "327fdaee090009534913a2668df5beab4d957af5f7521176f78c1023c73222c0",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_064017_20150808_02_T1"
+    }
+  },
   "provenance": "real",
-  "site": "FLA"
+  "site": "FLA",
+  "traced_ground": {
+    "epsg": 32607,
+    "max_northing_m": null,
+    "min_easting_m": null,
+    "min_northing_m": 6838532.0,
+    "on_land_only": false,
+    "rule": "Midway between the two tracers' own cuts, where each began its line."
+  }
 }

@@ -18,9 +18,15 @@ has reviewed them either. Where an entry corrects section 7, the registered
 text is left as it was written and the entry is what counts.
 
 A17 to A23, D12 and D13 were added later on 2026-12-25 UTC by a fourth session, after an independent
-automated review of the harness found five more major faults. `protocol.json` is now version 1.2.0
+automated review of the harness found five more major faults. `protocol.json` became version 1.2.0
 with a new pinned hash. **Still no runout model had been run on any benchmark event, and the scores
 of the baselines were already known.** No person has reviewed these entries.
+
+A24 to A29, C15, D14 and D15 were added on 2026-12-25 UTC by a fifth session. They take up the
+proposals of `OBSERVATION_CHECK.md`, which followed from outlines traced in the meantime. The project
+lead's delegate decided on the proposals. `protocol.json` is now version 1.3.0 with a new pinned
+hash; 1.2.0 was already taken by A17 to A23. **No runout model had been run on any benchmark event,
+and the scores of the baselines were already known.** No person has reviewed these entries.
 
 ## Departures from the protocol
 
@@ -306,6 +312,93 @@ the README of the packs names swisstopo as the source. swisstopo's own catalogue
 same ledger). The review reports that swisstopo's terms of use allow redistribution with the source
 named. This project has not fetched and hashed that page, and it should before the freeze.
 
+### Changes after the outlines were traced (2026-12-25 UTC, before any run)
+
+Section 7 says that outlines digitised blind replace published figures. They now exist, in
+`data/benchmark/observations/`. **The two tracers were AI agents working separately, not human
+analysts.** The one that froze the lines was an AI agent too, and no person has checked them (D15).
+
+**A24. Flat Creek 2015, fan area (primary): 4.75 to 7.27 km2, was 5.0 to 9.6.** Section 7 keeps the
+published 8 km2 until a blind outline replaces it, and A8 set a wide interval while waiting. The
+frozen outline covers 5.98 km2. The interval runs from the ground inside both tracers' inner lines to
+the ground inside either one's outer line, so it holds their own uncertainty and not only the
+difference between them (5.47 to 6.59).
+
+**The published 8 km2 lies outside this interval.** Neither tracer reached it, and a separate
+measurement from the same scenes gave 5.85 to 6.55 km2. The paper does not say where its 8 km2
+begins, and it may include part of the gorge. The report prints this beside the score. The harness
+counts ground below 1,263.8 m, as before, and 0.12 km2 of the frozen outline lies above that.
+
+**A25. Aru, deposit area on land (primary): 7.3 to 9.0 km2 is kept.** The outline gives 8.26 km2, and
+the tracers' own uncertainty, 7.69 to 8.85, lies inside the interval of A7. It is not narrowed to the
+outline, because tracer A's blindness is not certain at Aru. A took the event date from a record that
+also prints the published 8 to 9 km2, and nothing shows how much of it A read. The report prints that
+beside the area score and the footprint score.
+
+**A26. Traced footprints, and Aru's area on land, are scored only on the ground that was traced.** The
+outlines leave out the source, and most of the path at three of the four events. As the harness was
+written, a correct model would have been penalised for flooding the upper valley.
+
+| Event | Zone | Scored cells |
+|---|---|---|
+| Aru, July 2016 | EPSG:32644 | east of 616,715 m, on land |
+| Flat Creek 2013 and 2015 | EPSG:32607 | north of 6,838,532 m |
+| Kolka | EPSG:32638 | north of 4,732,785 m and south of 4,746,380 m |
+
+Each upstream limit is midway between the two tracers' cuts. The northern limit at Kolka is the gorge
+entrance, below which nobody traced the mudflow. A cell is scored if its centre is inside. Cells
+outside count neither for nor against a forecast, whether it comes from M4 or from a baseline.
+
+- The limit at Aru also applies to the area on land, for M4 and for the area-filling baselines B3 and
+  B3s. B7 states an area without saying where it lies, so no limit can apply to it.
+- Flat Creek's fan area keeps the region it had. Reach, arrival, duration and speed have no limits,
+  and neither do Blatten and Chamoli.
+- The outline is good to two cells either side of its edge (section 8). The limit is not an edge of
+  the deposit, so the outline does not fade there.
+- The limits are observations. They are in `observations.json`, which the forecast runner cannot
+  open, and in `protocol.json`.
+
+On the real grids, a forecast equal to the outline gets the same score whether or not it also floods
+every cell outside the limits. Without them that flood would add 187 km2 of error at Flat Creek 2015,
+363 at Aru and 690 at Kolka. The frozen outlines lie inside the limits, except for 0.003 km2 at Flat
+Creek 2015 (cells of 20 m).
+
+**A27. The harness scores only the frozen outlines.** It merges every shape in an outline file, and
+the files in `data/benchmark/observations/lines/` hold several lines each. A pack that names any
+traced file outside `data/benchmark/observations/outlines/` is now refused, as is a frozen file with
+more than one shape. The hashes in the packs are those of `SHA256SUMS`.
+
+**A28. What the outlines do not settle.**
+
+- Bondo has no footprint score. The two tracings of the rock avalanche overlap by 0.68, under the
+  limit of 0.7 fixed beforehand, and no area is published. The two lines end 690 m apart, so they do
+  not sharpen the reach of 3.2 to 3.4 km either. That endpoint does not change.
+- Kolka's source is still not traced, because neither tracer drew the cirque. The missing source
+  outline goes on blocking the event. So do those of Bondo, Aru and Flat Creek.
+
+**A29. Notes on figures that do not change.** No interval in this entry moved.
+
+- *Kolka, reach (primary).* The figures mix two kinds of distance. 18 and 19.5 km are along the path,
+  19 km is horizontal, and the kind of the 20 km is not stated. The harness measures along its own
+  path. The report says so beside the score.
+- *Kolka, duration (in the likelihood).* **The whole motion is meant, not the strong phase alone.**
+  Section 7 calls the 385 s the "strong phase"; that label is wrong. Drobyshev 2006 reads 16:09:05 as
+  the start of the movement. The next 76 s, of "notable" growth, are the acceleration, and the 309 s
+  after them are the "substantial" part. Its table counts 385.62 s "from the motion onset" over
+  19,500 m. The paper calls this reading a hypothesis. The model's duration also starts at release, so
+  the two are the same quantity, and 355 to 415 s stays. It was not widened to take in 309 s.
+- *Chamoli, time zero.* 04:51:10 UTC is an arrival at a station about 12 km away, and 04:51:13 to
+  04:51:21 is corrected for travel time. They are pooled as if they were one quantity (A9). The
+  difference is a few seconds, small beside the interval of A2.
+- *Bondo, first surge at the village (not scored).* 702 to 1,062 s after the collapse, with 6 to 9% of
+  the debris flow (A9).
+- *Chamoli, 57 to 60 m/s (not scored).* This is the mean speed down the whole face, not the speed at
+  section P0 (A9).
+- *Blatten, 92 s (not scored).* The time of the second run-up follows the force of the whole mass and
+  not the front, like the 70 s of A5.
+- *Kolka, footprint.* Between 4,733.0 and 4,734.3 km N the east side lies in shadow, and about 0.13 of
+  the outline's 7.17 km2 follows no visible edge there. The report says so beside the score.
+
 ## Readings, where the protocol leaves a choice
 
 **C1. Solver version.** The protocol asks for "a new solver version" and gives no number. Section 12
@@ -365,6 +458,12 @@ gives the observed reach no likelihood. If that is true of every member, the sit
 over another and is left out of the population for the other sites. The report says so. The site is
 still judged itself, and its forecast can hardly contain the observation.
 
+**C15. A deposit is not the same as a flooded area (2026-12-25 UTC).** Section 8 compares the
+probability of inundation with the mapped outline. The outlines at Aru and Flat Creek show debris left
+behind, and Kolka's shows path and deposit. Flow that crosses traced ground and leaves nothing visible
+therefore counts as an error. The registered comparison is kept. These footprints are secondary, and
+no rule uses them: R7 is judged at Blatten and Chamoli.
+
 ## Disclosures
 
 **D1. The harness and the observations share an author.** Section 14 says the harness is written
@@ -398,7 +497,7 @@ there for a good model. With the span of A2 the two are 0.268 and 0.174. On the 
 the baseline still scores 0.09, so the problem remains and R3 is judged on that reading as well. The
 table is in `reports/runout_benchmark/baselines.md`. *After A10 to A14 the best baseline and the floor
 are: Aru 0.235 and 0.054, Blatten 0.128 and 0.023, Bondo 0.479 and 0.025, Chamoli 0.269 and 0.174,
-Flat Creek 0.456 and 0.108, Kolka 0.374 and 0.027.*
+Flat Creek 0.456 and 0.108, Kolka 0.374 and 0.027. D14 has the later changes.*
 
 **D7. 128 members are too few at every site.** Published volumes are known to a few percent, while
 the design spreads volume over a factor of 16, so few members fall near the published value. In a
@@ -464,3 +563,32 @@ A17 and A18 make the test harder for M4, and A22 makes it harder to change anyth
 A21 correct what a run would have reported or started from, and A20 removes likelihood a member had not
 earned; none of the three has a known direction. No threshold was loosened, and no baseline score
 changed.
+
+**D14. A24 to A29 were written knowing the baseline scores, and no M4 result.** No M4 result exists.
+The best baseline improved at both sites whose primary score moved, so M4 has more to beat there.
+
+| Primary endpoint | Baseline | Score before | Score now | Why |
+|---|---|---|---|---|
+| Aru, area on land | B3 | 0.868 | 1.609 | ground above the limit no longer counts: median 3.42 to 1.63 km2 |
+| | B3s | 0.502 | 0.766 | the same: median 3.37 to 1.58 km2 |
+| | B7 (best) | 0.235 | 0.207 | refitted: median 11.87 to 11.23 km2 |
+| Flat Creek, fan area | B3 | 1.645 | 1.624 | new interval |
+| | B3s | 1.382 | 1.328 | new interval |
+| | B7 (best) | 0.456 | 0.288 | new interval; the forecast is the same 4.00 km2 |
+
+B7 is fitted to the other sites' areas, and the middle of Flat Creek's interval fell from 6.93 to 5.88
+km2. Its coefficient elsewhere went from 97.8 to 83.0, and its secondary score at Blatten from 0.128 to
+0.098. The floor below which no M4 score can go fell at Flat Creek from 0.108 to 0.075. The best skill
+M4 could reach there went from 0.76 to 0.74, and at Aru from 0.77 to 0.74. Primary scores at Blatten,
+Bondo, Chamoli and Kolka did not change. Footprint scores for Aru, Flat Creek and Kolka are new. No
+threshold or rule changed.
+
+A26 helps any forecast that floods the upper valley, and a correct one has to. A24 narrows an interval
+around an area below the published one, which favours a model that spreads less. That direction was
+known when it was decided, but not what any runout model would give.
+
+**D15. Who traced the outlines.** Two AI agents working separately, not human analysts. A third froze
+the lines by a rule committed before any overlap was computed (`FREEZE_RULE.md`), and another audited
+them. All of these agents may share the same habits, so their agreement is weaker evidence than that of
+two people would be. Their blindness to published areas is their own account. The evidence, including what
+is uncertain about tracer A, is in `OBSERVATION_CHECK.md`. No person has checked a line.

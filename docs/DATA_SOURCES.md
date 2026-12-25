@@ -389,8 +389,8 @@ or fails; it never synthesises discharges.
 | Adapter | `scripts/ledger_benchmark_observations.py` (adapter name `scripts/ledger_benchmark_observations.py`). The outlines are built by `scripts/freeze_benchmark_observations.py` |
 | Ledger source | `source_document` for the image windows, `serac_artefact` for the files kept here |
 | Fixture | n/a; `tests/unit/test_benchmark_observations_frozen.py` checks the frozen files themselves |
-| Ledger state | 82 `listed` windows, hashed but not kept; 81 `fetched` rows for 43 files under `data/benchmark/observations/`, 38 of them later corrections of licence, image credit or README hash |
-| Known gaps | traced by automated agents and not checked by a person. Both Bondo objects and Aru-2 have no frozen outline, and Kolka's source area is not traced |
+| Ledger state | 82 `listed` windows, hashed but not kept; 84 `fetched` rows for 43 files under `data/benchmark/observations/`, 41 of them later: corrections of licence or image credit, and new hashes of the README, of `FREEZE_RULE.md` (a note after the rule) and of `SHA256SUMS` |
+| Known gaps | the two tracers were AI agents working separately, not human analysts, and no person has checked the lines. Both Bondo objects and Aru-2 have no frozen outline, and Kolka's source area is not traced |
 
 ## serac simulation outputs (not an external source)
 

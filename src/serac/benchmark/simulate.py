@@ -352,8 +352,11 @@ def predict(
     region_id: str | None = None,
     footprint: bool = False,
     wet_index: int = 0,
+    counted: BOOL | None = None,
 ) -> F64:
     """The member's value of one observed quantity.
+
+    `counted` marks the cells an area may include, where that is less than the whole region.
 
     An arrival comes back as several equally likely readings, one for each place the transect
     might be. Infinity means it never happened: never arrived, or still moving at the limit. A
@@ -377,6 +380,8 @@ def predict(
         return np.array([1000.0 * _reach_km(site, ever) / end])
     if quantity is Quantity.area_km2:
         covered = ever if footprint else result.final_depth >= wet_m
+        if counted is not None:
+            covered = covered & counted
         return np.array([float((covered & region_cells(site, region_id)).sum()) * _km2(site)])
     raise ValueError(f"no member value is defined for {quantity.value}; it is descriptive")
 

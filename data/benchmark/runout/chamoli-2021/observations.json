@@ -421,7 +421,9 @@
   },
   "notes": [
     "Section speeds and run-up heights are descriptive and are left in the protocol text.",
-    "A second paper gives about 27 minutes from the confluence to Tapovan against ten here (bhardwaj2022)."
+    "A second paper gives about 27 minutes from the confluence to Tapovan against ten here (bhardwaj2022).",
+    "Time zero mixes two quantities. 04:51:10 UTC is when the signal reached a station about 12 km away (tiwari), and 04:51:13 to 04:51:21 is corrected for travel time (shugar). The difference is a few seconds (A9, A29).",
+    "The 57 to 60 m/s of section 7 is the mean speed down the whole face, not the speed at section P0 (A9, A29)."
   ],
   "other_area_km2": null,
   "outline": {

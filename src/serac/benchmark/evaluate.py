@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from serac.adapters.eo.cog_window import read_grid
+from serac.adapters.eo.cog_window import GridWindow, read_grid
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import baselines as bl
 from serac.benchmark.inference import (
@@ -87,6 +87,7 @@ from serac.benchmark.simulate import (
     grid_end_km,
     load_path,
     predict,
+    region_cells,
     touches_edge,
 )
 
@@ -217,6 +218,10 @@ def score_baselines(
     if mapped or any(obs.quantity is Quantity.area_km2 for obs in observed.endpoints):
         dem, window = read_grid(root / inputs.path_terrain.path)
         filling = bl.AreaFilling.on(dem, traced, window.cell, release)
+        ground = np.isfinite(dem)
+        if inputs.sink is not None:
+            ground &= dem > inputs.sink.max_elevation_m
+        traced_here = traced_cells(observed, ground, window)
     out: dict[str, dict[str, Any]] = {}
     for obs in observed.endpoints:
         if obs.role is Role.descriptive or obs.shape is Shape.at_least:
@@ -239,9 +244,9 @@ def score_baselines(
                 "B5": [bl.b5_arrival_s(learned.speeds_m_s, s) for s in at],
             }
         elif obs.quantity is Quantity.area_km2:
-            land = np.isfinite(dem)
-            if inputs.sink is not None:
-                land &= dem > inputs.sink.max_elevation_m
+            land = ground.copy()
+            if obs.on_traced_ground and traced_here is not None:
+                land &= traced_here
             if obs.region_id is not None:
                 ceiling = inputs.region(obs.region_id).max_elevation_m
                 if ceiling is not None:
@@ -257,6 +262,8 @@ def score_baselines(
         for name, share in off_path.items():
             rows[name]["beyond_path_share"] = share
         out[obs.id] = {"observed": [obs.low, obs.high], "quantity": obs.quantity.value, **rows}
+        if obs.caveat:
+            out[obs.id]["caveat"] = obs.caveat
         if obs.readings:
             out[obs.id]["by_reading"] = {
                 label: {
@@ -268,7 +275,7 @@ def score_baselines(
     if mapped:
         maps = {"B3": filling.b3_covered().astype(np.float64), "B3s": filling.b3s_probability()}
         out["footprint"] = {
-            name: _footprint_score(root, event, chance, dem.shape, window)
+            name: _footprint_score(root, event, chance, window, traced_here)
             for name, chance in maps.items()
         }
     return out
@@ -361,10 +368,40 @@ def baseline_table(
 # -- footprints ------------------------------------------------------------------------------------
 
 
+def traced_cells(observed: EventObservations, land: BOOL, window: GridWindow) -> BOOL | None:
+    """Cells on the ground the tracers covered, or None where nothing limits the scored ground.
+
+    `land` is every cell of the terrain that is not in the lake.
+    """
+    ground = observed.traced_ground
+    if ground is None:
+        return None
+    if ground.epsg != window.epsg:
+        raise PackError(
+            f"{observed.event_id}: the traced ground is in EPSG:{ground.epsg} and the grid in "
+            f"EPSG:{window.epsg}"
+        )
+    rows, cols = land.shape
+    east = window.west + (np.arange(cols) + 0.5) * window.cell
+    north = window.north - (np.arange(rows) + 0.5) * window.cell
+    across, along = np.ones(cols, dtype=bool), np.ones(rows, dtype=bool)
+    if ground.min_easting_m is not None:
+        across &= east >= ground.min_easting_m
+    if ground.min_northing_m is not None:
+        along &= north >= ground.min_northing_m
+    if ground.max_northing_m is not None:
+        along &= north <= ground.max_northing_m
+    inside: BOOL = along[:, None] & across[None, :]
+    return inside & land if ground.on_land_only else inside
+
+
 def _footprint_score(
-    root: Path, event: Event, probability: F64, shape: tuple[int, ...], window: Any
+    root: Path, event: Event, probability: F64, window: GridWindow, scored: BOOL | None
 ) -> dict[str, Any] | None:
-    """Score an inundation probability map against the event's outline, if it has one here."""
+    """Score an inundation probability map against the event's outline, if it has one here.
+
+    `scored` comes from `traced_cells`. What a forecast does elsewhere is not looked at.
+    """
     outline = event.observed.outline
     if outline is None:
         return None
@@ -377,20 +414,26 @@ def _footprint_score(
     from rasterio.features import geometry_mask
 
     shapes = gpd.read_file(path)
+    if outline.traced and (len(shapes) != 1 or shapes.geom_type.iloc[0] != "Polygon"):
+        raise PackError(f"{outline.path} holds more than the one frozen line")
     if shapes.crs is None:
         shapes = shapes.set_crs(outline.epsg)
     shapes = shapes.to_crs(window.epsg)
     if outline.kind is OutlineKind.polygon:
-        inside = ~geometry_mask(list(shapes.geometry), shape, window.transform)
-        observed = outline_probability(inside, FOOTPRINT_CELLS)
-        return {
-            "score_km2": footprint_score_km2(probability, observed, window.cell),
+        inside = ~geometry_mask(list(shapes.geometry), probability.shape, window.transform)
+        observed = outline_probability(inside, FOOTPRINT_CELLS, scored)
+        nothing = np.zeros(probability.shape)
+        where = np.ones(probability.shape, dtype=bool) if scored is None else scored
+        out = {
+            "score_km2": footprint_score_km2(probability, observed, window.cell, scored),
             "score_km2_if_nothing_forecast": footprint_score_km2(
-                np.zeros(shape), observed, window.cell
+                nothing, observed, window.cell, scored
             ),
-            "observed_km2": float(inside.sum()) * window.cell**2 / 1e6,
-            "forecast_km2": float(probability.sum()) * window.cell**2 / 1e6,
+            "observed_km2": float(inside[where].sum()) * window.cell**2 / 1e6,
+            "forecast_km2": float(probability[where].sum()) * window.cell**2 / 1e6,
+            "traced_ground_only": scored is not None,
         }
+        return {**out, "caveat": outline.caveat} if outline.caveat else out
     inner, outer = _trimline_points(root, event.inputs, shapes)
     return {
         "score_pairs": paired_point_score(
@@ -444,7 +487,14 @@ def _sample(grid: F64, xy: F64, window: Any) -> F64:
 # -- the model -------------------------------------------------------------------------------------
 
 
-def _predictions(site: Site, paths: Sequence[Path], obs: Observation, wet_index: int) -> F64:
+def _traced_on(event: Event, site: Site) -> BOOL | None:
+    return traced_cells(event.observed, region_cells(site, None), site.window)
+
+
+def _predictions(
+    event: Event, site: Site, paths: Sequence[Path], obs: Observation, wet_index: int
+) -> F64:
+    counted = _traced_on(event, site) if obs.on_traced_ground else None
     return np.stack(
         [
             predict(
@@ -455,6 +505,7 @@ def _predictions(site: Site, paths: Sequence[Path], obs: Observation, wet_index:
                 region_id=obs.region_id,
                 footprint=obs.area_of is AreaOf.footprint,
                 wet_index=wet_index,
+                counted=counted,
             )
             for path in paths
         ]
@@ -645,8 +696,8 @@ class Evaluation:
         floors = self.protocol["structural_error_sigma_ln"]
         sigma, grid_error, predicted = {}, {}, {}
         for obs in self._scored(site_key, event):
-            predicted[obs.id] = _predictions(site, forecast, obs, self.wet_index)
-            half = _predictions(fine_site, fine, obs, self.wet_index)
+            predicted[obs.id] = _predictions(event, site, forecast, obs, self.wet_index)
+            half = _predictions(event, fine_site, fine, obs, self.wet_index)
             edge = grid_end_km(site) if obs.quantity is Quantity.reach_km else math.inf
             grid_error[obs.id] = _grid_error(predicted[obs.id], half, self.protocol, edge=edge)
             extra = grid_error[obs.id] if math.isfinite(grid_error[obs.id]) else 0.0
@@ -717,7 +768,10 @@ class Evaluation:
                     paths += self.runner.run_members(
                         run.event.inputs.event_id, members, "likelihood", start=run.stage1.size
                     )
-                x = {obs.id: _predictions(run.site, paths, obs, wet_index) for obs in wanted}
+                x = {
+                    obs.id: _predictions(run.event, run.site, paths, obs, wet_index)
+                    for obs in wanted
+                }
                 return self._ln_like(run, x)
 
             # The primary wet depth chooses the members whatever is being scored, so the depth
@@ -835,7 +889,7 @@ class Evaluation:
             "_pooled": {},
         }
         for obs in self._scored(run.event.inputs.site, run.event):
-            x = _predictions(run.site, paths, obs, self.wet_index)
+            x = _predictions(run.event, run.site, paths, obs, self.wet_index)
             for name, w in (("endpoints", weights), ("flat", flat)):
                 readings = [Forecast.of(x[:, k], w, run.sigma[obs.id]) for k in range(x.shape[1])]
                 out[name][obs.id] = score_scalar(obs, readings)
@@ -843,6 +897,8 @@ class Evaluation:
                     out[name][obs.id]["by_reading"] = {
                         label: score_scalar(one, readings) for label, one in obs.alone().items()
                     }
+                if obs.caveat:
+                    out[name][obs.id]["caveat"] = obs.caveat
             out["_pooled"][obs.id] = Forecast.of(
                 x.ravel(), np.repeat(weights / x.shape[1], x.shape[1]), run.sigma[obs.id]
             )
@@ -857,6 +913,10 @@ class Evaluation:
             probability += w * (result.max_depth >= WET_DEPTHS_M[self.wet_index])
         out["edge_weight"], out["time_limit_weight"] = edge, limit
         out["footprint"] = _footprint_score(
-            self.runner.root, run.event, probability, probability.shape, run.site.window
+            self.runner.root,
+            run.event,
+            probability,
+            run.site.window,
+            _traced_on(run.event, run.site),
         )
         return out

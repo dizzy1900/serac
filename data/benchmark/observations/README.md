@@ -2,8 +2,8 @@
 
 Outlines of past landslides, traced from open Landsat and Sentinel-2 scenes, against which serac's
 runout model (M4) will be tested. **No runout model had been run on any of these events when they
-were frozen (24 December 2026).** Two automated agents traced them separately, and neither had seen
-model output. No person has checked the lines.
+were frozen (24 December 2026).** Two AI agents traced them separately, and neither had seen model
+output. **The tracers were not human analysts, and no person has checked the lines.**
 
 **Whether the tracers had seen published areas is their own account, and for tracer A at Aru it is
 not certain.** See "How blind the tracers were" below.
@@ -28,6 +28,12 @@ images were viewed.
 
 The band shows only how far the two lines differ. Each tracer's own uncertainty is wider: 4.75 to
 7.27 km2 for Flat Creek 2015, for example. It is in `lines/` as `tracers_inner` and `tracers_outer`.
+
+## How they are used
+
+The benchmark reads only `outlines/`, and scores a forecast only on the ground that was traced. The
+limits, and the intervals taken from these lines, are in `reports/runout_benchmark/AMENDMENTS.md` (A24
+to A29, protocol 1.3.0). The published 8 km2 of Flat Creek 2015 lies outside its interval.
 
 ## How blind the tracers were
 
@@ -73,7 +79,7 @@ covered, the overlap is 0.74, but the rule goes by the full lines.
 **Aru-2.** A used a scene of 26 September, when cloud hid the eastern part of the fan and snow lay on
 the rest. A's line cuts straight through ice that is continuous on the scenes of 9 and 22 October,
 which A did not view. B used those scenes, and its line follows the edge visible in them. B's line is
-probably close to right, but the rule does not let the person freezing the outlines choose it. Aru-2
+probably close to right, but the rule does not let whoever freezes the outlines choose it. Aru-2
 is only a shakedown run and is never scored.
 
 **Bondo debris flow.** The two traced different things: A all flows to 30 August, including the upper

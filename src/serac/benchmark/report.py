@@ -56,6 +56,15 @@ def render_baselines(table: Mapping[str, Any]) -> str:
                     f"{name} | {_number(row['median'])}{note} | {interval} | "
                     f"{row['score_ln']:.2f} | {row['median_error_ln']:.2f} | {miss} |"
                 )
+    beside = [
+        (f"{site}, {endpoint}", rows["caveat"])
+        for site, entry in table.items()
+        for endpoint, rows in entry["endpoints"].items()
+        if "caveat" in rows
+    ]
+    if beside:
+        lines += ["", "## Read beside the scores", ""]
+        lines += [f"- {where}: {caveat}" for where, caveat in beside]
     contested = [
         (site, endpoint, label, one)
         for site, entry in table.items()
@@ -111,11 +120,19 @@ def render_baselines(table: Mapping[str, Any]) -> str:
         for name, row in entry["endpoints"].get("footprint", {}).items()
         if row is not None
     ]
+    if any(row.get("traced_ground_only") for _, row in maps):
+        lines += [
+            "Areas and scores marked with a star count only the ground that was traced "
+            "(`AMENDMENTS.md`, A26). A baseline that floods the valley above it is not penalised "
+            "for that.",
+            "",
+        ]
     for site, row in maps:
         if "score_km2" in row:
+            star = "*" if row["traced_ground_only"] else ""
             lines.append(
-                f"- {site}: squared error {row['score_km2']:.2f} km2. Forecasting nothing at all "
-                f"scores {row['score_km2_if_nothing_forecast']:.2f} km2. It covers "
+                f"- {site}{star}: squared error {row['score_km2']:.2f} km2. Forecasting nothing at "
+                f"all scores {row['score_km2_if_nothing_forecast']:.2f} km2. It covers "
                 f"{row['forecast_km2']:.2f} km2 of a mapped {row['observed_km2']:.2f} km2."
             )
         elif "score_pairs" in row:
@@ -125,4 +142,6 @@ def render_baselines(table: Mapping[str, Any]) -> str:
             )
         else:
             lines.append(f"- {site}: not scored; {row['why']}.")
+    caveats = {name.split(",")[0]: row["caveat"] for name, row in maps if "caveat" in row}
+    lines += [f"- {site}, read beside the score: {caveat}" for site, caveat in caveats.items()]
     return "\n".join(lines) + "\n"
