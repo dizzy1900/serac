@@ -252,6 +252,12 @@ class RunoutRunner:
         data_dir: Path | None = None,
         ledger: JsonlManifestLedger | None = None,
     ) -> None:
+        if terrain.bed is not None:
+            raise NotImplementedError(
+                f"bed {terrain.bed.bed_id!r} has side outlets, and the solver cannot yet report "
+                "what leaves by them apart from downstream outflow; see "
+                "reports/runout_bed/DESIGN.md section 6"
+            )
         self.repo = repo
         self.terrain = terrain
         self.aoi_id = aoi_id

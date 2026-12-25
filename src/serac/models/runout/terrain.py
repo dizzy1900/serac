@@ -42,6 +42,7 @@ from rasterio.enums import Resampling
 from rasterio.warp import reproject
 
 from serac.domain.geo import GridSpec
+from serac.models.runout.bed import BedInputs, ConditionedBed, condition_bed
 from serac.models.runout.corridor import CorridorFrame
 from serac.pipelines.grid import to_affine
 
@@ -257,6 +258,9 @@ class CorridorTerrain:
     unreachable_cells: int
     dem_sha256: str
     dem_path: str
+    bed: ConditionedBed | None = None
+    """Set only when `build_terrain(bed=...)` was used. `outflow_mask` never includes the bed's
+    side outlets: they are in `bed.side_outlet_mask`, and a solver must count them apart."""
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -317,8 +321,13 @@ def build_terrain(
     corridor_geoms_4326: list[dict[str, Any]],
     frame: CorridorFrame,
     outflow_chainage_m: float | None = None,
+    bed: BedInputs | None = None,
 ) -> CorridorTerrain:
-    """Reproject, mask, condition and derive every layer on `grid`."""
+    """Reproject, mask, condition and derive every layer on `grid`.
+
+    `bed=None` fills the corridor as it always has. Anything else hands the conditioning to
+    `serac.models.runout.bed`, which opens the corridor edge and treats the river differently.
+    """
     mask = rasterise_mask(grid, corridor_geoms_4326)
     elevation_raw = reproject_dem(dem_path, grid)
     valid = np.isfinite(elevation_raw)
@@ -338,11 +347,27 @@ def build_terrain(
         outflow = mask & (s_grid >= np.quantile(s_grid[mask], 0.999))
 
     raw64 = np.asarray(elevation_raw, dtype=np.float64)
-    filled, reached = priority_flood_fill(raw64, mask, outflow, FILL_EPSILON_M)
+    conditioned = None
+    if bed is None:
+        filled, reached = priority_flood_fill(raw64, mask, outflow, FILL_EPSILON_M)
+    else:
+        conditioned = condition_bed(
+            raw64,
+            mask,
+            outflow,
+            s_grid,
+            n_grid,
+            bed.spec,
+            resolution_m=res,
+            native=bed.native,
+            structures=bed.structures,
+        )
+        filled, reached = conditioned.elevation, conditioned.domain_mask
     dropped = int((mask & ~reached).sum())
     mask = reached
     outflow = outflow & mask
-    delta = np.where(mask, filled - raw64, 0.0)
+    base = raw64 if conditioned is None else conditioned.surface_before
+    delta = np.where(mask, np.maximum(filled - base, 0.0), 0.0)
     fill_cells = int(np.count_nonzero(delta > 10.0 * FILL_EPSILON_M))
     fill_volume = float(delta.sum() * res * res)
 
@@ -366,6 +391,7 @@ def build_terrain(
         unreachable_cells=dropped,
         dem_sha256=dem_sha256,
         dem_path=dem_path.as_posix(),
+        bed=conditioned,
     )
 
 

@@ -1,0 +1,763 @@
+"""An alternative river bed for the runout model: open the corridor edge, breach, then fill.
+
+`terrain.py` fills every depression inside the corridor mask from the downstream end only. Two
+things go wrong (`reports/runout_bed/DESIGN.md`): ground that drains out of the corridor is dammed
+by the mask edge, and noise on the river itself becomes ponds and lips. This module builds a bed
+that does neither, and records every cell it changes. It is **off by default** and imports nothing
+from the solver.
+
+Order of work in `condition_bed`:
+
+1. **Side outlets.** A mask-edge cell with lower raw ground outside the mask becomes an outlet.
+2. **Channel floor.** Within `belt_half_width_m` of the river line, a cell takes the lowest native
+   value under it in place of the bilinear sample. In the `multi-source` bed, native cells that
+   the Copernicus filling mask says were patched from ASTER or SRTM take the optical AW3D30 value,
+   less a locally measured datum offset.
+3. **Breach.** Each remaining low point is cut to lower ground along the path that removes the
+   least volume, across cell faces only (after Lindsay 2016, doi:10.1002/hyp.10648). A cut longer
+   or deeper than the limits is not made.
+4. **Fill.** What is left is filled from all outlets across cell faces (priority flood, Barnes et
+   al. 2014, doi:10.1016/j.cageo.2013.04.024).
+
+What it cannot know stays unknown: the geometry of a mapped dam or intake is `None`, never
+inferred, and a bed with such a structure near a cut says so in `assumptions`.
+"""
+
+from __future__ import annotations
+
+import heapq
+import math
+from collections import deque
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+
+F64 = NDArray[np.float64]
+BOOL = NDArray[np.bool_]
+I64 = NDArray[np.int64]
+
+FLM_EDITED = 1
+FLM_TANDEMX = 2
+FLM_ASTER = 3
+FLM_SRTM90 = 4
+FLM_SRTM30 = 5
+FLM_AW3D30 = 9
+"""Copernicus filling-mask classes: which product a GLO-30 cell was patched from."""
+
+SUBSTITUTED_FLM = (FLM_ASTER, FLM_SRTM90, FLM_SRTM30)
+
+REASONS = ("native_floor", "source_substitution", "breach", "fill", "gradient")
+
+DRAINS_NOWHERE = 0
+DRAINS_DOWNSTREAM = 1
+DRAINS_SIDEWAYS = 2
+
+_FACES = ((-1, 0), (1, 0), (0, -1), (0, 1))
+_ALL = (*_FACES, (-1, -1), (-1, 1), (1, -1), (1, 1))
+
+EVIDENCE_MIN_DEPTH_M = 10.0
+EVIDENCE_ABSENT_RATIO = 0.25
+
+
+@dataclass(frozen=True)
+class BedSpec:
+    """Which bed, and every number that shapes it. All were set before any bed was built."""
+
+    bed_id: str
+    native_floor: bool
+    breach: bool
+    substitute_sources: bool = False
+    belt_half_width_m: float = 90.0
+    max_cut_length_m: float = 1200.0
+    max_cut_depth_m: float = 80.0
+    fill_gradient_m: float = 1.0e-3
+    min_breach_slope: float = 1.0e-4
+    """Least slope of a cut. Also how much lower the ground at its far end must be."""
+    max_flat_lowering_m: float = 2.0
+    """How far a cut may lower the flat it starts on: the tolerance rule R3c allows on water."""
+    record_threshold_m: float = 0.01
+    default_error_m: float = 4.7
+    """Vertical error where GLO-30 gives none: the GLO-30 to AW3D30 floor-profile spread."""
+    structural_factor: float = 3.0
+    structure_upstream_m: float = 600.0
+    structure_downstream_m: float = 900.0
+    structure_offset_m: float = 600.0
+    datum_window_m: float = 5000.0
+    datum_min_cells: int = 30
+
+
+BEDS: dict[str, BedSpec] = {
+    "fill-open": BedSpec("fill-open", native_floor=False, breach=False),
+    "glo-breach": BedSpec("glo-breach", native_floor=True, breach=True),
+    "multi-source": BedSpec(
+        "multi-source", native_floor=True, breach=True, substitute_sources=True
+    ),
+}
+
+
+@dataclass(frozen=True)
+class NativeLayers:
+    """Source-resolution layers on a grid with the coarse grid's corner and a whole-number ratio."""
+
+    resolution_m: float
+    glo: F64
+    flm: NDArray[np.uint8] | None = None
+    hem: F64 | None = None
+    aw3d: F64 | None = None
+    pond_depth: dict[str, F64] = field(default_factory=dict)
+    """Per source (`glo`, `srtm`, `aw3d`): depth of the unmasked flood, for evidence classes."""
+
+
+@dataclass(frozen=True)
+class Structure:
+    """A mapped dam, weir or hydropower works. Its crest and pond level are not known here."""
+
+    structure_id: str
+    name: str
+    kind: str
+    chainage_m: float
+    offset_m: float
+
+
+@dataclass(frozen=True)
+class BedInputs:
+    """What `build_terrain(bed=...)` takes."""
+
+    spec: BedSpec
+    native: NativeLayers | None = None
+    structures: tuple[Structure, ...] = ()
+
+
+@dataclass(frozen=True)
+class Depression:
+    """One closed low of the surface left by step 2, and what was done about it."""
+
+    depression_id: int
+    action: str  # "cut", "fill", or "cut_and_fill"
+    chainage_m: float
+    chainage_min_m: float
+    chainage_max_m: float
+    offset_m: float
+    depth_m: float
+    volume_m3: float
+    max_cut_m: float
+    cut_length_m: float
+    cut_volume_m3: float
+    max_fill_m: float
+    fill_volume_m3: float
+    limit_exceeded: str | None
+    evidence: str
+    structure_present: bool
+    structure_ids: tuple[str, ...]
+    structure_geometry: None = None
+
+
+@dataclass(frozen=True)
+class ConditionedBed:
+    """The bed, its outlets, and a record of every change."""
+
+    spec: BedSpec
+    resolution_m: float
+    elevation: F64
+    surface_before: F64
+    """The surface after step 2 and before any cut or fill."""
+    domain_mask: BOOL
+    outflow_mask: BOOL
+    side_outlet_mask: BOOL
+    unknown_edge_mask: BOOL
+    """Mask-edge cells with no data beyond them, which therefore stayed closed."""
+    breach_mask: BOOL
+    alterations: NDArray[Any]
+    depressions: tuple[Depression, ...]
+    assumptions: tuple[str, ...]
+    dropped_cells: int
+
+    @property
+    def bed_id(self) -> str:
+        return self.spec.bed_id
+
+    def destination(self) -> NDArray[np.int8]:
+        """Where each cell's steepest descent path leaves: downstream, sideways or nowhere."""
+        return drainage_destination(
+            self.elevation, self.domain_mask, self.outflow_mask, self.side_outlet_mask
+        )
+
+    def summary(self) -> dict[str, Any]:
+        area = self.resolution_m**2
+        table = self.alterations
+        change = table["new_m"] - table["original_m"]
+        cut = np.where(self.domain_mask, self.surface_before - self.elevation, 0.0)
+        by_reason = {}
+        for reason in REASONS:
+            sel = table["reason"] == reason
+            by_reason[reason] = {
+                "cells": int(sel.sum()),
+                "lowered_m3": float(-np.minimum(change[sel], 0.0).sum() * area),
+                "raised_m3": float(np.maximum(change[sel], 0.0).sum() * area),
+            }
+        return {
+            "bed_id": self.bed_id,
+            "resolution_m": self.resolution_m,
+            "domain_cells": int(self.domain_mask.sum()),
+            "dropped_cells": self.dropped_cells,
+            "side_outlet_cells": int(self.side_outlet_mask.sum()),
+            "unknown_edge_cells": int(self.unknown_edge_mask.sum()),
+            "altered_cells": len(table),
+            "lowered_m3": float(-np.minimum(change, 0.0).sum() * area),
+            "raised_m3": float(np.maximum(change, 0.0).sum() * area),
+            "breach_cut_m3": float(np.maximum(cut, 0.0).sum() * area),
+            "fill_m3": float(np.maximum(-cut, 0.0).sum() * area),
+            "by_reason": by_reason,
+            "depressions": len(self.depressions),
+            "depressions_by_action": {
+                a: sum(d.action == a for d in self.depressions)
+                for a in ("cut", "fill", "cut_and_fill")
+            },
+        }
+
+
+ALTERATION_DTYPE = np.dtype(
+    [
+        ("row", np.int64),
+        ("col", np.int64),
+        ("chainage_m", np.float64),
+        ("offset_m", np.float64),
+        ("original_m", np.float64),
+        ("before_cut_or_fill_m", np.float64),
+        ("new_m", np.float64),
+        ("reason", "U20"),
+        ("depression_id", np.int64),  # 0: none
+        ("evidence", "U24"),
+        ("structural", np.bool_),
+        ("error_m", np.float64),
+        ("flm_class", np.int64),  # 0: not supplied
+        ("source", "U8"),
+    ]
+)
+
+
+def classify_evidence(glo: float | None, srtm: float | None, aw3d: float | None) -> str:
+    """How far three elevation sources agree that a pond is there, from its depth in each.
+
+    The design document gives classes for 33 ponds but no formula. This rule was read back from
+    that table and reproduces all 33; it adds no evidence of its own.
+    """
+    if glo is None or srtm is None or aw3d is None:
+        return "not_evaluated"
+    if min(glo, srtm, aw3d) >= EVIDENCE_MIN_DEPTH_M:
+        return "present_in_every_source"
+    if aw3d < EVIDENCE_ABSENT_RATIO * glo:
+        return "absent_from_aw3d30"
+    return "weaker_in_aw3d30"
+
+
+def flood(
+    elevation: F64, mask: BOOL, seeds: BOOL, epsilon: float, *, corners: bool = False
+) -> tuple[F64, BOOL]:
+    """Priority flood from `seeds` inside `mask`, across faces (or also corners).
+
+    Returns the filled surface and the cells reached. A cell not reached keeps its value.
+    """
+    height, width = elevation.shape
+    stride = width + 2
+    z: list[float] = np.pad(elevation, 1, constant_values=np.nan).ravel().tolist()
+    todo: list[bool] = np.pad(mask, 1).ravel().tolist()
+    steps = [dr * stride + dc for dr, dc in (_ALL if corners else _FACES)]
+    heap: list[tuple[float, int]] = []
+    for i in np.flatnonzero(np.pad(seeds & mask, 1).ravel()).tolist():
+        heap.append((z[i], i))
+        todo[i] = False
+    heapq.heapify(heap)
+    raised: deque[tuple[float, int]] = deque()
+    while heap or raised:
+        # cells raised to the current level need no sorting; take them while they are lowest
+        if raised and (not heap or raised[0] <= heap[0]):
+            level, i = raised.popleft()
+        else:
+            level, i = heapq.heappop(heap)
+        lifted = level + epsilon
+        for step in steps:
+            j = i + step
+            if not todo[j]:
+                continue
+            todo[j] = False
+            if z[j] <= lifted:
+                z[j] = lifted
+                raised.append((lifted, j))
+            else:
+                heapq.heappush(heap, (z[j], j))
+    out = np.asarray(z, dtype=np.float64).reshape(height + 2, width + 2)[1:-1, 1:-1]
+    left = np.asarray(todo, dtype=bool).reshape(height + 2, width + 2)[1:-1, 1:-1]
+    return np.where(mask & ~left, out, elevation), mask & ~left
+
+
+def _neighbour(values: NDArray[Any], dr: int, dc: int, fill: Any) -> NDArray[Any]:
+    """`values` shifted so each cell holds its neighbour's value; `fill` past the grid."""
+    padded = np.pad(values, 1, constant_values=fill)
+    height, width = values.shape
+    return padded[1 + dr : 1 + dr + height, 1 + dc : 1 + dc + width]
+
+
+def side_outlets(raw: F64, mask: BOOL, outflow: BOOL) -> tuple[BOOL, BOOL]:
+    """`(open, unknown)`: edge cells that drain out of the mask, and those we cannot tell about."""
+    outside = np.where(~mask, raw, np.nan)
+    lower = np.zeros_like(mask)
+    missing = np.zeros_like(mask)
+    for dr, dc in _ALL:
+        beyond = _neighbour(outside, dr, dc, np.nan)
+        lower |= beyond < raw
+        missing |= ~_neighbour(mask, dr, dc, False) & ~np.isfinite(beyond)
+    opened = mask & lower & ~outflow
+    return opened, mask & missing & ~opened & ~outflow
+
+
+def drainage_destination(
+    elevation: F64, domain: BOOL, outflow: BOOL, side: BOOL
+) -> NDArray[np.int8]:
+    """Follow steepest descent over eight neighbours from every cell to the outlet it reaches."""
+    height, width = elevation.shape
+    best = np.zeros(elevation.shape)
+    receiver = np.full(elevation.shape, -1, dtype=np.int64)
+    index = np.arange(height * width).reshape(height, width)
+    walled = np.where(domain, elevation, np.inf)
+    for dr, dc in _ALL:
+        drop = (elevation - _neighbour(walled, dr, dc, np.inf)) / math.hypot(dr, dc)
+        better = domain & (drop > best)
+        best = np.where(better, drop, best)
+        receiver = np.where(better, index + dr * width + dc, receiver)
+    out = np.zeros(height * width, dtype=np.int8)
+    out[side.ravel()] = DRAINS_SIDEWAYS
+    out[outflow.ravel()] = DRAINS_DOWNSTREAM
+    fixed = (side | outflow).ravel()
+    down = receiver.ravel()
+    for i in np.argsort(elevation, axis=None).tolist():
+        if not fixed[i] and down[i] >= 0:
+            out[i] = out[down[i]]
+    return np.where(domain, out.reshape(height, width), DRAINS_NOWHERE).astype(np.int8)
+
+
+def _blocks(values: NDArray[Any], factor: int) -> NDArray[Any]:
+    """`(rows, cols, factor * factor)`: the native cells under each coarse cell."""
+    height, width = values.shape[0] // factor, values.shape[1] // factor
+    split = values.reshape(height, factor, width, factor).swapaxes(1, 2)
+    return split.reshape(height, width, factor * factor)
+
+
+def aw3d_offset(native: NativeLayers, chainage: F64, belt: BOOL, spec: BedSpec) -> F64:
+    """AW3D30 minus GLO-30 along the river, measured in belt cells that are TanDEM-X data.
+
+    One value per coarse cell: the median over genuine cells within `datum_window_m` of chainage,
+    the window doubling until it holds `datum_min_cells`.
+    """
+    if native.aw3d is None or native.flm is None:
+        raise ValueError("the multi-source bed needs the AW3D30 layer and the filling mask")
+    factor = native.glo.shape[0] // chainage.shape[0]
+    genuine = _blocks(native.flm, factor) == FLM_TANDEMX
+    difference = _blocks(native.aw3d - native.glo, factor)
+    usable = genuine & np.isfinite(difference) & belt[..., None]
+    if not usable.any():
+        raise ValueError("no genuine TanDEM-X cell near the river to measure the datum offset in")
+    where = np.broadcast_to(chainage[..., None], usable.shape)[usable]
+    values = difference[usable]
+    order = np.argsort(where, kind="stable")
+    where, values = where[order], values[order]
+    need = min(spec.datum_min_cells, values.size)
+    knots = np.arange(0.0, float(np.nanmax(chainage)) + 1000.0, 500.0)
+    medians = np.empty(knots.size)
+    for k, s in enumerate(knots):
+        window = spec.datum_window_m
+        while True:
+            lo, hi = np.searchsorted(where, (s - window, s + window))
+            if hi - lo >= need:
+                break
+            window *= 2.0
+        medians[k] = np.median(values[lo:hi])
+    return np.asarray(np.interp(chainage, knots, medians), dtype=np.float64)
+
+
+@dataclass
+class _Floor:
+    surface: F64
+    substituted: BOOL
+    flm: I64
+    error: F64
+
+
+def _channel_floor(
+    raw: F64, mask: BOOL, chainage: F64, belt: BOOL, spec: BedSpec, native: NativeLayers | None
+) -> _Floor:
+    """Step 2: the lowest native value under each belt cell, and where it came from."""
+    flm = np.zeros(raw.shape, dtype=np.int64)
+    error = np.full(raw.shape, spec.default_error_m)
+    substituted = np.zeros(raw.shape, dtype=bool)
+    if native is None:
+        if spec.native_floor:
+            raise ValueError(f"bed {spec.bed_id!r} needs native layers")
+        return _Floor(raw.copy(), substituted, flm, error)
+    factor = native.glo.shape[0] // raw.shape[0]
+    if native.glo.shape != (raw.shape[0] * factor, raw.shape[1] * factor):
+        raise ValueError("native layers must cover the grid with a whole number of cells each")
+    glo = _blocks(native.glo, factor)
+    replaced = np.zeros(glo.shape, dtype=bool)
+    if spec.substitute_sources:
+        if native.aw3d is None or native.flm is None:
+            raise ValueError("the multi-source bed needs the AW3D30 layer and the filling mask")
+        optical = _blocks(native.aw3d, factor)
+        patched = np.isin(_blocks(native.flm, factor), SUBSTITUTED_FLM)
+        replaced = patched & belt[..., None] & np.isfinite(optical)
+        if replaced.any():
+            offset = aw3d_offset(native, chainage, belt, spec)
+            glo = np.where(replaced, optical - offset[..., None], glo)
+    pick = np.argmin(np.where(np.isfinite(glo), glo, np.inf), axis=2)[..., None]
+    lowest = np.take_along_axis(glo, pick, axis=2)[..., 0]
+    if native.flm is not None:
+        flm = np.take_along_axis(_blocks(native.flm, factor), pick, axis=2)[..., 0].astype(np.int64)
+    if native.hem is not None:
+        hem = np.take_along_axis(_blocks(native.hem, factor), pick, axis=2)[..., 0]
+        error = np.where(np.isfinite(hem), hem, spec.default_error_m)
+    if not spec.native_floor:
+        return _Floor(raw.copy(), substituted, flm, error)
+    use = mask & belt & np.isfinite(lowest)
+    substituted = use & np.take_along_axis(replaced, pick, axis=2)[..., 0]
+    return _Floor(np.where(use, lowest, raw), substituted, flm, error)
+
+
+@dataclass
+class _Cut:
+    path: list[int]  # padded flat indices, start and far end excluded
+    start: int
+    limit: str | None  # why no cut was made
+
+
+def _breach(
+    surface: F64, raw: F64, mask: BOOL, outlets: BOOL, resolution_m: float, spec: BedSpec
+) -> tuple[F64, BOOL, BOOL, list[_Cut]]:
+    """Step 3. Returns the cut surface, the cells on a path, those only graded, and the cuts.
+
+    Low points are taken lowest first, so the ground a cut reaches has already been dealt with.
+    """
+    height, width = surface.shape
+    stride = width + 2
+    z: list[float] = np.pad(surface, 1, constant_values=np.inf).ravel().tolist()
+    original: list[float] = np.pad(raw, 1, constant_values=np.inf).ravel().tolist()
+    inside: list[bool] = np.pad(mask, 1).ravel().tolist()
+    outlet: list[bool] = np.pad(outlets & mask, 1).ravel().tolist()
+    steps = [dr * stride + dc for dr, dc in _FACES]
+    fall = spec.min_breach_slope * resolution_m
+    longest = int(spec.max_cut_length_m / resolution_m + 1e-9)
+
+    walled = np.where(mask, surface, np.inf)
+    lowest = np.min([_neighbour(walled, dr, dc, np.inf) for dr, dc in _FACES], axis=0)
+    lows = np.flatnonzero(np.pad(mask & ~outlets & (lowest >= surface), 1).ravel()).tolist()
+    lows.sort(key=lambda i: (z[i], i))
+
+    def cheapest(start: int, max_depth_m: float) -> tuple[list[int], int, bool]:
+        """`(path between, far end or -1, whether the length limit was met)`."""
+        level0 = z[start]
+        best: dict[int, tuple[float, int]] = {start: (0.0, 0)}
+        parent: dict[int, int] = {}
+        heap = [(0.0, 0, start)]
+        met_limit = False
+        while heap:
+            cost, count, i = heapq.heappop(heap)
+            if best[i] != (cost, count):
+                continue
+            if count and z[i] < level0 - fall * count:
+                path = []
+                end = i
+                i = parent[i]
+                while i != start:
+                    path.append(i)
+                    i = parent[i]
+                return path[::-1], end, met_limit
+            if count >= longest + 1:  # `count` cells would already be cut to get this far
+                met_limit = True
+                continue
+            level = level0 - fall * (count + 1)
+            for s in steps:
+                j = i + s
+                if not inside[j]:
+                    continue
+                excess = z[j] - level
+                if excess > 0.0 and (outlet[j] or original[j] - level > max_depth_m):
+                    continue  # lowering an outlet would claim to know the ground beyond it
+                candidate = (cost + max(excess, 0.0), count + 1)
+                if j not in best or candidate < best[j]:
+                    best[j] = candidate
+                    parent[j] = i
+                    heapq.heappush(heap, (*candidate, j))
+        return [], -1, met_limit
+
+    on_path: set[int] = set()
+    graded: set[int] = set()
+    cuts: list[_Cut] = []
+    for start in lows:
+        level0 = z[start]
+        if any(inside[start + s] and z[start + s] < level0 for s in steps):
+            continue  # an earlier cut already drained it
+        path, end, met_limit = cheapest(start, spec.max_cut_depth_m)
+        profile: list[float] = []
+        if path:
+            grade = (level0 - z[end]) / (len(path) + 1)
+            on_flat = True
+            for k, i in enumerate(path, start=1):
+                on_flat = on_flat and z[i] <= level0
+                value = level0 - grade * k
+                if on_flat:
+                    value = max(value, level0 - spec.max_flat_lowering_m - fall * k)
+                profile.append(value)
+            if any(
+                original[i] - v > spec.max_cut_depth_m for i, v in zip(path, profile, strict=True)
+            ):
+                path = []
+        if not path:
+            if end >= 0 or cheapest(start, math.inf)[1] >= 0:
+                limit = "depth"
+            else:
+                limit = "length" if met_limit else "no_lower_ground"
+            cuts.append(_Cut([], start, limit))
+            continue
+        for i, value in zip(path, profile, strict=True):
+            if z[i] <= level0:
+                graded.add(i)
+            else:
+                graded.discard(i)
+            on_path.add(i)
+            z[i] = value
+        cuts.append(_Cut(path, start, None))
+
+    def as_mask(cells: set[int]) -> BOOL:
+        flat = np.zeros((height + 2) * stride, dtype=bool)
+        flat[list(cells)] = True
+        return flat.reshape(height + 2, stride)[1:-1, 1:-1]
+
+    cut = np.asarray(z, dtype=np.float64).reshape(height + 2, stride)[1:-1, 1:-1]
+    return np.where(mask, cut, surface), as_mask(on_path), as_mask(graded), cuts
+
+
+def _label(cells: BOOL) -> tuple[I64, int]:
+    """Number the face-connected patches of `cells` from 1."""
+    height, width = cells.shape
+    stride = width + 2
+    todo: list[bool] = np.pad(cells, 1).ravel().tolist()
+    labels = np.zeros((height + 2) * stride, dtype=np.int64)
+    count = 0
+    for seed in np.flatnonzero(np.pad(cells, 1).ravel()).tolist():
+        if not todo[seed]:
+            continue
+        count += 1
+        todo[seed] = False
+        stack = [seed]
+        while stack:
+            i = stack.pop()
+            labels[i] = count
+            for j in (i - stride, i + stride, i - 1, i + 1):
+                if todo[j]:
+                    todo[j] = False
+                    stack.append(j)
+    return labels.reshape(height + 2, stride)[1:-1, 1:-1], count
+
+
+def _pond_depths(native: NativeLayers | None, shape: tuple[int, int]) -> dict[str, F64]:
+    """The deepest unmasked pond under each coarse cell, per source."""
+    if native is None:
+        return {}
+    factor = native.glo.shape[0] // shape[0]
+    return {name: _blocks(d, factor).max(axis=2) for name, d in native.pond_depth.items()}
+
+
+def condition_bed(
+    raw: F64,
+    mask: BOOL,
+    outflow: BOOL,
+    chainage: F64,
+    offset: F64,
+    spec: BedSpec,
+    *,
+    resolution_m: float,
+    native: NativeLayers | None = None,
+    structures: Sequence[Structure] = (),
+) -> ConditionedBed:
+    """Build one bed. `raw` must extend past `mask` where ground beyond the edge is known."""
+    raw = np.asarray(raw, dtype=np.float64)
+    if not (raw.shape == mask.shape == outflow.shape == chainage.shape == offset.shape):
+        raise ValueError("raw, mask, outflow, chainage and offset must have the same shape")
+    mask = mask & np.isfinite(raw)
+    outflow = outflow & mask
+    if not outflow.any():
+        raise ValueError("no downstream outlet cell lies inside the mask")
+    area = resolution_m**2
+    side, unknown = side_outlets(raw, mask, outflow)
+    outlets = outflow | side
+    belt = np.abs(offset) < spec.belt_half_width_m
+
+    floor = _channel_floor(raw, mask, chainage, belt, spec, native)
+    before = floor.surface
+    level, _ = flood(before, mask, outlets, 0.0)
+    labels, count = _label(mask & (level - before > spec.record_threshold_m))
+
+    if spec.breach:
+        cut_surface, on_path, graded, cuts = _breach(before, raw, mask, outlets, resolution_m, spec)
+    else:
+        cut_surface, cuts = before, []
+        on_path = graded = np.zeros_like(mask)
+    final, reached = flood(cut_surface, mask, outlets, spec.fill_gradient_m)
+    level_after, _ = flood(cut_surface, mask, outlets, 0.0)
+    dropped = int((mask & ~reached).sum())
+    domain = reached
+
+    # a cut runs on past the pond it drains: those cells carry the pond's number too
+    owner = labels.copy()
+    stride = raw.shape[1] + 2
+    limits: dict[int, str] = {}
+    lengths: dict[int, float] = {}
+    for item in cuts:
+        r, c = divmod(item.start, stride)
+        number = int(labels[r - 1, c - 1])
+        if not number:
+            continue
+        if item.limit is not None:
+            limits.setdefault(number, item.limit)
+            continue
+        lengths[number] = max(lengths.get(number, 0.0), len(item.path) * resolution_m)
+        for i in item.path:
+            pr, pc = divmod(i, stride)
+            if not owner[pr - 1, pc - 1]:
+                owner[pr - 1, pc - 1] = number
+
+    cut_depth = np.where(domain, np.maximum(before - final, 0.0), 0.0)
+    fill_depth = np.where(domain, np.maximum(final - before, 0.0), 0.0)
+    pond = np.where(mask, level - before, 0.0)
+    source_depths = _pond_depths(native, raw.shape)
+    order = np.argsort(owner, axis=None, kind="stable")
+    bounds = np.searchsorted(owner.ravel()[order], np.arange(1, count + 2))
+    depressions: list[Depression] = []
+    evidence = np.full(count + 1, "", dtype="U24")
+    for number in range(1, count + 1):
+        cells = order[bounds[number - 1] : bounds[number]]
+        body = cells[labels.ravel()[cells] == number]
+        s = chainage.ravel()[body]
+        deepest = int(body[np.argmax(pond.ravel()[body])])
+        lower_end = float(s.max())
+        near = [
+            t
+            for t in structures
+            if abs(t.offset_m) < spec.structure_offset_m
+            and -spec.structure_upstream_m < t.chainage_m - lower_end < spec.structure_downstream_m
+        ]
+        max_cut = float(cut_depth.ravel()[cells].max())
+        max_fill = float(fill_depth.ravel()[cells].max())
+        was_cut = max_cut > spec.record_threshold_m
+        was_filled = max_fill > spec.record_threshold_m
+        by_source = {k: float(v.ravel()[body].max()) for k, v in source_depths.items()}
+        evidence[number] = classify_evidence(
+            by_source.get("glo"), by_source.get("srtm"), by_source.get("aw3d")
+        )
+        depressions.append(
+            Depression(
+                depression_id=number,
+                action="cut_and_fill" if was_cut and was_filled else "cut" if was_cut else "fill",
+                chainage_m=float(chainage.ravel()[deepest]),
+                chainage_min_m=float(s.min()),
+                chainage_max_m=lower_end,
+                offset_m=float(offset.ravel()[deepest]),
+                depth_m=float(pond.ravel()[body].max()),
+                volume_m3=float(pond.ravel()[body].sum() * area),
+                max_cut_m=max_cut,
+                cut_length_m=lengths.get(number, 0.0),
+                cut_volume_m3=float(cut_depth.ravel()[cells].sum() * area),
+                max_fill_m=max_fill,
+                fill_volume_m3=float(fill_depth.ravel()[cells].sum() * area),
+                limit_exceeded=limits.get(number),
+                evidence=evidence[number],
+                structure_present=was_cut and bool(near),
+                structure_ids=tuple(t.structure_id for t in near) if was_cut else (),
+            )
+        )
+
+    changed = domain & (np.abs(final - raw) > spec.record_threshold_m)
+    reason = np.full(raw.shape, "native_floor", dtype="U20")
+    reason[floor.substituted] = "source_substitution"
+    reason[on_path & (cut_depth > 0.0)] = "breach"
+    reason[on_path & graded & (cut_depth > 0.0)] = "gradient"
+    raised = final > cut_surface
+    reason[raised] = "gradient"
+    reason[raised & (level_after - cut_surface > spec.record_threshold_m)] = "fill"
+    source = np.full(raw.shape, "glo30", dtype="U8")
+    source[floor.substituted] = "aw3d30"
+    structural = np.abs(final - before) > spec.structural_factor * floor.error
+    rows, cols = np.nonzero(changed)
+    table = np.zeros(rows.size, dtype=ALTERATION_DTYPE)
+    columns: dict[str, NDArray[Any]] = {
+        "chainage_m": chainage,
+        "offset_m": offset,
+        "original_m": raw,
+        "before_cut_or_fill_m": before,
+        "new_m": final,
+        "reason": reason,
+        "depression_id": owner,
+        "evidence": evidence[owner],
+        "structural": structural,
+        "error_m": floor.error,
+        "flm_class": floor.flm,
+        "source": source,
+    }
+    table["row"], table["col"] = rows, cols
+    for name, values in columns.items():
+        table[name] = values[rows, cols]
+
+    return ConditionedBed(
+        spec=spec,
+        resolution_m=resolution_m,
+        elevation=final,
+        surface_before=before,
+        domain_mask=domain,
+        outflow_mask=outflow & domain,
+        side_outlet_mask=side & domain,
+        unknown_edge_mask=unknown & domain,
+        breach_mask=on_path & domain,
+        alterations=table,
+        depressions=tuple(depressions),
+        assumptions=_assumptions(spec, structures, depressions),
+        dropped_cells=dropped,
+    )
+
+
+def _assumptions(
+    spec: BedSpec, structures: Sequence[Structure], depressions: Sequence[Depression]
+) -> tuple[str, ...]:
+    """What a run on this bed must say about it."""
+    river = {
+        "fill-open": "every closed low on the river is filled, as if each were a real barrier",
+        "glo-breach": (
+            "the river takes the lowest native GLO-30 value and closed lows are cut through, as if "
+            "every barrier were an artefact of the elevation model"
+        ),
+        "multi-source": (
+            "as glo-breach, with river cells GLO-30 patched from ASTER or SRTM taken from AW3D30"
+        ),
+    }.get(spec.bed_id, "a custom treatment of the river")
+    out = [
+        f"Bed {spec.bed_id}: the corridor edge is open where the ground beyond it is lower, so "
+        f"material can leave sideways; {river}.",
+        "Not in this bed: canopy, the bed under water, change since the elevation data were "
+        "acquired (including the 2026 deposits), and any channel narrower than 30 m.",
+    ]
+    if structures:
+        named = "; ".join(f"{t.name or 'unnamed'} ({t.structure_id})" for t in structures)
+        out.append(
+            "Mapped river structures whose crest and pond levels are unknown and which this bed "
+            f"does not contain: {named}."
+        )
+    flagged = {i for d in depressions if d.structure_present for i in d.structure_ids}
+    if flagged:
+        named = "; ".join(
+            f"{t.name or 'unnamed'} ({t.structure_id})"
+            for t in structures
+            if t.structure_id in flagged
+        )
+        out.append(f"The bed was cut within reach of these mapped structures: {named}.")
+    return tuple(out)
