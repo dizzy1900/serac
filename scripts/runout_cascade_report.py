@@ -22,8 +22,6 @@ from typing import Any
 import numpy as np
 import pyarrow.parquet as pq
 
-from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
-from serac.domain.manifest import DataSource
 from serac.models.runout.cascade import (
     BREACH_ASSUMPTION,
     DAMMING_V0_LABEL,
@@ -39,7 +37,7 @@ from serac.models.runout.cascade import (
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
 from serac.models.runout.driver import INDEX_FILENAME, iter_index
 from serac.models.runout.params import NOT_RAVAFLOW, RESOLUTION_LIMITATION
-from serac.models.runout.terrain import corridor_terrain, find_corridor_dem
+from serac.models.runout.terrain import corridor_terrain
 from serac.models.runout.valley import (
     BANK_HALF_WIDTH_M,
     BANK_SENSITIVITY_M,
@@ -63,19 +61,6 @@ DEPOSIT_IS_A_BIN_MAXIMUM = (
     "A bin's deposit depth is the deepest cell anywhere across the 3 km wide corridor, so it can "
     "be debris left on the valley side that never reached the river."
 )
-
-
-def ledgered_dem(repo: Path, dem: Path | None) -> tuple[Path, str]:
-    """The corridor DEM, identified by the hash of the bytes on disk and present in the ledger."""
-    path = dem if dem is not None else find_corridor_dem(repo, AOI)[0]
-    digest = sha256_of_file(path)
-    ledger = JsonlManifestLedger(repo / "data" / "manifest.jsonl")
-    known = {
-        e.sha256 for e in ledger.entries() if e.source == DataSource.dem_glo30 and e.aoi_id == AOI
-    }
-    if digest not in known:
-        raise SystemExit(f"{path} (sha256 {digest}) is not a ledgered GLO-30 crop for {AOI}")
-    return path, digest
 
 
 def member_deposits(repo: Path, reports: Path) -> tuple[np.ndarray, np.ndarray, bool] | None:
@@ -194,8 +179,7 @@ def assess_sites(
 def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str, Any]:
     """Everything `cascade_v0.json` holds; `old` is the superseded report."""
     reports = repo / "reports" / "runout"
-    dem_path, dem_sha256 = ledgered_dem(repo, dem)
-    terrain = corridor_terrain(repo, aoi_id=AOI, resolution_m=30.0, dem=(dem_path, dem_sha256))
+    terrain = corridor_terrain(repo, aoi_id=AOI, resolution_m=30.0, dem=dem)
     frame = load_frame(repo / "data" / "aoi" / AOI, terrain.grid.epsg)
     transects = transect_chainages(repo / "data" / "aoi" / AOI, frame)
     valley = measure_valley(terrain, frame)
@@ -247,7 +231,7 @@ def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str
         ),
         "disclaimer": NOT_RAVAFLOW,
         "resolution_limitation": RESOLUTION_LIMITATION,
-        "dem_sha256": dem_sha256,
+        "dem_sha256": terrain.dem_sha256,
         "sites": sites,
         "unmeasured_sites": unmeasured,
         "sites_without_deposit": without_deposit,

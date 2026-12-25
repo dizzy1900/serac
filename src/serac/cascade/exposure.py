@@ -7,9 +7,8 @@ engine needs beyond that (installed capacity, in particular) travels separately 
 for it and adding one is not this component's decision to make.
 
 What the AOI actually carries, measured rather than assumed, is recorded in
-`ExposureBundle.gaps`: for `lhende-khola-trishuli` every settlement has `population: null` and
-no asset has a replacement value, which is why most of the loss table comes back
-`undetermined`.
+`ExposureBundle.gaps`: for `lhende-khola-trishuli` no asset has a replacement value and the
+settlement populations are ranges with no best value.
 """
 
 from __future__ import annotations
