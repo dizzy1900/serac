@@ -25,6 +25,7 @@ from serac.models.watch.aggregate import (
     write_watch_cube,
 )
 from serac.models.watch.anomaly import (
+    MIN_SAMPLES,
     TRAILING_WINDOW_DAYS,
     InsufficientReason,
     Tier,
@@ -258,6 +259,38 @@ def test_after_a_trailing_window_without_a_value_the_series_restarts() -> None:
     assert out.los_mm[34:].tolist() == [100.0] * 26
 
 
+def test_a_restart_forgets_the_levels_of_the_pixels_that_carry_over() -> None:
+    """Four pixels at 100 mm sat 50 mm above a unit that also had four at 0 mm. They return with two
+    others at 100 mm, too few to carry the series on. A level kept from before would read 50 mm."""
+    n = 60
+    values = np.tile(np.repeat([0.0, 100.0], [4, 6]), (n, 1))
+    member = np.zeros((n, 10), dtype=bool)
+    member[:20, :8] = True
+    member[40:, 4:] = True
+    out = level_referenced_median(values, member, np.arange(n) * 12.0)
+    assert out.los_mm[:20].tolist() == [50.0] * 20
+    assert out.segment.tolist() == [0] * 40 + [1] * 20
+    assert out.los_mm[40:].tolist() == [100.0] * 20
+
+
+@pytest.mark.parametrize("gap_days", [168.0, 180.0, 360.0])
+def test_a_series_goes_on_after_any_gap_if_its_own_pixels_return(gap_days: float) -> None:
+    """R5: only a changed pixel set restarts a series, not a long winter. The unit crept 7 mm in
+    the gap, and pixels at other levels came back with the old ones."""
+    n = 60
+    values = np.tile(np.repeat([0.0, 100.0], 6), (n, 1))
+    values[20:] += 7.0
+    member = np.zeros((n, 12), dtype=bool)
+    member[:20, :6] = True
+    member[20:] = True
+    t_days = np.arange(n) * 12.0
+    t_days[20:] += gap_days - 12.0
+    out = level_referenced_median(values, member, t_days)
+    assert t_days[20] - t_days[19] == gap_days
+    assert out.segment.tolist() == [0] * n
+    assert out.los_mm.tolist() == [0.0] * 20 + [7.0] * 40
+
+
 TURNOVER_SHAPE = (10, 20)
 
 
@@ -352,6 +385,27 @@ def test_coherent_epochs_that_could_not_be_tied_together_have_their_own_reason()
     state = unit_state(unit, float(t[95]))
     assert state.reason is None
     assert state.velocity == pytest.approx(0.0, abs=1e-6)
+
+
+def test_a_velocity_lost_to_a_changed_pixel_set_is_not_blamed_on_the_acquisitions() -> None:
+    """Enough samples in two years, but the pixels with a level left 96 days ago."""
+    t = np.arange(100) * 12.0
+    los = np.where(np.arange(100) < 92, 0.0, np.nan)
+    unit = UnitSeries("su-1", t, los, np.full(100, 0.7), 0.8, enough_pixels=np.ones(100, bool))
+    state = unit_state(unit, float(t[-1]))
+    assert state.n_samples >= MIN_SAMPLES
+    assert state.velocity is None
+    assert state.reason is InsufficientReason.pixel_set_changed
+    nothing_acquired = replace(unit, enough_pixels=np.isfinite(los))
+    assert unit_state(nothing_acquired, float(t[-1])).reason is InsufficientReason.too_few_samples
+
+
+def test_a_tier_can_rest_on_data_up_to_96_days_old_at_a_12_day_revisit() -> None:
+    """The limit R6 and the model card state: eight samples must fit in the 180-day window."""
+    t = np.arange(100) * 12.0
+    unit = UnitSeries("su-1", t, np.zeros(100), np.full(100, 0.7), 0.8)
+    assert unit_state(unit, float(t[-1]) + 95.9).reason is None
+    assert unit_state(unit, float(t[-1]) + 96.0).reason is InsufficientReason.too_few_samples
 
 
 # -- layover and shadow ---------------------------------------------------------------------

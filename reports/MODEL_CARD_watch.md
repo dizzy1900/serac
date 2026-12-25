@@ -81,7 +81,8 @@ This describes the code as it is now. Where v1 did something else, that is said.
    unit. A pixel contributes when its mean spatial coherence in the trailing 180 days is at least
    0.30, it is not in layover or shadow, and MintPy inverted it. The contributing pixel count is
    stored alongside every value. If the pixels that carried a series are replaced by others, it has no
-   value for 180 days and then restarts; only the latest segment is scored. v1 used a coherence fitted over the whole archive and did not
+   value for 180 days and then restarts; only the latest segment is scored. If they return, the series
+   goes on however long the gap was. v1 used a coherence fitted over the whole archive and did not
    exclude layover or shadow.
 6. **Anomaly model**: harmonic deseasonalisation (annual + semi-annual, fitted on the samples up
    to the step), trailing 180-day velocity and its change, then two robust z-scores — against the
@@ -189,16 +190,23 @@ layer does not enter the watch score, so none of this affected a tier.
 - **Missed motion under atmosphere.** A delay shared by the scene cancels only against other units,
   and only when they share acquisition dates. It stays in the unit's own history, widens that
   spread, and the smaller of the two z-scores counts. In a simulation (synthetic series, 20 of 300
-  units given a downslope rate change; `reports/watch/v2/noise_study.json`), the share that ever
-  reached Watch was:
+  units given a downslope rate change, 30 draws; `reports/watch/v2/noise_study.json`), the share that ever
+  reached each tier was, as the mean over the draws and in brackets the lowest and highest draw:
 
-  | shared LOS noise per acquisition | 20 mm/yr | 40 mm/yr | 80 mm/yr |
-  |---|---|---|---|
-  | 0 mm | 95 % | 100 % | 100 % |
-  | 5 mm | 30 % | 85 % | 100 % |
-  | 10 mm | 5 % | 55 % | 80 % |
+  | shared LOS noise per acquisition | tier | 20 mm/yr | 40 mm/yr | 80 mm/yr |
+  |---|---|---|---|---|
+  | 0 mm | Watch | 100 % (95 to 100) | 100 % | 100 % |
+  | 2 mm | Watch | 69 % (10 to 100) | 93 % (45 to 100) | 100 % (95 to 100) |
+  | 5 mm | Watch | 41 % (0 to 90) | 67 % (0 to 100) | 89 % (20 to 100) |
+  | 10 mm | Watch | 32 % (0 to 95) | 45 % (0 to 100) | 67 % (0 to 100) |
+  | 2 mm | Elevated or Watch | 95 % (20 to 100) | 100 % (95 to 100) | 100 % |
+  | 5 mm | Elevated or Watch | 82 % (0 to 100) | 94 % (15 to 100) | 99 % (80 to 100) |
+  | 10 mm | Elevated or Watch | 71 % (0 to 100) | 83 % (0 to 100) | 94 % (15 to 100) |
 
-  At least 95 % reached Elevated in every case.
+  All units in a draw share one history of the noise, so they are missed together. **In the worst
+  draws at 5 and 10 mm, no unit moving at 20 mm/yr left Quiet**, and one real archive is one draw. An
+  earlier version of this card showed a single draw and said that at least 95 % reached Elevated in every
+  case. That was wrong.
 - **Units that lose pixels to snow.** In the same study, static units were at Watch in 0.3 % of steps
   when 60 % of their pixels drop out for one to four months each winter, and in about 2 % when 90 % or
   all of them drop out for longer. Units with only a handful of coherent pixels in summer reached 4 %.
@@ -206,20 +214,32 @@ layer does not enter the watch score, so none of this affected a tier.
   on the pixel count was tried and did not help (`PREREGISTRATION_v2.md`, R5).
 - **Units under snow are not watched.** A unit that loses all its pixels for months has no score until
   it has 8 samples in 180 days again. In simulation, five months of full cover left 37 % of steps
-  scored.
+  scored, and 192 days left 27 %.
+- **A tier can be three months old.** The 8 samples need not be recent. If imaging stops, a unit keeps its
+  tier, Quiet included, until its last sample is 96 days old at a 12-day revisit, or 138 at a 6-day one.
+  `serac watch tiers` prints the date of the last measurement.
 - **Units whose coherent pixels change.** If fewer than five pixels carry over from before a gap, the
   unit is `insufficient_data`, reason `pixel_set_changed`, although its ground is coherent, for at least
   180 days and until 24 new samples exist. A unit that never keeps five pixels from one summer to the
   next loses most of its record (36 % of the possible steps scored in simulation). Motion during the gap
-  is not seen.
+  is not seen. Where winters pass 180 days, a few stray pixels just before the real ones return can also
+  restart the series and shut the real ones out: with that in half the years, 12 % of the possible steps
+  were scored.
+- **The first year after a restart.** The seasonal fit then has only the new samples, too few to tell a
+  trend from a yearly cycle, and the unit is scored all the same. In simulation, static units were at
+  Watch in 5 % of steps until a year after the restart, about ten times the rate for the same gap without one.
+  Real motion reads low: units that began to move at 20 mm/yr 300 days after a restart were Quiet in 16 %
+  of steps from day 90 to day 400 of the motion, against 2 % without a restart, and took 193 days to reach
+  Watch, against 102. Waiting a year before scoring was tried and is not registered: it removes the false
+  alarms, not the missed motion (`PREREGISTRATION_v2.md`, R5).
 - **Partly moving units read low.** The velocity is a lower bound on that of the moving part. The
-  shortfall is largest for slow motion of about half the unit:
+  shortfall grows as less of the unit moves, and is 55 to 80 % when just under half does:
 
-  | true rate | 55 % of pixels moving | 75 % | all |
-  |---|---|---|---|
-  | 80 mm/yr | 64 | 75 | 80 |
-  | 40 mm/yr | 25 | 35 | 40 |
-  | 20 mm/yr | 12 | 16 | 20 |
+  | true rate | 45 % of pixels moving | 55 % | 75 % | all |
+  |---|---|---|---|---|
+  | 80 mm/yr | 16 | 64 | 75 | 80 |
+  | 40 mm/yr | 15 | 25 | 35 | 40 |
+  | 20 mm/yr | 9 | 12 | 16 | 20 |
 
   If only the moving pixels drop out, the unit's velocity is unreliable.
 - **Units mostly in layover or shadow.** A unit is measured on its clear pixels, down to five of them,

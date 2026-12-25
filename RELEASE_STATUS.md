@@ -595,10 +595,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     without which `submit-insar` would order all 275 pairs again. v2 would be a re-analysis of known
     events, not a blind test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
     `MIN_PIXELS_PER_UNIT = 5`, `LEVEL_EPOCHS = 15`, `MIN_VELOCITY_SAMPLES = 8` and the restart of a series
-    after 180 days without a value are registered for v2 only. **Snow still raises false alarms**: in
+    whose pixels are replaced, after 180 days without a value, are registered for v2 only. **Snow still raises false alarms**: in
     simulation, static units that lose pixels each winter are at Watch in 0.3 to 4 % of steps, against
     0.1 to 0.2 % for steady ones (`reports/watch/v2/noise_study.json`, synthetic). Units whose coherent
-    pixels keep changing are mostly unmeasured, with the reason `pixel_set_changed`.
+    pixels keep changing are mostly unmeasured, with the reason `pixel_set_changed`. **For about a year
+    after a restart a tier is less reliable**: static units are at Watch in 5 % of steps, and slow motion
+    is Quiet more often. **Shared atmospheric noise can hide motion completely**: with 5 mm of it per
+    acquisition, 41 % of simulated units moving at 20 mm/yr reach Watch on average, and none in the
+    worst draw.
 32. **Whether Chamoli's source zone was observable is not known, except for the labelled unit.** In v1,
     0 of 780 source-zone units were measurable, but on the wrong track and with a mask that erased
     a pixel's early years if it decorrelated later, so the count does not stand. The labelled unit

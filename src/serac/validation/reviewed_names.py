@@ -313,27 +313,35 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
     # A synthetic study. Names with spaces are its made-up cases, and "watch" is an alert tier.
     "reports/watch/v2/noise_study.json": _names(
         """
-        adopted assumptions chained_median changing_pixel_sets dropout epochs
-        epochs_behind_a_velocity epochs_required false_alarms_on_static_ground
-        false_alarms_on_static_ground_by_winter generated_at generated_by
-        level_15_epochs_adopted level_15_epochs_adopted_level_change_sd_mm
+        adopted after_a_restart assumptions chained_median changing_pixel_sets
+        days_since_restart draws dropout epochs epochs_behind_a_velocity epochs_required
+        false_alarms_on_static_ground false_alarms_on_static_ground_by_winter generated_at
+        generated_by level_15_epochs_adopted level_15_epochs_adopted_level_change_sd_mm
         level_15_epochs_adopted_mm_yr level_15_epochs_adopted_velocity_sd_mm_yr
         level_30_epochs level_5_epochs level_all_epochs level_drift_without_dropout mean
-        median_days_to_watch_at_20_mm_yr median_days_to_watch_at_40_mm_yr
-        missed_detections_under_shared_los_noise no_restart notes pixel_noise_mm
-        pixels_per_unit plain plain_median plain_median_level_change_sd_mm plain_median_mm_yr
-        plain_median_velocity_sd_mm_yr provenance rate_change_mm_yr rate_mm_yr revisit_days sd
-        share_moving share_of_dropout_unit_steps_scored share_of_static_unit_steps_scored
-        share_of_steps_pixel_set_changed share_of_units_never_scored share_reaching_elevated
+        median_days_to_watch median_days_to_watch_at_20_mm_yr median_days_to_watch_at_40_mm_yr
+        missed_detections_under_shared_los_noise moving no_restart notes
+        onset_days_after_restart pixel_noise_mm pixels_per_unit plain plain_median
+        plain_median_level_change_sd_mm plain_median_mm_yr plain_median_velocity_sd_mm_yr
+        provenance rate_change_mm_yr rate_mm_yr restarted_mm_yr revisit_days sd share_moving
+        share_of_dropout_unit_steps_scored share_of_static_unit_steps_scored
+        share_of_steps_not_scored share_of_steps_pixel_set_changed share_of_steps_quiet
+        share_of_units_never_scored share_reaching_elevated
+        share_reaching_elevated_highest_draw share_reaching_elevated_lowest_draw
         share_reaching_watch share_reaching_watch_at_20_mm_yr share_reaching_watch_at_40_mm_yr
-        share_scored shared_los_noise_mm title trailing_velocity_mm_yr
-        velocity_when_part_of_a_unit_moves watch_rate watch_rate_dropout_units
-        watch_rate_static_units watch_rate_steady_units watch_steps_per_static_unit winter
-        years
+        share_reaching_watch_highest_draw share_reaching_watch_lowest_draw share_scored
+        shared_los_noise_mm static title trailing_velocity_mm_yr unbroken_mm_yr
+        velocity_read_after_a_restart velocity_sd_mm_yr velocity_when_part_of_a_unit_moves
+        watch_rate watch_rate_dropout_units watch_rate_static_units
+        watch_rate_static_units_by_set watch_rate_steady_units watch_steps_per_static_unit
+        winter years
         """
     )
     | {
         "30 pixels every summer, 6 others for a month in half the winters",
+        "30 pixels, 192 days out, 6 others for one epoch in a quarter of the years",
+        "30 pixels, 192 days out, 6 others for one epoch in half the years",
+        "30 pixels, 192 days out, no strays",
         "6 pixels replaced once by 36, of which 2 the same",
         "60 % of pixels out, 1 to 4 months",
         "60 % out, 5 mm extra noise within 3 epochs of a dropout",
@@ -342,6 +350,7 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
         "60 % start moving at 80 mm/yr, only they drop",
         "75 % of pixels start moving at 80 mm/yr",
         "90 % out, 3 to 6 months",
+        "all out together, 192 days",
         "all out together, 5 months",
         "all out, 2 to 6 months, staggered",
         "all pixels start moving at 80 mm/yr",
@@ -358,6 +367,11 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
         "levels sd 30 mm, plain_median",
         "pixel rates sd 10 mm/yr, faster half drops",
         "pixel rates sd 10 mm/yr, random dropout",
+        "restart, 8 scored steps of its own",
+        "restart, adopted",
+        "restart, no score for 15 months",
+        "restart, no score for a year",
+        "same pixels return, no restart",
         "static, no dropout",
         "static, winter dropout, equal levels",
         "static, winter dropout, levels sd 10 mm",

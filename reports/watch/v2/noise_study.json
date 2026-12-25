@@ -2,7 +2,7 @@
   "title": "Simulated noise behaviour of the M3 aggregation and score",
   "provenance": "synthetic",
   "notes": "Random series with assumed noise. The study compares rules with each other; it describes no real slope and gives no performance figure.",
-  "generated_at": "2026-12-25T03:11:47.087431+00:00",
+  "generated_at": "2026-12-25T05:09:37.735135+00:00",
   "generated_by": "scripts/watch_noise_study.py",
   "assumptions": {
     "pixels_per_unit": 40,
@@ -374,6 +374,28 @@
         "share_of_dropout_unit_steps_scored": 0.146
       }
     },
+    "all out together, 192 days": {
+      "plain_median": {
+        "watch_rate_dropout_units": 0.0114,
+        "watch_rate_steady_units": 0.0017,
+        "share_of_dropout_unit_steps_scored": 0.268
+      },
+      "level_15_epochs_adopted": {
+        "watch_rate_dropout_units": 0.0208,
+        "watch_rate_steady_units": 0.0017,
+        "share_of_dropout_unit_steps_scored": 0.268
+      },
+      "level_15_epochs_adopted, guard at 0.5": {
+        "watch_rate_dropout_units": 0.0208,
+        "watch_rate_steady_units": 0.0017,
+        "share_of_dropout_unit_steps_scored": 0.268
+      },
+      "level_15_epochs_adopted, guard at 0.67": {
+        "watch_rate_dropout_units": 0.0028,
+        "watch_rate_steady_units": 0.0018,
+        "share_of_dropout_unit_steps_scored": 0.073
+      }
+    },
     "60 % out, 5 mm extra noise within 3 epochs of a dropout": {
       "plain_median": {
         "watch_rate_dropout_units": 0.0184,
@@ -446,107 +468,157 @@
       "winter": "all out together, 5 months",
       "epochs_required": 3,
       "watch_rate_static_units": 0.1006,
+      "watch_rate_static_units_by_set": [
+        0.1006,
+        0.1032,
+        0.098
+      ],
       "watch_steps_per_static_unit": 3.32,
       "share_of_static_unit_steps_scored": 0.805,
       "share_reaching_watch_at_40_mm_yr": 1.0,
-      "median_days_to_watch_at_40_mm_yr": 77,
+      "median_days_to_watch_at_40_mm_yr": 62,
       "share_reaching_watch_at_20_mm_yr": 1.0,
       "median_days_to_watch_at_20_mm_yr": 77
     },
     {
       "winter": "all out together, 5 months",
       "epochs_required": 6,
-      "watch_rate_static_units": 0.021,
-      "watch_steps_per_static_unit": 0.42,
+      "watch_rate_static_units": 0.0236,
+      "watch_rate_static_units_by_set": [
+        0.021,
+        0.0233,
+        0.0263
+      ],
+      "watch_steps_per_static_unit": 0.47,
       "share_of_static_unit_steps_scored": 0.488,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 107,
-      "share_reaching_watch_at_20_mm_yr": 0.96,
+      "share_reaching_watch_at_20_mm_yr": 0.9666666666666667,
       "median_days_to_watch_at_20_mm_yr": 107
     },
     {
       "winter": "all out together, 5 months",
       "epochs_required": 8,
-      "watch_rate_static_units": 0.0138,
-      "watch_steps_per_static_unit": 0.21,
+      "watch_rate_static_units": 0.0135,
+      "watch_rate_static_units_by_set": [
+        0.0138,
+        0.0129,
+        0.0138
+      ],
+      "watch_steps_per_static_unit": 0.2,
       "share_of_static_unit_steps_scored": 0.366,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 138,
-      "share_reaching_watch_at_20_mm_yr": 0.98,
+      "share_reaching_watch_at_20_mm_yr": 0.9866666666666667,
       "median_days_to_watch_at_20_mm_yr": 138
     },
     {
       "winter": "all out together, 5 months",
       "epochs_required": 10,
-      "watch_rate_static_units": 0.003,
-      "watch_steps_per_static_unit": 0.03,
+      "watch_rate_static_units": 0.004,
+      "watch_rate_static_units_by_set": [
+        0.003,
+        0.0024,
+        0.0067
+      ],
+      "watch_steps_per_static_unit": 0.04,
       "share_of_static_unit_steps_scored": 0.268,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 168,
-      "share_reaching_watch_at_20_mm_yr": 0.96,
+      "share_reaching_watch_at_20_mm_yr": 0.9666666666666667,
       "median_days_to_watch_at_20_mm_yr": 168
     },
     {
       "winter": "all out together, 5 months",
       "epochs_required": 12,
-      "watch_rate_static_units": 0.0,
+      "watch_rate_static_units": 0.0006,
+      "watch_rate_static_units_by_set": [
+        0.0,
+        0.0017,
+        0.0
+      ],
       "watch_steps_per_static_unit": 0.0,
       "share_of_static_unit_steps_scored": 0.098,
-      "share_reaching_watch_at_40_mm_yr": 0.0,
-      "median_days_to_watch_at_40_mm_yr": null,
-      "share_reaching_watch_at_20_mm_yr": 0.02,
+      "share_reaching_watch_at_40_mm_yr": 0.013333333333333334,
+      "median_days_to_watch_at_40_mm_yr": 624,
+      "share_reaching_watch_at_20_mm_yr": 0.006666666666666667,
       "median_days_to_watch_at_20_mm_yr": 624
     },
     {
       "winter": "all out, 2 to 6 months, staggered",
       "epochs_required": 3,
-      "watch_rate_static_units": 0.0176,
-      "watch_steps_per_static_unit": 0.58,
+      "watch_rate_static_units": 0.015,
+      "watch_rate_static_units_by_set": [
+        0.0176,
+        0.0141,
+        0.0133
+      ],
+      "watch_steps_per_static_unit": 0.5,
       "share_of_static_unit_steps_scored": 0.805,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 77,
-      "share_reaching_watch_at_20_mm_yr": 1.0,
+      "share_reaching_watch_at_20_mm_yr": 0.9933333333333333,
       "median_days_to_watch_at_20_mm_yr": 107
     },
     {
       "winter": "all out, 2 to 6 months, staggered",
       "epochs_required": 6,
-      "watch_rate_static_units": 0.0176,
-      "watch_steps_per_static_unit": 0.58,
+      "watch_rate_static_units": 0.015,
+      "watch_rate_static_units_by_set": [
+        0.0176,
+        0.0141,
+        0.0133
+      ],
+      "watch_steps_per_static_unit": 0.5,
       "share_of_static_unit_steps_scored": 0.805,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 77,
-      "share_reaching_watch_at_20_mm_yr": 1.0,
+      "share_reaching_watch_at_20_mm_yr": 0.9933333333333333,
       "median_days_to_watch_at_20_mm_yr": 107
     },
     {
       "winter": "all out, 2 to 6 months, staggered",
       "epochs_required": 8,
-      "watch_rate_static_units": 0.0176,
-      "watch_steps_per_static_unit": 0.58,
+      "watch_rate_static_units": 0.015,
+      "watch_rate_static_units_by_set": [
+        0.0176,
+        0.0141,
+        0.0133
+      ],
+      "watch_steps_per_static_unit": 0.5,
       "share_of_static_unit_steps_scored": 0.805,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 77,
-      "share_reaching_watch_at_20_mm_yr": 1.0,
+      "share_reaching_watch_at_20_mm_yr": 0.9933333333333333,
       "median_days_to_watch_at_20_mm_yr": 107
     },
     {
       "winter": "all out, 2 to 6 months, staggered",
       "epochs_required": 10,
-      "watch_rate_static_units": 0.0176,
-      "watch_steps_per_static_unit": 0.58,
+      "watch_rate_static_units": 0.015,
+      "watch_rate_static_units_by_set": [
+        0.0176,
+        0.0142,
+        0.0134
+      ],
+      "watch_steps_per_static_unit": 0.5,
       "share_of_static_unit_steps_scored": 0.804,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 77,
-      "share_reaching_watch_at_20_mm_yr": 1.0,
+      "share_reaching_watch_at_20_mm_yr": 0.9933333333333333,
       "median_days_to_watch_at_20_mm_yr": 107
     },
     {
       "winter": "all out, 2 to 6 months, staggered",
       "epochs_required": 12,
-      "watch_rate_static_units": 0.0161,
-      "watch_steps_per_static_unit": 0.49,
-      "share_of_static_unit_steps_scored": 0.736,
+      "watch_rate_static_units": 0.0143,
+      "watch_rate_static_units_by_set": [
+        0.0161,
+        0.0145,
+        0.0123
+      ],
+      "watch_steps_per_static_unit": 0.43,
+      "share_of_static_unit_steps_scored": 0.735,
       "share_reaching_watch_at_40_mm_yr": 1.0,
       "median_days_to_watch_at_40_mm_yr": 77,
       "share_reaching_watch_at_20_mm_yr": 1.0,
@@ -789,80 +861,601 @@
         "share_of_steps_pixel_set_changed": 0.0,
         "watch_rate": 0.0502
       }
+    },
+    "30 pixels, 192 days out, no strays": {
+      "no_restart": {
+        "share_scored": 1.0,
+        "share_of_units_never_scored": 0.0,
+        "share_of_steps_pixel_set_changed": 0.0,
+        "watch_rate": 0.02
+      },
+      "adopted": {
+        "share_scored": 1.0,
+        "share_of_units_never_scored": 0.0,
+        "share_of_steps_pixel_set_changed": 0.0,
+        "watch_rate": 0.02
+      },
+      "plain": {
+        "share_scored": 1.0,
+        "share_of_units_never_scored": 0.0,
+        "share_of_steps_pixel_set_changed": 0.0,
+        "watch_rate": 0.02
+      }
+    },
+    "30 pixels, 192 days out, 6 others for one epoch in a quarter of the years": {
+      "no_restart": {
+        "share_scored": 0.74,
+        "share_of_units_never_scored": 0.26,
+        "share_of_steps_pixel_set_changed": 0.26,
+        "watch_rate": 0.019
+      },
+      "adopted": {
+        "share_scored": 0.398,
+        "share_of_units_never_scored": 0.445,
+        "share_of_steps_pixel_set_changed": 0.457,
+        "watch_rate": 0.0205
+      },
+      "plain": {
+        "share_scored": 1.0,
+        "share_of_units_never_scored": 0.0,
+        "share_of_steps_pixel_set_changed": 0.0,
+        "watch_rate": 0.02
+      }
+    },
+    "30 pixels, 192 days out, 6 others for one epoch in half the years": {
+      "no_restart": {
+        "share_scored": 0.495,
+        "share_of_units_never_scored": 0.505,
+        "share_of_steps_pixel_set_changed": 0.505,
+        "watch_rate": 0.0174
+      },
+      "adopted": {
+        "share_scored": 0.115,
+        "share_of_units_never_scored": 0.795,
+        "share_of_steps_pixel_set_changed": 0.75,
+        "watch_rate": 0.0237
+      },
+      "plain": {
+        "share_scored": 1.0,
+        "share_of_units_never_scored": 0.0,
+        "share_of_steps_pixel_set_changed": 0.0,
+        "watch_rate": 0.0295
+      }
     }
   },
+  "after_a_restart": {
+    "same pixels return, no restart": {
+      "static": [
+        {
+          "days_since_restart": [
+            270,
+            365
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0049,
+          "velocity_sd_mm_yr": 2.4
+        },
+        {
+          "days_since_restart": [
+            365,
+            550
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 2.4
+        },
+        {
+          "days_since_restart": [
+            550,
+            730
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0003,
+          "velocity_sd_mm_yr": 2.5
+        }
+      ],
+      "moving": [
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.025,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 80
+        },
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.02,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 0.988,
+          "median_days_to_watch": 102
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.0,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 80
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.0,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 71
+        }
+      ]
+    },
+    "restart, adopted": {
+      "static": [
+        {
+          "days_since_restart": [
+            270,
+            365
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0542,
+          "velocity_sd_mm_yr": 6.1
+        },
+        {
+          "days_since_restart": [
+            365,
+            550
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 1.7
+        },
+        {
+          "days_since_restart": [
+            550,
+            730
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 2.0
+        }
+      ],
+      "moving": [
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.107,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 110
+        },
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.164,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 193
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.013,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 80
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.029,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 102
+        }
+      ]
+    },
+    "restart, no score for a year": {
+      "static": [
+        {
+          "days_since_restart": [
+            270,
+            365
+          ],
+          "share_scored": 0.0,
+          "watch_rate": null,
+          "velocity_sd_mm_yr": null
+        },
+        {
+          "days_since_restart": [
+            365,
+            550
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 1.7
+        },
+        {
+          "days_since_restart": [
+            550,
+            730
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 2.0
+        }
+      ],
+      "moving": [
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.026,
+          "share_of_steps_not_scored": 0.2,
+          "share_reaching_watch": 0.994,
+          "median_days_to_watch": 171
+        },
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.142,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 0.994,
+          "median_days_to_watch": 193
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.0,
+          "share_of_steps_not_scored": 0.2,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 171
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.021,
+          "share_of_steps_not_scored": 0.0,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 102
+        }
+      ]
+    },
+    "restart, no score for 15 months": {
+      "static": [
+        {
+          "days_since_restart": [
+            270,
+            365
+          ],
+          "share_scored": 0.0,
+          "watch_rate": null,
+          "velocity_sd_mm_yr": null
+        },
+        {
+          "days_since_restart": [
+            365,
+            550
+          ],
+          "share_scored": 0.5,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 1.8
+        },
+        {
+          "days_since_restart": [
+            550,
+            730
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 2.0
+        }
+      ],
+      "moving": [
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.001,
+          "share_of_steps_not_scored": 0.5,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 262
+        },
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.013,
+          "share_of_steps_not_scored": 0.2,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 162
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.0,
+          "share_of_steps_not_scored": 0.5,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 262
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.001,
+          "share_of_steps_not_scored": 0.2,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 162
+        }
+      ]
+    },
+    "restart, 8 scored steps of its own": {
+      "static": [
+        {
+          "days_since_restart": [
+            270,
+            365
+          ],
+          "share_scored": 0.0,
+          "watch_rate": null,
+          "velocity_sd_mm_yr": null
+        },
+        {
+          "days_since_restart": [
+            365,
+            550
+          ],
+          "share_scored": 0.167,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 2.0
+        },
+        {
+          "days_since_restart": [
+            550,
+            730
+          ],
+          "share_scored": 1.0,
+          "watch_rate": 0.0,
+          "velocity_sd_mm_yr": 2.0
+        }
+      ],
+      "moving": [
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.019,
+          "share_of_steps_not_scored": 0.7,
+          "share_reaching_watch": 0.906,
+          "median_days_to_watch": 323
+        },
+        {
+          "rate_mm_yr": 20.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.094,
+          "share_of_steps_not_scored": 0.4,
+          "share_reaching_watch": 0.931,
+          "median_days_to_watch": 223
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 200.0,
+          "share_of_steps_quiet": 0.0,
+          "share_of_steps_not_scored": 0.7,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 323
+        },
+        {
+          "rate_mm_yr": 40.0,
+          "onset_days_after_restart": 300.0,
+          "share_of_steps_quiet": 0.068,
+          "share_of_steps_not_scored": 0.4,
+          "share_reaching_watch": 1.0,
+          "median_days_to_watch": 223
+        }
+      ]
+    }
+  },
+  "velocity_read_after_a_restart": [
+    {
+      "onset_days_after_restart": 120.0,
+      "days_since_restart": 300.0,
+      "restarted_mm_yr": 25.4,
+      "unbroken_mm_yr": 34.5
+    },
+    {
+      "onset_days_after_restart": 120.0,
+      "days_since_restart": 365.0,
+      "restarted_mm_yr": 26.9,
+      "unbroken_mm_yr": 35.6
+    },
+    {
+      "onset_days_after_restart": 120.0,
+      "days_since_restart": 420.0,
+      "restarted_mm_yr": 30.8,
+      "unbroken_mm_yr": 36.4
+    },
+    {
+      "onset_days_after_restart": 120.0,
+      "days_since_restart": 500.0,
+      "restarted_mm_yr": 45.1,
+      "unbroken_mm_yr": 35.3
+    },
+    {
+      "onset_days_after_restart": 200.0,
+      "days_since_restart": 300.0,
+      "restarted_mm_yr": 12.9,
+      "unbroken_mm_yr": 21.4
+    },
+    {
+      "onset_days_after_restart": 200.0,
+      "days_since_restart": 365.0,
+      "restarted_mm_yr": 18.1,
+      "unbroken_mm_yr": 33.6
+    },
+    {
+      "onset_days_after_restart": 200.0,
+      "days_since_restart": 420.0,
+      "restarted_mm_yr": 22.0,
+      "unbroken_mm_yr": 34.9
+    },
+    {
+      "onset_days_after_restart": 200.0,
+      "days_since_restart": 500.0,
+      "restarted_mm_yr": 37.2,
+      "unbroken_mm_yr": 35.0
+    },
+    {
+      "onset_days_after_restart": 250.0,
+      "days_since_restart": 300.0,
+      "restarted_mm_yr": 12.0,
+      "unbroken_mm_yr": 8.0
+    },
+    {
+      "onset_days_after_restart": 250.0,
+      "days_since_restart": 365.0,
+      "restarted_mm_yr": 12.2,
+      "unbroken_mm_yr": 24.0
+    },
+    {
+      "onset_days_after_restart": 250.0,
+      "days_since_restart": 420.0,
+      "restarted_mm_yr": 16.9,
+      "unbroken_mm_yr": 34.2
+    },
+    {
+      "onset_days_after_restart": 250.0,
+      "days_since_restart": 500.0,
+      "restarted_mm_yr": 31.7,
+      "unbroken_mm_yr": 34.7
+    }
+  ],
   "missed_detections_under_shared_los_noise": [
     {
       "rate_change_mm_yr": 20.0,
       "shared_los_noise_mm": 0.0,
-      "share_reaching_watch": 0.95,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.997,
+      "share_reaching_watch_lowest_draw": 0.95,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 1.0,
+      "share_reaching_elevated_lowest_draw": 1.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 20.0,
       "shared_los_noise_mm": 2.0,
-      "share_reaching_watch": 0.8,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.687,
+      "share_reaching_watch_lowest_draw": 0.1,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 0.95,
+      "share_reaching_elevated_lowest_draw": 0.2,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 20.0,
       "shared_los_noise_mm": 5.0,
-      "share_reaching_watch": 0.3,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.412,
+      "share_reaching_watch_lowest_draw": 0.0,
+      "share_reaching_watch_highest_draw": 0.9,
+      "share_reaching_elevated": 0.822,
+      "share_reaching_elevated_lowest_draw": 0.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 20.0,
       "shared_los_noise_mm": 10.0,
-      "share_reaching_watch": 0.05,
-      "share_reaching_elevated": 0.95
+      "draws": 30,
+      "share_reaching_watch": 0.322,
+      "share_reaching_watch_lowest_draw": 0.0,
+      "share_reaching_watch_highest_draw": 0.95,
+      "share_reaching_elevated": 0.708,
+      "share_reaching_elevated_lowest_draw": 0.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 40.0,
       "shared_los_noise_mm": 0.0,
+      "draws": 30,
       "share_reaching_watch": 1.0,
-      "share_reaching_elevated": 1.0
+      "share_reaching_watch_lowest_draw": 1.0,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 1.0,
+      "share_reaching_elevated_lowest_draw": 1.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 40.0,
       "shared_los_noise_mm": 2.0,
-      "share_reaching_watch": 1.0,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.928,
+      "share_reaching_watch_lowest_draw": 0.45,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 0.997,
+      "share_reaching_elevated_lowest_draw": 0.95,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 40.0,
       "shared_los_noise_mm": 5.0,
-      "share_reaching_watch": 0.85,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.667,
+      "share_reaching_watch_lowest_draw": 0.0,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 0.942,
+      "share_reaching_elevated_lowest_draw": 0.15,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 40.0,
       "shared_los_noise_mm": 10.0,
-      "share_reaching_watch": 0.55,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.448,
+      "share_reaching_watch_lowest_draw": 0.0,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 0.828,
+      "share_reaching_elevated_lowest_draw": 0.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 80.0,
       "shared_los_noise_mm": 0.0,
+      "draws": 30,
       "share_reaching_watch": 1.0,
-      "share_reaching_elevated": 1.0
+      "share_reaching_watch_lowest_draw": 1.0,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 1.0,
+      "share_reaching_elevated_lowest_draw": 1.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 80.0,
       "shared_los_noise_mm": 2.0,
-      "share_reaching_watch": 1.0,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.998,
+      "share_reaching_watch_lowest_draw": 0.95,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 1.0,
+      "share_reaching_elevated_lowest_draw": 1.0,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 80.0,
       "shared_los_noise_mm": 5.0,
-      "share_reaching_watch": 1.0,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.89,
+      "share_reaching_watch_lowest_draw": 0.2,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 0.99,
+      "share_reaching_elevated_lowest_draw": 0.8,
+      "share_reaching_elevated_highest_draw": 1.0
     },
     {
       "rate_change_mm_yr": 80.0,
       "shared_los_noise_mm": 10.0,
-      "share_reaching_watch": 0.8,
-      "share_reaching_elevated": 1.0
+      "draws": 30,
+      "share_reaching_watch": 0.67,
+      "share_reaching_watch_lowest_draw": 0.0,
+      "share_reaching_watch_highest_draw": 1.0,
+      "share_reaching_elevated": 0.94,
+      "share_reaching_elevated_lowest_draw": 0.15,
+      "share_reaching_elevated_highest_draw": 1.0
     }
   ]
 }
