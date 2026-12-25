@@ -22,6 +22,7 @@ from tests.unit.models.runout_synthetic import before_launch, library, paired_bl
 from serac.domain.forecast import ConfidenceTier
 from serac.domain.manifest import Provenance
 from serac.models.runout import calibration_v2, ensemble_forecast, orderstats
+from serac.models.runout.calibration_page import FOLD_MISSES_ACCEPTED, render
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, HORIZON_S, SECOND_VERIFICATION_SEED
 from serac.models.runout.ensemble_forecast import EnsembleForecaster
 from serac.models.runout.library import Library, MemberTable, Status, paired_sensitivity
@@ -41,6 +42,7 @@ def _publish(directory: Path, lib: Library, blocks: dict[str, MemberTable]) -> N
     lib.save(directory, blocks)
     report = calibration_v2.build(directory, allow_superseded=True)
     (directory / "calibration.json").write_text(json.dumps(report), encoding="utf-8")
+    (directory / "calibration.md").write_text(render(report), encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -196,7 +198,7 @@ def test_bad_members_are_noticed_before_the_verification_block(
     assert "v2.members_are_the_design" in _broken(_judge(repo_root, tmp_path))
 
 
-@pytest.mark.parametrize("name", ["calibration.json", "verification.parquet"])
+@pytest.mark.parametrize("name", ["calibration.json", "calibration.md", "verification.parquet"])
 def test_a_verification_block_cannot_be_dropped_after_it_was_seen(
     repo_root: Path, copy: Path, name: str
 ) -> None:
@@ -205,7 +207,7 @@ def test_a_verification_block_cannot_be_dropped_after_it_was_seen(
     manifest = json.loads(path.read_text(encoding="utf-8"))
     del manifest["blocks"]["verification"]
     path.write_text(json.dumps(manifest), encoding="utf-8")
-    for other in {"calibration.json", "verification.parquet"} - {name}:
+    for other in {"calibration.json", "calibration.md", "verification.parquet"} - {name}:
         (copy / other).unlink()
     assert _broken(_judge(repo_root, copy)) == {"v2.nothing_left_out_of_the_manifest"}
 
@@ -227,6 +229,57 @@ def test_the_effect_of_entrainment_is_reported_with_its_sign(tmp_path: Path) -> 
     assert first["arrival_median_log_ratio"] == pytest.approx(-np.log(1.01))
     assert first["arrival_p90_abs_log_ratio"] == pytest.approx(np.log(1.01))
     assert first["depth_median_log_ratio"] == pytest.approx(-np.log(0.8))
+
+
+# -- the report as a page ------------------------------------------------------------------------
+
+
+def test_the_page_shows_every_row_and_says_what_it_is(published: Path) -> None:
+    page = (published / "calibration.md").read_text(encoding="utf-8")
+    report = json.loads((published / "calibration.json").read_text(encoding="utf-8"))
+    assert "**SYNTHETIC. No number here describes any flow.**" in page
+    assert "NOT r.avaflow" in page and "nothing about a real flow" in page
+    lines = page.splitlines()
+    for row in report["rows"]:
+        start = f"| {row['transect']} | {row['population']} | "
+        members, bounds, folds, fresh = [n.split(" | ") for n in lines if n.startswith(start)]
+        assert members[2:4] == [str(row["selected"]), str(row["arrived"])]
+        assert bounds[6:8] == [f"{row[k]:.1f}" for k in ("published_low_min", "published_high_min")]
+        assert folds[3].startswith(f"{row['folds']['below_low']} (")
+        low, high = row["verification"]["miss_region"]
+        assert fresh[5:] == [
+            str(row["verification"]["below_low"]),
+            str(row["verification"]["above_high"]),
+            f"{low} to {high} |",
+        ]
+
+
+def test_a_page_that_is_not_the_reports_is_noticed(repo_root: Path, copy: Path) -> None:
+    path = copy / "calibration.md"
+    page = path.read_text(encoding="utf-8")
+    path.write_text(page + "\nThe forecast is well calibrated.\n", encoding="utf-8")
+    assert _broken(_judge(repo_root, copy)) == {"v2.report_is_rendered"}
+    path.unlink()
+    assert _broken(_judge(repo_root, copy)) == {"v2.report_is_rendered"}
+
+
+def test_the_page_is_made_from_the_file_and_not_from_the_order_of_its_keys(
+    published: Path, tmp_path: Path
+) -> None:
+    for name in (p.name for p in published.iterdir() if p.suffix != ".md"):
+        shutil.copy(published / name, tmp_path / name)
+    calibration_v2.write(tmp_path)
+    report = json.loads((tmp_path / "calibration.json").read_text(encoding="utf-8"))
+    assert (tmp_path / "calibration.md").read_text(encoding="utf-8") == render(report)
+
+
+def test_the_depth_that_defines_arrival_is_reported_against_two_others(published: Path) -> None:
+    report = json.loads((published / "calibration.json").read_text(encoding="utf-8"))
+    first = report["definition"][0]
+    # the made-up members pass 2 cm at 0.98 times their arrival, and 2 m at 1.05 times
+    assert first["2cm_median_log_ratio"] == pytest.approx(np.log(0.98))
+    assert first["2m_median_log_ratio"] == pytest.approx(np.log(1.05))
+    assert first["reach_2cm"] == first["arrived"] == first["reach_2m"] > 0
 
 
 def test_an_edited_reference_forecast_is_noticed(repo_root: Path, copy: Path) -> None:
@@ -461,6 +514,17 @@ def test_a_grid_or_a_bed_that_moves_the_answer_is_noticed(
     assert gate in result.unmet_criteria
 
 
+@pytest.mark.parametrize("column", ["peak_depth_m", "first_2m_s", "deposit_bins_m", "runout_m"])
+def test_a_solver_that_repeats_only_its_arrivals_is_noticed(
+    repo_root: Path, tmp_path: Path, column: str
+) -> None:
+    """G-repeat asks for identical rows, not for four columns of them."""
+    _publish(tmp_path / "v2", library(640), _blocks_with("repeat", 1.5, column))
+    result = _judge(repo_root, tmp_path / "v2")
+    check = next(c for c in result.checks if c.name == "v2.solver_repeats_itself")
+    assert check.failed and column in check.details
+
+
 def test_a_bed_that_changes_who_arrives_is_noticed(repo_root: Path, tmp_path: Path) -> None:
     """Four of 32 pairs, with the travel times of the others unchanged."""
     lib, blocks = library(640), paired_blocks()
@@ -659,6 +723,7 @@ def test_the_forecaster_and_the_gates_use_the_same_limits() -> None:
         runout_v2.DEPTH_P90_MAX,
         runout_v2.CUT_OFF_MAX,
     )
+    assert runout_v2.MISS_RATE == FOLD_MISSES_ACCEPTED
 
 
 # -- before launch -------------------------------------------------------------------------------

@@ -1026,6 +1026,7 @@ def test_the_finished_blocks_become_a_library_that_passes_its_gates(
     assert launcher.assemble(tmp_path, tmp_path).name == "library.json"
     first = sha256_of_file(tmp_path / "library.parquet")
     assert not (tmp_path / "calibration.json").exists()
+    assert not (tmp_path / "calibration.md").exists()
 
     tables["verification"] = verification
     launcher.assemble(tmp_path, tmp_path)

@@ -26,12 +26,14 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
 from serac.domain.manifest import Provenance
 from serac.models.runout.bed_check import BED_SHA256, UNACCOUNTED, measure, tree_bed
+from serac.models.runout.calibration_page import RENDERED_FILENAME, render
 from serac.models.runout.calibration_v2 import (
     CALIBRATION_FILENAME,
     REFERENCE_FILENAME,
@@ -123,6 +125,10 @@ class _Table:
     release_entry: F64
     final_advance: F64
     cfl: F64
+    first_2cm: F64
+    first_2m: F64
+    stored: pa.Table
+    """Every column as it is on disk."""
 
     def cut_off(self, which: BOOL) -> F64:
         """At each transect, the share cut off of the members that arrive or still might."""
@@ -167,6 +173,9 @@ def _read(path: Path, ids: list[str]) -> _Table:
         release_entry=numbers("release_entry_m"),
         final_advance=numbers("final_advance_m"),
         cfl=numbers("cfl"),
+        first_2cm=np.stack([numbers(f"first_2cm_s:{t}") for t in ids], axis=1),
+        first_2m=np.stack([numbers(f"first_2m_s:{t}") for t in ids], axis=1),
+        stored=stored,
     )
 
 
@@ -232,10 +241,14 @@ def _at_least(k: int, n: int, p: float) -> float:
     )
 
 
-def _is_exact_interval(low: float, high: float, count: int, n: int) -> bool:
-    """Whether two limits satisfy the equations that define a 95 % Clopper-Pearson interval."""
+def _is_exact_interval(low: float, high: float, count: int, n: int, failed: int = 0) -> bool:
+    """Whether two limits satisfy the equations that define a 95 % Clopper-Pearson interval.
+
+    For the upper one, `failed` more are taken to have arrived.
+    """
+    most = count + failed
     lower = low == 0.0 if count == 0 else abs(_at_least(count, n, low) - 0.025) < 1e-6
-    upper = high == 1.0 if count == n else abs(_at_least(count + 1, n, high) - 0.975) < 1e-6
+    upper = high == 1.0 if most == n else abs(_at_least(most + 1, n, high) - 0.975) < 1e-6
     return lower and upper
 
 
@@ -422,6 +435,7 @@ def run_checks(
     except (OSError, ValueError) as exc:
         suite.check("v2.report_loads", False, f"{type(exc).__name__}: {exc}")
         return
+    _check_rendering(suite, directory, report)
     if missing:
         return
     _check_paired(suite, manifest, tables)
@@ -435,9 +449,21 @@ def run_checks(
     )
 
 
+def _check_rendering(suite: Suite, directory: Path, report: dict[str, Any]) -> None:
+    """The page people read must hold the numbers that are checked, and nothing else."""
+    path = directory / RENDERED_FILENAME
+    try:
+        same = path.read_text(encoding="utf-8") == render(report)
+        found = f"{path.name} must be exactly what {CALIBRATION_FILENAME} renders to"
+    except (OSError, KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
+        same, found = False, f"{type(exc).__name__}: {exc}"
+    suite.check("v2.report_is_rendered", same, found)
+
+
 def _check_library_alone(suite: Suite, directory: Path, manifest: LibraryManifest) -> None:
     """The library has to be committed before the verification block may run (amendment 5)."""
-    names = (CALIBRATION_FILENAME, *(f"{b.name}.parquet" for b in BLOCKS if b.name != "library"))
+    blocks = (f"{b.name}.parquet" for b in BLOCKS if b.name != "library")
+    names = (CALIBRATION_FILENAME, RENDERED_FILENAME, *blocks)
     known = {entry.file for entry in manifest.blocks.values()}
     stray = [name for name in names if name not in known and (directory / name).exists()]
     suite.check(
@@ -719,16 +745,13 @@ def _check_paired(suite: Suite, manifest: LibraryManifest, tables: dict[str, _Ta
     )
     repeat = tables["repeat"]
     rows = [int(np.flatnonzero(library.index == i)[0]) for i in repeat.index]
-    same = all(
-        np.array_equal(a[rows], b, equal_nan=a.dtype.kind == "f")
-        for a, b in (
-            (library.status, repeat.status),
-            (library.arrival, repeat.arrival),
-            (library.mass_error, repeat.mass_error),
-            (library.depth_bins, repeat.depth_bins),
-        )
+    once = library.stored.take(rows)
+    moved = [n for n in once.column_names if not once[n].equals(repeat.stored[n])]
+    suite.check(
+        "v2.solver_repeats_itself",
+        not moved,
+        f"{len(rows)} members run twice; columns that differ: {', '.join(moved) or 'none'}",
     )
-    suite.check("v2.solver_repeats_itself", same, f"{len(rows)} members run twice")
 
 
 def _check_ranks(
@@ -818,6 +841,7 @@ def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str,
             for name, conditioned in (("default", False), ("after_first_arrival", True))
         },
         "entrainment": _entrainment(manifest, tables),
+        "definition": _definition(manifest, library),
         "second": None
         if again is None
         else {
@@ -851,6 +875,20 @@ def _entrainment(
             ratio, _ = _log_ratios(library, without, j, what)
             row[f"{name}_median_log_ratio"] = float(np.median(ratio)) if len(ratio) else None
             row[f"{name}_p90_abs_log_ratio"] = _centre_and_p90(ratio)[1] if len(ratio) else None
+        out.append(row)
+    return out
+
+
+def _definition(manifest: LibraryManifest, library: _Table) -> list[dict[str, Any]]:
+    """Arrival at 2 cm and at 2 m against the definition in use. Reported, and judged by nothing."""
+    out = []
+    for j, tid in enumerate(manifest.transect_ids):
+        row: dict[str, Any] = {"transect": tid, "arrived": int(library.arrived[:, j].sum())}
+        for name, column in (("2cm", library.first_2cm), ("2m", library.first_2m)):
+            pairs = zip(column[:, j].tolist(), library.arrival[:, j].tolist(), strict=True)
+            ratios = [math.log(a / b) for a, b in pairs if not math.isnan(a) and not math.isnan(b)]
+            row[f"reach_{name}"] = sum(not math.isnan(a) for a in column[:, j].tolist())
+            row[f"{name}_median_log_ratio"] = float(np.median(ratios)) if ratios else None
         out.append(row)
     return out
 
@@ -1061,7 +1099,23 @@ def report_problems(
             if row["population"] == "all":
                 arrived = library.arrived[:, ids.index(row["transect"])]
                 problems += _reach_drift(one, library, arrived, row)
+            else:
+                problems += _regime_reach_drift(one, row)
     return problems
+
+
+def _regime_reach_drift(stored: dict[str, Any], row: dict[str, Any]) -> list[str]:
+    """The reach of one regime. Its upper limit counts a failed member as a possible arrival."""
+    reach, n, a = stored.get("reach"), row["selected"], row["arrived"]
+    where = f"{row['transect']} in regime {row['population']}"
+    if not isinstance(reach, list) or len(reach) != 3 or "reach_sampling" in stored:
+        return [f"{where}: reach {reach} is not three numbers, or sampling limits are there too"]
+    if not all(isinstance(v, float) for v in reach):
+        return [f"{where}: reach {reach} is not three numbers"]
+    low, best, high = reach
+    if _same(best, a / n) and _is_exact_interval(low, high, a, n, row["failed"]):
+        return []
+    return [f"{where}: reach {best} ({low} to {high}) is not {a} of {n}"]
 
 
 def _without_limits(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

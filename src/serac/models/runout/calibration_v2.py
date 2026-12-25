@@ -8,7 +8,7 @@ Misses are counted against the bounds **before** the allowances. The members tha
 60 m runs on the same bed, and the allowances are there for the difference to 30 m and to another
 bed, so counting after them would hide a bound that is wrong.
 
-`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2, 4 and 5.
+`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2, 4, 5 and 6.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
+from serac.models.runout.calibration_page import RENDERED_FILENAME, render
 from serac.models.runout.design_v2 import REGIME_SPLIT_MU
 from serac.models.runout.ensemble_forecast import (
     ArrivalObservation,
@@ -39,6 +40,7 @@ from serac.models.runout.library import (
 )
 from serac.models.runout.orderstats import (
     arrival_region,
+    clopper_pearson,
     miss_limit,
     miss_region,
     order_bounds,
@@ -93,6 +95,7 @@ def build(directory: Path, *, allow_superseded: bool = False) -> dict[str, Any]:
         "twins": _twins(forecaster, fresh),
         "scores": _scores(forecaster, default, fresh),
         "entrainment": _entrainment(directory, forecaster),
+        "definition": _definition(forecaster),
         "second": _second(directory, forecaster, default),
     }
 
@@ -129,6 +132,26 @@ def _entrainment(directory: Path, forecaster: EnsembleForecaster) -> list[dict[s
     return out
 
 
+def _definition(forecaster: EnsembleForecaster) -> list[dict[str, Any]]:
+    """How much the depth that defines arrival matters (section 5.4), over the library.
+
+    Ratios are against the definition in use, over the members that pass both depths, so a negative
+    median says that the flow passes the other depth sooner.
+    """
+    members = forecaster.library.members
+    out = []
+    for j, tid in enumerate(forecaster.library.manifest.transect_ids):
+        used = members.arrival_s[:, j]
+        row: dict[str, Any] = {"transect": tid, "arrived": int(np.isfinite(used).sum())}
+        for name, times in (("2cm", members.first_2cm_s), ("2m", members.first_2m_s)):
+            both = np.isfinite(times[:, j]) & np.isfinite(used)
+            row[f"reach_{name}"] = int(np.isfinite(times[:, j]).sum())
+            ratio = np.log(times[both, j] / used[both])
+            row[f"{name}_median_log_ratio"] = float(np.median(ratio)) if both.any() else None
+        out.append(row)
+    return out
+
+
 def _ratio(
     name: str, ours: NDArray[np.float64], theirs: NDArray[np.float64]
 ) -> dict[str, float | None]:
@@ -158,9 +181,11 @@ def _second(
 
 
 def write(directory: Path) -> Path:
-    """Write the report beside the library."""
+    """Write the report beside the library, as numbers and as a page made from them."""
     path = directory / CALIBRATION_FILENAME
-    path.write_text(json.dumps(build(directory), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report = build(directory)
+    path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (directory / RENDERED_FILENAME).write_text(render(report), encoding="utf-8")
     return path
 
 
@@ -235,6 +260,13 @@ def _rows(
             p = reach.probability
             row["reach"] = [p.low, p.best, p.high]
             row["reach_sampling"] = [reach.sampling_low, reach.sampling_high]
+        else:
+            n, failed = int(which.sum()), int((status == Status.failed).sum())
+            row["reach"] = [
+                clopper_pearson(arrived, n)[0],
+                arrived / n,
+                clopper_pearson(arrived + failed, n)[1],
+            ]
         out.append(row)
     return out
 
