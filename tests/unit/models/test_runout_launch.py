@@ -44,6 +44,7 @@ from serac.models.runout.preregistration import (
     blanked_sha256,
     launch_record,
 )
+from serac.models.runout.solver import VoellmySolver
 
 VERSION = "0.4.0"
 RECORD = Path("data/events/langtang-lhende-2026.json")
@@ -669,15 +670,15 @@ def test_a_member_recorded_by_other_code_is_not_used_again(
 def test_a_member_that_breaks_once_is_run_again_at_half_the_step(
     slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    solve, tried = MemberStore._solve, list[float]()
+    advance, tried = VoellmySolver.run, list[float]()
 
-    def once(self: MemberStore, directory: Path, parameters: Any, settings: Any) -> Any:
-        tried.append(settings.cfl)
+    def once(self: VoellmySolver, *args: Any, **kwargs: Any) -> Any:
+        tried.append(self.s.cfl)
         if len(tried) == 1:
             raise FloatingPointError("overflow")
-        return solve(self, directory, parameters, settings)
+        return advance(self, *args, **kwargs)
 
-    monkeypatch.setattr(MemberStore, "_solve", once)
+    monkeypatch.setattr(VoellmySolver, "run", once)
     member = _slope_member(slope_store)
     assert tried == [0.45, 0.225]
     assert not member.row.failed.any() and member.row.cfl[0] == 0.225
@@ -695,12 +696,73 @@ def test_a_member_that_breaks_is_kept_as_failed(
     def explode(*args: Any, **kwargs: Any) -> None:
         raise FloatingPointError("overflow")
 
-    monkeypatch.setattr("serac.models.runout.member_run.emplace_release", explode)
+    monkeypatch.setattr(VoellmySolver, "run", explode)
     member = _slope_member(slope_store)
     assert member.row.failed.all() and member.row.cfl[0] == 0.225
     run = slope_store.root / "library" / "library-0000" / "run.json"
     attempts = json.loads(run.read_text(encoding="utf-8"))["attempts"]
     assert [a["error"] for a in attempts] == ["FloatingPointError: overflow"] * 2
+
+
+def test_a_mistake_in_the_configuration_is_not_an_outcome(slope_store: MemberStore) -> None:
+    """A transect off the corridor used to be stored as a member that failed, for good."""
+    far = slope_store.transects[1].model_copy(update={"chainage_m": 90_000.0})
+    store = MemberStore(
+        slope_store.repo, slope_store.terrain, [slope_store.transects[0], far], aoi_id="test-aoi"
+    )
+    with pytest.raises(ValueError, match="no corridor cell within"):
+        _slope_member(store)
+    assert not list(store.root.rglob("run.json"))
+    assert not store.ledger.path.exists()
+
+
+@pytest.mark.parametrize("name", ["emplace_release", "reduce_to_corridor", "write_raster"])
+def test_a_mistake_in_the_code_around_the_solver_is_not_an_outcome(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    def broken(*args: Any, **kwargs: Any) -> None:
+        raise ValueError("a bug")
+
+    monkeypatch.setattr(f"serac.models.runout.member_run.{name}", broken)
+    with pytest.raises(ValueError, match="a bug"):
+        _slope_member(slope_store)
+    assert not list(slope_store.root.rglob("run.json"))
+
+
+def test_a_member_interrupted_at_the_last_step_is_ledgered_and_run_again(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def killed(*args: Any) -> None:
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr("serac.models.runout.member_run.os.replace", killed)
+        with pytest.raises(KeyboardInterrupt):
+            _slope_member(slope_store)
+    directory = slope_store.root / "library" / "library-0000"
+    assert not (directory / "run.json").exists()
+    listed = {Path(e.path or "").name for e in slope_store.ledger.entries()}
+    assert {"run.json", "outcome.parquet", "max_depth.tif"} <= listed
+    assert not any(name.endswith("unfinished") for name in listed)
+
+    assert not _slope_member(slope_store).cached
+    assert _slope_member(slope_store).cached
+    assert {p.name for p in directory.iterdir()} <= listed
+    latest = {e.path: e.sha256 for e in slope_store.ledger.entries()}
+    for path in directory.iterdir():
+        assert latest[path.relative_to(slope_store.repo).as_posix()] == sha256_of_file(path)
+
+
+def test_a_member_that_could_not_be_ledgered_does_not_count_as_finished(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def killed(*args: Any) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(MemberStore, "_ledger", killed)
+    with pytest.raises(KeyboardInterrupt):
+        _slope_member(slope_store)
+    assert not list(slope_store.root.rglob("run.json"))
 
 
 def _thin_until(enough: int) -> Callable[[Any], list[int]]:

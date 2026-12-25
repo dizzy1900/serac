@@ -8,9 +8,13 @@ Under `data/interim/runout_v2/v<solver>/<block>/<run_id>/`:
   transect.
 * the four rasters v0 wrote.
 
-Each file gets a ledger entry. A member whose inputs have not changed is not run again. A member
-that raises, or that ends early while still wet, is run once more at half the CFL number, and that
-result stands. If it fails again it is recorded as `failed`. It is never dropped.
+Each file gets a ledger entry, and `run.json` is put in place last, so a member that was interrupted
+is run again. A member whose inputs have not changed is not.
+
+If the solver raises, or the run ends early while still wet, the member is run once more at half the
+CFL number, and that result stands. If it fails again it is recorded as `failed` and never dropped.
+An error anywhere else is a mistake in the code or in the configuration. It stops the ensemble, and
+nothing is stored for that member.
 
 Nothing here decides whether a member may be run. `serac.models.runout.launch` does.
 """
@@ -18,6 +22,7 @@ Nothing here decides whether a member may be run. `serac.models.runout.launch` d
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import time
 from collections.abc import Sequence
@@ -51,7 +56,7 @@ from serac.models.runout.params import (
     VoellmyParameters,
     stable_hash,
 )
-from serac.models.runout.release import emplace_release
+from serac.models.runout.release import Emplacement, emplace_release
 from serac.models.runout.runner import (
     CORRIDOR_BINS,
     RUNOUT_LICENCE,
@@ -59,11 +64,13 @@ from serac.models.runout.runner import (
     terrain_fingerprint,
     write_raster,
 )
-from serac.models.runout.solver import VoellmySolver
+from serac.models.runout.solver import RunResult, VoellmySolver
 from serac.models.runout.terrain import CorridorTerrain
 
 OUTCOME_FILENAME = "outcome.parquet"
 RUN_FILENAME = "run.json"
+UNFINISHED = ".unfinished"
+"""Added to the name of `run.json` until everything else about the member is on disk."""
 
 
 @dataclass(frozen=True)
@@ -191,19 +198,23 @@ class MemberStore:
             "started_utc": started.isoformat(),
             "assumptions": [NOT_RAVAFLOW],
         }
+        release = emplace_release(self.terrain, parameters)
         attempts: list[dict[str, Any]] = []
         for cfl in (settings.cfl, settings.cfl * RETRY_CFL_FACTOR):
             attempt: dict[str, Any] = {"cfl": cfl}
             attempts.append(attempt)
+            tried = settings.model_copy(update={"cfl": cfl})
+            solver, recorder = self._set_up(parameters, tried)
             run: MemberRun | None = None
+            # Only the solver may fail a member. Whatever else raises here is not an outcome.
             try:
-                run, details = self._solve(
-                    directory, parameters, settings.model_copy(update={"cfl": cfl})
-                )
-                document |= details
-                attempt["simulated_time_s"] = run.end_time_s
+                result = solver.run(release.depth, observers=[recorder])
             except (ArithmeticError, ValueError, RuntimeError) as exc:
                 attempt["error"] = f"{type(exc).__name__}: {exc}"
+            else:
+                run, details = self._reduce(directory, release, recorder, result, tried)
+                document |= details
+                attempt["simulated_time_s"] = run.end_time_s
             row = outcome(
                 run,
                 cfl=cfl,
@@ -222,11 +233,13 @@ class MemberStore:
         document["end_status"] = str(row.end_status[0])
         document["core_s"] = time.process_time() - clock
         pq.write_table(row.to_arrow(self.ids), directory / OUTCOME_FILENAME, compression="zstd")
-        # last, because its presence is what marks the member as finished
-        (directory / RUN_FILENAME).write_text(
+        unfinished = directory / (RUN_FILENAME + UNFINISHED)
+        unfinished.write_text(
             json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         self._ledger(block_name, run_id, directory, input_hash)
+        # Last and in one step, because its presence is what marks the member as finished.
+        os.replace(unfinished, directory / RUN_FILENAME)
         return StoredMember(
             row=row,
             core_s=document["core_s"],
@@ -234,11 +247,10 @@ class MemberStore:
             cached=False,
         )
 
-    def _solve(
-        self, directory: Path, parameters: VoellmyParameters, settings: SolverSettings
-    ) -> tuple[MemberRun, dict[str, Any]]:
+    def _set_up(
+        self, parameters: VoellmyParameters, settings: SolverSettings
+    ) -> tuple[VoellmySolver, CorridorRecorder]:
         terrain = self.terrain
-        release = emplace_release(terrain, parameters)
         recorder = CorridorRecorder(
             chainage_m=np.asarray(terrain.chainage_m, dtype=np.float64),
             domain_mask=terrain.domain_mask,
@@ -254,7 +266,18 @@ class MemberStore:
             parameters=parameters,
             settings=settings,
         )
-        result = solver.run(release.depth, observers=[recorder])
+        return solver, recorder
+
+    def _reduce(
+        self,
+        directory: Path,
+        release: Emplacement,
+        recorder: CorridorRecorder,
+        result: RunResult,
+        settings: SolverSettings,
+    ) -> tuple[MemberRun, dict[str, Any]]:
+        """The run as the row needs it, and the rest of `run.json`. Writes the rasters."""
+        terrain = self.terrain
         profile = reduce_to_corridor(terrain, result)
         for name, data in (
             ("max_depth", result.max_depth),
@@ -301,13 +324,14 @@ class MemberStore:
     def _ledger(self, block_name: str, run_id: str, directory: Path, input_hash: str) -> None:
         now = datetime.now(tz=UTC)
         for path in sorted(directory.iterdir()):
+            final = path.with_name(path.name.removesuffix(UNFINISHED))
             self.ledger.append(
                 ManifestEntry(
                     source=DataSource.simulation_output,
-                    product_id=f"runout_v2/v{SOLVER_VERSION}/{block_name}/{run_id}/{path.name}",
+                    product_id=f"runout_v2/v{SOLVER_VERSION}/{block_name}/{run_id}/{final.name}",
                     product_level=f"{SOLVER_NAME} v{SOLVER_VERSION}",
                     aoi_id=self.aoi_id,
-                    path=path.relative_to(self.repo).as_posix(),
+                    path=final.relative_to(self.repo).as_posix(),
                     sha256=sha256_of_file(path),
                     size_bytes=path.stat().st_size,
                     retrieved_at=now,
