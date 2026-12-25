@@ -4,9 +4,10 @@ Date: 2026-12-24
 
 ## Status
 
-Accepted as a **candidate** configuration. The sealed configuration is still 0.2.1. Whether
-0.3.0 may be sealed or used is decided only by the rules in
-`reports/m2/PREREGISTRATION_v03.md`, which was committed before any of this code.
+**Tested and not accepted** (2026-12-24, `reports/m2/v0.3.0/README.md`). Rules P4 and P5 of
+`reports/m2/PREREGISTRATION_v03.md`, which was committed before any of this code, are broken. The
+sealed configuration is still 0.2.1. The code stays as a candidate that can be run and may not be
+sealed; `validate-lfh` enforces that.
 
 ## Context
 
@@ -71,6 +72,10 @@ The pre-registration leaves these open or says them loosely.
 10. **The median runout bearing** (P4) is the median over the bootstrap draws of serac's own
     runout bearing, the net displacement of a unit mass. It is not the force azimuth turned
     around.
+
+**Correction, after the run.** Reading 10 overlooked that `validate-lfh` compares the published
+bearing with the force azimuth turned by 180 degrees. P4 holds by that definition and is broken by
+reading 10. The reading was not changed after its result was known. P5 is broken regardless.
 
 The rules are code in `serac.models.lfh.acceptance`; `scripts/run_lfh_acceptance.py` runs them.
 

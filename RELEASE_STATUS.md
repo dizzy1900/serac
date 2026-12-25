@@ -46,12 +46,12 @@ Consequences, all intended:
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
-| **`validate-lfh`** | **25** | **FAIL — 4 unmet criteria, 1 warning** (2026-12-24: 2 of 4 reproductions compute, 0 of 4 within stated uncertainty; peak force, duration and bearing have no computed run to compare) |
+| **`validate-lfh`** | **26** | **FAIL — 4 unmet criteria, 1 warning** (2026-12-24: 2 of 4 reproductions compute, 0 of 4 within stated uncertainty; peak force, duration and bearing have no computed run to compare) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
 | `validate-runout` | 30 | pass (1 warning: arrival coverage 0.794) |
 | `validate-watch` | 37 | pass (1 warning: transient rows) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **405** | |
+| **total** | **406** | |
 
 Check counts are from a measured `make validate-serac` on 2026-09-10. Four rows moved: `validate-e2e` 15 -> 23 (the committed-record checks of Gap 66), `validate-discriminator` 24 -> 27 (the receiver-count leak, the balancing rule's effect, and the orphaned-window check of Gap 17), and `validate-cube` 23 -> 24 and `validate-watch` 36 -> 37, which were already stale and are corrected here rather than left to be rediscovered.
 `validate-lfh` 22 -> 25 and pass -> FAIL was measured on 2026-09-27, when the mutual-containment
@@ -384,10 +384,11 @@ Prompt 2.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 25 checks; offline re-inversion of Bingham Canyon to 4.9 %) | yes — Syngine + FDSN 2026-12-24 | **no — 2 of 4 published reproductions compute and overlap (Bingham Canyon, Lamplugh), 0 of 4 agree within stated uncertainty; Taan Fiord and Chamoli refused** | no |
+| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 26 checks; offline re-inversion of Bingham Canyon to 4.9 %) | yes — Syngine + FDSN 2026-12-24 | **no — 2 of 4 published reproductions compute and overlap (Bingham Canyon, Lamplugh), 0 of 4 agree within stated uncertainty; Taan Fiord and Chamoli refused** | no |
 | Broadband input: BH?/HH? decimated to 1 sps (ADR-0018) | yes | yes | yes (BH? against archived LH? at two stations, r > 0.999) | yes — FDSN 2026-12-24 | **no — the four reproductions came out worse than on LH? alone** | no |
 | Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | as above; medians 0.68 and 0.91 × published centres, neither inside the published interval | no |
 | Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (VR 0.164; 10 stations, 131° gap), Chamoli (VR 0.057) and Taan Fiord (VR 0.169). Not on Blatten (VR 0.388), whose mass is exploratory** | no |
+| Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0019) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not run** (`reports/m2/v0.3.0/README.md`) | no |
 | Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable) | yes — 419 rows | n/a | no |
 
 ### M3 — slope watch (L0/L1)
@@ -561,6 +562,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     trip the L-curve corner recovers peak force at **0.36×** and shape at r = 0.41, where a
     lightly regularised solution gives 1.09× and r = 0.81. The criterion is the one the brief
     specifies and was not changed after this was measured.
+    Those kernels are random. With PREM kernels and recorded noise, config 0.3.0 recovers
+    0.82–0.85 of a 2 × 10¹¹ N peak, and the cause is not the L-curve but gap 74 (b).
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
     model would change lies outside every published interval.
 29. **The cold latency figure depends on a third-party service.** ~115 s cold assumes Syngine
@@ -890,3 +893,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     refusal is untested. It was left alone because changing the weights after seeing the results
     would be tuning. A later version should fix the weighting in advance and then re-run all four
     reproductions before any new event.
+    **(a) That version was built and not accepted (2026-12-24).** Config 0.3.0 was pre-registered
+    with a noise gate, new weights and five refusal tests. Bingham Canyon, Taan Fiord and Lamplugh
+    compute; none of 2,012 noise windows and none of 191 earthquake windows does. It breaks two of
+    its six pre-seal rules, so it is not sealed and its ten validation events were not run.
+    **(b) The Green's functions are cut by their own filter, in every version including the sealed
+    0.2.1.** The zero-phase band-pass moves part of each response to before t = 0, where the kernel
+    stops. On noise-free synthetics the true force then misses 17–19 % of the data power and the
+    peak reads 0.80. A correct kernel moves the recorded peak forces by factors of 1.3 to 4.1,
+    outside the stated intervals, and with real noise overshoots synthetics by 1.15 to 2.5 times.
+    Kernel and regularisation have to be fixed together. Until then no M2 peak force or mass should
+    be relied on. Evidence: `reports/m2/v0.3.0/README.md`.

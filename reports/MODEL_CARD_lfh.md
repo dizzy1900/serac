@@ -240,6 +240,16 @@ Seismological Service catalogue entry (13:24:26Z, event type *landslide* — fiv
 minutes before the "gegen 15.30 Uhr" in the event library, whose own stated uncertainty is
 ±900 s) lifted the fit to 0.191. The floor was **not** moved to let it through.
 
+## Candidate config 0.3.0 — tested, not accepted
+
+Config 0.3.0 (ADR-0019, pre-registered in `reports/m2/PREREGISTRATION_v03.md`) measures each
+channel's noise, drops channels under twice that noise, and adds prediction and amplitude tests.
+Bingham Canyon, Taan Fiord and Lamplugh compute under it, Chamoli refuses, and none of 2,012
+noise windows and 191 earthquake windows computes. It breaks two of its six pre-seal rules:
+synthetic peak forces come back at 0.82–0.85, and the Taan Fiord runout bearing is 126° off by the
+definition fixed in advance. It is not sealed, its ten validation events were not run, and the
+results on this card remain those of 0.2.1. Details: `reports/m2/v0.3.0/README.md`.
+
 ## Metrics
 
 - **Reproduction**: interval overlap on mass, plus a magnitude ratio in [1/3, 3] (peak force,
@@ -309,6 +319,10 @@ stands:
    changed after this was measured; the λ jitter in the bootstrap carries part of the spread
    into the published interval, but a systematic low bias in peak force — and therefore in
    mass — is possible and is not corrected for.
+   **The larger low bias comes from somewhere else**: the zero-phase filter cuts each Green's
+   function at t = 0. On noise-free synthetics the peak force reads 0.80 of the truth, and with a
+   correct kernel the recorded peaks move by factors of 1.3 to 4.1. This affects every result on
+   this card. See `reports/m2/v0.3.0/README.md`.
 6. **Timing and geometry bookkeeping.** Three bugs of this kind occurred, none of which raised
    an error: a 120-sample Green's-function shift, a DEM profile drawn along the force azimuth
    instead of the direction of motion, and a naive great-circle station distance where Syngine
@@ -346,7 +360,7 @@ uv run python scripts/fetch_lfh_fixtures.py         # LH?/BH?/HH? waveforms, all
 uv run serac lfh greens build --cache data/interim/greens --workers 6           # ~40 s against Syngine
 uv run serac lfh run-all                            # all six events
 uv run serac lfh summary                            # the reproduction table
-uv run serac validate lfh                           # 25 checks, offline
+uv run serac validate lfh                           # 26 checks, offline
 ```
 
 `make validate-lfh` runs the gate alone. Everything except the first three commands works with
