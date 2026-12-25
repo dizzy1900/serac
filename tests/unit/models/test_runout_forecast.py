@@ -97,7 +97,7 @@ def test_predict_returns_a_valid_cascade_forecast(surrogate: RunoutSurrogate) ->
 
     assert isinstance(forecast, CascadeForecast)
     assert forecast.model.provenance == ModelProvenance.surrogate
-    assert forecast.confidence_tier == ConfidenceTier.low
+    assert forecast.confidence_tier == ConfidenceTier.unqualified
     # a full round trip through the published contract
     CascadeForecast.model_validate_json(forecast.model_dump_json())
 

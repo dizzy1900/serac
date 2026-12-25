@@ -12,10 +12,8 @@ and `best` is its median. Nothing here widens, narrows or invents an interval.
 
 `Range.source_refs` must name at least one source. For a model output the "source" is the model
 run, never a document, so the refs are the solver-and-surrogate version slug plus the ensemble
-design hash. `ForecastModel.provenance` is `surrogate`, and `confidence_tier` is capped at
-`low` because the gates in `reports/runout/surrogate_metrics.json` are the only evidence the
-model has and it has never been compared to a validated simulator -- r.avaflow cross-validation
-is outstanding.
+design hash. `ForecastModel.provenance` is `surrogate`, and `confidence_tier` is always
+`unqualified`: the network is retired, and it was never compared with a validated simulator.
 """
 
 from __future__ import annotations
@@ -345,9 +343,7 @@ class RunoutSurrogate:
                 provenance=ModelProvenance.surrogate,
                 run_id=None,
             ),
-            confidence_tier=(
-                ConfidenceTier.low if superseded is None else ConfidenceTier.unqualified
-            ),
+            confidence_tier=ConfidenceTier.unqualified,
             assumptions=self.assumptions(),
         )
 

@@ -152,6 +152,7 @@ def test_a_surrogate_of_another_solver_will_not_forecast_unless_told_to(
 ) -> None:
     current = loaded.predict(PARAMETERS, forecast_id="x", origin_time_utc=ORIGIN)
     assert not any("SUPERSEDED" in a for a in current.assumptions)
+    assert current.confidence_tier == ConfidenceTier.unqualified
     loaded.solver_version = "0.2.0"
     with pytest.raises(SolverVersionMismatchError, match=r"v0\.2\.0"):
         loaded.predict(PARAMETERS, forecast_id="x", origin_time_utc=ORIGIN)
