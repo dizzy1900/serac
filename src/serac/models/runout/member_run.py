@@ -3,8 +3,9 @@
 Under `data/interim/runout_v2/v<solver>/<block>/<run_id>/`:
 
 * `outcome.parquet` -- the member's one row of the outcome table.
-* `run.json` -- parameters, settings, solver version and source hash, bed hash, mass balance,
-  the front every 60 s, and a 30 s hydrograph at each transect.
+* `run.json` -- parameters, settings, solver version and source hash, the hash of the code that
+  recorded the run, bed hash, mass balance, the front every 60 s, and a 30 s hydrograph at each
+  transect.
 * the four rasters v0 wrote.
 
 Each file gets a ledger entry. A member whose inputs have not changed is not run again. A member
@@ -31,7 +32,16 @@ import pyarrow.parquet as pq
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.models.runout.design_v2 import RETRY_CFL_FACTOR, Block, member, member_values
-from serac.models.runout.library import MemberTable, TransectRef, solver_source_sha256
+from serac.models.runout.library import (
+    ARRIVAL_DEPTH_M,
+    RUNOUT_DEPTH_M,
+    SLAB_HALF_WIDTH_M,
+    STOPPED_WINDOW_S,
+    MemberTable,
+    TransectRef,
+    recording_source_sha256,
+    solver_source_sha256,
+)
 from serac.models.runout.member_outcome import CorridorRecorder, MemberRun, outcome
 from serac.models.runout.params import (
     NOT_RAVAFLOW,
@@ -89,16 +99,25 @@ class MemberStore:
         self.ledger = JsonlManifestLedger(data / "manifest.jsonl")
         self.terrain_hash = terrain_fingerprint(terrain)
         self.source = solver_source_sha256()
+        self.recording = {
+            "source": recording_source_sha256(),
+            "arrival_depth_m": ARRIVAL_DEPTH_M,
+            "runout_depth_m": RUNOUT_DEPTH_M,
+            "slab_half_width_m": SLAB_HALF_WIDTH_M,
+            "stopped_window_s": STOPPED_WINDOW_S,
+        }
 
     @property
     def ids(self) -> list[str]:
         return [t.transect_id for t in self.transects]
 
     def input_hash(self, parameters: VoellmyParameters, settings: SolverSettings) -> str:
+        """Of everything that can change a stored number, the recording of the run included."""
         return stable_hash(
             {
                 "solver_version": SOLVER_VERSION,
                 "solver_source": self.source,
+                "recording": self.recording,
                 "terrain": self.terrain_hash,
                 "transects": [t.model_dump(mode="json") for t in self.transects],
                 "parameters": parameters.model_dump(mode="json"),
@@ -165,6 +184,7 @@ class MemberStore:
             "index": index,
             "input_hash": input_hash,
             "solver": {"name": SOLVER_NAME, "version": SOLVER_VERSION, "source": self.source},
+            "recording": self.recording,
             "terrain_hash": self.terrain_hash,
             "parameters": parameters.model_dump(mode="json"),
             "settings": settings.model_dump(mode="json"),

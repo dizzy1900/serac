@@ -100,6 +100,9 @@ GRID30_BYTES = 4.0
 
 STATISTICS_FILES = (
     "models/runout/bed_check.py",
+    "models/runout/corridor.py",
+    "models/runout/params.py",
+    "models/runout/runner.py",
     "models/runout/orderstats.py",
     "models/runout/design_v2.py",
     "models/runout/library.py",

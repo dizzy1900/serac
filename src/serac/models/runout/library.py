@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, fields, replace
 from enum import StrEnum
 from pathlib import Path
@@ -50,7 +50,12 @@ SLAB_HALF_WIDTH_M = 125.0
 STOPPED_WINDOW_S = 1800.0
 """A front that advanced by less than one cell in the last half hour has stopped."""
 
-SOLVER_SOURCES = ("solver.py", "terrain.py", "release.py")
+SOLVER_SOURCES = ("params.py", "release.py", "solver.py", "terrain.py")
+"""`params.py` holds gravity, the densities and the settings' defaults."""
+RECORDING_SOURCES = ("corridor.py", "member_outcome.py", "member_run.py", "runner.py")
+"""What turns the fields of a run into the numbers stored for a member."""
+KERNEL_SUFFIXES = (".c", ".cc", ".cpp", ".f90", ".py", ".pyx", ".rs")
+"""Source only. A compiled file differs between machines that would give the same numbers."""
 
 
 class LibraryError(ValueError):
@@ -64,17 +69,30 @@ class Status(StrEnum):
     failed = "failed"
 
 
+def _source_sha256(root: Path, names: Iterable[str]) -> str:
+    digest = hashlib.sha256()
+    for name in sorted(names):
+        digest.update(f"{name}\n{sha256_of_file(root / name)}\n".encode())
+    return digest.hexdigest()
+
+
 def solver_source_sha256(package: Path | None = None) -> str:
-    """Hash of the source that decides a member's numbers, any compiled kernel included.
+    """Hash of the source of the solver, with that of any kernel written for it.
 
     The version alone does not identify a solver: it moves only if somebody remembers to move it.
     """
     root = package or Path(__file__).resolve().parent
-    names = sorted({*SOLVER_SOURCES, *(p.name for p in root.glob("*kernel*.py"))})
-    digest = hashlib.sha256()
-    for name in names:
-        digest.update(f"{name}\n{sha256_of_file(root / name)}\n".encode())
-    return digest.hexdigest()
+    kernels = {p.name for p in root.glob("*kernel*") if p.suffix in KERNEL_SUFFIXES}
+    return _source_sha256(root, {*SOLVER_SOURCES, *kernels})
+
+
+def recording_source_sha256(package: Path | None = None) -> str:
+    """Hash of the source that reduces a run to the row of a member.
+
+    It decides whether a stored member may be used again. It does not name a solver, so a forecast
+    does not ask for it.
+    """
+    return _source_sha256(package or Path(__file__).resolve().parent, RECORDING_SOURCES)
 
 
 @dataclass(frozen=True)

@@ -17,6 +17,7 @@ from serac.models.runout.library import (
     Status,
     load_block,
     paired_sensitivity,
+    recording_source_sha256,
     solver_source_sha256,
     thin_transects,
 )
@@ -89,14 +90,29 @@ def test_simulation_output_may_not_be_called_real() -> None:
 
 
 def test_the_source_hash_moves_with_the_solver_and_with_a_kernel(tmp_path: Path) -> None:
-    for name in ("solver.py", "terrain.py", "release.py"):
+    names = ("solver.py", "params.py", "terrain.py", "release.py")
+    for name in names:
         (tmp_path / name).write_text("x = 1\n", encoding="utf-8")
-    first = solver_source_sha256(tmp_path)
-    assert first == solver_source_sha256(tmp_path)
-    (tmp_path / "kernel_v04.py").write_text("y = 1\n", encoding="utf-8")
-    with_kernel = solver_source_sha256(tmp_path)
-    (tmp_path / "solver.py").write_text("x = 2\n", encoding="utf-8")
-    assert len({first, with_kernel, solver_source_sha256(tmp_path)}) == 3
+    seen = [solver_source_sha256(tmp_path)]
+    assert seen[0] == solver_source_sha256(tmp_path)
+    for name in (*names, "kernel_v04.py", "_kernel.c"):
+        (tmp_path / name).write_text("x = 2\n", encoding="utf-8")
+        seen.append(solver_source_sha256(tmp_path))
+    assert len(set(seen)) == 7
+    # what the kernel compiles to is not the same file on two machines
+    (tmp_path / "_kernel.so").write_bytes(b"\0")
+    assert solver_source_sha256(tmp_path) == seen[-1]
+
+
+def test_the_recording_hash_moves_with_the_code_that_reduces_a_run(tmp_path: Path) -> None:
+    names = ("member_outcome.py", "member_run.py", "runner.py", "corridor.py")
+    for name in names:
+        (tmp_path / name).write_text("x = 1\n", encoding="utf-8")
+    seen = {recording_source_sha256(tmp_path)}
+    for name in names:
+        (tmp_path / name).write_text("x = 2\n", encoding="utf-8")
+        seen.add(recording_source_sha256(tmp_path))
+    assert len(seen) == 5
 
 
 # -- the grid allowance ------------------------------------------------------------------------

@@ -36,7 +36,7 @@ from serac.models.runout.launch import (
     require_launch,
     statistics_source_sha256,
 )
-from serac.models.runout.library import solver_source_sha256
+from serac.models.runout.library import RECORDING_SOURCES, solver_source_sha256
 from serac.models.runout.member_run import MemberStore, StoredMember
 from serac.models.runout.preregistration import (
     PREREGISTRATION_SHA256,
@@ -523,6 +523,11 @@ def test_the_launch_record_reads_back_and_blanks_again(repo_root: Path) -> None:
     assert blanked_sha256(filled) == blanked_sha256(text)
 
 
+def test_the_frozen_statistics_include_everything_that_makes_a_member() -> None:
+    frozen = {Path(name).name for name in launcher.STATISTICS_FILES}
+    assert {*RECORDING_SOURCES, "params.py", "library.py"} <= frozen
+
+
 def test_the_evidence_template_holds_no_number() -> None:
     template = launch_evidence_template()
     assert all(v is None for row in template["pilot"] for k, v in row.items() if k != "index")
@@ -638,6 +643,27 @@ def test_a_member_is_run_stored_ledgered_and_not_run_twice(slope_store: MemberSt
         if f.name != "parameters":
             np.testing.assert_array_equal(getattr(again.row, f.name), getattr(first.row, f.name))
     assert not _slope_member(slope_store, cfl=0.3).cached
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("solver_source_sha256", lambda: "0" * 64),
+        ("recording_source_sha256", lambda: "0" * 64),
+        ("ARRIVAL_DEPTH_M", 0.4),
+    ],
+)
+def test_a_member_recorded_by_other_code_is_not_used_again(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch, name: str, value: Any
+) -> None:
+    """Members recorded before and after a fix would otherwise end up in one library."""
+    _slope_member(slope_store)
+    monkeypatch.setattr(f"serac.models.runout.member_run.{name}", value)
+    changed = MemberStore(
+        slope_store.repo, slope_store.terrain, slope_store.transects, aoi_id=slope_store.aoi_id
+    )
+    assert not _slope_member(changed).cached
+    assert _slope_member(changed).cached
 
 
 def test_a_member_that_breaks_once_is_run_again_at_half_the_step(
