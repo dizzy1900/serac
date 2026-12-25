@@ -230,6 +230,23 @@ def test_the_second_reference_point_is_never_just_the_first_one(
     assert record["pass1_reference_point"]["row"] == 5
 
 
+def test_a_run_reports_only_the_time_it_measured(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Step timings used to be "measured" while reading the log of a finished process."""
+    import serac.models.watch.mintpy_run as run
+
+    app = tmp_path / "bin" / "smallbaselineApp.py"
+    app.parent.mkdir()
+    app.write_text("#!/bin/sh\necho 'step - load_data'\necho 'step - velocity'\n")
+    app.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{app.parent}:/bin:/usr/bin")
+    result = run._run_app(_config(), tmp_path / "work", timeout_s=60.0)
+    assert result["returncode"] == 0
+    assert "step - velocity" in result["stdout_tail"]
+    assert {k for k in result if k.endswith("_s")} == {"elapsed_s"}
+
+
 def test_the_watch_cube_leaves_out_what_the_processed_track_lays_over(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

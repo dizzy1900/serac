@@ -63,24 +63,6 @@ TROPO_CAVEAT: Final[str] = (
     "it. This is the largest known error source in these velocities."
 )
 
-STEPS: Final[tuple[str, ...]] = (
-    "load_data",
-    "modify_network",
-    "reference_point",
-    "quick_overview",
-    "correct_unwrap_error",
-    "invert_network",
-    "correct_LOD",
-    "correct_SET",
-    "correct_troposphere",
-    "deramp",
-    "correct_topography",
-    "residual_RMS",
-    "deramp",
-    "velocity",
-    "geocode",
-)
-
 
 class MintPyConfig(BaseModel):
     """Every MintPy option serac sets, so the config is a typed object and not a text file."""
@@ -327,29 +309,9 @@ def _run_app(config: MintPyConfig, work_dir: Path, *, timeout_s: float) -> dict[
         "elapsed_s": round(elapsed, 2),
         "config_path": cfg_path.as_posix(),
         "config_sha256": config.digest(),
-        "step_timings_s": _step_timings(completed.stdout),
         "stdout_tail": completed.stdout[-4000:],
         "stderr_tail": completed.stderr[-4000:],
     }
-
-
-def _step_timings(stdout: str) -> dict[str, float]:
-    """Per-step wall clock, parsed from smallbaselineApp's own step banners."""
-    timings: dict[str, float] = {}
-    current: str | None = None
-    started = 0.0
-    marker = "Run routine processing with smallbaselineApp.py on steps: "
-    del marker
-    for line in stdout.splitlines():
-        stripped = line.strip()
-        for step in STEPS:
-            if stripped.startswith(f"step - {step}") or stripped == f"step - {step}":
-                if current is not None:
-                    timings[current] = round(time.monotonic() - started, 2)
-                current = step
-                started = time.monotonic()
-                break
-    return timings
 
 
 @dataclass(frozen=True)
