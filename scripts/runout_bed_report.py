@@ -1,0 +1,1176 @@
+"""Measure the conditioned river beds against `reports/runout_bed/DESIGN.md` section 5.
+
+Run in stages, each about a minute, with intermediates in a scratch directory (`--work`):
+
+    layers RES        load the elevation sources at 30 m under the RES grid, and flood each
+    diagnose          regenerate the diagnosis of DESIGN.md sections 2.1 to 2.3 (rule R0)
+    bed BED RES       build one bed with `build_terrain` and measure rules R1 to R4, R7h, R8a
+    release RES       where v0.2.0 members put their release (rule R5b, R5c, section 2.2)
+    short BED         two short solver runs for stability and mass balance only
+    compile           judge every rule and write results.json and the altered-cell tables
+
+No stage reports an arrival time or a reach, and none compares a run with an observation.
+
+Readings of the rules, fixed before any corridor bed was built
+--------------------------------------------------------------
+- Rules are judged at 60 m, the grid their "today" values refer to. 30 m values are reported too.
+- R1a, R1b: "the unmasked flood" is the design's own: raw 60 m ground, eight neighbours. The beds
+  are filled across faces only, which needs more fill, so a face-only flood is reported beside it.
+- R2c: a depression is "cut by more than 14 m" when the cut below the surface left by the
+  native-floor step exceeds 14 m.
+- R3b, R3c: the native floor and the water surface are the lowest native values under a cell.
+- R4 uses the design's trace: steepest descent over eight neighbours from the lowest cell between
+  2 and 3 km. The flat threshold is 2 mm.
+- R4c: "drops more than 5 m further than the native floor does" compares with the native floor's
+  drop, or with zero where the native floor rises.
+- R4d: the monotone native floor is the least-squares non-increasing fit to the 60 m chainage
+  bins of the native 30 m floor.
+- R6c: "cut volume" is what breaching removed, not what the native-floor step removed.
+- Bed B (`multi-source`) rests on AW3D30, whose licence is not verified. Only its pass/fail
+  outcomes and aggregate measures are written to the repository: no cell and no profile.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import io
+import json
+import math
+import pickle
+import subprocess
+import sys
+import xml.etree.ElementTree as ElementTree
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+from serac.models.runout import bed as bedlib
+from serac.models.runout import bed_layers
+from serac.models.runout import terrain as corridor_bed
+from serac.models.runout.corridor import CorridorFrame, load_frame
+from serac.models.runout.params import SOLVER_VERSION, SolverSettings, VoellmyParameters
+from serac.models.runout.release import emplace_release
+from serac.pipelines.grid import grid_path, load_grid
+
+AOI = corridor_bed.DEFAULT_AOI
+BED_IDS = ("fill-open", "glo-breach", "multi-source")
+CUTTING = ("glo-breach", "multi-source")
+REACHES = ((0, 6), (6, 20), (20, 45), (45, 60), (60, 101))
+NB8 = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
+FLAT_M = 0.002
+
+TODAY_SHA256 = {
+    60.0: "df7f9293",
+    30.0: "933d579e",
+}
+"""Leading digits of the elevation hashes in DESIGN.md R8a; the full digests go in results.json."""
+
+
+def say(*parts: Any) -> None:
+    sys.stdout.write(" ".join(str(p) for p in parts) + "\n")
+
+
+# --- set-up ---------------------------------------------------------------------------------------
+
+
+def grid_and_frame(repo: Path, res: float) -> tuple[Any, CorridorFrame, list[dict[str, Any]]]:
+    aoi_dir = repo / "data" / "aoi" / AOI
+    base = load_grid(grid_path(repo / "data", AOI))
+    grid = corridor_bed.coarsen_grid(base, round(res / base.resolution_m))
+    geoms = corridor_bed.read_corridor_polygons(aoi_dir)
+    grid = corridor_bed.crop_grid_to_mask(grid, corridor_bed.rasterise_mask(grid, geoms))
+    return grid, load_frame(aoi_dir, grid.epsg), geoms
+
+
+def checked_dem(repo: Path, path: Path) -> tuple[Path, str]:
+    """`path`, refused unless its hash is a ledgered corridor GLO-30 crop."""
+    digest = sha256_of_file(path)
+    known = {
+        e.sha256
+        for e in JsonlManifestLedger(repo / "data" / "manifest.jsonl").entries()
+        if e.source == "dem_glo30" and e.product_id == corridor_bed.DEM_PRODUCT_ID
+    }
+    if digest not in known:
+        raise SystemExit(
+            f"{path} has sha256 {digest}, which no {corridor_bed.DEM_PRODUCT_ID} ledger row has"
+        )
+    return path, digest
+
+
+def terrain_on(
+    args: argparse.Namespace, res: float, bed: bedlib.BedInputs | None
+) -> corridor_bed.CorridorTerrain:
+    grid, frame, geoms = grid_and_frame(args.repo, res)
+    dem, digest = checked_dem(args.repo, args.dem)
+    return corridor_bed.build_terrain(
+        dem_path=dem,
+        dem_sha256=digest,
+        grid=grid,
+        corridor_geoms_4326=geoms,
+        frame=frame,
+        bed=bed,
+    )
+
+
+def stage_layers(args: argparse.Namespace) -> None:
+    grid, frame, geoms = grid_and_frame(args.repo, args.res)
+    dem, _ = checked_dem(args.repo, args.dem)
+    layers, extra = bed_layers.load_native_layers(args.repo, grid, dem, aoi_id=AOI)
+    fine = bed_layers.native_grid(grid)
+    xs = fine.x_min + fine.resolution_m * (np.arange(fine.width) + 0.5)
+    ys = fine.y_max - fine.resolution_m * (np.arange(fine.height) + 0.5)
+    mask = corridor_bed.rasterise_mask(fine, geoms)
+    xx, yy = np.meshgrid(xs, ys)
+    s = np.full(mask.shape, np.nan)
+    n = np.full(mask.shape, np.nan)
+    s[mask], n[mask] = frame.inverse(xx[mask], yy[mask])
+    ponds = {
+        "glo": bed_layers.unmasked_pond_depth(layers.glo),
+        "srtm": bed_layers.unmasked_pond_depth(extra["srtm"]),
+        "aw3d": bed_layers.unmasked_pond_depth(layers.aw3d),
+    }
+    np.savez(
+        args.work / f"layers_{int(args.res)}.npz",
+        glo=layers.glo,
+        flm=layers.flm,
+        hem=layers.hem,
+        aw3d=layers.aw3d,
+        **extra,
+        mask=mask,
+        s=s,
+        n=n,
+        **{f"pond_{k}": v for k, v in ponds.items()},
+    )
+    say("layers", args.res, mask.sum())
+
+
+def cached_layers(args: argparse.Namespace, res: float) -> tuple[bedlib.NativeLayers, Any]:
+    z = np.load(args.work / f"layers_{int(res)}.npz")
+    layers = bedlib.NativeLayers(
+        resolution_m=30.0,
+        glo=z["glo"],
+        flm=z["flm"],
+        hem=z["hem"],
+        aw3d=z["aw3d"],
+        pond_depth={k: z[f"pond_{k}"] for k in ("glo", "srtm", "aw3d")},
+    )
+    return layers, z
+
+
+# --- shared measures ------------------------------------------------------------------------------
+
+
+def trace(z: np.ndarray, mask: np.ndarray, out: np.ndarray, ch: np.ndarray) -> np.ndarray:
+    """The thalweg: steepest descent from the lowest cell between 2 and 3 km."""
+    start = np.where(mask & (ch > 2000) & (ch < 3000), z, np.inf)
+    r, c = np.unravel_index(int(np.argmin(start)), z.shape)
+    path = [(int(r), int(c))]
+    while not out[r, c]:
+        best: tuple[float, int, int] | None = None
+        for dr, dc in NB8:
+            i, j = r + dr, c + dc
+            if 0 <= i < z.shape[0] and 0 <= j < z.shape[1] and mask[i, j]:
+                slope = (z[r, c] - z[i, j]) / math.hypot(dr, dc)
+                if slope > 0 and (best is None or slope > best[0]):
+                    best = (slope, i, j)
+        if best is None:
+            break
+        r, c = best[1], best[2]
+        path.append((int(r), int(c)))
+    return np.asarray(path)
+
+
+def step_statistics(p: np.ndarray, z: np.ndarray) -> dict[str, Any]:
+    along = z[p[:, 0], p[:, 1]]
+    drop = -np.diff(along)
+    return {
+        "steps": int(drop.size),
+        "flat": int((drop <= FLAT_M).sum()),
+        "over_5m": int((drop > 5).sum()),
+        "over_10m": int((drop > 10).sum()),
+        "over_20m": int((drop > 20).sum()),
+        "over_5m_after_flat": int(((drop[1:] > 5) & (drop[:-1] <= FLAT_M)).sum()),
+        "rises": int((drop < 0).sum()),
+        "total_drop_m": float(along[0] - along[-1]),
+    }
+
+
+def belt_floor(z: np.ndarray, s: np.ndarray, belt: np.ndarray, bins: int) -> np.ndarray:
+    """Lowest belt value in each 60 m of chainage."""
+    out = np.full(bins, np.inf)
+    index = np.clip((s[belt] / 60.0).astype(int), 0, bins - 1)
+    np.minimum.at(out, index, z[belt])
+    return out
+
+
+def monotone(y: np.ndarray) -> np.ndarray:
+    """Least-squares non-increasing fit (pool adjacent violators)."""
+    blocks: list[list[float]] = []
+    for value in y.tolist():
+        blocks.append([value, 1.0])
+        while len(blocks) > 1 and blocks[-2][0] < blocks[-1][0]:
+            b, a = blocks.pop(), blocks.pop()
+            weight = a[1] + b[1]
+            blocks.append([(a[0] * a[1] + b[0] * b[1]) / weight, weight])
+    return np.concatenate([np.full(int(w), v) for v, w in blocks])
+
+
+def obstacles(y: np.ndarray, threshold: float = 15.0) -> int:
+    """Places where the floor stands more than `threshold` above a point upstream of it."""
+    above = y - np.minimum.accumulate(y)
+    count, i = 0, 0
+    while i < above.size:
+        if above[i] > threshold:
+            count += 1
+            while i < above.size and above[i] > 1.0:
+                i += 1
+        else:
+            i += 1
+    return count
+
+
+def edge_seeds(valid: np.ndarray) -> np.ndarray:
+    edge = np.zeros(valid.shape, dtype=bool)
+    edge[[0, -1], :] = True
+    edge[:, [0, -1]] = True
+    return edge & valid
+
+
+# --- R0: the diagnosis ----------------------------------------------------------------------------
+
+
+def stage_diagnose(args: argparse.Namespace) -> None:
+    out: dict[str, Any] = {}
+    t = terrain_on(args, 60.0, None)
+    raw = np.asarray(t.elevation_raw, dtype=np.float64)
+    z = np.asarray(t.elevation, dtype=np.float64)
+    m, ch, off = t.domain_mask, np.asarray(t.chainage_m), np.asarray(t.offset_m)
+    d = np.where(m, z - raw, 0.0)
+    valid = np.isfinite(raw)
+    level, _ = bedlib.flood(raw, valid, edge_seeds(valid), 1e-4, corners=True)
+    free = np.where(m, level - raw, 0.0)
+    path = trace(z, m, t.outflow_mask, ch)
+    thalweg = np.zeros(m.shape, dtype=bool)
+    thalweg[path[:, 0], path[:, 1]] = True
+    out["thalweg_today"] = step_statistics(path, z)
+    raw_along = raw[path[:, 0], path[:, 1]]
+    out["raw_total_drop_m"] = float(raw_along[0] - raw_along[-1])
+    out["fill_m3"] = float(d.sum() * 3600)
+    out["unmasked_fill_m3"] = float(free.sum() * 3600)
+    from scipy import ndimage  # already required by obspy
+
+    labels, count = ndimage.label(d > 1.0, structure=np.ones((3, 3)))
+    index = np.arange(1, count + 1)
+    volume = ndimage.sum(d, labels, index) * 3600
+    unmasked = ndimage.sum(free, labels, index) * 3600
+    rim = ndimage.binary_dilation(~m, structure=np.ones((3, 3)))
+    touches = ndimage.maximum(rim, labels, index) > 0
+    on_river = ndimage.maximum(thalweg, labels, index) > 0
+    wall = touches & (unmasked < 0.1 * volume)
+    out["ponds"] = {
+        "all": int(count),
+        "wall": int(wall.sum()),
+        "wall_m3": float(volume[wall].sum()),
+        "river": int((~wall & on_river).sum()),
+        "river_m3": float(volume[~wall & on_river].sum()),
+        "off_river": int((~wall & ~on_river).sum()),
+        "off_river_m3": float(volume[~wall & ~on_river].sum()),
+        "wall_with_zero_unmasked_fill": int((wall & (unmasked < 1.0)).sum()),
+    }
+
+    # sources at 30 m, on the 30 m corridor grid
+    layers, c = cached_layers(args, 30.0)
+    mask, s, n = c["mask"], c["s"], c["n"]
+    belt = mask & (np.abs(n) < 90.0)
+    grid30, _, _ = grid_and_frame(args.repo, 30.0)
+    grid60 = t.grid
+    xs = grid30.x_min + 30.0 * (np.arange(grid30.width) + 0.5)
+    ys = grid30.y_max - 30.0 * (np.arange(grid30.height) + 0.5)
+    cc = np.clip(((xs - grid60.x_min) / 60).astype(int), 0, grid60.width - 1)
+    rr = np.clip(((grid60.y_max - ys) / 60).astype(int), 0, grid60.height - 1)
+    at = np.ix_(rr, cc)
+    persists = (free[at] > 0.5 * d[at]) & (d[at] > 1) & mask
+    total = free[at][persists].sum()
+    flm = layers.flm
+    out["flm_share"] = {
+        str(k): {
+            "of_persisting_fill": float(free[at][persists & (flm == k)].sum() / total),
+            "of_belt_cells": float((flm[belt] == k).mean()),
+        }
+        for k in (1, 2, 3, 4, 5, 9)
+    }
+    out["belt_infilled_by_reach"] = {
+        f"{a}-{b}": float((c["edm"][belt & (s >= a * 1e3) & (s < b * 1e3)] == 2).mean())
+        for a, b in REACHES
+    }
+    bins = int(np.nanmax(s[mask]) // 60) + 1
+    offset_aw3d = float(np.median((layers.aw3d - layers.glo)[belt]))
+    out["aw3d_minus_glo_belt_median_m"] = offset_aw3d
+    profiles = {
+        "today_60m": belt_floor(raw, ch, m & (np.abs(off) < 90.0), bins),
+        "glo_30m": belt_floor(layers.glo, s, belt, bins),
+        "srtm_30m": belt_floor(c["srtm"], s, belt, bins),
+        "aw3d_30m": belt_floor(layers.aw3d, s, belt, bins),
+        "lower_of_glo_aw3d": belt_floor(np.minimum(layers.glo, layers.aw3d - 2.35), s, belt, bins),
+    }
+    ok = np.all([np.isfinite(p) for p in profiles.values()], axis=0)
+    ok[:10] = False
+    table = {}
+    for name, p in profiles.items():
+        y = p[ok]
+        carve = y - np.minimum.accumulate(y)
+        table[name] = {
+            "total_rise_m": float(np.clip(np.diff(y), 0, None).sum()),
+            "rises_over_5m": int((np.diff(y) > 5).sum()),
+            "obstacles_over_15m": obstacles(y),
+            "largest_m": float(carve.max()),
+            "bins_over_20m": int((carve > 20).sum()),
+        }
+    out["floor_profiles"] = table
+    out["floor_bins"] = int(ok.sum())
+
+    # evidence classes of the 33 ponds
+    classes = {"absent_from_aw3d30": 0, "weaker_in_aw3d30": 0, "present_in_every_source": 0}
+    deepest = ndimage.maximum(d, labels, index)
+    inside = (xs >= grid60.x_min) & (xs < grid60.x_max)
+    below = (ys > grid60.y_min) & (ys <= grid60.y_max)
+    label30 = np.where(inside[None, :] & below[:, None], labels[at], 0)
+    examined = 0
+    depth = {k: ndimage.maximum(v, label30, index) for k, v in layers.pond_depth.items()}
+    for k in range(count):
+        if wall[k] or not (volume[k] >= 2.5e5 or (on_river[k] and deepest[k] > 10)):
+            continue
+        examined += 1
+        verdict = bedlib.classify_evidence(depth["glo"][k], depth["srtm"][k], depth["aw3d"][k])
+        classes[verdict] += 1
+    out["examined_ponds"] = {"count": examined, **classes}
+
+    t30 = terrain_on(args, 30.0, None)
+    out["fill_30m_m3"] = t30.fill_volume_m3
+    out["today_sha256"] = {
+        "60": hashlib.sha256(np.ascontiguousarray(t.elevation).tobytes()).hexdigest(),
+        "30": hashlib.sha256(np.ascontiguousarray(t30.elevation).tobytes()).hexdigest(),
+    }
+    (args.work / "diagnose.json").write_text(json.dumps(out, indent=1))
+    say(json.dumps(out, indent=1))
+
+
+# --- R1 to R4 -------------------------------------------------------------------------------------
+
+
+def stage_bed(args: argparse.Namespace) -> None:
+    layers, extra = cached_layers(args, args.res)
+    _, frame, _ = grid_and_frame(args.repo, args.res)
+    structures = bed_layers.load_structures(args.repo / bed_layers.OSM_FIXTURE, frame)
+    if args.bed == "today":
+        t = terrain_on(args, args.res, None)
+    else:
+        t = terrain_on(args, args.res, bedlib.BedInputs(bedlib.BEDS[args.bed], layers, structures))
+    with (args.work / f"terrain_{args.bed}_{int(args.res)}.pkl").open("wb") as handle:
+        pickle.dump(t, handle)
+    if t.bed is None:
+        return
+    b = t.bed
+    res, area = args.res, args.res**2
+    raw = np.asarray(t.elevation_raw, dtype=np.float64)
+    z, before, dom = b.elevation, b.surface_before, b.domain_mask
+    ch, off = np.asarray(t.chainage_m, np.float64), np.asarray(t.offset_m, np.float64)
+    belt = dom & (np.abs(off) < 90.0)
+    out: dict[str, Any] = {"summary": b.summary(), "assumptions": list(b.assumptions)}
+
+    # R1
+    valid = np.isfinite(raw)
+    fill = np.where(dom, np.maximum(z - before, 0.0), 0.0)
+    for name, corners in (("eight", True), ("face", False)):
+        level, _ = bedlib.flood(raw, valid, edge_seeds(valid), 1e-4, corners=corners)
+        free = np.where(dom, level - raw, 0.0)
+        excess = fill - free
+        out[f"R1_{name}"] = {
+            "cells_over_1m_above_unmasked": int((excess > 1.0).sum()),
+            "largest_excess_m": float(excess.max()),
+            "unmasked_fill_m3": float(free.sum() * area),
+            "fill_ratio": float(fill.sum() / free.sum()),
+        }
+    where = b.destination()
+    near = dom & (np.abs(off) <= 300.0)
+    wrong = 0
+    for r, c in zip(*np.nonzero(b.side_outlet_mask), strict=True):
+        window = np.s_[max(r - 1, 0) : r + 2, max(c - 1, 0) : c + 2]
+        rasterised = ~t.domain_mask[window] & np.isfinite(raw[window])
+        wrong += not (raw[window][rasterised] < raw[r, c]).any()
+    out["R1cd"] = {
+        "near_river_cells": int(near.sum()),
+        "near_river_draining_sideways": int((near & (where == bedlib.DRAINS_SIDEWAYS)).sum()),
+        "downstream_fraction": float((where[dom] == bedlib.DRAINS_DOWNSTREAM).mean()),
+        "undrained_cells": int((where[dom] == bedlib.DRAINS_NOWHERE).sum()),
+        "side_outlets": int(b.side_outlet_mask.sum()),
+        "side_outlets_without_lower_ground": wrong,
+        "unknown_edge_cells": int(b.unknown_edge_mask.sum()),
+        "side_outlet_length_m": float(b.side_outlet_mask.sum() * res),
+    }
+
+    # R2
+    change = np.where(dom, z - raw, 0.0)
+    lowered = change < -0.01
+    table = b.alterations
+    out["R2"] = {
+        "lowered_outside_belt_and_paths": int((lowered & ~belt & ~b.breach_mask).sum()),
+        "altered_m3": float(np.abs(change).sum() * area),
+        "cut_over_14m": sum(d.max_cut_m > 14.0 for d in b.depressions),
+        "cut_over_14m_without_class": sum(
+            d.max_cut_m > 14.0 and d.evidence in ("", "not_evaluated") for d in b.depressions
+        ),
+        "max_lowering_m": float(-change.min()),
+        "cells_lowered_over_80m": int((change < -80.0).sum()),
+        "longest_cut_m": max((d.cut_length_m for d in b.depressions), default=0.0),
+        "deepest_cut_m": max((d.max_cut_m for d in b.depressions), default=0.0),
+        "over_limit_depressions": {
+            k: sum(d.limit_exceeded == k for d in b.depressions)
+            for k in ("length", "depth", "no_lower_ground")
+        },
+        "changed_cells": int((np.abs(change) > 0.01).sum()),
+        "table_rows": len(table),
+        "rows_without_reason": int((table["reason"] == "").sum()),
+        "structural_rows": int(table["structural"].sum()),
+        "structural_rows_without_depression": int(
+            (table["structural"] & (table["depression_id"] == 0)).sum()
+        ),
+        "structures": [asdict(s) for s in structures],
+    }
+    missed = 0
+    flagged = []
+    for d in b.depressions:
+        if d.max_cut_m <= 0.01:
+            continue
+        expect = [
+            s.structure_id
+            for s in structures
+            if abs(s.offset_m) < 600 and -600 < s.chainage_m - d.chainage_max_m < 900
+        ]
+        named = all(any(i in a for a in b.assumptions) for i in expect)
+        missed += bool(expect) and not (d.structure_present and named)
+        if d.structure_present:
+            flagged.append(d.depression_id)
+    out["R2"]["cuts_near_a_structure"] = len(flagged)
+    out["R2"]["cuts_near_a_structure_not_flagged"] = missed
+
+    # R3
+    factor = round(res / 30.0)
+
+    def under(values: np.ndarray) -> np.ndarray:
+        h, w = values.shape[0] // factor, values.shape[1] // factor
+        return values.reshape(h, factor, w, factor).swapaxes(1, 2).reshape(h, w, -1)
+
+    glo = under(layers.glo)
+    native = glo.min(axis=2)
+    lowest_class = np.take_along_axis(under(layers.flm), glo.argmin(axis=2)[..., None], axis=2)
+    genuine = belt & (lowest_class[..., 0] == bedlib.FLM_TANDEMX)
+    gap = np.abs(z - native)
+    water = np.where(under(extra["wbm"]) == 3, glo, np.inf).min(axis=2)
+    path = trace(z, dom, t.outflow_mask, ch)
+    on = (path[:, 0], path[:, 1])
+    wet = np.isfinite(water[on])
+    below = z[on][wet] - water[on][wet]
+    out["R3"] = {
+        "tandemx_belt_cells": int(genuine.sum()),
+        "median_gap_to_native_m": float(np.median(gap[genuine])),
+        "thalweg_water_cells": int(wet.sum()),
+        "max_gap_to_water_m": float(np.abs(below).max()),
+        "water_cells_over_2m": int((np.abs(below) > 2.0).sum()),
+        "water_cells_cut_over_2m": int((below < -2.0).sum()),
+    }
+
+    # R4
+    reference = np.where(belt, before, native) if args.bed == "multi-source" else native
+    along, floor_along = z[on], reference[on]
+    drop, floor_drop = -np.diff(along), np.maximum(-np.diff(floor_along), 0.0)
+    out["R4"] = step_statistics(path, z)
+    out["R4"]["flat_fraction"] = out["R4"]["flat"] / out["R4"]["steps"]
+    out["R4"]["steps_over_floor_by_5m"] = int((drop - floor_drop > 5.0).sum())
+    out["R4"]["reached_outlet"] = bool(t.outflow_mask[path[-1, 0], path[-1, 1]])
+    hop = np.hypot(*np.diff(path, axis=0).T) * res
+    out["R4"]["length_m"] = float(hop.sum())
+    out["R4"]["leaves_belt_cells"] = int((~belt[on]).sum())
+    bins = int(np.nanmax(extra["s"][extra["mask"]]) // 60) + 1
+    if args.bed == "multi-source" and res == 30.0:
+        np.save(args.work / "floor_multi.npy", belt_floor(before, ch, belt, bins))
+    fine_belt = extra["mask"] & (np.abs(extra["n"]) < 90.0)
+    np.save(
+        args.work / f"floor_glo_{int(res)}.npy", belt_floor(layers.glo, extra["s"], fine_belt, bins)
+    )
+    centres = (np.arange(bins) + 0.5) * 60.0
+    profile = np.full(bins, np.inf)
+    np.minimum.at(profile, np.clip((ch[on] / 60).astype(int), 0, bins - 1), along)
+    np.savez(
+        args.work / f"profile_{args.bed}_{int(res)}.npz",
+        centres=centres,
+        thalweg=profile,
+        path=path,
+        s=ch[on],
+        z=along,
+        raw=raw[on],
+        before=before[on],
+    )
+
+    # R7h on the array the solver would be given
+    seen = b.outflow_mask | b.side_outlet_mask
+    single = np.asarray(t.elevation)
+    lower = np.zeros(dom.shape, dtype=bool)
+    walled = np.pad(np.where(dom, single, np.inf), 1, constant_values=np.inf)
+    h, w = dom.shape
+    for dr, dc in NB8[:4]:
+        lower |= walled[1 + dr : 1 + dr + h, 1 + dc : 1 + dc + w] < single
+    # a strictly lower face neighbour everywhere means a face path that never rises everywhere
+    out["R7h"] = {"cells_without_a_lower_face_neighbour": int((dom & ~seen & ~lower).sum())}
+
+    out["by_reach"] = by_reach(table, area)
+    out["depressions"] = [asdict(d) for d in b.depressions]
+    (args.work / f"bed_{args.bed}_{int(res)}.json").write_text(json.dumps(out, indent=1))
+    keep = {k: v for k, v in out.items() if k not in ("depressions", "assumptions", "by_reach")}
+    keep["R2"] = {k: v for k, v in out["R2"].items() if k != "structures"}
+    say(json.dumps(keep, indent=1))
+
+
+def by_reach(table: np.ndarray, area: float) -> list[dict[str, Any]]:
+    rows = []
+    change = table["new_m"] - table["original_m"]
+    for a, b in REACHES:
+        for reason in bedlib.REASONS:
+            sel = (table["chainage_m"] >= a * 1e3) & (table["chainage_m"] < b * 1e3)
+            sel &= table["reason"] == reason
+            if sel.any():
+                rows.append(
+                    {
+                        "reach_km": f"{a}-{min(b, 100)}",
+                        "reason": reason,
+                        "cells": int(sel.sum()),
+                        "lowered_m3": float(-np.minimum(change[sel], 0).sum() * area),
+                        "raised_m3": float(np.maximum(change[sel], 0).sum() * area),
+                        "max_lowered_m": float(max(-change[sel].min(), 0.0)),
+                        "max_raised_m": float(max(change[sel].max(), 0.0)),
+                    }
+                )
+    return rows
+
+
+# --- R5 -------------------------------------------------------------------------------------------
+
+
+def load_terrain(args: argparse.Namespace, bed: str, res: float) -> corridor_bed.CorridorTerrain:
+    with (args.work / f"terrain_{bed}_{int(res)}.pkl").open("rb") as handle:
+        terrain: corridor_bed.CorridorTerrain = pickle.load(handle)  # written by stage_bed
+    return terrain
+
+
+def stage_release(args: argparse.Namespace) -> None:
+    from scipy import ndimage
+
+    index = args.repo / "reports" / "runout" / "ensemble_index.jsonl"
+    members: dict[int, dict[str, Any]] = {}
+    for line in index.read_text().splitlines():
+        row = json.loads(line)
+        if abs(row["resolution_m"] - args.res) < 1e-6:
+            members[row["index"]] = row["parameters"]
+    fields = set(VoellmyParameters.model_fields)
+    out: dict[str, Any] = {"members": len(members)}
+    today = load_terrain(args, "today", args.res)
+    raw = np.asarray(today.elevation_raw, np.float64)
+    d = np.where(today.domain_mask, np.asarray(today.elevation, np.float64) - raw, 0.0)
+    valid = np.isfinite(raw)
+    level, _ = bedlib.flood(raw, valid, edge_seeds(valid), 1e-4, corners=True)
+    false = (d > 1.0) & (level - raw < 0.1 * d)
+    labels, count = ndimage.label(false & (np.asarray(today.chainage_m) <= 6000.0), np.ones((3, 3)))
+    sizes = ndimage.sum(d, labels, np.arange(1, count + 1))
+    basin = labels == int(np.argmax(sizes)) + 1
+    r, c = np.unravel_index(int(np.where(basin, d, -1.0).argmax()), d.shape)
+    out["basin_0p5km"] = {
+        "deepest_m": float(d[basin].max()),
+        "volume_m3": float(d[basin].sum() * args.res**2),
+        "chainage_m": float(np.asarray(today.chainage_m)[r, c]),
+    }
+    for name in ("today", *BED_IDS):
+        t = load_terrain(args, name, args.res)
+        if t.bed is None:
+            filled = d
+            sideways = np.zeros(d.shape, dtype=bool)
+        else:
+            filled = np.where(t.domain_mask, t.bed.elevation - t.bed.surface_before, 0.0)
+            sideways = t.bed.destination() == bedlib.DRAINS_SIDEWAYS
+        shares = {"on_fill": [], "on_basin": [], "on_any_false_wall": [], "sideways": []}
+        for parameters in members.values():
+            p = VoellmyParameters(**{k: v for k, v in parameters.items() if k in fields})
+            depth = emplace_release(t, p).depth
+            total = depth.sum()
+            shares["on_fill"].append(float(depth[filled > 1.0].sum() / total))
+            shares["on_basin"].append(float(depth[basin].sum() / total))
+            shares["on_any_false_wall"].append(float(depth[false].sum() / total))
+            shares["sideways"].append(float(depth[sideways].sum() / total))
+        out[name] = {
+            k: {
+                "members_above_zero": int((np.asarray(v) > 0).sum()),
+                "members_above_1pct": int((np.asarray(v) > 0.01).sum()),
+                "median": float(np.median(v)),
+                "p90": float(np.quantile(v, 0.9)),
+                "max": float(np.max(v)),
+            }
+            for k, v in shares.items()
+        }
+        if name == "today":
+            out[name].pop("sideways")
+            out["member_shares_on_basin"] = dict(
+                zip(map(str, members), (round(x, 5) for x in shares["on_basin"]), strict=True)
+            )
+        elif name != "multi-source":
+            out[name]["sideways_share_by_member"] = dict(
+                zip(map(str, members), (round(x, 5) for x in shares["sideways"]), strict=True)
+            )
+    (args.work / f"release_{int(args.res)}.json").write_text(json.dumps(out, indent=1))
+    say(json.dumps({k: v for k, v in out.items() if "member_" not in k}, indent=1)[:6000])
+
+
+def stage_short(args: argparse.Namespace) -> None:
+    from serac.models.runout.solver import VoellmySolver
+
+    t = load_terrain(args, args.bed, 60.0)
+    leave = t.outflow_mask.copy()
+    if t.bed is not None:
+        leave |= t.bed.side_outlet_mask
+    settings = SolverSettings(resolution_m=60.0, max_time_s=300.0, stop_kinetic_fraction=0.0)
+    out: dict[str, Any] = {}
+    for case, entrain in (("release", 0.01), ("river_sheet", 0.0)):
+        parameters = VoellmyParameters(
+            release_volume_m3=2.0e7,
+            ice_fraction=0.4,
+            release_elevation_band_m=(4000.0, 4500.0),
+            entrainment_coefficient=entrain,
+            mu=0.05,
+            xi_m_s2=1000.0,
+        )
+        if case == "release":
+            depth = emplace_release(t, parameters).depth
+        else:
+            depth = np.where(t.domain_mask & (np.abs(np.asarray(t.offset_m)) < 90.0), 3.0, 0.0)
+        steps: list[float] = []
+        result = VoellmySolver(
+            bed=np.asarray(t.elevation, np.float64),
+            domain_mask=t.domain_mask,
+            outflow_mask=leave,
+            erodible_depth=np.asarray(t.erodible_depth, np.float64),
+            parameters=parameters,
+            settings=settings,
+        ).run(depth, observers=[lambda time, dt, *_, log=steps: log.append(dt)])
+        out[case] = {
+            "simulated_s": result.time_s,
+            "steps": result.steps,
+            "min_dt_s": float(min(steps)),
+            "median_dt_s": float(np.median(steps)),
+            "peak_speed_m_s": float(result.max_speed.max()),
+            "flags": result.flags.as_dict(),
+            "mass_balance": result.mass_balance,
+            "residual_over_initial": result.mass_balance["residual_m3"] / result.initial_volume_m3,
+            "all_finite": bool(np.isfinite(result.final_depth).all()),
+            "lateral_outflow_volume_m3": None,
+        }
+    out["note"] = (
+        "outflow_volume_m3 adds downstream and side outflow; the solver cannot separate them"
+        if t.bed is not None
+        else "no side outlets"
+    )
+    (args.work / f"short_{args.bed}.json").write_text(json.dumps(out, indent=1))
+    say(json.dumps(out, indent=1))
+
+
+# --- the verdicts ---------------------------------------------------------------------------------
+
+
+def close(got: float, want: float, tolerance: float = 0.01) -> bool:
+    return abs(got - want) <= tolerance * abs(want)
+
+
+def judge_r0(d: dict[str, Any]) -> dict[str, Any]:
+    today, ponds = d["thalweg_today"], d["ponds"]
+    pairs: list[tuple[str, float, float]] = [
+        ("thalweg steps", today["steps"], 1368),
+        ("flat steps", today["flat"], 705),
+        ("steps over 5 m", today["over_5m"], 167),
+        ("steps over 10 m", today["over_10m"], 86),
+        ("steps over 20 m", today["over_20m"], 20),
+        ("steps over 5 m after a flat", today["over_5m_after_flat"], 40),
+        ("fill inside the mask, m3", d["fill_m3"], 1.174e8),
+        ("unmasked fill in the same cells, m3", d["unmasked_fill_m3"], 3.43e7),
+        ("fill at 30 m, m3", d["fill_30m_m3"], 1.098e8),
+        ("ponds", ponds["all"], 236),
+        ("wall ponds", ponds["wall"], 36),
+        ("wall pond volume, m3", ponds["wall_m3"], 8.41e7),
+        ("river ponds", ponds["river"], 131),
+        ("river pond volume, m3", ponds["river_m3"], 2.66e7),
+        ("other ponds", ponds["off_river"], 69),
+        ("other pond volume, m3", ponds["off_river_m3"], 6.0e6),
+        ("floor bins", d["floor_bins"], 1657),
+        ("examined ponds", d["examined_ponds"]["count"], 33),
+        ("absent from AW3D30", d["examined_ponds"]["absent_from_aw3d30"], 15),
+        ("weaker in AW3D30", d["examined_ponds"]["weaker_in_aw3d30"], 9),
+        ("present in every source", d["examined_ponds"]["present_in_every_source"], 9),
+    ]
+    stated = {
+        "today_60m": (2840, 164, None, 171, 73),
+        "glo_30m": (1268, 83, 23, 78, 51),
+        "srtm_30m": (2358, 111, 21, 188, 74),
+        "aw3d_30m": (637, 23, 4, 67, 6),
+        "lower_of_glo_aw3d": (585, 30, 6, 67, 6),
+    }
+    columns = ("total_rise_m", "rises_over_5m", "obstacles_over_15m", "largest_m", "bins_over_20m")
+    for source, row in stated.items():
+        for column, want in zip(columns, row, strict=True):
+            if want is not None:
+                pairs.append((f"{source} {column}", d["floor_profiles"][source][column], want))
+    rows = [
+        {"figure": name, "regenerated": got, "design": want, "within_1pct": close(got, want)}
+        for name, got, want in pairs
+    ]
+    # a figure printed to the metre or to three digits can differ by its rounding
+    return {"outcome": all(r["within_1pct"] for r in rows), "figures": rows}
+
+
+def refinement(args: argparse.Namespace, bed: str, m60: Any, m30: Any) -> dict[str, Any]:
+    bins = {}
+    for res in (60, 30):
+        p = np.load(args.work / f"profile_{bed}_{res}.npz")
+        index = (p["s"] // 500).astype(int)
+        total = np.bincount(index, p["z"], minlength=201)
+        number = np.bincount(index, minlength=201)
+        bins[res] = np.where(number > 0, total / np.maximum(number, 1), np.nan)
+    gap = np.abs(bins[60] - bins[30])
+    gap = gap[np.isfinite(gap)]
+    s60, s30 = m60["summary"], m30["summary"]
+
+    def ratio(a: float, b: float) -> float | None:
+        return a / b if b else None
+
+    return {
+        "bins": int(gap.size),
+        "median_m": float(np.median(gap)),
+        "within_10m": float((gap <= 10.0).mean()),
+        "p95_m": float(np.quantile(gap, 0.95)),
+        "fill_60_over_30": ratio(s60["fill_m3"], s30["fill_m3"]),
+        "breach_60_over_30": ratio(s60["breach_cut_m3"], s30["breach_cut_m3"]),
+        "all_lowering_60_over_30": ratio(s60["lowered_m3"], s30["lowered_m3"]),
+        "length_60_over_30": ratio(m60["R4"]["length_m"], m30["R4"]["length_m"]),
+        "side_outlet_length_60_over_30": ratio(
+            m60["R1cd"]["side_outlet_length_m"], m30["R1cd"]["side_outlet_length_m"]
+        ),
+    }
+
+
+def slope_windows(args: argparse.Namespace, bed: str, res: int) -> dict[str, float]:
+    p = np.load(args.work / f"profile_{bed}_{res}.npz")
+    floor = np.load(
+        args.work / ("floor_multi.npy" if bed == "multi-source" else "floor_glo_30.npy")
+    )
+    size = min(p["thalweg"].size, floor.size)
+    centres = p["centres"][:size]
+    use = (centres > 2000.0) & np.isfinite(floor[:size])
+    smooth = np.interp(centres, centres[use], monotone(floor[:size][use]))
+    have = np.isfinite(p["thalweg"][:size])
+    ours = np.interp(centres, centres[have], p["thalweg"][:size][have])
+    lo = int(np.argmax(have & (centres > 2000.0)))
+    span = 33  # bins: 1,980 m
+    a = (ours[lo:-span] - ours[lo + span :]) / (span * 60.0)
+    b = (smooth[lo:-span] - smooth[lo + span :]) / (span * 60.0)
+    gap = np.abs(a - b)
+    return {
+        "windows": int(gap.size),
+        "within_0p01": float((gap <= 0.01).mean()),
+        "largest": float(gap.max()),
+    }
+
+
+def rule(
+    rid: str, bed: str | None, passed: bool | None, value: Any, limit: str, **more: Any
+) -> Any:
+    outcome = "not_evaluated" if passed is None else ("pass" if passed else "fail")
+    return {"rule": rid, "bed": bed, "outcome": outcome, "value": value, "limit": limit, **more}
+
+
+def judge_bed(
+    args: argparse.Namespace, bed: str, m: dict[int, Any], diag: Any, release: dict[int, Any]
+) -> list[dict[str, Any]]:
+    a, b = m[60], m[30]
+    fill_bed = json.loads((args.work / "bed_fill-open_60.json").read_text())
+    f_total = fill_bed["summary"]["fill_m3"]
+    out = []
+
+    def both(rid: str, get: Any, test: Any, limit: str) -> None:
+        out.append(
+            rule(
+                rid,
+                bed,
+                bool(test(get(a))),
+                get(a),
+                limit,
+                value_30m=get(b),
+                outcome_30m="pass" if test(get(b)) else "fail",
+            )
+        )
+
+    both(
+        "R1a", lambda x: x["R1_eight"]["cells_over_1m_above_unmasked"], lambda v: v == 0, "0 cells"
+    )
+    out[-1]["against_face_only_flood"] = a["R1_face"]
+    both("R1b", lambda x: x["R1_eight"]["fill_ratio"], lambda v: v <= 1.05, "<= 1.05")
+    both(
+        "R1c",
+        lambda x: [x["R1cd"]["near_river_draining_sideways"], x["R1cd"]["downstream_fraction"]],
+        lambda v: v[0] == 0 and v[1] >= 0.9,
+        "0 cells within 300 m; >= 90 % downstream",
+    )
+    both(
+        "R1d",
+        lambda x: x["R1cd"]["side_outlets_without_lower_ground"],
+        lambda v: v == 0,
+        "0 outlets",
+    )
+    if bed in CUTTING:
+        most = 23 if bed == "glo-breach" else 6
+        both(
+            "R2a", lambda x: x["R2"]["lowered_outside_belt_and_paths"], lambda v: v == 0, "0 cells"
+        )
+        both(
+            "R2b",
+            lambda x: x["R2"]["altered_m3"],
+            lambda v: v < 2.9e7 and v < f_total,
+            f"< 2.9e7 m3 and < bed F fill ({f_total:.3g} m3)",
+        )
+        both(
+            "R2c",
+            lambda x: [x["R2"]["cut_over_14m"], x["R2"]["cut_over_14m_without_class"]],
+            lambda v: v[0] <= most and v[1] == 0,
+            f"<= {most} depressions, each with a class",
+        )
+        both("R2d", lambda x: x["R2"]["max_lowering_m"], lambda v: v <= 80.0, "<= 80 m")
+        both(
+            "R2e",
+            lambda x: [x["R2"]["longest_cut_m"], x["R2"]["deepest_cut_m"]],
+            lambda v: v[0] <= 1200.0 and v[1] <= 80.0,
+            "no cut over 1,200 m or 80 m",
+        )
+    both(
+        "R2f",
+        lambda x: [
+            x["R2"]["table_rows"] - x["R2"]["changed_cells"],
+            x["R2"]["rows_without_reason"],
+            x["R2"]["structural_rows_without_depression"],
+        ],
+        lambda v: v == [0, 0, 0],
+        "rows = changed cells; all with a reason; structural ones with a depression",
+    )
+    if bed in CUTTING:
+        both(
+            "R2g",
+            lambda x: x["R2"]["cuts_near_a_structure_not_flagged"],
+            lambda v: v == 0,
+            "0 cuts",
+        )
+        out[-1]["cuts_near_a_structure"] = a["R2"]["cuts_near_a_structure"]
+    out.append(
+        rule(
+            "R3a",
+            bed,
+            None,
+            None,
+            "median <= 5 m, 90 % within 15 m",
+            note="no independent river levels are held",
+        )
+    )
+    both("R3b", lambda x: x["R3"]["median_gap_to_native_m"], lambda v: v <= 1.0, "<= 1 m")
+    both(
+        "R3c",
+        lambda x: [x["R3"]["max_gap_to_water_m"], x["R3"]["water_cells_over_2m"]],
+        lambda v: v[0] <= 2.0,
+        "every water cell within 2 m",
+    )
+    out[-1]["thalweg_water_cells"] = a["R3"]["thalweg_water_cells"]
+    flats = bed in CUTTING
+    both(
+        "R4a",
+        lambda x: [x["R4"]["rises"], x["R4"]["flat_fraction"]],
+        lambda v: v[0] == 0 and (not flats or v[1] <= 0.05),
+        "0 rises" + ("; flat steps <= 5 %" if flats else ""),
+    )
+    if flats:
+        both("R4b", lambda x: x["R4"]["over_5m_after_flat"], lambda v: v == 0, "0 steps")
+    both("R4c", lambda x: x["R4"]["steps_over_floor_by_5m"], lambda v: v == 0, "0 steps")
+    w60, w30 = slope_windows(args, bed, 60), slope_windows(args, bed, 30)
+    out.append(
+        rule(
+            "R4d",
+            bed,
+            w60["within_0p01"] >= 0.95,
+            w60["within_0p01"],
+            ">= 95 % of windows",
+            value_30m=w30["within_0p01"],
+            outcome_30m="pass" if w30["within_0p01"] >= 0.95 else "fail",
+        )
+    )
+    raw_drop = diag["raw_total_drop_m"]
+    both(
+        "R4e",
+        lambda x: x["R4"]["total_drop_m"] - raw_drop,
+        lambda v: abs(v) <= 15.0,
+        f"within 15 m of the raw drop ({raw_drop:.1f} m)",
+    )
+    on = {res: r[bed]["on_fill"] for res, r in release.items()}
+    out.append(
+        rule(
+            "R5b",
+            bed,
+            on[60]["max"] == 0.0,
+            on[60]["max"],
+            "0 of release volume",
+            members_60m=on[60]["members_above_zero"],
+            value_30m=on[30]["max"],
+            outcome_30m="pass" if on[30]["max"] == 0.0 else "fail",
+        )
+    )
+    side = release[60][bed]["sideways"]
+    out.append(
+        rule(
+            "R5c",
+            bed,
+            True,
+            side["max"],
+            "reported per member, flagged above 1 %",
+            members_flagged=side["members_above_1pct"],
+            median=side["median"],
+            members=release[60]["members"],
+            value_30m=release[30][bed]["sideways"]["max"],
+        )
+    )
+    g = refinement(args, bed, a, b)
+    out.append(
+        rule(
+            "R6a",
+            bed,
+            g["median_m"] <= 3.0 and g["within_10m"] >= 0.95,
+            [g["median_m"], g["within_10m"]],
+            "median <= 3 m; 95 % within 10 m",
+        )
+    )
+    out.append(
+        rule(
+            "R6b",
+            bed,
+            abs(g["fill_60_over_30"] - 1) <= 0.25,
+            g["fill_60_over_30"],
+            "fill within 25 %",
+        )
+    )
+    breach = g["breach_60_over_30"]
+    length_ok = abs(g["length_60_over_30"] - 1) <= 0.03
+    out.append(
+        rule(
+            "R6c",
+            bed,
+            length_ok and (breach is None or 1 / 1.5 <= breach <= 1.5),
+            [breach, g["length_60_over_30"]],
+            "cut volume within a factor of 1.5; thalweg length within 3 %",
+        )
+    )
+    out.append(
+        rule(
+            "R6d",
+            bed,
+            abs(g["side_outlet_length_60_over_30"] - 1) <= 0.3,
+            g["side_outlet_length_60_over_30"],
+            "within 30 %",
+        )
+    )
+    both(
+        "R7h",
+        lambda x: x["R7h"]["cells_without_a_lower_face_neighbour"],
+        lambda v: v == 0,
+        "0 cells",
+    )
+    return out
+
+
+def judge_cases(junit: Path) -> list[dict[str, Any]]:
+    """R5a, R7a to R7g: read from the pytest report of tests/unit/models/test_runout_bed.py."""
+    groups: dict[str, list[tuple[str, str]]] = {}
+    for case in ElementTree.parse(junit).getroot().iter("testcase"):
+        name = case.attrib["name"]
+        if "test_runout_bed" not in case.attrib["classname"] or not name.startswith("test_r"):
+            continue
+        rid = name.split("_")[1].upper()[:2] + name.split("_")[1][2:]
+        state = "pass"
+        if case.find("skipped") is not None or case.find("failure") is not None:
+            state = "fail"  # the only skips in that file are strict expected failures
+        groups.setdefault(rid, []).append((name, state))
+    out = []
+    for rid in ("R5a", "R7a", "R7b", "R7c", "R7d", "R7e", "R7f", "R7g", "R7h"):
+        cases = groups[rid]
+        failed = [n for n, s in cases if s == "fail"]
+        out.append(
+            rule(
+                f"{rid} (idealised)",
+                None,
+                not failed,
+                f"{len(cases) - len(failed)} of {len(cases)} cases",
+                "all cases",
+                failed_cases=failed,
+            )
+        )
+    return out
+
+
+def write_table(t: corridor_bed.CorridorTerrain, path: Path) -> dict[str, Any]:
+    """The alteration table as a gzipped CSV with a fixed timestamp, so the hash is stable."""
+    assert t.bed is not None
+    grid, table = t.grid, t.bed.alterations
+    names = list(table.dtype.names or ())
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow([*names[:2], "x_m", "y_m", *names[2:]])
+    digits = {"chainage_m": 0, "offset_m": 0, "error_m": 2}
+    for row in table.tolist():
+        cells = [
+            round(v, digits.get(k, 3)) if isinstance(v, float) else v
+            for k, v in zip(names, row, strict=True)
+        ]
+        x = grid.x_min + grid.resolution_m * (row[1] + 0.5)
+        y = grid.y_max - grid.resolution_m * (row[0] + 0.5)
+        writer.writerow([*cells[:2], x, y, *cells[2:]])
+    path.write_bytes(gzip.compress(text.getvalue().encode(), 9, mtime=0))
+    return {"file": path.name, "rows": len(table), "sha256": sha256_of_file(path)}
+
+
+def stage_compile(args: argparse.Namespace) -> None:
+    reports = args.repo / "reports" / "runout_bed"
+    diag = json.loads((args.work / "diagnose.json").read_text())
+    release = {r: json.loads((args.work / f"release_{r}.json").read_text()) for r in (60, 30)}
+    beds = {
+        b: {r: json.loads((args.work / f"bed_{b}_{r}.json").read_text()) for r in (60, 30)}
+        for b in BED_IDS
+    }
+    r0 = judge_r0(diag)
+    rules = [
+        rule(
+            "R0",
+            None,
+            r0["outcome"],
+            f"{sum(r['within_1pct'] for r in r0['figures'])} of {len(r0['figures'])} figures",
+            "within 1 %",
+        )
+    ]
+    for b in BED_IDS:
+        rules += judge_bed(args, b, beds[b], diag, release)
+    rules += judge_cases(args.junit)
+    sha = diag["today_sha256"]
+    rules.append(
+        rule(
+            "R8a",
+            None,
+            all(sha[str(int(k))].startswith(v) for k, v in TODAY_SHA256.items()),
+            sha,
+            "elevation hashes of DESIGN.md",
+        )
+    )
+    changed = subprocess.run(
+        ["git", "-C", str(args.repo), "diff", "--stat", "811bdd5", "--", "reports/runout"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    rules.append(
+        rule(
+            "R8b",
+            None,
+            changed == "",
+            changed or "no file changed",
+            "reports/runout as at commit 811bdd5",
+        )
+    )
+    tables = {}
+    for b in ("fill-open", "glo-breach"):
+        tables[b] = write_table(load_terrain(args, b, 60.0), reports / f"altered_{b}_60m.csv.gz")
+    detail: dict[str, Any] = {}
+    for b in BED_IDS:
+        entry: dict[str, Any] = {"refinement": refinement(args, b, beds[b][60], beds[b][30])}
+        for r in (60, 30):
+            x = beds[b][r]
+            entry[f"{r}m"] = {
+                k: x[k]
+                for k in ("summary", "R1_eight", "R1_face", "R1cd", "R3", "R4", "R7h", "by_reach")
+            }
+            entry[f"{r}m"]["R2"] = {k: v for k, v in x["R2"].items() if k != "structures"}
+            entry[f"{r}m"]["slope_windows"] = slope_windows(args, b, r)
+            if b != "multi-source" and r == 60:
+                entry["60m"]["depressions_cut_over_14m_or_filled_over_10m"] = [
+                    d for d in x["depressions"] if d["max_cut_m"] > 14 or d["max_fill_m"] > 10
+                ]
+        entry["assumptions"] = beds[b][60]["assumptions"]
+        detail[b] = entry
+    short = {
+        b: json.loads((args.work / f"short_{b}.json").read_text()) for b in ("today", *BED_IDS)
+    }
+    doc = {
+        "generator": "scripts/runout_bed_report.py",
+        "design": "reports/runout_bed/DESIGN.md",
+        "judged_at_resolution_m": 60.0,
+        "dem_sha256": checked_dem(args.repo, args.dem)[1],
+        "solver_version": SOLVER_VERSION,
+        "spec": {b: asdict(bedlib.BEDS[b]) for b in BED_IDS},
+        "counts": {
+            o: sum(r["outcome"] == o for r in rules) for o in ("pass", "fail", "not_evaluated")
+        },
+        "rules": rules,
+        "r0_figures": r0["figures"],
+        "diagnosis": diag,
+        "beds": detail,
+        "structures": beds["glo-breach"][60]["R2"]["structures"],
+        "release": release,
+        "short_runs": short,
+        "altered_cell_tables": tables,
+        "withheld": "Bed multi-source: altered cells, per-depression records and profile are not "
+        "committed, because the AW3D30 licence is not verified at source.",
+    }
+    (reports / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
+    for r in rules:
+        say(
+            r["rule"],
+            r["bed"] or "-",
+            r["outcome"],
+            r["value"],
+            "|",
+            r["limit"],
+            "|",
+            r.get("value_30m"),
+            r.get("outcome_30m"),
+        )
+    say(doc["counts"])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "stage", choices=("layers", "diagnose", "bed", "release", "short", "compile")
+    )
+    parser.add_argument("--repo", type=Path, default=Path("."))
+    parser.add_argument("--dem", type=Path, required=True, help="the ledgered corridor GLO-30 crop")
+    parser.add_argument("--work", type=Path, required=True, help="scratch directory")
+    parser.add_argument("--bed", choices=("today", *BED_IDS), default="glo-breach")
+    parser.add_argument("--res", type=float, default=60.0)
+    parser.add_argument("--junit", type=Path, help="pytest --junitxml of test_runout_bed.py")
+    args = parser.parse_args()
+    args.work.mkdir(parents=True, exist_ok=True)
+    getattr(sys.modules[__name__], f"stage_{args.stage}")(args)
+
+
+if __name__ == "__main__":
+    main()
