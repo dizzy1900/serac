@@ -63,7 +63,7 @@ criterion of major 7 below landed on `main`; `validate-contracts` 26 -> 27 the s
 alongside the discriminator's, and fails if either stops being unmet.
 `validate-runout` 30 -> 31 and pass -> FAIL was measured on 2026-12-24, when the solver moved to
 v0.3.0 (gap 74), and 31 -> 37 with 2 -> 5 unmet criteria later that day, when the suite stopped
-believing the pass flags stored in the metrics file (gap 77), and 37 -> 39 with the same 5 unmet when
+believing the pass flags stored in the metrics file (gap 85), and 37 -> 39 with the same 5 unmet when
 the history of the v2 pre-registration and the bed of the solver became checks. Its criteria are **not** in CI's `--allow-unmet` list, so that step is red.
 Adding them there, or running a new ensemble, is a decision for the owner and has not been taken.
 
@@ -408,8 +408,8 @@ Prompt 2.
 | `serac-swe-voellmy` v0.3.0 solver (**NOT r.avaflow**) | yes (card, ADR-0018) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **3 verification criteria unmet**, gap 76) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.3.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 77)** | no |
-| Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 77) | n/a | no | no |
+| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
+| Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor** | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration — and there is nothing to compare: the event record holds an arrival time for one of the four transects (`syabrubesi`, 13 min) and no member reaches it. 45 of 230 members reach `rasuwagadhi-gyirong`, where the record holds no arrival time** | no |
 
@@ -925,7 +925,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (1.06 and 0.92). (a) and (c) bear on reach and arrival time, so they qualify any corridor re-run,
     as gap 75 does. Two criteria this entry listed for the first draft of v0.3.0 are now met: mass
     speed on a 3 % slope, and a pile below its yield slope staying put.
-77. **There is no usable runout forecast.** The v0 surrogate had four defects: a lower depth bound of
+85. **There is no usable runout forecast.** The v0 surrogate had four defects: a lower depth bound of
     0 m everywhere, checkpoints written with a key that torch's strict loader refuses, an interval
     correction written along the wrong axis, and a default grid of 30 m that nothing had been scored
     at. The last three are fixed, the first cannot be without training again, and the surrogate is
@@ -940,7 +940,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
     of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
     range and is not on its list of estimates left out.
-    The pre-registration was amended four times on 2026-12-24, before any member had been run.
+    The pre-registration was amended five times on 2026-12-24, before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the simulator's spread and holds **no
     allowance for model error**, so its early bound is not a safe earliest time for a real flow. After
     an arrival is observed upstream, few of 640 members match: about 12, 8 and 5 at the three

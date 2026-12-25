@@ -21,7 +21,7 @@ Four operational layers, built in order:
 | L0 Inventory | years → months | slope-unit susceptibility inventory from InSAR / optical archives |
 | L1 Watch | months → days | kinematic anomaly tracking; a probabilistic watch state |
 | L2 Detect | seconds → 3 min | real-time seismic single-force detection + force-history inversion |
-| L3 Cascade | seconds → hours | runout surrogate → arrival hydrographs → CAP alerts → avoided-loss accounting |
+| L3 Cascade | seconds → hours | runout forecast from a stored ensemble (none run yet) → arrival hydrographs → CAP alerts → avoided-loss accounting |
 
 This repository holds the foundations (contracts, event library, ingestion adapters,
 feature cube, streaming lane with replay, validation harness) and five v0 model components
