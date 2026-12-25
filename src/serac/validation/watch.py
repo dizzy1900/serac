@@ -9,7 +9,8 @@ result was obtained honestly:
    is the anti-hindsight check and it is done against git, not against a timestamp in a file
    that anyone could write.
 3. The Langtang result is written, positive or null.
-4. No schema and no report contains a failure-date or calibrated-probability field.
+4. No published contract and no watch report has a field nobody has reviewed, so none can carry a
+   failure date or a failure probability by accident (`reviewed_names.py`).
 5. Insufficient data is honoured: units that could not be measured are reported as
    `insufficient_data`, never as `quiet`. Missing evidence fails its check; it is not skipped.
 6. The causality test exists and passed.
@@ -23,10 +24,12 @@ import re
 import subprocess
 from collections import Counter
 from collections.abc import Iterator
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
 from serac.validation.result import Severity, Suite, SuiteResult
+from serac.validation.reviewed_names import REVIEWED_NAMES
 
 PREREGISTRATION_PATH = "reports/watch/PREREGISTRATION.md"
 BACKTEST_JSON = "reports/watch/backtest_chamoli.json"
@@ -99,8 +102,9 @@ def forbidden_names(text: str, *, is_json: bool = False) -> list[str]:
 
 
 _TIME_OR_CHANCE = re.compile(
-    r"date|time|utc|prob|likel|forecast|predict|expected|intercept"
-    r"|(?:^|_)(?:eta|days?|hours?|weeks?|months?|on|until|deadline|chance|when|\d+[dhwm])(?:_|$)"
+    r"date|time|utc|prob|likel|forecast|predict|expected|intercept|countdown|horizon"
+    r"|(?:^|_)(?:eta|tte|pof|p|risk|odds|chance|hazard|epoch|doy|julian|on|when|until|deadline"
+    r"|remaining|left|seconds?|minutes?|days?|hours?|weeks?|months?|years?|\d+[dhwm])(?:_|$)"
 )
 """Words a name needs in order to carry a date, a countdown or a probability."""
 
@@ -108,11 +112,15 @@ ALLOWED_TIME_NAMES = frozenset(
     {
         # Observed time of a past event, and how far before it a tier was first reached.
         "failure_time_utc",
+        "first_epoch",
+        "last_epoch",
         "lead_time_days_to_first_elevated",
         "lead_time_days_to_first_watch",
         # When data were acquired and how they are spaced.
+        "as_of_utc",
         "days",
         "max_gap_days",
+        "max_input_time",
         "median_gap_days",
         "reference_date",
         "secondary_date",
@@ -124,62 +132,101 @@ ALLOWED_TIME_NAMES = frozenset(
         "n_candidates",
     }
 )
-"""The only names in a watch report that may mention a time or a probability.
+"""The only names in watch prose, or on a watch file's reviewed list, that may mention a time or a
+probability.
 
 The rule above needs a word for the slope failing, and `predicted_date_utc`, `days_to_avalanche`
 and `event_probability_30d` have none. In a watch report the time word alone is enough to ask.
 """
 
-_REVIEWED_OUTPUT_NAMES = """
-aoi_id area_by_elevation_band area_fraction area_km2 area_m2 as_of as_of_utc aspect_deg
-available best_tier_reached caveat concurrent_other_watch_units_at_first_watch contract_version
-dem_source_sha256 disclaimer elevated elevation_m event_id ever_measurable
-ever_measurable_by_best_tier ever_measurable_units failure_time_utc final_step_elevated
-final_step_insufficient_by_reason final_step_observable final_step_quiet_and_observed
-final_step_reason final_step_tier final_step_watch first_step first_watch_step generated_at
-glacier_cover insufficient_data insufficient_reason labelled_unit labelling last_step
-lead_time_days_to_first_elevated lead_time_days_to_first_watch los_acceleration_mm_yr2
-los_sensitivity_signed los_velocity_mm_yr low_coherence low_los_sensitivity max_input_time max_m
-max_watch_units_per_step mean_slope_deg median_coherence median_insufficient_units_per_step
-median_m median_watch_units_per_step method_id min_m model_name model_version n_elevated
-n_insufficient_data n_other_watch n_pixels n_quiet n_samples n_steps n_units
-n_units_intersecting_zone n_units_total n_watch never_measurable_by_final_step_reason notes
-observability outside_footprint overlap_m2 p05_m p95_m preregistration_sha256 quiet
-reached_elevated reached_watch rule runners_up score score_basis source_zone_elevation
-source_zone_neighbourhood source_zone_summary step steps steps_by_target_tier steps_measurable
-steps_total summary target_reason target_score target_tier target_velocity_mm_yr thresholds tier
-too_few_samples too_little_history unit_id units_ever_measurable units_never_measurable
-units_never_observable units_observable_at_any_step units_total watch
-"""
-MODEL_OUTPUT_NAMES = frozenset(_REVIEWED_OUTPUT_NAMES.split())
-"""Every field a watch schema or backtest may have. These files are the model's output, so any
-name not listed here fails, whatever it says: no vocabulary can list every way to write a date."""
 
-MODEL_OUTPUT_PATTERNS = (
-    "reports/watch/backtest_*.json",
-    "contracts/slope-watch-state*.json",
-    "contracts/watch-anomaly-score*.json",
+def _words(listed: str) -> frozenset[str]:
+    return frozenset(listed.split())
+
+
+_SCHEMA_MAPS = frozenset({"properties", "patternProperties", "$defs", "dependentSchemas"})
+"""Keywords whose value maps a name to a schema."""
+
+_SCHEMA_NESTS = _words(
+    "items prefixItems contains additionalProperties propertyNames anyOf oneOf allOf not if then "
+    "else"
 )
+"""Keywords whose value is a schema or a list of them."""
+
+_SCHEMA_VALUES = frozenset({"default", "const", "enum", "examples"})
+"""Keywords whose value is data."""
+
+_SCHEMA_WORDS = _words(
+    "$id $ref $schema title description type format pattern required discriminator minimum maximum "
+    "exclusiveMinimum exclusiveMaximum minItems maxItems uniqueItems minLength maxLength"
+)
+_SHAPED_BY = frozenset({"$ref", "anyOf", "oneOf", "allOf", "enum", "const"})
 
 
-def _schema_properties(value: Any) -> Iterator[str]:
-    if isinstance(value, dict):
-        declared = value.get("properties")
-        if isinstance(declared, dict):
-            yield from map(str, declared)
-        for item in value.values():
-            yield from _schema_properties(item)
-    elif isinstance(value, list):
-        for item in value:
-            yield from _schema_properties(item)
+def _admits_any_name(schema: dict[str, Any]) -> bool:
+    """Whether data that fits this schema may carry keys the schema does not name."""
+    kinds = schema.get("type")
+    kinds = kinds if isinstance(kinds, list) else [kinds]
+    if "object" in kinds or "properties" in schema:
+        return schema.get("additionalProperties") is not False
+    if "array" in kinds:
+        return "items" not in schema and "prefixItems" not in schema
+    return kinds == [None] and not _SHAPED_BY & schema.keys()
 
 
-def unlisted_output_names(text: str) -> list[str]:
-    """Fields of a watch schema or backtest that nobody has looked at and allowed."""
-    payload = json.loads(text)
+def _schema_names(schema: Any, owner: str, *, narrows: bool = False) -> Iterator[str]:
+    """Every name a JSON Schema publishes, and `<field>:*` for a field that admits any name.
+
+    A keyword this does not know is a name too: whatever is not understood has to be looked at.
+    `narrows` marks a schema that only adds conditions to a closed one beside it, such as the unit
+    and the bounds a range field puts on `Range`; it cannot admit what the closed one refuses.
+    """
+    if isinstance(schema, list):
+        for item in schema:
+            yield from _schema_names(item, owner, narrows=narrows)
+        return
+    if not isinstance(schema, dict):
+        if schema is True and owner and not narrows:
+            yield f"{owner}:*"
+        return
+    parts = [p for p in schema.get("allOf", []) if isinstance(p, dict)]
+    closed = [p for p in parts if not _admits_any_name(p)]
+    for part in closed:
+        yield from _schema_names(part, owner, narrows=narrows)
+    narrows = narrows or "$ref" in schema or bool(closed)
+    if not narrows and _admits_any_name(schema):
+        yield f"{owner}:*"
+    for keyword, value in schema.items():
+        if keyword in _SCHEMA_MAPS and isinstance(value, dict):
+            for name, inner in value.items():
+                if keyword != "$defs":
+                    yield str(name)
+                yield from _schema_names(inner, str(name), narrows=narrows and keyword != "$defs")
+        elif keyword in _SCHEMA_NESTS:
+            if isinstance(value, dict | list):
+                yield from _schema_names(value, owner, narrows=narrows)
+        elif keyword in _SCHEMA_VALUES:
+            yield from _json_keys(value)
+        elif keyword not in _SCHEMA_WORDS:
+            yield str(keyword)
+
+
+def _file_names(payload: Any) -> list[str]:
+    """The names one contract or report publishes: a schema's fields, or any other JSON's keys."""
     is_schema = isinstance(payload, dict) and "$schema" in payload
-    names = _schema_properties(payload) if is_schema else _json_keys(payload)
-    return [n for n in dict.fromkeys(names) if n not in MODEL_OUTPUT_NAMES]
+    return list(dict.fromkeys(_schema_names(payload, "") if is_schema else _json_keys(payload)))
+
+
+def unreviewed_names(relative: str, text: str) -> list[str]:
+    """What is wrong with the fields of one published file; empty when each one was reviewed."""
+    try:
+        names = _file_names(json.loads(text))
+    except ValueError as exc:
+        return [f"not readable as JSON ({exc})"]
+    reviewed = next((v for k, v in REVIEWED_NAMES.items() if fnmatchcase(relative, k)), None)
+    if reviewed is None:
+        return ["no reviewed list covers this file", *names]
+    return [n for n in names if n not in reviewed]
 
 
 def undeclared_time_names(text: str, *, is_json: bool = False) -> list[str]:
@@ -195,15 +242,12 @@ def undeclared_time_names(text: str, *, is_json: bool = False) -> list[str]:
     ]
 
 
-SCANNED_GLOBS = (
-    "reports/watch/*.json",
-    "reports/watch/*.md",
-    "reports/MODEL_CARD_watch.md",
-    "contracts/*.json",
-    "contracts/slope-watch-state*.json",
-)
+SCANNED_GLOBS = ("reports/watch/**/*", "reports/MODEL_CARD_watch.md", "contracts/**/*")
 """Everything that could carry a predicted-date field. `MODEL_CARD_watch.md` used to be
 missing from this list, which is exactly the file a reader would check first."""
+
+VENDORED = "contracts/vendor/"
+"""Other people's schemas. serac publishes none of them."""
 
 NEGATIVE_LABELS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     # Matched on the bare method name rather than on a phrasing of the negation. The model card
@@ -320,34 +364,49 @@ def check_preregistration_precedes_backtest(suite: Suite, repo: Path) -> None:
     )
 
 
+def _name_problems(relative: str, path: Path) -> list[str]:
+    """Why the names in one published file cannot be accepted; empty when they can."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if path.suffix == ".json":
+        problems = unreviewed_names(relative, text)
+        # The names in the values too: `{"field": "failure_date_utc"}` says the same thing.
+        return problems + forbidden_names(text)
+    if path.suffix == ".md":
+        return forbidden_names(text) + undeclared_time_names(text)
+    return ["this check cannot read this kind of file, so nothing shows what it says"]
+
+
 def check_no_failure_date_anywhere(suite: Suite, repo: Path) -> None:
-    """No schema and no report may carry a field implying a predicted date or probability."""
+    """No contract and no watch report may carry a field implying a predicted date or probability.
+
+    Every field name in both has to be on the reviewed list of its own file, so a new one fails
+    until somebody has looked at it. Prose has no field list and is held to the word rules.
+    """
     offenders: list[str] = []
-    scanned = 0
+    counted: Counter[str] = Counter()
     for pattern in SCANNED_GLOBS:
         for path in sorted(repo.glob(pattern)):
-            scanned += 1
-            text = path.read_text(encoding="utf-8", errors="replace")
-            relative = path.relative_to(repo)
-            is_json = path.suffix == ".json"
-            names = forbidden_names(text, is_json=is_json)
-            if relative.parts[0] == "reports":
-                names += undeclared_time_names(text, is_json=is_json)
-            if any(relative.match(p) for p in MODEL_OUTPUT_PATTERNS):
-                names += unlisted_output_names(text)
-            offenders += [f"{relative}: {name}" for name in dict.fromkeys(names)]
+            relative = path.relative_to(repo).as_posix()
+            if not path.is_file() or relative.startswith(VENDORED) or path.name == ".DS_Store":
+                continue
+            counted[f"{relative.split('/')[0]}{path.suffix}"] += 1
+            problems = dict.fromkeys(_name_problems(relative, path))
+            offenders += [f"{relative}: {problem}" for problem in problems]
+    scanned = counted.total()
     suite.check(
         "no_failure_date_field_in_schemas_or_reports",
         scanned > 0 and not offenders,
         f"scanned {scanned} file(s); "
         + (
-            "names that could carry a predicted date or probability and are on no allow-list "
-            "(ALLOWED_EVENT_NAMES, ALLOWED_TIME_NAMES, MODEL_OUTPUT_NAMES): "
-            + "; ".join(offenders[:10])
+            f"{len(offenders)} name(s) nobody has reviewed. A field that cannot hold a predicted "
+            "date or probability goes on the list for its file in "
+            "src/serac/validation/reviewed_names.py, by a person: " + "; ".join(offenders[:15])
             if offenders
-            else "every field of the watch schemas and backtests is on the reviewed list, and no "
-            "other name that mentions a failure, a time or a probability is off it. Names only: "
-            "this does not read what the values or the prose say"
+            else f"every field of {counted['contracts.json']} published contract(s) and "
+            f"{counted['reports.json']} watch report(s) is on the reviewed list for its file, and "
+            f"{counted['reports.md']} watch write-up(s) use no compound name that mentions a "
+            "failure, a time or a probability. Names only: this does not read what the values or "
+            "the prose say"
             if scanned
             else "nothing was looked at, which is not the same as finding nothing"
         ),

@@ -8,6 +8,7 @@ it lands afterwards or is edited afterwards must fail.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from typing import Any
 import pytest
 
 from serac.validation.result import Suite
+from serac.validation.reviewed_names import REVIEWED_NAMES
 from serac.validation.watch import (
     BACKTEST_JSON,
     BACKTEST_MD,
@@ -23,7 +25,9 @@ from serac.validation.watch import (
     PREREGISTRATION_PATH,
     check_insufficient_data_honoured,
     check_no_failure_date_anywhere,
+    forbidden_names,
     run_suite,
+    undeclared_time_names,
 )
 
 LANGTANG_JSON = "reports/watch/backtest_langtang.json"
@@ -325,15 +329,17 @@ def test_a_model_output_may_only_have_fields_somebody_reviewed(tmp_path: Path, n
         assert f"{file}: {name}" in suite.checks[0].details
 
 
+def _scan(root: Path) -> tuple[bool, str]:
+    suite = Suite("watch", root)
+    check_no_failure_date_anywhere(suite, root)
+    return suite.checks[0].ok, suite.checks[0].details
+
+
 def test_recording_the_observed_time_of_a_past_event_is_allowed(tmp_path: Path) -> None:
     """`failure_time_utc` is a fact about history, not a prediction, and must not trip the gate."""
-    (tmp_path / "reports" / "watch").mkdir(parents=True)
-    (tmp_path / "reports" / "watch" / "x.json").write_text(
-        json.dumps({"failure_time_utc": "2021-02-07T04:51:00Z"}), encoding="utf-8"
-    )
-    suite = Suite("watch", tmp_path)
-    check_no_failure_date_anywhere(suite, tmp_path)
-    assert suite.checks[0].ok
+    _write(tmp_path, BACKTEST_JSON, json.dumps({"failure_time_utc": "2021-02-07T04:51:00Z"}))
+    ok, details = _scan(tmp_path)
+    assert ok, details
 
 
 @pytest.mark.parametrize(
@@ -349,12 +355,152 @@ def test_recording_the_observed_time_of_a_past_event_is_allowed(tmp_path: Path) 
         "moraine_collapse_glof",
     ],
 )
-def test_ordinary_field_names_do_not_trip_the_gate(tmp_path: Path, innocent: str) -> None:
-    (tmp_path / "reports" / "watch").mkdir(parents=True)
-    (tmp_path / "reports" / "watch" / "x.json").write_text(json.dumps({innocent: 1}))
-    suite = Suite("watch", tmp_path)
-    check_no_failure_date_anywhere(suite, tmp_path)
-    assert suite.checks[0].ok, suite.checks[0].details
+def test_ordinary_field_names_do_not_mention_a_failure(innocent: str) -> None:
+    assert forbidden_names(json.dumps({innocent: 1}), is_json=True) == []
+
+
+# -- an unknown name fails, in every contract and every watch report ------------------------------
+
+HARMLESS_LOOKING = (
+    "breakoff_year",
+    "release_year",
+    "countdown_s",
+    "seconds_remaining",
+    "p_event",
+    "calibrated_risk",
+    "tte_s",
+    "tf_julian",
+    "hazard_rate",
+    "odds_of_release",
+    "minutes_left",
+    "pof",
+    "it_goes_at",
+)
+"""None of these mentions a slope failure, and most went through every version of the word rules."""
+
+
+@pytest.fixture
+def published(tmp_path: Path, repo_root: Path) -> Path:
+    """The real contracts and watch reports, in a place where they can be changed."""
+    root = tmp_path / "published"
+    shutil.copytree(repo_root / "contracts", root / "contracts")
+    shutil.copytree(repo_root / "reports" / "watch", root / "reports" / "watch")
+    shutil.copy(repo_root / MODEL_CARD, root / MODEL_CARD)
+    return root
+
+
+def _published_files() -> list[str]:
+    root = Path(__file__).resolve().parents[3]
+    files = [*root.glob("contracts/*.json"), *root.glob("reports/watch/*.json")]
+    return sorted(p.relative_to(root).as_posix() for p in files)
+
+
+def test_everything_published_today_has_been_reviewed(published: Path) -> None:
+    ok, details = _scan(published)
+    assert ok, details
+
+
+@pytest.mark.parametrize("relative", _published_files())
+def test_a_new_name_fails_in_every_contract_and_every_watch_report(
+    published: Path, relative: str
+) -> None:
+    path = published / relative
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    fields = payload["properties"] if relative.startswith("contracts/") else payload
+    fields.update({name: {"type": "string"} for name in HARMLESS_LOOKING})
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    ok, details = _scan(published)
+    assert not ok
+    through = [n for n in HARMLESS_LOOKING if f"{relative}: {n}" not in details]
+    assert not through
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "contracts/slope-outlook.v0.json",
+        "contracts/slope-unit.v1.json",
+        "contracts/draft/slope-outlook.v0.json",
+        "reports/watch/outlook.json",
+        "reports/watch/2027/outlook.json",
+    ],
+)
+def test_a_file_nobody_reviewed_fails_whatever_is_in_it(published: Path, relative: str) -> None:
+    schema = {"$schema": "x", "type": "object", "properties": {"tier": {"type": "string"}}}
+    _write(published, relative, json.dumps(schema if "contracts" in relative else {"tier": 1}))
+    ok, details = _scan(published)
+    assert not ok
+    assert relative in details
+
+
+@pytest.mark.parametrize("relative", ["reports/watch/outlook.csv", "reports/watch/outlook.jsonl"])
+def test_a_watch_report_this_check_cannot_read_fails(published: Path, relative: str) -> None:
+    _write(published, relative, "tier\n")
+    ok, details = _scan(published)
+    assert not ok and relative in details
+
+
+@pytest.mark.parametrize(
+    "smuggle",
+    [
+        {"$defs": {"Inner": {"type": "object", "properties": {"breakoff_year": {}}}}},
+        {"patternProperties": {"^breakoff_year$": {"type": "integer"}}},
+        {"breakoff_year": 2027},
+        {"anyOf": [{"properties": {"breakoff_year": {"type": "integer"}}}]},
+        {"default": {"breakoff_year": 2027}},
+    ],
+)
+def test_a_contract_has_no_corner_where_a_new_name_goes_unread(
+    published: Path, smuggle: dict[str, Any]
+) -> None:
+    path = published / "contracts" / "slope-watch-state.v0.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | smuggle), encoding="utf-8")
+    ok, details = _scan(published)
+    assert not ok and "breakoff_year" in details
+
+
+@pytest.mark.parametrize(
+    "opened",
+    [
+        {"type": "object"},
+        {"type": "object", "additionalProperties": {"type": "number"}},
+        {"title": "Notes"},
+        {"type": "array"},
+    ],
+)
+def test_a_contract_field_that_admits_any_name_has_to_be_reviewed(
+    published: Path, opened: dict[str, Any]
+) -> None:
+    """`{"notes": {"breakoff_year": 2027}}` would satisfy such a schema."""
+    path = published / "contracts" / "slope-watch-state.v0.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["properties"]["notes"] = opened
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    ok, details = _scan(published)
+    assert not ok and "notes:*" in details
+
+
+def test_the_reviewed_list_of_a_watch_file_holds_no_prediction() -> None:
+    """The word rules check the reviewers: adding `breakoff_year` to the list is caught here."""
+    watch = {
+        pattern: names
+        for pattern, names in REVIEWED_NAMES.items()
+        if pattern.startswith(("reports/watch/", "contracts/slope-", "contracts/watch-"))
+    }
+    assert len(watch) >= 9
+    for pattern, names in watch.items():
+        listed = json.dumps(dict.fromkeys(sorted(names)))
+        assert forbidden_names(listed, is_json=True) == [], pattern
+        assert undeclared_time_names(listed, is_json=True) == [], pattern
+
+
+@pytest.mark.parametrize("name", [n for n in HARMLESS_LOOKING if n not in ("it_goes_at", "pof")])
+def test_the_word_rules_for_prose_know_the_names_that_went_through(
+    tmp_path: Path, name: str
+) -> None:
+    _write(tmp_path, "reports/watch/notes.md", f"See the {name} column.\n")
+    ok, details = _scan(tmp_path)
+    assert not ok and name in details
 
 
 def test_a_forbidden_schema_property_fails_the_gate(tmp_path: Path) -> None:
