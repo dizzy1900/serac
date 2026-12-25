@@ -4,6 +4,14 @@ Written for a reader who assumes this is oversold and is looking for the catch. 
 below is read from a committed artefact under `reports/`; where a number could not be sourced,
 it is not here. Nothing in this document is a performance claim.
 
+> **Read this first (added 2026-12-24).** This is the record of September 2026. Its main argument, that the
+> data and not the methods were the limit in three cases of four, no longer stands. Faults of serac's own
+> have since been found in M1 (it raises alarms on ordinary background), M2 (a filter damages its Green's
+> functions), M3 (its backtests are withdrawn, `RELEASE_STATUS.md` known gap 31) and M4 (the solver slows
+> flow in narrow channels). Corrections are marked where they apply. M2's "~75 s" further down has no
+> committed run behind it; the committed runs took 376 to 417 s. For the current state read
+> `docs/HANDOVER.md`.
+
 ---
 
 ## 1. The result
