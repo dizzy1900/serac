@@ -98,15 +98,22 @@ replaced an approach that looked more standard on paper:
 | Run-up tip on a 10% adverse slope, 5 m deep at 30 m/s | 83.5 / 85 / 83.5 / 82.8 / 82.4 m at 90 / 60 / 30 / 15 / 7.5 m cells, below the 98.7 m bound (v0.3.0: 38 / 49 / 60 / 71 / 76 m) |
 | Slow slug up a 5% slope (it moves 8 m), 15 m cells | **0.80 m off, against 0.75 m** |
 | Slab below its yield slope, 20% slope, mu 0.3, 30 min | does not move at 90 and 60 m; at 30 m its edge relaxes by one cell and the centroid by 0.3 m |
-| Flow that has come to rest | the deposit does not creep; **two to four cells at the foot of the slope keep under 1 mm/s** while a film drains onto them |
+| Flow that has come to rest | the deposit does not creep; **2, 4 and 10 cells at the foot of the slope keep up to 0.4, 1.1 and 1.8 mm/s** at 90, 60 and 30 m while a film drains onto them |
 | Water on a bank high above a channel | cannot set the channel moving faster than its own energy allows |
 | Total energy in a closed frictionless box | never rises, for 0.03 to 20 m of water going over a 150 m cliff in one cell into 8 or 40 m of water (v0.3.0: up to 16% of what the water can release) |
-| Total energy when 5 m of flow at 30 m/s climbs 10, 20 or 40 m in 1, 2 or 4 cells, meets a wall, or crosses an oblique edge | never rises, at 60, 30 and 15 m cells |
+| Total energy when 5 m of flow at 30 m/s climbs 10, 20 or 40 m in 1, 2 or 4 cells, meets a wall, or crosses an oblique edge | never rises, at 60, 30 and 15 m cells, **with `cos(theta)` set to 1. As shipped it rises in 4 of the 27 climbs, by up to 2.2%** |
+| The same, climbing 10, 20 or 40 m through corners, in diagonal channels one to three cells wide, `cos(theta)` 1 | never rises above the start (first v0.4.0: up to 9.4%); **from two cells off, 0.05%; for a moment in a run, up to 0.24%** |
+| Total energy up an even slope of 10 / 20 / 30%, 5 m at 40 m/s, 60 m cells, `cos(theta)` 1 | **rises by 2.0 / 2.8 / 3.2%** |
+| Total energy up a ramp too long to climb, as shipped | **rises by 7% at 31 degrees and 10 to 13% at 45 degrees**, at 30 and 15 m cells; most of it is in the equations, which lift water `u^2 / (2 g cos(theta))` |
+| Water at the edge of a 10 to 150 m cliff that moves away from it at 1 mm/s to 5 m/s | is drained as water at rest is (first v0.4.0: thrown over at up to 98 m/s in one step) |
+| Total energy when a jet only just clears a 150 m cliff, `cos(theta)` 1 | **rises by 0.14%** |
 | Speed on top of a 10 or 20 m step, over the energy-conserving one | 0.98 to 1.04 |
 | Arrival after 5 km of level floors joined by short drops, three beds, against 3.75 m cells | **29 / 22 / 23% early at 60 m, 17 / 13 / 12% at 30 m**, 9 / 6 / 6% at 15 m, against a 10% bound (v0.3.0: 36 / 22 / 24% at 60 m) |
+| The same on four beds with drops of 30 to 100 m, four places of the grid on each, against 7.5 m cells | **12 to 58% early at 60 m, 9 to 31% at 30 m**; more for higher drops, and up to 13 points more or less with the place of the grid |
+| Front in a filled diagonal valley that a side branch leaves, millimetres lower | **6% late for a branch of 3 cells, 36% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 26 m at 30 m, against 24 m |
 | Wall of cells that touch only at corners | **leaks 24% in 10 min** |
-| Total energy on random ground with 20 to 300 m of relief | never rises |
+| Total energy on random ground with 20 to 300 m of relief, water at rest or moving at random, `cos(theta)` 1 | never rises above the start |
 | Total energy at a 150 m cliff in a one-cell diagonal channel | **rises by 17%** of what 1 m of water can release |
 | Smooth frictionless bowl, ten periods | total energy rises by 4% and then stays |
 | Dam break onto a sill (case V13), over an energy-conserving estimate | 0.89 / 0.86 / **0.85 / 0.84** at 20 / 10 / 5 / 2.5 m, against a 15% bound; it falls under refinement, which is also a miss (v0.3.0: 0.82 / 0.78 / 0.72 / 0.63) |
@@ -115,14 +122,16 @@ replaced an approach that looked more standard on paper:
 
 These are v0.4.0's, from `reports/runout/verification_v0.4.0.json` and the acceptance tests. The
 entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
-lists all twenty-five. Records for solvers v0.3.0 and v0.2.0 are in `verification_v0.3.0.json` and
+lists all forty-one. Records for solvers v0.3.0 and v0.2.0 are in `verification_v0.3.0.json` and
 `verification.json` beside it. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
 
-**Known bias, and its sign.** Two effects make modelled arrivals late: the release starts at rest, and
-channels within about 15 degrees of a grid axis run 10 to 15% slow. **One makes them early: flow
-over level floors broken by short drops, which a drainage fill leaves, arrives 22 to 29% early at
-60 m cells.** An earlier version of this card gave flow over a lip as late,
+**Known bias, and its sign.** Two effects make modelled arrivals late: the release starts at rest,
+and channels within about 15 degrees of a grid axis run 10 to 15% slow. **One makes them early: flow
+over level floors broken by short drops, which a drainage fill leaves, arrives 12 to 58% early at 60
+m cells on the seven beds measured, by an amount that depends on the height of the drops and on
+where the grid falls.** Climbing also adds a few per cent of energy; what that does to run-up and
+arrival on the corridor is not known. An earlier version of this card gave flow over a lip as late,
 which was the wrong sign. The net effect on a corridor run is not known.
 
 Earlier versions of this card gave a splitting error of 8.7 to 9.8% in the terminal velocity and said
@@ -151,7 +160,9 @@ of 3 to 20%), mass outrunning the velocity won, and the front was early.
 * **The corridor bed as conditioned.** Depression filling turns real and false basins alike into
   flats. The corners the fill leaves between cells are passed by the solver's corner links; how many
   there are is in `reports/runout/connectivity.json`. Two independent reviews of the links found
-  defects, which are fixed (ADR-0022); the fixes have not been reviewed.
+  defects, which were fixed; a third found more in the fixes, also fixed (ADR-0022). The last fixes have
+  not been reviewed. On a filled bed too, the rule that keeps links off ridges can shut a valley's own
+  corner beside a side branch, and delay the flow.
 * **Water levels behind a barrier, at 60 m cells.** Averaging over a cell lowers a crest. Whether and
   when a dam is overtopped, and the level of the lake behind it, cannot be read off a 60 m run.
 * **Flow narrower than about two cells.** Its arrival changes by up to 40% with where the channel
@@ -323,8 +334,12 @@ cuts it until it drains through faces.
 6. **Water did not pay for a climb, and a bare drop pulled on the water at its edge.** The first was
    introduced by the first draft of v0.4.0, the second is older. Two independent reviews found them,
    with other defects; ADR-0022 lists each with what was done.
+7. **The fixes for that had two holes**, which a third review found. Water creeping away from a cliff edge
+   felt the whole drop, and a climb through a corner cost nothing. Both are closed. No ensemble was run
+   with any v0.4.0, so the version did not change.
 
-What got worse: the cost of a step, about 3.4 times v0.3.0's on the 60 m corridor grid.
+What got worse: the cost of a step, about 3.6 times v0.3.0's on the 60 m corridor grid
+(`reports/runout/step_cost_v0.4.0.json`).
 
 Not re-run: everything listed under v0.3.0 below.
 
