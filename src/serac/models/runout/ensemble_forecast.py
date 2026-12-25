@@ -693,6 +693,10 @@ class EnsembleForecaster:
         valley: BankRelief | None = None,
     ) -> EnsembleForecast:
         """A forecast with everything the contract has no field for. See `predict`."""
+        if issued_utc is None:
+            issued_utc = max(datetime.now(tz=UTC), origin_time_utc)
+        elif issued_utc < origin_time_utc:
+            raise ValueError(f"issued at {issued_utc}, before the origin time {origin_time_utc}")
         manifest = self.library.manifest
         selection = self.select(volume_m3, observations)
         populations = self._populations(selection)
@@ -724,14 +728,13 @@ class EnsembleForecaster:
         if not supported:
             shortfalls.append("runout: too few members for a 5 % bound")
         damming, damming_statement = self._damming(populations, valley)
-        issued = max(issued_utc or datetime.now(tz=UTC), origin_time_utc)
         low, high = selection.volume_m3
         cascade = CascadeForecast(
             forecast_id=forecast_id,
             aoi_id=manifest.aoi_id,
             event_id=event_id,
             detection_id=detection_id,
-            issued_utc=issued,
+            issued_utc=issued_utc,
             origin_time_utc=origin_time_utc,
             source_volume_m3=_range(
                 low,

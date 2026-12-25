@@ -68,6 +68,19 @@ def fresh() -> MemberTable:
     return table(987_654, list(range(20_000)))
 
 
+def test_a_forecast_issued_before_its_event_is_refused(lib: Library) -> None:
+    """It used to be given the origin time instead, without a word."""
+    make = EnsembleForecaster(lib).forecast
+    with pytest.raises(ValueError, match="before the origin time"):
+        make(
+            forecast_id="synthetic-test",
+            origin_time_utc=ORIGIN,
+            issued_utc=ORIGIN - timedelta(seconds=1),
+        )
+    issued = make(forecast_id="synthetic-test", origin_time_utc=ORIGIN, issued_utc=ORIGIN).cascade
+    assert issued.issued_utc == ORIGIN
+
+
 # -- round trip and known answers ----------------------------------------------------------------
 
 
