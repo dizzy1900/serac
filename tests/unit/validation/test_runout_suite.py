@@ -25,17 +25,26 @@ def _design() -> EnsembleDesign:
 
 def _metrics(**overrides: Any) -> dict[str, Any]:
     base: dict[str, Any] = {
-        "inundation": {"threshold_m": 1.0, "median_iou": 0.81, "gate_pass": True},
+        "inundation": {
+            "threshold_m": 1.0,
+            "median_iou": 0.81,
+            "members_scored": 35,
+            "gate_pass": True,
+        },
         "arrival_mae_worst_s": 42.0,
         "arrival_gate_pass": True,
         "latency": {"p95_s": 0.02, "gate_pass": True, "device": "cpu"},
         "coverage": {
             "max_depth_5_95": 0.9,
+            "wet_bins_scored": 1934,
             "arrival_5_95": 0.9,
             "depth_gate_pass": True,
             "arrival_gate_pass": True,
         },
-        "transects": {},
+        "transects": {
+            "rasuwagadhi-gyirong": {"reached_members": 3, "arrival_mae_s": 42.0},
+            "syabrubesi": {"reached_members": 0, "arrival_mae_s": None},
+        },
         "solver": {"name": "serac-swe-voellmy", "version": SOLVER_VERSION},
         "split": {"train": ["a", "b"], "val": ["c"], "test": ["d"]},
     }
@@ -368,6 +377,19 @@ def test_a_repository_without_the_event_record_warns_rather_than_passing(repo: P
         (("latency", "p95_s"), "fast", "inference_latency_gate"),
         (("coverage", "depth_gate_pass"), False, "depth_interval_coverage"),
         (("solver", "version"), "0.0.1", "surrogate_solver_version_matches"),
+        # The evidence behind the number: another depth, no members, no transects, not a number.
+        (("inundation", "threshold_m"), 0.01, "inundation_iou_gate"),
+        (("inundation", "threshold_m"), None, "inundation_iou_gate"),
+        (("inundation", "members_scored"), 0, "inundation_iou_gate"),
+        (("inundation", "members_scored"), None, "inundation_iou_gate"),
+        (("transects",), {}, "arrival_time_mae_gate"),
+        (("transects",), None, "arrival_time_mae_gate"),
+        (("transects", "rasuwagadhi-gyirong", "arrival_mae_s"), None, "arrival_time_mae_gate"),
+        (("transects", "rasuwagadhi-gyirong", "arrival_mae_s"), "99999", "arrival_time_mae_gate"),
+        (("transects", "rasuwagadhi-gyirong", "arrival_mae_s"), 30.0, "arrival_time_mae_gate"),
+        (("transects", "syabrubesi", "reached_members"), 2, "arrival_time_mae_gate"),
+        (("arrival_mae_worst_s",), 40.0, "arrival_time_mae_gate"),
+        (("coverage", "wet_bins_scored"), 0, "depth_interval_coverage"),
     ],
 )
 def test_a_gate_judges_the_number_not_the_flag_beside_it(

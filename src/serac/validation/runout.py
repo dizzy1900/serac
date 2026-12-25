@@ -48,6 +48,7 @@ from serac.models.runout.langtang import (
 from serac.models.runout.observed import record_path, verify_targets_against_record
 from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION
 from serac.models.runout.summary import SUMMARY_FILENAME
+from serac.models.runout.surrogate import DEPTH_THRESHOLD_M
 from serac.models.runout.training import (
     ARRIVAL_MAE_GATE_S,
     COVERAGE_TARGET,
@@ -74,16 +75,34 @@ def _load(path: Path) -> dict[str, Any] | None:
     return loaded
 
 
+def _is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
 def _gate(
-    suite: Suite, name: str, value: Any, stored_flag: Any, ok: Callable[[float], bool], details: str
+    suite: Suite,
+    name: str,
+    value: Any,
+    stored_flag: Any,
+    ok: Callable[[float], bool],
+    details: str,
+    *,
+    lacking: str | None = None,
 ) -> None:
     """Judge the recorded number itself. The flag stored beside it is only checked for agreement.
 
     The flags were written when the surrogate was trained. A gate that reads them passes whatever
-    the number next to them says.
+    the number next to them says. `lacking` says what evidence for the number is missing, if any:
+    a figure with nothing behind it has not met a gate.
     """
-    is_number = isinstance(value, int | float) and not isinstance(value, bool)
-    if not is_number or not math.isfinite(value):
+    if lacking is not None:
+        suite.check(name, False, f"{details}; {lacking}")
+        return
+    if not _is_number(value):
         suite.check(name, False, f"{details}; no number is recorded")
         return
     passed = ok(float(value))
@@ -95,6 +114,38 @@ def _gate(
 
 def _covered(value: float) -> bool:
     return COVERAGE_TARGET[0] <= value <= COVERAGE_TARGET[1]
+
+
+def _inundation_lacks(inundation: dict[str, Any]) -> str | None:
+    """What is missing behind the median IoU, or None."""
+    if inundation.get("threshold_m") != DEPTH_THRESHOLD_M:
+        return f"the gate is for depths above {DEPTH_THRESHOLD_M:g} m"
+    if not _is_count(inundation.get("members_scored")):
+        return "it does not say that any test member was scored"
+    return None
+
+
+def _arrival_lacks(transects: Any, worst: Any) -> str | None:
+    """What is missing behind the worst arrival error, or None.
+
+    The test members do not reach every transect, and one nobody reached has no error to report.
+    One that was reached and has none is missing evidence.
+    """
+    if not isinstance(transects, dict) or not transects:
+        return "no transect is reported"
+    errors: list[float] = []
+    for name, block in transects.items():
+        reached, error = block.get("reached_members"), block.get("arrival_mae_s")
+        if reached == 0 and error is None:
+            continue
+        if not _is_count(reached) or not _is_number(error) or error < 0:
+            return f"{name} records {reached!r} members reached and an error of {error!r}"
+        errors.append(float(error))
+    if not errors:
+        return "no test member reached any transect"
+    if not _is_number(worst) or not math.isclose(max(errors), worst, abs_tol=1e-6):
+        return f"the largest error among the transects is {max(errors):g} s"
+    return None
 
 
 def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteResult:
@@ -269,17 +320,11 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             iou,
             inundation.get("gate_pass"),
             lambda v: IOU_GATE <= v <= 1.0,
-            f"median IoU at {inundation.get('threshold_m')} m = {iou} (gate >= {IOU_GATE})",
+            f"median IoU at {inundation.get('threshold_m')} m = {iou} over "
+            f"{inundation.get('members_scored')} test members (gate >= {IOU_GATE})",
+            lacking=_inundation_lacks(inundation),
         )
-        # The worst of the per-transect errors, not only the summary figure beside them.
-        per_transect = [
-            block["arrival_mae_s"]
-            for block in (metrics.get("transects") or {}).values()
-            if isinstance(block.get("arrival_mae_s"), int | float)
-        ]
         worst = metrics.get("arrival_mae_worst_s")
-        if isinstance(worst, int | float) and per_transect:
-            worst = max(worst, *per_transect)
         _gate(
             suite,
             "arrival_time_mae_gate",
@@ -287,6 +332,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             metrics.get("arrival_gate_pass"),
             lambda v: 0.0 <= v <= ARRIVAL_MAE_GATE_S,
             f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
+            lacking=_arrival_lacks(metrics.get("transects"), worst),
         )
         latency = metrics.get("latency", {})
         _gate(
@@ -307,6 +353,11 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             _covered,
             f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
             f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+            lacking=(
+                None
+                if _is_count(coverage.get("wet_bins_scored"))
+                else "it does not say that any wet bin was scored"
+            ),
         )
         suite.warn(
             "arrival_interval_coverage",
