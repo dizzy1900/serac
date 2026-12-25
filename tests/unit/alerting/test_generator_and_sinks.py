@@ -820,6 +820,45 @@ def test_http_sink_posts_when_enabled_and_reports_transport_failures(
     assert "TimeoutError" in failed.detail
 
 
+@pytest.mark.parametrize(
+    ("status", "location", "named"),
+    [
+        (302, "https://login.example.invalid/?token=secret", "login.example.invalid"),
+        (307, "https://elsewhere.example.invalid/cap", "elsewhere.example.invalid"),
+        (301, "/signin", "redirects."),
+        (308, "https://[broken", "redirects."),
+        (304, None, "redirects."),
+    ],
+)
+def test_http_sink_neither_follows_a_redirect_nor_calls_it_delivered(
+    status: int, location: str | None, named: str, validator: CapValidator
+) -> None:
+    """requests turns a redirected POST into a GET, and a login page then answers 200."""
+
+    class Answer:
+        def __init__(self, status_code: int) -> None:
+            self.status_code = status_code
+            self.headers = {} if location is None else {"Location": location}
+
+    class LikeRequests:
+        def post(self, url: str, *, allow_redirects: bool = True, **kwargs: Any) -> Answer:
+            return Answer(200 if allow_redirects else status)
+
+    forecast = check_forecast()
+    message = build_alert(forecast, sent=forecast.issued_utc, validator=validator).message
+    sink = HttpAlertSink(
+        "https://example.invalid/cap",
+        enabled=True,
+        session=LikeRequests(),
+        clock=VirtualClock(message.sent),
+    )
+    delivery = sink.deliver(message)
+    assert not delivery.delivered
+    assert sink.posted == 0
+    assert f"HTTP {status}" in delivery.detail and named in delivery.detail
+    assert "secret" not in delivery.detail
+
+
 def test_http_sink_refuses_an_expired_or_past_message(validator: CapValidator) -> None:
     """The last interlock: an archived message must not go out just because someone re-sent it."""
 
