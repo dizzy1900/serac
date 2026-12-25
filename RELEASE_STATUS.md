@@ -758,17 +758,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
     members at one transect**; three of four transects scored nothing at all.
-43. **The solver's arrival times are biased, and not all in one direction.** The release is emplaced
-    *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the Langtang Lirung
-    flank contributes no initial kinetic energy: late. Channels at a small angle to the grid run 10
-    to 15 % slow (gap 84): late. **Flow over level ground broken by short drops arrives 22 to 29 %
-    early at 60 m cells and 12 to 17 % early at 30 m** (gap 84), and a drainage fill leaves
-    such ground. An earlier version of this entry gave flow over a lip as late; that was the wrong sign.
-    The net effect on a corridor run is not known. This entry used to say "biased late, three times
-    over", citing gap 74 in confined reaches and a terminal velocity 8.7 to 9.8 % low from operator
-    splitting. Both are gone since v0.3.0, but the committed results have them. In v0.2.0 mass
-    outrunning the velocity outweighed the splitting error in every front that was timed on open slopes
-    (8 m deep, 3-20 %): all were early.
+43. **Modelled arrival times are biased, and how depends on the solver version.** In both versions the
+    release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the
+    Langtang Lirung flank contributes no initial kinetic energy: late.
+    **v0.2.0, which every committed result comes from.** In confined reaches gap 74 is the largest
+    error: late. Operator splitting puts modelled terminal velocity **8.7 % below** the analytic Voellmy
+    value at the production CFL of 0.45 (up to 9.8 % in other cases): late. Against that, mass outran the
+    reported velocity, and that outweighed the splitting error in every front timed on open slopes
+    (8 m deep, 3-20 %): all were early. This entry used to call v0.2.0 "biased late, three times over";
+    the net effect on a corridor run is not known.
+    **v0.4.0, which has no corridor run.** Gap 74 and the splitting error are gone since v0.3.0. Channels
+    at a small angle to the grid run 10 to 15 % slow (gap 84): late. **Flow over level ground broken by
+    short drops arrives 22 to 29 % early at 60 m cells and 12 to 17 % early at 30 m** (gap 84), and a
+    drainage fill leaves such ground. An earlier version of this entry gave flow over a lip as late;
+    that was the wrong sign. The net effect is not known here either.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
     cannot produce a fluid-rich front running ahead of a solid-rich body, a mechanism proposed for
     the long fast runout of real rock-ice cascades, and it takes mobility as an input (`mu`) instead of
