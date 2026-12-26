@@ -73,13 +73,16 @@ spec:
       costs about 7% more again. That makes about 2600 core-hours at 30 m, and
       by 1/dx^3 about 21000 at 15 m, if members last as long in simulated time as before. They
       may not, so time a few members before committing spend.
+      THE STEP IS NOW COMPILED (ADR-0028), and none of the above allows for it. One member of
+      four simulated hours that may not stop early took 984 s of processor time at 30 m and 103 s at
+      60 m (reports/runout/compiled_v0.6.0.json), on a busy laptop.
     wall_clock_hours_at_200_shards: 5
     wall_clock_basis: "core_hours / (200 shards x 8 vCPU), plus ~10% scheduling overhead."
 
   aws:
     service: Batch
     compute_environment: EC2 Spot
-    instance_types: ["c7g.2xlarge", "c6g.2xlarge"]   # arm64 Graviton; the solver is pure numpy
+    instance_types: ["c7g.2xlarge", "c6g.2xlarge"]   # arm64 Graviton; Numba has arm64 wheels
     instance_basis: >-
       The solver is memory-bandwidth bound on numpy array traffic, not FLOP bound, so a
       compute-optimised Graviton instance is the cheapest fit. No GPU is used or needed.
@@ -88,7 +91,6 @@ spec:
   preconditions:
     - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 9 to 43% early at 60 m cells on the seven beds measured, most for the highest drops."
     - "Do not read dam overtopping or barrier-lake levels off 60 m members (gap 84)."
-    - "The kernel is plain numpy; compiling it needs a new dependency and the owner's decision."
     - "BLOCKED until a new design is frozen for solver_version above, with the ranges and limits proposed in reports/runout_range/REPORT.md; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
     - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.6.0 does; v0.2.0 did not."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."

@@ -18,6 +18,7 @@ the terms URL is stored alongside; attribution requirements go in `notes`.
 from __future__ import annotations
 
 import io
+import logging
 import math
 import warnings
 from collections.abc import Iterable
@@ -42,6 +43,8 @@ from serac.ports.seismic import (
     WaveformArchive,
     WaveformRequest,
 )
+
+logger = logging.getLogger(__name__)
 
 ADAPTER_NAME = "FdsnWaveformArchive"
 ADAPTER_VERSION = "0.1.0"
@@ -268,7 +271,8 @@ class FdsnWaveformArchive(WaveformArchive):
         }
         try:
             return self.client.get_stations(**kwargs)
-        except Exception:
+        except Exception as exc:  # the caller falls back to stated assumptions
+            logger.warning("no channel metadata from %s: %s", self.base_url, exc)
             return None
 
     def plan(self, request: WaveformRequest) -> FetchPlan:

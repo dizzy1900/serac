@@ -286,20 +286,23 @@ def test_the_model_card_is_what_the_committed_reports_render_to() -> None:
 
 
 def test_ci_excuses_only_the_criteria_the_owner_accepted() -> None:
-    """Four from the brief, and seven the project's owner accepted by name on 2026-12-26."""
+    """Four from the brief, and ten the project's owner accepted by name on 2026-12-26."""
     workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     lists = re.findall(r"--allow-unmet '([^']*)'", workflow)
     assert len(lists) == 1
     assert sorted(lists[0].split(",")) == [
         "class_stable_under_window_shift",
+        "ensemble_solver_version_matches",
         "false_alarm_rate_acceptable",
         "forced_groups_detected[loro_hma]",
         "forced_groups_detected[time_forward]",
+        "frozen_solver_version_matches",
         "lfh.duration_within_stated_uncertainty",
         "lfh.reproductions_within_stated_uncertainty",
         "no_alarm_before_origin[chamoli-2021]",
         "no_alarm_before_origin[langtang-lhende-2026]",
         "no_source_shared_across_folds[loro_hma]",
         "no_source_shared_across_folds[time_forward]",
+        "surrogate_solver_version_matches",
         "v2_met_its_registered_targets",
     ]
