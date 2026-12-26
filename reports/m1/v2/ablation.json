@@ -1,0 +1,382 @@
+{
+ "background_days": 119.875,
+ "in_sample": "development data, after the study had stopped; never to be quoted as performance, and it chooses nothing",
+ "near_miss_episodes": [
+  {
+   "m5_earthquakes_in_the_90_minutes_before": [
+    {
+     "age_at_decision_s": 1736,
+     "arrivals_after_onset_s": {
+      "PKIKP": [
+       -141,
+       -116
+      ],
+      "PP": [
+       -42,
+       43
+      ],
+      "Pdiff": [
+       -350,
+       -293
+      ]
+     },
+     "depth_km": 14.0,
+     "event_id": "us7000gmtt",
+     "magnitude": 6.3,
+     "origin_before_onset_s": 1276,
+     "site_distance_deg": [
+      123,
+      136
+     ]
+    }
+   ],
+   "onset_utc": "2022-02-21T23:45:30+00:00",
+   "site_rms_peak_after_onset_s": [
+    120,
+    120,
+    130,
+    130,
+    140,
+    140,
+    160,
+    600
+   ],
+   "stream_id": "bg-ak-2022-02-20"
+  },
+  {
+   "m5_earthquakes_in_the_90_minutes_before": [
+    {
+     "age_at_decision_s": 722,
+     "arrivals_after_onset_s": {
+      "P": [
+       -67,
+       191
+      ],
+      "PP": [
+       -60,
+       221
+      ]
+     },
+     "depth_km": 12.2,
+     "event_id": "ak0225agijwj",
+     "magnitude": 5.4,
+     "origin_before_onset_s": 132,
+     "site_distance_deg": [
+      4,
+      25
+     ]
+    }
+   ],
+   "onset_utc": "2022-04-25T16:33:40+00:00",
+   "site_rms_peak_after_onset_s": [
+    110,
+    160,
+    210,
+    370,
+    500,
+    570,
+    600,
+    600
+   ],
+   "stream_id": "bg-ak-2022-04-20"
+  },
+  {
+   "m5_earthquakes_in_the_90_minutes_before": [
+    {
+     "age_at_decision_s": 797,
+     "arrivals_after_onset_s": {
+      "P": [
+       -89,
+       239
+      ],
+      "PP": [
+       -82,
+       340
+      ]
+     },
+     "depth_km": 8.38,
+     "event_id": "nc73799091",
+     "magnitude": 5.06,
+     "origin_before_onset_s": 197,
+     "site_distance_deg": [
+      7,
+      38
+     ]
+    }
+   ],
+   "onset_utc": "2022-10-25T18:45:20+00:00",
+   "site_rms_peak_after_onset_s": [
+    40,
+    50,
+    140,
+    140,
+    190,
+    260,
+    290,
+    600
+   ],
+   "stream_id": "bg-ak-2022-10-20"
+  },
+  {
+   "m5_earthquakes_in_the_90_minutes_before": [
+    {
+     "age_at_decision_s": 1628,
+     "arrivals_after_onset_s": {
+      "PKIKP": [
+       149,
+       177
+      ],
+      "PP": [
+       249,
+       346
+      ],
+      "Pdiff": [
+       -60,
+       6
+      ]
+     },
+     "depth_km": 79.0,
+     "event_id": "us6000iw74",
+     "magnitude": 6.3,
+     "origin_before_onset_s": 978,
+     "site_distance_deg": [
+      123,
+      138
+     ]
+    }
+   ],
+   "onset_utc": "2022-10-25T00:29:20+00:00",
+   "site_rms_peak_after_onset_s": [
+    360,
+    370,
+    380,
+    430,
+    430,
+    430,
+    450,
+    460
+   ],
+   "stream_id": "bg-hma-2022-10-20"
+  }
+ ],
+ "random_times_silenced_of_total": {
+  "decision_290_s_later": {
+   "alaska_yukon": [
+    2,
+    30
+   ],
+   "high_mountain_asia": [
+    9,
+    30
+   ]
+  },
+  "registered": {
+   "alaska_yukon": [
+    2,
+    30
+   ],
+   "high_mountain_asia": [
+    9,
+    30
+   ]
+  },
+  "wider_mask": {
+   "alaska_yukon": [
+    3,
+    30
+   ],
+   "high_mountain_asia": [
+    10,
+    30
+   ]
+  },
+  "wider_mask_decision_290_s_later": {
+   "alaska_yukon": [
+    3,
+    30
+   ],
+   "high_mountain_asia": [
+    10,
+    30
+   ]
+  }
+ },
+ "stages": [
+  {
+   "mask_off": {
+    "background_episodes": 76,
+    "earthquake_streams_alarming": 12,
+    "groups_found": 5
+   },
+   "mask_on": {
+    "background_episodes": 54,
+    "earthquake_streams_alarming": 6,
+    "groups_found": 5
+   },
+   "stage": "stage A alone, emergence 5"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 33,
+    "earthquake_streams_alarming": 4,
+    "groups_found": 2
+   },
+   "mask_on": {
+    "background_episodes": 26,
+    "earthquake_streams_alarming": 2,
+    "groups_found": 2
+   },
+   "stage": "stage A alone, emergence 10.0"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 14,
+    "earthquake_streams_alarming": 3,
+    "groups_found": 0
+   },
+   "mask_on": {
+    "background_episodes": 11,
+    "earthquake_streams_alarming": 2,
+    "groups_found": 0
+   },
+   "stage": "stage A alone, emergence 20.0"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 8,
+    "earthquake_streams_alarming": 2,
+    "groups_found": 0
+   },
+   "mask_on": {
+    "background_episodes": 6,
+    "earthquake_streams_alarming": 1,
+    "groups_found": 0
+   },
+   "stage": "stage A alone, emergence 50.0"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 18,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5
+   },
+   "mask_on": {
+    "background_episodes": 9,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5
+   },
+   "stage": "stage A 5 + quiet before and during 5.5"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 38,
+    "earthquake_streams_alarming": 6,
+    "groups_found": 5
+   },
+   "mask_on": {
+    "background_episodes": 18,
+    "earthquake_streams_alarming": 2,
+    "groups_found": 5
+   },
+   "stage": "stage A 5 + long over short -0.5"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 10,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5
+   },
+   "mask_on": {
+    "background_episodes": 4,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5
+   },
+   "stage": "all checks, long over short -0.5"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 6,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5
+   },
+   "mask_on": {
+    "background_episodes": 2,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5
+   },
+   "stage": "all checks, long over short -0.4 (off the grid)"
+  },
+  {
+   "mask_off": {
+    "background_episodes": 1,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 2
+   },
+   "mask_on": {
+    "background_episodes": 0,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 2
+   },
+   "stage": "all checks, long over short 0"
+  }
+ ],
+ "wider_mask": {
+  "fastest_velocity_km_s": 16.0,
+  "stages": [
+   {
+    "background_episodes": 41,
+    "earthquake_streams_alarming": 3,
+    "groups_found": 5,
+    "stage": "stage A alone, emergence 5"
+   },
+   {
+    "background_episodes": 22,
+    "earthquake_streams_alarming": 1,
+    "groups_found": 2,
+    "stage": "stage A alone, emergence 10.0"
+   },
+   {
+    "background_episodes": 11,
+    "earthquake_streams_alarming": 1,
+    "groups_found": 0,
+    "stage": "stage A alone, emergence 20.0"
+   },
+   {
+    "background_episodes": 6,
+    "earthquake_streams_alarming": 1,
+    "groups_found": 0,
+    "stage": "stage A alone, emergence 50.0"
+   },
+   {
+    "background_episodes": 4,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5,
+    "stage": "stage A 5 + quiet before and during 5.5"
+   },
+   {
+    "background_episodes": 13,
+    "earthquake_streams_alarming": 1,
+    "groups_found": 5,
+    "stage": "stage A 5 + long over short -0.5"
+   },
+   {
+    "background_episodes": 2,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5,
+    "stage": "all checks, long over short -0.5"
+   },
+   {
+    "background_episodes": 1,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 5,
+    "stage": "all checks, long over short -0.4 (off the grid)"
+   },
+   {
+    "background_episodes": 0,
+    "earthquake_streams_alarming": 0,
+    "groups_found": 2,
+    "stage": "all checks, long over short 0"
+   }
+  ]
+ }
+}
