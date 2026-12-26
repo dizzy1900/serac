@@ -252,8 +252,9 @@ The cut does not reach them and was not moved to do so.
 
 **0.2.1 gives no Langtang mass either, for another reason.** Broadband stations fixed the geometry, and
 the signal is plainly in the records, but no single trial location explains enough of them. Why is
-not established. Candidates, none tested: the 1/RMS weighting; one station at 0.5° beside nine at
-6–15°; PREM under the Himalaya and Tibet; a 300 s source window for a multi-stage event. The
+not established. Candidates: the 1/RMS weighting; one station at 0.5° beside nine at
+6–15°; a 300 s source window for a multi-stage event; PREM under the Himalaya and Tibet. Only the last
+has been studied, on earthquakes and synthetics and not on the Langtang records (below). The
 refusal text says such records "do not contain the signal"; that sentence is generic and is not
 what happened here. With no mass, there is nothing to compare with
 published estimates. The table quotes only the figure in `data/references/lfh_published.json`; other
@@ -266,6 +267,23 @@ part in this refusal.
 disagree by a factor of 5.9, the terrain solve failed, and the interval spans a factor of 58. Its
 move from a refusal at 0.191 came with different stations and with corrected sensor bearings, and
 the two effects were not separated.
+
+### How well PREM fits the paths to Langtang's stations
+
+Measured on 18 earthquakes with published moment tensors, under rules registered first
+(`reports/lfh_paths/RESULTS.md`, known gaps 90–94). No Langtang or Blatten record was opened and nothing in
+M2 was changed.
+
+- **The registered verdict is UNRESOLVED**, and no correction was adopted.
+- Exploratory, designed after seeing the delays: at 40 s period Rayleigh waves arrive about 20 s later
+  than PREM says and Love waves about 27 s. PREM explains 3 % of the variance of these records at
+  20–150 s, M2's band.
+- Synthetic: with the delays the GDM52 model predicts for Langtang, a 30 s force comes back at 0.34 of its
+  true peak, a 60 s force at 0.70 and a 120 s force at 1.00. None is refused, so the 0.20 floor does not
+  catch this error.
+- That test does not explain Langtang's 0.164 under 0.2.1. Long pulses do not; path error with a short pulse might.
+- Five of the ten stations 0.2.1 uses have no usable calibration. IN.SHL's vertical is a quarter of a cycle late in
+  2015–2020; it gave 3 of the 28 channels of 0.2.1's Langtang run.
 
 ### 0.3.0: tested, not accepted
 
@@ -387,12 +405,13 @@ record 376–417 s of wall clock for the three computed events, of which 342–3
 6. **A single force is a model.** A slide that fragments, or one whose centre of mass turns
    sharply, is not one point force. Nothing here detects that.
 7. **One Earth model.** PREM only. The bootstrap does not resample the Earth model, so
-   whatever a different model would change is outside every interval quoted.
+   whatever a different model would change is outside every interval quoted. On the paths to Langtang's
+   stations PREM is tens of seconds early at short periods (known gap 90).
 8. **Duration saturates the source window.** 296 s returned against 90 s published. See above.
 9. **The kernels are rotated with the wrong angle.** `rotate_to_zne` needs the direction in which the
    wave travels at the station. It is given the direction at the source. The two differ by 3 to 8
-   degrees at the Langtang stations, which moves a synthetic peak force by a few per cent at most
-   ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). The effect at other events has not
+   degrees at the Langtang stations, which moves a synthetic peak force by 3 % at most in the median
+   (known gap 91). The effect at other events has not
    been measured. It is not repaired, and it is not why Langtang is refused.
 
 ## Limitations
