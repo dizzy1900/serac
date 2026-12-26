@@ -48,7 +48,8 @@ one.
 > reproduces three published force histories". That is withdrawn. The band-pass damages M2's Green's
 > functions, so every M2 force, mass and bearing in this document is unreliable by an unknown amount
 > (`RELEASE_STATUS.md` known gap 82). Repairing that would not by itself give Langtang a result: too few
-> stations were usable.
+> stations were usable. The opt-in config 0.2.1 reads broadband stations too and has ten there; Langtang is
+> then refused on fit, for a reason not established (known gap 24).
 
 **M2 — geometry.** It refuses Langtang because eleven open long-period stations exist
 within 15° of the event and **three held data**, leaving a 317° azimuthal gap across which the

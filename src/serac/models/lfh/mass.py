@@ -57,6 +57,8 @@ class ForceSummary:
     acceleration_time_s: float
     azimuth_deg: float
     path_angle_deg: float
+    #: 5-95 % span of cumulative squared force magnitude. What config 0.3 reports as duration.
+    energy_duration_s: float = 0.0
 
     @property
     def is_usable(self) -> bool:
@@ -90,6 +92,8 @@ def summarise(forces_n: np.ndarray, *, dt: float, onset_fraction: float = 0.05) 
     acceleration_time_s = float(max(impulse_peak_index - onset_index, 1) * dt)
 
     weights = magnitude**2
+    energy = np.cumsum(weights) / float(np.sum(weights))
+    energy_span = int(np.searchsorted(energy, 0.95)) - int(np.searchsorted(energy, 0.05))
     north = float(np.sum(forces_n[1] * weights))
     east = float(np.sum(forces_n[2] * weights))
     azimuth = float(math.degrees(math.atan2(east, north)) % 360.0)
@@ -103,6 +107,7 @@ def summarise(forces_n: np.ndarray, *, dt: float, onset_fraction: float = 0.05) 
         acceleration_time_s=acceleration_time_s,
         azimuth_deg=azimuth,
         path_angle_deg=path_angle_from_force(forces_n),
+        energy_duration_s=float(energy_span * dt),
     )
 
 
