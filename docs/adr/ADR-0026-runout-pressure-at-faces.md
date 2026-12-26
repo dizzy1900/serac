@@ -1,6 +1,6 @@
 # ADR-0026 — The pressure that the centred source leaves out
 
-- Status: proposed; the owner has not yet accepted v0.6.0
+- Status: accepted
 - Date: 2026-12-26
 
 ## Context
@@ -121,4 +121,6 @@ Measured while choosing, with no committed record.
   uphill counted as open where the same ground with 1e-9 m of water did not, which brought a front up to 40% early. Two new tests (six cases) guard them.
   The same agent then accepted the repaired code, with the losses listed above. It proposed those repairs itself, so that second review was not independent of
   them. No person has reviewed any of it.
+- **The owner accepted v0.6.0 on 26 December 2026** in place of v0.5.0, with the losses above. That accepts the solver as a base for further
+  work. It does not clear it for an ensemble, and it does not accept the red criteria of `validate-runout`.
 - The independent scheme is one-dimensional and was written by the same AI agent. It is a check on the numerics, not validation.
