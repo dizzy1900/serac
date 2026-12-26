@@ -429,7 +429,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 | Detector **stub** (`detector_stub.py`) | yes | yes (placeholder LP/SP ratio, threshold 10 untuned) | yes (golden on chamoli-2021) | n/a | **no — on Chamoli it fires on background noise before the event; on Langtang it first fires 45 s after origin** (gap 57) | no |
 | CAP 1.2 renderer + **stub** + XSD validation | yes | yes | yes (offline XSD) | n/a | n/a | no |
 | Replay + latency report (`serac replay`) | yes | yes | yes (chamoli-2021, langtang-2026, synthetic-lp-burst) | no | plumbing only — **defaults to `DetectorStub`**; `--detector discriminator` runs the trained model, here and in `serac stream run detector` | no |
-| Validation harness (`validate-*`, `validate-serac`, `promote`) | yes | yes | yes (**11 suites, 443 checks**; `promote` additionally requires a named human in `PROMOTE_APPROVED_BY`) | n/a | n/a | no |
+| Validation harness (`validate-*`, `validate-serac`, `promote`) | yes | yes | yes (**11 suites**; `promote` additionally requires a named human in `PROMOTE_APPROVED_BY`) | n/a | n/a | no |
 | `underwriting-check` (runs the Lhende avoided-loss table) | yes | yes | yes | n/a | n/a | no |
 | Ingest port + `BaseIngestAdapter` (dry-run, 5 GiB gate, credentials path, ledger) | yes | yes | yes | n/a | n/a | no |
 | Seismic contracts (`SeismicTrace`, `Envelope`+codec, `DetectionCandidate`, `ForceHistory`, `CAPMessage`, `ReplayReport`) | yes | yes | yes | n/a | no | no |
