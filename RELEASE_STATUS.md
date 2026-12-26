@@ -1,6 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-26, when pull request 18, the detector work, was merged. A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-26, when pull requests 18 (the detector work), 29 (logging of failures) and 19 (force inversion, opt-in versions) were merged. A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and

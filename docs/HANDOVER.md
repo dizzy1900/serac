@@ -1,7 +1,7 @@
-# Handover, 25 December 2026
+# Handover, 26 December 2026
 
 serac is paused. This page is for whoever picks it up next: its owner after a break, or another AI agent.
-Everything needed to continue is in this repository and its pull requests.
+Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
 any of it.** Treat every "reviewed" in this repository as "another AI agent looked at it".
@@ -42,33 +42,42 @@ ledger.
 |---|---|
 | [18](https://github.com/dizzy1900/serac/pull/18) | v0's published detections withdrawn. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed. **serac still has no working detector.** The owner accepted seven failing detector criteria by name, so CI allows them; they are still not met. A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) | Two opt-in versions of the force inversion that read broadband stations. 0.2.1 does worse than the default on published events; 0.3.0 broke 2 of its 6 rules and was not accepted. **The default, 0.1.0, is unchanged**, and the kernel fault is in all three |
+| [29](https://github.com/dizzy1900/serac/pull/29) | Failures that were ignored in silence are now logged: a live channel that cannot be processed, station metadata, unreadable rasters |
 
 ## What is still open
 
-| Pull request | Why it is open | What would close it |
-|---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.4.0 | much better than the solver on `main`, but not ready for an ensemble. It misses 41 of its 350 test cases, each recorded as an expected failure. Over level floors broken by short drops, flow arrives 22 to 29 % early at 60 m cells on three test beds and 12 to 58 % early on others. Flow climbing a winding one-cell valley gets less far than it should, and that has no test yet | the misses closed or accepted by the owner, a finer grid or a sub-grid channel, a compiled kernel (a step costs 3.6 times v0.3.0's), a review by a person, then a new ensemble |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; the launcher asking for the effect of all 41 solver misses, not four (gap 85); a timing test; the owner's choices below; then the ensemble |
-| [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, whose configs are now opt-in, so what it says about the default needs correcting |
+An independent AI agent reviewed 14, 15, 19, 20, 27 and 28 on 26 December. What it found in 14, 15, 19 and 28 is fixed, and it found
+nothing wrong in the own changes of 20 and 27. No person has reviewed any of them.
 
-Nothing on these four branches is part of `main`. 14 and 15 build on 13. Pull request 8, a
-plan for rented compute, is separate and is not covered here.
+| Pull request | State | What would close it |
+|---|---|---|
+| [13](https://github.com/dizzy1900/serac/pull/13) runout solver | solver 0.6.0, which the owner accepted on 26 December with its known losses. Over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells and 9 to 43 % at 60 m. It misses 41 test cases, each an expected failure (gap 84) | the owner accepts three red checks by name (first row of the decisions below), or a new ensemble |
+| [28](https://github.com/dizzy1900/serac/pull/28) compiled solver, on 13 | done. Equal values, 3 to 5 times faster (ADR-0028). Adds Numba, which the owner approved | merge after 13 |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed, on 13 | none of its four beds passes every rule. At 60 m a channel carries about 1.5 times the cross-section it has at 30 m; the limit is 1.25. The beds are off by default | merge after 13, as unfinished work; then judge the beds at 30 m. The licence of AW3D30 is an owner's question |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2, on 13 | retires the old surrogate. No ensemble member has been run, and its launcher refuses to start. The plan has ten amendments, all made before any run | five red checks (below); 13 and 14 merged; a timing test; the effect on arrival of each of the 41 solver misses; the owner's choices; then the ensemble |
+| [20](https://github.com/dizzy1900/serac/pull/20) wave paths | the registered verdict is "unresolved", and no correction was adopted. Nothing more to run | step 1 below, then merge |
+| [27](https://github.com/dizzy1900/serac/pull/27) force inversion 0.4.0, on 20 | repairs the damaged kernels, but breaks 5 of its 13 rules and is not accepted. It would stay opt-in | step 1 below, then merge after 20, as a record |
+| [8](https://github.com/dizzy1900/serac/pull/8) rented compute | do not merge as it stands: its script reports success after a failed build, and half of the plan is for another project | the owner closes it, or has it cut down to serac |
+
+Nothing in this table is part of `main`.
 
 ## What to do next, in order
 
-1. **Keep 13, 14, 15 and 20 up to date with `main`.** They touch the same documents, so they
-   conflict easily, and GitHub runs no tests on a branch that conflicts.
-2. **Finish 13, then settle the grid for 14.** Every runout number waits for a solver that moves water at the
-   right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
-   arrivals over drops: they are the largest known error, and filled terrain is full of such drops.
+1. **Finish 20 and 27. This needs no decision.** Merge `main` into 20, then 20 into 27. 19 changed under them: config 0.1.0 is the
+   default again, and 0.2.1 is opt-in with its records in `reports/m2/v0.2.1/`. On 20, point `scripts/explore_lfh_paths.py` and
+   `scripts/record_lfh_path_fixture.py` at `reports/m2/v0.2.1/multiband/`. On 27, expect conflicts in `models/lfh/config.py` and
+   `validation/lfh.py`. Afterwards `validate-lfh` should show only `main`'s two unmet criteria on both. Correct what their
+   documents say about the default.
+2. **Get 13 merged, then 28 and 14.** It waits for the owner's word on three red checks. Merge `main` into 13 first, then 13 into 14, 15
+   and 28: none of the four contains 19 or 29 yet, and all touch the same documents. Then time several ensemble members on a quiet
+   machine with the compiled solver, to settle the grid. One member of four simulated hours took 984 s at 30 m and 103 s
+   at 60 m on a busy laptop. For the 640 runs planned that is roughly 175 and 18 core-hours, and the plan stops at 40.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
    needs the items listed in `RELEASE_STATUS.md` under M4.
-4. **Repair M2 under a new plan.** Fix the kernels and the wave direction, and choose the smoothing again,
-   together and with rules written first. Test with forces of 30, 60 and 120 s, and leave out station
-   IN.SHL, whose vertical channel is faulty (20).
-   `tests/unit/models/lfh/test_kernel_filter.py` must then pass.
+4. **Plan the next M2 version.** 0.4.0 (27) repaired the kernels, and synthetic forces come back at the right size. But some
+   bearings are reversed, and Taan Fiord's is 120° off for a reason not known. The next plan needs a check that refuses an
+   undecided direction, an explanation of Taan Fiord, and more margin against earthquakes. `reports/m2/v0.4.0/README.md` on 27 has the list.
 5. **Run the corrected slope watch.** Langtang is the cheaper one (19 satellite jobs). Chamoli needs 267
    jobs and 11 to 13 GB, and its labelled slope cannot be scored from any allowed track (gap 32).
 6. **Decide on a third detector plan.** The 180 s target needs a detector that decides sooner. v2 needs 14
@@ -82,6 +91,10 @@ benchmark rules and the solver.
 
 | Decision | Recommendation |
 |---|---|
+| May CI allow 13's three red checks: `frozen_solver_version_matches`, `ensemble_solver_version_matches`, `surrogate_solver_version_matches`? | Yes. They say only that the stored runs are from an older solver, which is true and stays reported. Without this, 13, 14 and 28 wait for a new ensemble, and that needs them |
+| The grid of the new ensemble: 30 or 60 m (15)? | Decide after the timing test. 30 m is more accurate and does not fit the plan's 40 core-hours |
+| A check case that no stored run explains now counts as a miss (15, amendment 10) | Keep it. It is the strict reading |
+| Close the plan for rented compute (8)? | Yes, or cut it down to serac |
 | Who reviews this work | Find one runout specialist and one seismologist before spending on compute |
 | Compute for the new ensemble | Approve it only after 13, 14 and a timing test. The cost is not measured |
 | Does a forecast carry the chance that the flow arrives at all (15)? | Yes. An arrival time alone hides the runs that never arrive |
@@ -93,7 +106,7 @@ benchmark rules and the solver.
 | A third detector plan (18) | Only with a design that decides sooner. Keep the unopened test set closed until then |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
 | Does AW3D30 elevation data fall under JAXA's general terms (14)? | Ask JAXA, or open the dataset's own page: it was unavailable on 24 December. The credit is already given |
-| May the solver gain a compiler dependency such as numba (13)? | Yes, once its scheme is settled. The plain version is too slow for an ensemble |
+| May the solver gain a compiler dependency such as numba (13)? | **Decided on 26 December: yes**, Numba (28, ADR-0028) |
 | Item 2 of "never claim" in `CLAUDE.md` says the stub fires on noise in both fixtures | Correct it. On Langtang it first fires 45 s after the origin (gap 57) |
 
 ## How to resume
@@ -115,11 +128,10 @@ gh pr list                          # the open work
   accepted seven more, all for the detector, on 26 December; `RELEASE_STATUS.md` lists them. CI fails on
   any other. Nobody but the owner should add to that list.
 - **CI is red by design on some open branches:**
-  - 13 and 14: `frozen_solver_version_matches`, `ensemble_solver_version_matches` and
+  - 13, 14 and 28: `frozen_solver_version_matches`, `ensemble_solver_version_matches` and
     `surrogate_solver_version_matches`. The frozen runs and the surrogate used the old solver.
   - 15: those three, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`.
-  - 20: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`, until it takes over
-    19's return to the old default.
+  - 20 and 27: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`, until step 1 above is done.
   - Each pull request says what is red on it and why.
 - **Read first:** `CLAUDE.md` (the rules), then the Deferred and Known gaps sections of
   `RELEASE_STATUS.md`, then the model card of the part you work on.
@@ -127,18 +139,18 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**How the branches fit together.** 13 is the base of 14 and 15, and 19 was the base of 20. A change to 13 has
-to be merged into 14 and 15. All six contained `main` at `275bed7` when work
-stopped.
+**How the branches fit together.** 13 is the base of 14, 15 and 28. 20 is the base of 27; 20 itself was cut from 19, which is now in
+`main`. A change to a base has to be merged into the branches on it. On GitHub, 20 still names 19's branch as its base: change that
+to `main` after step 1.
 
 **Numbers already taken**, so that branches do not collide:
 
-| | `main` | 13 | 14 | 15 | 18 | 19 | 20 |
+| | `main` | 13 | 14 | 15 | 20 | 27 | 28 |
 |---|---|---|---|---|---|---|---|
-| Known gaps | 1 to 82 | 83, 84 | 95 to 99 | 85 | 86 to 88 | shares 82 | 90 to 94 |
-| ADRs | to 0017, 0020, 0023 | 0022, 0024 | | 0019 | | 0018, 0021 | |
+| Known gaps | 1 to 82, 86 to 88 | 83, 84 | 95 to 99 | 85 | 90 to 94 | 100 to 103 | |
+| ADRs | to 0018, 0020, 0021, 0023 | 0022, 0024, 0025, 0026 | | 0019 | | 0027 | 0028 |
 
-The next free numbers are gap 100 and ADR-0025.
+The next free numbers are gap 104 and ADR-0029.
 
 **Things that cost time before:**
 
@@ -153,7 +165,10 @@ The next free numbers are gap 100 and ADR-0025.
 - A pre-registration is changed only by adding an amendment that says what had been seen. Never open a
   sealed test set to look.
 - Read a dataset's licence before pushing anything made from it.
-- The whole suite takes GitHub 2 to 7 minutes. On a laptop with little memory, run named test files.
+- The whole suite takes GitHub 2 to 7 minutes. On a laptop with little memory, run named test files,
+  or push to a draft pull request and let GitHub run it.
+- A test that replaces a function of `solver.py` must run the reference step (`compiled=False`), or it tests nothing (28).
+- Results can differ between a Mac and Linux by about one part in a million. Compare with 1e-5, not 1e-6.
 
 **What is not in the repository.** Nothing that a next step needs is missing, but these have to be fetched or
 rebuilt: raw waveforms, elevation tiles and Green's functions (the ledger has each URL and checksum), and the
