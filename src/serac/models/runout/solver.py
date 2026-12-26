@@ -247,7 +247,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -259,6 +259,9 @@ from serac.models.runout.params import (
     SolverSettings,
     VoellmyParameters,
 )
+
+if TYPE_CHECKING:
+    from serac.models.runout.solver_kernel import CompiledWindow
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
@@ -947,16 +950,25 @@ class VoellmySolver:
         parameters: VoellmyParameters,
         settings: SolverSettings,
         gravity: float = GRAVITY,
+        compiled: bool = True,
     ) -> None:
+        """`compiled=False` takes the steps with `_stage` below, the reference, and not with
+        `solver_kernel.py`. The values are equal; it is several times slower."""
+        self.compiled = compiled
         if bed.shape != domain_mask.shape:
             raise ValueError("bed and domain_mask must have the same shape")
-        self.bed = np.ascontiguousarray(bed, dtype=np.float64)
-        self.mask = np.ascontiguousarray(domain_mask, dtype=bool)
+        # Copies, because the compiled step takes only arrays that are contiguous and writable
+        self.bed = np.array(bed, dtype=np.float64, order="C")
+        self.mask = np.array(domain_mask, dtype=bool, order="C")
         self.outflow = np.ascontiguousarray(outflow_mask, dtype=bool) & self.mask
-        self.erodible0 = np.ascontiguousarray(erodible_depth, dtype=np.float64) * self.mask
+        if not np.isfinite(self.bed[self.mask]).all():
+            raise ValueError("the bed must be finite inside the domain")
+        self.erodible0 = np.where(self.mask, np.asarray(erodible_depth, dtype=np.float64), 0.0)
+        if not (np.isfinite(self.erodible0).all() and (self.erodible0 >= 0.0).all()):
+            raise ValueError("the erodible depth must be finite and not negative")
         self.p = parameters
         self.s = settings
-        self.g = gravity
+        self.g = float(gravity)
         self.dx = float(settings.resolution_m)
         self.cell_area = self.dx * self.dx
         # A closed cell is ground no water in the domain can overtop. The level is one constant, so
@@ -986,7 +998,9 @@ class VoellmySolver:
         return celerity
 
     def _cfl_step(self, wave_speed: F64, wet: BOOL) -> float:
-        fastest = float(np.max(wave_speed, where=wet, initial=0.0))
+        return self._cfl_limit(float(np.max(wave_speed, where=wet, initial=0.0)))
+
+    def _cfl_limit(self, fastest: float) -> float:
         if fastest <= 1e-12:
             return self.s.max_time_s
         return self.s.cfl * self.dx / fastest
@@ -1472,6 +1486,72 @@ class VoellmySolver:
             hv[outflow] = 0.0
         return entrained, left_domain, u, v
 
+    def _compiled_window(
+        self,
+        ground: _Ground,
+        state: tuple[F64, F64, F64, F64],
+        records: tuple[F64, F64, F64],
+        work: F64,
+    ) -> CompiledWindow:
+        from serac.models.runout.solver_kernel import CompiledWindow
+
+        faces, planar = ground.open_faces, ground.planar_steps
+        slopes, planes, may_open = ground.corner_slopes, ground.corner_planes, ground.may_open
+        return CompiledWindow(
+            state=state,
+            records=records,
+            terrain=(
+                ground.mask,
+                ground.wall_bed,
+                ground.cos_theta,
+                ground.weight,
+                ground.outflow,
+                (faces[0], faces[1]),
+                (planar[0], planar[1]),
+            ),
+            corners=(
+                (slopes[1.0], slopes[-1.0]),
+                (planes[1.0], planes[-1.0]),
+                (may_open[1.0], may_open[-1.0]),
+            ),
+            work=work,
+        )
+
+    def _compiled_stage(
+        self, window: CompiledWindow, has_outflow: bool, dt: float, ends_at: float, flags: RunFlags
+    ) -> tuple[float, float, bool]:
+        """`_stage` with the compiled step, and the records of `run`.
+
+        Returns the volumes (m3) entrained and let out, and whether any cell is still wet.
+        """
+        p, s = self.p, self.s
+        negative, clipped, any_wet = window.step(
+            (
+                dt,
+                ends_at,
+                self.dx,
+                self.g,
+                s.dry_depth_m,
+                p.mu,
+                p.xi_m_s2,
+                p.bulk_density,
+                p.entrainment_coefficient,
+                p.critical_shear_pa,
+                s.max_velocity_m_s,
+            )
+        )
+        if negative:
+            flags.negative_depth_repairs += negative
+            below = window.repaired.ravel()[:negative]
+            flags.repaired_volume_m3 += float(-below.sum() * self.cell_area)
+        flags.velocity_clipped_steps += clipped
+        entrained = left_domain = 0.0
+        if p.entrainment_coefficient > 0.0:
+            entrained = float(window.taken.sum() * self.cell_area)
+        if has_outflow:
+            left_domain = float(window.leaving.sum() * self.cell_area)
+        return entrained, left_domain, any_wet
+
     # -- the solve ------------------------------------------------------------------------------
 
     def run(
@@ -1506,6 +1586,11 @@ class VoellmySolver:
             if initial_hv is None
             else np.ascontiguousarray(initial_hv, np.float64) * self.mask
         )
+        # Checked here because the compiled step would not show a NaN the way NumPy does
+        if not (np.isfinite(h_full).all() and (h_full >= 0.0).all()):
+            raise ValueError("the initial depth must be finite and not negative")
+        if not (np.isfinite(hu_full).all() and np.isfinite(hv_full).all()):
+            raise ValueError("the initial momentum must be finite")
         erodible_full = self.erodible0.copy()
         flags = RunFlags()
 
@@ -1523,6 +1608,12 @@ class VoellmySolver:
         refresh = self.s.window_refresh_steps
         margin = 2 * refresh + 4
         window: tuple[slice, slice] | None = None
+        kernel: CompiledWindow | None = None
+        if self.compiled:
+            from serac.models.runout.solver_kernel import WORK_FIELDS
+
+            # never filled: only the pages that water reaches are ever touched
+            work = np.empty((*h_full.shape, WORK_FIELDS))
         steps_since_refresh = refresh
 
         t = 0.0
@@ -1539,12 +1630,22 @@ class VoellmySolver:
                 hv = hv_full[window]
                 erodible = erodible_full[window]
                 ground = self._ground(window)
+                if self.compiled:
+                    kernel = self._compiled_window(
+                        ground,
+                        (h, hu, hv, erodible),
+                        (max_depth[window], max_speed[window], arrival[window]),
+                        work[window],
+                    )
             steps_since_refresh += 1
 
-            u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
-            wet = (h > self.s.dry_depth_m) & ground.mask
-            celerity = self._celerity(h, ground.cos_theta)
-            dt = self._cfl_step(np.hypot(u, v) + celerity, wet)
+            if kernel is not None:
+                dt = self._cfl_limit(kernel.fastest(self.s.dry_depth_m))
+            else:
+                u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
+                wet = (h > self.s.dry_depth_m) & ground.mask
+                celerity = self._celerity(h, ground.cos_theta)
+                dt = self._cfl_step(np.hypot(u, v) + celerity, wet)
             if step == 0:
                 # water at rest has no speed yet to limit the step, but gravity gives it one within
                 # it. Without this, thin water on rough ground gained energy in the first step
@@ -1556,20 +1657,26 @@ class VoellmySolver:
             if dt <= 0.0:
                 break
 
-            entrained, left_domain, u, v = self._stage(ground, h, hu, hv, erodible, dt, flags)
+            if kernel is not None:
+                entrained, left_domain, any_wet = self._compiled_stage(
+                    kernel, ground.has_outflow, dt, t + dt, flags
+                )
+                u, v, speed = kernel.u, kernel.v, kernel.speed
+                kinetic = float(kernel.kinetic.sum())
+            else:
+                entrained, left_domain, u, v = self._stage(ground, h, hu, hv, erodible, dt, flags)
+                speed = np.hypot(u, v)
+                wet_now = h > self.s.dry_depth_m
+                any_wet = bool(wet_now.any())
+                np.maximum(max_depth[window], h, out=max_depth[window])
+                np.maximum(max_speed[window], speed, out=max_speed[window])
+                arrival_view = arrival[window]
+                arrival_view[wet_now & np.isnan(arrival_view)] = t + dt
+                kinetic = float((0.5 * h * speed * speed).sum())
             entrained_total += entrained
             outflow_total += left_domain
-            speed = np.hypot(u, v)
-
             t += dt
             step += 1
-
-            wet_now = h > self.s.dry_depth_m
-            np.maximum(max_depth[window], h, out=max_depth[window])
-            np.maximum(max_speed[window], speed, out=max_speed[window])
-            arrival_view = arrival[window]
-            newly = wet_now & np.isnan(arrival_view)
-            arrival_view[newly] = t
 
             # Measured against the PEAK kinetic energy, not the first non-zero value. The
             # release is emplaced at rest, so the first non-zero value is whatever the flow had
@@ -1577,7 +1684,6 @@ class VoellmySolver:
             # triggers. Every member of the first ensemble ran to the simulated-time limit
             # because of it, which made runout distance a statement about the compute budget
             # rather than about the rheology.
-            kinetic = float((0.5 * h * speed * speed).sum())
             peak_kinetic = max(peak_kinetic, kinetic)
             if record_history and t >= next_output:
                 history.append(
@@ -1586,7 +1692,7 @@ class VoellmySolver:
                         "volume_m3": float(h.sum() * self.cell_area),
                         "max_depth_m": float(h.max()),
                         "max_speed_m_s": float(speed.max()),
-                        "wet_cells": float(wet_now.sum()),
+                        "wet_cells": float((h > self.s.dry_depth_m).sum()),
                     }
                 )
                 next_output = t + self.s.output_interval_s
@@ -1597,10 +1703,12 @@ class VoellmySolver:
                 v_full = np.zeros_like(h_full)
                 u_full[window] = u
                 v_full[window] = v
+                shown = h_full.view()
+                shown.flags.writeable = False  # the solver's own array: look, do not change
                 for obs in observers:
-                    obs(t, dt, h_full, u_full, v_full)
+                    obs(t, dt, shown, u_full, v_full)
 
-            if self.s.stop_when_dry and not wet_now.any():
+            if self.s.stop_when_dry and not any_wet:
                 break
             if (
                 peak_kinetic > 0.0

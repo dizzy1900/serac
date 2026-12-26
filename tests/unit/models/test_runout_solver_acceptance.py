@@ -539,6 +539,19 @@ def test_v13_discharge_over_a_sill_does_not_fall_under_refinement() -> None:
     assert all(fine >= coarse for coarse, fine in itertools.pairwise(rates)), rates
 
 
+@pytest.fixture
+def reference_step(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every solver takes the reference step. A test that replaces a function of `solver.py` needs
+    this: the compiled step never calls it, and the test would pass without testing anything."""
+    build = VoellmySolver.__init__
+
+    def without_compiling(self: VoellmySolver, **given: Any) -> None:
+        build(self, **{**given, "compiled": False})
+
+    monkeypatch.setattr(VoellmySolver, "__init__", without_compiling)
+
+
+@pytest.mark.usefixtures("reference_step")
 def test_cos_theta_does_not_depend_on_a_film_on_the_bank(monkeypatch: pytest.MonkeyPatch) -> None:
     """8 m of water on a flat floor, a dry 150 m bank on one side, a film on the other."""
     seen: list[float] = []
@@ -1051,6 +1064,7 @@ def dam_leak(angle: float, offset: float, level: float, dx: float = 60.0) -> flo
     return float(result.final_depth[beyond > 90.0].sum() / h0.sum())
 
 
+@pytest.mark.usefixtures("reference_step")
 @pytest.mark.parametrize("offset", [0.0, 15.0, 30.0])
 @pytest.mark.parametrize("angle", [20.0, 45.0])
 def test_corners_do_not_lower_a_dam(
@@ -1301,6 +1315,7 @@ def test_mirror_images_agree_where_water_moves_through_corners(
             assert np.array_equal(got, want)
 
 
+@pytest.mark.usefixtures("reference_step")
 def test_flow_along_one_axis_never_uses_a_corner(monkeypatch: pytest.MonkeyPatch) -> None:
     """A dam break over a sill, a cliff and a slope, uniform across the flow: bit for bit the same
     with the corner links taken out."""

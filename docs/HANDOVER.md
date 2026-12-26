@@ -44,6 +44,7 @@ ledger.
 | [19](https://github.com/dizzy1900/serac/pull/19) | Two opt-in versions of the force inversion that read broadband stations. 0.2.1 does worse than the default on published events; 0.3.0 broke 2 of its 6 rules and was not accepted. **The default, 0.1.0, is unchanged**, and the kernel fault is in all three |
 | [29](https://github.com/dizzy1900/serac/pull/29) | Failures that were ignored in silence are now logged: a live channel that cannot be processed, station metadata, unreadable rasters |
 | [13](https://github.com/dizzy1900/serac/pull/13) | Runout solver 0.6.0, which moves water at the right speed in narrow and slanting channels. The owner accepted it with its known losses: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells and 9 to 43 % at 60 m, and 41 test cases miss, each an expected failure (gap 84). The stored runs are still from solver 0.2.0, and the owner accepted the three red checks that say so |
+| [28](https://github.com/dizzy1900/serac/pull/28) | The solver's step compiled with Numba, 3 to 5 times faster with equal values (ADR-0028). The plain step stays as the reference (`compiled=False`) |
 
 ## What is still open
 
@@ -52,9 +53,8 @@ nothing wrong in the own changes of 20 and 27. No person has reviewed any of the
 
 | Pull request | State | What would close it |
 |---|---|---|
-| [28](https://github.com/dizzy1900/serac/pull/28) compiled solver | done. Equal values, 3 to 5 times faster (ADR-0028). Adds Numba, which the owner approved | step 2 below, then merge |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. At 60 m a channel carries about 1.5 times the cross-section it has at 30 m; the limit is 1.25. The beds are off by default | step 2 below, then merge as unfinished work; then judge the beds at 30 m. The licence of AW3D30 is an owner's question |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate. No ensemble member has been run, and its launcher refuses to start. The plan has ten amendments, all made before any run | step 2 below; its two red checks; 14 merged; a timing test; the effect on arrival of each of the 41 solver misses; the owner's choices; then the ensemble |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. At 60 m a channel carries about 1.5 times the cross-section it has at 30 m; the limit is 1.25. The beds are off by default | **the owner's answer on the AW3D30 licence**: 33 pond depths and some floor statistics derived from it are committed there. Then merge as unfinished work, and judge the beds at 30 m |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate. No ensemble member has been run, and its launcher refuses to start. The plan has ten amendments, all made before any run | its two red checks; 14 merged; a timing test; the effect on arrival of each of the 41 solver misses; the owner's choices; then the ensemble |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | the registered verdict is "unresolved", and no correction was adopted. Nothing more to run | step 1 below, then merge |
 | [27](https://github.com/dizzy1900/serac/pull/27) force inversion 0.4.0, on 20 | repairs the damaged kernels, but breaks 5 of its 13 rules and is not accepted. It would stay opt-in | step 1 below, then merge after 20, as a record |
 | [8](https://github.com/dizzy1900/serac/pull/8) rented compute | do not merge as it stands: its script reports success after a failed build, and half of the plan is for another project | the owner closes it, or has it cut down to serac |
@@ -68,10 +68,10 @@ Nothing in this table is part of `main`.
    `record_lfh_path_fixture.py` at `reports/m2/v0.2.1/multiband/`. On 27, expect conflicts in `models/lfh/config.py` and
    `validation/lfh.py`. Afterwards `validate-lfh` should show only `main`'s two unmet criteria on both. Correct what their
    documents say about the default.
-2. **Bring 28, 14 and 15 up to date with `main`, and merge 28 and 14 once their checks are green.** All three touch the same
-   documents, so do them one after another. Then time several ensemble members on a quiet
-   machine with the compiled solver, to settle the grid. One member of four simulated hours took 984 s at 30 m and 103 s
+2. **Settle the grid of the new ensemble.** Time several ensemble members on a quiet
+   machine with the compiled solver. One member of four simulated hours took 984 s at 30 m and 103 s
    at 60 m on a busy laptop. For the 640 runs in the plan that is roughly 175 and 18 core-hours, and the plan stops at 40.
+   14 and 15 both build on `main`. Whichever merges second has to take over the other first, because they touch the same documents.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
    needs the items listed in `RELEASE_STATUS.md` under M4.
@@ -138,16 +138,16 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**How the branches fit together.** 14, 15 and 28 were cut from 13, which is now in `main`. 20 is the base of 27; 20 itself was cut from 19, which is now in
+**How the branches fit together.** 14 and 15 were cut from 13, which is now in `main`. 20 is the base of 27; 20 itself was cut from 19, which is now in
 `main`. A change to a base has to be merged into the branches on it. On GitHub, 20 still names 19's branch as its base: change that
 to `main` after step 1.
 
 **Numbers already taken**, so that branches do not collide:
 
-| | `main` | 14 | 15 | 20 | 27 | 28 |
-|---|---|---|---|---|---|---|
-| Known gaps | 1 to 84, 86 to 88 | 95 to 99 | 85 | 90 to 94 | 100 to 103 | |
-| ADRs | to 0018, 0020 to 0026 | | 0019 | | 0027 | 0028 |
+| | `main` | 14 | 15 | 20 | 27 |
+|---|---|---|---|---|---|
+| Known gaps | 1 to 84, 86 to 88 | 95 to 99 | 85 | 90 to 94 | 100 to 103 |
+| ADRs | to 0018, 0020 to 0026, 0028 | | 0019 | | 0027 |
 
 The next free numbers are gap 104 and ADR-0029.
 

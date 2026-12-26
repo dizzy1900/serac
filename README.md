@@ -100,7 +100,7 @@ Known gap 68).
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0026 (0019 is held by an open pull request) |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0028 (0019 and 0027 are held by open pull requests) |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
@@ -110,8 +110,7 @@ Known gap 68).
 
 ## Open work
 
-These pull requests are open: the compiled version of the runout solver
-([28](https://github.com/dizzy1900/serac/pull/28)), the runout model's river bed ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
+These pull requests are open: the runout model's river bed ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
 ([15](https://github.com/dizzy1900/serac/pull/15)); the wave paths ([20](https://github.com/dizzy1900/serac/pull/20)) and the next version
 ([27](https://github.com/dizzy1900/serac/pull/27)) of the force inversion; and a plan for rented compute
 ([8](https://github.com/dizzy1900/serac/pull/8)). `docs/HANDOVER.md` says why each is open and what would close it.
