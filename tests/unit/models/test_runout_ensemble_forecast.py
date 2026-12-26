@@ -41,6 +41,7 @@ from serac.models.runout.ensemble_forecast import (
 )
 from serac.models.runout.library import Library, MemberTable, Status
 from serac.models.runout.params import SOLVER_VERSION, SolverVersionMismatchError
+from serac.models.runout.verification import NOT_VERIFIED
 
 ORIGIN = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)
 WHOLE = (1.0e7, 1.6e8)
@@ -464,6 +465,11 @@ def test_the_best_forecast_possible_is_still_unqualified_and_says_why(lib: Libra
     """S-none holds for every v2.0 forecast, so none of them has a tier to lose."""
     good = _derived(library(640, _fast))
     forecast = _forecast(good, volume_m3=WHOLE)
+    assert forecast.shortfalls == ("there is no allowance for model error", NOT_VERIFIED)
+    checked = {"rows": [], "unreached": [], "twins": [], "second": None}
+    forecast = EnsembleForecaster(good, report=checked).forecast(
+        forecast_id="synthetic-test", origin_time_utc=ORIGIN, issued_utc=ORIGIN, volume_m3=WHOLE
+    )
     assert forecast.shortfalls == ("there is no allowance for model error",)
     assert forecast.cascade.confidence_tier == ConfidenceTier.unqualified
     assert "Unqualified: there is no allowance for model error." in forecast.cascade.assumptions
@@ -517,6 +523,8 @@ def test_every_other_reason_is_found(lib: Library) -> None:
     assert "the effect of another bed has not been measured" in reasons
     assert "conditional on this one" in " ".join(_forecast(bare).cascade.assumptions)
     assert "the ensemble is synthetic" in _forecast(lib).shortfalls
+    few = _forecast(library(40)).shortfalls
+    assert "the ensemble holds 40 of the 640 members of its design" in few
 
 
 def test_a_regime_with_too_few_arrivals_is_a_reason() -> None:

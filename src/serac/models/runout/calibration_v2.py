@@ -27,6 +27,9 @@ from serac.domain.forecast import CascadeForecast
 from serac.models.runout.calibration_page import RENDERED_FILENAME, render
 from serac.models.runout.design_v2 import REGIME_SPLIT_MU
 from serac.models.runout.ensemble_forecast import (
+    CALIBRATION_FILENAME,
+    SECOND_BLOCK,
+    VERIFICATION_BLOCK,
     ArrivalObservation,
     EnsembleForecast,
     EnsembleForecaster,
@@ -34,6 +37,7 @@ from serac.models.runout.ensemble_forecast import (
 from serac.models.runout.library import (
     MAIN_BLOCK,
     RUNOUT_DEPTH_M,
+    Library,
     MemberTable,
     Status,
     load_block,
@@ -48,11 +52,7 @@ from serac.models.runout.orderstats import (
 
 BOOL = NDArray[np.bool_]
 
-CALIBRATION_FILENAME = "calibration.json"
 REFERENCE_FILENAME = "reference_forecast.json"
-VERIFICATION_BLOCK = "verification"
-SECOND_BLOCK = "verification2"
-"""Run only after the first showed a failure. Both are reported."""
 NO_ENTRAINMENT_BLOCK = "no_entrainment"
 FOLDS = 8
 TWIN_VOLUME_HALF_WIDTH = math.log(1.5)
@@ -80,7 +80,8 @@ def twin_errors(fresh: MemberTable, i: int) -> tuple[float, float]:
 
 def build(directory: Path, *, allow_superseded: bool = False) -> dict[str, Any]:
     """Every number of section 3.5 for the library in `directory`."""
-    forecaster = EnsembleForecaster.load(directory, allow_superseded=allow_superseded)
+    # without the report: it is what this writes, and an older one may be about other tables
+    forecaster = EnsembleForecaster(Library.load(directory), allow_superseded=allow_superseded)
     manifest = forecaster.library.manifest
     fresh = load_block(directory, manifest, VERIFICATION_BLOCK)
     default = _forecast(forecaster)
@@ -182,17 +183,17 @@ def _second(
     }
 
 
-def write(directory: Path) -> Path:
-    """Write the report beside the library, as numbers and as a page made from them."""
+def write(directory: Path) -> dict[str, Any]:
+    """Write the report beside the library, as numbers and as a page made from them. Returns it."""
     path = directory / CALIBRATION_FILENAME
     report = build(directory)
     path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (directory / RENDERED_FILENAME).write_text(render(report), encoding="utf-8")
-    return path
+    return report
 
 
 def write_reference(forecaster: EnsembleForecaster, directory: Path) -> Path:
-    """Write the reference forecast. Call it with the library that has not been saved yet."""
+    """Write the reference forecast. Call it with the library in memory, not one read back."""
     path = directory / REFERENCE_FILENAME
     path.write_text(
         reference_forecast(forecaster).model_dump_json(indent=2) + "\n", encoding="utf-8"

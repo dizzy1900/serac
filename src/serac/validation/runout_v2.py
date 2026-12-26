@@ -53,7 +53,10 @@ from serac.models.runout.design_v2 import (
     member,
     member_values,
 )
-from serac.models.runout.ensemble_forecast import EnsembleForecaster
+from serac.models.runout.ensemble_forecast import (
+    EnsembleForecaster,
+    VerificationFailedError,
+)
 from serac.models.runout.library import (
     LIBRARY_MANIFEST,
     Library,
@@ -410,7 +413,7 @@ def run_checks(
         "v2.library_loads",
         rebuilt.model_dump_json(indent=2) + "\n" == reference,
         f"{len(tables)} tables match their sha256; the forecast from disk must equal "
-        f"{REFERENCE_FILENAME}, made before saving, byte for byte",
+        f"{REFERENCE_FILENAME}, made from the library in memory, byte for byte",
     )
     suite.check(
         "v2.provenance",
@@ -448,7 +451,9 @@ def run_checks(
         return
     _check_paired(suite, manifest, tables)
     _check_ranks(suite, manifest, tables, rebuilt)
-    _check_report(suite, manifest.transect_ids, tables, recompute(manifest, tables), report)
+    _check_report(
+        suite, directory, manifest.transect_ids, tables, recompute(manifest, tables), report
+    )
     _check_statements(suite, manifest, rebuilt)
     times = sorted(forecast_latency_s(directory))
     p95 = times[math.ceil(0.95 * len(times)) - 1]
@@ -1057,6 +1062,7 @@ def _row(
 
 def _check_report(
     suite: Suite,
+    directory: Path,
     ids: list[str],
     tables: dict[str, _Table],
     found: dict[str, Any],
@@ -1086,6 +1092,8 @@ def _check_report(
         )
         before = f". First block: {_listed(disagree + missed, 'passed')}"
         disagree, missed = fresh_failures(second), twin_failures(second["twins"])
+        if disagree or missed:
+            _check_failed_library_is_refused(suite, directory)
     suite.check(
         "v2.fresh_members_agree",
         not disagree,
@@ -1109,6 +1117,20 @@ def _check_report(
         bool(worst) and max(worst) <= MAE_MAX_S,
         f"arrival MAE {default['arrival_mae_s']} s by default, {after['arrival_mae_s']} s after a "
         f"first arrival (gate <= {MAE_MAX_S} s at each)",
+    )
+
+
+def _check_failed_library_is_refused(suite: Suite, directory: Path) -> None:
+    """Amendment 2: if the second block fails, this library is not used."""
+    try:
+        EnsembleForecaster.load(directory)
+        refused = False
+    except (VerificationFailedError, SolverVersionMismatchError):
+        refused = True
+    suite.check(
+        "v2.refuses_a_library_that_failed_twice",
+        refused,
+        "the second block of fresh members fails, and the forecaster must refuse this library",
     )
 
 

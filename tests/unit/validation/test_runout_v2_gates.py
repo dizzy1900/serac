@@ -27,12 +27,18 @@ from tests.unit.models.runout_synthetic import (
 
 from serac.domain.forecast import ConfidenceTier
 from serac.domain.manifest import Provenance
-from serac.models.runout import calibration_v2, ensemble_forecast, orderstats
+from serac.models.runout import calibration_v2, ensemble_forecast, orderstats, verification
 from serac.models.runout.calibration_page import FOLD_MISSES_ACCEPTED, render
-from serac.models.runout.design_v2 import DESIGN_V2_DIR, HORIZON_S, SECOND_VERIFICATION_SEED
-from serac.models.runout.ensemble_forecast import EnsembleForecaster
+from serac.models.runout.design_v2 import (
+    DESIGN_V2_DIR,
+    ENOUGH_ARRIVED,
+    HORIZON_S,
+    SECOND_VERIFICATION_SEED,
+)
+from serac.models.runout.ensemble_forecast import EnsembleForecaster, VerificationFailedError
 from serac.models.runout.library import (
     Library,
+    LibraryError,
     MemberTable,
     Status,
     TransectRef,
@@ -49,12 +55,12 @@ STORED = ("library.json", "calibration.json", "reference_forecast.json")
 
 def _publish(directory: Path, lib: Library, blocks: dict[str, MemberTable]) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    forecaster = EnsembleForecaster(lib, allow_superseded=True)
-    calibration_v2.write_reference(forecaster, directory)
     lib.save(directory, blocks)
     report = calibration_v2.build(directory, allow_superseded=True)
     (directory / "calibration.json").write_text(json.dumps(report), encoding="utf-8")
     (directory / "calibration.md").write_text(render(report), encoding="utf-8")
+    forecaster = EnsembleForecaster(lib, report=report, allow_superseded=True)
+    calibration_v2.write_reference(forecaster, directory)
 
 
 @pytest.fixture(scope="module")
@@ -164,8 +170,9 @@ def test_a_missing_file_is_not_a_pass(repo_root: Path, copy: Path, name: str) ->
     if name == "library.json":
         assert any(c.name == "v2.library_present" and not c.ok for c in result.checks)
     else:
-        file = "report" if name == "calibration.json" else "library"
-        assert _broken(result) == {f"v2.{file}_loads"}
+        # without its report the forecast from disk says that the comparison is missing
+        also = {"v2.report_loads"} if name == "calibration.json" else set()
+        assert _broken(result) == {"v2.library_loads"} | also
 
 
 # -- between the library and its verification block ----------------------------------------------
@@ -221,7 +228,8 @@ def test_a_verification_block_cannot_be_dropped_after_it_was_seen(
     path.write_text(json.dumps(manifest), encoding="utf-8")
     for other in {"calibration.json", "calibration.md", "verification.parquet"} - {name}:
         (copy / other).unlink()
-    assert _broken(_judge(repo_root, copy)) == {"v2.nothing_left_out_of_the_manifest"}
+    broken = _broken(_judge(repo_root, copy))
+    assert broken == {"v2.nothing_left_out_of_the_manifest", "v2.library_loads"}
 
 
 # -- the effect of entrainment -------------------------------------------------------------------
@@ -636,6 +644,69 @@ def test_a_twin_that_no_member_stands_for_is_a_miss_on_each_side() -> None:
     assert "(6, 6) of 25" in failure
 
 
+# -- what a forecast says of how its library was checked -----------------------------------------
+
+
+def test_a_forecast_says_whether_fresh_members_were_compared(copy: Path, alone: Path) -> None:
+    def said(directory: Path) -> str:
+        return " ".join(
+            calibration_v2.reference_forecast(EnsembleForecaster.load(directory)).assumptions
+        )
+
+    assert verification.NOT_VERIFIED in said(alone)
+    assert "fresh members" not in said(copy)
+    (copy / "calibration.json").unlink()
+    assert verification.REPORT_MISSING in said(copy)
+
+
+def test_a_report_about_another_library_does_not_vouch_for_this_one(copy: Path) -> None:
+    path = copy / "calibration.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    for key in ("library_sha256", "verification_sha256"):
+        path.write_text(json.dumps({**report, key: "0" * 64}), encoding="utf-8")
+        with pytest.raises(LibraryError, match="about other tables"):
+            EnsembleForecaster.load(copy)
+    path.write_text(json.dumps({**report, "rows": report["rows"][3:]}), encoding="utf-8")
+    with pytest.raises(LibraryError, match="does not cover every transect"):
+        EnsembleForecaster.load(copy)
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(LibraryError, match="cannot be read"):
+        EnsembleForecaster.load(copy)
+
+
+def test_the_forecaster_and_the_gates_judge_a_report_alike(copy: Path) -> None:
+    """Two pieces of code. Each count that a gate judges, pushed out of its region in turn."""
+    report = json.loads((copy / "calibration.json").read_text(encoding="utf-8"))
+    report["unreached"] = [{"transect": "beyond", "arrived": 0, "arrived_region": [0, 2]}]
+
+    def alike() -> bool:
+        gates = [*runout_v2.fresh_failures(report), *runout_v2.twin_failures(report["twins"])]
+        assert bool(gates) == bool(verification.fresh_disagreements(report))
+        coverage = runout_v2.coverage_failures(report["rows"])
+        assert len(coverage) == len(verification.uncovered(report))
+        return not gates and not coverage
+
+    assert alike()
+    row, twin = report["rows"][0], report["twins"][0]
+    places = [
+        (row["verification"], "arrived"),
+        (row["verification"], "below_low"),
+        (row["verification"], "above_high"),
+        (row["folds"], "below_low"),
+        (row["folds"], "above_high"),
+        (report["unreached"][0], "arrived"),
+        (twin, "no_member_arrives"),
+        (twin, "below_low"),
+        (twin, "above_high"),
+    ]
+    for node, key in places:
+        before = node[key]
+        node[key] = 10_000
+        assert not alike(), key
+        node[key] = before
+    assert alike()
+
+
 # -- the second verification block ---------------------------------------------------------------
 
 
@@ -653,7 +724,7 @@ def test_a_second_block_without_a_failure_of_the_first_is_an_error(
 
 
 def test_after_a_failure_the_second_block_decides_and_the_first_is_still_reported(
-    repo_root: Path, tmp_path: Path
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     blocks = {**_blocks_with("verification", 0.4), "verification2": _second_block()}
     _publish(tmp_path / "v2", library(640), blocks)
@@ -662,12 +733,29 @@ def test_after_a_failure_the_second_block_decides_and_the_first_is_still_reporte
     assert not _broken(result) - {"v2.members_are_the_design"}, _broken(result)
     check = next(c for c in result.checks if c.name == "v2.fresh_members_agree")
     assert check.ok and "First block: rasuwagadhi-gyirong: below_low" in check.details
+    said = " ".join(EnsembleForecaster.load(tmp_path / "v2").unchecked)
+    assert "first block of fresh members disagrees with it at rasuwagadhi-gyirong" in said
 
     blocks["verification2"] = dataclasses.replace(
         blocks["verification2"], arrival_s=blocks["verification2"].arrival_s * 0.4
     )
     _publish(tmp_path / "again", library(640), blocks)
-    assert "v2.fresh_members_agree" in _broken(_judge(repo_root, tmp_path / "again"))
+    broken = _broken(_judge(repo_root, tmp_path / "again"))
+    assert "v2.fresh_members_agree" in broken
+    assert not broken & {"v2.library_loads", "v2.refuses_a_library_that_failed_twice"}
+
+    # amendment 2: the library is then not used
+    with pytest.raises(VerificationFailedError, match="second block of fresh members"):
+        EnsembleForecaster.load(tmp_path / "again")
+    looked_at = EnsembleForecaster.load(tmp_path / "again", allow_superseded=True)
+    said = calibration_v2.reference_forecast(looked_at).assumptions
+    assert any(a.startswith("NOT TO BE USED") for a in said)
+    monkeypatch.setattr(ensemble_forecast, "not_to_be_used", lambda report: [])
+    broken = _broken(_judge(repo_root, tmp_path / "again"))
+    assert "v2.refuses_a_library_that_failed_twice" in broken
+    (tmp_path / "again" / "calibration.json").unlink()
+    with pytest.raises(VerificationFailedError, match="is missing"):
+        EnsembleForecaster.load(tmp_path / "again")
 
 
 def test_every_number_of_the_second_block_is_checked_too(tmp_path: Path) -> None:
@@ -842,6 +930,8 @@ def test_the_forecaster_and_the_gates_use_the_same_limits() -> None:
         runout_v2.CUT_OFF_MAX,
     )
     assert runout_v2.MISS_RATE == FOLD_MISSES_ACCEPTED
+    assert runout_v2.COVERAGE == verification.COVERAGE_ACCEPTED
+    assert runout_v2.MIN_ARRIVED == ENOUGH_ARRIVED
 
 
 # -- before launch -------------------------------------------------------------------------------

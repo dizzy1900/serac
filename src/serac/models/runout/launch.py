@@ -114,6 +114,7 @@ STATISTICS_FILES = (
     "models/runout/ensemble_forecast.py",
     "models/runout/calibration_v2.py",
     "models/runout/calibration_page.py",
+    "models/runout/verification.py",
     "models/runout/preregistration.py",
     "validation/runout_v2.py",
 )
@@ -898,8 +899,9 @@ def assemble(repo: Path, directory: Path | None = None) -> Path:
             f"record names {closed}"
         )
     directory.mkdir(parents=True, exist_ok=True)
-    write_reference(EnsembleForecaster(library), directory)
     library.save(directory, {k: v for k, v in tables.items() if k != MAIN_BLOCK})
-    if VERIFICATION_BLOCK in tables:
-        write_calibration(directory)
+    report = write_calibration(directory) if VERIFICATION_BLOCK in tables else None
+    # From the library in memory, so that reading it back is still what the gate tests. A library
+    # that failed twice is written down too, and its reference says that it is not to be used.
+    write_reference(EnsembleForecaster(library, report=report, allow_superseded=True), directory)
     return directory / LIBRARY_MANIFEST

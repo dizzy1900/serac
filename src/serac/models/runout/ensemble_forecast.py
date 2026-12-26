@@ -25,12 +25,13 @@ ADR-0019; `reports/runout_v2/PREREGISTRATION.md`, sections 2, 3 and 11.
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -49,6 +50,7 @@ from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPT
 from serac.models.runout.bed_check import BED_SHA256
 from serac.models.runout.cascade import MIN_CHANNEL_DEPTH_M
 from serac.models.runout.design_v2 import (
+    BLOCKS,
     PRIORS,
     REGIME_SPLIT_MU,
     REGIMES,
@@ -56,6 +58,7 @@ from serac.models.runout.design_v2 import (
 )
 from serac.models.runout.library import (
     ARRIVAL_DEPTH_M,
+    MAIN_BLOCK,
     RUNOUT_DEPTH_M,
     SLAB_HALF_WIDTH_M,
     Library,
@@ -76,6 +79,11 @@ from serac.models.runout.params import (
     SolverVersionMismatchError,
     not_ravaflow,
     superseded_notice,
+)
+from serac.models.runout.verification import (
+    REPORT_MISSING,
+    not_to_be_used,
+    verification_shortfalls,
 )
 
 F64 = NDArray[np.float64]
@@ -130,6 +138,16 @@ REACH_NOT_IN_CONTRACT = (
     "The forecast contract has no field for a reach probability, so it is stated here. A transect "
     "listed under transect_arrivals is one that at least one member reached, however unlikely."
 )
+
+
+CALIBRATION_FILENAME = "calibration.json"
+VERIFICATION_BLOCK = "verification"
+SECOND_BLOCK = "verification2"
+"""Run only after the first showed a failure. Both are reported."""
+
+
+class VerificationFailedError(LibraryError):
+    """Two blocks of fresh members disagree with the ensemble, so it is not used (amendment 2)."""
 
 
 class OutsideDesignError(ValueError):
@@ -277,9 +295,19 @@ class EnsembleForecaster:
     run on another bed than the one in the tree.
     `allow_superseded=True` lifts the refusal for looking at old evidence. The forecast is then
     `unqualified` and says SUPERSEDED.
+
+    `report` is the calibration report of this library, which `load` reads from beside it. Without
+    one the forecast says that nothing has checked the ensemble. A library whose second block of
+    fresh members failed is refused, and `allow_superseded` lifts that too, with NOT TO BE USED.
     """
 
-    def __init__(self, library: Library, *, allow_superseded: bool = False) -> None:
+    def __init__(
+        self,
+        library: Library,
+        *,
+        report: dict[str, Any] | None = None,
+        allow_superseded: bool = False,
+    ) -> None:
         manifest = library.manifest
         notice = superseded_notice(manifest.solver_version)
         if notice is None and manifest.solver_source_sha256 != solver_source_sha256():
@@ -296,14 +324,43 @@ class EnsembleForecaster:
             raise SolverVersionMismatchError(
                 f"refusing to forecast from an ensemble of another solver or another bed. {notice}"
             )
+        failed = not_to_be_used(report) if report is not None else []
+        self.rejected = (
+            "NOT TO BE USED: a second block of fresh members disagrees with this ensemble at "
+            f"{', '.join(failed)}."
+            if failed
+            else None
+        )
+        if self.rejected is not None and not allow_superseded:
+            raise VerificationFailedError(f"refusing to forecast. {self.rejected}")
         self.library = library
         self.superseded = notice
+        self.unchecked = verification_shortfalls(report)
+        """What the comparison with fresh members leaves to be said."""
+        planned = next(b.size for b in BLOCKS if b.name == MAIN_BLOCK)
+        if len(library.members) < planned:
+            self.unchecked.append(
+                f"the ensemble holds {len(library.members)} of the {planned} members of its design"
+            )
         self._mu = library.members.parameters["mu"]
         self._volume = library.members.parameters["release_volume_m3"]
 
     @classmethod
     def load(cls, directory: Path, *, allow_superseded: bool = False) -> EnsembleForecaster:
-        return cls(Library.load(directory), allow_superseded=allow_superseded)
+        library = Library.load(directory)
+        blocks = library.manifest.blocks
+        report = None
+        if VERIFICATION_BLOCK in blocks or SECOND_BLOCK in blocks:
+            report = _read_report(directory, library)
+        if report is None and SECOND_BLOCK in blocks and not allow_superseded:
+            raise VerificationFailedError(
+                "refusing to forecast. A second block of fresh members was run because the first "
+                "failed, and the report that says how it went is missing"
+            )
+        out = cls(library, report=report, allow_superseded=allow_superseded)
+        if report is None and VERIFICATION_BLOCK in blocks:
+            out.unchecked[0] = REPORT_MISSING
+        return out
 
     # -- selection -------------------------------------------------------------------------------
 
@@ -761,7 +818,7 @@ class EnsembleForecaster:
         manifest = self.library.manifest
         selection = self.select(volume_m3, observations)
         populations = self._populations(selection)
-        shortfalls = [NO_MODEL_ERROR_SHORTFALL, *selection.shortfalls]
+        shortfalls = [NO_MODEL_ERROR_SHORTFALL, *self.unchecked, *selection.shortfalls]
         if self.superseded is not None:
             shortfalls.append("the ensemble is superseded")
         if manifest.provenance != Provenance.derived:
@@ -872,6 +929,8 @@ class EnsembleForecaster:
         out = [not_ravaflow(manifest.solver_version)]
         if self.superseded is not None:
             out.append(self.superseded)
+        if self.rejected is not None:
+            out.append(self.rejected)
         if manifest.provenance == Provenance.synthetic:
             out.append(
                 "SYNTHETIC: the ensemble behind this forecast was generated to test the software. "
@@ -915,6 +974,36 @@ class EnsembleForecaster:
             )
         out.append(damming)
         return out
+
+
+def _read_report(directory: Path, library: Library) -> dict[str, Any] | None:
+    """The calibration report beside a library, or None where there is none.
+
+    A report about other tables would vouch for a library that nobody has checked.
+    """
+    path = directory / CALIBRATION_FILENAME
+    if not path.exists():
+        return None
+    blocks = library.manifest.blocks
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        second = report["second"]
+        about = {
+            MAIN_BLOCK: report["library_sha256"],
+            VERIFICATION_BLOCK: report["verification_sha256"],
+            SECOND_BLOCK: None if second is None else second["verification_sha256"],
+        }
+        verification_shortfalls(report)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as exc:
+        raise LibraryError(f"{path} cannot be read: {type(exc).__name__}: {exc}") from exc
+    other = [n for n, sha in about.items() if sha != (blocks[n].sha256 if n in blocks else None)]
+    if other:
+        raise LibraryError(f"{path} is about other tables than the ones here: {', '.join(other)}")
+    for block in (report, second or report):
+        judged = {row["transect"] for row in (*block["rows"], *block["unreached"])}
+        if judged != set(library.manifest.transect_ids):
+            raise LibraryError(f"{path} does not cover every transect: only {sorted(judged)}")
+    return dict(report)
 
 
 def _minutes(seconds: float | None) -> float | None:
