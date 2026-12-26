@@ -318,6 +318,6 @@ enforces that mechanically. `tests/unit/watch/test_anomaly.py` checks that the s
 `tests/unit/watch/test_aggregate.py` that the cube's mask and coherence, do not change when later
 data are removed. Neither covers the network inversion.
 
-A v2 run needs 267 HyP3 jobs (11 to 13 GB of transfer) at Chamoli and 19 (0.8 GB) at Langtang, plus
-v1's 0.62 GB of path-121 crops and its job list, which are not in git. `PREREGISTRATION_v2.md` has the details.
+A v2 run needs 267 HyP3 jobs (11 to 13 GB of transfer) at Chamoli and 275 (about 11.7 GB) at Langtang.
+v1's path-121 crops and its job list, which would have cut that to 19 jobs, are lost: there is no backup. `PREREGISTRATION_v2.md` has the details.
 Nothing has been ordered.
