@@ -94,11 +94,11 @@ def advance(h: F64, q: F64, bed: F64, dx: float, dt: float, mu: float) -> tuple[
     return h, h * np.sign(u) * 2.0 * left / (1.0 + np.sqrt(1.0 + 4.0 * k * left))
 
 
-def independent_arrival(name: str, dx: float) -> float:
+def independent_arrival(name: str, dx: float, offset: float = 0.0) -> float:
     """`flight_of_flats`, with the scheme of this file."""
     (drop, spacing, ramp, station, mu), start = BEDS[name]
     fine = 8
-    edge = (np.arange(int(9000 / dx) * fine) + 0.5) * dx / fine
+    edge = (np.arange(int(9000 / dx) * fine) + 0.5) * dx / fine + offset
     into = np.maximum(edge % spacing - (spacing - ramp), 0.0) / ramp
     bed = 1000.0 - drop * (np.floor(edge / spacing) + into).reshape(-1, fine).mean(axis=1)
     x = (np.arange(bed.size) + 0.5) * dx

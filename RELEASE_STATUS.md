@@ -1230,7 +1230,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
     which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
     case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
-    up to 15 points.
+    up to 15 points: over four places it is 12 to 54 % at 60 m and 9 to 33 % at 30 m. At 15 m cells six of the
+    seven beds are within 10 % at every place; the seventh, drops of 100 m, is 13 % early even at 5 m, for a reason
+    not known (`reports/runout/grid_convergence_v0.5.0.json`).
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
