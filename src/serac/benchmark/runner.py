@@ -49,7 +49,11 @@ SHAKEDOWN_EVENT = "aru-co-2016-09"
 
 PACKAGE = Path(serac.__file__).parent
 """The code that will actually run, whatever tree `root` is."""
-SOLVER_CODE = ("models/runout/solver.py", "models/runout/params.py")
+SOLVER_CODE = (
+    "models/runout/solver.py",
+    "models/runout/solver_kernel.py",
+    "models/runout/params.py",
+)
 """What the gates of section 12 were measured on."""
 HARNESS_CODE = (
     "benchmark",
