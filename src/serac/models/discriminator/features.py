@@ -251,6 +251,12 @@ def _coherence(envelopes: list[np.ndarray]) -> float:
     return float(np.mean(upper))
 
 
+def feature_row(waveform: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    """One window's features as a (1, n_features) row in `FEATURE_NAMES` order, computed once."""
+    values = compute_features(waveform, valid)
+    return np.array([[values[name] for name in FEATURE_NAMES]], dtype=np.float64)
+
+
 def compute_features(waveform: np.ndarray, valid: np.ndarray) -> dict[str, float]:
     """The feature vector for one window.
 

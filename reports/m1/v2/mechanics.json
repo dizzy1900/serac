@@ -1,0 +1,222 @@
+{
+ "beyond_the_registration": {
+  "decided_triggers_and_decisions_survive_truncation": true
+ },
+ "computed_at_utc": "2026-12-25T05:53:14+00:00",
+ "rules": {
+  "a_truncation": true,
+  "b_later_start": true,
+  "c_gap": false,
+  "d_sites": true,
+  "e_trimming": true,
+  "f_speed": true
+ },
+ "streams": [
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 0,
+   "n_sites": 8,
+   "short_period_checks_compared": 0,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-13",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [
+    3490,
+    3640
+   ],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-150",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [
+    7600,
+    7630
+   ],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-153",
+   "triggers": 2,
+   "triggers_moved_by_a_5_s_gap": [
+    8940
+   ],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-18",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-189",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [
+    7590
+   ],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-19",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-20",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 0,
+   "n_sites": 8,
+   "short_period_checks_compared": 0,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-21",
+   "triggers": 0,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-23",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-286",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [
+    7630,
+    7700
+   ],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-59",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  },
+  {
+   "cuts_that_changed_a_decided_trigger": 0,
+   "decisions_changed_when_replayed": 0,
+   "decisions_replayed_at_their_decision_time": 1,
+   "n_sites": 8,
+   "short_period_checks_compared": 1,
+   "short_period_decisions_changed_by_trimming": 0,
+   "stream_id": "ev-81",
+   "triggers": 1,
+   "triggers_moved_by_a_5_s_gap": [],
+   "triggers_moved_by_later_start": {
+    "1200": [],
+    "600": []
+   },
+   "truncation_max_abs_difference": 0.0
+  }
+ ],
+ "times_real_time_stage_a_one_core": 135546
+}
