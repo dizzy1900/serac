@@ -88,8 +88,6 @@ class GreensCache:
         library: GreensLibrary,
         ledger: ManifestLedger,
         config: LfhConfig,
-        *,
-        bandpass_fn: object | None = None,
     ) -> None:
         self.library = library
         self.ledger = ledger
