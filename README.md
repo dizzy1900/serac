@@ -116,8 +116,8 @@ Five other pull requests from this work stay open: the runout solver
 ([15](https://github.com/dizzy1900/serac/pull/15)); the force inversion
 ([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths
 ([20](https://github.com/dizzy1900/serac/pull/20)). `docs/HANDOVER.md` says why each is open and what
-would close it. The seismic detector's pull request
-([18](https://github.com/dizzy1900/serac/pull/18)) is the work described here: this tree contains it.
+would close it. The seismic detector
+([18](https://github.com/dizzy1900/serac/pull/18)) was merged on 26 December.
 
 ## Layout
 

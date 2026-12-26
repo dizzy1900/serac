@@ -1,8 +1,7 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged. A cell is `yes` only when the corresponding command has
-actually been run and passed on `main`. This copy also contains the detector work of
-[pull request 18](https://github.com/dizzy1900/serac/pull/18). New readers should start with `docs/HANDOVER.md`.
+Honest maturity ledger. Updated: 2026-12-26, when pull request 18, the detector work, was merged. A cell is `yes` only when the corresponding command has
+actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
 the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
@@ -33,6 +32,9 @@ The other seven were added to `validate-discriminator` on 2026-12-24, and v0 or 
   earthquake has windows in two folds.
 - `v2_met_its_registered_targets`: v2 stopped in development.
 
+The project's owner accepted these seven by name on 2026-12-26, so CI allows them. They are still
+unmet, `promote` is still blocked, and M1 is still not usable.
+
 "Detected" for Chamoli means that one window, cut around the known origin, was classified correctly. It
 is not a detection on a live stream (gaps 20, 86). No suite is broken: the criteria are not met, and the suites
 say so rather than reporting green. **M1 therefore stays at `validated-against-events: no`** as the brief requires ("if a gate
@@ -52,11 +54,11 @@ Consequences, all intended:
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the four
-  criteria of the brief above, and **fails on any other unmet criterion or any broken suite**. The
-  seven streaming, leakage and v2 criteria of `validate-discriminator` are not on that list, so CI is
-  red while they stay unmet, and is meant to be (gaps 86 to 88). Adding them is the owner's decision
-  (`docs/HANDOVER.md`). What CI proves is that the harness runs and its results have not moved;
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the eleven
+  criteria above, and **fails on any other unmet criterion or any broken suite**. Four are of the
+  brief. The other seven are the streaming, leakage and v2 criteria of `validate-discriminator` (gaps
+  86 to 88), which the owner accepted by name on 2026-12-26. What CI proves is that the harness runs
+  and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
