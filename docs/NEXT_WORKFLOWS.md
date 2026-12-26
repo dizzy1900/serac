@@ -71,15 +71,21 @@ Rented compute costs money, so ask.
 most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fill deeper than 10 m within 90 m of the river. Today's bed has 85.6 and
 76.3 million m³, and 67.3 and 78.5 m. Neither limit can be excused.
 
-1. Work on `feat/m4-channel-bed` (14). Its `reports/runout_bed/` holds the design, the rules and the results; `scripts/runout_bed_report.py` there measures them.
-2. Measure L11 on each of its four beds with 15's `bed_check.py`. **Nobody has done this yet.** It decides whether any of them can be used.
-3. Its rules are judged at 60 m. If the owner picks 30 m, amend the rules first, then judge again at 30 m. More rules already pass there, but not all.
-4. `RunoutRunner` refuses these beds until the solver reports water that leaves sideways (gap 99). That has to be written.
+**The beds on 14 do not fit the plan on 15 yet.** All four open the edge of the corridor with side outlets. An amendment in 15's pre-registration (section
+"Side outlets and added ground") says that such a bed does not meet L11 at all, because water leaving sideways, or a flow in a side valley, would be counted as if it were
+in the river. So merging 14 does not clear L11 by itself. In order:
+
+1. On `feat/m4-channel-bed` (14), give the solver a second outflow mask, so that side outflow is counted apart from the downstream outlet. Do it in both the
+   plain and the compiled step, which must stay equal. Keep the added ground out of every profile binned along the river. Then lift the refusal in `RunoutRunner`. Gap 99 on 14 lists the parts.
+2. On 15, do the same for its slabs, front and bins, and **write the amendment that says how before any member runs**. L11 may then be measured on such a bed.
+3. Measure the two fill limits of L11 on each of the four beds, at 60 m and 30 m. Neither branch records those numbers. They decide whether any bed can be used.
+4. 14's own rules are judged at 60 m, and no bed passes them all. If the owner picks 30 m, amend the rules first, then judge again: more pass there, but not all.
 5. The main failure is the change with grid size: 1.5 times the cross-section at 60 m, against a limit of 1.25. 30 m cells or a channel width below the grid size are the two ways out.
 
 **The licence.** 14 commits 33 pond depths and some floor statistics derived from JAXA's AW3D30. Do not merge it until the owner has confirmed the licence.
 If they would rather not, take those values out: `multi-source` and the barrier classes depend on them.
-**Done when** one bed passes L11 at both grids, its failed rules are written down, and the runner accepts it.
+**Done when** one bed passes the amended L11 at both grids, its failed rules are written down, and the runner accepts it.
+**Stop if** no bed can pass. Say so to the owner: the limits must not be moved to fit a bed.
 
 ## 4. Meet the launch conditions of the new ensemble, then run it
 

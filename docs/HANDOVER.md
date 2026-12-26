@@ -67,7 +67,8 @@ Nothing in this table is part of `main`.
 
 1. **Bring 20 and 27 up to date and merge them.** This needs no decision.
 2. **Time the compiled solver on a quiet machine**, so that the owner can choose a 30 or 60 m grid.
-3. **Make a river bed the ensemble may run on (14).** The launcher of 15 refuses today's bed, and that cannot be excused.
+3. **Make a river bed the ensemble may run on (14).** The launcher of 15 refuses today's bed,
+   and it refuses 14's beds too, because they let water out sideways. Merging 14 does not solve this by itself.
 4. **Meet the launch conditions of the new ensemble (15), then run it.** 2 of 12 hold.
 5. **Get the hindcast benchmark ready.** It says whether the model beats simple laws at places it was not fitted to.
 6. **Plan the next force inversion (M2).** Some bearings come out reversed.
