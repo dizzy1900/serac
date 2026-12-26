@@ -6702,7 +6702,7 @@
   },
   "frozen_design_hash": "ce679a8f93002433a4ca8d8e4608e53208fba023ea1ac4943777f28484dae183",
   "frozen_solver_version": "0.2.0",
-  "generated_utc": "2026-12-25T07:31:27.294422+00:00",
+  "generated_utc": "2026-12-25T18:54:01.669757+00:00",
   "member_arrivals_source": "modelled_arrival_min recorded in reports/runout/langtang_sanity.json (the per-member rasters were not on disk; no modelled number was recomputed)",
   "n_comparison_targets": 4,
   "n_members": 230,

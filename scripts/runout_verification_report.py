@@ -507,7 +507,7 @@ def foot_of_a_slope() -> dict[str, object]:
         moving = (x < 3000.0) & (final > 0.5) & (speed > 0.0)
         out[f"{dx:g} m"] = {
             "cells": int(moving.sum()),
-            "fastest_mm_s": round(1000.0 * float(speed[moving].max()), 2),
+            "fastest_mm_s": round(1000.0 * float(speed[moving].max(initial=0.0)), 2),
             "fastest_below_the_break_mm_s": round(1000.0 * float(speed[x > 3000.0].max()), 2),
         }
     return out
@@ -522,6 +522,7 @@ def main() -> None:
     payload = {
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "generator": "scripts/runout_verification_report.py",
+        "provenance": "simulated",
         "solver": SOLVER_NAME,
         "solver_version": SOLVER_VERSION,
         "note": (

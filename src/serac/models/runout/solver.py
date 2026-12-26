@@ -51,10 +51,26 @@ and the erodible-depth layer itself are assumptions carried into every forecast'
 
 Numerical scheme
 ----------------
-First-order explicit finite volume on the uniform map-space grid, unsplit (fluxes in all
-directions accumulated from the same state). The advective part is an HLL flux; pressure is **not**
+Explicit finite volume on the uniform map-space grid, unsplit (fluxes in all
+directions accumulated from the same state). Second order in the depth where it varies smoothly,
+first order in the rest. The advective part is an HLL flux; pressure is **not**
 in it, and it is **not** the full Audusse scheme.
 
+* **The depth has a slope in each cell.** At a face each side's depth is carried on along the
+  minmod slope of the depth in its cell. That closes the difference between the interface depths
+  below and no more (`_depths_at_face`), so a lake at rest stays exactly at rest. The slope is zero
+  beside a dry cell or a wall, and in or beside a cell whose water is not moving, so fronts, banks
+  and stopped deposits stay first order; so are velocities, corner links and the climb and fall of
+  a step. Up to v0.4.0 the depth was constant in a cell. HLL's viscosity then took the steady fall
+  in depth along a level floor for a jump and drained every floor too fast.
+* **Depth first, then gravity.** The surface gradient below is taken from the depth the fluxes have
+  just left, not the one they started from. Without it the slopes doubled the energy of water
+  swinging in a smooth bowl. With it that energy stays within 1%. The gradient also acts on that
+  same depth, so that pressure cancels between cells and level ground takes no momentum, except by
+  the share of a cell's water that has just fallen in through a face over a bare step. That share
+  is not driven until the next step, or rough ground adds more energy than it does. Heun's method,
+  two stages a step, does the same at twice the cost; but its mean of two states leaves speed where
+  friction or a wall had stopped the flow.
 * **HLL flux for the advective part only.** At the face between cells `L` and `R`, with normal and
   transverse velocities `un`, `ut` and `c = sqrt(g h* cos(theta))`:
 
@@ -88,8 +104,8 @@ in it, and it is **not** the full Audusse scheme.
   because this is how it pays for the climb. Motion away is not enough by itself. When it was, 2 m
   of water creeping back from a 150 m cliff at 1 mm/s was thrown over it at 98 m/s in one step.
 * **Wave speeds are those of the water that crosses**, `h*`, not of the whole column. That raises
-  the discharge over a sill to 0.89, 0.86, 0.85 and 0.84 of the critical-flow value at 20, 10, 5
-  and 2.5 m cells.
+  the discharge over a sill, which is 0.82, 0.81, 0.81 and 0.81 of the critical-flow value at 20,
+  10, 5 and 2.5 m cells.
 * **A slope is not a flight of steps.** `slope` is the part of the bed's fall that the falls either
   side share (the smallest of the three, zero where they differ in sign), as far as the surface
   falls with it, between two wet cells. Taking the whole fall as a step is a known limitation of
@@ -143,11 +159,10 @@ in it, and it is **not** the full Audusse scheme.
   terminal speed; v0.3.0 weighted the neighbours by the water they hold, so any film on one bank
   gave the channel `cos(theta) = 0.37`.
 * **Well-balanced and positivity-preserving.** A lake at rest over arbitrary ground stays exactly
-  at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). The two
-  faces of one axis drain at most `(|U| + c) h dt / dx`, so depth stays non-negative for
-  `C <= 0.5` without corner links. With them, at a larger `C`, or at the floor of `dt`, a
-  conservative limiter scales what a cell gives away to what it holds. Gravity drives only the
-  water that stays; driving all of it left films at the 120 m/s clip.
+  at rest (`test_lake_at_rest_is_steady`, `test_v10_lake_at_rest_beside_high_ground`). A slope can
+  raise the depth at a face to 1.5 times the depth of its cell, so no step size alone keeps depth
+  from going negative. A conservative limiter scales what a cell gives away to what it holds.
+  Gravity drives only the water that stays; driving all of it left films at the 120 m/s clip.
 * **Wetting and drying** via a `dry_depth_m` threshold: velocities are reconstructed as
   `hu / h` only where `h > dry_depth_m`, and are zero elsewhere, so a thin film cannot produce
   an unbounded velocity and a vanishing CFL step.
@@ -171,45 +186,51 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **Channels within about 15 degrees of a grid axis run 10 to 15% slow**, and so does one 120 m
+* **Channels within about 15 degrees of a grid axis run 10 to 17% slow**, and so does one 120 m
   wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
-  *carved* through faces in a mixed pattern (EED) runs its front at 0.79; the same channel left
-  joined at corners runs at 1.046.
+  *carved* through faces in a mixed pattern (EED) runs its front at 0.78; the same channel left
+  joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
-  seven beds with drops of 4 to 100 m it is 12 to 58% early at 60 m cells and 9 to 31% at 30 m. The
-  error grows with the drop, and moves by up to 13 points with where the grid falls on the bed. An
-  even slope with the same mean fall is within 2%. The thin fast water at the foot of each drop,
-  where friction spends most of the energy, is not resolved. A 60 against 30 m comparison is no
-  evidence of convergence there.
+  seven beds with drops of 4 to 100 m it is 14 to 47% early at 60 m cells and 9 to 22% at 30 m,
+  against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
+  for the highest drops, and moves by up to 15 points with where the grid falls on the bed. A 60
+  against 30 m comparison is no evidence of convergence there.
 * **A cell average lowers a barrier.** At 60 m cells a dam 30 m high with 1:2 flanks holds 16 to
-  24 m, depending on its angle and on where it falls on the grid; at 30 m, 24 to 26 m. A barrier
+  24 m, depending on its angle and on where it falls on the grid; at 30 m, 24 to 28 m. A barrier
   one cell thick that runs diagonally between two valley floors cannot be told from a diagonal
   valley floor, and leaks.
 * **Flow about one cell wide depends on where the channel falls on the grid**, by up to 40% in
-  arrival time.
+  arrival time (measured on v0.4.0).
 * **A cliff in a one-cell diagonal channel adds energy.** In a notch the whole fall is taken for
-  slope, so 1 m of water at the edge pulls on the pool below: by 17% of what it can release at a
-  drop of 150 m. With 3 m of water it is 5% at 90 m and none at 60 m.
+  slope, so 1 m of water at the edge pulls on the pool below: by 6% of what it can release at a
+  drop of 150 m.
+* **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell
+  at exactly zero speed, and rounding can decide which cells those are. Where a surge meets still
+  water in a corner of a 30% slope, 1e-12 m of noise in the bed changed depth by up to 4.6 m in a
+  cell, and 1% of the volume. v0.4.0: 0.4 m and 0.6%. No effect was found where the ground is dry.
+* **The first step is shortened**, to `sqrt(C dx / g)`: water at rest has no speed to limit it.
+  Before that, 0.3 m of water on 300 m of random relief gained up to 30% of its energy at once.
+  With it energy peaks above the start only at 1500 m of relief between cells, by 0.5%.
 * **Climbing an even slope adds energy.** Without friction and with `cos(theta) = 1` total energy
-  rises by 2 to 3% at 60 m cells on 10 to 30% slopes, and by less than 1.5% at 30 m. With the
+  rises by up to 2.3% at 60 m cells on 10 and 20% slopes, and by at most 0.5% at 30 m. With the
   `cos(theta)` that ships it rises more, because the equations themselves lift water
-  `u^2 / (2 g cos(theta))` up a slope: 7% on a 31 degree ramp and 10 to 13% on a 45 degree one, if
-  it is long enough to stop the flow, and up to 2.2% on 4 of 27 short climbs of 10 to 40 m.
-* **Total energy still rises by 4% in a smooth frictionless bowl**, over the first four periods,
-  and then stays. With friction it falls. It also rises by up to 0.14% where a jet only just clears
-  an edge.
+  `u^2 / (2 g cos(theta))` up a slope: 4 to 6% on a 31 degree ramp and 7 to 12% on a 45 degree one,
+  at 30 and 15 m cells, if it is long enough to stop the flow, and up to 2.6% on 4 of 27 short
+  climbs of 10 to 40 m.
+* **Run-up depends on the cell size.** On a 10% adverse slope the tip of 5 m of water at 30 m/s gets
+  to 65, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
 * **Friction holds a pile, not what drains onto it.** At the foot of a slope above yield, cells at
-  the angle of repose keep up to 0.4, 1.1 and 1.8 mm/s at 90, 60 and 30 m cells while a film drains
+  the angle of repose keep up to 0, 0.8 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
   onto them.
 * **A side branch can hold up a valley.** Where a branch leaves a one-cell diagonal valley through a
   face, if only millimetres lower, the valley's own corner is taken for one on a ridge and shut,
-  also on a bed that has been filled. The water goes round by the branch: 6 to 36% later in the
+  also on a bed that has been filled. The water goes round by the branch: 7 to 40% later in the
   cases tried, the longer the branch the later.
-* **Discharge over a sill does not converge to the critical-flow value.** 0.89, 0.86, 0.85 and 0.84
-  of it at 20, 10, 5 and 2.5 m, against a specified 15%: met at 20 and 10 m, missed below.
+* **Discharge over a sill does not converge to the critical-flow value.** 0.82, 0.81, 0.81 and 0.81
+  of it at 20, 10, 5 and 2.5 m, against a specified 15%: missed at all four.
 
-Order of accuracy is **one**. The measured Ritter convergence rate is asserted in the tests rather
-than claimed here.
+Order of accuracy is **one** overall: only the depth has slopes, and only away from fronts.
+The measured Ritter convergence rate is asserted in the tests rather than claimed here.
 """
 
 from __future__ import annotations
@@ -561,6 +582,35 @@ def _hll_flux(
     return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr
 
 
+def _limited_slope(a: F64, wet: BOOL, axis: int) -> F64:
+    """Minmod slope of `a` per cell along `axis`; zero in or beside a cell that is not wet."""
+    left, right = _sides(a.ndim, axis)
+    difference = np.where(wet[left] & wet[right], a[right] - a[left], 0.0)
+    behind, ahead = np.zeros_like(a), np.zeros_like(a)
+    behind[right], ahead[left] = difference, difference
+    size = np.minimum(np.abs(behind), np.abs(ahead))
+    slope: F64 = np.where(behind * ahead > 0.0, np.copysign(size, ahead), 0.0)
+    return slope
+
+
+def _depths_at_face(hl: F64, hr: F64, slope: F64, axis: int) -> tuple[F64, F64]:
+    """Interface depths carried on to the face along `slope`, the slope of the depth in each cell.
+
+    No further than to where they meet. So depths that are equal stay equal, as in a lake at rest,
+    whatever the depth of the lake does.
+    """
+    left, right = _sides(slope.ndim, axis)
+    jump, gradual = hr - hl, 0.5 * (slope[left] + slope[right])
+    share = np.where(
+        jump * gradual > 0.0,
+        np.minimum(np.abs(jump) / np.maximum(np.abs(gradual), 1e-300), 1.0),
+        0.0,
+    )
+    at_left: F64 = hl + 0.5 * share * slope[left]
+    at_right: F64 = hr - 0.5 * share * slope[right]
+    return np.maximum(at_left, 0.0), np.maximum(at_right, 0.0)
+
+
 def _bed_cos_theta(bed: F64, mask: BOOL, dx: float) -> F64:
     """`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis.
 
@@ -592,6 +642,16 @@ def _bare_step(bed: F64, w: F64, slope: F64, me: Any, nb: Any) -> F64:
     down = np.minimum(np.maximum(bed[me] - w[nb], 0.0), np.maximum(-step, 0.0))
     bare: F64 = up - down
     return bare
+
+
+def _bare_share(bare: F64, donor: F64) -> F64:
+    """How much of a drop is bare, from 0 on a slope under water to 1 at a cliff.
+
+    `bare` is the clear height of the step and `donor` the depth above it, both in metres.
+    """
+    clear = np.maximum(bare, 0.0)
+    share: F64 = clear / np.maximum(clear + donor, 1e-300)
+    return share
 
 
 def _fall_gain(un: F64, bare: F64, given: F64, weight: F64) -> F64:
@@ -812,6 +872,23 @@ def _solve_fit(fits: list[_Fit], cells: Any, known: tuple[F64, F64] | None) -> t
     gx = np.where(plane, c * rx - b * ry, a * rx + b * ry) / scale
     gy = np.where(plane, a * ry - b * rx, b * rx + c * ry) / scale
     return gx, gy
+
+
+@dataclass(frozen=True)
+class _Ground:
+    """What does not change during a run, cut to the active window."""
+
+    mask: BOOL
+    wall_bed: F64
+    outflow: BOOL
+    has_outflow: bool
+    cos_theta: F64
+    weight: F64
+    open_faces: list[BOOL]
+    planar_steps: list[F64]
+    corner_slopes: dict[float, F64]
+    corner_planes: dict[float, F64]
+    may_open: dict[float, BOOL]
 
 
 class VoellmySolver:
@@ -1098,6 +1175,259 @@ class VoellmySolver:
         # never entrain more than the remaining mantle, nor more than the current depth per step
         return np.minimum(np.minimum(rate * dt, erodible), np.maximum(h, 0.0))
 
+    def _ground(self, window: tuple[slice, slice]) -> _Ground:
+        rows, cols = window
+        between = (
+            (slice(rows.start, rows.stop - 1), cols),
+            (rows, slice(cols.start, cols.stop - 1)),
+        )
+        corner = (between[0][0], between[1][1])
+        outflow = self.outflow[window]
+        return _Ground(
+            mask=self.mask[window],
+            wall_bed=self.wall_bed[window],
+            outflow=outflow,
+            has_outflow=bool(outflow.any()),
+            cos_theta=self.cos_theta[window],
+            weight=self.g * self.cos_theta[window],
+            open_faces=[self.open_faces[axis][between[axis]] for axis in (0, 1)],
+            planar_steps=[self.planar_steps[axis][between[axis]] for axis in (0, 1)],
+            corner_slopes={side: self.corner_slopes[side][corner] for side in (1.0, -1.0)},
+            corner_planes={side: self.corner_planes[side][corner] for side in (1.0, -1.0)},
+            may_open={side: self.may_open[side][corner] for side in (1.0, -1.0)},
+        )
+
+    def _stage(
+        self, ground: _Ground, h: F64, hu: F64, hv: F64, erodible: F64, dt: float, flags: RunFlags
+    ) -> tuple[float, float, F64, F64]:
+        """One explicit step of `dt`, in place.
+
+        Returns the volumes (m3) entrained and let out, and the velocities it ended with.
+        """
+        mask, wall_bed, outflow = ground.mask, ground.wall_bed, ground.outflow
+        cos_theta, weight = ground.cos_theta, ground.weight
+        open_faces, planar_steps = ground.open_faces, ground.planar_steps
+        corner_slopes, corner_planes = ground.corner_slopes, ground.corner_planes
+        may_open = ground.may_open
+        entrained = left_domain = 0.0
+        u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
+        wet = (h > self.s.dry_depth_m) & mask
+        surface = h + wall_bed
+
+        # Coulomb friction holds a cell at rest while its surface is no steeper than mu
+        at_rest = (u == 0.0) & (v == 0.0)
+        yield_step = self.p.mu * self.dx
+        dry = h <= 0.0
+        moving = wet & ~at_rest
+
+        # Every flux below is accumulated per direction and the directions are added last, so
+        # that mirrored and transposed problems give mirrored and transposed results exactly.
+        scale = dt / self.dx
+        faces: list[list[F64]] = []
+        bare_steps: list[F64] = []
+        exchanged: list[tuple[F64, F64]] = []
+        blocked: list[BOOL] = []
+        for axis in (0, 1):
+            # axis 0 indexes rows (y, north-up), axis 1 indexes columns (x)
+            left, right = _sides(h.ndim, axis)
+            normal, transverse = (v, u) if axis == 0 else (u, v)
+            # a wall on either side closes the face entirely
+            slope = _slope_part(planar_steps[axis], surface, wet, at_rest, yield_step, axis)
+            lift = (
+                np.maximum(normal[left], 0.0) ** 2 / (2.0 * weight[left]),
+                np.minimum(normal[right], 0.0) ** 2 / (2.0 * weight[right]),
+            )
+            hl, hr = _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope, lift)
+            # each side's depth at the face itself, along its slope in the cell
+            slope_of_h = _limited_slope(h, moving, axis)
+            face_l, face_r = _depths_at_face(hl, hr, slope_of_h, axis)
+            f_h, f_n, f_t = _hll_flux(
+                face_l,
+                normal[left],
+                transverse[left],
+                np.sqrt(weight[left] * face_l),
+                face_r,
+                normal[right],
+                transverse[right],
+                np.sqrt(weight[right] * face_r),
+            )
+            # What friction holds does not flow. The velocity is zero on both sides, so all a
+            # face like this could pass is the viscosity's own mass flux, which no force drives
+            held = at_rest[left] & at_rest[right]
+            held &= np.abs(surface[right] - surface[left]) <= yield_step
+            f_h[held] = 0.0
+            rise = wall_bed[right] - wall_bed[left] - slope
+            first = normal[left], h[left], h[right], rise, f_h, weight[left]
+            second = -normal[right], h[right], h[left], -rise, -f_h, weight[right]
+            to_right, to_left = (_climb_toll(*end, self.s.dry_depth_m) for end in (first, second))
+            bare = _bare_step(wall_bed, surface, planar_steps[axis], left, right)
+            to_right -= _fall_gain(normal[left], -bare, f_h, weight[left])
+            to_left -= _fall_gain(-normal[right], bare, -f_h, weight[right])
+            # mass, then normal and transverse momentum: what the left cell gives and what the
+            # right one gets. They differ by what the step itself took or gave
+            faces.append([f_h, f_n - to_left, f_t, f_n - to_right])
+            bare_steps.append(bare)
+            exchanged.append((hl, hr))
+            # a cell whose own water can leave neither way has no use for momentum along this
+            # axis: it is spent on the walls, whatever falls in over them. A dry cell has none
+            # of its own yet, and what enters it keeps its momentum
+            stuck = np.ones(h.shape, dtype=bool)
+            stuck[left] = (hl <= 0.0) & (~dry[left] | (hr <= 0.0))
+            stuck[right] &= (hr <= 0.0) & (~dry[right] | (hl <= 0.0))
+            blocked.append(stuck)
+
+        corner_depths = partial(
+            self._corner_depths, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_slopes
+        )
+        links = _corner_links(h, wall_bed, mask, may_open, exchanged, corner_depths)
+        corners = [
+            self._corner_flux(link, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_planes)
+            for link in links
+        ]
+        for link in links:
+            some = link.weight > 0.0
+            leaves_me = some & ((link.hl > 0.0) | (dry[link.me] & (link.hr > 0.0)))
+            leaves_nb = some & ((link.hr > 0.0) | (dry[link.nb] & (link.hl > 0.0)))
+            for stuck in blocked:
+                stuck[link.me] &= ~leaves_me
+                stuck[link.nb] &= ~leaves_nb
+
+        # Conservative positivity limiter (Zalesak-style). Without corner links the flux cannot
+        # empty a cell at CFL <= 0.5; it stands behind them, behind CFL settings above that and
+        # behind the `min_dt_s` floor. Each donor cell's outgoing fluxes are scaled by one
+        # factor so it gives away at most what it holds, and the same scaled flux is used on
+        # both sides of every face, so the scheme stays exactly conservative.
+        outgoing = self._total(
+            h.shape,
+            [(axis, np.maximum(f[0], 0.0), np.minimum(f[0], 0.0)) for axis, f in enumerate(faces)],
+            [
+                (link, np.maximum(f[0], 0.0), np.minimum(f[0], 0.0))
+                for link, f in zip(links, corners, strict=True)
+            ],
+        )
+        outgoing *= scale
+        available = np.maximum(h, 0.0)
+        over_drawn = outgoing > available
+        if over_drawn.any():
+            # a hair under one, so that rounding cannot take the last of the water twice
+            spare = available * (1.0 - 1e-15)
+            limiter = np.where(over_drawn, spare / np.maximum(outgoing, 1e-300), 1.0)
+            for axis, fluxes in enumerate(faces):
+                left, right = _sides(h.ndim, axis)
+                donor = np.where(fluxes[0] >= 0.0, limiter[left], limiter[right])
+                for flux in fluxes:
+                    flux *= donor
+            for link, fluxes in zip(links, corners, strict=True):
+                donor = np.where(fluxes[0] >= 0.0, limiter[link.me], limiter[link.nb])
+                for flux in fluxes:
+                    flux *= donor
+
+        # what each direction gives to h, hu and hv: (at the first cell, at the second), as
+        # indices into the fluxes of faces along y, faces along x and corner links
+        mass, normal_part, transverse_part = (0, 0), (1, 3), (2, 2)
+        dh, dhu, dhv = (
+            -scale
+            * self._total(
+                h.shape,
+                [(axis, faces[axis][k[0]], faces[axis][k[1]]) for axis, k in enumerate(ends)],
+                [(link, f[n], f[n + 2 * (n > 0)]) for link, f in zip(links, corners, strict=True)],
+            )
+            for n, ends in enumerate(
+                ((mass, mass), (transverse_part, normal_part), (normal_part, transverse_part))
+            )
+        )
+
+        # Pressure and gravity together, as the slope-aligned surface-gradient source
+        # -g cos(theta) h grad(h + b). Exactly zero for a flat free surface at rest, and
+        # exactly g sin(theta) for a uniform sheet on a uniform slope -- which is why the
+        # Voellmy terminal velocity comes out right. Map-space hydrostatic reconstruction
+        # was tried first and under-drove a 20 deg slope by a factor of 7, because at 20 m
+        # cells the bed drops 7.3 m per cell against a 2 m flow depth.
+        level = np.maximum(h + dh, 0.0) * mask
+        dwdx, dwdy = self._surface_gradient(
+            level,
+            u,
+            v,
+            level + wall_bed,
+            wall_bed,
+            (level > self.s.dry_depth_m) & mask,
+            planar_steps,
+            corner_slopes,
+            bare_steps,
+            [fluxes[0] for fluxes in faces],
+            links,
+            [fluxes[0] for fluxes in corners],
+        )
+        # The gradient acts on the depth it was taken from, or pressure would not cancel between
+        # cells and level ground would take momentum. Water that has just fallen in over a bare
+        # step is the exception: it is not driven until the next step, or rough ground adds more
+        # energy. It counts by the share of the cell's water that fell in and how much of the step
+        # was bare. As a switch, a film of 1e-9 m on a cliff, or rounding in the bed, moved a bore
+        # by metres of depth.
+        fallen = np.zeros(h.shape)
+        for axis, (bare, fluxes) in enumerate(zip(bare_steps, faces, strict=True)):
+            left, right = _sides(h.ndim, axis)
+            from_right, from_left = np.zeros(h.shape), np.zeros(h.shape)
+            from_right[left] = np.maximum(-fluxes[0], 0.0) * _bare_share(bare, h[right])
+            from_left[right] = np.maximum(fluxes[0], 0.0) * _bare_share(-bare, h[left])
+            # the two sides of an axis first, or a mirrored run rounds differently
+            fallen += scale * (from_right + from_left)
+        share = np.minimum(fallen / np.maximum(level, self.s.dry_depth_m), 1.0)
+        column = level - share * np.maximum(level - h, 0.0)
+        drive = weight * column
+        dhu -= dt * drive * dwdx
+        dhv -= dt * drive * dwdy
+
+        h += dh
+        hu += dhu
+        hv += dhv
+        hv[blocked[0]] = 0.0
+        hu[blocked[1]] = 0.0
+
+        negative = h < 0.0
+        if negative.any():
+            flags.negative_depth_repairs += int(negative.sum())
+            # clamping a negative depth to zero *creates* mass; record exactly how much so
+            # the mass balance shows it instead of absorbing it
+            flags.repaired_volume_m3 += float(-h[negative].sum() * self.cell_area)
+            hu[negative] = 0.0
+            hv[negative] = 0.0
+            h[negative] = 0.0
+        h *= mask
+        hu *= mask
+        hv *= mask
+
+        # entrainment: mass in, momentum unchanged (bed material starts at rest)
+        u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
+        de = self.entrainment_depth(h, u, v, erodible, dt, cos_theta)
+        if de.any():
+            h += de
+            erodible -= de
+            entrained = float(de.sum() * self.cell_area)
+
+        # friction
+        u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
+        u, v = self._friction(h, u, v, dt, cos_theta)
+        speed = np.hypot(u, v)
+        over = speed > self.s.max_velocity_m_s
+        if over.any():
+            flags.velocity_clipped_steps += 1
+            clip = np.where(over, self.s.max_velocity_m_s / np.maximum(speed, 1e-12), 1.0)
+            u = u * clip
+            v = v * clip
+            speed = np.hypot(u, v)
+        np.multiply(h, u, out=hu)
+        np.multiply(h, v, out=hv)
+
+        # free outflow at the downstream end
+        if ground.has_outflow:
+            leaving = h * outflow
+            left_domain = float(leaving.sum() * self.cell_area)
+            h -= leaving
+            hu[outflow] = 0.0
+            hv[outflow] = 0.0
+        return entrained, left_domain, u, v
+
     # -- the solve ------------------------------------------------------------------------------
 
     def run(
@@ -1164,30 +1494,17 @@ class VoellmySolver:
                 hu = hu_full[window]
                 hv = hv_full[window]
                 erodible = erodible_full[window]
-                mask = self.mask[window]
-                wall_bed = self.wall_bed[window]
-                outflow = self.outflow[window]
-                has_outflow = bool(outflow.any())
-                cos_theta = self.cos_theta[window]
-                weight = self.g * cos_theta
-                rows, cols = window
-                between = (
-                    (slice(rows.start, rows.stop - 1), cols),
-                    (rows, slice(cols.start, cols.stop - 1)),
-                )
-                open_faces = [self.open_faces[axis][between[axis]] for axis in (0, 1)]
-                planar_steps = [self.planar_steps[axis][between[axis]] for axis in (0, 1)]
-                corner = (between[0][0], between[1][1])
-                corner_slopes = {side: self.corner_slopes[side][corner] for side in (1.0, -1.0)}
-                corner_planes = {side: self.corner_planes[side][corner] for side in (1.0, -1.0)}
-                may_open = {side: self.may_open[side][corner] for side in (1.0, -1.0)}
+                ground = self._ground(window)
             steps_since_refresh += 1
 
             u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
-            wet = (h > self.s.dry_depth_m) & mask
-            surface = h + wall_bed
-            celerity = self._celerity(h, cos_theta)
+            wet = (h > self.s.dry_depth_m) & ground.mask
+            celerity = self._celerity(h, ground.cos_theta)
             dt = self._cfl_step(np.hypot(u, v) + celerity, wet)
+            if step == 0:
+                # water at rest has no speed yet to limit the step, but gravity gives it one within
+                # it. Without this, thin water on rough ground gained energy in the first step
+                dt = min(dt, math.sqrt(self.s.cfl * self.dx / self.g))
             if dt < self.s.min_dt_s:
                 dt = self.s.min_dt_s
                 flags.dt_floor_steps += 1
@@ -1195,211 +1512,10 @@ class VoellmySolver:
             if dt <= 0.0:
                 break
 
-            # Coulomb friction holds a cell at rest while its surface is no steeper than mu
-            at_rest = (u == 0.0) & (v == 0.0)
-            yield_step = self.p.mu * self.dx
-            dry = h <= 0.0
-
-            # Every flux below is accumulated per direction and the directions are added last, so
-            # that mirrored and transposed problems give mirrored and transposed results exactly.
-            scale = dt / self.dx
-            faces: list[list[F64]] = []
-            bare_steps: list[F64] = []
-            exchanged: list[tuple[F64, F64]] = []
-            blocked: list[BOOL] = []
-            for axis in (0, 1):
-                # axis 0 indexes rows (y, north-up), axis 1 indexes columns (x)
-                left, right = _sides(h.ndim, axis)
-                normal, transverse = (v, u) if axis == 0 else (u, v)
-                # a wall on either side closes the face entirely
-                slope = _slope_part(planar_steps[axis], surface, wet, at_rest, yield_step, axis)
-                lift = (
-                    np.maximum(normal[left], 0.0) ** 2 / (2.0 * weight[left]),
-                    np.minimum(normal[right], 0.0) ** 2 / (2.0 * weight[right]),
-                )
-                hl, hr = _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope, lift)
-                f_h, f_n, f_t = _hll_flux(
-                    hl,
-                    normal[left],
-                    transverse[left],
-                    np.sqrt(weight[left] * hl),
-                    hr,
-                    normal[right],
-                    transverse[right],
-                    np.sqrt(weight[right] * hr),
-                )
-                # What friction holds does not flow. The velocity is zero on both sides, so all a
-                # face like this could pass is the viscosity's own mass flux, which no force drives
-                held = at_rest[left] & at_rest[right]
-                held &= np.abs(surface[right] - surface[left]) <= yield_step
-                f_h[held] = 0.0
-                rise = wall_bed[right] - wall_bed[left] - slope
-                first = normal[left], h[left], h[right], rise, f_h, weight[left]
-                second = -normal[right], h[right], h[left], -rise, -f_h, weight[right]
-                to_right, to_left = (
-                    _climb_toll(*end, self.s.dry_depth_m) for end in (first, second)
-                )
-                bare = _bare_step(wall_bed, surface, planar_steps[axis], left, right)
-                to_right -= _fall_gain(normal[left], -bare, f_h, weight[left])
-                to_left -= _fall_gain(-normal[right], bare, -f_h, weight[right])
-                # mass, then normal and transverse momentum: what the left cell gives and what the
-                # right one gets. They differ by what the step itself took or gave
-                faces.append([f_h, f_n - to_left, f_t, f_n - to_right])
-                bare_steps.append(bare)
-                exchanged.append((hl, hr))
-                # a cell whose own water can leave neither way has no use for momentum along this
-                # axis: it is spent on the walls, whatever falls in over them. A dry cell has none
-                # of its own yet, and what enters it keeps its momentum
-                stuck = np.ones(h.shape, dtype=bool)
-                stuck[left] = (hl <= 0.0) & (~dry[left] | (hr <= 0.0))
-                stuck[right] &= (hr <= 0.0) & (~dry[right] | (hl <= 0.0))
-                blocked.append(stuck)
-
-            corner_depths = partial(
-                self._corner_depths, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_slopes
-            )
-            links = _corner_links(h, wall_bed, mask, may_open, exchanged, corner_depths)
-            corners = [
-                self._corner_flux(
-                    link, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_planes
-                )
-                for link in links
-            ]
-            for link in links:
-                some = link.weight > 0.0
-                leaves_me = some & ((link.hl > 0.0) | (dry[link.me] & (link.hr > 0.0)))
-                leaves_nb = some & ((link.hr > 0.0) | (dry[link.nb] & (link.hl > 0.0)))
-                for stuck in blocked:
-                    stuck[link.me] &= ~leaves_me
-                    stuck[link.nb] &= ~leaves_nb
-
-            # Conservative positivity limiter (Zalesak-style). Without corner links the flux cannot
-            # empty a cell at CFL <= 0.5; it stands behind them, behind CFL settings above that and
-            # behind the `min_dt_s` floor. Each donor cell's outgoing fluxes are scaled by one
-            # factor so it gives away at most what it holds, and the same scaled flux is used on
-            # both sides of every face, so the scheme stays exactly conservative.
-            outgoing = self._total(
-                h.shape,
-                [
-                    (axis, np.maximum(f[0], 0.0), np.minimum(f[0], 0.0))
-                    for axis, f in enumerate(faces)
-                ],
-                [
-                    (link, np.maximum(f[0], 0.0), np.minimum(f[0], 0.0))
-                    for link, f in zip(links, corners, strict=True)
-                ],
-            )
-            outgoing *= scale
-            available = np.maximum(h, 0.0)
-            over_drawn = outgoing > available
-            if over_drawn.any():
-                # a hair under one, so that rounding cannot take the last of the water twice
-                spare = available * (1.0 - 1e-15)
-                limiter = np.where(over_drawn, spare / np.maximum(outgoing, 1e-300), 1.0)
-                for axis, fluxes in enumerate(faces):
-                    left, right = _sides(h.ndim, axis)
-                    donor = np.where(fluxes[0] >= 0.0, limiter[left], limiter[right])
-                    for flux in fluxes:
-                        flux *= donor
-                for link, fluxes in zip(links, corners, strict=True):
-                    donor = np.where(fluxes[0] >= 0.0, limiter[link.me], limiter[link.nb])
-                    for flux in fluxes:
-                        flux *= donor
-
-            # what each direction gives to h, hu and hv: (at the first cell, at the second), as
-            # indices into the fluxes of faces along y, faces along x and corner links
-            mass, normal_part, transverse_part = (0, 0), (1, 3), (2, 2)
-            dh, dhu, dhv = (
-                -scale
-                * self._total(
-                    h.shape,
-                    [(axis, faces[axis][k[0]], faces[axis][k[1]]) for axis, k in enumerate(ends)],
-                    [
-                        (link, f[n], f[n + 2 * (n > 0)])
-                        for link, f in zip(links, corners, strict=True)
-                    ],
-                )
-                for n, ends in enumerate(
-                    ((mass, mass), (transverse_part, normal_part), (normal_part, transverse_part))
-                )
-            )
-
-            # Pressure and gravity together, as the slope-aligned surface-gradient source
-            # -g cos(theta) h grad(h + b). Exactly zero for a flat free surface at rest, and
-            # exactly g sin(theta) for a uniform sheet on a uniform slope -- which is why the
-            # Voellmy terminal velocity comes out right. Map-space hydrostatic reconstruction
-            # was tried first and under-drove a 20 deg slope by a factor of 7, because at 20 m
-            # cells the bed drops 7.3 m per cell against a 2 m flow depth.
-            dwdx, dwdy = self._surface_gradient(
-                h,
-                u,
-                v,
-                surface,
-                wall_bed,
-                wet,
-                planar_steps,
-                corner_slopes,
-                bare_steps,
-                [fluxes[0] for fluxes in faces],
-                links,
-                [fluxes[0] for fluxes in corners],
-            )
-            # A cell cannot be driven on water that has just left it, or what remains keeps the
-            # momentum of the whole column. A climb is paid by all the water that made it.
-            climbing = u * dwdx + v * dwdy > 0.0
-            column = np.where(climbing, h, np.minimum(h, np.maximum(h + dh, 0.0)))
-            drive = weight * column
-            dhu -= dt * drive * dwdx
-            dhv -= dt * drive * dwdy
-
-            h += dh
-            hu += dhu
-            hv += dhv
-            hv[blocked[0]] = 0.0
-            hu[blocked[1]] = 0.0
-
-            negative = h < 0.0
-            if negative.any():
-                flags.negative_depth_repairs += int(negative.sum())
-                # clamping a negative depth to zero *creates* mass; record exactly how much so
-                # the mass balance shows it instead of absorbing it
-                flags.repaired_volume_m3 += float(-h[negative].sum() * self.cell_area)
-                hu[negative] = 0.0
-                hv[negative] = 0.0
-                h[negative] = 0.0
-            h *= mask
-            hu *= mask
-            hv *= mask
-
-            # entrainment: mass in, momentum unchanged (bed material starts at rest)
-            u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
-            de = self.entrainment_depth(h, u, v, erodible, dt, cos_theta)
-            if de.any():
-                h += de
-                erodible -= de
-                entrained_total += float(de.sum() * self.cell_area)
-
-            # friction
-            u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
-            u, v = self._friction(h, u, v, dt, cos_theta)
+            entrained, left_domain, u, v = self._stage(ground, h, hu, hv, erodible, dt, flags)
+            entrained_total += entrained
+            outflow_total += left_domain
             speed = np.hypot(u, v)
-            over = speed > self.s.max_velocity_m_s
-            if over.any():
-                flags.velocity_clipped_steps += 1
-                clip = np.where(over, self.s.max_velocity_m_s / np.maximum(speed, 1e-12), 1.0)
-                u = u * clip
-                v = v * clip
-                speed = np.hypot(u, v)
-            np.multiply(h, u, out=hu)
-            np.multiply(h, v, out=hv)
-
-            # free outflow at the downstream end
-            if has_outflow:
-                leaving = h * outflow
-                outflow_total += float(leaving.sum() * self.cell_area)
-                h -= leaving
-                hu[outflow] = 0.0
-                hv[outflow] = 0.0
 
             t += dt
             step += 1

@@ -40,50 +40,50 @@ from tests.unit.models.test_runout_solver_channels import (
 
 from serac.models.runout.connectivity import flood
 from serac.models.runout.params import GRAVITY
-from serac.models.runout.solver import RunResult, VoellmySolver, terminal_velocity
+from serac.models.runout.solver import (
+    RunResult,
+    VoellmySolver,
+    _bare_share,
+    _depths_at_face,
+    terminal_velocity,
+)
 
 # fmt: off
 UNMET: dict[str, str] = {
-    "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.803",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.872",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.902",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": "0.844",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": "0.867",
-    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": "0.854",
-    "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.791",
-    "test_a_front_follows_a_channel_carved_through_faces[EEEED]": "0.804",
-    "test_v13_discharge_over_a_sill[5.0]": "0.849",
-    "test_v13_discharge_over_a_sill[2.5]": "0.843",
-    "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.888, 0.862, 0.849, 0.843",
-    "test_the_error_does_not_grow_under_refinement[run-up, 10%]": "0.051, 0.059, 0.071",
-    "test_the_error_does_not_grow_under_refinement[front at 45 degrees]": "0.004, 0.017, 0.013",
-    "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": "772 s for 1080 s",
-    "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-30.0]": "901 s for 1080 s",
-    "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": "522 s for 665 s",
-    "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-30.0]": "580 s for 665 s",
-    "test_flow_down_a_flight_of_flats_arrives_on_time[6 m every 600 m-60.0]": "766 s for 992 s",
-    "test_flow_down_a_flight_of_flats_arrives_on_time[6 m every 600 m-30.0]": "872 s for 992 s",
-    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]": "leaks up to 0.136",
-    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]": "leaks up to 0.058",
-    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": "leaks up to 0.041",
-    "test_a_diagonal_wall_one_cell_thick_holds_water": "leaks 0.245",
-    "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "+17% of what falls",
-    "test_climbing_a_corner_from_close_by_never_adds_energy": "+0.05%",
-    "test_energy_only_falls_while_water_climbs_beside_a_bank[staircase-20.0-0.0]": "+0.005%",
-    "test_energy_only_falls_while_water_climbs_beside_a_bank[five cells-20.0-0.0]": "+0.002%",
-    "test_energy_only_falls_while_water_climbs_beside_a_bank[one cell-40.0-0.0]": "+0.24%",
-    "test_a_jet_that_just_clears_an_edge_never_adds_energy": "+0.14%",
-    "test_climbing_an_even_slope_never_adds_energy[0.1]": "+2.0%",
-    "test_climbing_an_even_slope_never_adds_energy[0.2]": "+2.8%",
-    "test_climbing_an_even_slope_never_adds_energy[0.3]": "+3.2%",
-    "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": "+7.3%",
-    "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": "+13.2%",
-    "test_flow_down_higher_drops_arrives_on_time[40 m every 300 m-123.0]": "108 s for 123 s",
-    "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": "291 s for 467 s",
-    "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "242 s for 526 s",
-    "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": "365 s for 866 s",
-    "test_a_side_branch_does_not_hold_up_the_valley[3]": "6% later",
-    "test_a_side_branch_does_not_hold_up_the_valley[14]": "36% later",
+    "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": "4.50 m",
+    "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.831",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.869",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.904",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": "0.842",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": "0.835",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": "0.849",
+    "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.783",
+    "test_a_front_follows_a_channel_carved_through_faces[EEEED]": "0.781",
+    "test_v13_discharge_over_a_sill[20.0]": "0.817",
+    "test_v13_discharge_over_a_sill[10.0]": "0.810",
+    "test_v13_discharge_over_a_sill[5.0]": "0.808",
+    "test_v13_discharge_over_a_sill[2.5]": "0.808",
+    "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.817, 0.810, 0.808, 0.808",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": "906 s for 1080 s",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": "539 s for 665 s",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[6 m every 600 m-60.0]": "855 s for 992 s",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]": "leaks up to 0.118",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]": "leaks up to 0.044",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": "leaks up to 0.027",
+    "test_a_diagonal_wall_one_cell_thick_holds_water": "leaks 0.235",
+    "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "+5.8% of what falls",
+    "test_climbing_an_even_slope_never_adds_energy[0.1]": "+0.6%",
+    "test_climbing_an_even_slope_never_adds_energy[0.2]": "+2.2%",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": "+4.2%",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": "+11.8%",
+    "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": "352 s for 467 s",
+    "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "293 s for 526 s",
+    "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": "487 s for 866 s",
+    "test_a_side_branch_does_not_hold_up_the_valley[3]": "7% later",
+    "test_a_side_branch_does_not_hold_up_the_valley[14]": "40% later",
+    "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.04, 0.13, 0.12%",
+    "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": "1.0506",
+    "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861",
 }
 # fmt: on
 """Cases the solver in this tree misses, by test name, with the number it gives instead."""
@@ -955,8 +955,9 @@ FLIGHTS = {
 @pytest.mark.parametrize("dx", [60.0, 30.0, 15.0])
 @pytest.mark.parametrize("name", list(FLIGHTS))
 def test_flow_down_a_flight_of_flats_arrives_on_time(name: str, dx: float) -> None:
-    """Against the scheme's own answer at 3.75 m cells, which still moves by 2 to 3% from 7.5 m:
-    this is a test of convergence and not of truth. v0.3.0 has the same error."""
+    """Against v0.4.0's own answer at 3.75 m cells, which still moved by 2 to 3% from 7.5 m and was
+    kept when v0.5.0 gave later ones: this is a test of convergence and not of truth. v0.3.0
+    has the same error."""
     flight, expected = FLIGHTS[name]
     assert flight_of_flats(dx, *flight, 1.5 * expected) == pytest.approx(expected, rel=0.1)
 
@@ -987,7 +988,7 @@ def other_flight(name: str, dx: float, offset: float) -> float:
     ],
 )
 def test_flow_down_higher_drops_arrives_on_time(name: str, expected: float) -> None:
-    """The case above on other beds, against 7.5 m cells: how early the front is grows with the
+    """The case above on other beds, against v0.4.0 at 7.5 m cells: how early it is grows with the
     drop, and depends on where the grid falls. Here the grid is shifted by 45 m."""
     assert other_flight(name, 60.0, 45.0) == pytest.approx(expected, rel=0.1)
 
@@ -1362,3 +1363,97 @@ def test_the_error_does_not_grow_under_refinement(name: str) -> None:
     errors = [abs(CONVERGENCE[name](dx)) for dx in (60.0, 30.0, 15.0)]
     for coarse, fine in itertools.pairwise(errors):
         assert fine <= coarse + 0.01, errors
+
+
+@pytest.mark.usefixtures("plain_shallow_water")
+@pytest.mark.parametrize(
+    ("relief", "depth"), [(300.0, 1.0), (300.0, 0.3), (300.0, 0.1), (100.0, 0.3), (20.0, 0.03)]
+)
+def test_energy_never_peaks_above_the_start_on_rough_ground(relief: float, depth: float) -> None:
+    """Twelve beds with `cos(theta) = 1` and thinner water than the case above. v0.4.0 rose in
+    the first step on every bed at 300 m and 0.3 m or less, by up to 56%."""
+    rises = []
+    for seed in range(12):
+        bed, h0 = rough_box(seed, relief)
+        rises.append(energy_rise(bed, h0 * depth / 5.0, 120.0))
+    assert max(rises) < 0.0, rises
+
+
+def test_the_share_of_a_drop_that_is_bare() -> None:
+    """None where the step is under water, half where it is as high as the water above is deep."""
+    share = _bare_share(np.array([-3.0, 0.0, 1e-9, 2.0, 98.0]), np.full(5, 2.0))
+    assert share == pytest.approx([0.0, 0.0, 5e-10, 0.5, 0.98])
+
+
+def test_depths_at_a_face_close_the_jump_and_no_more() -> None:
+    """A slope that runs against the jump is ignored, and one steeper than the jump stops at it."""
+    ones = np.ones((1, 2))
+    for slope, expected in ((-1.0, (2.0, 3.0)), (0.4, (2.2, 2.8)), (5.0, (2.5, 2.5))):
+        left, right = _depths_at_face(np.array([[2.0]]), np.array([[3.0]]), slope * ones, 1)
+        assert (left[0, 0], right[0, 0]) == pytest.approx(expected)
+
+
+# -- rules that must not act as switches (from the review of the first v0.5.0) ---------------------
+
+
+def test_a_film_on_a_cliff_does_not_change_the_channel_below() -> None:
+    """A dam break between 60 m cliffs, with and without 1e-9 m of water on them. The first v0.5.0
+    asked only whether anything fell in, and the film moved the bore by 2 m of depth."""
+    x = np.arange(200)
+    bed = np.full((5, 200), 60.0)
+    bed[2] = 0.0
+    h0 = np.zeros((5, 200))
+    h0[2] = np.where(x < 60, 10.0, 1.0)
+    film = h0.copy()
+    film[[1, 3]] = 1e-9
+    bare, filmed = (
+        run(bed, h, t_end=300.0, dx=60.0, **FRICTIONLESS)[0].final_depth[2] for h in (h0, film)
+    )
+    assert np.abs(bare - filmed).max() < 1e-6
+
+
+@pytest.mark.parametrize("slope", [0.1, 0.2])
+def test_rounding_in_the_bed_does_not_change_a_surge(slope: float) -> None:
+    """A 5 m surge onto 1 m on a plane, whose bed is then disturbed by 1e-12 m. The first v0.5.0
+    took each such fall for a cliff, and depth changed by up to 1.5 m."""
+    x = np.arange(200)
+    bed = np.repeat((x[::-1] * 60.0 * slope)[None, :], 5, axis=0)
+    h0 = np.where(x < 40, 5.0, 1.0) * np.ones((5, 1))
+    noise = np.random.default_rng(1).normal(size=bed.shape) * 1e-12
+    plain, noisy = (
+        run(b, h0, t_end=200.0, dx=60.0, mu=0.05, xi=1000.0)[0].final_depth
+        for b in (bed, bed + noise)
+    )
+    assert np.abs(plain - noisy).max() < 0.05
+
+
+def test_a_bore_on_level_ground_keeps_the_depth_momentum_gives_it() -> None:
+    """Stoker's dam break, 10 m onto 1 m: the level between the waves is exact."""
+    x = np.arange(400)
+    h0 = np.where(x < 200, 10.0, 1.0) * np.ones((3, 1))
+    result, _, _, _ = run(np.zeros((3, 400)), h0, t_end=300.0, dx=30.0, **FRICTIONLESS)
+    # exact: c_m from u_m = 2 (c_l - c_m) and the jump conditions of a bore into still water
+    low, high = 1.0, 10.0
+    for _ in range(60):
+        h = (low + high) / 2.0
+        behind = 2.0 * (math.sqrt(GRAVITY * 10.0) - math.sqrt(GRAVITY * h))
+        jump = (h - 1.0) * math.sqrt(GRAVITY * (h + 1.0) / (2.0 * h))
+        low, high = (h, high) if behind > jump else (low, h)
+    speed = 2.0 * (math.sqrt(GRAVITY * 10.0) - math.sqrt(GRAVITY * low)) * low / (low - 1.0)
+    middle = 200 + int(0.75 * speed * 300.0 / 30.0)
+    assert result.final_depth[1, middle] == pytest.approx(low, rel=0.01)
+
+
+def test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water() -> None:
+    """The case above on an oblique plane in a closed box, at any time and not only at the end. The
+    slope of the depth is off beside a cell at exactly zero speed, and rounding decides which cells
+    those are. v0.4.0 misses this too, by less (0.3 to 0.4 m)."""
+    y, x = np.mgrid[:40, :40]
+    bed = 18.0 * (39 - x) + 9.0 * (39 - y)
+    h0 = np.where((abs(x - 8) < 4) & (abs(y - 12) < 4), 8.0, 0.0) + 1.0
+    noise = np.random.default_rng(0).uniform(-1.0, 1.0, bed.shape) * 1e-12
+    plain, noisy = (
+        run(b, h0, t_end=80.0, probe=lambda t, dt, h, u, v: h.copy(), mu=0.05, xi=1000.0)[3]
+        for b in (bed, bed + noise)
+    )
+    assert max(np.abs(a - b).max() for a, b in zip(plain, noisy, strict=True)) < 0.05

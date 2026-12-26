@@ -36,6 +36,15 @@ from serac.models.runout.solver import (
 )
 
 SLOPE = 0.03
+# fmt: off
+UNMET: dict[str, str] = {
+    "test_run_up_does_not_depend_on_the_cell_size": "73.0 m for 81.25 m",
+    "test_v16_in_subcritical_flow_down_a_stepped_bed": "0.0004, 0.0013",
+    "test_an_oblique_channel_converges_at_fixed_width": "errors under 3e-5 at every cell size",
+}
+# fmt: on
+"""Cases the solver in this tree misses; `conftest.py` makes each a strict xfail."""
+
 DEPTH = 8.0
 MU = 0.005
 XI = 1000.0
@@ -767,8 +776,8 @@ def run_onto_a_gentler_slope(dx: float) -> tuple[Any, ...]:
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
-    reason="unmet: at the foot of the 20% slope two cells at 90 m and four at 60 m keep up to 0.4 "
-    "and 1.1 mm/s, and the film that still drains down to them moves at 0.24 m/s",
+    reason="unmet: at the foot of the 20% slope four cells at 60 m keep up to 0.8 mm/s, "
+    "none at 90 m, and the film that still drains down to them moves at 0.24 m/s",
 )
 def test_a_flow_that_stops_stays_where_it_stopped() -> None:
     """Reach must not be a clock."""

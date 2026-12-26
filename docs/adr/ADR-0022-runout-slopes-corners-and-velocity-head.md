@@ -160,6 +160,9 @@ steps**: it doubles the energy in the bowl. Keeping the share of the viscosity t
 Lax-Wendroff does) still gave 1.57. **(b) and (c) slow channels oblique to the grid**, which are already
 slow and which real valleys are full of. Neither trade was accepted.
 
+**Done since, in another form: ADR-0025** gives the depth a slope in one stage. The two-stage step recommended here was
+built and not adopted.
+
 **Recommended next: second order in space with a two-stage step.** The independent scheme shows what that can
 reach: within about 12% at 60 m cells for drops up to 30 m, and 4% at 30 m. It roughly doubles the cost of a step, so it
 belongs with the decision on a compiled kernel. It also needs its own proofs of balance at rest and of positive
