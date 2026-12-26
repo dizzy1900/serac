@@ -42,11 +42,12 @@ from serac.models.runout.preregistration import _blanked
 
 F64 = NDArray[np.float64]
 
+# where the committed AOI has them, because a gate compares
 TRANSECTS = {
-    "rasuwagadhi-gyirong": 16_875.0,
-    "syabrubesi": 31_121.0,
-    "betrawati": 62_371.0,
-    "galchhi": 96_975.0,
+    "rasuwagadhi-gyirong": 16_875.118,
+    "syabrubesi": 31_120.672,
+    "betrawati": 62_370.549,
+    "galchhi": 96_974.627,
 }
 IDS = list(TRANSECTS)
 CHAINAGE = np.asarray(list(TRANSECTS.values()))

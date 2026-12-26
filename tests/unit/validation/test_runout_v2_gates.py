@@ -17,7 +17,13 @@ from typing import Any
 
 import numpy as np
 import pytest
-from tests.unit.models.runout_synthetic import before_launch, library, paired_blocks, table
+from tests.unit.models.runout_synthetic import (
+    TRANSECTS,
+    before_launch,
+    library,
+    paired_blocks,
+    table,
+)
 
 from serac.domain.forecast import ConfidenceTier
 from serac.domain.manifest import Provenance
@@ -25,7 +31,13 @@ from serac.models.runout import calibration_v2, ensemble_forecast, orderstats
 from serac.models.runout.calibration_page import FOLD_MISSES_ACCEPTED, render
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, HORIZON_S, SECOND_VERIFICATION_SEED
 from serac.models.runout.ensemble_forecast import EnsembleForecaster
-from serac.models.runout.library import Library, MemberTable, Status, paired_sensitivity
+from serac.models.runout.library import (
+    Library,
+    MemberTable,
+    Status,
+    TransectRef,
+    paired_sensitivity,
+)
 from serac.validation import runout_v2
 from serac.validation.result import Suite, SuiteResult
 
@@ -319,6 +331,38 @@ def test_a_forecaster_that_accepts_another_solver_is_noticed(
         "serac.models.runout.ensemble_forecast.solver_source_sha256", lambda: "0" * 64
     )
     assert "v2.refuses_another_solver" in _broken(_judge(repo_root, published))
+
+
+@pytest.mark.parametrize(
+    ("changes", "said"),
+    [
+        ({"design_hash": "0" * 64}, "design hash"),
+        ({"aoi_id": "somewhere-else"}, "AOI"),
+        ({"resolution_m": 10.0}, "resolution"),
+        ({"horizon_s": 30_000.0}, "horizon"),
+        ({"velocity_cap_m_s": 1.0e6}, "velocity cap"),
+        ({"corridor_length_m": 120_000.0}, "bins"),
+        (
+            {
+                "transects": [
+                    TransectRef(transect_id=t, chainage_m=s / 2) for t, s in TRANSECTS.items()
+                ]
+            },
+            "rasuwagadhi-gyirong at",
+        ),
+    ],
+    ids=lambda value: value if isinstance(value, str) else "",
+)
+def test_a_manifest_that_misstates_its_runs_is_noticed(
+    repo_root: Path, tmp_path: Path, changes: dict[str, Any], said: str
+) -> None:
+    """Every number the other gates take from the manifest, wrong one at a time."""
+    manifest = library(40, **changes).manifest
+    suite = Suite("runout", repo_root)
+    runout_v2._check_manifest(suite, repo_root, manifest)
+    [check] = suite.result().checks
+    assert check.name == "v2.manifest_is_the_design"
+    assert check.failed and said in check.details
 
 
 # -- G-mutate: the members -----------------------------------------------------------------------
@@ -673,6 +717,38 @@ def test_a_depth_that_is_not_widened_is_noticed(
 ) -> None:
     monkeypatch.setattr(EnsembleForecaster, "_depth_allowance", lambda self, tid: (0.0, 0.0))
     assert "v2.depth_bounds_are_order_statistics" in _broken(_judge(repo_root, copy))
+
+
+@pytest.mark.parametrize("changes", [{"low": 8.0}, {"high": 99.0}, {"best": 50.0}])
+def test_a_runout_that_is_not_the_members_is_noticed(
+    repo_root: Path, copy: Path, monkeypatch: pytest.MonkeyPatch, changes: dict[str, float]
+) -> None:
+    """The published one is 8.625 to 100 km, and has no centre: the median front still moved."""
+    forecast = calibration_v2.reference_forecast(EnsembleForecaster.load(copy))
+    assert forecast.runout_km is not None
+    wrong = forecast.model_copy(update={"runout_km": forecast.runout_km.model_copy(update=changes)})
+    monkeypatch.setattr(runout_v2, "reference_forecast", lambda forecaster: wrong)
+    assert "v2.runout_bounds_are_order_statistics" in _broken(_judge(repo_root, copy))
+
+
+@pytest.mark.parametrize("failed", [(), (3,), tuple(range(12))])
+def test_the_runout_worked_out_again_is_the_published_one_where_fronts_stop(
+    tmp_path: Path, failed: tuple[int, ...]
+) -> None:
+    """Most fronts have stopped here, so there is a centre. With 12 failures no bound is left."""
+
+    def short(p: dict[str, Any]) -> tuple[Any, Any]:
+        return np.full(len(p["mu"]), 20.0), 2.0e4 * p["release_volume_m3"] / 4.0e7
+
+    lib = library(100, short, failed=failed).save(tmp_path)
+    published = calibration_v2.reference_forecast(EnsembleForecaster(lib)).runout_km
+    assert published is not None and published.best is not None
+    again = runout_v2._runout_km(
+        runout_v2._read(tmp_path / "library.parquet", lib.manifest.transect_ids),
+        lib.manifest.corridor_length_m,
+    )
+    assert again == pytest.approx([published.low, published.best, published.high])
+    assert (again[0] == 0.0) is (len(failed) == 12)
 
 
 def test_a_higher_tier_is_noticed(

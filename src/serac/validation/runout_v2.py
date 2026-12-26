@@ -40,6 +40,7 @@ from serac.models.runout.calibration_v2 import (
     forecast_latency_s,
     reference_forecast,
 )
+from serac.models.runout.corridor import load_frame, transect_chainages
 from serac.models.runout.design_v2 import (
     BLOCKS,
     DESIGN_V2_DIR,
@@ -47,6 +48,7 @@ from serac.models.runout.design_v2 import (
     PRIORS,
     block,
     block_indices,
+    design_hash,
     design_text,
     member,
     member_values,
@@ -71,6 +73,7 @@ from serac.models.runout.preregistration import (
     recorded,
     text_problems,
 )
+from serac.models.runout.terrain import DEFAULT_AOI
 from serac.validation.result import Suite
 
 F64 = NDArray[np.float64]
@@ -122,6 +125,8 @@ class _Table:
     end_status: NDArray[np.str_]
     depth_bins: F64
     peak_depth: F64
+    runout: F64
+    runout_open: BOOL
     release_entry: F64
     final_advance: F64
     cfl: F64
@@ -170,6 +175,8 @@ def _read(path: Path, ids: list[str]) -> _Table:
         end_status=np.asarray(stored["end_status"].to_pylist()),
         depth_bins=np.asarray(stored["max_depth_bins_m"].to_pylist(), dtype=np.float64),
         peak_depth=np.stack([numbers(f"peak_depth_m:{t}") for t in ids], axis=1),
+        runout=numbers("runout_m"),
+        runout_open=np.asarray(stored["runout_open"].to_pylist(), dtype=bool),
         release_entry=numbers("release_entry_m"),
         final_advance=numbers("final_advance_m"),
         cfl=numbers("cfl"),
@@ -419,6 +426,7 @@ def run_checks(
             f"the launch record names {named or 'no library'}",
         )
     _check_solver(suite, manifest, forecaster.library)
+    _check_manifest(suite, repo, manifest)
     _check_design(suite, tables)
     _check_fronts(suite, tables)
     _check_members(suite, manifest, tables["library"])
@@ -513,6 +521,51 @@ def _check_solver(suite: Suite, manifest: LibraryManifest, library: Library) -> 
         ):
             problems.append(f"the override with {change} does not say SUPERSEDED and unqualified")
     suite.check("v2.refuses_another_solver", not problems, _listed(problems, "refused"))
+
+
+def _check_manifest(suite: Suite, repo: Path, manifest: LibraryManifest) -> None:
+    """What the manifest says of its runs must be what the design and the AOI say.
+
+    The forecaster and the other gates take the horizon, the velocity cap and the chainages from the
+    manifest, so a wrong one there would be wrong everywhere and disagree with nothing.
+    """
+    settings = member(block("library"), 0)[2]
+    pairs: list[tuple[str, Any, Any]] = [
+        ("design hash", manifest.design_hash, design_hash("library")),
+        ("AOI", manifest.aoi_id, DEFAULT_AOI),
+        ("resolution", manifest.resolution_m, settings.resolution_m),
+        ("horizon", manifest.horizon_s, settings.max_time_s),
+        ("velocity cap", manifest.velocity_cap_m_s, settings.max_velocity_m_s),
+    ]
+    problems = [f"{what} {is_}, not {ought}" for what, is_, ought in pairs if is_ != ought]
+    aoi = repo / "data" / "aoi" / DEFAULT_AOI
+    try:
+        epsg = int(json.loads((aoi / "grid.json").read_text(encoding="utf-8"))["epsg"])
+        placed = {
+            t.transect_id: t.frame_chainage_m
+            for t in transect_chainages(aoi, load_frame(aoi, epsg))
+        }
+    except (OSError, ValueError, KeyError) as exc:
+        placed = {}
+        problems.append(f"the transects of the AOI cannot be read: {type(exc).__name__}: {exc}")
+    stated = {t.transect_id: t.chainage_m for t in manifest.transects}
+    if placed and set(stated) != set(placed):
+        problems.append(f"transects {sorted(stated)}, not {sorted(placed)}")
+    problems += [
+        f"{tid} at {at:.1f} m, not {placed[tid]:.1f} m"
+        for tid, at in stated.items()
+        if tid in placed and not math.isclose(at, placed[tid], rel_tol=1e-6)
+    ]
+    length, bins = manifest.corridor_length_m, manifest.bin_chainage_m
+    if length < max(stated.values()) or differences(
+        bins, [(k + 0.5) * length / len(bins) for k in range(len(bins))]
+    ):
+        problems.append(f"its bins do not divide a corridor of {length:g} m that holds them all")
+    suite.check(
+        "v2.manifest_is_the_design",
+        not problems,
+        _listed(problems, "design, AOI, grid, horizon, velocity cap, transects and bins"),
+    )
 
 
 def _check_design(suite: Suite, tables: dict[str, _Table]) -> None:
@@ -819,6 +872,33 @@ def _check_ranks(
     suite.check("v2.bounds_are_order_statistics", not problems, _listed(problems, "every rank"))
     suite.check("v2.bounds_are_possible", not degenerate, _listed(degenerate, "every bound"))
     suite.check("v2.depth_bounds_are_order_statistics", not depths, _listed(depths, "every depth"))
+    wanted_km = _runout_km(library, manifest.corridor_length_m)
+    runout = published.runout_km
+    given = None if runout is None else [runout.low, runout.best, runout.high]
+    wrong = differences(given, wanted_km)
+    suite.check(
+        "v2.runout_bounds_are_order_statistics",
+        not wrong,
+        _listed(wrong, f"{wanted_km} km, from the ranks of the furthest chainages"),
+    )
+
+
+def _runout_km(library: _Table, corridor_m: float) -> list[float | None]:
+    """The runout interval again. An open runout is at least what was recorded, so for the upper
+    bound and for the median it lies beyond every other."""
+    failed = int(library.failed.sum())
+    reached = library.runout[~library.failed]
+    beyond = np.where(library.runout_open[~library.failed], math.inf, reached)
+    low, _, _ = _bounds(reached, failed)
+    _, high, _ = _bounds(beyond, failed)
+    middle = (len(reached) - 1) // 2
+    centre, centre_beyond = float(np.sort(reached)[middle]), float(np.sort(beyond)[middle])
+    settled = len(reached) > 18 and centre == centre_beyond
+    return [
+        max(low, 0.0) / 1000.0,
+        centre / 1000.0 if settled else None,
+        (corridor_m if math.isinf(high) else high) / 1000.0,
+    ]
 
 
 def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str, Any]:
