@@ -12,7 +12,7 @@ serac is a standalone project: no parent organisation, no private dependencies. 
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
 `serac` internals.
 
-> **Status on 24 December 2026: research code, paused. Do not use it for warnings or decisions.**
+> **Status on 26 December 2026: research code, paused. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
 > this work; no person has reviewed it. Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -110,14 +110,11 @@ Known gap 68).
 
 ## Open work
 
-Five other pull requests from this work stay open: the runout solver
-([13](https://github.com/dizzy1900/serac/pull/13)), its river bed
-([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
-([15](https://github.com/dizzy1900/serac/pull/15)); the force inversion
-([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths
-([20](https://github.com/dizzy1900/serac/pull/20)). `docs/HANDOVER.md` says why each is open and what
-would close it. The seismic detector
-([18](https://github.com/dizzy1900/serac/pull/18)) was merged on 26 December.
+These pull requests are open: the runout solver ([13](https://github.com/dizzy1900/serac/pull/13)), its compiled version
+([28](https://github.com/dizzy1900/serac/pull/28)), its river bed ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
+([15](https://github.com/dizzy1900/serac/pull/15)); the wave paths ([20](https://github.com/dizzy1900/serac/pull/20)) and the next version
+([27](https://github.com/dizzy1900/serac/pull/27)) of the force inversion; and a plan for rented compute
+([8](https://github.com/dizzy1900/serac/pull/8)). `docs/HANDOVER.md` says why each is open and what would close it.
 
 ## Layout
 
