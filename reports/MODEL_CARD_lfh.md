@@ -1,6 +1,6 @@
 # Model card — M2, landslide force-history inversion (`serac.models.lfh`)
 
-**Version** 0.1.0, the default. 0.2.1 and 0.3.0 are opt-in (below) · **Contract** `force-history` 0.2.0 · **Status** implemented, **with a known
+**Version** 0.1.0, the default. 0.2.1, 0.3.0 and 0.4.0 are opt-in (below) · **Contract** `force-history` 0.2.0 · **Status** implemented, **with a known
 fault: do not rely on any force, mass or bearing below**. No result for the motivating event.
 
 > **The filter damages the Green's functions (found 2026-12-24, `RELEASE_STATUS.md` known gap 82).**
@@ -15,9 +15,9 @@ fault: do not rely on any force, mass or bearing below**. No result for the moti
 > the same kernels. Whether the fault changed either refusal is untested. Langtang is refused on
 > station geometry, before any fit.
 >
-> The fault is not repaired here, because the configuration is sealed and the kernel and the
+> The fault is not repaired in the default, because the configuration is sealed and the kernel and the
 > regularisation have to be chosen again together, under a new pre-registration. The measurements are
-> in `reports/m2/v0.3.0/README.md`. The numbers below are kept as they were recorded.
+> in `reports/m2/v0.3.0/README.md`. The opt-in 0.4.0 made that choice and was not accepted (known gap 100). The numbers below are kept as they were recorded.
 
 Long-period single-force inversion after Ekström & Stark (2013) and Allstadt (2013): modelled
 Green's functions from a 1-D Earth model in the 20–150 s band, a grid search over trial source
@@ -198,10 +198,10 @@ minutes before the "gegen 15.30 Uhr" in the event library, whose own stated unce
 
 ## Opt-in configurations
 
-`serac lfh invert <event> --config-version 0.2.1` or `0.3.0`. They read broadband stations as well, and
-write to `reports/m2/v<version>/`. **Neither is validated, and neither is the default.** Every force,
-mass and bearing below was computed with the damaged Green's functions too. New runs open
-`ForceHistory.notes` with that warning and with "It must not feed M4 or M5". The JSON files already
+`serac lfh invert <event> --config-version 0.2.1`, `0.3.0` or `0.4.0`. They read broadband stations as well, and
+write to `reports/m2/v<version>/`. **None is validated, and none is the default.** Every force,
+mass and bearing below was computed with the damaged Green's functions too, except those of 0.4.0. New runs open
+`ForceHistory.notes` with a warning and with "It must not feed M4 or M5". The JSON files already
 committed predate that and carry no warning of their own.
 
 **0.2.1 is opt-in because it does worse on the published events** (ADR-0018). Judged like the default, it
@@ -252,8 +252,9 @@ The cut does not reach them and was not moved to do so.
 
 **0.2.1 gives no Langtang mass either, for another reason.** Broadband stations fixed the geometry, and
 the signal is plainly in the records, but no single trial location explains enough of them. Why is
-not established. Candidates, none tested: the 1/RMS weighting; one station at 0.5° beside nine at
-6–15°; PREM under the Himalaya and Tibet; a 300 s source window for a multi-stage event. The
+not established. Candidates: the 1/RMS weighting; one station at 0.5° beside nine at
+6–15°; a 300 s source window for a multi-stage event; PREM under the Himalaya and Tibet. Only the last
+has been studied, on earthquakes and synthetics and not on the Langtang records (below). The
 refusal text says such records "do not contain the signal"; that sentence is generic and is not
 what happened here. With no mass, there is nothing to compare with
 published estimates. The table quotes only the figure in `data/references/lfh_published.json`; other
@@ -266,6 +267,23 @@ part in this refusal.
 disagree by a factor of 5.9, the terrain solve failed, and the interval spans a factor of 58. Its
 move from a refusal at 0.191 came with different stations and with corrected sensor bearings, and
 the two effects were not separated.
+
+### How well PREM fits the paths to Langtang's stations
+
+Measured on 18 earthquakes with published moment tensors, under rules registered first
+(`reports/lfh_paths/RESULTS.md`, known gaps 90–94). No Langtang or Blatten record was opened and nothing in
+M2 was changed.
+
+- **The registered verdict is UNRESOLVED**, and no correction was adopted.
+- Exploratory, designed after seeing the delays: at 40 s period Rayleigh waves arrive about 20 s later
+  than PREM says and Love waves about 27 s. PREM explains 3 % of the variance of these records at
+  20–150 s, M2's band.
+- Synthetic: with the delays the GDM52 model predicts for Langtang, a 30 s force comes back at 0.34 of its
+  true peak, a 60 s force at 0.70 and a 120 s force at 1.00. None is refused, so the 0.20 floor does not
+  catch this error.
+- That test does not explain Langtang's 0.164 under 0.2.1. Long pulses do not; path error with a short pulse might.
+- Five of the ten stations 0.2.1 uses have no usable calibration. IN.SHL's vertical is a quarter of a cycle late in
+  2015–2020; it gave 3 of the 28 channels of 0.2.1's Langtang run.
 
 ### 0.3.0: tested, not accepted
 
@@ -294,6 +312,14 @@ a published 2 × 10¹¹ N, and synthetics at Chamoli's far stations read about 1
 through the damaged Green's functions. With undamaged ones Taan Fiord reads 5.4 to 7.1 × 10¹¹ N. The far
 result rests on 17 realisations at one force and one geometry. Details, and what a next version
 needs: `reports/m2/v0.3.0/README.md`.
+
+### 0.4.0: kernels repaired, not accepted
+
+Config 0.4.0 (ADR-0027, `reports/m2/PREREGISTRATION_v04.md`) pads the Green's functions before the filter,
+requires zero net impulse and chooses the smoothing again. Eight of its thirteen rules hold and five are
+broken: one synthetic force is 1.509 times too large against a limit of 1.5, too many synthetic bearings
+are reversed, Taan Fiord's peak force and bearing are off, Lamplugh's two mass estimators differ by 4.4,
+and Bingham Canyon refuses on LH?-only input. It is not sealed. See `reports/m2/v0.4.0/README.md` and known gaps 100 to 103.
 
 ### What this showed about the default's own inputs
 
@@ -367,7 +393,7 @@ record 376–417 s of wall clock for the three computed events, of which 342–3
 
 0. **Damaged Green's functions.** Not caught by any gate. See the warning at the top. The synthetic
    round-trip test misses it because its data come from the same kernels.
-   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails until it is repaired.
+   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails for 0.1.0, 0.2.1 and 0.3.0 and passes for 0.4.0.
 1. **No signal in the records.** The dominant one. Caught by the variance-reduction floor;
    Chamoli and Blatten are both examples.
 2. **Geometry too sparse.** Caught by the station-count and gap rules; Langtang is the example,
@@ -387,12 +413,13 @@ record 376–417 s of wall clock for the three computed events, of which 342–3
 6. **A single force is a model.** A slide that fragments, or one whose centre of mass turns
    sharply, is not one point force. Nothing here detects that.
 7. **One Earth model.** PREM only. The bootstrap does not resample the Earth model, so
-   whatever a different model would change is outside every interval quoted.
+   whatever a different model would change is outside every interval quoted. On the paths to Langtang's
+   stations PREM is tens of seconds early at short periods (known gap 90).
 8. **Duration saturates the source window.** 296 s returned against 90 s published. See above.
 9. **The kernels are rotated with the wrong angle.** `rotate_to_zne` needs the direction in which the
    wave travels at the station. It is given the direction at the source. The two differ by 3 to 8
-   degrees at the Langtang stations, which moves a synthetic peak force by a few per cent at most
-   ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). The effect at other events has not
+   degrees at the Langtang stations, which moves a synthetic peak force by 3 % at most in the median
+   (known gap 91). The effect at other events has not
    been measured. It is not repaired, and it is not why Langtang is refused.
 
 ## Limitations

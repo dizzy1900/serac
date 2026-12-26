@@ -59,12 +59,12 @@ SYNTHETIC_STEP = 2
 class Bench:
     """One station set: its records, metadata, and the Green's-function work shared by windows."""
 
-    def __init__(self, repo: Path, event: str) -> None:
+    def __init__(self, repo: Path, event: str, version: str = CANDIDATE_CONFIG_VERSION) -> None:
         self.repo, self.event = repo, event
-        self.config = config_for_version(CANDIDATE_CONFIG_VERSION)
+        self.config = config_for_version(version)
         self.target: LfhTarget = load_references(repo).target(event)
         if self.target.role == "new_event":
-            raise SystemExit(f"{event} is withheld from config 0.3 (pre-registration section 9)")
+            raise SystemExit(f"{event} is withheld from config {version} (pre-registration)")
         self.library = SyngineGreensLibrary(repo / GREENS, repo_root=repo, allow_network=False)
         self.ledger = JsonlManifestLedger(repo / "data" / "manifest.jsonl")
         self.cache = GreensCache(self.library, self.ledger, self.config)
