@@ -1231,7 +1231,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
     which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
     case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
-    up to 17 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
+    up to 16 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
     are within 10 % at every place, at 15 m six. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
     not known (`reports/runout/grid_convergence_v0.6.0.json`).
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
@@ -1252,7 +1252,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     mass rises 0.86 of its velocity head, against 10 %.
     (h) A slow slug going 8 m up a 5 % slope is 0.82 m off at 15 m cells, against 0.75 m. Flow on top of a 20 m
     step taken in two 15 m cells is 5.13 % fast, against 5 %.
-    (i) Where a flow has stopped at the foot of a slope, 1, 2 and 10 cells still move at 90, 60
+    (i) Where a flow has stopped at the foot of a slope, 1, 1 and 10 cells more than 0.5 m deep still move at 90, 60
     and 30 m while a film drains onto them. The deposit does not creep.
     (j) Climbing adds energy: 0.5 and 2.6 % on even slopes of 10 and 20 % at 60 m cells with
     `cos(theta) = 1`, and as shipped 4.2 % on a long ramp of 31 degrees and 11.8 % on one of 45. Most
@@ -1268,7 +1268,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     cases). About 45 m is right, by both versions on finer cells.
     (o) Noise at a Froude number of 1 fades to 19 % where 10 % is specified. It does not grow. **At a CFL number
     of 0.9 noise on level flow does grow**; keep to 0.8 or less. The default is 0.45.
-    **Found in review, not tested:** at a dry front on exactly level ground the same noise moves depth at the edge
+    **Found in review of v0.6.0, not tested:** a pile just above yield starts harder than in v0.5.0 (5.7 m/s against 0.46 for a
+    cone at 1.001 of yield, 60 m cells), and a disturbed pile near yield loses more of itself (0.88 % against 0.24 %).
+    Both stay local and are gone well above yield (ADR-0026). At a dry front on exactly level ground the same noise moves depth at the edge
     by up to 0.8 m and the arrival in single cells by 3 to 8 s. v0.4.0 does this too, through the corner links.
     Filled terrain has such flats. Energy still peaks 0.5 % above the start, without friction, where cells
     differ by up to 1,500 m in height.

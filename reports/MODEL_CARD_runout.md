@@ -100,7 +100,7 @@ replaced an approach that looked more standard on paper:
 | Run-up tip on a 10% adverse slope, 5 m deep at 30 m/s | **74.5 / 73 / 77.5 / 81.2 m** at 90 / 60 / 30 / 15 m cells, below the 98.7 m bound. **It depends on the cell size** (v0.4.0: 83.5 / 85 / 83.5 / 82.8 m) |
 | Slow slug up a 5% slope (it moves 8 m), 15 m cells | **0.82 m off, against 0.75 m** |
 | Slab below its yield slope, 20% slope, mu 0.3, 30 min | does not move at 90 and 60 m; **at 30 m its edge moves 90 m, against 30 m**, and its centroid 0.9 m. Finer cells tend to 45 m |
-| Flow that has come to rest | the deposit does not creep; **1, 2 and 10 cells at the foot of the slope still move** at 90, 60 and 30 m while a film drains onto them |
+| Flow that has come to rest | the deposit does not creep; **1, 1 and 10 cells more than 0.5 m deep at the foot of the slope still move** at 90, 60 and 30 m while a film drains onto them |
 | Cone at 0.95 of its yield slope, 60 and 30 m cells | does not move at all (first v0.6.0: its edge was thrown at up to 27 m/s) |
 | Front going up a 2% slope that is dry, or holds 1e-9 m of water | the same arrival within 1% (first v0.6.0: up to 40% apart) |
 | Noise on a uniform flow, share left after 23 cells | under 10% except at a Froude number of 1, where **19% is left** |
@@ -115,7 +115,7 @@ replaced an approach that looked more standard on paper:
 | Speed on top of a 10 or 20 m step, over the energy-conserving one | 0.99 to 1.04, and **1.051 for 20 m in two 15 m cells, against 1.05** |
 | Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, against an independent scheme at 7.5 m cells | **9 to 43% early at 60 m, 6 to 19% at 30 m** (v0.5.0: 14 to 47% and 9 to 22%) |
 | The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 51% early at 60 m, 6 to 30% at 30 m, 2 to 15% at 15 m**; four of the seven beds are within 10% at every place at 30 m, six at 15 m (`grid_convergence_v0.6.0.json`) |
-| The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **8 to 45% early at 60 m, 6 to 20% at 30 m**; up to 17 points more or less with the place of the grid |
+| The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **8 to 45% early at 60 m, 6 to 20% at 30 m**; up to 16 points more or less with the place of the grid |
 | Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 41% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
 | Wall of cells that touch only at corners | **leaks 24% in 10 min** |
@@ -333,7 +333,7 @@ gives a little more between unequal depths. Faces now pass that difference. At 3
 within 10% of the independent scheme wherever the grid falls, where two did.
 
 What got worse: a slab just steeper than friction holds relaxes 90 m at 30 m cells where 45 m is right, noise at a Froude
-number of 1 fades slowly, and channels at a small angle to the grid lose 1 to 3 points more speed. A step costs about
+number of 1 fades slowly, and channels at a small angle to the grid lose 1 to 3 points more speed. A pile just above yield also starts harder. A step costs about
 7% more than v0.5.0's, measured on a busy machine.
 
 Not re-run: everything listed under v0.3.0 below.

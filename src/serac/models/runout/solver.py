@@ -199,7 +199,7 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
   seven beds with drops of 4 to 100 m it is 9 to 43% early at 60 m cells and 6 to 19% at 30 m,
   against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
-  for the highest drops, and moves by up to 17 points with where the grid falls on the bed. A 60
+  for the highest drops, and moves by up to 16 points with where the grid falls on the bed. A 60
   against 30 m comparison is no evidence of convergence there.
 * **A cell average lowers a barrier.** At 60 m cells a dam 30 m high with 1:2 flanks holds 16 to
   24 m, depending on its angle and on where it falls on the grid; at 30 m, 24 to 28 m. A barrier
