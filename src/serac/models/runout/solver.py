@@ -599,16 +599,17 @@ def _pressure_left_out(hl: F64, gl: F64, hr: F64, gr: F64, lean: F64) -> F64:
     return left_out
 
 
-def _room(h: F64, hl: F64, hr: F64, axis: int) -> F64:
+def _room(h: F64, bed: F64, hl: F64, hr: F64, axis: int) -> F64:
     """For each face, how open its two cells are on their far sides: 1 open, 0 against a wall.
 
-    By the share of the column that clears the far face; a dry cell is open. Beside a wall the
-    source reads the surface from the one open side alone and leaves nothing out.
+    By the share of the column that clears the far face. A dry cell is as open as a film on it
+    would be: towards ground no higher than its own. Beside a wall the source reads the surface
+    from the one open side alone and leaves nothing out.
     """
     left, right = _sides(h.ndim, axis)
     behind, ahead = np.zeros_like(h), np.zeros_like(h)
-    ahead[left] = _column_share(hl, h[left], np.True_)
-    behind[right] = _column_share(hr, h[right], np.True_)
+    ahead[left] = _column_share(hl, h[left], bed[left] >= bed[right])
+    behind[right] = _column_share(hr, h[right], bed[right] >= bed[left])
     room: F64 = np.minimum(behind[left], ahead[right])
     return room
 
@@ -1283,12 +1284,14 @@ class VoellmySolver:
                 np.sqrt(weight[right] * face_r),
             )
             left_out = _pressure_left_out(face_l, weight[left], face_r, weight[right], lean)
-            f_n += _room(h, hl, hr, axis) * left_out
+            passed_on = _room(h, wall_bed, hl, hr, axis) * left_out
             # What friction holds does not flow. The velocity is zero on both sides, so all a
             # face like this could pass is the viscosity's own mass flux, which no force drives
             held = at_rest[left] & at_rest[right]
             held &= np.abs(surface[right] - surface[left]) <= yield_step
             f_h[held] = 0.0
+            passed_on[held] = 0.0
+            f_n += passed_on
             rise = wall_bed[right] - wall_bed[left] - slope
             first = normal[left], h[left], h[right], rise, f_h, weight[left]
             second = -normal[right], h[right], h[left], -rise, -f_h, weight[right]

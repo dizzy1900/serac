@@ -146,6 +146,7 @@ class SolverSettings(BaseModel):
 
     resolution_m: float = Field(default=30.0, gt=0.0, allow_inf_nan=False)
     cfl: float = Field(default=0.45, gt=0.0, le=0.9, allow_inf_nan=False)
+    """Use 0.8 at most: at 0.9 noise on level flow grows in v0.6.0 (gap 84)."""
     max_time_s: float = Field(default=7200.0, gt=0.0, allow_inf_nan=False)
     max_steps: int = Field(default=400_000, ge=1)
     dry_depth_m: float = Field(default=0.02, gt=0.0, allow_inf_nan=False)

@@ -42,7 +42,6 @@ UNMET: dict[str, str] = {
     "test_v16_in_subcritical_flow_down_a_stepped_bed": "0.0007, 0.0015",
     "test_noise_on_a_uniform_flow_decays[1.0]": "keeps 19%: at Fr = 1 one wave stands still",
     "test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]": "front 90 m, bound 30 m",
-    "test_v18_a_pile_below_yield_stays_put": "0 at 20 m, 0.004 at 10 m",
     "test_an_oblique_channel_converges_at_fixed_width": "errors under 3e-5 at every cell size",
 }
 # fmt: on
@@ -716,6 +715,33 @@ def test_v18_a_pile_below_yield_stays_put() -> None:
         changes.append(float(np.abs(result.final_depth - h0).max()) / 8.0)
     assert changes[0] < 0.05, changes
     assert changes[1] <= 0.5 * changes[0], changes
+
+
+@pytest.mark.parametrize("mu", [0.05, 0.3])
+@pytest.mark.parametrize("dx", [60.0, 30.0])
+def test_a_cone_just_below_yield_does_not_move(dx: float, mu: float) -> None:
+    """Every surface slope is at most 0.95 mu, so friction holds all of it. The first v0.6.0 passed
+    pressure between cells at rest and threw the thin edge at up to 27 m/s."""
+    n = 32
+    x, y = np.meshgrid((np.arange(n) + 0.5) * dx, (np.arange(n) + 0.5) * dx)
+    centre = (n / 2 + 0.3) * dx
+    h0 = np.maximum(0.95 * mu * (12 * dx - np.hypot(x - centre, y - centre)), 0.0)
+    result, _, _, _ = march(np.zeros((n, n)), h0, t_end=60.0, dx=dx, mu=mu)
+    assert np.array_equal(result.final_depth, h0)
+
+
+@pytest.mark.parametrize("dx", [60.0, 30.0])
+def test_a_film_ahead_does_not_change_a_front_going_uphill(dx: float) -> None:
+    """10 m of water runs up a 2% slope that is dry, or holds 1e-9 m. The first v0.6.0 took dry
+    ground for open and arrived 40% earlier on it at 60 m."""
+    x = (np.arange(int(4800 / dx)) + 0.5) * dx
+    bed = np.maximum(x - 2400.0, 0.0) * 0.02 * np.ones((3, 1))
+    pool = np.where(x < 2400.0, 10.0, 0.0) * np.ones((3, 1))
+    arrivals = []
+    for film in (0.0, 1e-9):
+        result, _, _, _ = march(bed, np.maximum(pool, film), t_end=60.0, dx=dx, mu=1e-9, xi=1e9)
+        arrivals.append(float(result.arrival_time_s[1, int(2520 / dx)]))
+    assert arrivals[1] == pytest.approx(arrivals[0], rel=0.01)
 
 
 def slab_creep(dx: float) -> tuple[float, float]:
