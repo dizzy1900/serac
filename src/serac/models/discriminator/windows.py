@@ -32,6 +32,7 @@ bandpass 0.005-5 Hz -> resample to 20 Hz -> cut to exactly 12000 samples from or
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Final
@@ -45,6 +46,8 @@ from serac.models.discriminator.catalog import WINDOW_LENGTH_S, CatalogEntry, ha
 if TYPE_CHECKING:  # pragma: no cover - obspy is imported lazily inside the functions
     from obspy import Inventory, Stream, Trace
     from obspy.core.inventory.response import Response
+
+logger = logging.getLogger(__name__)
 
 WINDOWS_VERSION = "0.2.0"
 
@@ -352,7 +355,8 @@ def process_station_window(
             continue
         try:
             picked.merge(method=1, fill_value=None)
-        except Exception:
+        except Exception as exc:
+            logger.warning("%s.%s dropped, merge failed: %s", station.key, component, exc)
             continue
         if len(picked) != 1:
             continue
@@ -377,6 +381,9 @@ def process_station_window(
                     f"{station.key}.{component} for {entry.entry_id}: no usable instrument "
                     f"response ({exc}); counts are never scored as velocity"
                 ) from exc
+            logger.warning(
+                "%s.%s dropped, response removal failed: %s", station.key, component, exc
+            )
             continue
         try:
             trace.filter(
@@ -389,7 +396,8 @@ def process_station_window(
             if float(trace.stats.sampling_rate) != TARGET_SAMPLING_RATE_HZ:
                 trace.resample(TARGET_SAMPLING_RATE_HZ, window="hann", no_filter=False)
             trace.trim(start, end, pad=True, fill_value=0.0)
-        except Exception:
+        except Exception as exc:
+            logger.warning("%s.%s dropped, filtering failed: %s", station.key, component, exc)
             continue
         data = np.asarray(trace.data, dtype=np.float64)
         if data.size < N_SAMPLES:

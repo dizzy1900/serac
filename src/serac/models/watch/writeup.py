@@ -567,12 +567,10 @@ def gather_context(data_dir: Path, reports_dir: Path, aoi_id: str) -> dict[str, 
     from serac.models.watch.aggregate import coherence_by_elevation
     from serac.models.watch.insar_jobs import harvested_pairs
 
-    try:
-        coherence = coherence_by_elevation(data_dir, aoi_id)
-    except Exception:
-        coherence = []
     return {
-        "coherence_by_elevation": coherence,
+        # Empty when there is no raster. A raster that cannot be read has to raise: the write-up
+        # would otherwise say that there was none.
+        "coherence_by_elevation": coherence_by_elevation(data_dir, aoi_id),
         "network_plan": _load(watch_interim_dir(data_dir) / f"network_{aoi_id}.json"),
         "track_selection": _load(watch_reports_dir(reports_dir) / f"track_selection_{aoi_id}.json"),
         "watch_cube": _load(watch_reports_dir(reports_dir) / f"watch_cube_{aoi_id}.json"),
