@@ -4,8 +4,9 @@ Date: 2026-12-26. Number 0026 is taken on another branch.
 
 ## Status
 
-**Candidate, not yet tested** against `reports/m2/PREREGISTRATION_v04.md`, which was committed before
-this code. The sealed configuration is still 0.2.1.
+**Tested and not accepted** (2026-12-26, `reports/m2/v0.4.0/README.md`). Rules F3, F5, F10, F11 and F12
+of `reports/m2/PREREGISTRATION_v04.md`, which was committed before this code, are broken. The sealed
+configuration is still 0.2.1. The code stays as a candidate that can be run and may not be sealed.
 
 ## Context
 
@@ -52,5 +53,6 @@ A separate configuration, 0.4.0, with everything of 0.3.0 and one more block, `r
 ## Consequences
 
 - Whole kernels let more noise into the solution, so moderate sources refuse more often on R5.
+- The recovered direction is sometimes reversed, and no refusal test notices (known gap 101).
 - A source that does not come to rest within the 300 s window breaks the constraint.
 - Pushes shorter than about 20 s read low, and nothing in the output says so for a given event.

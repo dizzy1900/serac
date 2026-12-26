@@ -44,9 +44,10 @@ class TraceKernel:
 
     `kernels` is `(3, L)` -- the displacement this channel would record per newton of force
     along (up, north, east), already rotated to the channel's own component and band-passed
-    with the same filter as the data. That does **not** make the two sides consistent: the filter
-    damages the kernels and not the records, so even the true force does not reproduce noise-free
-    data (`RELEASE_STATUS.md` known gap 82, `tests/unit/models/lfh/test_kernel_filter.py`).
+    with the same filter as the data. Before config 0.4.0 the two sides are **not**
+    consistent: the filter damages the kernels and not the records, so even the true force
+    does not reproduce noise-free data (`RELEASE_STATUS.md` known gap 82,
+    `tests/unit/models/lfh/test_kernel_filter.py`).
     """
 
     key: str

@@ -16,7 +16,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; refuses Langtang and Chamoli, and its Blatten mass is exploratory only (gaps 24, 82) |
+| M2, force and mass (L2) | not usable | the sealed version has a filter fault; 0.4.0 repairs it but failed 5 of its 13 rules. The sealed version refuses Langtang and Chamoli, and its Blatten mass is exploratory only (gaps 24, 82, 100) |
 | M4, runout (L3) | not usable | a solver fault slows flow in narrow channels; the frozen runs stop short (gaps 40, 74) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52) |
 
@@ -44,7 +44,7 @@ ledger.
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; the launcher asking for the effect of all 41 solver misses, not four (gap 85); a timing test; the owner's choices below; then the ensemble |
 | [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
-| [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
+| [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | a version that passes its own rules (step 4 below). 0.4.0, on branch `feat/m2-lfh-v04`, did not. Until then it stays open as a record |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
 Nothing on these branches is part of `main`. This copy of the page comes with 19 and 20: what it says about M2 includes
@@ -61,10 +61,10 @@ plan for rented compute, is separate and is not covered here.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
    needs the items listed in `RELEASE_STATUS.md` under M4.
-4. **Repair M2 under a new plan.** Fix the kernels and the wave direction, and choose the smoothing again,
-   together and with rules written first. Test with forces of 30, 60 and 120 s, and leave out station
-   IN.SHL, whose vertical channel is faulty (20).
-   `tests/unit/models/lfh/test_kernel_filter.py` must then pass.
+4. **Find out why M2 gets directions wrong.** Config 0.4.0 (branch `feat/m2-lfh-v04`, 26 December) repaired
+   the kernels and the wave direction and chose the smoothing again, with rules written first. It broke
+   5 of 13. Synthetic force and mass come back right, but some bearings are reversed and Taan Fiord's is
+   120° off (gaps 100 to 103). `reports/m2/v0.4.0/README.md` lists what a next plan needs.
 5. **Run the corrected slope watch.** Langtang is the cheaper one (19 satellite jobs). Chamoli needs 267
    jobs and 11 to 13 GB, and its labelled slope cannot be scored from any allowed track (gap 32).
 6. **Decide on a third detector plan.** The 180 s target needs a detector that decides sooner. v2 needs 14
@@ -131,12 +131,12 @@ stopped.
 
 **Numbers already taken**, so that branches do not collide:
 
-| | `main` | 13 | 14 | 15 | 18 | 19 | 20 |
-|---|---|---|---|---|---|---|---|
-| Known gaps | 1 to 82 | 83, 84 | 95 to 99 | 85 | 86 to 88 | shares 82 | 90 to 94 |
-| ADRs | to 0017, 0020, 0023 | 0022, 0024 | | 0019 | | 0018, 0021 | |
+| | `main` | 13 | 14 | 15 | 18 | 19 | 20 | `feat/m2-lfh-v04` |
+|---|---|---|---|---|---|---|---|---|
+| Known gaps | 1 to 82 | 83, 84 | 95 to 99 | 85 | 86 to 88 | shares 82 | 90 to 94 | 100 to 103 |
+| ADRs | to 0017, 0020, 0023 | 0022, 0024 | | 0019 | | 0018, 0021 | | 0027 |
 
-The next free numbers are gap 100 and ADR-0025.
+ADR-0026 is taken on another branch. The next free numbers are gap 104 and ADR-0028.
 
 **Things that cost time before:**
 

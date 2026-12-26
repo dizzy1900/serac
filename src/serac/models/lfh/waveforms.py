@@ -11,10 +11,12 @@ response, which grows with the Nyquist frequency, so removing the response at 40
 quietly damps the long periods (r = 0.98 against the archived LH? channel instead of 0.9998).
 
 The same filter is applied to the data and to the Green's functions, but the design matrix is not
-exact. The filter runs both ways over responses that start at t = 0. What it moves to earlier times
-is dropped, and it reflects each response at its first sample, which distorts what is kept. The loss
-grows with the length of the force; `reports/m2/v0.3.0/README.md` has the numbers. No M2 force, mass
-or bearing should be relied on until this is repaired: `RELEASE_STATUS.md` known gap 82,
+exact before config 0.4.0. There the filter runs both ways over responses that start at t = 0. What
+it moves to earlier times is dropped, and it reflects each response at its first sample, which
+distorts what is kept. The loss
+grows with the length of the force; `reports/m2/v0.3.0/README.md` has the numbers. 0.4.0 pads the
+responses first, and was not accepted either. No M2 force, mass or bearing should be relied on:
+`RELEASE_STATUS.md` known gaps 82 and 100,
 `tests/unit/models/lfh/test_kernel_filter.py`.
 
 Station selection refuses rather than guesses. Fewer than five contributing stations, or an
