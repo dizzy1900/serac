@@ -8,18 +8,12 @@ uniform slope, and entrainment conserving mass while decelerating the flow.
 
 from __future__ import annotations
 
-import itertools
 import math
 
 import numpy as np
 import pytest
 
-from serac.models.runout.params import (
-    GRAVITY,
-    SOLVER_VERSION,
-    SolverSettings,
-    VoellmyParameters,
-)
+from serac.models.runout.params import GRAVITY, SolverSettings, VoellmyParameters
 from serac.models.runout.solver import (
     VoellmySolver,
     ritter_solution,
@@ -237,6 +231,11 @@ def _uniform_slope_solver(
 
 def _terminal_velocity_error(cfl: float) -> float:
     """Relative error of the settled centre speed against the analytic Voellmy value."""
+    return _terminal_velocity_run(cfl)[0]
+
+
+def _terminal_velocity_run(cfl: float) -> tuple[float, float]:
+    """`(relative error of the settled centre speed, mean step in seconds)`."""
     slope_deg, depth, mu, xi = 20.0, 2.0, 0.2, 800.0
     slope = math.radians(slope_deg)
     expected = terminal_velocity(depth, slope, mu, xi)
@@ -260,41 +259,34 @@ def _terminal_velocity_error(cfl: float) -> float:
     )
     centre = n_cells // 2
     samples: list[float] = []
+    steps: list[float] = []
 
     def observe(t: float, dt: float, h: np.ndarray, u: np.ndarray, v: np.ndarray) -> None:
         samples.append(float(np.hypot(u, v)[1, centre]))
+        steps.append(dt)
 
     # launched exactly at the analytic terminal velocity, so this measures drift, not spin-up
     solver.run(
         np.full(shape, depth), initial_hu=np.full(shape, depth * expected), observers=[observe]
     )
     settled = np.array(samples[len(samples) // 4 :])
-    return float(abs(settled.mean() - expected) / expected)
+    return float(abs(settled.mean() - expected) / expected), float(np.mean(steps))
 
 
-def test_voellmy_terminal_velocity_converges_first_order_in_dt() -> None:
-    """A sheet launched at the analytic terminal velocity holds it, to first order in `dt`.
+def test_voellmy_terminal_velocity_does_not_depend_on_the_time_step() -> None:
+    """A sheet launched at the analytic terminal velocity holds it, at any `dt`.
 
-    Gravity and friction are applied as separate operators inside a step, so the balance is only
-    recovered to O(dt), and the error halves every time the step does. **0.45 is the production
-    CFL** and is measured here rather than inferred from the 0.4 entry: an earlier draft quoted
-    the 0.4 error (7.59%) as though it were the production figure, understating the model's own
-    late-arrival bias. The measured value at 0.45 is about 8.7%. That is a real bias in the
-    ensemble's arrival times, not a rounding detail, and it is recorded in the model card and in
-    `reports/runout/verification.json` rather than tuned away.
+    **Restated when friction became implicit (v0.3.0).** This test used to require an error of 7
+    to 10% at the production CFL of 0.45, halving with the step, and recorded it as a known bias.
+    Explicit friction settles exactly `dt g sin(theta)` low, which is 8.7% (v0.2.0) for this
+    sheet, but stops a thinner one on a coarser grid altogether
+    (`test_thin_flow_on_a_steep_slope_holds_the_terminal_speed`). Solving the turbulent term
+    implicitly makes the analytic speed a fixed point of the step, so there is no order left to
+    measure: the old band is replaced by a bound seventy times tighter than its lower edge.
     """
-    errors = {cfl: _terminal_velocity_error(cfl) for cfl in (PRODUCTION_CFL, 0.4, 0.2, 0.1, 0.05)}
-
-    assert errors[PRODUCTION_CFL] > errors[0.4], "the coarser production step must be the worse one"
-    assert 0.07 < errors[PRODUCTION_CFL] < 0.10, (
-        f"production-CFL error {errors[PRODUCTION_CFL]:.3%} is outside the recorded 8.7% band"
-    )
-    ordered = [errors[c] for c in (0.4, 0.2, 0.1, 0.05)]
-    for coarse, fine in itertools.pairwise(ordered):
-        assert fine < coarse, f"terminal velocity error did not fall with dt: {errors}"
-        ratio = coarse / max(fine, 1e-12)
-        assert 1.6 < ratio < 2.6, f"expected first order, got ratio {ratio:.2f}: {errors}"
-    assert errors[0.05] < 0.01, f"error at CFL 0.05 is {errors[0.05]:.3%}, expected under 1%"
+    for cfl in (PRODUCTION_CFL, 0.4, 0.2, 0.1, 0.05):
+        error, step = _terminal_velocity_run(cfl)
+        assert error < 1e-3, f"error at CFL {cfl:g} (step {step:.4f} s) is {error:.3%}"
 
 
 def test_uniform_flow_spins_up_towards_the_terminal_velocity() -> None:
@@ -573,31 +565,14 @@ def test_kinetic_criterion_does_not_fire_while_the_flow_is_still_accelerating() 
     assert speeds[-1] > speeds[0]
 
 
-@pytest.mark.parametrize(
-    "side",
-    [
-        "wall",
-        pytest.param(
-            "bank",
-            marks=pytest.mark.xfail(
-                condition=SOLVER_VERSION == "0.2.0",
-                strict=True,
-                reason=(
-                    "RELEASE_STATUS.md Known gap 74: serac-swe-voellmy v0.2.0 loses momentum into "
-                    "dry banks and reaches about 7% of the analytic speed. Any later solver "
-                    "version has to pass this case; delete the marker when the version changes"
-                ),
-            ),
-        ),
-    ],
-)
+@pytest.mark.parametrize("side", ["wall", "bank"])
 def test_narrow_channel_reaches_the_terminal_velocity(side: str) -> None:
     """One 60 m cell of 10 m deep flow on a 2% slope, between steep sides.
 
     `wall` closes the sides with the domain mask; `bank` leaves them open and dry, 200 m above the
     bed, which is what a gorge looks like to the solver. No mass crosses in either case, so the
-    speed must be the same. In v0.2.0 it is not: the viscous momentum flux acts on a dry-bank face
-    too, and the banked channel runs at about 7% of the analytic speed.
+    speed must be the same. In v0.2.0 it was not: the viscous momentum flux acted on a dry-bank face
+    too, and the banked channel ran at about 7% of the analytic speed.
     """
     slope, depth, mu, xi, dx = 0.02, 10.0, 0.0025, 1000.0, 60.0
     n = 300

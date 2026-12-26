@@ -22,7 +22,8 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Iterator
+import re
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -135,6 +136,33 @@ def read_index(path: Path) -> dict[int, dict[str, Any]]:
     return rows
 
 
+class SolverVersionMismatchError(ValueError):
+    """An ensemble on disk and the solver in the tree are different models."""
+
+
+def row_solver_version(row: dict[str, Any]) -> str | None:
+    """The solver that produced an index row, or None when the row does not say.
+
+    The v0.2.0 rows predate the `solver_version` field; theirs is in the output path.
+    """
+    recorded = row.get("solver_version")
+    if recorded:
+        return str(recorded)
+    found = re.search(r"/v(\d+\.\d+\.\d+)/", str(row.get("directory", "")))
+    return found.group(1) if found else None
+
+
+def ensemble_solver_version(rows: Iterable[dict[str, Any]]) -> str:
+    """The one solver version behind `rows`. Raises when they mix versions or record none."""
+    versions = {row_solver_version(row) for row in rows}
+    if len(versions) != 1 or None in versions:
+        named = sorted(str(v) for v in versions)
+        raise SolverVersionMismatchError(
+            f"ensemble rows do not come from one recorded solver version: {named}"
+        )
+    return str(versions.pop())
+
+
 def run_ensemble(
     repo: Path,
     design: EnsembleDesign,
@@ -149,13 +177,27 @@ def run_ensemble(
 ) -> Path:
     """Run every member not already in the index; return the index path.
 
+    Refuses when the design, or any row already in the index, belongs to another solver version.
+    Resuming would report old members as finished runs of the current solver, or mix the two.
+
     The DEM is chosen here, before any member starts. A missing one is then an error, and not a
     crash that every member records in the index. One index holds members of one DEM.
     """
+    if design.solver_version != SOLVER_VERSION:
+        raise SolverVersionMismatchError(
+            f"the frozen design is for solver v{design.solver_version} and this tree holds "
+            f"v{SOLVER_VERSION}; freeze a new design in a new --reports-dir"
+        )
     reports = reports_dir or (repo / "reports" / "runout")
     reports.mkdir(parents=True, exist_ok=True)
     index_path = reports / INDEX_FILENAME
     done = read_index(index_path)
+    foreign = sorted({str(row_solver_version(r)) for r in done.values()} - {SOLVER_VERSION})
+    if foreign:
+        raise SolverVersionMismatchError(
+            f"{index_path} already holds members from solver version(s) {foreign}, not "
+            f"v{SOLVER_VERSION}; run into a new --reports-dir"
+        )
 
     pending = [t for t in tasks_for(design) if t.index not in done]
     if limit is not None:

@@ -1,0 +1,48 @@
+{
+  "provenance": "simulated",
+  "generated_utc": "2026-12-26T09:15:05.982824+00:00",
+  "generator": "scripts/runout_grid_cost_report.py",
+  "solver": "serac-swe-voellmy v0.5.0",
+  "earlier_solver": {
+    "name": "v0.2.0",
+    "commit": "1d587b0"
+  },
+  "simulated_s": 300.0,
+  "mu": 0.05,
+  "note": "Processor time of single runs on a laptop shared with other jobs: good to perhaps a quarter. No arrival time or reach was read.",
+  "measured": {
+    "v0.2.0": {
+      "60 m": {
+        "processor_s": 7.2,
+        "steps": 1334,
+        "ms_per_step": 5.39
+      },
+      "30 m": {
+        "processor_s": 41.5,
+        "steps": 2737,
+        "ms_per_step": 15.16
+      }
+    },
+    "v0.5.0": {
+      "60 m": {
+        "processor_s": 18.2,
+        "steps": 741,
+        "ms_per_step": 24.57
+      },
+      "30 m": {
+        "processor_s": 117.8,
+        "steps": 1616,
+        "ms_per_step": 72.91
+      }
+    }
+  },
+  "cost_at_30_m_over_earlier_solver": 2.84,
+  "cost_at_30_m_over_60_m": 6.5,
+  "worked_out_cost_over_30_m": {
+    "20 m": 3.4,
+    "15 m": 8.0,
+    "10 m": 27.0,
+    "7.5 m": 64.0,
+    "5 m": 216.0
+  }
+}

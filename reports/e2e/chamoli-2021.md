@@ -1,6 +1,6 @@
 # End-to-end replay: Chamoli / Rishiganga, 7 February 2021
 
-`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-25T06:06:09.471293+00:00.
+`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-26T18:34:32.833488+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.1427,
+      "compute_seconds_total": 0.1531,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.1504,
+      "compute_seconds_total": 0.1291,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,

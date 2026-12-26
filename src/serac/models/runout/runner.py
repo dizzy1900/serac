@@ -94,6 +94,7 @@ def terrain_fingerprint(terrain: CorridorTerrain) -> str:
                 * terrain.cell_area_m2,
                 6,
             ),
+            **terrain.connectivity_identity(),
         }
     )
 
