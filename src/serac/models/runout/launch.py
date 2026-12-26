@@ -5,7 +5,7 @@
 worked out here from the tree, the launch record in section 10, the event record, and two files that
 do not exist until somebody has done the work behind them:
 
-* `launch_evidence.json` -- **measurements** of solver v0.4, of its compiled kernel and of the
+* `launch_evidence.json` -- **measurements** of the solver, of its compiled kernel and of the
   timing pilot. Numbers only. `launch_evidence_template` lists what is needed.
 * `owner_decisions.json` -- the three answers of section 9, and the name of the person who gave
   them. This program cannot tell who wrote the file. It checks that a name is there and that the
