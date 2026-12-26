@@ -475,9 +475,10 @@ def test_r12_the_kept_barriers_bed_is_not_early_behind_real_sills() -> None:
                 strict=True,
                 raises=AssertionError,
                 reason=(
-                    "with solver v0.6.0 the flow is 0.47 m deep there at most, so it never counts as "
-                    "arrived (0.5 m), on this bed or over the unaltered sills. v0.5.0 gave 394 s at these "
-                    "60 m cells, and neither solver gets there on the same ground at 30 or 15 m cells"
+                    "with solver v0.6.0 the flow is 0.47 m deep there at most, so it never "
+                    "counts as arrived (0.5 m), on this bed or over the unaltered sills. "
+                    "v0.5.0 gave 394 s at these 60 m cells, and neither solver gets there "
+                    "on the same ground at 30 or 15 m cells"
                 ),
             ),
         ),
