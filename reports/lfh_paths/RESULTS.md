@@ -1,5 +1,8 @@
 # How wrong is PREM on the paths M2 uses at Langtang?
 
+*Note, 26 December 2026: "sealed" here means M2's config 0.2.1, which was the default when this was written. It is now opt-in, and its
+seal and runs are in `reports/m2/v0.2.1/`. No figure below changes.*
+
 Measured 2026-12-24 on 18 shallow earthquakes with published moment tensors. No Langtang 2026 or
 Blatten 2025 waveform was opened, and nothing in M2 was changed.
 

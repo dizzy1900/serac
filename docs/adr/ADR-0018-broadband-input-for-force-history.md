@@ -4,7 +4,8 @@ Date: 2026-12-24
 
 ## Status
 
-Accepted
+Accepted for config 0.2.1, which is **opt-in**. The default stays 0.1.0 (second amendment, 26 December
+2026).
 
 ## Context
 
@@ -58,6 +59,28 @@ the median, is **not** caught, and the factor was not moved to catch it. The fou
 were re-run once under the change, and the failed runs are kept beside the superseded seal.
 
 The underlying weakness is the 1/RMS weighting itself. It is left for a later version.
+
+## Amendment, 2026-12-26: 0.2.1 is opt-in
+
+Config 0.2.1 does worse than 0.1.0 on the four published events, so it is not the default.
+
+| | 0.1.0 (default) | 0.2.1 (opt-in) |
+|---|---|---|
+| published events that compute | 3 of 4 | 2 of 4; Taan Fiord is refused |
+| median mass within stated uncertainty | 1 of 4 | 0 of 4 |
+| unmet criteria in `validate-lfh` | 2 | 4 |
+| Langtang 2026 | refused on geometry | refused on fit, 0.164 against 0.20 |
+| Blatten 2025 | refused, 0.191 against 0.20 | computes a mass, exploratory only |
+
+- `LfhConfig()` is 0.1.0 again. It reads `data/fixtures/lfh/<event>/` and prepares it as its sealed runs
+  did: none of the rules under Decision or in the amendment above applies to it. Its known input faults
+  (zero-filled gaps, assumed bearings) therefore stay.
+- `serac lfh invert --config-version 0.2.1` runs this decision. Its runs and seal are in
+  `reports/m2/v0.2.1/`, unchanged except for the folder.
+- New runs of any opt-in version carry the kernel-fault warning (known gap 82) in `ForceHistory.notes`.
+  Runs of 0.1.0 do not, because its sealed records were written without one.
+- Neither version is validated. The choice of default says only which one agrees less badly with
+  published events, and both use damaged Green's functions.
 
 ## Consequences
 

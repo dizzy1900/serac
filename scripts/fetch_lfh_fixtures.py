@@ -32,7 +32,7 @@ from pathlib import Path
 from serac.adapters.seismic.syngine import geocentric_distance_azimuth
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
-from serac.models.lfh.config import LfhConfig
+from serac.models.lfh.config import BROADBAND_CONFIG_VERSION, config_for_version
 from serac.models.lfh.waveforms import usable_traces
 
 warnings.simplefilter("ignore")
@@ -86,6 +86,8 @@ MIN_DISTANCE_DEG = 0.5
 MAX_DISTANCE_DEG = 15.0
 CHANNELS = "LH?,BH?,HH?"
 FIXTURE_ROOT = Path("data/fixtures/lfh/multiband")
+#: The opt-in broadband config these records are for. The default reads `data/fixtures/lfh/<id>/`.
+CONFIG = config_for_version(BROADBAND_CONFIG_VERSION)
 
 
 def _azimuthal_gap(azimuths: list[float]) -> float:
@@ -154,7 +156,7 @@ def n_components(record: dict[str, object]) -> int:
     """Components in the best-equipped single band, at most three."""
     bands: dict[str, set[str]] = {}
     for code in record["channels"]:  # type: ignore[attr-defined]
-        if code in LfhConfig().stations.channels:
+        if code in CONFIG.stations.channels:
             bands.setdefault(code[:2], set()).add({"1": "N", "2": "E"}.get(code[-1], code[-1]))
     return max((len(components) for components in bands.values()), default=0)
 
@@ -207,7 +209,7 @@ def retrieve(record: dict[str, object], start: object, end: object) -> StationDa
         )
         info["samples"] = int(info["samples"]) + int(trace.stats.npts)  # type: ignore[call-overload]
         info["sha"] = hashlib.sha256(bytes(info["sha"]) + trace.data.tobytes()).digest()  # type: ignore[arg-type]
-    traces, notes = usable_traces(stream, LfhConfig(), inventory)
+    traces, notes = usable_traces(stream, CONFIG, inventory)
     wanted = float(end - start)  # type: ignore[operator]
     for trace in traces:
         if trace.stats.npts < 0.98 * wanted:

@@ -4,8 +4,9 @@ Everything here is deliberately outside `serac.domain`: instrument response remo
 displacement in metres, and `SeismicTrace.units` is `Literal["counts"]`, so response-removed
 data must never ride the bus (ADR-0009 and the Prompt 1 contract). It lives inside the model.
 
-The band is 20-150 s, which is why 1 sps is enough. Stations that archive LH? are used as they
-are; stations that only have BH? or HH? are decimated to 1 sps by `decimate_to_grid`, **before**
+The band is 20-150 s, which is why 1 sps is enough. The default config 0.1.0 reads LH? channels as
+they come. From the opt-in 0.2.1 (ADR-0018) each channel is checked first, and stations that only
+have BH? or HH? are decimated to 1 sps by `decimate_to_grid`, **before**
 response removal. The order matters: the water level is relative to the peak of the displacement
 response, which grows with the Nyquist frequency, so removing the response at 40 or 100 sps
 quietly damps the long periods (r = 0.98 against the archived LH? channel instead of 0.9998).
@@ -38,7 +39,7 @@ import numpy as np
 
 from serac.adapters.seismic.syngine import geocentric_distance_azimuth
 from serac.errors import SeracError
-from serac.models.lfh.config import LfhConfig, NoiseConfig
+from serac.models.lfh.config import InputConfig, LfhConfig, NoiseConfig
 
 #: Channel orientation codes mapped onto the (Z, N, E) frame the inversion works in.
 _COMPONENT_BY_CODE = {"Z": "Z", "N": "N", "E": "E", "1": "N", "2": "E"}
@@ -222,6 +223,13 @@ def _resample_to(data: np.ndarray, *, source_dt: float, target_dt: float) -> np.
     return np.asarray(np.interp(target_times, source_times, data), dtype=float)
 
 
+def _inputs(config: LfhConfig) -> InputConfig:
+    """The broadband input rules, which config 0.1.0 does not have."""
+    if config.inputs is None:
+        raise ValueError(f"config {config.config_version} has no broadband input rules")
+    return config.inputs
+
+
 def decimate_to_grid(trace: Any, config: LfhConfig) -> Any:
     """A copy of `trace` low-passed and resampled to `config.dt_s`, or `trace` if already there.
 
@@ -240,8 +248,9 @@ def decimate_to_grid(trace: Any, config: LfhConfig) -> Any:
         raise WaveformPreparationError(
             f"{trace.id}: {rate:g} sps is not a whole multiple of {1.0 / config.dt_s:g} sps"
         )
-    half = round(config.inputs.half_width_s * rate)
-    taps = firwin(2 * half + 1, config.inputs.cutoff_hz / config.dt_s, fs=rate)
+    limits = _inputs(config)
+    half = round(limits.half_width_s * rate)
+    taps = firwin(2 * half + 1, limits.cutoff_hz / config.dt_s, fs=rate)
     counts = np.asarray(trace.data, dtype=float)
     mean = float(counts.mean())
     padded = np.pad(counts - mean, half, mode="edge")
@@ -269,7 +278,7 @@ def response_problem(response: Any, config: LfhConfig) -> str | None:
                 [float(stated.frequency), centre_hz], output="VEL"
             )
         ) / abs(float(stated.value))
-    limits = config.inputs
+    limits = _inputs(config)
     if not abs(float(gains[0]) - 1.0) <= limits.max_gain_mismatch:
         return f"response stages give {float(gains[0]):.3g} times the stated sensitivity"
     if float(gains[1]) < limits.min_midband_response:
@@ -313,7 +322,7 @@ def usable_traces(
     for trace in stream:
         by_channel.setdefault(trace.id, Stream()).append(trace.copy())
 
-    limits = config.inputs
+    limits = _inputs(config)
     noise = config.noise
     good: dict[str, dict[str, list[Any]]] = {}
     for key, segments in by_channel.items():
@@ -356,7 +365,7 @@ def usable_traces(
 
     kept: list[Any] = []
     for station, bands in good.items():
-        chosen = next(band for band in config.stations.band_preference if band in bands)
+        chosen = next(band for band in config.stations.band_preference or () if band in bands)
         others = sorted(set(bands) - {chosen})
         if others:
             notes.append(f"{station}: using {chosen}?, not {', '.join(b + '?' for b in others)}")
@@ -419,8 +428,10 @@ def prepare_channels(
     window_start = origin_utc - timedelta(seconds=config.window_before_s)
     window_end = origin_utc + timedelta(seconds=config.window_after_s)
 
-    traces, selection_notes = usable_traces(stream, config, inventory)
-    notes.extend(selection_notes)
+    traces = stream
+    if config.inputs is not None:
+        traces, selection_notes = usable_traces(stream, config, inventory)
+        notes.extend(selection_notes)
     for trace in traces:
         stats = trace.stats
         code = str(stats.channel)[-1].upper()
@@ -432,7 +443,8 @@ def prepare_channels(
         try:
             when = UTCDateTime(origin_utc.timestamp())
             coordinates = inventory.get_coordinates(key, when)
-            orientation = inventory.get_orientation(key, when)
+            # 0.1.0 takes `1` and `2` for north and east, whatever the metadata say.
+            orientation = {} if config.inputs is None else inventory.get_orientation(key, when)
         except Exception as exc:
             notes.append(f"{key}: no channel metadata ({exc}); dropped")
             continue
@@ -440,7 +452,7 @@ def prepare_channels(
         # wherever they came to rest. The real bearing is used, and without one the channel
         # says nothing about direction.
         sensor_azimuth = None if component == "Z" else orientation.get("azimuth")
-        if component != "Z" and sensor_azimuth is None and code in "12":
+        if config.inputs is not None and sensor_azimuth is None and code in "12":
             notes.append(f"{key}: no sensor azimuth in the metadata; dropped")
             continue
         if component == "Z" and float(orientation.get("dip") or -90.0) > 0:
@@ -537,6 +549,8 @@ def prepare_channels(
                 **extra,
             )
         )
+    if config.inputs is None:
+        return prepared, notes
     prepared, orientation_notes = drop_parallel_horizontals(prepared)
     return prepared, [*notes, *orientation_notes]
 
@@ -648,7 +662,7 @@ def noise_gate(
 def sane_channels(
     channels: list[StationChannel], config: LfhConfig
 ) -> tuple[list[StationChannel], list[str]]:
-    """The distance window and the two-sided amplitude cut."""
+    """The distance window and the amplitude cut, which is two-sided from 0.2.1."""
     notes: list[str] = []
     limits = config.stations
 
@@ -678,7 +692,8 @@ def sane_channels(
                 f"{channel.amplitude / median:.0f}x the median; dropped as a glitch"
             )
             continue
-        if median > 0 and channel.amplitude * limits.amplitude_outlier_factor < median:
+        quiet = channel.amplitude * limits.amplitude_outlier_factor < median
+        if config.inputs is not None and quiet:
             notes.append(
                 f"{channel.key}: peak amplitude {channel.amplitude:.3e} m is "
                 f"{channel.amplitude / median:.4f} of the median; dropped as near-dead"

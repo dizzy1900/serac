@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from serac.adapters.seismic.syngine import geocentric_distance_azimuth
-from serac.models.lfh.config import read_seal
+from serac.models.lfh.config import Seal
 from serac.models.lfh.paths.correct import apply_delay
 from serac.models.lfh.paths.measure import Source, measure_station
 from serac.models.lfh.paths.protocol import AMENDED_PATH, load_protocol
@@ -29,8 +29,7 @@ PERIODS = (100.0, 75.0, 60.0, 50.0, 45.0, 40.0)
 @pytest.fixture(scope="module")
 def prepared() -> tuple[Any, Source, Any]:
     obspy = pytest.importorskip("obspy")
-    seal = read_seal(REPO)
-    assert seal is not None
+    seal = Seal.model_validate_json((REPO / "reports/m2/v0.2.1/seal.json").read_text("utf-8"))
     config = path_config(seal.config)
     xml = gzip.decompress((FOLDER / "II.NIL.xml.gz").read_bytes())
     record, notes = prepare_record(

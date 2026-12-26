@@ -1,0 +1,959 @@
+{
+  "channels_that_turn_corners": {
+    "one_cell_wide_carved_through_faces": {
+      "D": 0.9999,
+      "ED": 1.0043,
+      "EED": 0.7844,
+      "EEEED": 0.7812
+    },
+    "one_cell_wide_joined_only_at_corners": {
+      "D": 1.0037,
+      "E": 1.009,
+      "ED": 1.0167,
+      "EED": 1.0426,
+      "EEEED": 1.0338
+    },
+    "speed_in_oblique_channels": {
+      "120 m": {
+        "14.036 deg": 0.8416,
+        "26.565 deg": 1.0003,
+        "36.87 deg": 0.869,
+        "45 deg": 1.0,
+        "5.711 deg": 0.8491
+      },
+      "240 m": {
+        "14.036 deg": 0.9039,
+        "26.565 deg": 1.0,
+        "36.87 deg": 0.9581,
+        "45 deg": 1.0,
+        "5.711 deg": 0.8353
+      },
+      "tolerance": 0.05
+    },
+    "staircases": {
+      "2 cells wide, one up in 1": 1.0149,
+      "2 cells wide, one up in 2": 1.0024,
+      "2 cells wide, one up in 3": 0.9118,
+      "4 cells wide, one up in 1": 0.9924,
+      "4 cells wide, one up in 2": 1.0071,
+      "4 cells wide, one up in 3": 0.9595
+    },
+    "tolerance": 0.1
+  },
+  "confined_channels": {
+    "bore_on_a_step_it_cannot_reach": {
+      "10 m": {
+        "bore_speed_ratio": 1.0021,
+        "foot_depth_ratio": 0.9999,
+        "share_of_inflow_on_step": 0.0
+      },
+      "20 m": {
+        "bore_speed_ratio": 1.0021,
+        "foot_depth_ratio": 1.0005,
+        "share_of_inflow_on_step": 0.0
+      }
+    },
+    "oblique": {
+      "26.565 deg, 120 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 1.0003
+      },
+      "26.565 deg, 120 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 1.0
+      },
+      "26.565 deg, 240 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 1.0
+      },
+      "26.565 deg, 240 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 1.0
+      },
+      "45 deg, 240 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 1.0
+      },
+      "45 deg, 240 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 1.0
+      }
+    },
+    "ritter_l1_relative_200_cells": {
+      "dry banks +50 m": 0.05404,
+      "mask walls, bed outside +50 m": 0.05404,
+      "mask walls, level bed outside": 0.05404
+    },
+    "setup": "slope 3%, depth 8 m, mu 0.005, xi 1000 m/s2, 60 m cells, from rest, 200 s",
+    "straight_dry_banks_150_m": {
+      "120 m": 0.9978,
+      "240 m": 0.9978,
+      "60 m": 0.9978,
+      "600 m": 0.9978
+    },
+    "straight_mask_walls_bed_outside_raised_150_m": {
+      "120 m": 0.9978,
+      "240 m": 0.9978,
+      "60 m": 0.9978,
+      "600 m": 0.9978
+    },
+    "straight_mask_walls_level_bed_outside": {
+      "120 m": 0.9978,
+      "240 m": 0.9978,
+      "60 m": 0.9978,
+      "600 m": 0.9978
+    }
+  },
+  "corners_and_edges": {
+    "climb_along_a_channel_at_45_degrees": {
+      "as_shipped": {
+        "five cells, 10 m": {
+          "greatest_energy_rise": -0.00066,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.876,
+          "speed_past_over_energy_speed": 1.021
+        },
+        "five cells, 20 m": {
+          "greatest_energy_rise": -0.00066,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.655,
+          "speed_past_over_energy_speed": 0.773
+        },
+        "five cells, 40 m": {
+          "greatest_energy_rise": -0.00066,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.027,
+          "speed_past_over_energy_speed": 1.461
+        },
+        "one cell, 10 m": {
+          "greatest_energy_rise": -0.00086,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.849,
+          "speed_past_over_energy_speed": 1.017
+        },
+        "one cell, 20 m": {
+          "greatest_energy_rise": -0.00086,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.844,
+          "speed_past_over_energy_speed": 0.997
+        },
+        "one cell, 40 m": {
+          "greatest_energy_rise": -0.00086,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.436,
+          "speed_past_over_energy_speed": 1.206
+        },
+        "staircase, 10 m": {
+          "greatest_energy_rise": -0.00081,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.858,
+          "speed_past_over_energy_speed": 1.018
+        },
+        "staircase, 20 m": {
+          "greatest_energy_rise": -0.00081,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.826,
+          "speed_past_over_energy_speed": 0.902
+        },
+        "staircase, 40 m": {
+          "greatest_energy_rise": -0.00081,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.292,
+          "speed_past_over_energy_speed": 0.997
+        },
+        "three cells, 10 m": {
+          "greatest_energy_rise": -0.00076,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.867,
+          "speed_past_over_energy_speed": 1.017
+        },
+        "three cells, 20 m": {
+          "greatest_energy_rise": -0.00076,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.8,
+          "speed_past_over_energy_speed": 0.834
+        },
+        "three cells, 40 m": {
+          "greatest_energy_rise": -0.00076,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.186,
+          "speed_past_over_energy_speed": 0.92
+        }
+      },
+      "setup": "5 m at 30 m/s without friction, five cells before the step, 60 m cells",
+      "with_cos_theta_1": {
+        "five cells, 10 m": {
+          "greatest_energy_rise": -0.00066,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.876,
+          "speed_past_over_energy_speed": 1.02
+        },
+        "five cells, 20 m": {
+          "greatest_energy_rise": -0.00066,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.654,
+          "speed_past_over_energy_speed": 0.77
+        },
+        "five cells, 40 m": {
+          "greatest_energy_rise": -0.00066,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.027,
+          "speed_past_over_energy_speed": 1.415
+        },
+        "one cell, 10 m": {
+          "greatest_energy_rise": -0.00086,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.849,
+          "speed_past_over_energy_speed": 1.017
+        },
+        "one cell, 20 m": {
+          "greatest_energy_rise": -0.00086,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.844,
+          "speed_past_over_energy_speed": 0.997
+        },
+        "one cell, 40 m": {
+          "greatest_energy_rise": -0.00086,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.436,
+          "speed_past_over_energy_speed": 1.206
+        },
+        "staircase, 10 m": {
+          "greatest_energy_rise": -0.00081,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.858,
+          "speed_past_over_energy_speed": 1.017
+        },
+        "staircase, 20 m": {
+          "greatest_energy_rise": -0.00081,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.826,
+          "speed_past_over_energy_speed": 0.898
+        },
+        "staircase, 40 m": {
+          "greatest_energy_rise": -0.00081,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.276,
+          "speed_past_over_energy_speed": 0.999
+        },
+        "three cells, 10 m": {
+          "greatest_energy_rise": -0.00076,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.867,
+          "speed_past_over_energy_speed": 1.017
+        },
+        "three cells, 20 m": {
+          "greatest_energy_rise": -0.00076,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.8,
+          "speed_past_over_energy_speed": 0.834
+        },
+        "three cells, 40 m": {
+          "greatest_energy_rise": -0.00076,
+          "greatest_energy_rise_over_the_least_so_far": 0.0,
+          "share_past": 0.186,
+          "speed_past_over_energy_speed": 0.92
+        }
+      }
+    },
+    "delay_by_a_side_branch_of_a_filled_diagonal_valley": {
+      "10 cells long": 0.262,
+      "14 cells long": 0.403,
+      "3 cells long": 0.069,
+      "6 cells long": 0.135
+    },
+    "energy_rise_on_a_ramp_too_long_to_climb": {
+      "as_shipped": {
+        "slope 0.1, 10 m deep, 15 m cells": -0.0002,
+        "slope 0.1, 10 m deep, 30 m cells": 0.0016,
+        "slope 0.1, 10 m deep, 60 m cells": 0.0065,
+        "slope 0.1, 5 m deep, 15 m cells": 0.0007,
+        "slope 0.1, 5 m deep, 30 m cells": 0.0045,
+        "slope 0.1, 5 m deep, 60 m cells": 0.0101,
+        "slope 0.2, 10 m deep, 15 m cells": 0.0108,
+        "slope 0.2, 10 m deep, 30 m cells": 0.0109,
+        "slope 0.2, 10 m deep, 60 m cells": 0.0263,
+        "slope 0.2, 5 m deep, 15 m cells": 0.0098,
+        "slope 0.2, 5 m deep, 30 m cells": 0.013,
+        "slope 0.2, 5 m deep, 60 m cells": 0.0267,
+        "slope 0.3, 10 m deep, 15 m cells": 0.0211,
+        "slope 0.3, 10 m deep, 30 m cells": 0.0156,
+        "slope 0.3, 10 m deep, 60 m cells": 0.0021,
+        "slope 0.3, 5 m deep, 15 m cells": 0.0183,
+        "slope 0.3, 5 m deep, 30 m cells": 0.0115,
+        "slope 0.3, 5 m deep, 60 m cells": -0.0009,
+        "slope 0.6, 10 m deep, 15 m cells": 0.06,
+        "slope 0.6, 10 m deep, 30 m cells": 0.042,
+        "slope 0.6, 10 m deep, 60 m cells": -0.0018,
+        "slope 0.6, 5 m deep, 15 m cells": 0.054,
+        "slope 0.6, 5 m deep, 30 m cells": 0.0379,
+        "slope 0.6, 5 m deep, 60 m cells": -0.0009,
+        "slope 1, 10 m deep, 15 m cells": 0.1177,
+        "slope 1, 10 m deep, 30 m cells": 0.0789,
+        "slope 1, 10 m deep, 60 m cells": -0.0018,
+        "slope 1, 5 m deep, 15 m cells": 0.1064,
+        "slope 1, 5 m deep, 30 m cells": 0.0661,
+        "slope 1, 5 m deep, 60 m cells": -0.0009
+      },
+      "setup": "40 m/s without friction",
+      "with_cos_theta_1": {
+        "slope 0.1, 10 m deep, 15 m cells": -0.0004,
+        "slope 0.1, 10 m deep, 30 m cells": -0.0009,
+        "slope 0.1, 10 m deep, 60 m cells": 0.0027,
+        "slope 0.1, 5 m deep, 15 m cells": -0.0002,
+        "slope 0.1, 5 m deep, 30 m cells": -0.0,
+        "slope 0.1, 5 m deep, 60 m cells": 0.0061,
+        "slope 0.2, 10 m deep, 15 m cells": -0.0004,
+        "slope 0.2, 10 m deep, 30 m cells": 0.0021,
+        "slope 0.2, 10 m deep, 60 m cells": 0.0214,
+        "slope 0.2, 5 m deep, 15 m cells": -0.0002,
+        "slope 0.2, 5 m deep, 30 m cells": 0.005,
+        "slope 0.2, 5 m deep, 60 m cells": 0.0224,
+        "slope 0.3, 10 m deep, 15 m cells": -0.0004,
+        "slope 0.3, 10 m deep, 30 m cells": -0.0009,
+        "slope 0.3, 10 m deep, 60 m cells": -0.0018,
+        "slope 0.3, 5 m deep, 15 m cells": -0.0002,
+        "slope 0.3, 5 m deep, 30 m cells": -0.0005,
+        "slope 0.3, 5 m deep, 60 m cells": -0.0009,
+        "slope 0.6, 10 m deep, 15 m cells": -0.0004,
+        "slope 0.6, 10 m deep, 30 m cells": -0.0009,
+        "slope 0.6, 10 m deep, 60 m cells": -0.0018,
+        "slope 0.6, 5 m deep, 15 m cells": -0.0002,
+        "slope 0.6, 5 m deep, 30 m cells": -0.0005,
+        "slope 0.6, 5 m deep, 60 m cells": -0.0009,
+        "slope 1, 10 m deep, 15 m cells": -0.0004,
+        "slope 1, 10 m deep, 30 m cells": -0.0009,
+        "slope 1, 10 m deep, 60 m cells": -0.0018,
+        "slope 1, 5 m deep, 15 m cells": -0.0002,
+        "slope 1, 5 m deep, 30 m cells": -0.0005,
+        "slope 1, 5 m deep, 60 m cells": -0.0009
+      }
+    },
+    "flight_of_flats_on_other_beds_error_in_arrival": {
+      "cases": {
+        "100 m every 900 m, grid shifted 0 m": {
+          "30 m": -0.093,
+          "60 m": -0.378,
+          "reference_s": 969
+        },
+        "100 m every 900 m, grid shifted 15 m": {
+          "30 m": -0.223,
+          "60 m": -0.347,
+          "reference_s": 952
+        },
+        "100 m every 900 m, grid shifted 30 m": {
+          "30 m": -0.093,
+          "60 m": -0.322,
+          "reference_s": 937
+        },
+        "100 m every 900 m, grid shifted 45 m": {
+          "30 m": -0.221,
+          "60 m": -0.473,
+          "reference_s": 922
+        },
+        "30 m every 600 m, grid shifted 0 m": {
+          "30 m": -0.097,
+          "60 m": -0.223,
+          "reference_s": 495
+        },
+        "30 m every 600 m, grid shifted 15 m": {
+          "30 m": -0.131,
+          "60 m": -0.308,
+          "reference_s": 493
+        },
+        "30 m every 600 m, grid shifted 30 m": {
+          "30 m": -0.094,
+          "60 m": -0.344,
+          "reference_s": 492
+        },
+        "30 m every 600 m, grid shifted 45 m": {
+          "30 m": -0.131,
+          "60 m": -0.281,
+          "reference_s": 491
+        },
+        "40 m every 300 m, grid shifted 0 m": {
+          "30 m": -0.102,
+          "60 m": -0.124,
+          "reference_s": 126
+        },
+        "40 m every 300 m, grid shifted 15 m": {
+          "30 m": -0.083,
+          "60 m": -0.129,
+          "reference_s": 126
+        },
+        "40 m every 300 m, grid shifted 30 m": {
+          "30 m": -0.093,
+          "60 m": -0.13,
+          "reference_s": 126
+        },
+        "40 m every 300 m, grid shifted 45 m": {
+          "30 m": -0.079,
+          "60 m": -0.11,
+          "reference_s": 125
+        },
+        "60 m every 600 m, grid shifted 0 m": {
+          "30 m": -0.107,
+          "60 m": -0.397,
+          "reference_s": 561
+        },
+        "60 m every 600 m, grid shifted 15 m": {
+          "30 m": -0.22,
+          "60 m": -0.374,
+          "reference_s": 558
+        },
+        "60 m every 600 m, grid shifted 30 m": {
+          "30 m": -0.107,
+          "60 m": -0.342,
+          "reference_s": 556
+        },
+        "60 m every 600 m, grid shifted 45 m": {
+          "30 m": -0.217,
+          "60 m": -0.473,
+          "reference_s": 554
+        }
+      },
+      "reference": "the same solver at 7.5 m cells; negative is early"
+    },
+    "jet_with_just_enough_speed_for_a_cliff": {
+      "150 m, 1 m deep, +0.3 m/s": {
+        "greatest_energy_rise": -0.00714,
+        "speed_back_over_dam_break": -0.0
+      },
+      "150 m, 1 m deep, -0.3 m/s": {
+        "greatest_energy_rise": -0.0003,
+        "speed_back_over_dam_break": 0.05473
+      },
+      "50 m, 1 m deep, -0.3 m/s": {
+        "greatest_energy_rise": -0.00185,
+        "speed_back_over_dam_break": 0.91596
+      },
+      "50 m, 2 m deep, -1 m/s": {
+        "greatest_energy_rise": -0.00135,
+        "speed_back_over_dam_break": 0.05477
+      }
+    }
+  },
+  "dam_break_over_a_sill": {
+    "criterion_met_by_cell": {
+      "10 m": false,
+      "2.5 m": false,
+      "20 m": false,
+      "5 m": false
+    },
+    "discharge_ratio": {
+      "10 m": 0.8104,
+      "2.5 m": 0.8079,
+      "20 m": 0.8167,
+      "5 m": 0.8084
+    },
+    "discharge_ratio_by_earlier_solver": {
+      "0.2.0": {
+        "10 m": 1.0628,
+        "2.5 m": 0.918,
+        "20 m": 1.142,
+        "5 m": 0.9918
+      },
+      "0.3.0": {
+        "10 m": 0.7819,
+        "2.5 m": 0.629,
+        "20 m": 0.8237,
+        "5 m": 0.7239
+      }
+    },
+    "does_not_fall_under_refinement": false,
+    "note": "Discharge of a 16 m dam break onto a dry 12 m plateau over 9.794 m2/s, which assumes that energy is conserved over the lip and the flow is critical on the plateau. That is more than the differential equations say, and well-balanced schemes are known to differ there.",
+    "tolerance": 0.15
+  },
+  "energy_and_run_up": {
+    "film_over_a_150_m_cliff": {
+      "cases": {
+        "pool 40 m, film 0.03 m": {
+          "peak_kinetic_over_available": 0.0,
+          "peak_total_energy_rise_over_available": -0.006
+        },
+        "pool 40 m, film 0.3 m": {
+          "peak_kinetic_over_available": 0.0,
+          "peak_total_energy_rise_over_available": -0.02
+        },
+        "pool 40 m, film 1 m": {
+          "peak_kinetic_over_available": 0.0,
+          "peak_total_energy_rise_over_available": -0.036
+        },
+        "pool 40 m, film 3 m": {
+          "peak_kinetic_over_available": 0.001,
+          "peak_total_energy_rise_over_available": -0.064
+        },
+        "pool 8 m, film 0.03 m": {
+          "peak_kinetic_over_available": 0.0,
+          "peak_total_energy_rise_over_available": -0.008
+        },
+        "pool 8 m, film 0.3 m": {
+          "peak_kinetic_over_available": 0.0,
+          "peak_total_energy_rise_over_available": -0.024
+        },
+        "pool 8 m, film 1 m": {
+          "peak_kinetic_over_available": 0.001,
+          "peak_total_energy_rise_over_available": -0.044
+        },
+        "pool 8 m, film 3 m": {
+          "peak_kinetic_over_available": 0.008,
+          "peak_total_energy_rise_over_available": -0.076
+        }
+      },
+      "criterion": "total energy never rises in a closed frictionless box",
+      "criterion_met": true
+    },
+    "run_up_of_the_centre_of_mass_over_velocity_head": {
+      "slope 0.05": {
+        "15 m": 0.9905,
+        "30 m": 0.9924,
+        "60 m": 0.9963,
+        "90 m": 1.0009
+      },
+      "slope 0.1": {
+        "15 m": 0.9259,
+        "30 m": 0.9339,
+        "60 m": 0.9331,
+        "90 m": 0.9311
+      }
+    },
+    "run_up_on_an_adverse_slope_m": {
+      "by_slope_and_cell": {
+        "slope 0.05": {
+          "15 m": 81.9,
+          "30 m": 79.2,
+          "60 m": 75.5,
+          "7.5 m": 82.8,
+          "90 m": 73.2
+        },
+        "slope 0.1": {
+          "15 m": 81.2,
+          "30 m": 77.5,
+          "60 m": 73.0,
+          "7.5 m": 82.4,
+          "90 m": 65.5
+        },
+        "slope 0.3": {
+          "15 m": 81.8,
+          "30 m": 79.5,
+          "60 m": 57.0,
+          "7.5 m": 85.1,
+          "90 m": 34.5
+        }
+      },
+      "criterion": "60 m cells within 10% of 15 m cells, on the 10% slope",
+      "criterion_met": false,
+      "setup": "5 m of frictionless flow at 30 m/s climbing a plane"
+    }
+  },
+  "generated_utc": "2026-12-25T21:39:18.048183+00:00",
+  "generator": "scripts/runout_verification_report.py",
+  "lake_at_rest": {
+    "max_speed_m_s": 0.0,
+    "max_surface_deviation_m": 0.0,
+    "steps": 137
+  },
+  "mass_conservation_closed_domain": {
+    "absolute_relative_error": 0.0,
+    "expected_m3": 20603.84540059946,
+    "final_m3": 20603.84540059946,
+    "signed_relative_error": 0.0
+  },
+  "mass_transport": {
+    "centroid_drift_by_slope_and_cell": {
+      "slope 0": {
+        "30 m": 0.0034,
+        "60 m": 0.0084,
+        "90 m": 0.0134
+      },
+      "slope 0.03": {
+        "30 m": -0.0067,
+        "60 m": -0.0113,
+        "90 m": -0.0144
+      },
+      "slope 0.1": {
+        "30 m": -0.0059,
+        "60 m": -0.0095,
+        "90 m": -0.0119
+      },
+      "slope 0.2": {
+        "30 m": -0.005,
+        "60 m": -0.0081,
+        "90 m": -0.0104
+      }
+    },
+    "centroid_drift_subcritical": {
+      "against_the_mean_reported_speed_by_cell": {
+        "15 m": -0.0012,
+        "30 m": -0.0014,
+        "60 m": -0.0005,
+        "90 m": 0.0025
+      },
+      "against_the_terminal_speed_by_cell": {
+        "15 m": -0.0012,
+        "30 m": -0.0014,
+        "60 m": -0.0005,
+        "90 m": 0.0025
+      },
+      "criterion": 0.05,
+      "criterion_met": true,
+      "setup": "slope 5%, depth 2 m, mu 0.04, xi 300 m/s2: Froude number 0.55"
+    },
+    "front_speed_over_terminal_speed": {
+      "slope 0.03": {
+        "60 m": 1.0023,
+        "90 m": 1.0019
+      },
+      "slope 0.1": {
+        "60 m": 0.9967,
+        "90 m": 1.0022
+      },
+      "slope 0.2": {
+        "60 m": 1.0005,
+        "90 m": 1.0041
+      }
+    },
+    "outlet_discharge_ratio_by_slope": {
+      "slope 0": 1.0,
+      "slope 0.03": 1.0
+    },
+    "slab_below_yield_after_30_min": {
+      "by_cell": {
+        "30 m": {
+          "centroid_travel_m": 0.43,
+          "front_travel_m": 30.0
+        },
+        "60 m": {
+          "centroid_travel_m": 0.0,
+          "front_travel_m": 0.0
+        },
+        "90 m": {
+          "centroid_travel_m": 0.0,
+          "front_travel_m": 0.0
+        }
+      },
+      "setup": "5 m slab at rest on a 20% slope, mu 0.3; the exact answer is no motion"
+    }
+  },
+  "note": "Every case here is also asserted in tests/unit/models/test_runout_solver*.py; this file records the numbers, the tests gate them.",
+  "production_cfl": 0.45,
+  "provenance": "simulated",
+  "raised_ground_and_drops": {
+    "climb_of_5_m_at_30_m_s_without_friction": {
+      "cases": {
+        "10 m over 1 cells, 15 m cells": {
+          "greatest_energy_rise": -0.0002,
+          "share_past": 0.888,
+          "speed_past_over_energy_speed": 1.02
+        },
+        "10 m over 1 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.892,
+          "speed_past_over_energy_speed": 1.018
+        },
+        "10 m over 1 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.879,
+          "speed_past_over_energy_speed": 1.019
+        },
+        "10 m over 2 cells, 15 m cells": {
+          "greatest_energy_rise": -0.0002,
+          "share_past": 0.883,
+          "speed_past_over_energy_speed": 1.027
+        },
+        "10 m over 2 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.881,
+          "speed_past_over_energy_speed": 1.023
+        },
+        "10 m over 2 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.855,
+          "speed_past_over_energy_speed": 1.023
+        },
+        "10 m over 4 cells, 15 m cells": {
+          "greatest_energy_rise": -0.0002,
+          "share_past": 0.872,
+          "speed_past_over_energy_speed": 1.028
+        },
+        "10 m over 4 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.858,
+          "speed_past_over_energy_speed": 1.028
+        },
+        "10 m over 4 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.802,
+          "speed_past_over_energy_speed": 1.035
+        },
+        "20 m over 1 cells, 15 m cells": {
+          "greatest_energy_rise": -0.0002,
+          "share_past": 0.888,
+          "speed_past_over_energy_speed": 0.991
+        },
+        "20 m over 1 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.891,
+          "speed_past_over_energy_speed": 0.991
+        },
+        "20 m over 1 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.877,
+          "speed_past_over_energy_speed": 0.998
+        },
+        "20 m over 2 cells, 15 m cells": {
+          "greatest_energy_rise": 0.0161,
+          "share_past": 0.882,
+          "speed_past_over_energy_speed": 1.051
+        },
+        "20 m over 2 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.879,
+          "speed_past_over_energy_speed": 1.023
+        },
+        "20 m over 2 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.851,
+          "speed_past_over_energy_speed": 1.019
+        },
+        "20 m over 4 cells, 15 m cells": {
+          "greatest_energy_rise": 0.0042,
+          "share_past": 0.87,
+          "speed_past_over_energy_speed": 1.041
+        },
+        "20 m over 4 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.853,
+          "speed_past_over_energy_speed": 1.032
+        },
+        "20 m over 4 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.793,
+          "speed_past_over_energy_speed": 1.041
+        },
+        "40 m over 1 cells, 15 m cells": {
+          "greatest_energy_rise": -0.0002,
+          "share_past": 0.023,
+          "speed_past_over_energy_speed": 1.381
+        },
+        "40 m over 1 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.036,
+          "speed_past_over_energy_speed": 1.187
+        },
+        "40 m over 1 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.06,
+          "speed_past_over_energy_speed": 1.047
+        },
+        "40 m over 2 cells, 15 m cells": {
+          "greatest_energy_rise": 0.0264,
+          "share_past": 0.271,
+          "speed_past_over_energy_speed": 1.611
+        },
+        "40 m over 2 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.176,
+          "speed_past_over_energy_speed": 1.45
+        },
+        "40 m over 2 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.156,
+          "speed_past_over_energy_speed": 1.293
+        },
+        "40 m over 4 cells, 15 m cells": {
+          "greatest_energy_rise": 0.0172,
+          "share_past": 0.296,
+          "speed_past_over_energy_speed": 1.529
+        },
+        "40 m over 4 cells, 30 m cells": {
+          "greatest_energy_rise": -0.0004,
+          "share_past": 0.283,
+          "speed_past_over_energy_speed": 1.385
+        },
+        "40 m over 4 cells, 60 m cells": {
+          "greatest_energy_rise": -0.0008,
+          "share_past": 0.452,
+          "speed_past_over_energy_speed": 1.28
+        }
+      },
+      "cases_with_a_rise": 4,
+      "note": "With the bed's own cos(theta) in the equations, as shipped. They lift water u^2 / 2g cos(theta), so part of a rise on a ramp is theirs and not the scheme's. The tests of these cases set it to 1, and then there is none."
+    },
+    "flight_of_flats_arrival_at_5_km": {
+      "cases": {
+        "12 m every 600 m": {
+          "15 m": {
+            "arrival_s": 1048,
+            "error": -0.029
+          },
+          "30 m": {
+            "arrival_s": 1002,
+            "error": -0.072
+          },
+          "60 m": {
+            "arrival_s": 905,
+            "error": -0.162
+          }
+        },
+        "4 m every 240 m": {
+          "15 m": {
+            "arrival_s": 653,
+            "error": -0.018
+          },
+          "30 m": {
+            "arrival_s": 621,
+            "error": -0.066
+          },
+          "60 m": {
+            "arrival_s": 539,
+            "error": -0.19
+          }
+        },
+        "6 m every 600 m": {
+          "15 m": {
+            "arrival_s": 976,
+            "error": -0.016
+          },
+          "30 m": {
+            "arrival_s": 942,
+            "error": -0.051
+          },
+          "60 m": {
+            "arrival_s": 854,
+            "error": -0.139
+          }
+        }
+      },
+      "reference": "the same solver at 3.75 m cells; negative is early",
+      "tolerance": 0.1
+    },
+    "greatest_pond_a_30_m_dam_holds_m": {
+      "cases": {
+        "0 deg, 30 m cells": [
+          24.0,
+          26.0,
+          28.0
+        ],
+        "0 deg, 60 m cells": [
+          16.0,
+          22.0,
+          24.0
+        ],
+        "20 deg, 30 m cells": [
+          24.0,
+          24.0,
+          24.0
+        ],
+        "20 deg, 60 m cells": [
+          18.0,
+          18.0,
+          18.0
+        ],
+        "45 deg, 30 m cells": [
+          26.0,
+          26.0,
+          26.0
+        ],
+        "45 deg, 60 m cells": [
+          24.0,
+          20.0,
+          22.0
+        ]
+      },
+      "setup": "flanks 1:2; still water, levels tried every 2 m, 0.5% leaked in 200 s; the dam shifted by 0, 1/4 and 1/2 of a cell"
+    }
+  },
+  "ritter_dam_break": [
+    {
+      "cells": 100,
+      "dx_m": 10.0,
+      "l1_m2": 106.1485,
+      "l1_relative": 0.09633
+    },
+    {
+      "cells": 200,
+      "dx_m": 5.0,
+      "l1_m2": 57.0269,
+      "l1_relative": 0.05404
+    },
+    {
+      "cells": 400,
+      "dx_m": 2.5,
+      "l1_m2": 31.0567,
+      "l1_relative": 0.02879
+    }
+  ],
+  "solver": "serac-swe-voellmy",
+  "solver_version": "0.5.0",
+  "still_moving_at_the_foot_of_a_slope": {
+    "30 m": {
+      "cells": 10,
+      "fastest_below_the_break_mm_s": 0.0,
+      "fastest_mm_s": 1.89
+    },
+    "60 m": {
+      "cells": 4,
+      "fastest_below_the_break_mm_s": 0.0,
+      "fastest_mm_s": 0.76
+    },
+    "90 m": {
+      "cells": 0,
+      "fastest_below_the_break_mm_s": 0.0,
+      "fastest_mm_s": 0.0
+    }
+  },
+  "thin_flow_speed_over_terminal_speed": {
+    "slope 0.1, h 2 m, mu 0.05, xi 500, 60 m cells": 1.0,
+    "slope 0.1, h 2 m, mu 0.05, xi 500, 90 m cells": 1.0,
+    "slope 0.2, h 2 m, mu 0.1, xi 500, 60 m cells": 1.0,
+    "slope 0.2, h 2 m, mu 0.1, xi 500, 90 m cells": 1.0,
+    "slope 0.3, h 3 m, mu 0.2, xi 500, 60 m cells": 1.0,
+    "slope 0.3, h 3 m, mu 0.2, xi 500, 90 m cells": 1.0
+  },
+  "unmet_acceptance_cases": {
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": "0.842",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.904",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.869",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": "0.849",
+    "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": "0.835",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]": "leaks up to 0.118",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]": "leaks up to 0.044",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": "leaks up to 0.027",
+    "test_a_diagonal_wall_one_cell_thick_holds_water": "leaks 0.235",
+    "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.783",
+    "test_a_front_follows_a_channel_carved_through_faces[EEEED]": "0.781",
+    "test_a_side_branch_does_not_hold_up_the_valley[14]": "40% later",
+    "test_a_side_branch_does_not_hold_up_the_valley[3]": "7% later",
+    "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.831",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": "+4.2%",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": "+11.8%",
+    "test_climbing_an_even_slope_never_adds_energy[0.1]": "+0.6%",
+    "test_climbing_an_even_slope_never_adds_energy[0.2]": "+2.2%",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": "906 s for 1080 s",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": "539 s for 665 s",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[6 m every 600 m-60.0]": "855 s for 992 s",
+    "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": "487 s for 866 s",
+    "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": "352 s for 467 s",
+    "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "293 s for 526 s",
+    "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": "1.0506",
+    "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": "4.50 m",
+    "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861",
+    "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.04, 0.13, 0.12%",
+    "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "+5.8% of what falls",
+    "test_v13_discharge_over_a_sill[10.0]": "0.810",
+    "test_v13_discharge_over_a_sill[2.5]": "0.808",
+    "test_v13_discharge_over_a_sill[20.0]": "0.817",
+    "test_v13_discharge_over_a_sill[5.0]": "0.808",
+    "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.817, 0.810, 0.808, 0.808"
+  },
+  "voellmy_terminal_velocity_at_production_cfl": 0.0,
+  "voellmy_terminal_velocity_note": "The turbulent resistance is implicit, so the analytic terminal speed is a fixed point of the step at any dt. Solver v0.2.0 applied it explicitly and sat 8.7% low on this sheet at the production CFL, and far lower on thinner flow.",
+  "voellmy_terminal_velocity_relative_error_by_cfl": {
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.2": 0.0,
+    "0.4": 0.0,
+    "0.45": 0.0
+  }
+}

@@ -107,8 +107,9 @@ def _distances(row: dict[str, object]) -> np.ndarray:
 def _wanted(event: dict[str, object]) -> float:
     from serac.adapters.seismic.syngine import geocentric_distance_azimuth
 
-    # II.NIL, from the committed station list of the sealed Langtang run.
-    listed = json.loads((raw.REPO / "reports/m2/langtang-lhende-2026.json").read_text())
+    # II.NIL, from the committed station list of the Langtang run of config 0.2.1.
+    run = raw.REPO / "reports/m2/v0.2.1/multiband/langtang-lhende-2026.json"
+    listed = json.loads(run.read_text())
     place = next(s for s in listed["stations"] if s["key"].startswith(STATION))
     return geocentric_distance_azimuth(
         float(str(event["latitude"])), float(str(event["longitude"])),

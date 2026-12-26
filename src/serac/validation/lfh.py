@@ -20,7 +20,7 @@ The suite is built around the ways this component could look validated without b
 * **Tuning between the reproductions and the new events.** The seal's config hash must match
   the hash every run recorded.
 
-A refusal is not a failure here. Taan Fiord, Chamoli and Langtang all refuse, for reasons the
+A refusal is not a failure here. Chamoli, Langtang and Blatten all refuse, for reasons the
 suite checks are *stated*; what would fail the suite is a refusal that quietly carried a
 location or a mass anyway.
 """
@@ -915,10 +915,8 @@ def _check_new_events(
     )
 
 
-#: Which target the offline re-inversion runs on. It was Taan Fiord until 2026-12-24, when Taan
-#: Fiord refused on the multiband inputs and so recorded no location to re-invert at. That
-#: refusal is reported by the reproduction criteria, not here.
-OFFLINE_TARGET = "bingham-canyon-2013-1"
+#: Which target the offline re-inversion runs on, and how far its peak force may drift.
+OFFLINE_TARGET = "taan-fiord-2015"
 
 
 def _check_offline_reinversion(

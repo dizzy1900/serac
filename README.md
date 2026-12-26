@@ -12,7 +12,7 @@ serac is a standalone project: no parent organisation, no private dependencies. 
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
 `serac` internals.
 
-> **Status on 24 December 2026: research code, paused. Do not use it for warnings or decisions.**
+> **Status on 26 December 2026: research code, paused. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
 > this work; no person has reviewed it. Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -24,12 +24,12 @@ Four layers, from slow to fast:
 |---|---|---|---|
 | L0 Inventory | years → months | list the slopes that deserve monitoring | **Design only** (ADR-0023). Nothing is built |
 | L1 Watch | months → days | rank slopes by satellite-measured movement | **No current result.** The code was repaired on 24 December 2026, the published backtests were withdrawn, and the corrected version has not been run |
-| L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background, and the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable: the sealed version has a filter fault, and the version that repairs it failed its own tests (known gaps 82 and 100) |
-| L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of a solver fault and the ranges tried. No alert has been produced for a real event, and no asset has been costed |
+| L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background, and the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable because of a filter fault, and the version that repairs it failed its own tests (known gaps 82 and 100) |
+| L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of the ranges tried and a fault of solver v0.2.0. Solver v0.6.0 does not have that fault, and no ensemble has been run with it. No alert has been produced for a real event, and no asset has been costed |
 
 What does work: 14 event records with a source for every number, a ledger of where all data came from,
 refusals when the data cannot support an answer, alert messages that follow the CAP 1.2 standard, and
-checks that go red when a model misses its target. Two of the eleven validation suites are red today, for
+checks that go red when a model misses its target. Three of the eleven validation suites are red today, for
 that reason. `RELEASE_STATUS.md` has the details.
 
 ## What serac is not
@@ -97,10 +97,11 @@ Known gap 68).
 | Document | Contents |
 |---|---|
 | `docs/HANDOVER.md` | **start here**: where the project stands, the open pull requests, what to do next |
+| `docs/NEXT_WORKFLOWS.md` | the next pieces of work, each ready to pick up |
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0023 (0019 and 0022 are held by open pull requests) |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0028 (0019 is held by an open pull request) |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
@@ -110,14 +111,8 @@ Known gap 68).
 
 ## Open work
 
-Five other pull requests from this work stay open: the runout solver
-([13](https://github.com/dizzy1900/serac/pull/13)), its river bed
-([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
-([15](https://github.com/dizzy1900/serac/pull/15)); the force inversion
-([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths
-([20](https://github.com/dizzy1900/serac/pull/20)). `docs/HANDOVER.md` says why each is open and what
-would close it. The seismic detector
-([18](https://github.com/dizzy1900/serac/pull/18)) was merged on 26 December.
+These pull requests are open: the runout model's river bed ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
+([15](https://github.com/dizzy1900/serac/pull/15)). `docs/HANDOVER.md` says why each is open and what would close it.
 
 ## Layout
 

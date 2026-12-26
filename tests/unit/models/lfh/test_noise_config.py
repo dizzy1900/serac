@@ -28,13 +28,15 @@ from serac.adapters.seismic.syngine import (
 from serac.domain.force_history import ForceHistory
 from serac.models.lfh.bootstrap import BootstrapDraws, plan_draw
 from serac.models.lfh.config import (
+    BROADBAND_CONFIG_VERSION,
     CANDIDATE_CONFIG_VERSION,
     LFH_CONFIG_VERSION,
     REPAIRED_CONFIG_VERSION,
+    InputConfig,
     LfhConfig,
     NoiseConfig,
+    Seal,
     config_for_version,
-    read_seal,
     seal_config,
 )
 from serac.models.lfh.gsf import NodeSystems, TrialLocation, kernels_for
@@ -63,6 +65,7 @@ from serac.models.lfh.waveforms import (
     usable_traces,
 )
 
+BROADBAND = config_for_version(BROADBAND_CONFIG_VERSION)
 V03 = config_for_version(CANDIDATE_CONFIG_VERSION)
 NOISE = V03.noise
 assert NOISE is not None
@@ -78,16 +81,19 @@ SEALED_HASH = "ae7fffbb"
 # --- the configuration ------------------------------------------------------------------------
 
 
-def test_the_sealed_config_still_hashes_to_its_seal(repo_root: Path) -> None:
-    seal = read_seal(repo_root)
-    assert seal is not None
-    assert LfhConfig().config_hash() == seal.config_hash
+def test_the_broadband_config_and_its_runs_still_match_its_seal(repo_root: Path) -> None:
+    folder = repo_root / "reports/m2/v0.2.1"
+    seal = Seal.model_validate_json((folder / "seal.json").read_text(encoding="utf-8"))
+    assert BROADBAND.config_hash() == seal.config_hash
     assert seal.config_hash.startswith(SEALED_HASH)
-    assert "noise" not in json.loads(LfhConfig().model_dump_json())
+    assert "noise" not in json.loads(BROADBAND.model_dump_json())
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("multiband/*.json")]
+    assert len(runs) == 6
+    assert {run["config_hash"] for run in runs} == {seal.config_hash}
 
 
 def test_the_candidate_changes_only_the_version_and_the_noise_block() -> None:
-    old = json.loads(LfhConfig().canonical_json())
+    old = json.loads(BROADBAND.canonical_json())
     new = json.loads(V03.canonical_json())
     assert new.pop("noise") is not None
     assert (old.pop("config_version"), new.pop("config_version")) == ("0.2.1", "0.3.0")
@@ -113,6 +119,10 @@ def test_a_version_cannot_be_paired_with_the_other_method() -> None:
         LfhConfig(noise=NoiseConfig())
     with pytest.raises(ValueError, match="different methods"):
         LfhConfig(config_version=CANDIDATE_CONFIG_VERSION)
+    with pytest.raises(ValueError, match="different methods"):
+        LfhConfig(inputs=InputConfig())
+    with pytest.raises(ValueError, match="different methods"):
+        LfhConfig(config_version=BROADBAND_CONFIG_VERSION, inputs=InputConfig())
     with pytest.raises(ValueError, match="unknown LFH config version"):
         config_for_version("9.9.9")
     assert config_for_version(LFH_CONFIG_VERSION) == LfhConfig()
@@ -181,7 +191,7 @@ def test_only_the_run_after_the_last_long_gap_is_used() -> None:
     assert float(trace.stats.starttime.timestamp) == pytest.approx(1100.0)
     assert trace.stats.npts == 2003, "the 3 s gap is bridged, the 100 s one is not"
     assert any("only the record after it" in note for note in notes)
-    assert usable_traces(stream, LfhConfig())[0] == [], "0.2.1 drops the channel, as before"
+    assert usable_traces(stream, BROADBAND)[0] == [], "0.2.1 drops the channel, as before"
 
 
 def test_one_sensor_is_kept_per_station() -> None:
@@ -192,7 +202,7 @@ def test_one_sensor_is_kept_per_station() -> None:
     stream = Stream([_trace(noise, key=key) for key in keys])
     kept = {t.id for t in usable_traces(stream, V03)[0]}
     assert kept == {"XX.AAA.10.LH1", "XX.AAA.10.LH2", "XX.AAA.10.LHZ", "XX.BBB.00.LHZ"}
-    assert len(usable_traces(stream, LfhConfig())[0]) == 7, "0.2.1 is unchanged"
+    assert len(usable_traces(stream, BROADBAND)[0]) == 7, "0.2.1 is unchanged"
 
 
 def test_a_short_or_truncated_record_is_not_measured() -> None:
@@ -398,7 +408,7 @@ def test_the_gate_keeps_a_channel_at_twice_its_noise_and_not_below() -> None:
     kept, notes = noise_gate([at, below], V03)
     assert kept == [at]
     assert "XX.LOW..LHZ" in notes[0] and "1.99" in notes[0]
-    assert noise_gate([at, below], LfhConfig()) == ([at, below], [])
+    assert noise_gate([at, below], BROADBAND) == ([at, below], [])
 
 
 def test_weights_follow_the_formula_and_eps_one_is_the_old_weighting() -> None:

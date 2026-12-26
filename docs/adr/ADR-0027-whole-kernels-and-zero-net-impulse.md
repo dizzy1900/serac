@@ -5,8 +5,9 @@ Date: 2026-12-26. Number 0026 is taken on another branch.
 ## Status
 
 **Tested and not accepted** (2026-12-26, `reports/m2/v0.4.0/README.md`). Rules F3, F5, F10, F11 and F12
-of `reports/m2/PREREGISTRATION_v04.md`, which was committed before this code, are broken. The sealed
-configuration is still 0.2.1. The code stays as a candidate that can be run and may not be sealed.
+of `reports/m2/PREREGISTRATION_v04.md`, which was committed before this code, are broken. The
+default configuration is 0.1.0, and 0.2.1, which this text calls sealed, is opt-in like this one
+(ADR-0018). The code stays as a candidate that can be run and may not be sealed.
 
 ## Context
 

@@ -18,11 +18,13 @@ import pytest
 from obspy import Stream, Trace, UTCDateTime
 
 from serac.models.lfh.config import (
+    BROADBAND_CONFIG_VERSION,
     BandConfig,
     BootstrapConfig,
     LfhConfig,
     MassConfig,
     RegularisationConfig,
+    config_for_version,
     read_seal,
     seal_config,
     supersede_seal,
@@ -45,6 +47,9 @@ from serac.models.lfh.waveforms import (
     station_weights,
     usable_traces,
 )
+
+#: The opt-in config that added broadband input. The default reads LH? channels as they come.
+BROADBAND = config_for_version(BROADBAND_CONFIG_VERSION)
 
 
 def _channel(
@@ -169,10 +174,11 @@ def test_a_near_dead_channel_is_dropped_and_a_merely_quiet_one_is_kept() -> None
     normal = [_channel(f"S{i}", azimuth=i * 60.0) for i in range(6)]
     dead = _channel("DEAD", azimuth=30.0, amplitude=1e-6 / 200)
     quiet = _channel("QUIET", azimuth=90.0, amplitude=1e-6 / 8)
-    selected, notes = select_channels([*normal, dead, quiet], LfhConfig())
+    selected, notes = select_channels([*normal, dead, quiet], BROADBAND)
     stations = {c.station_key for c in selected}
     assert "XX.DEAD" not in stations and "XX.QUIET" in stations
     assert any("near-dead" in note for note in notes)
+    assert select_channels([*normal, dead, quiet], LfhConfig()) == ([*normal, dead, quiet], [])
 
 
 def test_channels_outside_the_distance_window_are_dropped() -> None:
@@ -313,7 +319,7 @@ BAND_FIXTURE = (
 
 
 def _only(prefix: str) -> LfhConfig:
-    base = LfhConfig()
+    base = BROADBAND
     return base.model_copy(
         update={"stations": base.stations.model_copy(update={"band_preference": (prefix,)})}
     )
@@ -361,7 +367,7 @@ def test_decimated_bh_matches_the_archived_lh_of_the_same_sensor() -> None:
 
 
 def test_decimation_keeps_the_band_kills_aliases_and_lands_on_whole_seconds() -> None:
-    config = LfhConfig()
+    config = BROADBAND
     rate = 40.0
     t = np.arange(int(1000 * rate)) / rate + 0.3
     slow, fast = np.sin(2 * np.pi * t / 50.0), np.sin(2 * np.pi * t * 0.98)
@@ -375,13 +381,13 @@ def test_decimation_keeps_the_band_kills_aliases_and_lands_on_whole_seconds() ->
 
 def test_a_one_sps_trace_is_not_touched() -> None:
     trace = _trace(np.arange(100.0), rate=1.0, channel="LHZ")
-    assert decimate_to_grid(trace, LfhConfig()) is trace
+    assert decimate_to_grid(trace, BROADBAND) is trace
 
 
 def test_one_band_is_used_per_station_in_preference_order() -> None:
     noise = np.random.default_rng(0).normal(size=4000) * 100
     stream = Stream([_trace(noise, rate=20.0), _trace(noise[:200], rate=1.0, channel="LHZ")])
-    traces, notes = usable_traces(stream, LfhConfig())
+    traces, notes = usable_traces(stream, BROADBAND)
     assert [t.stats.channel for t in traces] == ["LHZ"]
     assert any("using LH?, not BH?" in note for note in notes)
 
@@ -390,20 +396,20 @@ def test_a_long_gap_drops_the_channel_and_a_short_one_is_bridged() -> None:
     noise = np.random.default_rng(1).normal(size=400) * 100
     for gap, kept in ((3.0, 1), (25.0, 0)):
         stream = Stream([_trace(noise, rate=20.0), _trace(noise, rate=20.0, start=20.0 + gap)])
-        traces, notes = usable_traces(stream, LfhConfig())
+        traces, notes = usable_traces(stream, BROADBAND)
         assert len(traces) == kept
         assert any("gap in the record" in note for note in notes) is (kept == 0)
 
 
 def test_a_flat_lined_channel_is_dropped() -> None:
     """NK.KKN BHE at Langtang: stuck near full scale. Its 1/RMS weight would beat all others."""
-    traces, notes = usable_traces(Stream([_trace(np.full(4000, 8383226), rate=20.0)]), LfhConfig())
+    traces, notes = usable_traces(Stream([_trace(np.full(4000, 8383226), rate=20.0)]), BROADBAND)
     assert traces == [] and "flat-lined" in notes[0]
 
 
 def test_horizontal_kernels_follow_the_real_sensor_bearing() -> None:
     """A `1` channel installed at 137 degrees is not a north channel."""
-    n = LfhConfig().n_window_samples
+    n = BROADBAND.n_window_samples
     rng = np.random.default_rng(2)
     greens = {
         key: rng.normal(size=n)
@@ -446,7 +452,8 @@ def test_a_response_that_contradicts_itself_or_misses_the_band_is_rejected() -> 
     """UU.NLU's stages compute to 0.03 of its stated sensitivity; a wrong gain is a wrong force."""
     _, inventory = read_event_waveforms(BAND_FIXTURE)
     when = UTCDateTime(2026, 8, 26, 3)
-    config = LfhConfig()
+    config = BROADBAND
+    assert config.inputs is not None
     good = inventory.get_response("KC.MRZ1..BHZ", when)
     assert response_problem(good, config) is None
 

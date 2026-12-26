@@ -144,20 +144,23 @@ why 1 sps LH? channels suffice, and that is what keeps the whole set under a meg
 | `lfh/<target>/*.mseed` | ~700 kB total | Real 1 sps LH? records, 9-10 open stations per event, -180 s to +840 s about origin, six events | `real`, `fdsn_waveforms` |
 | `lfh/<target>/stations.xml.gz` | ~45 kB each | Response-level StationXML, gzipped (ObsPy reads it transparently; uncompressed it is 20x larger and 90% of the fixture bytes) | `real`, `fdsn_waveforms` |
 | `lfh/<target>/manifest.json` | small | Window, station geometry, azimuthal gap, per-file checksums | — |
-| `lfh/multiband/<target>/*.mseed` | ~1.1 MB total | What the inversion reads since 2026-12-24 (ADR-0018): 1 sps, 10 stations per event. LH? as archived; BH?/HH? low-passed and decimated from 20-100 sps, with the source rate and sample checksum in the manifest and ledger | LH? `real`; decimated BH?/HH? **`derived`** |
+| `lfh/multiband/<target>/*.mseed` | ~1.1 MB total | What the opt-in configs 0.2.1 and 0.3.0 read (ADR-0018): 1 sps, 10 stations per event. LH? as archived; BH?/HH? low-passed and decimated from 20-100 sps, with the source rate and sample checksum in the manifest and ledger | LH? `real`; decimated BH?/HH? **`derived`** |
 | `lfh/multiband/<target>/manifest.json` | small | As above, plus `rejected`: every station tried and not used, with the reason | — |
 | `lfh/long/{multiband,lh}/<target>/` | ~4.7 MB total | The same channels from 7,260 s before origin to 840 s after, for config 0.3.0 (ADR-0021), which measures each channel's noise. Four multiband sets and three LH-only ones; Langtang and Blatten are deliberately absent | LH? `real`; decimated BH?/HH? `derived` |
 | `lfh/band_equivalence/` | ~290 kB | Raw BH? and archived LH? from the same sensors (II.NIL, KC.MRZ1) over the Langtang window: the evidence that decimated BH? matches LH? | `real`, `fdsn_waveforms` |
-| `greens/lfh/prem_a_20s/*.json.gz` | 271 kB | 15 modelled Green's sets for offline re-inversion at a recorded best-fitting location: ten for Bingham Canyon, which `validate-lfh` re-runs, and those for Taan Fiord, which it re-ran until that event refused (2026-12-24); three serve both | **`derived`**, `iris_syngine`, `modelled: true` |
+| `greens/lfh/prem_a_20s/*.json.gz` | 271 kB | 15 modelled Green's sets for offline re-inversion at a recorded best-fitting location: eight for Taan Fiord under the default config, which `validate-lfh` re-runs, and ten for Bingham Canyon under 0.2.1; three serve both | **`derived`**, `iris_syngine`, `modelled: true` |
 | `greens/convention/*.npz` | 106 kB | Syngine responses pinning the force convention, the azimuthal rotation and the geocentric-latitude correction | **`derived`**, `iris_syngine` |
 | `greens/convention/tensor_couples.npz` | 95 kB | Syngine moment-tensor responses at one receiver, the time-integrated finite-difference force couples they must equal, one strike/dip/rake response and the ten elementary traces that rebuild them (`tests/unit/adapters/test_syngine_tensor.py`) | **`derived`**, `iris_syngine` |
 | `esec/esec_catalogue.xml.gz` | 52 kB | The full 319-entry EarthScope Exotic Seismic Events Catalog, which carries the published Bingham, Taan and Lamplugh masses | `real`, `esec_spud` |
 
-Three notes worth keeping:
+Four notes worth keeping:
 
-- `lfh/<target>/` (LH? only) is the regression baseline and is no longer what a run reads. Gaps
-  in those records were filled with zeros by the fetcher of the day; the G.WUS files for
-  Langtang hold 260-286 s of such zeros.
+- `lfh/<target>/` (LH? only) is what the default config reads. Gaps in those records were filled with
+  zeros by the fetcher of the day; the G.WUS files for Langtang hold 260-286 s of such zeros. That
+  fetcher is in commit `d1ea116`; the present script fetches the broadband sets.
+- The `manifest.json` files beside the records have **no row in `data/manifest.jsonl`**.
+  The fetch scripts wrote them to describe the records; they are not downloads. Each record they list has
+  its own row with URL, time, sha256 and licence.
 - The **full** Green's requirement for a run is 0.8-2.5 MB per event (grid nodes x stations x
   bootstrap depths), which is far too much to commit. Only single-location subsets for two
   events are committed; the rest lives under the gitignored, DVC-tracked `data/interim/greens/`

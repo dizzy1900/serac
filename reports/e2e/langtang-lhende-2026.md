@@ -1,6 +1,6 @@
 # End-to-end replay: Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026
 
-`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-26T18:45:36.776723+00:00.
+`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-26T18:34:49.964081+00:00.
 
 ## Verdict
 
@@ -14,7 +14,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 |---|---|---|---|---|
 | 1 | `waveform` | committed seismic fixture | executed | **produced** |
 | 2 | `detection` | M1 discriminator (executed here) | executed | **did_not_fire** |
-| 3 | `lfh` | M2 single-force inversion | artifact | **refused** |
+| 3 | `lfh` | M2 single-force inversion (executed here, offline) | executed | **refused** |
 | 4 | `runout` | M4 runout surrogate | unavailable | **not_reached** |
 | 5 | `cap` | M5 CAP 1.2 generator | unavailable | **not_reached** |
 | 6 | `avoided_loss` | M5 avoided-loss computation | executed | **insufficient_input** |
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0469,
+      "compute_seconds_total": 0.1893,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0488,
+      "compute_seconds_total": 0.1477,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -76,43 +76,36 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 ```
 > The committed replay fixtures are two vertical-component receivers each -- they were assembled in Prompt 1 to exercise the streaming plumbing, not to feed a multi-station discriminator. The M1 build's own waveform set lives under data/raw/ (DVC-tracked, gitignored) and is not present in a fresh clone.
 
-### `lfh` — M2 single-force inversion
+### `lfh` — M2 single-force inversion (executed here, offline)
 
-- outcome: **refused** (artifact)
-- artifact: `reports/m2/langtang-lhende-2026.json` (sha256 `1af572a33e74663b…`, generated 2026-12-24T19:43:10.299711+00:00)
-- summary: REFUSED: the best-fitting trial location explains only 0.164 of the data variance, below the floor of 0.20; 10 stations / 28 channels, azimuthal gap 131 deg, distance 0.51-14.83 deg, median pre-event SNR 7.50. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event.
+- outcome: **refused** (executed)
+- summary: REFUSED: only 3 station(s) contributed, below the minimum of 5; 3 stations / 12 channels, azimuthal gap 317 deg, distance 11.80-14.66 deg, median pre-event SNR 3.52. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event.
 
 ```json
 {
-  "azimuthal_gap_deg": 130.79596562678404,
-  "config_hash": "ae7fffbba166f01f2a925184a607b35108a428ff0c4699169a1821e3b1043258",
+  "azimuthal_gap_deg": 316.8678865576259,
+  "config_hash": "4762e79e5879b7b2559a0f7d476dddd45fc2dd869858f7a5e023535ff1a0d988",
   "mass": null,
-  "median_pre_event_snr": 7.497,
-  "n_channels": 28,
-  "n_stations": 10,
+  "median_pre_event_snr": 3.517,
+  "n_channels": 12,
+  "n_stations": 3,
   "stations": [
+    "G.WUS",
     "II.NIL",
-    "IN.SHL",
-    "KC.MRZ1",
-    "MM.NGU",
-    "MM.TGI",
-    "NK.KKN",
-    "TJ.MANEM",
-    "TJ.MURGB",
-    "TJ.SAREZ",
-    "TM.MHIT"
+    "KC.MRZ1"
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 24.679
+  "wall_clock_s": 1.799
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
+> Re-run in this session from the committed Green's fixtures.
 
 ### `runout` — M4 runout surrogate
 
 - outcome: **not_reached** (unavailable)
-- summary: not reached: the lfh stage (M2 single-force inversion) refused. Measured reason: REFUSED: the best-fitting trial location explains only 0.164 of the data variance, below the floor of 0.20; 10 stations / 28 channels, azimuthal gap 131 deg, distance 0.51-14.83 deg, median pre-event SNR 7.50. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event.
+- summary: not reached: the lfh stage (M2 single-force inversion (executed here, offline)) refused. Measured reason: REFUSED: only 3 station(s) contributed, below the minimum of 5; 3 stations / 12 channels, azimuthal gap 317 deg, distance 11.80-14.66 deg, median pre-event SNR 3.52. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event.
 > No substitute input was used. A default mass, location or footprint here would turn an upstream refusal into a forecast.
 
 ### `cap` — M5 CAP 1.2 generator
@@ -246,6 +239,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 ```
 > This is the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is a sampling design, NOT an estimate of the 26 August 2026 release, because M2 refused and no release volume for that event exists.
 > Read from a whitelist of member keys; the press-comparison fields in this artifact are never read (serac.cascade.evidence.FORBIDDEN_SANITY_KEYS).
+> SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.6.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.
 
 ### `detection-case-study` — M1 discriminator single-window case study
 
@@ -321,10 +315,10 @@ Missing from the exposure layer:
 | `upper-trishuli-1` | hydropower_plant | `betrawati` | — | — | — | — | — | — | — | **undetermined** - model does not reach it |
 | `upper-trishuli-3a` | hydropower_plant | `betrawati` | — | — | — | — | — | — | — | **undetermined** - model does not reach it |
 | `upper-trishuli-3b` | hydropower_plant | `betrawati` | — | — | — | — | — | — | — | **undetermined** - model does not reach it |
-| `miteri-bridge` | bridge | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.2 to 40.1 min | — | — | — | — | — | **undetermined** - no flow depth |
-| `rasuwagadhi-hep` | hydropower_plant | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.2 to 40.1 min | — | — | — | — | — | **undetermined** - no flow depth |
-| `rasuwagadhi-kerung-border-post` | border_post | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.2 to 40.1 min | — | — | — | — | — | **undetermined** - no flow depth |
-| `timure` | settlement | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.2 to 40.1 min | — | — | — | — | — | **undetermined** - no flow depth |
+| `miteri-bridge` | bridge | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.5 to 40.5 min | — | — | — | — | — | **undetermined** - no flow depth |
+| `rasuwagadhi-hep` | hydropower_plant | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.5 to 40.5 min | — | — | — | — | — | **undetermined** - no flow depth |
+| `rasuwagadhi-kerung-border-post` | border_post | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.5 to 40.5 min | — | — | — | — | — | **undetermined** - no flow depth |
+| `timure` | settlement | `rasuwagadhi-gyirong` | 15.7 to 43.6 min | 12.5 to 40.5 min | — | — | — | — | — | **undetermined** - no flow depth |
 | `chilime-hep` | hydropower_plant | `syabrubesi` | — | — | — | — | — | — | — | **undetermined** - model does not reach it |
 | `syabrubesi` | settlement | `syabrubesi` | — | — | — | — | — | — | — | **undetermined** - model does not reach it |
 | `sanjen-hep` | hydropower_plant | — | — | — | — | — | — | — | — | **undetermined** - no transect |
@@ -348,15 +342,16 @@ Missing from the exposure layer:
 14. ASSUMPTION: for road, a warning avoids between 0% and 2% of the physical loss, ramping linearly from 5 min of lead time to 30 min. Treated as a bridge: the asset itself cannot be protected by a warning. No study of protective action effectiveness on this corridor was fetched.
 15. ASSUMPTION: for settlement, a warning avoids between 0% and 5% of the physical loss, ramping linearly from 10 min of lead time to 60 min. Buildings cannot be moved. Movable contents, livestock and vehicles can, and that is the whole of the monetary benefit. The benefit that matters for a settlement is lives, which serac does not count: see LIVES_UNCOUNTABLE. No study of protective action effectiveness on this corridor was fetched.
 16. This is the frozen runout ensemble's design prior, not a forecast of this event. The release volume, ice fraction, release band and friction parameters are Latin-hypercube samples from a design frozen before any comparison was made; nothing here is conditioned on the 26 August 2026 event, because M2 refused and no release volume for it exists.
-17. Every Range carries best=null: a design prior has no central estimate.
-18. No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.
-19. No peak stage at any transect: see above. The avoided-loss engine therefore cannot evaluate a damage function and reports every asset as undetermined.
-20. Damming not assessed (null, which does not mean no dam is expected): the committed ensemble artifacts hold no valley geometry, and without bank heights a deposit depth says nothing about blocking.
-21. COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.
-22. The hazard input is serac-swe-voellmy-ensemble-prior, the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is NOT a forecast of this event: M2 refused, so no release volume for this event exists.
-23. The chain stopped at the detection stage. no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored
-24. Aggregation is comonotonic: interval endpoints are summed with endpoints, because every asset is costed with the same stated parameters and their errors move together.
-25. 14 of 14 exposed asset(s) could not be costed and are reported as undetermined, not as zero loss: betrawati (no_arrival); chilime-hep (no_arrival); devighat-hep (no_arrival); miteri-bridge (no_flow_depth); rasuwagadhi-hep (no_flow_depth); rasuwagadhi-kerung-border-post (no_flow_depth); sanjen-hep (no_transect); sanjen-upper-hep (no_transect); syabrubesi (no_arrival); timure (no_flow_depth); trishuli-hep (no_arrival); upper-trishuli-1 (no_arrival); upper-trishuli-3a (no_arrival); upper-trishuli-3b (no_arrival)
+17. SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.6.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.
+18. Every Range carries best=null: a design prior has no central estimate.
+19. No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.
+20. No peak stage at any transect: see above. The avoided-loss engine therefore cannot evaluate a damage function and reports every asset as undetermined.
+21. Damming not assessed (null, which does not mean no dam is expected): the committed ensemble artifacts hold no valley geometry, and without bank heights a deposit depth says nothing about blocking.
+22. COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.
+23. The hazard input is serac-swe-voellmy-ensemble-prior, the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is NOT a forecast of this event: M2 refused, so no release volume for this event exists.
+24. The chain stopped at the detection stage. no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored
+25. Aggregation is comonotonic: interval endpoints are summed with endpoints, because every asset is costed with the same stated parameters and their errors move together.
+26. 14 of 14 exposed asset(s) could not be costed and are reported as undetermined, not as zero loss: betrawati (no_arrival); chilime-hep (no_arrival); devighat-hep (no_arrival); miteri-bridge (no_flow_depth); rasuwagadhi-hep (no_flow_depth); rasuwagadhi-kerung-border-post (no_flow_depth); sanjen-hep (no_transect); sanjen-upper-hep (no_transect); syabrubesi (no_arrival); timure (no_flow_depth); trishuli-hep (no_arrival); upper-trishuli-1 (no_arrival); upper-trishuli-3a (no_arrival); upper-trishuli-3b (no_arrival)
 
 
 ## Caveats

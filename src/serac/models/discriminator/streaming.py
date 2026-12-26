@@ -175,6 +175,7 @@ class DiscriminatorDetector(Detector):
         self.chunks_seen = 0
         self.windows_scored = 0
         self.channels_without_response: dict[str, str] = {}
+        self.channels_that_failed: dict[str, str] = {}
 
     # --- port ---------------------------------------------------------------------------
 
@@ -396,7 +397,11 @@ class DiscriminatorDetector(Detector):
                     continue
                 except ResponseRequiredError:
                     raise
-                except Exception:
+                except Exception as exc:
+                    # one bad channel must not stop the others, and must not vanish either
+                    if sncl.key not in self.channels_that_failed:
+                        logger.warning("%s could not be processed: %s", sncl.key, exc)
+                    self.channels_that_failed[sncl.key] = f"{type(exc).__name__}: {exc}"
                     continue
                 if processed is None:
                     continue

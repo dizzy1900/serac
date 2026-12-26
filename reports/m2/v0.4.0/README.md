@@ -2,7 +2,8 @@
 
 2026-12-26. The rules are in `../PREREGISTRATION_v04.md`, section 5. **Five of the thirteen are broken
 (F3, F5, F10, F11, F12)**, so 0.4.0 is not accepted. It is not sealed, and no force, mass or bearing
-here may feed M4 or M5. The sealed configuration is still 0.2.1, which keeps its damaged kernels.
+here may feed M4 or M5. The default configuration is 0.1.0, and 0.2.1 is opt-in with its own
+seal; both keep their damaged kernels.
 
 Langtang 2026, Blatten 2025 and the ten validation events were not read, inverted, scored or
 downloaded.
@@ -39,7 +40,7 @@ single point source and the zero net impulse are untested candidates. The cause 
 
 ## How far the recorded events moved
 
-Medians, multiband sets. 0.2.1 is the sealed run. `x` marks a refusal.
+Medians, multiband sets. 0.2.1 is the run in `../v0.2.1/`. `x` marks a refusal.
 
 | Event | Peak force 0.2.1 | 0.3.0 | 0.4.0 (5-95 %) | Mass 0.2.1 | 0.3.0 | 0.4.0 | Published mass, kg |
 |---|---|---|---|---|---|---|---|

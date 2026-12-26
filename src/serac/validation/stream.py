@@ -179,7 +179,7 @@ def run_suite(repo: Path, report_dir: Path | None = None) -> SuiteResult:
         validator: CapValidator | None = CapValidator(
             repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
         )
-    except (FileNotFoundError, Exception) as exc:  # lxml raises XMLSchemaParseError
+    except Exception as exc:  # lxml raises XMLSchemaParseError
         suite.check("cap_xsd_compiles", False, str(exc))
         validator = None
     else:

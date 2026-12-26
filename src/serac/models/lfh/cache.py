@@ -51,7 +51,7 @@ def preparation_key(
         "window_after_s": config.window_after_s,
         "band": json.loads(config.band.model_dump_json()),
         "stations": json.loads(config.stations.model_dump_json()),
-        "inputs": json.loads(config.inputs.model_dump_json()),
+        "inputs": config.inputs.model_dump(mode="json") if config.inputs else None,
     }
     digest.update(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
     return digest.hexdigest()

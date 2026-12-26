@@ -18,7 +18,7 @@ import numpy as np
 
 from serac.models.runout.driver import INDEX_FILENAME, iter_index
 from serac.models.runout.ensemble import design_from_payload, read_frozen_design
-from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+from serac.models.runout.params import SOLVER_NAME
 
 SUMMARY_FILENAME = "ensemble_summary.json"
 BYTES_CAP = 3 * 1024**3
@@ -67,6 +67,8 @@ def summarise_ensemble(repo: Path, reports_dir: Path, *, write: bool = True) -> 
     except FileNotFoundError:
         pass
 
+    solver_version = (design_payload or {}).get("solver_version")
+
     def percentiles(
         values: np.ndarray, qs: tuple[int, ...] = (5, 25, 50, 75, 95)
     ) -> dict[str, float]:
@@ -75,9 +77,10 @@ def summarise_ensemble(repo: Path, reports_dir: Path, *, write: bool = True) -> 
         return {f"p{q}": round(float(np.percentile(values, q)), 2) for q in qs}
 
     summary: dict[str, Any] = {
-        "solver": {"name": SOLVER_NAME, "version": SOLVER_VERSION},
+        # the solver behind the members, which is not the one in the tree once that has moved on
+        "solver": {"name": SOLVER_NAME, "version": solver_version},
         "design_hash": design_hash,
-        "frozen_solver_version": (design_payload or {}).get("solver_version"),
+        "frozen_solver_version": solver_version,
         "n_members_recorded": len(members),
         "n_valid": len(valid),
         "n_invalid": len(members) - len(valid),

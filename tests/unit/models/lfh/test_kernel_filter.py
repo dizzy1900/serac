@@ -96,7 +96,7 @@ DAMAGED = pytest.mark.xfail(
 
 @pytest.mark.parametrize(
     "version",
-    [pytest.param("0.2.1", marks=DAMAGED), pytest.param("0.3.0", marks=DAMAGED), "0.4.0"],
+    [*(pytest.param(v, marks=DAMAGED) for v in ("0.1.0", "0.2.1", "0.3.0")), "0.4.0"],
 )
 def test_the_true_force_explains_noise_free_data(
     repo_root: Path, tmp_path_factory: pytest.TempPathFactory, version: str
