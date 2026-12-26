@@ -120,6 +120,21 @@ def test_search_stations_by_radius(archive: FdsnWaveformArchive) -> None:
     assert 8.9 < kwargs["maxradius"] < 9.1  # 1000 km in degrees
 
 
+def test_a_plan_without_metadata_says_why(
+    fixture_dir: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    client = FakeFdsnClient(fixture_dir)
+
+    def refuse(**_: Any) -> Inventory:
+        raise OSError("server said no")
+
+    monkeypatch.setattr(client, "get_stations", refuse)
+    request = WaveformRequest(event_id="chamoli-2021", sncls=[KKN], start_utc=T0, end_utc=T1)
+    plan = FdsnWaveformArchive(client).plan(request)
+    assert "assumed 50.0 Hz" in plan.warnings[0]
+    assert "server said no" in caplog.text
+
+
 def test_plan_offline_with_explicit_stations_states_assumptions(fixture_dir: Path) -> None:
     archive = FdsnWaveformArchive(FakeFdsnClient(fixture_dir), lookup_metadata_for_plan=False)
     request = WaveformRequest(event_id="chamoli-2021", sncls=[KKN, LSA], start_utc=T0, end_utc=T1)

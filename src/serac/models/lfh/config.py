@@ -20,14 +20,34 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from serac.ports.greens import EarthModel
 
+#: The default: LH? channels only, sealed in `reports/m2/seal.json`.
 LFH_CONFIG_VERSION = "0.1.0"
+
+#: Broadband input (ADR-0018). Opt-in, because it does worse than 0.1.0 on the published events.
+#: 0.2.1 differs from 0.2.0 only in what `amplitude_outlier_factor` does (both directions, not
+#: loud channels alone). The version is in the hash, so runs from before the change do not match.
+BROADBAND_CONFIG_VERSION = "0.2.1"
+
+#: 0.2.1's pre-registered successor (`reports/m2/PREREGISTRATION_v03.md`, ADR-0021). Opt-in: it
+#: broke two of its own rules. Every version but the default is built by `config_for_version`.
+CANDIDATE_CONFIG_VERSION = "0.3.0"
 
 #: Where the seal lives. The path is part of the contract with `validate-lfh`.
 SEAL_PATH = Path("reports/m2/seal.json")
+#: Earlier seals, byte for byte, named by the config hash they recorded.
+SUPERSEDED_DIR = Path("reports/m2/superseded")
 
 
 class BandConfig(BaseModel):
@@ -35,8 +55,9 @@ class BandConfig(BaseModel):
 
     20-150 s is the classic single-force window: long enough that the source is effectively a
     point and the 1-D Earth model is adequate, short enough that a 30-200 s mass movement is
-    resolved. It is also why 1 sps channels suffice, which is what makes the offline fixtures
-    small enough to commit.
+    resolved. It is also why 1 sps suffices, whether the station archives LH? at that rate or
+    (from 0.2.1) a BH?/HH? channel is decimated to it, and that is what makes the offline
+    fixtures small enough to commit.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -90,6 +111,40 @@ class RegularisationConfig(BaseModel):
         return self
 
 
+class InputConfig(BaseModel):
+    """What config 0.2.1 adds: broadband input, and which channels are too broken to use.
+
+    None on `LfhConfig` is 0.1.0, which reads LH? channels as they come: gaps, sensor bearings
+    and response metadata are not looked at, and only channels that are too loud are cut.
+
+    The filter is a symmetric (zero-phase) FIR low-pass, so it moves nothing in time. Its
+    transition band ends below the 0.5 Hz output Nyquist and its pass band is flat to well
+    above 0.05 Hz, the short-period edge of the working band.
+
+    The rejection rules read the record and its metadata only. None of them looks at how large
+    the signal is or how well a channel fits.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    cutoff_hz: float = Field(default=0.4, gt=0, lt=0.5)
+    half_width_s: float = Field(default=10.0, gt=0)
+    #: Longest gap that may be bridged by linear interpolation: a quarter of the shortest
+    #: period in the band. A channel with a longer gap in the window is dropped, not patched.
+    max_gap_s: float = Field(default=5.0, ge=0)
+    #: A channel whose detrended raw counts vary by less than this is flat-lined. Weights are
+    #: one over the trace RMS, so a dead channel left in would outvote every live one.
+    min_raw_std_counts: float = Field(default=1.0, ge=0)
+    #: Largest disagreement between a channel's stated sensitivity and the gain its own response
+    #: stages compute to at the same frequency. Beyond it the metadata contradicts itself, and
+    #: a wrong gain goes straight into the force.
+    max_gain_mismatch: float = Field(default=0.10, gt=0)
+    #: Velocity response at the band's centre period (55 s) as a fraction of the stated
+    #: sensitivity. BH? and HH? name a sampling rate, not a sensor: some are 5-30 s
+    #: instruments that hardly record this band.
+    min_midband_response: float = Field(default=0.5, ge=0, le=1)
+
+
 class StationConfig(BaseModel):
     """Which channels the inversion is allowed to stand on, and when it must refuse."""
 
@@ -99,10 +154,17 @@ class StationConfig(BaseModel):
     max_distance_deg: float = Field(default=15.0, gt=0)
     max_stations: int = Field(default=12, ge=1)
     channels: tuple[str, ...] = ("LHZ", "LHN", "LHE", "LH1", "LH2")
+    #: One band per station, the first of these it has data in. Using two bands from one
+    #: sensor would count the same ground motion twice. None is 0.1.0, which reads LH? only, and
+    #: is then left out of the serialised form so that its seal still holds.
+    band_preference: tuple[str, ...] | None = None
     #: A location from a five-station, 250-degree-gap network is a fabricated number.
     min_stations: int = Field(default=5, ge=1)
     max_azimuthal_gap_deg: float = Field(default=200.0, gt=0, le=360)
     #: Traces whose band-passed amplitude is this many times the median are dropped as glitches.
+    #: From 0.2.1 also those that far below it. That side was added on 2026-12-24 **after** the
+    #: multiband reproductions failed: weights are one over the RMS, so a near-dead channel
+    #: dominated the fit (ADR-0018).
     amplitude_outlier_factor: float = Field(default=20.0, gt=1)
     #: The model must explain at least this fraction of the data variance, or serac refuses.
     #:
@@ -116,6 +178,21 @@ class StationConfig(BaseModel):
     #: signal here", not to grade quality. It refuses **more** than the brief requires and can
     #: never make serac agree with a published number it would otherwise disagree with.
     min_variance_reduction: float = Field(default=0.20, ge=0, le=1)
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_preference(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.band_preference is None:
+            payload.pop("band_preference", None)
+        return payload
+
+
+#: What 0.2.1 and 0.3.0 read: any of three bands, one per station.
+_BANDS = ("LH", "BH", "HH")
+BROADBAND_STATIONS = StationConfig(
+    channels=tuple(f"{band}{code}" for band in _BANDS for code in ("Z", "N", "E", "1", "2")),
+    band_preference=_BANDS,
+)
 
 
 class MassConfig(BaseModel):
@@ -184,6 +261,46 @@ class BootstrapConfig(BaseModel):
     depths_m: tuple[float, ...] = (500.0, 1000.0, 2000.0)
 
 
+class NoiseConfig(BaseModel):
+    """What config 0.3.0 adds: a measured noise level, and refusal tests that use it.
+
+    Every value was fixed in `reports/m2/PREREGISTRATION_v03.md` before this class existed,
+    after seeing the four development events. None of them may be tuned.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    #: The record each channel needs, relative to origin.
+    record_before_s: float = Field(default=7260.0, gt=0)
+    record_after_s: float = Field(default=840.0, gt=0)
+    #: Cosine taper at each end of the record, in seconds. This is 0.2.1's 5 % of its 1,020 s
+    #: record. Kept as a length: 5 % of the longer record would taper the data window itself.
+    taper_s: float = Field(default=51.0, gt=0)
+    #: Noise blocks: nothing from the first `run_in_s` of the gap-free run or the last
+    #: `guard_before_origin_s` before origin.
+    run_in_s: float = Field(default=300.0, ge=0)
+    guard_before_origin_s: float = Field(default=300.0, ge=0)
+    block_s: float = Field(default=900.0, gt=0)
+    block_stride_s: float = Field(default=450.0, gt=0)
+    min_blocks: int = Field(default=5, ge=1)
+    #: A channel is kept only if its data-window RMS is this many times its noise.
+    min_signal_to_noise: float = Field(default=2.0, gt=0)
+    #: Assumed relative waveform error of the 1-D Earth model. 1.0 gives the 0.2.1 weights.
+    weight_eps: float = Field(default=0.3, ge=0)
+    min_prediction_vr: float = Field(default=0.20, ge=0, le=1)
+    min_station_prediction_vr: float = Field(default=0.20, ge=0, le=1)
+    min_supporting_stations: int = Field(default=5, ge=1)
+    max_supporting_gap_deg: float = Field(default=200.0, gt=0, le=360)
+    min_peak_to_noise: float = Field(default=5.0, gt=0)
+    min_noise_windows: int = Field(default=5, ge=1)
+    #: Reported, never used to pass or refuse (section 4.6 of the pre-registration).
+    report_gates: tuple[float, ...] = (1.5, 3.0)
+    elevated_background_ratio: float = Field(default=3.0, gt=0)
+    max_lag_s: float = Field(default=15.0, ge=0)
+    lag_base_s: float = Field(default=1.0, ge=0)
+    lag_per_degree_s: float = Field(default=2.0, ge=0)
+
+
 class LfhConfig(BaseModel):
     """Everything the inversion depends on, hashed into the seal."""
 
@@ -207,6 +324,36 @@ class LfhConfig(BaseModel):
     stations: StationConfig = StationConfig()
     mass: MassConfig = MassConfig()
     bootstrap: BootstrapConfig = BootstrapConfig()
+    #: None is 0.1.0, `noise` None is 0.2.1 and earlier. Either is then left out of the
+    #: serialised form, so those configs still hash to what their seals recorded.
+    inputs: InputConfig | None = None
+    noise: NoiseConfig | None = None
+
+    @model_validator(mode="after")
+    def _version_matches_method(self) -> Self:
+        broadband = self.config_version in (BROADBAND_CONFIG_VERSION, CANDIDATE_CONFIG_VERSION)
+        gated = self.config_version == CANDIDATE_CONFIG_VERSION
+        blocks = {"inputs": self.inputs, "band_preference": self.stations.band_preference}
+        if any((block is not None) != broadband for block in blocks.values()) or (
+            (self.noise is not None) != gated
+        ):
+            found = ", ".join(
+                f"{name}={'None' if block is None else 'set'}"
+                for name, block in (*blocks.items(), ("noise", self.noise))
+            )
+            raise ValueError(
+                f"config_version {self.config_version} and {found} describe different methods; "
+                "use config_for_version()"
+            )
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_blocks(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        for name in ("inputs", "noise"):
+            if getattr(self, name) is None:
+                payload.pop(name, None)
+        return payload
 
     def canonical_json(self) -> str:
         """Key-sorted, whitespace-free JSON: the bytes the hash is taken over."""
@@ -244,6 +391,23 @@ class LfhConfig(BaseModel):
         return -round((self.window_before_s - self.source_lead_s) / self.dt_s)
 
 
+def config_for_version(version: str) -> LfhConfig:
+    """The frozen default configuration of a known version."""
+    if version == LFH_CONFIG_VERSION:
+        return LfhConfig()
+    if version in (BROADBAND_CONFIG_VERSION, CANDIDATE_CONFIG_VERSION):
+        return LfhConfig(
+            config_version=version,
+            stations=BROADBAND_STATIONS,
+            inputs=InputConfig(),
+            noise=NoiseConfig() if version == CANDIDATE_CONFIG_VERSION else None,
+        )
+    raise ValueError(
+        f"unknown LFH config version {version!r}; known: {LFH_CONFIG_VERSION}, "
+        f"{BROADBAND_CONFIG_VERSION}, {CANDIDATE_CONFIG_VERSION}"
+    )
+
+
 class Seal(BaseModel):
     """The sealed config: what the published reproductions were run under.
 
@@ -261,12 +425,19 @@ class Seal(BaseModel):
     git_sha: str | None = None
     config: LfhConfig
     reproductions: list[str] = Field(
-        default_factory=list, description="Event ids validated under this config before sealing."
+        default_factory=list,
+        description="Published events that computed under this config before sealing.",
+    )
+    supersedes_config_hash: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{64}$",
+        description="The seal this one replaced, kept under `reports/m2/superseded/`.",
     )
     notes: str = Field(
         default=(
-            "Sealed after the published reproductions passed and before Langtang 2026 and "
-            "Blatten 2025 were run. Any later change to the config invalidates the seal."
+            "Sealed before Langtang 2026 and Blatten 2025 were run under this config. "
+            "`reproductions` lists the published events that computed; it does not say they "
+            "met the gate's criteria. Any later change to the config invalidates the seal."
         ),
         min_length=1,
     )
@@ -280,13 +451,20 @@ class Seal(BaseModel):
 
 
 def seal_config(
-    config: LfhConfig, *, git_sha: str | None, reproductions: list[str], notes: str | None = None
+    config: LfhConfig,
+    *,
+    git_sha: str | None,
+    reproductions: list[str],
+    notes: str | None = None,
+    supersedes: str | None = None,
 ) -> Seal:
     kwargs: dict[str, Any] = {
+        "contract_version": config.config_version,
         "config_hash": config.config_hash(),
         "git_sha": git_sha,
         "config": config,
         "reproductions": sorted(reproductions),
+        "supersedes_config_hash": supersedes,
     }
     if notes is not None:
         kwargs["notes"] = notes
@@ -298,6 +476,24 @@ def write_seal(seal: Seal, repo: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(seal.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def supersede_seal(repo: Path) -> str | None:
+    """Move the current seal aside unchanged and return the config hash it recorded.
+
+    Read as plain JSON: a seal from before a config field was added no longer validates
+    against today's model, and that is exactly the seal that needs keeping.
+    """
+    path = repo / SEAL_PATH
+    if not path.exists():
+        return None
+    recorded = str(json.loads(path.read_text(encoding="utf-8"))["config_hash"])
+    archived = repo / SUPERSEDED_DIR / f"seal-{recorded[:12]}.json"
+    if archived.exists() and archived.read_bytes() != path.read_bytes():
+        raise ValueError(f"{archived} already holds a different seal; refusing to overwrite it")
+    archived.parent.mkdir(parents=True, exist_ok=True)
+    path.replace(archived)
+    return recorded
 
 
 def read_seal(repo: Path) -> Seal | None:
