@@ -30,6 +30,7 @@ from serac.models.runout.solver import (
     RunResult,
     VoellmySolver,
     _hll_flux,
+    _pressure_left_out,
     _reconstructed_depths,
     ritter_solution,
     terminal_velocity,
@@ -1070,3 +1071,15 @@ def test_v19_mirror_images_give_mirror_solutions(image: str) -> None:
     assert np.abs(result_i.final_depth - field(result.final_depth)).max() < 1e-9
     assert np.abs(u_i - expected_u).max() < 1e-9
     assert np.abs(v_i - expected_v).max() < 1e-9
+
+
+def test_the_pressure_left_out_takes_each_side_with_its_own_gravity() -> None:
+    """By hand: `lean (gl hl^2 - gr hr^2) / 2 + (gl + gr) (hl - hr)^2 / 8`, for unequal gravity."""
+
+    def left_out(hl: float, gl: float, hr: float, gr: float, lean: float) -> float:
+        sides = (np.array([x]) for x in (hl, gl, hr, gr, lean))
+        return float(_pressure_left_out(*sides)[0])
+
+    assert left_out(2.0, 9.0, 1.0, 5.0, 0.5) == pytest.approx(0.25 * (36.0 - 5.0) + 14.0 / 8.0)
+    assert left_out(1.0, 5.0, 2.0, 9.0, -0.5) == pytest.approx(0.25 * (36.0 - 5.0) + 14.0 / 8.0)
+    assert left_out(2.0, 9.0, 2.0, 5.0, 0.0) == 0.0
