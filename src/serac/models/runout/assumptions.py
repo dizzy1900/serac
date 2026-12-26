@@ -1,4 +1,4 @@
-"""What every runout forecast states about itself.
+"""What a runout forecast states about itself.
 
 Kept apart from `forecast.py`, which imports torch, so that `validate-runout` can read the very text
 a forecast carries without opening a checkpoint. That gate must not run a torch kernel:
@@ -26,18 +26,28 @@ DAMMING_NO_GEOMETRY = (
     "valley geometry, and without bank heights a deposit depth says nothing about blocking."
 )
 
-FORECAST_ASSUMPTIONS: tuple[str, ...] = (
+PHYSICS_ASSUMPTIONS: tuple[str, ...] = (
     SINGLE_PHASE_LIMITATION,
     RESOLUTION_LIMITATION,
     CONDITIONING_ASSUMPTION,
     ERODIBLE_ASSUMPTION,
     RELEASE_AT_REST_ASSUMPTION,
     RELEASE_BAND_ASSUMPTION,
+)
+"""What holds for any forecast from this solver, however its members are summarised."""
+
+FORECAST_ASSUMPTIONS: tuple[str, ...] = (
+    *PHYSICS_ASSUMPTIONS,
     (
         "Intervals are the 5th and 95th percentile heads of the surrogate, trained with the "
         "pinball loss on the frozen ensemble. They are the model's own spread over that "
         "ensemble and do not include structural error in the solver, the DEM or the corridor "
         "geometry."
+    ),
+    (
+        "The arrival times given at transects come from a separate network whose intervals carry "
+        "no correction and whose coverage has never been scored. Its lowest quantile can be "
+        "exactly zero, so a lower bound of 0 minutes is a property of the network, not a warning."
     ),
     DAMMING_NO_GEOMETRY,
 )

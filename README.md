@@ -25,7 +25,7 @@ Four layers, from slow to fast:
 | L0 Inventory | years → months | list the slopes that deserve monitoring | **Design only** (ADR-0023). Nothing is built |
 | L1 Watch | months → days | rank slopes by satellite-measured movement | **No current result.** The code was repaired on 24 December 2026, the published backtests were withdrawn, and the corrected version has not been run |
 | L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background. M2's forces, masses and bearings are unreliable because of a filter fault (known gap 82) |
-| L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of the ranges tried and a fault of solver v0.2.0. Solver v0.6.0 does not have that fault, and no ensemble has been run with it. No alert has been produced for a real event, and no asset has been costed |
+| L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of the ranges tried and a fault of solver v0.2.0. Solver v0.6.0 does not have that fault. A forecast is to be read off a stored ensemble of runs with it (ADR-0019), and none has been run. No alert has been produced for a real event, and no asset has been costed |
 
 What does work: 14 event records with a source for every number, a ledger of where all data came from,
 refusals when the data cannot support an answer, alert messages that follow the CAP 1.2 standard, and
@@ -79,7 +79,7 @@ Make targets:
 | `make replay EVENT=chamoli-2021 SPEED=max` | replay archived waveforms through the lane; writes `reports/replay/<event>.json` |
 | `make dvc-remote` | configure the DVC remote from `DVC_REMOTE_URL` |
 
-`make validate-lfh`, `make validate-discriminator` and `make validate-serac` fail today, on criteria that
+`make validate-lfh`, `make validate-discriminator`, `make validate-runout` and `make validate-serac` fail today, on criteria that
 are not met. `make promote` is therefore blocked. `RELEASE_STATUS.md` explains each one.
 
 Credentials (none needed for `make test`; all believed free, verify on registration): copy `.env.example` to `.env`
@@ -100,7 +100,7 @@ Known gap 68).
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0026 (0018, 0019 and 0021 are held by open pull requests) |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0026 (0018 and 0021 are held by open pull requests) |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
@@ -110,10 +110,10 @@ Known gap 68).
 
 ## Open work
 
-Solver v0.6.0 is in this tree. It builds on v0.4.0 and v0.5.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and still needs an
-ensemble. Five other pull requests from this work stay open: the runout model's river bed
-([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
-([15](https://github.com/dizzy1900/serac/pull/15)); the seismic detector
+Solver v0.6.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and the forecast that replaces the retired
+surrogate ([15](https://github.com/dizzy1900/serac/pull/15)) are in this tree, and both still need an
+ensemble. Four other pull requests from this work stay open: the runout model's river bed
+([14](https://github.com/dizzy1900/serac/pull/14)); the seismic detector
 ([18](https://github.com/dizzy1900/serac/pull/18)); the force inversion
 ([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths
 ([20](https://github.com/dizzy1900/serac/pull/20)). `docs/HANDOVER.md` says why each is open and what

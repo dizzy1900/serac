@@ -19,6 +19,11 @@ SOLVER_VERSION = "0.6.0"
 
 RUNOUT_CONTRACT_VERSION = "0.1.0"
 
+
+class SolverVersionMismatchError(ValueError):
+    """Stored results and the solver in this tree are different models."""
+
+
 SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {
     "0.2.0": (
         "v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so "

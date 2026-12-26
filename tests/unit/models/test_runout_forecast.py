@@ -46,7 +46,7 @@ def surrogate() -> RunoutSurrogate:
     params, depths, arrivals, reached = [], [], [], []
     for _ in range(32):
         mu = float(np.exp(rng.uniform(np.log(0.02), np.log(0.30))))
-        params.append(parameter_vector(_parameters(mu=mu), 30.0))
+        params.append(parameter_vector(_parameters(mu=mu), 60.0))
         wet = 40.0 * (0.03 / mu) > CHAINAGE / 1000.0
         depth = np.where(wet, 20.0 * np.exp(-CHAINAGE / 30000.0), 0.0).astype(np.float32)
         arrival = np.where(wet, CHAINAGE / 20.0, 0.0).astype(np.float32)
@@ -98,7 +98,7 @@ def test_predict_returns_a_valid_cascade_forecast(surrogate: RunoutSurrogate) ->
 
     assert isinstance(forecast, CascadeForecast)
     assert forecast.model.provenance == ModelProvenance.surrogate
-    assert forecast.confidence_tier == ConfidenceTier.low
+    assert forecast.confidence_tier == ConfidenceTier.unqualified
     # a full round trip through the published contract
     CascadeForecast.model_validate_json(forecast.model_dump_json())
 
@@ -128,6 +128,7 @@ def test_assumptions_carry_the_disclaimer_and_the_named_limitations(
     assert "under 60 m wide" in joined
     assert "erodible_depth" in joined
     assert "biased late" in joined
+    assert "Damming not assessed" in joined
 
 
 def test_a_surrogate_of_an_older_solver_says_so(surrogate: RunoutSurrogate) -> None:
@@ -138,7 +139,7 @@ def test_a_surrogate_of_an_older_solver_says_so(surrogate: RunoutSurrogate) -> N
 
     older = copy.copy(surrogate)
     older.solver_version = "0.0.9"
-    forecast = _forecast(older)
+    forecast = _forecast(older, allow_superseded=True)
     assert "serac-swe-voellmy v0.0.9" in forecast.assumptions[0]
     assert any(a.startswith("SUPERSEDED") and "v0.0.9" in a for a in forecast.assumptions)
     assert "frozen ensemble of serac-swe-voellmy v0.0.9" in forecast.assumptions[-1]
@@ -149,7 +150,7 @@ def test_the_committed_checkpoint_names_the_solver_it_imitates() -> None:
         Path("reports/runout/surrogate.pt"), chainage_m=CHAINAGE, bed_min_m=BED
     )
     assert loaded.solver_version == "0.2.0"
-    assert "serac-swe-voellmy v0.2.0" in _forecast(loaded).assumptions[0]
+    assert "serac-swe-voellmy v0.2.0" in _forecast(loaded, allow_superseded=True).assumptions[0]
 
 
 def test_damming_is_null_and_the_forecast_says_it_was_not_assessed(

@@ -14,13 +14,16 @@ Checks, in the order they matter:
 4. **Splits disjoint by `run_id`**, read from the metrics document rather than trusted.
 5. **Ensemble size recorded**, with the valid count and the flagged-but-retained count.
 6. **The surrogate gates**: IoU >= 0.70 at 1 m, arrival MAE <= 90 s per transect, p95 latency
-   <= 2 s, 5-95% coverage in [0.85, 0.95].
+   <= 2 s, 5-95% coverage in [0.85, 0.95], and each side of an interval missed 2 to 8% of the
+   time. Judged from the recorded numbers: a `gate_pass` flag beside one is only checked for
+   agreement. The solver the surrogate learned from must be the one in the tree.
 7. **The Langtang comparison compares only against the event record.** Every comparison target
    in `langtang_sanity.json` is re-derived from `data/events/langtang-lhende-2026.json` and must
    match it in bounds and in `source_refs`, and no transect the record leaves `null` may carry
    one. The write-up is then re-rendered from that payload and must equal the committed file, so
    the prose cannot describe a figure the record does not hold. The solver version and the design
    hash it states must be those of the frozen design and of the members in the index.
+8. **The v2 gates** (`serac.validation.runout_v2`, ADR-0019).
 
 A gate that fails is an `error` and the suite fails. A gate whose *inputs* do not exist yet is a
 `warning`, so that a fresh clone with no ensemble reports honestly rather than passing silently.
@@ -33,12 +36,12 @@ import math
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 from serac.models.runout.assumptions import forecast_assumptions
+from serac.models.runout.design_v2 import DESIGN_V2_DIR
 from serac.models.runout.driver import (
     INDEX_FILENAME,
-    SolverVersionMismatchError,
     ensemble_solver_version,
     iter_index,
 )
@@ -58,6 +61,7 @@ from serac.models.runout.observed import record_path, verify_targets_against_rec
 from serac.models.runout.params import (
     SOLVER_VERSION,
     SUPERSEDED_SOLVER_VERSIONS,
+    SolverVersionMismatchError,
 )
 from serac.models.runout.summary import SUMMARY_FILENAME
 from serac.models.runout.surrogate import DEPTH_THRESHOLD_M
@@ -68,6 +72,7 @@ from serac.models.runout.training import (
     LATENCY_GATE_S,
     METRICS_FILENAME,
 )
+from serac.validation import runout_v2
 from serac.validation.result import Suite, SuiteResult
 
 SUITE_NAME = "runout"
@@ -75,6 +80,8 @@ MODEL_CARD = Path("reports") / "MODEL_CARD_runout.md"
 RUNOUT_REPORTS = Path("reports") / "runout"
 DISCLAIMER_MARKER = "NOT r.avaflow"
 MIN_VALID_MEMBERS = 200
+MISS_TARGET = runout_v2.MISS_RATE
+"""How often a 5 % bound may be missed, on one side. The same for both generations of forecast."""
 
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
@@ -106,7 +113,7 @@ def _check_version(suite: Suite, name: str, recorded: str | None, what: str = "e
             False,
             f"no {what} exists for the current solver v{SOLVER_VERSION}. The one on disk is "
             f"v{recorded}, superseded: {SUPERSEDED_SOLVER_VERSIONS[recorded]} Unmet until a new "
-            "ensemble is frozen and run; the gates below score the superseded one.",
+            "ensemble is run; the gates below score the superseded one.",
         )
     else:
         suite.check(
@@ -194,7 +201,7 @@ def _comparison_ensemble_problems(payload: dict[str, Any], reports: Path) -> lis
     return problems
 
 
-def _is_number(value: Any) -> bool:
+def _is_number(value: Any) -> TypeGuard[float]:
     return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
 
 
@@ -265,6 +272,82 @@ def _arrival_lacks(transects: Any, worst: Any) -> str | None:
     if not _is_number(worst) or not math.isclose(max(errors), worst, abs_tol=1e-6):
         return f"the largest error among the transects is {max(errors):g} s"
     return None
+
+
+def _check_surrogate(suite: Suite, metrics: dict[str, Any]) -> None:
+    """Judge the surrogate's numbers. A stored `gate_pass` can fail a gate and never pass one."""
+    recorded = (metrics.get("solver") or {}).get("version")
+    _check_version(suite, "surrogate_solver_version_matches", recorded, "surrogate")
+
+    inundation = metrics.get("inundation") or {}
+    iou = inundation.get("median_iou")
+    _gate(
+        suite,
+        "inundation_iou_gate",
+        iou,
+        inundation.get("gate_pass"),
+        lambda v: IOU_GATE <= v <= 1.0,
+        f"median IoU at {inundation.get('threshold_m')} m = {iou} over "
+        f"{inundation.get('members_scored')} test members (gate >= {IOU_GATE})",
+        lacking=_inundation_lacks(inundation),
+    )
+    worst = metrics.get("arrival_mae_worst_s")
+    _gate(
+        suite,
+        "arrival_time_mae_gate",
+        worst,
+        metrics.get("arrival_gate_pass"),
+        lambda v: 0.0 <= v <= ARRIVAL_MAE_GATE_S,
+        f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
+        lacking=_arrival_lacks(metrics.get("transects"), worst),
+    )
+    latency = metrics.get("latency") or {}
+    _gate(
+        suite,
+        "inference_latency_gate",
+        latency.get("p95_s"),
+        latency.get("gate_pass"),
+        lambda v: 0.0 < v <= LATENCY_GATE_S,
+        f"p95 = {latency.get('p95_s')} s on {latency.get('device')} (gate <= {LATENCY_GATE_S} s)",
+    )
+    coverage = metrics.get("coverage") or {}
+    _gate(
+        suite,
+        "depth_interval_coverage",
+        coverage.get("max_depth_5_95"),
+        coverage.get("depth_gate_pass"),
+        _covered,
+        f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
+        f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+        lacking=(
+            None
+            if _is_count(coverage.get("wet_bins_scored"))
+            else "it does not say that any wet bin was scored"
+        ),
+    )
+    arrival = coverage.get("arrival_5_95")
+    suite.criterion(
+        "arrival_interval_coverage",
+        _is_number(arrival) and _covered(float(arrival)),
+        f"5-95% arrival coverage = {arrival} (target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
+    )
+    low, high = MISS_TARGET
+    outside = []
+    for name in ("max_depth_miss_rates", "arrival_miss_rates"):
+        rates = coverage.get(name) or {}
+        for side in ("below_low", "above_high"):
+            rate = rates.get(side)
+            if not _is_number(rate):
+                outside.append(f"{name}.{side} not recorded")
+            elif not low <= rate <= high:
+                outside.append(f"{name}.{side} = {rate}")
+    suite.criterion(
+        "each_side_of_the_intervals_is_missed_as_stated",
+        not outside,
+        f"a 5 % bound is missed {low:.0%} to {high:.0%} of the time, on each side separately; a "
+        "bound that is never missed says nothing. "
+        + ("All four are." if not outside else f"Outside: {'; '.join(outside)}"),
+    )
 
 
 def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteResult:
@@ -416,61 +499,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"train {len(sets[0])} / val {len(sets[1])} / test {len(sets[2])}, "
             f"union {len(set().union(*sets))}",
         )
-        trained_on = (metrics.get("solver") or {}).get("version")
-        _check_version(suite, "surrogate_solver_version_matches", trained_on, "surrogate")
-        inundation = metrics.get("inundation", {})
-        iou = inundation.get("median_iou")
-        _gate(
-            suite,
-            "inundation_iou_gate",
-            iou,
-            inundation.get("gate_pass"),
-            lambda v: IOU_GATE <= v <= 1.0,
-            f"median IoU at {inundation.get('threshold_m')} m = {iou} over "
-            f"{inundation.get('members_scored')} test members (gate >= {IOU_GATE})",
-            lacking=_inundation_lacks(inundation),
-        )
-        worst = metrics.get("arrival_mae_worst_s")
-        _gate(
-            suite,
-            "arrival_time_mae_gate",
-            worst,
-            metrics.get("arrival_gate_pass"),
-            lambda v: 0.0 <= v <= ARRIVAL_MAE_GATE_S,
-            f"worst per-transect arrival MAE = {worst} s (gate <= {ARRIVAL_MAE_GATE_S} s)",
-            lacking=_arrival_lacks(metrics.get("transects"), worst),
-        )
-        latency = metrics.get("latency", {})
-        _gate(
-            suite,
-            "inference_latency_gate",
-            latency.get("p95_s"),
-            latency.get("gate_pass"),
-            lambda v: 0.0 < v <= LATENCY_GATE_S,
-            f"p95 = {latency.get('p95_s')} s on {latency.get('device')} "
-            f"(gate <= {LATENCY_GATE_S} s)",
-        )
-        coverage = metrics.get("coverage", {})
-        _gate(
-            suite,
-            "depth_interval_coverage",
-            coverage.get("max_depth_5_95"),
-            coverage.get("depth_gate_pass"),
-            _covered,
-            f"5-95% depth coverage = {coverage.get('max_depth_5_95')} "
-            f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
-            lacking=(
-                None
-                if _is_count(coverage.get("wet_bins_scored"))
-                else "it does not say that any wet bin was scored"
-            ),
-        )
-        suite.warn(
-            "arrival_interval_coverage",
-            bool(coverage.get("arrival_gate_pass")),
-            f"5-95% arrival coverage = {coverage.get('arrival_5_95')} "
-            f"(target {COVERAGE_TARGET[0]}-{COVERAGE_TARGET[1]})",
-        )
+        _check_surrogate(suite, metrics)
         for name, block in (metrics.get("transects") or {}).items():
             suite.info(
                 f"transect_{name}",
@@ -545,5 +574,10 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
                     matches = False
                     details = f"{SANITY_JSON} cannot be re-rendered ({exc!r}). {advice}"
                 suite.check("langtang_sanity_md_renders_from_its_json", matches, details)
+
+    if (repo / DESIGN_V2_DIR).exists():
+        runout_v2.run_checks(suite, repo)
+    else:
+        suite.warn("v2.directory_present", False, f"{DESIGN_V2_DIR} missing; no v2 gate ran")
 
     return suite.result()

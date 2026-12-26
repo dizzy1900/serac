@@ -93,7 +93,7 @@ def study_command(
     dem_sha256: DemShaOpt = None,
 ) -> None:
     """Timing and grid convergence. Run this **before** sizing the ensemble."""
-    from serac.models.runout.driver import SolverVersionMismatchError
+    from serac.models.runout.params import SolverVersionMismatchError
     from serac.models.runout.study import run_study
 
     values = tuple(float(v) for v in resolutions.split(","))
@@ -173,7 +173,8 @@ def run_command(
     dem_sha256: DemShaOpt = None,
 ) -> None:
     """Run the frozen ensemble. Resume-safe: members already in the index are skipped."""
-    from serac.models.runout.driver import SolverVersionMismatchError, run_ensemble
+    from serac.models.runout.driver import run_ensemble
+    from serac.models.runout.params import SolverVersionMismatchError
 
     reports = _reports(repo, reports_dir)
     design = design_from_payload(read_frozen_design(reports))
@@ -217,17 +218,22 @@ def train_command(
         str, typer.Option(help="Any torch device: cpu, mps, or cuda on a GPU host.")
     ] = "cpu",
 ) -> None:
-    """Train the corridor FNO and transect regressor; write `surrogate_metrics.json`."""
+    """Retired (ADR-0019). Train the v0 surrogate; refused on members of a superseded solver."""
+    from serac.models.runout.params import SolverVersionMismatchError
     from serac.models.runout.training import train_and_evaluate
 
-    metrics, path = train_and_evaluate(
-        repo,
-        aoi_id=aoi,
-        reports_dir=_reports(repo, reports_dir),
-        epochs=epochs,
-        device=device,
-        progress=True,
-    )
+    try:
+        metrics, path = train_and_evaluate(
+            repo,
+            aoi_id=aoi,
+            reports_dir=_reports(repo, reports_dir),
+            epochs=epochs,
+            device=device,
+            progress=True,
+        )
+    except SolverVersionMismatchError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     typer.echo(json.dumps(metrics, indent=2, sort_keys=True))
     typer.echo(f"metrics: {path}")
 
@@ -259,6 +265,48 @@ def langtang_command(
         from_artifact=from_artifact,
     )
     typer.echo(f"report: {path}")
+
+
+@app.command("launch-v2")
+def launch_v2_command(
+    repo: RepoOpt = Path("."),
+    block: Annotated[str, typer.Option(help="Block of the design to run.")] = "library",
+    limit: Annotated[
+        int | None, typer.Option(help="Run at most this many unfinished members.")
+    ] = None,
+    pilot: Annotated[bool, typer.Option(help="Time library members 0 to 7 only.")] = False,
+    check: Annotated[bool, typer.Option(help="Report the conditions and run nothing.")] = False,
+) -> None:
+    """Run the pre-registered v2 ensemble. Refuses until every launch condition holds."""
+    from serac.models.runout.launch import LaunchRefusedError, check_conditions, launch
+    from serac.validation.runout_v2 import first_verification_failures
+
+    if check:
+        conditions = check_conditions(repo)
+        for c in conditions:
+            typer.echo(f"{'holds ' if c.holds else 'NOT MET'} {c.name}: {c.found}")
+        raise typer.Exit(0 if all(c.holds for c in conditions) else 1)
+    try:
+        progress = launch(repo, block, limit=limit, pilot=pilot, judge=first_verification_failures)
+    except LaunchRefusedError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(
+        f"{progress.block}: {progress.done} of {progress.total} members, "
+        f"{progress.core_hours:.2f} core-hours, {progress.size_bytes / 1024**2:.0f} MB"
+    )
+
+
+@app.command("assemble-v2")
+def assemble_v2_command(repo: RepoOpt = Path(".")) -> None:
+    """Write the v2 library, and the calibration report, from the finished blocks."""
+    from serac.models.runout.launch import LaunchRefusedError, assemble
+
+    try:
+        typer.echo(str(assemble(repo)))
+    except LaunchRefusedError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
 
 
 @app.command("validate")

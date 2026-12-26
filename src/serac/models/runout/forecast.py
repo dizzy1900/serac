@@ -1,4 +1,10 @@
-"""`RunoutSurrogate.predict()` -> a valid `CascadeForecast`.
+"""The retired v0 surrogate: `RunoutSurrogate.predict()` -> a valid `CascadeForecast`.
+
+**Forecasts come from `serac.models.runout.ensemble_forecast`** (ADR-0019). This class stays so
+that the committed checkpoint can be opened as evidence of what v0 did. It takes the friction as an
+input, so its interval is the network's own error at a friction nobody will know. Its lowest
+quantile head is a ReLU that died in training: every 5th-percentile depth in the committed
+checkpoint is 0 m.
 
 Every numeric on a `CascadeForecast` is a `Range`, which is exactly why the surrogate has
 quantile heads: `low` and `high` are the 5th and 95th percentile the model actually predicted,
@@ -6,10 +12,8 @@ and `best` is its median. Nothing here widens, narrows or invents an interval.
 
 `Range.source_refs` must name at least one source. For a model output the "source" is the model
 run, never a document, so the refs are the solver-and-surrogate version slug plus the ensemble
-design hash. `ForecastModel.provenance` is `surrogate`, and `confidence_tier` is capped at
-`low` because the gates in `reports/runout/surrogate_metrics.json` are the only evidence the
-model has and it has never been compared to a validated simulator -- r.avaflow cross-validation
-is outstanding.
+design hash. `ForecastModel.provenance` is `surrogate`, and `confidence_tier` is always
+`unqualified`: the network is retired, and it was never compared with a validated simulator.
 """
 
 from __future__ import annotations
@@ -38,9 +42,15 @@ from serac.models.runout.conformal import (
     ConformalMode,
     apply_correction,
 )
-from serac.models.runout.params import SOLVER_NAME
+from serac.models.runout.params import (
+    SOLVER_NAME,
+    SolverVersionMismatchError,
+    superseded_notice,
+)
 from serac.models.runout.surrogate import (
     DEPTH_THRESHOLD_M,
+    PARAMETER_NAMES,
+    QUANTILES,
     SURROGATE_VERSION,
     CorridorFNO,
     Standardiser,
@@ -52,6 +62,12 @@ F32 = NDArray[np.float32]
 
 MODEL_SOURCE_REF = "serac-swe-voellmy-surrogate-v0"
 """The `Range.source_refs` entry naming the model run rather than a document."""
+
+DEFAULT_RESOLUTION_M = 60.0
+"""The grid of 154 of the 161 training members and of every member the metrics were scored on."""
+
+MAX_STANDARD_DEVIATIONS = 3.0
+"""No input drawn uniformly over its range is more than 1.8 from the mean of that range."""
 
 
 def _range(low: float, best: float, high: float, unit: str, *, notes: str | None = None) -> Range:
@@ -118,26 +134,26 @@ class RunoutSurrogate:
         return tuple(sorted(self.calibration))
 
     def _calibrated(self, quantiles: NDArray[np.float32], target: str) -> NDArray[np.float32]:
-        """Widen (or narrow) the 5th and 95th columns; the median is left exactly as predicted.
+        """Widen (or narrow) the 5th and 95th percentile of `(quantile, bin)`; keep the median.
 
         A quantile head's median is a point estimate and conformal calibration says nothing about
         it. Only the interval is corrected, which is what the coverage gate is about.
         """
         calibration = self.calibration.get(target)
-        if calibration is None or quantiles.shape[-1] < 3:
+        if calibration is None:
             return quantiles
+        if quantiles.ndim != 2 or quantiles.shape[0] != len(QUANTILES):
+            raise ValueError(f"expected (quantile, bin), got {quantiles.shape}")
         out = np.array(quantiles, dtype=np.float64, copy=True)  # correct in float64
-        low, high = apply_correction(
-            out[..., 0],
-            out[..., 2],
+        out[0], out[2] = apply_correction(
+            out[0],
+            out[2],
             calibration.correction,
             mode=calibration.mode,
             non_negative=calibration.non_negative,
         )
-        out[..., 0] = low
-        out[..., 2] = high
         # The median must stay inside its own interval after a narrowing correction.
-        out[..., 1] = np.clip(out[..., 1], out[..., 0], out[..., 2])
+        out[1] = np.clip(out[1], out[0], out[2])
         # Back to the dtype the prediction contract declares; the correction is a scalar and a
         # round-trip through float64 changes nothing a float32 field could hold.
         return np.asarray(out, dtype=quantiles.dtype)
@@ -228,10 +244,19 @@ class RunoutSurrogate:
 
     # -- inference -------------------------------------------------------------------------------
 
-    def infer(self, parameters: dict[str, Any], resolution_m: float = 30.0) -> SurrogatePrediction:
+    def infer(
+        self, parameters: dict[str, Any], resolution_m: float = DEFAULT_RESOLUTION_M
+    ) -> SurrogatePrediction:
         import time as _time
 
         vector = parameter_vector(parameters, resolution_m)[None, :]
+        far = [
+            f"{name} is {abs(z):.1f} standard deviations from its training mean"
+            for name, z in zip(PARAMETER_NAMES, self.standardiser.apply(vector)[0], strict=True)
+            if abs(z) > MAX_STANDARD_DEVIATIONS
+        ]
+        if far:
+            raise ValueError(f"refusing to extrapolate: {'; '.join(far)}")
         tensor = torch.as_tensor(self.standardiser.apply(vector), device=self.device)
         start = _time.perf_counter()
         with torch.no_grad():
@@ -266,10 +291,20 @@ class RunoutSurrogate:
         issued_utc: datetime | None = None,
         event_id: str | None = None,
         detection_id: str | None = None,
-        resolution_m: float = 30.0,
+        resolution_m: float = DEFAULT_RESOLUTION_M,
         reach_threshold: float = 0.5,
+        allow_superseded: bool = False,
     ) -> CascadeForecast:
-        """A valid `CascadeForecast` with every `Range` taken from the quantile heads."""
+        """A valid `CascadeForecast` with every `Range` taken from the quantile heads.
+
+        Refused when the surrogate learned from another solver than the one in this tree, unless
+        `allow_superseded` is set. The forecast is then `unqualified`.
+        """
+        superseded = superseded_notice(self.solver_version)
+        if superseded is not None and not allow_superseded:
+            raise SolverVersionMismatchError(
+                f"refusing to forecast with a surrogate of another solver. {superseded}"
+            )
         prediction = self.infer(parameters, resolution_m)
         issued = issued_utc or datetime.now(tz=UTC)
         if issued < origin_time_utc:
@@ -309,7 +344,7 @@ class RunoutSurrogate:
                 provenance=ModelProvenance.surrogate,
                 run_id=None,
             ),
-            confidence_tier=ConfidenceTier.low,
+            confidence_tier=ConfidenceTier.unqualified,
             assumptions=self.assumptions(),
         )
 

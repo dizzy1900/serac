@@ -42,13 +42,13 @@ ledger.
 |---|---|---|
 | [13](https://github.com/dizzy1900/serac/pull/13) runout solver | holds 0.6.0, which the owner accepted on 26 December in place of 0.5.0. It is closer: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells (was 9 to 22 %) and 9 to 43 % at 60 m (was 14 to 47 %). It misses 41 test cases, each recorded as an expected failure (gap 84, ADR-0026) | a compiled kernel; a review by a person; then a new ensemble at 30 m |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; a timing test and the measured effect on arrival of all 41 solver misses, which its launcher now asks for (gap 85); the owner's choices below; then the ensemble |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | its code is part of this tree and retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; a timing test and the measured effect on arrival of all 41 solver misses, which its launcher now asks for (gap 85); the owner's choices below; then the ensemble |
 | [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
-Except for the solver, nothing on these branches is part of this tree. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
-plan for rented compute, is separate and is not covered here.
+Except for the solver and 15, nothing on these branches is part of this tree. 14 and 15 build on 13, and 20
+builds on 19. Pull request 8, a plan for rented compute, is separate and is not covered here.
 
 ## What to do next, in order
 
@@ -103,7 +103,7 @@ git clone https://github.com/dizzy1900/serac && cd serac
 brew install libomp                 # macOS only
 uv sync --all-extras
 make lint typecheck test            # offline; green on main
-uv run serac validate all           # exit code 3 is expected: seven criteria are not met
+uv run serac validate all           # exit code 3 is expected: nine criteria are not met
 gh pr list                          # the open work
 ```
 
@@ -114,9 +114,12 @@ gh pr list                          # the open work
   `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. It fails on
   any other. Nobody but the owner should add to that list.
 - **CI is red by design on some open branches:**
-  - 13, 14 and 24: `frozen_solver_version_matches`, `ensemble_solver_version_matches` and
-    `surrogate_solver_version_matches`. The frozen runs and the surrogate used the old solver.
-  - 15: those three, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`.
+  - 13 and 14, and any tree that holds a solver after 0.2.0: `frozen_solver_version_matches`,
+    `ensemble_solver_version_matches` and `surrogate_solver_version_matches`. The frozen runs used the
+    old solver. A new ensemble clears the first two. The third stays until the surrogate, which 15
+    retires, is trained again or the owner decides to take it out.
+  - 15, and any tree that holds it: those three, `arrival_interval_coverage` and
+    `each_side_of_the_intervals_is_missed_as_stated`.
   - 18: further detector criteria, because it measures false alarms and v0 fails.
   - 19: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`.
   - 20: the same two as 19.

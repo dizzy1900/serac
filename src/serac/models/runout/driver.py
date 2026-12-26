@@ -31,7 +31,12 @@ from pathlib import Path
 from typing import Any
 
 from serac.models.runout.ensemble import EnsembleDesign
-from serac.models.runout.params import SOLVER_VERSION, SolverSettings, VoellmyParameters
+from serac.models.runout.params import (
+    SOLVER_VERSION,
+    SolverSettings,
+    SolverVersionMismatchError,
+    VoellmyParameters,
+)
 from serac.models.runout.runner import MemberOutcome, RunoutRunner
 from serac.models.runout.terrain import (
     ENSEMBLE_DEM_SHA256,
@@ -134,10 +139,6 @@ def read_index(path: Path) -> dict[int, dict[str, Any]]:
             row = json.loads(text)
             rows[int(row["index"])] = row
     return rows
-
-
-class SolverVersionMismatchError(ValueError):
-    """An ensemble on disk and the solver in the tree are different models."""
 
 
 def row_solver_version(row: dict[str, Any]) -> str | None:

@@ -403,7 +403,7 @@ or fails; it never synthesises discharges.
 | Credentials | none |
 | Adapter | `src/serac/models/runout/runner.py` (adapter name `runout_swe_voellmy`, versions 0.1.0 and 0.2.0) |
 | Ledger source | `simulation_output` |
-| Fixture | none; outputs live under `data/interim/runout/<aoi>/<run_id>/` (DVC-tracked) |
+| Fixture | none; outputs live under `data/interim/runout/<aoi>/<run_id>/` (DVC-tracked). The v2 ensemble will write under `data/interim/runout_v2/`; none has been run |
 | Ledger state | 1,591 rows, all `fetched` / `provenance: derived`: 1,590 M4 runout artifacts for `lhende-khola-trishuli` (210 at solver 0.1.0, 1,380 at 0.2.0) and one mislabelled row, below |
 | Known gaps | **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository; r.avaflow could not be obtained and cross-validation against it is outstanding. Every one of the 1,590 runout rows carries that disclaimer in `notes`. One row is mislabelled: `data/regions/discriminator_regions.geojson` (written by `DiscriminatorSetBuilder`) is a serac-authored artefact, not a simulation output — see the next section |
 
