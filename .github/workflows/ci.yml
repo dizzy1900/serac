@@ -40,10 +40,14 @@ jobs:
       # already reports as unmet in RELEASE_STATUS.md and the M1/M2 model cards; any other
       # unmet criterion, and any broken suite, fails the run.
       # M1: Langtang is not detected under either split.
+      # M1, seven more, accepted by name by the project's owner on 26 December 2026: the same
+      # earthquake is in two folds; v0 alarms before the Chamoli origin, and Langtang has no stream
+      # from before its origin; v0's false-alarm rate; its class moves with the window; and v2
+      # stopped in development. Accepted means known and reported, not met: M1 is not usable.
       # M2: only Bingham Canyon agrees within stated uncertainty; Taan Fiord duration does not.
       - name: Validation gates
         run: |
           uv run serac validate all \
-            --allow-unmet 'forced_groups_detected[loro_hma],forced_groups_detected[time_forward],lfh.reproductions_within_stated_uncertainty,lfh.duration_within_stated_uncertainty'
+            --allow-unmet 'forced_groups_detected[loro_hma],forced_groups_detected[time_forward],lfh.reproductions_within_stated_uncertainty,lfh.duration_within_stated_uncertainty,no_source_shared_across_folds[loro_hma],no_source_shared_across_folds[time_forward],no_alarm_before_origin[chamoli-2021],no_alarm_before_origin[langtang-lhende-2026],false_alarm_rate_acceptable,class_stable_under_window_shift,v2_met_its_registered_targets'
       - name: Avoided loss computes
         run: uv run serac underwriting-check

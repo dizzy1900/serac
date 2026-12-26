@@ -75,6 +75,8 @@ class StageOutcome(StrEnum):
     produced = "produced"
     refused = "refused"
     did_not_fire = "did_not_fire"
+    alarmed_before_origin = "alarmed_before_origin"
+    latency_not_assessable = "latency_not_assessable"
     insufficient_input = "insufficient_input"
     not_reached = "not_reached"
     unavailable = "unavailable"
@@ -145,12 +147,21 @@ def discriminator_latency(repo: Path, event_id: str) -> StageEvidence:
     doc = _load(path)
     modes = doc.get("modes", [])
     fired = [m for m in modes if m.get("fired")]
+    clean = [m for m in modes if m.get("clean_detection")]
+    alarms = {
+        m["mode"]: [round(float(a["seconds_after_origin"]), 2) for a in m.get("alarms", [])]
+        for m in modes
+    }
     measured = {
         "n_receivers": doc.get("n_receivers"),
+        "n_receivers_selected": doc.get("n_receivers_selected"),
         "origin_utc": doc.get("origin_utc"),
         "modes": {
             m["mode"]: {
                 "fired": m.get("fired"),
+                "clean_detection": bool(m.get("clean_detection")),
+                "stream_start_s": m.get("stream_start_s"),
+                "alarms_seconds_after_origin": alarms[m["mode"]],
                 "stream_latency_s": m.get("stream_latency_s"),
                 "probability": m.get("probability"),
                 "class_label": m.get("class_label"),
@@ -178,15 +189,38 @@ def discriminator_latency(repo: Path, event_id: str) -> StageEvidence:
             blocks_downstream=True,
             notes=[str(doc.get("verdict", "")), *doc.get("notes", [])],
         )
-    fastest = min(fired, key=lambda m: m.get("stream_latency_s") or math.inf)
+    if not clean:
+        early = sorted({t for times in alarms.values() for t in times if t < 0})
+        return StageEvidence(
+            stage="detection",
+            component="M1 discriminator",
+            outcome=(
+                StageOutcome.alarmed_before_origin if early else StageOutcome.latency_not_assessable
+            ),
+            execution=Execution.artifact,
+            summary=(
+                f"not a detection: {len(early)} alarm(s) before the origin, at "
+                + ", ".join(f"{t:.0f} s" for t in early)
+                if early
+                else "not a detection: the stream did not cover the hour before the origin, so "
+                "an earlier alarm could not have been seen"
+            ),
+            artifact_path=str(path.relative_to(repo)),
+            artifact_sha256=sha256_of(path),
+            artifact_generated_utc=doc.get("measured_at_utc"),
+            measured=measured,
+            blocks_downstream=True,
+            notes=[str(doc.get("verdict", "")), *doc.get("notes", [])],
+        )
+    fastest = min(clean, key=lambda m: m.get("stream_latency_s") or math.inf)
     return StageEvidence(
         stage="detection",
         component="M1 discriminator",
         outcome=StageOutcome.produced,
         execution=Execution.artifact,
         summary=(
-            f"fired in {len(fired)} of {len(modes)} mode(s); fastest {fastest['mode']} at "
-            f"{fastest.get('stream_latency_s')} s after origin, calibrated p="
+            f"clean detection in {len(clean)} of {len(modes)} mode(s); fastest "
+            f"{fastest['mode']} at {fastest.get('stream_latency_s')} s after origin, calibrated p="
             f"{fastest.get('probability')}, class {fastest.get('class_label')}"
         ),
         artifact_path=str(path.relative_to(repo)),

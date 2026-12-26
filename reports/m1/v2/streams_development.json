@@ -1,0 +1,7202 @@
+{
+ "bg-ak-2022-02-20": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.23,
+   12.45,
+   14.53,
+   18.98,
+   19.45,
+   19.58,
+   19.18,
+   14.5
+  ],
+  "path": "data/raw/m1v2/development/bg-ak-2022-02-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:30:45.269464Z",
+  "sha256": "6ef6a1ea68fdd1151521a62f9aa92e5daec9effb6adb782a047bf04ce718d58b",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 338.0,
+    "latitude": 64.5646,
+    "longitude": -165.3732,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ANM"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 65.0,
+    "latitude": 53.8452,
+    "longitude": -166.5045,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "UNV"
+   }
+  ],
+  "size_bytes": 12238848,
+  "spec": {
+   "end_utc": "2022-03-02T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-02-20T00:00:00Z",
+   "stream_id": "bg-ak-2022-02-20"
+  },
+  "tried_without_enough_data": {
+   "AK.B22K": 0.605,
+   "AK.C19K": 0.844,
+   "AK.F15K": 0.826,
+   "AK.NIKH": 0.671,
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "bg-ak-2022-04-20": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   18.98,
+   19.45,
+   19.58,
+   19.18,
+   14.5
+  ],
+  "path": "data/raw/m1v2/development/bg-ak-2022-04-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:31:48.417778Z",
+  "sha256": "3c1c3a499e5af1ee7f1292baafcd71ceb98ede783544f43bc8abdcd386a629e9",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 65.0,
+    "latitude": 53.8452,
+    "longitude": -166.5045,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "UNV"
+   }
+  ],
+  "size_bytes": 11362304,
+  "spec": {
+   "end_utc": "2022-04-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-04-20T00:00:00Z",
+   "stream_id": "bg-ak-2022-04-20"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.618,
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "bg-ak-2022-06-20": {
+  "candidates_offered": 124,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/bg-ak-2022-06-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:32:40.807984Z",
+  "sha256": "212ca7f1dd839bc84ee4ca80934711a6aad3fe500f3cb0639fe7659850c5f7ae",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 9916416,
+  "spec": {
+   "end_utc": "2022-06-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-06-20T00:00:00Z",
+   "stream_id": "bg-ak-2022-06-20"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "bg-ak-2022-08-20": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/bg-ak-2022-08-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:34:16.296238Z",
+  "sha256": "4bee6be4479769252adc4d3740f2da934d542a6e81778090d9ef5499548641c7",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 10498048,
+  "spec": {
+   "end_utc": "2022-08-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-08-20T00:00:00Z",
+   "stream_id": "bg-ak-2022-08-20"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0
+  }
+ },
+ "bg-ak-2022-10-20": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.62,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/bg-ak-2022-10-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:35:04.503726Z",
+  "sha256": "e798d1d6c663a872e3564ee68854f460b3be98b1068d66167d10894eaf78595b",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 13729792,
+  "spec": {
+   "end_utc": "2022-10-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-10-20T00:00:00Z",
+   "stream_id": "bg-ak-2022-10-20"
+  },
+  "tried_without_enough_data": {
+   "LI.LTH": 0.0
+  }
+ },
+ "bg-ak-2022-12-20": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.5,
+   16.97,
+   18.98,
+   19.45,
+   19.58,
+   12.44
+  ],
+  "path": "data/raw/m1v2/development/bg-ak-2022-12-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:36:07.500477Z",
+  "sha256": "64dbb51f42eba5bf1b4cee55dd6763fa4d970f6a3c94e7b11f72d058b3736c30",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 65.0,
+    "latitude": 53.8452,
+    "longitude": -166.5045,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "UNV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 102.0,
+    "latitude": 68.2746,
+    "longitude": -165.3436,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C16K"
+   }
+  ],
+  "size_bytes": 13316096,
+  "spec": {
+   "end_utc": "2022-12-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-12-20T00:00:00Z",
+   "stream_id": "bg-ak-2022-12-20"
+  },
+  "tried_without_enough_data": {
+   "AK.ATKA": 0.0,
+   "AK.GAMB": 0.056,
+   "AK.NIKH": 0.691,
+   "AK.P08K": 0.868,
+   "AK.SPIA": 0.905,
+   "AK.TNA": 0.0,
+   "LI.LTH": 0.0
+  }
+ },
+ "bg-hma-2022-02-20": {
+  "candidates_offered": 50,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/bg-hma-2022-02-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:30:11.829292Z",
+  "sha256": "7b43e649d6d3089e2d977bd45ed1341525b1208cc7e8ed9697934bfdbb3cf945",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 12099584,
+  "spec": {
+   "end_utc": "2022-03-02T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-02-20T00:00:00Z",
+   "stream_id": "bg-hma-2022-02-20"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "bg-hma-2022-04-20": {
+  "candidates_offered": 32,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   16.49,
+   18.56,
+   18.46,
+   16.71
+  ],
+  "path": "data/raw/m1v2/development/bg-hma-2022-04-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:31:17.520912Z",
+  "sha256": "aec83633cd03386344f75ddad9b7ce572d63eb3b3eb530b2732d436996874072",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1633.1,
+    "latitude": 42.6375,
+    "longitude": 74.4942,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "AAK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1400.5,
+    "latitude": 38.6585,
+    "longitude": 69.0083,
+    "network": "II",
+    "sensor": "Nanometrics Trillium 240 Seismometer",
+    "station": "SIMI"
+   }
+  ],
+  "size_bytes": 9691136,
+  "spec": {
+   "end_utc": "2022-04-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-04-20T00:00:00Z",
+   "stream_id": "bg-hma-2022-04-20"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "IC.KMI": 0.913,
+   "IC.WMQ": 0.913,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0,
+   "MM.YGN": 0.662
+  }
+ },
+ "bg-hma-2022-06-20": {
+  "candidates_offered": 32,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/bg-hma-2022-06-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:32:12.329446Z",
+  "sha256": "d6a9f887fff65f5d434dffe8e61ec4a536ac2535accace98007c5b64a37a14c4",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 9523200,
+  "spec": {
+   "end_utc": "2022-06-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-06-20T00:00:00Z",
+   "stream_id": "bg-hma-2022-06-20"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "bg-hma-2022-08-20": {
+  "candidates_offered": 36,
+  "distances_deg": [
+   11.28,
+   13.55,
+   16.01,
+   16.49,
+   18.56,
+   18.46,
+   14.47,
+   14.34
+  ],
+  "path": "data/raw/m1v2/development/bg-hma-2022-08-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:33:53.271236Z",
+  "sha256": "4779980b33607ff8b4147f01ec49db608827a8ba79107ff6478a5d5045fc8890",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1633.1,
+    "latitude": 42.6375,
+    "longitude": 74.4942,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "AAK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "geofon",
+    "elevation_m": 3530.0,
+    "latitude": 41.7291,
+    "longitude": 77.8048,
+    "network": "KC",
+    "sensor": "GFZ:KC1980:STS-2/N/g=1500",
+    "station": "TARG"
+   },
+   {
+    "centre": "geofon",
+    "elevation_m": 3460.0,
+    "latitude": 42.2246,
+    "longitude": 79.8597,
+    "network": "KC",
+    "sensor": "GFZ:KC1980:STS-2/N/g=1500",
+    "station": "MRZ1"
+   }
+  ],
+  "size_bytes": 9510912,
+  "spec": {
+   "end_utc": "2022-08-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-08-20T00:00:00Z",
+   "stream_id": "bg-hma-2022-08-20"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "IC.KMI": 0.807,
+   "IC.WMQ": 0.807,
+   "II.SIMI": 0.857,
+   "KN.AAK": 0.0,
+   "KN.AML": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.KBK": 0.0,
+   "KN.KZA": 0.0,
+   "KN.NRPT": 0.0,
+   "KN.TKM2": 0.0,
+   "KN.UCH": 0.0,
+   "KN.ULHL": 0.0,
+   "KN.USP": 0.0,
+   "MM.KTN": 0.944,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0,
+   "MM.YGN": 0.487,
+   "QZ.BTLS": 0.0,
+   "QZ.SHLS": 0.0,
+   "QZ.TLG": 0.0,
+   "QZ.ZSN": 0.0
+  }
+ },
+ "bg-hma-2022-10-20": {
+  "candidates_offered": 35,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.47,
+   16.01,
+   16.17,
+   16.71,
+   18.56,
+   18.46
+  ],
+  "path": "data/raw/m1v2/development/bg-hma-2022-10-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:34:43.127574Z",
+  "sha256": "a1ddc3239bae6f675588b2e5544bbf9b78df922e6c82b19cdf06a55803ccf1d5",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1400.5,
+    "latitude": 38.6585,
+    "longitude": 69.0083,
+    "network": "II",
+    "sensor": "Nanometrics Trillium 240 Seismometer",
+    "station": "SIMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   }
+  ],
+  "size_bytes": 10842112,
+  "spec": {
+   "end_utc": "2022-10-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-10-20T00:00:00Z",
+   "stream_id": "bg-hma-2022-10-20"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.KTN": 0.554,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "bg-hma-2022-12-20": {
+  "candidates_offered": 35,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.47,
+   16.01,
+   16.17,
+   16.71,
+   18.56,
+   16.49
+  ],
+  "path": "data/raw/m1v2/development/bg-hma-2022-12-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:35:38.999289Z",
+  "sha256": "97411e0270c911425518cd281312ca22c4999d011613a70cd3a1967f12e057b0",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1400.5,
+    "latitude": 38.6585,
+    "longitude": 69.0083,
+    "network": "II",
+    "sensor": "Nanometrics Trillium 240 Seismometer",
+    "station": "SIMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1633.1,
+    "latitude": 42.6375,
+    "longitude": 74.4942,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "AAK"
+   }
+  ],
+  "size_bytes": 12521472,
+  "spec": {
+   "end_utc": "2022-12-30T00:00:00Z",
+   "group_id": null,
+   "kind": "background",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": null,
+   "source_id": null,
+   "source_latitude": null,
+   "source_longitude": null,
+   "split": "development",
+   "start_utc": "2022-12-20T00:00:00Z",
+   "stream_id": "bg-hma-2022-12-20"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "IU.MAKZ": 0.373,
+   "KN.CHM": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.KTN": 0.0,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0,
+   "MM.YGN": 0.369,
+   "QZ.BTLS": 0.0,
+   "QZ.ZSN": 0.0
+  }
+ },
+ "eq-E1-ak-ak0219neiszm": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-ak-ak0219neiszm/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:14.026038Z",
+  "sha256": "089420f6ecd6dac7907ded498f943c70e6c4cbd22027bc135280e2432f0fae30",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 192512,
+  "spec": {
+   "end_utc": "2021-07-29T07:15:49.188000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-07-29T06:15:49.188000Z",
+   "source_id": "comcat:ak0219neiszm",
+   "source_latitude": 55.3635,
+   "source_longitude": -157.8876,
+   "split": "development",
+   "start_utc": "2021-07-29T04:15:49.188000Z",
+   "stream_id": "eq-E1-ak-ak0219neiszm"
+  },
+  "tried_without_enough_data": {
+   "AK.ATKA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E1-ak-ak0219nmyhv7": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-ak-ak0219nmyhv7/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:25.297031Z",
+  "sha256": "07acbc86e3601d6a00213222bce76c0137e0b8f15b46c7184d3d8982deacb357",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 131072,
+  "spec": {
+   "end_utc": "2021-07-29T21:32:43.013000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-07-29T20:32:43.013000Z",
+   "source_id": "comcat:ak0219nmyhv7",
+   "source_latitude": 55.2152,
+   "source_longitude": -156.7591,
+   "split": "development",
+   "start_utc": "2021-07-29T18:32:43.013000Z",
+   "stream_id": "eq-E1-ak-ak0219nmyhv7"
+  },
+  "tried_without_enough_data": {
+   "AK.ATKA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E1-ak-ak022ci7x3po": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.62,
+   16.97,
+   18.98,
+   19.45,
+   19.18,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-ak-ak022ci7x3po/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:17.805599Z",
+  "sha256": "59ad3429ee070e91f3b093d8b41007b6a66169ceddddfbc1bb5a7443c78448c6",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 159744,
+  "spec": {
+   "end_utc": "2022-09-30T00:08:10.228000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2022-09-29T23:08:10.228000Z",
+   "source_id": "comcat:ak022ci7x3po",
+   "source_latitude": 60.2235,
+   "source_longitude": -141.1937,
+   "split": "development",
+   "start_utc": "2022-09-29T21:08:10.228000Z",
+   "stream_id": "eq-E1-ak-ak022ci7x3po"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0
+  }
+ },
+ "eq-E1-ak-us6000i0x0": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-ak-us6000i0x0/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:30.345548Z",
+  "sha256": "bc7393b4ce7ce3d65d4a251e928d33dea22d95e6ba553f658e2420837591d4b6",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 122880,
+  "spec": {
+   "end_utc": "2022-07-04T10:19:07.442000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2022-07-04T09:19:07.442000Z",
+   "source_id": "comcat:us6000i0x0",
+   "source_latitude": 56.593,
+   "source_longitude": -169.1877,
+   "split": "development",
+   "start_utc": "2022-07-04T07:19:07.442000Z",
+   "stream_id": "eq-E1-ak-us6000i0x0"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0
+  }
+ },
+ "eq-E1-ak-us7000f9t5": {
+  "candidates_offered": 129,
+  "distances_deg": [
+   11.19,
+   13.9,
+   14.53,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-ak-us7000f9t5/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:06.497114Z",
+  "sha256": "053699a5fdc63940fe43db0250882d5f5b55471e524337141299a8350e5073c0",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 5.0,
+    "latitude": 63.7758,
+    "longitude": -171.7036,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "GAMB"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 139264,
+  "spec": {
+   "end_utc": "2021-09-09T20:23:23.982000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-09-09T19:23:23.982000Z",
+   "source_id": "comcat:us7000f9t5",
+   "source_latitude": 53.4698,
+   "source_longitude": -163.5246,
+   "split": "development",
+   "start_utc": "2021-09-09T17:23:23.982000Z",
+   "stream_id": "eq-E1-ak-us7000f9t5"
+  },
+  "tried_without_enough_data": {
+   "AK.FALS": 0.0,
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E1-hma-us6000d7f5": {
+  "candidates_offered": 59,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-hma-us6000d7f5/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:11:45.438858Z",
+  "sha256": "f799dfb052b79310be5a553ddc11ef15f7e960d0433aeec57e70c97ae3f91c82",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 163840,
+  "spec": {
+   "end_utc": "2021-01-11T15:02:03.048000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-01-11T14:02:03.048000Z",
+   "source_id": "comcat:us6000d7f5",
+   "source_latitude": 33.3042,
+   "source_longitude": 75.5872,
+   "split": "development",
+   "start_utc": "2021-01-11T12:02:03.048000Z",
+   "stream_id": "eq-E1-hma-us6000d7f5"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E1-hma-us6000exhl": {
+  "candidates_offered": 55,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-hma-us6000exhl/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:11:57.023356Z",
+  "sha256": "55118110ab8f27cf1e7baf652324950df2e186678d27ddecc20b373cab6cfebf",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 159744,
+  "spec": {
+   "end_utc": "2021-07-21T00:54:26.196000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-07-20T23:54:26.196000Z",
+   "source_id": "comcat:us6000exhl",
+   "source_latitude": 29.3258,
+   "source_longitude": 70.0487,
+   "split": "development",
+   "start_utc": "2021-07-20T21:54:26.196000Z",
+   "stream_id": "eq-E1-hma-us6000exhl"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E1-hma-us7000ej9c": {
+  "candidates_offered": 55,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-hma-us7000ej9c/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:11:51.858095Z",
+  "sha256": "76257a307d5475b62fff9b0c1ce4b2157c926bc7b0d12279adc67c80584d7aab",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2021-07-07T04:15:24.246000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-07-07T03:15:24.246000Z",
+   "source_id": "comcat:us7000ej9c",
+   "source_latitude": 25.9603,
+   "source_longitude": 90.3499,
+   "split": "development",
+   "start_utc": "2021-07-07T01:15:24.246000Z",
+   "stream_id": "eq-E1-hma-us7000ej9c"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E1-hma-us7000g7t4": {
+  "candidates_offered": 50,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-hma-us7000g7t4/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:11:50.282000Z",
+  "sha256": "a794741d0a4a62452fe63a8b6c0928edb97d86b5f73089d97d48ac540f3e2b5b",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 176128,
+  "spec": {
+   "end_utc": "2021-12-29T22:30:22.185000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-12-29T21:30:22.185000Z",
+   "source_id": "comcat:us7000g7t4",
+   "source_latitude": 36.9982,
+   "source_longitude": 94.6585,
+   "split": "development",
+   "start_utc": "2021-12-29T19:30:22.185000Z",
+   "stream_id": "eq-E1-hma-us7000g7t4"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E1-hma-us7000gx8v": {
+  "candidates_offered": 47,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E1-hma-us7000gx8v/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:02.274730Z",
+  "sha256": "6fac39f40639aa9aea61ecf53b0607671750526a37678b40889f7467bca6abf0",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 167936,
+  "spec": {
+   "end_utc": "2022-03-25T17:28:42.830000Z",
+   "group_id": "E1",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-03-25T16:28:42.830000Z",
+   "source_id": "comcat:us7000gx8v",
+   "source_latitude": 38.5795,
+   "source_longitude": 97.3056,
+   "split": "development",
+   "start_utc": "2022-03-25T14:28:42.830000Z",
+   "stream_id": "eq-E1-hma-us7000gx8v"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E2-ak-us6000dip3": {
+  "candidates_offered": 188,
+  "distances_deg": [
+   11.21,
+   13.32,
+   14.62,
+   16.97,
+   18.98,
+   19.18,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-ak-us6000dip3/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:13:54.832917Z",
+  "sha256": "94e8145ef0ee7313e4fda1a823020271d5d8469db7c96825627f0e36692d2bb4",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 388.0,
+    "latitude": 65.7077,
+    "longitude": -164.6483,
+    "network": "AK",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Belo",
+    "station": "F15K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 200704,
+  "spec": {
+   "end_utc": "2021-02-18T17:30:47.991000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-02-18T15:30:47.991000Z",
+   "source_id": "comcat:us6000dip3",
+   "source_latitude": -14.8373,
+   "source_longitude": -176.7574,
+   "split": "development",
+   "start_utc": "2021-02-18T13:30:47.991000Z",
+   "stream_id": "eq-E2-ak-us6000dip3"
+  },
+  "tried_without_enough_data": {
+   "AK.B22K": 0.0,
+   "AK.C19K": 0.332,
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E2-ak-us6000fwd5": {
+  "candidates_offered": 129,
+  "distances_deg": [
+   11.19,
+   13.9,
+   14.53,
+   16.97,
+   18.98,
+   19.45,
+   19.58,
+   14.5
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-ak-us6000fwd5/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:13:49.304829Z",
+  "sha256": "5280860184d1faa0656a486be26f48274a999c0255be28ea071007b52c9397dc",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 5.0,
+    "latitude": 63.7758,
+    "longitude": -171.7036,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "GAMB"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 65.0,
+    "latitude": 53.8452,
+    "longitude": -166.5045,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "UNV"
+   }
+  ],
+  "size_bytes": 221184,
+  "spec": {
+   "end_utc": "2021-10-21T10:10:43.027000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-10-21T08:10:43.027000Z",
+   "source_id": "comcat:us6000fwd5",
+   "source_latitude": -25.316,
+   "source_longitude": 179.604,
+   "split": "development",
+   "start_utc": "2021-10-21T06:10:43.027000Z",
+   "stream_id": "eq-E2-ak-us6000fwd5"
+  },
+  "tried_without_enough_data": {
+   "AK.ATKA": 0.0,
+   "AK.FALS": 0.0,
+   "AK.NIKH": 0.0,
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E2-ak-us6000i5rd": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-ak-us6000i5rd/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:13:23.462303Z",
+  "sha256": "11bb9996faba90004bc58f035a4b5aebe0ce9202fa64a16c946b4f0f17d3bca7",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 204800,
+  "spec": {
+   "end_utc": "2022-07-27T02:43:26.871000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2022-07-27T00:43:26.871000Z",
+   "source_id": "comcat:us6000i5rd",
+   "source_latitude": 17.5207,
+   "source_longitude": 120.8181,
+   "split": "development",
+   "start_utc": "2022-07-26T22:43:26.871000Z",
+   "stream_id": "eq-E2-ak-us6000i5rd"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0
+  }
+ },
+ "eq-E2-ak-us7000dl6y": {
+  "candidates_offered": 188,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   14.53,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-ak-us7000dl6y/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:13:43.414143Z",
+  "sha256": "b465cce56b4dae2478e06d505921ef533e68e09e2c74055ab9c863a29418da97",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 217088,
+  "spec": {
+   "end_utc": "2021-03-20T11:09:43.966000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-03-20T09:09:43.966000Z",
+   "source_id": "comcat:us7000dl6y",
+   "source_latitude": 38.4515,
+   "source_longitude": 141.6477,
+   "split": "development",
+   "start_utc": "2021-03-20T07:09:43.966000Z",
+   "stream_id": "eq-E2-ak-us7000dl6y"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.897,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E2-ak-us7000h2u9": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-ak-us7000h2u9/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:13:59.150078Z",
+  "sha256": "d0131798d39bf7fd51c8cfbfb847ff1a0438197f9bcb86ea9a0526a0abf01fc6",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 204800,
+  "spec": {
+   "end_utc": "2022-04-17T09:46:35.635000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2022-04-17T07:46:35.635000Z",
+   "source_id": "comcat:us7000h2u9",
+   "source_latitude": -15.7044,
+   "source_longitude": 167.8457,
+   "split": "development",
+   "start_utc": "2022-04-17T05:46:35.635000Z",
+   "stream_id": "eq-E2-ak-us7000h2u9"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E2-hma-us6000d74p": {
+  "candidates_offered": 59,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-hma-us6000d74p/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:44.370890Z",
+  "sha256": "95ff08cfc34c4068ce9e00f53f4f10e7fae2e67a538c71ca10b2eb85876d1146",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 217088,
+  "spec": {
+   "end_utc": "2021-01-10T05:54:14.483000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-01-10T03:54:14.483000Z",
+   "source_id": "comcat:us6000d74p",
+   "source_latitude": -24.0412,
+   "source_longitude": -66.5729,
+   "split": "development",
+   "start_utc": "2021-01-10T01:54:14.483000Z",
+   "stream_id": "eq-E2-hma-us6000d74p"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E2-hma-us6000f7ks": {
+  "candidates_offered": 55,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-hma-us6000f7ks/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:33.562317Z",
+  "sha256": "847c6c1845bafea8ec2e38c3f9dc443bf7a2897447fd9caade557f7baf3e0a7e",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 192512,
+  "spec": {
+   "end_utc": "2021-08-17T19:53:26.775000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-08-17T17:53:26.775000Z",
+   "source_id": "comcat:us6000f7ks",
+   "source_latitude": -58.0256,
+   "source_longitude": -25.4158,
+   "split": "development",
+   "start_utc": "2021-08-17T15:53:26.775000Z",
+   "stream_id": "eq-E2-hma-us6000f7ks"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E2-hma-us6000i2v0": {
+  "candidates_offered": 32,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   16.49,
+   18.56,
+   18.46,
+   16.71
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-hma-us6000i2v0/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:13:14.088805Z",
+  "sha256": "6127aa193304b9325746c572a74e9f8704235d9aafe438d71e09da4165dc7fd3",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1633.1,
+    "latitude": 42.6375,
+    "longitude": 74.4942,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "AAK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1400.5,
+    "latitude": 38.6585,
+    "longitude": 69.0083,
+    "network": "II",
+    "sensor": "Nanometrics Trillium 240 Seismometer",
+    "station": "SIMI"
+   }
+  ],
+  "size_bytes": 180224,
+  "spec": {
+   "end_utc": "2022-07-15T21:37:22.791000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-07-15T19:37:22.791000Z",
+   "source_id": "comcat:us6000i2v0",
+   "source_latitude": -44.6215,
+   "source_longitude": -79.6496,
+   "split": "development",
+   "start_utc": "2022-07-15T17:37:22.791000Z",
+   "stream_id": "eq-E2-hma-us6000i2v0"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "IC.KMI": 0.0,
+   "IC.WMQ": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0,
+   "MM.YGN": 0.0
+  }
+ },
+ "eq-E2-hma-us7000h1lv": {
+  "candidates_offered": 32,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-hma-us7000h1lv/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:52.207843Z",
+  "sha256": "3c52c6ca847723e2101e70c1fa4f38c50e482ad28acd706e72330365698f1368",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 204800,
+  "spec": {
+   "end_utc": "2022-04-13T05:00:56.312000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-04-13T03:00:56.312000Z",
+   "source_id": "comcat:us7000h1lv",
+   "source_latitude": -4.4297,
+   "source_longitude": 152.0242,
+   "split": "development",
+   "start_utc": "2022-04-13T01:00:56.312000Z",
+   "stream_id": "eq-E2-hma-us7000h1lv"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E2-hma-us7000irjd": {
+  "candidates_offered": 35,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E2-hma-us7000irjd/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:12:36.772330Z",
+  "sha256": "bf0ab421d5209755442aebdee7ff8e1779e8ffcbd242a35ab7f909da102372d8",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 200704,
+  "spec": {
+   "end_utc": "2022-11-22T18:39:05.789000Z",
+   "group_id": "E2",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-11-22T16:39:05.789000Z",
+   "source_id": "comcat:us7000irjd",
+   "source_latitude": 30.7936,
+   "source_longitude": -116.3907,
+   "split": "development",
+   "start_utc": "2022-11-22T14:39:05.789000Z",
+   "stream_id": "eq-E2-hma-us7000irjd"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E3-ak-ak0219ihnysh": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-ak-ak0219ihnysh/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:53.381909Z",
+  "sha256": "16b3b8245b69561317c04167ee47256c2e77269133d5cefa4a31152db15561ca",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 126976,
+  "spec": {
+   "end_utc": "2021-07-26T10:10:38.045000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-07-26T09:10:38.045000Z",
+   "source_id": "comcat:ak0219ihnysh",
+   "source_latitude": 62.8896,
+   "source_longitude": -143.5902,
+   "split": "development",
+   "start_utc": "2021-07-26T07:10:38.045000Z",
+   "stream_id": "eq-E3-ak-ak0219ihnysh"
+  },
+  "tried_without_enough_data": {
+   "AK.ATKA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E3-ak-ak021fzj188o": {
+  "candidates_offered": 129,
+  "distances_deg": [
+   10.8,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-ak-ak021fzj188o/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:35.108847Z",
+  "sha256": "2702a40ce80d7287da4da7fbd26a353501744228a7ad67176842cc4154f25708",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 49.7,
+    "latitude": 70.34,
+    "longitude": -153.4196,
+    "network": "AK",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Belo",
+    "station": "B22K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 188416,
+  "spec": {
+   "end_utc": "2021-12-14T01:02:11.770000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-12-14T00:02:11.770000Z",
+   "source_id": "comcat:ak021fzj188o",
+   "source_latitude": 54.8218,
+   "source_longitude": -157.8854,
+   "split": "development",
+   "start_utc": "2021-12-13T22:02:11.770000Z",
+   "stream_id": "eq-E3-ak-ak021fzj188o"
+  },
+  "tried_without_enough_data": {
+   "AK.C19K": 0.086,
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E3-ak-ak021ijikmz": {
+  "candidates_offered": 188,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   18.98,
+   19.18,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-ak-ak021ijikmz/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:30.621632Z",
+  "sha256": "2a489da58acb8219a912970d5bf88b9a6bc3b2928e83925cddfe19cf56fc18ba",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 176128,
+  "spec": {
+   "end_utc": "2021-01-11T22:17:07.715000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-01-11T21:17:07.715000Z",
+   "source_id": "comcat:ak021ijikmz",
+   "source_latitude": 55.2222,
+   "source_longitude": -157.8975,
+   "split": "development",
+   "start_utc": "2021-01-11T19:17:07.715000Z",
+   "stream_id": "eq-E3-ak-ak021ijikmz"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E3-ak-ak022beea1dl": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-ak-ak022beea1dl/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:44.606795Z",
+  "sha256": "06ea1faf1b5876b05a50f50fa89b20a74eb0a5aa80bd1814302d638845839c54",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2022-09-05T16:11:52.279000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2022-09-05T15:11:52.279000Z",
+   "source_id": "comcat:ak022beea1dl",
+   "source_latitude": 62.2468,
+   "source_longitude": -148.3741,
+   "split": "development",
+   "start_utc": "2022-09-05T13:11:52.279000Z",
+   "stream_id": "eq-E3-ak-ak022beea1dl"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0
+  }
+ },
+ "eq-E3-ak-us6000h2tv": {
+  "candidates_offered": 128,
+  "distances_deg": [
+   11.19,
+   12.45,
+   14.53,
+   16.15,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-ak-us6000h2tv/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:39.354828Z",
+  "sha256": "3dc4f940b42fee3fd80cfcb75bf0a65c676ad2e49bda985e7bb2b8e03f2c3c60",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 176128,
+  "spec": {
+   "end_utc": "2022-03-02T16:27:10.395000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2022-03-02T15:27:10.395000Z",
+   "source_id": "comcat:us6000h2tv",
+   "source_latitude": 53.3835,
+   "source_longitude": -164.1514,
+   "split": "development",
+   "start_utc": "2022-03-02T13:27:10.395000Z",
+   "stream_id": "eq-E3-ak-us6000h2tv"
+  },
+  "tried_without_enough_data": {
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E3-hma-us6000e1if": {
+  "candidates_offered": 54,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.47,
+   16.01,
+   16.17,
+   16.49,
+   18.56,
+   18.46
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-hma-us6000e1if/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:11.622955Z",
+  "sha256": "097da0c1227996f2407ba945ebd60be5154da00a25eb57f81fb42fc09f9b54d0",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1633.1,
+    "latitude": 42.6375,
+    "longitude": 74.4942,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "AAK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   }
+  ],
+  "size_bytes": 159744,
+  "spec": {
+   "end_utc": "2021-04-06T23:00:59.617000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-04-06T22:00:59.617000Z",
+   "source_id": "comcat:us6000e1if",
+   "source_latitude": 31.9489,
+   "source_longitude": 93.059,
+   "split": "development",
+   "start_utc": "2021-04-06T20:00:59.617000Z",
+   "stream_id": "eq-E3-hma-us6000e1if"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "II.SIMI": 0.0,
+   "KN.CHM": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.KTN": 0.0,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0,
+   "MM.YGN": 0.0
+  }
+ },
+ "eq-E3-hma-us7000e4iz": {
+  "candidates_offered": 54,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-hma-us7000e4iz/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:03.415453Z",
+  "sha256": "114cb28b2895158d0cf6c22cc59eb957a3bbf79afde5ce53f57b2f76ae029a9a",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 147456,
+  "spec": {
+   "end_utc": "2021-05-19T18:58:59.912000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-05-19T17:58:59.912000Z",
+   "source_id": "comcat:us7000e4iz",
+   "source_latitude": 25.751,
+   "source_longitude": 100.2228,
+   "split": "development",
+   "start_utc": "2021-05-19T15:58:59.912000Z",
+   "stream_id": "eq-E3-hma-us7000e4iz"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E3-hma-us7000ej4h": {
+  "candidates_offered": 55,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-hma-us7000ej4h/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:15.837034Z",
+  "sha256": "2a11ab2186b9813e5672a26c049447163c1df273f36c4f3649b724ca528d1e1d",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2021-07-06T15:17:59.298000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-07-06T14:17:59.298000Z",
+   "source_id": "comcat:us7000ej4h",
+   "source_latitude": 37.3025,
+   "source_longitude": 72.2847,
+   "split": "development",
+   "start_utc": "2021-07-06T12:17:59.298000Z",
+   "stream_id": "eq-E3-hma-us7000ej4h"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E3-hma-us7000fel5": {
+  "candidates_offered": 54,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-hma-us7000fel5/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:19.670353Z",
+  "sha256": "e334ea60a733f905e79172c745d6705f5df7f91c67b180d9d4b5c7fe82506f71",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2021-09-26T12:26:40.035000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-09-26T11:26:40.035000Z",
+   "source_id": "comcat:us7000fel5",
+   "source_latitude": 23.2858,
+   "source_longitude": 93.8375,
+   "split": "development",
+   "start_utc": "2021-09-26T09:26:40.035000Z",
+   "stream_id": "eq-E3-hma-us7000fel5"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E3-hma-us7000i36h": {
+  "candidates_offered": 36,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E3-hma-us7000i36h/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:24.320342Z",
+  "sha256": "0769b75a9548915c7ed0af4d2110fbfea776ff356e6ca71447f053a6cb2a4dbb",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2022-08-28T21:24:39.152000Z",
+   "group_id": "E3",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-08-28T20:24:39.152000Z",
+   "source_id": "comcat:us7000i36h",
+   "source_latitude": 41.8803,
+   "source_longitude": 82.545,
+   "split": "development",
+   "start_utc": "2022-08-28T18:24:39.152000Z",
+   "stream_id": "eq-E3-hma-us7000i36h"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E4-ak-us6000dicj": {
+  "candidates_offered": 188,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   18.98,
+   19.18,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-ak-us6000dicj/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:16:11.785867Z",
+  "sha256": "cbea0c17dd0256de5abf21d818856de2bf71d1d0c6bf68a7786fa010cc60bb48",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 200704,
+  "spec": {
+   "end_utc": "2021-02-17T12:51:09.217000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-02-17T10:51:09.217000Z",
+   "source_id": "comcat:us6000dicj",
+   "source_latitude": -23.2684,
+   "source_longitude": 171.9466,
+   "split": "development",
+   "start_utc": "2021-02-17T08:51:09.217000Z",
+   "stream_id": "eq-E4-ak-us6000dicj"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E4-ak-us6000e0su": {
+  "candidates_offered": 188,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   18.98,
+   19.18,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-ak-us6000e0su/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:16:21.190742Z",
+  "sha256": "6ba36b17fdbd58006b0e996f38ea502e95026e1cd76f494b54cab0eb00e89ef3",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 204800,
+  "spec": {
+   "end_utc": "2021-04-11T12:44:46.491000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-04-11T10:44:46.491000Z",
+   "source_id": "comcat:us6000e0su",
+   "source_latitude": -6.2729,
+   "source_longitude": 104.5961,
+   "split": "development",
+   "start_utc": "2021-04-11T08:44:46.491000Z",
+   "stream_id": "eq-E4-ak-us6000e0su"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E4-ak-us6000ft86": {
+  "candidates_offered": 129,
+  "distances_deg": [
+   11.19,
+   13.9,
+   14.53,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-ak-us6000ft86/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:15:57.309015Z",
+  "sha256": "1a9dcdadf3cb8a2d67af146ee316cf4621966c34764eaa69b713255b761bc29a",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 5.0,
+    "latitude": 63.7758,
+    "longitude": -171.7036,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "GAMB"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 212992,
+  "spec": {
+   "end_utc": "2021-10-09T09:19:27.745000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-10-09T07:19:27.745000Z",
+   "source_id": "comcat:us6000ft86",
+   "source_latitude": 50.0419,
+   "source_longitude": 149.8754,
+   "split": "development",
+   "start_utc": "2021-10-09T05:19:27.745000Z",
+   "stream_id": "eq-E4-ak-us6000ft86"
+  },
+  "tried_without_enough_data": {
+   "AK.FALS": 0.0,
+   "AK.SPIA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E4-ak-us7000diaj": {
+  "candidates_offered": 188,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   14.53,
+   18.98,
+   19.45,
+   19.58,
+   19.18
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-ak-us7000diaj/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:15:53.696702Z",
+  "sha256": "cd19a79b5f5357d073b2d1a6f9ef732b245f4ba5dc7a2b8a0cbe6a6a356a70c9",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 55.0,
+    "latitude": 52.2016,
+    "longitude": -174.1975,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "ATKA"
+   }
+  ],
+  "size_bytes": 192512,
+  "spec": {
+   "end_utc": "2021-03-12T04:19:39.678000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-03-12T02:19:39.678000Z",
+   "source_id": "comcat:us7000diaj",
+   "source_latitude": -32.2259,
+   "source_longitude": -178.1582,
+   "split": "development",
+   "start_utc": "2021-03-12T00:19:39.678000Z",
+   "stream_id": "eq-E4-ak-us7000diaj"
+  },
+  "tried_without_enough_data": {
+   "AK.NIKH": 0.0,
+   "LI.LTH": 0.0,
+   "US.NLWA": 0.324,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E4-ak-us7000eit1": {
+  "candidates_offered": 144,
+  "distances_deg": [
+   11.19,
+   13.32,
+   14.62,
+   16.97,
+   16.15,
+   18.98,
+   19.45,
+   19.58
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-ak-us7000eit1/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:16:04.413607Z",
+  "sha256": "568732aacb1652a4e51c4d7b249ae5e9f55471b6733ac9b6676b186af600b022",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 745.0,
+    "latitude": 69.1049,
+    "longitude": -159.5874,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "SPIA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": -40.0,
+    "latitude": 44.5855,
+    "longitude": -123.3046,
+    "network": "IU",
+    "sensor": "Streckeisen STS-6A VBB Seismometer",
+    "station": "COR"
+   }
+  ],
+  "size_bytes": 176128,
+  "spec": {
+   "end_utc": "2021-07-05T08:12:13.424000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 60.5,
+   "longitude": -142.5,
+   "notes": "alaska_yukon",
+   "origin_utc": "2021-07-05T06:12:13.424000Z",
+   "source_id": "comcat:us7000eit1",
+   "source_latitude": -43.2854,
+   "source_longitude": 92.2034,
+   "split": "development",
+   "start_utc": "2021-07-05T04:12:13.424000Z",
+   "stream_id": "eq-E4-ak-us7000eit1"
+  },
+  "tried_without_enough_data": {
+   "AK.ATKA": 0.0,
+   "LI.LTH": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "eq-E4-hma-us6000fvur": {
+  "candidates_offered": 52,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-hma-us6000fvur/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:14:58.685436Z",
+  "sha256": "9221d0abf2bb95653326fb91b2952d265aaf51b8ffd7d5c8fc692fcb6c42dbcd",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 204800,
+  "spec": {
+   "end_utc": "2021-10-19T12:28:45.124000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-10-19T10:28:45.124000Z",
+   "source_id": "comcat:us6000fvur",
+   "source_latitude": -21.1577,
+   "source_longitude": -175.6644,
+   "split": "development",
+   "start_utc": "2021-10-19T08:28:45.124000Z",
+   "stream_id": "eq-E4-hma-us6000fvur"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E4-hma-us6000h06r": {
+  "candidates_offered": 50,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-hma-us6000h06r/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:15:41.011027Z",
+  "sha256": "6d30342438d12ef43399bbfe94bc98f3c6685d9fdad147837cd477127aa9769f",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 212992,
+  "spec": {
+   "end_utc": "2022-02-25T23:52:06.677000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-02-25T21:52:06.677000Z",
+   "source_id": "comcat:us6000h06r",
+   "source_latitude": -59.6178,
+   "source_longitude": -26.343,
+   "split": "development",
+   "start_utc": "2022-02-25T19:52:06.677000Z",
+   "stream_id": "eq-E4-hma-us6000h06r"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E4-hma-us6000inv3": {
+  "candidates_offered": 36,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.51,
+   16.01,
+   16.49,
+   18.56,
+   18.46,
+   16.71
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-hma-us6000inv3/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:15:33.797585Z",
+  "sha256": "fba671f498dfe35d89b918b0a2fb66c19ec4781347a5cd05f7274f281a87ff5f",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 20.0,
+    "latitude": 16.864799,
+    "longitude": 96.153397,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "YGN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1633.1,
+    "latitude": 42.6375,
+    "longitude": 74.4942,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "AAK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1400.5,
+    "latitude": 38.6585,
+    "longitude": 69.0083,
+    "network": "II",
+    "sensor": "Nanometrics Trillium 240 Seismometer",
+    "station": "SIMI"
+   }
+  ],
+  "size_bytes": 192512,
+  "spec": {
+   "end_utc": "2022-09-28T03:18:24.523000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-09-28T01:18:24.523000Z",
+   "source_id": "comcat:us6000inv3",
+   "source_latitude": 26.9509,
+   "source_longitude": -111.4476,
+   "split": "development",
+   "start_utc": "2022-09-27T23:18:24.523000Z",
+   "stream_id": "eq-E4-hma-us6000inv3"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "IC.KMI": 0.0,
+   "IC.WMQ": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.KTN": 0.0,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0,
+   "QZ.BTLS": 0.0,
+   "QZ.ZSN": 0.0
+  }
+ },
+ "eq-E4-hma-us7000dia5": {
+  "candidates_offered": 59,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.47,
+   16.17,
+   18.46,
+   18.56
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-hma-us7000dia5/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:15:47.511978Z",
+  "sha256": "b2f54c8d34c88f6fad00f0a8c0446fa4a4bcb2f6079a369e28428ecaa4e194d5",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 844.0,
+    "latitude": 43.81411,
+    "longitude": 87.70448,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "WMQ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1940.0,
+    "latitude": 25.14825,
+    "longitude": 102.74748,
+    "network": "IC",
+    "sensor": "Velocity Sensor",
+    "station": "KMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   }
+  ],
+  "size_bytes": 204800,
+  "spec": {
+   "end_utc": "2021-03-12T03:16:16.997000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2021-03-12T01:16:16.997000Z",
+   "source_id": "comcat:us7000dia5",
+   "source_latitude": -4.6982,
+   "source_longitude": 138.3708,
+   "split": "development",
+   "start_utc": "2021-03-11T23:16:16.997000Z",
+   "stream_id": "eq-E4-hma-us7000dia5"
+  },
+  "tried_without_enough_data": {
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "eq-E4-hma-us7000i9uu": {
+  "candidates_offered": 36,
+  "distances_deg": [
+   11.28,
+   13.55,
+   15.05,
+   16.01,
+   15.51,
+   16.71,
+   18.56,
+   18.46
+  ],
+  "path": "data/raw/m1v2/development/eq-E4-hma-us7000i9uu/lhz.mseed",
+  "retrieved_at": "2026-12-25T00:15:16.308719Z",
+  "sha256": "a6e476b0467aaea309418bcb8c620e17731ada868182b93e382bdaf3af8e861b",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 629.0,
+    "latitude": 33.6506,
+    "longitude": 73.2686,
+    "network": "II",
+    "sensor": "Geotech KS-54000 Borehole Seismometer",
+    "station": "NIL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1468.0,
+    "latitude": 41.200716,
+    "longitude": 79.216498,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "WUS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 832.0,
+    "latitude": 21.2857,
+    "longitude": 99.589798,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "KTN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 381.0,
+    "latitude": 18.81401,
+    "longitude": 98.94447,
+    "network": "IU",
+    "sensor": "Velocity Sensor",
+    "station": "CHTO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 20.0,
+    "latitude": 16.864799,
+    "longitude": 96.153397,
+    "network": "MM",
+    "sensor": "Streckeisen STS-2.5/Quanterra 330 Linear Phase Bel",
+    "station": "YGN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1400.5,
+    "latitude": 38.6585,
+    "longitude": 69.0083,
+    "network": "II",
+    "sensor": "Nanometrics Trillium 240 Seismometer",
+    "station": "SIMI"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 630.0,
+    "latitude": 21.325247,
+    "longitude": 103.906708,
+    "network": "RM",
+    "sensor": "Streckeisen STS-2/Quanterra 330HR Linear Phase Bel",
+    "station": "SLV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 600.0,
+    "latitude": 46.808,
+    "longitude": 81.977,
+    "network": "IU",
+    "sensor": "Streckeisen STS-2 Standard-gain",
+    "station": "MAKZ"
+   }
+  ],
+  "size_bytes": 172032,
+  "spec": {
+   "end_utc": "2022-09-21T11:30:47.228000Z",
+   "group_id": "E4",
+   "kind": "earthquake",
+   "latitude": 28.5,
+   "longitude": 85.0,
+   "notes": "high_mountain_asia",
+   "origin_utc": "2022-09-21T09:30:47.228000Z",
+   "source_id": "comcat:us7000i9uu",
+   "source_latitude": -5.49,
+   "source_longitude": 147.0059,
+   "split": "development",
+   "start_utc": "2022-09-21T07:30:47.228000Z",
+   "stream_id": "eq-E4-hma-us7000i9uu"
+  },
+  "tried_without_enough_data": {
+   "GE.KBU": 0.0,
+   "IC.KMI": 0.0,
+   "IC.WMQ": 0.0,
+   "KN.EKS2": 0.0,
+   "KN.USP": 0.0,
+   "MM.MDY": 0.0,
+   "MM.SIM": 0.0
+  }
+ },
+ "ev-13": {
+  "candidates_offered": 747,
+  "distances_deg": [
+   11.02,
+   13.02,
+   14.93,
+   16.0,
+   16.48,
+   17.8,
+   18.49,
+   18.49
+  ],
+  "path": "data/raw/m1v2/development/ev-13/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:25:46.846948Z",
+  "sha256": "c44a504d4d396461f0847ec785fbdfd2188b436d1acf2e7d53419e2fa51a8e4f",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 902.0,
+    "latitude": 46.6885,
+    "longitude": -106.2231,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "LAO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 95.0,
+    "latitude": 36.182201,
+    "longitude": -91.047401,
+    "network": "ZL",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "A08"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 128.0,
+    "latitude": 43.161499,
+    "longitude": -123.931396,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "J01E"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 472.0,
+    "latitude": 45.268398,
+    "longitude": -90.2006,
+    "network": "N4",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "G40A"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 52.0,
+    "latitude": 47.758739,
+    "longitude": -122.29097,
+    "network": "XD",
+    "sensor": "Guralp CMG3T/Reftek rt130",
+    "station": "KRES"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 2280.0,
+    "latitude": 19.329662,
+    "longitude": -99.178065,
+    "network": "G",
+    "sensor": "STRECKEISEN STS1 + METROZET E300 Electronics",
+    "station": "UNM"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 463.0,
+    "latitude": 37.414902,
+    "longitude": -84.160004,
+    "network": "XO",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "KH54"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 303.0,
+    "latitude": 46.375801,
+    "longitude": -86.995399,
+    "network": "N4",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "E43A"
+   }
+  ],
+  "size_bytes": 122880,
+  "spec": {
+   "end_utc": "2014-05-26T00:23:40Z",
+   "group_id": "esec-13",
+   "kind": "mass_movement",
+   "latitude": 35.687,
+   "longitude": -107.136,
+   "notes": "West Salt Creek main",
+   "origin_utc": "2014-05-25T23:43:40Z",
+   "source_id": "esec:13",
+   "source_latitude": 39.16495,
+   "source_longitude": -107.8469,
+   "split": "development",
+   "start_utc": "2014-05-25T21:43:40Z",
+   "stream_id": "ev-13"
+  },
+  "tried_without_enough_data": {
+   "CI.GATR": 0.0,
+   "XD.MK12": 0.0,
+   "XD.ML11": 0.0,
+   "XD.MN10": 0.0,
+   "XD.MP10": 0.0
+  }
+ },
+ "ev-150": {
+  "candidates_offered": 385,
+  "distances_deg": [
+   10.99,
+   12.7,
+   14.8,
+   15.98,
+   17.04,
+   17.07,
+   18.48,
+   18.82
+  ],
+  "path": "data/raw/m1v2/development/ev-150/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:29:51.323246Z",
+  "sha256": "b23c68e7f9a53fea3d338e38744ca83e7c2fd40094d6ad9c6f801d2f3acd2c78",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 96.0,
+    "latitude": 60.1952,
+    "longitude": -154.3201,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "O19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 198.0,
+    "latitude": 59.5938,
+    "longitude": -158.0932,
+    "network": "TA",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Comp",
+    "station": "O16K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 10.0,
+    "latitude": 69.3475,
+    "longitude": -124.0703,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1264.0,
+    "latitude": 46.8292,
+    "longitude": -113.9406,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "MSO"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1344.0,
+    "latitude": 42.4339,
+    "longitude": -118.6367,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "WVOR"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 24.0,
+    "latitude": 70.2043,
+    "longitude": -161.0713,
+    "network": "AK",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Belo",
+    "station": "A19K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 36.0,
+    "latitude": 56.6011,
+    "longitude": -169.5484,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "P08K"
+   }
+  ],
+  "size_bytes": 122880,
+  "spec": {
+   "end_utc": "2020-12-24T20:30:18Z",
+   "group_id": "esec-150",
+   "kind": "mass_movement",
+   "latitude": 55.476,
+   "longitude": -135.565,
+   "notes": "Taku River",
+   "origin_utc": "2020-12-24T19:50:18Z",
+   "source_id": "esec:150",
+   "source_latitude": 58.6948,
+   "source_longitude": -133.3919,
+   "split": "development",
+   "start_utc": "2020-12-24T17:50:18Z",
+   "stream_id": "ev-150"
+  },
+  "tried_without_enough_data": {
+   "AV.Q18K": 0.0,
+   "BK.BJES": 0.0,
+   "BK.BONV": 0.0,
+   "BK.DMOR": 0.0,
+   "BK.GALB": 0.0,
+   "BK.HAYF": 0.0,
+   "BK.HOPS": 0.0,
+   "BK.JCC": 0.0,
+   "BK.MNRC": 0.0,
+   "BK.MOD": 0.0,
+   "BK.MOGU": 0.0,
+   "BK.ORV": 0.0,
+   "BK.PETL": 0.0,
+   "BK.RBOW": 0.0,
+   "BK.SCOT": 0.0,
+   "BK.SFRE": 0.0,
+   "BK.SHEP": 0.0,
+   "BK.SUTB": 0.0,
+   "BK.TRIN": 0.0,
+   "BK.TULE": 0.0,
+   "BK.WEAV": 0.0,
+   "BK.YBH": 0.0,
+   "IW.PLID": 0.532,
+   "NC.GDXB": 0.0,
+   "NC.KCT": 0.0,
+   "NC.KHBB": 0.0,
+   "NC.KHMB": 0.0,
+   "NC.KMPB": 0.0,
+   "NC.KRP": 0.0,
+   "NC.LBR": 0.0,
+   "NC.LDL": 0.0,
+   "NC.LGY": 0.0,
+   "NC.LMC": 0.0,
+   "UW.DAVN": 0.0
+  }
+ },
+ "ev-153": {
+  "candidates_offered": 531,
+  "distances_deg": [
+   10.86,
+   12.99,
+   15.13,
+   16.09,
+   17.38,
+   16.67,
+   18.54,
+   18.45
+  ],
+  "path": "data/raw/m1v2/development/ev-153/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:28:30.376972Z",
+  "sha256": "4594dc15f31f48810f918c51a3854867c80ed8d51614c25f55195b482f558ead",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 1652.0,
+    "latitude": 32.532398,
+    "longitude": -107.785103,
+    "network": "SC",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Co",
+    "station": "121A"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 568.0,
+    "latitude": 38.4225,
+    "longitude": -98.7111,
+    "network": "N4",
+    "sensor": "Velocity Sensor",
+    "station": "R32B"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 351.0,
+    "latitude": 48.2977,
+    "longitude": -95.8619,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "AGMN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 354.0,
+    "latitude": 44.0149,
+    "longitude": -93.4003,
+    "network": "N4",
+    "sensor": "Velocity Sensor",
+    "station": "I37B"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 64.0,
+    "latitude": 55.3279,
+    "longitude": -131.615,
+    "network": "AK",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Belo",
+    "station": "V35K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 591.0,
+    "latitude": 30.4794,
+    "longitude": -99.8022,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "JCT"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 11.0,
+    "latitude": 56.1146,
+    "longitude": -133.121,
+    "network": "AK",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Belo",
+    "station": "U33K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 80.9,
+    "latitude": 56.4191,
+    "longitude": -132.3466,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "WRAK"
+   }
+  ],
+  "size_bytes": 114688,
+  "spec": {
+   "end_utc": "2021-05-31T15:20:56Z",
+   "group_id": "esec-20",
+   "kind": "mass_movement",
+   "latitude": 41.668,
+   "longitude": -115.177,
+   "notes": "Kennecott Mine",
+   "origin_utc": "2021-05-31T14:40:56Z",
+   "source_id": "esec:153",
+   "source_latitude": 40.5186,
+   "source_longitude": -112.1422,
+   "split": "development",
+   "start_utc": "2021-05-31T12:40:56Z",
+   "stream_id": "ev-153"
+  },
+  "tried_without_enough_data": {
+   "IU.SLBS": 0.0,
+   "NR.NE77": 0.0,
+   "NR.NE84": 0.0,
+   "TA.U35K": 0.0
+  }
+ },
+ "ev-18": {
+  "candidates_offered": 178,
+  "distances_deg": [
+   10.97,
+   13.01,
+   14.98,
+   16.68,
+   17.48,
+   16.92,
+   18.94,
+   18.22
+  ],
+  "path": "data/raw/m1v2/development/ev-18/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:26:43.037300Z",
+  "sha256": "0e55d77ec8d480afddc86816ae6ab7a31aa89f35dd813f58034914ea00aca9d2",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 75.0,
+    "latitude": 48.518299,
+    "longitude": -121.484497,
+    "network": "UW",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "MRBL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 10.0,
+    "latitude": 69.3475,
+    "longitude": -124.0703,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 128.0,
+    "latitude": 43.161499,
+    "longitude": -123.931396,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "J01E"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1055.0,
+    "latitude": 48.024,
+    "longitude": -109.7547,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "EGMT"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 338.0,
+    "latitude": 54.725,
+    "longitude": -101.9783,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "FFC"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 960.0,
+    "latitude": 41.391998,
+    "longitude": -122.853798,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "M02C"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 2086.0,
+    "latitude": 45.1221,
+    "longitude": -109.2673,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "RLMT"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 967.0,
+    "latitude": 40.294601,
+    "longitude": -121.802101,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "O03E"
+   }
+  ],
+  "size_bytes": 151552,
+  "spec": {
+   "end_utc": "2014-02-16T15:04:44Z",
+   "group_id": "esec-18",
+   "kind": "mass_movement",
+   "latitude": 56.965,
+   "longitude": -133.129,
+   "notes": "Mount La Perouse",
+   "origin_utc": "2014-02-16T14:24:44Z",
+   "source_id": "esec:18",
+   "source_latitude": 58.56105,
+   "source_longitude": -137.07371,
+   "split": "development",
+   "start_utc": "2014-02-16T12:24:44Z",
+   "stream_id": "ev-18"
+  },
+  "tried_without_enough_data": {
+   "AK.ANM": 0.0,
+   "AK.CHN": 0.0,
+   "AK.FALS": 0.0,
+   "AK.GAMB": 0.0,
+   "AK.RDOG": 0.0,
+   "AK.SPIA": 0.0,
+   "AK.TNA": 0.0,
+   "BK.GASB": 0.0
+  }
+ },
+ "ev-189": {
+  "candidates_offered": 196,
+  "distances_deg": [
+   11.65,
+   13.58,
+   14.92,
+   15.96,
+   17.67,
+   16.93,
+   18.52,
+   19.02
+  ],
+  "path": "data/raw/m1v2/development/ev-189/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:27:05.285130Z",
+  "sha256": "6e6b06a8395b4bcdf25579d1e3955f8996719a8d43e08694fce885d9b5121b40",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 492.0,
+    "latitude": 56.5593,
+    "longitude": -154.1842,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "SII"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 5.0,
+    "latitude": 71.3221,
+    "longitude": -156.6175,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A21K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 262.0,
+    "latitude": 47.534698,
+    "longitude": -123.089401,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 0-399/Qua",
+    "station": "D03D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 482.6,
+    "latitude": 47.8006,
+    "longitude": -118.2741,
+    "network": "UW",
+    "sensor": "STS-2,Velocity Sensor,STRECKEISEN",
+    "station": "DAVN"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 338.0,
+    "latitude": 54.725,
+    "longitude": -101.9783,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "FFC"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 60.6,
+    "latitude": 54.8564,
+    "longitude": -163.4176,
+    "network": "AK",
+    "sensor": "Guralp CMG3ESP_30sec/Quanterra 330 Linear Phase Be",
+    "station": "FALS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 140.0,
+    "latitude": 43.697201,
+    "longitude": -123.348701,
+    "network": "TA",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Co",
+    "station": "I03D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 71.0,
+    "latitude": 57.1766,
+    "longitude": -170.2478,
+    "network": "AK",
+    "sensor": "Guralp CMG3ESP_60sec/Quanterra 330 Linear Phase Be",
+    "station": "SPIA"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2015-03-07T19:59:07Z",
+   "group_id": "esec-18",
+   "kind": "mass_movement",
+   "latitude": 61.234,
+   "longitude": -133.398,
+   "notes": "Orville-Wilbur",
+   "origin_utc": "2015-03-07T19:19:07Z",
+   "source_id": "esec:189",
+   "source_latitude": 58.736,
+   "source_longitude": -137.272,
+   "split": "development",
+   "start_utc": "2015-03-07T17:19:07Z",
+   "stream_id": "ev-189"
+  },
+  "tried_without_enough_data": {
+   "TA.A36M": 0.0,
+   "XD.MB07": 0.0,
+   "XD.ME02": 0.0
+  }
+ },
+ "ev-19": {
+  "candidates_offered": 64,
+  "distances_deg": [
+   8.99,
+   15.23,
+   15.83,
+   16.01,
+   16.54,
+   16.86,
+   18.42,
+   18.4
+  ],
+  "path": "data/raw/m1v2/development/ev-19/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:26:15.897223Z",
+  "sha256": "ce423ecb68e2f1d33dba19ec5b281705edebe40528c1859cbfff0be0dfde408a",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 68.6408,
+    "longitude": -149.5724,
+    "network": "TA",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "TOLK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 13.0,
+    "latitude": 48.7201,
+    "longitude": -122.706299,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "A04D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 75.0,
+    "latitude": 48.518299,
+    "longitude": -121.484497,
+    "network": "UW",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "MRBL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 544.0,
+    "latitude": 47.922901,
+    "longitude": -120.894302,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 0-399/Qua",
+    "station": "C06D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 78.59,
+    "latitude": 46.545898,
+    "longitude": -123.563202,
+    "network": "UW",
+    "sensor": "Velocity Sensor",
+    "station": "LEBA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 238.1,
+    "latitude": 46.4911,
+    "longitude": -119.0595,
+    "network": "UW",
+    "sensor": "STS-2,Velocity Sensor,STRECKEISEN",
+    "station": "DDRF"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 271.0,
+    "latitude": 45.2059,
+    "longitude": -122.4784,
+    "network": "UW",
+    "sensor": "CMG-3T,Velocity Sensor,GURALP",
+    "station": "LCCR"
+   }
+  ],
+  "size_bytes": 98304,
+  "spec": {
+   "end_utc": "2012-06-11T23:04:00Z",
+   "group_id": "esec-18",
+   "kind": "mass_movement",
+   "latitude": 60.835,
+   "longitude": -138.97,
+   "notes": "Mount Lituya main",
+   "origin_utc": "2012-06-11T22:24:00Z",
+   "source_id": "esec:19",
+   "source_latitude": 58.79367,
+   "source_longitude": -137.44247,
+   "split": "development",
+   "start_utc": "2012-06-11T20:24:00Z",
+   "stream_id": "ev-19"
+  },
+  "tried_without_enough_data": {
+   "AK.ANM": 0.0,
+   "AK.CHI": 0.0,
+   "AK.FALS": 0.0,
+   "AK.GAMB": 0.0,
+   "AK.NIKH": 0.0,
+   "AK.RDOG": 0.0,
+   "AK.TNA": 0.0,
+   "UO.LEBA": 0.0,
+   "UW.PASS": 0.0
+  }
+ },
+ "ev-20": {
+  "candidates_offered": 514,
+  "distances_deg": [
+   11.04,
+   12.82,
+   14.87,
+   16.28,
+   16.45,
+   16.96,
+   18.51,
+   18.52
+  ],
+  "path": "data/raw/m1v2/development/ev-20/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:28:08.211944Z",
+  "sha256": "7b1808f9b927ee67d83236c93e7b34312ba441e717a24d2df1e1463da35b4060",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 677.0,
+    "latitude": 38.814,
+    "longitude": -99.7374,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "CBKS"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 75.0,
+    "latitude": 48.518299,
+    "longitude": -121.484497,
+    "network": "UW",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "MRBL"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 479.0,
+    "latitude": 47.848099,
+    "longitude": -99.602898,
+    "network": "TA",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Co",
+    "station": "MDND"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 14.6,
+    "latitude": 27.5459,
+    "longitude": -97.8929,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "KVTX"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 168.0,
+    "latitude": 31.7598,
+    "longitude": -94.661,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NATX"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 390.0,
+    "latitude": 44.030998,
+    "longitude": -93.136002,
+    "network": "XI",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "SS73"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 396.0,
+    "latitude": 45.875,
+    "longitude": -91.723999,
+    "network": "XI",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "SN57"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 203.8,
+    "latitude": 37.931301,
+    "longitude": -90.201103,
+    "network": "XO",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "ME09"
+   }
+  ],
+  "size_bytes": 135168,
+  "spec": {
+   "end_utc": "2013-04-11T04:10:24Z",
+   "group_id": "esec-20",
+   "kind": "mass_movement",
+   "latitude": 37.064,
+   "longitude": -113.575,
+   "notes": "Bingham Canyon Mine 1",
+   "origin_utc": "2013-04-11T03:30:24Z",
+   "source_id": "esec:20",
+   "source_latitude": 40.5319,
+   "source_longitude": -112.1488,
+   "split": "development",
+   "start_utc": "2013-04-11T01:30:24Z",
+   "stream_id": "ev-20"
+  },
+  "tried_without_enough_data": {
+   "NR.NE78": 0.0,
+   "XI.SS68": 0.0
+  }
+ },
+ "ev-21": {
+  "candidates_offered": 527,
+  "distances_deg": [
+   11.12,
+   12.72,
+   14.45,
+   15.99,
+   17.2,
+   17.61,
+   19.16,
+   18.5
+  ],
+  "path": "data/raw/m1v2/development/ev-21/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:28:22.302003Z",
+  "sha256": "f528edba39ce8941df08214ca8fdaf05ec31f17bbf80addd2201534de5621612",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 1436.0,
+    "latitude": 34.0739,
+    "longitude": -106.921,
+    "network": "TA",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "Y22D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 573.0,
+    "latitude": 41.408298,
+    "longitude": -98.1502,
+    "network": "TA",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330HR Linear Phase",
+    "station": "BGNE"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 338.0,
+    "latitude": 54.725,
+    "longitude": -101.9783,
+    "network": "II",
+    "sensor": "Streckeisen STS-1 Seismometer with Metrozet E300",
+    "station": "FFC"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 393.0,
+    "latitude": 46.716999,
+    "longitude": -93.125999,
+    "network": "XI",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "SN44"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 80.9,
+    "latitude": 56.4191,
+    "longitude": -132.3466,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "WRAK"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 591.0,
+    "latitude": 30.4794,
+    "longitude": -99.8022,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "JCT"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 341.0,
+    "latitude": 50.254002,
+    "longitude": -89.094002,
+    "network": "XI",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "SC03"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 191.0,
+    "latitude": 38.953899,
+    "longitude": -91.231697,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 0-399/Qua",
+    "station": "Q41A"
+   }
+  ],
+  "size_bytes": 151552,
+  "spec": {
+   "end_utc": "2013-04-11T05:44:58Z",
+   "group_id": "esec-20",
+   "kind": "mass_movement",
+   "latitude": 43.125,
+   "longitude": -115.216,
+   "notes": "Bingham Canyon Mine 2",
+   "origin_utc": "2013-04-11T05:04:58Z",
+   "source_id": "esec:21",
+   "source_latitude": 40.5319,
+   "source_longitude": -112.1488,
+   "split": "development",
+   "start_utc": "2013-04-11T03:04:58Z",
+   "stream_id": "ev-21"
+  },
+  "tried_without_enough_data": {
+   "AK.JIS": 0.0,
+   "NR.NE73": 0.0,
+   "NR.NE76": 0.0,
+   "NR.NE77": 0.0,
+   "NR.NE82": 0.0
+  }
+ },
+ "ev-23": {
+  "candidates_offered": 125,
+  "distances_deg": [
+   10.92,
+   12.49,
+   14.98,
+   16.38,
+   16.77,
+   15.98,
+   18.73,
+   18.78
+  ],
+  "path": "data/raw/m1v2/development/ev-23/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:28:54.239436Z",
+  "sha256": "6d238de3248da9c16e1472186109d543415b8bc1b39172abda9042aa343b5128",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 857.0,
+    "latitude": 56.5984,
+    "longitude": -121.438599,
+    "network": "XN",
+    "sensor": "Guralp CMG40T_30sec/Reftek 130 Datalogger",
+    "station": "C07"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1253.0,
+    "latitude": 52.378201,
+    "longitude": -125.083,
+    "network": "XY",
+    "sensor": "Guralp CMG3T/Quanterra 330 Linear Phase Composite",
+    "station": "BS22"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 771.0,
+    "latitude": 54.136902,
+    "longitude": -115.737801,
+    "network": "XN",
+    "sensor": "Guralp CMG40T_30sec/Reftek 130 Datalogger",
+    "station": "C15"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 23.0,
+    "latitude": 48.7197,
+    "longitude": -122.707001,
+    "network": "TA",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Co",
+    "station": "A04A"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 671.0,
+    "latitude": 47.7489,
+    "longitude": -124.1781,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "OCWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 741.0,
+    "latitude": 53.617901,
+    "longitude": -114.255402,
+    "network": "XN",
+    "sensor": "Guralp CMG3T_120sec/Reftek 130 Datalogger",
+    "station": "C17"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1313.0,
+    "latitude": 46.232201,
+    "longitude": -122.193703,
+    "network": "YB",
+    "sensor": "Guralp CMG40T_30sec/Reftek 130 Datalogger",
+    "station": "S05"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   }
+  ],
+  "size_bytes": 122880,
+  "spec": {
+   "end_utc": "2005-09-14T20:39:38Z",
+   "group_id": "esec-23",
+   "kind": "mass_movement",
+   "latitude": 61.828,
+   "longitude": -140.288,
+   "notes": "Mount Steller",
+   "origin_utc": "2005-09-14T19:59:38Z",
+   "source_id": "esec:23",
+   "source_latitude": 60.51715,
+   "source_longitude": -143.09155,
+   "split": "development",
+   "start_utc": "2005-09-14T17:59:38Z",
+   "stream_id": "ev-23"
+  },
+  "tried_without_enough_data": {}
+ },
+ "ev-286": {
+  "candidates_offered": 123,
+  "distances_deg": [
+   11.22,
+   12.53,
+   14.33,
+   17.23,
+   15.96,
+   18.81,
+   19.51,
+   17.59
+  ],
+  "path": "data/raw/m1v2/development/ev-286/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:27:57.928891Z",
+  "sha256": "5e7fa90edc97cab143f5840b95c9502a9d58fbd3e78ff605da4089443b7bce97",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 172.0,
+    "latitude": 67.6988,
+    "longitude": -163.0831,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "D17K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 3.0,
+    "latitude": 60.3849,
+    "longitude": -166.2011,
+    "network": "AK",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Belo",
+    "station": "M11K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 5.0,
+    "latitude": 63.7758,
+    "longitude": -171.7036,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "GAMB"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 65.0,
+    "latitude": 53.8452,
+    "longitude": -166.5045,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "UNV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 364.0,
+    "latitude": 46.3925,
+    "longitude": -119.5327,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "HAWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   }
+  ],
+  "size_bytes": 143360,
+  "spec": {
+   "end_utc": "2022-09-17T18:50:18Z",
+   "group_id": "esec-18",
+   "kind": "mass_movement",
+   "latitude": 61.911,
+   "longitude": -140.243,
+   "notes": "Lamplugh Glacier",
+   "origin_utc": "2022-09-17T18:10:18Z",
+   "source_id": "esec:286",
+   "source_latitude": 58.7405,
+   "source_longitude": -136.9573,
+   "split": "development",
+   "start_utc": "2022-09-17T16:10:18Z",
+   "stream_id": "ev-286"
+  },
+  "tried_without_enough_data": {
+   "AK.C18K": 0.0,
+   "AK.TNA": 0.0,
+   "AV.S12K": 0.0,
+   "LI.LTH": 0.0
+  }
+ },
+ "ev-59": {
+  "candidates_offered": 88,
+  "distances_deg": [
+   11.13,
+   12.67,
+   14.41,
+   17.72,
+   15.83,
+   18.32,
+   18.57,
+   18.41
+  ],
+  "path": "data/raw/m1v2/development/ev-59/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:28:58.064621Z",
+  "sha256": "d32bceac9e6712070011a9d81a2968e70c8feb3309377602ef4f95fc0166f034",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 10.0,
+    "latitude": 69.3475,
+    "longitude": -124.0703,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "C36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 5.0,
+    "latitude": 63.7758,
+    "longitude": -171.7036,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "GAMB"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 135.4,
+    "latitude": 53.6955,
+    "longitude": -166.7253,
+    "network": "9C",
+    "sensor": "Guralp CMG3T/Reftek 130 Datalogger",
+    "station": "2A08"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 13.0,
+    "latitude": 48.7201,
+    "longitude": -122.706299,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "A04D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 153.0,
+    "latitude": 48.264099,
+    "longitude": -122.096001,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 0-399/Qua",
+    "station": "B05D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 262.0,
+    "latitude": 47.534698,
+    "longitude": -123.089401,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 0-399/Qua",
+    "station": "D03D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   }
+  ],
+  "size_bytes": 131072,
+  "spec": {
+   "end_utc": "2015-10-18T05:58:36Z",
+   "group_id": "esec-59",
+   "kind": "mass_movement",
+   "latitude": 61.788,
+   "longitude": -144.12,
+   "notes": "Taan Fjord",
+   "origin_utc": "2015-10-18T05:18:36Z",
+   "source_id": "esec:59",
+   "source_latitude": 60.17374,
+   "source_longitude": -141.18218,
+   "split": "development",
+   "start_utc": "2015-10-18T03:18:36Z",
+   "stream_id": "ev-59"
+  },
+  "tried_without_enough_data": {}
+ },
+ "ev-81": {
+  "candidates_offered": 355,
+  "distances_deg": [
+   11.0,
+   12.9,
+   15.12,
+   15.32,
+   16.79,
+   17.07,
+   18.43,
+   18.92
+  ],
+  "path": "data/raw/m1v2/development/ev-81/lhz.mseed",
+  "retrieved_at": "2026-12-24T22:27:24.762605Z",
+  "sha256": "addb42c28c9bf1f239600b9def15ae4e97e9e672806b0c8ff5d85d9c5bd5e0c7",
+  "sites": [
+   {
+    "centre": "earthscope",
+    "elevation_m": 520.0,
+    "latitude": 65.6571,
+    "longitude": -152.805,
+    "network": "TA",
+    "sensor": "Streckeisen STS-5A/Quanterra 330 Linear Phase Comp",
+    "station": "H21K"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 640.0,
+    "latitude": 47.3917,
+    "longitude": -123.8691,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NLWA"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 760.0,
+    "latitude": 48.2642,
+    "longitude": -117.1227,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "NEW"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 32.0,
+    "latitude": 71.9871,
+    "longitude": -125.2472,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 120 Sec PH Response/Quanterra",
+    "station": "A36M"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 65.0,
+    "latitude": 53.8452,
+    "longitude": -166.5045,
+    "network": "AK",
+    "sensor": "Nanometrics Trillium 120 Sec Response/Quanterra 33",
+    "station": "UNV"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 989.0,
+    "latitude": 42.695499,
+    "longitude": -123.665398,
+    "network": "TA",
+    "sensor": "Nanometrics Trillium 240 Sec Response sn 400 and a",
+    "station": "K02D"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 199.0,
+    "latitude": 52.9721,
+    "longitude": -168.855,
+    "network": "AK",
+    "sensor": "Streckeisen STS-2 G3/Quanterra 330 Linear Phase Be",
+    "station": "NIKH"
+   },
+   {
+    "centre": "earthscope",
+    "elevation_m": 1055.0,
+    "latitude": 48.024,
+    "longitude": -109.7547,
+    "network": "US",
+    "sensor": "Velocity Sensor",
+    "station": "EGMT"
+   }
+  ],
+  "size_bytes": 110592,
+  "spec": {
+   "end_utc": "2016-06-28T17:00:48Z",
+   "group_id": "esec-18",
+   "kind": "mass_movement",
+   "latitude": 57.473,
+   "longitude": -137.197,
+   "notes": "Lamplugh Glacier main",
+   "origin_utc": "2016-06-28T16:20:48Z",
+   "source_id": "esec:81",
+   "source_latitude": 58.77918,
+   "source_longitude": -136.88827,
+   "split": "development",
+   "start_utc": "2016-06-28T14:20:48Z",
+   "stream_id": "ev-81"
+  },
+  "tried_without_enough_data": {}
+ }
+}

@@ -16,7 +16,9 @@ from typing import Any
 from serac.models.discriminator.baseline import CLASSES
 from serac.models.discriminator.catalog import ClassLabel
 from serac.models.discriminator.dataset import DatasetIndex
+from serac.models.discriminator.false_alarms import FALSE_ALARM_RATE_PATH
 from serac.models.discriminator.features import FEATURE_NAMES, FORBIDDEN_FEATURE_TOKENS
+from serac.models.discriminator.latency import MIN_PRE_ORIGIN_S
 from serac.models.discriminator.regions import HELD_OUT_REGION, region_label
 
 CARD_PATH = Path("reports/MODEL_CARD_discriminator.md")
@@ -96,13 +98,84 @@ def render(repo: Path) -> str:
     )
     add("")
     add(
-        "**It does not yet catch that failure.** On the Langtang window as the open archives "
-        "actually hold it, this model puts `tectonic` marginally above `mass_movement`. The "
-        "case study below gives the numbers and the reason. Chamoli 2021, which had twelve "
-        "receivers rather than two, is classified correctly in the held-out fold. Read the "
-        "metrics below as what a v0 baseline achieves on the events that had coverage, not as "
-        "a claim about the event this project exists for."
+        "**It does not catch that failure, and it is not a working detector.** With every "
+        "receiver that has data, six of them, it calls Langtang 2026 `tectonic` at 0.85. On "
+        "continuous data it raises `mass_movement` alarms before the Chamoli 2021 failure and "
+        "before ordinary earthquakes. The metrics below apply only to 600 s windows cut with the "
+        "origin already known, which no live detector has."
     )
+    add("")
+    review = _load(reports / "streaming_review_2026-12-24.json")
+    if review is not None:
+        add("## Withdrawn on 2026-12-24")
+        add("")
+        for item in review["withdrawn"]:
+            add(f"- **{item['claim']}.** {item['reason']} (`{item['superseded_report']}`)")
+        add("")
+        add(review["not_in_this_repository"])
+        add("")
+        add(
+            "What the shipped detector does on continuous data (`sliding_180s`, threshold 0.5, "
+            "600 s cooldown). Every alarm below is labelled `mass_movement`:"
+        )
+        add("")
+        add("| stream | kind | from | to | alarms before origin | alarms after origin |")
+        add("|---|---|---|---|---|---|")
+        for run in review["continuous_runs"]:
+            times = [a["seconds_after_origin"] for a in run["alarms"]]
+            before = ", ".join(f"{t:+d} s" for t in times if t < 0) or "none"
+            after = ", ".join(f"{t:+d} s" for t in times if t >= 0) or "none"
+            add(
+                f"| `{run['event_id']}` | {run['kind']} | {run['stream_start_s']:+d} s | "
+                f"{run['stream_end_s']:+d} s | {before} | {after} |"
+            )
+        add("")
+        for note in review["reported_by_others"]:
+            add(f"Also reported by {note['by']}: {note['statement']}")
+        add("")
+        add("Langtang 2026 with the receivers that had data:")
+        add("")
+        add(
+            "| receivers | model | mass_movement | tectonic | noise | calibrated P(mass movement) |"
+        )
+        add("|---|---|---|---|---|---|")
+        for row in review["langtang_receivers"]["scores"]:
+            add(
+                f"| {row['receivers']} | `{row['model']}` | {row['mass_movement']:.3f} | "
+                f"{row['tectonic']:.3f} | {row['noise']:.3f} | "
+                f"{row['calibrated_p_mass_movement']:.3f} |"
+            )
+        add("")
+        add(review["langtang_receivers"]["availability_caveat"])
+        add("")
+        rate = _load(repo / FALSE_ALARM_RATE_PATH)
+        if rate is None:
+            add("**No false-alarm rate has been measured for this detector.**")
+        else:
+            add(
+                f"**False-alarm rate: {rate['per_day']:.1f} per day** "
+                f"({rate['n_alarms']} alarms in {rate['exposure_days'] * 24:.0f} h of background, "
+                f"close to the {rate['ceiling_per_day']:.0f} per day its cooldown allows), mode "
+                f"`{rate['mode']}`. Measured on {len(rate['streams'])} spans at one time of day "
+                "with the repaired streaming code (0.2.0) and the shipped model. No interval is "
+                "given: alarms this near the ceiling are not independent, and two spans say "
+                "nothing about how the rate varies."
+            )
+    v2 = _load(repo / "reports/m1/v2/development.json")
+    if v2 is not None and v2["chosen"] is None:
+        feasible = [row for row in v2["grid"] if row["feasible"]]
+        add("")
+        add("## The replacement, v2, stopped in development")
+        add("")
+        add(
+            "v2 looks for long-period surface waves on continuous records and has no learned "
+            f"classifier. Of {len(v2['grid'])} threshold settings tried on development data, "
+            f"{len(feasible)} met the registered false-alarm limits, and the best of those found "
+            f"{max(row['groups_detected'] for row in feasible)} of {len(v2['groups_scored'])} "
+            "landslide groups. The registration asks for half, so the study stopped and its test "
+            "set was not opened. **v2 has no detection probability and no false-alarm rate**, "
+            "it is not validated, and nothing in serac uses it. See `reports/m1/v2/REPORT.md`."
+        )
     add("")
     add("## Intended use")
     add("")
@@ -401,29 +474,44 @@ def render(repo: Path) -> str:
 
     add("## Detection latency")
     add("")
-    if not latencies:
+    latency_reports = [report for path in latencies if (report := _load(path)) is not None]
+    modes = [mode for report in latency_reports for mode in report["modes"]]
+    if not modes:
         add("_Not measured._")
-    for path in latencies:
-        report = _load(path)
-        if report is None:
-            continue
+    elif all(mode["stream_latency_s"] is None for mode in modes):
+        add(
+            "**No detection latency exists.** The figures once given here for Chamoli are "
+            "withdrawn (see the top of this card); the original reports are kept under "
+            "`reports/m1/superseded/`. The theoretical floors stand."
+        )
+    if modes:
+        add("")
+        add(
+            "The brief's 60 s budget is not reachable for this architecture: the fastest mode "
+            f"cannot decide before its floor of {min(m['theoretical_floor_s'] for m in modes):.0f} "
+            "s. The floor is set by travel time to a >=100 km receiver plus the record length a "
+            "20-100 s band requires; no amount of compute moves it. Reaching 60 s would need "
+            "receivers inside 100 km and a shorter-period discriminant, which is a different "
+            "component with different physics, not a faster version of this one."
+        )
+        add("")
+    for report in latency_reports:
         add(f"### {report['event_id']}")
         add("")
-        add("| mode | fired | stream latency | theoretical floor | compute per scored window | p |")
+        add("| mode | stream from | alarms before origin | clean detection | latency | floor |")
         add("|---|---|---|---|---|---|")
         for mode in report["modes"]:
             latency = (
                 f"{mode['stream_latency_s']:.0f} s" if mode["stream_latency_s"] is not None else "-"
             )
-            probability = f"{mode['probability']:.3f}" if mode["probability"] is not None else "-"
-            compute = (
-                f"{mode['compute_seconds_per_scored_window']:.1f} s"
-                if mode.get("compute_seconds_per_scored_window")
-                else "-"
-            )
+            start = mode.get("stream_start_s")
+            early = [a for a in mode.get("alarms", []) if a["seconds_after_origin"] < 0]
+            observed = start is not None and start <= -MIN_PRE_ORIGIN_S + 1.0
             add(
-                f"| `{mode['mode']}` | {mode['fired']} | {latency} | "
-                f"{mode['theoretical_floor_s']:.0f} s | {compute} | {probability} |"
+                f"| `{mode['mode']}` | {'-' if start is None else f'{start:+.0f} s'} | "
+                f"{len(early) if observed or early else 'not observed'} | "
+                f"{'yes' if mode.get('clean_detection') else 'no'} | {latency} | "
+                f"{mode['theoretical_floor_s']:.0f} s |"
             )
         add("")
         add(f"**Verdict.** {report['verdict']}")
@@ -436,12 +524,12 @@ def render(repo: Path) -> str:
         add("_Not run._")
     else:
         add(
-            f"This is the event M1 exists for. Eight days after it happened, only "
-            f"**{case['receivers_with_response_removed_data']} of "
-            f"{case['receivers_selected']} selected receivers** "
-            f"({', '.join(f'`{r}`' for r in case['receivers_used'])}) had data in the open "
-            f"archives at 100-1500 km, against the dataset's minimum of "
-            f"{case['min_stations_required_by_the_dataset']}. The window was therefore "
+            f"This is the event M1 exists for. The build chose "
+            f"{case['receivers_selected']} receivers from channel metadata, without asking which "
+            f"had data, and only **{case['receivers_with_response_removed_data']}** of them did "
+            f"({', '.join(f'`{r}`' for r in case['receivers_used'])}), against the dataset's "
+            f"minimum of {case['min_stations_required_by_the_dataset']}. Four more receivers in "
+            f"range had data and were not chosen. The window was therefore "
             "**excluded from the dataset** and recorded as `not_fetched` with that reason, so "
             "it contributes to no metric above. The nearest open broadband, NK.KKN at ~55 km, "
             "is inside the 100 km floor and is excluded by design."
@@ -465,22 +553,30 @@ def render(repo: Path) -> str:
         )
         add("")
         add(
-            "**On this evidence M1 would not have prevented the 'M4.4 earthquake' misreport.** "
-            "It puts `tectonic` marginally above `mass_movement` "
-            f"({case['class_probabilities']['tectonic']:.3f} against "
-            f"{case['class_probabilities']['mass_movement']:.3f}) — the two are nearly tied and "
-            "the ordering is the wrong way round. That is the result, and it is reported as the "
-            "result. Two caveats belong with it and neither rescues it: the window has two "
-            "receivers where the model was trained on three or more, and a two-receiver window "
-            "cannot support the cross-receiver coherence and azimuthal spread the feature set "
-            "leans on. The honest reading is that M1 v0 needs regional coverage this event did "
-            "not have in the open archives within eight days, not that it succeeded."
+            "**M1 would not have prevented the 'M4.4 earthquake' misreport.** The near-tie in "
+            "the table above is an artefact of using two receivers, which cannot support the "
+            "cross-receiver coherence and azimuthal spread the feature set leans on. With all six "
+            "that had data "
+            "the model says `tectonic` at 0.846 against `mass_movement` at 0.125, and dropping "
+            "any one receiver leaves it `tectonic`. This card used to say that thin coverage, "
+            "not model skill, was the constraint. That was wrong: with coverage above the "
+            "three-receiver bar the model is confidently wrong."
         )
         add("")
-        add(
-            "By contrast Chamoli 2021, which had twelve receivers, is classified correctly in "
-            "the held-out fold under both split schemes."
+        chamoli = (
+            next((w for w in index.windows if w.entry_id == "pos/serac-chamoli-2021"), None)
+            if index is not None
+            else None
         )
+        if chamoli is not None:
+            sites = {".".join(key.split(".")[:2]) for key in chamoli.station_keys}
+            add(
+                "Chamoli 2021 is classified `mass_movement` in the held-out fold under both "
+                f"split schemes, on an origin-aligned window with {chamoli.n_stations} receiver "
+                f"slots at {len(sites)} distinct sites. At a calibrated probability of 0.53 it "
+                "sits close enough to the threshold that dropping single receivers moves it "
+                "below. The window was cut around the known origin, so this is not a detection."
+            )
         add("")
 
     add("## Failure modes")
@@ -536,9 +632,12 @@ def render(repo: Path) -> str:
         "are commonest there.\n"
         "10. **Events with no open coverage are absent, and their absence is recorded.** They are "
         "counted above and appear in `data/manifest.jsonl` as `not_fetched` rows with reasons.\n"
-        "11. **Thin coverage on a recent event is the binding constraint, not model skill.** "
-        "Langtang 2026 had two usable open receivers eight days after the event. Whatever the "
-        "classifier can do, it cannot do it without records.\n"
+        "11. **It raises alarms all the time.** See the false-alarm rate and the withdrawn "
+        "detections above. This entry used to say that thin coverage, not model skill, was the "
+        "constraint at Langtang; that is withdrawn. Every training window "
+        "has its origin at 60 s, and the features that carry about 43% of the gain are "
+        "spectral-centroid drifts measured across the window, so a window that is not aligned to "
+        "an origin is out of distribution. A live stream contains nothing else.\n"
         "12. **A response gap silently narrows a window.** Receivers whose response could not be "
         "read are dropped; a window below three usable receivers is excluded entirely."
     )
