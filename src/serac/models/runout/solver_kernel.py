@@ -5,10 +5,11 @@
 reference: it holds the equations, the reasons for each term and the limits of the scheme, and any
 change is made there first.
 
-**Every operation is done in the order the reference does it**, so the two give the same result to
-the last bit, and `SOLVER_VERSION` covers both. `tests/unit/models/test_runout_solver_compiled.py`
-holds them to that. It is why no loop here is simplified in a way that would be harmless only on
-paper, why `fastmath` is off, and why sums over many cells are left to NumPy, which adds in pairs.
+**Every operation is done in the order the reference does it**, so the two give equal
+values with no tolerance (a zero may differ in sign), and `SOLVER_VERSION` covers both.
+`tests/unit/models/test_runout_solver_compiled.py` holds them to that.
+It is why no loop here is simplified in a way that would be harmless only on paper, why `fastmath`
+is off, and why sums over many cells are left to NumPy, which adds in pairs.
 
 What makes it fast is mostly what it leaves out. The reference evaluates the bounding box of the
 water, and in a winding valley almost all of that box is dry.

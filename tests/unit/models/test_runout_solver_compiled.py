@@ -1,4 +1,4 @@
-"""The compiled step gives what the reference gives, to the last bit.
+"""The compiled step gives the values that the reference gives, with no tolerance.
 
 `solver.py` holds the equations and `solver_kernel.py` the same arithmetic as loops. The acceptance
 tests run on the compiled step, which is the default; these tie it to the reference, so that a
@@ -42,6 +42,7 @@ class Case:
     hv: F64
     mu: float = 0.05
     erosion: float = 1e-3
+    erodible: F64 | None = None  # 1.5 m everywhere
     settings: dict[str, float] = field(default_factory=dict)
 
     def solver(self, compiled: bool) -> VoellmySolver:
@@ -49,7 +50,7 @@ class Case:
             bed=self.bed,
             domain_mask=self.mask,
             outflow_mask=self.outflow,
-            erodible_depth=np.full(self.bed.shape, 1.5),
+            erodible_depth=np.full(self.bed.shape, 1.5) if self.erodible is None else self.erodible,
             parameters=VoellmyParameters(
                 release_volume_m3=1e6,
                 ice_fraction=0.4,
@@ -120,7 +121,7 @@ def assert_same(case: Case) -> RunResult:
 
 
 @pytest.mark.parametrize("seed", range(24))
-def test_the_compiled_step_gives_the_same_bits(seed: int) -> None:
+def test_the_compiled_step_gives_the_same_values(seed: int) -> None:
     result = assert_same(valley(seed))
     assert result.steps > 10
 
@@ -186,12 +187,39 @@ def test_so_it_does_where_a_depth_comes_out_below_zero() -> None:
 def test_a_start_that_means_nothing_is_refused(bad: float) -> None:
     """NumPy would carry the NaN into every result; the compiled step could hide it."""
     case = valley(4)
+    case = replace(case, erodible=np.full(case.bed.shape, 1.5))
     row, col = np.argwhere(case.mask & (case.depth > 0.0))[0]
-    for name in ("depth", "bed") if not np.isfinite(bad) else ("depth",):
+    for name in ("depth", "erodible", "bed") if not np.isfinite(bad) else ("depth", "erodible"):
         broken = replace(case, **{name: getattr(case, name).copy()})
         getattr(broken, name)[row, col] = bad
         with pytest.raises(ValueError, match="must be finite"):
             broken.run(True)
+
+
+def test_what_lies_outside_the_domain_does_not_matter() -> None:
+    case = valley(5)
+    assert not case.mask.all()
+    erodible = np.where(case.mask, 1.5, np.nan)
+    assert_same(replace(case, erodible=erodible))
+
+
+def test_read_only_and_transposed_inputs_are_taken() -> None:
+    case = valley(5)
+    frozen = {}
+    for name in ("bed", "mask", "outflow", "depth", "hu", "hv"):
+        frozen[name] = np.asfortranarray(getattr(case, name))
+        frozen[name].flags.writeable = False
+    result = assert_same(replace(case, **frozen))
+    np.testing.assert_array_equal(result.final_depth, case.run(True)[0].final_depth)
+
+
+def test_an_observer_cannot_change_the_water() -> None:
+    def add(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+        h += 1.0
+
+    case = valley(4)
+    with pytest.raises(ValueError, match="read-only"):
+        case.solver(True).run(case.depth, observers=[add])
 
 
 def test_so_it_does_when_the_window_moves_and_shrinks() -> None:

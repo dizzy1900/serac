@@ -953,19 +953,22 @@ class VoellmySolver:
         compiled: bool = True,
     ) -> None:
         """`compiled=False` takes the steps with `_stage` below, the reference, and not with
-        `solver_kernel.py`. The results are the same to the last bit; it is many times slower."""
+        `solver_kernel.py`. The values are equal; it is several times slower."""
         self.compiled = compiled
         if bed.shape != domain_mask.shape:
             raise ValueError("bed and domain_mask must have the same shape")
-        self.bed = np.ascontiguousarray(bed, dtype=np.float64)
-        self.mask = np.ascontiguousarray(domain_mask, dtype=bool)
+        # Copies, because the compiled step takes only arrays that are contiguous and writable
+        self.bed = np.array(bed, dtype=np.float64, order="C")
+        self.mask = np.array(domain_mask, dtype=bool, order="C")
         self.outflow = np.ascontiguousarray(outflow_mask, dtype=bool) & self.mask
         if not np.isfinite(self.bed[self.mask]).all():
             raise ValueError("the bed must be finite inside the domain")
-        self.erodible0 = np.ascontiguousarray(erodible_depth, dtype=np.float64) * self.mask
+        self.erodible0 = np.where(self.mask, np.asarray(erodible_depth, dtype=np.float64), 0.0)
+        if not (np.isfinite(self.erodible0).all() and (self.erodible0 >= 0.0).all()):
+            raise ValueError("the erodible depth must be finite and not negative")
         self.p = parameters
         self.s = settings
-        self.g = gravity
+        self.g = float(gravity)
         self.dx = float(settings.resolution_m)
         self.cell_area = self.dx * self.dx
         # A closed cell is ground no water in the domain can overtop. The level is one constant, so
@@ -1700,8 +1703,10 @@ class VoellmySolver:
                 v_full = np.zeros_like(h_full)
                 u_full[window] = u
                 v_full[window] = v
+                shown = h_full.view()
+                shown.flags.writeable = False  # the solver's own array: look, do not change
                 for obs in observers:
-                    obs(t, dt, h_full, u_full, v_full)
+                    obs(t, dt, shown, u_full, v_full)
 
             if self.s.stop_when_dry and not any_wet:
                 break

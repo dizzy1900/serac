@@ -1,9 +1,9 @@
 """Does the compiled step give the reference's result on the corridor bed, and what does it save?
 
 Writes `reports/runout/compiled_v<solver version>.json`. The first `SECONDS` are run at 60 and 30 m
-with both, and every field and number of the two results is compared bit for bit. So are `LATE_S`
-from `LATE_FROM_S` on, when the water is strung out along the valley. The compiled step alone runs
-`WHOLE_RUN_S`, to say what a member of an ensemble costs. **Only equality, steps and
+with both, and every field and number of the two results is compared, with no tolerance. So are
+`LATE_S` from `LATE_FROM_S` on, when the water is strung out along the valley. The compiled step
+alone runs `WHOLE_RUN_S`, to say what a member of an ensemble costs. **Only equality, steps and
 processor time are printed or written: no arrival time and no reach.**
 
     python scripts/runout_compiled_report.py [--repo .] [--dem ...]
@@ -107,7 +107,7 @@ def compare(
         np.array_equal(getattr(fast, name), getattr(slow, name), equal_nan=True) for name in FIELDS
     ) and all(getattr(fast, name) == getattr(slow, name) for name in NUMBERS)
     return {
-        "identical_to_the_last_bit": same and fast.flags == slow.flags,
+        "equal_in_every_value": same and fast.flags == slow.flags,
         "reference": cost(slow, slow_s),
         "compiled": cost(fast, fast_s),
         "times_faster": round(slow_s / fast_s, 1),
