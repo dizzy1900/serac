@@ -117,6 +117,23 @@ the last two entries; those of the two-stage form can only be had by building it
   30 m two of seven are. No ensemble should be frozen with arrivals this early.
 - **The owner accepted v0.5.0 on 25 December 2026** as the replacement for v0.4.0, with the losses above, as a base for
   more work and not for forecasts. No criterion was added to the list of accepted red ones.
+- **A finer grid alone is a dear way out** (measured 26 December 2026, `reports/runout/grid_convergence_v0.5.0.json`
+  and `grid_cost_v0.5.0.json`; reference now at 3.75 m cells, each bed also with the grid moved along it down to 10 m):
+
+  | Cell | Error in arrival, all beds and places | Beds within 10% at every place | Cost over 30 m |
+  |---|---|---|---|
+  | 60 m | -12 to -54% | 0 of 7 | 0.15 (measured) |
+  | 30 m | -9 to -33% | 2 of 7 | 1 |
+  | 20 m | -6 to -28% | 3 of 7 | 3.4 |
+  | 15 m | -4 to -18% | 6 of 7 | 8 |
+  | 10 m | -2 to -19% | 6 of 7 | 27 |
+  | 7.5 m (not moved) | -2 to -15% | 6 of 7 | 64 |
+  | 5 m (not moved) | 0 to -13% | 6 of 7 | 216 |
+
+  Costs below 30 m are worked out from `1 / dx**3`. The seventh bed, drops of 100 m, is still 13% early at 5 m. That
+  is not the `cos(theta)` the independent scheme lacks: without it the bed is 14% early. The cause is not known. The
+  independent scheme at 30 m cells is 2 to 4% off, about what this solver reaches at 5 m. And the elevation model has
+  30 m cells, so a finer grid there would mend the numbers and add nothing to the valley.
 - The solver runs clean on the 60 m corridor bed in six runs of 300 to 1,200 s: mass closed to 3e-16, no repair,
   clipped velocity or step at the floor of `dt` (`reports/runout/corridor_stability_v0.5.0.json`). No arrival or
   reach was read.

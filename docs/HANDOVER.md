@@ -58,9 +58,10 @@ plan for rented compute, is separate and is not covered here.
    right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
    arrivals over drops: they are the largest known error, and filled terrain is full of such drops.
    Solver 0.5.0 reduces them and does not remove them: 14 to 47 % at 60 m cells, 9 to 22 % at 30 m (ADR-0025).
-   The owner has accepted its losses (ADR-0025, "What got worse"). There are two ways on,
-   and both are open. A finer grid helps: every bed is less early at 30 m. A better scheme would help too: at the
-   same 30 m cells the independent second-order one is 2 to 4 % off. The one attempt at a two-stage version of this
+   The owner has accepted its losses (ADR-0025, "What got worse"). A finer grid
+   helps but is dear: 15 m cells bring six of the seven beds within 10 % and cost about 8 times a 30 m run, and
+   the seventh is 13 % early even at 5 m (`reports/runout/grid_convergence_v0.5.0.json`). A better scheme looks
+   the better buy: at 30 m the independent second-order one is 2 to 4 % off, as good as this solver at 5 m. The one attempt at a two-stage version of this
    solver did not get there and broke more than it fixed.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also

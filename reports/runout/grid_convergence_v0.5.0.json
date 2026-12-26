@@ -1,0 +1,365 @@
+{
+  "provenance": "simulated",
+  "generated_at": "2026-12-26T09:16:57+00:00",
+  "generated_by": "scripts/runout_grid_convergence.py",
+  "solver": "serac-swe-voellmy v0.5.0",
+  "what_it_is": "Writes `reports/runout/grid_convergence_v<solver version>.json`: the error in arrival on the seven beds of `runout_independent_1d.py`, from 60 m cells to 5 m, against the independent scheme there at 3.75 m. Down to 10 m each bed is also run with the grid moved along it, each place against its own reference, because that alone moves the error by several points.",
+  "limits": "The beds are level floors joined by drops, one row of flow, with exact cell averages. They show the error of the numbers only. The elevation model of the corridor has 30 m cells, so finer cells there would not add a single feature of the valley. **No Langtang arrival or reach is read or used.**",
+  "reference": "the independent scheme at 3.75 m cells",
+  "grid_moved_by_m": [
+    0.0,
+    15.0,
+    30.0,
+    45.0
+  ],
+  "grid_moved_only_for_cells_of_at_least_m": 10.0,
+  "bound": 0.1,
+  "beds": {
+    "12 m every 600 m": {
+      "reference_s": 1144.3,
+      "reference_at_twice_the_cell": -0.0027,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.209,
+          -0.238,
+          -0.262,
+          -0.228
+        ],
+        "30 m": [
+          -0.124,
+          -0.126,
+          -0.123,
+          -0.123
+        ],
+        "20 m": [
+          -0.095,
+          -0.101,
+          -0.098,
+          -0.088
+        ],
+        "15 m": [
+          -0.084,
+          -0.083,
+          -0.081,
+          -0.08
+        ],
+        "10 m": [
+          -0.061,
+          -0.059,
+          -0.059,
+          -0.056
+        ],
+        "7.5 m": [
+          -0.05
+        ],
+        "5 m": [
+          -0.039
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": 15.0
+    },
+    "4 m every 240 m": {
+      "reference_s": 686.0,
+      "reference_at_twice_the_cell": -0.0036,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.215,
+          -0.211,
+          -0.207,
+          -0.207
+        ],
+        "30 m": [
+          -0.094,
+          -0.093,
+          -0.093,
+          -0.091
+        ],
+        "20 m": [
+          -0.063,
+          -0.063,
+          -0.06,
+          -0.059
+        ],
+        "15 m": [
+          -0.048,
+          -0.047,
+          -0.047,
+          -0.046
+        ],
+        "10 m": [
+          -0.029,
+          -0.03,
+          -0.029,
+          -0.029
+        ],
+        "7.5 m": [
+          -0.021
+        ],
+        "5 m": [
+          -0.014
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": 30.0
+    },
+    "6 m every 600 m": {
+      "reference_s": 1043.7,
+      "reference_at_twice_the_cell": 0.0005,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.182,
+          -0.17,
+          -0.178,
+          -0.186
+        ],
+        "30 m": [
+          -0.098,
+          -0.098,
+          -0.099,
+          -0.097
+        ],
+        "20 m": [
+          -0.076,
+          -0.077,
+          -0.076,
+          -0.075
+        ],
+        "15 m": [
+          -0.065,
+          -0.065,
+          -0.065,
+          -0.065
+        ],
+        "10 m": [
+          -0.049,
+          -0.049,
+          -0.048,
+          -0.048
+        ],
+        "7.5 m": [
+          -0.041
+        ],
+        "5 m": [
+          -0.035
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": 30.0
+    },
+    "40 m every 300 m": {
+      "reference_s": 128.4,
+      "reference_at_twice_the_cell": 0.0001,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.137,
+          -0.139,
+          -0.137,
+          -0.117
+        ],
+        "30 m": [
+          -0.116,
+          -0.094,
+          -0.1,
+          -0.086
+        ],
+        "20 m": [
+          -0.083,
+          -0.078,
+          -0.072,
+          -0.069
+        ],
+        "15 m": [
+          -0.057,
+          -0.051,
+          -0.046,
+          -0.044
+        ],
+        "10 m": [
+          -0.031,
+          -0.025,
+          -0.023,
+          -0.019
+        ],
+        "7.5 m": [
+          -0.015
+        ],
+        "5 m": [
+          -0.0
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": 20.0
+    },
+    "30 m every 600 m": {
+      "reference_s": 519.4,
+      "reference_at_twice_the_cell": -0.0068,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.26,
+          -0.34,
+          -0.374,
+          -0.313
+        ],
+        "30 m": [
+          -0.14,
+          -0.172,
+          -0.136,
+          -0.17
+        ],
+        "20 m": [
+          -0.112,
+          -0.122,
+          -0.134,
+          -0.119
+        ],
+        "15 m": [
+          -0.081,
+          -0.08,
+          -0.079,
+          -0.078
+        ],
+        "10 m": [
+          -0.061,
+          -0.064,
+          -0.059,
+          -0.062
+        ],
+        "7.5 m": [
+          -0.048
+        ],
+        "5 m": [
+          -0.034
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": 15.0
+    },
+    "60 m every 600 m": {
+      "reference_s": 592.5,
+      "reference_at_twice_the_cell": -0.0087,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.429,
+          -0.407,
+          -0.376,
+          -0.499
+        ],
+        "30 m": [
+          -0.154,
+          -0.261,
+          -0.153,
+          -0.256
+        ],
+        "20 m": [
+          -0.169,
+          -0.173,
+          -0.149,
+          -0.166
+        ],
+        "15 m": [
+          -0.094,
+          -0.092,
+          -0.092,
+          -0.091
+        ],
+        "10 m": [
+          -0.067,
+          -0.092,
+          -0.065,
+          -0.089
+        ],
+        "7.5 m": [
+          -0.053
+        ],
+        "5 m": [
+          -0.038
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": 15.0
+    },
+    "100 m every 900 m": {
+      "reference_s": 1136.0,
+      "reference_at_twice_the_cell": -0.0026,
+      "error_by_cell_and_place": {
+        "60 m": [
+          -0.469,
+          -0.44,
+          -0.415,
+          -0.542
+        ],
+        "30 m": [
+          -0.226,
+          -0.333,
+          -0.216,
+          -0.323
+        ],
+        "20 m": [
+          -0.252,
+          -0.276,
+          -0.229,
+          -0.234
+        ],
+        "15 m": [
+          -0.179,
+          -0.174,
+          -0.169,
+          -0.163
+        ],
+        "10 m": [
+          -0.158,
+          -0.19,
+          -0.148,
+          -0.18
+        ],
+        "7.5 m": [
+          -0.147
+        ],
+        "5 m": [
+          -0.134
+        ]
+      },
+      "coarsest_cell_within_10_percent_m": null
+    }
+  },
+  "all_beds": {
+    "60 m": {
+      "earliest": -0.542,
+      "latest": -0.117,
+      "within_bound": 0,
+      "of": 28
+    },
+    "30 m": {
+      "earliest": -0.333,
+      "latest": -0.086,
+      "within_bound": 10,
+      "of": 28
+    },
+    "20 m": {
+      "earliest": -0.276,
+      "latest": -0.059,
+      "within_bound": 15,
+      "of": 28
+    },
+    "15 m": {
+      "earliest": -0.179,
+      "latest": -0.044,
+      "within_bound": 24,
+      "of": 28
+    },
+    "10 m": {
+      "earliest": -0.19,
+      "latest": -0.019,
+      "within_bound": 24,
+      "of": 28
+    },
+    "7.5 m": {
+      "earliest": -0.147,
+      "latest": -0.015,
+      "within_bound": 6,
+      "of": 7
+    },
+    "5 m": {
+      "earliest": -0.134,
+      "latest": -0.0,
+      "within_bound": 6,
+      "of": 7
+    }
+  },
+  "coarsest_cell_within_10_percent_everywhere_m": null
+}

@@ -110,6 +110,7 @@ replaced an approach that looked more standard on paper:
 | Total energy when a jet only just clears a 150 m cliff, `cos(theta)` 1 | never rises (v0.4.0: 0.14%) |
 | Speed on top of a 10 or 20 m step, over the energy-conserving one | 0.99 to 1.04, and **1.051 for 20 m in two 15 m cells, against 1.05** |
 | Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, against an independent scheme at 7.5 m cells | **14 to 47% early at 60 m, 9 to 22% at 30 m** (v0.4.0: 16 to 60% and 14 to 36%) |
+| The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **12 to 54% early at 60 m, 9 to 33% at 30 m, 4 to 18% at 15 m**; at 15 m six of the seven beds are within 10% (`grid_convergence_v0.5.0.json`) |
 | The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **10 to 47% early at 60 m, 8 to 22% at 30 m**; up to 15 points more or less with the place of the grid |
 | Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 40% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
