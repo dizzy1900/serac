@@ -1,7 +1,7 @@
 # Release status
 
 Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged,
-and then for solver v0.4.0 (pull request 13) and, on 2026-12-25, the v2 forecast (pull request 15). A cell is `yes` only when the corresponding command has
+and then for solvers v0.4.0 (pull request 13), v0.5.0 and v0.6.0 and, on 2026-12-25, the v2 forecast (pull request 15). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
@@ -62,7 +62,7 @@ Consequences, all intended:
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
-| **`validate-runout`** | **40** | **FAIL — 5 unmet criteria** (three because the solver is v0.4.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
+| **`validate-runout`** | **40** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
 | **total** | **443** | |
@@ -71,7 +71,7 @@ The counts in this table, except the row of `validate-runout` and the total, wer
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
 slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
 unmet criteria. The four unmet criteria were the only ones. The row of `validate-runout` was measured
-on 2026-12-25 with solver v0.4.0 (gap 74) and the v2 forecast (gap 85) in the tree. The suite passed until
+on 2026-12-26 with solver v0.6.0 (gap 74) and the v2 forecast (gap 85) in the tree. The suite passed until
 the solver changed, which left three criteria unmet. The other two are the surrogate's: its arrival
 coverage was only a warning, and the missing record of each side's misses was not reported at all. The v2
 forecast also brings checks of its pre-registration, its design and the bed. The five unmet criteria are
@@ -92,8 +92,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.4.0 closes the first of the two and brings 41 of its own (gap 84). The whole suite was not run
-locally on this tree either.
+Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84). The whole offline suite was run on this tree on 26 December (figures in its pull request).
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -378,7 +377,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
-by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
+by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 
 ### Foundations (Prompt 1)
 
@@ -460,9 +459,9 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.4.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
-| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.4.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
 | Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
@@ -479,7 +478,7 @@ scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4
 out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
 only the first item: `serac benchmark freeze` does not check the others.
 
-- **A solver that passes its gates.** v0.3.0 and older are refused, and so is v0.4.0, because the gate
+- **A solver that passes its gates.** v0.3.0 and older are refused, and so are v0.4.0 to v0.6.0, because the gate
   report on file is for v0.3.0. In that report, of the 14 gates, G5, G7, G8, G9 and
   G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
 - **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
@@ -740,7 +739,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.4.0, NOT r.avaflow.** r.avaflow could not be
+39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow could not be
     obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
     a registration wall. The acquisition attempt is recorded with dates and URLs in
     `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
@@ -750,7 +749,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the corridor stops the flow and that this was the dominant finding. `mu` was sampled no lower than
     0.02, runs ended at 3600 s, and solver v0.2.0 braked confined flow (gap 74) on a bed it could not
     fully drain (gap 83). Neither widening the ranges nor fixing the flux is enough
-    alone: see `reports/runout_range/REPORT.md`. How far solver v0.4.0 goes is not known until the
+    alone: see `reports/runout_range/REPORT.md`. How far solver v0.6.0 goes is not known until the
     ensemble is re-run. The slope measurement stands, but only bears on
     coefficients above 0.08. 87.4 % of the thalweg
     lies below **4.57°** — the slope at which a Voellmy Coulomb coefficient of 0.08 stops being
@@ -777,10 +776,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     reported velocity, and that outweighed the splitting error in every front timed on open slopes
     (8 m deep, 3-20 %): all were early. This entry used to call v0.2.0 "biased late, three times over";
     the net effect on a corridor run is not known.
-    **v0.4.0, which has no corridor run.** Gap 74 and the splitting error are gone since v0.3.0. Channels
-    at a small angle to the grid run 10 to 15 % slow (gap 84): late. **Flow over level ground broken by
-    short drops arrives early: 12 to 58 % at 60 m cells and 9 to 31 % at 30 m, on seven beds with drops
-    of 4 to 100 m** (gap 84). It grows with the drop and depends on where the grid falls. A drainage fill
+    **v0.6.0, which has no corridor run beyond stability checks.** Gap 74 and the splitting error are gone since v0.3.0. Channels
+    at a small angle to the grid run 11 to 19 % slow (gap 84): late. **Flow over level ground broken by
+    short drops arrives early: 9 to 43 % at 60 m cells and 6 to 19 % at 30 m, on seven beds with drops
+    of 4 to 100 m** (gap 84). It is largest for the highest drops and depends on where the grid falls. A drainage fill
     leaves such ground. An earlier version of this entry gave flow over a lip as late; that was the
     wrong sign. The net effect is not known here either.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
@@ -1079,14 +1078,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (gap 7).
 
 74. **Every committed M4 result comes from a solver that brakes flow in a narrow channel.** Found
-    2026-12-24. **Fixed in the solver the same day (v0.3.0, then v0.4.0); the results are not re-run.**
+    2026-12-24. **Fixed in the solver the same day (v0.3.0, then v0.4.0 to v0.6.0); the results are not re-run.**
     `serac-swe-voellmy` v0.2.0 applied its Rusanov viscosity to momentum on every open face, including
     the face between a wet cell and a dry, higher bank. No mass crossed, but momentum did, and the dry
     cell discarded it. It also scaled gravity by the cosine of the full bed slope, cross-channel part
     included, so cells beside a steep bank were driven too weakly. On a 60 m grid, 8 m deep on a 3 %
     slope, the flow in a straight channel ran at 0.10 of the analytic Voellmy speed at 60 m wide,
     0.14 at 120 m, 0.52 at 240 m and 0.83 at 600 m. In a second case (60 m wide, 10 m deep, 2 % slope) it
-    ran at about 7 %, and at about 98 % with the sides closed by the domain mask. v0.3.0 and v0.4.0
+    ran at about 7 %, and at about 98 % with the sides closed by the domain mask. v0.3.0 and later
     give 0.998 at every width, and `test_narrow_channel_reaches_the_terminal_velocity[bank]`, a strict
     expected failure for v0.2.0, now passes. The second error alone brings a channel 120 m wide with
     150 m banks to 77 % of the analytic speed. It cancels in a channel one cell wide, so that test does
@@ -1218,7 +1217,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Measured 2026-12-24 (`reports/runout/connectivity.json`): 423, 640 and 1,113 cells at 90, 60 and
     30 m drain only across a corner, over sills up to 65, 44 and 28 m high. By way of faces alone,
     98, 98 and 95 % of the corridor lies behind a sill of more than 1 m. Removing them all takes
-    555, 853 and 1,528 cuts. v0.4.0 passes water across such corners itself, at 1.00 to 1.05 of the
+    555, 853 and 1,528 cuts. Since v0.4.0 the solver passes water across such corners itself, at 1.00 to 1.03 of the
     analytic front speed on test channels. `build_terrain(connectivity="carve")` makes the cuts; it
     is for comparison. A corner between two higher cells can also be a low point of a ridge. The
     solver keeps such a corner shut where the ground above it drains through a face: 160, 273 and 824
@@ -1229,53 +1228,64 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
     flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
     separately, and **a corridor re-run cannot be interpreted before it is settled.**
-84. **v0.4.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
-    size in `tests/unit/models/test_runout_solver_acceptance.py` or
-    `test_runout_solver_channels.py`. Of the acceptance cases it misses 40 of 350: 13 of the first
-    136, 11 of 114 added after two independent reviews, and 16 of 100 added after a third.
-    (a) **Flow over level ground broken by short drops arrives early**: 29, 22 and 23 % at 60 m cells
-    on three such beds and 17, 13 and 12 % at 30 m, against the same solver at 3.75 m cells, with a
-    10 % bound. An even slope with the same mean fall is within 3 %. v0.3.0 has the same error. On four
-    more beds with drops of 30 to 100 m it is 12 to 58 % early at 60 m and 9 to 31 % at 30 m, against
-    7.5 m cells (four cases). Where the grid falls on the bed moves it by up to 13 points.
+84. **v0.6.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
+    size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (35) or
+    `test_runout_solver_channels.py` (6). v0.5.0 missed 38: one of those is now met, and four cases it met are
+    missed (ADR-0026).
+    (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
+    with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
+    (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
+    missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
+    which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
+    case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
+    up to 17 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
+    are within 10 % at every place, at 15 m six. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
+    not known (`reports/runout/grid_convergence_v0.6.0.json`).
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
-    cells it holds 24 to 26 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
+    cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
     (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
-    A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 17 % of what
+    A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 6 % of what
     1 m of water can release over 150 m.
-    (d) Channels at a small angle to the grid are slow: 0.87 and 0.85 of the analytic speed at 5.7°
-    (240 and 120 m wide, 60 m cells), 0.90 and 0.84 at 14°, and 0.87 at 36.9° and 120 m, against a
-    5 % bound.
-    (e) A one-cell channel carved through faces in a mixed pattern runs its front at 0.79 and 0.80,
-    against 10 %. This concerns `carve` mode only.
-    (f) Discharge over a sill is 0.85 and 0.84 of the critical-flow value at 5 and 2.5 m cells against
-    15 %, and falls as the grid is refined from 20 m (0.89).
-    (g) Two errors grow under refinement: run-up of the centre of mass on a 10 % slope (5, 6 and 7 %
-    at 60, 30 and 15 m) and the front at 45° (0.4, 1.7 and 1.3 %).
-    (h) A slow slug going 8 m up a 5 % slope is 0.80 m off at 15 m cells, against 0.75 m.
-    (i) Where a flow has stopped at the foot of a slope, 2, 4 and 10 cells keep up to 0.4, 1.1 and
-    1.8 mm/s at 90, 60 and 30 m while a film drains onto them. The deposit does not creep.
-    (j) Climbing adds energy: 2.0, 2.8 and 3.2 % on even slopes of 10, 20 and 30 % at 60 m cells with
-    `cos(theta) = 1`, and as shipped 7.3 % on a long ramp of 31 degrees and 13.2 % on one of 45. Most
+    (d) Channels at a small angle to the grid are slow: 0.82 and 0.84 of the analytic speed at 5.7°
+    (240 and 120 m wide, 60 m cells), 0.89 and 0.81 at 14°, and 0.86 at 36.9° and 120 m, against a
+    5 % bound. v0.5.0 lost 1 to 3 points less.
+    (e) A one-cell channel carved through faces in a mixed pattern runs its front at 0.74 and 0.79,
+    against 10 %. This concerns `carve` mode only. One two cells wide that climbs one row in three runs at 0.89.
+    (f) **Discharge over a sill** is 0.83, 0.83, 0.82 and 0.82 of the critical-flow value at 20, 10, 5 and
+    2.5 m cells against 15 %, and falls as the grid is refined (five cases). v0.4.0 met it at 20 and 10 m.
+    (g) **Run-up depends on the cell size**: the tip on a 10 % slope gets to 73 m at 60 m cells and 81 m at
+    15 m, against 10 %. In v0.4.0 it hardly moved. Up a diagonal channel on the same slope the centre of
+    mass rises 0.86 of its velocity head, against 10 %.
+    (h) A slow slug going 8 m up a 5 % slope is 0.82 m off at 15 m cells, against 0.75 m. Flow on top of a 20 m
+    step taken in two 15 m cells is 5.13 % fast, against 5 %.
+    (i) Where a flow has stopped at the foot of a slope, 1, 2 and 10 cells still move at 90, 60
+    and 30 m while a film drains onto them. The deposit does not creep.
+    (j) Climbing adds energy: 0.5 and 2.6 % on even slopes of 10 and 20 % at 60 m cells with
+    `cos(theta) = 1`, and as shipped 4.2 % on a long ramp of 31 degrees and 11.8 % on one of 45. Most
     of the last two is in the equations, which lift water `u^2 / (2 g cos(theta))`.
-    (k) A side branch holds up a filled diagonal valley: 6 % late for one of 3 cells, 36 % for 14.
-    (l) Five small gains of energy: 0.05 % for a 40 m climb through corners from close by, 0.24 % for
-    a moment on the same from further off, 0.005 and 0.002 % for a moment on 20 m ones, and 0.14 %
-    where a jet only just clears a 150 m cliff.
-    **Found in the last re-check, 2026-12-25, and not tested yet:** flow that climbs an even slope through a
+    (k) A side branch holds up a filled diagonal valley: 7 % late for one of 3 cells, 41 % for 14.
+    (l) Three errors do not fall at every refinement, as required. All are tiny: up to 0.2 % for the mass speed in subcritical flow (two cases) and below
+    0.003 % for an oblique channel.
+    (m) **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell at exactly
+    zero speed, and rounding can decide which cells those are. Where a surge meets still water in a corner of a
+    30 % slope, 1e-12 m of noise in the bed changed depth by up to 4.5 m in one cell for a time, and 1 % of the
+    volume (v0.4.0: 0.4 m and 0.6 %). A cell depth there must not be read off one run.
+    (n) **A slab whose edge is steeper than friction holds** relaxes 90 m at 30 m cells, against a bound of 30 m (two
+    cases). About 45 m is right, by both versions on finer cells.
+    (o) Noise at a Froude number of 1 fades to 19 % where 10 % is specified. It does not grow. **At a CFL number
+    of 0.9 noise on level flow does grow**; keep to 0.8 or less. The default is 0.45.
+    **Found in review, not tested:** at a dry front on exactly level ground the same noise moves depth at the edge
+    by up to 0.8 m and the arrival in single cells by 3 to 8 s. v0.4.0 does this too, through the corner links.
+    Filled terrain has such flats. Energy still peaks 0.5 % above the start, without friction, where cells
+    differ by up to 1,500 m in height.
+    **Found on v0.4.0, not tested, and not measured again since:** flow that climbs an even slope through a
     winding one-cell channel gets less far than it should, because a bend is charged as a step. Without
-    friction the lift is 0.27 to 0.79 of the velocity head where a straight channel gives 0.75 to 0.96;
-    ADR-0022 has the cases. Separately, energy can rise for one time step (4.8 % in one case) when water
-    starts off moving into walls; it is a time-step error, older than the last fixes, and absent with friction.
-    Two further limits have no bound to miss. Flow about one cell wide changes its arrival by up to
-    40 % with where the channel falls on the grid (a reviewer's measurement). And total energy
-    rises by 4 % in a smooth frictionless bowl.
-    Total energy over a one-cell cliff, which the first draft of v0.4.0 missed and v0.3.0 before it,
-    is now met.
-    The run-up tip, the subcritical mass speed and the sill at 10 m, which this entry listed for
-    v0.3.0, are now within their bounds. (a), (b), (d) and (f) bear on arrival time and qualify any
-    corridor re-run.
+    friction the lift was 0.27 to 0.79 of the velocity head where a straight channel gives 0.75 to 0.96;
+    ADR-0022 has the cases. Separately, energy could rise for one time step (4.8 % in one case) when water
+    starts off moving into walls. Flow about one cell wide changed its arrival by up to 40 % with where the
+    channel falls on the grid (a reviewer's measurement).
+    (a), (b), (d), (f) and (g) bear on arrival time and reach, and qualify any corridor re-run.
 85. **There is no usable runout forecast.** The v0 surrogate had four defects: a lower depth bound of
     0 m everywhere, checkpoints written with a key that torch's strict loader refuses, an interval
     correction written along the wrong axis, and a default grid of 30 m that nothing had been scored
@@ -1288,17 +1298,17 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     refuses to start one until twelve pre-registered conditions hold; `--check` lists them. Still
     open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); a
-    compiled kernel for solver v0.4.0 and a timing test of it; the effect on arrival of the 41 cases
-    it misses (gap 84), which condition L2 requires and the launcher does not yet ask for by name,
-    since it knows only four criteria; the three owner decisions of section 9 of
+    compiled kernel for the solver and a timing test of it; the effect on arrival of each of the 41 cases
+    it misses (gap 84), which condition L2 requires and the launcher now asks for by name; the grid of the
+    main block, which is 60 m, where the solver is 7 to 51 % early over drops; the three owner decisions of section 9 of
     `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
     of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
     range and is not on its list of estimates left out.
-    The pre-registration was amended six times on 2026-12-24 and twice on 2026-12-25, before any member
+    The pre-registration was amended six times on 2026-12-24 and twice on 2026-12-25 and once on 2026-12-26, before any member
     had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe
-    earliest time for a real flow. Solver v0.4.0 brings flow over level ground broken by short drops
+    earliest time for a real flow. Solver v0.6.0 brings flow over level ground broken by short drops
     too early, and the net direction of its errors on this corridor is not known (gap 43). After an
     arrival is observed upstream, few of 640 members match: about 12, 8 and 5 at the three
     transects below in the synthetic trial. Such an interval is the range of those members and not a

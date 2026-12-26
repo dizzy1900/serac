@@ -45,7 +45,7 @@ motion over most of it. The measurement is `thalweg_fraction_below_mu_threshold`
 This does **not** mean that single-phase flow cannot travel the corridor, as this file said until
 2026-12-24. With `mu` well below 0.08 and a numerical momentum loss removed, it does. The solver
 behind the frozen ensemble (v0.2.0) had that loss, so how far its members went shows nothing about
-single-phase physics. The current solver (v0.4.0) does not have it, and the ensemble has not been
+single-phase physics. The current solver (v0.6.0) does not have it, and the ensemble has not been
 re-run. See `reports/runout_range/REPORT.md`, which also covers D-Claw as an open two-phase
 alternative, and `reports/MODEL_CARD_runout.md`.
 

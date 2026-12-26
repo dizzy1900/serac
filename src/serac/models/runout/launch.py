@@ -17,6 +17,7 @@ machine for one member at a time, and a finished member is never run twice.
 
 from __future__ import annotations
 
+import ast
 import functools
 import hashlib
 import importlib.machinery
@@ -280,11 +281,52 @@ NOT_EXCUSABLE = ("creep_cells_in_six_hours",)
 """A layer that creeps for six hours makes the horizon wrong. No measured effect excuses that."""
 
 
+SOLVER_TESTS = (
+    "tests/unit/models/test_runout_solver_acceptance.py",
+    "tests/unit/models/test_runout_solver_channels.py",
+)
+"""The solver's verification cases. Each file names those it misses in a literal `UNMET`."""
+
+
+def verification_misses(repo: Path) -> list[str] | None:
+    """The cases this solver is recorded as missing, or None if the record cannot be relied on.
+
+    The tests make each a strict expected failure, so a case cannot be missed without being here,
+    nor stay here once it is met.
+    """
+    names: list[str] = []
+    for relative in SOLVER_TESTS:
+        path = repo / relative
+        if not _is_committed(repo, path):
+            return None
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            [literal] = [
+                node.value
+                for node in tree.body
+                if isinstance(node, ast.AnnAssign | ast.Assign)
+                and node.value is not None
+                and any(
+                    isinstance(target, ast.Name) and target.id == "UNMET"
+                    for target in (
+                        [node.target] if isinstance(node, ast.AnnAssign) else node.targets
+                    )
+                )
+            ]
+            unmet = ast.literal_eval(literal)
+        except (OSError, SyntaxError, ValueError):
+            return None
+        if not isinstance(unmet, dict):
+            return None
+        names += [str(name) for name in unmet]
+    return names
+
+
 def _missed_criteria(written: str) -> dict[str, float] | None:
     """`none`, or `name=effect, name=effect`. Anything else is None, and agrees with nothing."""
     if written == "none":
         return {}
-    pairs = [item.partition("=") for item in written.split(",")]
+    pairs = [item.rpartition("=") for item in written.split(",")]
     try:
         return {name.strip(): float(effect) for name, _, effect in pairs}
     except ValueError:
@@ -302,6 +344,7 @@ def _l2(at: _Situation) -> Condition:
         "diagonal_channel_loss": math.isfinite(_number(measured.get("diagonal_channel_loss"))),
     }
     missed = [name for name, ok in met.items() if not ok]
+    cases = verification_misses(at.repo)
     unexplained = [
         name
         for name in missed
@@ -309,16 +352,24 @@ def _l2(at: _Situation) -> Condition:
         or not math.isfinite(_number(measured.get(name)))
         or not math.isfinite(_number(effects.get(name)))
     ]
+    unmeasured = [n for n in cases or [] if not math.isfinite(_number(effects.get(n)))]
     written = recorded(at.text, "v0.4 verification criteria missed")
     noted = written is not None and _missed_criteria(written) == {
-        name: _number(effects.get(name)) for name in missed
+        name: _number(effects.get(name)) for name in [*missed, *(cases or [])]
     }
     return Condition(
         "L2",
-        _measured_on_this_solver(at) and not unexplained and noted,
+        _measured_on_this_solver(at)
+        and not unexplained
+        and cases is not None
+        and not unmeasured
+        and noted,
         f"{sum(met.values())} of {len(met)} criteria met; missed and not excused by a measured "
-        f"effect on arrival, or not measured: {unexplained or 'none'}; the same in the launch "
-        f"record: {noted}",
+        f"effect on arrival, or not measured: {unexplained or 'none'}; verification cases missed "
+        f"with no measured effect on arrival: "
+        f"{'the committed list cannot be read' if cases is None else len(unmeasured)}"
+        f"{f' of {len(cases)}, first {unmeasured[0]}' if cases and unmeasured else ''}; "
+        f"the same in the launch record: {noted}",
     )
 
 

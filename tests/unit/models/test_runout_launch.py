@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import re
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -38,15 +39,17 @@ from serac.models.runout.launch import (
 )
 from serac.models.runout.library import RECORDING_SOURCES, solver_source_sha256
 from serac.models.runout.member_run import MemberStore, StoredMember
+from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.preregistration import (
     PREREGISTRATION_SHA256,
+    RECORD_VALUES,
     _blanked,
     blanked_sha256,
     launch_record,
 )
 from serac.models.runout.solver import RunResult, VoellmySolver
 
-VERSION = "0.4.0"
+VERSION = SOLVER_VERSION
 RECORD = Path("data/events/langtang-lhende-2026.json")
 
 
@@ -159,6 +162,9 @@ def _make_ready(source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     directory = before_launch(source, tmp_path)
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "code.py").write_text("x = 1\n", encoding="utf-8")
+    for name in launcher.SOLVER_TESTS:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("UNMET: dict[str, str] = {}\n", encoding="utf-8")
     _write(tmp_path / RECORD, _event())
     _write(directory / "launch_evidence.json", _evidence())
     _write(directory / "owner_decisions.json", DECISIONS)
@@ -341,6 +347,40 @@ def test_a_missed_criterion_may_be_launched_with_its_measured_effect(ready: Path
     assert not _unmet(ready)
     _rewrite(ready, "ratio=0.07`", "ratio=0.01`")
     assert _unmet(ready) == {"L2"}
+
+
+def test_every_case_the_solver_misses_needs_its_effect_on_arrival(ready: Path) -> None:
+    case = "test_flow_down_a_flight[4 m every 240 m-60.0]"
+    path = ready / launcher.SOLVER_TESTS[0]
+    path.write_text(f'UNMET: dict[str, str] = {{"{case}": "539 s for 665 s"}}\n', "utf-8")
+    assert _unmet(ready) == {"L2"}  # not committed, so it is no record
+    _git(ready, "commit", "-qam", "a miss")
+    [found] = [c.found for c in check_conditions(ready) if c.name == "L2"]
+    assert case in found
+    _edit(
+        ready,
+        "launch_evidence.json",
+        lambda d: d["missed_criteria_effect_on_arrival"].update({case: -0.19}),
+    )
+    assert _unmet(ready) == {"L2"}  # the launch record does not name it
+    _rewrite(ready, "`none`", f"`{case}=-0.19`")
+    assert not _unmet(ready)
+
+
+@pytest.mark.parametrize("text", ["", "UNMET = misses()\n", "UNMET = 3\n", "UNMET = {\n"])
+def test_a_list_of_misses_that_cannot_be_read_stops_the_launch(ready: Path, text: str) -> None:
+    (ready / launcher.SOLVER_TESTS[1]).write_text(text, encoding="utf-8")
+    _git(ready, "commit", "-qam", "unreadable")
+    assert _unmet(ready) == {"L2"}
+
+
+def test_the_launcher_reads_the_misses_of_the_solver_in_this_tree(repo_root: Path) -> None:
+    from tests.unit.models import test_runout_solver_acceptance, test_runout_solver_channels
+
+    misses = launcher.verification_misses(repo_root)
+    assert misses == [*test_runout_solver_acceptance.UNMET, *test_runout_solver_channels.UNMET]
+    written = ", ".join(f"{name}=-0.1" for name in misses)
+    assert re.fullmatch(RECORD_VALUES["v0.4 verification criteria missed"], written)
 
 
 def _rewrite(repo: Path, old: str, new: str) -> None:
@@ -546,7 +586,7 @@ def test_a_history_that_cannot_be_checked_stops_it(
 
 def test_without_git_nothing_is_launched(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PATH", str(ready / "nothing-here"))
-    assert _unmet(ready) == {"record", "L8"}
+    assert _unmet(ready) == {"record", "L2", "L8"}
 
 
 def test_the_pilot_needs_everything_but_its_own_result(ready: Path) -> None:

@@ -45,6 +45,8 @@ _ENTRY = re.compile(
 
 _SHA256 = r"[0-9a-f]{64}"
 _NUMBER = r"-?\d+(?:\.\d+)?(?:e-?\d+)?"
+_CASE = r"[a-z]\w*(?:\[[\w. -]+\])?"
+"""A criterion, or a test with its parameters."""
 RECORD_VALUES: dict[str, str] = {
     "SOLVER_VERSION": r"\d+\.\d+\.\d+",
     "Solver source sha256": _SHA256,
@@ -55,7 +57,7 @@ RECORD_VALUES: dict[str, str] = {
     "Design hash, verification": _SHA256,
     "Corridor elevation model": _SHA256,
     "Library outcome table": _SHA256,
-    "v0.4 verification criteria missed": rf"none|[a-z_]+={_NUMBER}(?:, [a-z_]+={_NUMBER})*",
+    "v0.4 verification criteria missed": rf"none|{_CASE}={_NUMBER}(?:, {_CASE}={_NUMBER})*",
     "Timing pilot": r"\d+(?:\.\d+)? core-hours, \d+ bytes",
     "Launch date": r"\d{4}-\d\d-\d\d",
 }

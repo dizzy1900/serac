@@ -977,6 +977,38 @@ The net direction on this corridor is still not known.
 **Hashes.** The solver source hash is that of the fixed code. No launch record, library or launch evidence
 holds the earlier one. The bed is unchanged.
 
+### Amendment 9 (2026-12-26): solver v0.6.0 is in the tree, and L2 asks for every case it misses
+
+- sha256 of this file before it: `15a5a8a9ed41ed53073afaa16ec470357432a9507e7e23a40f84a8fa342764b7`
+- Touches the design: no
+- Member outcomes existed: no
+
+**Why.** Solvers v0.5.0 and v0.6.0 have followed v0.4.0 (ADR-0025, ADR-0026), and v0.6.0 is merged into this
+branch. No member of any block has been run, and nobody has seen a result. No threshold, prior, seed, block or
+design hash changes. The owner has accepted v0.5.0 and not yet v0.6.0.
+
+**L2.** v0.6.0 misses 41 of its verification cases, not the same ones as v0.4.0. The launch program now reads the
+names of all of them from the committed lists beside the tests. It refuses until the launch evidence holds a measured effect on arrival for each,
+and the launch record states the same. The four criteria it already checked stand. So amendments 7 and 8 no longer hold where they say that
+the program does not ask for the missed cases by name. The value in the launch record may
+now name a test with its parameters, as in `test_name[60.0]=-0.1`. None of these effects has been measured.
+
+**Known directions of bias (section 3.3).** The list of amendments 7 and 8 stands, with these figures for v0.6.0:
+
+- early: flow over level ground broken by drops of 4 to 100 m, by 7 to 51 % at 60 m cells and 6 to 30 % at 30 m, on
+  seven beds with the grid at four places on each, against an independent one-dimensional scheme;
+- late: channels at a small angle to the grid run 11 to 19 % slow.
+
+The net direction on this corridor is still not known.
+
+**The grid, left open.** The main block runs at 60 m cells. There only one of the seven beds is within 10 % at every place of the grid.
+At 30 m four are. The bed study also found that a channel carries about 1.5 times the cross-section at 60 m that it has at 30 m. The
+grid allowance of section 3.4 does not mend this, because a 30 m run is early on the same beds. Before
+launch the main block should be moved to 30 m, or its 60 m grid defended. Either touches the
+design or its cost, so it needs its own amendment and the owner's word. This one only says so.
+
+**Hashes.** The solver source hash is that of v0.6.0. No launch record, library or launch evidence holds an earlier one.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

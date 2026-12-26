@@ -4,7 +4,7 @@
 four faces met a dam wherever the filled valley floor steps diagonally. There are two answers, and
 `build_terrain(connectivity=...)` chooses:
 
-* `links` (the default) leaves the bed alone. `VoellmySolver` v0.4.0 passes water through such a
+* `links` (the default) leaves the bed alone. `VoellmySolver` passes water through such a
   corner itself. The report lists the corners that depend on it, and counts those that look the
   same but lie on a ridge, which the solver keeps shut (`draining_corners`).
 * `carve` lowers the bed until every cell drains through faces. It is there for comparison, and as
