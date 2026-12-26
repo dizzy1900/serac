@@ -480,7 +480,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
-| Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
+| Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.4.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes; five registered analyses, no | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
@@ -1371,7 +1371,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
     of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
     range and is not on its list of estimates left out.
-    The pre-registration was amended six times on 2026-12-24 and twice on 2026-12-25 and once on 2026-12-26, before any member
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25 and twice on 2026-12-26, before any member
     had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe

@@ -1009,6 +1009,51 @@ design or its cost, so it needs its own amendment and the owner's word. This one
 
 **Hashes.** The solver source hash is that of v0.6.0. No launch record, library or launch evidence holds an earlier one.
 
+### Amendment 10 (2026-12-26): what a second review found in the gates and in conditioned forecasts
+
+- sha256 of this file before it: `9ef6f41493beefed7fb2d7268b37a577ea9732a257924c9cb37cda65a465d8a3`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** A review of the code found gates that could not fail where they should, and two kinds of observation
+that a forecast handled badly. No member of any block has been run, and nobody has read a result. No
+threshold, prior, seed, block or design hash changes. Every change makes a gate or a forecast stricter.
+
+**The manifest (G-design).** The horizon, velocity cap, chainages and bins that other gates use come from the
+library's manifest, and nothing compared them with the design. An error is now raised where the manifest's
+design hash, AOI, resolution, horizon, velocity cap, transects or bins are not those of the design and of the AOI.
+
+**Runout (G-rank).** The published runout interval was compared with nothing but itself. The gate now works it out
+again from the members: its ends, its centre, and whether there is a centre.
+
+**A transect that no library member reaches (G-ver).** It has no bound, and so it was left out, however many fresh
+members arrived there. The number of fresh arrivals is now held to the same exact 99 % region as at every other
+transect.
+
+**A twin that arrives where none of its selected members does (G-twin).** It was reported and not judged. It is now
+counted as a miss on each side, as a failed member is counted against each bound (2.5), and it is included in the
+number of twins that the region is worked out for. A correct library produces some of these where few members
+match, so this makes the gate harder to pass.
+
+**What a forecast says of its library, and when it is refused.** Amendment 2 says that a library is not used if the
+second block fails. The forecaster now enforces it: it judges the counts of the calibration report itself, and refuses.
+The override for superseded libraries lifts this too, and the forecast then says NOT TO BE USED. Every forecast also
+lists, among its reasons for being `unqualified`: that no fresh members have been compared with the library; that a
+block disagreed with it, or that G-cov is missed, and where; and that it holds fewer members than the design. A report about other
+tables, or one that leaves out a transect, is an error, and a library with a second block and no report is refused. The reference forecast of G-load is therefore made after the report, still from the library in memory
+and not from one read back.
+
+**Nothing earlier than the observations allow (2.3, 2.5).** The grid allowance lets in members that arrive a little before
+the time by which the flow was seen not to have arrived, and widens the bound downwards again. So a lower bound could
+lie in the past. An observation that starts at `o_lo` is now a floor for arrival at that transect and at
+every one below it, also where no member reproduces it. A median below the floor is left out. If the
+upper bound is below it too, the members say nothing about what is left: the upper end is `H`, and the forecast says so.
+
+**Observations and the horizon (2.3).** An observation that starts after `H`, or "not yet arrived" at `H` or later, is
+refused: no member says anything about it. Before, the forecast called it a failure of the model. If the window
+runs across `H`, the forecast says that members arriving after `H` cannot be recognised. If then no selected member
+matches and some were still under way, that is said and it is not called a failure of the model.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
