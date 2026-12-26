@@ -111,6 +111,15 @@ def summarise(forces_n: np.ndarray, *, dt: float, onset_fraction: float = 0.05) 
     )
 
 
+def half_rise_time_s(forces_n: np.ndarray, *, dt: float) -> float:
+    """Twice the time the momentum takes to grow from half its peak to its peak."""
+    momentum = np.linalg.norm(np.cumsum(forces_n, axis=1), axis=0)
+    peak = int(np.argmax(momentum))
+    below = np.nonzero(momentum[: peak + 1] < 0.5 * momentum[peak])[0]
+    start = int(below[-1]) + 1 if below.size else 0
+    return float(max(2 * (peak - start), 1) * dt)
+
+
 def effective_acceleration(path_angle_deg: float, friction_ratio: float, gravity: float) -> float:
     """Down-slope acceleration with basal friction expressed relative to the slope.
 
@@ -309,12 +318,23 @@ def dem_trajectory_estimate(
 
 
 def seismic_impulse_estimate(
-    forces_n: np.ndarray, *, dt: float, config: MassConfig, n_friction: int = 33
+    forces_n: np.ndarray,
+    *,
+    dt: float,
+    config: MassConfig,
+    n_friction: int = 33,
+    half_rise: bool = False,
 ) -> EstimatorResult:
-    """Estimator B: `M = max|integral F dt| / (a_eff t_acc)`, geometry from the waveform."""
+    """Estimator B: `M = max|integral F dt| / (a_eff t_acc)`, geometry from the waveform.
+
+    `t_acc` runs from the first sample above 5 % of peak force, or is `half_rise_time_s` (0.4.0).
+    """
     summary = summarise(forces_n, dt=dt)
     if not summary.is_usable:
         raise ValueError("force history carries no usable impulse; cannot estimate a mass")
+    acceleration_time_s = (
+        half_rise_time_s(forces_n, dt=dt) if half_rise else summary.acceleration_time_s
+    )
 
     path_angle = float(
         min(max(summary.path_angle_deg, config.min_path_angle_deg), config.max_path_angle_deg)
@@ -324,7 +344,7 @@ def seismic_impulse_estimate(
         summary.impulse_ns
         / (
             effective_acceleration(path_angle, float(phi), config.gravity_m_s2)
-            * summary.acceleration_time_s
+            * acceleration_time_s
         )
         for phi in frictions
     ]
@@ -343,8 +363,13 @@ def seismic_impulse_estimate(
         f"[{config.friction_ratio_min}, {config.friction_ratio_max}].",
         "Constant a_eff through the acceleration phase, which a real slide on changing terrain "
         "does not have.",
-        f"Onset threshold 5% of peak force; acceleration phase measured as "
-        f"{summary.acceleration_time_s:.0f} s.",
+        (
+            "Acceleration phase taken as twice the time the momentum takes from half its peak to "
+            "its peak"
+            if half_rise
+            else "Onset threshold 5% of peak force; acceleration phase measured as"
+        )
+        + f"{':' if half_rise else ''} {acceleration_time_s:.0f} s.",
     ]
     return EstimatorResult(
         name="seismic_impulse",
@@ -365,7 +390,7 @@ def seismic_impulse_estimate(
         diagnostics={
             "path_angle_deg": path_angle,
             "impulse_ns": summary.impulse_ns,
-            "acceleration_time_s": summary.acceleration_time_s,
+            "acceleration_time_s": acceleration_time_s,
             "a_eff_median_m_s2": a_eff_median,
         },
     )

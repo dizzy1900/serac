@@ -178,7 +178,7 @@ def add_synthetic(
     record = channel.record.copy()
     tail = record.size - channel.window_index
     record[channel.window_index :] += predict(
-        kernel, force, n_time=tail, shift=config.greens_shift_samples, dt=config.dt_s
+        kernel, force, n_time=tail, shift=config.unfiltered_shift_samples, dt=config.dt_s
     )
     trace = Trace(record)
     trace.stats.sampling_rate = 1.0 / config.dt_s

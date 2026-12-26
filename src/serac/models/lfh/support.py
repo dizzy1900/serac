@@ -31,6 +31,7 @@ from serac.models.lfh.inversion import (
     regularised_solutions,
     solve_normal,
 )
+from serac.models.lfh.trajectory import runout_bearing_of
 from serac.models.lfh.waveforms import StationChannel, azimuthal_gap
 
 
@@ -60,6 +61,8 @@ class Support:
     noise_peaks_n: list[float]
     channel_variance_reduction: dict[str, float]
     station_lag_s: dict[str, float]
+    #: Furthest the runout bearing turns when one station is left out.
+    bearing_turn_deg: float = 0.0
     tests: list[SupportTest] = field(default_factory=list)
 
     @property
@@ -149,9 +152,17 @@ def peak_of(forces: np.ndarray) -> float:
 
 
 def leave_one_station_out(
-    systems: StationSystems, *, lambda_value: float, zero_endpoints: bool
+    systems: StationSystems,
+    *,
+    lambda_value: float,
+    zero_endpoints: bool,
+    zero_net_impulse: bool = False,
+    solutions: list[np.ndarray] | None = None,
 ) -> tuple[float, dict[str, float]]:
-    """How well the other stations' force predicts each station. Not clipped at zero."""
+    """How well the other stations' force predicts each station. Not clipped at zero.
+
+    Each of those forces is appended to `solutions` when a list is given.
+    """
     misfits, powers = 0.0, 0.0
     per_station: dict[str, float] = {}
     for key, part in systems.by_station.items():
@@ -161,8 +172,14 @@ def leave_one_station_out(
             misfits, powers = misfits + part.dtd, powers + part.dtd
             continue
         solution = solve_normal(
-            rest, stride=1, zero_endpoints=zero_endpoints, lambda_value=lambda_value
+            rest,
+            stride=1,
+            zero_endpoints=zero_endpoints,
+            zero_net_impulse=zero_net_impulse,
+            lambda_value=lambda_value,
         )
+        if solutions is not None:
+            solutions.append(solution.forces)
         misfit = _misfit(part, solution.coefficients)
         per_station[key] = _unclipped_reduction(misfit, part.dtd)
         misfits, powers = misfits + misfit, powers + part.dtd
@@ -178,6 +195,7 @@ def noise_window_peaks(
     shift: int,
     dt: float,
     zero_endpoints: bool,
+    zero_net_impulse: bool = False,
 ) -> list[float]:
     """Peak force the event's own linear operator returns for each pre-event noise window."""
     n_basis = systems.total.n_basis
@@ -201,7 +219,11 @@ def noise_window_peaks(
                 ]
             )
     solved = regularised_solutions(
-        systems.total, right, lambda_value=lambda_value, zero_endpoints=zero_endpoints
+        systems.total,
+        right,
+        lambda_value=lambda_value,
+        zero_endpoints=zero_endpoints,
+        zero_net_impulse=zero_net_impulse,
     )
     return [peak_of(solved[:, i].reshape(3, n_basis)) for i in range(n_windows)]
 
@@ -254,7 +276,6 @@ def assess(
     """Run R2-R5 on a solved force history. Every test is evaluated."""
     noise = config.noise
     assert noise is not None
-    zero = config.regularisation.zero_endpoints
     predictions = {
         kernel.key: predict(
             kernel.kernels,
@@ -271,9 +292,12 @@ def assess(
         )
         for c in channels
     }
+    without: list[np.ndarray] = []
     pooled, per_station = leave_one_station_out(
-        systems, lambda_value=solution.lambda_value, zero_endpoints=zero
+        systems, lambda_value=solution.lambda_value, solutions=without, **config.constraints
     )
+    bearing = runout_bearing_of(solution.forces, config)
+    turns = [runout_bearing_of(forces, config) - bearing for forces in without]
     supporting = [k for k, v in per_station.items() if v >= noise.min_station_prediction_vr]
     azimuths = {c.station_key: c.azimuth_deg for c in channels}
     support = Support(
@@ -293,10 +317,11 @@ def assess(
             lambda_value=solution.lambda_value,
             shift=shift,
             dt=config.dt_s,
-            zero_endpoints=zero,
+            **config.constraints,
         ),
         channel_variance_reduction=per_channel,
         station_lag_s=_station_lags(channels, kernels, predictions, config),
+        bearing_turn_deg=max((abs((t + 180.0) % 360.0 - 180.0) for t in turns), default=180.0),
     )
     support.tests = support_tests(support, config)
     return support

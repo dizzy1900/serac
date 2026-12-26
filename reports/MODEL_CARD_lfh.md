@@ -1,6 +1,6 @@
 # Model card — M2, landslide force-history inversion (`serac.models.lfh`)
 
-**Version** 0.1.0, the default. 0.2.1 and 0.3.0 are opt-in (below) · **Contract** `force-history` 0.2.0 · **Status** implemented, **with a known
+**Version** 0.1.0, the default. 0.2.1, 0.3.0 and 0.4.0 are opt-in (below) · **Contract** `force-history` 0.2.0 · **Status** implemented, **with a known
 fault: do not rely on any force, mass or bearing below**. No result for the motivating event.
 
 > **The filter damages the Green's functions (found 2026-12-24, `RELEASE_STATUS.md` known gap 82).**
@@ -15,9 +15,9 @@ fault: do not rely on any force, mass or bearing below**. No result for the moti
 > the same kernels. Whether the fault changed either refusal is untested. Langtang is refused on
 > station geometry, before any fit.
 >
-> The fault is not repaired here, because the configuration is sealed and the kernel and the
+> The fault is not repaired in the default, because the configuration is sealed and the kernel and the
 > regularisation have to be chosen again together, under a new pre-registration. The measurements are
-> in `reports/m2/v0.3.0/README.md`. The numbers below are kept as they were recorded.
+> in `reports/m2/v0.3.0/README.md`. The opt-in 0.4.0 made that choice and was not accepted (known gap 100). The numbers below are kept as they were recorded.
 
 Long-period single-force inversion after Ekström & Stark (2013) and Allstadt (2013): modelled
 Green's functions from a 1-D Earth model in the 20–150 s band, a grid search over trial source
@@ -198,10 +198,10 @@ minutes before the "gegen 15.30 Uhr" in the event library, whose own stated unce
 
 ## Opt-in configurations
 
-`serac lfh invert <event> --config-version 0.2.1` or `0.3.0`. They read broadband stations as well, and
-write to `reports/m2/v<version>/`. **Neither is validated, and neither is the default.** Every force,
-mass and bearing below was computed with the damaged Green's functions too. New runs open
-`ForceHistory.notes` with that warning and with "It must not feed M4 or M5". The JSON files already
+`serac lfh invert <event> --config-version 0.2.1`, `0.3.0` or `0.4.0`. They read broadband stations as well, and
+write to `reports/m2/v<version>/`. **None is validated, and none is the default.** Every force,
+mass and bearing below was computed with the damaged Green's functions too, except those of 0.4.0. New runs open
+`ForceHistory.notes` with a warning and with "It must not feed M4 or M5". The JSON files already
 committed predate that and carry no warning of their own.
 
 **0.2.1 is opt-in because it does worse on the published events** (ADR-0018). Judged like the default, it
@@ -313,6 +313,14 @@ through the damaged Green's functions. With undamaged ones Taan Fiord reads 5.4 
 result rests on 17 realisations at one force and one geometry. Details, and what a next version
 needs: `reports/m2/v0.3.0/README.md`.
 
+### 0.4.0: kernels repaired, not accepted
+
+Config 0.4.0 (ADR-0027, `reports/m2/PREREGISTRATION_v04.md`) pads the Green's functions before the filter,
+requires zero net impulse and chooses the smoothing again. Eight of its thirteen rules hold and five are
+broken: one synthetic force is 1.509 times too large against a limit of 1.5, too many synthetic bearings
+are reversed, Taan Fiord's peak force and bearing are off, Lamplugh's two mass estimators differ by 4.4,
+and Bingham Canyon refuses on LH?-only input. It is not sealed. See `reports/m2/v0.4.0/README.md` and known gaps 100 to 103.
+
 ### What this showed about the default's own inputs
 
 The default is kept as sealed, so these are not corrected in its results:
@@ -385,7 +393,7 @@ record 376–417 s of wall clock for the three computed events, of which 342–3
 
 0. **Damaged Green's functions.** Not caught by any gate. See the warning at the top. The synthetic
    round-trip test misses it because its data come from the same kernels.
-   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails until it is repaired.
+   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails for 0.1.0, 0.2.1 and 0.3.0 and passes for 0.4.0.
 1. **No signal in the records.** The dominant one. Caught by the variance-reduction floor;
    Chamoli and Blatten are both examples.
 2. **Geometry too sparse.** Caught by the station-count and gap rules; Langtang is the example,

@@ -4,16 +4,15 @@ Each section can be picked up on its own by somebody who has not seen the earlie
 checked that day against the code and the branches. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
-time, no alert and no avoided loss. Workflow 1 is quick, needs nobody, and clears the open pull requests.
+time, no alert and no avoided loss. Number 1, merging 20 and 27, was done on 26 December.
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
-| 1 | Bring 20 and 27 up to date and merge them | nobody | yes |
 | 2 | Time the compiled solver and choose the grid | a quiet machine; then the owner picks | yes |
 | 3 | Make a river bed the ensemble may run on | the owner's licence answer, before 14 merges | yes, on 14's branch |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and three owner decisions | in part |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
-| 6 | Plan the next force inversion (M2) | 1 | after 1 |
+| 6 | Plan the next force inversion (M2) | nobody | yes |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which only makes sense with a design that decides within 180 s, and
@@ -32,24 +31,6 @@ part 1 of L0 (ADR-0023).
   Its sha256 must be `c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3`. The box gives the recorded window exactly;
   the download itself was not repeated. The command adds a ledger row, which is right on a new machine.
 - Never read an arrival time or a reach at Langtang while choosing a grid, a bed or a parameter. The plans were registered on that promise.
-
-## 1. Bring 20 and 27 up to date and merge them
-
-**Why.** Both are finished as records, but were cut before 19 made config 0.1.0 the default again.
-
-1. On `feat/m2-himalayan-path-calibration` (20), merge `origin/main`. Expect conflicts in `RELEASE_STATUS.md`,
-   `docs/ARCHITECTURE.md`, `docs/DATA_SOURCES.md`, `docs/HANDOVER.md` and `reports/MODEL_CARD_lfh.md`. Take `main`'s text and add
-   20's own findings (gaps 90 to 94).
-2. Two scripts there read `langtang-lhende-2026.json` from `reports/m2/`: `explore_lfh_paths.py` (line 408) and
-   `record_lfh_path_fixture.py` (line 111). They need the 0.2.1 run, now in `reports/m2/v0.2.1/multiband/`. This does not show up as a conflict.
-3. Correct every sentence that calls 0.2.1 the default. Run the tests in `tests/unit/models/lfh/`, push, and set the pull request's base to `main`.
-4. On `feat/m2-lfh-v04` (27), merge 20. Conflicts also come in `README.md`, `reports/m2/README.md`, `src/serac/cli_lfh.py`,
-   `src/serac/models/lfh/config.py`, `src/serac/models/lfh/gsf.py` and `tests/unit/models/lfh/test_noise_config.py`.
-   **`LfhConfig()` must stay 0.1.0**, with 0.4.0 chosen by version like 0.2.1 and 0.3.0. 27 was written when it meant 0.2.1.
-
-**Done when** both are merged, `uv run serac validate lfh` shows only `lfh.reproductions_within_stated_uncertainty` and
-`lfh.duration_within_stated_uncertainty` unmet, and `main`'s records in `reports/m2/` have not changed.
-**Stop if** another criterion is unmet. Do not add it to CI's list.
 
 ## 2. Time the compiled solver and choose the grid
 
@@ -125,7 +106,7 @@ names off CI's list, as far as they are met.
 
 ## 6. Plan the next force inversion (M2)
 
-After workflow 1. Config 0.4.0 repaired the kernels, but 57 of 744 synthetic cases come out with the direction reversed and nothing notices. Write
+Config 0.4.0 (`reports/m2/v0.4.0/README.md`) repaired the kernels, but 57 of 744 synthetic cases come out with the direction reversed and nothing notices. Write
 the pre-registration first, with bounds chosen on synthetic forces. It needs: a test that refuses an undecided direction; an explanation of Taan Fiord's bearing, 120° off;
 more margin against ordinary earthquakes; and weights that follow each channel's noise. Leave out station IN.SHL, whose vertical is faulty.
 Do not open Langtang, Blatten or the ten validation events.

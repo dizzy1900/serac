@@ -29,6 +29,8 @@ from pathlib import Path
 
 import numpy as np
 
+from serac.models.lfh.config import LfhConfig
+
 EARTH_RADIUS_KM = 6371.0088
 KM_PER_DEGREE = 2.0 * math.pi * EARTH_RADIUS_KM / 360.0
 
@@ -146,6 +148,32 @@ def runout_azimuth(forces_n: np.ndarray, *, dt: float) -> float:
     """
     displacement = unit_mass_displacement(forces_n, dt=dt)
     return float(math.degrees(math.atan2(displacement[2], displacement[1])) % 360.0)
+
+
+def momentum_axis_bearing(forces_n: np.ndarray, *, dt: float) -> float:
+    """The runout bearing of config 0.4.0, in degrees from north.
+
+    The line along which most of the horizontal force acts (its principal axis), pointed the way
+    the mass was moving when its horizontal momentum was largest. The force sets the line and the
+    momentum only chooses between its two ends, because each integration in time amplifies
+    long-period noise: on synthetics the net displacement of `runout_azimuth` was tens of degrees
+    out where this was within about twenty.
+    """
+    horizontal = forces_n[1:, :]
+    momentum = -np.cumsum(horizontal, axis=1) * dt
+    _, axes = np.linalg.eigh(horizontal @ horizontal.T)
+    axis = axes[:, 1]
+    fastest = momentum[:, int(np.argmax(np.linalg.norm(momentum, axis=0)))]
+    if float(axis @ fastest) < 0:
+        axis = -axis
+    return float(math.degrees(math.atan2(axis[1], axis[0])) % 360.0)
+
+
+def runout_bearing_of(forces_n: np.ndarray, config: LfhConfig) -> float:
+    """The runout bearing as this configuration defines it."""
+    if config.repair is None:
+        return runout_azimuth(forces_n, dt=config.dt_s)
+    return momentum_axis_bearing(forces_n, dt=config.dt_s)
 
 
 def slope_from_drop_and_runout(drop_m: float, runout_m: float) -> float:
