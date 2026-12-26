@@ -29,6 +29,8 @@ class DataSource(StrEnum):
     sentinel2_earthsearch = "sentinel2_earthsearch"
     nisar_asf = "nisar_asf"
     dem_glo30 = "dem_glo30"
+    dem_srtm_gl1 = "dem_srtm_gl1"
+    dem_aw3d30 = "dem_aw3d30"
     era5_cds = "era5_cds"
     gacos = "gacos"
     fdsn_waveforms = "fdsn_waveforms"
@@ -160,6 +162,17 @@ class ManifestEntry(BaseModel):
             if not (-180 <= w <= e <= 180 and -90 <= s <= n <= 90):
                 raise ValueError("bbox_4326 must be (west, south, east, north) in degrees")
         return self
+
+
+GLO30_MASK_PRODUCTS = "dem_glo30_aux/"
+"""Product ids of the quality masks delivered with GLO-30. They share its source, not its use."""
+
+
+def is_glo30_elevation(entry: ManifestEntry) -> bool:
+    """Is this a GLO-30 elevation raster, and not one of the masks ledgered beside it?"""
+    return entry.source == DataSource.dem_glo30 and not entry.product_id.startswith(
+        GLO30_MASK_PRODUCTS
+    )
 
 
 CONTRACTS: dict[str, type[BaseModel]] = {"manifest-entry": ManifestEntry}

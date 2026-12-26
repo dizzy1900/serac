@@ -110,9 +110,9 @@ Known gap 68).
 
 ## Open work
 
-Solver v0.6.0 is in this tree. It builds on v0.4.0 and v0.5.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and still needs an
-ensemble. Five other pull requests from this work stay open: the runout model's river bed
-([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
+Solver v0.6.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and four optional river beds
+([14](https://github.com/dizzy1900/serac/pull/14)) are in this tree. The solver still needs an ensemble,
+and no bed passes its rules. Four other pull requests from this work stay open: the runout forecast
 ([15](https://github.com/dizzy1900/serac/pull/15)); the seismic detector
 ([18](https://github.com/dizzy1900/serac/pull/18)); the force inversion
 ([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths

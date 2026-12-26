@@ -14,7 +14,7 @@ from rasterio.enums import Resampling
 
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.domain.geo import GridSpec
-from serac.domain.manifest import DataSource, ManifestEntry
+from serac.domain.manifest import DataSource, ManifestEntry, is_glo30_elevation
 from serac.pipelines.layers._base import (
     LayerProvenance,
     LayerStatus,
@@ -50,7 +50,7 @@ class DemLayerBuilder:
         self.repo_root = repo_root
 
     def select(self, entries: Sequence[ManifestEntry]) -> ManifestEntry | None:
-        rows = [e for e in usable(entries) if e.source is self.source and e.path]
+        rows = [e for e in usable(entries) if is_glo30_elevation(e) and e.path]
         if not rows:
             return None
         newest = max(rows, key=lambda e: e.recorded_at)

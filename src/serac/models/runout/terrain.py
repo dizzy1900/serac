@@ -41,6 +41,7 @@ from rasterio.enums import Resampling
 from rasterio.warp import reproject
 
 from serac.domain.geo import GridSpec
+from serac.models.runout.bed import BedInputs, ConditionedBed, condition_bed
 from serac.models.runout.connectivity import (
     CONNECTIVITIES,
     Connectivity,
@@ -248,6 +249,9 @@ class CorridorTerrain:
     """`links`: the bed is only filled, and drains through eight neighbours. `carve`: it was also
     cut so that it drains through faces (`serac.models.runout.connectivity`)."""
     corner_cuts: tuple[CornerCut, ...] = ()
+    bed: ConditionedBed | None = None
+    """Set only when `build_terrain(bed=...)` was used. `outflow_mask` never includes the bed's
+    side outlets: they are in `bed.side_outlet_mask`, and a solver must count them apart."""
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -277,13 +281,16 @@ class CorridorTerrain:
 
     def connectivity_report(self) -> dict[str, Any]:
         """What the conditioning changed, and the corners that depend on the solver's links."""
+        outlets = self.outflow_mask
+        if self.bed is not None:
+            outlets = outlets | self.bed.side_outlet_mask
         return connectivity_report(
             connectivity=self.connectivity,
             grid=self.grid,
             elevation_raw=np.asarray(self.elevation_raw, dtype=np.float64),
             bed=np.asarray(self.elevation, dtype=np.float64),
             mask=self.domain_mask,
-            outflow=self.outflow_mask,
+            outflow=outlets,
             cuts=list(self.corner_cuts),
             chainage_m=np.asarray(self.chainage_m, dtype=np.float64),
             offset_m=np.asarray(self.offset_m, dtype=np.float64),
@@ -325,6 +332,54 @@ class CorridorTerrain:
         }
 
 
+def _refuse_carving_kept_basins(bed: BedInputs | None, connectivity: Connectivity) -> None:
+    if bed is not None and bed.spec.keep_evidenced and connectivity == "carve":
+        raise ValueError(
+            f"bed {bed.spec.bed_id!r} keeps basins open, and connectivity='carve' would cut "
+            "through their barriers; use connectivity='links'"
+        )
+
+
+def _condition(
+    raw: F64,
+    mask: BOOL,
+    outflow: BOOL,
+    chainage: F64,
+    offset: F64,
+    *,
+    resolution_m: float,
+    bed: BedInputs | None,
+    connectivity: Connectivity,
+    corner_fill_tolerance_m: float,
+) -> tuple[F64, BOOL, ConditionedBed | None, list[CornerCut]]:
+    """`(elevation, domain, conditioned bed, corner cuts)`. The river bed comes before the carve."""
+    _refuse_carving_kept_basins(bed, connectivity)
+    conditioned = None
+    ground, domain, outlets = raw, mask, outflow
+    if bed is not None:
+        conditioned = condition_bed(
+            raw,
+            mask,
+            outflow,
+            chainage,
+            offset,
+            bed.spec,
+            resolution_m=resolution_m,
+            native=bed.native,
+            structures=bed.structures,
+        )
+        ground, domain = conditioned.elevation, conditioned.domain_mask
+        outlets = conditioned.outflow_mask | conditioned.side_outlet_mask
+    if connectivity == "carve":
+        filled, reached, cuts = carve_corners(
+            ground, domain, outlets, FILL_EPSILON_M, fill_tolerance_m=corner_fill_tolerance_m
+        )
+        return filled, reached, conditioned, cuts
+    if conditioned is None:
+        ground, domain = priority_flood_fill(ground, domain, outlets, FILL_EPSILON_M)
+    return ground, domain, conditioned, []
+
+
 def build_terrain(
     *,
     dem_path: Path,
@@ -335,14 +390,21 @@ def build_terrain(
     outflow_chainage_m: float | None = None,
     connectivity: Connectivity = "links",
     corner_fill_tolerance_m: float = 0.0,
+    bed: BedInputs | None = None,
 ) -> CorridorTerrain:
     """Reproject, mask, condition and derive every layer on `grid`.
 
     `connectivity="carve"` also cuts the bed until it drains through faces; the default leaves
     that to the solver's corner links. `corner_fill_tolerance_m` applies to carving only.
+
+    `bed=None` fills the corridor as it always has. Anything else hands the conditioning to
+    `serac.models.runout.bed`, which opens the corridor edge and treats the river differently.
+    With both, the river bed is conditioned first and carved after. A bed that keeps basins open
+    cannot be carved, because carving would cut its barriers.
     """
     if connectivity not in CONNECTIVITIES:
         raise ValueError(f"connectivity must be one of {CONNECTIVITIES}, got {connectivity!r}")
+    _refuse_carving_kept_basins(bed, connectivity)
     mask = rasterise_mask(grid, corridor_geoms_4326)
     elevation_raw = reproject_dem(dem_path, grid)
     valid = np.isfinite(elevation_raw)
@@ -363,17 +425,22 @@ def build_terrain(
         outflow = mask & (s_grid >= np.quantile(s_grid[mask], 0.999))
 
     raw64 = np.asarray(elevation_raw, dtype=np.float64)
-    cuts: list[CornerCut] = []
-    if connectivity == "carve":
-        filled, reached, cuts = carve_corners(
-            raw64, mask, outflow, FILL_EPSILON_M, fill_tolerance_m=corner_fill_tolerance_m
-        )
-    else:
-        filled, reached = priority_flood_fill(raw64, mask, outflow, FILL_EPSILON_M)
+    filled, reached, conditioned, cuts = _condition(
+        raw64,
+        mask,
+        outflow,
+        s_grid,
+        n_grid,
+        resolution_m=res,
+        bed=bed,
+        connectivity=connectivity,
+        corner_fill_tolerance_m=corner_fill_tolerance_m,
+    )
     dropped = int((mask & ~reached).sum())
     mask = reached
     outflow = outflow & mask
-    delta = np.where(mask, np.maximum(filled - raw64, 0.0), 0.0)
+    base = raw64 if conditioned is None else conditioned.surface_before
+    delta = np.where(mask, np.maximum(filled - base, 0.0), 0.0)
     fill_cells = int(np.count_nonzero(delta > 10.0 * FILL_EPSILON_M))
     fill_volume = float(delta.sum() * res * res)
 
@@ -400,6 +467,7 @@ def build_terrain(
         cells_without_dem=without_dem,
         connectivity=connectivity,
         corner_cuts=tuple(cuts),
+        bed=conditioned,
     )
 
 
@@ -415,10 +483,6 @@ def thalweg_is_draining(terrain: CorridorTerrain, n_bins: int = 400) -> tuple[bo
 
 
 DEFAULT_AOI = "lhende-khola-trishuli"
-DEM_PRODUCT_ID = "glo30_crop_lhende-khola-trishuli"
-"""Matches only crops ledgered before 2026-12-24; newer ids end in `_b<buffer>`. Use
-`find_corridor_dem` to choose a DEM. Kept for
-`scripts/runout_bed_report.py`, which is on another branch."""
 ENSEMBLE_DEM_SHA256 = "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3"
 """The 1,000 m buffer crop of `DEFAULT_AOI` that the frozen ensemble's terrain was built from, as
 recorded in `reports/runout/terrain.json`. A new ensemble on another DEM changes this value."""
@@ -440,17 +504,18 @@ def find_corridor_dem(
     * `path` names a file, for instance one kept outside `data/raw/`. With `sha256` too, the file
       must be that crop.
 
-    The file is always hashed, and a `fetched` GLO-30 row for `aoi_id` must record the result.
+    The file is always hashed, and a `fetched` GLO-30 elevation row for `aoi_id` must record the
+    result; the quality masks ledgered beside it do not count.
     Size and age never decide: the slope watch's 2,000 m crop is both larger and newer than the
     1,000 m crop the ensemble used.
     """
     from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
-    from serac.domain.manifest import DataSource, ManifestStatus
+    from serac.domain.manifest import ManifestStatus, is_glo30_elevation
 
     rows = [
         e
         for e in JsonlManifestLedger(repo / "data" / "manifest.jsonl").entries()
-        if e.source == DataSource.dem_glo30
+        if is_glo30_elevation(e)
         and e.status == ManifestStatus.fetched
         and e.aoi_id == aoi_id
         and e.sha256 is not None

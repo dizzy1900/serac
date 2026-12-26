@@ -158,7 +158,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/eo/dem_glo30.py` (`Glo30DemAdapter`, adapter name `dem_glo30`; windowed reads; `src/serac/ports/dem.py` hook for licensed DEMs; `serac ingest dem`) |
 | Ledger source | `dem_glo30` |
 | Fixture | real DEM crops for all three AOIs under `data/fixtures/dem_glo30/` |
-| Ledger state | 9 rows, all `fetched` (3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 3 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`) |
+| Ledger state | 25 rows, all `fetched`: 3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 3 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`, and 16 whole-tile auxiliary masks (EDM, FLM, WBM, HEM for the four Langtang tiles) under `data/raw/dem_glo30_aux/`, fetched by hand on 2026-12-24 for `reports/runout_bed/DESIGN.md` with adapter name `dem_glo30_aux_manual` (no adapter code yet). The masks are not elevation, and no DEM lookup offers them |
 | Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). Crops fetched before 2026-12-24 have no buffer in their path (known gap 75) |
 
 ## Terrain and release grids for the runout benchmark
@@ -175,6 +175,37 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Fixture | made-up rasters written by `tests/unit/benchmark/test_terrain.py` |
 | Ledger state | one row for each grid in `data/benchmark/runout/`, and one for each file kept locally under `data/raw/runout_benchmark/` |
 | Known gaps | no surface acquired after an event may be used, and `serac.benchmark.packs` refuses one. The Blatten grids and the Chamoli release come from archives and cannot be repeated by `fetch-terrain`. Blatten's `failure_surface.tif` is from after the collapse; it only turns the published thickness upright and no run reads it. The registered IFSAR terrain for Flat Creek 2013 was not fetched |
+
+## SRTM GL1 v3 (OpenTopography mirror) — comparison only
+
+| | |
+|---|---|
+| URL | `https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/` (1x1 degree GeoTIFF tiles) |
+| Licence | **not verified at source.** Understood to be open NASA data; the NASA Earthdata policy page returned HTTP 403 on 2026-12-24 and the OpenTopography catalogue page lists "Use License: Not Provided". The ledger rows say so |
+| Cadence | static (C-band radar, surveyed 2000-02-11 to 2000-02-22 per the OpenTopography catalogue page) |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | none. Fetched by hand on 2026-12-24 (adapter name `dem_srtm_gl1_manual`) as a second elevation source for the river-bed diagnosis in `reports/runout_bed/DESIGN.md` |
+| Ledger source | `dem_srtm_gl1` |
+| Fixture | none |
+| Ledger state | 4 rows, all `fetched`, whole tiles N27-28 E084-085 under the gitignored `data/raw/dem_srtm_gl1/` |
+| Known gaps | Not independent of GLO-30 where GLO-30 was itself infilled from SRTM (Copernicus FLM classes 4 and 5). Heights are EGM96, GLO-30 is EGM2008; no datum conversion is applied, only a median offset is reported. No model output uses this source |
+
+## AW3D30 v3.2 (OpenTopography mirror) — comparison only
+
+| | |
+|---|---|
+| URL | `https://opentopography.s3.sdsc.edu/raster/AW3D30/AW3D30_global/` (1x1 degree GeoTIFF tiles) |
+| Licence | **Likely covered by JAXA's general terms; not confirmed for this dataset.** JAXA's [Terms of Use of Research Data](https://earth.jaxa.jp/en/data/policy/), read on 2026-12-24, allow use, change and distribution, derivatives included, with a credit to JAXA and the dataset name. Commercial use needs notice to JAXA beforehand. They give AW3D as an example, but AW3D30's own page was unavailable that day and OpenTopography lists "Use License: Not Provided". The ledger rows were written before those terms were read |
+| Credit | Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by JAXA |
+| Cadence | static (optical stereo, acquired 2006-2011 per the OpenTopography catalogue page) |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | none. Fetched by hand on 2026-12-24 (adapter name `dem_aw3d30_manual`) as an elevation source independent of radar for the river-bed diagnosis in `reports/runout_bed/DESIGN.md` |
+| Ledger source | `dem_aw3d30` |
+| Fixture | none |
+| Ledger state | 4 rows, all `fetched`, whole tiles N027-028 E084-085 under the gitignored `data/raw/dem_aw3d30/` |
+| Known gaps | Not independent of GLO-30 where GLO-30 was itself infilled from AW3D30 (Copernicus FLM class 9). A surface model, like GLO-30: canopy and structures are included. Heights are EGM96. No model output uses this source |
 
 ## ERA5 via cdsapi
 

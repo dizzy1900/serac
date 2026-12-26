@@ -116,3 +116,18 @@ def test_dem_layer_cites_the_row_that_records_the_bytes_on_disk(
     assert dem.attrs["manifest_entry_ids"] == [real.entry_id]
     with pytest.raises(ValueError, match="unknown provenance"):
         DemLayerBuilder(tmp_path).build(grid, [newer], WINDOW)
+
+
+def test_dem_layer_never_takes_a_quality_mask_for_elevation(
+    repo_root: Path, dem_entries: list[ManifestEntry]
+) -> None:
+    real = dem_entries[-1]
+    mask = real.model_copy(
+        update={
+            "entry_id": "1" * 32,
+            "product_id": "dem_glo30_aux/tile_HEM",
+            "recorded_at": real.recorded_at + timedelta(days=1),
+        }
+    )
+    assert DemLayerBuilder(repo_root).select([real, mask]) == real
+    assert DemLayerBuilder(repo_root).select([mask]) is None

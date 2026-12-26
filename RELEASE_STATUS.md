@@ -1,6 +1,7 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged, and then for solvers v0.4.0 (pull request 13), v0.5.0 and v0.6.0. A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged, and then for solvers v0.4.0 (pull request 13), v0.5.0 and v0.6.0, and
+the conditioned river beds (pull request 14). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
@@ -87,7 +88,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84). The whole offline suite was run on this tree on 26 December (figures in its pull request).
+Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84), and the river beds bring four more.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -127,12 +128,12 @@ there.
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
 it says so. `docs/HANDOVER.md` says what would close each one. Solver v0.4.0, pull request
-[13](https://github.com/dizzy1900/serac/pull/13), is described above and below as part of the tree.
+[13](https://github.com/dizzy1900/serac/pull/13), and the conditioned river beds, pull request
+[14](https://github.com/dizzy1900/serac/pull/14), are described above and below as part of the tree.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs solver v0.4.0 (13) and 14 |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs solver v0.4.0 (13) and a river bed that passes its rules (14) |
 | [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
 | [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
 | [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
@@ -455,6 +456,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 |---|---|---|---|---|---|---|
 | `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
+| Conditioned river beds (`bed.py`, `bed_layers.py`), four, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes, except that `RunoutRunner` refuses them (gap 99) | yes, on synthetic valleys; on the real corridor 96 rule outcomes pass, 41 fail and 4 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels** (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
@@ -1216,8 +1218,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     **Two things are open.** Two reviews of the first draft of the links found that they lowered
     oblique dams. That is fixed. A third found that climbing through a link cost nothing, also fixed
     (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
-    flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
-    separately, and **a corridor re-run cannot be interpreted before it is settled.**
+    flats where friction stops a flow, the deepest raised by 410 to 422 m. The conditioned beds of gaps
+    95 to 99 are the attempt to repair that; none passes its rules, and **a corridor re-run cannot be
+    interpreted before it is settled.**
 84. **v0.6.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
     size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (35) or
     `test_runout_solver_channels.py` (6). v0.5.0 missed 38: one of those is now met, and four cases it met are
@@ -1278,3 +1281,33 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     starts off moving into walls. Flow about one cell wide changed its arrival by up to 40 % with where the
     channel falls on the grid (a reviewer's measurement).
     (a), (b), (d), (f) and (g) bear on arrival time and reach, and qualify any corridor re-run.
+95. **Four conditioned river beds exist and none passes its acceptance rules.** They address gap 83.
+    `src/serac/models/runout/bed.py` builds them, off by default, and `RunoutRunner` refuses them.
+    Over the four beds 96 rule outcomes pass, 41 fail and 4 could not be evaluated
+    (`reports/runout_bed/RESULTS.md`). The false walls at the corridor edge are gone, except for one
+    at 92.3 km in the fill-only bed at 60 m, and no ground is wrongly drained away. The main failure is
+    grid dependence: a flow 10 m deep has 1.5 times the cross-section at 60 m that it has at 30 m.
+    **No ensemble should run on any of them yet, and gap 83 stays open.** They were built and
+    judged with solver v0.3.0 in the tree. No bed has been built or run on the corridor since v0.4.0
+    or any later solver was merged in. With v0.6.0 one check on an idealised trough can no longer be judged
+    (`RESULTS.md`, section 2).
+96. **Releases on the v0.2.0 bed touched a false basin.** On its 60 m bed, 139 of 222 members placed
+    release on a false basin at chainage 0.5 km: median 4.5 % and at most 8.3 % of the volume. On the
+    new beds the basin is gone. An earlier version of this entry said the release region must be
+    restricted because up to 36 % would drain sideways. **That was wrong:** the ground
+    beyond the edge returns to the river, and the domain now includes it.
+97. **Three of the four beds bias arrivals early where a barrier is real.** Cutting a barrier and
+    filling the basin behind it both let a flow through too soon. Thirteen depressions that all three
+    elevation sources show are cut in the breached bed; whether any is real is unknown. Only the
+    `kept-barriers` bed holds them open, and it is not an upper limit on arrival time. The beds may only
+    be used as a set. Open design questions: drainage across corners (the solver now passes them
+    itself, gap 83), channels narrower than a cell, and the cut limits for the ponds at 13.6 and 22.0 km.
+98. **No conditioned bed is checked against independent levels.** No surveyed river or ground level
+    is held for the corridor, so rule R3a is `null`. The multi-source bed also depends on AW3D30,
+    whose licence was not verified at source; its cells and profile are not committed. The crest and
+    pond levels of the 16 mapped river structures are `null`, and no bed contains them.
+99. **Side outflow cannot be reported apart from downstream outflow.** The solver has one outflow
+    mask and one total, so `lateral_outflow_volume_m3` is `null` and rule R5a is a strict expected
+    failure. When the solver takes a second mask, also add the bed id to `terrain_fingerprint` and the
+    bed's assumptions to the run's, leave `extension_mask` cells out of every profile binned by
+    chainage, then lift the refusal in `RunoutRunner`.

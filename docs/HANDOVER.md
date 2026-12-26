@@ -41,13 +41,13 @@ ledger.
 | Pull request | Why it is open | What would close it |
 |---|---|---|
 | [13](https://github.com/dizzy1900/serac/pull/13) runout solver | holds 0.6.0, which the owner accepted on 26 December in place of 0.5.0. It is closer: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells (was 9 to 22 %) and 9 to 43 % at 60 m (was 14 to 47 %). It misses 41 test cases, each recorded as an expected failure (gap 84, ADR-0026) | a compiled kernel; a review by a person; then a new ensemble at 30 m |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | its code is part of this tree, but none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | 30 m cells, which the solver needs too, or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; a timing test and the measured effect on arrival of all 41 solver misses, which its launcher now asks for (gap 85); the owner's choices below; then the ensemble |
 | [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
-Except for the solver, nothing on these branches is part of this tree. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
+Except for the solver and 14, nothing on these branches is part of this tree. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
 plan for rented compute, is separate and is not covered here.
 
 ## What to do next, in order
