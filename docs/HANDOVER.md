@@ -63,26 +63,17 @@ Nothing in this table is part of `main`.
 
 ## What to do next, in order
 
-1. **Finish 20 and 27. This needs no decision.** Merge `main` into 20, then 20 into 27. 19 changed under them: config 0.1.0 is the
-   default again, and 0.2.1 is opt-in with its records in `reports/m2/v0.2.1/`. On 20, point the scripts `explore_lfh_paths.py` and
-   `record_lfh_path_fixture.py` at `reports/m2/v0.2.1/multiband/`. On 27, expect conflicts in `models/lfh/config.py` and
-   `validation/lfh.py`. Afterwards `validate-lfh` should show only `main`'s two unmet criteria on both. Correct what their
-   documents say about the default.
-2. **Settle the grid of the new ensemble.** Time several ensemble members on a quiet
-   machine with the compiled solver. One member of four simulated hours took 984 s at 30 m and 103 s
-   at 60 m on a busy laptop. For the 640 runs in the plan that is roughly 175 and 18 core-hours, and the plan stops at 40.
-   14 and 15 both build on `main`. Whichever merges second has to take over the other first, because they touch the same documents.
-3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
-   testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
-   needs the items listed in `RELEASE_STATUS.md` under M4.
-4. **Plan the next M2 version.** 0.4.0 (27) repaired the kernels, and synthetic forces come back at the right size. But some
-   bearings are reversed, and Taan Fiord's is 120° off for a reason not known. The next plan needs a check that refuses an
-   undecided direction, an explanation of Taan Fiord, and more margin against earthquakes. The README of config 0.4.0's reports on 27 has the list.
-5. **Run the corrected slope watch.** Langtang is the cheaper one (19 satellite jobs). Chamoli needs 267
-   jobs and 11 to 13 GB, and its labelled slope cannot be scored from any allowed track (gap 32).
-6. **Decide on a third detector plan.** The 180 s target needs a detector that decides sooner. v2 needs 14
-   to 18 minutes.
-7. **Build part 1 of L0.** It is small (under 400 MB, no cost), but nothing else waits for it.
+**`docs/NEXT_WORKFLOWS.md` has the steps, commands, conditions and stopping points of each.** In short:
+
+1. **Bring 20 and 27 up to date and merge them.** This needs no decision.
+2. **Time the compiled solver on a quiet machine**, so that the owner can choose a 30 or 60 m grid.
+3. **Make a river bed the ensemble may run on (14).** The launcher of 15 refuses today's bed, and that cannot be excused.
+4. **Meet the launch conditions of the new ensemble (15), then run it.** 2 of 12 hold.
+5. **Get the hindcast benchmark ready.** It says whether the model beats simple laws at places it was not fitted to.
+6. **Plan the next force inversion (M2).** Some bearings come out reversed.
+7. **Run the corrected slope watch (M3).** Its 19 jobs for Langtang depend on files that were not found on 26 December.
+
+Later: a third detector plan, and part 1 of L0. 14 and 15 both build on `main`. Whichever merges second has to take over the other first.
 
 Before anybody relies on any of it, **a person who knows the field should review it**, starting with the
 benchmark rules and the solver.
@@ -96,7 +87,7 @@ benchmark rules and the solver.
 | A check case that no stored run explains now counts as a miss (15, amendment 10) | Keep it. It is the strict reading |
 | Close the plan for rented compute (8)? | Yes, or cut it down to serac |
 | Who reviews this work | Find one runout specialist and one seismologist before spending on compute |
-| Compute for the new ensemble | Approve it only after 14 and a timing test. The cost is not measured |
+| Compute for the new ensemble | Approve it only after 14 and a timing test. The cost is only roughly measured |
 | Does a forecast carry the chance that the flow arrives at all (15)? | Yes. An arrival time alone hides the runs that never arrive |
 | Do the two old surrogate gates, overlap and arrival error, stay as conditions for promotion (15)? | Keep them until measured replacements exist |
 | The range of release volumes (15) | Cover the published estimates, about 10 to 490 million m³, and say it is a choice |
@@ -169,7 +160,9 @@ The next free numbers are gap 104 and ADR-0029.
 - A test that replaces a function of `solver.py` must run the reference step (`compiled=False`), or it tests nothing (28).
 - Results can differ between a Mac and Linux by about one part in a million. Compare with 1e-5, not 1e-6.
 
-**What is not in the repository.** Nothing that a next step needs is missing, but these have to be fetched or
+**What is not in the repository.** These have to be fetched or
 rebuilt: raw waveforms, elevation tiles and Green's functions (the ledger has each URL and checksum), and the
 large intermediate files of the wave-path study (the report on 20 ends with the commands).
-The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`.
+The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`;
+`docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch are not in git, and were
+not found on the owner's Mac in the serac checkouts on 26 December.
