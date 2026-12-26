@@ -1,0 +1,67 @@
+{
+  "aoi_id": "lhende-khola-trishuli",
+  "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
+  "generated_utc": "2026-12-26T11:43:52.598979+00:00",
+  "generator": "scripts/runout_step_cost_report.py",
+  "note": "Wall time per step only, on a laptop shared with other jobs; the least of the repeats counts. No arrival time or reach was read.",
+  "provenance": "simulated",
+  "repeats": 5,
+  "resolution_m": 60.0,
+  "simulated_s": 200.0,
+  "solver": "serac-swe-voellmy",
+  "solver_version": "0.6.0",
+  "solvers": {
+    "current": {
+      "current_over_this": 1.0,
+      "ms_per_step": 17.76,
+      "ms_per_step_all": [
+        17.76,
+        23.32,
+        20.27,
+        24.83,
+        22.16
+      ],
+      "revision": "the tree",
+      "steps": 629
+    },
+    "v0.3.0": {
+      "current_over_this": 4.07,
+      "ms_per_step": 4.36,
+      "ms_per_step_all": [
+        4.36,
+        6.55,
+        5.8,
+        7.07,
+        5.85
+      ],
+      "revision": "deb5e57",
+      "steps": 658
+    },
+    "v0.4.0": {
+      "current_over_this": 1.19,
+      "ms_per_step": 14.88,
+      "ms_per_step_all": [
+        14.88,
+        22.64,
+        18.23,
+        20.12,
+        20.78
+      ],
+      "revision": "8c0954a",
+      "steps": 624
+    },
+    "v0.5.0": {
+      "current_over_this": 1.07,
+      "ms_per_step": 16.59,
+      "ms_per_step_all": [
+        17.73,
+        21.78,
+        16.59,
+        19.93,
+        24.48
+      ],
+      "revision": "75397d6",
+      "steps": 633
+    }
+  }
+}

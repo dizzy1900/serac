@@ -2,7 +2,7 @@
   "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
   "deposit_source": "`reports/runout/superseded/cascade_v0_2026-09-03.json`",
   "disclaimer": "NOT r.avaflow: flow depths, velocities and arrival times come from serac-swe-voellmy v0.2.0, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained (see infra/docker/ravaflow/README.md); cross-validation against r.avaflow is outstanding.",
-  "generated_utc": "2026-12-25T18:54:11.948112+00:00",
+  "generated_utc": "2026-12-26T11:45:05.500416+00:00",
   "label": "cascade rules v0",
   "members_used": 230,
   "most_confined_reaches": [
@@ -1370,7 +1370,7 @@
   ],
   "sites_without_deposit": [],
   "solver_version": "0.2.0",
-  "superseded": "SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.5.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.",
+  "superseded": "SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.6.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.",
   "supersedes": "reports/runout/superseded/cascade_v0_2026-09-03.json",
   "uncorrected_solver": "The deposit depths come from the frozen ensemble of serac-swe-voellmy v0.2.0, which leaks momentum from a channel into its dry banks. They have not been corrected. The channel depths, lake geometry and breach relation below are corrected, but every damming index, dam height, lake volume, breach peak and surge still rests on those deposits and will change when the ensemble is re-run.",
   "unmeasured_sites": []

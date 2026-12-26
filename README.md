@@ -25,7 +25,7 @@ Four layers, from slow to fast:
 | L0 Inventory | years → months | list the slopes that deserve monitoring | **Design only** (ADR-0023). Nothing is built |
 | L1 Watch | months → days | rank slopes by satellite-measured movement | **No current result.** The code was repaired on 24 December 2026, the published backtests were withdrawn, and the corrected version has not been run |
 | L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background. M2's forces, masses and bearings are unreliable because of a filter fault (known gap 82) |
-| L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of the ranges tried and a fault of solver v0.2.0. Solver v0.5.0 does not have that fault, and no ensemble has been run with it. No alert has been produced for a real event, and no asset has been costed |
+| L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of the ranges tried and a fault of solver v0.2.0. Solver v0.6.0 does not have that fault, and no ensemble has been run with it. No alert has been produced for a real event, and no asset has been costed |
 
 What does work: 14 event records with a source for every number, a ledger of where all data came from,
 refusals when the data cannot support an answer, alert messages that follow the CAP 1.2 standard, and
@@ -110,7 +110,7 @@ Known gap 68).
 
 ## Open work
 
-Solver v0.5.0 is in this tree. It builds on v0.4.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and still needs an
+Solver v0.6.0 is in this tree. It builds on v0.4.0 and v0.5.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and still needs an
 ensemble. Five other pull requests from this work stay open: the runout model's river bed
 ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
 ([15](https://github.com/dizzy1900/serac/pull/15)); the seismic detector

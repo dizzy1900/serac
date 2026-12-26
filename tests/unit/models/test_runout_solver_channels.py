@@ -38,6 +38,7 @@ from serac.models.runout.solver import (
 SLOPE = 0.03
 # fmt: off
 UNMET: dict[str, str] = {
+    "test_a_flow_that_stops_stays_where_it_stopped": "one cell at 90 m keeps 0.4 mm/s",
     "test_run_up_does_not_depend_on_the_cell_size": "73.0 m for 81.25 m",
     "test_v16_in_subcritical_flow_down_a_stepped_bed": "0.0007, 0.0015",
     "test_noise_on_a_uniform_flow_decays[1.0]": "keeps 19%: at Fr = 1 one wave stands still",
@@ -802,12 +803,6 @@ def run_onto_a_gentler_slope(dx: float) -> tuple[Any, ...]:
     return x, earlier, result.final_depth[1], u
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="unmet: at the foot of the 20% slope four cells at 60 m keep up to 0.8 mm/s, "
-    "none at 90 m, and the film that still drains down to them moves at 0.24 m/s",
-)
 def test_a_flow_that_stops_stays_where_it_stopped() -> None:
     """Reach must not be a clock."""
     reaches = []

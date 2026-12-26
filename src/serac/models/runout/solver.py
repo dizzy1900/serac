@@ -53,7 +53,7 @@ Numerical scheme
 ----------------
 Explicit finite volume on the uniform map-space grid, unsplit (fluxes in all
 directions accumulated from the same state). Second order in the depth where it varies smoothly,
-first order in the rest. The advective part is an HLL flux; pressure is **not**
+first order in the rest. The advective part is an HLL flux; pressure is mostly **not**
 in it, and it is **not** the full Audusse scheme.
 
 * **The depth has a slope in each cell.** At a face each side's depth is carried on along the
@@ -152,6 +152,12 @@ in it, and it is **not** the full Audusse scheme.
   a lake at rest, and exactly `g sin(theta)` for a uniform sheet on a uniform slope. The *full*
   Audusse scheme, pressure included, clips the drive at `g h^2 / 2`, and under-drives a slope whose
   bed drops by more than the flow depth per cell.
+* **Faces pass the pressure that this source leaves out.** The source is centred: it gives both
+  cells what a pressure of `g h*_L h*_R / 2` at the face would. HLL would give more, by
+  `g (h*_L - h*_R)^2 / 4` and a share that leans to where the flow comes from. One cell gives that
+  difference and the other gets it. Up to v0.5.0 it was missing, and level floors that end in a
+  drop drained too fast. It is scaled by how open the cells are on their far sides (`_room`), is
+  zero between cells that friction holds, and is not passed at corners.
 * **`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis**, and no
   slope where they disagree in sign. Standing rock beside the flow is a side boundary and neither
   tilts the floor nor changes the normal stress. It depends on the ground alone and is computed
@@ -173,7 +179,7 @@ in it, and it is **not** the full Audusse scheme.
   Explicit turbulent friction, used up to v0.2.0, settles at `|U|_term - dt g sin(theta)`; since
   `dt` grows as the flow slows, thin flow on steep ground at 60-90 m cells stalled altogether.
 * **CFL condition** `dt = C * dx / max(|U| + sqrt(g h cos(theta)))` over wet cells, default
-  `C = 0.45`. `dt` is recomputed every step from the current state.
+  `C = 0.45`. `dt` is recomputed every step from the current state. Above 0.8 noise can grow.
 
 **Boundaries.** Every cell outside `domain_mask` is a closed, free-slip wall: no flux crosses the
 face and the wall exerts no pressure gradient, so mass cannot leak through the mask, and nothing
@@ -186,14 +192,14 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **Channels within about 15 degrees of a grid axis run 10 to 17% slow**, and so does one 120 m
+* **Channels within about 15 degrees of a grid axis run 11 to 19% slow**, and so does one 120 m
   wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
-  *carved* through faces in a mixed pattern (EED) runs its front at 0.78; the same channel left
+  *carved* through faces in a mixed pattern (EED) runs its front at 0.74; the same channel left
   joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
-  seven beds with drops of 4 to 100 m it is 14 to 47% early at 60 m cells and 9 to 22% at 30 m,
+  seven beds with drops of 4 to 100 m it is 9 to 43% early at 60 m cells and 6 to 19% at 30 m,
   against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
-  for the highest drops, and moves by up to 15 points with where the grid falls on the bed. A 60
+  for the highest drops, and moves by up to 17 points with where the grid falls on the bed. A 60
   against 30 m comparison is no evidence of convergence there.
 * **A cell average lowers a barrier.** At 60 m cells a dam 30 m high with 1:2 flanks holds 16 to
   24 m, depending on its angle and on where it falls on the grid; at 30 m, 24 to 28 m. A barrier
@@ -212,21 +218,23 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
   Before that, 0.3 m of water on 300 m of random relief gained up to 30% of its energy at once.
   With it energy peaks above the start only at 1500 m of relief between cells, by 0.5%.
 * **Climbing an even slope adds energy.** Without friction and with `cos(theta) = 1` total energy
-  rises by up to 2.3% at 60 m cells on 10 and 20% slopes, and by at most 0.5% at 30 m. With the
+  rises by up to 2.6% at 60 m cells on 10 and 20% slopes, and by at most 0.7% at 30 m. With the
   `cos(theta)` that ships it rises more, because the equations themselves lift water
   `u^2 / (2 g cos(theta))` up a slope: 4 to 6% on a 31 degree ramp and 7 to 12% on a 45 degree one,
-  at 30 and 15 m cells, if it is long enough to stop the flow, and up to 2.6% on 4 of 27 short
+  at 30 and 15 m cells, if it is long enough to stop the flow, and up to 2.6% on 5 of 27 short
   climbs of 10 to 40 m.
 * **Run-up depends on the cell size.** On a 10% adverse slope the tip of 5 m of water at 30 m/s gets
-  to 65, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
+  to 74, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
 * **Friction holds a pile, not what drains onto it.** At the foot of a slope above yield, cells at
-  the angle of repose keep up to 0, 0.8 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
-  onto them.
+  the angle of repose still move at millimetres a second while a film drains onto them: 1, 2 and
+  10 cells at 90, 60 and 30 m. The deposit does not creep.
 * **A side branch can hold up a valley.** Where a branch leaves a one-cell diagonal valley through a
   face, if only millimetres lower, the valley's own corner is taken for one on a ridge and shut,
   also on a bed that has been filled. The water goes round by the branch: 7 to 40% later in the
   cases tried, the longer the branch the later.
-* **Discharge over a sill does not converge to the critical-flow value.** 0.82, 0.81, 0.81 and 0.81
+* **Noise at a Froude number of 1 along a grid axis fades slowly**: 19% is left where 10% is
+  specified. One of the two waves stands still there. It does not grow.
+* **Discharge over a sill does not converge to the critical-flow value.** 0.83, 0.83, 0.82 and 0.82
   of it at 20, 10, 5 and 2.5 m, against a specified 15%: missed at all four.
 
 Order of accuracy is **one** overall: only the depth has slopes, and only away from fronts.
