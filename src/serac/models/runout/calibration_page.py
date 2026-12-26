@@ -33,10 +33,9 @@ def _markdown_table(header: str, rows: list[list[Any]]) -> list[str]:
     return [*("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines), ""]
 
 
-def _miss_tables(
-    rows: list[dict[str, Any]], twins: list[dict[str, Any]], *, folds: bool
-) -> list[str]:
+def _miss_tables(block: dict[str, Any], *, folds: bool) -> list[str]:
     """How often each bound was missed, by the library's own folds and by fresh members."""
+    rows, twins = block["rows"], block["twins"]
     out = []
     if folds:
         low, high = FOLD_MISSES_ACCEPTED
@@ -82,7 +81,25 @@ def _miss_tables(
                 for new in [row["verification"]]
             ],
         ),
+    ]
+    if block["unreached"]:
+        out += [
+            "Transects that no library member reaches, and the fresh members that do.",
+            "",
+            *_markdown_table(
+                "transect | library members | fresh members | arrived | accepted",
+                [
+                    [
+                        *(row[k] for k in ("transect", "selected", "members", "arrived")),
+                        _span(row["arrived_region"]),
+                    ]
+                    for row in block["unreached"]
+                ],
+            ),
+        ]
+    out += [
         "Each fresh member as the truth, seen through a noisy volume and a noisy first arrival.",
+        "The gate counts one where no member arrives as a miss on each side.",
         "",
         *_markdown_table(
             "transect | forecasts scored | no member arrives | misses expected on each side | "
@@ -166,7 +183,7 @@ def render(report: dict[str, Any]) -> str:
         ),
         "## Misses, before the allowances",
         "",
-        *_miss_tables(rows, report["twins"], folds=True),
+        *_miss_tables(report, folds=True),
     ]
     if report["second"] is not None:
         lines += [
@@ -175,7 +192,7 @@ def render(report: dict[str, Any]) -> str:
             "Run after a failure of the first. Table: sha256",
             f"`{report['second']['verification_sha256']}`",
             "",
-            *_miss_tables(report["second"]["rows"], report["second"]["twins"], folds=False),
+            *_miss_tables(report["second"], folds=False),
         ]
     default, after = (report["scores"][k] for k in ("default", "after_first_arrival"))
     lines += [

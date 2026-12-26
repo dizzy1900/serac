@@ -8,7 +8,7 @@ Misses are counted against the bounds **before** the allowances. The members tha
 60 m runs on the same bed, and the allowances are there for the difference to 30 m and to another
 bed, so counting after them would hide a bound that is wrong.
 
-`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2, 4, 5 and 6.
+`reports/runout_v2/PREREGISTRATION.md`, sections 3.5 and 4, and amendments 2, 4, 5, 6 and 10.
 """
 
 from __future__ import annotations
@@ -92,6 +92,7 @@ def build(directory: Path, *, allow_superseded: bool = False) -> dict[str, Any]:
         "verification_sha256": manifest.blocks[VERIFICATION_BLOCK].sha256,
         "selection": "whole prior: predict() with its defaults",
         "rows": _rows(forecaster, default, fresh),
+        "unreached": _unreached(forecaster, fresh),
         "twins": _twins(forecaster, fresh),
         "scores": _scores(forecaster, default, fresh),
         "entrainment": _entrainment(directory, forecaster),
@@ -176,6 +177,7 @@ def _second(
     return {
         "verification_sha256": entry.sha256,
         "rows": _rows(forecaster, default, fresh),
+        "unreached": _unreached(forecaster, fresh),
         "twins": _twins(forecaster, fresh),
     }
 
@@ -271,6 +273,29 @@ def _rows(
     return out
 
 
+def _unreached(forecaster: EnsembleForecaster, fresh: MemberTable) -> list[dict[str, Any]]:
+    """The transects that no library member reaches, and how many fresh members do.
+
+    There is no bound to miss there, so they have no row. The number of arrivals can still disagree.
+    """
+    members = forecaster.library.members
+    out = []
+    for j, tid in enumerate(forecaster.library.manifest.transect_ids):
+        if (members.status[:, j] == Status.arrived).any():
+            continue
+        found = int((fresh.status[:, j] == Status.arrived).sum())
+        out.append(
+            {
+                "transect": tid,
+                "selected": len(members),
+                "members": len(fresh),
+                "arrived": found,
+                "arrived_region": list(arrival_region(0, len(members), found, len(fresh))),
+            }
+        )
+    return out
+
+
 def _count(truth: NDArray[np.float64], bound: float | None, *, below: bool) -> int:
     if bound is None:
         return 0
@@ -302,6 +327,10 @@ def _twins(forecaster: EnsembleForecaster, fresh: MemberTable) -> list[dict[str,
     The selections differ from twin to twin and so do their ranks. The region is taken at the median
     member count and rank, as if every twin shared one bound. That is wider than the truth, where
     windows only partly overlap. `expected_misses` adds up what each forecast stated.
+
+    A twin that arrives where none of the members selected for it does has no bound to be judged by.
+    It is counted in `no_member_arrives` and in the region, and the gate counts it as a miss on each
+    side (amendment 10).
     """
     ids = forecaster.library.manifest.transect_ids
     tally: dict[str, list[tuple[int, int, float, bool, bool]]] = {tid: [] for tid in ids[1:]}
@@ -351,7 +380,9 @@ def _twins(forecaster: EnsembleForecaster, fresh: MemberTable) -> list[dict[str,
                 "median_arrived": known,
                 "median_rank": rank,
                 "miss_region": (
-                    list(miss_region(known, rank, len(scored))) if known and rank else None
+                    list(miss_region(known, rank, len(scored) + none_arrive[tid]))
+                    if known and rank
+                    else None
                 ),
             }
         )

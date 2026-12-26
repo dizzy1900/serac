@@ -594,6 +594,48 @@ def test_a_bed_that_changes_who_arrives_is_noticed(repo_root: Path, tmp_path: Pa
     assert "v2.grid_resolves_arrival" not in result.unmet_criteria
 
 
+def _never_reaching(members: MemberTable, column: int) -> MemberTable:
+    """The same members, with every arrival at one transect taken away."""
+    there = members.status[:, column] == Status.arrived
+    status = members.status.copy()
+    status[there, column] = np.where(
+        members.final_advance_m[there] >= 60.0, str(Status.censored), str(Status.stopped_short)
+    )
+    times = members.arrival_s.copy()
+    times[there, column] = np.nan
+    return dataclasses.replace(members, status=status, arrival_s=times)
+
+
+def test_fresh_arrivals_where_no_library_member_arrives_are_a_disagreement(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Without a bound there is nothing to miss, and the transect used to drop out of the gate."""
+    lib, blocks = library(640), paired_blocks()
+    few = {n: b if n == "verification" else _never_reaching(b, 3) for n, b in blocks.items()}
+    fresh = int((blocks["verification"].status[:, 3] == Status.arrived).sum())
+    _publish(tmp_path / "v2", Library(lib.manifest, _never_reaching(lib.members, 3)), few)
+    result = _judge(repo_root, tmp_path / "v2")
+    check = next(c for c in result.checks if c.name == "v2.fresh_members_agree")
+    assert check.failed and f"galchhi: arrived {fresh}, region" in check.details
+    assert "v2.report_is_what_the_tables_say" not in _broken(result)
+    page = (tmp_path / "v2" / "calibration.md").read_text(encoding="utf-8")
+    assert "Transects that no library member reaches" in page
+
+
+def test_a_twin_that_no_member_stands_for_is_a_miss_on_each_side() -> None:
+    twin = {
+        "transect": "galchhi",
+        "twins": 20,
+        "below_low": 1,
+        "above_high": 1,
+        "miss_region": [0, 5],
+        "no_member_arrives": 4,
+    }
+    assert not runout_v2.twin_failures([twin])
+    [failure] = runout_v2.twin_failures([{**twin, "no_member_arrives": 5}])
+    assert "(6, 6) of 25" in failure
+
+
 # -- the second verification block ---------------------------------------------------------------
 
 

@@ -915,6 +915,7 @@ def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str,
         "verification_sha256": manifest.blocks["verification"].sha256,
         "selection": "whole prior: predict() with its defaults",
         "rows": _rows(manifest, library, fresh, allowance),
+        "unreached": _unreached(manifest, library, fresh),
         "twins": _twins(manifest, library, fresh, allowance[0]),
         "scores": {
             name: _scores(manifest, library, fresh, allowance[0], conditioned=conditioned)
@@ -927,6 +928,7 @@ def recompute(manifest: LibraryManifest, tables: dict[str, _Table]) -> dict[str,
         else {
             "verification_sha256": manifest.blocks["verification2"].sha256,
             "rows": _rows(manifest, library, again, allowance),
+            "unreached": _unreached(manifest, library, again),
             "twins": _twins(manifest, library, again, allowance[0]),
         },
     }
@@ -981,6 +983,23 @@ def _rows(
         for j in range(len(manifest.transects))
         for name in ("all", "A", "B")
         if (row := _row(manifest, library, fresh, allowance[j], j, name)) is not None
+    ]
+
+
+def _unreached(manifest: LibraryManifest, library: _Table, fresh: _Table) -> list[dict[str, Any]]:
+    """Transects without a row above, because no library member arrives. Fresh ones still may."""
+    ours, theirs = library.arrived.sum(axis=0).tolist(), fresh.arrived.sum(axis=0).tolist()
+    n, new = len(library.index), len(fresh.index)
+    return [
+        {
+            "transect": tid,
+            "selected": n,
+            "members": new,
+            "arrived": theirs[j],
+            "arrived_region": list(_arrival_region(n, new, theirs[j])),
+        }
+        for j, tid in enumerate(manifest.transect_ids)
+        if ours[j] == 0
     ]
 
 
@@ -1056,7 +1075,7 @@ def _check_report(
         + f"; two-sided in {COVERAGE}, each side missed {MISS_RATE}",
     )
     # The verdict is the last block's. Whatever the first one showed is still said.
-    disagree, missed = fresh_failures(found["rows"]), twin_failures(found["twins"])
+    disagree, missed = fresh_failures(found), twin_failures(found["twins"])
     second = found["second"]
     before = ""
     if second is not None:
@@ -1066,7 +1085,7 @@ def _check_report(
             "a second verification block is run only after a failure of the first",
         )
         before = f". First block: {_listed(disagree + missed, 'passed')}"
-        disagree, missed = fresh_failures(second["rows"]), twin_failures(second["twins"])
+        disagree, missed = fresh_failures(second), twin_failures(second["twins"])
     suite.check(
         "v2.fresh_members_agree",
         not disagree,
@@ -1108,10 +1127,15 @@ def coverage_failures(rows: list[dict[str, Any]]) -> list[str]:
     return out
 
 
-def fresh_failures(rows: list[dict[str, Any]]) -> list[str]:
+def fresh_failures(block: dict[str, Any]) -> list[str]:
     """G-ver: counts among the fresh members outside their 99 % region."""
-    out = []
-    for row in rows:
+    out = [
+        f"{row['transect']}: arrived {row['arrived']}, region {row['arrived_region']}, and no "
+        "library member does"
+        for row in block["unreached"]
+        if not row["arrived_region"][0] <= row["arrived"] <= row["arrived_region"][1]
+    ]
+    for row in block["rows"]:
         if row["population"] != "all":
             continue
         new = row["verification"]
@@ -1126,12 +1150,17 @@ def fresh_failures(rows: list[dict[str, Any]]) -> list[str]:
 
 
 def twin_failures(twins: list[dict[str, Any]]) -> list[str]:
-    """G-twin: the same after conditioning on a volume and a first arrival."""
+    """G-twin: the same after conditioning on a volume and a first arrival.
+
+    A twin that arrives where none of its members does is counted as missed on each side, as a
+    failed member is counted against each bound.
+    """
     out = []
     for twin in twins:
-        counts, region = (twin["below_low"], twin["above_high"]), twin["miss_region"]
+        none, region = twin["no_member_arrives"], twin["miss_region"]
+        counts = (twin["below_low"] + none, twin["above_high"] + none)
         if region is None or not all(region[0] <= c <= region[1] for c in counts):
-            out.append(f"{twin['transect']}: {counts} of {twin['twins']}, region {region}")
+            out.append(f"{twin['transect']}: {counts} of {twin['twins'] + none}, region {region}")
     return out
 
 
@@ -1149,7 +1178,7 @@ def first_verification_failures(directory: Path) -> list[str]:
         raise LibraryError(f"the first verification cannot be judged without {sorted(missing)}")
     found = recompute(manifest, tables)
     failures = {
-        "G-ver": fresh_failures(found["rows"]),
+        "G-ver": fresh_failures(found),
         "G-cov": coverage_failures(found["rows"]),
         "G-twin": twin_failures(found["twins"]),
     }
@@ -1315,7 +1344,9 @@ def _twins(
                 "above_high": above,
                 "median_arrived": size,
                 "median_rank": place,
-                "miss_region": list(_miss_region(size, place, n)) if size and place else None,
+                "miss_region": list(_miss_region(size, place, n + none))
+                if size and place
+                else None,
             }
         )
     return out
