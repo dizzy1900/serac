@@ -411,6 +411,8 @@ def test_horizontal_kernels_follow_the_real_sensor_bearing() -> None:
     }
 
     class Fixed:
+        config = LfhConfig()
+
         def elementary(self, distance_deg: float, depth_m: float) -> dict[tuple[str, str], object]:
             return dict(greens)
 

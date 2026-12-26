@@ -24,7 +24,7 @@ Four layers, from slow to fast:
 |---|---|---|---|
 | L0 Inventory | years → months | list the slopes that deserve monitoring | **Design only** (ADR-0023). Nothing is built |
 | L1 Watch | months → days | rank slopes by satellite-measured movement | **No current result.** The code was repaired on 24 December 2026, the published backtests were withdrawn, and the corrected version has not been run |
-| L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background. M2's forces, masses and bearings are unreliable because of a filter fault (known gap 82) |
+| L2 Detect | seconds → 3 min | recognise a mass movement in seismic records (M1) and estimate its force and mass (M2) | **Not usable.** M1 raised 29 false alarms in 6 hours of ordinary background. M2's forces, masses and bearings are unreliable: the sealed version has a filter fault, and the version that repairs it failed its own tests (known gaps 82 and 100) |
 | L3 Cascade | seconds → hours | estimate how far and how fast the flow runs, write an alert, estimate avoided loss | **Not usable.** The frozen runs stop short of the motivating event because of a solver fault and the ranges tried. No alert has been produced for a real event, and no asset has been costed |
 
 What does work: 14 event records with a source for every number, a ledger of where all data came from,

@@ -2,11 +2,12 @@
 
 Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged. A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. **What this copy says about M2 describes pull requests 19 and 20**: sealed config
-0.2.1, a candidate 0.3.0 that was not accepted, and a study of the wave paths that changes nothing in M2.
+0.2.1, candidates 0.3.0 and 0.4.0 that were not accepted (0.4.0 on 2026-12-26, branch `feat/m2-lfh-v04`), and a study of the wave paths that changes nothing in M2.
 Without those pull requests, `main` has config 0.1.0. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
-forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
+forces, masses and bearings are unreliable: the sealed version has a filter fault, and the version that
+repairs it failed five of its thirteen rules. M3 has no current result. M4's
 frozen runs stop short of the motivating event. M5 has never costed an asset. L0 is a design. What does
 work is the machinery around them: sourced event records, a provenance ledger, refusals, sealed
 configurations and gates that go red.
@@ -386,7 +387,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0018 (broadband input for M2), ADR-0020 (what an alert says), ADR-0021 (M2's candidate config
-0.3.0) and ADR-0023 (the L0 design) came after Prompt 1. ADR-0018 and ADR-0021 come with pull request 19.
+0.3.0), ADR-0023 (the L0 design) and ADR-0027 (M2's candidate config 0.4.0) came after Prompt 1. ADR-0018 and ADR-0021 come with pull request 19.
 Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
 
 ### Foundations (Prompt 1)
@@ -453,6 +454,7 @@ Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
 | Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.68 and 0.91 × published centres, neither inside the published interval | no |
 | Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (VR 0.164; 10 stations, 131° gap), Chamoli (VR 0.057) and Taan Fiord (VR 0.169). Not on Blatten (VR 0.388), whose mass is exploratory. All were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
 | Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not inverted** (`reports/m2/v0.3.0/README.md`, gap 82) | no |
+| Config 0.4.0: whole kernels, zero net impulse, new smoothing, one bearing definition (ADR-0027) | yes (pre-registered) | yes | yes | n/a | **no — not accepted: 5 of 13 pre-seal rules broken. Not sealed, validation events not inverted** (`reports/m2/v0.4.0/README.md`, gaps 100 to 103) | no |
 | Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The filter applied to the stored responses damages them (gap 82). As stored they are fine, except that `prem_a_20s` runs up to 4.6 s ahead of PREM over 12 degrees (gap 90) | yes — 927 rows | n/a | no |
 | Path calibration of PREM against earthquakes (`serac.models.lfh.paths`) | yes (pre-registered, `reports/lfh_paths/PREREGISTRATION.md`) | yes | yes | yes — FDSN + Syngine 2026-12-24, 18 earthquakes | **no — the registered verdict is UNRESOLVED and no correction was adopted. It changes nothing in M2** (`reports/lfh_paths/RESULTS.md`, gaps 90–94) | no |
 
@@ -1190,8 +1192,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     removes, and leaving it in cut the median NDSI of a real snow scene from 0.66 to 0.38; no CDSE
     scene had been fetched. HyP3's `los_disp` is positive **towards** the satellite; the layer said
     away, and its values are unchanged. Cubes built before this carry the old text.
-82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in every
-    config so far: 0.1.0, the sealed 0.2.1 and the candidate 0.3.0. The two-way band-pass is run on
+82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in
+    0.1.0, the sealed 0.2.1 and the candidate 0.3.0. **Repaired in the candidate 0.4.0 (2026-12-26),
+    which was not accepted (gap 100), so the gap stays open for the sealed version.** The two-way band-pass is run on
     responses that start at t = 0. What it spreads to earlier times is dropped, and its edge handling
     distorts the start of what is kept. The records, which start 120 s earlier, are not cut this way.
     On noise-free synthetics at the station distances of the three events 0.1.0 computed, peak force
@@ -1203,12 +1206,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Fiord are refused used these kernels too, as did those of Chamoli and Blatten under 0.1.0; whether
     that decided any refusal is untested.
     `test_the_true_force_explains_noise_free_data` in `tests/unit/models/lfh/test_kernel_filter.py` is a
-    strict expected failure until it is repaired. The scripts behind the 40, 90 and 150 s figures above
+    strict expected failure for 0.2.1 and 0.3.0, and passes for 0.4.0. The scripts behind the 40, 90 and 150 s figures above
     are not in the repository; that test and `scripts/diagnose_lfh_kernel_filter.py` show the same fault.
     Padding each response with zeros before filtering repairs both faults on synthetics. It is **not
-    applied here**: the configuration is sealed, and with undamaged kernels and recorded noise the
+    applied to the sealed configuration**. With undamaged kernels and recorded noise the
     solution overshoots a known 2 × 10¹¹ N, 90 s force by 1.15 to 2.5 times. Kernel and regularisation
-    have to be chosen together, under a new pre-registration. Results from padded kernels on recorded
+    had to be chosen together, under a new pre-registration, and 0.4.0 did that. Results from padded kernels on recorded
     events are not corrections. Evidence: `reports/m2/v0.3.0/README.md`, from
     [pull request 19](https://github.com/dizzy1900/serac/pull/19).
     **(a) Config 0.3.0 was built, tested and not accepted.** It was pre-registered with a noise gate,
@@ -1222,8 +1225,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     hold Taan Fiord down. Whether this also explains Langtang's refusal is untested.
     **(c) A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
     where it needs the wave's direction of arrival at the station. At Langtang's stations the two differ
-    by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most. It is not repaired
-    either, and it is not why Langtang is refused. Gap 91 has the measurements.
+    by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most. Only 0.4.0 repairs it, and it is not why Langtang is refused. Gap 91 has the measurements.
 
 ### M2 path calibration (numbered from 90 so that parallel branches do not collide)
 
@@ -1243,7 +1245,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Langtang stations the two differ by 3 to 8 degrees. The convention fixtures could not show it:
     their source is on the equator. In the synthetic force test at 20–150 s it moves peak force by
     3 % at most in the median and bearing by about one degree, so it is not what makes Langtang
-    refuse. Not fixed here; `tests/unit/models/lfh/test_path_real_record.py` pins the true direction.
+    refuse. Fixed in the candidate 0.4.0 only; `tests/unit/models/lfh/test_path_real_record.py` pins the true direction.
 92. **M2's variance-reduction floor of 0.20 does not notice timing errors of this size, and what they
     do depends on how long the source lasts.** In the synthetic force test (`provenance: synthetic`),
     the path delays GDM52 predicts for Langtang bring a 30 s force back at 0.34 of its true peak at
@@ -1255,10 +1257,31 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     78 to 97 degrees at every period from 40 to 100 s, so it is a wrong response or a mislabelled
     channel and not a clock error. The cause is unknown. Its metadata has one epoch, open since 2007,
     so the 2026 records were corrected the same way. IN.SHL gave 3 of the 28 channels of the sealed
-    Langtang run. It should stay out of M2 until an earthquake recorded near August 2026 shows a
+    Langtang run. The candidate 0.4.0 leaves it out; the sealed 0.2.1 does not. It should stay out of M2 until an earthquake recorded near August 2026 shows a
     normal phase.
 94. **The northwest stations cannot be calibrated with the open archive.** TJ.MANEM, TJ.MURGB and
     TJ.SAREZ have usable vertical records for at most two of the eighteen earthquakes, and KC.MRZ1
     has no open metadata, so the sector rests on II.NIL alone. TM.MHIT's sensor sat at its mechanical
     stop for most of 2022–2025. Love waves at 75 s and longer were not recovered reliably even from
     a known synthetic delay (`reports/lfh_paths/recovery.json`).
+
+### M2 config 0.4.0 (numbered from 100)
+
+100. **Config 0.4.0 repairs M2's kernels and was not accepted.** Tested 2026-12-26 against thirteen
+    pre-registered rules; F3, F5, F10, F11 and F12 are broken (`reports/m2/v0.4.0/README.md`). Known forces
+    of 60 to 150 s come back at the right size on synthetics, near and far, and no noise or earthquake
+    window computes. On recorded events peak force rises by 1.7 over the sealed 0.2.1 (Bingham Canyon,
+    Lamplugh), Taan Fiord reads 1.68 times its published peak, and every mass median lies above its
+    published interval. The change shows how much the older forces depended on the fault. It does
+    not show that the new ones are right.
+101. **M2 can report the runout backwards, and nothing in the output says so.** In 57 of 744 computed
+    synthetic cases of 60 to 150 s under 0.4.0 the bearing was 135 degrees or more out, and all of them
+    passed the refusal tests. Taan Fiord's bearing is a different failure: 336 degrees against a
+    published 96, on both station sets, with an interval that excludes 96. Its cause is not known. No
+    bearing from M2 should be used.
+102. **M2 reads short pushes low without saying so.** Its band starts at 20 s. Synthetic forces lasting
+    30 s in all come back at 0.51 to 0.81 of their peak in the median under 0.4.0, and many of them
+    compute. A peak force is a lower bound if the source may have been short.
+103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
+    reaches 0.192 under 0.4.0, against a floor of 0.20 (0.17 under 0.3.0). That window also fails the
+    supporting-station and amplitude tests. No other earthquake windows have been tried.

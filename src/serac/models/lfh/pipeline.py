@@ -6,7 +6,8 @@ The order matters and is not negotiable:
 2. **check the geometry and refuse if it cannot support a location** -- before any inversion
    runs, so a good-looking fit can never argue the refusal away;
 3. grid-search the location on a coarse force basis (gSF);
-4. re-invert at full resolution at the chosen node, with lambda from the L-curve;
+4. re-invert at full resolution at the chosen node, with lambda from the L-curve (from the
+   marginal likelihood under 0.4.0);
 5. estimate the mass twice, once against the DEM and once from the waveform alone;
 6. bootstrap for the 5-95% envelope and every published interval;
 7. assemble a `ForceHistory`, whose validators then check that the envelope really does
@@ -16,6 +17,9 @@ Config 0.3.0 (ADR-0021, `reports/m2/PREREGISTRATION_v03.md`) keeps that order an
 counts as support: `screen` measures each channel's noise, drops channels without signal, and
 holds the solution to five tests instead of one fit floor. It is a separate function because
 the noise and earthquake nulls must run exactly the decision an event run does.
+
+Config 0.4.0 (ADR-0027, `reports/m2/PREREGISTRATION_v04.md`) keeps all of that and changes the
+kernels, the constraint on the force, the choice of lambda and the definition of the bearing.
 
 A refusal is a first-class outcome, not an error: it returns a `ForceHistory` with
 `status="failed"`, the geometry stated in `notes`, and **no location**.
@@ -45,6 +49,7 @@ from serac.errors import SeracError
 from serac.models.lfh.bootstrap import (
     BootstrapDraws,
     azimuth_interval,
+    force_azimuth,
     interval_of,
     published_mass,
     run_bootstrap,
@@ -81,7 +86,7 @@ from serac.models.lfh.trajectory import (
     TerrainProfile,
     TerrainUnavailableError,
     read_terrain_profile,
-    runout_azimuth,
+    runout_bearing_of,
 )
 from serac.models.lfh.waveforms import (
     Geometry,
@@ -181,10 +186,11 @@ def _solve_at(
         stride=1,
         shift=config.greens_shift_samples,
         dt=config.dt_s,
-        zero_endpoints=reg.zero_endpoints,
         lambda_min=reg.lambda_min,
         lambda_max=reg.lambda_max,
         n_lambda=reg.n_lambda,
+        independent_share=config.independent_share,
+        **config.constraints,
     )
 
 
@@ -205,7 +211,7 @@ def screen(
     skips the numbers section 4.6 of the pre-registration only reports.
     """
     if config.noise is None:
-        raise ValueError("screen() needs a config with a noise model (0.3.0)")
+        raise ValueError("screen() needs a config with a noise model (0.3.0 or later)")
     timings: dict[str, float] = {}
     sane, notes = sane_channels(prepared, config)
     gated, gate_notes = noise_gate(sane, config)
@@ -257,10 +263,11 @@ def screen(
         final = solve_normal(
             stations.total,
             stride=1,
-            zero_endpoints=reg.zero_endpoints,
             lambda_min=reg.lambda_min,
             lambda_max=reg.lambda_max,
             n_lambda=reg.n_lambda,
+            independent_share=config.independent_share,
+            **config.constraints,
         )
     with _Timer(timings, "support_s"):
         support = assess(channels, kernels, stations, final, shift=grid.shift, config=config)
@@ -428,9 +435,10 @@ def invert_event(
     if config.noise is not None:
         if target.role == "new_event":
             raise EventWithheldError(
-                f"config {config.config_version} may not read {target.target_id}: "
-                "reports/m2/PREREGISTRATION_v03.md section 9 withholds it until acceptance is "
-                "recorded for its range and the project owner gives a separate go-ahead"
+                f"config {config.config_version} may not read {target.target_id}: its "
+                "pre-registration (reports/m2/PREREGISTRATION_v03.md section 9, which "
+                "PREREGISTRATION_v04.md keeps) withholds it until acceptance is recorded for its "
+                "range and the project owner gives a separate go-ahead"
             )
         return _invert_with_noise(
             target,
@@ -638,10 +646,12 @@ def _publish(
     best = grid.best.location
     summary = summarise(final.forces, dt=config.dt_s)
     if final.l_curve is not None:
-        corner = final.l_curve.corner_index
+        chosen = int(np.argmin(np.abs(final.l_curve.lambdas - final.lambda_value)))
+        corner = final.l_curve.corner_index if config.repair is None else chosen
         if corner <= 1 or corner >= final.l_curve.lambdas.size - 2:
             notes.append(
-                "The L-curve corner sits at the edge of the searched lambda range, so the "
+                ("The L-curve corner" if config.repair is None else "The most likely lambda")
+                + " sits at the edge of the searched lambda range, so the "
                 "regularisation weight is not well determined by the data."
             )
 
@@ -651,19 +661,30 @@ def _publish(
         # uphill, and the terrain solve then has no solution at all -- which is how this was
         # caught. `read_terrain_profile` truncates at the first sample that leaves the raster,
         # so nothing beyond the committed crop is invented.
-        runout_azimuth_deg = runout_azimuth(final.forces, dt=config.dt_s)
+        runout_azimuth_deg = runout_bearing_of(final.forces, config)
         notes.append(
-            f"Force azimuth {summary.azimuth_deg:.0f} deg; the mass moved towards "
-            f"{runout_azimuth_deg:.0f} deg, which is the bearing the DEM profile follows."
+            f"Force azimuth {force_azimuth(final.forces, summary, config):.0f} deg; the mass "
+            f"moved towards {runout_azimuth_deg:.0f} deg, which is the bearing the DEM profile "
+            "follows."
         )
-        terrain = _terrain_profile(
-            target,
-            repo,
-            best,
-            runout_azimuth_deg,
-            max_distance_m=DEM_PROFILE_LENGTH_M,
-            notes=notes,
-        )
+        support = run.screening.support if run.screening is not None else None
+        turn = support.bearing_turn_deg if support is not None else 0.0
+        if config.repair is not None and turn > config.repair.max_terrain_bearing_turn_deg:
+            terrain = None
+            notes.append(
+                f"Leaving out one station turns the runout bearing by up to {turn:.0f} deg, more "
+                f"than {config.repair.max_terrain_bearing_turn_deg:.0f}, so no terrain profile "
+                "was drawn along it."
+            )
+        else:
+            terrain = _terrain_profile(
+                target,
+                repo,
+                best,
+                runout_azimuth_deg,
+                max_distance_m=DEM_PROFILE_LENGTH_M,
+                notes=notes,
+            )
 
     estimator_a = dem_trajectory_estimate(
         final.forces,
@@ -674,7 +695,9 @@ def _publish(
         published_runout_m=target.runout_m,
         published_source=target.geometry_source_ref,
     )
-    estimator_b = seismic_impulse_estimate(final.forces, dt=config.dt_s, config=config.mass)
+    estimator_b = seismic_impulse_estimate(
+        final.forces, dt=config.dt_s, config=config.mass, half_rise=config.repair is not None
+    )
 
     with _Timer(timings, "bootstrap_s"):
         draws = run_bootstrap(
@@ -750,8 +773,9 @@ def _assemble(
         f"gSF over {len(grid.nodes)} trial nodes at {config.grid.spacing_km:g} km spacing; "
         f"best variance reduction {grid.variance_reduction:.3f}. "
         f"{geometry.describe()}. "
-        f"Lambda {final.lambda_value:.4g} from the L-curve corner. "
-        "Green's functions are modelled (Syngine, PREM), never observed, and are not "
+        f"Lambda {final.lambda_value:.4g} from the "
+        + ("L-curve corner. " if config.repair is None else "largest marginal likelihood. ")
+        + "Green's functions are modelled (Syngine, PREM), never observed, and are not "
         "published on the bus."
     )
     if support is not None:
@@ -801,6 +825,7 @@ def _assemble(
         ),
         regularisation=(
             f"second-difference Tikhonov, order {config.regularisation.order}, zero endpoints"
+            + (", zero net impulse" if config.constraints["zero_net_impulse"] else "")
         ),
         lambda_value=final.lambda_value,
         bootstrap=BootstrapInfo(

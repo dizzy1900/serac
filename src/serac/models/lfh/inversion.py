@@ -44,9 +44,10 @@ class TraceKernel:
 
     `kernels` is `(3, L)` -- the displacement this channel would record per newton of force
     along (up, north, east), already rotated to the channel's own component and band-passed
-    with the same filter as the data. That does **not** make the two sides consistent: the filter
-    damages the kernels and not the records, so even the true force does not reproduce noise-free
-    data (`RELEASE_STATUS.md` known gap 82, `tests/unit/models/lfh/test_kernel_filter.py`).
+    with the same filter as the data. Before config 0.4.0 the two sides are **not**
+    consistent: the filter damages the kernels and not the records, so even the true force
+    does not reproduce noise-free data (`RELEASE_STATUS.md` known gap 82,
+    `tests/unit/models/lfh/test_kernel_filter.py`).
     """
 
     key: str
@@ -253,10 +254,33 @@ class InversionResult:
     diagnostics: dict[str, float] = field(default_factory=dict)
 
 
-class _Solver:
-    """Holds the reduced normal equations and the scaled smoothing operator."""
+def balanced_basis(n: int) -> np.ndarray:
+    """`(n, n - 1)` orthonormal columns that each sum to zero."""
+    out = np.zeros((n, n - 1))
+    for j in range(1, n):
+        out[:j, j - 1] = 1.0
+        out[j, j - 1] = -float(j)
+        out[:, j - 1] /= np.sqrt(j * (j + 1.0))
+    return out
 
-    def __init__(self, normal: NormalEquations, *, zero_endpoints: bool) -> None:
+
+def _by_component(values: np.ndarray, basis: np.ndarray) -> np.ndarray:
+    """`(I_3 kron basis)^T values`: the basis applied to each force component on its own."""
+    stacked = values.reshape(3, basis.shape[0], -1)
+    out = np.einsum("ji,kjc->kic", basis, stacked, optimize=True)
+    return np.asarray(out.reshape(3 * basis.shape[1], *values.shape[1:]))
+
+
+class _Solver:
+    """Holds the reduced normal equations and the scaled smoothing operator.
+
+    With `zero_net_impulse` the unknowns are coordinates in a basis whose every member sums to
+    zero over the window, so the constraint holds exactly and not by penalty.
+    """
+
+    def __init__(
+        self, normal: NormalEquations, *, zero_endpoints: bool, zero_net_impulse: bool = False
+    ) -> None:
         self.normal = normal
         self.free = free_index(normal.n_basis, zero_endpoints=zero_endpoints)
         self.ata = normal.ata[np.ix_(self.free, self.free)]
@@ -275,6 +299,13 @@ class _Solver:
         self.scale = (trace_a / trace_l) if trace_l > 0 and trace_a > 0 else 1.0
         self.ltl = ltl * self.scale
         self.ridge = 1e-12 * (trace_a / max(size, 1) or 1.0)
+        self.basis: np.ndarray | None = None
+        if zero_net_impulse:
+            basis = balanced_basis(n_free_per)
+            self.basis = basis
+            self.ata = _by_component(_by_component(self.ata, basis).T, basis)
+            self.ltl = _by_component(_by_component(self.ltl, basis).T, basis)
+            self.atd = _by_component(self.atd, basis)
 
     def matrix(self, lam: float) -> np.ndarray:
         matrix = self.ata + (lam**2) * self.ltl
@@ -290,8 +321,30 @@ class _Solver:
 
     def expand(self, reduced: np.ndarray) -> np.ndarray:
         full = np.zeros(3 * self.normal.n_basis)
-        full[self.free] = reduced
+        full[self.free] = reduced if self.basis is None else _by_component(reduced, self.basis.T)
         return full
+
+    def evidence(self, lambdas: np.ndarray, *, independent_share: float) -> np.ndarray:
+        """Log marginal likelihood of the data for each lambda, up to a constant.
+
+        The force has a Gaussian prior of precision `(lambda^2 / s^2) L^T L` and the weighted
+        records have noise of variance `s^2`, which is unknown and is replaced by its best value.
+        Only `independent_share` of the samples count, because the records are band-limited.
+        """
+        from scipy.linalg import eigh
+
+        power, vectors = eigh(self.ata, self.ltl)
+        power = np.maximum(power, 0.0)
+        projected = vectors.T @ self.atd
+        n_free = self.normal.n_data * independent_share
+        out = np.empty(lambdas.size)
+        for i, lam in enumerate(lambdas):
+            damped = power + lam**2
+            misfit = self.normal.dtd - float(np.sum(projected**2 / damped))
+            out[i] = 0.5 * float(np.sum(np.log(lam**2 / damped))) - 0.5 * n_free * float(
+                np.log(max(misfit, 1e-12 * self.normal.dtd))
+            )
+        return out
 
     def norms(self, reduced: np.ndarray) -> tuple[float, float]:
         full = self.expand(reduced)
@@ -338,6 +391,8 @@ def invert(
     lambda_min: float = 1e-4,
     lambda_max: float = 1e4,
     n_lambda: int = 40,
+    zero_net_impulse: bool = False,
+    independent_share: float | None = None,
 ) -> InversionResult:
     """Invert for the force history; pick lambda from the L-curve unless one is given.
 
@@ -353,6 +408,8 @@ def invert(
         lambda_min=lambda_min,
         lambda_max=lambda_max,
         n_lambda=n_lambda,
+        zero_net_impulse=zero_net_impulse,
+        independent_share=independent_share,
     )
 
 
@@ -365,9 +422,15 @@ def solve_normal(
     lambda_min: float = 1e-4,
     lambda_max: float = 1e4,
     n_lambda: int = 40,
+    zero_net_impulse: bool = False,
+    independent_share: float | None = None,
 ) -> InversionResult:
-    """Solve pre-accumulated normal equations. The grid search reuses this at every node."""
-    solver = _Solver(normal, zero_endpoints=zero_endpoints)
+    """Solve pre-accumulated normal equations. The grid search reuses this at every node.
+
+    Without a `lambda_value`, lambda is the L-curve corner, or the most likely one when
+    `independent_share` is given. The curve is kept either way.
+    """
+    solver = _Solver(normal, zero_endpoints=zero_endpoints, zero_net_impulse=zero_net_impulse)
     curve: LCurve | None = None
     if lambda_value is None:
         lambdas = np.geomspace(lambda_min, lambda_max, n_lambda)
@@ -384,6 +447,9 @@ def solve_normal(
             corner_index=index,
         )
         lambda_value = curve.corner_lambda
+        if independent_share is not None:
+            likelihood = solver.evidence(lambdas, independent_share=independent_share)
+            lambda_value = float(lambdas[int(np.argmax(likelihood))])
 
     reduced = solver.solve(lambda_value)
     full = solver.expand(reduced)
@@ -407,10 +473,21 @@ def solve_normal(
 
 
 def regularised_solutions(
-    normal: NormalEquations, right: np.ndarray, *, lambda_value: float, zero_endpoints: bool
+    normal: NormalEquations,
+    right: np.ndarray,
+    *,
+    lambda_value: float,
+    zero_endpoints: bool,
+    zero_net_impulse: bool = False,
 ) -> np.ndarray:
     """Apply one solution's linear operator to other right-hand sides, a column each."""
-    solver = _Solver(normal, zero_endpoints=zero_endpoints)
+    solver = _Solver(normal, zero_endpoints=zero_endpoints, zero_net_impulse=zero_net_impulse)
     out = np.zeros_like(right)
-    out[solver.free] = np.linalg.solve(solver.matrix(lambda_value), right[solver.free])
+    if solver.basis is None:
+        out[solver.free] = np.linalg.solve(solver.matrix(lambda_value), right[solver.free])
+    else:
+        inside = _by_component(right[solver.free], solver.basis)
+        out[solver.free] = _by_component(
+            np.linalg.solve(solver.matrix(lambda_value), inside), solver.basis.T
+        )
     return out

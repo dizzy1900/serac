@@ -20,9 +20,10 @@ from pathlib import Path
 import numpy as np
 
 from serac.models.lfh.bootstrap import azimuth_interval
+from serac.models.lfh.config import LfhConfig
 from serac.models.lfh.pipeline import InversionRun, Screening
 from serac.models.lfh.references import LfhReferences, LfhTarget
-from serac.models.lfh.trajectory import runout_azimuth
+from serac.models.lfh.trajectory import runout_bearing_of
 
 #: Printed wherever a force or a mass is. Remove it only with the fault it describes.
 KERNEL_WARNING = (
@@ -31,6 +32,17 @@ KERNEL_WARNING = (
     "handling distorts what is kept. How far this shifts the results of recorded events is not "
     "known. See known gap 82 in `RELEASE_STATUS.md`."
 )
+
+
+#: The same place in a report of config 0.4.0, whose kernels are whole.
+CANDIDATE_WARNING = (
+    "Do not rely on any force, mass or bearing here. This is a run of an M2 configuration that is "
+    "not sealed and has not been validated against events."
+)
+
+
+def warning_for(config: LfhConfig) -> str:
+    return KERNEL_WARNING if config.repair is None else CANDIDATE_WARNING
 
 
 def _spread(values: list[float]) -> dict[str, float] | None:
@@ -61,14 +73,14 @@ def elevated_background(run: InversionRun) -> bool | None:
 
 
 def runout_bearing(run: InversionRun) -> dict[str, float] | None:
-    """Bearing the centre of mass travelled, over the bootstrap draws.
+    """Bearing the mass travelled, by the configuration's own definition, over the draws.
 
     Not the published force azimuth turned around: that one is weighted by squared force and
     points along whichever of the push-off and the braking was stronger.
     """
     if run.draws is None:
         return None
-    bearings = [runout_azimuth(forces, dt=run.config.dt_s) for forces in run.draws.forces]
+    bearings = [runout_bearing_of(forces, run.config) for forces in run.draws.forces]
     p05, p50, p95 = azimuth_interval(bearings)
     return {"p05": p05, "p50": p50, "p95": p95}
 
@@ -79,6 +91,16 @@ def screening_payload(run: InversionRun) -> dict[str, object]:
     assert screening is not None and run.config.noise is not None
     kept = {c.key for c in screening.channels}
     draws = run.draws
+    repaired = (
+        {
+            "runout_bearing_definition": run.config.repair.runout_bearing,
+            "bearing_turn_without_one_station_deg": (
+                screening.support.bearing_turn_deg if screening.support else None
+            ),
+        }
+        if run.config.repair is not None
+        else {}
+    )
     return {
         "fixture_dir": run.fixture_dir,
         "tests": [test.as_dict() for test in screening.tests],
@@ -93,6 +115,7 @@ def screening_payload(run: InversionRun) -> dict[str, object]:
             for c in sorted(screening.pre_gate, key=lambda c: c.key)
         },
         "runout_bearing_deg": runout_bearing(run),
+        **repaired,
         "reported_only": {
             "pre_gate_equal_weight_variance_reduction": screening.pre_gate_variance_reduction,
             "peak_force_n_at_gate": screening.gate_sensitivity,
@@ -339,7 +362,13 @@ def _screening_section(run: InversionRun) -> list[str]:
     screening = run.screening
     if screening is None:
         return []
-    lines = ["## Refusal tests (config 0.3)", "", "| test | result | detail |", "|---|---|---|"]
+    version = run.config.config_version.rsplit(".", 1)[0]
+    lines = [
+        f"## Refusal tests (config {version})",
+        "",
+        "| test | result | detail |",
+        "|---|---|---|",
+    ]
     lines += [
         f"| {test.name} | {'pass' if test.passed else '**FAIL**'} | {test.detail} |"
         for test in screening.tests
@@ -394,7 +423,7 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
         "",
     ]
     if history.status == "computed" or run.screening is not None:
-        lines += [f"**{KERNEL_WARNING}**", ""]
+        lines += [f"**{warning_for(run.config)}**", ""]
 
     lines += ["## Station geometry", ""]
     if run.geometry is None:
@@ -450,7 +479,11 @@ def event_report(run: InversionRun, references: LfhReferences, *, wall_s: float)
         f"- Variance reduction: {location.variance_reduction:.3f}",
         f"- Azimuthal gap: {location.azimuthal_gap_deg:.0f} deg",
         f"- Regularisation: {history.regularisation}, lambda {history.lambda_value:.4g} "
-        "from the L-curve corner",
+        + (
+            "from the L-curve corner"
+            if run.config.repair is None
+            else "from the largest marginal likelihood"
+        ),
         "",
     ]
 

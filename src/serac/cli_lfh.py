@@ -38,7 +38,6 @@ from serac.adapters.seismic.syngine import (
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.models.lfh.config import (
-    CANDIDATE_CONFIG_VERSION,
     LFH_CONFIG_VERSION,
     SEAL_PATH,
     LfhConfig,
@@ -50,7 +49,7 @@ from serac.models.lfh.config import (
 from serac.models.lfh.gsf import build_grid
 from serac.models.lfh.pipeline import invert_event
 from serac.models.lfh.references import LfhTarget, load_references
-from serac.models.lfh.report import KERNEL_WARNING, write_event_report, write_run_json
+from serac.models.lfh.report import warning_for, write_event_report, write_run_json
 from serac.ports.greens import GreensRequest
 from serac.validation.result import git_sha
 
@@ -80,7 +79,9 @@ SUPERSEDE_OPTION = typer.Option(
 NOTES_OPTION = typer.Option(None, "--notes", help="What the reproductions showed, as recorded.")
 ROLE_OPTION = typer.Option("all", "--role", help="reproduction | new_event | all")
 VERSION_OPTION = typer.Option(
-    LFH_CONFIG_VERSION, "--config-version", help="0.2.1 (sealed) or 0.3.0 (candidate)."
+    LFH_CONFIG_VERSION,
+    "--config-version",
+    help="0.2.1 (sealed), 0.3.0 or 0.4.0.",
 )
 STATION_SET_OPTION = typer.Option(
     "multiband", "--station-set", help="multiband, or lh for the LH-only regression set."
@@ -91,7 +92,6 @@ BOOTSTRAP_WORKERS_OPTION = typer.Option(
 TARGET_ARGUMENT = typer.Argument(..., help="Target id from data/references/lfh_published.json")
 FIXTURE_CACHE = Path("data/fixtures/greens/lfh")
 INTERIM_CACHE = Path("data/interim/greens")
-CANDIDATE_REPORTS = Path(f"reports/m2/v{CANDIDATE_CONFIG_VERSION}")
 PREPARED_CACHE = Path("data/interim/lfh/prepared")
 OUT_OPTION = typer.Option(FIXTURE_CACHE, "--out")
 
@@ -257,7 +257,7 @@ def run_inversion(
         config = config.model_copy(update={"bootstrap": bootstrap})
     if config_version != LFH_CONFIG_VERSION and reports_dir == Path("reports/m2"):
         # Results of another version never land on the sealed ones.
-        reports_dir = CANDIDATE_REPORTS / station_set
+        reports_dir = Path(f"reports/m2/v{config_version}") / station_set
     references = load_references(repo)
     target = references.target(target_id)
     library = _library(repo, cache, offline=offline)
@@ -297,7 +297,7 @@ def run_inversion(
         typer.echo(
             f"  VR {history.variance_reduction:.3f}, gap {history.azimuthal_gap_deg:.0f} deg"
         )
-        typer.echo(f"  {KERNEL_WARNING}")
+        typer.echo(f"  {warning_for(config)}")
     typer.echo(f"  wall {wall_s:.1f} s -> {path}")
     if write_report:
         report = write_event_report(run, repo / reports_dir, references, wall_s=wall_s)

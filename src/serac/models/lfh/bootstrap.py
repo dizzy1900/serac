@@ -46,12 +46,13 @@ from serac.models.lfh.gsf import GreensCache, TrialLocation, kernels_for
 from serac.models.lfh.inversion import TraceKernel, invert
 from serac.models.lfh.mass import (
     EstimatorResult,
+    ForceSummary,
     combine,
     dem_trajectory_estimate,
     seismic_impulse_estimate,
     summarise,
 )
-from serac.models.lfh.trajectory import TerrainProfile
+from serac.models.lfh.trajectory import TerrainProfile, runout_bearing_of
 from serac.models.lfh.waveforms import StationChannel, reband
 
 
@@ -179,6 +180,17 @@ def plan_draw(
     )
 
 
+def force_azimuth(forces: np.ndarray, summary: ForceSummary, config: LfhConfig) -> float:
+    """The published force azimuth.
+
+    From 0.4.0 it is the runout bearing turned by 180 degrees, so that turning it back, which is
+    how `validate-lfh` and the reports read it, always gives the one definition of the bearing.
+    """
+    if config.repair is None:
+        return summary.azimuth_deg
+    return (runout_bearing_of(forces, config) + 180.0) % 360.0
+
+
 def _execute_draw(
     plan: DrawPlan,
     *,
@@ -242,8 +254,8 @@ def _execute_draw(
             stride=1,
             shift=shift,
             dt=config.dt_s,
-            zero_endpoints=config.regularisation.zero_endpoints,
             lambda_value=lambda_value * plan.lambda_value,
+            **config.constraints,
         )
     except (ValueError, np.linalg.LinAlgError) as exc:
         return DrawOutcome(index=plan.index, failure=f"draw {plan.index}: {exc}")
@@ -276,7 +288,11 @@ def _execute_draw(
             n_friction=1,
         )
         estimate_b = seismic_impulse_estimate(
-            result.forces, dt=config.dt_s, config=mass_config, n_friction=1
+            result.forces,
+            dt=config.dt_s,
+            config=mass_config,
+            n_friction=1,
+            half_rise=config.repair is not None,
         )
     except ValueError as exc:
         # The force history is usable and is kept; only its mass estimate is missing. Recording
@@ -295,7 +311,7 @@ def _execute_draw(
         impulse_ns=summary.impulse_ns,
         duration_s=summary.duration_s,
         energy_duration_s=summary.energy_duration_s,
-        azimuth_deg=summary.azimuth_deg,
+        azimuth_deg=force_azimuth(result.forces, summary, config),
         variance_reduction=result.variance_reduction,
         lambda_value=result.lambda_value,
         mass_a_kg=mass_a,

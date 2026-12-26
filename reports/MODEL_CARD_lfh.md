@@ -5,7 +5,7 @@ with a known fault: do not rely on any force, mass or bearing below**. Two of fo
 reproductions compute (three required), and the motivating event is refused.
 
 > **The filter damages the Green's functions (found 2026-12-24, `RELEASE_STATUS.md` known gap 82).**
-> This is so in every M2 version so far (0.1.0, the sealed 0.2.1 and the candidate 0.3.0).
+> This is so in 0.1.0, the sealed 0.2.1 and the candidate 0.3.0. The candidate 0.4.0 repairs it.
 > The two-way band-pass is run on modelled responses that start at t = 0. What it moves to earlier
 > times is dropped, and its edge handling distorts the start of what is kept. The records start
 > 120 s earlier and are not cut this way. On noise-free synthetics at the station distances of the
@@ -316,6 +316,15 @@ through the damaged Green's functions. With undamaged ones Taan Fiord reads 5.4 
 result rests on 17 realisations at one force and one geometry. Details, and what a next version
 needs: `reports/m2/v0.3.0/README.md`.
 
+## Candidate config 0.4.0 — kernels repaired, not accepted
+
+Config 0.4.0 (ADR-0027, `reports/m2/PREREGISTRATION_v04.md`) pads the Green's functions before the filter,
+requires zero net impulse and chooses the smoothing again. Eight of its thirteen rules hold and five are
+broken: one synthetic force is 1.509 times too large against a limit of 1.5, too many synthetic bearings
+are reversed, Taan Fiord's peak force and bearing are off, Lamplugh's two mass estimators differ by 4.4,
+and Bingham Canyon refuses on LH?-only input. It is not sealed, and the results on this card remain
+those of 0.2.1. See `reports/m2/v0.4.0/README.md` and known gaps 100 to 103.
+
 ## Metrics
 
 - **Reproduction**: interval overlap on mass, plus a magnitude ratio in [1/3, 3] (peak force,
@@ -383,7 +392,7 @@ now only in the git history, record 376–417 s of wall clock for the three comp
 
 0. **Damaged Green's functions.** Not caught by any gate. See the warning at the top. The synthetic
    round-trip test misses it because its data come from the same kernels.
-   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails until it is repaired.
+   `tests/unit/models/lfh/test_kernel_filter.py` holds a check that fails for 0.2.1 and 0.3.0 and passes for 0.4.0.
 1. **No signal in the records.** Caught by the variance-reduction floor; Chamoli is the example. Under
    0.1.0 Blatten was another.
 2. **Signal present but not fitted.** Caught by the same floor. Langtang is the example, and it is
