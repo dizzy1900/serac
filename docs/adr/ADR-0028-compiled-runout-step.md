@@ -36,8 +36,8 @@ comparisons.
 | 30 m | first 300 s | 70.2 | 19.1 | 3.7 |
 | 30 m | 30 s, two hours in | 113.6 | 33.6 | 3.4 |
 
-A whole run of four simulated hours, not allowed to stop early, took 103 s at 60 m and 984 s at 30 m, compiled. Library runs number 640
-(`reports/runout_v2/PREREGISTRATION.md`, on pull request 15). At those times they need about 18 core-hours at 60 m and 175 at 30 m. The plan stops at 40, so
+A whole run of four simulated hours, not allowed to stop early, took 103 s at 60 m and 984 s at 30 m, compiled. The plan on pull request 15 has 640
+library runs. At those times they need about 18 core-hours at 60 m and 175 at 30 m. The plan stops at 40, so
 **a 30 m library does not fit it.** These are one member's times on a crowded machine: time several members on a quiet one before deciding.
 That run eroded its bed, at friction 0.05; other settings will differ. The steps were timed before the input checks of the review were added. The kernel has not changed since.
 
