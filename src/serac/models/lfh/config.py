@@ -32,12 +32,16 @@ from pydantic import (
 
 from serac.ports.greens import EarthModel
 
+#: The default: LH? channels only, sealed in `reports/m2/seal.json`.
+LFH_CONFIG_VERSION = "0.1.0"
+
+#: Broadband input (ADR-0018). Opt-in, because it does worse than 0.1.0 on the published events.
 #: 0.2.1 differs from 0.2.0 only in what `amplitude_outlier_factor` does (both directions, not
 #: loud channels alone). The version is in the hash, so runs from before the change do not match.
-LFH_CONFIG_VERSION = "0.2.1"
+BROADBAND_CONFIG_VERSION = "0.2.1"
 
-#: The pre-registered successor (`reports/m2/PREREGISTRATION_v03.md`, ADR-0021). It is built
-#: only by `config_for_version`; `LfhConfig()` stays the sealed 0.2.1 until 0.3.0 is accepted.
+#: 0.2.1's pre-registered successor (`reports/m2/PREREGISTRATION_v03.md`, ADR-0021). Opt-in: it
+#: broke two of its own rules. Every version but the default is built by `config_for_version`.
 CANDIDATE_CONFIG_VERSION = "0.3.0"
 
 #: Where the seal lives. The path is part of the contract with `validate-lfh`.
@@ -52,8 +56,8 @@ class BandConfig(BaseModel):
     20-150 s is the classic single-force window: long enough that the source is effectively a
     point and the 1-D Earth model is adequate, short enough that a 30-200 s mass movement is
     resolved. It is also why 1 sps suffices, whether the station archives LH? at that rate or
-    a BH?/HH? channel is decimated to it (`InputConfig`), and that is what makes the
-    offline fixtures small enough to commit.
+    (from 0.2.1) a BH?/HH? channel is decimated to it, and that is what makes the offline
+    fixtures small enough to commit.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -108,7 +112,10 @@ class RegularisationConfig(BaseModel):
 
 
 class InputConfig(BaseModel):
-    """How a BH?/HH? channel becomes a 1 sps one, and which channels are too broken to use.
+    """What config 0.2.1 adds: broadband input, and which channels are too broken to use.
+
+    None on `LfhConfig` is 0.1.0, which reads LH? channels as they come: gaps, sensor bearings
+    and response metadata are not looked at, and only channels that are too loud are cut.
 
     The filter is a symmetric (zero-phase) FIR low-pass, so it moves nothing in time. Its
     transition band ends below the 0.5 Hz output Nyquist and its pass band is flat to well
@@ -146,18 +153,18 @@ class StationConfig(BaseModel):
     min_distance_deg: float = Field(default=0.5, ge=0)
     max_distance_deg: float = Field(default=15.0, gt=0)
     max_stations: int = Field(default=12, ge=1)
-    channels: tuple[str, ...] = tuple(
-        f"{band}{code}" for band in ("LH", "BH", "HH") for code in ("Z", "N", "E", "1", "2")
-    )
+    channels: tuple[str, ...] = ("LHZ", "LHN", "LHE", "LH1", "LH2")
     #: One band per station, the first of these it has data in. Using two bands from one
-    #: sensor would count the same ground motion twice.
-    band_preference: tuple[str, ...] = ("LH", "BH", "HH")
+    #: sensor would count the same ground motion twice. None is 0.1.0, which reads LH? only, and
+    #: is then left out of the serialised form so that its seal still holds.
+    band_preference: tuple[str, ...] | None = None
     #: A location from a five-station, 250-degree-gap network is a fabricated number.
     min_stations: int = Field(default=5, ge=1)
     max_azimuthal_gap_deg: float = Field(default=200.0, gt=0, le=360)
-    #: Traces whose band-passed amplitude is this many times above or below the median are
-    #: dropped. The lower side was added on 2026-12-24 **after** the multiband reproductions
-    #: failed: weights are one over the RMS, so a near-dead channel dominated the fit (ADR-0018).
+    #: Traces whose band-passed amplitude is this many times the median are dropped as glitches.
+    #: From 0.2.1 also those that far below it. That side was added on 2026-12-24 **after** the
+    #: multiband reproductions failed: weights are one over the RMS, so a near-dead channel
+    #: dominated the fit (ADR-0018).
     amplitude_outlier_factor: float = Field(default=20.0, gt=1)
     #: The model must explain at least this fraction of the data variance, or serac refuses.
     #:
@@ -171,6 +178,21 @@ class StationConfig(BaseModel):
     #: signal here", not to grade quality. It refuses **more** than the brief requires and can
     #: never make serac agree with a published number it would otherwise disagree with.
     min_variance_reduction: float = Field(default=0.20, ge=0, le=1)
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_preference(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.band_preference is None:
+            payload.pop("band_preference", None)
+        return payload
+
+
+#: What 0.2.1 and 0.3.0 read: any of three bands, one per station.
+_BANDS = ("LH", "BH", "HH")
+BROADBAND_STATIONS = StationConfig(
+    channels=tuple(f"{band}{code}" for band in _BANDS for code in ("Z", "N", "E", "1", "2")),
+    band_preference=_BANDS,
+)
 
 
 class MassConfig(BaseModel):
@@ -300,28 +322,37 @@ class LfhConfig(BaseModel):
     grid: GridConfig = GridConfig()
     regularisation: RegularisationConfig = RegularisationConfig()
     stations: StationConfig = StationConfig()
-    inputs: InputConfig = InputConfig()
     mass: MassConfig = MassConfig()
     bootstrap: BootstrapConfig = BootstrapConfig()
-    #: None is 0.2.1 and earlier, and is then left out of the serialised form, so those
-    #: configs still hash to what their seals recorded.
+    #: None is 0.1.0, `noise` None is 0.2.1 and earlier. Either is then left out of the
+    #: serialised form, so those configs still hash to what their seals recorded.
+    inputs: InputConfig | None = None
     noise: NoiseConfig | None = None
 
     @model_validator(mode="after")
     def _version_matches_method(self) -> Self:
-        if (self.noise is not None) != (self.config_version == CANDIDATE_CONFIG_VERSION):
+        broadband = self.config_version in (BROADBAND_CONFIG_VERSION, CANDIDATE_CONFIG_VERSION)
+        gated = self.config_version == CANDIDATE_CONFIG_VERSION
+        blocks = {"inputs": self.inputs, "band_preference": self.stations.band_preference}
+        if any((block is not None) != broadband for block in blocks.values()) or (
+            (self.noise is not None) != gated
+        ):
+            found = ", ".join(
+                f"{name}={'None' if block is None else 'set'}"
+                for name, block in (*blocks.items(), ("noise", self.noise))
+            )
             raise ValueError(
-                f"config_version {self.config_version} and noise="
-                f"{'set' if self.noise is not None else 'None'} describe different methods; "
+                f"config_version {self.config_version} and {found} describe different methods; "
                 "use config_for_version()"
             )
         return self
 
     @model_serializer(mode="wrap")
-    def _omit_absent_noise(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+    def _omit_absent_blocks(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         payload: dict[str, Any] = handler(self)
-        if self.noise is None:
-            payload.pop("noise", None)
+        for name in ("inputs", "noise"):
+            if getattr(self, name) is None:
+                payload.pop(name, None)
         return payload
 
     def canonical_json(self) -> str:
@@ -364,11 +395,16 @@ def config_for_version(version: str) -> LfhConfig:
     """The frozen default configuration of a known version."""
     if version == LFH_CONFIG_VERSION:
         return LfhConfig()
-    if version == CANDIDATE_CONFIG_VERSION:
-        return LfhConfig(config_version=CANDIDATE_CONFIG_VERSION, noise=NoiseConfig())
+    if version in (BROADBAND_CONFIG_VERSION, CANDIDATE_CONFIG_VERSION):
+        return LfhConfig(
+            config_version=version,
+            stations=BROADBAND_STATIONS,
+            inputs=InputConfig(),
+            noise=NoiseConfig() if version == CANDIDATE_CONFIG_VERSION else None,
+        )
     raise ValueError(
         f"unknown LFH config version {version!r}; known: {LFH_CONFIG_VERSION}, "
-        f"{CANDIDATE_CONFIG_VERSION}"
+        f"{BROADBAND_CONFIG_VERSION}, {CANDIDATE_CONFIG_VERSION}"
     )
 
 

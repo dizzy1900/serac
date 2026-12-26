@@ -433,9 +433,9 @@
         "best": null,
         "disputed": false,
         "estimates": [],
-        "high": 40.1410991111111,
-        "low": 12.187099111111111,
-        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+        "high": 40.481782444444434,
+        "low": 12.527782444444444,
+        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
         "source_refs": [
           "serac-runout-ensemble-prior"
         ],
@@ -473,9 +473,9 @@
         "best": null,
         "disputed": false,
         "estimates": [],
-        "high": 40.1410991111111,
-        "low": 12.187099111111111,
-        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+        "high": 40.481782444444434,
+        "low": 12.527782444444444,
+        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
         "source_refs": [
           "serac-runout-ensemble-prior"
         ],
@@ -513,9 +513,9 @@
         "best": null,
         "disputed": false,
         "estimates": [],
-        "high": 40.1410991111111,
-        "low": 12.187099111111111,
-        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+        "high": 40.481782444444434,
+        "low": 12.527782444444444,
+        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
         "source_refs": [
           "serac-runout-ensemble-prior"
         ],
@@ -553,9 +553,9 @@
         "best": null,
         "disputed": false,
         "estimates": [],
-        "high": 40.1410991111111,
-        "low": 12.187099111111111,
-        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+        "high": 40.481782444444434,
+        "low": 12.527782444444444,
+        "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
         "source_refs": [
           "serac-runout-ensemble-prior"
         ],
@@ -660,7 +660,7 @@
       "No footprint polygon: the committed ensemble artifacts record chainage profiles and transect arrivals, not an inundation polygon.",
       "No peak stage at any transect: see above. The avoided-loss engine therefore cannot evaluate a damage function and reports every asset as undetermined.",
       "Damming not assessed (null, which does not mean no dam is expected): the committed ensemble artifacts hold no valley geometry, and without bank heights a deposit depth says nothing about blocking.",
-      "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+      "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
       "The hazard input is serac-swe-voellmy-ensemble-prior, the frozen ensemble's own arrival distribution over its Latin-hypercube design prior. It is NOT a forecast of this event: M2 refused, so no release volume for this event exists.",
       "The chain stopped at the detection stage. no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored",
       "Aggregation is comonotonic: interval endpoints are summed with endpoints, because every asset is costed with the same stated parameters and their errors move together.",
@@ -995,9 +995,9 @@
           "best": null,
           "disputed": false,
           "estimates": [],
-          "high": 40.1410991111111,
-          "low": 12.187099111111111,
-          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+          "high": 40.481782444444434,
+          "low": 12.527782444444444,
+          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
           "source_refs": [
             "serac-runout-ensemble-prior"
           ],
@@ -1030,9 +1030,9 @@
           "best": null,
           "disputed": false,
           "estimates": [],
-          "high": 40.1410991111111,
-          "low": 12.187099111111111,
-          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+          "high": 40.481782444444434,
+          "low": 12.527782444444444,
+          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
           "source_refs": [
             "serac-runout-ensemble-prior"
           ],
@@ -1065,9 +1065,9 @@
           "best": null,
           "disputed": false,
           "estimates": [],
-          "high": 40.1410991111111,
-          "low": 12.187099111111111,
-          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+          "high": 40.481782444444434,
+          "low": 12.527782444444444,
+          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
           "source_refs": [
             "serac-runout-ensemble-prior"
           ],
@@ -1100,9 +1100,9 @@
           "best": null,
           "disputed": false,
           "estimates": [],
-          "high": 40.1410991111111,
-          "low": 12.187099111111111,
-          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 24.7 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 208.0 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
+          "high": 40.481782444444434,
+          "low": 12.527782444444444,
+          "notes": "COUNTERFACTUAL alert-issue delay after origin: detection 153.3 s (M1's own theoretical floor for the causal sliding_180s mode (travel time to a >=100 km receiver plus 180 s of record minus the 60 s pre-origin lead-in). The measured latency is not used because no clean detection of this event exists) + LFH 4.2 s (M2's measured wall clock on this event (failed); a refusal is reached before the inversion runs, so a run that produced a mass would take longer) + surrogate 0.002 s + dissemination 30 s (ASSUMPTION) = 187.6 s. serac issued no alert for this event; this is what the measured stage numbers imply, not a delivered lead time.",
           "source_refs": [
             "serac-runout-ensemble-prior"
           ],
@@ -1164,7 +1164,7 @@
         "scenario_id": "serac-counterfactual-warning"
       }
     ],
-    "computed_utc": "2026-12-26T18:45:36.776723Z",
+    "computed_utc": "2026-12-25T07:03:11.910963Z",
     "contract_version": "0.1.0",
     "lives_in_warned_zone": null,
     "losses": [],
@@ -1316,7 +1316,7 @@
   ],
   "event_id": "langtang-lhende-2026",
   "event_name": "Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026",
-  "finished_utc": "2026-12-26T18:45:38.477971+00:00",
+  "finished_utc": "2026-12-25T07:03:13.941873+00:00",
   "report_version": "0.1.0",
   "serac_version": "0.1.0",
   "stages": [
@@ -1355,7 +1355,7 @@
           "batch_600s": {
             "chunks_ingested": 194,
             "class_label": null,
-            "compute_seconds_total": 0.0469,
+            "compute_seconds_total": 0.155,
             "fired": false,
             "min_contributing_stations": 3,
             "probability": null,
@@ -1364,7 +1364,7 @@
           "sliding_180s": {
             "chunks_ingested": 194,
             "class_label": null,
-            "compute_seconds_total": 0.0488,
+            "compute_seconds_total": 0.1344,
             "fired": false,
             "min_contributing_stations": 3,
             "probability": null,
@@ -1385,41 +1385,35 @@
       "summary": "no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored"
     },
     {
-      "artifact_generated_utc": "2026-12-24T19:43:10.299711+00:00",
-      "artifact_path": "reports/m2/langtang-lhende-2026.json",
-      "artifact_sha256": "1af572a33e74663b4fd05eea4e26ea895bb637d162294fd283aca15b6601fb76",
+      "artifact_generated_utc": "2026-12-25T07:03:13.907126+00:00",
+      "artifact_path": null,
+      "artifact_sha256": null,
       "blocks_downstream": true,
-      "component": "M2 single-force inversion",
-      "execution": "artifact",
+      "component": "M2 single-force inversion (executed here, offline)",
+      "execution": "executed",
       "measured": {
-        "azimuthal_gap_deg": 130.79596562678404,
-        "config_hash": "ae7fffbba166f01f2a925184a607b35108a428ff0c4699169a1821e3b1043258",
+        "azimuthal_gap_deg": 316.8678865576259,
+        "config_hash": "4762e79e5879b7b2559a0f7d476dddd45fc2dd869858f7a5e023535ff1a0d988",
         "mass": null,
-        "median_pre_event_snr": 7.497,
-        "n_channels": 28,
-        "n_stations": 10,
+        "median_pre_event_snr": 3.517,
+        "n_channels": 12,
+        "n_stations": 3,
         "stations": [
+          "G.WUS",
           "II.NIL",
-          "IN.SHL",
-          "KC.MRZ1",
-          "MM.NGU",
-          "MM.TGI",
-          "NK.KKN",
-          "TJ.MANEM",
-          "TJ.MURGB",
-          "TJ.SAREZ",
-          "TM.MHIT"
+          "KC.MRZ1"
         ],
         "status": "failed",
         "variance_reduction": null,
-        "wall_clock_s": 24.679
+        "wall_clock_s": 1.064
       },
       "notes": [
-        "M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain."
+        "M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.",
+        "Re-run in this session from the committed Green's fixtures."
       ],
       "outcome": "refused",
       "stage": "lfh",
-      "summary": "REFUSED: the best-fitting trial location explains only 0.164 of the data variance, below the floor of 0.20; 10 stations / 28 channels, azimuthal gap 131 deg, distance 0.51-14.83 deg, median pre-event SNR 7.50. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event."
+      "summary": "REFUSED: only 3 station(s) contributed, below the minimum of 5; 3 stations / 12 channels, azimuthal gap 317 deg, distance 11.80-14.66 deg, median pre-event SNR 3.52. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event."
     },
     {
       "artifact_generated_utc": null,
@@ -1434,7 +1428,7 @@
       ],
       "outcome": "not_reached",
       "stage": "runout",
-      "summary": "not reached: the lfh stage (M2 single-force inversion) refused. Measured reason: REFUSED: the best-fitting trial location explains only 0.164 of the data variance, below the floor of 0.20; 10 stations / 28 channels, azimuthal gap 131 deg, distance 0.51-14.83 deg, median pre-event SNR 7.50. A least-squares inversion of records that do not contain the signal still returns a smooth force history with a clean envelope, and an amplitude set by noise rather than by the event, so serac reports nothing. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event."
+      "summary": "not reached: the lfh stage (M2 single-force inversion (executed here, offline)) refused. Measured reason: REFUSED: only 3 station(s) contributed, below the minimum of 5; 3 stations / 12 channels, azimuthal gap 317 deg, distance 11.80-14.66 deg, median pre-event SNR 3.52. serac does not publish a source location it cannot support. No location, no mass and no force history are reported for this event."
     },
     {
       "artifact_generated_utc": null,
@@ -1487,7 +1481,7 @@
       "summary": "status=insufficient_input; costed 0 of 14 exposed asset(s)"
     }
   ],
-  "started_utc": "2026-12-26T18:45:36.776723+00:00",
+  "started_utc": "2026-12-25T07:03:11.910963+00:00",
   "stopped_at": "detection",
   "stopped_because": "no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored"
 }

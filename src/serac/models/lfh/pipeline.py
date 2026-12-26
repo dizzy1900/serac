@@ -12,7 +12,10 @@ The order matters and is not negotiable:
 7. assemble a `ForceHistory`, whose validators then check that the envelope really does
    bracket the median and that the mass really is an interval.
 
-Config 0.3.0 (ADR-0021, `reports/m2/PREREGISTRATION_v03.md`) keeps that order and changes what
+The default is config 0.1.0. The opt-in 0.2.1 (ADR-0018) reads other records and checks them, and is
+otherwise the same.
+
+The opt-in 0.3.0 (ADR-0021, `reports/m2/PREREGISTRATION_v03.md`) keeps that order and changes what
 counts as support: `screen` measures each channel's noise, drops channels without signal, and
 holds the solution to five tests instead of one fit floor. It is a separate function because
 the noise and earthquake nulls must run exactly the decision an event run does.
@@ -52,7 +55,7 @@ from serac.models.lfh.bootstrap import (
 from serac.models.lfh.cache import load as load_prepared
 from serac.models.lfh.cache import preparation_key
 from serac.models.lfh.cache import store as store_prepared
-from serac.models.lfh.config import LfhConfig
+from serac.models.lfh.config import LFH_CONFIG_VERSION, LfhConfig
 from serac.models.lfh.gsf import (
     GreensCache,
     GridSearchResult,
@@ -106,8 +109,22 @@ INVERSION_METHOD = "gSF grid search + second-difference Tikhonov single-force le
 #: runout, short enough to stay inside the committed GLO-30 crops.
 DEM_PROFILE_LENGTH_M = 20_000.0
 
+#: First in the notes of every force history an opt-in version computes, so that a reader of the
+#: JSON alone sees it. Remove it only with the fault it describes (known gap 82).
+OPT_IN_WARNING = (
+    "EXPLORATORY, NOT VALIDATED: the band-pass damages the Green's functions (RELEASE_STATUS.md "
+    "known gap 82), so do not rely on this force, mass or bearing. It must not feed M4 or M5."
+)
 
-#: Where config 0.3 finds the longer records it needs, one directory per station set.
+
+def warning_for(config: LfhConfig) -> str:
+    """What opens the notes of a computed run: nothing for 0.1.0, whose records are sealed."""
+    return "" if config.config_version == LFH_CONFIG_VERSION else f"{OPT_IN_WARNING} "
+
+
+#: Where 0.2.1 finds its records, and where 0.3 finds the longer ones it needs, one directory
+#: per station set. The LH-only set of 0.2.1 is 0.1.0's own records.
+MULTIBAND_RECORDS = Path("data/fixtures/lfh/multiband")
 LONG_RECORDS = Path("data/fixtures/lfh/long")
 STATION_SETS = ("multiband", "lh")
 #: Seconds before and after origin in the records 0.2.1 reads.
@@ -118,13 +135,23 @@ class EventWithheldError(SeracError):
     """This config may not touch this event yet."""
 
 
-def fixture_dir_for(target: LfhTarget, config: LfhConfig, station_set: str = "multiband") -> Path:
-    if station_set not in STATION_SETS:
+def station_set_for(config: LfhConfig, station_set: str | None = None) -> str:
+    """The station set a run uses: 0.1.0 has only `lh`, later versions default to `multiband`."""
+    if station_set is not None and station_set not in STATION_SETS:
         raise ValueError(f"unknown station set {station_set!r}; known: {', '.join(STATION_SETS)}")
+    if config.inputs is None:
+        if station_set == "multiband":
+            raise ValueError(f"config {config.config_version} reads LH? channels only")
+        return "lh"
+    return station_set or "multiband"
+
+
+def fixture_dir_for(target: LfhTarget, config: LfhConfig, station_set: str | None = None) -> Path:
+    chosen = station_set_for(config, station_set)
     if config.noise is not None:
-        return LONG_RECORDS / station_set / target.target_id
-    if station_set == "lh":
-        return Path("data/fixtures/lfh") / target.target_id
+        return LONG_RECORDS / chosen / target.target_id
+    if chosen == "multiband":
+        return MULTIBAND_RECORDS / target.target_id
     return Path(target.fixture_dir)
 
 
@@ -414,7 +441,7 @@ def invert_event(
     config: LfhConfig,
     progress: Callable[[int], None] | None = None,
     prepared_cache_dir: Path | None = None,
-    station_set: str = "multiband",
+    station_set: str | None = None,
 ) -> InversionRun:
     """Run the whole lane for one target and return the published history plus diagnostics.
 
@@ -464,7 +491,8 @@ def invert_event(
                 timings["prepare_cache_hit"] = 1.0
         if prepared is None:
             stream, inventory = read_event_waveforms(repo / fixture_dir)
-            stream = short_window(stream, target.origin_utc)
+            if config.inputs is not None:
+                stream = short_window(stream, target.origin_utc)
             prepared, prep_notes = prepare_channels(
                 stream,
                 inventory,
@@ -746,7 +774,7 @@ def _assemble(
         azimuthal_gap_deg=geometry.azimuthal_gap_deg,
     )
     start = target.origin_utc - timedelta(seconds=config.source_lead_s)
-    summary_note = (
+    summary_note = warning_for(config) + (
         f"gSF over {len(grid.nodes)} trial nodes at {config.grid.spacing_km:g} km spacing; "
         f"best variance reduction {grid.variance_reduction:.3f}. "
         f"{geometry.describe()}. "

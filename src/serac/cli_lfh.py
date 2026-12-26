@@ -38,7 +38,6 @@ from serac.adapters.seismic.syngine import (
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.models.lfh.config import (
-    CANDIDATE_CONFIG_VERSION,
     LFH_CONFIG_VERSION,
     SEAL_PATH,
     LfhConfig,
@@ -48,7 +47,7 @@ from serac.models.lfh.config import (
     write_seal,
 )
 from serac.models.lfh.gsf import build_grid
-from serac.models.lfh.pipeline import invert_event
+from serac.models.lfh.pipeline import invert_event, station_set_for
 from serac.models.lfh.references import LfhTarget, load_references
 from serac.models.lfh.report import KERNEL_WARNING, write_event_report, write_run_json
 from serac.ports.greens import GreensRequest
@@ -80,10 +79,13 @@ SUPERSEDE_OPTION = typer.Option(
 NOTES_OPTION = typer.Option(None, "--notes", help="What the reproductions showed, as recorded.")
 ROLE_OPTION = typer.Option("all", "--role", help="reproduction | new_event | all")
 VERSION_OPTION = typer.Option(
-    LFH_CONFIG_VERSION, "--config-version", help="0.2.1 (sealed) or 0.3.0 (candidate)."
+    LFH_CONFIG_VERSION,
+    "--config-version",
+    help="0.1.0 (default, sealed). Opt in to 0.2.1 (worse on the published events) or 0.3.0 "
+    "(not accepted).",
 )
 STATION_SET_OPTION = typer.Option(
-    "multiband", "--station-set", help="multiband, or lh for the LH-only regression set."
+    None, "--station-set", help="From 0.2.1: multiband (their default) or lh. 0.1.0 has only lh."
 )
 BOOTSTRAP_WORKERS_OPTION = typer.Option(
     None, "--bootstrap-workers", min=1, help="Threads for the bootstrap; changes no number."
@@ -91,7 +93,6 @@ BOOTSTRAP_WORKERS_OPTION = typer.Option(
 TARGET_ARGUMENT = typer.Argument(..., help="Target id from data/references/lfh_published.json")
 FIXTURE_CACHE = Path("data/fixtures/greens/lfh")
 INTERIM_CACHE = Path("data/interim/greens")
-CANDIDATE_REPORTS = Path(f"reports/m2/v{CANDIDATE_CONFIG_VERSION}")
 PREPARED_CACHE = Path("data/interim/lfh/prepared")
 OUT_OPTION = typer.Option(FIXTURE_CACHE, "--out")
 
@@ -243,7 +244,7 @@ def run_inversion(
     write_report: bool = True,
     warm: bool = False,
     config_version: str = LFH_CONFIG_VERSION,
-    station_set: str = "multiband",
+    station_set: str | None = None,
     bootstrap_workers: int | None = None,
 ) -> Path:
     """Invert one event, write its artefacts and return the run JSON path.
@@ -256,8 +257,8 @@ def run_inversion(
         bootstrap = config.bootstrap.model_copy(update={"max_workers": bootstrap_workers})
         config = config.model_copy(update={"bootstrap": bootstrap})
     if config_version != LFH_CONFIG_VERSION and reports_dir == Path("reports/m2"):
-        # Results of another version never land on the sealed ones.
-        reports_dir = CANDIDATE_REPORTS / station_set
+        # Results of another version never land on the default's.
+        reports_dir /= f"v{config_version}/{station_set_for(config, station_set)}"
     references = load_references(repo)
     target = references.target(target_id)
     library = _library(repo, cache, offline=offline)
@@ -315,7 +316,7 @@ def invert(
     write_report: bool = REPORT_FLAG,
     warm: bool = WARM_FLAG,
     config_version: str = VERSION_OPTION,
-    station_set: str = STATION_SET_OPTION,
+    station_set: str | None = STATION_SET_OPTION,
     bootstrap_workers: int | None = BOOTSTRAP_WORKERS_OPTION,
 ) -> None:
     """Invert one event and write the force history plus a report."""
