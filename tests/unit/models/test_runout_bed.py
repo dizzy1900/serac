@@ -453,16 +453,43 @@ def first_arrivals(z: np.ndarray, v: Valley, rows: tuple[int, ...]) -> list[floa
     return seen
 
 
-def test_r12_only_the_kept_barriers_bed_is_not_early_behind_real_sills() -> None:
+BELOW_SILLS = (SILL_ROWS[0] + 8, SILL_ROWS[1] + 8)
+
+
+def test_r12_the_kept_barriers_bed_is_not_early_behind_real_sills() -> None:
     v = silled()
-    below = (SILL_ROWS[0] + 8, SILL_ROWS[1] + 8)
-    truth = first_arrivals(v.raw, v, below)
-    kept = first_arrivals(v.condition("kept-barriers").elevation, v, below)
-    assert all(k >= t for k, t in zip(kept, truth, strict=True))
+    truth = first_arrivals(v.raw, v, BELOW_SILLS)
+    kept = first_arrivals(v.condition("kept-barriers").elevation, v, BELOW_SILLS)
     assert np.isfinite(truth[0])
-    for bed_id in ("fill-open", "glo-breach"):
-        early = first_arrivals(v.condition(bed_id).elevation, v, below)
-        assert all(e < t for e, t in zip(early, truth, strict=True))
+    assert all(k >= t for k, t in zip(kept, truth, strict=True))
+
+
+@pytest.mark.parametrize(
+    ("bed_id", "sill"),
+    [
+        ("fill-open", 0),
+        pytest.param(
+            "fill-open",
+            1,
+            marks=pytest.mark.xfail(
+                strict=True,
+                raises=AssertionError,
+                reason=(
+                    "with solver v0.6.0 the flow is 0.47 m deep there at most, so it never counts as "
+                    "arrived (0.5 m), on this bed or over the unaltered sills. v0.5.0 gave 394 s at these "
+                    "60 m cells, and neither solver gets there on the same ground at 30 or 15 m cells"
+                ),
+            ),
+        ),
+        ("glo-breach", 0),
+        ("glo-breach", 1),
+    ],
+)
+def test_r12_the_other_beds_are_early_behind_real_sills(bed_id: str, sill: int) -> None:
+    v = silled()
+    below = (BELOW_SILLS[sill],)
+    early = first_arrivals(v.condition(bed_id).elevation, v, below)
+    assert early[0] < first_arrivals(v.raw, v, below)[0]
 
 
 # --- R7e ------------------------------------------------------------------------------------------

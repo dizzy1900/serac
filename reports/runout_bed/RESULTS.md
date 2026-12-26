@@ -113,6 +113,13 @@ report. R3b is judged on channel cells since Amendment 1; over the whole belt th
 The unmet cases of R5a and R7a are strict expected failures in
 `tests/unit/models/test_runout_bed.py`.
 
+**Added 26 December 2026, with solver v0.6.0.** R12 above was judged with solver v0.3.0. Its test was run again with
+v0.6.0, at 60 m. K passes and A is still earlier behind both sills. F is earlier behind the first sill. Behind the
+second it can no longer be judged: the flow peaks at 0.47 m there and an arrival needs 0.5 m, so neither F nor the
+unaltered ground has one. v0.5.0 gave 394 s on F. On the same ground at 30 m and 15 m cells neither solver brings the flow
+that far, so that arrival came from the coarse cells. The rule was not changed. The case is a strict expected failure.
+No bed was built again on the corridor.
+
 ## 3. The corridor edge
 
 Every edge cell with lower ground beyond it was followed downhill, on the whole AOI grid.

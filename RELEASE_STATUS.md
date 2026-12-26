@@ -88,7 +88,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84), and the river beds bring three more.
+Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84), and the river beds bring four more.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -1286,7 +1286,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     at 92.3 km in the fill-only bed at 60 m, and no ground is wrongly drained away. The main failure is
     grid dependence: a flow 10 m deep has 1.5 times the cross-section at 60 m that it has at 30 m.
     **No ensemble should run on any of them yet, and gap 83 stays open.** They were built and
-    judged with solver v0.3.0 in the tree. No bed has been built or run since v0.4.0 or any later solver was merged in.
+    judged with solver v0.3.0 in the tree. No bed has been built or run on the corridor since v0.4.0
+    or any later solver was merged in. With v0.6.0 one check on an idealised trough can no longer be judged
+    (`RESULTS.md`, section 2).
 96. **Releases on the v0.2.0 bed touched a false basin.** On its 60 m bed, 139 of 222 members placed
     release on a false basin at chainage 0.5 km: median 4.5 % and at most 8.3 % of the volume. On the
     new beds the basin is gone. An earlier version of this entry said the release region must be
