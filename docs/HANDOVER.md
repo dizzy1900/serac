@@ -64,20 +64,20 @@ Nothing in this table is part of `main`.
 ## What to do next, in order
 
 1. **Finish 20 and 27. This needs no decision.** Merge `main` into 20, then 20 into 27. 19 changed under them: config 0.1.0 is the
-   default again, and 0.2.1 is opt-in with its records in `reports/m2/v0.2.1/`. On 20, point `scripts/explore_lfh_paths.py` and
-   `scripts/record_lfh_path_fixture.py` at `reports/m2/v0.2.1/multiband/`. On 27, expect conflicts in `models/lfh/config.py` and
+   default again, and 0.2.1 is opt-in with its records in `reports/m2/v0.2.1/`. On 20, point the scripts `explore_lfh_paths.py` and
+   `record_lfh_path_fixture.py` at `reports/m2/v0.2.1/multiband/`. On 27, expect conflicts in `models/lfh/config.py` and
    `validation/lfh.py`. Afterwards `validate-lfh` should show only `main`'s two unmet criteria on both. Correct what their
    documents say about the default.
-2. **Get 13 merged, then 28 and 14.** It waits for the owner's word on three red checks. Merge `main` into 13 first, then 13 into 14, 15
-   and 28: none of the four contains 19 or 29 yet, and all touch the same documents. Then time several ensemble members on a quiet
+2. **Get 13 merged, then 28 and 14.** The owner has to decide on three red checks. Merge `main` into 13 first, then 13 into 14, 15
+   and 28: all four were cut before 19 and 29 were merged, and all touch the same documents. Then time several ensemble members on a quiet
    machine with the compiled solver, to settle the grid. One member of four simulated hours took 984 s at 30 m and 103 s
-   at 60 m on a busy laptop. For the 640 runs planned that is roughly 175 and 18 core-hours, and the plan stops at 40.
+   at 60 m on a busy laptop. For the 640 runs in the plan that is roughly 175 and 18 core-hours, and the plan stops at 40.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
    needs the items listed in `RELEASE_STATUS.md` under M4.
 4. **Plan the next M2 version.** 0.4.0 (27) repaired the kernels, and synthetic forces come back at the right size. But some
    bearings are reversed, and Taan Fiord's is 120° off for a reason not known. The next plan needs a check that refuses an
-   undecided direction, an explanation of Taan Fiord, and more margin against earthquakes. `reports/m2/v0.4.0/README.md` on 27 has the list.
+   undecided direction, an explanation of Taan Fiord, and more margin against earthquakes. The README of config 0.4.0's reports on 27 has the list.
 5. **Run the corrected slope watch.** Langtang is the cheaper one (19 satellite jobs). Chamoli needs 267
    jobs and 11 to 13 GB, and its labelled slope cannot be scored from any allowed track (gap 32).
 6. **Decide on a third detector plan.** The 180 s target needs a detector that decides sooner. v2 needs 14
