@@ -566,11 +566,13 @@ def _reconstructed_depths(
 
 def _hll_flux(
     hl: F64, unl: F64, utl: F64, cl: F64, hr: F64, unr: F64, utr: F64, cr: F64
-) -> tuple[F64, F64, F64]:
-    """HLL flux of `(h, h un, h ut)` for the **advective** part only.
+) -> tuple[F64, F64, F64, F64]:
+    """HLL flux of `(h, h un, h ut)` for the **advective** part only, and `lean`.
 
     `hl`, `hr` are the *reconstructed* depths and `cl`, `cr` the speeds of long waves on them. The
-    pressure gradient is not here: it is the `-g cos(theta) h grad(h + b)` source.
+    pressure is not here: it is the `-g cos(theta) h grad(h + b)` source and `_pressure_left_out`.
+    `lean` is how far HLL weighs what comes from the left above the mean of the two sides: 0 with
+    no motion, 1/2 where nothing travels upstream, -1/2 the other way.
     """
     slow = np.minimum(np.minimum(unl - cl, unr - cr), 0.0)
     fast = np.maximum(np.maximum(unl + cl, unr + cr), 0.0)
@@ -579,7 +581,36 @@ def _hll_flux(
     # each side gives. Supercritical flow gives exactly q_L un_L: nothing travels upstream
     give_l = hl * (fast * (unl - slow) / span)
     give_r = hr * (slow * (fast - unr) / span)
-    return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr
+    lean = 0.5 * (fast + slow) / span
+    return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr, lean
+
+
+def _pressure_left_out(hl: F64, gl: F64, hr: F64, gr: F64, lean: F64) -> F64:
+    """HLL's pressure at a face less what the surface-gradient source already gives for it.
+
+    `gl`, `gr` are `g cos(theta)`. The source is centred: it gives both cells what a pressure of
+    `g hl hr / 2` between them would. The mean of the two sides' own is more by `g (hl - hr)^2 / 4`,
+    and HLL leans to the side the flow comes from. Without this every level floor that ends in a
+    drop drained too fast. One cell gives it and the other gets it, so no momentum is made. It is
+    exactly zero between equal depths at rest, so a lake stays one.
+    """
+    difference = gl * hl * hl - gr * hr * hr
+    left_out: F64 = 0.5 * lean * difference + 0.125 * (gl + gr) * (hl - hr) ** 2
+    return left_out
+
+
+def _room(h: F64, hl: F64, hr: F64, axis: int) -> F64:
+    """For each face, how open its two cells are on their far sides: 1 open, 0 against a wall.
+
+    By the share of the column that clears the far face; a dry cell is open. Beside a wall the
+    source reads the surface from the one open side alone and leaves nothing out.
+    """
+    left, right = _sides(h.ndim, axis)
+    behind, ahead = np.zeros_like(h), np.zeros_like(h)
+    ahead[left] = _column_share(hl, h[left], np.True_)
+    behind[right] = _column_share(hr, h[right], np.True_)
+    room: F64 = np.minimum(behind[left], ahead[right])
+    return room
 
 
 def _limited_slope(a: F64, wet: BOOL, axis: int) -> F64:
@@ -707,7 +738,7 @@ class _Link:
     hr: F64
 
 
-def _column_share(part: F64, whole: F64, if_empty: BOOL) -> F64:
+def _column_share(part: F64, whole: F64, if_empty: BOOL | np.bool_) -> F64:
     share: F64 = np.where(whole > 0.0, part / np.maximum(whole, 1e-300), if_empty)
     return share
 
@@ -1023,7 +1054,7 @@ class VoellmySolver:
         half = math.sqrt(0.5)
         un_l, un_r = (side * u[me] + v[me]) * half, (side * u[nb] + v[nb]) * half
         ut_l, ut_r = (side * v[me] - u[me]) * half, (side * v[nb] - u[nb]) * half
-        f_h, f_n, f_t = _hll_flux(
+        f_h, f_n, f_t, _ = _hll_flux(
             link.hl,
             un_l,
             ut_l,
@@ -1241,7 +1272,7 @@ class VoellmySolver:
             # each side's depth at the face itself, along its slope in the cell
             slope_of_h = _limited_slope(h, moving, axis)
             face_l, face_r = _depths_at_face(hl, hr, slope_of_h, axis)
-            f_h, f_n, f_t = _hll_flux(
+            f_h, f_n, f_t, lean = _hll_flux(
                 face_l,
                 normal[left],
                 transverse[left],
@@ -1251,6 +1282,8 @@ class VoellmySolver:
                 transverse[right],
                 np.sqrt(weight[right] * face_r),
             )
+            left_out = _pressure_left_out(face_l, weight[left], face_r, weight[right], lean)
+            f_n += _room(h, hl, hr, axis) * left_out
             # What friction holds does not flow. The velocity is zero on both sides, so all a
             # face like this could pass is the viscosity's own mass flux, which no force drives
             held = at_rest[left] & at_rest[right]
