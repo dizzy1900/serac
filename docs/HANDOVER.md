@@ -36,6 +36,12 @@ ledger.
 | [17](https://github.com/dizzy1900/serac/pull/17) | Deposit outlines for three of those sites, traced by two AI agents, and the last scoring fixes |
 | [21](https://github.com/dizzy1900/serac/pull/21) | The L0 design and its test plan |
 
+## What was merged on 26 December
+
+| Pull request | What it gives |
+|---|---|
+| [18](https://github.com/dizzy1900/serac/pull/18) | v0's published detections withdrawn. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed. **serac still has no working detector.** The owner accepted seven failing detector criteria by name, so CI allows them; they are still not met. A better detector needs a new registration |
+
 ## What is still open
 
 | Pull request | Why it is open | What would close it |
@@ -43,7 +49,6 @@ ledger.
 | [13](https://github.com/dizzy1900/serac/pull/13) runout solver | holds 0.6.0, which the owner accepted on 26 December in place of 0.5.0. It is closer: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells (was 9 to 22 %) and 9 to 43 % at 60 m (was 14 to 47 %). It misses 41 test cases, each recorded as an expected failure (gap 84, ADR-0026) | a compiled kernel; a review by a person; then a new ensemble at 30 m |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | its code is part of this tree, but none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | 30 m cells, which the solver needs too, or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; a timing test and the measured effect on arrival of all 41 solver misses, which its launcher now asks for (gap 85); the owner's choices below; then the ensemble |
-| [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
 | [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
 
@@ -52,7 +57,7 @@ plan for rented compute, is separate and is not covered here.
 
 ## What to do next, in order
 
-1. **Keep 13, 14, 15, 18, 19 and 20 up to date with `main`.** They touch the same documents, so they
+1. **Keep 13, 14, 15, 19 and 20 up to date with `main`.** They touch the same documents, so they
    conflict easily, and GitHub runs no tests on a branch that conflicts.
 2. **Finish 13, then settle the grid for 14.** Every runout number waits for a solver that moves water at the
    right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
@@ -89,7 +94,6 @@ benchmark rules and the solver.
 | Order satellite data for Chamoli, above the 5 GB limit | Not yet. Run Langtang first |
 | The slope watch's own settings: coherence 0.30, 5 pixels, 15 dates | Keep them for this run. Changing them after a result would spoil it |
 | A third detector plan (18) | Only with a design that decides sooner. Keep the unopened test set closed until then |
-| May 18 add its red criteria to CI's allowed list? | Yes, by name and with the reason. They are red because it measures false alarms that `main` does not |
 | May 19 add its two? | No. They are red because the results got worse. Wait for the repair |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
 | Does AW3D30 elevation data fall under JAXA's general terms (14)? | Ask JAXA, or open the dataset's own page: it was unavailable on 24 December. The credit is already given |
@@ -103,21 +107,21 @@ git clone https://github.com/dizzy1900/serac && cd serac
 brew install libomp                 # macOS only
 uv sync --all-extras
 make lint typecheck test            # offline; green on main
-uv run serac validate all           # exit code 3 is expected: seven criteria are not met
+uv run serac validate all           # exit code 3 is expected: fourteen criteria are not met
 gh pr list                          # the open work
 ```
 
 - **Merge with a merge commit only. Never squash or rebase.** Several plans were committed before their
   results. The git history proves the order, `validate-watch` checks it, and squashing destroys it.
-- **CI was green on `main` before solver 0.4.0 although two suites were red.** It allows four unmet criteria by name:
-  `forced_groups_detected[loro_hma]`, `forced_groups_detected[time_forward]`,
-  `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. It fails on
+- **CI allows eleven unmet criteria, so a green `main` does not mean the models work: two suites are red there, three here.**
+  Four are of the brief: `forced_groups_detected[loro_hma]`, `forced_groups_detected[time_forward]`,
+  `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. The owner
+  accepted seven more, all for the detector, on 26 December; `RELEASE_STATUS.md` lists them. CI fails on
   any other. Nobody but the owner should add to that list.
 - **CI is red by design on some open branches:**
   - 13, 14 and 24: `frozen_solver_version_matches`, `ensemble_solver_version_matches` and
     `surrogate_solver_version_matches`. The frozen runs and the surrogate used the old solver.
   - 15: those three, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`.
-  - 18: further detector criteria, because it measures false alarms and v0 fails.
   - 19: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`.
   - 20: the same two as 19.
   - Each pull request says what is red on it and why.

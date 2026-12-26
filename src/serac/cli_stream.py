@@ -11,14 +11,17 @@ Exposes:
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, Literal
 
 import typer
 
 from serac.adapters.bus.in_memory import InMemoryBus
+from serac.domain.seismic import Sncl
 from serac.pipelines.replay import ReplayConfig, parse_speed, run_replay
 from serac.ports.bus import MessageBus
+from serac.ports.seismic import StationRef
 from serac.settings import get_settings
 from serac.streaming.cap_stage import build_cap_stage, cap_lane_banner, parse_cap_kind
 from serac.streaming.detector_stub import DetectorStub, DetectorStubConfig
@@ -346,6 +349,30 @@ def replay(
         raise typer.Exit(code=1)
 
 
+REPLAY_MAX_SITES = 6
+
+
+def nearest_site_channels(stations: Sequence[StationRef], *, max_sites: int) -> list[Sncl]:
+    """All components of one sensor at each of the nearest `max_sites` sites.
+
+    A site is `network.station`. Slicing the channel list instead returned four channels, which
+    can be a single station, and the discriminator needs three.
+    """
+    sites: dict[str, list[StationRef]] = {}
+    for ref in sorted(stations, key=lambda r: (r.distance_km or 0.0, r.sncl.key)):
+        sites.setdefault(f"{ref.sncl.network}.{ref.sncl.station}", []).append(ref)
+    chosen: list[Sncl] = []
+    for refs in list(sites.values())[:max_sites]:
+        sensor = min((r.sncl.channel[:1], r.sncl.location) for r in refs)
+        chosen += sorted(
+            {
+                r.sncl.key: r.sncl for r in refs if (r.sncl.channel[:1], r.sncl.location) == sensor
+            }.values(),
+            key=lambda s: s.key,
+        )
+    return chosen
+
+
 def _fetch_online(config: ReplayConfig) -> Path:
     """FDSN fetch for a replay with no fixture: needs an event record for time and place."""
     from datetime import timedelta
@@ -368,6 +395,7 @@ def _fetch_online(config: ReplayConfig) -> Path:
             latitude=origin.latitude,
             longitude=origin.longitude,
             max_radius_km=500,
+            channels=["BH?", "HH?"],
             start_utc=start,
             end_utc=end,
         )
@@ -375,7 +403,10 @@ def _fetch_online(config: ReplayConfig) -> Path:
     if not stations:
         raise ReplayError("no open broadband channels within 500 km for the window")
     request = WaveformRequest(
-        event_id=config.event_id, sncls=[s.sncl for s in stations[:4]], start_utc=start, end_utc=end
+        event_id=config.event_id,
+        sncls=nearest_site_channels(stations, max_sites=REPLAY_MAX_SITES),
+        start_utc=start,
+        end_utc=end,
     )
     plan = archive.plan(request)
     typer.echo(
