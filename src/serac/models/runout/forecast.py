@@ -28,17 +28,9 @@ from serac.domain.common import Range
 from serac.domain.forecast import (
     CascadeForecast,
     ConfidenceTier,
-    DammingEstimate,
     ForecastModel,
     ModelProvenance,
     TransectArrival,
-)
-from serac.models.runout.cascade import (
-    DAMMING_V0_LABEL,
-    Constriction,
-    breach_hydrograph,
-    damming_index,
-    index_to_probability,
 )
 from serac.models.runout.conformal import (
     ConformalCalibration,
@@ -71,6 +63,11 @@ F32 = NDArray[np.float32]
 MODEL_SOURCE_REF = "serac-swe-voellmy-surrogate-v0"
 """The `Range.source_refs` entry naming the model run rather than a document."""
 
+DAMMING_NO_GEOMETRY = (
+    "Damming not assessed (null, which does not mean no dam is expected): the caller supplied no "
+    "valley geometry, and without bank heights a deposit depth says nothing about blocking."
+)
+
 FORECAST_ASSUMPTIONS: tuple[str, ...] = (
     NOT_RAVAFLOW,
     SINGLE_PHASE_LIMITATION,
@@ -85,12 +82,7 @@ FORECAST_ASSUMPTIONS: tuple[str, ...] = (
         "ensemble and do not include structural error in the solver, the DEM or the corridor "
         "geometry."
     ),
-    (
-        f"Damming numbers are {DAMMING_V0_LABEL}: a dimensionless deposit-to-channel-depth "
-        "index mapped through a stated, uncalibrated logistic. They are not a probability "
-        "derived from an inventory of landslide dams, because no such inventory exists for "
-        "this corridor."
-    ),
+    DAMMING_NO_GEOMETRY,
 )
 
 
@@ -308,14 +300,14 @@ class RunoutSurrogate:
             "m3",
             notes=(
                 "The release volume is an input to the surrogate, not a prediction: it comes "
-                "from the caller (in the replay lane, from the LFH mass estimate). The interval "
-                "is degenerate here because this model does not estimate volume."
+                "from the caller. Nothing in serac turns an M2 mass into a release volume; the "
+                "end-to-end lane stops if M2 returns one. The interval is degenerate here "
+                "because this model does not estimate volume."
             ),
         )
 
         runout = self._runout_range(prediction, reach_threshold)
         arrivals = self._transect_arrivals(prediction, reach_threshold)
-        damming = self._damming(prediction)
 
         return CascadeForecast(
             forecast_id=forecast_id,
@@ -327,7 +319,7 @@ class RunoutSurrogate:
             source_volume_m3=source_volume,
             runout_km=runout,
             transect_arrivals=arrivals,
-            damming=damming,
+            damming=None,  # needs measured valley geometry, which this model never had
             model=ForecastModel(
                 name=self.name,
                 version=self.version,
@@ -397,75 +389,3 @@ class RunoutSurrogate:
                 )
             )
         return out
-
-    def _damming(self, prediction: SurrogatePrediction) -> DammingEstimate | None:
-        """The single worst v0 damming indicator along the corridor, as a `DammingEstimate`."""
-        from serac.models.runout.cascade import find_constrictions
-
-        sites = find_constrictions(prediction.chainage_m, self.bed_min_m, n_sites=12)
-        if not sites:
-            return None
-        best: tuple[float, Constriction, float] | None = None
-        for site in sites:
-            idx = int(np.argmin(np.abs(prediction.chainage_m - site.chainage_m)))
-            deposit = float(prediction.max_depth_q[1][idx])
-            ratio = deposit / max(site.channel_depth_m, 1e-6)
-            if best is None or ratio > best[0]:
-                best = (ratio, site, deposit)
-        if best is None:
-            return None
-        _, site, deposit = best
-        low_deposit = float(
-            prediction.max_depth_q[0][
-                int(np.argmin(np.abs(prediction.chainage_m - site.chainage_m)))
-            ]
-        )
-        high_deposit = float(
-            prediction.max_depth_q[2][
-                int(np.argmin(np.abs(prediction.chainage_m - site.chainage_m)))
-            ]
-        )
-        indicator = damming_index(site, deposit)
-        low = damming_index(site, low_deposit)
-        high = damming_index(site, high_deposit)
-        hydrograph = breach_hydrograph(indicator)
-        probability = Range(
-            low=index_to_probability(low.index_low),
-            high=index_to_probability(high.index_high),
-            best=index_to_probability(indicator.index),
-            unit="probability",
-            source_refs=[MODEL_SOURCE_REF],
-            notes=(
-                f"{DAMMING_V0_LABEL}: an uncalibrated logistic of the deposit-to-channel-depth "
-                "index, not a probability estimated from an inventory of landslide dams. "
-                + RESOLUTION_LIMITATION
-            ),
-        )
-        return DammingEstimate(
-            probability=probability,
-            dam_location=None,
-            dam_height_m=_range(
-                low.dam_height_m,
-                indicator.dam_height_m,
-                high.dam_height_m,
-                "m",
-                notes=DAMMING_V0_LABEL,
-            ),
-            lake_volume_m3=_range(
-                low.lake_volume_m3,
-                indicator.lake_volume_m3,
-                high.lake_volume_m3,
-                "m3",
-                notes=DAMMING_V0_LABEL,
-            ),
-            breach_time_after_formation_min=_range(
-                hydrograph.total_time_s / 60.0 * 0.5,
-                hydrograph.total_time_s / 60.0,
-                hydrograph.total_time_s / 60.0 * 2.0,
-                "min",
-                notes=(
-                    f"{DAMMING_V0_LABEL}: the duration of a parametric triangular breach wave, "
-                    "with a stated factor-of-two band. Not a breach-timing model."
-                ),
-            ),
-        )

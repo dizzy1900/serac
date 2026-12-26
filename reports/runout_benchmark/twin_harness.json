@@ -1,0 +1,20 @@
+{
+  "benchmarks": 200,
+  "coverage": 0.890833,
+  "first_128_ess": [
+    1.008305,
+    3.144379,
+    6.690322
+  ],
+  "forward_model": "serac.benchmark.twin.plane_forward",
+  "mean_forecast_top_ups": 1.0,
+  "mean_likelihood_top_ups": 2.0,
+  "mean_skill_over_flat": 0.448804,
+  "min_final_ess": 62.945179,
+  "passes": true,
+  "provenance": "synthetic",
+  "sites_per_benchmark": 6,
+  "volume_half_width": 0.1,
+  "what": "Synthetic benchmarks drawn from the priors. The forward model is a formula, not the Voellmy solver, and no real event is involved.",
+  "wins_over_flat": 0.823333
+}

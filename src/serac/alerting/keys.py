@@ -21,12 +21,14 @@ The public key is a separate file and *is* safe to publish: verification needs i
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import stat
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
@@ -34,6 +36,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from serac.errors import SeracError
+
+logger = logging.getLogger(__name__)
 
 SIGNING_KEY_ENV = "SERAC_CAP_SIGNING_KEY"
 """Environment variable naming the PEM file holding the CAP signing private key."""
@@ -110,12 +114,13 @@ def write_private_key(key: Ed25519PrivateKey, path: Path, *, allow_tracked: bool
         format=serialization.PrivateFormat.PKCS8,
         encryption_algorithm=serialization.NoEncryption(),
     )
-    # Create with the final mode rather than widening then narrowing: a world-readable window,
-    # however short, is a window.
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, PRIVATE_KEY_MODE)
+    # Always a new file, owner-only before a byte is written. Overwriting in place would keep the
+    # old file's mode until it was narrowed, and anyone who had it open could read the new key.
+    path.unlink(missing_ok=True)
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, PRIVATE_KEY_MODE)
     with os.fdopen(descriptor, "wb") as handle:
+        os.fchmod(descriptor, PRIVATE_KEY_MODE)  # a umask can only have narrowed it
         handle.write(pem)
-    os.chmod(path, PRIVATE_KEY_MODE)
     return path
 
 
@@ -132,6 +137,31 @@ def write_public_key(public_key: Ed25519PublicKey, path: Path) -> Path:
     return path
 
 
+def retain_public_keys(private_path: Path, public_path: Path) -> list[Path]:
+    """Keep the public keys a new pair at these paths would replace; return where they went.
+
+    An alert signed with the old key can only be checked, and so only withdrawn, with its public
+    half. The copy is named after its fingerprint. A file that holds no readable key is skipped:
+    there is nothing in it to keep. Failing to write a copy raises, before anything is replaced.
+    """
+    old: dict[str, Ed25519PublicKey] = {}
+    for path in (private_path, public_path):
+        try:
+            if path == private_path:
+                # Its mode does not matter: only the public half is used, and the file is going.
+                key = load_private_key(path, require_owner_only=False).public_key()
+            else:
+                key = load_public_key(path)
+        except SigningKeyError:
+            continue
+        old[public_key_fingerprint(key).removeprefix("sha256:")] = key
+    stem = public_path.name.removesuffix(PEM_SUFFIX).removesuffix(".pub")
+    return [
+        write_public_key(key, public_path.with_name(f"{stem}.{name[:16]}.pub{PEM_SUFFIX}"))
+        for name, key in old.items()
+    ]
+
+
 def load_private_key(path: Path, *, require_owner_only: bool = True) -> Ed25519PrivateKey:
     """Read a PKCS#8 Ed25519 private key. Refuses one others can read."""
     if not path.exists():
@@ -146,7 +176,10 @@ def load_private_key(path: Path, *, require_owner_only: bool = True) -> Ed25519P
                 f"{path}: mode {mode:04o} lets group or other read the private key; "
                 f"run `chmod {PRIVATE_KEY_MODE:04o} {path}` before using it."
             )
-    loaded = serialization.load_pem_private_key(path.read_bytes(), password=None)
+    try:
+        loaded = serialization.load_pem_private_key(path.read_bytes(), password=None)
+    except (OSError, ValueError, TypeError, UnsupportedAlgorithm) as exc:
+        raise SigningKeyError(f"{path}: not a readable private key ({exc})") from exc
     if not isinstance(loaded, Ed25519PrivateKey):
         raise SigningKeyError(f"{path}: not an Ed25519 private key ({type(loaded).__name__})")
     return loaded
@@ -156,7 +189,10 @@ def load_public_key(path: Path) -> Ed25519PublicKey:
     """Read a SubjectPublicKeyInfo Ed25519 public key."""
     if not path.exists():
         raise SigningKeyError(f"{path}: no CAP verification key")
-    loaded = serialization.load_pem_public_key(path.read_bytes())
+    try:
+        loaded = serialization.load_pem_public_key(path.read_bytes())
+    except (OSError, ValueError, UnsupportedAlgorithm) as exc:
+        raise SigningKeyError(f"{path}: not a readable public key ({exc})") from exc
     if not isinstance(loaded, Ed25519PublicKey):
         raise SigningKeyError(f"{path}: not an Ed25519 public key ({type(loaded).__name__})")
     return loaded
@@ -193,25 +229,35 @@ def resolve_key_location(
     return KeyLocation(private_path=private, public_path=public)
 
 
-def load_signing_key_if_present(
+@dataclass(frozen=True)
+class LaneSigningKey:
+    """The key a lane signs with, or None, and one printable phrase saying which and why."""
+
+    key: Ed25519PrivateKey | None
+    state: str
+
+
+def lane_signing_key(
     private_path: Path | None = None,
     *,
     env: dict[str, str] | None = None,
-) -> Ed25519PrivateKey | None:
-    """Return the Ed25519 private key if a path is configured and readable.
+) -> LaneSigningKey:
+    """The Ed25519 key the replay and live lanes should sign with.
 
-    A missing environment variable or a missing file returns None. The replay and live
-    stream lanes use this so a deployment without `SERAC_CAP_SIGNING_KEY` still emits
-    unsigned, XSD-valid CAP rather than failing the lane. A key that exists but cannot
-    be loaded (permissions, not Ed25519) is treated the same way: missing, not fatal.
+    A lane that cannot sign still emits unsigned, XSD-valid CAP rather than failing: an unsigned
+    warning is worth more than none. But a recipient that requires signatures rejects every one of
+    them, so a key that is configured and unusable is an error in the log and in `state`, not a
+    silent fallback.
     """
-    location = resolve_key_location(private_path=private_path, env=env)
-    if location.private_path is None or not location.private_path.exists():
-        return None
+    path = resolve_key_location(private_path=private_path, env=env).private_path
+    if path is None:
+        return LaneSigningKey(None, f"UNSIGNED ({SIGNING_KEY_ENV} is not set)")
     try:
-        return load_private_key(location.private_path)
-    except SigningKeyError:
-        return None
+        key = load_private_key(path)
+    except SigningKeyError as exc:
+        logger.error("CAP messages will be UNSIGNED: the configured key is unusable: %s", exc)
+        return LaneSigningKey(None, f"UNSIGNED, the configured key is unusable: {exc}")
+    return LaneSigningKey(key, f"signed with {describe(key.public_key())}")
 
 
 def describe(public_key: Ed25519PublicKey) -> str:

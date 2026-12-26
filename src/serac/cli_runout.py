@@ -30,6 +30,17 @@ AoiOpt = Annotated[str, typer.Option("--aoi", help="AOI id.")]
 ReportsOpt = Annotated[
     Path | None, typer.Option("--reports-dir", help="Defaults to reports/runout.")
 ]
+DemOpt = Annotated[
+    Path | None,
+    typer.Option("--dem", help="A DEM file to use. Its checksum must be ledgered for the AOI."),
+]
+DemShaOpt = Annotated[
+    str | None,
+    typer.Option(
+        "--dem-sha256",
+        help="Checksum of the ledgered DEM crop to use. Only the default AOI can omit both.",
+    ),
+]
 
 DEFAULT_AOI = "lhende-khola-trishuli"
 
@@ -43,6 +54,8 @@ def terrain_command(
     repo: RepoOpt = Path("."),
     aoi: AoiOpt = DEFAULT_AOI,
     resolution_m: Annotated[float, typer.Option(help="Solver grid resolution.")] = 30.0,
+    dem: DemOpt = None,
+    dem_sha256: DemShaOpt = None,
 ) -> None:
     """Build and describe the conditioned corridor terrain at one resolution."""
     import numpy as np
@@ -50,7 +63,9 @@ def terrain_command(
     from serac.models.runout.corridor import load_frame, roundtrip_rms_px
     from serac.models.runout.terrain import corridor_terrain, thalweg_is_draining
 
-    t = corridor_terrain(repo, aoi_id=aoi, resolution_m=resolution_m)
+    t = corridor_terrain(
+        repo, aoi_id=aoi, resolution_m=resolution_m, dem=dem, dem_sha256=dem_sha256
+    )
     summary = t.summary()
     draining, worst = thalweg_is_draining(t)
     summary["thalweg_draining"] = draining
@@ -74,6 +89,8 @@ def study_command(
     reports_dir: ReportsOpt = None,
     resolutions: Annotated[str, typer.Option(help="Comma-separated resolutions.")] = "90,60,30",
     max_time_s: Annotated[float, typer.Option(help="Simulated seconds per member.")] = 7200.0,
+    dem: DemOpt = None,
+    dem_sha256: DemShaOpt = None,
 ) -> None:
     """Timing and grid convergence. Run this **before** sizing the ensemble."""
     from serac.models.runout.study import run_study
@@ -85,6 +102,8 @@ def study_command(
         aoi_id=aoi,
         reports_dir=_reports(repo, reports_dir),
         max_time_s=max_time_s,
+        dem=dem,
+        dem_sha256=dem_sha256,
     )
     typer.echo(f"timing:      {timing}")
     typer.echo(f"convergence: {convergence}")
@@ -145,6 +164,8 @@ def run_command(
     limit: Annotated[
         int | None, typer.Option(help="Run at most this many pending members.")
     ] = None,
+    dem: DemOpt = None,
+    dem_sha256: DemShaOpt = None,
 ) -> None:
     """Run the frozen ensemble. Resume-safe: members already in the index are skipped."""
     from serac.models.runout.driver import run_ensemble
@@ -152,7 +173,14 @@ def run_command(
     reports = _reports(repo, reports_dir)
     design = design_from_payload(read_frozen_design(reports))
     index = run_ensemble(
-        repo, design, aoi_id=aoi, reports_dir=reports, workers=workers, limit=limit
+        repo,
+        design,
+        aoi_id=aoi,
+        reports_dir=reports,
+        workers=workers,
+        limit=limit,
+        dem=dem,
+        dem_sha256=dem_sha256,
     )
     typer.echo(f"index: {index}")
 

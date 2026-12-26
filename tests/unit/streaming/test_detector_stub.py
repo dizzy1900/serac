@@ -22,7 +22,7 @@ from serac.streaming.detector_stub import (
     SyntheticInputRefusedError,
     lp_sp_ratio,
 )
-from serac.streaming.stage import StageRunner
+from serac.streaming.stage import StageRunner, UnusableMessageError
 from serac.streaming.synthetic import synthetic_chunks, synthetic_lp_burst
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -55,6 +55,7 @@ def test_ratio_separates_a_long_period_tone_from_a_short_period_tone() -> None:
 
 def test_refuses_synthetic_chunks_unless_allowed() -> None:
     chunk = next(synthetic_chunks(start_utc=T0, n_chunks=1))
+    assert issubclass(SyntheticInputRefusedError, UnusableMessageError)  # never worth a retry
     with pytest.raises(SyntheticInputRefusedError):
         DetectorStub().evaluate(chunk)
     assert DetectorStub(DetectorStubConfig(allow_synthetic=True)).evaluate(chunk) is None

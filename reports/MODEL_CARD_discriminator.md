@@ -2,7 +2,18 @@
 
 Separates long-period single-force mass-movement signals from double-couple tectonic earthquakes and from noise, on regional broadband records. It is the component built to catch the failure that produced the "M4.4 earthquake" misreport of 26 August 2026.
 
-**It does not yet catch that failure.** On the Langtang window as the open archives actually hold it, this model puts `tectonic` marginally above `mass_movement`. The case study below gives the numbers and the reason. Chamoli 2021, which had twelve receivers rather than two, is classified correctly in the held-out fold. Read the metrics below as what a v0 baseline achieves on the events that had coverage, not as a claim about the event this project exists for.
+**It does not catch that failure, and it is not a working detector.** On the motivating event it says `tectonic`. On continuous data it raises `mass_movement` alarms before the Chamoli failure and before ordinary earthquakes. The metrics below apply only to 600 s windows cut with the origin already known, which no live detector has.
+
+## Withdrawn on 2026-12-24
+
+The evidence is on [pull request 18](https://github.com/dizzy1900/serac/pull/18), which stays open: [the review of the runs](https://github.com/dizzy1900/serac/blob/feat/m1-continuous-detector/reports/m1/streaming_review_2026-12-24.json) and [the false-alarm count](https://github.com/dizzy1900/serac/blob/feat/m1-continuous-detector/reports/m1/false_alarm_rate.json). The waveforms and scripts of the review runs are not in any branch, so its alarm times cannot be reproduced from a clone.
+
+- **"Chamoli 2021 was detected 210 s (`sliding_180s`) and 540 s (`batch_600s`) after origin."** The stream behind it began 60 s before the origin and stopped at the first alarm, so an earlier alarm could not appear. Fed data from an hour before the failure, the same `sliding_180s` detector raises `mass_movement` alarms 3,360, 2,550, 1,920 and 570 s **before** it, and again 30 s and 630 s after. It also alarms before the origin of three of the four ordinary earthquakes it was tried on. An alarm after the origin cannot be told apart from that background. The `batch_600s` figure came from the same kind of stream.
+- **"Thin coverage, not model skill, is the constraint at Langtang."** The case study below used the two receivers that had data among twelve chosen from station lists. When the archives were queried again on 2026-12-24, six receivers in range had data. With all six the model says `tectonic` 0.846 against `mass_movement` 0.125.
+
+**False alarms.** This model raised **29 `mass_movement` alarms in 6 hours of ordinary background** (two spans of three hours on one day in 2022: 14 in High Mountain Asia, 15 in Alaska). That is 116 per day, where its 600 s pause between alarms allows at most 144. It was counted with the streaming code as repaired on [pull request 18](https://github.com/dizzy1900/serac/pull/18). Two spans say nothing about how the rate varies.
+
+This card was edited by hand on `main`. `src/serac/models/discriminator/model_card.py` would write the old text again; [pull request 18](https://github.com/dizzy1900/serac/pull/18) changes both.
 
 ## Intended use
 
@@ -230,14 +241,16 @@ Deep on the held-out region: mass_movement F1 0.500 [0.300, 0.640], ROC-AUC 0.86
 
 ## Detection latency
 
-### chamoli-2021
+**No detection latency exists.** The "fired" and "stream latency" columns for Chamoli are withdrawn (see the top of this card). They are kept because `reports/m1/latency_chamoli-2021.json` still holds them. The theoretical floors stand.
+
+### chamoli-2021 (withdrawn)
 
 | mode | fired | stream latency | theoretical floor | compute per scored window | p |
 |---|---|---|---|---|---|
 | `batch_600s` | True | 540 s | 573 s | 13.6 s | 0.585 |
 | `sliding_180s` | True | 210 s | 153 s | 9.1 s | 0.527 |
 
-**Verdict.** The brief's 60 s budget is NOT met and is not reachable for this architecture. The fastest mode fired 210 s after origin against a theoretical floor of 153 s. The floor is set by travel time to a >=100 km receiver plus the record length a 20-100 s band requires; no amount of compute moves it. Reaching 60 s would need receivers inside 100 km and a shorter-period discriminant, which is a different component with different physics, not a faster version of this one.
+**Verdict.** The brief's 60 s budget is NOT met and is not reachable for this architecture: the fastest mode cannot decide before its floor of 153 s. The floor is set by travel time to a >=100 km receiver plus the record length a 20-100 s band requires; no amount of compute moves it. Reaching 60 s would need receivers inside 100 km and a shorter-period discriminant, which is a different component with different physics, not a faster version of this one.
 
 ### langtang-lhende-2026
 
@@ -262,9 +275,9 @@ The receiver threshold was **not** lowered to admit it. Moving a data-quality th
 
 **Predicted class: `tectonic`. Calibrated P(mass movement) = 0.369.**
 
-**On this evidence M1 would not have prevented the 'M4.4 earthquake' misreport.** It puts `tectonic` marginally above `mass_movement` (0.464 against 0.447) — the two are nearly tied and the ordering is the wrong way round. That is the result, and it is reported as the result. Two caveats belong with it and neither rescues it: the window has two receivers where the model was trained on three or more, and a two-receiver window cannot support the cross-receiver coherence and azimuthal spread the feature set leans on. The honest reading is that M1 v0 needs regional coverage this event did not have in the open archives within eight days, not that it succeeded.
+**On this evidence M1 would not have prevented the 'M4.4 earthquake' misreport.** It puts `tectonic` marginally above `mass_movement` (0.464 against 0.447) — the two are nearly tied and the ordering is the wrong way round. That is the result, and it is reported as the result. Two caveats belong with it and neither rescues it: the window has two receivers where the model was trained on three or more, and a two-receiver window cannot support the cross-receiver coherence and azimuthal spread the feature set leans on. **Corrected 2026-12-24:** this section used to conclude that coverage was the constraint. With the six receivers that have data the model is more wrong, not less (see the top of this card).
 
-By contrast Chamoli 2021, which had twelve receivers, is classified correctly in the held-out fold under both split schemes.
+Chamoli 2021 is classified correctly in the held-out fold under both split schemes, in a window cut around the known origin. That is not a detection.
 
 ## Failure modes
 
@@ -278,7 +291,7 @@ By contrast Chamoli 2021, which had twelve receivers, is classified correctly in
 8. **A truncated window is out of distribution.** `sliding_180s` asks the model about 180 s of record zero-padded to 600 s, which it never saw in training. Its scores are reported next to the batch scores, not instead of them.
 9. **Regional coverage is what the open archives hold.** Alaska, the European Alps and the North American Cordillera dominate the positives because that is where open broadband networks and the ESEC compilers' attention are, not because mass movements are commonest there.
 10. **Events with no open coverage are absent, and their absence is recorded.** They are counted above and appear in `data/manifest.jsonl` as `not_fetched` rows with reasons.
-11. **Thin coverage on a recent event is the binding constraint, not model skill.** Langtang 2026 had two usable open receivers eight days after the event. Whatever the classifier can do, it cannot do it without records.
+11. **It raises alarms all the time.** 29 in 6 hours of ordinary background (see the top of this card). This entry used to say that thin coverage, not model skill, was the constraint at Langtang. That is withdrawn.
 12. **A response gap silently narrows a window.** Receivers whose response could not be read are dropped; a window below three usable receivers is excluded entirely.
 
 ## Provenance and anti-tuning

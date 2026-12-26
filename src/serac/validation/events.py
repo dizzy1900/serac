@@ -8,7 +8,8 @@ Checks (all `error` unless noted):
 * no `Range.best` without a source of a qualifying kind; press-only ranges carry `best: null`;
 * exactly one `negative_control` (a `moraine_collapse_glof`), at least one
   `evacuation_counterfactual`, at least one `co_seismic_reference`, exactly one `target`
-  whose `source_volume_m3` is null (the null-not-guess rule for the motivating event);
+  whose `source_volume_m3` is null (the null-not-guess rule for the motivating event) and
+  whose field note lists at least one attributed volume estimate and explains the null;
 * every `sources[].sha256` appears in some ledger row (`data/manifest.jsonl`);
 * every `transect_observations[].transect_id` exists in
   `data/aoi/<aoi_id>/transects.geojson` — a *warning* when the AOI directory or file is
@@ -26,12 +27,26 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
-from serac.domain.common import BEST_QUALIFYING_KINDS, SourceKind, iter_ranges
+from serac.domain.common import (
+    BEST_QUALIFYING_KINDS,
+    FieldNoteReason,
+    SourceKind,
+    iter_ranges,
+)
 from serac.domain.events import EventRole, FailureType, MassMovementEvent
 from serac.pipelines.events_index import INDEX_FILENAME, index_is_stale, record_paths
 from serac.validation.result import Suite, SuiteResult
 
 SUITE_NAME = "events"
+
+TARGET_VOLUME = "source_volume_m3"
+TARGET_VOLUME_NULL_REASON = (
+    "published estimates, including peer-reviewed ones, disagree by more than a factor of ten; "
+    "store null and list each estimate with its source in field_notes"
+)
+"""Why the target's source volume is null. Until 24 December 2026 the reason given here was that
+no peer-reviewed estimate existed, which stopped being true. `tests/unit/test_event_library.py`
+measures this sentence against the committed record, so it cannot go stale unnoticed."""
 
 
 def load_transect_ids(path: Path) -> set[str] | None:
@@ -150,6 +165,35 @@ def _check_transects(suite: Suite, repo: Path, record: MassMovementEvent) -> Non
     )
 
 
+def _target_volume_note_problems(record: MassMovementEvent) -> list[str]:
+    """What is missing from the note that has to stand in for the target's null volume."""
+    note = record.field_notes.get(TARGET_VOLUME)
+    if note is None:
+        return [f"field_notes[{TARGET_VOLUME!r}] is missing"]
+    problems: list[str] = []
+    kinds = {s.id: s.kind for s in record.sources}
+    if not note.public_estimates:
+        problems.append("no attributed estimate is listed")
+    unattributed = [e.source_ref for e in note.public_estimates if e.source_ref not in kinds]
+    if unattributed:
+        problems.append("estimates cite unknown sources: " + ", ".join(unattributed))
+    if not note.notes.strip():
+        problems.append("the notes are blank")
+    if note.reason is FieldNoteReason.not_yet_researched:
+        problems.append(f"reason {note.reason.value!r} does not explain the null")
+    peer_reviewed = [
+        e.source_ref
+        for e in note.public_estimates
+        if kinds.get(e.source_ref) is SourceKind.peer_reviewed
+    ]
+    if note.reason is FieldNoteReason.no_peer_reviewed_estimate and peer_reviewed:
+        problems.append(
+            f"reason {note.reason.value!r} contradicts the peer-reviewed estimate(s) listed: "
+            + ", ".join(peer_reviewed)
+        )
+    return problems
+
+
 def _check_roles(suite: Suite, records: list[MassMovementEvent]) -> None:
     negatives = [r for r in records if r.role == EventRole.negative_control]
     suite.check(
@@ -170,11 +214,21 @@ def _check_roles(suite: Suite, records: list[MassMovementEvent]) -> None:
         "roles: exactly one target", len(targets) == 1, f"found {[r.event_id for r in targets]}"
     )
     if len(targets) == 1:
-        suite.check(
+        target = targets[0]
+        if suite.check(
             "roles: target source_volume_m3 is null",
-            targets[0].source_volume_m3 is None,
-            f"{targets[0].event_id}: no peer-reviewed volume estimate exists; store null",
-        )
+            target.source_volume_m3 is None,
+            f"{target.event_id}: {TARGET_VOLUME_NULL_REASON}",
+        ):
+            problems = _target_volume_note_problems(target)
+            note = target.field_notes.get(TARGET_VOLUME)
+            suite.check(
+                "roles: target null source volume is explained with attributed estimates",
+                not problems,
+                f"{target.event_id}: " + "; ".join(problems)
+                if problems
+                else f"{len(note.public_estimates) if note else 0} attributed estimate(s)",
+            )
 
 
 def run_suite(repo: Path) -> SuiteResult:

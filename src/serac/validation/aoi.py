@@ -11,12 +11,14 @@ Checks per AOI (all `error` unless stated):
 * the centreline is a single LineString or MultiLineString whose chainage is monotonic and
   whose projected length matches its declared chainage; transects lie on it and their
   chainages are ordered along it;
-* transect and asset ids are unique;
+* there is at least one transect and one asset, and their ids are unique;
+* every `aoi_id` an event record names has a directory, so an AOI cannot vanish quietly;
 * hand-digitised geometry is listed in a `warning` check so it is visible, never hidden.
 """
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -259,6 +261,12 @@ def validate_aoi_dir(suite: Suite, path: Path) -> None:
 
     _centreline_checks(suite, files)
 
+    # Every check below is over a list, and an empty list satisfies all of them.
+    suite.check(
+        f"{aoi_id}:has_transects_and_assets",
+        bool(files.transects) and bool(files.assets),
+        f"{len(files.transects)} transects, {len(files.assets)} assets",
+    )
     tids = [t.id for t in files.transects]
     suite.check(f"{aoi_id}:transects:unique_ids", len(set(tids)) == len(tids), f"{tids}")
     suite.check(
@@ -323,10 +331,31 @@ def validate_aoi_dir(suite: Suite, path: Path) -> None:
     )
 
 
+def _aois_named_by_events(repo: Path) -> set[str]:
+    """`aoi_id` of every readable event record. An unreadable one is the events suite's finding."""
+    named: set[str] = set()
+    for path in sorted((repo / "data" / "events").glob("*.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(record, dict) and record.get("aoi_id"):
+            named.add(str(record["aoi_id"]))
+    return named
+
+
 def run_suite(repo: Path) -> SuiteResult:
     suite = Suite(SUITE_NAME, repo)
     dirs = list(iter_aoi_dirs(repo))
     suite.check("aoi_directories_present", bool(dirs), f"{len(dirs)} under data/aoi/")
+    absent = sorted(_aois_named_by_events(repo) - {d.name for d in dirs})
+    suite.check(
+        "event_aois_present",
+        not absent,
+        f"named by an event record but absent from data/aoi/: {absent}"
+        if absent
+        else "every AOI an event record names has a directory",
+    )
     for path in dirs:
         validate_aoi_dir(suite, path)
     return suite.result()

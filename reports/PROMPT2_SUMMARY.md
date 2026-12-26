@@ -4,6 +4,14 @@ Written for a reader who assumes this is oversold and is looking for the catch. 
 below is read from a committed artefact under `reports/`; where a number could not be sourced,
 it is not here. Nothing in this document is a performance claim.
 
+> **Read this first (added 2026-12-24).** This is the record of September 2026. Its main argument, that the
+> data and not the methods were the limit in three cases of four, no longer stands. Faults of serac's own
+> have since been found in M1 (it raises alarms on ordinary background), M2 (a filter damages its Green's
+> functions), M3 (its backtests are withdrawn, `RELEASE_STATUS.md` known gap 31) and M4 (the solver slows
+> flow in narrow channels). Corrections are marked where they apply. M2's "~75 s" further down has no
+> committed run behind it; the committed runs took 376 to 417 s. For the current state read
+> `docs/HANDOVER.md`.
+
 ---
 
 ## 1. The result
@@ -16,7 +24,7 @@ event — Langtang Lirung / Lhende Khola, 26 August 2026 — for four unrelated 
 | **M1** discriminator | Classified `tectonic` (0.464) over `mass_movement` (0.447). Fired in neither streaming mode. | 2 of 12 selected receivers had response-removed data in the open archives eight days on |
 | **M2** force-history inversion | **Refused.** No location, no mass, no force history. | 3 contributing stations against a minimum of 5; **317° azimuthal gap** |
 | **M3** slope watch | **Mixed, not a null.** 5 of 48 source-zone units measurable at 38 of 122 steps; 4 stayed Quiet, 1 reached Elevated. | 72 % of the AOI outside a single Sentinel-1 burst footprint |
-| **M4** runout | 45 of 230 ensemble members reach the first transect; **0 of 230** reach the other three. | 87.4 % of the corridor thalweg lies below **4.57°** |
+| **M4** runout | 45 of 230 ensemble members reach the first transect; **0 of 230** reach the other three. | `mu` sampled no lower than 0.02, a 3600 s limit, and a solver error that brakes confined flow (corrected 2026-12-24) |
 | **M5** avoided loss / CAP | Chain stops at detection. **No forecast, no CAP message.** Table costs **0 of 14** assets. | No input from M1, M2 or M4 |
 
 These are four different walls. They do not share a fix, they do not share a cause, and none of
@@ -36,11 +44,16 @@ one.
 
 ### The data could not support the method (three of the four)
 
-**M2 — geometry.** The inversion is not broken. It reproduces three published force histories
-under a sealed configuration. It refuses Langtang because eleven open long-period stations exist
+> **Corrected 2026-12-24.** The next paragraph used to begin "The inversion is not broken. It
+> reproduces three published force histories". That is withdrawn. The band-pass damages M2's Green's
+> functions, so every M2 force, mass and bearing in this document is unreliable by an unknown amount
+> (`RELEASE_STATUS.md` known gap 82). Repairing that would not by itself give Langtang a result: too few
+> stations were usable.
+
+**M2 — geometry.** It refuses Langtang because eleven open long-period stations exist
 within 15° of the event and **three held data**, leaving a 317° azimuthal gap across which the
-force azimuth is unconstrained. A denser open network in Nepal, Tibet and northern India would
-change this outcome and nothing in the code would need to move.
+force azimuth is unconstrained. A denser open network in Nepal, Tibet and northern India is needed,
+and so is the repair above.
 
 **M3 — footprint and line-of-sight geometry.** Langtang is *not* coherence-limited in the area
 it images: median temporal coherence over imaged pixels is **0.622**, and 83.9 % of them clear
@@ -50,7 +63,14 @@ different again and equally geometric: the labelled unit faces west (aspect 271�
 LOS sensitivity of **−0.074** on the chosen ascending track — the horizontal approach almost
 exactly cancels the vertical recession. A second track fixes both. No model change does.
 
-**M1 — archive coverage.** Eight days after the event, the open archives held usable
+**M1 — archive coverage.**
+
+> **Withdrawn 2026-12-24.** The paragraph below blames the archives. Six receivers in range had data when
+> they were queried again; the build chose twelve from station lists and used the two that had data. With
+> all six, M1 says `tectonic` 0.846 against `mass_movement` 0.125. This was the method, not the data
+> ([pull request 18](https://github.com/dizzy1900/serac/pull/18)).
+
+Eight days after the event, the open archives held usable
 response-removed data for 2 of the 12 receivers the dataset build selected. The window fell
 below the dataset's 3-receiver minimum and was excluded and recorded `not_fetched` — the
 threshold was deliberately **not** lowered to admit it, because moving a data-quality threshold
@@ -59,22 +79,28 @@ do, it cannot do it without records.
 
 ### The method failed (one of the four)
 
-**M4 — the rheology is wrong for this cascade.** This one is not a data problem and should not
-be excused as one. A single-phase depth-averaged Voellmy-Salm rheology cannot travel this
-corridor: **87.4 % of the thalweg lies below 4.57°** (median 0.42° over 499 binned segments at
-30 m), the slope below which a Coulomb coefficient of 0.08 stops being able to drive the flow —
-and 0.08 is well inside the published range for rock-ice avalanches and debris flows. Ensemble
-reach is median 13.88 km, max 28.72 km, against a corridor whose furthest transect is at
-97.0 km and a real cascade reported to have travelled ~100 km. More members, a finer grid or a
-better surrogate would change none of that. What is needed is multi-phase physics that can put a
-fluid-rich front ahead of a solid-rich body — which is exactly what this solver states it cannot
-represent.
+**M4 — the ensemble was sampled too narrowly, and the solver brakes flow in a narrow channel.**
+This one is not a data problem and should not be excused as one. Ensemble reach is median
+13.88 km, max 28.72 km, against a corridor whose furthest transect is at 97.0 km and a real
+cascade reported to have travelled ~100 km.
+
+> **Corrected 2026-12-24.** This section used to say that a single-phase Voellmy-Salm rheology
+> cannot travel this corridor and that only multi-phase physics would change the result. That was
+> wrong. `reports/runout_range/REPORT.md` shows the same single-phase equations reaching the last
+> transect once a numerical momentum loss at dry channel banks is removed and `mu` is allowed
+> below the frozen lower bound of 0.02. The old argument (**87.4 % of the thalweg lies below
+> 4.57°**, median 0.42° over 499 binned segments at 30 m) holds for `mu` above 0.08 and says
+> nothing about lower values. More members on the same solver would still change nothing.
+
+Multi-phase physics may still be needed to explain *why* the flow was so mobile. This solver takes
+that mobility as an input and cannot predict it.
 
 ### And one that is neither: a physics floor
 
-**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** Measured
-on Chamoli: **210 s** (`sliding_180s`) and **540 s** (`batch_600s`), against theoretical floors
-of 153 s and 573 s. The floor is travel time to a ≥ 100 km receiver plus the record length a
+**M1's ≤ 60 s latency budget is unreachable, and no amount of engineering reaches it.** The
+theoretical floors are 153 s (`sliding_180s`) and 573 s (`batch_600s`). (Corrected 2026-12-24: the
+210 s and 540 s once quoted here as measured on Chamoli are withdrawn, because the detector also
+raises alarms before the failure.) The floor is travel time to a ≥ 100 km receiver plus the record length a
 20–100 s band requires. Reaching 60 s needs receivers inside 100 km and a shorter-period
 discriminant — a different component with different physics, not a faster version of this one.
 
@@ -104,7 +130,9 @@ And a leak vector survives all ten of the suite's leakage assertions: positives 
 average **+1.01** more receivers than their own matched negatives, and `n_stations` alone gives
 **ROC-AUC 0.587**. Some of the skill above may be archive density rather than source physics.
 
-**M2 inversion** — three published reproductions overlap by interval; the gate requires three:
+**M2 inversion** — three published mass intervals overlap serac's. **These numbers were computed with
+damaged Green's functions and should not be relied on (added 2026-12-24, known gap 82).** Only Bingham
+Canyon has its median inside the published interval:
 
 | Event | Published mass | serac median ÷ published centre | VR | Gap |
 |---|---|---|---|---|
@@ -113,11 +141,10 @@ average **+1.01** more receivers than their own matched negatives, and `n_statio
 | Taan Fiord 2015 | 1.0–1.5 × 10¹¹ kg | **0.36** | 0.40 | 129° |
 
 Overlap is a weak test: the serac intervals span an order of magnitude, and Taan Fiord at 0.36
-sits close to the [1/3, 3] sanity edge. The one genuinely independent check is stronger than the
-masses: Taan Fiord's published runout bearing of 96° against serac's **81 / 99 / 114°** — 3°
-from the median, on a quantity nothing in the inversion was fitted to. Two ways the Syngine
-force convention could have been wrong would have moved it conspicuously and would not have
-shown up in a misfit.
+sits close to the [1/3, 3] sanity edge. Taan Fiord's published runout bearing is 96° against serac's
+81 / 99 / 114°. This document used to call that the one genuinely independent check. It is not one
+(corrected 2026-12-24): the bearing comes from the same damaged kernels and moves by tens of degrees
+or more when they change.
 
 One published quantity disagrees outright: `duration_s` returns **296 s** against a published
 90 s, because the 300 s source window and the second-difference penalty spread energy across the
@@ -142,9 +169,10 @@ detachment. Both make every modelled arrival late.
 **M5** — 0 of 14 Lhende assets costed. 10 sit at transects no member reaches; 4 sit at the one
 transect 45 of 230 members reach, but the committed artifacts record arrival times and not
 stages, so there is no depth for a damage function. All 14 are reported `undetermined`. Every
-damage function, replacement value and warning-benefit share is an unsourced assumption — 27 of
-them are printed with every run. There is no population figure for any settlement in the AOI, so
-lives-in-warned-zone is `null` everywhere.
+damage function, replacement value and warning-benefit share is an assumption — 26 of
+them are printed with every run. Two now rest on published figures from elsewhere (the settlement
+curve and the hydropower cost range), and the settlements carry resident population ranges with no
+`best` (updated 2026-12-24). Lives-in-warned-zone is still `null` everywhere.
 
 ---
 
@@ -209,7 +237,7 @@ direction** — which is the only condition under which a second scoring is defe
 ## 5. What surprised me
 
 **The binding constraint was almost never the model.** Four components, four independent walls,
-and only one of them (M4's rheology) is a modelling choice. Going in, the expectation was that
+and only one of them (M4's solver and sampling) is a modelling choice. Going in, the expectation was that
 v0 baselines would be weak. They are — but their weakness is not what stopped anything.
 
 **Langtang's InSAR archive is well correlated.** The expected story for a Himalayan rock-ice
@@ -220,10 +248,12 @@ the median barely moves between the 0–3,000 m band at 0.134 and the 5,000–5,
 inverts the intuition about which fix matters — for this corridor, a second track buys more than
 a longer wavelength would.
 
-**The corridor's own slope, not the source volume, decides reach.** The Latin hypercube swept
-release volume over 5–300 × 10⁶ m³. It did not matter: 87.4 % of the thalweg is too flat for the
-rheology, so no volume in that range travels the corridor. A parameter sweep can only explore
-what the physics admits.
+**A sampling choice and a solver error looked like a finding about the physics.** The Latin hypercube swept
+release volume over 5–300 × 10⁶ m³ and no volume travelled the corridor. This document first read
+that as the corridor's slope deciding reach. The follow-up study found that friction below the sampled
+range, longer runs and a corrected momentum flux together carry the same equations to the last
+transect (corrected 2026-12-24, `reports/runout_range/REPORT.md`). Every verification case had
+passed, because none of them had channel banks.
 
 **The anti-tuning seal did not trip on a behaviour-changing bug fix.** It hashes named constants
 — feature names, window parameters, split rules, hyperparameters — and not code. The float32 fix
@@ -262,8 +292,8 @@ partnerships, in that order.
 | **Sediment thickness along the corridor** | `erodible_depth` is a 5 m parametric mantle tapered above 35°. No survey exists. Entrainment is the term most likely to change reach. |
 | **Channel cross-sections at the Bhote Koshi gorge** | The gorge is under 60 m wide in places, fewer than two cells at 30 m. Superelevation, run-up and blocking are unresolved, and every damming number depends on them. |
 | **A mapped detachment outline** | The source zones in `data/aoi/*/source_zone.geojson` are hand-digitised rectangles at 1,000 m positional accuracy. M3's labelled unit is only as good as that polygon. |
-| **Exposure valuation and population** | 14 of 14 Lhende assets carry no replacement value; 3 of 3 settlements carry `population: null`. This is the cheapest gap in the whole project and it is the one that makes every M5 output `undetermined`. |
-| **Depth-damage curves for the actual asset classes** | Himalayan run-of-river headworks and powerhouses, Nepali highway bridges, Nepali settlement stock. All five current functions are unsourced assumptions. Bridge fragility needs deck clearance, which no AOI record holds. |
+| **Exposure valuation and population** | 14 of 14 Lhende assets carry no replacement value. The three settlements now carry sourced resident ranges with no `best`; people passing through are still uncounted (updated 2026-12-24). |
+| **Depth-damage curves for the actual asset classes** | Himalayan run-of-river headworks and powerhouses, Nepali highway bridges, Nepali settlement stock. Four of the five current functions are unsourced assumptions; the settlement curve is published but comes from South Tyrol (updated 2026-12-24). Bridge fragility needs deck clearance, which no AOI record holds. |
 | **A landslide-dam inventory for the corridor** | The damming logistic's midpoint and scale were chosen, not estimated. |
 | **A real-time hydrometric feed** | Nepal DHM gauges have no stable open API; the adapter reads an ICIMOD-derived fixture. Independent confirmation of a passing surge is the cheapest possible validation of a live warning. |
 | **More High Mountain Asia positives** | The entire headline F1 rests on 9. ESEC holds five HMA events. A regional force-history catalogue would matter more to M1 than any architecture change. |
@@ -304,15 +334,16 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 
 1. **A mass estimate exists for at least one recent High Mountain Asia event.** Today: none. M2
    refused all three it was given.
-2. **A rheology that can carry the flow ~100 km down this corridor exists in the tree.** Today:
-   single-phase Voellmy stops at ≤ 28.72 km, and the corridor's slope distribution says it must.
-3. **The detector fires on the motivating event.** Today: neither streaming mode fires, and the
-   sealed model orders the classes the wrong way round on the receivers that exist.
+2. **The production solver carries a confined flow at the right speed.** Today: v0.2.0 loses
+   momentum into dry banks and the frozen ensemble stops at ≤ 28.72 km. A study-only flux without
+   that loss does travel the corridor at low `mu` (corrected 2026-12-24).
+3. **The detector fires on the motivating event, and stays quiet otherwise.** Today: the sealed model
+   calls it `tectonic`, and raised 29 false alarms in 6 hours of ordinary background (updated
+   2026-12-24).
 4. **The ≤ 60 s budget is either abandoned or replaced with a different discriminant.** It is
    unreachable for a 20–100 s band at ≥ 100 km, and no roadmap should carry it forward as-is.
-5. **The stub is actually retired.** `serac replay --detector discriminator` now runs the
-   trained model, but `stub` is still the default and `serac stream run` — the live lane —
-   remains hardcoded to `DetectorStub`. On the Chamoli fixture the trained detector emits
+5. **The stub is actually retired.** `serac replay` and, since 2026-09-10, `serac stream run detector`
+   can run the trained model with `--detector discriminator`, but `stub` is still the default. On the Chamoli fixture the trained detector emits
    **0 detections against the stub's 4**, because two receivers are available and it requires
    three: selectable is not the same as retired.
 6. **Somebody with a mandate would act on the output.** Nothing in this repository can create
@@ -342,7 +373,7 @@ Restated, and extended by what Prompt 2 measured.
    reports are counterfactuals assembled from per-stage measurements and are never delivered
    lead times.
 7. **That a monetary figure from M5 is a loss estimate.** Every damage function, replacement
-   value and warning-benefit share is an unsourced assumption. An `undetermined` asset is not a
+   value and warning-benefit share is an assumption on this corridor, and most have no source. An `undetermined` asset is not a
    zero-loss asset.
 8. **That a Quiet or absent watch tier means a slope is safe.** A unit outside the burst
    footprint or below the LOS-sensitivity floor is not being watched at all, and brittle

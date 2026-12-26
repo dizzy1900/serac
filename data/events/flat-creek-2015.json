@@ -1,0 +1,247 @@
+{
+  "aoi_id": null,
+  "bulked_volume_m3": null,
+  "dammed_river": null,
+  "event_group": "flat-creek-2013-2015",
+  "event_id": "flat-creek-2015",
+  "failure_type": "glacier_detachment",
+  "fall_height_m": null,
+  "fatalities": {
+    "best": 0.0,
+    "disputed": false,
+    "estimates": [],
+    "high": 0.0,
+    "low": 0.0,
+    "notes": "'luckily without human casualties or damage to infrastructure' (both events)",
+    "source_refs": [
+      "jacquemart-2020"
+    ],
+    "unit": "persons"
+  },
+  "field_notes": {
+    "bulked_volume_m3": {
+      "notes": "Deposit volumes in the supplement have not been entered.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "dammed_river": {
+      "notes": "Not established in the source retrieved on 2026-12-24.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "fall_height_m": {
+      "notes": "No fall height is stated for this event alone. Table 1 of Kääb et al. (2021) gives a drop of 1.1 km over 11 km for Flat Creek as a whole; the path ends at the White River at 1050 m.",
+      "public_estimates": [],
+      "reason": "no_peer_reviewed_estimate"
+    },
+    "rock_fraction": {
+      "notes": "Described as ice and lithic material; the split was not read.",
+      "public_estimates": [],
+      "reason": "no_peer_reviewed_estimate"
+    },
+    "secondary_surge": {
+      "notes": "Not established in the source retrieved on 2026-12-24.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "seismic": {
+      "notes": "Recorded at the Barnard glacier station, 60 km away (Jacquemart et al. 2020); no catalogue entry was retrieved.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
+    "source_elevation_m": {
+      "notes": "Jacquemart et al. (2020) say the 2015 detachment reached up to the drainage divide at 2650 m, which bounds it from above but gives no single elevation.",
+      "public_estimates": [],
+      "reason": "no_peer_reviewed_estimate"
+    }
+  },
+  "infrastructure_impacts": [],
+  "initially_reported_as": null,
+  "name": "Flat Creek glacier detachment, 30 July 2015, St. Elias Mountains, Alaska",
+  "notes": "Low-angle glacier detachment that turned into a mass flow. An event of the hindcast benchmark. A smaller mass of loose ice travelled 10 km down the same valley between 18 and 25 July 2015.",
+  "peak_velocity_ms": {
+    "best": null,
+    "disputed": false,
+    "estimates": [],
+    "high": 50.0,
+    "low": 50.0,
+    "notes": "'peak velocities up to 50 m/s', from run-up heights and the length of the seismic signal, for both events; an upper figure, so no best",
+    "source_refs": [
+      "jacquemart-2020"
+    ],
+    "unit": "m/s"
+  },
+  "precursors_observed": [
+    {
+      "description": "Jacquemart et al. (2020): loose ice that covered the 2013 detachment zone detached 'sometime between 18 July and 25 July 2015' and travelled 10 km down the valley, before the main detachment of 30 July. The day is not known. No lead time is recorded because no warning was read.",
+      "kind": "smaller_detachment",
+      "lead_time_days": null,
+      "observed_utc": null,
+      "source_refs": [
+        "jacquemart-2020"
+      ]
+    }
+  ],
+  "record": {
+    "created_by": "benchmark harness author (Claude Code session 2026-12-24)",
+    "created_utc": "2026-12-24T22:32:24Z",
+    "review_utc": null,
+    "reviewed_by": null
+  },
+  "related_seismic": [],
+  "rock_fraction": null,
+  "role": "reference",
+  "runout_km": {
+    "best": null,
+    "disputed": false,
+    "estimates": [],
+    "high": 12.0,
+    "low": 11.0,
+    "notes": "The paper gives no travel distance for this flow alone: 'more than 11 km' for both, and the White River, 12 km downstream, was reached. Where it would have stopped is not known.",
+    "source_refs": [
+      "jacquemart-2020"
+    ],
+    "unit": "km"
+  },
+  "schema_version": "0.1.0",
+  "secondary_surge": null,
+  "seismic": null,
+  "source_elevation_m": null,
+  "source_location": {
+    "basis": "GLIMS identifier G218441E61638N in Table 1 of Kääb et al. (2021), read as 61.638 N, 218.441 E. The latitude printed beside it, 61.50 N, is 15 km further south and disagrees with the map in Jacquemart et al. (2020), which is drawn around 61.65 N.",
+    "lat": 61.638,
+    "lon": -141.559,
+    "source_refs": [
+      "kaab-2021-table1",
+      "jacquemart-2020"
+    ],
+    "uncertainty_radius_m": 2000.0
+  },
+  "source_volume_m3": {
+    "best": null,
+    "disputed": false,
+    "estimates": [],
+    "high": 20100000.0,
+    "low": 17600000.0,
+    "notes": "'17.6 ± 0.2 × 10^6 m3 to 20.1 ± 0.3 × 10^6 m3 of ice and lithic material detached'; the bounds differ in whether thinning of the upper glacier is counted, so no best is chosen",
+    "source_refs": [
+      "jacquemart-2020"
+    ],
+    "unit": "m3"
+  },
+  "sources": [
+    {
+      "accessed_utc": "2026-12-24T22:30:42.183357Z",
+      "authors": [
+        "Jacquemart, Mylène",
+        "Loso, Michael",
+        "Leopold, Matthias",
+        "Welty, Ethan",
+        "Berthier, Etienne",
+        "Hansen, Jasmine S.S.",
+        "Sykes, John",
+        "Tiampo, Kristy"
+      ],
+      "claims_supported": [
+        "time",
+        "failure_type",
+        "source_volume_m3",
+        "runout_km",
+        "peak_velocity_ms",
+        "fatalities"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.1130/g47211.1",
+      "excerpt": "we derived peak velocities up to 50 m/s and mean velocities around 30 m/s for both events",
+      "id": "jacquemart-2020",
+      "kind": "peer_reviewed",
+      "licence": "all-rights-reserved; cited-only",
+      "peer_reviewed": true,
+      "publisher": "Geological Society of America",
+      "related_url": null,
+      "sha256": "df30710ddfc10226d38f04a30498c85d6f513813d9131d9642b5626c532fd13a",
+      "stored_copy": null,
+      "title": "What drives large-scale glacier detachments? Insights from Flat Creek glacier, St. Elias Mountains, Alaska",
+      "url": "https://hal.science/hal-02989859v1/file/Jacquemart%20_et_al_Geology_2020.pdf",
+      "year": 2020
+    },
+    {
+      "accessed_utc": "2026-12-24T22:30:50.199533Z",
+      "authors": [
+        "Kääb, Andreas",
+        "Jacquemart, Mylène",
+        "Gilbert, Adrien",
+        "Leinss, Silvan",
+        "Girod, Luc",
+        "Huggel, Christian",
+        "Falaschi, Daniel",
+        "Ugalde, Felipe",
+        "Petrakov, Dmitry",
+        "Chernomorets, Sergey",
+        "Dokukin, Mikhail",
+        "Paul, Frank",
+        "Gascoin, Simon",
+        "Berthier, Etienne",
+        "Kargel, Jeffrey S."
+      ],
+      "claims_supported": [
+        "source_location",
+        "failure_type"
+      ],
+      "content_type": "application/octet-stream",
+      "doi": "10.5194/tc-15-1751-2021",
+      "excerpt": null,
+      "id": "kaab-2021-table1",
+      "kind": "peer_reviewed",
+      "licence": "CC-BY-4.0",
+      "peer_reviewed": true,
+      "publisher": "Copernicus GmbH",
+      "related_url": null,
+      "sha256": "dfbe47dae165ac403c274ba122e955e2fd780fef6e1ad3f4c5f3fe0c9952530c",
+      "stored_copy": "data/raw/sources/flat-creek-2015/kaab-2021-table1.bin",
+      "title": "Sudden large-volume detachments of low-angle mountain glaciers - more frequent than thought? (Table 1)",
+      "url": "https://tc.copernicus.org/articles/15/1751/2021/tc-15-1751-2021-t01.xlsx",
+      "year": 2021
+    },
+    {
+      "accessed_utc": "2026-12-24T22:30:28Z",
+      "authors": [
+        "Jacquemart, Mylène",
+        "Loso, Michael",
+        "Leopold, Matthias",
+        "Welty, Ethan",
+        "Berthier, Etienne",
+        "Hansen, Jasmine S.S.",
+        "Sykes, John",
+        "Tiampo, Kristy"
+      ],
+      "claims_supported": [
+        "time"
+      ],
+      "content_type": "application/pdf",
+      "doi": "10.1130/G47211.1",
+      "excerpt": "Seismic record of all events at Flat Creek in local Alaska time",
+      "id": "jacquemart-2020-supplement",
+      "kind": "peer_reviewed",
+      "licence": "licence not checked; cited-only",
+      "peer_reviewed": true,
+      "publisher": "Geological Society of America",
+      "related_url": null,
+      "sha256": "0fb7a5cd13615f5e9dcaf391e19d45a676a924278c92b42ae2246ae2959146ff",
+      "stored_copy": null,
+      "title": "Supplemental material for: What drives large-scale glacier detachments? Insights from Flat Creek glacier, St. Elias Mountains, Alaska",
+      "url": "https://ndownloader.figshare.com/files/22263624",
+      "year": 2020
+    }
+  ],
+  "time": {
+    "basis": "17:25:41 on 30 July local time (UTC-8): the start of the trace in Fig. S9 of the supplement to Jacquemart et al. (2020), not a picked onset. The shaking builds one to two minutes into it, hence 180 s. That is 31 July in UTC, which may be why the text of the supplement gives that date. Two smaller signals followed within 35 minutes.",
+    "datetime_utc": "2015-07-31T01:25:41Z",
+    "source_refs": [
+      "jacquemart-2020-supplement",
+      "jacquemart-2020"
+    ],
+    "uncertainty_s": 180.0
+  },
+  "transect_observations": []
+}

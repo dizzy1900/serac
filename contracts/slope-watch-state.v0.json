@@ -5,7 +5,9 @@
       "enum": [
         "outside_footprint",
         "low_los_sensitivity",
+        "layover_or_shadow",
         "too_few_samples",
+        "pixel_set_changed",
         "low_coherence",
         "too_little_history"
       ],
@@ -40,7 +42,7 @@
       "type": "string"
     },
     "contract_version": {
-      "default": "0.1.0",
+      "default": "0.2.0",
       "title": "Contract Version",
       "type": "string"
     },
