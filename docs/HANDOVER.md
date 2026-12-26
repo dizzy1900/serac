@@ -46,7 +46,7 @@ ledger.
 
 | Pull request | Why it is open | What would close it |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) runout solver | holds 0.6.0, which the owner accepted on 26 December in place of 0.5.0. It is closer: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells (was 9 to 22 %) and 9 to 43 % at 60 m (was 14 to 47 %). It misses 41 test cases, each recorded as an expected failure (gap 84, ADR-0026) | a compiled kernel; a review by a person; then a new ensemble at 30 m |
+| [13](https://github.com/dizzy1900/serac/pull/13) runout solver | holds 0.6.0, which the owner accepted on 26 December in place of 0.5.0. It is closer: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells (was 9 to 22 %) and 9 to 43 % at 60 m (was 14 to 47 %). It misses 41 test cases, each recorded as an expected failure (gap 84, ADR-0026) | a review by a person; then a new ensemble at 30 m. The compiled step (ADR-0028) is in its own pull request on top |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; a timing test and the measured effect on arrival of all 41 solver misses, which its launcher now asks for (gap 85); the owner's choices below; then the ensemble |
 | [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
@@ -97,7 +97,8 @@ benchmark rules and the solver.
 | May 19 add its two? | No. They are red because the results got worse. Wait for the repair |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
 | Does AW3D30 elevation data fall under JAXA's general terms (14)? | Ask JAXA, or open the dataset's own page: it was unavailable on 24 December. The credit is already given |
-| May the solver gain a compiler dependency such as numba (13)? | Yes, once its scheme is settled. The plain version is too slow for an ensemble |
+| Which grid should the new ensemble use (15)? | Time several members on a quiet machine first. At 30 m, 640 members need roughly 175 core-hours, against a limit of 40 in the plan; at 60 m about 18, but arrivals there are 9 to 43 % early |
+| May the solver gain a compiler dependency such as numba (13)? | **Decided on 26 December: yes.** Numba, with the results equal in every value (ADR-0028) |
 | Item 2 of "never claim" in `CLAUDE.md` says the stub fires on noise in both fixtures | Correct it. On Langtang it first fires 45 s after the origin (gap 57) |
 
 ## How to resume
@@ -142,7 +143,7 @@ stopped.
 | Known gaps | 1 to 82 | 83, 84 | 95 to 99 | 85 | 86 to 88 | shares 82 | 90 to 94 |
 | ADRs | to 0017, 0020, 0023 | 0022, 0024 | | 0019 | | 0018, 0021 | |
 
-Solver 0.5.0 takes ADR-0025, 0.6.0 takes ADR-0026, and both rewrite gap 84. The next free numbers are gap 100 and ADR-0027.
+Solver 0.5.0 takes ADR-0025, 0.6.0 takes ADR-0026, and both rewrite gap 84. ADR-0027 and gaps 100 to 103 are held by the M2 repair, and the compiled step takes ADR-0028. The next free numbers are gap 104 and ADR-0029.
 
 **Things that cost time before:**
 

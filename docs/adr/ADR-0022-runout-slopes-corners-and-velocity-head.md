@@ -179,7 +179,7 @@ depth. Whether it helps the oblique channels is not known; the comparison is one
   result, where the four-face scheme is already right.
 - **Second order.** (The amendment above now recommends it.) It would address the oblique channels' form drag. It is a new scheme with its own
   positivity and well-balancing proofs, and it is not needed to remove the three defects above.
-- **Compiling the kernel now.** Left for a later step. `numba` is not a dependency.
+- **Compiling the kernel now.** Left for a later step. `numba` is not a dependency. (Since done: ADR-0028.)
 
 ## Consequences
 
