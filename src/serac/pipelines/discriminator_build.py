@@ -71,7 +71,8 @@ from serac.models.discriminator.windows import (
     bulk_rows_for,
     estimate_window_bytes,
     process_station_window,
-    select_stations,
+    rank_stations,
+    select_with_data,
 )
 from serac.ports.ledger import ManifestLedger
 from serac.ports.seismic import CatalogEvent
@@ -296,6 +297,26 @@ def _parse_station_text(text: str, centre: str) -> list[dict[str, object]]:
     return rows
 
 
+def _has_vertical_data(
+    station: StationChoice, positive: CatalogEntry, client: httpx.Client
+) -> bool:
+    """Whether the archive returns any vertical record for this site in the positive's window."""
+    base = DATA_CENTRES.get(_centre_key(station), DATA_CENTRES["earthscope"])
+    params = {
+        "network": station.network,
+        "station": station.station,
+        "location": station.location or "--",
+        "channel": station.channel_code("Z"),
+        "starttime": positive.window_start_utc.replace(tzinfo=None).isoformat(timespec="seconds"),
+        "endtime": positive.window_end_utc.replace(tzinfo=None).isoformat(timespec="seconds"),
+        "nodata": "204",
+    }
+    try:
+        return bool(_get(client, f"{base}/fdsnws/dataselect/1/query", params))
+    except BuildError:
+        return False
+
+
 def fetch_stations(
     positive: CatalogEntry, cache: _Cache, client: httpx.Client
 ) -> tuple[Path, list[StationChoice]]:
@@ -334,13 +355,19 @@ def fetch_stations(
             continue
         if payload:
             rows.extend(_parse_station_text(payload.decode("utf-8", "replace"), centre))
-    stations = select_stations(positive, rows)
+    selection = select_with_data(
+        rank_stations(positive, rows), lambda choice: _has_vertical_data(choice, positive, client)
+    )
+    stations = selection.stations
     path.write_text(
         json.dumps(
             {
                 "event_group": positive.event_group,
                 "entry_id": positive.entry_id,
                 "n_channels_offered": len(rows),
+                "n_sites_offered": selection.n_offered,
+                "sites_asked_for_data": selection.asked,
+                "sites_with_data": selection.with_data,
                 "centre_errors": centre_errors,
                 "stations": [s.model_dump() for s in stations],
             },

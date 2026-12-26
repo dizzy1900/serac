@@ -120,7 +120,7 @@ Run `make help` for the live list. As of this file:
 | `validate-aoi` | AOI geometry, grids and sources |
 | `validate-contracts` | `contracts/*.v0.json` match the models |
 | `validate-lfh` | M2: published reproductions, refusals, seal. **Fails today**: two criteria are not met |
-| `validate-discriminator` | M1: leakage checks, forced events, baseline comparison. **Fails today**: two criteria are not met |
+| `validate-discriminator` | M1: leakage checks, forced events, baseline comparison, streaming honesty. **Fails today**: nine criteria are not met |
 | `validate-runout` | M4: surrogate gates, frozen design, the "not r.avaflow" statement |
 | `validate-watch` | M3: pre-registration ancestry, use of past data only, no failure date anywhere |
 | `validate-e2e` | the end-to-end replays against their committed records |

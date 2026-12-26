@@ -1,6 +1,6 @@
 # End-to-end replay: Chamoli / Rishiganga, 7 February 2021
 
-`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-09-10T18:43:10.229039+00:00.
+`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-25T06:06:09.471293+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.046,
+      "compute_seconds_total": 0.1427,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.0456,
+      "compute_seconds_total": 0.1504,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -128,38 +128,53 @@ No stage downstream of that point ran, and nothing was substituted for the missi
 
 ### `detection` — M1 discriminator
 
-- outcome: **produced** (artifact)
+- outcome: **alarmed_before_origin** (artifact)
 - artifact: `reports/m1/latency_chamoli-2021.json`
-- summary: fired in 2 of 2 mode(s); fastest sliding_180s at 209.99 s after origin, calibrated p=0.5267548717594978, class mass_movement
+- summary: not a detection: 4 alarm(s) before the origin, at -3360 s, -2550 s, -1920 s, -570 s
 
 ```json
 {
   "budget_met": false,
   "modes": {
     "batch_600s": {
-      "class_label": "mass_movement",
-      "compute_seconds_per_scored_window": 13.637385790934786,
+      "alarms_seconds_after_origin": [
+        539.99
+      ],
+      "class_label": null,
+      "clean_detection": false,
+      "compute_seconds_per_scored_window": null,
       "fired": true,
-      "probability": 0.585423759711845,
-      "stream_latency_s": 539.99,
+      "probability": null,
+      "stream_latency_s": null,
+      "stream_start_s": -60.0,
       "theoretical_floor_s": 573.3333333333334
     },
     "sliding_180s": {
-      "class_label": "mass_movement",
-      "compute_seconds_per_scored_window": 9.113665937504265,
+      "alarms_seconds_after_origin": [
+        -3360.0,
+        -2550.0,
+        -1920.0,
+        -570.0,
+        30.0,
+        630.0
+      ],
+      "class_label": null,
+      "clean_detection": false,
+      "compute_seconds_per_scored_window": null,
       "fired": true,
-      "probability": 0.5267548717594978,
-      "stream_latency_s": 209.99,
+      "probability": null,
+      "stream_latency_s": null,
+      "stream_start_s": -3600.0,
       "theoretical_floor_s": 153.33333333333334
     }
   },
-  "n_receivers": 12,
+  "n_receivers": 7,
+  "n_receivers_selected": 12,
   "origin_utc": "2021-02-07T04:51:18Z"
 }
 ```
-> The brief's 60 s budget is NOT met and is not reachable for this architecture. The fastest mode fired 210 s after origin against a theoretical floor of 153 s. The floor is set by travel time to a >=100 km receiver plus the record length a 20-100 s band requires; no amount of compute moves it. Reaching 60 s would need receivers inside 100 km and a shorter-period discriminant, which is a different component with different physics, not a faster version of this one.
-> replayed from data/raw/discriminator/waveforms/pos_serac-chamoli-2021.mseed (raw counts, ledgered by the M1 build); the detector's own response removal is inside the timed section
-> model lgbm-3class trained under loro_hma; chamoli-2021 is a forced test group and was not in training
+> Not a detection. The detector raised 4 alarm(s) before the origin, at -3360 s, -2550 s, -1920 s, -570 s. An alarm after the origin cannot be told apart from that background rate, so no latency is reported.
+> derived by scripts/m1_apply_streaming_review.py from reports/m1/streaming_review_2026-12-24.json and reports/m1/superseded/latency_chamoli-2021_from_origin_minus_60s.json; no model was run to write this file, so it has no measurement time of its own
 
 ## Caveats
 

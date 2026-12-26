@@ -1,0 +1,1133 @@
+{
+  "counts": {
+    "development_groups_p1": 6,
+    "development_groups_p2": 5,
+    "groups": 34,
+    "test_groups_p1": 23,
+    "test_groups_p2": 16
+  },
+  "descriptive_library_events": [
+    "aru-co-2016-07",
+    "aru-co-2016-09",
+    "blatten-2025",
+    "kolka-karmadon-2002",
+    "marmolada-2022",
+    "sedongpu-2017",
+    "sedongpu-2018-10",
+    "south-lhonak-2023"
+  ],
+  "document": "reports/m1/PREREGISTRATION_v2.md",
+  "esec_fixture": "data/fixtures/esec/esec_events_2026-09-03.xml",
+  "excluded_library_events": {
+    "langtang-2015": "co-seismic with the 2015 M7.8 Gorkha mainshock"
+  },
+  "frozen": {
+    "acceptance": {
+      "alarm_time_tolerance_s": 10,
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261224,
+      "causality_tolerance": 1e-06,
+      "confidence": 0.95,
+      "detection_probability_lower_bound": 0.5,
+      "development_false_alarm_target_per_day": 0.03333333333333333,
+      "development_max_earthquake_streams_with_alarm": 1,
+      "earthquake_false_alarm_upper_bound": 0.2,
+      "false_alarm_rate_upper_bound_per_day": 0.1,
+      "max_alarming_streams_per_earthquake_stratum": 2,
+      "max_pre_origin_alarms_on_test_event_streams": 2,
+      "min_scorable_test_background_days": {
+        "high_mountain_asia": 30,
+        "total": 90
+      },
+      "min_scorable_test_groups": 15,
+      "min_throughput_times_real_time": 50,
+      "v0_comparison_max_p": 0.05
+    },
+    "budget": {
+      "hard_cap_gb": 3.0,
+      "min_free_disk_gb": 9.0,
+      "planned_download_gb": 2.5,
+      "v0_comparison_cpu_hours": 8.0
+    },
+    "detector": {
+      "arrival_window_pad_s": 30,
+      "background_min_valid_s": 1800,
+      "background_window_s": [
+        3600,
+        600
+      ],
+      "catalogue_mask": {
+        "assumed_publication_latency_s": 1200,
+        "min_magnitude": 6.0,
+        "tail_s": {
+          "7_to_8": 3600,
+          "8_and_above": 10800,
+          "below_7": 1800
+        },
+        "window_velocity_km_s": [
+          2.5,
+          4.5
+        ]
+      },
+      "component": "vertical only, one channel per site (network.station)",
+      "cooldown_s": 1800,
+      "filters": "causal (one-pass) Butterworth, order 4, second-order sections",
+      "group_velocity_km_s": [
+        2.6,
+        4.2
+      ],
+      "instrument_response": "not used: each statistic is a ratio in one band on one channel",
+      "lattice_half_width_deg": 3.0,
+      "lattice_spacing_deg": 0.5,
+      "lp_band_hz": [
+        0.02,
+        0.05
+      ],
+      "lp_rms_window_s": 60,
+      "lp_sample_rate_hz": 1.0,
+      "max_interpolated_gap_s": 30,
+      "min_live_sites": 4,
+      "origin_time_lookback_s": 900,
+      "origin_time_step_s": 10,
+      "prior_burst_lookback_s": [
+        2700,
+        60
+      ],
+      "prior_burst_noise_quantile": 0.25,
+      "source_duration_allowance_s": 150,
+      "sp_band_hz": [
+        0.5,
+        2.0
+      ],
+      "sp_fastest_velocity_km_s": 8.5,
+      "sp_min_sample_rate_hz": 10.0,
+      "sp_ratio_noise_window_s": [
+        600,
+        60
+      ],
+      "sp_rms_window_s": 10,
+      "stack": "k-th largest site value, k = ceil(n_live / 2)",
+      "stride_s": 10
+    },
+    "scoring": {
+      "clean_detection": "first alarm in [origin, origin + detection_window_s] and no alarm in [origin - scored_pre_origin_s, origin)",
+      "development_selection": "among grid points with development background episodes <= floor(days / 30) and at most 1 development earthquake stream with an alarm, maximise cleanly detected development P1 groups; ties to the larger LP threshold, then the larger ratio threshold, then the smaller prior-burst threshold; an empty feasible set ends the study with the test set unopened",
+      "primary_event_per_group": "the latest scorable P1 event of the group",
+      "primary_site_set": "R_primary",
+      "v0_comparison": {
+        "artifact": "baselines/discriminator/loro_hma",
+        "background_hours_per_region": 12,
+        "background_segment_hours": 2,
+        "background_segment_start": "00:00 UTC on day 5 of each test background block",
+        "earthquake_stream_choice": "first 7 of E1, 7 of E3 and 6 of E2 in hash order",
+        "earthquake_streams": 20,
+        "mode": "sliding_180s",
+        "stream_window_s": [
+          -3600,
+          900
+        ],
+        "threshold": 0.5
+      }
+    },
+    "site_sets": {
+      "N_secondary": {
+        "max_sites": 10,
+        "min_sites": 4,
+        "radius_deg": [
+          1.0,
+          15.0
+        ]
+      },
+      "R_primary": {
+        "max_sites": 8,
+        "min_sites": 4,
+        "radius_deg": [
+          5.0,
+          15.0
+        ]
+      },
+      "azimuth_bins": 6,
+      "jitter_salt": "serac-m1v2-jitter-v1:",
+      "lattice_centre_jitter_deg": 1.5,
+      "min_availability": 0.95
+    },
+    "streams": {
+      "background_block_days": 10,
+      "background_regions": {
+        "alaska_yukon": {
+          "anchor": [
+            60.5,
+            -142.5
+          ]
+        },
+        "high_mountain_asia": {
+          "anchor": [
+            28.5,
+            85.0
+          ]
+        }
+      },
+      "detection_window_s": 900,
+      "development_background_block_starts": [
+        "2022-02-20",
+        "2022-04-20",
+        "2022-06-20",
+        "2022-08-20",
+        "2022-10-20",
+        "2022-12-20"
+      ],
+      "development_test_guard_s": 21600,
+      "earthquake_development_years": [
+        2021,
+        2022
+      ],
+      "earthquake_order_salt": "serac-m1v2-eq-v1:",
+      "earthquake_strata": {
+        "E1_regional_strong": "M >= 5.0, depth <= 70 km, 1-15 deg from the anchor",
+        "E2_teleseismic": "M >= 6.0, more than 15 deg from the anchor",
+        "E3_regional_moderate": "4.0 <= M < 5.0, depth <= 70 km, 1-15 deg from the anchor"
+      },
+      "earthquake_test_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "earthquake_window_s": [
+        -7200,
+        3600
+      ],
+      "earthquakes_per_stratum": {
+        "development": 10,
+        "test": 30
+      },
+      "positive_window_s": [
+        -7200,
+        1200
+      ],
+      "scored_pre_origin_s": 3600,
+      "teleseism_window_s": [
+        -7200,
+        7200
+      ],
+      "test_background_block_starts": [
+        "2023-01-20",
+        "2023-03-20",
+        "2023-05-20",
+        "2023-07-20",
+        "2023-09-20",
+        "2023-11-20"
+      ]
+    },
+    "tuned_on_development": {
+      "lp_over_sp_log10_ratio_threshold": [
+        -0.25,
+        0.0,
+        0.25,
+        0.5,
+        0.75
+      ],
+      "lp_stack_threshold_amplitude_ratio": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10
+      ],
+      "prior_burst_threshold_amplitude_ratio": [
+        3,
+        5,
+        8
+      ]
+    }
+  },
+  "group_link_km": 25.0,
+  "groups": [
+    {
+      "events": [
+        {
+          "esec_id": "4",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 71.64375,
+          "longitude": -52.32878,
+          "max_distance_lp_km": 1100.0,
+          "name": "Nuugaatsiaq, Greenland",
+          "start_utc": "2017-06-17T23:39:12Z",
+          "volume_unit_unstated": 43000000.0
+        }
+      ],
+      "group_id": "esec-4",
+      "reason": "hash bucket 3 of 4",
+      "region": "other",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "6",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 46.1905,
+          "longitude": -122.1896,
+          "max_distance_lp_km": 10000.0,
+          "name": "Mount St Helens",
+          "start_utc": "1980-05-18T15:32:11Z",
+          "volume_unit_unstated": 2500000000.0
+        }
+      ],
+      "group_id": "esec-6",
+      "reason": "hash bucket 1 of 4",
+      "region": "north_american_cordillera",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "11",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 50.63108,
+          "longitude": -123.50387,
+          "max_distance_lp_km": 1500.0,
+          "name": "Mount Meager main",
+          "start_utc": "2010-08-06T10:27:35Z",
+          "volume_unit_unstated": 48500000.0
+        },
+        {
+          "esec_id": "42",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 50.6238,
+          "longitude": -123.49873,
+          "max_distance_lp_km": 1000.0,
+          "name": "Mount Meager secondary",
+          "start_utc": "2010-08-06T10:34:17Z",
+          "volume_unit_unstated": 300000.0
+        }
+      ],
+      "group_id": "esec-11",
+      "reason": "hash bucket 3 of 4",
+      "region": "north_american_cordillera",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "13",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 39.16495,
+          "longitude": -107.8469,
+          "max_distance_lp_km": 1000.0,
+          "name": "West Salt Creek main",
+          "start_utc": "2014-05-25T23:43:40Z",
+          "volume_unit_unstated": 54500000.0
+        }
+      ],
+      "group_id": "esec-13",
+      "reason": "hash bucket 0 of 4",
+      "region": "north_american_cordillera",
+      "split": "development"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "19",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 58.79367,
+          "longitude": -137.44247,
+          "max_distance_lp_km": 1000.0,
+          "name": "Mount Lituya main",
+          "start_utc": "2012-06-11T22:24:00Z",
+          "volume_unit_unstated": 13000000.0
+        },
+        {
+          "esec_id": "18",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 58.56105,
+          "longitude": -137.07371,
+          "max_distance_lp_km": 1000.0,
+          "name": "Mount La Perouse",
+          "start_utc": "2014-02-16T14:24:44Z",
+          "volume_unit_unstated": 14000000.0
+        },
+        {
+          "esec_id": "189",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 58.736,
+          "longitude": -137.272,
+          "max_distance_lp_km": 500.0,
+          "name": "Orville-Wilbur",
+          "start_utc": "2015-03-07T19:19:07Z",
+          "volume_unit_unstated": null
+        },
+        {
+          "esec_id": "81",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 58.77918,
+          "longitude": -136.88827,
+          "max_distance_lp_km": 500.0,
+          "name": "Lamplugh Glacier main",
+          "start_utc": "2016-06-28T16:20:48Z",
+          "volume_unit_unstated": 64900000.0
+        },
+        {
+          "esec_id": "286",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 58.7405,
+          "longitude": -136.9573,
+          "max_distance_lp_km": 500.0,
+          "name": "Lamplugh Glacier",
+          "start_utc": "2022-09-17T18:10:18Z",
+          "volume_unit_unstated": 14000000.0
+        }
+      ],
+      "group_id": "esec-18",
+      "reason": "exposed: ESEC 81",
+      "region": "alaska_yukon",
+      "split": "development"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "20",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 40.5319,
+          "longitude": -112.1488,
+          "max_distance_lp_km": 1000.0,
+          "name": "Bingham Canyon Mine 1",
+          "start_utc": "2013-04-11T03:30:24Z",
+          "volume_unit_unstated": 30000000.0
+        },
+        {
+          "esec_id": "21",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 40.5319,
+          "longitude": -112.1488,
+          "max_distance_lp_km": 1000.0,
+          "name": "Bingham Canyon Mine 2",
+          "start_utc": "2013-04-11T05:04:58Z",
+          "volume_unit_unstated": 22000000.0
+        },
+        {
+          "esec_id": "153",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 40.5186,
+          "longitude": -112.1422,
+          "max_distance_lp_km": 500.0,
+          "name": "Kennecott Mine",
+          "start_utc": "2021-05-31T14:40:56Z",
+          "volume_unit_unstated": 1300000.0
+        }
+      ],
+      "group_id": "esec-20",
+      "reason": "exposed: ESEC 20, 21",
+      "region": "north_american_cordillera",
+      "split": "development"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "44",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.10249,
+          "longitude": -140.3055,
+          "max_distance_lp_km": 992.0,
+          "name": "Mount Steele 1",
+          "start_utc": "2007-07-22T20:26:07Z",
+          "volume_unit_unstated": 3000000.0
+        },
+        {
+          "esec_id": "22",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 61.10249,
+          "longitude": -140.3055,
+          "max_distance_lp_km": 1100.0,
+          "name": "Mount Steele 2",
+          "start_utc": "2007-07-25T00:58:35Z",
+          "volume_unit_unstated": 54000000.0
+        },
+        {
+          "esec_id": "43",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 61.0838,
+          "longitude": -140.2257,
+          "max_distance_lp_km": 1000.0,
+          "name": "Mount Steele",
+          "start_utc": "2015-10-12T02:01:41Z",
+          "volume_unit_unstated": 20000000.0
+        }
+      ],
+      "group_id": "esec-22",
+      "reason": "hash bucket 2 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "23",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 60.51715,
+          "longitude": -143.09155,
+          "max_distance_lp_km": 1100.0,
+          "name": "Mount Steller",
+          "start_utc": "2005-09-14T19:59:38Z",
+          "volume_unit_unstated": 50000000.0
+        }
+      ],
+      "group_id": "esec-23",
+      "reason": "hash bucket 0 of 4",
+      "region": "alaska_yukon",
+      "split": "development"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "54",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 60.02825,
+          "longitude": -153.0787,
+          "max_distance_lp_km": 0.0,
+          "name": "Red Glacier, Iliamna",
+          "start_utc": "2003-07-25T10:20:37Z",
+          "volume_unit_unstated": 16000000.0
+        },
+        {
+          "esec_id": "56",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 60.0272,
+          "longitude": -153.0867,
+          "max_distance_lp_km": 500.0,
+          "name": "Umbrella Glacier, Iliamna",
+          "start_utc": "2004-09-08T10:19:03Z",
+          "volume_unit_unstated": 130000.0
+        },
+        {
+          "esec_id": "57",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 60.0359,
+          "longitude": -153.0789,
+          "max_distance_lp_km": 500.0,
+          "name": "Lateral Glacier, Iliamna",
+          "start_utc": "2004-09-10T11:36:15Z",
+          "volume_unit_unstated": 5000000.0
+        },
+        {
+          "esec_id": "47",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 60.02328,
+          "longitude": -153.031,
+          "max_distance_lp_km": 599.0,
+          "name": "Iliamna",
+          "start_utc": "2013-02-02T13:55:50Z",
+          "volume_unit_unstated": 5600000.0
+        },
+        {
+          "esec_id": "75",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 60.0277,
+          "longitude": -153.0749,
+          "max_distance_lp_km": 500.0,
+          "name": "Red Glacier, Iliamna",
+          "start_utc": "2016-05-22T07:57:34Z",
+          "volume_unit_unstated": 16000000.0
+        },
+        {
+          "esec_id": "149",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 60.0287,
+          "longitude": -153.0738,
+          "max_distance_lp_km": 602.0,
+          "name": "Red Glacier, Iliamna",
+          "start_utc": "2019-06-21T00:03:12Z",
+          "volume_unit_unstated": 11000000.0
+        }
+      ],
+      "group_id": "esec-47",
+      "reason": "hash bucket 2 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "59",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 60.17374,
+          "longitude": -141.18218,
+          "max_distance_lp_km": 600.0,
+          "name": "Taan Fjord",
+          "start_utc": "2015-10-18T05:18:36Z",
+          "volume_unit_unstated": 76000000.0
+        }
+      ],
+      "group_id": "esec-59",
+      "reason": "exposed: ESEC 59",
+      "region": "alaska_yukon",
+      "split": "development"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "117",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.64019,
+          "longitude": -141.5603,
+          "max_distance_lp_km": 500.0,
+          "name": "Mount Sulzer 1",
+          "start_utc": "2013-08-05T18:59:36Z",
+          "volume_unit_unstated": 9000000.0
+        },
+        {
+          "esec_id": "111",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.64019,
+          "longitude": -141.5603,
+          "max_distance_lp_km": 500.0,
+          "name": "Mount Sulzer 3",
+          "start_utc": "2015-07-31T01:25:03Z",
+          "volume_unit_unstated": null
+        },
+        {
+          "esec_id": "113",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.64019,
+          "longitude": -141.5603,
+          "max_distance_lp_km": 500.0,
+          "name": "Mount Sulzer 4",
+          "start_utc": "2015-07-31T01:57:08Z",
+          "volume_unit_unstated": null
+        },
+        {
+          "esec_id": "115",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.64019,
+          "longitude": -141.5603,
+          "max_distance_lp_km": 500.0,
+          "name": "Mount Sulzer 5",
+          "start_utc": "2016-08-10T19:27:40Z",
+          "volume_unit_unstated": null
+        }
+      ],
+      "group_id": "esec-111",
+      "reason": "hash bucket 1 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "134",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 59.21995,
+          "longitude": -136.17013,
+          "max_distance_lp_km": 500.0,
+          "name": "Takhinsha Mountains",
+          "start_utc": "2016-05-28T15:27:56Z",
+          "volume_unit_unstated": 600000.0
+        }
+      ],
+      "group_id": "esec-134",
+      "reason": "hash bucket 3 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "148",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 50.3431,
+          "longitude": -122.4488,
+          "max_distance_lp_km": 500.0,
+          "name": "Mount Joffre 2",
+          "start_utc": "2019-05-16T16:03:02Z",
+          "volume_unit_unstated": 3100000.0
+        }
+      ],
+      "group_id": "esec-148",
+      "reason": "hash bucket 3 of 4",
+      "region": "north_american_cordillera",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "150",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 58.6948,
+          "longitude": -133.3919,
+          "max_distance_lp_km": 500.0,
+          "name": "Taku River",
+          "start_utc": "2020-12-24T19:50:18Z",
+          "volume_unit_unstated": 600000.0
+        }
+      ],
+      "group_id": "esec-150",
+      "reason": "hash bucket 0 of 4",
+      "region": "alaska_yukon",
+      "split": "development"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "151",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 50.9782,
+          "longitude": -124.6117,
+          "max_distance_lp_km": 403.0,
+          "name": "Elliot Creek 1",
+          "start_utc": "2020-11-28T14:52:56Z",
+          "volume_unit_unstated": 18600000.0
+        }
+      ],
+      "group_id": "esec-151",
+      "reason": "hash bucket 3 of 4",
+      "region": "north_american_cordillera",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "181",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.29739,
+          "longitude": -152.24213,
+          "max_distance_lp_km": 700.0,
+          "name": "Mount Spurr",
+          "start_utc": "2019-07-15T16:32:09Z",
+          "volume_unit_unstated": 835000.0
+        },
+        {
+          "esec_id": "165",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.2992,
+          "longitude": -152.2542,
+          "max_distance_lp_km": 500.0,
+          "name": "Mount Spurr",
+          "start_utc": "2021-06-14T14:12:43Z",
+          "volume_unit_unstated": null
+        }
+      ],
+      "group_id": "esec-165",
+      "reason": "hash bucket 3 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "186",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.9845,
+          "longitude": -143.1683,
+          "max_distance_lp_km": 500.0,
+          "name": "Wrangell Mountains",
+          "start_utc": "2013-07-25T10:14:56Z",
+          "volume_unit_unstated": 2600000.0
+        }
+      ],
+      "group_id": "esec-186",
+      "reason": "hash bucket 3 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "187",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 60.0839,
+          "longitude": -139.5347,
+          "max_distance_lp_km": 500.0,
+          "name": "Hubbard Glacier",
+          "start_utc": "2012-05-21T14:25:32Z",
+          "volume_unit_unstated": 9000000.0
+        }
+      ],
+      "group_id": "esec-187",
+      "reason": "hash bucket 1 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "188",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 51.8713,
+          "longitude": -125.9434,
+          "max_distance_lp_km": 500.0,
+          "name": "Sheemahant Glacier",
+          "start_utc": "2010-07-09T07:34:35Z",
+          "volume_unit_unstated": 3800000.0
+        }
+      ],
+      "group_id": "esec-188",
+      "reason": "hash bucket 3 of 4",
+      "region": "north_american_cordillera",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "283",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.2411,
+          "longitude": -147.9429,
+          "max_distance_lp_km": 500.0,
+          "name": "Barry Arm",
+          "start_utc": "2020-10-17T21:18:00Z",
+          "volume_unit_unstated": 370000.0
+        },
+        {
+          "esec_id": "190",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 61.2432,
+          "longitude": -147.9415,
+          "max_distance_lp_km": 500.0,
+          "name": "Barry Arm",
+          "start_utc": "2021-08-09T07:45:40Z",
+          "volume_unit_unstated": 530000.0
+        }
+      ],
+      "group_id": "esec-190",
+      "reason": "hash bucket 2 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "192",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 46.29552,
+          "longitude": 9.6019,
+          "max_distance_lp_km": 500.0,
+          "name": "Piz Cengalo 2, Switzerland",
+          "start_utc": "2017-08-23T07:30:16Z",
+          "volume_unit_unstated": 3000000.0
+        }
+      ],
+      "group_id": "esec-192",
+      "reason": "hash bucket 1 of 4",
+      "region": "european_alps",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "268",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 23.162,
+          "longitude": 120.644,
+          "max_distance_lp_km": 282.0,
+          "name": "Hsiaolin, Taiwan",
+          "start_utc": "2009-08-08T22:16:16Z",
+          "volume_unit_unstated": 25000000.0
+        },
+        {
+          "esec_id": "275",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 23.2281,
+          "longitude": 120.7517,
+          "max_distance_lp_km": 277.0,
+          "name": "Butangbunasi, Taiwan",
+          "start_utc": "2009-08-10T11:05:56Z",
+          "volume_unit_unstated": 83800000.0
+        }
+      ],
+      "group_id": "esec-268",
+      "reason": "hash bucket 2 of 4",
+      "region": "other",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "269",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 36.3179,
+          "longitude": 74.823,
+          "max_distance_lp_km": 790.0,
+          "name": "Hunza-Attabad, Pakistan",
+          "start_utc": "2010-01-04T08:36:54Z",
+          "volume_unit_unstated": 45000000.0
+        }
+      ],
+      "group_id": "esec-269",
+      "reason": "forced: operational region",
+      "region": "high_mountain_asia",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "270",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 30.2031,
+          "longitude": 94.9675,
+          "max_distance_lp_km": 1982.0,
+          "name": "Yìgòng, Tibet",
+          "start_utc": "2000-04-09T12:00:00Z",
+          "volume_unit_unstated": 300000000.0
+        }
+      ],
+      "group_id": "esec-270",
+      "reason": "forced: operational region",
+      "region": "high_mountain_asia",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "271",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 35.4088,
+          "longitude": 77.1718,
+          "max_distance_lp_km": 694.0,
+          "name": "Siachen Glacier",
+          "start_utc": "2010-09-12T20:37:29Z",
+          "volume_unit_unstated": null
+        }
+      ],
+      "group_id": "esec-271",
+      "reason": "forced: operational region",
+      "region": "high_mountain_asia",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "272",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 65.0124,
+          "longitude": -16.6852,
+          "max_distance_lp_km": 584.0,
+          "name": "Askja Caldera",
+          "start_utc": "2014-07-21T23:24:04Z",
+          "volume_unit_unstated": 20000000.0
+        }
+      ],
+      "group_id": "esec-272",
+      "reason": "hash bucket 1 of 4",
+      "region": "scandinavia_iceland",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "273",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 32.0797,
+          "longitude": 103.6628,
+          "max_distance_lp_km": 591.0,
+          "name": "Xinmo Village, China",
+          "start_utc": "2017-06-23T21:39:16Z",
+          "volume_unit_unstated": 13000000.0
+        }
+      ],
+      "group_id": "esec-273",
+      "reason": "forced: operational region",
+      "region": "high_mountain_asia",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "274",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 31.0828,
+          "longitude": 98.6982,
+          "max_distance_lp_km": 1090.0,
+          "name": "Baige, Tibet",
+          "start_utc": "2018-10-10T14:09:36Z",
+          "volume_unit_unstated": 24500000.0
+        }
+      ],
+      "group_id": "esec-274",
+      "reason": "forced: operational region",
+      "region": "high_mountain_asia",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "284",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 53.975,
+          "longitude": -129.326,
+          "max_distance_lp_km": 490.0,
+          "name": "Ecstall River",
+          "start_utc": "2022-09-01T18:03:15Z",
+          "volume_unit_unstated": 10000000.0
+        }
+      ],
+      "group_id": "esec-284",
+      "reason": "hash bucket 1 of 4",
+      "region": "north_american_cordillera",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "285",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 16.709,
+          "longitude": -62.1762,
+          "max_distance_lp_km": 450.0,
+          "name": "Montserrat",
+          "start_utc": "1997-12-26T07:02:40Z",
+          "volume_unit_unstated": 46000000.0
+        }
+      ],
+      "group_id": "esec-285",
+      "reason": "hash bucket 2 of 4",
+      "region": "other",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "294",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 60.1648,
+          "longitude": -148.9901,
+          "max_distance_lp_km": 500.0,
+          "name": "Ellsworth Glacier",
+          "start_utc": "2022-09-15T05:01:34Z",
+          "volume_unit_unstated": 2100000.0
+        }
+      ],
+      "group_id": "esec-294",
+      "reason": "hash bucket 2 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "312",
+          "in_p1": false,
+          "in_p2": true,
+          "latitude": 64.7943,
+          "longitude": -22.1336,
+          "max_distance_lp_km": 39.0,
+          "name": "Fagraskógarfjall, Iceland",
+          "start_utc": "2018-07-07T05:16:51Z",
+          "volume_unit_unstated": 13500000.0
+        }
+      ],
+      "group_id": "esec-312",
+      "reason": "hash bucket 2 of 4",
+      "region": "scandinavia_iceland",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "322",
+          "in_p1": true,
+          "in_p2": true,
+          "latitude": 72.808,
+          "longitude": -26.944,
+          "max_distance_lp_km": 957.0,
+          "name": "Dickson Fjord, Greenland",
+          "start_utc": "2023-09-16T12:35:45Z",
+          "volume_unit_unstated": 25500000.0
+        }
+      ],
+      "group_id": "esec-322",
+      "reason": "hash bucket 2 of 4",
+      "region": "other",
+      "split": "test"
+    },
+    {
+      "events": [
+        {
+          "esec_id": "325",
+          "in_p1": true,
+          "in_p2": false,
+          "latitude": 63.1399,
+          "longitude": -151.1872,
+          "max_distance_lp_km": 594.0,
+          "name": "Peters Dome, Denali National Park",
+          "start_utc": "2023-09-14T02:06:38Z",
+          "volume_unit_unstated": 4500000.0
+        }
+      ],
+      "group_id": "esec-325",
+      "reason": "hash bucket 2 of 4",
+      "region": "alaska_yukon",
+      "split": "test"
+    }
+  ],
+  "non_blind_library_events": [
+    "chamoli-2021",
+    "langtang-lhende-2026"
+  ],
+  "populations": {
+    "P1": "rock/ice/debris avalanches and slides, MaxdistlpKm >= 500",
+    "P2": "rock/ice/debris avalanches and slides, Volume >= 1e+07 (unit unstated)"
+  },
+  "registration_id": "serac-m1-v2-prereg-1",
+  "split_rule": {
+    "development_when_hash_mod": 4,
+    "exposed_esec_ids": {
+      "20": "Bingham Canyon 2013 (1): M2 reproduction target; design check F4",
+      "21": "Bingham Canyon 2013 (2): same slope and day as ESEC 20",
+      "59": "Taan Fiord 2015: M2 reproduction target; design check F4",
+      "81": "Lamplugh Glacier 2016: M2 reproduction target; design check F4"
+    },
+    "forced_test_region": "high_mountain_asia",
+    "salt": "serac-m1v2-split-v1:"
+  }
+}
