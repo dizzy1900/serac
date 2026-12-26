@@ -1,6 +1,6 @@
 # ADR-0025 — A slope for the depth in each cell, and gravity after the flux
 
-- Status: accepted
+- Status: accepted. ADR-0026 adds the missing pressure (v0.6.0); figures here are v0.5.0's
 - Date: 2026-12-25
 
 ## Context

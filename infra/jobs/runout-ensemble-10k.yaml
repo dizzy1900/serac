@@ -9,9 +9,9 @@ metadata:
   name: runout-ensemble-10k
   component: M4
   solver: serac-swe-voellmy
-  solver_version: "0.5.0"
+  solver_version: "0.6.0"
   launch_decision: >-
-    NO-GO as of 2026-12-25. No ensemble design is frozen for solver v0.5.0; see `preconditions`.
+    NO-GO as of 2026-12-26. No ensemble design is frozen for solver v0.6.0; see `preconditions`.
     The design in reports/runout/ is for v0.2.0, which loses momentum into dry channel banks, so more
     members of it would sample a solver defect (reports/runout_range/REPORT.md).
   disclaimer: >-
@@ -69,7 +69,8 @@ spec:
       this is an extrapolation from a 230-member sample, not a measurement of 10^4.
       TOO LOW FOR THE CURRENT SOLVER: the timings are v0.2.0's. Over the same 300 simulated
       seconds at 30 m, v0.5.0 takes 2.8 times the processor time (its steps cost more, but it needs
-      fewer; reports/runout/grid_cost_v0.5.0.json). That makes about 2600 core-hours at 30 m, and
+      fewer; reports/runout/grid_cost_v0.5.0.json). A step of v0.6.0
+      costs about 7% more again. That makes about 2600 core-hours at 30 m, and
       by 1/dx^3 about 21000 at 15 m, if members last as long in simulated time as before. They
       may not, so time a few members before committing spend.
     wall_clock_hours_at_200_shards: 5
@@ -85,11 +86,11 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
-    - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 14 to 47% early at 60 m cells on the seven beds measured, most for the highest drops."
+    - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 9 to 43% early at 60 m cells on the seven beds measured, most for the highest drops."
     - "Do not read dam overtopping or barrier-lake levels off 60 m members (gap 84)."
     - "The kernel is plain numpy; compiling it needs a new dependency and the owner's decision."
     - "BLOCKED until a new design is frozen for solver_version above, with the ranges and limits proposed in reports/runout_range/REPORT.md; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
-    - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.5.0 does; v0.2.0 did not."
+    - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.6.0 does; v0.2.0 did not."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."

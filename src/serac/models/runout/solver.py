@@ -53,7 +53,7 @@ Numerical scheme
 ----------------
 Explicit finite volume on the uniform map-space grid, unsplit (fluxes in all
 directions accumulated from the same state). Second order in the depth where it varies smoothly,
-first order in the rest. The advective part is an HLL flux; pressure is **not**
+first order in the rest. The advective part is an HLL flux; pressure is mostly **not**
 in it, and it is **not** the full Audusse scheme.
 
 * **The depth has a slope in each cell.** At a face each side's depth is carried on along the
@@ -152,6 +152,12 @@ in it, and it is **not** the full Audusse scheme.
   a lake at rest, and exactly `g sin(theta)` for a uniform sheet on a uniform slope. The *full*
   Audusse scheme, pressure included, clips the drive at `g h^2 / 2`, and under-drives a slope whose
   bed drops by more than the flow depth per cell.
+* **Faces pass the pressure that this source leaves out.** The source is centred: it gives both
+  cells what a pressure of `g h*_L h*_R / 2` at the face would. HLL would give more, by
+  `g (h*_L - h*_R)^2 / 4` and a share that leans to where the flow comes from. One cell gives that
+  difference and the other gets it. Up to v0.5.0 it was missing, and level floors that end in a
+  drop drained too fast. It is scaled by how open the cells are on their far sides (`_room`), is
+  zero between cells that friction holds, and is not passed at corners.
 * **`cos(theta)` of the bed, from the gentler of the two one-sided slopes along each axis**, and no
   slope where they disagree in sign. Standing rock beside the flow is a side boundary and neither
   tilts the floor nor changes the normal stress. It depends on the ground alone and is computed
@@ -173,7 +179,7 @@ in it, and it is **not** the full Audusse scheme.
   Explicit turbulent friction, used up to v0.2.0, settles at `|U|_term - dt g sin(theta)`; since
   `dt` grows as the flow slows, thin flow on steep ground at 60-90 m cells stalled altogether.
 * **CFL condition** `dt = C * dx / max(|U| + sqrt(g h cos(theta)))` over wet cells, default
-  `C = 0.45`. `dt` is recomputed every step from the current state.
+  `C = 0.45`. `dt` is recomputed every step from the current state. Above 0.8 noise can grow.
 
 **Boundaries.** Every cell outside `domain_mask` is a closed, free-slip wall: no flux crosses the
 face and the wall exerts no pressure gradient, so mass cannot leak through the mask, and nothing
@@ -186,14 +192,14 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **Channels within about 15 degrees of a grid axis run 10 to 17% slow**, and so does one 120 m
+* **Channels within about 15 degrees of a grid axis run 11 to 19% slow**, and so does one 120 m
   wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
-  *carved* through faces in a mixed pattern (EED) runs its front at 0.78; the same channel left
+  *carved* through faces in a mixed pattern (EED) runs its front at 0.74; the same channel left
   joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
-  seven beds with drops of 4 to 100 m it is 14 to 47% early at 60 m cells and 9 to 22% at 30 m,
+  seven beds with drops of 4 to 100 m it is 9 to 43% early at 60 m cells and 6 to 19% at 30 m,
   against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
-  for the highest drops, and moves by up to 15 points with where the grid falls on the bed. A 60
+  for the highest drops, and moves by up to 16 points with where the grid falls on the bed. A 60
   against 30 m comparison is no evidence of convergence there.
 * **A cell average lowers a barrier.** At 60 m cells a dam 30 m high with 1:2 flanks holds 16 to
   24 m, depending on its angle and on where it falls on the grid; at 30 m, 24 to 28 m. A barrier
@@ -212,21 +218,23 @@ volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still
   Before that, 0.3 m of water on 300 m of random relief gained up to 30% of its energy at once.
   With it energy peaks above the start only at 1500 m of relief between cells, by 0.5%.
 * **Climbing an even slope adds energy.** Without friction and with `cos(theta) = 1` total energy
-  rises by up to 2.3% at 60 m cells on 10 and 20% slopes, and by at most 0.5% at 30 m. With the
+  rises by up to 2.6% at 60 m cells on 10 and 20% slopes, and by at most 0.7% at 30 m. With the
   `cos(theta)` that ships it rises more, because the equations themselves lift water
   `u^2 / (2 g cos(theta))` up a slope: 4 to 6% on a 31 degree ramp and 7 to 12% on a 45 degree one,
-  at 30 and 15 m cells, if it is long enough to stop the flow, and up to 2.6% on 4 of 27 short
+  at 30 and 15 m cells, if it is long enough to stop the flow, and up to 2.6% on 5 of 27 short
   climbs of 10 to 40 m.
 * **Run-up depends on the cell size.** On a 10% adverse slope the tip of 5 m of water at 30 m/s gets
-  to 65, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
+  to 74, 73, 77 and 81 m at 90, 60, 30 and 15 m cells. In v0.4.0 it was 83 to 85 m at all of them.
 * **Friction holds a pile, not what drains onto it.** At the foot of a slope above yield, cells at
-  the angle of repose keep up to 0, 0.8 and 1.9 mm/s at 90, 60 and 30 m cells while a film drains
-  onto them.
+  the angle of repose still move at millimetres a second while a film drains onto them: 1, 2 and
+  10 cells at 90, 60 and 30 m. The deposit does not creep.
 * **A side branch can hold up a valley.** Where a branch leaves a one-cell diagonal valley through a
   face, if only millimetres lower, the valley's own corner is taken for one on a ridge and shut,
   also on a bed that has been filled. The water goes round by the branch: 7 to 40% later in the
   cases tried, the longer the branch the later.
-* **Discharge over a sill does not converge to the critical-flow value.** 0.82, 0.81, 0.81 and 0.81
+* **Noise at a Froude number of 1 along a grid axis fades slowly**: 19% is left where 10% is
+  specified. One of the two waves stands still there. It does not grow.
+* **Discharge over a sill does not converge to the critical-flow value.** 0.83, 0.83, 0.82 and 0.82
   of it at 20, 10, 5 and 2.5 m, against a specified 15%: missed at all four.
 
 Order of accuracy is **one** overall: only the depth has slopes, and only away from fronts.
@@ -566,11 +574,13 @@ def _reconstructed_depths(
 
 def _hll_flux(
     hl: F64, unl: F64, utl: F64, cl: F64, hr: F64, unr: F64, utr: F64, cr: F64
-) -> tuple[F64, F64, F64]:
-    """HLL flux of `(h, h un, h ut)` for the **advective** part only.
+) -> tuple[F64, F64, F64, F64]:
+    """HLL flux of `(h, h un, h ut)` for the **advective** part only, and `lean`.
 
     `hl`, `hr` are the *reconstructed* depths and `cl`, `cr` the speeds of long waves on them. The
-    pressure gradient is not here: it is the `-g cos(theta) h grad(h + b)` source.
+    pressure is not here: it is the `-g cos(theta) h grad(h + b)` source and `_pressure_left_out`.
+    `lean` is how far HLL weighs what comes from the left above the mean of the two sides: 0 with
+    no motion, 1/2 where nothing travels upstream, -1/2 the other way.
     """
     slow = np.minimum(np.minimum(unl - cl, unr - cr), 0.0)
     fast = np.maximum(np.maximum(unl + cl, unr + cr), 0.0)
@@ -579,7 +589,37 @@ def _hll_flux(
     # each side gives. Supercritical flow gives exactly q_L un_L: nothing travels upstream
     give_l = hl * (fast * (unl - slow) / span)
     give_r = hr * (slow * (fast - unr) / span)
-    return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr
+    lean = 0.5 * (fast + slow) / span
+    return give_l + give_r, give_l * unl + give_r * unr, give_l * utl + give_r * utr, lean
+
+
+def _pressure_left_out(hl: F64, gl: F64, hr: F64, gr: F64, lean: F64) -> F64:
+    """HLL's pressure at a face less what the surface-gradient source already gives for it.
+
+    `gl`, `gr` are `g cos(theta)`. The source is centred: it gives both cells what a pressure of
+    `g hl hr / 2` between them would. The mean of the two sides' own is more by `g (hl - hr)^2 / 4`,
+    and HLL leans to the side the flow comes from. Without this every level floor that ends in a
+    drop drained too fast. One cell gives it and the other gets it, so no momentum is made. It is
+    exactly zero between equal depths at rest, so a lake stays one.
+    """
+    difference = gl * hl * hl - gr * hr * hr
+    left_out: F64 = 0.5 * lean * difference + 0.125 * (gl + gr) * (hl - hr) ** 2
+    return left_out
+
+
+def _room(h: F64, bed: F64, hl: F64, hr: F64, axis: int) -> F64:
+    """For each face, how open its two cells are on their far sides: 1 open, 0 against a wall.
+
+    By the share of the column that clears the far face. A dry cell is as open as a film on it
+    would be: towards ground no higher than its own. Beside a wall the source reads the surface
+    from the one open side alone and leaves nothing out.
+    """
+    left, right = _sides(h.ndim, axis)
+    behind, ahead = np.zeros_like(h), np.zeros_like(h)
+    ahead[left] = _column_share(hl, h[left], bed[left] >= bed[right])
+    behind[right] = _column_share(hr, h[right], bed[right] >= bed[left])
+    room: F64 = np.minimum(behind[left], ahead[right])
+    return room
 
 
 def _limited_slope(a: F64, wet: BOOL, axis: int) -> F64:
@@ -707,7 +747,7 @@ class _Link:
     hr: F64
 
 
-def _column_share(part: F64, whole: F64, if_empty: BOOL) -> F64:
+def _column_share(part: F64, whole: F64, if_empty: BOOL | np.bool_) -> F64:
     share: F64 = np.where(whole > 0.0, part / np.maximum(whole, 1e-300), if_empty)
     return share
 
@@ -1023,7 +1063,7 @@ class VoellmySolver:
         half = math.sqrt(0.5)
         un_l, un_r = (side * u[me] + v[me]) * half, (side * u[nb] + v[nb]) * half
         ut_l, ut_r = (side * v[me] - u[me]) * half, (side * v[nb] - u[nb]) * half
-        f_h, f_n, f_t = _hll_flux(
+        f_h, f_n, f_t, _ = _hll_flux(
             link.hl,
             un_l,
             ut_l,
@@ -1241,7 +1281,7 @@ class VoellmySolver:
             # each side's depth at the face itself, along its slope in the cell
             slope_of_h = _limited_slope(h, moving, axis)
             face_l, face_r = _depths_at_face(hl, hr, slope_of_h, axis)
-            f_h, f_n, f_t = _hll_flux(
+            f_h, f_n, f_t, lean = _hll_flux(
                 face_l,
                 normal[left],
                 transverse[left],
@@ -1251,11 +1291,15 @@ class VoellmySolver:
                 transverse[right],
                 np.sqrt(weight[right] * face_r),
             )
+            left_out = _pressure_left_out(face_l, weight[left], face_r, weight[right], lean)
+            passed_on = _room(h, wall_bed, hl, hr, axis) * left_out
             # What friction holds does not flow. The velocity is zero on both sides, so all a
             # face like this could pass is the viscosity's own mass flux, which no force drives
             held = at_rest[left] & at_rest[right]
             held &= np.abs(surface[right] - surface[left]) <= yield_step
             f_h[held] = 0.0
+            passed_on[held] = 0.0
+            f_n += passed_on
             rise = wall_bed[right] - wall_bed[left] - slope
             first = normal[left], h[left], h[right], rise, f_h, weight[left]
             second = -normal[right], h[right], h[left], -rise, -f_h, weight[right]
