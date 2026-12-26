@@ -78,7 +78,7 @@ def _run_member(
     return task.index, summarise(task, outcome)
 
 
-def summarise(task: MemberTask, outcome: MemberOutcome, design_hash: str = "") -> dict[str, Any]:
+def summarise(task: MemberTask, outcome: MemberOutcome) -> dict[str, Any]:
     """The row that goes into `ensemble_index.jsonl`.
 
     `solver_version` and `design_hash` are carried explicitly. The 230-member ensemble committed
