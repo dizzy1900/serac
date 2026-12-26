@@ -114,7 +114,9 @@ the last two entries; those of the two-stage form can only be had by building it
 ## Consequences
 
 - **The early arrivals are smaller, not gone.** At 60 m cells no bed is within 10% of the independent scheme. At
-  30 m two of seven are. No ensemble should be frozen until the owner accepts what is left, or it is fixed.
+  30 m two of seven are. No ensemble should be frozen with arrivals this early.
+- **The owner accepted v0.5.0 on 25 December 2026** as the replacement for v0.4.0, with the losses above, as a base for
+  more work and not for forecasts. No criterion was added to the list of accepted red ones.
 - The solver runs clean on the 60 m corridor bed in six runs of 300 to 1,200 s: mass closed to 3e-16, no repair,
   clipped velocity or step at the floor of `dt` (`reports/runout/corridor_stability_v0.5.0.json`). No arrival or
   reach was read.

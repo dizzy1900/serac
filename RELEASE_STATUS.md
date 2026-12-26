@@ -372,7 +372,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
-by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13), 0025 (24).
+by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 
 ### Foundations (Prompt 1)
 

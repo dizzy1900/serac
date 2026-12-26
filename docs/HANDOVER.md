@@ -40,8 +40,7 @@ ledger.
 
 | Pull request | Why it is open | What would close it |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.4.0 | much better than v0.2.0, the solver it replaces, but not ready for an ensemble. It misses 41 of its 350 test cases, each recorded as an expected failure. Over level floors broken by short drops, flow arrives 22 to 29 % early at 60 m cells on three test beds and 12 to 58 % early on others. Flow climbing a winding one-cell valley gets less far than it should, and that has no test yet | the misses closed or accepted by the owner, a finer grid or a sub-grid channel, a compiled kernel (a step costs 3.6 times v0.3.0's), a review by a person, then a new ensemble |
-| [24](https://github.com/dizzy1900/serac/pull/24) runout solver 0.5.0 | builds on 13 and gives the depth a slope in each cell (ADR-0025). Arrivals over drops improve on all seven test beds, from 16 to 60 % early to 14 to 47 % at 60 m cells, and from 14 to 36 % to 9 to 22 % at 30 m. Of the older test cases it misses 37, not 41; its reviews added one more that it misses. Flow over a sill and run-up on coarse cells got worse, and so did how far rounding can move the depth in single cells | as for 13, plus the owner's word on what got worse. Three AI agents reviewed it on 25 December, the third checking the answers to the first two; no person has. If it is accepted, merge it into 13, then 13 into 14 and 15 |
+| [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.5.0 | much better than v0.2.0, the solver it replaces, but not ready for an ensemble. Over level floors broken by short drops, flow arrives 14 to 47 % early at 60 m cells and 9 to 22 % at 30 m, on seven test beds. It misses 38 test cases, each recorded as an expected failure (gap 84). On 25 December the owner accepted 0.5.0 in place of 0.4.0, with the losses in ADR-0025, and 24 was merged into this branch. That does not clear it for an ensemble | the early arrivals reduced by a finer grid or a better scheme, a compiled kernel (a step costs 4.0 times v0.3.0's), a review by a person, then a new ensemble. Merge it into 14 and 15 |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
 | [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; the launcher asking for the effect of all 41 solver misses, not four (gap 85); a timing test; the owner's choices below; then the ensemble |
 | [18](https://github.com/dizzy1900/serac/pull/18) detector | withdraws v0's detections. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed | merge `main` in, then the owner accepts its extra red criteria by name (below). A better detector needs a new registration |
@@ -59,9 +58,9 @@ plan for rented compute, is separate and is not covered here.
    right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
    arrivals over drops: they are the largest known error, and filled terrain is full of such drops.
    Solver 0.5.0 reduces them and does not remove them: 14 to 47 % at 60 m cells, 9 to 22 % at 30 m (ADR-0025).
-   First decide whether its losses (ADR-0025, "What got worse") are a fair price. Then there are two ways on, and
-   both are open. A finer grid helps: every bed is less early at 30 m. A better scheme would help too: at the same
-   30 m cells the independent second-order one is 2 to 4 % off. The one attempt at a two-stage version of this
+   The owner has accepted its losses (ADR-0025, "What got worse"). There are two ways on,
+   and both are open. A finer grid helps: every bed is less early at 30 m. A better scheme would help too: at the
+   same 30 m cells the independent second-order one is 2 to 4 % off. The one attempt at a two-stage version of this
    solver did not get there and broke more than it fixed.
 3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
    testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
