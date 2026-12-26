@@ -27,7 +27,7 @@ import numpy as np
 
 from serac.adapters.seismic.syngine_tensor import SyngineTensorLibrary, TensorModel, TensorRequest
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
-from serac.models.lfh.config import LfhConfig, read_seal
+from serac.models.lfh.config import LfhConfig, Seal
 from serac.models.lfh.paths.measure import (
     Source,
     apparent_radial_offset,
@@ -50,8 +50,8 @@ PRIMARY = {s["station"]: s for s in PROTOCOL["stations"]["primary"]}
 
 
 def sealed_config() -> LfhConfig:
-    seal = read_seal(REPO)
-    assert seal is not None
+    """The seal of config 0.2.1, which the protocol names. M2's default is 0.1.0."""
+    seal = Seal.model_validate_json((REPO / "reports/m2/v0.2.1/seal.json").read_text("utf-8"))
     expected = PROTOCOL["independence"]["allowed_from_those_events"]
     if seal.config_hash not in expected:
         raise SystemExit("the committed seal is not the one the protocol names")

@@ -1,9 +1,7 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-26, when pull request 18, the detector work, was merged. A cell is `yes` only when the corresponding command has
-actually been run and passed on `main`. **What this copy says about M2 describes pull requests 19 and 20**: sealed config
-0.2.1, a candidate 0.3.0 that was not accepted, and a study of the wave paths that changes nothing in M2.
-Without those pull requests, `main` has config 0.1.0. New readers should start with `docs/HANDOVER.md`.
+Honest maturity ledger. Updated: 2026-12-26, when pull requests 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step) and 20 (a study of the wave paths) were merged. A cell is `yes` only when the corresponding command has
+actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
 the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
@@ -14,17 +12,16 @@ configurations and gates that go red.
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and nine pass. Two fail, on thirteen unmet criteria. Six are of the brief:
+first failure — and eight pass. Three fail, on fourteen unmet criteria. Three are in `validate-runout`, because
+the solver changed (gap 74). Four are of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
 > `forced_groups_detected[time_forward]`, severity `criterion_unmet`
 
-> the brief requires at least 3 published reproductions within stated uncertainty; 0 of 4 meets it, and
-> only 2 of 4 overlap. The one published peak force and the one published duration belong to Taan Fiord,
-> which is refused, so neither could be compared. — `reports/validation/lfh.json`,
-> `lfh.reproductions_overlap`, `lfh.reproductions_within_stated_uncertainty`,
-> `lfh.peak_force_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`
+> the brief requires at least 3 published reproductions within stated uncertainty; 1 of 4 meets it. The
+> one published duration is not reproduced. — `reports/validation/lfh.json`,
+> `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`
 
 The other seven were added to `validate-discriminator` on 2026-12-24, and v0 or v2 fails each:
 
@@ -58,12 +55,11 @@ Consequences, all intended:
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming eleven of the
-  thirteen criteria above, and **fails on any other unmet criterion or any broken suite**. Seven of them are
-  the streaming, leakage and v2 criteria of `validate-discriminator` (gaps 86 to 88), which the owner accepted
-  by name on 2026-12-26. It does not name `lfh.reproductions_overlap` and
-  `lfh.peak_force_within_stated_uncertainty`, so CI is red by design with pull requests 19 and 20, and green
-  on `main` without them. What CI proves is that the harness runs and its results have not moved;
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming fourteen
+  criteria, the nine of `validate-discriminator` and the two of `validate-lfh` quoted above and the three of `validate-runout`, and **fails on
+  any other unmet criterion or any broken suite**. Seven of the nine are the streaming, leakage and v2
+  criteria (gaps 86 to 88), which the owner accepted by name on 2026-12-26. The owner accepted the three of `validate-runout`
+  (gap 74) the same day: the stored runs are from solver v0.2.0. They come off the list when a new ensemble exists. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -72,29 +68,28 @@ Consequences, all intended:
 |---|---|---|
 | `validate-events` | 80 | pass |
 | `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows, 517 of them HyP3 zips and 82 image windows; two requests share one DEM path, gap 75) |
+| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
-| **`validate-lfh`** | **26** | **FAIL — 4 unmet criteria, 1 warning** (2026-12-24: 2 of 4 reproductions compute, 0 of 4 within stated uncertainty; peak force, duration and bearing have no computed run to compare). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
+| **`validate-lfh`** | **26** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (gaps 14, 86 to 88) |
-| `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
+| **`validate-runout`** | **33** | **FAIL — 3 unmet criteria** (the solver is v0.6.0; the only ensemble and the surrogate are v0.2.0's), 1 warning: arrival coverage 0.794 |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **443** | |
+| **total** | **445** | |
 
-The counts in this table were read from GitHub run
+The counts in this table, except the row of `validate-runout` and the total, were read from GitHub run
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
 slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
-unmet criteria. The four unmet criteria were the only ones. Two entries are the
-exception, measured on pull request 18's branch after `main` was merged into it: the
-`validate-discriminator` row, and the 599 transient rows of `validate-ingest`.
+unmet criteria. The four unmet criteria were the only ones. Three entries are the
+exception. The `validate-discriminator` row and the 599 transient rows of `validate-ingest` were measured on
+pull request 18's branch, where `validate-lfh` was 25 checks. Pull request 19 adds one, which stops the rejected config 0.3.0
+from being sealed. The suite judges M2's default config 0.1.0 only. The row of `validate-runout` was measured
+on 2026-12-26 with solver v0.6.0 in the tree (gap 74): the suite passed until the solver changed. The project's owner accepted
+its three unmet criteria by name on 2026-12-26, so CI allows them until a new ensemble exists.
 
-**`validate-lfh` is the exception.** Its row describes the multiband runs of config 0.2.1 (pull request
-19) and was measured with that suite alone on 2026-12-24. It went from 25 checks to 26 and from two unmet
-criteria to four, so the total is six.
-
-Whole-suite test counts, each read from a GitHub run, network blocked:
+Whole-suite test counts from before solver v0.4.0 was merged, each read from a GitHub run, network blocked:
 
 | Commit | What it is | Passed | Skipped | Expected failures |
 |---|---|---|---|---|
@@ -108,8 +103,7 @@ Whole-suite test counts, each read from a GitHub run, network blocked:
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Pull requests 19 and 20 add tests of their own, and 19's version of the gap 82 check replaces the one named here. Their
-whole suites are also left to CI.
+Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84). The whole offline suite was run on this tree on 26 December (figures in its pull request).
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -148,15 +142,19 @@ there.
 ## Open pull requests
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. The exception is M2, as the first paragraph says. `docs/HANDOVER.md` says what would close each one.
+it says so. `docs/HANDOVER.md` says what would close each one. Pull requests
+[18](https://github.com/dizzy1900/serac/pull/18), [19](https://github.com/dizzy1900/serac/pull/19) and
+[13](https://github.com/dizzy1900/serac/pull/13) are not in the table because this tree contains them. 18
+withdraws v0's detections and adds a continuous detector, v2, which stopped in development with its test
+set unopened. It makes seven more M1 criteria red by design. 19 adds two M2 configs,
+0.2.1 and 0.3.0. Both are opt-in, neither is accepted as better, and the default is unchanged (gaps 24, 26
+and 82). 13 is the runout solver, now v0.6.0, and [28](https://github.com/dizzy1900/serac/pull/28) compiles its step.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | not ready for an ensemble: 41 of its 350 test cases miss, and flow over short drops arrives early; red by design until a new ensemble is run |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
-| [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations. **This copy of the ledger includes it** | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
-| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19. **This copy of the ledger includes it** (gaps 90–94) | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option | none of its four beds passes every rule, mainly because the result depends on the grid size |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 14 |
+| [27](https://github.com/dizzy1900/serac/pull/27) M2 config 0.4.0 | repairs the kernels (gap 82) | breaks 5 of its 13 rules and is not accepted |
 
 ## Deferred — read this before starting new work
 
@@ -210,9 +208,8 @@ The ten majors, in the order I would take them:
    `not_implemented` — now asserts what its name always said.
 6. ~~**M2's "≤120 s met warm (~75 s)" latency claim traces to no committed artefact**, and the
    timings that are committed contradict it.~~ **Closed 2026-12-24 by withdrawing the claim.** The
-   three computed runs of config 0.1.0 record 376 to 417 s of wall clock, 342 to 368 s of it the
-   bootstrap. Those of 0.2.1, now in `reports/m2`, record 141 to 302 s, 124 to 188 s of it the bootstrap.
-   The target is not met on committed evidence.
+   three computed runs in `reports/m2` record 376 to 417 s of wall clock, 342 to 368 s of it the
+   bootstrap. The target is not met on committed evidence.
 7. ~~**`validate-lfh`'s pass criterion is weaker than the brief's** "within stated
    uncertainty".~~ **Closed 2026-09-10, and the gate went red as a result — which is the point.**
    The suite compared reproductions by interval *overlap*, and overlap is a weaker relation than
@@ -237,22 +234,16 @@ The ten majors, in the order I would take them:
    compare against", and report their coverage (`1 of 1 published duration value(s) compared`).
 
    **Added 2026-12-24:** this comparison was made with damaged Green's functions (gap 82), so the 1 of
-   4 is itself unreliable.
+   4 is itself unreliable. The opt-in config 0.2.1 (ADR-0018) scores 0 of 4 and would leave four criteria
+   unmet. The bearing check used to pass when no computed run held a bearing; it now warns.
 
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
    `passed` until the suite is re-run on a sealed tree.
-
-   **Update 2026-12-24.** On the multiband inputs (ADR-0018) the count is **0 of 4**, and
-   `validate-lfh` reports four unmet criteria, because Taan Fiord now refuses and it held the only
-   published peak force, duration and bearing. The bearing check would have passed on that empty
-   comparison; it now warns. CI's `--allow-unmet` list was not extended, so CI will fail on the
-   two criteria it does not name (`lfh.reproductions_overlap`,
-   `lfh.peak_force_within_stated_uncertainty`).
-8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,645
-   retained `fetched` ledger rows, 6,604 point under `data/raw`, `data/interim` or `data/features`,
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,818
+   retained `fetched` ledger rows, 6,776 point under `data/raw`, `data/interim` or `data/features`,
    which git does not carry, so those bytes cannot be recovered from the repository (counted
-   2026-12-24).
+   2026-12-26).
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
    products**, and Known gap 11 misstates the reason.~~ **Addressed in code 2026-09-27, not yet
    exercised on the real crops** — see Known gap 11.
@@ -353,8 +344,7 @@ entry. Ordered by what blocks the most.
   pickled to cross a process boundary). **The published M2 numbers were produced under the old
   scheme and have not been regenerated**: the draws are differently *placed*, not differently
   *distributed*, so the intervals should move by resampling noise and that is a claim nobody has
-  checked, because the waveform inputs are not in this clone. **Update 2026-12-24:** all six
-  events were re-run under the new scheme, on new inputs and a new seal (ADR-0018).
+  checked, because the waveform inputs are not in this clone.
   `max_workers` is an execution knob and is excluded from `LfhConfig.config_hash()`, so the
   2026-09-03 seal still validates and every committed run still carries the sealed hash. The
   seal hashes configuration, not code: it cannot see that the draw scheme changed after it was
@@ -385,8 +375,7 @@ entry. Ordered by what blocks the most.
 **Cheap and worth doing**
 
 - M2's 200-draw bootstrap can run in threads since 2026-09-10 (`BootstrapConfig.max_workers`). The
-  gain has not been measured. The serial runs of config 0.1.0 took 376 to 417 s and those of 0.2.1 took
-  141 to 302 s, but on other inputs, and their reports do not record how many threads they used.
+  gain has not been measured. The committed runs were serial and took 376 to 417 s.
 - Exposure valuation. 14 of 14 Lhende assets carry no replacement value. The three settlements
   have carried sourced resident population ranges since 2026-12-24, with no `best`. That changed no
   M5 output: every asset is still `undetermined`, because the model does not reach it, reports no
@@ -401,9 +390,9 @@ the real service), **validated-against-events** (checked against event-library r
 
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
-stream lane), ADR-0018 (broadband input for M2), ADR-0020 (what an alert says), ADR-0021 (M2's candidate config
-0.3.0) and ADR-0023 (the L0 design) came after Prompt 1. ADR-0018 and ADR-0021 come with pull request 19.
-Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
+stream lane), ADR-0018 (broadband input for M2, opt-in), ADR-0020 (what an alert says), ADR-0021 (M2's
+candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026 and ADR-0028 (the runout solver) and ADR-0023 (the L0 design) came after Prompt 1.
+Number held by an open pull request: 0019 (15).
 
 ### Foundations (Prompt 1)
 
@@ -465,11 +454,11 @@ Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| gSF grid search + regularised single-force inversion (`serac.models.lfh`, sealed config 0.2.1) | yes (card) | yes | yes (`validate-lfh` 26 checks; offline re-inversion of Bingham Canyon to 4.9 %) | yes — Syngine + FDSN 2026-12-24 | **no — the filter damages the Green's functions, so every force, mass and bearing is unreliable by an unknown amount (gap 82).** As recorded: 2 of 4 published reproductions compute and overlap (Bingham Canyon, Lamplugh), 0 of 4 agree within stated uncertainty; Taan Fiord and Chamoli refused | no |
-| Broadband input: BH?/HH? decimated to 1 sps (ADR-0018) | yes | yes | yes (BH? against archived LH? at two stations, r > 0.999) | yes — FDSN 2026-12-24 | **no — the four reproductions came out worse than on LH? alone** | no |
-| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.68 and 0.91 × published centres, neither inside the published interval | no |
-| Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (VR 0.164; 10 stations, 131° gap), Chamoli (VR 0.057) and Taan Fiord (VR 0.169). Not on Blatten (VR 0.388), whose mass is exploratory. All were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
-| Config 0.3.0: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not inverted** (`reports/m2/v0.3.0/README.md`, gap 82) | no |
+| gSF grid search + regularised single-force inversion (`serac.models.lfh`, default config 0.1.0) | yes (card) | yes | yes (`validate-lfh` 26 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **no — the filter damages the Green's functions, so the forces, masses and bearings for Bingham Canyon, Taan Fiord and Lamplugh are unreliable by an unknown amount (gap 82).** As recorded: 3 of 4 published masses overlap by interval, 1 of 4 (Bingham Canyon) agrees within stated uncertainty, Taan Fiord's duration (296 s) disagrees with the published 90 s, Chamoli refused | no |
+| Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.36–1.40 × published centres | no |
+| Config 0.2.1, opt-in: broadband input, BH?/HH? decimated to 1 sps (ADR-0018) | yes | yes | yes (BH? against archived LH? at two stations, r > 0.999) | yes — FDSN 2026-12-24 | **no — worse than the default on the published events: 2 of 4 compute, 0 of 4 agree within stated uncertainty, and four criteria would be unmet instead of two.** Taan Fiord refused (VR 0.169), Langtang refused (0.164), Blatten computes an exploratory mass (gap 24) | no |
+| Config 0.3.0, opt-in: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not inverted** (`reports/m2/v0.3.0/README.md`, gap 82) | no |
+| Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (3 stations, 317° gap), Chamoli (VR 0.089) and Blatten (VR 0.191). The last two were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
 | Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The filter applied to the stored responses damages them (gap 82). As stored they are fine, except that `prem_a_20s` runs up to 4.6 s ahead of PREM over 12 degrees (gap 90) | yes — 927 rows | n/a | no |
 | Path calibration of PREM against earthquakes (`serac.models.lfh.paths`) | yes (pre-registered, `reports/lfh_paths/PREREGISTRATION.md`) | yes | yes | yes — FDSN + Syngine 2026-12-24, 18 earthquakes | **no — the registered verdict is UNRESOLVED and no correction was adopted. It changes nothing in M2** (`reports/lfh_paths/RESULTS.md`, gaps 90–94) | no |
 
@@ -489,12 +478,12 @@ Numbers held by other open pull requests: 0019 (15), 0022 and 0024 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.2.0 solver (**NOT r.avaflow**) | yes (card) | yes | yes (9 verification cases: mass 1.8e-16, lake-at-rest exact, Ritter L1 falls monotonically) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
-| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 31 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
+| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
-| Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.4.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes; five registered analyses, no | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
 
 **The hindcast benchmark is present and has no result.** It asks whether M4 predicts events that had no
@@ -507,7 +496,8 @@ scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4
 out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
 only the first item: `serac benchmark freeze` does not check the others.
 
-- **A solver that passes its gates.** v0.3.0 and older are refused. Of the 14 gates, G5, G7, G8, G9 and
+- **A solver that passes its gates.** v0.3.0 and older are refused, and so are v0.4.0 to v0.6.0, because the gate
+  report on file is for v0.3.0. In that report, of the 14 gates, G5, G7, G8, G9 and
   G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
 - **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
@@ -711,56 +701,57 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M2 — force-history inversion
 
-24. **serac still has no Langtang mass, and no validated mass for any recent event.** With
-    broadband stations Langtang has 10 stations, a 131° gap and a median pre-event SNR of 7.5, so
-    geometry no longer blocks it. It is refused on fit: variance reduction 0.164 against a 0.20
-    floor. The cause has not been established: path error with a short source
-    might explain it, and long pulses do not (gaps 90 and 92). Chamoli refuses at 0.057. Both fits used damaged kernels,
-    and whether that decided either refusal is untested (gap 82). Blatten computes 2.0 × 10¹⁰
-    kg (2.1 × 10⁹ to 1.2 × 10¹¹) at 0.388, but it is **exploratory only and must not feed M4 or
-    M5**: the sealed configuration misses the three-reproduction bar, the two mass estimators
-    disagree by a factor of 5.9 and the terrain solve failed. Its kernels are damaged too.
-    M4 still has no release volume, and it would not use a mass anyway: in
+24. **M2 refuses every event serac cares about.** Langtang (3 contributing stations against a
+    minimum of 5, 317° azimuthal gap), Chamoli (variance reduction 0.089, median pre-event SNR
+    0.70, 180° gap) and Blatten (VR 0.191 against a 0.20 floor) all return
+    `status: failed`. serac has produced no mass for any of them. Langtang is refused on station
+    geometry, before any fit. Chamoli and Blatten are refused on a fit that used damaged kernels, and
+    whether that decided either refusal is untested (gap 82). M4 would not use a mass anyway: in
     `src/serac/pipelines/e2e.py` a computed mass stops the chain, because no stage turns it into a
-    release. Under config 0.1.0, on LH? records only, all three were refused: Langtang on geometry (3
-    contributing stations, of which 2 had usable data, against a minimum of 5; 317° gap), Chamoli at 0.089 (median pre-event SNR
-    0.70, 180° gap) and Blatten at 0.191.
-25. **`duration_s` is not a usable output.** serac returns 291–294 s for the three events that
-    compute: the 300 s source window and the second-difference penalty spread energy across the
-    whole window, so the 5 %-of-peak threshold reads back the window length. The one published
-    duration (Taan Fiord, 90 s) has no computed run to compare against under the current seal; 0.1.0
-    returned 296 s for it. The field is published because the contract has it, and it should not be
-    believed. The damaged kernels (gap 82) get worse as the force gets longer; their share of this error
-    is not known.
-26. **Two of four published reproductions compute, and neither agrees with its publication.** They
-    pass by interval overlap only. **They were computed with damaged Green's functions, so even the
-    overlap is not evidence that M2 works (gap 82).** Median ÷ published centre is
-    0.68 (Bingham Canyon) and 0.91 (Lamplugh), both outside the published interval, and serac's
-    intervals span factors of 16 and 71. Taan Fiord (0.169) and Chamoli (0.057) refuse. **Lamplugh also
-    depends on a rule added after seeing it fail**: channels under 1/20 of the median amplitude are now
-    dropped, which removes ZQ.GAGA HH2 (1/237 of the median by peak, 0.048 by trace RMS). The first
-    run is kept in
-    `reports/m2/superseded/2026-12-24-one-sided-cut/`. See ADR-0018. Under config 0.1.0 three passed by
-    overlap, at 0.96 (Bingham Canyon), 1.40 (Lamplugh) and 0.36 (Taan Fiord, close to the [1/3, 3] sanity
-    edge). The Taan Fiord bearing it gave, 3° from the published one, is no better: it comes from
+    release.
+    **The opt-in config 0.2.1 does not change this.** With broadband stations Langtang has 10 stations, a
+    131° gap and a median pre-event SNR of 7.5, so geometry no longer blocks it, but the fit does: variance
+    reduction 0.164 against the 0.20 floor. The cause is not established: path error with a short source might
+     explain it, and long pulses do not (gaps 90 and 92). Chamoli refuses at 0.057. Blatten computes
+    2.0 × 10¹⁰ kg (2.1 × 10⁹ to 1.2 × 10¹¹) at 0.388. That mass is **exploratory only and must not feed M4 or
+    M5**: 0.2.1 misses the three-reproduction bar, its two mass estimators disagree by a factor of 5.9, the
+    terrain solve failed, and its kernels are damaged too. Its committed JSON file does not say so itself;
+    new runs do, in `ForceHistory.notes`. The 0.1.0 count for Langtang includes G.WUS, whose record the
+    fetcher had filled with 260 to 286 s of zeros, so 2 stations had usable data.
+25. **`duration_s` is not a usable output.** serac returns 296 s for Taan Fiord against a
+    published 90 s: the 300 s source window and the second-difference penalty spread energy
+    across the whole window, so the 5 %-of-peak threshold reads back the window length. It is
+    published because the contract has a field for it, and it should not be believed. The damaged
+    kernels (gap 82) get worse as the force gets longer; their share of this error is not known.
+    The opt-in 0.2.1 returns 291–294 s for the three events it computes.
+26. **The three passing reproductions pass by interval overlap, not by agreement.** Median ÷
+    published centre is 0.96 (Bingham Canyon), 1.40 (Lamplugh) and **0.36** (Taan Fiord); the
+    intervals span an order of magnitude. Taan Fiord is close to the [1/3, 3] sanity edge. **All
+    three were computed with damaged Green's functions, so even the overlap is not evidence that M2
+    works (gap 82).** The Taan Fiord bearing, 3° from the published one, is no better: it comes from
     the same kernels and is very sensitive to them.
+    **Under the opt-in config 0.2.1 only two of the four compute**, at 0.68 (Bingham Canyon) and 0.91
+    (Lamplugh), both outside the published interval; Taan Fiord (0.169) and Chamoli (0.057) refuse. Lamplugh
+    there also depends on a rule added after seeing it fail: channels under 1/20 of the median amplitude are
+    dropped, which removes ZQ.GAGA HH2 (1/237 of the median by peak, 0.048 by trace RMS). The first run is
+    kept in `reports/m2/superseded/2026-12-24-one-sided-cut/`. This is why 0.2.1 is not the default
+    (ADR-0018).
 27. **A systematic low bias in peak force is possible and uncorrected.** On the synthetic round
     trip the L-curve corner recovers peak force at **0.36×** and shape at r = 0.41, where a
     lightly regularised solution gives 1.09× and r = 0.81. The criterion is the one the brief
-    specifies and was not changed after this was measured.
-    Those kernels are random, and the test takes its data from the same filtered kernels, so it does
-    not include the loss described in gap 82. With PREM kernels and recorded noise, config 0.3.0 recovers
-    0.82–0.85 of the peak of a 2 × 10¹¹ N force lasting 90 s. The cause there is not the L-curve but
-    the damaged kernels of gap 82, and the loss is larger for longer forces.
+    specifies and was not changed after this was measured. This test takes its data from the damaged
+    kernels, so it does not include the loss described in gap 82. With PREM kernels and recorded noise,
+    the opt-in config 0.3.0 recovers 0.82–0.85 of the peak of a 2 × 10¹¹ N force lasting 90 s. The cause
+    there is the damaged kernels, and the loss is larger for longer forces.
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
     model would change lies outside every published interval. On the paths to Langtang's stations PREM is
     tens of seconds early at short periods (gap 90).
 29. **M2 has no measured latency that meets its target, and a cold start depends on a third-party
-    service.** The runs of config 0.1.0 took 376 to 417 s against a target of 120 s, 342 to 368 s of it a
-    200-draw bootstrap run one draw at a time. The three of 0.2.1 that compute took 141 to 302 s, 124 to
-    188 s of it the bootstrap. The "~75 s warm, ~115 s cold" quoted here until
+    service.** The committed runs took 376 to 417 s against a target of 120 s, 342 to 368 s of it a
+    200-draw bootstrap run one draw at a time. The "~75 s warm, ~115 s cold" quoted here until
     2026-12-24 has no committed run behind it. The bootstrap can use threads since 2026-09-10
-    (`BootstrapConfig.max_workers`), which is the default, but no committed timing says how many it used. A cold start fetches Green's
+    (`BootstrapConfig.max_workers`); no timing that says how many it used is
+    committed. The three runs of 0.2.1 that compute took 141 to 302 s. A cold start fetches Green's
     functions from Syngine, whose endpoint proved intermittent, so a per-AOI library or a local
     `instaseis` database is a **deployment prerequisite** (`infra/jobs/m2-greens-library.yaml`).
 30. **Chamoli's comparison interval is derived, not published.** No paper retrieved in session
@@ -784,9 +775,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     All six are fixed and tested. The v1 reports are kept unedited, and
     `reports/watch/PREREGISTRATION_v2.md` states each corrected rule and what it invalidates. **v2 has
     not been run**: Chamoli needs 267 HyP3 jobs on path 129, 11 to 13 GB of transfer, which is above
-    the 5 GB that needs asking first. Langtang needs 19 jobs on path 121 (0.8 GB), v1's 0.62 GB of
-    crops, which are in the ledger but not in git and have no DVC remote, and v1's `jobs.jsonl`,
-    without which `submit-insar` would order all 275 pairs again. v2 would be a re-analysis of known
+    the 5 GB that needs asking first. Langtang needs all 275 pairs on path 121 ordered again,
+    about 11.7 GB, also above that limit. Only 19 would have been new, but v1's crops and its `jobs.jsonl` are lost: they are in
+    the ledger, were never in git, and the owner confirmed on 2026-12-26 that there is no backup. v2 would be a re-analysis of known
     events, not a blind test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
     `MIN_PIXELS_PER_UNIT = 5`, `LEVEL_EPOCHS = 15`, `MIN_VELOCITY_SAMPLES = 8` and the restart of a series
     whose pixels are replaced, after 180 days without a value, are registered for v2 only. **Snow still raises false alarms**: in
@@ -834,16 +825,18 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.2.0, NOT r.avaflow.** r.avaflow could not be
+39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow could not be
     obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
     a registration wall. The acquisition attempt is recorded with dates and URLs in
     `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
     outstanding**, so structural bias and implementation error cannot be separated.
 40. **The frozen ensemble stops short because of its ranges and a solver error, not because
     single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
-    the corridor stops the flow. `mu` was sampled no lower than 0.02, runs ended at 3600 s, and the
-    solver brakes confined flow (gap 74). Neither widening the ranges nor fixing the flux is enough
-    alone: see `reports/runout_range/REPORT.md`. The slope measurement stands, but only bears on
+    the corridor stops the flow and that this was the dominant finding. `mu` was sampled no lower than
+    0.02, runs ended at 3600 s, and solver v0.2.0 braked confined flow (gap 74) on a bed it could not
+    fully drain (gap 83). Neither widening the ranges nor fixing the flux is enough
+    alone: see `reports/runout_range/REPORT.md`. How far solver v0.6.0 goes is not known until the
+    ensemble is re-run. The slope measurement stands, but only bears on
     coefficients above 0.08. 87.4 % of the thalweg
     lies below **4.57°** — the slope at which a Voellmy Coulomb coefficient of 0.08 stops being
     able to drive the flow — with a median of 0.42° over 499 binned segments at 30 m. Ensemble
@@ -851,20 +844,32 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     at 97.0 km.
 41. **The ensemble is not 230 equivalent 30 m runs.** 222 of 230 members ran at 60 m because a
     30 m member costs 9–11×. The 60 → 30 m convergence study justifies it (13 m of reach,
-    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector. It also cannot see gap 74,
+    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector, run with solver v0.2.0. It could
+    not see gap 74, which is present at both resolutions,
     because the gorge is still only one or two cells wide at 30 m.
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
     members at one transect**; three of four transects scored nothing at all.
-43. **The solver's arrival times are biased late, three times over.** In confined reaches gap 74
-    is the largest. Operator splitting puts modelled
-    terminal velocity **8.7 % below** the analytic Voellmy value at the production CFL of 0.45;
-    and the release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m**
-    of fall from the Langtang Lirung flank contributes no initial kinetic energy.
+43. **Modelled arrival times are biased, and how depends on the solver version.** In both versions the
+    release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the
+    Langtang Lirung flank contributes no initial kinetic energy: late.
+    **v0.2.0, which every committed result comes from.** In confined reaches gap 74 is the largest
+    error: late. Operator splitting puts modelled terminal velocity **8.7 % below** the analytic Voellmy
+    value at the production CFL of 0.45 (up to 9.8 % in other cases): late. Against that, mass outran the
+    reported velocity, and that outweighed the splitting error in every front timed on open slopes
+    (8 m deep, 3-20 %): all were early. This entry used to call v0.2.0 "biased late, three times over";
+    the net effect on a corridor run is not known.
+    **v0.6.0, which has no corridor run beyond stability checks.** Gap 74 and the splitting error are gone since v0.3.0. Channels
+    at a small angle to the grid run 11 to 19 % slow (gap 84): late. **Flow over level ground broken by
+    short drops arrives early: 9 to 43 % at 60 m cells and 6 to 19 % at 30 m, on seven beds with drops
+    of 4 to 100 m** (gap 84). It is largest for the highest drops and depends on where the grid falls. A drainage fill
+    leaves such ground. An earlier version of this entry gave flow over a lip as late; that was the
+    wrong sign. The net effect is not known here either.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
-    cannot produce a fluid-rich front running ahead of a solid-rich body, and it takes mobility as
-    an input (`mu`) instead of predicting it. It is not the reason the frozen ensemble stops short
-    (gap 74).
+    cannot produce a fluid-rich front running ahead of a solid-rich body, a mechanism proposed for
+    the long fast runout of real rock-ice cascades, and it takes mobility as an input (`mu`) instead of
+    predicting it. This limit is real, but it is not the reason the frozen ensemble stops short
+    (gaps 40 and 74).
 45. **`erodible_depth` is a parametric mantle, not a measurement.** 5 m maximum, tapered above
     35° slope. No sediment-thickness survey exists for this corridor.
 46. **The sub-60 m gorge is unresolved.** The Bhote Koshi gorge is under 60 m wide in places, so
@@ -923,8 +928,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 52. **Both end-to-end replays stop at detection, and no CAP message was produced.** The
     committed fixtures carry 2 receivers against the detector's 3-station minimum, so no window
     is ever scored on a fresh clone; and both events would stop again at M2's refusal even with
-    the full receiver set. **No end-to-end latency has been measured**, and the 208.0 s
-    (Langtang) / 200.2 s (Chamoli) figures in the reports are counterfactuals built from M1's
+    the full receiver set. **No end-to-end latency has been measured**, and the 187.6 s
+    (Langtang) / 217.1 s (Chamoli) figures in the reports are counterfactuals built from M1's
     theoretical floor and other stages' timings, never delivered lead times.
 53. **The CAP signature proves bytes, not identity.** No certificate chain, no revocation, no
     trust store. A recipient who treats a valid signature as authorisation is mistaken. serac is
@@ -1154,23 +1159,34 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (`syabrubesi`, 13 min) that no member reached. **Updated 2026-12-24:** the record now holds a
     sourced interval at all four transects, and the comparison has been regenerated against them
     (gap 7).
-74. **The M4 solver brakes flow in a narrow channel.** Found 2026-12-24. `serac-swe-voellmy`
-    v0.2.0 applies its Rusanov viscosity to momentum on every open face, including the face
-    between a wet cell and a dry, higher bank. No mass crosses, but momentum does, and the dry
-    cell discards it. In a straight 60 m channel at 60 m resolution the flow runs at about 7 % of
-    the analytic Voellmy speed; with the sides closed by the domain mask it runs at about 98 %. The
-    frozen 230-member ensemble and the surrogate trained on it both carry this error.
-    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure for
-    v0.2.0 only, so a later solver version has to pass it.
-    A second, smaller error has the same sign: gravity is scaled by the cosine of the full bed
-    slope, cross-channel part included, so cells beside a steep bank are driven too weakly. With 150
-    m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason alone. It
-    cancels in a channel one cell wide, so the new test does not cover it, and on this corridor it
-    moves arrivals by about 5 % at most. A third error has the opposite sign: the mass viscosity
-    acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s for 1 m of
-    depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed
-    here:** a fix changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run
-    and a new frozen ensemble. Until then the 10,000-member job is a no-go.
+
+74. **Every committed M4 result comes from a solver that brakes flow in a narrow channel.** Found
+    2026-12-24. **Fixed in the solver the same day (v0.3.0, then v0.4.0 to v0.6.0); the results are not re-run.**
+    `serac-swe-voellmy` v0.2.0 applied its Rusanov viscosity to momentum on every open face, including
+    the face between a wet cell and a dry, higher bank. No mass crossed, but momentum did, and the dry
+    cell discarded it. It also scaled gravity by the cosine of the full bed slope, cross-channel part
+    included, so cells beside a steep bank were driven too weakly. On a 60 m grid, 8 m deep on a 3 %
+    slope, the flow in a straight channel ran at 0.10 of the analytic Voellmy speed at 60 m wide,
+    0.14 at 120 m, 0.52 at 240 m and 0.83 at 600 m. In a second case (60 m wide, 10 m deep, 2 % slope) it
+    ran at about 7 %, and at about 98 % with the sides closed by the domain mask. v0.3.0 and later
+    give 0.998 at every width, and `test_narrow_channel_reaches_the_terminal_velocity[bank]`, a strict
+    expected failure for v0.2.0, now passes. The second error alone brings a channel 120 m wide with
+    150 m banks to 77 % of the analytic speed. It cancels in a channel one cell wide, so that test does
+    not cover it, and on this corridor it moves arrivals by about 5 % at most.
+    Three more defects were found the same day by a review of the first draft of v0.3.0, and all three
+    were in v0.2.0: explicit friction stalled thin flow on 10-30 % slopes at 60-90 m cells; mass
+    moved 21 to 70 % faster than the reported velocity on 3-20 % slopes; and **material that had
+    stopped kept sliding downhill at zero reported speed**, 3.7 km in 30 min for a 5 m slab with
+    friction above gravity, so the reach of a stopped member depends partly on when its run ended. The
+    cause of the last is that the mass viscosity acted on the free surface: a layer at rest crept
+    downhill at about 1 m/s for 1 m of depth on a 1 % slope at 60 m.
+    The errors oppose each other and neither the size nor the sign of the change in reach is known.
+    Affected: the 230-member ensemble, the surrogate trained on it, the convergence study, the damming
+    report, the Langtang comparison, and the committed e2e record's runout prior. All of them stay
+    readable and name v0.2.0; `validate-runout` is red until an ensemble for the current solver exists,
+    and until then the 10,000-member job is a no-go. The v0.2.0 verification had no case with banks,
+    which is why it passed. The study of the effect on the corridor is
+    `reports/runout_range/REPORT.md`; the decisions are ADR-0024 and ADR-0022.
 75. **Two different requests are ledgered under one DEM path.** Found 2026-12-24. The GLO-30
     adapter's path named the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
     Lhende crop with a 1,000 m buffer (`c00e9032…`, the DEM of the frozen ensemble) and the slope
@@ -1256,39 +1272,114 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     scene had been fetched. HyP3's `los_disp` is positive **towards** the satellite; the layer said
     away, and its values are unchanged. Cubes built before this carry the old text.
 82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in every
-    config so far: 0.1.0, the sealed 0.2.1 and the candidate 0.3.0. The two-way band-pass is run on
-    responses that start at t = 0. What it spreads to earlier times is dropped, and its edge handling
-    distorts the start of what is kept. The records, which start 120 s earlier, are not cut this way.
-    On noise-free synthetics at the station distances of the three events 0.1.0 computed, peak force
-    came back at 0.94–0.97 of the truth for a 40 s force, 0.81–0.88 for 90 s and 0.45–0.53 for 150 s.
-    The peak forces, masses and bearings of every computed event are therefore unreliable, by an
-    unknown amount: Bingham Canyon and Lamplugh under 0.2.1, with Blatten as an exploratory run, and
-    Bingham Canyon, Taan Fiord and Lamplugh under 0.1.0 and 0.3.0. The synthetic round-trip test
-    misses this: its data come from the same kernels. The fits on which Langtang, Chamoli and Taan
-    Fiord are refused used these kernels too, as did those of Chamoli and Blatten under 0.1.0; whether
-    that decided any refusal is untested.
+    config so far: the default 0.1.0 and the opt-in 0.2.1 and 0.3.0. The two-way band-pass is run on
+    responses that start at t = 0. What it spreads to earlier times is dropped, and its edge handling distorts the start of what is kept. The records,
+    which start 120 s earlier, are not cut this way. On noise-free synthetics at the station distances
+    of the three events 0.1.0 computes, peak force came back at 0.94–0.97 of the truth for a 40 s force,
+    0.81–0.88 for 90 s and 0.45–0.53 for 150 s. The peak forces, masses and bearings for Bingham
+    Canyon, Taan Fiord and Lamplugh are therefore unreliable, by an unknown amount, and so are
+    those the opt-in versions compute, Blatten under 0.2.1 included. The synthetic
+    round-trip test misses this: its data come from the same kernels. The fits on which Chamoli and
+    Blatten are refused used these kernels too; whether that decided either refusal is untested.
     `test_the_true_force_explains_noise_free_data` in `tests/unit/models/lfh/test_kernel_filter.py` is a
-    strict expected failure until it is repaired. The scripts behind the 40, 90 and 150 s figures above
-    are not in the repository; that test and `scripts/diagnose_lfh_kernel_filter.py` show the same fault.
-    Padding each response with zeros before filtering repairs both faults on synthetics. It is **not
-    applied here**: the configuration is sealed, and with undamaged kernels and recorded noise the
-    solution overshoots a known 2 × 10¹¹ N, 90 s force by 1.15 to 2.5 times. Kernel and regularisation
-    have to be chosen together, under a new pre-registration. Results from padded kernels on recorded
-    events are not corrections. Evidence: `reports/m2/v0.3.0/README.md`, from
-    [pull request 19](https://github.com/dizzy1900/serac/pull/19).
+    strict expected failure until it is repaired. The scripts behind the synthetic figures above are
+    not in the repository; that test and `scripts/diagnose_lfh_kernel_filter.py` show the same fault.
+    Padding the responses with zeros before filtering repairs both faults on synthetics. It is **not
+    applied here**: the configuration is sealed, and with repaired kernels and recorded noise the
+    present regularisation overshoots a known 2 × 10¹¹ N force, by 1.15 to 2.5 times for a 90 s force.
+    Kernel and regularisation have to be chosen together, under a new pre-registration. Results from
+    padded kernels on recorded events are not corrections. Evidence:
+    `reports/m2/v0.3.0/README.md`.
     **(a) Config 0.3.0 was built, tested and not accepted.** It was pre-registered with a noise gate,
     new weights and five refusal tests. Bingham Canyon, Taan Fiord and Lamplugh compute; none of 2,012
     noise windows and none of 191 earthquake windows does. It breaks two of its six pre-seal rules, so
     it is not sealed and its ten validation events were not inverted or scored. On the multiband inputs
     no mass median lies inside its published interval, and no rule tested that.
-    **(b) The sealed 0.2.1 weights each channel by one over its trace RMS, so the quietest channels
+    **(b) Every config before 0.3.0 weights each channel by one over its trace RMS, so the quietest channels
     control the fit.** A near-dead or wrongly scaled channel can force a refusal. The 20× amplitude cut
-    removes only the extreme case; the horizontals of CN.YUK4, at 0.06–0.07 of the median, stay in and
-    hold Taan Fiord down. Whether this also explains Langtang's refusal is untested.
+    of 0.2.1 removes only the extreme case; there the horizontals of CN.YUK4, at 0.06–0.07 of the
+    median, stay in and hold Taan Fiord down. Whether this also explains Langtang's refusal under 0.2.1 is untested.
     **(c) A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
     where it needs the wave's direction of arrival at the station. At Langtang's stations the two differ
     by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most. It is not repaired
     either, and it is not why Langtang is refused. Gap 91 has the measurements.
+83. **The corridor bed drains across corners, and it has false basins.** `priority_flood_fill` in
+    `src/serac/models/runout/terrain.py` drains the bed through eight neighbours. Up to v0.3.0 the
+    solver moved mass through four faces, so a valley floor one cell wide and diagonal was a dam.
+    Measured 2026-12-24 (`reports/runout/connectivity.json`): 423, 640 and 1,113 cells at 90, 60 and
+    30 m drain only across a corner, over sills up to 65, 44 and 28 m high. By way of faces alone,
+    98, 98 and 95 % of the corridor lies behind a sill of more than 1 m. Removing them all takes
+    555, 853 and 1,528 cuts. Since v0.4.0 the solver passes water across such corners itself, at 1.00 to 1.03 of the
+    analytic front speed on test channels. `build_terrain(connectivity="carve")` makes the cuts; it
+    is for comparison. A corner between two higher cells can also be a low point of a ridge. The
+    solver keeps such a corner shut where the ground above it drains through a face: 160, 273 and 824
+    of them at 90, 60 and 30 m. The rule can also shut a valley's own corner, on a filled bed too,
+    where a side branch only millimetres lower leaves beside it: the front is then 6 to 36 % late.
+    **Two things are open.** Two reviews of the first draft of the links found that they lowered
+    oblique dams. That is fixed. A third found that climbing through a link cost nothing, also fixed
+    (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
+    flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
+    separately, and **a corridor re-run cannot be interpreted before it is settled.**
+84. **v0.6.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
+    size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (35) or
+    `test_runout_solver_channels.py` (6). v0.5.0 missed 38: one of those is now met, and four cases it met are
+    missed (ADR-0026).
+    (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
+    with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
+    (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
+    missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
+    which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
+    case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
+    up to 16 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
+    are within 10 % at every place, at 15 m six. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
+    not known (`reports/runout/grid_convergence_v0.6.0.json`).
+    (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
+    depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
+    cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
+    (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
+    A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 6 % of what
+    1 m of water can release over 150 m.
+    (d) Channels at a small angle to the grid are slow: 0.82 and 0.84 of the analytic speed at 5.7°
+    (240 and 120 m wide, 60 m cells), 0.89 and 0.81 at 14°, and 0.86 at 36.9° and 120 m, against a
+    5 % bound. v0.5.0 lost 1 to 3 points less.
+    (e) A one-cell channel carved through faces in a mixed pattern runs its front at 0.74 and 0.79,
+    against 10 %. This concerns `carve` mode only. One two cells wide that climbs one row in three runs at 0.89.
+    (f) **Discharge over a sill** is 0.83, 0.83, 0.82 and 0.82 of the critical-flow value at 20, 10, 5 and
+    2.5 m cells against 15 %, and falls as the grid is refined (five cases). v0.4.0 met it at 20 and 10 m.
+    (g) **Run-up depends on the cell size**: the tip on a 10 % slope gets to 73 m at 60 m cells and 81 m at
+    15 m, against 10 %. In v0.4.0 it hardly moved. Up a diagonal channel on the same slope the centre of
+    mass rises 0.86 of its velocity head, against 10 %.
+    (h) A slow slug going 8 m up a 5 % slope is 0.82 m off at 15 m cells, against 0.75 m. Flow on top of a 20 m
+    step taken in two 15 m cells is 5.13 % fast, against 5 %.
+    (i) Where a flow has stopped at the foot of a slope, 1, 1 and 10 cells more than 0.5 m deep still move at 90, 60
+    and 30 m while a film drains onto them. The deposit does not creep.
+    (j) Climbing adds energy: 0.5 and 2.6 % on even slopes of 10 and 20 % at 60 m cells with
+    `cos(theta) = 1`, and as shipped 4.2 % on a long ramp of 31 degrees and 11.8 % on one of 45. Most
+    of the last two is in the equations, which lift water `u^2 / (2 g cos(theta))`.
+    (k) A side branch holds up a filled diagonal valley: 7 % late for one of 3 cells, 41 % for 14.
+    (l) Three errors do not fall at every refinement, as required. All are tiny: up to 0.2 % for the mass speed in subcritical flow (two cases) and below
+    0.003 % for an oblique channel.
+    (m) **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell at exactly
+    zero speed, and rounding can decide which cells those are. Where a surge meets still water in a corner of a
+    30 % slope, 1e-12 m of noise in the bed changed depth by up to 4.5 m in one cell for a time, and 1 % of the
+    volume (v0.4.0: 0.4 m and 0.6 %). A cell depth there must not be read off one run.
+    (n) **A slab whose edge is steeper than friction holds** relaxes 90 m at 30 m cells, against a bound of 30 m (two
+    cases). About 45 m is right, by both versions on finer cells.
+    (o) Noise at a Froude number of 1 fades to 19 % where 10 % is specified. It does not grow. **At a CFL number
+    of 0.9 noise on level flow does grow**; keep to 0.8 or less. The default is 0.45.
+    **Found in review of v0.6.0, not tested:** a pile just above yield starts harder than in v0.5.0 (5.7 m/s against 0.46 for a
+    cone at 1.001 of yield, 60 m cells), and a disturbed pile near yield loses more of itself (0.88 % against 0.24 %).
+    Both stay local and are gone well above yield (ADR-0026). At a dry front on exactly level ground the same noise moves depth at the edge
+    by up to 0.8 m and the arrival in single cells by 3 to 8 s. v0.4.0 does this too, through the corner links.
+    Filled terrain has such flats. Energy still peaks 0.5 % above the start, without friction, where cells
+    differ by up to 1,500 m in height.
+    **Found on v0.4.0, not tested, and not measured again since:** flow that climbs an even slope through a
+    winding one-cell channel gets less far than it should, because a bend is charged as a step. Without
+    friction the lift was 0.27 to 0.79 of the velocity head where a straight channel gives 0.75 to 0.96;
+    ADR-0022 has the cases. Separately, energy could rise for one time step (4.8 % in one case) when water
+    starts off moving into walls. Flow about one cell wide changed its arrival by up to 40 % with where the
+    channel falls on the grid (a reviewer's measurement).
+    (a), (b), (d), (f) and (g) bear on arrival time and reach, and qualify any corridor re-run.
 
 ### M2 path calibration (numbered from 90 so that parallel branches do not collide)
 
@@ -1298,7 +1389,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     station sectors and overall: no earthquake kept three stations whose records resemble the PREM
     synthetic. An exploratory analysis, designed after seeing the delays, found that PREM explains
     3 % of the variance at 20–150 s, 35 % at 40–150 s and 74 % at 60–150 s. M2 still inverts with
-    PREM at 20–150 s. No correction has been adopted. Five of the ten Langtang stations have no
+    PREM at 20–150 s. No correction has been adopted. Five of the ten Langtang stations of config 0.2.1 have no
     usable calibration and nothing was tested near Langtang's source. A small part of the error is
     the synthetics and not the Earth: Syngine's `prem_a_20s`, which M2 uses, runs up to 4.6 s ahead
     of PREM over 12 degrees at 60 s and longer, where `prem_a_5s` does not
@@ -1319,8 +1410,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 93. **IN.SHL's vertical is a quarter of a cycle late in the 2015–2020 earthquake records.** The lag is
     78 to 97 degrees at every period from 40 to 100 s, so it is a wrong response or a mislabelled
     channel and not a clock error. The cause is unknown. Its metadata has one epoch, open since 2007,
-    so the 2026 records were corrected the same way. IN.SHL gave 3 of the 28 channels of the sealed
-    Langtang run. It should stay out of M2 until an earthquake recorded near August 2026 shows a
+    so the 2026 records were corrected the same way. IN.SHL gave 3 of the 28 channels of the
+    Langtang run of config 0.2.1. It should stay out of M2 until an earthquake recorded near August 2026 shows a
     normal phase.
 94. **The northwest stations cannot be calibrated with the open archive.** TJ.MANEM, TJ.MURGB and
     TJ.SAREZ have usable vertical records for at most two of the eighteen earthquakes, and KC.MRZ1

@@ -142,7 +142,11 @@ def _base_payload(run: InversionRun, *, wall_s: float, config_hash: str) -> dict
                 "longitude": channel.longitude,
                 "distance_deg": round(channel.distance_deg, 4),
                 "azimuth_deg": round(channel.azimuth_deg, 2),
-                "sensor_azimuth_deg": channel.sensor_azimuth_deg,
+                **(
+                    {"sensor_azimuth_deg": channel.sensor_azimuth_deg}
+                    if run.config.inputs is not None
+                    else {}
+                ),
                 "peak_displacement_m": channel.amplitude,
                 "pre_event_snr": round(channel.snr, 3),
             }

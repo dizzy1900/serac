@@ -7,7 +7,7 @@ the old number.
 
 **Tested and not accepted** (2026-12-24, `reports/m2/v0.3.0/README.md`). Rules P4 and P5 of
 `reports/m2/PREREGISTRATION_v03.md`, which was committed before any of this code, are broken. The
-sealed configuration is still 0.2.1. The code stays as a candidate that can be run and may not be
+default configuration is 0.1.0, and 0.2.1 is opt-in like this one (ADR-0018). The code stays as a candidate that can be run and may not be
 sealed; `validate-lfh` enforces that.
 
 ## Context
@@ -37,7 +37,7 @@ chosen after seeing data are in section 5 of the pre-registration. `min_stations
 
 - **One code path decides.** Events, noise windows and earthquake windows all go through
   `serac.models.lfh.pipeline.screen`.
-- **0.2.1 stays reproducible.** `LfhConfig()` is still 0.2.1 with the same hash. The `noise`
+- **0.2.1 stays reproducible.** `config_for_version("0.2.1")` has its sealed hash. The `noise`
   block exists only when `config_version` is `0.3.0`, and is left out of the canonical JSON
   otherwise. `serac lfh invert --config-version 0.3.0` writes to `reports/m2/v0.3.0/`, never over
   the 0.2.1 reports.

@@ -1,8 +1,8 @@
 # LFH config 0.3.0: tested, not accepted
 
 2026-12-24. The rules are in `../PREREGISTRATION_v03.md`, section 8.1. Two of the six pre-seal
-rules are broken, so 0.3.0 is **not sealed** and no result here may feed M4 or M5. The sealed
-configuration is still 0.2.1. Langtang 2026 and Blatten 2025 were scored under 0.2.1, are not blind,
+rules are broken, so 0.3.0 is **not sealed** and no result here may feed M4 or M5. The
+default configuration is 0.1.0; 0.2.1 is opt-in, with its own seal. Langtang 2026 and Blatten 2025 were scored under 0.2.1, are not blind,
 and were not read here.
 
 **Do not rely on any force, mass or bearing in this folder.** In every M2 version so far the

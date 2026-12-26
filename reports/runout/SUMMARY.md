@@ -6,7 +6,9 @@
 > `infra/docker/ravaflow/README.md` for the acquisition record with dates and URLs.
 > **Cross-validation against r.avaflow is outstanding.**
 
-Generated 2026-12-24 from the machine-readable records in this
+> **SUPERSEDED: produced by serac-swe-voellmy v0.2.0, not by the current solver (v0.6.0), and not re-run. v0.2.0 leaked momentum into dry banks and took the bed slope across channel walls, so flow in a straight channel between dry banks ran at 0.10 (60 m wide) to 0.83 (600 m) of the analytic speed on a 60 m grid. Its friction also stalled thin flow on steep ground. Against that, mass moved faster than the reported speed on open slopes, and material below its yield slope went on sliding downhill at zero reported speed until the run ended. The errors oppose each other, so neither the size nor the sign of the change in reach or arrival time is known.**
+
+Generated 2026-12-26 from the machine-readable records in this
 directory. Nothing here is retyped by hand.
 
 ## 1. Solver verification
@@ -34,10 +36,11 @@ directory. Nothing here is retyped by hand.
 | 0.1 | 1.666% |
 | 0.05 | 0.807% |
 
-The scheme applies gravity and friction as separate operators within a step, so the balance is
-recovered only to first order in `dt`. At the production CFL of 0.45 the modelled
-terminal velocity sits **8.7% below** the analytic value, which makes every
-modelled arrival time late. It is reported here rather than removed.
+At the production CFL of 0.45 the modelled terminal velocity sits
+**8.7% below** the analytic value for this sheet (20 degrees, 2 m deep, 20 m cells).
+On thinner flow or coarser cells the shortfall of this solver was far larger, up to a complete
+stall. Mass also moved faster than the reported velocity, so the sign of the error in an arrival
+time is not known (`RELEASE_STATUS.md` gap 74).
 
 ## 2. Measured cost, and how the ensemble was sized
 
@@ -138,9 +141,15 @@ Splits are by `run_id` and disjoint: True
 87.4% of this corridor's thalweg is below 4.57 degrees (median 0.42 degrees, 499 binned segments at 30 m), so a Voellmy Coulomb coefficient above 0.08 cannot sustain motion over most of it — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
 `terrain.json`, never written here. It does not explain the frozen
-ensemble's short reach on its own: `reports/runout_range/REPORT.md` finds that the solver loses
+ensemble's short reach on its own: `reports/runout_range/REPORT.md` finds that solver v0.2.0 loses
 momentum into dry channel banks, and that single-phase flow does travel the corridor once that is
 removed and `mu` is low enough.
+
+Every member behind this file came from solver v0.2.0, whose confined-channel errors are
+numerical. How far those members travelled is therefore **not** evidence that single-phase
+physics stops short of the ~100 km the 26 August 2026 cascade is reported to have travelled. An
+earlier version of this section said it was. How far the current solver carries the flow is open until the
+ensemble is re-run.
 
 The **event record** holds an arrival time at 4 of the 4 transects. 45 of 230 members reach
 `rasuwagadhi-gyirong`, +6.06 to +40.73 minutes from the recorded interval (positive is late); no

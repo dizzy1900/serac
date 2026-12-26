@@ -1,7 +1,7 @@
-# Handover, 25 December 2026
+# Handover, 26 December 2026
 
 serac is paused. This page is for whoever picks it up next: its owner after a break, or another AI agent.
-Everything needed to continue is in this repository and its pull requests.
+Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
 any of it.** Treat every "reviewed" in this repository as "another AI agent looked at it".
@@ -16,8 +16,8 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; refuses Langtang and Chamoli, and its Blatten mass is exploratory only (gaps 24, 82) |
-| M4, runout (L3) | not usable | a solver fault slows flow in narrow channels; the frozen runs stop short (gaps 40, 74) |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; refuses every recent event by default (gaps 24, 82) |
+| M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52) |
 
 What can be relied on more: 14 sourced event records, the provenance ledger, the refusal rules, the
@@ -41,40 +41,40 @@ ledger.
 | Pull request | What it gives |
 |---|---|
 | [18](https://github.com/dizzy1900/serac/pull/18) | v0's published detections withdrawn. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed. **serac still has no working detector.** The owner accepted seven failing detector criteria by name, so CI allows them; they are still not met. A better detector needs a new registration |
+| [19](https://github.com/dizzy1900/serac/pull/19) | Two opt-in versions of the force inversion that read broadband stations. 0.2.1 does worse than the default on published events; 0.3.0 broke 2 of its 6 rules and was not accepted. **The default, 0.1.0, is unchanged**, and the kernel fault is in all three |
+| [29](https://github.com/dizzy1900/serac/pull/29) | Failures that were ignored in silence are now logged: a live channel that cannot be processed, station metadata, unreadable rasters |
+| [13](https://github.com/dizzy1900/serac/pull/13) | Runout solver 0.6.0, which moves water at the right speed in narrow and slanting channels. The owner accepted it with its known losses: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells and 9 to 43 % at 60 m, and 41 test cases miss, each an expected failure (gap 84). The stored runs are still from solver 0.2.0, and the owner accepted the three red checks that say so |
+| [28](https://github.com/dizzy1900/serac/pull/28) | The solver's step compiled with Numba, 3 to 5 times faster with equal values (ADR-0028). The plain step stays as the reference (`compiled=False`) |
 
 ## What is still open
 
-| Pull request | Why it is open | What would close it |
-|---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) runout solver 0.4.0 | much better than the solver on `main`, but not ready for an ensemble. It misses 41 of its 350 test cases, each recorded as an expected failure. Over level floors broken by short drops, flow arrives 22 to 29 % early at 60 m cells on three test beds and 12 to 58 % early on others. Flow climbing a winding one-cell valley gets less far than it should, and that has no test yet | the misses closed or accepted by the owner, a finer grid or a sub-grid channel, a compiled kernel (a step costs 3.6 times v0.3.0's), a review by a person, then a new ensemble |
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. The main failure: at 60 m a channel carries about 1.5 times the cross-section it has at 30 m, and the limit is 1.25. The beds are off by default | runs at 30 m or a channel width below the grid size. Also confirm that JAXA's general data terms cover AW3D30, which one bed uses |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate, but no ensemble member has been run. Its launcher refuses to start: 2 of its 12 conditions hold | 13 and 14 merged; the launcher asking for the effect of all 41 solver misses, not four (gap 85); a timing test; the owner's choices below; then the ensemble |
-| [19](https://github.com/dizzy1900/serac/pull/19) force inversion | config 0.3.0 broke 2 of its 6 rules and was not accepted; the kernel fault is not repaired there | the repair in step 4 below. Until then it stays open as a record |
-| [20](https://github.com/dizzy1900/serac/pull/20) wave paths | its registered verdict is "unresolved" and no correction was adopted. PREM is about 20 to 27 s early at 40 s period on these paths, and half of Langtang's stations have no usable calibration | nothing more to run. It builds on 19, so it waits for 19 |
+An independent AI agent reviewed 14, 15, 19, 20, 27 and 28 on 26 December. What it found in 14, 15, 19 and 28 is fixed, and it found
+nothing wrong in the own changes of 20 and 27. No person has reviewed any of them.
 
-Nothing on these branches is part of `main`. This copy of the page comes with 19 and 20: what it says about M2 includes
-both, and their rows no longer apply once they are merged. 14 and 15 build on 13, and 20 builds on 19. Pull request 8, a
-plan for rented compute, is separate and is not covered here.
+| Pull request | State | What would close it |
+|---|---|---|
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | none of its four beds passes every rule. At 60 m a channel carries about 1.5 times the cross-section it has at 30 m; the limit is 1.25. The beds are off by default | **the owner's answer on the AW3D30 licence**: 33 pond depths and some floor statistics derived from it are committed there. Then merge as unfinished work, and judge the beds at 30 m |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | retires the old surrogate. No ensemble member has been run, and its launcher refuses to start. The plan has ten amendments, all made before any run | its two red checks; 14 merged; a timing test; the effect on arrival of each of the 41 solver misses; the owner's choices; then the ensemble |
+| [20](https://github.com/dizzy1900/serac/pull/20) wave paths | the registered verdict is "unresolved", and no correction was adopted. Nothing more to run | step 1 below, then merge |
+| [27](https://github.com/dizzy1900/serac/pull/27) force inversion 0.4.0, on 20 | repairs the damaged kernels, but breaks 5 of its 13 rules and is not accepted. It would stay opt-in | step 1 below, then merge after 20, as a record |
+| [8](https://github.com/dizzy1900/serac/pull/8) rented compute | do not merge as it stands: its script reports success after a failed build, and half of the plan is for another project | the owner closes it, or has it cut down to serac |
+
+Nothing in this table is part of `main`.
 
 ## What to do next, in order
 
-1. **Keep 13, 14, 15, 19 and 20 up to date with `main`.** They touch the same documents, so they
-   conflict easily, and GitHub runs no tests on a branch that conflicts.
-2. **Finish 13, then settle the grid for 14.** Every runout number waits for a solver that moves water at the
-   right speed in a narrow valley, and a 60 m grid is too coarse for the gorge. Start with the early
-   arrivals over drops: they are the largest known error, and filled terrain is full of such drops.
-3. **Run the new ensemble (15), then the benchmark.** The ensemble gives the first forecast worth
-   testing. The benchmark then says whether it beats simple laws at places it was not fitted to. It also
-   needs the items listed in `RELEASE_STATUS.md` under M4.
-4. **Repair M2 under a new plan.** Fix the kernels and the wave direction, and choose the smoothing again,
-   together and with rules written first. Test with forces of 30, 60 and 120 s, and leave out station
-   IN.SHL, whose vertical channel is faulty (20).
-   `tests/unit/models/lfh/test_kernel_filter.py` must then pass.
-5. **Run the corrected slope watch.** Langtang is the cheaper one (19 satellite jobs). Chamoli needs 267
-   jobs and 11 to 13 GB, and its labelled slope cannot be scored from any allowed track (gap 32).
-6. **Decide on a third detector plan.** The 180 s target needs a detector that decides sooner. v2 needs 14
-   to 18 minutes.
-7. **Build part 1 of L0.** It is small (under 400 MB, no cost), but nothing else waits for it.
+**`docs/NEXT_WORKFLOWS.md` has the steps, commands, conditions and stopping points of each.** In short:
+
+1. **Bring 20 and 27 up to date and merge them.** This needs no decision.
+2. **Time the compiled solver on a quiet machine**, so that the owner can choose a 30 or 60 m grid.
+3. **Make a river bed the ensemble may run on (14).** The launcher of 15 refuses today's bed,
+   and it refuses 14's beds too, because they let water out sideways. Merging 14 does not solve this by itself.
+4. **Meet the launch conditions of the new ensemble (15), then run it.** 2 of 12 hold.
+5. **Get the hindcast benchmark ready.** It says whether the model beats simple laws at places it was not fitted to.
+6. **Plan the next force inversion (M2).** Some bearings come out reversed.
+7. **Run the corrected slope watch (M3).** The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
+
+Later: a third detector plan, and part 1 of L0. 14 and 15 both build on `main`. Whichever merges second has to take over the other first.
 
 Before anybody relies on any of it, **a person who knows the field should review it**, starting with the
 benchmark rules and the solver.
@@ -83,19 +83,22 @@ benchmark rules and the solver.
 
 | Decision | Recommendation |
 |---|---|
+| May CI allow the three `*_solver_version_matches` checks? | **Decided on 26 December: yes**, until a new ensemble exists |
+| The grid of the new ensemble: 30 or 60 m (15)? | Decide after the timing test. 30 m is more accurate and does not fit the plan's 40 core-hours |
+| A check case that no stored run explains now counts as a miss (15, amendment 10) | Keep it. It is the strict reading |
+| Close the plan for rented compute (8)? | Yes, or cut it down to serac |
 | Who reviews this work | Find one runout specialist and one seismologist before spending on compute |
-| Compute for the new ensemble | Approve it only after 13, 14 and a timing test. The cost is not measured |
+| Compute for the new ensemble | Approve it only after 14 and a timing test. The cost is only roughly measured |
 | Does a forecast carry the chance that the flow arrives at all (15)? | Yes. An arrival time alone hides the runs that never arrive |
 | Do the two old surrogate gates, overlap and arrival error, stay as conditions for promotion (15)? | Keep them until measured replacements exist |
 | The range of release volumes (15) | Cover the published estimates, about 10 to 490 million m³, and say it is a choice |
 | The limits on leftover false lakes (15): 0.5 million m³, 10 m | Confirm them before the launch. They were chosen without data |
-| Order satellite data for Chamoli, above the 5 GB limit | Not yet. Run Langtang first |
+| Order satellite data for the slope watch: 275 jobs and 11.7 GB for Langtang, 267 and 11 to 13 GB for Chamoli. Both are above the 5 GB limit | Not yet. The runout work gives more for the effort. If it is run, Langtang first |
 | The slope watch's own settings: coherence 0.30, 5 pixels, 15 dates | Keep them for this run. Changing them after a result would spoil it |
 | A third detector plan (18) | Only with a design that decides sooner. Keep the unopened test set closed until then |
-| May 19 add its two? | No. They are red because the results got worse. Wait for the repair |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
 | Does AW3D30 elevation data fall under JAXA's general terms (14)? | Ask JAXA, or open the dataset's own page: it was unavailable on 24 December. The credit is already given |
-| May the solver gain a compiler dependency such as numba (13)? | Yes, once its scheme is settled. The plain version is too slow for an ensemble |
+| May the solver gain a compiler dependency such as numba (28)? | **Decided on 26 December: yes**, Numba (28, ADR-0028) |
 | Item 2 of "never claim" in `CLAUDE.md` says the stub fires on noise in both fixtures | Correct it. On Langtang it first fires 45 s after the origin (gap 57) |
 
 ## How to resume
@@ -105,23 +108,21 @@ git clone https://github.com/dizzy1900/serac && cd serac
 brew install libomp                 # macOS only
 uv sync --all-extras
 make lint typecheck test            # offline; green on main
-uv run serac validate all           # exit code 3 is expected: thirteen criteria are not met (eleven without 19 and 20)
+uv run serac validate all           # exit code 3 is expected: fourteen criteria are not met
 gh pr list                          # the open work
 ```
 
 - **Merge with a merge commit only. Never squash or rebase.** Several plans were committed before their
   results. The git history proves the order, `validate-watch` checks it, and squashing destroys it.
-- **CI allows eleven unmet criteria, so a green `main` does not mean the models work: two suites are red.**
+- **CI allows fourteen unmet criteria, so a green `main` does not mean the models work: three suites are red.**
   Four are of the brief: `forced_groups_detected[loro_hma]`, `forced_groups_detected[time_forward]`,
   `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. The owner
-  accepted seven more, all for the detector, on 26 December; `RELEASE_STATUS.md` lists them. CI fails on
-  any other. Nobody but the owner should add to that list.
+  accepted ten more on 26 December: seven for the detector, which `RELEASE_STATUS.md` lists, and
+  `frozen_solver_version_matches`, `ensemble_solver_version_matches` and `surrogate_solver_version_matches`, because the
+  stored runout results are from the old solver. Take those three off when a new ensemble exists. CI fails on any other. Nobody but the owner should add to that list.
 - **CI is red by design on some open branches:**
-  - 13 and 14: `frozen_solver_version_matches`, `ensemble_solver_version_matches` and
-    `surrogate_solver_version_matches`. The frozen runs and the surrogate used the old solver.
-  - 15: those three, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`.
-  - 19: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`.
-  - 20: the same two as 19.
+  - 15: `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`.
+  - 20 and 27: `lfh.reproductions_overlap` and `lfh.peak_force_within_stated_uncertainty`, until step 1 above is done.
   - Each pull request says what is red on it and why.
 - **Read first:** `CLAUDE.md` (the rules), then the Deferred and Known gaps sections of
   `RELEASE_STATUS.md`, then the model card of the part you work on.
@@ -129,18 +130,18 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**How the branches fit together.** 13 is the base of 14 and 15, and 19 is the base of 20. A change to 13 has
-to be merged into 14 and 15, and a change to 19 into 20. All six contained `main` at `275bed7` when work
-stopped.
+**How the branches fit together.** 14 and 15 were cut from 13, which is now in `main`. 20 is the base of 27; 20 itself was cut from 19, which is now in
+`main`. A change to a base has to be merged into the branches on it. On GitHub, 20 still names 19's branch as its base: change that
+to `main` after step 1.
 
 **Numbers already taken**, so that branches do not collide:
 
-| | `main` | 13 | 14 | 15 | 18 | 19 | 20 |
-|---|---|---|---|---|---|---|---|
-| Known gaps | 1 to 82 | 83, 84 | 95 to 99 | 85 | 86 to 88 | shares 82 | 90 to 94 |
-| ADRs | to 0017, 0020, 0023 | 0022, 0024 | | 0019 | | 0018, 0021 | |
+| | `main` | 14 | 15 | 20 | 27 |
+|---|---|---|---|---|---|
+| Known gaps | 1 to 84, 86 to 88 | 95 to 99 | 85 | 90 to 94 | 100 to 103 |
+| ADRs | to 0018, 0020 to 0026, 0028 | | 0019 | | 0027 |
 
-The next free numbers are gap 100 and ADR-0025.
+The next free numbers are gap 104 and ADR-0029.
 
 **Things that cost time before:**
 
@@ -155,9 +156,14 @@ The next free numbers are gap 100 and ADR-0025.
 - A pre-registration is changed only by adding an amendment that says what had been seen. Never open a
   sealed test set to look.
 - Read a dataset's licence before pushing anything made from it.
-- The whole suite takes GitHub 2 to 7 minutes. On a laptop with little memory, run named test files.
+- The whole suite takes GitHub 2 to 7 minutes. On a laptop with little memory, run named test files,
+  or push to a draft pull request and let GitHub run it.
+- A test that replaces a function of `solver.py` must run the reference step (`compiled=False`), or it tests nothing (28).
+- Results can differ between a Mac and Linux by about one part in a million. Compare with 1e-5, not 1e-6.
 
-**What is not in the repository.** Nothing that a next step needs is missing, but these have to be fetched or
+**What is not in the repository.** These have to be fetched or
 rebuilt: raw waveforms, elevation tiles and Green's functions (the ledger has each URL and checksum), and the
 large intermediate files of the wave-path study (the report on 20 ends with the commands).
-The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`.
+The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`;
+`docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch
+are lost: they were never in git, and the owner has no backup.

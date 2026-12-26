@@ -404,8 +404,8 @@ def phase_lags() -> dict[str, Any]:
 
 
 def test_channels(config: LfhConfig) -> list[StationChannel]:
-    """The 28 channels of the sealed Langtang run: geometry only, no data."""
-    path = raw.REPO / "reports/m2/langtang-lhende-2026.json"
+    """The 28 channels of the Langtang run of config 0.2.1: geometry only, no data."""
+    path = raw.REPO / "reports/m2/v0.2.1/multiband/langtang-lhende-2026.json"
     empty = np.zeros(config.n_window_samples)
     out = []
     for s in json.loads(path.read_text())["stations"]:

@@ -9,8 +9,10 @@ from typing import Any
 
 import pytest
 
-from serac.models.runout.ensemble import EnsembleDesign, write_frozen
-from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.ensemble import EnsembleDesign, design_from_payload, write_frozen
+from serac.models.runout.langtang import render
+from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
+from serac.validation.result import EXIT_CRITERION_UNMET, EXIT_ERROR
 from serac.validation.runout import run_suite
 
 
@@ -118,6 +120,143 @@ def test_a_changed_solver_version_fails_the_gate(repo: Path) -> None:
     result = run_suite(repo, reports_dir=reports)
 
     assert _check(result, "frozen_solver_version_matches").failed
+
+
+def _freeze_as(repo: Path, version: str) -> Path:
+    """Make the fixture's ensemble one that `version` froze: consistent, but not current."""
+    reports = repo / "reports" / "runout"
+    path = reports / "ensemble_design.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    old_hash = design_from_payload(payload).design_hash
+    payload["solver_version"] = version
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    frozen = reports / "ENSEMBLE_FROZEN.md"
+    frozen.write_text(
+        frozen.read_text(encoding="utf-8")
+        .replace(old_hash, design_from_payload(payload).design_hash)
+        .replace(SOLVER_VERSION, version),
+        encoding="utf-8",
+    )
+    (reports / "ensemble_summary.json").write_text(
+        json.dumps(_summary(frozen_solver_version=version)), encoding="utf-8"
+    )
+    for name in ("langtang_sanity.md", "../MODEL_CARD_runout.md"):
+        doc = reports / name
+        doc.write_text(
+            doc.read_text(encoding="utf-8") + f"\nSUPERSEDED: the ensemble is v{version}.\n",
+            encoding="utf-8",
+        )
+    return reports
+
+
+def test_a_superseded_ensemble_is_an_unmet_criterion_not_a_pass(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its hash still verifies and its results are labelled, and the suite is still red."""
+    monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
+
+    result = run_suite(repo, reports_dir=_freeze_as(repo, "0.0.9"))
+
+    assert _check(result, "frozen_design_hash_matches").ok
+    assert _check(result, "superseded_results_are_labelled").ok
+    assert not result.passed
+    assert result.unmet_criteria == [
+        "frozen_solver_version_matches",
+        "ensemble_solver_version_matches",
+    ]
+    assert result.exit_code == EXIT_CRITERION_UNMET
+    assert "A written-down defect." in _check(result, "frozen_solver_version_matches").details
+
+
+def test_a_surrogate_of_a_superseded_solver_is_an_unmet_criterion(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Like the ensemble it learned from: nothing is broken, and there is no current one."""
+    monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
+    reports = repo / "reports" / "runout"
+    metrics = _metrics(solver={"name": "serac-swe-voellmy", "version": "0.0.9"})
+    (reports / "surrogate_metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+
+    result = run_suite(repo, reports_dir=reports)
+
+    assert result.unmet_criteria == ["surrogate_solver_version_matches"]
+    assert result.exit_code == EXIT_CRITERION_UNMET
+
+
+def test_an_unexplained_solver_mismatch_is_an_error(repo: Path) -> None:
+    """Only a version whose defect is written down may be reported as merely unmet."""
+    result = run_suite(repo, reports_dir=_freeze_as(repo, "0.0.9"))
+
+    assert result.exit_code == EXIT_ERROR
+
+
+@pytest.mark.parametrize("report", ["langtang_sanity.md", "SUMMARY.md", "CASCADE_V0.md"])
+def test_superseded_results_that_do_not_say_so_fail_the_gate(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, report: str
+) -> None:
+    """`CASCADE_V0.md` tabulated v0.2.0 breach peaks, named v0.2.0, and never said it was wrong."""
+    monkeypatch.setitem(SUPERSEDED_SOLVER_VERSIONS, "0.0.9", "A written-down defect.")
+    reports = _freeze_as(repo, "0.0.9")
+    (reports / report).write_text(
+        "NOT r.avaflow. This is a comparison, not an adjustment. Design hash `abc`, v0.0.9.\n",
+        encoding="utf-8",
+    )
+
+    result = run_suite(repo, reports_dir=reports)
+
+    labelled = _check(result, "superseded_results_are_labelled")
+    assert labelled.failed
+    assert f"{report} (no SUPERSEDED notice)" in labelled.details
+    assert result.exit_code == EXIT_ERROR
+
+
+def test_the_disclaimer_is_read_from_what_a_forecast_would_state(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It used to compare two constants, one of which forecasts had stopped carrying."""
+    name = "forecast_assumptions_disclaim_ravaflow"
+    reports = repo / "reports" / "runout"
+    (reports / "surrogate_metrics.json").write_text(
+        json.dumps(_metrics(solver={"name": "serac-swe-voellmy", "version": "0.2.0"})),
+        encoding="utf-8",
+    )
+    passing = _check(run_suite(repo, reports_dir=reports), name)
+    assert passing.ok and "v0.2.0" in passing.details
+
+    module = "serac.models.runout.assumptions"
+    monkeypatch.setattr(f"{module}.superseded_notice", lambda version: None)
+    assert "SUPERSEDED" in _check(run_suite(repo, reports_dir=reports), name).details
+
+    monkeypatch.setattr(f"{module}.not_ravaflow", lambda version: "r.avaflow")
+    assert _check(run_suite(repo, reports_dir=reports), name).failed
+
+
+def test_the_suite_never_opens_a_checkpoint(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`serac validate all` hung for good on macOS when it did: LightGBM has run by then, and its
+    OpenMP runtime and torch's do not coexist. Tests pin one thread, so they cannot show the hang.
+    """
+
+    def refuse(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("validate-runout must not run torch")
+
+    monkeypatch.setattr("torch.load", refuse)
+    result = run_suite(repo_root)
+    assert _check(result, "forecast_assumptions_disclaim_ravaflow").ok
+
+
+def test_metrics_that_name_no_solver_leave_the_disclaimer_unchecked(repo: Path) -> None:
+    reports = repo / "reports" / "runout"
+    (reports / "surrogate_metrics.json").write_text(
+        json.dumps(_metrics(solver={})), encoding="utf-8"
+    )
+    result = run_suite(repo, reports_dir=reports)
+    check = _check(result, "forecast_assumptions_disclaim_ravaflow")
+    assert not check.ok
+    assert check.severity == "warning"
+    assert _check(result, "surrogate_solver_version_matches").severity == "error"
+    assert result.exit_code == EXIT_ERROR
 
 
 @pytest.mark.parametrize("word", ["calibrated", "tuning", "best-fit", "fitted to"])
@@ -283,13 +422,26 @@ def test_a_missing_frozen_solver_version_fails_the_gate(repo: Path) -> None:
 
 @pytest.fixture
 def repo_with_record(repo: Path, repo_root: Path) -> Path:
-    """The passing repository plus the committed event record and its committed comparison."""
+    """The passing repository plus the committed event record and its committed comparison.
+
+    The comparison is made to state this repository's own design, as it would after a run here.
+    """
     events = repo / "data" / "events"
     events.mkdir(parents=True)
     shutil.copy(repo_root / "data" / "events" / "langtang-lhende-2026.json", events)
-    for name in ("langtang_sanity.json", "langtang_sanity.md"):
-        shutil.copy(repo_root / "reports" / "runout" / name, repo / "reports" / "runout" / name)
+    payload = json.loads(
+        (repo_root / "reports" / "runout" / "langtang_sanity.json").read_text(encoding="utf-8")
+    )
+    payload["frozen_design_hash"] = _design().design_hash
+    payload["frozen_solver_version"] = payload["solver"]["version"] = SOLVER_VERSION
+    _write_comparison(repo, payload)
     return repo
+
+
+def _write_comparison(repo: Path, payload: dict[str, Any]) -> None:
+    reports = repo / "reports" / "runout"
+    (reports / "langtang_sanity.json").write_text(json.dumps(payload), encoding="utf-8")
+    (reports / "langtang_sanity.md").write_text(render(payload), encoding="utf-8")
 
 
 def test_a_comparison_that_matches_its_record_passes(repo_with_record: Path) -> None:
@@ -297,7 +449,35 @@ def test_a_comparison_that_matches_its_record_passes(repo_with_record: Path) -> 
 
     assert _check(result, "langtang_targets_come_from_the_event_record").ok
     assert _check(result, "langtang_sanity_md_renders_from_its_json").ok
+    assert _check(result, "langtang_sanity_is_of_the_frozen_ensemble").ok
     assert result.passed, [c.name for c in result.checks if c.failed]
+
+
+@pytest.mark.parametrize("wrong", ["version", "solver_block", "hash", "members"])
+def test_a_comparison_of_another_ensemble_fails_the_gate(
+    repo_with_record: Path, wrong: str
+) -> None:
+    """Rendered again, so the prose agrees with the payload: only the ensemble can tell."""
+    reports = repo_with_record / "reports" / "runout"
+    payload = json.loads((reports / "langtang_sanity.json").read_text(encoding="utf-8"))
+    if wrong == "version":
+        payload["frozen_solver_version"] = payload["solver"]["version"] = "0.3.0"
+    elif wrong == "solver_block":
+        payload["solver"]["version"] = "0.3.0"
+    elif wrong == "hash":
+        payload["frozen_design_hash"] = "0" * 64
+    else:
+        (reports / "ensemble_index.jsonl").write_text(
+            json.dumps({"index": 0, "valid": True, "solver_version": "0.3.0"}) + "\n",
+            encoding="utf-8",
+        )
+    _write_comparison(repo_with_record, payload)
+
+    result = run_suite(repo_with_record, reports_dir=reports)
+
+    assert _check(result, "langtang_sanity_md_renders_from_its_json").ok
+    assert _check(result, "langtang_sanity_is_of_the_frozen_ensemble").failed
+    assert result.exit_code == EXIT_ERROR
 
 
 def test_a_target_the_record_refuses_fails_the_gate(repo_with_record: Path) -> None:

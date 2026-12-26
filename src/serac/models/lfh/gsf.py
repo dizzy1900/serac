@@ -97,8 +97,6 @@ class GreensCache:
         library: GreensLibrary,
         ledger: ManifestLedger,
         config: LfhConfig,
-        *,
-        bandpass_fn: object | None = None,
     ) -> None:
         self.library = library
         self.ledger = ledger
@@ -159,6 +157,8 @@ def _channel_kernel(
     columns = rotate_to_zne(elementary, azimuth_deg)
     if channel.component == "Z":
         return columns["Z"]
+    if channel.sensor_azimuth_deg is None:
+        return columns[channel.component]
     bearing = math.radians(channel.horizontal_azimuth_deg)
     return np.asarray(math.cos(bearing) * columns["N"] + math.sin(bearing) * columns["E"])
 

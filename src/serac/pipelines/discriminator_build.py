@@ -24,6 +24,7 @@ the dataset it actually has.
 from __future__ import annotations
 
 import json
+import logging
 import random
 import time
 import warnings
@@ -66,7 +67,6 @@ from serac.models.discriminator.windows import (
     MIN_STATIONS_PER_WINDOW,
     N_SAMPLES,
     TARGET_SAMPLING_RATE_HZ,
-    MissingResponseError,
     StationChoice,
     bulk_rows_for,
     estimate_window_bytes,
@@ -76,6 +76,8 @@ from serac.models.discriminator.windows import (
 )
 from serac.ports.ledger import ManifestLedger
 from serac.ports.seismic import CatalogEvent
+
+logger = logging.getLogger(__name__)
 
 BUILD_VERSION = "0.1.0"
 ADAPTER_NAME = "DiscriminatorSetBuilder"
@@ -617,13 +619,13 @@ def process_window(
                 continue
             try:
                 inventory = read_inventory(str(response_path), format="STATIONXML")
-            except Exception:
+            except Exception as exc:
+                logger.warning("%s left out, response unreadable: %s", station.key, exc)
                 continue
             try:
                 block, valid = process_station_window(picked, inventory, entry, station)
-            except MissingResponseError:
-                continue
-            except Exception:
+            except Exception as exc:
+                logger.warning("%s left out of %s: %s", station.key, entry.entry_id, exc)
                 continue
             if not valid.any():
                 continue

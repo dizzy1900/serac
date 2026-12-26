@@ -6,7 +6,9 @@ number, not the model's accuracy, which is measured in `reports/runout/surrogate
 
 from __future__ import annotations
 
+import copy
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -14,11 +16,9 @@ import torch
 
 from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
-from serac.models.runout.forecast import (
-    DAMMING_NO_GEOMETRY,
-    MODEL_SOURCE_REF,
-    RunoutSurrogate,
-)
+from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
+from serac.models.runout.forecast import MODEL_SOURCE_REF, RunoutSurrogate
+from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.surrogate import Dataset, corridor_features, parameter_vector
 from serac.models.runout.training import train
 
@@ -77,6 +77,7 @@ def surrogate() -> RunoutSurrogate:
         transect_ids=trained.transect_ids,
         chainage_m=CHAINAGE,
         bed_min_m=BED,
+        solver_version=trained.solver_version,
         design_hash="testhash",
     )
 
@@ -127,6 +128,28 @@ def test_assumptions_carry_the_disclaimer_and_the_named_limitations(
     assert "under 60 m wide" in joined
     assert "erodible_depth" in joined
     assert "biased late" in joined
+
+
+def test_a_surrogate_of_an_older_solver_says_so(surrogate: RunoutSurrogate) -> None:
+    """The forecast names the solver its ensemble was run with, never the one in the tree."""
+    current = _forecast(surrogate)
+    assert f"v{SOLVER_VERSION}" in current.assumptions[0]
+    assert not any("SUPERSEDED" in a for a in current.assumptions)
+
+    older = copy.copy(surrogate)
+    older.solver_version = "0.0.9"
+    forecast = _forecast(older)
+    assert "serac-swe-voellmy v0.0.9" in forecast.assumptions[0]
+    assert any(a.startswith("SUPERSEDED") and "v0.0.9" in a for a in forecast.assumptions)
+    assert "frozen ensemble of serac-swe-voellmy v0.0.9" in forecast.assumptions[-1]
+
+
+def test_the_committed_checkpoint_names_the_solver_it_imitates() -> None:
+    loaded = RunoutSurrogate.load(
+        Path("reports/runout/surrogate.pt"), chainage_m=CHAINAGE, bed_min_m=BED
+    )
+    assert loaded.solver_version == "0.2.0"
+    assert "serac-swe-voellmy v0.2.0" in _forecast(loaded).assumptions[0]
 
 
 def test_damming_is_null_and_the_forecast_says_it_was_not_assessed(

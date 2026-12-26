@@ -5,10 +5,13 @@ the reports. In every M2 version so far (0.1.0, 0.2.1 and 0.3.0) the band-pass d
 functions. How far this shifts the results of recorded events is not known. See known gap 82 in
 `RELEASE_STATUS.md`, and `v0.3.0/README.md` for the measurements.
 
-- `*.json`, `*.md`: runs of config 0.2.1, listed in `seal.json`. **Not validated.** The Langtang and
-  Blatten runs are among them; Langtang, Taan Fiord and Chamoli are refusals.
+- `*.json`, `*.md`, `seal.json`: the default, config 0.1.0. `validate-lfh` judges these. Chamoli,
+  Langtang and Blatten are refusals.
+- `v0.2.1/`: the opt-in broadband config, with its own seal. **It does worse on the published events**:
+  Taan Fiord is refused, and neither median mass that computes lies inside the published interval. Its
+  Blatten mass is exploratory and must not feed M4 or M5. See ADR-0018.
 - `PREREGISTRATION_v03.md`, `v0.3.0/`: config 0.3.0, tested and not accepted.
-- `superseded/`: the seal of config 0.1.0 and the first multiband runs, kept unchanged. The fault
-  applies to them too.
+- `superseded/`: the first 0.2.1 runs, before its amplitude cut was changed, kept unchanged.
 
-The warning in each report was added by hand on 2026-12-24, in the words `serac lfh invert` now prints.
+The warning in each report was added by hand on 2026-12-24. The committed JSON files carry none. A new
+run of 0.2.1 or 0.3.0 writes it into `ForceHistory.notes`.

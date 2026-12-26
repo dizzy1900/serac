@@ -7,10 +7,12 @@ never written under `data/`, so none of this depends on the fetched corridor DEM
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.cascade import (
@@ -23,7 +25,14 @@ from serac.models.runout.cascade import (
     index_to_probability,
     secondary_surge,
 )
+from serac.models.runout.driver import (
+    SolverVersionMismatchError,
+    ensemble_solver_version,
+    iter_index,
+    run_ensemble,
+)
 from serac.models.runout.ensemble import (
+    DESIGN_FILENAME,
     EnsembleDesign,
     design_from_payload,
     latin_hypercube,
@@ -33,6 +42,8 @@ from serac.models.runout.ensemble import (
 from serac.models.runout.langtang import FORBIDDEN_VOCABULARY
 from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION, VoellmyParameters
 from serac.models.runout.release import emplace_release
+from serac.models.runout.runner import terrain_fingerprint
+from serac.models.runout.study import CONVERGENCE_FILENAME, TIMING_FILENAME, run_study
 from serac.models.runout.terrain import CorridorTerrain, priority_flood_fill
 from serac.models.runout.valley import LakeBasin
 
@@ -116,6 +127,16 @@ def test_priority_flood_reports_cells_it_cannot_reach() -> None:
     assert not reached[4, 4]
 
 
+def test_the_fingerprint_tells_a_carved_bed_from_a_filled_one(tmp_path: Path) -> None:
+    """Two carved beds can agree in every total the fingerprint had, so the bed itself counts."""
+    filled = _ramp_terrain(tmp_path)
+    carved = replace(filled, connectivity="carve")
+    swapped = filled.elevation.copy()
+    swapped[20, [10, 11]] = swapped[20, [11, 10]]
+    prints = {terrain_fingerprint(t) for t in (filled, carved, replace(carved, elevation=swapped))}
+    assert len(prints) == 3
+
+
 # -- release emplacement ----------------------------------------------------------------------
 
 
@@ -187,6 +208,67 @@ def test_design_hash_survives_a_round_trip_through_the_freeze(tmp_path: Path) ->
     assert design.design_hash in text
     assert SOLVER_VERSION in text
     assert "NOT r.avaflow" in text
+
+
+def test_the_committed_design_still_verifies_under_its_own_solver_version() -> None:
+    """Replacing the solver must not make the old evidence unreadable or change its identity."""
+    design = design_from_payload(read_frozen_design(Path("reports/runout")))
+    frozen = Path("reports/runout/ENSEMBLE_FROZEN.md").read_text(encoding="utf-8")
+
+    assert design.solver_version == "0.2.0"
+    assert design.design_hash in frozen
+    rows = iter_index(Path("reports/runout/ensemble_index.jsonl"))
+    assert ensemble_solver_version(rows) == design.solver_version
+
+
+def test_a_design_for_another_solver_can_be_neither_frozen_nor_run(tmp_path: Path) -> None:
+    foreign = replace(_design(), solver_version="0.0.9")
+    with pytest.raises(ValueError, match="cannot freeze"):
+        write_frozen(foreign, tmp_path, "notes")
+    with pytest.raises(SolverVersionMismatchError, match="freeze a new design"):
+        run_ensemble(tmp_path, foreign, reports_dir=tmp_path)
+
+
+def test_an_index_from_another_solver_is_not_resumed(tmp_path: Path) -> None:
+    """The v0.2.0 rows carry no version field, only a path, and must be recognised by it.
+
+    Without this the driver finds every index present, runs nothing, and reports the old members
+    as a finished ensemble of the new solver.
+    """
+    rows = [
+        {"index": i, "run_id": f"m{i}", "valid": True, "directory": f"data/x/v0.0.9/m{i}"}
+        for i in range(12)
+    ]
+    path = tmp_path / "ensemble_index.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+    with pytest.raises(SolverVersionMismatchError, match=r"0\.0\.9"):
+        run_ensemble(tmp_path, _design(), reports_dir=tmp_path)
+    assert ensemble_solver_version(rows) == "0.0.9"
+    with pytest.raises(SolverVersionMismatchError):
+        ensemble_solver_version([*rows, {"solver_version": SOLVER_VERSION}])
+
+
+def test_the_study_does_not_overwrite_another_solvers_evidence(tmp_path: Path) -> None:
+    """`serac runout study` writes to reports/runout by default, where v0.2.0's study is."""
+    write_frozen(_design(), tmp_path, "notes")
+    path = tmp_path / DESIGN_FILENAME
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["solver_version"] = "0.0.9"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(SolverVersionMismatchError, match=r"v0\.0\.9"):
+        run_study(tmp_path, reports_dir=tmp_path)
+    assert not (tmp_path / TIMING_FILENAME).exists()
+    assert not (tmp_path / CONVERGENCE_FILENAME).exists()
+
+
+def test_the_scaled_ensemble_manifest_names_the_current_solver() -> None:
+    """It named v0.1.0 through two solver changes."""
+    manifest = yaml.safe_load(
+        Path("infra/jobs/runout-ensemble-10k.yaml").read_text(encoding="utf-8")
+    )
+    assert manifest["metadata"]["solver_version"] == SOLVER_VERSION
 
 
 def test_frozen_report_uses_no_forbidden_vocabulary(tmp_path: Path) -> None:

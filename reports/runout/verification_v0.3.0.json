@@ -1,0 +1,275 @@
+{
+  "confined_channels": {
+    "bore_on_a_step_it_cannot_reach": {
+      "10 m": {
+        "bore_speed_ratio": 1.0021,
+        "foot_depth_ratio": 1.0004,
+        "share_of_inflow_on_step": 0.0
+      },
+      "20 m": {
+        "bore_speed_ratio": 1.0021,
+        "foot_depth_ratio": 0.9998,
+        "share_of_inflow_on_step": 0.0
+      }
+    },
+    "oblique": {
+      "26.565 deg, 120 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.6472
+      },
+      "26.565 deg, 120 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.6472
+      },
+      "26.565 deg, 240 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.7893
+      },
+      "26.565 deg, 240 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.7893
+      },
+      "45 deg, 240 m, open": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.8716
+      },
+      "45 deg, 240 m, wall": {
+        "peak_share_of_release_on_banks": 0.0,
+        "speed_ratio": 0.8716
+      }
+    },
+    "ritter_l1_relative_200_cells": {
+      "dry banks +50 m": 0.05705,
+      "mask walls, bed outside +50 m": 0.05705,
+      "mask walls, level bed outside": 0.05705
+    },
+    "setup": "slope 3%, depth 8 m, mu 0.005, xi 1000 m/s2, 60 m cells, from rest, 200 s",
+    "straight_dry_banks_150_m": {
+      "120 m": 0.9978,
+      "240 m": 0.9978,
+      "60 m": 0.9978,
+      "600 m": 0.9978
+    },
+    "straight_mask_walls_bed_outside_raised_150_m": {
+      "120 m": 0.9978,
+      "240 m": 0.9978,
+      "60 m": 0.9978,
+      "600 m": 0.9978
+    },
+    "straight_mask_walls_level_bed_outside": {
+      "120 m": 0.9978,
+      "240 m": 0.9978,
+      "60 m": 0.9978,
+      "600 m": 0.9978
+    }
+  },
+  "dam_break_over_a_sill": {
+    "discharge_ratio": {
+      "10 m": 0.7819,
+      "2.5 m": 0.629,
+      "20 m": 0.8237,
+      "5 m": 0.7239
+    },
+    "discharge_ratio_solver_v0.2.0": {
+      "10 m": 1.0628,
+      "2.5 m": 0.918,
+      "20 m": 1.142,
+      "5 m": 0.9918
+    },
+    "note": "Diagnostic, not a gate: discharge over an energy-conserving estimate. The specification asked for 15% at 10 m and an error that does not grow under refinement. Neither is met, and v0.2.0 was closer at 10 m and finer.",
+    "tolerance_at_10_m": 0.15,
+    "tolerance_met": false
+  },
+  "energy_and_run_up": {
+    "film_over_a_150_m_cliff": {
+      "cases": {
+        "pool 40 m, film 0.03 m": {
+          "peak_kinetic_over_available": 0.035,
+          "peak_total_energy_rise_over_available": -0.19
+        },
+        "pool 40 m, film 0.3 m": {
+          "peak_kinetic_over_available": 0.15,
+          "peak_total_energy_rise_over_available": -0.189
+        },
+        "pool 40 m, film 1 m": {
+          "peak_kinetic_over_available": 0.151,
+          "peak_total_energy_rise_over_available": -0.188
+        },
+        "pool 40 m, film 3 m": {
+          "peak_kinetic_over_available": 0.159,
+          "peak_total_energy_rise_over_available": -0.184
+        },
+        "pool 8 m, film 0.03 m": {
+          "peak_kinetic_over_available": 0.231,
+          "peak_total_energy_rise_over_available": 0.006
+        },
+        "pool 8 m, film 0.3 m": {
+          "peak_kinetic_over_available": 0.285,
+          "peak_total_energy_rise_over_available": 0.028
+        },
+        "pool 8 m, film 1 m": {
+          "peak_kinetic_over_available": 0.346,
+          "peak_total_energy_rise_over_available": 0.074
+        },
+        "pool 8 m, film 3 m": {
+          "peak_kinetic_over_available": 0.454,
+          "peak_total_energy_rise_over_available": 0.156
+        }
+      },
+      "criterion": "total energy never rises in a closed frictionless box",
+      "criterion_met": false
+    },
+    "run_up_on_an_adverse_slope_m": {
+      "by_slope_and_cell": {
+        "slope 0.05": {
+          "15 m": 72.9,
+          "30 m": 64.2,
+          "60 m": 51.5,
+          "7.5 m": 77.9,
+          "90 m": 41.8
+        },
+        "slope 0.1": {
+          "15 m": 70.8,
+          "30 m": 59.5,
+          "60 m": 49.0,
+          "7.5 m": 76.4,
+          "90 m": 38.5
+        },
+        "slope 0.3": {
+          "15 m": 54.8,
+          "30 m": 43.5,
+          "60 m": 39.0,
+          "7.5 m": 64.9,
+          "90 m": 34.5
+        }
+      },
+      "criterion": "60 m cells within 10% of 15 m cells",
+      "criterion_met": false,
+      "setup": "5 m of frictionless flow at 30 m/s climbing a plane"
+    }
+  },
+  "generated_utc": "2026-12-24T20:52:41.210937+00:00",
+  "generator": "scripts/runout_verification_report.py",
+  "lake_at_rest": {
+    "max_speed_m_s": 0.0,
+    "max_surface_deviation_m": 0.0,
+    "steps": 137
+  },
+  "mass_conservation_closed_domain": {
+    "absolute_relative_error": 0.0,
+    "expected_m3": 20603.84540059946,
+    "final_m3": 20603.84540059946,
+    "signed_relative_error": 0.0
+  },
+  "mass_transport": {
+    "centroid_drift_by_slope_and_cell": {
+      "slope 0": {
+        "30 m": 0.006,
+        "60 m": 0.0119,
+        "90 m": 0.0178
+      },
+      "slope 0.03": {
+        "30 m": 0.0005,
+        "60 m": 0.001,
+        "90 m": 0.0016
+      },
+      "slope 0.1": {
+        "30 m": 0.0006,
+        "60 m": 0.0016,
+        "90 m": 0.003
+      },
+      "slope 0.2": {
+        "30 m": 0.0005,
+        "60 m": 0.0012,
+        "90 m": 0.002
+      }
+    },
+    "centroid_drift_subcritical": {
+      "by_cell": {
+        "15 m": 0.1605,
+        "30 m": 0.3181,
+        "60 m": 0.4296,
+        "90 m": 0.4479
+      },
+      "criterion": 0.05,
+      "criterion_met": false,
+      "setup": "slope 5%, depth 2 m, mu 0.04, xi 300 m/s2: Froude number 0.55"
+    },
+    "front_speed_over_terminal_speed": {
+      "slope 0.03": {
+        "60 m": 1.0082,
+        "90 m": 1.0023
+      },
+      "slope 0.1": {
+        "60 m": 0.9992,
+        "90 m": 0.9908
+      },
+      "slope 0.2": {
+        "60 m": 0.9949,
+        "90 m": 1.0009
+      }
+    },
+    "outlet_discharge_ratio_by_slope": {
+      "slope 0": 1.0001,
+      "slope 0.03": 1.0
+    },
+    "slab_below_yield_after_30_min": {
+      "by_cell": {
+        "30 m": {
+          "centroid_travel_m": 1.42,
+          "front_travel_m": 30.0
+        },
+        "60 m": {
+          "centroid_travel_m": 0.0,
+          "front_travel_m": 0.0
+        },
+        "90 m": {
+          "centroid_travel_m": 0.0,
+          "front_travel_m": 0.0
+        }
+      },
+      "setup": "5 m slab at rest on a 20% slope, mu 0.3; the exact answer is no motion"
+    }
+  },
+  "note": "Every case here except dam_break_over_a_sill is also asserted in tests/unit/models/test_runout_solver.py or test_runout_solver_channels.py; this file records the numbers, the tests gate them.",
+  "production_cfl": 0.45,
+  "ritter_dam_break": [
+    {
+      "cells": 100,
+      "dx_m": 10.0,
+      "l1_m2": 99.2921,
+      "l1_relative": 0.09011
+    },
+    {
+      "cells": 200,
+      "dx_m": 5.0,
+      "l1_m2": 60.2001,
+      "l1_relative": 0.05705
+    },
+    {
+      "cells": 400,
+      "dx_m": 2.5,
+      "l1_m2": 36.7443,
+      "l1_relative": 0.03407
+    }
+  ],
+  "solver": "serac-swe-voellmy",
+  "solver_version": "0.3.0",
+  "thin_flow_speed_over_terminal_speed": {
+    "slope 0.1, h 2 m, mu 0.05, xi 500, 60 m cells": 1.0,
+    "slope 0.1, h 2 m, mu 0.05, xi 500, 90 m cells": 1.0,
+    "slope 0.2, h 2 m, mu 0.1, xi 500, 60 m cells": 1.0,
+    "slope 0.2, h 2 m, mu 0.1, xi 500, 90 m cells": 1.0,
+    "slope 0.3, h 3 m, mu 0.2, xi 500, 60 m cells": 1.0,
+    "slope 0.3, h 3 m, mu 0.2, xi 500, 90 m cells": 1.0
+  },
+  "voellmy_terminal_velocity_at_production_cfl": 0.0,
+  "voellmy_terminal_velocity_note": "The turbulent resistance is implicit, so the analytic terminal speed is a fixed point of the step at any dt. Solver v0.2.0 applied it explicitly and sat 8.7% low on this sheet at the production CFL, and far lower on thinner flow.",
+  "voellmy_terminal_velocity_relative_error_by_cfl": {
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.2": 0.0,
+    "0.4": 0.0,
+    "0.45": 0.0
+  }
+}

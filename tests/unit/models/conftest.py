@@ -14,5 +14,17 @@ from __future__ import annotations
 
 import os
 
+import pytest
+
 for _var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_var, "1")
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Turn a module's `UNMET` ledger (test name to measured value) into strict xfails."""
+    for item in items:
+        measured = getattr(getattr(item, "module", None), "UNMET", {}).get(item.name)
+        if measured is not None:
+            item.add_marker(
+                pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"unmet: {measured}")
+            )
