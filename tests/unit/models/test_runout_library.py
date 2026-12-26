@@ -163,8 +163,11 @@ def test_the_source_hash_moves_with_the_solver_and_with_a_kernel(tmp_path: Path)
 def test_the_hashes_cover_every_module_the_solver_is_made_of(repo_root: Path) -> None:
     """A module that `terrain.py` or `solver.py` comes to import must join `SOLVER_SOURCES`."""
     package = repo_root / "src/serac/models/runout"
-    covered = {*SOLVER_SOURCES, *RECORDING_SOURCES}
-    for name in SOLVER_SOURCES:
+    # `solver_source_sha256` takes in every kernel source by its name
+    kernels = {p.name for p in package.glob("*kernel*.py")}
+    assert "solver_kernel.py" in kernels
+    covered = {*SOLVER_SOURCES, *RECORDING_SOURCES, *kernels}
+    for name in (*SOLVER_SOURCES, *sorted(kernels)):
         text = (package / name).read_text(encoding="utf-8")
         used = {f"{m}.py" for m in re.findall(r"from serac\.models\.runout\.(\w+) import", text)}
         assert used <= covered, f"{name} imports {sorted(used - covered)}, which no hash covers"
