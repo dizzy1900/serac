@@ -405,6 +405,48 @@ def test_r12_a_low_below_a_kept_barrier_does_not_open_it() -> None:
     np.testing.assert_array_equal(out.elevation[rim], v.raw[rim])
 
 
+def test_r12_a_steep_cut_beside_a_kept_basin_does_not_open_it() -> None:
+    """A pit just above the basin's lip, with ground far below beyond their shared rim."""
+    no = np.nan
+    raw = np.array(
+        [
+            [no, no, no, no, no, no, no],
+            [2150, 2131, 2135, 2080, 2070, 2060, 2050],  # the pit, the rim, the steep ground
+            [no, no, 2100, no, no, no, 2045],
+            [no, no, 2100, 2130, 2110, 2090, 2040],  # the basin and its lip
+            [no, no, no, no, no, no, no],
+        ]
+    )
+    mask = np.isfinite(raw)
+    outflow = np.zeros_like(mask)
+    outflow[3, -1] = True
+    level, _ = bed.flood(raw, mask, outflow, 0.0)
+    pond = np.where(mask, level - raw, 0.0)
+    pond[1, 1] = 0.0  # no source but this one shows the pit
+    native = bed.NativeLayers(
+        60.0,
+        raw.copy(),
+        np.full(raw.shape, 2, np.uint8),
+        np.full(raw.shape, no),
+        raw.copy(),
+        {source: pond for source in ("glo", "srtm", "aw3d")},
+    )
+    out = bed.condition_bed(
+        raw,
+        mask,
+        outflow,
+        np.tile((np.arange(7) + 0.5) * 60.0, (5, 1)),
+        np.zeros(raw.shape),
+        bed.BEDS["kept-barriers"],
+        resolution_m=60.0,
+        native=native,
+    )
+    kept = out.kept_mask
+    assert kept.sum() == 2
+    np.testing.assert_allclose((out.spill_surface - out.elevation)[kept], 30.0, atol=0.01)
+    assert 2130.0 <= out.elevation[1, 2] < 2131.0  # cut as far as the lip, and no further
+
+
 @pytest.mark.parametrize("bed_id", CUTTING)
 def test_r12_an_evidenced_barrier_that_is_cut_is_named(bed_id: str) -> None:
     v = silled()
@@ -711,7 +753,7 @@ def test_r5a_the_volume_budget_closes_with_a_side_outlet_open() -> None:
 
 @pytest.mark.xfail(
     strict=True,
-    reason="R5a: the solver (v0.4.0) has one outflow total and cannot report lateral outflow apart",
+    reason="R5a: the solver has one outflow total and cannot report lateral outflow apart",
 )
 def test_r5a_lateral_outflow_is_reported_on_its_own() -> None:
     assert "lateral_outflow_volume_m3" in side_outlet_run().mass_balance

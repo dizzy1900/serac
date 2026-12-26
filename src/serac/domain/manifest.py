@@ -15,7 +15,7 @@ from typing import Any, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-MANIFEST_CONTRACT_VERSION = "0.2.0"
+MANIFEST_CONTRACT_VERSION = "0.3.0"
 
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
 

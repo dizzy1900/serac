@@ -291,7 +291,10 @@ measure of the A-to-B gap: the two monotone floor profiles differ by a median of
 more than 31.5 m in 5 % of bins, and by 134 m at most.
 
 Bed B depends on AW3D30, whose licence was not verified at source. B stays a local
-analysis bed, and no AW3D30-derived value is committed, until that is confirmed.
+analysis bed until that is confirmed: its cells, profile and per-depression records are not committed.
+Summary figures derived from AW3D30 are: the floor statistics and the pond depths in section 2, the
+evidence class of each depression, and the floor profile figures in `results.json`. Whether they may
+stay is part of the same licence question.
 
 None of the three covers: canopy; the bed under water; change after the source dates,
 including the 2026 deposits; gorge width below 30 m; structure geometry. Those are stated as

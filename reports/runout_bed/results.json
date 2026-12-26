@@ -13171,5 +13171,5 @@
    "sha256": "98c8424796c5778a4369d2642c959d0bba98862f7a4b17070ee1e4e8ada0cfb5"
   }
  },
- "withheld": "Bed multi-source: altered cells, per-depression records and profile are not committed, because the AW3D30 licence is not verified at source. The evidence class of a depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is committed, the depths are not."
+ "withheld": "Bed multi-source: altered cells, per-depression records and profile are not committed, because the AW3D30 licence is not verified at source. The evidence class of a depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor statistics from AW3D30 are committed as well."
 }

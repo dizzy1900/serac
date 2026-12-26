@@ -650,6 +650,13 @@ def _breach(
                 if on_flat:
                     value = max(value, level0 - spec.max_flat_lowering_m - fall * k)
                 profile.append(value)
+            # The even grade can pass below a kept basin's rim, though the search kept the least
+            # one above it. Hold the rim, and lift the cut before it so that it still falls.
+            rim = [min(barred[i], z[i]) for i in path]
+            if any(least > v for least, v in zip(rim, profile, strict=True)):
+                after = -math.inf
+                for k in reversed(range(len(path))):
+                    after = profile[k] = max(profile[k], rim[k], after + fall)
             if any(
                 original[i] - v > spec.max_cut_depth_m for i, v in zip(path, profile, strict=True)
             ):

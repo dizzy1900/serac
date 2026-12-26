@@ -121,7 +121,7 @@
       "title": "Bbox 4326"
     },
     "contract_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "title": "Contract Version",
       "type": "string"
     },

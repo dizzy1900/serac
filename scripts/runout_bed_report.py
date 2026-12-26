@@ -1612,7 +1612,8 @@ def stage_compile(args: argparse.Namespace) -> None:
         "withheld": "Bed multi-source: altered cells, per-depression records and profile are not "
         "committed, because the AW3D30 licence is not verified at source. The evidence class of a "
         "depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is "
-        "committed, the depths are not.",
+        "committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor statistics "
+        "from AW3D30 are committed as well.",
     }
     (reports / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
     for r in rules:
