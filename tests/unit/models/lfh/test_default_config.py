@@ -19,6 +19,7 @@ from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.models.lfh.config import (
     BROADBAND_CONFIG_VERSION,
     CANDIDATE_CONFIG_VERSION,
+    REPAIRED_CONFIG_VERSION,
     LfhConfig,
     config_for_version,
     read_seal,
@@ -83,6 +84,9 @@ def test_only_opt_in_runs_open_their_notes_with_the_kernel_warning(repo_root: Pa
         warning = warning_for(config_for_version(version))
         assert "EXPLORATORY" in warning and "must not feed M4 or M5" in warning
         assert "Green's functions" in warning
+    repaired = warning_for(config_for_version(REPAIRED_CONFIG_VERSION))
+    assert "EXPLORATORY" in repaired and "must not feed M4 or M5" in repaired
+    assert "gap 100" in repaired
 
 
 def test_taan_fiord_re_inverts_to_the_committed_numbers(repo_root: Path, tmp_path: Path) -> None:

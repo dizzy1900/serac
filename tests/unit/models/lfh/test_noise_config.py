@@ -31,6 +31,7 @@ from serac.models.lfh.config import (
     BROADBAND_CONFIG_VERSION,
     CANDIDATE_CONFIG_VERSION,
     LFH_CONFIG_VERSION,
+    REPAIRED_CONFIG_VERSION,
     InputConfig,
     LfhConfig,
     NoiseConfig,
@@ -133,8 +134,12 @@ def test_a_candidate_seal_round_trips() -> None:
     assert type(seal).model_validate_json(seal.model_dump_json()) == seal
 
 
+@pytest.mark.parametrize("version", [CANDIDATE_CONFIG_VERSION, REPAIRED_CONFIG_VERSION])
 @pytest.mark.parametrize("target_id", ["langtang-lhende-2026", "blatten-2025"])
-def test_the_candidate_will_not_open_the_two_new_events(repo_root: Path, target_id: str) -> None:
+def test_no_candidate_will_open_the_two_new_events(
+    repo_root: Path, target_id: str, version: str
+) -> None:
+    config = config_for_version(version)
     target = load_references(repo_root).target(target_id)
     with pytest.raises(EventWithheldError, match="section 9"):
         invert_event(
@@ -142,10 +147,10 @@ def test_the_candidate_will_not_open_the_two_new_events(repo_root: Path, target_
             repo=repo_root,
             library=None,  # type: ignore[arg-type]
             ledger=None,  # type: ignore[arg-type]
-            config=V03,
+            config=config,
         )
-    assert not (repo_root / fixture_dir_for(target, V03)).exists()
-    assert not (repo_root / fixture_dir_for(target, V03, "lh")).exists()
+    assert not (repo_root / fixture_dir_for(target, config)).exists()
+    assert not (repo_root / fixture_dir_for(target, config, "lh")).exists()
 
 
 # --- the noise record -------------------------------------------------------------------------
