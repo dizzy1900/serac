@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from serac.errors import SeracError
+from serac.models.runout.params import superseded_notice
 
 FORBIDDEN_SANITY_KEYS: frozenset[str] = frozenset(
     {
@@ -359,6 +360,7 @@ def ensemble_arrivals(repo: Path) -> tuple[list[TransectArrivalStats], StageEvid
         for transect_id in known
     ]
     reached = [s for s in stats if s.members_reaching]
+    superseded = superseded_notice(str(doc.get("frozen_solver_version")))
     return stats, StageEvidence(
         stage="runout",
         component="M4 runout ensemble (frozen design prior)",
@@ -382,6 +384,7 @@ def ensemble_arrivals(repo: Path) -> tuple[list[TransectArrivalStats], StageEvid
             "release, because M2 refused and no release volume for that event exists.",
             "Read from a whitelist of member keys; the press-comparison fields in this artifact "
             "are never read (serac.cascade.evidence.FORBIDDEN_SANITY_KEYS).",
+            *([superseded] if superseded else []),
         ],
     )
 

@@ -2,9 +2,11 @@
 
 Checks, in the order they matter:
 
-1. **Frozen hashes.** The ensemble design hash and `SOLVER_VERSION` recorded in
-   `ENSEMBLE_FROZEN.md` are recomputed and compared. If either has moved, the ensemble on disk
-   was not produced by the design that is documented, and everything downstream is void.
+1. **Frozen hashes.** The ensemble design hash is recomputed from the frozen design, including
+   the solver version frozen in it, and compared. If it has moved, the ensemble on disk was not
+   produced by the design that is documented, and everything downstream is void. Separately, that
+   solver version is compared with the one in the tree. A solver replaced on purpose is reported as
+   an **unmet criterion** until a new ensemble exists, and its results must say SUPERSEDED.
 2. **No calibration language.** A forbidden-vocabulary grep over `reports/runout/*.md`. The
    Langtang comparison must never be written up as calibration, tuning or fitting.
 3. **The disclaimer.** `NOT r.avaflow` must appear in the model card, in every runout report,
@@ -17,7 +19,8 @@ Checks, in the order they matter:
    in `langtang_sanity.json` is re-derived from `data/events/langtang-lhende-2026.json` and must
    match it in bounds and in `source_refs`, and no transect the record leaves `null` may carry
    one. The write-up is then re-rendered from that payload and must equal the committed file, so
-   the prose cannot describe a figure the record does not hold.
+   the prose cannot describe a figure the record does not hold. The solver version and the design
+   hash it states must be those of the frozen design and of the members in the index.
 
 A gate that fails is an `error` and the suite fails. A gate whose *inputs* do not exist yet is a
 `warning`, so that a fresh clone with no ensemble reports honestly rather than passing silently.
@@ -32,7 +35,13 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from serac.models.runout.driver import INDEX_FILENAME
+from serac.models.runout.assumptions import forecast_assumptions
+from serac.models.runout.driver import (
+    INDEX_FILENAME,
+    SolverVersionMismatchError,
+    ensemble_solver_version,
+    iter_index,
+)
 from serac.models.runout.ensemble import (
     DESIGN_FILENAME,
     FROZEN_FILENAME,
@@ -43,10 +52,13 @@ from serac.models.runout.langtang import (
     FORBIDDEN_VOCABULARY,
     SANITY_FILENAME,
     SANITY_JSON,
-    render,
+    renders_from,
 )
 from serac.models.runout.observed import record_path, verify_targets_against_record
-from serac.models.runout.params import NOT_RAVAFLOW, SOLVER_VERSION
+from serac.models.runout.params import (
+    SOLVER_VERSION,
+    SUPERSEDED_SOLVER_VERSIONS,
+)
 from serac.models.runout.summary import SUMMARY_FILENAME
 from serac.models.runout.surrogate import DEPTH_THRESHOLD_M
 from serac.models.runout.training import (
@@ -64,6 +76,10 @@ RUNOUT_REPORTS = Path("reports") / "runout"
 DISCLAIMER_MARKER = "NOT r.avaflow"
 MIN_VALID_MEMBERS = 200
 
+SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
+"""Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
+not edit", and holds no result to supersede (ADR-0024)."""
+
 
 def _load(path: Path) -> dict[str, Any] | None:
     if not path.exists():
@@ -73,6 +89,109 @@ def _load(path: Path) -> dict[str, Any] | None:
     except ValueError:
         return None
     return loaded
+
+
+def _check_version(suite: Suite, name: str, recorded: str | None, what: str = "ensemble") -> None:
+    """Was the ensemble, or the surrogate, on disk produced by the solver in the tree?
+
+    No is always a failure. It is an *unmet criterion* when the solver was replaced on purpose and
+    `SUPERSEDED_SOLVER_VERSIONS` says why: nothing is broken, and there is no current ensemble. Any
+    other mismatch, including a version that was never recorded, is an error.
+    """
+    if recorded == SOLVER_VERSION:
+        suite.check(name, True, f"{what} and solver are both v{SOLVER_VERSION}")
+    elif recorded in SUPERSEDED_SOLVER_VERSIONS:
+        suite.criterion(
+            name,
+            False,
+            f"no {what} exists for the current solver v{SOLVER_VERSION}. The one on disk is "
+            f"v{recorded}, superseded: {SUPERSEDED_SOLVER_VERSIONS[recorded]} Unmet until a new "
+            "ensemble is frozen and run; the gates below score the superseded one.",
+        )
+    else:
+        suite.check(
+            name, False, f"{what} built with {recorded!r}, current solver {SOLVER_VERSION!r}"
+        )
+
+
+def _check_superseded_labels(suite: Suite, frozen: str, reports: Path, card: Path) -> None:
+    """Results from an older solver may stay in the tree only while they say what they are."""
+    unlabelled = [
+        path.name
+        for path in (*sorted(reports.glob("*.md")), card)
+        if path.exists() and f"v{frozen}" not in path.read_text(encoding="utf-8")
+    ]
+    for path in (*(reports / name for name in SUPERSEDABLE_REPORTS), card):
+        if path.exists() and "SUPERSEDED" not in path.read_text(encoding="utf-8"):
+            unlabelled.append(f"{path.name} (no SUPERSEDED notice)")
+    suite.check(
+        "superseded_results_are_labelled",
+        not unlabelled,
+        f"every runout report and the model card name v{frozen}, and those with results say "
+        "SUPERSEDED"
+        if not unlabelled
+        else f"v{frozen} results not labelled in: {', '.join(unlabelled)}",
+    )
+
+
+def _check_forecast_assumptions(suite: Suite, metrics: dict[str, Any] | None) -> None:
+    """Read what a forecast from the recorded surrogate would state, from the code that states it.
+
+    The solver version comes from the metrics, not the checkpoint: opening that runs torch, which
+    deadlocks here (`serac.models.runout.assumptions`). A unit test covers the checkpoint itself.
+    """
+    name = "forecast_assumptions_disclaim_ravaflow"
+    version = str(((metrics or {}).get("solver") or {}).get("version") or "")
+    if not version:
+        suite.warn(name, False, f"{METRICS_FILENAME} names no solver version; nothing to inspect")
+        return
+    stated = forecast_assumptions(solver_version=version, surrogate="surrogate", design_hash="")
+    problems = []
+    if not any(DISCLAIMER_MARKER in text and f"v{version}" in text for text in stated):
+        problems.append(f"no {DISCLAIMER_MARKER!r} naming solver v{version}")
+    if version != SOLVER_VERSION and not any("SUPERSEDED" in text for text in stated):
+        problems.append(f"v{version} is not the current solver and nothing says SUPERSEDED")
+    suite.check(
+        name,
+        not problems,
+        f"forecasts disclaim r.avaflow and name solver v{version}, which the surrogate learned from"
+        if not problems
+        else "; ".join(problems),
+    )
+
+
+def _comparison_ensemble_problems(payload: dict[str, Any], reports: Path) -> list[str]:
+    """Where the Langtang comparison describes another ensemble than the one on disk.
+
+    `renders_from` accepts a notice that names any solver this repository has had as the current
+    one, so the write-up alone cannot show that the version it states is the members' own.
+    """
+    design = design_from_payload(read_frozen_design(reports))
+    stated = {
+        "frozen_solver_version": payload.get("frozen_solver_version"),
+        "solver.version": (payload.get("solver") or {}).get("version"),
+    }
+    problems = [
+        f"{field} is {version!r}, the frozen design is for {design.solver_version!r}"
+        for field, version in stated.items()
+        if version != design.solver_version
+    ]
+    if payload.get("frozen_design_hash") != design.design_hash:
+        problems.append(
+            f"frozen_design_hash is {payload.get('frozen_design_hash')!r}, the frozen design "
+            f"hashes to {design.design_hash!r}"
+        )
+    index = reports / INDEX_FILENAME
+    members = [row for row in iter_index(index) if row.get("valid")] if index.exists() else []
+    if members:
+        try:
+            ran = ensemble_solver_version(members)
+        except SolverVersionMismatchError as exc:
+            problems.append(str(exc))
+        else:
+            if ran != design.solver_version:
+                problems.append(f"the members were run with solver v{ran}")
+    return problems
 
 
 def _is_number(value: Any) -> bool:
@@ -174,11 +293,10 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"recomputed {design.design_hash}; "
             f"{'found' if found else 'NOT found'} in {FROZEN_FILENAME}",
         )
-        suite.check(
-            "frozen_solver_version_matches",
-            str(payload.get("solver_version")) == SOLVER_VERSION,
-            f"frozen {payload.get('solver_version')} vs current {SOLVER_VERSION}",
-        )
+        frozen_version = str(payload.get("solver_version"))
+        _check_version(suite, "frozen_solver_version_matches", frozen_version)
+        if frozen_version != SOLVER_VERSION:
+            _check_superseded_labels(suite, frozen_version, reports, repo / MODEL_CARD)
         suite.info(
             "frozen_members", f"{payload.get('n_members')} members, seed {payload.get('seed')}"
         )
@@ -252,11 +370,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         if not missing_disclaimer
         else f"missing in: {', '.join(missing_disclaimer)}",
     )
-    suite.check(
-        "forecast_assumptions_disclaim_ravaflow",
-        DISCLAIMER_MARKER in NOT_RAVAFLOW,
-        "every emitted CascadeForecast carries NOT_RAVAFLOW in assumptions[]",
-    )
+    _check_forecast_assumptions(suite, _load(reports / METRICS_FILENAME))
 
     # -- 4/5. ensemble --------------------------------------------------------------------------
     summary = _load(reports / SUMMARY_FILENAME)
@@ -283,11 +397,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         # A *missing* version used to satisfy this check, so an ensemble summary that had
         # simply never recorded one passed the version gate.
         recorded_version = summary.get("frozen_solver_version")
-        suite.check(
-            "ensemble_solver_version_matches",
-            recorded_version == SOLVER_VERSION,
-            f"ensemble built with {recorded_version!r}, current {SOLVER_VERSION!r}",
-        )
+        _check_version(suite, "ensemble_solver_version_matches", recorded_version)
     index_path = reports / INDEX_FILENAME
     suite.warn("ensemble_index_present", index_path.exists(), str(index_path))
 
@@ -307,11 +417,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
             f"union {len(set().union(*sets))}",
         )
         trained_on = (metrics.get("solver") or {}).get("version")
-        suite.check(
-            "surrogate_solver_version_matches",
-            trained_on == SOLVER_VERSION,
-            f"surrogate trained on {trained_on!r}, current {SOLVER_VERSION!r}",
-        )
+        _check_version(suite, "surrogate_solver_version_matches", trained_on, "surrogate")
         inundation = metrics.get("inundation", {})
         iou = inundation.get("median_iou")
         _gate(
@@ -406,6 +512,15 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         if sanity_payload is None:
             suite.check("langtang_sanity_json_readable", False, f"{sanity_json} is not JSON")
         else:
+            if (reports / DESIGN_FILENAME).exists():
+                foreign = _comparison_ensemble_problems(sanity_payload, reports)
+                suite.check(
+                    "langtang_sanity_is_of_the_frozen_ensemble",
+                    not foreign,
+                    "the comparison, the frozen design and the members name one solver and design"
+                    if not foreign
+                    else "; ".join(foreign),
+                )
             problems = verify_targets_against_record(sanity_payload, repo)
             suite.check(
                 "langtang_targets_come_from_the_event_record",
@@ -424,7 +539,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
                     "does not hold"
                 )
                 try:
-                    matches = render(sanity_payload) == sanity.read_text(encoding="utf-8")
+                    matches = renders_from(sanity_payload, sanity.read_text(encoding="utf-8"))
                     details = advice
                 except (KeyError, TypeError, ValueError) as exc:
                     matches = False

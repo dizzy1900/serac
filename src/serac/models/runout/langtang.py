@@ -30,6 +30,7 @@ filter or adjust anything. If the closest member is far off, that is the result.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -51,11 +52,13 @@ from serac.models.runout.observed import (
     record_path,
 )
 from serac.models.runout.params import (
-    NOT_RAVAFLOW,
     RESOLUTION_LIMITATION,
     SINGLE_PHASE_LIMITATION,
     SOLVER_NAME,
     SOLVER_VERSION,
+    SUPERSEDED_SOLVER_VERSIONS,
+    not_ravaflow,
+    superseded_notice,
 )
 from serac.models.runout.release import RELEASE_AT_REST_ASSUMPTION
 from serac.models.runout.terrain import thalweg_sentence, thalweg_statistics
@@ -123,16 +126,29 @@ class MemberMismatch:
         }
 
 
-def _splitting_bias(reports_dir: Path) -> dict[str, float]:
-    """The production-CFL terminal-velocity bias, read from the committed verification record.
+def verification_path(reports_dir: Path, solver_version: str) -> Path:
+    """The verification record of one solver version.
+
+    `verification.json` is v0.2.0's, kept beside the ensemble that solver produced. Later versions
+    write their own file, so a new solver's verification cannot come to describe old members.
+    """
+    if solver_version == "0.2.0":
+        return reports_dir / "verification.json"
+    return reports_dir / f"verification_v{solver_version}.json"
+
+
+def _splitting_bias(reports_dir: Path, solver_version: str) -> dict[str, float]:
+    """The production-CFL terminal-velocity bias of the solver that ran the ensemble.
 
     Read rather than hardcoded: earlier drafts quoted the CFL 0.4 figure as though it were the
     production one, understating the model's own late-arrival bias.
     """
-    path = reports_dir / "verification.json"
+    path = verification_path(reports_dir, solver_version)
     if not path.exists():
         raise FileNotFoundError(f"{path} does not exist; run scripts/runout_verification_report.py")
     doc = json.loads(path.read_text(encoding="utf-8"))
+    if str(doc["solver_version"]) != solver_version:
+        raise ValueError(f"{path} records solver v{doc['solver_version']}, not v{solver_version}")
     return {
         "production_cfl": float(doc["production_cfl"]),
         "terminal_velocity_bias_at_production_cfl": float(
@@ -335,10 +351,10 @@ def build_payload(
         "thalweg_sentence": thalweg_sentence(reports_dir),
         "thalweg_source": "measured, reports/runout/terrain.json",
         "thalweg_statistics": thalweg_statistics(reports_dir),
-        **_splitting_bias(reports_dir),
-        "solver": {"name": SOLVER_NAME, "version": SOLVER_VERSION},
+        **_splitting_bias(reports_dir, design.solver_version),
+        "solver": {"name": SOLVER_NAME, "version": design.solver_version},
         "frozen_design_hash": design.design_hash,
-        "frozen_solver_version": design.payload["solver_version"],
+        "frozen_solver_version": design.solver_version,
         "observation_source": str(Path("data") / "events" / f"{event_id}.json"),
         "member_arrivals_source": members_source,
         "transect_targets": [t.as_dict() for t in targets],
@@ -532,7 +548,21 @@ Its parameters, for the record and for no other purpose:
 ```"""
 
 
-def render(payload: dict[str, Any]) -> str:
+def renders_from(payload: dict[str, Any], text: str) -> bool:
+    """Is `text` exactly the write-up of `payload`, as of the solver that was current then?
+
+    The notice on a superseded result names the solver that was current when it was written. A
+    later solver must not force the evidence to be rewritten, so the notice may name any version
+    this repository has had. Everything else has to match to the byte.
+    """
+    named = re.search(r"not by the current solver \(v([^)]*)\)", text)
+    current = named[1] if named else SOLVER_VERSION
+    if current not in (SOLVER_VERSION, *SUPERSEDED_SOLVER_VERSIONS):
+        return False
+    return render(payload, current_solver=current) == text
+
+
+def render(payload: dict[str, Any], *, current_solver: str = SOLVER_VERSION) -> str:
     """The write-up, as a pure function of the artifact.
 
     `validate-runout` re-renders the committed payload and fails if the committed markdown
@@ -544,11 +574,37 @@ def render(payload: dict[str, Any]) -> str:
     splitting_bias = payload["terminal_velocity_bias_at_production_cfl"]
     held, absent = _recorded_rows(payload)
     n_targets = payload["n_comparison_targets"]
+    solver_version = payload["frozen_solver_version"]
+    superseded = superseded_notice(solver_version, current=current_solver)
+    banner = f"\n> **{superseded}**\n" if superseded else ""
+    verification = verification_path(Path("reports") / "runout", solver_version).as_posix()
+    bank_loss = (
+        "That loss is present in the solver that produced this ensemble, and by itself it makes "
+        "arrivals later still. "
+        if solver_version == "0.2.0"
+        else ""
+    )
+    reach_caveat = bank_loss + (
+        f"These members came from solver v{solver_version}, whose confined-channel errors are "
+        "numerical, so where they stopped is not evidence about single-phase physics. How far the "
+        "current solver carries the flow is not known until the ensemble is re-run."
+        if superseded
+        else "How far these members travelled depends on the solver's numerics and on the "
+        "conditioned terrain as well as on the rheology."
+    )
+
+    transport_caveat = (
+        "Against that, mass moved faster than the reported velocity, so their net effect on these "
+        "arrivals is not known (`RELEASE_STATUS.md` gap 74)."
+        if superseded
+        else "Against that, flow over level ground broken by short drops arrives early "
+        "(`RELEASE_STATUS.md` gap 84), so their net effect on arrivals is not known."
+    )
 
     return f"""# Langtang 2026 — comparison against the recorded transect arrivals
 
-> {NOT_RAVAFLOW}
-
+> {not_ravaflow(solver_version)}
+{banner}
 **This is a comparison, not an adjustment.** The ensemble design was frozen before this
 comparison ran (design hash `{payload["frozen_design_hash"]}`, solver
 `{payload["frozen_solver_version"]}`), no parameter was changed as a result of it, and no member
@@ -602,13 +658,14 @@ known before the comparison ran:
 2. **{SINGLE_PHASE_LIMITATION}** The observed cascade travelled roughly 100 km.
    On slope alone, {thalweg} ({thalweg_source}).
    That does not rule out single-phase flow at lower coefficients: `reports/runout_range/REPORT.md`
-   finds it does travel the corridor once a momentum loss at dry channel banks is removed. That
-   loss is present in the solver that produced this ensemble, and it makes arrivals later still.
+   finds it does travel the corridor once a momentum loss at dry channel banks is removed.
+   {reach_caveat}
 3. **{RESOLUTION_LIMITATION}**
 
-The operator-splitting error measured in `reports/runout/verification.json` adds a further
-known bias: at the production CFL of {production_cfl:g} the modelled terminal velocity sits
-{splitting_bias:.1%} below the analytic Voellmy value, which makes arrivals later still.
+Two errors of the scheme itself act on arrivals in opposite directions. The operator-splitting error
+measured in `{verification}` put the modelled terminal velocity {splitting_bias:.1%} below the
+analytic Voellmy value at the production CFL of {production_cfl:g}, on the one slope and depth it
+was measured at. {transport_caveat}
 
 r.avaflow cross-validation remains outstanding, so there is no independent simulator against
 which to separate these structural biases from implementation error.

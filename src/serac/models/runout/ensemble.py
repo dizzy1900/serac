@@ -18,17 +18,18 @@ Parameter ranges, and where they come from
   central value.
 * `mu` 0.02 - 0.30, log-uniform, and `xi_m_s2` 200 - 3000, log-uniform: the published spread of
   Voellmy-Salm coefficients for rock-ice avalanches and debris flows. **These bounds were fixed
-  from the literature range, not from the Langtang timings**, and the scoping runs recorded in
-  `reports/runout/timing.json` show what that costs: most of this corridor's thalweg is too flat
-  to sustain motion above mu ~ 0.08, so those members stop within about 15 km whatever else is
-  varied. The measured share and threshold are in `reports/runout/terrain.json`
+  from the literature range, not from the Langtang timings**. Most of this corridor's thalweg is
+  too flat to sustain motion above mu ~ 0.08. That is a measurement of the terrain; the share and
+  threshold are in `reports/runout/terrain.json`
   (`thalweg_fraction_below_mu_threshold`) and are rendered by
   `serac.models.runout.terrain.thalweg_sentence`; they are deliberately not repeated here,
   because an earlier draft of this docstring quoted a figure at a different threshold from the
   one it was arguing about. The slope argument holds for mu above 0.08 only. The lower bound of
-  0.02 excludes the values two preprints on this event use in the gorge, and the solver has a
-  separate momentum loss at dry banks, so this ensemble's short reach is not a result about
-  single-phase rheology: see `reports/runout_range/REPORT.md`.
+  0.02 excludes the values two preprints on this event use in the gorge. This docstring used to
+  add that members above mu ~ 0.08 stop within about 15 km, and called it a result about
+  single-phase Voellmy rheology. **Withdrawn:** the distance came from runs of solver v0.2.0,
+  which is superseded and lost momentum at dry banks (`reports/runout_range/REPORT.md`,
+  `RELEASE_STATUS.md` gaps 40 and 74).
 """
 
 from __future__ import annotations
@@ -111,6 +112,9 @@ class EnsembleDesign:
     settings_template: dict[str, Any]
     dimensions: tuple[ParameterRange, ...] = DIMENSIONS
     critical_shear_pa: float = CRITICAL_SHEAR_PA
+    solver_version: str = SOLVER_VERSION
+    """The solver the design was frozen for. A design read back from disk keeps its own, so its
+    hash can still be recomputed after the solver has moved on."""
 
     def __post_init__(self) -> None:
         total = sum(count for _, count in self.resolutions)
@@ -121,7 +125,7 @@ class EnsembleDesign:
     def payload(self) -> dict[str, Any]:
         return {
             "solver": SOLVER_NAME,
-            "solver_version": SOLVER_VERSION,
+            "solver_version": self.solver_version,
             "n_members": self.n_members,
             "seed": self.seed,
             "resolutions": [list(r) for r in self.resolutions],
@@ -198,6 +202,11 @@ class EnsembleDesign:
 
 def write_frozen(design: EnsembleDesign, reports_dir: Path, notes: str) -> Path:
     """Write `ENSEMBLE_FROZEN.md` and the machine-readable design beside it."""
+    if design.solver_version != SOLVER_VERSION:
+        raise ValueError(
+            f"cannot freeze a design for solver v{design.solver_version}: this tree holds "
+            f"v{SOLVER_VERSION}, so no member of it could be run"
+        )
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / DESIGN_FILENAME).write_text(
         json.dumps(design.payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -294,4 +303,5 @@ def design_from_payload(payload: dict[str, Any]) -> EnsembleDesign:
             for d in payload["dimensions"]
         ),
         critical_shear_pa=float(payload["critical_shear_pa"]),
+        solver_version=str(payload.get("solver_version")),
     )

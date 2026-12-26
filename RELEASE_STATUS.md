@@ -1,6 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged. A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-24, when pull requests 9 to 12, 16, 17 and 21 had been merged, and then for solvers v0.4.0 (pull request 13), v0.5.0 and v0.6.0. A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time. M2's
@@ -12,7 +12,7 @@ configurations and gates that go red.
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and nine pass. Two fail, on four unmet criteria of the brief:
+first failure — and eight pass. Three fail, on seven unmet criteria of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
@@ -41,9 +41,11 @@ Consequences, all intended:
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming the four
-  criteria above, so CI is green while they stay unmet and **fails on any other unmet criterion
-  or any broken suite**. What CI proves is that the harness runs and its results have not moved;
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming four
+  criteria, the two of `validate-discriminator` and the two of `validate-lfh` quoted above, and **fails on
+  any other unmet criterion or any broken suite**. The three of `validate-runout` (gap 74) are not named, so
+  the gate step is red from the commit that brings the new solver in until the owner decides otherwise.
+  What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -58,17 +60,20 @@ Consequences, all intended:
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **27** | **FAIL — 2 unmet criteria, 5 warnings** |
-| `validate-runout` | 31 | pass (1 warning: arrival coverage 0.794) |
+| **`validate-runout`** | **33** | **FAIL — 3 unmet criteria** (the solver is v0.6.0; the only ensemble and the surrogate are v0.2.0's), 1 warning: arrival coverage 0.794 |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **434** | |
+| **total** | **436** | |
 
-The counts in this table were read from GitHub run
+The counts in this table, except the row of `validate-runout` and the total, were read from GitHub run
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
 slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
-unmet criteria. The four unmet criteria were the only ones.
+unmet criteria. The four unmet criteria were the only ones. The row of `validate-runout` was measured
+on 2026-12-26 with solver v0.6.0 in the tree (gap 74): the suite passed until the solver changed. Its three
+unmet criteria are **not** in CI's `--allow-unmet` list, so that step is red. Adding them there, or
+running a new ensemble, is a decision for the owner and has not been taken.
 
-Whole-suite test counts, each read from a GitHub run, network blocked:
+Whole-suite test counts from before solver v0.4.0 was merged, each read from a GitHub run, network blocked:
 
 | Commit | What it is | Passed | Skipped | Expected failures |
 |---|---|---|---|---|
@@ -82,6 +87,7 @@ Whole-suite test counts, each read from a GitHub run, network blocked:
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
+Solver v0.5.0 closed the first of the two. v0.6.0 has 41 of its own (gap 84). The whole offline suite was run on this tree on 26 December (figures in its pull request).
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -120,13 +126,13 @@ there.
 ## Open pull requests
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. `docs/HANDOVER.md` says what would close each one.
+it says so. `docs/HANDOVER.md` says what would close each one. Solver v0.4.0, pull request
+[13](https://github.com/dizzy1900/serac/pull/13), is described above and below as part of the tree.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [13](https://github.com/dizzy1900/serac/pull/13) solver 0.4.0 | corrects flow in narrow and slanting channels (gap 74) | not ready for an ensemble: 41 of its 350 test cases miss, and flow over short drops arrives early; red by design until a new ensemble is run |
 | [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 13 and 14 |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs solver v0.4.0 (13) and 14 |
 | [18](https://github.com/dizzy1900/serac/pull/18) M1 | withdraws v0's detections and adds a continuous detector, v2 | v2 stopped in development, its test set unopened; more M1 criteria are red by design |
 | [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
 | [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
@@ -365,7 +371,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
-by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
+by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 
 ### Foundations (Prompt 1)
 
@@ -447,12 +453,12 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022 and 0024 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.2.0 solver (**NOT r.avaflow**) | yes (card) | yes | yes (9 verification cases: mass 1.8e-16, lake-at-rest exact, Ritter L1 falls monotonically) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
-| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`) | yes (card) | yes | yes (`validate-runout` 31 checks) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Corridor FNO surrogate + transect regressor v0.1.0 | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
+| Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
-| Langtang sanity comparison against the recorded transect arrivals | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
+| Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.4.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes; five registered analyses, no | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
 
 **The hindcast benchmark is present and has no result.** It asks whether M4 predicts events that had no
@@ -465,7 +471,8 @@ scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4
 out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
 only the first item: `serac benchmark freeze` does not check the others.
 
-- **A solver that passes its gates.** v0.3.0 and older are refused. Of the 14 gates, G5, G7, G8, G9 and
+- **A solver that passes its gates.** v0.3.0 and older are refused, and so are v0.4.0 to v0.6.0, because the gate
+  report on file is for v0.3.0. In that report, of the 14 gates, G5, G7, G8, G9 and
   G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
 - **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
@@ -725,16 +732,18 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.2.0, NOT r.avaflow.** r.avaflow could not be
+39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow could not be
     obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
     a registration wall. The acquisition attempt is recorded with dates and URLs in
     `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
     outstanding**, so structural bias and implementation error cannot be separated.
 40. **The frozen ensemble stops short because of its ranges and a solver error, not because
     single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
-    the corridor stops the flow. `mu` was sampled no lower than 0.02, runs ended at 3600 s, and the
-    solver brakes confined flow (gap 74). Neither widening the ranges nor fixing the flux is enough
-    alone: see `reports/runout_range/REPORT.md`. The slope measurement stands, but only bears on
+    the corridor stops the flow and that this was the dominant finding. `mu` was sampled no lower than
+    0.02, runs ended at 3600 s, and solver v0.2.0 braked confined flow (gap 74) on a bed it could not
+    fully drain (gap 83). Neither widening the ranges nor fixing the flux is enough
+    alone: see `reports/runout_range/REPORT.md`. How far solver v0.6.0 goes is not known until the
+    ensemble is re-run. The slope measurement stands, but only bears on
     coefficients above 0.08. 87.4 % of the thalweg
     lies below **4.57°** — the slope at which a Voellmy Coulomb coefficient of 0.08 stops being
     able to drive the flow — with a median of 0.42° over 499 binned segments at 30 m. Ensemble
@@ -742,20 +751,32 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     at 97.0 km.
 41. **The ensemble is not 230 equivalent 30 m runs.** 222 of 230 members ran at 60 m because a
     30 m member costs 9–11×. The 60 → 30 m convergence study justifies it (13 m of reach,
-    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector. It also cannot see gap 74,
+    0.09 %; inundation IoU 1.0 at 1 m) but is one parameter vector, run with solver v0.2.0. It could
+    not see gap 74, which is present at both resolutions,
     because the gorge is still only one or two cells wide at 30 m.
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
     members at one transect**; three of four transects scored nothing at all.
-43. **The solver's arrival times are biased late, three times over.** In confined reaches gap 74
-    is the largest. Operator splitting puts modelled
-    terminal velocity **8.7 % below** the analytic Voellmy value at the production CFL of 0.45;
-    and the release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m**
-    of fall from the Langtang Lirung flank contributes no initial kinetic energy.
+43. **Modelled arrival times are biased, and how depends on the solver version.** In both versions the
+    release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the
+    Langtang Lirung flank contributes no initial kinetic energy: late.
+    **v0.2.0, which every committed result comes from.** In confined reaches gap 74 is the largest
+    error: late. Operator splitting puts modelled terminal velocity **8.7 % below** the analytic Voellmy
+    value at the production CFL of 0.45 (up to 9.8 % in other cases): late. Against that, mass outran the
+    reported velocity, and that outweighed the splitting error in every front timed on open slopes
+    (8 m deep, 3-20 %): all were early. This entry used to call v0.2.0 "biased late, three times over";
+    the net effect on a corridor run is not known.
+    **v0.6.0, which has no corridor run beyond stability checks.** Gap 74 and the splitting error are gone since v0.3.0. Channels
+    at a small angle to the grid run 11 to 19 % slow (gap 84): late. **Flow over level ground broken by
+    short drops arrives early: 9 to 43 % at 60 m cells and 6 to 19 % at 30 m, on seven beds with drops
+    of 4 to 100 m** (gap 84). It is largest for the highest drops and depends on where the grid falls. A drainage fill
+    leaves such ground. An earlier version of this entry gave flow over a lip as late; that was the
+    wrong sign. The net effect is not known here either.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
-    cannot produce a fluid-rich front running ahead of a solid-rich body, and it takes mobility as
-    an input (`mu`) instead of predicting it. It is not the reason the frozen ensemble stops short
-    (gap 74).
+    cannot produce a fluid-rich front running ahead of a solid-rich body, a mechanism proposed for
+    the long fast runout of real rock-ice cascades, and it takes mobility as an input (`mu`) instead of
+    predicting it. This limit is real, but it is not the reason the frozen ensemble stops short
+    (gaps 40 and 74).
 45. **`erodible_depth` is a parametric mantle, not a measurement.** 5 m maximum, tapered above
     35° slope. No sediment-thickness survey exists for this corridor.
 46. **The sub-60 m gorge is unresolved.** The Bhote Koshi gorge is under 60 m wide in places, so
@@ -1045,23 +1066,34 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (`syabrubesi`, 13 min) that no member reached. **Updated 2026-12-24:** the record now holds a
     sourced interval at all four transects, and the comparison has been regenerated against them
     (gap 7).
-74. **The M4 solver brakes flow in a narrow channel.** Found 2026-12-24. `serac-swe-voellmy`
-    v0.2.0 applies its Rusanov viscosity to momentum on every open face, including the face
-    between a wet cell and a dry, higher bank. No mass crosses, but momentum does, and the dry
-    cell discards it. In a straight 60 m channel at 60 m resolution the flow runs at about 7 % of
-    the analytic Voellmy speed; with the sides closed by the domain mask it runs at about 98 %. The
-    frozen 230-member ensemble and the surrogate trained on it both carry this error.
-    `test_narrow_channel_reaches_the_terminal_velocity[bank]` is a strict expected failure for
-    v0.2.0 only, so a later solver version has to pass it.
-    A second, smaller error has the same sign: gravity is scaled by the cosine of the full bed
-    slope, cross-channel part included, so cells beside a steep bank are driven too weakly. With 150
-    m banks a channel 120 m wide runs at 77 % of the analytic speed for this reason alone. It
-    cancels in a channel one cell wide, so the new test does not cover it, and on this corridor it
-    moves arrivals by about 5 % at most. A third error has the opposite sign: the mass viscosity
-    acts on the free surface, so a layer at rest on a slope creeps downhill (about 1 m/s for 1 m of
-    depth on a 1 % slope at 60 m). The study is `reports/runout_range/REPORT.md`. **Not fixed
-    here:** a fix changes the solver, so it needs a `SOLVER_VERSION` bump, a new verification run
-    and a new frozen ensemble. Until then the 10,000-member job is a no-go.
+
+74. **Every committed M4 result comes from a solver that brakes flow in a narrow channel.** Found
+    2026-12-24. **Fixed in the solver the same day (v0.3.0, then v0.4.0 to v0.6.0); the results are not re-run.**
+    `serac-swe-voellmy` v0.2.0 applied its Rusanov viscosity to momentum on every open face, including
+    the face between a wet cell and a dry, higher bank. No mass crossed, but momentum did, and the dry
+    cell discarded it. It also scaled gravity by the cosine of the full bed slope, cross-channel part
+    included, so cells beside a steep bank were driven too weakly. On a 60 m grid, 8 m deep on a 3 %
+    slope, the flow in a straight channel ran at 0.10 of the analytic Voellmy speed at 60 m wide,
+    0.14 at 120 m, 0.52 at 240 m and 0.83 at 600 m. In a second case (60 m wide, 10 m deep, 2 % slope) it
+    ran at about 7 %, and at about 98 % with the sides closed by the domain mask. v0.3.0 and later
+    give 0.998 at every width, and `test_narrow_channel_reaches_the_terminal_velocity[bank]`, a strict
+    expected failure for v0.2.0, now passes. The second error alone brings a channel 120 m wide with
+    150 m banks to 77 % of the analytic speed. It cancels in a channel one cell wide, so that test does
+    not cover it, and on this corridor it moves arrivals by about 5 % at most.
+    Three more defects were found the same day by a review of the first draft of v0.3.0, and all three
+    were in v0.2.0: explicit friction stalled thin flow on 10-30 % slopes at 60-90 m cells; mass
+    moved 21 to 70 % faster than the reported velocity on 3-20 % slopes; and **material that had
+    stopped kept sliding downhill at zero reported speed**, 3.7 km in 30 min for a 5 m slab with
+    friction above gravity, so the reach of a stopped member depends partly on when its run ended. The
+    cause of the last is that the mass viscosity acted on the free surface: a layer at rest crept
+    downhill at about 1 m/s for 1 m of depth on a 1 % slope at 60 m.
+    The errors oppose each other and neither the size nor the sign of the change in reach is known.
+    Affected: the 230-member ensemble, the surrogate trained on it, the convergence study, the damming
+    report, the Langtang comparison, and the committed e2e record's runout prior. All of them stay
+    readable and name v0.2.0; `validate-runout` is red until an ensemble for the current solver exists,
+    and until then the 10,000-member job is a no-go. The v0.2.0 verification had no case with banks,
+    which is why it passed. The study of the effect on the corridor is
+    `reports/runout_range/REPORT.md`; the decisions are ADR-0024 and ADR-0022.
 75. **Two different requests are ledgered under one DEM path.** Found 2026-12-24. The GLO-30
     adapter's path named the AOI but not the buffer. On 2026-09-03 the runout lane fetched the
     Lhende crop with a 1,000 m buffer (`c00e9032…`, the DEM of the frozen ensemble) and the slope
@@ -1169,3 +1201,80 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most
     ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). It is not repaired either, and it is
     not why Langtang is refused.
+83. **The corridor bed drains across corners, and it has false basins.** `priority_flood_fill` in
+    `src/serac/models/runout/terrain.py` drains the bed through eight neighbours. Up to v0.3.0 the
+    solver moved mass through four faces, so a valley floor one cell wide and diagonal was a dam.
+    Measured 2026-12-24 (`reports/runout/connectivity.json`): 423, 640 and 1,113 cells at 90, 60 and
+    30 m drain only across a corner, over sills up to 65, 44 and 28 m high. By way of faces alone,
+    98, 98 and 95 % of the corridor lies behind a sill of more than 1 m. Removing them all takes
+    555, 853 and 1,528 cuts. Since v0.4.0 the solver passes water across such corners itself, at 1.00 to 1.03 of the
+    analytic front speed on test channels. `build_terrain(connectivity="carve")` makes the cuts; it
+    is for comparison. A corner between two higher cells can also be a low point of a ridge. The
+    solver keeps such a corner shut where the ground above it drains through a face: 160, 273 and 824
+    of them at 90, 60 and 30 m. The rule can also shut a valley's own corner, on a filled bed too,
+    where a side branch only millimetres lower leaves beside it: the front is then 6 to 36 % late.
+    **Two things are open.** Two reviews of the first draft of the links found that they lowered
+    oblique dams. That is fixed. A third found that climbing through a link cost nothing, also fixed
+    (ADR-0022), and the reviewer has re-checked it. And the fill itself turns false basins into
+    flats where friction stops a flow, the deepest raised by 410 to 422 m; that is being worked on
+    separately, and **a corridor re-run cannot be interpreted before it is settled.**
+84. **v0.6.0 misses 41 of its verification cases.** Each is a strict expected failure with its measured
+    size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (35) or
+    `test_runout_solver_channels.py` (6). v0.5.0 missed 38: one of those is now met, and four cases it met are
+    missed (ADR-0026).
+    (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
+    with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
+    (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
+    missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
+    which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
+    case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
+    up to 16 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
+    are within 10 % at every place, at 15 m six. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
+    not known (`reports/runout/grid_convergence_v0.6.0.json`).
+    (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
+    depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
+    cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
+    (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
+    A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 6 % of what
+    1 m of water can release over 150 m.
+    (d) Channels at a small angle to the grid are slow: 0.82 and 0.84 of the analytic speed at 5.7°
+    (240 and 120 m wide, 60 m cells), 0.89 and 0.81 at 14°, and 0.86 at 36.9° and 120 m, against a
+    5 % bound. v0.5.0 lost 1 to 3 points less.
+    (e) A one-cell channel carved through faces in a mixed pattern runs its front at 0.74 and 0.79,
+    against 10 %. This concerns `carve` mode only. One two cells wide that climbs one row in three runs at 0.89.
+    (f) **Discharge over a sill** is 0.83, 0.83, 0.82 and 0.82 of the critical-flow value at 20, 10, 5 and
+    2.5 m cells against 15 %, and falls as the grid is refined (five cases). v0.4.0 met it at 20 and 10 m.
+    (g) **Run-up depends on the cell size**: the tip on a 10 % slope gets to 73 m at 60 m cells and 81 m at
+    15 m, against 10 %. In v0.4.0 it hardly moved. Up a diagonal channel on the same slope the centre of
+    mass rises 0.86 of its velocity head, against 10 %.
+    (h) A slow slug going 8 m up a 5 % slope is 0.82 m off at 15 m cells, against 0.75 m. Flow on top of a 20 m
+    step taken in two 15 m cells is 5.13 % fast, against 5 %.
+    (i) Where a flow has stopped at the foot of a slope, 1, 1 and 10 cells more than 0.5 m deep still move at 90, 60
+    and 30 m while a film drains onto them. The deposit does not creep.
+    (j) Climbing adds energy: 0.5 and 2.6 % on even slopes of 10 and 20 % at 60 m cells with
+    `cos(theta) = 1`, and as shipped 4.2 % on a long ramp of 31 degrees and 11.8 % on one of 45. Most
+    of the last two is in the equations, which lift water `u^2 / (2 g cos(theta))`.
+    (k) A side branch holds up a filled diagonal valley: 7 % late for one of 3 cells, 41 % for 14.
+    (l) Three errors do not fall at every refinement, as required. All are tiny: up to 0.2 % for the mass speed in subcritical flow (two cases) and below
+    0.003 % for an oblique channel.
+    (m) **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell at exactly
+    zero speed, and rounding can decide which cells those are. Where a surge meets still water in a corner of a
+    30 % slope, 1e-12 m of noise in the bed changed depth by up to 4.5 m in one cell for a time, and 1 % of the
+    volume (v0.4.0: 0.4 m and 0.6 %). A cell depth there must not be read off one run.
+    (n) **A slab whose edge is steeper than friction holds** relaxes 90 m at 30 m cells, against a bound of 30 m (two
+    cases). About 45 m is right, by both versions on finer cells.
+    (o) Noise at a Froude number of 1 fades to 19 % where 10 % is specified. It does not grow. **At a CFL number
+    of 0.9 noise on level flow does grow**; keep to 0.8 or less. The default is 0.45.
+    **Found in review of v0.6.0, not tested:** a pile just above yield starts harder than in v0.5.0 (5.7 m/s against 0.46 for a
+    cone at 1.001 of yield, 60 m cells), and a disturbed pile near yield loses more of itself (0.88 % against 0.24 %).
+    Both stay local and are gone well above yield (ADR-0026). At a dry front on exactly level ground the same noise moves depth at the edge
+    by up to 0.8 m and the arrival in single cells by 3 to 8 s. v0.4.0 does this too, through the corner links.
+    Filled terrain has such flats. Energy still peaks 0.5 % above the start, without friction, where cells
+    differ by up to 1,500 m in height.
+    **Found on v0.4.0, not tested, and not measured again since:** flow that climbs an even slope through a
+    winding one-cell channel gets less far than it should, because a bend is charged as a step. Without
+    friction the lift was 0.27 to 0.79 of the velocity head where a straight channel gives 0.75 to 0.96;
+    ADR-0022 has the cases. Separately, energy could rise for one time step (4.8 % in one case) when water
+    starts off moving into walls. Flow about one cell wide changed its arrival by up to 40 % with where the
+    channel falls on the grid (a reviewer's measurement).
+    (a), (b), (d), (f) and (g) bear on arrival time and reach, and qualify any corridor re-run.

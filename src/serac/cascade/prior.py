@@ -53,6 +53,7 @@ from serac.domain.forecast import (
     ModelProvenance,
     TransectArrival,
 )
+from serac.models.runout.params import superseded_notice
 
 PRIOR_MODEL_NAME = "serac-swe-voellmy-ensemble-prior"
 PRIOR_SOURCE_REF = "serac-runout-ensemble-prior"
@@ -190,6 +191,13 @@ def design_reach_range(repo: Path) -> Range:
     )
 
 
+def _design_superseded(repo: Path) -> str | None:
+    """The notice that must travel with the prior when its ensemble is from an older solver."""
+    path = repo / "reports" / "runout" / "ensemble_design.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return superseded_notice(str(doc.get("solver_version")))
+
+
 def ensemble_prior_forecast(
     repo: Path,
     *,
@@ -201,6 +209,7 @@ def ensemble_prior_forecast(
 ) -> CascadeForecast:
     """A `CascadeForecast` carrying the frozen ensemble's arrival prior and nothing else."""
     delay = issue_delay(repo, event_id)
+    superseded = _design_superseded(repo)
     arrivals: list[TransectArrival] = []
     for stat in stats:
         if not stat.members_reaching or stat.p5_min is None or stat.p95_min is None:
@@ -257,6 +266,7 @@ def ensemble_prior_forecast(
         confidence_tier=ConfidenceTier.unqualified,
         assumptions=[
             NOT_A_FORECAST,
+            *([superseded] if superseded else []),
             "Every Range carries best=null: a design prior has no central estimate.",
             "No footprint polygon: the committed ensemble artifacts record chainage profiles "
             "and transect arrivals, not an inundation polygon.",

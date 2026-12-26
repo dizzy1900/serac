@@ -66,15 +66,31 @@ def comparison_sentence(sanity: dict[str, Any] | None) -> str:
 
 
 def main() -> None:
+    from serac.models.runout.langtang import verification_path
+    from serac.models.runout.params import superseded_notice
     from serac.models.runout.terrain import thalweg_sentence
 
     thalweg_sentence_text = thalweg_sentence(REPORTS)
     timing = load("timing.json") or {}
-    verification = load("verification.json") or {}
     summary = load("ensemble_summary.json") or {}
     metrics = load("surrogate_metrics.json") or {}
     convergence = load("grid_convergence.json") or {}
     design = load("ensemble_design.json") or {}
+    # The verification of the solver that ran the ensemble, not of the one now in the tree.
+    solver_version = design["solver_version"]
+    verification = load(verification_path(REPORTS, solver_version).name) or {}
+    superseded = superseded_notice(solver_version)
+    banner = f"\n> **{superseded}**\n" if superseded else ""
+    reach_paragraph = (
+        f"Every member behind this file came from solver v{solver_version}, whose "
+        "confined-channel errors are\nnumerical. How far those members travelled is therefore "
+        "**not** evidence that single-phase\nphysics stops short of the ~100 km the 26 August "
+        "2026 cascade is reported to have travelled. An\nearlier version of this section said it "
+        "was. How far the current solver carries the flow is open until the\nensemble is re-run."
+        if superseded
+        else "How far the members travelled depends on the solver's numerics and the conditioned "
+        "terrain\nas well as on the rheology."
+    )
     comparison = comparison_sentence(load("langtang_sanity.json"))
 
     # `timing.json` keys are `per_resolution` (the fresh study, one parameter vector) and
@@ -107,6 +123,14 @@ def main() -> None:
     tv_rows = "\n".join(
         f"| {k}{' **(production)**' if float(k) == production_cfl else ''} | {v:.3%} |"
         for k, v in sorted(tv.items(), key=lambda kv: -float(kv[0]))
+    )
+
+    terminal_note = (
+        "On thinner flow or coarser cells the shortfall of this solver was far larger, up to a "
+        "complete\nstall. Mass also moved faster than the reported velocity, so the sign of the "
+        "error in an arrival\ntime is not known (`RELEASE_STATUS.md` gap 74)."
+        if superseded
+        else "What the scheme still gets wrong is in `RELEASE_STATUS.md` gap 84."
     )
 
     reach = summary.get("reach_km", {})
@@ -150,7 +174,6 @@ def main() -> None:
     lake_dev = lake.get("max_surface_deviation_m", float("nan"))
     lake_speed = lake.get("max_speed_m_s", float("nan"))
     lake_steps = lake.get("steps", 0)
-    solver_version = design.get("solver_version", "0.1.0")
     bytes_mb = summary.get("bytes_on_disk", 0) / 1e6
     cap_gb = summary.get("bytes_cap", 0) / 1e9
 
@@ -205,7 +228,7 @@ def main() -> None:
 > Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained; see
 > `infra/docker/ravaflow/README.md` for the acquisition record with dates and URLs.
 > **Cross-validation against r.avaflow is outstanding.**
-
+{banner}
 Generated {datetime.now(tz=UTC).date().isoformat()} from the machine-readable records in this
 directory. Nothing here is retyped by hand.
 
@@ -228,10 +251,9 @@ directory. Nothing here is retyped by hand.
 |---|---|
 {tv_rows}
 
-The scheme applies gravity and friction as separate operators within a step, so the balance is
-recovered only to first order in `dt`. At the production CFL of {production_cfl:g} the modelled
-terminal velocity sits **{splitting_bias:.1%} below** the analytic value, which makes every
-modelled arrival time late. It is reported here rather than removed.
+At the production CFL of {production_cfl:g} the modelled terminal velocity sits
+**{splitting_bias:.1%} below** the analytic value for this sheet (20 degrees, 2 m deep, 20 m cells).
+{terminal_note}
 
 ## 2. Measured cost, and how the ensemble was sized
 
@@ -317,9 +339,11 @@ Splits are by `run_id` and disjoint: {metrics.get("splits_disjoint_by_run_id")}
 {thalweg_sentence_text} — and that coefficient sits well
 inside the published range for rock-ice avalanches and debris flows. The figure is read from
 `terrain.json`, never written here. It does not explain the frozen
-ensemble's short reach on its own: `reports/runout_range/REPORT.md` finds that the solver loses
+ensemble's short reach on its own: `reports/runout_range/REPORT.md` finds that solver v0.2.0 loses
 momentum into dry channel banks, and that single-phase flow does travel the corridor once that is
 removed and `mu` is low enough.
+
+{reach_paragraph}
 
 {comparison}
 """

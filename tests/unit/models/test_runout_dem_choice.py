@@ -192,7 +192,8 @@ def test_run_checks_the_dem_before_it_writes_to_the_index(repo: Path) -> None:
     assert not index.exists()
 
     write(repo, path_of(2000), WIDE)
-    before = json.dumps({"index": 0}) + "\n"  # no dem_sha256, as in the frozen ensemble's rows
+    # No dem_sha256, as in the frozen ensemble's rows; of this solver, or it is refused for that.
+    before = json.dumps({"index": 0, "solver_version": driver.SOLVER_VERSION}) + "\n"
     index.write_text(before, encoding="utf-8")
     with pytest.raises(ValueError, match="already holds members run on DEM"):
         driver.run_ensemble(repo, design, dem_sha256=digest(WIDE))

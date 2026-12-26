@@ -32,22 +32,13 @@ from serac.domain.forecast import (
     ModelProvenance,
     TransectArrival,
 )
+from serac.models.runout.assumptions import forecast_assumptions
 from serac.models.runout.conformal import (
     ConformalCalibration,
     ConformalMode,
     apply_correction,
 )
-from serac.models.runout.params import (
-    NOT_RAVAFLOW,
-    RESOLUTION_LIMITATION,
-    SINGLE_PHASE_LIMITATION,
-    SOLVER_NAME,
-    SOLVER_VERSION,
-)
-from serac.models.runout.release import (
-    RELEASE_AT_REST_ASSUMPTION,
-    RELEASE_BAND_ASSUMPTION,
-)
+from serac.models.runout.params import SOLVER_NAME
 from serac.models.runout.surrogate import (
     DEPTH_THRESHOLD_M,
     SURROGATE_VERSION,
@@ -56,34 +47,11 @@ from serac.models.runout.surrogate import (
     TransectRegressor,
     parameter_vector,
 )
-from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, ERODIBLE_ASSUMPTION
 
 F32 = NDArray[np.float32]
 
 MODEL_SOURCE_REF = "serac-swe-voellmy-surrogate-v0"
 """The `Range.source_refs` entry naming the model run rather than a document."""
-
-DAMMING_NO_GEOMETRY = (
-    "Damming not assessed (null, which does not mean no dam is expected): the caller supplied no "
-    "valley geometry, and without bank heights a deposit depth says nothing about blocking."
-)
-
-FORECAST_ASSUMPTIONS: tuple[str, ...] = (
-    NOT_RAVAFLOW,
-    SINGLE_PHASE_LIMITATION,
-    RESOLUTION_LIMITATION,
-    CONDITIONING_ASSUMPTION,
-    ERODIBLE_ASSUMPTION,
-    RELEASE_AT_REST_ASSUMPTION,
-    RELEASE_BAND_ASSUMPTION,
-    (
-        "Intervals are the 5th and 95th percentile heads of the surrogate, trained with the "
-        "pinball loss on the frozen ensemble. They are the model's own spread over that "
-        "ensemble and do not include structural error in the solver, the DEM or the corridor "
-        "geometry."
-    ),
-    DAMMING_NO_GEOMETRY,
-)
 
 
 def _range(low: float, best: float, high: float, unit: str, *, notes: str | None = None) -> Range:
@@ -108,6 +76,15 @@ def _range(low: float, best: float, high: float, unit: str, *, notes: str | None
         source_refs=[MODEL_SOURCE_REF],
         notes=notes,
     )
+
+
+def _weights(state: dict[str, Any]) -> dict[str, Any]:
+    """A saved `state_dict` without the `_metadata` entry the committed checkpoint carries.
+
+    It was written before `training._clone_state` learned to drop that key, and torch refuses the
+    whole dictionary over it, so the frozen surrogate could not be loaded at all.
+    """
+    return {key: value for key, value in state.items() if key != "_metadata"}
 
 
 @dataclass(frozen=True)
@@ -177,6 +154,7 @@ class RunoutSurrogate:
         transect_ids: list[str],
         chainage_m: NDArray[np.float64],
         bed_min_m: NDArray[np.float64],
+        solver_version: str,
         design_hash: str = "",
         device: str = "cpu",
     ) -> None:
@@ -190,6 +168,9 @@ class RunoutSurrogate:
         self.chainage_m = chainage_m
         self.bed_min_m = bed_min_m
         self.design_hash = design_hash
+        self.solver_version = solver_version
+        """The solver this surrogate imitates: the one its ensemble was run with, which is not
+        necessarily the one in the tree."""
         self.device = torch.device(device)
         self._static_t = torch.as_tensor(static, device=self.device)
 
@@ -206,11 +187,11 @@ class RunoutSurrogate:
         blob = torch.load(checkpoint, map_location=device, weights_only=False)
         config = blob["fno_config"]
         fno = CorridorFNO(n_parameters=config["n_parameters"], n_static=config["n_static"])
-        fno.load_state_dict(blob["fno"])
+        fno.load_state_dict(_weights(blob["fno"]))
         regressor = TransectRegressor(
             n_parameters=config["n_parameters"], n_transects=len(blob["transect_ids"])
         )
-        regressor.load_state_dict(blob["regressor"])
+        regressor.load_state_dict(_weights(blob["regressor"]))
         surrogate = cls(
             fno,
             regressor,
@@ -221,6 +202,8 @@ class RunoutSurrogate:
             transect_ids=list(blob["transect_ids"]),
             chainage_m=chainage_m,
             bed_min_m=bed_min_m,
+            # No default: a checkpoint that does not say which solver it imitates is unusable.
+            solver_version=str(blob["solver_version"]),
             design_hash=design_hash,
             device=device,
         )
@@ -327,15 +310,15 @@ class RunoutSurrogate:
                 run_id=None,
             ),
             confidence_tier=ConfidenceTier.low,
-            assumptions=[
-                *FORECAST_ASSUMPTIONS,
-                (
-                    f"Surrogate {self.name} v{self.version} trained on the frozen ensemble of "
-                    f"{SOLVER_NAME} v{SOLVER_VERSION}"
-                    + (f" (design hash {self.design_hash})" if self.design_hash else "")
-                    + "; see reports/runout/surrogate_metrics.json for the measured gates."
-                ),
-            ],
+            assumptions=self.assumptions(),
+        )
+
+    def assumptions(self) -> list[str]:
+        """What every forecast from this checkpoint states."""
+        return forecast_assumptions(
+            solver_version=self.solver_version,
+            surrogate=f"{self.name} v{self.version}",
+            design_hash=self.design_hash,
         )
 
     def _runout_range(self, prediction: SurrogatePrediction, threshold: float) -> Range:

@@ -7,10 +7,18 @@ it is not here. Nothing in this document is a performance claim.
 > **Read this first (added 2026-12-24).** This is the record of September 2026. Its main argument, that the
 > data and not the methods were the limit in three cases of four, no longer stands. Faults of serac's own
 > have since been found in M1 (it raises alarms on ordinary background), M2 (a filter damages its Green's
-> functions), M3 (its backtests are withdrawn, `RELEASE_STATUS.md` known gap 31) and M4 (the solver slows
-> flow in narrow channels). Corrections are marked where they apply. M2's "~75 s" further down has no
-> committed run behind it; the committed runs took 376 to 417 s. For the current state read
-> `docs/HANDOVER.md`.
+> functions), M3 (its backtests are withdrawn, `RELEASE_STATUS.md` known gap 31) and M4 (the solver behind
+> every committed result slows flow in narrow channels). Corrections are marked where they apply. M2's
+> "~75 s" further down has no committed run behind it; the committed runs took 376 to 417 s. For the
+> current state read `docs/HANDOVER.md`.
+
+> **Correction, 2026-12-24 — M4.** This document said the runout ensemble stopped short because the
+> rheology is wrong for the corridor. That conclusion is **withdrawn**. The ensemble came from solver
+> v0.2.0, which slowed flow in narrow channels by up to a factor of ten for numerical reasons, on a bed it
+> could not fully drain (`RELEASE_STATUS.md` gaps 74 and 83). A follow-up study found that the same
+> equations do travel the corridor under other settings (`reports/runout_range/REPORT.md`). The solver has
+> been replaced three times since (v0.3.0, v0.4.0, v0.5.0) and the ensemble has not been re-run, so how far the current
+> solver goes is not known. The reach figures below are unchanged and describe v0.2.0.
 
 ---
 
@@ -24,7 +32,7 @@ event — Langtang Lirung / Lhende Khola, 26 August 2026 — for four unrelated 
 | **M1** discriminator | Classified `tectonic` (0.464) over `mass_movement` (0.447). Fired in neither streaming mode. | 2 of 12 selected receivers had response-removed data in the open archives eight days on |
 | **M2** force-history inversion | **Refused.** No location, no mass, no force history. | 3 contributing stations against a minimum of 5; **317° azimuthal gap** |
 | **M3** slope watch | **Mixed, not a null.** 5 of 48 source-zone units measurable at 38 of 122 steps; 4 stayed Quiet, 1 reached Elevated. | 72 % of the AOI outside a single Sentinel-1 burst footprint |
-| **M4** runout | 45 of 230 ensemble members reach the first transect; **0 of 230** reach the other three. | `mu` sampled no lower than 0.02, a 3600 s limit, and a solver error that brakes confined flow (corrected 2026-12-24) |
+| **M4** runout | 45 of 230 ensemble members reach the first transect; **0 of 230** reach the other three. | `mu` sampled no lower than 0.02, a 3600 s limit, and an error of solver v0.2.0 that braked confined flow (corrected 2026-12-24). How much each contributed is not separated |
 | **M5** avoided loss / CAP | Chain stops at detection. **No forecast, no CAP message.** Table costs **0 of 14** assets. | No input from M1, M2 or M4 |
 
 These are four different walls. They do not share a fix, they do not share a cause, and none of
@@ -77,9 +85,9 @@ threshold was deliberately **not** lowered to admit it, because moving a data-qu
 after discovering it excludes your headline event is post-hoc tuning. Whatever a classifier can
 do, it cannot do it without records.
 
-### The method failed (one of the four)
+### The method failed (one of the four) — cause corrected 2026-12-24
 
-**M4 — the ensemble was sampled too narrowly, and the solver brakes flow in a narrow channel.**
+**M4 — the ensemble was sampled too narrowly, and its solver braked flow in a narrow channel.**
 This one is not a data problem and should not be excused as one. Ensemble reach is median
 13.88 km, max 28.72 km, against a corridor whose furthest transect is at 97.0 km and a real
 cascade reported to have travelled ~100 km.
@@ -90,10 +98,12 @@ cascade reported to have travelled ~100 km.
 > transect once a numerical momentum loss at dry channel banks is removed and `mu` is allowed
 > below the frozen lower bound of 0.02. The old argument (**87.4 % of the thalweg lies below
 > 4.57°**, median 0.42° over 499 binned segments at 30 m) holds for `mu` above 0.08 and says
-> nothing about lower values. More members on the same solver would still change nothing.
+> nothing about lower values. More members on the same solver, v0.2.0, would still change nothing.
+> Solver v0.5.0 no longer has that loss, and no ensemble has been run with it.
 
 Multi-phase physics may still be needed to explain *why* the flow was so mobile. This solver takes
-that mobility as an input and cannot predict it.
+that mobility as an input and cannot predict it. It also cannot put a fluid-rich front ahead of a
+solid-rich body.
 
 ### And one that is neither: a physics floor
 
@@ -249,11 +259,12 @@ inverts the intuition about which fix matters — for this corridor, a second tr
 a longer wavelength would.
 
 **A sampling choice and a solver error looked like a finding about the physics.** The Latin hypercube swept
-release volume over 5–300 × 10⁶ m³ and no volume travelled the corridor. This document first read
+release volume over 5–300 × 10⁶ m³ and no member got past 28.72 km. This document first read
 that as the corridor's slope deciding reach. The follow-up study found that friction below the sampled
 range, longer runs and a corrected momentum flux together carry the same equations to the last
-transect (corrected 2026-12-24, `reports/runout_range/REPORT.md`). Every verification case had
-passed, because none of them had channel banks.
+transect (corrected 2026-12-24, `reports/runout_range/REPORT.md`). The solver error was in every member,
+so the sweep cannot say what the physics admits. Every verification case had passed, because none of them
+had channel banks.
 
 **The anti-tuning seal did not trip on a behaviour-changing bug fix.** It hashes named constants
 — feature names, window parameters, split rules, hyperparameters — and not code. The float32 fix
@@ -334,9 +345,11 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 
 1. **A mass estimate exists for at least one recent High Mountain Asia event.** Today: none. M2
    refused all three it was given.
-2. **The production solver carries a confined flow at the right speed.** Today: v0.2.0 loses
-   momentum into dry banks and the frozen ensemble stops at ≤ 28.72 km. A study-only flux without
-   that loss does travel the corridor at low `mu` (corrected 2026-12-24).
+2. **A solver that carries a confined flow at the right speed has run the corridor.** Today: v0.5.0
+   holds the right speed in a straight channel between dry banks, but has run on the corridor only to
+   check stability. The frozen ensemble is v0.2.0's, which lost momentum into dry banks, and stops at
+   ≤ 28.72 km. A study-only flux without that loss does travel the corridor at low `mu` (corrected
+   2026-12-24).
 3. **The detector fires on the motivating event, and stays quiet otherwise.** Today: the sealed model
    calls it `tectonic`, and raised 29 false alarms in 6 hours of ordinary background (updated
    2026-12-24).
@@ -364,10 +377,10 @@ Restated, and extended by what Prompt 2 measured.
 3. **That M1 would have prevented the "M4.4 earthquake" misreport.** On the evidence that
    existed, it puts `tectonic` above `mass_movement` and fires in neither streaming mode.
 4. **That a passing gate means a working system.** `validate-e2e` passes while the chain
-   produces no forecast and no CAP message at all. `validate-runout` passes on a solver with no
-   independent cross-validation.
+   produces no forecast and no CAP message at all. `validate-runout` passed for
+   months on a solver that was wrong in narrow channels.
 5. **That flow depths or arrival times come from r.avaflow.** They come from
-   `serac-swe-voellmy` v0.2.0, implemented here, single-phase, uncross-validated.
+   `serac-swe-voellmy` (v0.2.0 for every committed result), implemented here, single-phase, uncross-validated.
 6. **That the ≤ 180 s detachment-to-CAP latency is proven.** No end-to-end latency has ever been
    measured, because no CAP message was ever produced. The 187.6 s and 217.1 s figures in the
    reports are counterfactuals assembled from per-stage measurements and are never delivered

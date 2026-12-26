@@ -1,27 +1,35 @@
 # Model card — M4 runout: `serac-swe-voellmy` v0 and its neural surrogate
 
 > **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`
-> v0.2.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
+> v0.6.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
 > repository. r.avaflow could not be obtained — no official GRASS addon (404), no canonical
 > public repository, and avaflow.org's download behind a registration wall. The acquisition
 > attempt is recorded with dates and URLs in `infra/docker/ravaflow/README.md`.
 > **Cross-validation against r.avaflow is outstanding.** There is no independent simulator
 > against which to separate this model's structural biases from implementation error.
 
+> **SUPERSEDED RESULTS.** The solver is v0.6.0. The frozen ensemble, the surrogate trained on it,
+> the convergence study, the damming numbers and the Langtang comparison were all produced by
+> solver v0.2.0, which got confined channels wrong. **None of them has been re-run.** They are kept
+> as evidence of what v0.2.0 did and are not output of the current solver. `validate-runout`
+> reports the missing ensemble as an unmet criterion, and is red until a new one exists.
+
 | | |
 |---|---|
 | Component | M4 — L3 cascade runout |
-| Simulator | `serac-swe-voellmy` **v0.2.0** (`src/serac/models/runout/solver.py`) |
-| Surrogate | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0 |
+| Simulator | `serac-swe-voellmy` **v0.6.0** (`src/serac/models/runout/solver.py`) |
+| Surrogate | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0; **trained on solver v0.2.0** |
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
-| Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`) |
+| Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`); **all from solver v0.2.0** |
 | Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.3.0 |
 
 **The ensemble is not 230 equivalent 30 m runs.** 222 of the 230 members ran on the 60 m grid,
 because a 30 m member costs 9-11x a 60 m one and this machine was shared. The convergence study
 below is what justifies that: at one parameter vector, 60 m and 30 m agree to **13 m of reach
-(0.09%)** with inundation IoU **1.0** at 1 m. The split, the measured costs and the reasoning are
+(0.09%)** with inundation IoU **1.0** at 1 m. That study used solver v0.2.0, whose error in the
+gorge is present at both resolutions, so agreement between them does not show that either was
+right. The split, the measured costs and the reasoning are
 in `reports/runout/ENSEMBLE_FROZEN.md`.
 
 ## Intended use
@@ -63,47 +71,112 @@ replaced an approach that looked more standard on paper:
    reconstruction under-drove a 20 degree slope **by a factor of 7**, because at 20 m cells the
    bed drops 7.3 m against a 2 m flow depth and the reconstruction clips the driving force at
    `0.5 g h^2`.
-3. **A conservative positivity limiter** scales each donor cell's outgoing fluxes. Without it,
-   four faces could each drain ~0.8 h in a step and the negative-depth repair fabricated **32%
-   of the mass** on the entrainment test. Fabricated volume is now 3.7e-13 m³ and is accounted
-   as a *source* in the mass balance rather than hidden in the residual.
+3. **Every flux term uses the interface depth**, the part of each cell's water that can get over the
+   step to the next bed. A dry bank above the water is then a wall. Since v0.4.0 an even slope does
+   not count as a step, moving water may climb by its velocity head, and cells that share only a
+   corner exchange water when the way round the corner is shut. Since v0.5.0 the depth
+   has a slope in each cell. Since v0.6.0 a face also passes the pressure that the centred source
+   of item 2 leaves out (ADR-0026). The reasons are in the change log.
 
 ### Verification — measured, not asserted
 
 | Test | Result |
 |---|---|
-| Mass conservation, closed domain | relative error 1.8e-16 |
-| Lake at rest over random topography | surface deviation **0.0 m**, max speed **0.0 m/s**, over 137 steps |
-| Lake at rest with dry banks | dry cells stay dry to < 1e-10 m |
-| Ritter dam break, n=100 / 200 / 400 | L1 relative error 10.44% / 7.32% / 4.72% |
-| Ritter under refinement | L1 falls monotonically: 115.0 → 77.3 → 50.8 m² |
-| Voellmy terminal velocity | **8.657% low at the production CFL of 0.45**; converges first order in dt: 7.591% at 0.4, 3.506% at 0.2, 1.666% at 0.1, 0.807% at 0.05 |
+| Mass conservation, closed domain | relative error 0 to double precision |
+| Lake at rest over random topography, with dry banks, and with cells that touch only at corners | exactly unchanged |
+| Ritter dam break, n=100 / 200 / 400 | L1 relative error 8.46% / 4.93% / 2.65%; falls at every doubling |
+| Voellmy terminal velocity | exact at every CFL from 0.05 to 0.45 |
+| Thin flow, 2-3 m deep on 10-30% slopes, 60 and 90 m cells | holds the terminal speed |
+| Straight channel, 60 to 600 m wide, 60 m cells, dry banks or mask walls | 0.998 of the analytic speed at every width, from rest, after 3.5 time constants |
+| Channel 240 m wide at 45 / 37 / 27 / 14 / 6 degrees to the grid, 60 m cells | 1.000 / 0.955 / 1.000 / **0.894 / 0.818**. The last two miss a 5% bound |
+| The same, 120 m wide | 1.000 / **0.864** / 1.000 / **0.808 / 0.840**. Three miss |
+| Front along a one-cell channel joined only at corners (four patterns) | 1.00 to 1.04 (v0.3.0: 0, it was a dam) |
+| Front along a one-cell channel carved through faces | 1.00 and 1.00; **0.74 and 0.79 on mixed patterns**, against a 10% bound |
+| Bore against a step it cannot reach | nothing crosses; foot depth within 1% |
+| Mass speed against the reported velocity, Froude number above 1, slopes 3 to 20% | centroid 0.8 to 1.1% slow at 60 m cells (v0.4.0: 0.1% fast); 0.8% fast on level ground |
+| The same in subcritical flow, Froude number 0.55 on a 5% slope | 0.2 / 0.07 / 0.15 / 0.13% off at 90 / 60 / 30 / 15 m (v0.4.0: 2.5 / 1.6 / 0.8 / 0.4%). **It does not fall at every refinement, which is a miss** |
+| Front speed over the terminal speed, slopes 3 to 20%, 60 and 90 m cells | 0.995 to 1.005 |
+| Centre of mass run up a 5 or 10% slope, over its velocity head | 0.93 to 1.00 at 90 to 15 m cells; **0.86 up a 10% diagonal channel**, against a 10% bound |
+| Run-up tip on a 10% adverse slope, 5 m deep at 30 m/s | **74.5 / 73 / 77.5 / 81.2 m** at 90 / 60 / 30 / 15 m cells, below the 98.7 m bound. **It depends on the cell size** (v0.4.0: 83.5 / 85 / 83.5 / 82.8 m) |
+| Slow slug up a 5% slope (it moves 8 m), 15 m cells | **0.82 m off, against 0.75 m** |
+| Slab below its yield slope, 20% slope, mu 0.3, 30 min | does not move at 90 and 60 m; **at 30 m its edge moves 90 m, against 30 m**, and its centroid 0.9 m. Finer cells tend to 45 m |
+| Flow that has come to rest | the deposit does not creep; **1, 1 and 10 cells more than 0.5 m deep at the foot of the slope still move** at 90, 60 and 30 m while a film drains onto them |
+| Cone at 0.95 of its yield slope, 60 and 30 m cells | does not move at all (first v0.6.0: its edge was thrown at up to 27 m/s) |
+| Front going up a 2% slope that is dry, or holds 1e-9 m of water | the same arrival within 1% (first v0.6.0: up to 40% apart) |
+| Noise on a uniform flow, share left after 23 cells | under 10% except at a Froude number of 1, where **19% is left** |
+| Water on a bank high above a channel | cannot set the channel moving faster than its own energy allows |
+| Total energy in a closed frictionless box | never rises, for 0.03 to 20 m of water going over a 150 m cliff in one cell into 8 or 40 m of water (v0.3.0: up to 16% of what the water can release) |
+| Total energy when 5 m of flow at 30 m/s climbs 10, 20 or 40 m in 1, 2 or 4 cells, meets a wall, or crosses an oblique edge | never rises, at 60, 30 and 15 m cells, **with `cos(theta)` set to 1. As shipped it rises in 5 of the 27 climbs, by up to 2.6% (v0.4.0: 2.2%)** |
+| The same, climbing 10, 20 or 40 m through corners, in diagonal channels one to three cells wide, `cos(theta)` 1 | never rises (v0.4.0: up to 0.24% for a moment) |
+| Total energy up an even slope of 10 / 20 / 30%, 5 m at 40 m/s, 60 m cells, `cos(theta)` 1 | **rises by 0.5 / 2.6%** / not at all |
+| Total energy up a ramp too long to climb, as shipped | **rises by 4 to 6% at 31 degrees and 7 to 12% at 45 degrees**, at 30 and 15 m cells; most of it is in the equations, which lift water `u^2 / (2 g cos(theta))` |
+| Water at the edge of a 10 to 150 m cliff that moves away from it at 1 mm/s to 5 m/s | is drained as water at rest is (first v0.4.0: thrown over at up to 98 m/s in one step) |
+| Total energy when a jet only just clears a 150 m cliff, `cos(theta)` 1 | never rises (v0.4.0: 0.14%) |
+| Speed on top of a 10 or 20 m step, over the energy-conserving one | 0.99 to 1.04, and **1.051 for 20 m in two 15 m cells, against 1.05** |
+| Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, against an independent scheme at 7.5 m cells | **9 to 43% early at 60 m, 6 to 19% at 30 m** (v0.5.0: 14 to 47% and 9 to 22%) |
+| The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 51% early at 60 m, 6 to 30% at 30 m, 2 to 15% at 15 m**; four of the seven beds are within 10% at every place at 30 m, six at 15 m (`grid_convergence_v0.6.0.json`) |
+| The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **8 to 45% early at 60 m, 6 to 20% at 30 m**; up to 16 points more or less with the place of the grid |
+| Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 41% for 14**: the ridge rule shuts the valley's own corner |
+| Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
+| Wall of cells that touch only at corners | **leaks 24% in 10 min** |
+| Total energy on random ground, twelve beds, 20 to 600 m of relief, 0.03 to 5 m of water at rest, no friction, `cos(theta)` 1 | never rises above the start (v0.4.0: up to 56% above). **At 1,500 m of relief it peaks 0.5% above** (v0.4.0: 11%) |
+| Depth after a dam break down a straight slope of 10 or 20%, with and without 1e-9 m of water on the cliffs beside it, or 1e-12 m of noise in the bed | the same to 1e-6 m, and to 0.05 m (first v0.5.0: 1 to 2 m apart) |
+| The same noise, where a surge meets still water in the corner of an oblique 30% slope | **up to 4.6 m apart in one cell for a time, and 1% of the volume** (v0.4.0: 0.4 m and 0.6%) |
+| Total energy at a 150 m cliff in a one-cell diagonal channel | **rises by 6%** of what 1 m of water can release |
+| Smooth frictionless bowl, ten periods | total energy rises by at most 0.6% (v0.4.0: 7%, against a 10% bound) |
+| Dam break onto a sill (case V13), over an energy-conserving estimate | **0.83 / 0.83 / 0.82 / 0.82** at 20 / 10 / 5 / 2.5 m, against a 15% bound; it falls under refinement, which is also a miss (v0.4.0: 0.89 / 0.86 / 0.85 / 0.84) |
 | Entrainment | conserves mass exactly; cannot over-draw the bed; costs momentum |
-| Mask walls | no leakage; volume conserved to 1e-12 |
 | Outflow | mass balance closes to < 1e-10 |
 
-**Known bias:** at the production CFL of 0.45 the modelled terminal velocity sits **8.7% below**
-the analytic Voellmy value, because gravity and friction are applied as separate
-operators within a step. That is a first-order splitting error, it halves whenever the step
-does, and it makes every modelled arrival time *late*. Earlier drafts of this card quoted 7.6%
-here, which is the **CFL 0.4** entry — understating the model's own late-arrival bias by more
-than a percentage point. 0.45 is now measured directly and asserted in
-`test_voellmy_terminal_velocity_converges_first_order_in_dt`. It is reported as measured; no
-parameter was changed to reduce it.
+These are v0.6.0's, from `reports/runout/verification_v0.6.0.json`, `independent_1d_v0.6.0.json` and the
+acceptance tests. The
+entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
+lists all forty-one. Records for older solvers are beside it: `verification_v0.5.0.json`, `verification_v0.4.0.json`,
+`verification_v0.3.0.json`, and `verification.json` for v0.2.0. Every case is an idealised one with a known answer. None is an event, and none
+says how far the solver runs on this corridor.
+
+**Known bias, and its sign.** Two effects make modelled arrivals late: the release starts at rest,
+and channels within about 15 degrees of a grid axis run 11 to 19% slow. **One makes them early: flow
+over level floors broken by short drops, which a drainage fill leaves, arrives 9 to 43% early at 60
+m cells on the seven beds measured, by an amount that depends on the height of the drops and on
+where the grid falls.** Run-up on slopes falls short on coarse cells; what that does to run-up and
+arrival on the corridor is not known. An earlier version of this card gave flow over a lip as late,
+which was the wrong sign. The net effect on a corridor run is not known.
+
+Earlier versions of this card gave a splitting error of 8.7 to 9.8% in the terminal velocity and said
+it made every arrival late. That error is gone. The figure was also misleading while it existed: it
+was measured on one sheet (20°, 2 m deep, 20 m cells), and the shortfall was `dt g sin(θ)`, which on
+thin flow at 60 to 90 m cells was a complete stall. In every front that was timed (8 m deep, slopes
+of 3 to 20%), mass outrunning the velocity won, and the front was early.
 
 ## What this model cannot represent
 
 * **Two- and three-phase physics, and phase separation between rock, ice and fluid.** The solver
   is single-phase. Ice fraction enters only through the mixture density; it cannot produce a
-  fluid-rich front running ahead of a solid-rich body. Ice melt, pore-pressure evolution and
-  fluidisation are subsumed into the Voellmy coefficients, not resolved. A very low `mu` can
-  stand in for them, but the solver cannot say when a flow becomes that mobile.
-* **Flow in a channel a few cells wide.** v0.2.0 loses momentum into dry banks, so a confined
-  flow runs far too slowly (see "Why the frozen ensemble stops short"). This is a defect of the
-  scheme, not a property of the rheology, and it is not fixed in v0.2.0.
+  fluid-rich front running ahead of a solid-rich body, a mechanism proposed for the long fast
+  runout of real rock-ice cascades. Ice melt, pore-pressure evolution and fluidisation are subsumed
+  into the Voellmy coefficients, not resolved. A very low `mu` can stand in for them, but the
+  solver cannot say when a flow becomes that mobile.
+* **Flow in a channel a few cells wide, in the committed results.** Solver v0.2.0 lost momentum into
+  dry banks, so a confined flow ran far too slowly (see "Why the frozen ensemble stops short"). That
+  was a defect of the scheme, not a property of the rheology. It is fixed since v0.3.0, but every
+  committed ensemble result still has it.
 * **The sub-60 m gorge.** The Bhote Koshi gorge is under 60 m wide in places, so it spans fewer
   than two cells at 30 m. Superelevation, run-up on valley walls and channel blocking are
   unresolved. This is stated again next to the damming numbers, not only here.
+* **Channels at a small angle to the grid.** Within about 15 degrees of an axis the bank is a long
+  staircase whose steps slow the flow by 11 to 19% on 60 m cells.
+* **The corridor bed as conditioned.** Depression filling turns real and false basins alike into
+  flats. The corners the fill leaves between cells are passed by the solver's corner links; how many
+  there are is in `reports/runout/connectivity.json`. Two independent reviews of the links found
+  defects, which were fixed; a third found more in the fixes, also fixed (ADR-0022). The reviewer
+  re-checked the last fixes and closed both main findings. Flow that climbs a winding one-cell valley still
+  gets less far than it should (gap 84). On a filled bed too, the rule that keeps links off ridges can shut a valley's own
+  corner beside a side branch, and delay the flow.
+* **Water levels behind a barrier, at 60 m cells.** Averaging over a cell lowers a crest. Whether and
+  when a dam is overtopped, and the level of the lake behind it, cannot be read off a 60 m run.
+* **Flow narrower than about two cells.** Its arrival changes by up to 40% with where the channel
+  falls on the grid.
 * **The detachment and the fall.** The release is emplaced *at rest* at the head of the
   committed centreline. The Langtang source zone sits about 4.5 km east of it, roughly 1,300 m
   higher; that fall contributes no initial kinetic energy, so arrival times are biased late.
@@ -184,7 +257,11 @@ expected", and every forecast's assumptions say so.
 ## Failure modes
 
 * A member whose friction exceeds the local driving force **stops**, and on this corridor that
-  is the common case rather than the exception (see below). A stopped member is valid data.
+  is the common case rather than the exception (see below). A stopped member is valid data. In solver
+  v0.2.0, which ran the frozen ensemble, it did not stop: the material reported zero speed and went
+  on moving downhill at about `sqrt(g h) / 2`, whatever the friction, until the run ended. A 5 m slab
+  on a 20% slope with mu = 0.3 moved 3.7 km in 30 minutes at 90, 60, 30 and 15 m cells alike. **The
+  reach of a stopped v0.2.0 member therefore depends partly on when its run was ended.**
 * The 30 m DEM's spurious sills are removed by depression filling, which also removes real
   closed basins; at 30 m the two are not separable. Filling leaves flat reaches on which a
   Coulomb rheology cannot move.
@@ -195,20 +272,25 @@ expected", and every forecast's assumptions say so.
 ## Why the frozen ensemble stops short
 
 **Corrected 2026-12-24.** Earlier versions of this card said a single-phase Voellmy rheology
-cannot travel this corridor, and called that a finding about the rheology. The study in
-`reports/runout_range/REPORT.md` contradicts it: the same equations reach the last transect at
-97 km once the momentum flux is corrected, `mu` is low enough and the run is long enough. None of
-the three is enough alone. Four things shortened the frozen runs:
+cannot travel this corridor, and called that a finding about the rheology. **That conclusion is
+withdrawn.** The study in `reports/runout_range/REPORT.md` contradicts it: the same equations reach
+the last transect at 97 km once the momentum flux is corrected, `mu` is low enough and the run is
+long enough. None of the three is enough alone. The members behind the old claim (longest reach
+28.72 km) came from solver v0.2.0. Five things shortened or may have shortened their runs:
 
-1. **The scheme loses momentum into dry banks.** The Rusanov viscosity acts on momentum at every
-   open face, including the face between a wet channel cell and a dry, higher bank. No mass
-   crosses, but momentum does, and it is then discarded. A finer grid reduces this drag only where
-   the channel becomes several cells wide. The gorge does not at 30 m, so the 60 to 30 m convergence
-   check could not show it. None of the verification cases had banks.
+1. **v0.2.0 lost momentum into dry banks**, which slowed flow in narrow channels by up to a factor of
+   ten. Its Rusanov viscosity acted on momentum at every open face, including the face between a wet
+   channel cell and a dry, higher bank. No mass crossed, but momentum did, and it was then discarded.
+   A finer grid reduced this drag only where the channel became several cells wide. The gorge does
+   not at 30 m, so the 60 to 30 m convergence check could not show it. None of v0.2.0's verification
+   cases had banks. Fixed since v0.3.0; the ensemble has not been re-run.
 2. **`mu` was sampled from 0.02 to 0.30.** Two preprints on this event use effective values near
    or below 0.005 in the gorge.
 3. **`xi` was capped at 3000 m/s²**, below the hydraulic roughness one of those preprints uses.
 4. **Runs ended at 3600 s of simulated time**, while many of the longest were still moving.
+5. **The bed had dams that v0.2.0 could not drain**, because it moved mass through four faces and the
+   bed drains through eight neighbours (`RELEASE_STATUS.md` gap 83). How much this shortened the runs
+   was not measured.
 
 Reaching a transect is not validation. A low `mu` is an effective value that both preprints infer
 from this event's own timing.
@@ -232,9 +314,113 @@ values the preprints use. The frozen ensemble's own reach is reported in
 `reports/runout/langtang_sanity.md` as a comparison against the arrival times
 `data/events/langtang-lhende-2026.json` holds, which since 2026-12-24 cover all four transects. 45
 of 230 members reach `rasuwagadhi-gyirong`, 6.06 to 40.73 minutes later than the recorded
-interval, and none reaches the other three. It is **not** used to adjust anything.
+interval, and none reaches the other three. That comparison describes solver v0.2.0. It is **not**
+used to adjust anything, the choice of the new scheme included.
+
+**How far v0.6.0 goes is not known.** It has run on the corridor only for minutes of simulated time,
+to check stability, mass balance and cost. No arrival or reach was read. Nothing here says that it
+reaches further than v0.2.0, or agrees better with what was observed. The range study used its own
+corrected flux, not this solver.
 
 ## Change log
+
+### v0.6.0 — the pressure that the centred source leaves out
+
+Decision, alternatives and every case that got worse: `docs/adr/ADR-0026-runout-pressure-at-faces.md`.
+
+serac takes pressure from a centred gradient. The schemes that get these arrivals right carry it in the flux, which
+gives a little more between unequal depths. Faces now pass that difference. At 30 m cells four of seven beds with drops arrive
+within 10% of the independent scheme wherever the grid falls, where two did.
+
+What got worse: a slab just steeper than friction holds relaxes 90 m at 30 m cells where 45 m is right, noise at a Froude
+number of 1 fades slowly, and channels at a small angle to the grid lose 1 to 3 points more speed. A pile just above yield also starts harder. A step costs about
+7% more than v0.5.0's, measured on a busy machine.
+
+Not re-run: everything listed under v0.3.0 below.
+
+### v0.5.0 — a slope for the depth in each cell
+
+Decision, alternatives and every case that got worse: `docs/adr/ADR-0025-runout-depth-slopes.md`.
+
+v0.4.0 drained level floors too fast, because its flux took the steady fall in depth along a floor for a jump.
+The depth now has a limited slope in each cell, and gravity acts on the depth the fluxes have just left. Arrivals
+over drops are less early on all seven beds, and most of the small gains of energy
+in climbs are gone.
+
+What got worse: discharge over a sill (0.82 at 20 m cells, 0.89 before), run-up on coarse cells (73 m at 60 m, 85
+before), channels at a very small angle to the grid (0.835 of their speed, 0.867 before), and how far
+rounding can move the depth in single cells where a surge meets still water (4.6 m, 0.4 m before). A step costs 7%
+more than v0.4.0's, and 4.0 times v0.3.0's (`reports/runout/step_cost_v0.5.0.json`).
+
+It is not a full second-order scheme: only the depth has slopes, and only away from fronts. Not re-run: everything
+listed under v0.3.0 below.
+
+### v0.4.0 — slopes, corners and run-up
+
+Decision, alternatives and where it departs from the design study:
+`docs/adr/ADR-0022-runout-slopes-corners-and-velocity-head.md`. The acceptance cases were committed
+first, against v0.3.0, which missed 53 of 127.
+
+1. **A slope was taken for a flight of steps.** Where the bed fell by more than the depth per cell,
+   subcritical flow moved mass up to 45% too fast, and flow on ground that rose as steeply froze.
+2. **Moving water could not climb** until its level alone topped the next bed.
+3. **Cells sharing only a corner exchanged nothing.** Diagonal channels one cell wide were dams and
+   wider oblique ones ran at 0.44 to 0.87 of their speed.
+4. **A dry bank halved the drive beside it**, because it was counted as level with the water.
+5. **A film on a bank tilted the channel floor**: `cos(theta)` could fall to 0.37 in a level channel.
+
+The terrain gains a `connectivity` option. `links`, the default, changes nothing in the bed; `carve`
+cuts it until it drains through faces.
+
+6. **Water did not pay for a climb, and a bare drop pulled on the water at its edge.** The first was
+   introduced by the first draft of v0.4.0, the second is older. Two independent reviews found them,
+   with other defects; ADR-0022 lists each with what was done.
+7. **The fixes for that had two holes**, which a third review found. Water creeping away from a cliff edge
+   felt the whole drop, and a climb through a corner cost nothing. Both are closed. No ensemble was run
+   with any v0.4.0, so the version did not change.
+
+What got worse: the cost of a step, about 3.6 times v0.3.0's on the 60 m corridor grid
+(`reports/runout/step_cost_v0.4.0.json`).
+
+Not re-run: everything listed under v0.3.0 below.
+
+### v0.3.0 — flow between banks, friction, and what counts as stopped
+
+Five defects. The first two were in flow beside high ground; the other three were found by an
+adversarial review of the first draft of this version. Decision and alternatives: `docs/adr/ADR-0024-runout-interface-depths-and-superseded-ensembles.md`.
+
+1. **Momentum leaked into dry banks.** The flux used the interface depth only in the viscous part of
+   the mass equation. The rest used the full depth of the wet cell, so each step passed part of the
+   channel's momentum to the dry bank, where it was discarded.
+2. **Bank slope was used as bed slope.** `cos(theta)` came from a central difference across the
+   channel wall, or across the mask edge, so a cell beside a cliff was given the cliff's angle. That
+   reduced the gravity and the terminal speed along the channel.
+3. **Friction was explicit in the turbulent term**, so the speed settled `dt g sin(θ)` low. The step
+   grows as the flow slows, so thin flow on steep ground stalled. It is now implicit.
+4. **The flux moved mass that no force was driving.** Its viscosity drained piles held by friction,
+   and carried moving mass faster than the reported velocity. Faces between resting cells below
+   yield are now closed, and an HLL flux replaces the Rusanov one.
+5. **A thin film on ground above a channel pulled on the channel's whole depth.** It now pulls on
+   the share it holds.
+
+On a 3% slope, 8 m deep, 60 m cells, as a fraction of the analytic speed:
+
+| Channel width | Solver v0.2.0, dry banks | v0.3.0, dry banks |
+|---|---|---|
+| 60 m | 0.100 | 0.998 |
+| 120 m | 0.140 | 0.998 |
+| 240 m | 0.523 | 0.998 |
+| 600 m | 0.832 | 0.998 |
+
+v0.2.0 also let 2 to 4% of the mass up onto dry banks in oblique channels. Errors 1 to 3 shorten
+runout and error 4 lengthens it. **The net effect on the frozen ensemble is therefore unknown in size and in sign.**
+
+What this invalidates as statements about the model: reach, arrival times, stages and damming
+indices of all 230 members, the convergence study, and everything the surrogate learned from them.
+The surrogate's skill scores remain what they were, a measure of how well it imitates v0.2.0.
+
+Not re-run: the ensemble, the surrogate, the convergence study, the timing study, the damming
+report and the Langtang comparison.
 
 ### v0.2.0 — the stopping criterion
 

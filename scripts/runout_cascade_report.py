@@ -35,8 +35,12 @@ from serac.models.runout.cascade import (
     secondary_surge,
 )
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
-from serac.models.runout.driver import INDEX_FILENAME, iter_index
-from serac.models.runout.params import NOT_RAVAFLOW, RESOLUTION_LIMITATION
+from serac.models.runout.driver import INDEX_FILENAME, ensemble_solver_version, iter_index
+from serac.models.runout.params import (
+    RESOLUTION_LIMITATION,
+    not_ravaflow,
+    superseded_notice,
+)
 from serac.models.runout.terrain import corridor_terrain
 from serac.models.runout.valley import (
     BANK_HALF_WIDTH_M,
@@ -49,7 +53,8 @@ AOI = "lhende-khola-trishuli"
 BINS = 400
 SUPERSEDED = "superseded/cascade_v0_2026-09-03.json"
 
-UNCORRECTED_VERSION = "v0.2.0"
+UNCORRECTED_VERSION = "0.2.0"
+"""The solver behind the superseded report's deposits, and behind the frozen ensemble."""
 UNCORRECTED_SOLVER = (
     "The deposit depths come from the frozen ensemble of serac-swe-voellmy v0.2.0, which leaks "
     "momentum from a channel into its dry banks. They have not been corrected. The channel "
@@ -63,8 +68,8 @@ DEPOSIT_IS_A_BIN_MAXIMUM = (
 )
 
 
-def member_deposits(repo: Path, reports: Path) -> tuple[np.ndarray, np.ndarray, bool] | None:
-    """`(chainage, member x bin deposit depth, uncorrected solver?)`, or None.
+def member_deposits(repo: Path, reports: Path) -> tuple[np.ndarray, np.ndarray, str] | None:
+    """`(chainage, member x bin deposit depth, solver version of the members)`, or None.
 
     None unless every valid member is present: a partial ensemble has other percentiles.
     """
@@ -75,7 +80,7 @@ def member_deposits(repo: Path, reports: Path) -> tuple[np.ndarray, np.ndarray, 
     tables = [pq.read_table(p) for p in paths]
     chainage = np.asarray(tables[0]["chainage_m"], dtype=np.float64)
     stack = np.stack([np.asarray(t["deposit_depth_m"], dtype=np.float64) for t in tables])
-    return chainage, stack, any(UNCORRECTED_VERSION in p.parts for p in paths)
+    return chainage, stack, ensemble_solver_version(valid)
 
 
 def fmt(value: float) -> str:
@@ -189,7 +194,7 @@ def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str
     old_sites = {float(s["chainage_m"]): s for s in old["sites"]}
     members = member_deposits(repo, reports)
     if members is not None:
-        at, stack, uncorrected = members
+        at, stack, solver_version = members
         members_used = len(stack)
         deposits = {}
         for site in confined:
@@ -201,7 +206,7 @@ def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str
         deposit_source = f"the {members_used} valid ensemble members' corridor profiles"
         selection = "The sites are the most confined reaches, found on the corrected bank relief."
     else:
-        uncorrected = True
+        solver_version = UNCORRECTED_VERSION
         members_used = int(old["members_used"])
         deposits = {
             s: (float(o["deposit_depth_median_m"]), float(o["deposit_depth_p95_m"]))
@@ -220,7 +225,9 @@ def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "label": DAMMING_V0_LABEL,
         "supersedes": f"reports/runout/{SUPERSEDED}",
-        "uncorrected_solver": UNCORRECTED_SOLVER if uncorrected else None,
+        "uncorrected_solver": (
+            UNCORRECTED_SOLVER if solver_version == UNCORRECTED_VERSION else None
+        ),
         "members_used": members_used,
         "deposit_source": deposit_source,
         "site_selection": selection,
@@ -229,7 +236,9 @@ def build_payload(repo: Path, dem: Path | None, old: dict[str, Any]) -> dict[str
             "single member. The breach and surge are evaluated at the 95th percentile, so they "
             "are an upper case rather than a central one. " + DEPOSIT_IS_A_BIN_MAXIMUM
         ),
-        "disclaimer": NOT_RAVAFLOW,
+        "disclaimer": not_ravaflow(solver_version),
+        "solver_version": solver_version,
+        "superseded": superseded_notice(solver_version),
         "resolution_limitation": RESOLUTION_LIMITATION,
         "dem_sha256": terrain.dem_sha256,
         "sites": sites,
@@ -376,10 +385,12 @@ def render(payload: dict[str, Any], old: dict[str, Any]) -> str:
         if uncorrected is not None
         else ""
     )
+    superseded = payload["superseded"]
+    banner = f"\n> **{superseded}**\n" if superseded else ""
     return f"""# Cascade rules v0 — damming, breach, secondary surge
 
 > {payload["disclaimer"]}
-
+{banner}
 {solver_warning}**Read this before using any number below.** {payload["resolution_limitation"]}
 
 These are a dimensionless index and a set of parametric relations, not an engineering estimate

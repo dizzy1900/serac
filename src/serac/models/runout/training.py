@@ -44,7 +44,7 @@ from serac.models.runout.conformal import (
     fit as fit_conformal,
 )
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
-from serac.models.runout.driver import iter_index
+from serac.models.runout.driver import ensemble_solver_version, iter_index
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 from serac.models.runout.surrogate import (
     CORRIDOR_BINS,
@@ -155,6 +155,8 @@ class TrainedSurrogate:
     """Conformal corrections fitted on the **val** split, keyed by target. Empty on a model
     trained before ADR-era calibration existed, which is why every consumer treats a missing
     entry as "no correction" rather than as an error."""
+    solver_version: str = SOLVER_VERSION
+    """The solver that produced the training members, read from the ensemble index."""
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -162,7 +164,7 @@ class TrainedSurrogate:
             {
                 "surrogate_version": SURROGATE_VERSION,
                 "solver": SOLVER_NAME,
-                "solver_version": SOLVER_VERSION,
+                "solver_version": self.solver_version,
                 "fno": self.fno.state_dict(),
                 "regressor": self.regressor.state_dict(),
                 "standardiser": {"mean": self.standardiser.mean, "std": self.standardiser.std},
@@ -505,7 +507,7 @@ def evaluate(model: TrainedSurrogate, data: Dataset, *, device: str = "cpu") -> 
     return {
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "surrogate_version": SURROGATE_VERSION,
-        "solver": {"name": SOLVER_NAME, "version": SOLVER_VERSION},
+        "solver": {"name": SOLVER_NAME, "version": model.solver_version},
         "quantiles": list(QUANTILES),
         "n_members": len(data),
         "split_sizes": {
@@ -604,6 +606,9 @@ def train_and_evaluate(
     transects = transect_chainages(aoi_dir, frame)
     data = build_dataset(repo, index_path, transects)
     model = train(data, epochs=epochs, device=device, progress=progress)
+    model.solver_version = ensemble_solver_version(
+        row for row in iter_index(index_path) if row.get("valid")
+    )
     model.save(reports / CHECKPOINT_FILENAME)
     metrics = evaluate(model, data, device=device)
     return metrics, write_metrics(metrics, reports)
