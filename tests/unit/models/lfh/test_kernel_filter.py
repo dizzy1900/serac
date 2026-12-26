@@ -1,4 +1,4 @@
-"""Does the true force explain noise-free data? Not while the filter damages the kernels.
+"""Does the true force explain noise-free data? Under config 0.4.0 it does, before it does not.
 
 SYNTHETIC: a known force pushed through committed, modelled Green's functions (PREM), with no
 noise added. The data are made from the unfiltered responses and band-passed afterwards, as the
@@ -17,13 +17,13 @@ import pytest
 from serac.adapters.seismic.syngine import SyngineGreensLibrary, as_arrays, rotate_to_zne
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.models.lfh.acceptance import synthetic_force
-from serac.models.lfh.config import LfhConfig
+from serac.models.lfh.config import LfhConfig, config_for_version
 from serac.models.lfh.gsf import GreensCache
 from serac.models.lfh.inversion import predict
-from serac.models.lfh.report import KERNEL_WARNING
+from serac.models.lfh.report import CANDIDATE_WARNING, KERNEL_WARNING
 from serac.models.lfh.waveforms import bandpass
 
-#: Both versions on this branch share the band, the filter and the kernel length.
+#: Every version shares the band, the filter and the length of the raw kernels.
 CONFIG = LfhConfig()
 #: Distances (degrees) and made-up azimuths. The Green's sets are committed fixtures.
 STATIONS = ((0.55, 20.0), (0.65, 110.0), (0.75, 200.0))
@@ -36,11 +36,17 @@ Elementary = dict[tuple[str, str], np.ndarray]
 
 @pytest.fixture(scope="module")
 def cache(repo_root: Path, tmp_path_factory: pytest.TempPathFactory) -> GreensCache:
+    return _cache(repo_root, tmp_path_factory, CONFIG)
+
+
+def _cache(
+    repo_root: Path, tmp_path_factory: pytest.TempPathFactory, config: LfhConfig
+) -> GreensCache:
     library = SyngineGreensLibrary(
         repo_root / "data/fixtures/greens/lfh", repo_root=repo_root, allow_network=False
     )
     ledger = JsonlManifestLedger(tmp_path_factory.mktemp("ledger") / "manifest.jsonl")
-    return GreensCache(library, ledger, CONFIG)
+    return GreensCache(library, ledger, config)
 
 
 def _padded(raw: Elementary) -> Elementary:
@@ -78,19 +84,29 @@ def _misfit_of_the_true_force(
     return missed / total
 
 
-@pytest.mark.xfail(
+DAMAGED = pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
     reason=(
         "RELEASE_STATUS.md Known gap 82: the band-pass damages the Green's functions in every M2 "
-        "version. A version that repairs the kernels has to pass this; delete the marker then"
+        "version before 0.4.0. They keep that behaviour, so that their seals and records stand"
     ),
 )
-def test_the_true_force_explains_noise_free_data(cache: GreensCache) -> None:
+
+
+@pytest.mark.parametrize(
+    "version",
+    [pytest.param("0.2.1", marks=DAMAGED), pytest.param("0.3.0", marks=DAMAGED), "0.4.0"],
+)
+def test_the_true_force_explains_noise_free_data(
+    repo_root: Path, tmp_path_factory: pytest.TempPathFactory, version: str
+) -> None:
+    config = config_for_version(version)
+    cache = _cache(repo_root, tmp_path_factory, config)
     misfit = _misfit_of_the_true_force(
         cache,
         lambda distance, _: cache.elementary(distance, 1000.0),
-        shift=CONFIG.greens_shift_samples,
+        shift=config.greens_shift_samples,
     )
     assert misfit < MAX_MISFIT
 
@@ -122,5 +138,9 @@ def test_every_report_that_prints_a_force_carries_the_warning(repo_root: Path) -
     reports = [*folder.glob("*.md"), *folder.glob("v*/*/*.md")]
     printing = [p for p in reports if "| Peak force |" in p.read_text(encoding="utf-8")]
     assert len(printing) >= 9
-    silent = [p.name for p in printing if KERNEL_WARNING not in p.read_text(encoding="utf-8")]
+
+    def warning(path: Path) -> str:
+        return CANDIDATE_WARNING if "v0.4.0" in path.parts else KERNEL_WARNING
+
+    silent = [p.name for p in printing if warning(p) not in p.read_text(encoding="utf-8")]
     assert not silent, f"these print a force without the known-fault warning: {silent}"

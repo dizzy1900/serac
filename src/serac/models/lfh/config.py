@@ -40,6 +40,10 @@ LFH_CONFIG_VERSION = "0.2.1"
 #: only by `config_for_version`; `LfhConfig()` stays the sealed 0.2.1 until 0.3.0 is accepted.
 CANDIDATE_CONFIG_VERSION = "0.3.0"
 
+#: The next candidate (`reports/m2/PREREGISTRATION_v04.md`, ADR-0027): 0.3.0's noise model and
+#: refusal tests, with undamaged kernels and the smoothing chosen again. Not sealed.
+REPAIRED_CONFIG_VERSION = "0.4.0"
+
 #: Where the seal lives. The path is part of the contract with `validate-lfh`.
 SEAL_PATH = Path("reports/m2/seal.json")
 #: Earlier seals, byte for byte, named by the config hash they recorded.
@@ -279,6 +283,35 @@ class NoiseConfig(BaseModel):
     lag_per_degree_s: float = Field(default=2.0, ge=0)
 
 
+class RepairConfig(BaseModel):
+    """What config 0.4.0 adds: whole kernels, and the constraint and smoothing they need.
+
+    Every value was fixed in `reports/m2/PREREGISTRATION_v04.md`, which says which were chosen
+    after seeing synthetic data. None of them may be tuned.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    #: Zeros put on both sides of each Green's function before the two-way filter, and kept. Four
+    #: times the longest period in the band.
+    kernel_pad_s: float = Field(default=600.0, gt=0)
+    #: The slide is at rest before and after, so the force it exerts sums to zero.
+    zero_net_impulse: bool = True
+    #: Lambda maximises the marginal likelihood of the records, with the noise level unknown.
+    lambda_rule: Literal["evidence"] = "evidence"
+    #: Radial and transverse motion are turned with the direction in which the wave arrives.
+    rotate_with_arrival: bool = True
+    runout_bearing: Literal["force_axis_towards_peak_momentum"] = "force_axis_towards_peak_momentum"
+    #: The impulse mass estimator divides by a time to peak momentum. It is twice the time the
+    #: momentum takes from half its peak to its peak, which under the estimator's own constant
+    #: acceleration is the whole of it, and does not depend on where noise crosses a threshold.
+    acceleration_time: Literal["twice_the_half_rise"] = "twice_the_half_rise"
+    #: The terrain profile is not used when leaving out one station turns the bearing further.
+    max_terrain_bearing_turn_deg: float = Field(default=30.0, gt=0, le=180)
+    #: IN.SHL's vertical is a quarter of a cycle out (`RELEASE_STATUS.md` known gap 93).
+    excluded_stations: tuple[str, ...] = ("IN.SHL",)
+
+
 class LfhConfig(BaseModel):
     """Everything the inversion depends on, hashed into the seal."""
 
@@ -306,13 +339,18 @@ class LfhConfig(BaseModel):
     #: None is 0.2.1 and earlier, and is then left out of the serialised form, so those
     #: configs still hash to what their seals recorded.
     noise: NoiseConfig | None = None
+    #: None before 0.4.0, and then left out of the serialised form for the same reason.
+    repair: RepairConfig | None = None
 
     @model_validator(mode="after")
     def _version_matches_method(self) -> Self:
-        if (self.noise is not None) != (self.config_version == CANDIDATE_CONFIG_VERSION):
+        measured = self.config_version in (CANDIDATE_CONFIG_VERSION, REPAIRED_CONFIG_VERSION)
+        repaired = self.config_version == REPAIRED_CONFIG_VERSION
+        if (self.noise is not None) != measured or (self.repair is not None) != repaired:
             raise ValueError(
-                f"config_version {self.config_version} and noise="
-                f"{'set' if self.noise is not None else 'None'} describe different methods; "
+                f"config_version {self.config_version}, noise="
+                f"{'set' if self.noise is not None else 'None'} and repair="
+                f"{'set' if self.repair is not None else 'None'} describe different methods; "
                 "use config_for_version()"
             )
         return self
@@ -322,6 +360,8 @@ class LfhConfig(BaseModel):
         payload: dict[str, Any] = handler(self)
         if self.noise is None:
             payload.pop("noise", None)
+        if self.repair is None:
+            payload.pop("repair", None)
         return payload
 
     def canonical_json(self) -> str:
@@ -336,11 +376,44 @@ class LfhConfig(BaseModel):
         return round(self.source_duration_s / self.dt_s) + 1
 
     @property
+    def constraints(self) -> dict[str, bool]:
+        """What every solve imposes on the force, whichever lambda it uses."""
+        return {
+            "zero_endpoints": self.regularisation.zero_endpoints,
+            "zero_net_impulse": self.repair is not None and self.repair.zero_net_impulse,
+        }
+
+    @property
+    def independent_share(self) -> float | None:
+        """Independent samples per sample of a band-passed record; None picks the L-curve.
+
+        A record confined to a bandwidth `B` carries `2 B` independent numbers a second.
+        """
+        if self.repair is None:
+            return None
+        width_hz = 1.0 / self.band.short_period_s - 1.0 / self.band.long_period_s
+        return min(2.0 * self.dt_s * width_hz, 1.0)
+
+    @property
     def n_window_samples(self) -> int:
         return round((self.window_before_s + self.window_after_s) / self.dt_s) + 1
 
     @property
+    def kernel_pad_samples(self) -> int:
+        """Samples a filtered kernel holds before t = 0. None before 0.4.0."""
+        return 0 if self.repair is None else round(self.repair.kernel_pad_s / self.dt_s)
+
+    @property
     def greens_shift_samples(self) -> int:
+        """`unfiltered_shift_samples` for the kernels `GreensCache.elementary` returns.
+
+        Those start `kernel_pad_samples` before t = 0, so every index into them is that much
+        larger. Everything that touches a filtered kernel uses this one offset.
+        """
+        return self.unfiltered_shift_samples + self.kernel_pad_samples
+
+    @property
+    def unfiltered_shift_samples(self) -> int:
         """Green's-function index offset between the data window and the force series.
 
         Data sample `n` sits at `-window_before_s + n*dt` relative to origin; force sample `j`
@@ -366,9 +439,11 @@ def config_for_version(version: str) -> LfhConfig:
         return LfhConfig()
     if version == CANDIDATE_CONFIG_VERSION:
         return LfhConfig(config_version=CANDIDATE_CONFIG_VERSION, noise=NoiseConfig())
+    if version == REPAIRED_CONFIG_VERSION:
+        return LfhConfig(config_version=version, noise=NoiseConfig(), repair=RepairConfig())
     raise ValueError(
         f"unknown LFH config version {version!r}; known: {LFH_CONFIG_VERSION}, "
-        f"{CANDIDATE_CONFIG_VERSION}"
+        f"{CANDIDATE_CONFIG_VERSION}, {REPAIRED_CONFIG_VERSION}"
     )
 
 

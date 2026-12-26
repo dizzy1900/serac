@@ -88,6 +88,10 @@ def build_grid(centre_lat: float, centre_lon: float, config: LfhConfig) -> list[
 class GreensCache:
     """Band-passed elementary Green's functions, memoised by library cache key.
 
+    Under config 0.4.0 each is padded with zeros on both sides before the filter runs and keeps
+    them, so it starts `config.kernel_pad_samples` before t = 0. `config.greens_shift_samples`
+    allows for that. Earlier configs filter from t = 0, which damages the kernel (known gap 82).
+
     The grid is far finer than the 0.05 deg Green's lattice, so many nodes snap to the same
     request. Filtering is the expensive part, so the filtered arrays are what is memoised.
     """
@@ -129,8 +133,13 @@ class GreensCache:
             return cached
         greens = self.library.get(request, self.ledger)
         raw = as_arrays(greens)
+        pad = self.config.kernel_pad_samples
         filtered = {
-            name: bandpass(values, dt=self.config.dt_s, config=self.config)
+            name: bandpass(
+                np.pad(values, (pad, pad)) if pad else values,
+                dt=self.config.dt_s,
+                config=self.config,
+            )
             for name, values in raw.items()
         }
         self._filtered[key] = filtered
@@ -152,14 +161,37 @@ class GreensCache:
         return sorted(self._sha256)
 
 
+def arrival_turn(channel: StationChannel, location: TrialLocation, config: LfhConfig) -> float:
+    """Azimuth at the source minus the direction of travel at the station, in degrees.
+
+    Radial motion points along the second; `rotate_to_zne` lays it along the first. Zero before
+    0.4.0, which ignored the difference (known gap 91).
+    """
+    if config.repair is None or not config.repair.rotate_with_arrival:
+        return 0.0
+    _, azimuth = geocentric_distance_azimuth(
+        location.latitude, location.longitude, channel.latitude, channel.longitude
+    )
+    _, back = geocentric_distance_azimuth(
+        channel.latitude, channel.longitude, location.latitude, location.longitude
+    )
+    return azimuth - (back + 180.0)
+
+
 def _channel_kernel(
-    elementary: dict[tuple[str, str], np.ndarray], channel: StationChannel, azimuth_deg: float
+    elementary: dict[tuple[str, str], np.ndarray],
+    channel: StationChannel,
+    azimuth_deg: float,
+    turn_deg: float = 0.0,
 ) -> np.ndarray:
-    """`(3, L)` response of one channel to a unit force along (up, north, east)."""
+    """`(3, L)` response of one channel to a unit force along (up, north, east).
+
+    `turn_deg` is `arrival_turn`: turning the sensor by it is the same as turning the wave back.
+    """
     columns = rotate_to_zne(elementary, azimuth_deg)
     if channel.component == "Z":
         return columns["Z"]
-    bearing = math.radians(channel.horizontal_azimuth_deg)
+    bearing = math.radians(channel.horizontal_azimuth_deg + turn_deg)
     return np.asarray(math.cos(bearing) * columns["N"] + math.sin(bearing) * columns["E"])
 
 
@@ -176,7 +208,8 @@ def kernels_for(
             location.latitude, location.longitude, channel.latitude, channel.longitude
         )
         elementary = cache.elementary(distance_deg, location.depth_m)
-        kernel = _channel_kernel(elementary, channel, azimuth_deg)
+        turn = arrival_turn(channel, location, cache.config)
+        kernel = _channel_kernel(elementary, channel, azimuth_deg, turn)
         out.append(
             TraceKernel(
                 key=channel.key,
@@ -269,7 +302,8 @@ class NodeSystems:
                     ]
                 )
                 memo[(channel.key, key)] = projected
-            mix = _channel_kernel(_UNIT_ELEMENTARY, channel, azimuth_deg)
+            turn = arrival_turn(channel, location, self.config)
+            mix = _channel_kernel(_UNIT_ELEMENTARY, channel, azimuth_deg, turn)
             power = weights.get(channel.key, 1.0) ** 2
             half = np.tensordot(mix, gram, axes=(1, 0))
             ata += power * np.einsum("kisj,ls->kilj", half, mix).reshape(3 * n, 3 * n)
@@ -381,10 +415,11 @@ def grid_search(
     seed = solve_normal(
         normal,
         stride=stride,
-        zero_endpoints=reg.zero_endpoints,
         lambda_min=reg.lambda_min,
         lambda_max=reg.lambda_max,
         n_lambda=reg.n_lambda,
+        independent_share=config.independent_share,
+        **config.constraints,
     )
     lambda_value = seed.lambda_value
 
@@ -394,8 +429,8 @@ def grid_search(
         result = solve_normal(
             equations,
             stride=stride,
-            zero_endpoints=reg.zero_endpoints,
             lambda_value=lambda_value,
+            **config.constraints,
         )
         nodes.append(
             GridNodeResult(

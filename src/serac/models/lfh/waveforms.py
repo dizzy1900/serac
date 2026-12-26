@@ -650,8 +650,12 @@ def sane_channels(
     notes: list[str] = []
     limits = config.stations
 
+    excluded = () if config.repair is None else config.repair.excluded_stations
     within = []
     for channel in channels:
+        if channel.station_key in excluded:
+            notes.append(f"{channel.key}: this configuration leaves out {channel.station_key}")
+            continue
         if not limits.min_distance_deg <= channel.distance_deg <= limits.max_distance_deg:
             notes.append(
                 f"{channel.key}: {channel.distance_deg:.2f} deg outside "
