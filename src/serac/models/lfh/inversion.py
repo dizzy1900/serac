@@ -110,7 +110,7 @@ def boxcar_kernels(kernels: np.ndarray, stride: int) -> np.ndarray:
 def design_matrix(
     kernels: np.ndarray, *, n_time: int, n_basis: int, stride: int, shift: int, dt: float
 ) -> np.ndarray:
-    """`(n_time, 3 * n_basis)` design block for one trace.
+    """`(n_time, 3 * n_basis)` design block for one trace (one band of columns per kernel row).
 
     Column `k * n_basis + j` is the response to a unit force on component `k` held over force
     samples `[j*stride, (j+1)*stride)`. Green's-function indices outside `[0, L)` are zero,
@@ -118,7 +118,8 @@ def design_matrix(
     """
     summed = boxcar_kernels(kernels, stride)
     length = summed.shape[1]
-    block = np.zeros((n_time, 3 * n_basis), dtype=float)
+    n_rows = kernels.shape[0]
+    block = np.zeros((n_time, n_rows * n_basis), dtype=float)
     times = np.arange(n_time)
     for j in range(n_basis):
         index = times - j * stride + shift
@@ -127,7 +128,7 @@ def design_matrix(
             continue
         rows = np.nonzero(valid)[0]
         cols = index[valid]
-        for k in range(3):
+        for k in range(n_rows):
             block[rows, k * n_basis + j] = summed[k, cols] * dt
     return block
 
@@ -157,6 +158,34 @@ def accumulate(
         dtd += float(data @ data)
         n_data += trace.data.size
     return NormalEquations(ata=ata, atd=atd, dtd=dtd, n_data=n_data, n_basis=n_basis)
+
+
+def predict(
+    kernels: np.ndarray, forces: np.ndarray, *, n_time: int, shift: int, dt: float
+) -> np.ndarray:
+    """`A f` for one trace on the fine basis, by convolution instead of a design matrix."""
+    from scipy.signal import oaconvolve
+
+    full = np.sum(oaconvolve(kernels, forces, mode="full", axes=1), axis=0) * dt
+    index = np.arange(n_time) + shift
+    valid = (index >= 0) & (index < full.size)
+    out = np.zeros(n_time)
+    out[valid] = full[index[valid]]
+    return out
+
+
+def correlate_basis(
+    kernel: np.ndarray, data: np.ndarray, *, n_basis: int, stride: int, shift: int, dt: float
+) -> np.ndarray:
+    """`A^T d` for one force component, given the (boxcar-summed) kernel."""
+    from scipy.signal import correlate
+
+    full = correlate(data, kernel, mode="full", method="fft")
+    index = np.arange(n_basis) * stride - shift + kernel.size - 1
+    valid = (index >= 0) & (index < full.size)
+    out = np.zeros(n_basis)
+    out[valid] = full[index[valid]] * dt
+    return out
 
 
 def second_difference_operator(n_basis: int, *, zero_endpoints: bool) -> np.ndarray:
@@ -247,9 +276,12 @@ class _Solver:
         self.ltl = ltl * self.scale
         self.ridge = 1e-12 * (trace_a / max(size, 1) or 1.0)
 
-    def solve(self, lam: float) -> np.ndarray:
+    def matrix(self, lam: float) -> np.ndarray:
         matrix = self.ata + (lam**2) * self.ltl
-        matrix = matrix + self.ridge * np.eye(matrix.shape[0])
+        return np.asarray(matrix + self.ridge * np.eye(matrix.shape[0]))
+
+    def solve(self, lam: float) -> np.ndarray:
+        matrix = self.matrix(lam)
         try:
             solution: np.ndarray = np.linalg.solve(matrix, self.atd)
         except np.linalg.LinAlgError:  # pragma: no cover - singular only on degenerate input
@@ -372,3 +404,13 @@ def solve_normal(
             "n_data": float(normal.n_data),
         },
     )
+
+
+def regularised_solutions(
+    normal: NormalEquations, right: np.ndarray, *, lambda_value: float, zero_endpoints: bool
+) -> np.ndarray:
+    """Apply one solution's linear operator to other right-hand sides, a column each."""
+    solver = _Solver(normal, zero_endpoints=zero_endpoints)
+    out = np.zeros_like(right)
+    out[solver.free] = np.linalg.solve(solver.matrix(lambda_value), right[solver.free])
+    return out

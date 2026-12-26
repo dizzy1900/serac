@@ -333,6 +333,12 @@ corrected flux, not this solver.
 
 ## Change log
 
+### v0.6.0, compiled — the same results, sooner
+
+The step is compiled with Numba and gives the same values as the plain version, so the version did not
+change. It takes 3 to 5 times less processor time on the corridor bed (`reports/runout/compiled_v0.6.0.json`). Decision and limits:
+`docs/adr/ADR-0028-compiled-runout-step.md`.
+
 ### v0.6.0 — the pressure that the centred source leaves out
 
 Decision, alternatives and every case that got worse: `docs/adr/ADR-0026-runout-pressure-at-faces.md`.

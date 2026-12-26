@@ -1,7 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-26, when pull request 18, the detector work, was merged,
-and then for solvers v0.4.0 (pull request 13), v0.5.0 and v0.6.0 and, on 2026-12-25, the v2 forecast (pull request 15). A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-26, when pull requests 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0) and 28 (its compiled step) were merged, and for the v2 forecast (pull request 15). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
@@ -57,12 +56,12 @@ Consequences, all intended:
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming eleven
-  criteria, the nine of `validate-discriminator` and the two of `validate-lfh` quoted above, and **fails on
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming fourteen
+  criteria, the nine of `validate-discriminator` and the two of `validate-lfh` quoted above and the three of `validate-runout`, and **fails on
   any other unmet criterion or any broken suite**. Seven of the nine are the streaming, leakage and v2
-  criteria (gaps 86 to 88), which the owner accepted by name on 2026-12-26. The five of `validate-runout`
-  (gaps 42 and 74) are not named, so the gate step is red from the commit that brings the new solver in until the
-  owner decides otherwise. What CI proves is that the harness runs and its results have not moved;
+  criteria (gaps 86 to 88), which the owner accepted by name on 2026-12-26. The owner accepted the three of `validate-runout`
+  (gap 74) the same day: the stored runs are from solver v0.2.0. They come off the list when a new ensemble exists.
+  The forecast work (gap 85) reports two more, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`. They are **not** allowed, so the gate step is red with it. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -75,25 +74,26 @@ Consequences, all intended:
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
-| **`validate-lfh`** | **25** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
+| **`validate-lfh`** | **26** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (gaps 14, 86 to 88) |
 | **`validate-runout`** | **40** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **451** | |
+| **total** | **452** | |
 
 The counts in this table, except the row of `validate-runout` and the total, were read from GitHub run
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
 slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
-unmet criteria. The four unmet criteria were the only ones. Three entries are the exception. The
-`validate-discriminator` row and the 599 transient rows of `validate-ingest` were measured on pull request
-18's branch. The row of `validate-runout` was measured
-on 2026-12-26 with solver v0.6.0 (gap 74) and the v2 forecast (gap 85) in the tree. The suite passed until
-the solver changed, which left three criteria unmet. The other two are the surrogate's: its arrival
-coverage was only a warning, and the missing record of each side's misses was not reported at all. The v2
-forecast also brings checks of its pre-registration, its design and the bed. The five unmet criteria are
-**not** in CI's `--allow-unmet` list, so that step is red. Adding them there, or running a new ensemble, is a
-decision for the owner and has not been taken.
+unmet criteria. The four unmet criteria were the only ones. Three entries are the
+exception. The `validate-discriminator` row and the 599 transient rows of `validate-ingest` were measured on
+pull request 18's branch, where `validate-lfh` was 25 checks. Pull request 19 adds one, which stops the rejected config 0.3.0
+from being sealed. The suite judges M2's default config 0.1.0 only. The row of `validate-runout` was measured
+on 2026-12-26 with solver v0.6.0 in the tree (gap 74): the suite passed until the solver changed. The project's owner accepted
+the three unmet criteria this left by name on 2026-12-26, so CI allows them until a new ensemble exists.
+The other two are the retired surrogate's: its arrival
+coverage was only a warning, and the missing record of each side's misses was not reported at all. They are
+**not** in CI's `--allow-unmet` list, and the owner has not been asked to accept them yet. The v2
+forecast also brings checks of its pre-registration, its design and the bed.
 
 Whole-suite test counts from before solver v0.4.0 was merged, each read from a GitHub run, network blocked:
 
@@ -148,16 +148,20 @@ there.
 ## Open pull requests
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. `docs/HANDOVER.md` says what would close each one. Solver v0.4.0, pull request
-[13](https://github.com/dizzy1900/serac/pull/13), and the v2 forecast, pull request
-[15](https://github.com/dizzy1900/serac/pull/15), are described above and below as part of the tree. No
-ensemble member has been run for either; the forecast also waits for 14 (gap 85).
+it says so. `docs/HANDOVER.md` says what would close each one. Pull requests
+[18](https://github.com/dizzy1900/serac/pull/18), [19](https://github.com/dizzy1900/serac/pull/19) and
+[13](https://github.com/dizzy1900/serac/pull/13) are not in the table because this tree contains them. 18
+withdraws v0's detections and adds a continuous detector, v2, which stopped in development with its test
+set unopened. It makes seven more M1 criteria red by design. 19 adds two M2 configs,
+0.2.1 and 0.3.0. Both are opt-in, neither is accepted as better, and the default is unchanged (gaps 24, 26
+and 82). 13 is the runout solver, now v0.6.0, and [28](https://github.com/dizzy1900/serac/pull/28) compiles its step.
+The v2 forecast, pull request [15](https://github.com/dizzy1900/serac/pull/15), is described above and below as part of this tree. No ensemble member has been run for it.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option; builds on 13 | none of its four beds passes every rule, mainly because the result depends on the grid size |
-| [19](https://github.com/dizzy1900/serac/pull/19) M2 | reworks the inversion for distant broadband stations | the kernel fault (gap 82) is not repaired there either; two more criteria are red by design |
-| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted; waits for 19 |
+| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option | none of its four beds passes every rule, mainly because the result depends on the grid size |
+| [20](https://github.com/dizzy1900/serac/pull/20) M2 paths | measures how well the Earth model fits Himalayan wave paths; builds on 19 | its registered verdict is "unresolved", so no correction has been adopted |
+| [27](https://github.com/dizzy1900/serac/pull/27) M2 config 0.4.0 | repairs the kernels (gap 82); builds on 20 | breaks 5 of its 13 rules and is not accepted |
 
 ## Deferred — read this before starting new work
 
@@ -237,15 +241,16 @@ The ten majors, in the order I would take them:
    compare against", and report their coverage (`1 of 1 published duration value(s) compared`).
 
    **Added 2026-12-24:** this comparison was made with damaged Green's functions (gap 82), so the 1 of
-   4 is itself unreliable.
+   4 is itself unreliable. The opt-in config 0.2.1 (ADR-0018) scores 0 of 4 and would leave four criteria
+   unmet. The bearing check used to pass when no computed run held a bearing; it now warns.
 
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
    `passed` until the suite is re-run on a sealed tree.
-8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 5,763
-   retained `fetched` ledger rows, 5,201 point under `data/raw`, `data/interim` or `data/features`,
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,327
+   retained `fetched` ledger rows, 6,335 point under `data/raw`, `data/interim` or `data/features`,
    which git does not carry, so those bytes cannot be recovered from the repository (counted
-   2026-12-24).
+   2026-12-26).
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
    products**, and Known gap 11 misstates the reason.~~ **Addressed in code 2026-09-27, not yet
    exercised on the real crops** — see Known gap 11.
@@ -392,8 +397,9 @@ the real service), **validated-against-events** (checked against event-library r
 
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
-stream lane), ADR-0020 (what an alert says) and ADR-0023 (the L0 design) came after Prompt 1. Numbers held
-by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
+stream lane), ADR-0018 (broadband input for M2, opt-in), ADR-0020 (what an alert says), ADR-0021 (M2's
+candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026 and ADR-0028 (the runout solver) and ADR-0023 (the L0 design) came after Prompt 1.
+Number held by an open pull request: 0019 (15).
 
 ### Foundations (Prompt 1)
 
@@ -419,8 +425,8 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 | DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
-| FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 523 fetched rows, 2.62 GB for M1, LH? sets for M2, 131 development files for M1 v2 | no | no |
-| EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03 | n/a | no |
+| FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,405 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows for M2 | no | no |
+| EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 927 by 2026-12-24 | n/a | no |
 | SeedLink feed + ingestor | yes | yes | yes (fake client) | no (endpoint unverified) | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
@@ -455,10 +461,12 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| gSF grid search + regularised single-force inversion (`serac.models.lfh`) | yes (card) | yes | yes (`validate-lfh` 25 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **no — the filter damages the Green's functions, so the forces, masses and bearings for Bingham Canyon, Taan Fiord and Lamplugh are unreliable by an unknown amount (gap 82).** As recorded: 3 of 4 published masses overlap by interval, 1 of 4 (Bingham Canyon) agrees within stated uncertainty, Taan Fiord's duration (296 s) disagrees with the published 90 s, Chamoli refused | no |
+| gSF grid search + regularised single-force inversion (`serac.models.lfh`, default config 0.1.0) | yes (card) | yes | yes (`validate-lfh` 26 checks, offline re-inversion to 1.7 %) | yes — Syngine + FDSN 2026-09-03 | **no — the filter damages the Green's functions, so the forces, masses and bearings for Bingham Canyon, Taan Fiord and Lamplugh are unreliable by an unknown amount (gap 82).** As recorded: 3 of 4 published masses overlap by interval, 1 of 4 (Bingham Canyon) agrees within stated uncertainty, Taan Fiord's duration (296 s) disagrees with the published 90 s, Chamoli refused | no |
 | Two mass estimators, published as a union (`MassEstimate`) | yes (card) | yes | yes (a point mass is unconstructible) | n/a | **no — both estimates use the force from the damaged kernels (gap 82)**; medians as recorded 0.36–1.40 × published centres | no |
+| Config 0.2.1, opt-in: broadband input, BH?/HH? decimated to 1 sps (ADR-0018) | yes | yes | yes (BH? against archived LH? at two stations, r > 0.999) | yes — FDSN 2026-12-24 | **no — worse than the default on the published events: 2 of 4 compute, 0 of 4 agree within stated uncertainty, and four criteria would be unmet instead of two.** Taan Fiord refused (VR 0.169), Langtang refused (0.164), Blatten computes an exploratory mass (gap 24) | no |
+| Config 0.3.0, opt-in: noise gate, noise-aware weights, five refusal tests (ADR-0021) | yes (pre-registered) | yes | yes | n/a | **no — tested against its own pre-seal rules and not accepted (2 of 6 broken); not sealed, validation events not inverted** (`reports/m2/v0.3.0/README.md`, gap 82) | no |
 | Refusal rules (< 5 stations, > 200° gap, VR < 0.20) | yes (card) | yes | yes | n/a | **fired on Langtang (3 stations, 317° gap), Chamoli (VR 0.089) and Blatten (VR 0.191). The last two were decided by a fit with damaged kernels; whether that changed them is untested (gap 82)** | no |
-| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The stored responses are sound; the filter applied to them is not (gap 82) | yes — 419 rows | n/a | no |
+| Green's-function library (PREM `prem_a_20s`, Syngine) | ADR-0016 | yes | yes (committed, byte-stable). The stored responses are sound; the filter applied to them is not (gap 82) | yes — 927 rows | n/a | no |
 
 ### M3 — slope watch (L0/L1)
 
@@ -476,7 +484,7 @@ by open pull requests: 0018 and 0021 (19), 0019 (15), 0022, 0024 and 0025 (13).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026) | yes | yes (mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
@@ -708,29 +716,47 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     whether that decided either refusal is untested (gap 82). M4 would not use a mass anyway: in
     `src/serac/pipelines/e2e.py` a computed mass stops the chain, because no stage turns it into a
     release.
+    **The opt-in config 0.2.1 does not change this.** With broadband stations Langtang has 10 stations, a
+    131° gap and a median pre-event SNR of 7.5, so geometry no longer blocks it, but the fit does: variance
+    reduction 0.164 against the 0.20 floor, cause not diagnosed. Chamoli refuses at 0.057. Blatten computes
+    2.0 × 10¹⁰ kg (2.1 × 10⁹ to 1.2 × 10¹¹) at 0.388. That mass is **exploratory only and must not feed M4 or
+    M5**: 0.2.1 misses the three-reproduction bar, its two mass estimators disagree by a factor of 5.9, the
+    terrain solve failed, and its kernels are damaged too. Its committed JSON file does not say so itself;
+    new runs do, in `ForceHistory.notes`. The 0.1.0 count for Langtang includes G.WUS, whose record the
+    fetcher had filled with 260 to 286 s of zeros, so 2 stations had usable data.
 25. **`duration_s` is not a usable output.** serac returns 296 s for Taan Fiord against a
     published 90 s: the 300 s source window and the second-difference penalty spread energy
     across the whole window, so the 5 %-of-peak threshold reads back the window length. It is
     published because the contract has a field for it, and it should not be believed. The damaged
     kernels (gap 82) get worse as the force gets longer; their share of this error is not known.
+    The opt-in 0.2.1 returns 291–294 s for the three events it computes.
 26. **The three passing reproductions pass by interval overlap, not by agreement.** Median ÷
     published centre is 0.96 (Bingham Canyon), 1.40 (Lamplugh) and **0.36** (Taan Fiord); the
     intervals span an order of magnitude. Taan Fiord is close to the [1/3, 3] sanity edge. **All
     three were computed with damaged Green's functions, so even the overlap is not evidence that M2
     works (gap 82).** The Taan Fiord bearing, 3° from the published one, is no better: it comes from
     the same kernels and is very sensitive to them.
+    **Under the opt-in config 0.2.1 only two of the four compute**, at 0.68 (Bingham Canyon) and 0.91
+    (Lamplugh), both outside the published interval; Taan Fiord (0.169) and Chamoli (0.057) refuse. Lamplugh
+    there also depends on a rule added after seeing it fail: channels under 1/20 of the median amplitude are
+    dropped, which removes ZQ.GAGA HH2 (1/237 of the median by peak, 0.048 by trace RMS). The first run is
+    kept in `reports/m2/superseded/2026-12-24-one-sided-cut/`. This is why 0.2.1 is not the default
+    (ADR-0018).
 27. **A systematic low bias in peak force is possible and uncorrected.** On the synthetic round
     trip the L-curve corner recovers peak force at **0.36×** and shape at r = 0.41, where a
     lightly regularised solution gives 1.09× and r = 0.81. The criterion is the one the brief
     specifies and was not changed after this was measured. This test takes its data from the damaged
-    kernels, so it does not include the loss described in gap 82.
+    kernels, so it does not include the loss described in gap 82. With PREM kernels and recorded noise,
+    the opt-in config 0.3.0 recovers 0.82–0.85 of the peak of a 2 × 10¹¹ N force lasting 90 s. The cause
+    there is the damaged kernels, and the loss is larger for longer forces.
 28. **One Earth model.** PREM only; the bootstrap does not resample it, so whatever a different
     model would change lies outside every published interval.
 29. **M2 has no measured latency that meets its target, and a cold start depends on a third-party
     service.** The committed runs took 376 to 417 s against a target of 120 s, 342 to 368 s of it a
     200-draw bootstrap run one draw at a time. The "~75 s warm, ~115 s cold" quoted here until
     2026-12-24 has no committed run behind it. The bootstrap can use threads since 2026-09-10
-    (`BootstrapConfig.max_workers`); no timing with them is committed. A cold start fetches Green's
+    (`BootstrapConfig.max_workers`); no timing that says how many it used is
+    committed. The three runs of 0.2.1 that compute took 141 to 302 s. A cold start fetches Green's
     functions from Syngine, whose endpoint proved intermittent, so a per-AOI library or a local
     `instaseis` database is a **deployment prerequisite** (`infra/jobs/m2-greens-library.yaml`).
 30. **Chamoli's comparison interval is derived, not published.** No paper retrieved in session
@@ -1253,25 +1279,35 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     removes, and leaving it in cut the median NDSI of a real snow scene from 0.66 to 0.38; no CDSE
     scene had been fetched. HyP3's `los_disp` is positive **towards** the satellite; the layer said
     away, and its values are unchanged. Cubes built before this carry the old text.
-82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in the sealed
-    config 0.1.0. The two-way band-pass is run on responses that start at t = 0. What it spreads to
-    earlier times is dropped, and its edge handling distorts the start of what is kept. The records,
+82. **M2's Green's functions are damaged by their own filter.** Found 2026-12-24; present in every
+    config so far: the default 0.1.0 and the opt-in 0.2.1 and 0.3.0. The two-way band-pass is run on
+    responses that start at t = 0. What it spreads to earlier times is dropped, and its edge handling distorts the start of what is kept. The records,
     which start 120 s earlier, are not cut this way. On noise-free synthetics at the station distances
-    of the three computed events, peak force came back at 0.94–0.97 of the truth for a 40 s force,
+    of the three events 0.1.0 computes, peak force came back at 0.94–0.97 of the truth for a 40 s force,
     0.81–0.88 for 90 s and 0.45–0.53 for 150 s. The peak forces, masses and bearings for Bingham
-    Canyon, Taan Fiord and Lamplugh are therefore unreliable, by an unknown amount. The synthetic
+    Canyon, Taan Fiord and Lamplugh are therefore unreliable, by an unknown amount, and so are
+    those the opt-in versions compute, Blatten under 0.2.1 included. The synthetic
     round-trip test misses this: its data come from the same kernels. The fits on which Chamoli and
     Blatten are refused used these kernels too; whether that decided either refusal is untested.
     `test_the_true_force_explains_noise_free_data` in `tests/unit/models/lfh/test_kernel_filter.py` is a
     strict expected failure until it is repaired. The scripts behind the synthetic figures above are
-    not in the repository; that test shows the same fault.
+    not in the repository; that test and `scripts/diagnose_lfh_kernel_filter.py` show the same fault.
     Padding the responses with zeros before filtering repairs both faults on synthetics. It is **not
     applied here**: the configuration is sealed, and with repaired kernels and recorded noise the
     present regularisation overshoots a known 2 × 10¹¹ N force, by 1.15 to 2.5 times for a 90 s force.
     Kernel and regularisation have to be chosen together, under a new pre-registration. Results from
-    padded kernels on recorded events are not corrections. The study is on
-    [pull request 19](https://github.com/dizzy1900/serac/pull/19).
-    **A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
+    padded kernels on recorded events are not corrections. Evidence:
+    `reports/m2/v0.3.0/README.md`.
+    **(a) Config 0.3.0 was built, tested and not accepted.** It was pre-registered with a noise gate,
+    new weights and five refusal tests. Bingham Canyon, Taan Fiord and Lamplugh compute; none of 2,012
+    noise windows and none of 191 earthquake windows does. It breaks two of its six pre-seal rules, so
+    it is not sealed and its ten validation events were not inverted or scored. On the multiband inputs
+    no mass median lies inside its published interval, and no rule tested that.
+    **(b) Every config before 0.3.0 weights each channel by one over its trace RMS, so the quietest channels
+    control the fit.** A near-dead or wrongly scaled channel can force a refusal. The 20× amplitude cut
+    of 0.2.1 removes only the extreme case; there the horizontals of CN.YUK4, at 0.06–0.07 of the
+    median, stay in and hold Taan Fiord down. Whether this also explains Langtang's refusal under 0.2.1 is untested.
+    **(c) A second, separate fault:** `rotate_to_zne` turns the responses with the azimuth at the source,
     where it needs the wave's direction of arrival at the station. At Langtang's stations the two differ
     by 3 to 8 degrees, which moves a synthetic peak force by a few per cent at most
     ([pull request 20](https://github.com/dizzy1900/serac/pull/20)). It is not repaired either, and it is

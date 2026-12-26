@@ -1,0 +1,532 @@
+{
+  "target_id": "langtang-lhende-2026",
+  "origin_utc": "2026-08-26T02:52:10Z",
+  "source_latitude": 28.271,
+  "source_longitude": 85.515,
+  "window": {
+    "start_utc": "2026-08-26T02:49:10+00:00",
+    "end_utc": "2026-08-26T03:06:10+00:00"
+  },
+  "n_candidates": 31,
+  "azimuthal_gap_deg": 130.8,
+  "licence": null,
+  "licence_source_url": "https://www.earthscope.org/terms-of-service/",
+  "notes": "Data centres publish terms of service rather than a licence. Acknowledge the operating networks and cite their DOIs; EarthScope requests acknowledgement of NSF award 2435260.",
+  "stations_xml_sha256": "b70084abf4e3629b03b761cc63de20db1abe3052f624428c87572146506464fc",
+  "rejected": [
+    {
+      "station": "CB.NAQ",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "IO.EVN",
+      "reason": "IO.EVN..BHE: 25.0 s gap in the record, over the 5 s that can be bridged; dropped; IO.EVN..BHN: 25.0 s gap in the record, over the 5 s that can be bridged; dropped; IO.EVN..BHZ: 25.0 s gap in the record, over the 5 s that can be bridged; dropped; IO.EVN..HHE: 25.0 s gap in the record, over the 5 s that can be bridged; dropped; IO.EVN..HHN: 25.0 s gap in the record, over the 5 s that can be bridged; dropped; IO.EVN..HHZ: 20.0 s gap in the record, over the 5 s that can be bridged; dropped"
+    },
+    {
+      "station": "NK.KKN",
+      "reason": "NK.KKN..BHE: flat-lined (7e-09 counts of variation); dropped"
+    },
+    {
+      "station": "II.NIL",
+      "reason": "II.NIL: using LH?, not BH?"
+    },
+    {
+      "station": "CB.KSH",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "CB.GOM",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "K5.WANG",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "MM.TMU",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "TJ.MURGB",
+      "reason": "TJ.MURGB.00.HHE: 8.2 s gap in the record, over the 5 s that can be bridged; dropped"
+    },
+    {
+      "station": "G.WUS",
+      "reason": "G.WUS.00.LHE: 259.0 s gap in the record, over the 5 s that can be bridged; dropped; G.WUS.00.LHN: 261.0 s gap in the record, over the 5 s that can be bridged; dropped; G.WUS.00.LHZ: 286.0 s gap in the record, over the 5 s that can be bridged; dropped; G.WUS.10.LHE: 169.0 s gap in the record, over the 5 s that can be bridged; dropped; G.WUS.10.LHN: 176.0 s gap in the record, over the 5 s that can be bridged; dropped; G.WUS.10.LHZ: 183.0 s gap in the record, over the 5 s that can be bridged; dropped"
+    },
+    {
+      "station": "K5.TRON",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "MM.HKA",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "KC.ASAI",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "K5.MONG",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "MM.SIM",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "KC.MRZ1",
+      "reason": "KC.MRZ1: using LH?, not BH?"
+    },
+    {
+      "station": "IC.LSA",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "MM.KTA",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "KC.TARG",
+      "reason": "KC.TARG: using BH?, not HH?; KC.TARG..BHN: covers 18 of 1020 s; dropped; KC.TARG..BHE: covers 18 of 1020 s; dropped; KC.TARG..BHZ: covers 20 of 1020 s; dropped"
+    },
+    {
+      "station": "CB.CAD",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "CB.TNC",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "MM.MDY",
+      "reason": "FDSNNoDataException: No data available for request."
+    },
+    {
+      "station": "GE.NPW",
+      "reason": "GE.NPW..HHZ: sensor response is 0.29 of its sensitivity at 55 s, so it hardly records this band; dropped; GE.NPW..HHN: sensor response is 0.29 of its sensitivity at 55 s, so it hardly records this band; dropped; GE.NPW..HHE: sensor response is 0.29 of its sensitivity at 55 s, so it hardly records this band; dropped; GE.NPW..BHZ: sensor response is 0.29 of its sensitivity at 55 s, so it hardly records this band; dropped; GE.NPW..BHN: sensor response is 0.29 of its sensitivity at 55 s, so it hardly records this band; dropped; GE.NPW..BHE: sensor response is 0.29 of its sensitivity at 55 s, so it hardly records this band; dropped"
+    }
+  ],
+  "files": [
+    {
+      "path": "II.NIL.10.LH1.mseed",
+      "sncl": "II.NIL.10.LH1",
+      "sha256": "61d65dee2ecd74d867501b7383ab36b1db4989192eaf1b4976db90c1527eba67",
+      "size_bytes": 2560,
+      "npts": 1020,
+      "sampling_rate_hz": 1.0,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples": 1020,
+      "source_samples_sha256": "8a03176d5d6ce1c08510c9fe8fd03a92aa4c0d096e9b4c6370d69976701c766f",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 11.796200616931946,
+      "azimuth_deg": 300.0600878633963
+    },
+    {
+      "path": "II.NIL.10.LH2.mseed",
+      "sncl": "II.NIL.10.LH2",
+      "sha256": "7036c175fdb9a7654d1b907f664e0b18db658f731c88a1221783647dc655878c",
+      "size_bytes": 2048,
+      "npts": 1020,
+      "sampling_rate_hz": 1.0,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples": 1020,
+      "source_samples_sha256": "a39aab81de3dda1aa82fde9038d74b90e59035b438369828d5246523fdb6c32b",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 11.796200616931946,
+      "azimuth_deg": 300.0600878633963
+    },
+    {
+      "path": "II.NIL.10.LHZ.mseed",
+      "sncl": "II.NIL.10.LHZ",
+      "sha256": "9f5377d9cdbe5e9890941097c528d826cfd32fb2b7854efeccdbe385f7e60d96",
+      "size_bytes": 2048,
+      "npts": 1020,
+      "sampling_rate_hz": 1.0,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples": 1020,
+      "source_samples_sha256": "2ca71d3695ceff3c74b56636c52201b15f8c0ca107d013cf538139706cc6899f",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 11.796200616931946,
+      "azimuth_deg": 300.0600878633963
+    },
+    {
+      "path": "IN.SHL..HHE.mseed",
+      "sncl": "IN.SHL..HHE",
+      "sha256": "657015800cb49ea58b7e00b574c9b1939b731e2eed8a3323f1b4ab6a6254550b",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "2abf08f6be782c2ae54d38e670249bd6fa2590a87a5b8a0730688641b2889156",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 6.268312267859231,
+      "azimuth_deg": 113.98816693255445
+    },
+    {
+      "path": "IN.SHL..HHN.mseed",
+      "sncl": "IN.SHL..HHN",
+      "sha256": "82332885131c500cfefdc0a79d0cdbee84c5e16c4da53bd33b08a4919cc99d36",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "7a5e3a2ac0b92c0f8ed750b644dc1c1e44af5c6797c04fb409d286ca29be4734",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 6.268312267859231,
+      "azimuth_deg": 113.98816693255445
+    },
+    {
+      "path": "IN.SHL..HHZ.mseed",
+      "sncl": "IN.SHL..HHZ",
+      "sha256": "8cb64500151c729b39428f3eab611ae12ad5228e17b09ad1431bf12d53b143a8",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "4c344f7a019f7a79654a46bf2cfcc9ffc77e839cfe39debfabe8884c91a66e37",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 6.268312267859231,
+      "azimuth_deg": 113.98816693255445
+    },
+    {
+      "path": "KC.MRZ1..LHE.mseed",
+      "sncl": "KC.MRZ1..LHE",
+      "sha256": "8734ce44520a02832d301c41fc02e9a6a44e3e72192c1e36f91070eb44f18177",
+      "size_bytes": 1536,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples": 1021,
+      "source_samples_sha256": "8e5f3038729fe403ead05092f0b3595cf19be6a85623621ef76c562c5d5c989e",
+      "data_centre": "GEOFON",
+      "distance_deg": 14.662453650513225,
+      "azimuth_deg": 343.1922013057704
+    },
+    {
+      "path": "KC.MRZ1..LHN.mseed",
+      "sncl": "KC.MRZ1..LHN",
+      "sha256": "9f90bd9528d9d8b92a153871efbe2973bcb43ae0bc09450150d2d2dea6cdc691",
+      "size_bytes": 1024,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples": 1021,
+      "source_samples_sha256": "711038693ec1dbbda85f9f0a3555c690d6b1c7ac0d791b4fe60e2e3b142951a8",
+      "data_centre": "GEOFON",
+      "distance_deg": 14.662453650513225,
+      "azimuth_deg": 343.1922013057704
+    },
+    {
+      "path": "KC.MRZ1..LHZ.mseed",
+      "sncl": "KC.MRZ1..LHZ",
+      "sha256": "43514ea070d1d54c4227f737b6427ef4a701e749222859154336a02f0099dc7b",
+      "size_bytes": 1536,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": false,
+      "source_sampling_rate_hz": 1.0,
+      "source_samples": 1021,
+      "source_samples_sha256": "bdadc506d8a563ae27f16170e1db93ff9a0958ecab9aa9a3a8feef8c960969e2",
+      "data_centre": "GEOFON",
+      "distance_deg": 14.662453650513225,
+      "azimuth_deg": 343.1922013057704
+    },
+    {
+      "path": "MM.NGU..HHE.mseed",
+      "sncl": "MM.NGU..HHE",
+      "sha256": "c2fd69360186659f90a75ab75c83599c5e3f8570f1f861f503a707e78b2916cd",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "cb9b0ba13722fb8975e2b7c7aeefc8a16e5a1f4c285f8cb70579f352c2544026",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 11.062860206407352,
+      "azimuth_deg": 127.40542719854267
+    },
+    {
+      "path": "MM.NGU..HHN.mseed",
+      "sncl": "MM.NGU..HHN",
+      "sha256": "fb748981858fab796b2ba05927e37ae52a3a0dadec6d945c45a7c953b8a45428",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "7f4e9eb2755f9562399e2988c596821086d302cddc091ff97557c709d790817f",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 11.062860206407352,
+      "azimuth_deg": 127.40542719854267
+    },
+    {
+      "path": "MM.NGU..HHZ.mseed",
+      "sncl": "MM.NGU..HHZ",
+      "sha256": "89f3533183f1f97177228cd8ab2a0a4e80b084d5ba5d1a21260fdf48321a0e72",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "4d8f00a1234658634c487c93782c82d11bd9ea765443f411b3f9f29cc3c427b9",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 11.062860206407352,
+      "azimuth_deg": 127.40542719854267
+    },
+    {
+      "path": "MM.TGI..HHE.mseed",
+      "sncl": "MM.TGI..HHE",
+      "sha256": "520fb826f79f52f7457f77c27fc6bc7081e430157916bbc0b8535fbfd346c9d1",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "4aae3d4d4787b38bd890c9923c4408c0065a57f784a05969de9a32e658621422",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 12.867180850199007,
+      "azimuth_deg": 122.94803071148775
+    },
+    {
+      "path": "MM.TGI..HHN.mseed",
+      "sncl": "MM.TGI..HHN",
+      "sha256": "107d0f63046fa3429459ff62a87e5d170727f1f143ed05cdd4c772f920b34da0",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "25408c64590a8db00d9fe3849faa4c06cdd8de8039c6d4bdb1633f3692088cff",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 12.867180850199007,
+      "azimuth_deg": 122.94803071148775
+    },
+    {
+      "path": "MM.TGI..HHZ.mseed",
+      "sncl": "MM.TGI..HHZ",
+      "sha256": "398e456236953fcb39ef4293907fc0e6155a5597ce0c66d2d3a1674c829a9f7b",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "a15fda8ac445245eb269887ff822a7750052c0dae0f012ca2127a02173b3f614",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 12.867180850199007,
+      "azimuth_deg": 122.94803071148775
+    },
+    {
+      "path": "NK.KKN..BHN.mseed",
+      "sncl": "NK.KKN..BHN",
+      "sha256": "1e11c79bf4a307c46dfa53d1781ad79544394e26f074e810e701a93d7f9f9a99",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 50.0,
+      "source_samples": 51001,
+      "source_samples_sha256": "9e0f97c0256eb5b7b734e655339372a07efabc04ae14fa6698b2535521871acc",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 0.5135139785860026,
+      "azimuth_deg": 204.02467299589176
+    },
+    {
+      "path": "NK.KKN..BHZ.mseed",
+      "sncl": "NK.KKN..BHZ",
+      "sha256": "de544a9d09d7cfaf7c77afa711c46dd0bd09ebe963dc6b3f0d147a509a12f4cd",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 50.0,
+      "source_samples": 51001,
+      "source_samples_sha256": "4940a8d98ae0291eb6e5ceeca92ed208333064d41b7fdc995e66e77fc7b08de9",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 0.5135139785860026,
+      "azimuth_deg": 204.02467299589176
+    },
+    {
+      "path": "TJ.MANEM.00.HHE.mseed",
+      "sncl": "TJ.MANEM.00.HHE",
+      "sha256": "bf7dba37f119f592ada7bc83d9c1d2b690f7d522a172b0bfe7e90c1a8902c41b",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "16588facc4fbf4dd2364107e2a4db6be0fe190879d1153cb1b9502b5aaf8a89a",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.834663853886447,
+      "azimuth_deg": 312.063912444336
+    },
+    {
+      "path": "TJ.MANEM.00.HHN.mseed",
+      "sncl": "TJ.MANEM.00.HHN",
+      "sha256": "5403602aa5f3b52c4e3e8d87e23fcfada31f25327487a5b3759dfb7ec2fa13d9",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "09ae438f7d2a38d94fc26f65270a40cf91bcf0d7ca98430caea58e11ff74d177",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.834663853886447,
+      "azimuth_deg": 312.063912444336
+    },
+    {
+      "path": "TJ.MANEM.00.HHZ.mseed",
+      "sncl": "TJ.MANEM.00.HHZ",
+      "sha256": "58935e3369f6cce58670ca08e4047dcdcbc8322d0b3863bf567fa1a6d554702a",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "8159462445886050db6838ce1a23941b73800db2c8227978ec6d742de3a1dfdc",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.834663853886447,
+      "azimuth_deg": 312.063912444336
+    },
+    {
+      "path": "TJ.MURGB.00.HHN.mseed",
+      "sncl": "TJ.MURGB.00.HHN",
+      "sha256": "64e8a9a6fe3c74f8658eb6b2347437f51b932cb08978c8dbc3b4f6b03a7f377e",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "d3f4e2d42b1665ec53f17fc77847acde775a3194610e595c141640b38ba8aac7",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 13.80750828993943,
+      "azimuth_deg": 319.0617429794141
+    },
+    {
+      "path": "TJ.MURGB.00.HHZ.mseed",
+      "sncl": "TJ.MURGB.00.HHZ",
+      "sha256": "0b1966598cfd171e07c528723e422343aca29eb4c08c39c4c5f9f548760fcd8f",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "50a574da03c68758330fbd066e0219e49f57891dcc40dc3c0f8f77d769847bc6",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 13.80750828993943,
+      "azimuth_deg": 319.0617429794141
+    },
+    {
+      "path": "TJ.SAREZ.00.HHE.mseed",
+      "sncl": "TJ.SAREZ.00.HHE",
+      "sha256": "7ad2db07443a19c7cf3f0d0ef5663cd7f6dfc650a17d56c45199810d8cefbdcd",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "e195ca72ba97d9b88a36eb9159bc6caa509e50ee3ebed763c9b5789674561a60",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.783638761474975,
+      "azimuth_deg": 315.96734966261016
+    },
+    {
+      "path": "TJ.SAREZ.00.HHN.mseed",
+      "sncl": "TJ.SAREZ.00.HHN",
+      "sha256": "519bf6c3af10377bd56fb74f2a69e97bfd210b044c280ace92c8268e66564601",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "6469ad6fb06fcec0ed482bde400a7cf0623f241aa0aab1f3e22126805e3b0d28",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.783638761474975,
+      "azimuth_deg": 315.96734966261016
+    },
+    {
+      "path": "TJ.SAREZ.00.HHZ.mseed",
+      "sncl": "TJ.SAREZ.00.HHZ",
+      "sha256": "94dfa4147cd63da89fa69c5902e3b35d64e3c05c1376de6c0073468be71df506",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "2ec73016a75bb520881f4e88348d52e0a68129a264ccb550e3d3bcb4efd9ca47",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.783638761474975,
+      "azimuth_deg": 315.96734966261016
+    },
+    {
+      "path": "TM.MHIT.00.HHE.mseed",
+      "sncl": "TM.MHIT.00.HHE",
+      "sha256": "938d559415bfe56591b414bb31a47129e867074f273516c3fa8ba75873d524f3",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "110188b2fb7e80e8bbb9ad2c9695a8397441a177b21fc1fbc6b3a53d38f13cca",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.457177229541598,
+      "azimuth_deg": 125.37164216560453
+    },
+    {
+      "path": "TM.MHIT.00.HHN.mseed",
+      "sncl": "TM.MHIT.00.HHN",
+      "sha256": "2a0fa3134f1e156382e8aa2316b642cf11964f1f8fb74be4b6a208e2eb7f12b7",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "8fc12a70ad0b21f83ab36515252a2e2e7ad443c5dc5f03be6448f386e3af1fca",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.457177229541598,
+      "azimuth_deg": 125.37164216560453
+    },
+    {
+      "path": "TM.MHIT.00.HHZ.mseed",
+      "sncl": "TM.MHIT.00.HHZ",
+      "sha256": "31f902e5303856bd46f8f97395ed52752881e56ce983ae2ebc9f317b4ce6e36e",
+      "size_bytes": 4608,
+      "npts": 1021,
+      "sampling_rate_hz": 1.0,
+      "decimated": true,
+      "source_sampling_rate_hz": 100.0,
+      "source_samples": 102001,
+      "source_samples_sha256": "0d4d7b692735df460d778bdb4de2565b654f955c788c3bae42513f078b5c699f",
+      "data_centre": "EARTHSCOPE",
+      "distance_deg": 14.457177229541598,
+      "azimuth_deg": 125.37164216560453
+    }
+  ]
+}

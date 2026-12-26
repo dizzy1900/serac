@@ -26,7 +26,7 @@ make validate-serac         # fails today, on sixteen criteria that are not met
 ```
 
 `uv run serac validate all` tells the two kinds of failure apart: exit code 1 means something is broken,
-3 means every suite ran and a criterion is not met. CI allows exactly eleven of them by name; the five of `validate-runout` are not allowed. Only
+3 means every suite ran and a criterion is not met. CI allows exactly fourteen of them by name; two of `validate-runout` are not allowed. Only
 the project's owner decides whether to add to that list.
 
 **Merge pull requests with a merge commit. Never squash or rebase them.** Several plans were written

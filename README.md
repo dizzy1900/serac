@@ -12,7 +12,7 @@ serac is a standalone project: no parent organisation, no private dependencies. 
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
 `serac` internals.
 
-> **Status on 24 December 2026: research code, paused. Do not use it for warnings or decisions.**
+> **Status on 26 December 2026: research code, paused. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
 > this work; no person has reviewed it. Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -100,7 +100,7 @@ Known gap 68).
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0026 (0018 and 0021 are held by open pull requests) |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0028 (0027 is held by an open pull request) |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
@@ -110,14 +110,10 @@ Known gap 68).
 
 ## Open work
 
-Solver v0.6.0 ([13](https://github.com/dizzy1900/serac/pull/13)) and the forecast that replaces the retired
-surrogate ([15](https://github.com/dizzy1900/serac/pull/15)) are in this tree, and both still need an
-ensemble. Three other pull requests from this work stay open: the runout model's river bed
-([14](https://github.com/dizzy1900/serac/pull/14)); the force inversion
-([19](https://github.com/dizzy1900/serac/pull/19)) and its wave paths
-([20](https://github.com/dizzy1900/serac/pull/20)). `docs/HANDOVER.md` says why each is open and what
-would close it. The seismic detector
-([18](https://github.com/dizzy1900/serac/pull/18)) was merged on 26 December.
+These pull requests are open: the runout model's river bed ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
+([15](https://github.com/dizzy1900/serac/pull/15)); the wave paths ([20](https://github.com/dizzy1900/serac/pull/20)) and the next version
+([27](https://github.com/dizzy1900/serac/pull/27)) of the force inversion; and a plan for rented compute
+([8](https://github.com/dizzy1900/serac/pull/8)). `docs/HANDOVER.md` says why each is open and what would close it.
 
 ## Layout
 

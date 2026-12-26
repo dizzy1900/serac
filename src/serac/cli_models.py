@@ -466,7 +466,8 @@ def case_study(
                 block, mask = process_station_window(
                     picked, read_inventory(str(response), format="STATIONXML"), positive, station
                 )
-            except Exception:
+            except Exception as exc:
+                typer.secho(f"{station.key} left out: {exc}", fg=typer.colors.YELLOW, err=True)
                 continue
             if not mask.any():
                 continue

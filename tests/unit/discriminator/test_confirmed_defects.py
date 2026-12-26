@@ -322,6 +322,26 @@ def test_m1_6_one_channel_without_a_response_is_dropped_and_named() -> None:
     assert set(detector.channels_without_response) == {"DD.FOU..BHZ"}
 
 
+def test_a_channel_that_cannot_be_processed_is_dropped_and_named_once(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    keys = [*THREE, "DD.FOU..BHZ"]
+    detector = _detector(keys)
+    process = detector._process
+
+    def fail_for_one(stream: Stream, start: object, end: object) -> np.ndarray | None:
+        if stream[0].stats.station == "FOU":
+            raise ValueError("broken trace")
+        return process(stream, start, end)
+
+    monkeypatch.setattr(detector, "_process", fail_for_one)
+    _feed(detector, keys)
+    (candidate,) = detector.poll(T0 + timedelta(seconds=615))
+    assert candidate.features["n_contributing_receivers"] == 3.0
+    assert detector.channels_that_failed == {"DD.FOU..BHZ": "ValueError: broken trace"}
+    assert caplog.text.count("DD.FOU..BHZ could not be processed") == 1
+
+
 def test_m1_6_no_channel_with_a_response_still_refuses_loudly() -> None:
     detector = _detector(["ZZ.OTH..BHZ"])
     _feed(detector, THREE)
