@@ -82,6 +82,11 @@ HELD_OUT_AFTER_H = 36.0
 CHAMOLI_FIRST_HELD_OUT = 20
 
 
+def virtual_delay_sign(station_key: str) -> int:
+    """-1 early, +1 late: alternating along `VIRTUAL_STATIONS`, so round the compass."""
+    return 1 if VIRTUAL_STATIONS.index(station_key) % 2 else -1
+
+
 # --- held-out windows and synthetic forces ----------------------------------------------------
 
 

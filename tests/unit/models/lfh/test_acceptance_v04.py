@@ -166,6 +166,11 @@ def test_no_held_out_record_touches_one_the_exploration_used() -> None:
         assert len(set(v04.synthetic_origins(event, ORIGIN))) == 10
 
 
+def test_every_other_station_of_the_virtual_network_is_late() -> None:
+    signs = [v04.virtual_delay_sign(key) for key in v04.VIRTUAL_STATIONS]
+    assert signs == [-1, 1] * 6
+
+
 @pytest.mark.parametrize("kind", v04.SHAPES)
 @pytest.mark.parametrize("duration", v04.DURATIONS_S)
 def test_every_synthetic_force_ends_at_rest(kind: str, duration: float) -> None:
