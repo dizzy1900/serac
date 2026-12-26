@@ -14,7 +14,7 @@ time, no alert and no avoided loss. Workflow 1 is quick, needs nobody, and clear
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and three owner decisions | in part |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
 | 6 | Plan the next force inversion (M2) | 1 | after 1 |
-| 7 | Run the corrected slope watch (M3) | the owner, for the satellite orders | no |
+| 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which only makes sense with a design that decides within 180 s, and
 part 1 of L0 (ADR-0023).
@@ -132,6 +132,16 @@ Do not open Langtang, Blatten or the ten validation events.
 
 ## 7. Run the corrected slope watch (M3)
 
-`reports/watch/PREREGISTRATION_v2.md` has the rules and a section "Data a v2 run needs". Langtang needs 19 new satellite jobs, **but only if v1's crops and its job list
-`data/raw/hyp3_burst_insar/<aoi>/jobs.jsonl` still exist.** They were not found on the owner's Mac in the serac checkouts on 26 December. Ask the owner for a backup. Without them it
-is 275 jobs and about 11.7 GB, above the 5 GB limit, so ask before ordering. Run `serac watch submit-insar` without `--yes` first: it sends nothing and says how many it would order.
+**The first run's satellite files are lost.** The owner confirmed on 26 December 2026 that there is no backup of v1's crops or of its job list. So Langtang needs
+**275 satellite jobs and about 11.7 GB of downloads**, not the 19 jobs and 0.8 GB that `reports/watch/PREREGISTRATION_v2.md` hoped for. The plan foresaw this and allows ordering
+all of them again. Chamoli needs 267 jobs and 11 to 13 GB, so the two now cost about the same.
+
+1. **Ask the owner first.** It is above the 5 GB limit, and it has not been approved. It needs a free NASA Earthdata login (`docs/CREDENTIALS.md`), and each job uses one HyP3 credit:
+   check that the account's allowance covers them.
+2. The plan counts one more pair, 2026-02-13 to 2026-03-21, only because v1 had left it on disk. It is gone too. Before ordering, add an amendment that says whether it is ordered or left out.
+   The check "the dry run must say 19" no longer applies: expect 275, or a few more or fewer if the catalogue has changed.
+3. Run `serac watch submit-insar` without `--yes`: it sends nothing and says how many jobs it would order.
+4. The other inputs (elevation, glacier outlines, Sentinel-2 bands) have to be fetched again as well, about 520 MB for Langtang.
+5. **Keep the new crops and the job list this time.** They are not in git, and no DVC remote is set up. Copy them somewhere safe before analysing them (`make dvc-remote` sets a remote).
+
+**What it can give:** a re-analysis of an event that is already known. It is not a prediction, and never a failure date.

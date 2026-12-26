@@ -773,9 +773,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     All six are fixed and tested. The v1 reports are kept unedited, and
     `reports/watch/PREREGISTRATION_v2.md` states each corrected rule and what it invalidates. **v2 has
     not been run**: Chamoli needs 267 HyP3 jobs on path 129, 11 to 13 GB of transfer, which is above
-    the 5 GB that needs asking first. Langtang needs 19 jobs on path 121 (0.8 GB), v1's 0.62 GB of
-    crops, which are in the ledger but not in git and have no DVC remote, and v1's `jobs.jsonl`,
-    without which `submit-insar` would order all 275 pairs again. v2 would be a re-analysis of known
+    the 5 GB that needs asking first. Langtang needs all 275 pairs on path 121 ordered again,
+    about 11.7 GB, also above that limit. Only 19 would have been new, but v1's crops and its `jobs.jsonl` are lost: they are in
+    the ledger, were never in git, and the owner confirmed on 2026-12-26 that there is no backup. v2 would be a re-analysis of known
     events, not a blind test. v1's `MIN_PIXEL_TEMPORAL_COHERENCE = 0.40` was not pre-registered and is no longer used;
     `MIN_PIXELS_PER_UNIT = 5`, `LEVEL_EPOCHS = 15`, `MIN_VELOCITY_SAMPLES = 8` and the restart of a series
     whose pixels are replaced, after 180 days without a value, are registered for v2 only. **Snow still raises false alarms**: in

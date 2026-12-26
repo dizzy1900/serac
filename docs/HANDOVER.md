@@ -72,7 +72,7 @@ Nothing in this table is part of `main`.
 4. **Meet the launch conditions of the new ensemble (15), then run it.** 2 of 12 hold.
 5. **Get the hindcast benchmark ready.** It says whether the model beats simple laws at places it was not fitted to.
 6. **Plan the next force inversion (M2).** Some bearings come out reversed.
-7. **Run the corrected slope watch (M3).** Its 19 jobs for Langtang depend on files that were not found on 26 December.
+7. **Run the corrected slope watch (M3).** The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
 
 Later: a third detector plan, and part 1 of L0. 14 and 15 both build on `main`. Whichever merges second has to take over the other first.
 
@@ -93,7 +93,7 @@ benchmark rules and the solver.
 | Do the two old surrogate gates, overlap and arrival error, stay as conditions for promotion (15)? | Keep them until measured replacements exist |
 | The range of release volumes (15) | Cover the published estimates, about 10 to 490 million m³, and say it is a choice |
 | The limits on leftover false lakes (15): 0.5 million m³, 10 m | Confirm them before the launch. They were chosen without data |
-| Order satellite data for Chamoli, above the 5 GB limit | Not yet. Run Langtang first |
+| Order satellite data for the slope watch: 275 jobs and 11.7 GB for Langtang, 267 and 11 to 13 GB for Chamoli. Both are above the 5 GB limit | Not yet. The runout work gives more for the effort. If it is run, Langtang first |
 | The slope watch's own settings: coherence 0.30, 5 pixels, 15 dates | Keep them for this run. Changing them after a result would spoil it |
 | A third detector plan (18) | Only with a design that decides sooner. Keep the unopened test set closed until then |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
@@ -165,5 +165,5 @@ The next free numbers are gap 104 and ADR-0029.
 rebuilt: raw waveforms, elevation tiles and Green's functions (the ledger has each URL and checksum), and the
 large intermediate files of the wave-path study (the report on 20 ends with the commands).
 The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`;
-`docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch are not in git, and were
-not found on the owner's Mac in the serac checkouts on 26 December.
+`docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch
+are lost: they were never in git, and the owner has no backup.
