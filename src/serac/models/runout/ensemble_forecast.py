@@ -133,7 +133,7 @@ REACH_NOT_IN_CONTRACT = (
 
 
 class OutsideDesignError(ValueError):
-    """What the caller asks for lies wholly outside the parameters the ensemble was drawn from."""
+    """What the caller asks for lies wholly outside the ensemble: its parameters or its horizon."""
 
 
 class BankRelief(Protocol):
@@ -181,6 +181,8 @@ class Selection:
     notes: tuple[str, ...]
     seen: tuple[str, ...] = ()
     """Transects the flow has been observed at or beyond: there is nothing left to forecast."""
+    not_before_s: tuple[float, ...] = ()
+    """At each transect, the earliest arrival that the observations leave possible."""
 
 
 @dataclass(frozen=True)
@@ -355,14 +357,50 @@ class EnsembleForecaster:
 
         seen: list[str] = []
         ids = self.library.manifest.transect_ids
+        horizon = self.library.manifest.horizon_s
+        not_before = [0.0] * len(ids)
         for observation in observations:
             if observation.transect_id not in ids:
                 raise KeyError(f"no transect {observation.transect_id!r}; there are {ids}")
+            if observation.low_s > horizon or (
+                not observation.arrived and observation.low_s == horizon
+            ):
+                raise OutsideDesignError(
+                    f"the observation at {observation.transect_id} starts at "
+                    f"{observation.low_s:g} s, and the ensemble ends at {horizon:g} s: no member "
+                    "says anything about it"
+                )
+            place = ids.index(observation.transect_id)
+            # whatever the members did, the flow cannot be further on sooner than it was here
+            for j in range(place, len(ids)):
+                not_before[j] = max(not_before[j], observation.low_s)
+            past = observation.high_s is not None and observation.high_s > horizon
+            if past:
+                shortfalls.append(
+                    f"the observation at {observation.transect_id} runs past the horizon"
+                )
+                notes.append(
+                    f"The observation at {observation.transect_id} runs past the horizon of "
+                    f"{horizon:g} s. A member that arrives after it cannot be recognised, and is "
+                    "not used."
+                )
             consistent = self._consistent(observation)
             # A failed member may or may not have matched. It stays, and counts against each bound.
             kept = chosen & (consistent | members.failed)
             if observation.arrived:
-                seen.extend(ids[: ids.index(observation.transect_id) + 1])
+                seen.extend(ids[: place + 1])
+            waiting = self.library.members.status[:, place] == Status.censored
+            if past and not (chosen & consistent).any() and (chosen & waiting).any():
+                shortfalls.append(
+                    f"no member arrives at {observation.transect_id} in the observed window before "
+                    "the horizon"
+                )
+                notes.append(
+                    f"No selected member arrives at {observation.transect_id} within the observed "
+                    "window before the horizon, and some were still under way then. The "
+                    "observation was not used to select members."
+                )
+                continue
             if not (chosen & consistent).any():
                 shortfalls.append(
                     f"no member reproduces the observation at {observation.transect_id}"
@@ -385,6 +423,7 @@ class EnsembleForecaster:
             shortfalls=tuple(shortfalls),
             notes=tuple(notes),
             seen=tuple(tid for tid in ids if tid in seen),
+            not_before_s=tuple(not_before),
         )
 
     def _in_window(self, low: float, high: float) -> BOOL:
@@ -482,11 +521,13 @@ class EnsembleForecaster:
         return censored / possible if possible else 0.0
 
     def _arrival(
-        self, j: int, populations: dict[str, BOOL], reach: Reach
+        self, j: int, populations: dict[str, BOOL], reach: Reach, not_before_s: float
     ) -> tuple[TransectArrival, list[str], list[Population]] | None:
         """The arrival and depth at transect `j`, given that the flow gets there.
 
-        The strings say what the members could not support.
+        The strings say what the members could not support. Nothing before `not_before_s` is
+        published. Where all of a population's interval is earlier than that, its members say
+        nothing about what is left, and the interval is the physical limits without a centre.
         """
         members = self.library.members
         manifest = self.library.manifest
@@ -527,7 +568,14 @@ class EnsembleForecaster:
                 if bounds.high is None or cut_off > CUT_OFF_MAX
                 else min(bounds.high * math.exp(late), manifest.horizon_s)
             )
-            published[name] = (low / 60.0, _minutes(bounds.best), high / 60.0)
+            best_s = bounds.best
+            if high < not_before_s:
+                shortfalls.append(f"{where}: every bound is earlier than the observation allows")
+                high = manifest.horizon_s
+            if best_s is not None and best_s < not_before_s:
+                best_s = None
+            low = max(low, not_before_s)
+            published[name] = (low / 60.0, _minutes(best_s), high / 60.0)
             found.append(Population(tid, name, bounds, cut_off, published[name]))
         if "all" not in published:
             return None
@@ -539,6 +587,11 @@ class EnsembleForecaster:
             _how_bounded(bounds),
             _upper_bound_means(found[0], manifest.horizon_s),
         ]
+        if not_before_s > 0.0:
+            notes.append(
+                f"By the observations the flow is not here before {not_before_s / 60:.1f} min, so "
+                "nothing earlier is given. A median earlier than that is left out."
+            )
         for regime, meaning in zip(
             REGIMES, (f"mu below {REGIME_SPLIT_MU:g}", f"mu from {REGIME_SPLIT_MU:g}"), strict=True
         ):
@@ -722,7 +775,7 @@ class EnsembleForecaster:
                 continue
             reach = self._reach(j, populations)
             reaches.append(reach)
-            outcome = self._arrival(j, populations, reach)
+            outcome = self._arrival(j, populations, reach, selection.not_before_s[j])
             if outcome is None:
                 continue
             arrival, missing, ranks = outcome

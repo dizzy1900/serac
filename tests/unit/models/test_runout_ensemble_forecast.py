@@ -368,6 +368,61 @@ def test_not_yet_arrived_keeps_the_slow_members_and_those_that_never_come(lib: L
     assert forecast.reach[0].transect_id == IDS[0]
 
 
+@pytest.mark.parametrize("volume", [None, (4.0e7, 6.0e7)])
+def test_nothing_is_published_before_a_time_the_flow_had_not_arrived_by(
+    lib: Library, volume: tuple[float, float] | None
+) -> None:
+    """The allowance lets in members that arrive a little sooner, and widens the bound again."""
+    held_back = False
+    for waited in (1200.0, 1800.0, 3000.0):
+        forecast = _forecast(
+            lib, volume_m3=volume, observations=[ArrivalObservation(IDS[0], waited, None)]
+        )
+        for p in forecast.populations:
+            low, best, high = p.published_min
+            assert waited / 60 <= low <= high
+            assert best is None or low <= best <= high
+            held_back |= p.arrival_s.low is not None and low * 60 == waited
+        assert "not here before" in (_arrival(forecast, IDS[0]).arrival_time_min.notes or "")
+    assert held_back or volume is None, "no bound was early enough to test the floor"
+
+
+def test_nothing_downstream_is_published_before_the_flow_was_seen_upstream(lib: Library) -> None:
+    """No member arrives so late, so the forecast falls back to all of them. They are too early."""
+    seen = ArrivalObservation(IDS[0], 21_000.0, 21_500.0)
+    late = np.flatnonzero(lib.members.arrival_s[:, 0] > 15_000.0)
+    kept = np.setdiff1d(np.arange(len(lib.members)), late)
+    quick = Library(lib.manifest, lib.members.take(kept))
+    forecast = _forecast(quick, volume_m3=WHOLE, observations=[seen])
+    assert f"no member reproduces the observation at {IDS[0]}" in forecast.shortfalls
+    for arrival in forecast.cascade.transect_arrivals:
+        window = arrival.arrival_time_min
+        assert window.low == 350.0 and window.high >= 350.0
+        assert window.best is None or window.best >= 350.0
+    nearest = _arrival(forecast, IDS[1]).arrival_time_min
+    assert (nearest.best, nearest.high) == (None, 360.0)
+    assert any("earlier than the observation allows" in r for r in forecast.shortfalls)
+
+
+def test_an_observation_after_the_horizon_is_refused_and_not_called_a_model_failure(
+    lib: Library,
+) -> None:
+    for seen in (
+        ArrivalObservation(IDS[0], 22_000.0, 23_000.0),
+        ArrivalObservation(IDS[0], 21_600.0, None),
+    ):
+        with pytest.raises(OutsideDesignError, match="the ensemble ends at 21600 s"):
+            _forecast(lib, observations=[seen])
+
+
+def test_an_observation_across_the_horizon_does_not_blame_the_model(lib: Library) -> None:
+    assert (lib.members.status[:, 0] == Status.censored).any()
+    forecast = _forecast(lib, observations=[ArrivalObservation(IDS[0], 21_599.9, 23_000.0)])
+    text = " ".join(forecast.cascade.assumptions)
+    assert "runs past the horizon" in text and "still under way" in text
+    assert "The model has failed there" not in text
+
+
 def test_an_observation_no_member_reproduces_is_a_reported_failure(lib: Library) -> None:
     seen = ArrivalObservation(IDS[0], 1.0, 2.0)
     forecast = _forecast(_derived(lib), volume_m3=WHOLE, observations=[seen])
