@@ -38,10 +38,11 @@ def row(
     minutes: int,
     aoi_id: str = DEFAULT_AOI,
     status: ManifestStatus = ManifestStatus.fetched,
+    product_id: str = "crop",
 ) -> ManifestEntry:
     return ManifestEntry(
         source=DataSource.dem_glo30,
-        product_id="crop",
+        product_id=product_id,
         aoi_id=aoi_id,
         path=path,
         url="https://example.invalid/dem",
@@ -108,6 +109,19 @@ def test_a_named_file_is_hashed_and_must_be_ledgered_for_the_aoi(repo: Path) -> 
         named.write_bytes(unledgered)
         with pytest.raises(ValueError, match="unknown provenance"):
             find_corridor_dem(repo, path=named)
+
+
+def test_a_quality_mask_is_not_an_elevation_model(repo: Path) -> None:
+    """GLO-30's masks carry the same source and area, and are the newest rows for Langtang."""
+    mask = b"a height error mask"
+    JsonlManifestLedger(repo / "data" / "manifest.jsonl").append(
+        row(mask, "data/raw/aux/HEM.tif", 99, product_id="dem_glo30_aux/tile_HEM")
+    )
+    named = write(repo, "data/raw/aux/HEM.tif", mask)
+    with pytest.raises(ValueError, match="unknown provenance"):
+        find_corridor_dem(repo, path=named)
+    with pytest.raises(FileNotFoundError, match="no fetched GLO-30 row"):
+        find_corridor_dem(repo, sha256=digest(mask))
 
 
 def test_only_a_fetched_row_vouches_for_a_file(repo: Path) -> None:

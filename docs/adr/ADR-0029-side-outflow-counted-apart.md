@@ -63,8 +63,8 @@ random valleys, and that the two totals add up to the old one within 1e-12.
 
 ## Consequences
 
-- Known gap 104 lists what is left: the beds are not connected to this yet, and nobody has decided whether a release may
-  start on a side outlet.
+- The river beds hand their masks over since pull request 14: `build_terrain` sets both, and the runner takes a bed only if the terrain declares
+  its openings. Known gap 104 lists what is left. Nobody has decided whether a release may start on a side outlet.
 - **A side outlet level with the river can take the whole river.** A corner link opens only where the upper cell's level ground has no way
   down through a face, and an outlet is such a way. So an outlet level with a reach that goes on across a corner, and joined to it by faces, shuts
   that link. All the water then leaves sideways, where a river that goes on by a face would share it. A test holds an example: with the outlet 1 m
