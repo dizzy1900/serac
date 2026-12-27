@@ -1197,6 +1197,29 @@ can be hidden by lowering the ground first. Meeting both numbers is therefore we
 filled. The rule and its limits stay as they are, and L11 now also says how deep the river was cut. It is part of the owner's fourth question
 whether that is enough.
 
+### Amendment 13 (2026-12-27): the river beds are in the tree
+
+- sha256 of this file before it: `1ba3f50ffbf4e5466879188a15d1b560604ee8b7be18b3672965f9767217fe50`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** The river beds of pull request 14 (`src/serac/models/runout/bed.py`) are now in the same tree as this plan. No member of any block
+has been run. No threshold, prior, seed, block or design hash changes, and today's bed, the one the launcher builds, stays the same and keeps its hash.
+
+**The solver source sha256 (section 10, L1)** also covers `bed.py`, because `terrain.py` now imports it and it can change the ground a member
+runs on. The effects of L2 were measured again, so that their record names this source.
+
+**The hash of a bed** (L11, and the ground of a stored member) also covers the name of a conditioned river bed. Two beds that leave some
+ground alike are therefore told apart. A bed that was only filled keeps the hash it had.
+
+**L11 on the river beds** was measured again with the code of amendment 12, at 60 m and 30 m (`reports/runout_bed/l11.json`). The results were
+known when this was written: `lower-of-two` is the only bed that could be used and meets it. That does not choose it. Which bed the ensemble runs on is
+still the owner's fourth question, and needs an amendment of its own.
+
+**Decided by the project's owner on 27 December 2026.** AW3D30, on which `lower-of-two` rests, may be used under JAXA's general terms. CI
+may pass while two checks of the *retired* surrogate, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`, are not
+met. Neither is a gate of this plan, and none of this plan's gates may be excused in that way.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
