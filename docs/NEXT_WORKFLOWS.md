@@ -38,7 +38,8 @@ part 1 of L0 (ADR-0023).
   uv run python scripts/fetch_ledgered.py data/raw/dem_aw3d30 data/raw/dem_srtm_gl1 data/raw/dem_glo30_aux --yes
   ```
 
-- The same script fetches any other raw file that has a URL in `data/manifest.jsonl`: give it the folder under `data/raw/`.
+- The same script fetches any other raw file whose ledger URL is the file itself: give it the folder under `data/raw/`. A row whose URL is a query, an archive or a whole tile fails
+  the hash check, and nothing is kept.
 - Never read an arrival time or a reach at Langtang while choosing a grid, a bed or a parameter. The plans were registered on that promise.
 
 ## 2. Time the compiled solver and choose the grid
@@ -104,7 +105,8 @@ There is no override, and there must not be one.
 
 1. Write what L2 and L4 need into `launch_evidence.json`. No command writes that file: `launch_evidence_template` in `launch.py` gives its form.
 2. The owner answers the four questions in `owner_decisions.json`, below, after the code builds the chosen bed.
-3. Fill in section 10, all but two rows: the timing pilot and the library's hash. The L2 row repeats the numbers of `launch_evidence.json`. After this no file under `src/` may change.
+3. Fill in section 10, all but two rows: the timing pilot and the library's hash. The L2 row repeats the numbers of `launch_evidence.json`. The row "Corridor elevation model sha256"
+   takes the hash of the 60 m **bed** (`BED_SHA256`), not of the elevation file. After this no file under `src/` may change.
 4. Run the pilot: `serac runout launch-v2 --pilot`, eight members. Copy what it measured into `launch_evidence.json` (L3, L5) and fill in the timing row.
 5. `serac runout launch-v2 --check` must now say that all twelve hold.
 
@@ -149,7 +151,7 @@ names off CI's list, as far as they are met.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`
    (about two processor-hours). After a change to the design alone, `report` is enough.
 5. **Fetch what the packs leave out.** Some inputs are not in git because of their licences: `serac benchmark fetch-terrain kolka-karmadon-2002` for Kolka, and for
-   Chamoli the Zenodo record named in `data/benchmark/runout/README.md`, then `scripts/build_benchmark_terrain.py chamoli`.
+   Chamoli the Zenodo record named in `data/benchmark/runout/README.md`, then `scripts/build_benchmark_terrain.py chamoli DIR`.
 6. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while the solver gates, a source
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
@@ -164,8 +166,18 @@ more margin against ordinary earthquakes; and weights that follow each channel's
 Do not open Langtang, Blatten or the ten validation events.
 
 - **Template for the plan:** `reports/m2/PREREGISTRATION_v04.md`. "Files" at the end of `reports/m2/v0.4.0/README.md` names the scripts that made its results.
-- **Inputs, not in git:** the Green's functions (`uv run serac lfh greens plan` says what is missing, `greens build` fetches it) and the recorded noise
-  (`uv run python scripts/fetch_lfh_records.py raw long pre week quakes`, then `scripts/fetch_lfh_noise_v04.py`). All public, no account.
+- **Inputs, not in git.** All are public and need no account. These commands open only the four development events:
+
+  ```bash
+  uv run python scripts/run_lfh_acceptance.py greens
+  uv run python scripts/fetch_lfh_records.py raw pre week quakes
+  uv run python scripts/fetch_lfh_noise_v04.py
+  ```
+
+- **Do not run `serac lfh greens plan` or `greens build` without `--target`.** They go through every event, Langtang and Blatten included. Without `--cache data/interim/greens`,
+  `build` also downloads into the committed fixtures.
+- `quakes` rewrites the committed `data/references/lfh_null_windows.json`: check `git diff` afterwards. It is not confirmed that the first command covers the made-up network
+  of 0.4.0. If a Green's function is missing, the run stops and says so.
 
 ## 7. Run the corrected slope watch (M3)
 
@@ -187,7 +199,8 @@ all of them again. Chamoli needs 267 jobs and 11 to 13 GB, so the two now cost a
    ```
 
    This elevation crop is not the one of workflows 2 to 4: its sha256 must be `6d3bdb40f5c6727ffba4fa1037ef45dcfab5ebb56fd8a97e7b81bc1bf0123248`, and the slope watch refuses any
-   other. The first three have not been run again since the first run's files were lost. `select-track` rewrites the committed `reports/watch/track_selection_lhende-khola-trishuli.json`: check `git diff` before committing.
+   other. The first three have not been run again since the first run's files were lost. `select-track` writes a new
+   file, `reports/watch/v2/track_selection_lhende-khola-trishuli.json`, which `plan-network` reads. The committed one a level up is the first run's.
    For Chamoli use `--aoi chamoli-rishiganga`, from 2016-01-01 to 2021-02-07.
 4. The other inputs (elevation, glacier outlines, Sentinel-2 bands) have to be fetched again as well, about 520 MB for Langtang.
 5. **Keep the new crops and the job list this time.** They are not in git, and no DVC remote is set up. Copy them somewhere safe before analysing them (`make dvc-remote` sets a remote).

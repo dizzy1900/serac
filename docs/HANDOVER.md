@@ -172,7 +172,7 @@ gh pr list                          # the open work
 rebuilt: raw waveforms, elevation tiles and Green's functions (the ledger has each URL and checksum), and the
 large intermediate files of the wave-path study (`reports/lfh_paths/RESULTS.md` ends with the commands).
 The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`;
-`docs/NEXT_WORKFLOWS.md` has the command that fetches it. `scripts/fetch_ledgered.py` fetches any other raw file whose URL is in the ledger, and checks it. v1's satellite crops and job list for the slope watch
+`docs/NEXT_WORKFLOWS.md` has the command that fetches it. `scripts/fetch_ledgered.py` fetches any other raw file whose ledger URL is the file itself, and checks it. v1's satellite crops and job list for the slope watch
 are lost: they were never in git, and the owner has no backup.
 
 The owner's own checkout also holds about 1.7 GB of files that git ignores, kept from worktrees that were removed on 27 December:
