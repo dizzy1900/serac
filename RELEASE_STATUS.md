@@ -498,9 +498,9 @@ scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4
 out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
 only the first item: `serac benchmark freeze` does not check the others.
 
-- **A solver that passes its gates.** v0.3.0 and older are refused, and so are v0.4.0 to v0.6.0, because the gate
-  report on file is for v0.3.0. In that report, of the 14 gates, G5, G7, G8, G9 and
-  G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
+- **A solver that passes its gates.** v0.6.0 was measured on 2026-12-26
+  (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
+  G10, G11 and G14 are not, and G12 cannot be measured yet. G3, G8 and G12 stop every event (gap 108).
 - **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
   release grid also have to be fetched, because neither may be committed.
@@ -1341,7 +1341,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
     (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
     A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 6 % of what
-    1 m of water can release over 150 m.
+    1 m of water can release over 150 m in this test, and far more at smaller cells (gap 108).
     (d) Channels at a small angle to the grid are slow: 0.82 and 0.84 of the analytic speed at 5.7°
     (240 and 120 m wide, 60 m cells), 0.89 and 0.81 at 14°, and 0.86 at 36.9° and 120 m, against a
     5 % bound. v0.5.0 lost 1 to 3 points less.
@@ -1442,3 +1442,28 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
     reaches 0.192 under 0.4.0, against a floor of 0.20 (0.17 under 0.3.0). That window also fails the
     supporting-station and amplitude tests. No other earthquake windows have been tried.
+
+### The solver conditions of the hindcast benchmark (numbered from 108)
+
+108. **v0.6.0 is refused by the hindcast benchmark: three conditions stop every event.** Measured
+    2026-12-26 with `scripts/runout_benchmark_gates.py`, on made-up ground, with no event run. Values and
+    bounds are in `reports/runout_benchmark/evidence/solver_gates_v0.6.0.json`.
+    (a) **G8, energy at a cliff, is not met and is worse than gap 84 says.** The bound is 2 % of what is
+    available over a 150 m cliff. In a diagonal channel one cell wide, water 1 m deep or more gains up to
+    9 % at 60 m cells, 20 % at 30 m and 39 % at 15 m. Where the channel turns between a face and a corner
+    it is 64, 111 and 203 %. Two cells wide it is 2.2 % at 30 m and 6 % at 15 m. On straight and oblique
+    edges, and in a channel three cells wide, the bound holds. It grows as cells shrink, so refining does
+    not help. No benchmark terrain has a 150 m drop at such a corner: the greatest is 39 m (Flat Creek
+    2015, away from the path), and 30 m within 1 km of a path (Flat Creek 2013). But all seven terrains
+    have some of 5 m or more within 1 km of the path at their coarse cell, and the channel that turns
+    breaks 2 % even at a 5 m drop. What that does to a runout is not measured.
+    (b) **G3, a slab below yield, keeps its number and is still not met.** Its centre moves 0.1 cells at most.
+    Its steep front edge spreads 90 m at 30 m cells, two tests expect that failure, and reading C5
+    counts an expected failure against its condition. The registered words do not say whether the centre
+    or the front counts. That has to be settled in `AMENDMENTS.md` before a run, not in the script.
+    (c) **G12, the emplaced release, cannot be measured for five of seven events**, because their source outlines
+    are not drawn. At Chamoli and Blatten the volume is exact.
+    G13, the twin test, is met for the first time: 200 synthetic benchmarks with this solver as the
+    forward model cover 88.5 % and beat B6 by a skill of 0.40. It says that the harness recovers what the solver was
+    given on a coarse synthetic valley, not that the solver is right. No condition of section 12 is about
+    flow that arrives early over drops (gap 84 a), the largest known error in arrival times.
