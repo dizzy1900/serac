@@ -1,7 +1,7 @@
 # River bed for the runout model: diagnosis, design and acceptance rules
 
 **Amended on 2026-12-24: see Amendment 1 at the end, which replaces sections 3.1 and 4 in part.
-Amendment 2 (2026-12-26) proposes a fifth bed. It is not built and is to be reviewed first.**
+Amendment 2 (2026-12-26) proposes a fifth bed. A review sent it back, and Amendment 3 (same day) revises it.**
 
 Status: **design only, written before any implementation.** Nothing in `src/serac/models/runout/`
 is changed by this document and no model run was made for it. Every figure below is a
@@ -672,3 +672,110 @@ version without cut limits meets both quantities, but nothing in those two sourc
 end: at km 13.1 to 14.2 and at most of km 22.1 to 23.2, SRTM is the patch. SRTM in AW3D30's place
 in the rule of B4 does not help either: along the river line, the lows at km 13.5 and 21.9 would still need cuts
 beyond the limits.
+
+---
+
+# Amendment 3 (2026-12-26, after a review of Amendment 2): banks, witnesses and what the bed may claim
+
+Amendment 2 is kept as written. A review by another AI agent sent it back, and its findings were right. This
+amendment replaces B4 rules 2 and 3, R13b, the "one attempt" clause, and the reasons in B3. Where the two differ, this one holds.
+It is the last revision of this bed.
+
+**What had been seen when it was written.** All that Amendment 2 lists, and more:
+
+- **The reviewer built the bed in a scratch folder, so its L11 outcome is no longer unseen.** Built as B4 says, it
+  *fails* L11 at both grids: false ground is left in the river near km 13.5 at 60 m and near km 6.1 and 11.1 at 30 m, too high to be
+  cut. With the banks treated too, in either of two ways, it *meets* both quantities of L11 at both grids.
+- A few more figures of those builds: how far cuts go below both sources, how much ground changes at each grid, and how far
+  step 2 lowers the river near mapped works. No other rule had been judged for it.
+- Every elevation source along the whole river, wherever AW3D30 lies below a patch by more than the error (14.1 m).
+- **No arrival time and no reach at Langtang was read, and no member was run.**
+
+## C1. The banks move with their source
+
+B4 rule 2 is replaced: **banks of patched ground are first shifted by the mean change of source under the cell, and then the channel
+rule of A2 applies.** That is what A2 already does in `multi-source`. The reason is the ground, not the result: a bank cell
+patched from ASTER is as doubtful as the channel cell beside it. Keeping its old height leaves a plug wherever the channel crosses a corner.
+The reviewer's other way (banks set to the lower of the two) is not used, because it would turn banks into channel.
+
+B3 says that along the river line no low is left that needs a cut beyond the limits. That was true of the line and misleading for the bed.
+
+## C2. Why this bed and not longer cuts
+
+B3 rejects longer cuts because they run at the level of a pit that is too deep, and go into ground that two sources show.
+**The same is true of this bed.** It keeps the same pits. At km 18 and 22 it also cuts into ground that GLO-30 and AW3D30 both show, by more than
+the error, and at km 51.3 it cuts a crest that B2 calls real. In the reviewer's builds it cuts more than the error below both sources in 85 cells at
+30 m and 35 at 60 m; `glo-breach` without cut limits does so in 69 and 17. So that argument is withdrawn.
+
+What is left is weaker:
+
+- Longer cuts need new limits, and those could only be read off the cuts that are needed. This bed keeps 80 m and 1,200 m.
+- This bed says *why* the ground is false (it is a patch, and an optical source does not show it), cell by cell. That can be checked
+  against a better source. A longer cut says only that water must get through.
+
+In favour of longer cuts: they need no AW3D30 height, so that bed could be published and repeated. If the licence is refused, it
+is the option left, and it needs an amendment of its own.
+
+## C3. AW3D30 against the other two
+
+B3 says "one source shows and another does not". That is not so everywhere. **Of the native cells near the river that step 2 lowers by more than the error, more than
+a third are ASTER patches that SRTM agrees with**, and so are two fifths of those it lowers by more than 80 m. The largest lowering of all is at km 6.0 to
+6.5, and that is one of these places. The others with many such cells are km 4.1 to 7.2, 9.5 to 16.2, 18.8 to 20.5, 21.4 to 23.8 and 50.3 to 51.3.
+B5 and B6 should have named km 6.4.
+
+**The rule still takes the lower value there.** The reasons:
+
+- **SRTM is not a second witness wherever radar failed.** The gaps in SRTM version 3 were filled with ASTER GDEM2, GMTED2010 and NED (Earth Engine
+  catalogue page of `USGS/SRTMGL1_003`, read 2026-12-26). GLO-30 was patched where its own radar failed. Which SRTM cells were
+  filled is not known here: that layer is not held.
+- At km 6.1 to 6.4 and 15.5 to 15.8 the two that agree both make the river climb by more than the error. No river does. AW3D30 falls.
+- **The ASTER patches follow SRTM as closely as the SRTM patches do**, which are SRTM. Between km 4 and 20, within 90 m of the river, the local scatter of
+  GLO-30 minus SRTM is 4.6 m in ASTER patches (1,907 cells), 4.4 m in SRTM30 patches (746) and 7.5 m in TanDEM-X cells (260). (1.4826 times the median absolute
+  difference, after a median over 5 by 5 cells of 30 m is taken off.) So their agreement is likely one source seen twice. This is a sign, not a proof.
+**Against it:** AW3D30 v3.2 had gaps too, filled from SRTM and ASTER among others (Earth Engine catalogue page of `JAXA/ALOS/AW3D30/V3_2`, read 2026-12-26), and its
+mask is not held either. That it differs from both does not show that it is right.
+
+So the choice is tested. **A diagnostic is built beside the bed:** the same bed, but an ASTER patch keeps its height where SRTM is not lower than it by more than the
+error. It is not a bed, and nothing may run on it. If it does not meet L11, then the bed's result rests on believing AW3D30 against two
+other sources, and the results must say so. Nobody has built it yet.
+
+**There is no limit on how far step 2 may lower a cell.** A limit would leave the top of a false wall standing. One wrong AW3D30 value is therefore believed at
+any depth. R2d (80 m) judges the result, and it is expected to fail.
+
+## C4. Nothing disappears unnamed
+
+Step 2 can remove a barrier before any low is looked for, so no cut would be recorded. **Every reach that step 2 lowers by more than the error is named in the bed's
+assumptions**, with its place, depth, evidence class and any mapped works within the window of section 3.3. Lowered cells more than 180 m apart along the
+river (three bins of the floor profile) count as separate reaches. A reach whose ground held no pond over 1 m says so instead of a class.
+
+Two things to add to B6. Step 2 lowers the river by more than the error near mapped works at Upper Trishuli-3 and at the unnamed dam at km 55.9. And
+**a deposit that formed between the dates of the sources** (SRTM 2000, AW3D30 2006 to 2011) would be erased, because the older and lower value wins.
+
+## C5. The depth limit is read as the code reads it
+
+B4 rule 3 is withdrawn. The 80 m limit holds against today's ground *and* against the surface being cut, as in every other bed. The wider reading relaxed R2e, B5 was
+wrong to say that no limit changed, and L11 does not need it. The price is known from the reviewer's builds: ponds are then left that L11 does
+not see, because the ground under them was lowered first.
+
+## C6. How it will be judged
+
+By every rule that applies to B. B fails R1a, R2b, R2c, R2d, R4b, R4c, R6c, R11a and R11b at 60 m. **This bed is expected to fail the same nine**, R11a (the
+size of the channel at the two grids) and R11b (the altered volume, by about twice its limit) included.
+
+R13 is now:
+
+- **a.** Step 2 raises no cell by more than 0.01 m.
+- **b.** Both quantities of L11 are within its limits at 60 m and at 30 m. Judged twice: as L11 counts, from raw ground; and from the surface step 2 leaves. The first decides
+  whether the bed meets the two limits of L11. **The second is expected to fail** and is reported as a failure.
+- **c.** Every cut that goes more than the error below the surface step 2 leaves is named in the assumptions.
+- **d.** The idealised cases of B5, and a bank that moves with its source.
+- **e.** Every reach of C4 is named.
+
+**If R13b fails as L11 counts, this design is not revised again.** That would show that this rule fails. It would *not* show that no bed can meet L11:
+`glo-breach` without cut limits shows that the elevation data allow both quantities.
+
+## C7. The licence question is wider than B7 says
+
+Some sentences of Amendment 2 compare AW3D30 with a stated number of metres at a named place (B2, B3 and B5). Read with the GLO-30 floors in `l11_profiles.csv`, they bound AW3D30's
+height there. They are derived from AW3D30, so **the owner's answer on the licence must cover them too**, with the pond depths of section 2.3. This amendment
+gives no such number. The new bed's results give outcomes only, and the reaches it lowers by place, patch and class, without depths.
