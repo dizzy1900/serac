@@ -1054,6 +1054,94 @@ refused: no member says anything about it. Before, the forecast called it a fail
 runs across `H`, the forecast says that members arriving after `H` cannot be recognised. If then no selected member
 matches and some were still under way, that is said and it is not called a failure of the model.
 
+### Amendment 11 (2026-12-27): how a bed with side outlets and added ground is counted
+
+- sha256 of this file before it: `fa161af9508e25d24489b88512e16a5989daacfe1c76e756e07d02ab47ec0737`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Amendment 6 refuses every bed that has a side outlet or added ground, until an amendment says how they are
+counted. The solver now counts side outflow apart (ADR-0029), so this one says it. No member of any block has been run,
+and nobody has seen a result. It was written before the code that carries it out. No threshold, prior, seed, block or design
+hash changes. An open bed was refused outright and can now be measured. Every other condition stays as it was or gets stricter.
+
+**What was already known when this was written.** Pull request 14 has built five such beds and measured them, at 60 m and at 30 m:
+
+- one of them, `lower-of-two`, meets both numbers of L11 at both grids. The other four do not;
+- the same bed fails nine of that branch's own rules for a bed at 60 m. It rests on believing one elevation source against
+  two others, and the owner has not yet accepted the licence of that source;
+- on all five, every side outlet lies beyond km 98.7, none lies within 300 m of the river, none shuts a corner link, and no
+  release of the old ensemble reaches one. So the rules below on these things refuse none of the five, and that was known.
+
+**The river** is the corridor of this design as it always was: the domain without the added ground (`river_mask`). A side valley
+inside the corridor's 1.5 km buffer is still part of it, as on the bed of today. Only the river counts for:
+
+- the slabs of the transects, and so arrival at each depth, peak depth, discharge and the hydrograph;
+- the front, its advance in the last 1,800 s, and so the status of a member;
+- the corridor bins, the runout, and the length of the corridor.
+
+Added ground carries the chainage of the nearest river point, so a flow there would otherwise be an arrival on a river it has not
+reached. When that water comes back into the corridor it counts from then on.
+
+Three things still look at the whole domain, because they say whether a run can be trusted: the volume balance, the velocity cap,
+and whether everything has run dry.
+
+**What is stored for each member**, in its row and in `run.json`:
+
+| Quantity | On a closed bed |
+|---|---|
+| volume that left at the downstream end | a number |
+| volume that left by the side outlets | null. Zero means that the bed has side outlets and nothing left by them |
+| volume on added ground when the run ended | null. Zero means that there is added ground and it is dry |
+
+The volumes put in, entrained and repaired must equal what left by both ways and what is still there, on the river and on
+added ground, to 1e-9. If they do not, or if the solver names a term that is not in this table, the ensemble stops and nothing is
+stored for that member. Volume that left sideways does not make a runout open, because that water did not pass the downstream end.
+`left_corridor` keeps its meaning: water left downstream.
+
+Water that is still on added ground at the horizon does not make a member `censored`, because the status follows the front on the
+river. That can call a member `stopped_short` although some of its water has yet to come back. The stored volume shows how much. No
+rule is made of it.
+
+**A release cell on a side outlet or on added ground.** Neither happens. The release takes river cells only, so added ground
+is never used. A bed is refused if a side outlet lies on a river cell in the first 6 km, where a release may start. That water
+would leave in the first step, and the member would then not have the volume that it was drawn with and that a forecast selects
+it by. Moving the release would make its place depend on where the outlets are. As a last guard, a member whose release does
+touch one is an error, and stops the ensemble.
+
+**Corner links that side outlets shut** (ADR-0029). They are counted on each bed, and the count is in the answer of L11 and in
+each `run.json`. One that shuts away from the river is only reported. One with an end within 90 m of the centreline refuses the bed,
+because the whole river could then leave sideways.
+
+**What L11 asks of a bed's declarations before it is measured.** At each grid, all of these; otherwise the bed is refused and no number is given:
+
+1. every opening is in the two masks that the solver reads. An opening under any other name, or one that the bed names
+   and the masks do not hold, refuses it;
+2. every cell of the domain outside the mapped corridor is declared as added ground, and no cell of the corridor is;
+3. the downstream outlets lie at the end of the river: within three cells of its furthest chainage;
+4. every side outlet lies on the edge of the domain, and none within 90 m of the centreline;
+5. no side outlet lies where a release may start;
+6. no corner link within 90 m of the centreline is shut by a side outlet. This is asked of the second bed of `bed_alt` too,
+   which has the same openings and is drained by cutting to them as well.
+
+**The two numbers of L11 and their limits stay as they are.** They are counted over the whole domain, added ground included, and the edge is
+that of the domain. So false ground cannot be hidden by declaring it added. Pull request 14 measured its beds in this way.
+
+**May a bed that meets L11 but fails its own design rules carry the ensemble? That is the owner's decision, and it is not made here.** It
+is a fourth question beside the three of section 9. L9 stays unmet until it is answered in `owner_decisions.json`, which no program may write:
+`"bed": {"sha256": "...", "may_carry_the_ensemble": true}`. The hash is that of the 60 m bed, so the answer holds for one bed and not for the next.
+The question is asked of every bed, so that no program has to judge whether a bed fails its own rules. `false` refuses the bed.
+
+**L2, how it is read.** The effects on arrival are now measured (`reports/runout/arrival_effects_v0.6.0.json`). For some of the 41 cases that file
+gives none, and says why. L2 takes the effect of a case only if that file gives the same number at the grid of the library, for the solver source in the
+tree. A case without one stays unmet, whatever the launch evidence says of it. What other evidence could be enough for those cases is
+not decided here.
+
+**What a forecast says.** A forecast from an open bed no longer says that every cell drains to the downstream end. It says how many
+of the members it used lost volume sideways, and the largest such loss as a share of that member's release.
+
+**A closed bed** must give exactly the numbers it gave before. That is compared and not argued.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
