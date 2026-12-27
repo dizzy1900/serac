@@ -1514,7 +1514,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. The new ensemble refuses it: no
     side outlet may lie on the river in its first 6 km, and a member whose release touches one stops the run. The driver of older
     studies still allows it. Pull request 14 measured it on its five beds, at 60 m and 30 m, for the releases of the old ensemble: none of any
-    release starts on a side outlet or drains out sideways (its rules R5c and R9b, `reports/runout_bed/RESULTS.md` there).
+    release starts on a side outlet or drains out sideways (rules R5c and R9b of its river bed report).
     (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
     refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
     (`draining_corners`, both ways). None is expected near the river; report any that is. The new ensemble counts them, reports the number,
