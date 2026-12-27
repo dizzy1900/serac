@@ -178,6 +178,76 @@ def test_five_agreeing_sites_move_the_forecast_and_flat_weights_do_not(
     assert after > 100 > before
 
 
+def test_a_prior_without_zero_entrainment_drops_those_members_and_nothing_else(
+    protocol: dict[str, Any], box: Box, release: Release
+) -> None:
+    stage1 = design_members(box, 128, 20261224)
+    none = stage1.entrainment == 0
+    only = replace(box, zero_entrainment_share=0.0)
+    ln_like = -0.5 * ((stage1.ln_mu + 2.0) / 0.5) ** 2
+    weights = {}
+    for name, one in (("with", box), ("without", only)):
+        grid = PopulationGrid.from_protocol(protocol, one)
+        surface = ln_site_surface(grid, Evidence(stage1, ln_like, release))
+        assert surface is not None
+        weights[name] = (
+            forecast_weights(grid, population_posterior(grid, [surface]), stage1, release),
+            flat_weights(one, stage1, release),
+        )
+    for with_, without in zip(weights["with"], weights["without"], strict=True):
+        assert with_[none].any() and not without[none].any()
+        assert without[~none].any() and without.sum() == pytest.approx(1.0)
+    ratio = weights["without"][1][~none] * weights["with"][1][~none].sum()
+    assert ratio == pytest.approx(weights["with"][1][~none])
+    # a site whose only good members have no entrainment says nothing once those are left out
+    lonely = np.where(none, 0.0, -np.inf)
+    grid = PopulationGrid.from_protocol(protocol, only)
+    assert ln_site_surface(grid, Evidence(stage1, lonely, release)) is None
+
+
+def test_a_top_up_without_zero_entrainment_counts_only_the_members_it_can_use(
+    protocol: dict[str, Any], box: Box, release: Release
+) -> None:
+    stage1 = design_members(box, 128, 20261224)
+    ln_design = float(stage1.ln_density[0])
+    for share, usable in ((0.25, 128), (0.0, int((stage1.entrainment > 0).sum()))):
+        one = replace(box, zero_entrainment_share=share)
+        grid = PopulationGrid.from_protocol(protocol, one)
+        flat = population_posterior(grid, [])
+        more = top_up(one, grid, flat, stage1, release, batches=1, batch_size=64, seed=1)
+        assert (more.entrainment[128:] == 0).any() == (share > 0)
+        # where the volume is impossible only the design can have drawn the member
+        least = ln_design + math.log(usable / (usable + 64))
+        assert more.ln_density.min() == pytest.approx(least)
+
+
+def test_one_friction_carries_a_single_event_over_and_the_population_does_not(
+    protocol: dict[str, Any], box: Box, release: Release
+) -> None:
+    members = design_members(box, 128, 20261224)
+    truth = math.log(0.01)
+    evidence = Evidence(members, -0.5 * ((members.ln_mu - truth) / 0.2) ** 2, release)
+    spread = {}
+    for name, grid in (
+        ("one", PopulationGrid.one_friction(protocol, box)),
+        ("population", PopulationGrid.from_protocol(protocol, box)),
+    ):
+        surface = ln_site_surface(grid, evidence)
+        posterior = population_posterior(grid, [surface])
+        assert posterior.sum() == pytest.approx(1.0)
+        many = design_members(box, 4096, 1)
+        weights = forecast_weights(grid, posterior, many, release)
+        centre = float(weights @ many.ln_mu)
+        spread[name] = math.sqrt(float(weights @ (many.ln_mu - centre) ** 2))
+        if name == "one":
+            assert centre == pytest.approx(truth, abs=0.3)
+    assert spread["one"] < 0.6 * spread["population"]
+    # two sites of such a population differ by one spacing of the design, root-mean-square
+    grid = PopulationGrid.one_friction(protocol, box)
+    spacing = (box.ln_mu[1] - box.ln_mu[0]) / math.sqrt(128)
+    assert 2.0 * float(grid.scale_mu[0]) == pytest.approx(spacing)
+
+
 def test_the_harness_recovers_a_known_answer(protocol: dict[str, Any]) -> None:
     """A short run of G13's harness half; the 200-benchmark run is `twin_harness.json`."""
     grid = {"location_ln_mu": 20, "scale_ln_mu": 12, "location_ln_xi": 12, "scale_ln_xi": 8}
@@ -354,3 +424,13 @@ def test_r8(protocol: dict[str, Any]) -> None:
     assert rules.r8_target(0.06, checks, [True, False, False, False], protocol).verdict == "passed"
     assert rules.r8_target(0.04, checks, [False] * 4, protocol).verdict == "failed"
     assert rules.r8_target(0.06, checks, [True, True, False, False], protocol).verdict == "failed"
+
+
+def test_r8_fails_on_bad_runs_and_on_a_probability_that_is_not_a_number(
+    protocol: dict[str, Any],
+) -> None:
+    good = [rules.ArrivalCheck("LAN:a", Forecast.of(np.array([345.0]), None, 0.2), 280.0, 410.0)]
+    assert rules.r8_target(0.5, good * 4, [False] * 4, protocol).verdict == "passed"
+    assert rules.r8_target(math.nan, good * 4, [False] * 4, protocol).verdict == "failed"
+    bad = rules.r8_target(0.5, good * 4, [False] * 4, protocol, invalid=["LAN: too few members"])
+    assert bad.verdict == "failed" and "too few members" in bad.says

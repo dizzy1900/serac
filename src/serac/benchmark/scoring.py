@@ -214,11 +214,13 @@ def depth_crps_m(
     wet_m: float = 0.5,
     blur_points: int = 5,
     observed_points: int = 5,
+    cells: BOOL | None = None,
 ) -> float:
     """Mean ranked probability score of deposit thickness over observed or forecast deposit.
 
     Members arrive one at a time as (weight, thickness grid); only cells that some member or the
-    survey puts under `wet_m` or more of debris are kept.
+    survey puts under `wet_m` or more of debris are kept. `cells` names the cells instead, so that
+    several forecasts can be scored on the same ground.
     """
     held = [(w, d) for w, d in members if w > 0]
     if not held:
@@ -226,6 +228,8 @@ def depth_crps_m(
     where = observed >= wet_m
     for _, d in held:
         where = where | (d >= wet_m)
+    if cells is not None:
+        where = cells
     if not where.any():
         return 0.0
     w = np.array([weight for weight, _ in held])
@@ -233,8 +237,24 @@ def depth_crps_m(
     from scipy.special import ndtri
 
     blur = np.exp(sigma_ln * ndtri((np.arange(blur_points) + 0.5) / blur_points))
-    x = np.concatenate([d[where][None, :] * blur[:, None] for _, d in held])
-    y = observed[where]
+    depths = np.stack([d[where] for _, d in held])
+    y_all = observed[where]
+    total = 0.0
+    for k in range(0, y_all.size, _DEPTH_BLOCK):
+        block = slice(k, k + _DEPTH_BLOCK)
+        x = np.repeat(depths[:, block], blur_points, axis=0) * np.tile(blur, len(held))[:, None]
+        total += _depth_crps_sum(x, w, y_all[block], error_m, error_share, observed_points)
+    return total / y_all.size
+
+
+_DEPTH_BLOCK = 4096
+"""Cells scored at a time. A few hundred members on a whole deposit do not fit in memory."""
+
+
+def _depth_crps_sum(
+    x: F64, w: F64, y: F64, error_m: float, error_share: float, observed_points: int
+) -> float:
+    """The score summed over cells: one row of `x` for each weighted thickness, one column each."""
     half = np.maximum(error_m, error_share * y)
     offsets = (np.arange(observed_points) + 0.5) / observed_points * 2.0 - 1.0
     ys = np.maximum(y[None, :] + offsets[:, None] * half[None, :], 0.0)
@@ -247,4 +267,4 @@ def depth_crps_m(
     error = np.zeros(y.size)
     for value in ys:
         error += np.sum(wx * np.abs(x - value), axis=0)
-    return float(np.mean(error / observed_points - 0.5 * spread))
+    return float(np.sum(error / observed_points - 0.5 * spread))
