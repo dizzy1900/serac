@@ -189,7 +189,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `dem_srtm_gl1` |
 | Fixture | none |
 | Ledger state | 4 rows, all `fetched`, whole tiles N27-28 E084-085 under the gitignored `data/raw/dem_srtm_gl1/` |
-| Known gaps | Not independent of GLO-30 where GLO-30 was itself infilled from SRTM (Copernicus FLM classes 4 and 5). Heights are EGM96, GLO-30 is EGM2008; no datum conversion is applied, only a median offset is reported. No model output uses this source |
+| Known gaps | Not independent of GLO-30 where GLO-30 was itself infilled from SRTM (Copernicus FLM classes 4 and 5). Probably not where it was infilled from ASTER either: gaps in SRTM version 3 were filled with ASTER GDEM2, GMTED2010 and NED ([Earth Engine catalogue](https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003), read 2026-12-26), and between km 4 and 20 of the corridor the ASTER patches follow SRTM as closely as the SRTM patches do (`reports/runout_bed/l11.json`). The layer that says which cells were filled is not held. Heights are EGM96, GLO-30 is EGM2008; no datum conversion is applied, only a median offset is reported. No model output uses this source |
 
 ## AW3D30 v3.2 (OpenTopography mirror) — comparison only
 
@@ -205,7 +205,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `dem_aw3d30` |
 | Fixture | none |
 | Ledger state | 4 rows, all `fetched`, whole tiles N027-028 E084-085 under the gitignored `data/raw/dem_aw3d30/` |
-| Known gaps | Not independent of GLO-30 where GLO-30 was itself infilled from AW3D30 (Copernicus FLM class 9). A surface model, like GLO-30: canopy and structures are included. Heights are EGM96. No model output uses this source |
+| Known gaps | Not independent of GLO-30 where GLO-30 was itself infilled from AW3D30 (Copernicus FLM class 9). Its own gaps were filled from SRTM and ASTER among others ([Earth Engine catalogue](https://developers.google.com/earth-engine/datasets/catalog/JAXA_ALOS_AW3D30_V3_2), read 2026-12-26); its mask, which says where, is not held. A surface model, like GLO-30: canopy and structures are included. Heights are EGM96. Two optional river beds use its heights (`multi-source` and `lower-of-two`, off by default) and one uses it to decide which basins stay. No model output does. The question of the licence covers these beds, the pond depths in `reports/runout_bed/DESIGN.md` section 2.3 and the comparisons in its Amendment 2 |
 
 ## ERA5 via cdsapi
 

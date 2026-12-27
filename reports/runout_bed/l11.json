@@ -1956,7 +1956,9 @@
     "standing_basins_m3": 0.0,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": [
      {
@@ -3538,7 +3540,9 @@
     "standing_basins_m3": 0.0,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": [
      {
@@ -4756,7 +4760,9 @@
     "standing_basins_m3": 0.0,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": [
      {
@@ -4809,7 +4815,9 @@
     "standing_basins_m3": 0.0,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": [
      {
@@ -4907,7 +4915,9 @@
     "standing_basins_m3": 19413500.271680083,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": [
      {
@@ -5062,7 +5072,9 @@
     "standing_basins_m3": 17286035.42944404,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": [
      {
@@ -5159,6 +5171,24 @@
     ]
    }
   },
+  "lower-of-two": {
+   "60m": {
+    "edge_limit_met": true,
+    "river_limit_met": true,
+    "above_the_beds_own_ground": {
+     "both_limits_met": false
+    },
+    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+   },
+   "30m": {
+    "edge_limit_met": true,
+    "river_limit_met": true,
+    "above_the_beds_own_ground": {
+     "both_limits_met": false
+    },
+    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+   }
+  },
   "glo-breach-without-cut-limits": {
    "60m": {
     "edge_fill_volume_m3": 1945.458984375,
@@ -5174,7 +5204,9 @@
     "standing_basins_m3": 0.0,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": []
    },
@@ -5192,14 +5224,35 @@
     "standing_basins_m3": 0.0,
     "not_counted_apart_by_the_plan": [
      "bed.extension_mask",
-     "bed.side_outlet_mask"
+     "bed.side_outlet_mask",
+     "extension_mask",
+     "side_outlet_mask"
     ],
     "ponds_over_a_limit": []
+   }
+  },
+  "lower-of-two-where-srtm-does-not-object": {
+   "60m": {
+    "edge_limit_met": true,
+    "river_limit_met": true,
+    "above_the_beds_own_ground": {
+     "both_limits_met": false
+    },
+    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+   },
+   "30m": {
+    "edge_limit_met": true,
+    "river_limit_met": false,
+    "above_the_beds_own_ground": {
+     "both_limits_met": false
+    },
+    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
    }
   }
  },
  "diagnostic_only": [
-  "glo-breach-without-cut-limits"
+  "glo-breach-without-cut-limits",
+  "lower-of-two-where-srtm-does-not-object"
  ],
  "glo_breach_ponds": {
   "60m": [
@@ -5288,6 +5341,1129 @@
     "barrier_share_with_height_error": 0.0,
     "barrier_share_flagged_water": 0.0,
     "glo30_pond_floor_range_m": 13.4830322265625
+   }
+  ]
+ },
+ "glo30_minus_srtm_scatter_km_4_to_20": {
+  "tandemx": {
+   "cells": 260,
+   "scatter_m": 7.5
+  },
+  "aster_patch": {
+   "cells": 1907,
+   "scatter_m": 4.6
+  },
+  "srtm90_patch": {
+   "cells": 223,
+   "scatter_m": 11.2
+  },
+  "srtm30_patch": {
+   "cells": 746,
+   "scatter_m": 4.4
+  }
+ },
+ "lower_of_two_reaches_lowered_over_the_error": {
+  "60m": [
+   {
+    "from_m": 193,
+    "to_m": 990,
+    "cells": 19,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.63,
+    "srtm_patch_share": 0.22,
+    "aster_patch_that_srtm_agrees_with_share": 0.29,
+    "structure_ids": []
+   },
+   {
+    "from_m": 2410,
+    "to_m": 2490,
+    "cells": 2,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.62,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 3411,
+    "to_m": 3608,
+    "cells": 7,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.89,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.29,
+    "structure_ids": []
+   },
+   {
+    "from_m": 3953,
+    "to_m": 7872,
+    "cells": 124,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.91,
+    "srtm_patch_share": 0.06,
+    "aster_patch_that_srtm_agrees_with_share": 0.55,
+    "structure_ids": []
+   },
+   {
+    "from_m": 8184,
+    "to_m": 8623,
+    "cells": 10,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.82,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 8826,
+    "to_m": 16804,
+    "cells": 267,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.45,
+    "srtm_patch_share": 0.53,
+    "aster_patch_that_srtm_agrees_with_share": 0.39,
+    "structure_ids": [
+     "way/1552793903"
+    ]
+   },
+   {
+    "from_m": 17135,
+    "to_m": 17135,
+    "cells": 1,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.25,
+    "structure_ids": [
+     "way/1552793903"
+    ]
+   },
+   {
+    "from_m": 17903,
+    "to_m": 18390,
+    "cells": 15,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.55,
+    "structure_ids": [
+     "way/1552793903"
+    ]
+   },
+   {
+    "from_m": 18595,
+    "to_m": 18621,
+    "cells": 2,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 1.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 18840,
+    "to_m": 20399,
+    "cells": 33,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.93,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.67,
+    "structure_ids": []
+   },
+   {
+    "from_m": 20979,
+    "to_m": 20979,
+    "cells": 1,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 21285,
+    "to_m": 21887,
+    "cells": 16,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.66,
+    "srtm_patch_share": 0.3,
+    "aster_patch_that_srtm_agrees_with_share": 0.64,
+    "structure_ids": []
+   },
+   {
+    "from_m": 22072,
+    "to_m": 22197,
+    "cells": 3,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.67,
+    "srtm_patch_share": 0.33,
+    "aster_patch_that_srtm_agrees_with_share": 0.58,
+    "structure_ids": []
+   },
+   {
+    "from_m": 22478,
+    "to_m": 23660,
+    "cells": 32,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.62,
+    "srtm_patch_share": 0.35,
+    "aster_patch_that_srtm_agrees_with_share": 0.34,
+    "structure_ids": []
+   },
+   {
+    "from_m": 29491,
+    "to_m": 29802,
+    "cells": 7,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.93,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 30097,
+    "to_m": 30228,
+    "cells": 4,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.69,
+    "srtm_patch_share": 0.31,
+    "aster_patch_that_srtm_agrees_with_share": 0.62,
+    "structure_ids": []
+   },
+   {
+    "from_m": 30469,
+    "to_m": 31024,
+    "cells": 15,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.17,
+    "srtm_patch_share": 0.83,
+    "aster_patch_that_srtm_agrees_with_share": 0.17,
+    "structure_ids": []
+   },
+   {
+    "from_m": 31517,
+    "to_m": 31737,
+    "cells": 5,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.75,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 37459,
+    "to_m": 37459,
+    "cells": 1,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.5,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.25,
+    "structure_ids": [
+     "way/1553840465",
+     "way/1553925861"
+    ]
+   },
+   {
+    "from_m": 38485,
+    "to_m": 44095,
+    "cells": 126,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.04,
+    "srtm_patch_share": 0.93,
+    "aster_patch_that_srtm_agrees_with_share": 0.04,
+    "structure_ids": [
+     "way/1553840465",
+     "way/1553925861",
+     "way/1553840461",
+     "way/1553925860",
+     "way/1553840460",
+     "way/1553925862",
+     "way/1553840459"
+    ]
+   },
+   {
+    "from_m": 44333,
+    "to_m": 44638,
+    "cells": 8,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.25,
+    "srtm_patch_share": 0.66,
+    "aster_patch_that_srtm_agrees_with_share": 0.22,
+    "structure_ids": [
+     "way/1553840458",
+     "way/1553925863"
+    ]
+   },
+   {
+    "from_m": 45109,
+    "to_m": 45387,
+    "cells": 6,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.12,
+    "srtm_patch_share": 0.79,
+    "aster_patch_that_srtm_agrees_with_share": 0.12,
+    "structure_ids": [
+     "way/1553840458",
+     "way/1553925863"
+    ]
+   },
+   {
+    "from_m": 45702,
+    "to_m": 45702,
+    "cells": 1,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 45892,
+    "to_m": 46470,
+    "cells": 17,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.94,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 47233,
+    "to_m": 47514,
+    "cells": 7,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.96,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840462"
+    ]
+   },
+   {
+    "from_m": 47695,
+    "to_m": 48640,
+    "cells": 13,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.91,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840462",
+     "way/1553840463"
+    ]
+   },
+   {
+    "from_m": 48939,
+    "to_m": 49225,
+    "cells": 5,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.75,
+    "srtm_patch_share": 0.1,
+    "aster_patch_that_srtm_agrees_with_share": 0.55,
+    "structure_ids": [
+     "way/1553840463"
+    ]
+   },
+   {
+    "from_m": 49537,
+    "to_m": 49940,
+    "cells": 9,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.69,
+    "srtm_patch_share": 0.31,
+    "aster_patch_that_srtm_agrees_with_share": 0.69,
+    "structure_ids": []
+   },
+   {
+    "from_m": 50407,
+    "to_m": 51326,
+    "cells": 24,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.83,
+    "structure_ids": []
+   },
+   {
+    "from_m": 51644,
+    "to_m": 51845,
+    "cells": 3,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.42,
+    "srtm_patch_share": 0.58,
+    "aster_patch_that_srtm_agrees_with_share": 0.42,
+    "structure_ids": []
+   },
+   {
+    "from_m": 52039,
+    "to_m": 53935,
+    "cells": 29,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.07,
+    "srtm_patch_share": 0.93,
+    "aster_patch_that_srtm_agrees_with_share": 0.07,
+    "structure_ids": []
+   },
+   {
+    "from_m": 54385,
+    "to_m": 54499,
+    "cells": 3,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.83,
+    "srtm_patch_share": 0.17,
+    "aster_patch_that_srtm_agrees_with_share": 0.42,
+    "structure_ids": []
+   },
+   {
+    "from_m": 54808,
+    "to_m": 54910,
+    "cells": 3,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.17,
+    "srtm_patch_share": 0.83,
+    "aster_patch_that_srtm_agrees_with_share": 0.17,
+    "structure_ids": []
+   },
+   {
+    "from_m": 55380,
+    "to_m": 55429,
+    "cells": 2,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.75,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1554396015"
+    ]
+   },
+   {
+    "from_m": 55953,
+    "to_m": 56474,
+    "cells": 7,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.96,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1554396015"
+    ]
+   },
+   {
+    "from_m": 57046,
+    "to_m": 57046,
+    "cells": 1,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 58598,
+    "to_m": 58737,
+    "cells": 3,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.08,
+    "srtm_patch_share": 0.92,
+    "aster_patch_that_srtm_agrees_with_share": 0.08,
+    "structure_ids": []
+   },
+   {
+    "from_m": 60188,
+    "to_m": 60188,
+    "cells": 1,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.5,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 60420,
+    "to_m": 60528,
+    "cells": 3,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.67,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 65818,
+    "to_m": 65818,
+    "cells": 1,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 68266,
+    "to_m": 68348,
+    "cells": 2,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.88,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 72266,
+    "to_m": 72372,
+    "cells": 3,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.92,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 77181,
+    "to_m": 77230,
+    "cells": 2,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.75,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 89160,
+    "to_m": 89225,
+    "cells": 2,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.62,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 91020,
+    "to_m": 91078,
+    "cells": 3,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 0.92,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   }
+  ],
+  "30m": [
+   {
+    "from_m": 172,
+    "to_m": 250,
+    "cells": 9,
+    "evidence": "no_pond",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 1.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 460,
+    "to_m": 953,
+    "cells": 49,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.73,
+    "srtm_patch_share": 0.27,
+    "aster_patch_that_srtm_agrees_with_share": 0.12,
+    "structure_ids": []
+   },
+   {
+    "from_m": 2490,
+    "to_m": 2520,
+    "cells": 4,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 3151,
+    "to_m": 3630,
+    "cells": 18,
+    "evidence": "no_pond",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.17,
+    "structure_ids": []
+   },
+   {
+    "from_m": 4093,
+    "to_m": 5559,
+    "cells": 182,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.23,
+    "structure_ids": []
+   },
+   {
+    "from_m": 5744,
+    "to_m": 7190,
+    "cells": 192,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.93,
+    "structure_ids": []
+   },
+   {
+    "from_m": 7404,
+    "to_m": 7404,
+    "cells": 1,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 7603,
+    "to_m": 7647,
+    "cells": 2,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 8195,
+    "to_m": 8482,
+    "cells": 23,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 8858,
+    "to_m": 9101,
+    "cells": 7,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.29,
+    "srtm_patch_share": 0.71,
+    "aster_patch_that_srtm_agrees_with_share": 0.14,
+    "structure_ids": []
+   },
+   {
+    "from_m": 9491,
+    "to_m": 16194,
+    "cells": 866,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.45,
+    "srtm_patch_share": 0.55,
+    "aster_patch_that_srtm_agrees_with_share": 0.41,
+    "structure_ids": []
+   },
+   {
+    "from_m": 16405,
+    "to_m": 16842,
+    "cells": 20,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.8,
+    "structure_ids": [
+     "way/1552793903"
+    ]
+   },
+   {
+    "from_m": 17088,
+    "to_m": 17181,
+    "cells": 5,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.4,
+    "structure_ids": [
+     "way/1552793903"
+    ]
+   },
+   {
+    "from_m": 17882,
+    "to_m": 18256,
+    "cells": 39,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.33,
+    "structure_ids": [
+     "way/1552793903"
+    ]
+   },
+   {
+    "from_m": 18855,
+    "to_m": 19507,
+    "cells": 51,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.53,
+    "structure_ids": []
+   },
+   {
+    "from_m": 19690,
+    "to_m": 20414,
+    "cells": 37,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.78,
+    "structure_ids": []
+   },
+   {
+    "from_m": 21450,
+    "to_m": 22110,
+    "cells": 51,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.76,
+    "srtm_patch_share": 0.24,
+    "aster_patch_that_srtm_agrees_with_share": 0.76,
+    "structure_ids": []
+   },
+   {
+    "from_m": 22611,
+    "to_m": 23702,
+    "cells": 102,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.69,
+    "srtm_patch_share": 0.31,
+    "aster_patch_that_srtm_agrees_with_share": 0.31,
+    "structure_ids": []
+   },
+   {
+    "from_m": 29507,
+    "to_m": 29787,
+    "cells": 11,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 30003,
+    "to_m": 30200,
+    "cells": 11,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.55,
+    "srtm_patch_share": 0.45,
+    "aster_patch_that_srtm_agrees_with_share": 0.45,
+    "structure_ids": []
+   },
+   {
+    "from_m": 30426,
+    "to_m": 30978,
+    "cells": 28,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.11,
+    "srtm_patch_share": 0.89,
+    "aster_patch_that_srtm_agrees_with_share": 0.11,
+    "structure_ids": []
+   },
+   {
+    "from_m": 31694,
+    "to_m": 31725,
+    "cells": 3,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 37440,
+    "to_m": 37440,
+    "cells": 1,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 1.0,
+    "structure_ids": [
+     "way/1553840465",
+     "way/1553925861"
+    ]
+   },
+   {
+    "from_m": 38465,
+    "to_m": 39648,
+    "cells": 55,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840465",
+     "way/1553925861",
+     "way/1553840461",
+     "way/1553925860",
+     "way/1553840460"
+    ]
+   },
+   {
+    "from_m": 39970,
+    "to_m": 40096,
+    "cells": 8,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553925862",
+     "way/1553840459"
+    ]
+   },
+   {
+    "from_m": 40424,
+    "to_m": 40746,
+    "cells": 5,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.2,
+    "srtm_patch_share": 0.8,
+    "aster_patch_that_srtm_agrees_with_share": 0.2,
+    "structure_ids": [
+     "way/1553925862",
+     "way/1553840459"
+    ]
+   },
+   {
+    "from_m": 41203,
+    "to_m": 43509,
+    "cells": 186,
+    "evidence": "present_in_every_source",
+    "aster_patch_share": 0.01,
+    "srtm_patch_share": 0.99,
+    "aster_patch_that_srtm_agrees_with_share": 0.01,
+    "structure_ids": [
+     "way/1553925862",
+     "way/1553840459"
+    ]
+   },
+   {
+    "from_m": 43762,
+    "to_m": 44534,
+    "cells": 53,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.08,
+    "srtm_patch_share": 0.92,
+    "aster_patch_that_srtm_agrees_with_share": 0.08,
+    "structure_ids": [
+     "way/1553840458",
+     "way/1553925863"
+    ]
+   },
+   {
+    "from_m": 45103,
+    "to_m": 45372,
+    "cells": 15,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840458",
+     "way/1553925863"
+    ]
+   },
+   {
+    "from_m": 45985,
+    "to_m": 46334,
+    "cells": 23,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 46934,
+    "to_m": 46956,
+    "cells": 2,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 47223,
+    "to_m": 47595,
+    "cells": 24,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840462",
+     "way/1553840463"
+    ]
+   },
+   {
+    "from_m": 47801,
+    "to_m": 47820,
+    "cells": 2,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840462",
+     "way/1553840463"
+    ]
+   },
+   {
+    "from_m": 48101,
+    "to_m": 48343,
+    "cells": 13,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1553840462",
+     "way/1553840463"
+    ]
+   },
+   {
+    "from_m": 49047,
+    "to_m": 49228,
+    "cells": 12,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.83,
+    "srtm_patch_share": 0.17,
+    "aster_patch_that_srtm_agrees_with_share": 0.58,
+    "structure_ids": [
+     "way/1553840463"
+    ]
+   },
+   {
+    "from_m": 49533,
+    "to_m": 49950,
+    "cells": 20,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.5,
+    "srtm_patch_share": 0.5,
+    "aster_patch_that_srtm_agrees_with_share": 0.5,
+    "structure_ids": []
+   },
+   {
+    "from_m": 50347,
+    "to_m": 51281,
+    "cells": 81,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 1.0,
+    "srtm_patch_share": 0.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.99,
+    "structure_ids": []
+   },
+   {
+    "from_m": 51664,
+    "to_m": 51690,
+    "cells": 2,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 52057,
+    "to_m": 52578,
+    "cells": 23,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 52866,
+    "to_m": 53424,
+    "cells": 23,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 53678,
+    "to_m": 53678,
+    "cells": 1,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 53861,
+    "to_m": 53923,
+    "cells": 5,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.6,
+    "srtm_patch_share": 0.4,
+    "aster_patch_that_srtm_agrees_with_share": 0.6,
+    "structure_ids": []
+   },
+   {
+    "from_m": 54251,
+    "to_m": 54524,
+    "cells": 16,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.56,
+    "srtm_patch_share": 0.44,
+    "aster_patch_that_srtm_agrees_with_share": 0.19,
+    "structure_ids": []
+   },
+   {
+    "from_m": 54811,
+    "to_m": 54939,
+    "cells": 13,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 55407,
+    "to_m": 55414,
+    "cells": 2,
+    "evidence": "absent_from_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1554396015"
+    ]
+   },
+   {
+    "from_m": 55928,
+    "to_m": 56390,
+    "cells": 15,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": [
+     "way/1554396015"
+    ]
+   },
+   {
+    "from_m": 58112,
+    "to_m": 58112,
+    "cells": 1,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 58567,
+    "to_m": 58716,
+    "cells": 8,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.25,
+    "srtm_patch_share": 0.75,
+    "aster_patch_that_srtm_agrees_with_share": 0.25,
+    "structure_ids": []
+   },
+   {
+    "from_m": 60471,
+    "to_m": 60530,
+    "cells": 6,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 67684,
+    "to_m": 67684,
+    "cells": 1,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 72249,
+    "to_m": 72300,
+    "cells": 5,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 72514,
+    "to_m": 72514,
+    "cells": 1,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 77044,
+    "to_m": 77192,
+    "cells": 3,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 89174,
+    "to_m": 89208,
+    "cells": 3,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 89520,
+    "to_m": 89576,
+    "cells": 3,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 91020,
+    "to_m": 91063,
+    "cells": 6,
+    "evidence": "weaker_in_aw3d30",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
+   },
+   {
+    "from_m": 91860,
+    "to_m": 91980,
+    "cells": 5,
+    "evidence": "no_pond",
+    "aster_patch_share": 0.0,
+    "srtm_patch_share": 1.0,
+    "aster_patch_that_srtm_agrees_with_share": 0.0,
+    "structure_ids": []
    }
   ]
  },
