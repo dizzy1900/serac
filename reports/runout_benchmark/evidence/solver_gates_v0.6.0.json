@@ -1,10 +1,16 @@
 {
   "generator": "scripts/runout_benchmark_gates.py",
-  "generated_utc": "2026-12-27T06:40:53+00:00",
+  "generated_utc": "2026-12-27T07:50:20+00:00",
   "provenance": "simulated on made-up ground; no benchmark event was run",
   "solver_version": "0.6.0",
   "solver_commit": "667d20194d35fc8a536f5e170b82053341df1572",
   "solver_source_sha256": "b187a3191b144c766a37761d12900d2f69bf5c01957e7f10c6747f382b2ac307",
+  "solver_source_sha256_is": "one hash over the names and bytes of the files below. arrival_effects_v*.json has a hash over more files by the recipe of library.py, so the two differ for the same solver: compare the files",
+  "solver_files_sha256": {
+    "models/runout/solver.py": "adcf871324f8adce704e3147f0d1fb0e18dbaf22903e20bf32372c1fb3db2a26",
+    "models/runout/solver_kernel.py": "9638a34bf62cca65a1c1fe36d4a1b95f8ad5ae7bcf29a2081f7e1fd9cfe6842f",
+    "models/runout/params.py": "edc37c2f3b7dcc36ce9705022808cecce4fa9c178594fc206b0e3f4a9199b385"
+  },
   "protocol_sha256": "128ea28e9a4f547db8e7208a2d41f1e8212a2c38d1dfcadad0a4cb5318ed335e",
   "gates": {
     "G1": {
@@ -930,11 +936,11 @@
         "distance from the value at half the cell size": 0.1
       },
       "status": "not_met",
-      "number_keeps_the_bound": true,
+      "number_keeps_the_bound": false,
       "expected_failures_behind_it": {
         "test_run_up_does_not_depend_on_the_cell_size": "73.0 m for 81.25 m"
       },
-      "says": "at the events' cell sizes run-up is 0.95 to 1.00 of its value at half the size (10% allowed); at 60 m, which no event uses, 0.72; the number keeps the bound, but 1 test behind it is an expected failure",
+      "says": "at the cell sizes of the six sites run-up is 0.95 to 1.00 of its value at half the size (10% allowed); at 60 m, which only Langtang uses, down to 0.72; 1 test behind it is an expected failure",
       "numbers": {
         "setup": "5 m of frictionless flow at 30 m/s climbing a plane",
         "run_up_m": {

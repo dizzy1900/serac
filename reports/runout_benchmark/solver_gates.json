@@ -61,7 +61,7 @@
     {
       "id": "G9",
       "status": "not_met",
-      "measured": "at the events' cell sizes run-up is 0.95 to 1.00 of its value at half the size (10% allowed); at 60 m, which no event uses, 0.72; the number keeps the bound, but 1 test behind it is an expected failure",
+      "measured": "at the cell sizes of the six sites run-up is 0.95 to 1.00 of its value at half the size (10% allowed); at 60 m, which only Langtang uses, down to 0.72; 1 test behind it is an expected failure",
       "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G9; solver source b187a3191b144c76"
     },
     {

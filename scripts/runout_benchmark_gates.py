@@ -19,8 +19,9 @@ A bound is never changed here. A condition holds only if its number keeps the bo
 behind it is an expected failure (G14, and C5 of `AMENDMENTS.md`). `BELONGS` says which test is
 behind which condition. A missed case that is not listed there stops the script.
 
-Work is kept in `build/solver_gates/<key>/`, where the key covers the solver's source and the
-set-ups, so a changed solver never meets old results. An interrupted run goes on where it stopped.
+Work is kept in `build/solver_gates/<key>/`, where the key covers the solver's source, the set-ups,
+the harness, and the packs with every file they name, or its absence. So a changed solver or a new
+source outline never meets old results. An interrupted run goes on where it stopped.
 G13 takes about an hour of processor time; `--minutes` limits one call. Until it is finished G13 is
 written as `not_measured`.
 """
@@ -75,7 +76,7 @@ from serac.benchmark.protocol import (  # noqa: E402
     GateReport,
     load_protocol,
 )
-from serac.benchmark.runner import PACKAGE, SOLVER_CODE, code_changes  # noqa: E402
+from serac.benchmark.runner import HARNESS_CODE, PACKAGE, SOLVER_CODE, code_changes  # noqa: E402
 from serac.benchmark.scoring import skill  # noqa: E402
 from serac.benchmark.simulate import (  # noqa: E402
     Site,
@@ -184,6 +185,51 @@ def digest(paths: Sequence[Path], *more: str) -> str:
 def solver_source_sha256() -> str:
     """One hash over the files that decide what the solver computes."""
     return digest([PACKAGE / name for name in SOLVER_CODE])
+
+
+def solver_files() -> dict[str, str]:
+    """The hash of each file of the solver, which any two records can compare."""
+    return {
+        f"models/runout/{path.name}": hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in (PACKAGE / name for name in SOLVER_CODE)
+    }
+
+
+SOURCE_HASH_IS = (
+    "one hash over the names and bytes of the files below. arrival_effects_v*.json has a hash over "
+    "more files by the recipe of library.py, so the two differ for the same solver: compare the "
+    "files"
+)
+
+
+def named_files(value: Any) -> set[str]:
+    """Every file that a pack names, by the keys `path` and `*_path`."""
+    if isinstance(value, list):
+        return set().union(*map(named_files, value))
+    if not isinstance(value, dict):
+        return set()
+    here = {v for k, v in value.items() if k.endswith("path") and isinstance(v, str)}
+    return here.union(*map(named_files, value.values()))
+
+
+def inputs_sha256(root: Path, folder: Path) -> str:
+    """One hash over the packs in `folder` and the files they name. An absent file counts as such,
+    so that a condition is measured again once it is there. No observation file is opened."""
+    out = hashlib.sha256()
+    names = {file.relative_to(root).as_posix() for file in (root / folder).glob("*/inputs.json")}
+    for name in sorted(names):
+        names |= named_files(json.loads((root / name).read_text(encoding="utf-8")))
+    names |= {(PACKS_DIR / BLATTEN / name).as_posix() for name in BLATTEN_GRIDS}
+    for name in sorted(names):
+        file = root / name
+        found = hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else "not here"
+        out.update(f"{name}\n{found}\n".encode())
+    return out.hexdigest()
+
+
+BLATTEN = "blatten-2025"
+BLATTEN_GRIDS = ("failure_surface.tif", "release_normal.tif", "release.tif")
+"""What G12 turns upright. The pack itself names only the last."""
 
 
 # -- what is registered, and what the test suite owns up to --------------------------------------
@@ -407,13 +453,13 @@ def g9(root: Path) -> Numbers:
         for dx in pairs
         for s in slopes
     }
-    used = {name: value for name, value in ratio.items() if not name.startswith("60 m")}
-    low, high = spread(used)
+    six = {name: value for name, value in ratio.items() if not name.startswith("60 m")}
+    low, high = spread(six)
     return {
-        # The condition is about "the event's cell size", and no event of the benchmark uses 60 m
-        "kept": off_one(used) <= 0.10,
-        "says": f"at the events' cell sizes run-up is {low:.2f} to {high:.2f} of its value "
-        f"at half the size (10% allowed); at 60 m, which no event uses, "
+        # 60 m counts: it is Langtang's design cell in section 13, and G9's own row is about it
+        "kept": off_one(ratio) <= 0.10,
+        "says": f"at the cell sizes of the six sites run-up is {low:.2f} to {high:.2f} of its "
+        f"value at half the size (10% allowed); at 60 m, which only Langtang uses, down to "
         f"{spread(ratio)[0]:.2f}",
         "setup": "5 m of frictionless flow at 30 m/s climbing a plane",
         "run_up_m": {
@@ -739,10 +785,8 @@ def g12(root: Path) -> Numbers:
             raw / event.release.grid.integrated_volume_m3 - 1.0
         )
         placed[event.event_id] = errors
-    blatten = root / PACKS_DIR / "blatten-2025"
-    failure, window = read_grid(blatten / "failure_surface.tif")
-    normal, _ = read_grid(blatten / "release_normal.tif")
-    upright, _ = read_grid(blatten / "release.tif")
+    grids = [read_grid(root / PACKS_DIR / BLATTEN / name) for name in BLATTEN_GRIDS]
+    (failure, window), (normal, _), (upright, _) = grids
     turned = vertical_depth(np.nan_to_num(normal), failure, window.cell)
     slope_normal = float(turned.sum() / np.nan_to_num(upright).sum()) - 1.0
     pack = load_inputs(root / SYNTHETIC_PACKS, "plane")
@@ -1062,6 +1106,8 @@ def assemble(
         "solver_version": version,
         "solver_commit": commit,
         "solver_source_sha256": source_sha256,
+        "solver_source_sha256_is": SOURCE_HASH_IS,
+        "solver_files_sha256": solver_files(),
         "protocol_sha256": PROTOCOL_SHA256,
         "gates": gates,
         "expected_failures_behind_no_condition": apart,
@@ -1070,9 +1116,18 @@ def assemble(
 
 
 def measure(root: Path, work: Path, names: Sequence[str]) -> dict[str, Numbers]:
-    """Each condition once. One already measured with this solver and set-up is read back."""
+    """Each condition once. One already measured with all of this the same is read back."""
     setups = [Path(channels.__file__), Path(acceptance.__file__)]
-    key = digest([Path(__file__), *setups], solver_source_sha256(), PROTOCOL_SHA256)
+    code = [PACKAGE / part for part in HARNESS_CODE]
+    harness = sorted(f for part in code for f in (part.rglob("*.py") if part.is_dir() else [part]))
+    key = digest(
+        [Path(__file__), *setups, *harness],
+        solver_source_sha256(),
+        PROTOCOL_SHA256,
+        inputs_sha256(root, PACKS_DIR),
+        inputs_sha256(root, SYNTHETIC_PACKS),
+        digest([root / DCLAW]) if (root / DCLAW).is_file() else "not here",
+    )
     out = {}
     for name in names:
         file = work / key[:16] / f"{name}.json"
@@ -1084,11 +1139,12 @@ def measure(root: Path, work: Path, names: Sequence[str]) -> dict[str, Numbers]:
     return out
 
 
-def twin_folder(work: Path) -> Path:
+def twin_folder(work: Path, root: Path = HERE) -> Path:
     """Where the twin's benchmarks are kept. This script's own text does not enter the key, so a
     change here must not touch what a synthetic benchmark is without changing `VALLEY` as well."""
     harness = digest([PACKAGE / name for name in HARNESS_OF_THE_TWIN], PROTOCOL_SHA256)
-    key = digest([], solver_source_sha256(), harness, json.dumps(VALLEY, sort_keys=True))
+    packs = inputs_sha256(root, SYNTHETIC_PACKS)
+    key = digest([], solver_source_sha256(), harness, packs, json.dumps(VALLEY, sort_keys=True))
     return work / f"twin-{key[:16]}"
 
 
@@ -1106,11 +1162,11 @@ def main() -> None:
         which, parts = (int(number) for number in options.part.split("/"))
         if not 1 <= which <= parts:
             raise SystemExit("--part is k/n with k from 1 to n")
-        print(g13(root, twin_folder(work), (which, parts), deadline)["says"])  # noqa: T201
+        print(g13(root, twin_folder(work, root), (which, parts), deadline)["says"])  # noqa: T201
         return
     commit = solver_commit(root)
     measured = measure(root, work, list(MEASURES))
-    measured["G13"] = g13(root, twin_folder(work), (1, 1), deadline)
+    measured["G13"] = g13(root, twin_folder(work, root), (1, 1), deadline)
     report, evidence = assemble(
         measured,
         missed_cases(),

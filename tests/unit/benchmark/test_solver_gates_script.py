@@ -151,6 +151,61 @@ def test_old_measurements_are_not_read_back_for_a_changed_solver(
     assert gates.twin_folder(tmp_path) != twins
 
 
+def test_a_changed_input_is_measured_again(
+    gates: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A source outline that is drawn later, a changed pack, and changed harness code."""
+    runs: list[str] = []
+
+    def measured(_: Path) -> dict[str, Any]:
+        runs.append("run")
+        return {"kept": None, "says": f"run {len(runs)}"}
+
+    monkeypatch.setitem(gates.MEASURES, "G12", measured)
+    pack = tmp_path / gates.PACKS_DIR / "somewhere" / "inputs.json"
+    outline = tmp_path / "data" / "raw" / "outline.geojson"
+    outline.parent.mkdir(parents=True)
+    pack.parent.mkdir(parents=True)
+
+    def says() -> str:
+        return str(gates.measure(tmp_path, tmp_path / "work", ["G12"])["G12"]["says"])
+
+    pack.write_text(json.dumps({"release": {"outline_path": "data/raw/outline.geojson"}}))
+    assert says() == says() == "run 1"
+    outline.write_text("drawn")
+    assert says() == says() == "run 2", "a file that was not there"
+    outline.write_text("drawn again")
+    assert says() == "run 3"
+    pack.write_text(json.dumps({"release": {"outline_path": "data/raw/other.geojson"}}))
+    assert says() == "run 4"
+    (pack.parent / "observations.json").write_text("{}")
+    assert says() == "run 4", "an observation is not an input"
+    package = tmp_path / "package"
+    (package / "benchmark").mkdir(parents=True)
+    for name in gates.SOLVER_CODE:
+        (package / name).parent.mkdir(parents=True, exist_ok=True)
+        (package / name).write_text("")
+    monkeypatch.setattr(gates, "PACKAGE", package)
+    monkeypatch.setattr(gates, "HARNESS_CODE", ("benchmark",))
+    (package / "benchmark" / "emplace.py").write_text("a = 1")
+    assert says() == "run 5"
+    (package / "benchmark" / "emplace.py").write_text("a = 2")
+    assert says() == "run 6"
+
+
+def test_run_up_at_the_cell_of_langtang_counts(
+    gates: ModuleType, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Section 13 gives Langtang 60 m, and G9's row was registered as missed there."""
+    monkeypatch.setattr(
+        gates.channels, "adverse_run_up", lambda slope, dx: 70.0 if dx == 60.0 else 100.0
+    )
+    found = gates.g9(repo_root)
+    assert found["kept"] is False and "only Langtang" in found["says"]
+    monkeypatch.setattr(gates.channels, "adverse_run_up", lambda slope, dx: 100.0)
+    assert gates.g9(repo_root)["kept"] is True
+
+
 def test_a_solver_that_is_not_committed_is_not_measured(
     gates: ModuleType, repo_root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
