@@ -1,6 +1,6 @@
 {
   "generator": "scripts/runout_benchmark_gates.py",
-  "generated_utc": "2026-12-27T08:33:13+00:00",
+  "generated_utc": "2026-12-27T11:26:36+00:00",
   "provenance": "simulated on made-up ground; no benchmark event was run",
   "solver_version": "0.6.0",
   "solver_commit": "87f2a8bff444e1d3af44e64e252276755e4795ee",
@@ -11,7 +11,7 @@
     "models/runout/solver_kernel.py": "3404e95ec9f002c72f493b0cbd178bceec47b87aa0a46694154a7edda24ca966",
     "models/runout/params.py": "edc37c2f3b7dcc36ce9705022808cecce4fa9c178594fc206b0e3f4a9199b385"
   },
-  "protocol_sha256": "128ea28e9a4f547db8e7208a2d41f1e8212a2c38d1dfcadad0a4cb5318ed335e",
+  "protocol_sha256": "f7f635427969a5801e44fd0cfd668b461ad68407cafad6509dbbcae0c50caff3",
   "gates": {
     "G1": {
       "condition": "Mass closes to 1e-10; a lake at rest stays at rest",
