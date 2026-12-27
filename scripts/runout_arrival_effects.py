@@ -79,6 +79,7 @@ TESTS = (
 GRIDS_M = (60.0, 30.0)
 REFERENCE_M = (3.75, 7.5)
 """Cells of the reference, and of the run that shows how far it still moves."""
+STEEP_REFERENCE_M = 1.875
 THRESHOLD_M = 0.5
 """Depth at which the flow has arrived: section 5.4 of the ensemble's pre-registration."""
 SLAB_M = 60.0
@@ -179,6 +180,8 @@ class Row:
     """A second station and depth, by the rule of the drop tests, for comparison with them."""
     line: bool = False
     """Read the arrival as `Line` does, because the solver's bed is not along the grid."""
+    level: float | None = None
+    """The water of `blocks` lies still with its surface at this height, whatever the ground."""
 
 
 def cells_of(row: Row, dx: float, *, tops: bool = False) -> tuple[F64, F64, F64, F64]:
@@ -193,6 +196,8 @@ def cells_of(row: Row, dx: float, *, tops: bool = False) -> tuple[F64, F64, F64,
         share = np.clip(np.minimum(x + dx / 2, high) - np.maximum(x - dx / 2, low), 0.0, None) / dx
         h += share * depth
         q += share * depth * speed
+    if row.level is not None:
+        h = np.where(h > 0.0, np.maximum(row.level - bed, 0.0), 0.0)
     return x, bed, h, q
 
 
@@ -302,6 +307,12 @@ def flight_bed(name: str, offset: float = 0.0) -> Row:
     return Row(ground, 9000.0, (block,), station, mu, 500.0, 2500.0, also=(tested, 0.3))
 
 
+def even_bed(name: str) -> Row:
+    """The control of `flight_bed`: the same water on an even slope with the same mean fall."""
+    drop, spacing = (FLIGHTS[name][0] if name in FLIGHTS else OTHER_FLIGHTS[name])[:2]
+    return replace(flight_bed(name), ground=lambda x: 1000.0 - x * drop / spacing, also=None)
+
+
 CLIMBS = {
     # block from, to, depth, speed; toe; slope; station beyond the crest
     "run-up": (500.0, 1500.0, 5.0, 30.0, 2000.0, 0.1, 1000.0),
@@ -313,10 +324,10 @@ CLIMBS = {
 }
 
 
-def pass_bed(name: str) -> Row:
-    """Flow climbs an even slope to half its head, `(depth + u^2 / 2g) / 2`, then runs level."""
+def pass_bed(name: str, share: float = 0.5) -> Row:
+    """Flow climbs an even slope to `share` of its head, `depth + u^2 / 2g`, then runs level."""
     low, high, depth, speed, toe, slope, beyond = CLIMBS[name]
-    rise = (depth + speed**2 / (2.0 * GRAVITY)) / 2.0
+    rise = share * (depth + speed**2 / (2.0 * GRAVITY))
     station = toe + rise / slope + beyond
     return Row(
         lambda x: np.clip((x - toe) * slope, 0.0, rise),
@@ -325,7 +336,7 @@ def pass_bed(name: str) -> Row:
         station,
         SMOOTH["mu"],
         SMOOTH["xi"],
-        1000.0,
+        1000.0 if share == 0.5 or name == "slow" else 300.0,
     )
 
 
@@ -401,8 +412,9 @@ def wall_bed(thick: float) -> Row:
     )
 
 
-def slanted(name: str, dx: float) -> Row:
-    """The bed of a diagonal channel one cell wide, with the water where its cells put it."""
+def slanted(name: str, dx: float, share: float = 0.5, film: float = 1.0) -> Row:
+    """The bed of a diagonal channel one cell wide, with the water where its cells put it. `share`
+    is the height of the pass as in `pass_bed`, `film` the depth on the lip of the cliff."""
     step = dx * math.sqrt(2.0)
 
     def edges(low: float, high: float) -> tuple[float, float]:
@@ -411,7 +423,7 @@ def slanted(name: str, dx: float) -> Row:
         return float(inside[0] * step), float((inside[-1] + 1) * step)
 
     if name == "run-up":
-        bed = pass_bed("run-up")
+        bed = pass_bed("run-up", share)
         ((low, high, depth, speed),) = bed.blocks
         blocks: tuple[tuple[float, float, float, float], ...] = ((*edges(low, high), depth, speed),)
         return Row(
@@ -421,7 +433,7 @@ def slanted(name: str, dx: float) -> Row:
     return Row(
         lambda x: np.where(x < edge, 150.0, 0.0),
         3000.0,
-        ((edge - CORNER_M, edge, 1.0, 0.0), (edge, pool, 8.0, 0.0)),
+        ((edge - CORNER_M, edge, film, 0.0), (edge, pool, 8.0, 0.0)),
         pool + 1000.0,
         SMOOTH["mu"],
         SMOOTH["xi"],
@@ -433,9 +445,9 @@ def slanted(name: str, dx: float) -> Row:
 CORNER_M = 60.0 * math.sqrt(2.0)
 
 
-def cliff_as_a_ramp() -> Row:
+def cliff_as_a_ramp(film: float = 1.0) -> Row:
     """The same cliff, spread over 60 m: the film keeps the speed that the fall gives it."""
-    row, edge = slanted("cliff", 60.0), 8 * CORNER_M
+    row, edge = slanted("cliff", 60.0, film=film), 8 * CORNER_M
     return Row(
         lambda x: 150.0 * np.clip((edge + 30.0 - x) / 60.0, 0.0, 1.0),
         row.length,
@@ -462,9 +474,25 @@ def valley_bed() -> Row:
     )
 
 
+def sill_bed(rise_over: float) -> Row:
+    """The dam break of `run_sill`, with the 12 m rise at once or over `rise_over` metres."""
+    return Row(
+        lambda x: 12.0 * np.clip((x - SILL_CREST_M + rise_over) / max(rise_over, 1e-9), 0.0, 1.0),
+        5400.0,
+        ((0.0, SILL_CREST_M, 16.0, 0.0),),
+        SILL_CREST_M + 1800.0,
+        SMOOTH["mu"],
+        SMOOTH["xi"],
+        900.0,
+        level=16.0,
+    )
+
+
 def reference_bed(bed: str, *args: Any) -> Row:
     beds: dict[str, Callable[..., Row]] = {
         "flight": flight_bed,
+        "even": even_bed,
+        "sill": sill_bed,
         "pass": pass_bed,
         "step": step_bed,
         "channel": lambda: plane_bed(*CHANNEL, line=True),
@@ -633,28 +661,37 @@ def diagonal_strip(n: int, finer: bool) -> tuple[Any, F64]:
     return (x == y) | (finer & (x == y + 1)), (x + y + 1.0) / 2.0
 
 
-def run_slanted(name: str, dx: float, finer: bool = False) -> dict[str, Any]:
+def run_slanted(
+    name: str,
+    dx: float,
+    finer: bool = False,
+    share: float = 0.5,
+    film: float = 1.0,
+    climb: bool = True,
+    cosine: bool = True,
+) -> dict[str, Any]:
     """A channel at 45 degrees between banks 450 m high, one cell wide or drawn finer."""
-    row = slanted(name, 2.0 * dx if finer else dx)
+    row = slanted(name, 2.0 * dx if finer else dx, share, film)
     step = dx * math.sqrt(2.0)
     channel, cells = diagonal_strip(math.ceil(row.length / step), finer)
     along = cells * step
-    ground = row.ground(along + 1e-6)
+    ground = row.ground(along + 1e-6) * climb
     h, q = np.zeros(ground.shape), np.zeros(ground.shape)
     for low, high, depth, speed in row.blocks:
         inside = channel & (along > low - 1e-6) & (along < high - 1e-6)
         h[inside], q[inside] = depth, depth * speed * math.sqrt(0.5)
     watch: list[Watch] = [Line(along, channel, row.station)]
-    return watched(
-        np.where(channel, ground, ground + 450.0),
-        h,
-        dx,
-        watch,
-        row.give_up_s,
-        hu=q,
-        hv=q,
-        **SMOOTH,
-    )
+    with nullcontext() if cosine else no_cosine():
+        return watched(
+            np.where(channel, ground, ground + 450.0),
+            h,
+            dx,
+            watch,
+            row.give_up_s,
+            hu=q,
+            hv=q,
+            **SMOOTH,
+        )
 
 
 def run_branch(
@@ -696,8 +733,9 @@ def run_branch(
         return watched(bed, h, dx, watch, 900.0, mu=0.005, xi=1000.0)
 
 
-def run_lake(angle: float, share: float, dx: float) -> dict[str, Any]:
-    """A strip 600 m wide across the dam, at `angle` to the grid, between walls."""
+def run_lake(angle: float, share: float, dx: float, tops: bool = False) -> dict[str, Any]:
+    """A strip 600 m wide across the dam, at `angle` to the grid, between walls. `tops` gives each
+    cell its highest ground and not the mean, so that the dam keeps its height."""
     a, crest, fine = math.radians(angle), 1200.0 + share * dx, 6
     cos_a, sin_a, half = math.cos(a), math.sin(a), 300.0
     nx = math.ceil((LAKE_LENGTH_M * cos_a + 2.0 * half * sin_a) / dx) + 2
@@ -714,7 +752,9 @@ def run_lake(angle: float, share: float, dx: float) -> dict[str, Any]:
 
     s = average(along)
     mask = (np.abs(average(across)) < half) & (s > 0.0) & (s < LAKE_LENGTH_M)
-    return filled(average(lake_bed(crest).ground(along)), s, mask, crest, dx, lake_bed(crest))
+    ground = lake_bed(crest).ground(along)
+    bed = ground.reshape(ny, fine, nx, fine).max(axis=(1, 3)) if tops else average(ground)
+    return filled(bed, s, mask, crest, dx, lake_bed(crest))
 
 
 def run_wall(dx: float, finer: bool = False) -> dict[str, Any]:
@@ -1018,15 +1058,23 @@ class Reference:
     checks: tuple[Run, ...] = ()
     exact_s: float | None = None
     station: str | None = None
+    not_unique: str | None = None
+    """Why an exact value is only one of the possible ones, so that no uncertainty is given."""
+    another: Run | None = None
+    """A scheme that gives another of them."""
 
     @staticmethod
-    def of_bed(bed: str, *args: Any, checks: tuple[Run, ...] = ()) -> Reference:
+    def of_bed(
+        bed: str, *args: Any, checks: tuple[Run, ...] = (), steep: bool = False
+    ) -> Reference:
+        """With `steep`, the scheme is also run at 1.875 m: 3.75 m can still be 3% off there."""
         best, coarser = (Run.of("reference", bed=bed, args=list(args), dx=dx) for dx in REFERENCE_M)
-        return Reference(best, (coarser, *checks))
+        finer = Run.of("reference", bed=bed, args=list(args), dx=STEEP_REFERENCE_M)
+        return Reference(best, (coarser, *((finer,) if steep else ()), *checks))
 
     @property
     def runs(self) -> tuple[Run, ...]:
-        return (*((self.best,) if self.best else ()), *self.checks)
+        return tuple(run for run in (self.best, *self.checks, self.another) if run is not None)
 
 
 Pair = tuple[Run, Reference]
@@ -1051,10 +1099,24 @@ class Definition:
     """Cells at which the same is measured to see whether the error goes away."""
     facts: tuple[Run, ...] = ()
     """Runs that measure something other than an arrival at the station."""
+    fault: str = "either"
+    """The sign that the fault of the test would give an arrival: `early`, `late` or `either`."""
+    control: Callable[[float], list[Pair]] | None = None
+    """The same without what triggers the fault: one pair for all, or one for each of `pairs`."""
+    control_is: str = ""
+    all_of_it: str | None = None
+    """Why the whole arrival error is what the test misses, where no control is possible."""
+    passes: Callable[[float, float], tuple[Run, Run, Reference]] | None = None
+    """For a share of the head and a cell size: the solver, the same with `cos(theta) = 1`, and
+    the reference, for a pass near the greatest height that the flow can reach."""
     why_null: str | None = None
 
 
 INDEPENDENT = "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m"
+STEEP = INDEPENDENT + " or to 1.875 m, the larger"
+HEAD_SHARES = (0.8, 1.0, 1.2)
+CARRIED_FROM = 0.01
+"""What is left of an effect without its control has to be more than this to count."""
 
 
 def drops(name: str, own_offset: float) -> Definition:
@@ -1066,13 +1128,18 @@ def drops(name: str, own_offset: float) -> Definition:
         lambda dx: [
             (
                 Run.of("row", bed="flight", args=[name, o], dx=dx),
-                Reference.of_bed("flight", name, o),
+                Reference.of_bed("flight", name, o, steep=o == own_offset),
             )
             for o in offsets
         ],
         (60.0,),
-        INDEPENDENT,
+        STEEP,
         headline="first",
+        fault="early",
+        control=lambda dx: [
+            (Run.of("row", bed="even", args=[name], dx=dx), Reference.of_bed("even", name))
+        ],
+        control_is="an even slope with the same mean fall",
         beside=lambda dx: {
             "with_cos_theta_1": Run.of(
                 "row", bed="flight", args=[name, own_offset], dx=dx, cosine=False
@@ -1081,24 +1148,49 @@ def drops(name: str, own_offset: float) -> Definition:
     )
 
 
-def climb(family: str, name: str, own: float, *, bed: str = "pass") -> Definition:
+def climb(family: str, name: str, own: float, *, bed: str = "pass", fault: str) -> Definition:
     args = [name] if bed == "pass" else []
+
+    def level(dx: float) -> Pair:
+        run = Run.of("row", bed="level", args=[bed, *args], dx=dx)
+        return run, Reference.of_bed("level", bed, *args)
+
+    def near_the_top(share: float, dx: float) -> tuple[Run, Run, Reference]:
+        higher = [name, share]
+        return (
+            Run.of("row", bed=bed, args=higher, dx=dx),
+            Run.of("row", bed=bed, args=higher, dx=dx, cosine=False),
+            Reference.of_bed(bed, *higher, steep=True),
+        )
+
     return Definition(
         family,
         "the test's block and slope, the slope cut off at half the total head of the flow and "
         "level beyond; the front reaches a station past the crest",
-        lambda dx: [(Run.of("row", bed=bed, args=args, dx=dx), Reference.of_bed(bed, *args))],
+        lambda dx: [
+            (Run.of("row", bed=bed, args=args, dx=dx), Reference.of_bed(bed, *args, steep=True))
+        ],
         (own,),
-        INDEPENDENT,
+        STEEP,
         beside=lambda dx: {
             "with_cos_theta_1": Run.of("row", bed=bed, args=args, dx=dx, cosine=False),
-            "with_nothing_to_climb": (
-                Run.of("row", bed="level", args=[bed, *args], dx=dx),
-                Reference.of_bed("level", bed, *args),
-            ),
+            "with_nothing_to_climb": level(dx),
         },
         finer_cells=(15.0, 7.5),
+        fault=fault,
+        control=lambda dx: [level(dx)],
+        control_is="nothing to climb",
+        passes=near_the_top if bed == "pass" else None,
     )
+
+
+def along_the_grid(width: float) -> Callable[[float], list[Pair]]:
+    return lambda dx: [
+        (
+            Run.of("channel", shape="straight", dx=dx, angle=0.0, width=width),
+            Reference.of_bed("channel"),
+        )
+    ]
 
 
 def angle(
@@ -1106,6 +1198,7 @@ def angle(
     width: float,
     own: tuple[float, ...] = (60.0,),
     family: str = "shallow angles",
+    all_of_it: str | None = None,
 ) -> Definition:
     return Definition(
         family,
@@ -1119,6 +1212,10 @@ def angle(
         ],
         own,
         INDEPENDENT,
+        fault="either" if all_of_it else "late",
+        control=None if all_of_it else along_the_grid(width),
+        control_is="" if all_of_it else "a straight channel as wide, along the grid",
+        all_of_it=all_of_it,
     )
 
 
@@ -1133,18 +1230,37 @@ def stairs(shape: str) -> Definition:
         same_feature=lambda: [
             (Run.of("channel", shape=shape, dx=30.0, finer=True), Reference.of_bed("channel"))
         ],
+        fault="late",
+        control=along_the_grid(120.0),
+        control_is="a straight channel 120 m wide, along the grid",
     )
 
 
+SILL_REFERENCES = tuple(
+    Run.of("reference", bed="sill", args=[rise_over], dx=dx)
+    for rise_over in (0.0, 60.0, 240.0)
+    for dx in REFERENCE_M
+)
+SMOOTH_LIMIT = (
+    "the limit of a smooth bed as it gets steeper; at a vertical step the equations have no single "
+    "answer, and the independent scheme gives another: see also_measured"
+)
+
+
 def sill(*own: float) -> Definition:
+    due = Reference(exact_s=exact("sill"), not_unique=SMOOTH_LIMIT, another=SILL_REFERENCES[0])
     return Definition(
         "sills",
         "the test's dam break over a 12 m sill, on a longer bed; the front on the plateau reaches "
         "a station 1,800 m past the sill",
-        lambda dx: [(Run.of("sill", dx=dx), Reference(exact_s=exact("sill")))],
+        lambda dx: [(Run.of("sill", dx=dx), due)],
         own,
-        "exact: critical flow over the sill, then a centred fan on level ground",
+        "exact for a smooth bed: critical flow over the sill, then a centred fan on level ground",
         beside=lambda dx: {"without_the_sill": Run.of("flat", dx=dx)},
+        facts=SILL_REFERENCES,
+        fault="late",
+        control=lambda dx: [(Run.of("flat", dx=dx), due)],
+        control_is="no sill",
     )
 
 
@@ -1162,6 +1278,15 @@ def lake(degrees: float) -> Definition:
         ],
         (60.0,),
         INDEPENDENT,
+        fault="early",
+        control=lambda dx: [
+            (
+                Run.of("lake", angle=degrees, share=share, dx=dx, tops=True),
+                Reference.of_bed("lake", 1200.0 + share * dx),
+            )
+            for share in (0.0, 0.25, 0.5)
+        ],
+        control_is="the same lake at the same place, each cell at its highest ground",
     )
 
 
@@ -1182,7 +1307,21 @@ def branch(length: int) -> Definition:
         same_feature=lambda: [
             (Run.of("branch", length=length, dx=30.0, finer=True), Reference.of_bed("valley"))
         ],
+        fault="late",
+        control=lambda dx: [
+            (
+                Run.of("branch", length=length, dx=dx, corners="open"),
+                Reference.of_bed("valley"),
+            )
+        ],
+        control_is="every corner open",
     )
+
+
+ONLY_REFINEMENT = (
+    "the test misses because the error of the speed does not fall at every refinement, so all of "
+    "the arrival error is what it is about"
+)
 
 
 def stepped(*own: float) -> Definition:
@@ -1193,6 +1332,7 @@ def stepped(*own: float) -> Definition:
         lambda dx: [(Run.of("row", bed="stepped", args=[], dx=dx), Reference.of_bed("stepped"))],
         own,
         INDEPENDENT,
+        all_of_it=ONLY_REFINEMENT,
     )
 
 
@@ -1212,10 +1352,10 @@ def slab() -> Definition:
 
 
 def surge() -> Definition:
-    def pairs(dx: float) -> list[Pair]:
+    def pairs(dx: float, noise: bool = True) -> list[Pair]:
         return [
             (
-                Run.of("surge", dx=dx, seed=seed),
+                Run.of("surge", dx=dx, seed=seed * noise),
                 Reference(
                     Run.of("surge", dx=5.0, seed=0),
                     (Run.of("surge", dx=10.0, seed=0),),
@@ -1235,6 +1375,8 @@ def surge() -> Definition:
         (60.0,),
         "this solver at 5 m cells; uncertainty: its change from 10 m",
         facts=tuple(Run.of("rounding", dx=dx) for dx in GRIDS_M),
+        control=lambda dx: pairs(dx, noise=False),
+        control_is="the same station with no noise in the bed",
     )
 
 
@@ -1246,6 +1388,21 @@ def slanted_case(family: str, name: str) -> Definition:
         run = Run.of("slanted", name=name, dx=dx, finer=finer)
         drawn = 2.0 * dx if finer else dx
         return [(run, Reference.of_bed("slanted", name, drawn, checks=more))]
+
+    def control(dx: float) -> list[Pair]:
+        if name == "cliff":
+            more = Run.of("reference", bed="cliff as a ramp", args=[0.0], dx=REFERENCE_M[0])
+            run = Run.of("slanted", name=name, dx=dx, film=0.0)
+            return [(run, Reference.of_bed("slanted", name, dx, 0.5, 0.0, checks=(more,)))]
+        run = Run.of("slanted", name=name, dx=dx, climb=False)
+        return [(run, Reference.of_bed("level", "slanted", name, dx))]
+
+    def near_the_top(share: float, dx: float) -> tuple[Run, Run, Reference]:
+        return (
+            Run.of("slanted", name=name, dx=dx, share=share),
+            Run.of("slanted", name=name, dx=dx, share=share, cosine=False),
+            Reference.of_bed("slanted", name, dx, share, steep=True),
+        )
 
     method = {
         "run-up": "the test's channel and block, the slope cut off at half the total head of the "
@@ -1260,6 +1417,10 @@ def slanted_case(family: str, name: str) -> Definition:
         (60.0,),
         INDEPENDENT + ("; and from the cliff spread over 60 m" if more else ""),
         same_feature=lambda: pair(30.0, True),
+        fault="early" if name == "cliff" else "late",
+        control=control,
+        control_is="no film on the lip" if name == "cliff" else "nothing to climb",
+        passes=None if name == "cliff" else near_the_top,
     )
 
 
@@ -1276,6 +1437,9 @@ def wall() -> Definition:
         (60.0,),
         INDEPENDENT,
         same_feature=lambda: pair(30.0, True),
+        fault="early",
+        control=lambda dx: pair(dx, True),
+        control_is="a wall two cells thick, joined through faces",
     )
 
 
@@ -1289,6 +1453,8 @@ def noise() -> Definition:
         "exact: a centred fan",
         beside=lambda dx: {"without_noise": Run.of("noise", dx=dx, size=0.0)},
         finer_cells=(15.0, 7.5, 3.75),
+        control=lambda dx: [(Run.of("noise", dx=dx, size=0.0), Reference(exact_s=exact("noise")))],
+        control_is="no noise in the water",
     )
 
 
@@ -1319,7 +1485,7 @@ def definition(case: str) -> Definition:
         "test_a_front_follows_a_channel_carved_through_faces": lambda: stairs(given),
         "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": surge,
         "test_a_slow_slug_going_up_a_plane_is_ballistic": lambda: climb(
-            "run-up", "slow", float(given)
+            "run-up", "slow", float(given), fault="early"
         ),
         "test_v13_discharge_over_a_sill": lambda: sill(float(given)),
         "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": lambda: sill(
@@ -1333,16 +1499,16 @@ def definition(case: str) -> Definition:
             "energy on climbs", "cliff"
         ),
         "test_climbing_an_even_slope_never_adds_energy[0.1]": lambda: climb(
-            "energy on climbs", "even 10%", 60.0
+            "energy on climbs", "even 10%", 60.0, fault="early"
         ),
         "test_climbing_an_even_slope_never_adds_energy[0.2]": lambda: climb(
-            "energy on climbs", "even 20%", 60.0
+            "energy on climbs", "even 20%", 60.0, fault="early"
         ),
         "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": lambda: climb(
-            "energy on climbs", "ramp 60%", 30.0
+            "energy on climbs", "ramp 60%", 30.0, fault="early"
         ),
         "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": lambda: climb(
-            "energy on climbs", "ramp 100%", 15.0
+            "energy on climbs", "ramp 100%", 15.0, fault="early"
         ),
         "test_a_side_branch_does_not_hold_up_the_valley": lambda: branch(int(given)),
         "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": lambda: stepped(
@@ -1350,16 +1516,18 @@ def definition(case: str) -> Definition:
         ),
         "test_v16_in_subcritical_flow_down_a_stepped_bed": lambda: stepped(60.0, 30.0),
         "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": lambda: climb(
-            "energy on climbs", "step", 15.0, bed="step"
+            "energy on climbs", "step", 15.0, bed="step", fault="early"
         ),
         "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": (
             lambda: slanted_case("run-up", "run-up")
         ),
-        "test_run_up_does_not_depend_on_the_cell_size": lambda: climb("run-up", "run-up", 60.0),
+        "test_run_up_does_not_depend_on_the_cell_size": lambda: climb(
+            "run-up", "run-up", 60.0, fault="late"
+        ),
         "test_a_flow_that_stops_stays_where_it_stopped": stopped,
         "test_noise_on_a_uniform_flow_decays[1.0]": noise,
         "test_an_oblique_channel_converges_at_fixed_width": lambda: angle(
-            45.0, 170.0, (60.0, 30.0, 15.0), "refinement only"
+            45.0, 170.0, (60.0, 30.0, 15.0), "refinement only", ONLY_REFINEMENT
         ),
     }
     if angles and name == "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid":
@@ -1415,9 +1583,13 @@ def runs_of(this: Definition) -> Iterator[Run]:
     if this.pairs is None:
         return
     for dx in cells_measured(this):
-        for run, reference in this.pairs(dx):
+        for run, reference in (*this.pairs(dx), *(this.control(dx) if this.control else ())):
             yield run
             yield from reference.runs
+        if this.passes:
+            for share in HEAD_SHARES:
+                shipped, plain, reference = this.passes(share, dx)
+                yield from (shipped, plain, *reference.runs)
         for beside in this.beside(dx).values() if this.beside else ():
             if isinstance(beside, Run):
                 yield beside
@@ -1444,7 +1616,7 @@ def solver_source_sha256() -> str:
         from serac.models.runout import library  # type: ignore[attr-defined]
     except ImportError:
         root = REPO / "src" / "serac" / "models" / "runout"
-        names = {"connectivity.py", "params.py", "release.py", "solver.py", "terrain.py"}
+        names = set(SOLVER_FILES)
         names |= {p.name for p in root.glob("*kernel*") if p.suffix == ".py"}
         digest = hashlib.sha256()
         for name in sorted(names):
@@ -1452,6 +1624,19 @@ def solver_source_sha256() -> str:
             digest.update(f"{name}\n{inner}\n".encode())
         return digest.hexdigest()
     return str(library.solver_source_sha256())
+
+
+def solver_files() -> dict[str, str]:
+    """The hash of each file of the solver, which any two records can compare."""
+    root = REPO / "src" / "serac" / "models" / "runout"
+    return {
+        f"models/runout/{path.name}": hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(root.glob("*.py"))
+        if path.name in SOLVER_FILES or "kernel" in path.name
+    }
+
+
+SOLVER_FILES = ("connectivity.py", "params.py", "release.py", "solver.py", "terrain.py")
 
 
 def source_of(run: Run) -> str:
@@ -1517,7 +1702,7 @@ def arrival_of(result: dict[str, Any], station: str | None) -> float | None:
 def reference_arrival(reference: Reference, results: Results) -> tuple[float | None, float | None]:
     """`(arrival, uncertainty as a fraction)`: how far the check runs lie from the best one."""
     if reference.exact_s is not None:
-        return reference.exact_s, 0.0
+        return reference.exact_s, None if reference.not_unique else 0.0
     assert reference.best is not None
     best = arrival_of(results(reference.best), reference.station)
     others = [arrival_of(results(run), reference.station) for run in reference.checks]
@@ -1546,6 +1731,12 @@ def measured(pairs: list[Pair], results: Results, headline: str) -> dict[str, An
         }
         given = json.loads(run.options)
         row |= {"station": reference.station} if reference.station else {}
+        if reference.not_unique and reference.another:
+            row["reference_is"] = reference.not_unique
+            other = arrival_of(results(reference.another), None)
+            row["another_answer_s"] = rounded(other, 1)
+            if there is not None and other is not None:
+                row["effect_against_the_other_answer"] = rounded(there / other - 1.0)
         row |= {k: given[k] for k in ("seed", "share") if k in given}
         if given.get("bed") == "flight":
             row["grid_moved_by_m"] = given["args"][1]
@@ -1561,13 +1752,15 @@ def measured(pairs: list[Pair], results: Results, headline: str) -> dict[str, An
             row["effect_by_the_rule_of_the_test"] = round(also / due_also - 1.0, 4)
         rows.append(row)
     if any(row["effect"] is None for row in rows):
-        chosen = next(row for row in rows if row["effect"] is None)
+        chosen = next(i for i, row in enumerate(rows) if row["effect"] is None)
     elif headline == "first":
-        chosen = rows[0]
+        chosen = 0
     else:
-        chosen = max(rows, key=lambda row: abs(row["effect"]))
-    out = dict(chosen)
+        chosen = max(range(len(rows)), key=lambda i: abs(rows[i]["effect"]))
+    out = dict(rows[chosen]) | {"which": chosen}
     if len(rows) > 1:
+        if out["effect"] is not None:
+            out["worst_place"] = max((row["effect"] for row in rows), key=abs)
         out["every_run"] = [
             {k: v for k, v in row.items() if "_s" not in k and "reference" not in k} for row in rows
         ]
@@ -1580,9 +1773,86 @@ def sign(effect: float | None) -> str | None:
     return "early" if effect < 0.0 else "late" if effect > 0.0 else "neither"
 
 
+def fault_in(
+    this: Definition, dx: float, found: dict[str, Any], results: Results
+) -> dict[str, Any]:
+    """Whether the arrival carries the fault of the test: section 5.2, item 2, of the page."""
+    effect = found["effect"]
+    if this.all_of_it:
+        return {"carried": effect is not None, "why": this.all_of_it}
+    assert this.control is not None
+    controls = this.control(dx)
+    pair = controls[found["which"] if len(controls) > 1 else 0]
+    without = measured([pair], results, "first")["effect"]
+    out = {"control": this.control_is, "effect_of_the_control": without, "sign": this.fault}
+    if effect is None or without is None:
+        return out | {"left": None, "carried": False, "why": "no arrival to compare"}
+    left = effect - without
+    due = found["reference_uncertainty"] or 0.0
+    signs = {sign(effect), sign(left)}
+    if len(signs) > 1 or this.fault not in ("either", sign(effect)):
+        why = f"the arrival is {sign(effect)} and what is left without the control {sign(left)}"
+        why += "" if this.fault == "either" else f"; the fault would make it {this.fault}"
+        carried = False
+    else:
+        carried = abs(left) > max(CARRIED_FROM, due)
+        why = f"what is left is {'more' if carried else 'not more'} than 1% and the uncertainty"
+    return out | {"left": rounded(left), "carried": carried, "why": why}
+
+
+def near_the_top(this: Definition, dx: float, results: Results) -> dict[str, Any]:
+    """What arrives beyond a pass near the greatest height the flow can reach. An arrival of which
+    only one side exists is an outcome of its own, and has no number."""
+    assert this.passes is not None
+    out = {}
+    for share in HEAD_SHARES:
+        shipped, plain, reference = this.passes(share, dx)
+        due, uncertainty = reference_arrival(reference, results)
+        checks = [arrival_of(results(run), None) for run in reference.checks]
+        moves = any((value is None) != (due is None) for value in checks)
+        moves |= uncertainty is not None and uncertainty > UNSETTLED_FROM
+        row: dict[str, Any] = {
+            "reference_s": rounded(due, 1),
+            "reference_uncertainty": rounded(uncertainty),
+            "reference_s_by_cells": {
+                f"{json.loads(run.options)['dx']:g} m": rounded(arrival_of(results(run), None), 1)
+                for run in reference.runs
+            },
+        }
+        for name, run in (("as_shipped", shipped), ("with_cos_theta_1", plain)):
+            there = arrival_of(results(run), None)
+            effect = None
+            if moves:
+                outcome = UNSETTLED
+            elif due is None:
+                outcome = "neither arrives" if there is None else ONLY_SOLVER
+            elif there is None:
+                outcome = ONLY_REFERENCE
+            else:
+                outcome, effect = "both arrive", there / due - 1.0
+            row[name] = {
+                "outcome": outcome,
+                "arrival_s": rounded(there, 1),
+                "effect": rounded(effect),
+            }
+        out[f"{share:g} of the head"] = row
+    return out
+
+
+UNSETTLED_FROM = 0.2
+"""A reference that moves by more than this has no number to compare with: section 5.3."""
+ONLY_SOLVER = "arrives where the reference never does"
+ONLY_REFERENCE = "never arrives where the reference does"
+UNSETTLED = "the reference is not settled"
+
+
 def at_cells(this: Definition, dx: float, results: Results) -> dict[str, Any]:
     assert this.pairs is not None
     out = measured(this.pairs(dx), results, this.headline)
+    out["fault"] = fault_in(this, dx, out, results)
+    del out["which"]
+    if this.passes:
+        out["pass_near_the_top"] = near_the_top(this, dx, results)
     if this.beside:
         due = reference_arrival(this.pairs(dx)[0][1], results)[0]
         out["beside"] = {}
@@ -1609,10 +1879,14 @@ def described(case: str, file: str, results: Results) -> dict[str, Any]:
         "sign_60m": None,
         "sign_30m": None,
         "effect_own_cells": None,
+        "arrival_carries_the_fault_60m": False,
+        "arrival_carries_the_fault_30m": False,
+        "for_l2_60m": None,
+        "for_l2_30m": None,
     }
     if this.facts:
         out["also_measured"] = [
-            json.loads(run.options) | {k: v for k, v in results(run).items() if k != "arrival_s"}
+            json.loads(run.options) | {k: v for k, v in results(run).items() if v is not None}
             for run in this.facts
         ]
     if this.pairs is None:
@@ -1622,10 +1896,25 @@ def described(case: str, file: str, results: Results) -> dict[str, Any]:
     for dx in GRIDS_M:
         out[f"effect_{dx:g}m"] = cells[dx]["effect"]
         out[f"sign_{dx:g}m"] = sign(cells[dx]["effect"])
+        carried = cells[dx]["fault"]["carried"]
+        out[f"arrival_carries_the_fault_{dx:g}m"] = carried
+        if carried:
+            out[f"for_l2_{dx:g}m"] = cells[dx]["effect"]
+        else:
+            out[f"why_not_for_l2_{dx:g}m"] = (
+                "an arrival error on this bed, with the fault of the test not isolated: "
+                + cells[dx]["fault"]["why"]
+            )
+            for share, row in cells[dx].get("pass_near_the_top", {}).items():
+                if row["as_shipped"]["outcome"] == ONLY_SOLVER:
+                    out[f"why_not_for_l2_{dx:g}m"] += (
+                        f". With the pass at {share} the solver {ONLY_SOLVER}, which has no number"
+                    )
     own = [cells[dx]["effect"] for dx in this.own_cells]
     out["effect_own_cells"] = None if None in own else max(own, key=abs)
     if this.same_feature:
         out["same_feature_30m"] = measured(this.same_feature(), results, this.headline)
+        del out["same_feature_30m"]["which"]
     out["at"] = {f"{dx:g} m": found for dx, found in cells.items()}
     return out
 
@@ -1661,10 +1950,23 @@ def criteria(results: Results, worst_mass: float) -> dict[str, Any]:
         f"{json.loads(run.options)['dx']:g} m": 1.0 - results(run)["speed_ratio"]
         for run in CRITERIA["diagonal_channel_loss"]
     }
+    value: dict[str, float | None] = {}
+    unsettled = {}
+    for size, bodies in creep.items():
+        value[size] = max(row["cells"] for row in bodies["held"])
+        slab = max((row["cells"] for row in bodies["edge_too_steep"]), default=0.0)
+        if (slab < 1.0) != (value[size] < 1.0):
+            unsettled[size] = (
+                f"not settled: {value[size]:.0f} cells for a layer that friction holds everywhere, "
+                f"{slab:.0f} for the slab of the tests. Both fit the words of L2. An amendment or "
+                "the owner has to say which counts, not the program that measures"
+            )
+            value[size] = None
     return {
         "creep_cells_in_six_hours": {
             "bound": "below 1",
-            "value": {k: max(row["cells"] for row in v["held"]) for k, v in creep.items()},
+            "value": value,
+            "why_null": unsettled,
             "from": creep,
         },
         "mass_error": {
@@ -1693,6 +1995,14 @@ def summary(cases: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "late": len(late),
             "neither": len(known) - len(early) - len(late),
             "null": len(cases) - len(known),
+            "arrival_carries_the_fault": sum(
+                row[f"arrival_carries_the_fault_{dx:g}m"] for row in cases.values()
+            ),
+            "fault_not_isolated": sum(
+                not row[f"arrival_carries_the_fault_{dx:g}m"]
+                for n, row in cases.items()
+                if n in known
+            ),
             "within_5_percent": sum(abs(e) <= 0.05 for e in known.values()),
             "within_10_percent": sum(abs(e) <= 0.10 for e in known.values()),
             "earliest": min(early.items(), key=lambda item: item[1], default=None),
@@ -1704,24 +2014,105 @@ def summary(cases: dict[str, dict[str, Any]]) -> dict[str, Any]:
 START, END = "<!-- the table is written by the script -->", "<!-- end of the table -->"
 
 
+def percent(value: float | None) -> str:
+    return "null" if value is None else f"{100.0 * value:+.1f}"
+
+
 def table(found: dict[str, Any]) -> str:
     """The effects for the page, in per cent, so that no number there is typed by hand."""
-
-    def show(value: float | None) -> str:
-        return "null" if value is None else f"{100.0 * value:+.1f}"
-
+    show = percent
+    rows = sorted(found["cases"].items(), key=lambda item: item[1]["family"])
     lines = [
-        "| Family | Case | 60 m | 30 m | Own cells | Same feature at 30 m | Reference |",
-        "|---|---|---|---|---|---|---|",
+        "| Family | Case | 60 m | 30 m | Worst place, 60 and 30 m | Own cells "
+        "| Same feature at 30 m | Reference |",
+        "|---|---|---|---|---|---|---|---|",
     ]
-    for name, row in sorted(found["cases"].items(), key=lambda item: item[1]["family"]):
-        at = row.get("at", {}).get("60 m", {})
+    for name, row in rows:
+        at = row.get("at", {})
         due = "none"
         if at:
-            due = f"{at['reference_s']:.0f} s ± {100.0 * at['reference_uncertainty']:.1f} %"
+            first = at["60 m"]
+            due = f"{first['reference_s']:.0f} s"
+            if first["reference_uncertainty"] is not None:
+                due += f" ± {100.0 * first['reference_uncertainty']:.1f} %"
+            elif "reference_is" in first:
+                due += (
+                    f" on a smooth bed; {first['another_answer_s']:.0f} s by the independent "
+                    "scheme on the step"
+                )
         same = show(row["same_feature_30m"]["effect"]) if "same_feature_30m" in row else ""
-        shown = [show(row[k]) for k in ("effect_60m", "effect_30m", "effect_own_cells")]
-        lines.append(f"| {row['family']} | `{name}` | {' | '.join(shown)} | {same} | {due} |")
+        places = [at.get(f"{dx:g} m", {}) for dx in GRIDS_M]
+        worst = ", ".join(show(p["worst_place"]) for p in places if "worst_place" in p)
+        shown = [show(row[k]) for k in ("effect_60m", "effect_30m")]
+        cells = [f"`{name}`", *shown, worst, show(row["effect_own_cells"]), same, due]
+        lines.append(f"| {row['family']} | {' | '.join(cells)} |")
+    lines += [
+        "",
+        "**Does the arrival carry the fault of the test?** Left: the effect less "
+        "that of the control.",
+        "",
+        "| Family | Case | Fault makes it | Control | Left at 60 m | Left at 30 m "
+        "| Carried at 60 m | Carried at 30 m |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for name, row in rows:
+        if "at" not in row:
+            continue
+        faults = [row["at"][f"{dx:g} m"]["fault"] for dx in GRIDS_M]
+        if "control" in faults[0]:
+            cells = [faults[0]["sign"], faults[0]["control"], *(show(f["left"]) for f in faults)]
+        else:
+            cells = ["either", "none: all of it is the error", "all", "all"]
+        cells += ["yes" if fault["carried"] else "**no**" for fault in faults]
+        lines.append(f"| {row['family']} | `{name}` | {' | '.join(cells)} |")
+    lines += [
+        "",
+        "**A pass near the greatest height.** The effect where both arrive; otherwise which one "
+        "does. In brackets: the solver with `cos(theta) = 1`.",
+        "",
+        "| Case | Pass, share of the head | Reference | 60 m | 30 m | 15 m | 7.5 m |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    short = {
+        ONLY_SOLVER: "**only the solver**, {arrival_s:.0f} s",
+        ONLY_REFERENCE: "only the reference",
+        "neither arrives": "neither",
+        UNSETTLED: "not settled; the solver at {arrival_s:.0f} s",
+    }
+    for name, row in rows:
+        at = {
+            size: a["pass_near_the_top"]
+            for size, a in row.get("at", {}).items()
+            if "pass_near_the_top" in a
+        }
+        for share in HEAD_SHARES if at else ():
+            key = f"{share:g} of the head"
+            cells = []
+            for size in ("60 m", "30 m", "15 m", "7.5 m"):
+                if size not in at:
+                    cells.append("")
+                    continue
+                both = [
+                    show(one["effect"])
+                    if one["effect"] is not None
+                    else "not settled; the solver never"
+                    if one["outcome"] == UNSETTLED and one["arrival_s"] is None
+                    else short[one["outcome"]].format(**one)
+                    for one in (at[size][key]["as_shipped"], at[size][key]["with_cos_theta_1"])
+                ]
+                cells.append(f"{both[0]} ({both[1]})")
+            due = at["60 m"][key]["reference_s"]
+            sizes = at["60 m"][key]["reference_s_by_cells"]
+            if at["60 m"][key]["as_shipped"]["outcome"] == UNSETTLED:
+                arrives = "; ".join(
+                    f"{'never' if s is None else f'{s:.0f} s'} at {size}"
+                    for size, s in sizes.items()
+                )
+            elif due is None:
+                arrives = "never"
+            else:
+                arrives = f"{due:.0f} s ± {100.0 * at['60 m'][key]['reference_uncertainty']:.0f} %"
+            lines.append(f"| `{name}` | {share:g} | {arrives} | {' | '.join(cells)} |")
     return "\n".join(lines)
 
 
@@ -1748,7 +2139,13 @@ def report(work: Path) -> dict[str, Any]:
         "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",
         "solver_version": SOLVER_VERSION,
         "solver_source_sha256": solver_source_sha256(),
+        "solver_source_sha256_is": "one hash over the names and hashes of the files below, by the "
+        "recipe of library.py, which L2 compares. solver_gates_v*.json has a hash over fewer files "
+        "by another recipe, so the two differ for the same solver: compare the files",
+        "solver_files_sha256": solver_files(),
         "effect": "(arrival - reference) / reference; negative is early; null is not measured",
+        "for_l2": "for_l2_60m and for_l2_30m are the only fields that L2 may take. They are null "
+        "unless the arrival carries the fault of the test. at.*.worst_place goes with them",
         "arrival_depth_m": THRESHOLD_M,
         "limits": "Made-up beds. **No Langtang arrival or reach is read or used.**",
         "runs": len(records),

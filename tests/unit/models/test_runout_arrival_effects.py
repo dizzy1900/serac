@@ -64,6 +64,9 @@ def test_every_missed_case_has_a_definition(effects: ModuleType) -> None:
         assert this.family and this.own_cells, case
         assert (this.pairs is None) == bool(this.why_null), case
         assert this.why_null is None or this.facts, case
+        if this.pairs is not None:
+            assert (this.control is None) == bool(this.all_of_it), case
+            assert this.fault in ("early", "late", "either"), case
 
 
 @pytest.mark.parametrize(
@@ -166,6 +169,115 @@ def test_a_finer_drawing_covers_the_same_ground(effects: ModuleType) -> None:
         assert ground[1] == pytest.approx(ground[0], rel=0.15), shape
 
 
+# -- does the arrival carry the fault? -------------------------------------------------------------
+
+
+def judged(effects: ModuleType, arrival: float, control: float, fault: str) -> dict[str, Any]:
+    """A case whose flow is due after 100 s, with a control due then as well."""
+    exact = effects.Reference(exact_s=100.0)
+    run, without = (effects.Run.of("sill", dx=dx) for dx in (60.0, 30.0))
+    this = effects.Definition(
+        "made up",
+        "",
+        lambda dx: [(run, exact)],
+        control=lambda dx: [(without, exact)],
+        control_is="none of it",
+        fault=fault,
+    )
+    results = {run: {"arrival_s": arrival}, without: {"arrival_s": control}}
+    found: dict[str, Any] = effects.at_cells(this, 60.0, results.__getitem__)["fault"]
+    return found
+
+
+@pytest.mark.parametrize(
+    ("arrival", "control", "fault", "carried"),
+    [
+        (120.0, 102.0, "late", True),
+        (80.0, 101.0, "early", True),
+        (108.0, 109.0, "early", False),  # late, although the fault makes it early
+        (110.0, 105.0, "early", False),  # late, and so is what is left
+        (110.0, 109.5, "late", False),  # half a point is left
+        (92.0, 95.0, "late", False),
+        (109.0, 109.0, "either", False),
+        (109.0, 101.0, "either", True),
+    ],
+)
+def test_an_arrival_carries_the_fault_only_if_the_fault_can_be_seen_in_it(
+    effects: ModuleType, arrival: float, control: float, fault: str, carried: bool
+) -> None:
+    found = judged(effects, arrival, control, fault)
+    assert found["carried"] is carried
+    assert found["left"] == pytest.approx((arrival - control) / 100.0)
+
+
+def test_what_is_left_has_to_be_more_than_the_reference_can_move(effects: ModuleType) -> None:
+    run, best, check = (effects.Run.of("sill", dx=dx) for dx in (60.0, 30.0, 15.0))
+    results = {run: {"arrival_s": 104.0}, best: {"arrival_s": 100.0}, check: {"arrival_s": 106.0}}
+    this = effects.Definition(
+        "made up",
+        "",
+        lambda dx: [(run, effects.Reference(best, (check,)))],
+        control=lambda dx: [(best, effects.Reference(best, (best,)))],
+        fault="late",
+    )
+    assert effects.at_cells(this, 60.0, results.__getitem__)["fault"]["carried"] is False
+
+
+@pytest.mark.parametrize(
+    ("solver", "reference", "check", "outcome"),
+    [
+        (50.0, 40.0, 41.0, "both arrive"),
+        (50.0, None, None, "arrives where the reference never does"),
+        (None, 40.0, 41.0, "never arrives where the reference does"),
+        (None, None, None, "neither arrives"),
+        (50.0, 40.0, None, "the reference is not settled"),
+        (50.0, 270.0, 65.0, "the reference is not settled"),
+    ],
+)
+def test_an_arrival_where_nothing_arrives_has_no_number(
+    effects: ModuleType,
+    solver: float | None,
+    reference: float | None,
+    check: float | None,
+    outcome: str,
+) -> None:
+    run, best, other = (effects.Run.of("sill", dx=dx) for dx in (60.0, 30.0, 15.0))
+    results = {
+        run: {"arrival_s": solver},
+        best: {"arrival_s": reference},
+        other: {"arrival_s": check},
+    }
+    this = effects.Definition(
+        "made up", "", passes=lambda share, dx: (run, run, effects.Reference(best, (other,)))
+    )
+    found = effects.near_the_top(this, 60.0, results.__getitem__)["1.2 of the head"]["as_shipped"]
+    assert found["outcome"] == outcome
+    assert (found["effect"] is not None) == (outcome == "both arrive")
+
+
+def test_the_worst_place_of_the_grid_is_beside_the_headline(effects: ModuleType) -> None:
+    runs = [effects.Run.of("sill", dx=dx) for dx in (60.0, 30.0)]
+    results = dict(zip(runs, ({"arrival_s": 90.0}, {"arrival_s": 70.0}), strict=True))
+    exact = effects.Reference(exact_s=100.0)
+    found = effects.measured([(run, exact) for run in runs], results.__getitem__, "first")
+    assert (found["effect"], found["worst_place"]) == (-0.1, -0.3)
+
+
+def test_the_controls_differ_from_their_beds_in_one_thing(effects: ModuleType) -> None:
+    x = np.arange(0.0, 9000.0, 600.0)
+    bed, even = effects.flight_bed("12 m every 600 m"), effects.even_bed("12 m every 600 m")
+    assert bed.ground(x) == pytest.approx(even.ground(x))
+    assert (bed.blocks, bed.station, bed.mu) == (even.blocks, even.station, even.mu)
+    half, high = effects.pass_bed("even 20%"), effects.pass_bed("even 20%", 1.2)
+    assert high.ground(np.array([1e5]))[0] == pytest.approx(2.4 * half.ground(np.array([1e5]))[0])
+    assert high.station > half.station and half.give_up_s == 1000.0
+    # still water in front of a sill is level, whatever the ground under it
+    for rise_over in (0.0, 60.0, 240.0):
+        _, ground, depth, _ = effects.cells_of(effects.sill_bed(rise_over), 7.5)
+        assert (ground + depth)[depth > 0.0] == pytest.approx(16.0)
+        assert ground[-1] == 12.0
+
+
 # -- what is not known stays unknown ---------------------------------------------------------------
 
 
@@ -231,6 +343,41 @@ def test_the_committed_file_has_every_missed_case(
                 assert row.get("why_null") or at.get("why_null"), name
             else:
                 assert math.isfinite(value), name
+
+
+def test_l2_gets_a_number_only_where_the_arrival_carries_the_fault(
+    committed: dict[str, Any],
+) -> None:
+    for size in ("60m", "30m"):
+        carried = 0
+        for name, row in committed["cases"].items():
+            value = row[f"for_l2_{size}"]
+            if row[f"arrival_carries_the_fault_{size}"]:
+                assert value == row[f"effect_{size}"] is not None, name
+                carried += 1
+            else:
+                assert value is None and (row.get("why_null") or row[f"why_not_for_l2_{size}"])
+        counts = committed["summary"][size.replace("m", " m")]
+        assert counts["arrival_carries_the_fault"] == carried
+        assert carried + counts["fault_not_isolated"] + counts["null"] == len(committed["cases"])
+
+
+def test_creep_is_not_called_met_where_the_two_readings_differ(committed: dict[str, Any]) -> None:
+    creep = committed["criteria"]["creep_cells_in_six_hours"]
+    for size, bodies in creep["from"].items():
+        cells = [row["cells"] for row in (*bodies["held"], *bodies["edge_too_steep"])]
+        differ = min(cells) < 1.0 <= max(cells)
+        assert (creep["value"][size] is None) == differ == (size in creep["why_null"])
+    assert creep["value"]["30 m"] is None
+
+
+def test_no_reference_is_given_as_certain_where_the_answer_is_not_unique(
+    committed: dict[str, Any],
+) -> None:
+    for name, row in committed["cases"].items():
+        if row["family"] == "sills":
+            assert row["at"]["60 m"]["reference_uncertainty"] is None, name
+            assert "smooth bed" in row["at"]["60 m"]["reference_is"], name
 
 
 def test_the_committed_file_holds_what_its_solver_gives(
