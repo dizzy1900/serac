@@ -151,7 +151,7 @@ set unopened. It makes seven more M1 criteria red by design. 19 adds two M2 conf
 and 82). 13 is the runout solver, now v0.6.0, and [28](https://github.com/dizzy1900/serac/pull/28) compiles its step.
 [20](https://github.com/dizzy1900/serac/pull/20) measures the wave paths and adopts no correction (gaps 90 to 94), and
 [27](https://github.com/dizzy1900/serac/pull/27) adds a third opt-in M2 config, 0.4.0, which broke 5 of its 13 rules (gaps 100 to 103).
-The conditioned river beds, pull request [14](https://github.com/dizzy1900/serac/pull/14), are described above and below as part of this tree. None passes every rule.
+The conditioned river beds, pull request [14](https://github.com/dizzy1900/serac/pull/14), are described above and below as part of this tree. None passes every rule. One, `lower-of-two`, meets both limits of launch condition L11 (gap 95).
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
@@ -482,7 +482,7 @@ Number held by an open pull request: 0019 (15).
 |---|---|---|---|---|---|---|
 | `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
-| Conditioned river beds (`bed.py`, `bed_layers.py`), four, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes, except that `RunoutRunner` refuses them (gap 99) | yes, on synthetic valleys; on the real corridor 96 rule outcomes pass, 41 fail and 4 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels** (gaps 95 to 98) | no |
+| Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
@@ -1385,38 +1385,35 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     starts off moving into walls. Flow about one cell wide changed its arrival by up to 40 % with where the
     channel falls on the grid (a reviewer's measurement).
     (a), (b), (d), (f) and (g) bear on arrival time and reach, and qualify any corridor re-run.
-95. **Four conditioned river beds exist and none passes its acceptance rules.** They address gap 83.
-    `src/serac/models/runout/bed.py` builds them, off by default, and `RunoutRunner` refuses them.
-    Over the four beds 96 rule outcomes pass, 41 fail and 4 could not be evaluated
-    (`reports/runout_bed/RESULTS.md`). The false walls at the corridor edge are gone, except for one
+95. **Five conditioned river beds exist and none passes its acceptance rules.** They address gap 83.
+    `src/serac/models/runout/bed.py` builds them, off by default. Since 2026-12-26 a model run can use them (gap 99).
+    Over the five beds and the idealised cases 125 rule outcomes pass, 51 fail and 5 could not be evaluated
+    (`reports/runout_bed/RESULTS.md`, built and judged with solver v0.6.0). The false walls at the corridor edge are gone, except for one
     at 92.3 km in the fill-only bed at 60 m, and no ground is wrongly drained away. The main failure is
-    grid dependence: a flow 10 m deep has 1.5 times the cross-section at 60 m that it has at 30 m.
-    **No ensemble should run on any of them yet, and gap 83 stays open.** They were built and
-    judged with solver v0.3.0 in the tree. No bed has been built or run on the corridor since v0.4.0
-    or any later solver was merged in. With v0.6.0 one check on an idealised trough can no longer be judged
-    (`RESULTS.md`, section 2).
+    grid dependence: on the beds that cut, a flow 10 m deep has 1.5 times the cross-section at 60 m that it has at 30 m.
+    **One bed, `lower-of-two`, meets both limits of launch condition L11 at 60 m and at 30 m.** It fails nine of its other rules at 60 m. It
+    rests on believing AW3D30 where SRTM and the patched GLO-30 agree against it: with those patches kept, it fails L11 at 30 m. Counted from its own
+    floor it fails at both grids. The other four beds fail the river limit.
+    **No ensemble should run on any of them yet, and gap 83 stays open.**
 96. **Releases on the v0.2.0 bed touched a false basin.** On its 60 m bed, 139 of 222 members placed
     release on a false basin at chainage 0.5 km: median 4.5 % and at most 8.3 % of the volume. On the
     new beds the basin is gone. An earlier version of this entry said the release region must be
     restricted because up to 36 % would drain sideways. **That was wrong:** the ground
     beyond the edge returns to the river, and the domain now includes it.
-97. **Three of the four beds bias arrivals early where a barrier is real.** Cutting a barrier and
+97. **Four of the five beds bias arrivals early where a barrier is real.** Cutting a barrier and
     filling the basin behind it both let a flow through too soon. Thirteen depressions that all three
-    elevation sources show are cut in the breached bed; whether any is real is unknown. Only the
-    `kept-barriers` bed holds them open, and it is not an upper limit on arrival time. The beds may only
+    elevation sources show are cut in `glo-breach`; whether any is real is unknown. `lower-of-two` also removes a barrier wherever AW3D30 does not show it, and so a
+    deposit that formed between the dates of the sources; it names each such reach (45 at 60 m, 57 at 30 m). Only the
+    `kept-barriers` bed holds back what every source shows as an open basin, and it is not an upper limit on arrival time. The beds may only
     be used as a set. Open design questions: drainage across corners (the solver now passes them
-    itself, gap 83), channels narrower than a cell, and the ponds on the river that the cut limits leave.
-    Because of those, no bed meets launch condition L11 of the new ensemble (`reports/runout_bed/l11.json`).
-    `reports/runout_bed/DESIGN.md` Amendment 2 proposes a fifth bed, not built yet.
+    itself, gap 83), and channels narrower than a cell.
 98. **No conditioned bed is checked against independent levels.** No surveyed river or ground level
-    is held for the corridor, so rule R3a is `null`. The multi-source bed also depends on AW3D30,
-    whose licence was not verified at source; its cells and profile are not committed. The crest and
+    is held for the corridor, so rule R3a is `null`. The beds `multi-source` and `lower-of-two` also depend on AW3D30,
+    whose licence was not verified at source; their cells and profiles are not committed, and for `lower-of-two` no number is. The crest and
     pond levels of the 16 mapped river structures are `null`, and no bed contains them.
-99. **Side outflow cannot be reported apart from downstream outflow.** The solver has one outflow
-    mask and one total, so `lateral_outflow_volume_m3` is `null` and rule R5a is a strict expected
-    failure. When the solver takes a second mask, also add the bed id to `terrain_fingerprint` and the
-    bed's assumptions to the run's, leave `extension_mask` cells out of every profile binned by
-    chainage, then lift the refusal in `RunoutRunner`.
+99. **Closed 2026-12-26: a model run can use a conditioned bed.** The solver counts side outflow apart (ADR-0029), so rule R5a passes. `build_terrain`
+    hands over the side outlets and the added ground, the bed's id and hash are in `terrain_fingerprint`, and its assumptions are in the run's.
+    `RunoutRunner` refuses only a bed whose openings the terrain does not declare. No ensemble member has been run on one. What is left is in gap 104.
 
 ### M2 path calibration (numbered from 90 so that parallel branches do not collide)
 
@@ -1479,17 +1476,17 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 side outflow (numbered from 104)
 
-104. **The solver counts side outflow apart, and no bed uses it yet.** Since 2026-12-26 (ADR-0029) the solver, the
-    terrain and the runner take side outlets and added ground. Tested on small synthetic grids only. Left open:
-    (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
-    to the terrain fingerprint and its assumptions to the run's, and then lift its refusal.
+104. **The solver counts side outflow apart; what else has to follow.** Since 2026-12-26 (ADR-0029) the solver, the
+    terrain and the runner take side outlets and added ground. Beyond small synthetic grids this was run only for 300 s on the corridor, where nothing left by the side. Left open:
+    (a) Done 2026-12-26: `build_terrain` sets both masks (gap 99).
     (b) Pull request 15 still refuses such beds. Its slabs, front and bins have to use `river_mask`, and its plan needs an
     amendment before any member runs.
-    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. How much that would be on
-    the four beds is not measured, and whether to allow it is not decided.
-    (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
-    refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
-    (`draining_corners`, both ways). None is expected near the river; report any that is.
+    (c) **A release may start on a side outlet.** That water would leave in the first step, as lateral outflow. On the five river beds
+    it does not happen: no v0.2.0 member's release reaches a side outlet (rules R5c and R9b), and all of these lie beyond km 98. Whether to allow it on another bed is
+    not decided.
+    (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Counted on 2026-12-26 on the
+    five river beds, at 60 m and at 30 m: no link is shut, and no side outlet lies within 300 m of the river. A new bed has to be counted again
+    (`corner_links` in `reports/runout_bed/results.json`).
     (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
     before the index is worked out on such a bed.
     (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
