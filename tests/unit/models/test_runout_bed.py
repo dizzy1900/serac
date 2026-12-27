@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from serac.domain.geo import GridSpec
 from serac.models.runout import bed
 from serac.models.runout import terrain as terrain_module
 
@@ -54,6 +55,40 @@ class Valley:
             native=None if bed_id == "fill-open" else native,
             **kwargs,
         )
+
+
+def corridor(v: Valley, out: Any) -> terrain_module.CorridorTerrain:
+    """The synthetic valley and its bed as the terrain a model run takes."""
+    rows, cols = v.raw.shape
+    return terrain_module.CorridorTerrain(
+        grid=GridSpec(
+            aoi_id="test-aoi",
+            epsg=32645,
+            resolution_m=v.res,
+            x_min=300_000.0,
+            y_min=3_100_020.0,
+            x_max=300_000.0 + cols * v.res,
+            y_max=3_100_020.0 + rows * v.res,
+            width=cols,
+            height=rows,
+        ),
+        elevation_raw=v.raw.astype(np.float32),
+        elevation=out.elevation.astype(np.float32),
+        domain_mask=out.domain_mask,
+        outflow_mask=out.outflow_mask,
+        erodible_depth=np.zeros(v.raw.shape, dtype=np.float32),
+        chainage_m=v.chainage.astype(np.float32),
+        offset_m=v.offset.astype(np.float32),
+        frame_valid=out.domain_mask,
+        fill_cells=0,
+        fill_volume_m3=0.0,
+        unreachable_cells=0,
+        dem_sha256="0" * 64,
+        dem_path="tests/synthetic-valley",
+        bed=out,
+        side_outlet_mask=out.side_outlet_mask,
+        extension_mask=out.extension_mask,
+    )
 
 
 def native_like(z: np.ndarray, res: float) -> Any:
@@ -320,13 +355,6 @@ def test_release_is_never_placed_on_ground_added_to_the_corridor() -> None:
 
     v, _ = looped()
     out = v.condition("glo-breach")
-    terrain = SimpleNamespace(
-        bed=out,
-        elevation=out.elevation,
-        domain_mask=out.domain_mask,
-        chainage_m=v.chainage,
-        cell_area_m2=v.res**2,
-    )
     parameters = VoellmyParameters(
         release_volume_m3=1.0e6,
         ice_fraction=0.4,
@@ -335,7 +363,7 @@ def test_release_is_never_placed_on_ground_added_to_the_corridor() -> None:
         mu=0.02,
         xi_m_s2=1000.0,
     )
-    depth = emplace_release(terrain, parameters).depth  # type: ignore[arg-type]
+    depth = emplace_release(corridor(v, out), parameters).depth
     assert out.extension_mask.any()
     assert not depth[out.extension_mask].any()
     assert (depth[v.mask] > 0.0).all()
@@ -729,7 +757,8 @@ def side_outlet_run() -> Any:
     solver = VoellmySolver(
         bed=out.elevation,
         domain_mask=out.domain_mask,
-        outflow_mask=out.outflow_mask | out.side_outlet_mask,
+        outflow_mask=out.outflow_mask,
+        side_outlet_mask=out.side_outlet_mask,
         erodible_depth=np.zeros(v.raw.shape),
         parameters=VoellmyParameters(
             release_volume_m3=1.0e6,
@@ -751,12 +780,16 @@ def test_r5a_the_volume_budget_closes_with_a_side_outlet_open() -> None:
     assert abs(result.mass_balance["residual_m3"]) <= 1e-9 * result.initial_volume_m3
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R5a: the solver has one outflow total and cannot report lateral outflow apart",
-)
 def test_r5a_lateral_outflow_is_reported_on_its_own() -> None:
-    assert "lateral_outflow_volume_m3" in side_outlet_run().mass_balance
+    """Water put in the side basin leaves by its outlet, and is not called downstream outflow."""
+    result = side_outlet_run()
+    balance = result.mass_balance
+    lateral = result.lateral_outflow_volume_m3
+    assert lateral is not None and lateral > 0.0
+    assert balance["lateral_outflow_volume_m3"] == lateral
+    left = result.initial_volume_m3 + result.entrained_volume_m3 - result.final_volume_m3
+    rest = left - result.outflow_volume_m3 - lateral
+    assert abs(rest) <= 1e-9 * result.initial_volume_m3
 
 
 # --- R8a ------------------------------------------------------------------------------------------

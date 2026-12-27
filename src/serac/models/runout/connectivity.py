@@ -308,8 +308,12 @@ def connectivity_report(
     chainage_m: F64,
     offset_m: F64,
     dem_sha256: str,
+    river: BOOL | None = None,
 ) -> dict[str, Any]:
-    """Everything the conditioning changed, cell by cell, and the corners left to the solver."""
+    """Everything the conditioning changed, cell by cell, and the corners left to the solver.
+
+    `river` are the cells counted per 10 km of chainage, all of `mask` by default.
+    """
     area = grid.resolution_m**2
 
     def place(row: int, col: int) -> dict[str, float | int]:
@@ -321,9 +325,13 @@ def connectivity_report(
             "chainage_m": round(float(chainage_m[row, col]), 1),
         }
 
+    along = mask if river is None else river
+
     def by_chainage(rows: list[int], cols: list[int]) -> list[int]:
-        edges = np.arange(0.0, float(np.nanmax(chainage_m[mask])) + 10_000.0, 10_000.0)
-        return [int(n) for n in np.histogram(chainage_m[rows, cols], bins=edges)[0]]
+        edges = np.arange(0.0, float(np.nanmax(chainage_m[along])) + 10_000.0, 10_000.0)
+        counted = np.where(along, chainage_m, np.nan)[rows, cols]
+        counted = counted[np.isfinite(counted)]
+        return [int(n) for n in np.histogram(counted, bins=edges)[0]]
 
     raised = np.where(mask, np.maximum(bed - elevation_raw, 0.0), 0.0)
     order = np.argsort(raised, axis=None)[::-1][:10]

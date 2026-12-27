@@ -5,11 +5,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import shutil
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import numpy as np
 import pytest
+from tests.unit.models.test_runout_pipeline import _ramp_terrain
 
 from serac.models.runout.terrain import ENSEMBLE_DEM_SHA256
 
@@ -29,6 +32,22 @@ def test_the_committed_verification_covers_the_committed_kernel(study: ModuleTyp
     study.require_verified_kernel()
     design = json.loads((study.OUT / "design.json").read_text(encoding="utf-8"))
     assert design["dem_sha256"] == study.DEM_SHA256 == ENSEMBLE_DEM_SHA256
+
+
+def test_the_study_refuses_a_bed_with_side_outlets_or_added_ground(
+    study: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """It takes arrivals from the whole domain and gives the solver no side outlets."""
+    closed = _ramp_terrain(tmp_path)
+    cells = np.zeros(closed.shape, dtype=bool)
+    cells[14, 40] = True
+    monkeypatch.setattr(study, "corridor_terrain", lambda *_args, **_more: closed)
+    assert study.terrain(60.0) is closed
+    for name in ("side_outlet_mask", "extension_mask"):
+        opened = replace(closed, **{name: cells})
+        monkeypatch.setattr(study, "corridor_terrain", lambda *_args, _bed=opened, **_more: _bed)
+        with pytest.raises(ValueError, match="cannot use a bed with side outlets"):
+            study.terrain(60.0)
 
 
 def _missing(_record: dict[str, Any]) -> None:
