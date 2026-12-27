@@ -1,18 +1,19 @@
-"""Steps 7 and 9: scores, baselines and rules, once the forecasts are on disk and hashed.
+"""Steps 7 to 9: scores, baselines and rules, once the forecasts are on disk and hashed.
 
 This is the only module that opens an observation file. `baseline_table` needs no simulation and
-can be run at any time. `evaluate` needs every unblocked event's members and refuses otherwise.
+can be run at any time. `Evaluation` needs every unblocked event's members and refuses otherwise.
 
-Five registered analyses are not computed here yet: pooling within class only, results with and
-without the zero-entrainment members (section 6.3), Blatten's deposit depth, rule R8, and friction
-conditioned on Langtang (section 15). They are due before the freeze (AMENDMENTS.md, D12).
+`registered_report` is everything the protocol asks for, in its order. The primary result comes
+first and rests on the six sites alone. Then come the sensitivities, and last the target, Langtang.
+Neither can change a verdict of R1 to R7. An analysis that lacks something it needs says
+`not_evaluated` with the reason, and never counts as a pass.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,7 @@ from serac.adapters.eo.cog_window import GridWindow, read_grid
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import baselines as bl
 from serac.benchmark.inference import (
+    Box,
     Evidence,
     Members,
     PopulationGrid,
@@ -35,11 +37,14 @@ from serac.benchmark.inference import (
     likelihood_members,
     ln_likelihood,
     ln_site_surface,
+    ln_volume_prior,
+    normalise,
     population_posterior,
 )
 from serac.benchmark.packs import (
     PACKS_DIR,
     AreaOf,
+    DepthRaster,
     EventInputs,
     EventObservations,
     Family,
@@ -52,12 +57,14 @@ from serac.benchmark.packs import (
     load_inputs,
     load_observations,
 )
+from serac.benchmark.protocol import TARGET_EVENT
 from serac.benchmark.rules import (
     ArrivalCheck,
     Graded,
     Outcome,
     Validity,
     Verdict,
+    best_baseline,
     r1_validity,
     r2_calibration,
     r3_skill,
@@ -65,9 +72,12 @@ from serac.benchmark.rules import (
     r5_no_late_surprises,
     r6_arrival_accuracy,
     r7_footprint,
+    r8_target,
     settle,
+    wins_over,
 )
 from serac.benchmark.runner import (
+    TARGET_SITE,
     FreezeError,
     Runner,
     check_hashes,
@@ -77,16 +87,19 @@ from serac.benchmark.runner import (
 from serac.benchmark.scoring import (
     WINDOW,
     Forecast,
+    depth_crps_m,
     footprint_score_km2,
     interval_probability,
     is_miss,
     outline_probability,
     paired_point_score,
+    skill,
     trimline_pairs,
     windowed_crps,
 )
 from serac.benchmark.simulate import (
     TRANSECT_READINGS,
+    WET_DEPTHS_M,
     MemberResult,
     Site,
     build_site,
@@ -96,6 +109,14 @@ from serac.benchmark.simulate import (
     region_cells,
     touches_edge,
 )
+from serac.benchmark.target import (
+    TargetRecord,
+    check_target_pack,
+    last_transect,
+    load_target_record,
+    target_box,
+)
+from serac.models.runout.observed import record_path
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
@@ -498,9 +519,14 @@ def _traced_on(event: Event, site: Site) -> BOOL | None:
 
 
 def _predictions(
-    event: Event, site: Site, paths: Sequence[Path], obs: Observation, wet_index: int
+    site: Site,
+    paths: Sequence[Path],
+    obs: Observation,
+    wet_index: int,
+    event: Event | None = None,
 ) -> F64:
-    counted = _traced_on(event, site) if obs.on_traced_ground else None
+    """One row per member. `event` is needed where only the traced ground counts."""
+    counted = _traced_on(event, site) if event is not None and obs.on_traced_ground else None
     return np.stack(
         [
             predict(
@@ -564,16 +590,50 @@ class _Blur:
     section 6.4 but kept out of the likelihood, and a primary one fails R1."""
 
 
+def _measure_blur(
+    protocol: Mapping[str, Any],
+    observations: Sequence[Observation],
+    sites: tuple[Site, Site],
+    paths: tuple[Sequence[Path], Sequence[Path]],
+    wet_index: int,
+    event: Event | None = None,
+) -> _Blur:
+    """Section 6.4 for each endpoint. `sites` and `paths` are the coarse ones, then the fine."""
+    floors = protocol["structural_error_sigma_ln"]
+    blur = _Blur(wet_index, {}, {})
+    coarse_paths = paths[0][: len(paths[1])]
+    for obs in observations:
+        coarse = _predictions(sites[0], coarse_paths, obs, wet_index, event)
+        fine = _predictions(sites[1], paths[1], obs, wet_index, event)
+        edge = grid_end_km(sites[0]) if obs.quantity is Quantity.reach_km else math.inf
+        error = _grid_error(coarse, fine, protocol, edge=edge)
+        blur.grid_error[obs.id] = error
+        blur.sigma[obs.id] = _with_floor(floors[obs.family.value], error)
+    return blur
+
+
+def _with_floor(floor: float, grid_error: float) -> float:
+    return math.hypot(floor, grid_error if math.isfinite(grid_error) else 0.0)
+
+
 @dataclass(frozen=True)
-class _SiteRun:
-    event: Event
+class _Run:
+    """The members of one event, at the registered settings."""
+
+    inputs: EventInputs
     site: Site
     stage1: Members
     forecast_paths: list[Path]
-    choosing: _Blur
-    """At `CHOOSING_DEPTH`."""
+    fine_paths: list[Path]
     scored: _Blur
     """At the wet depth being scored."""
+
+
+@dataclass(frozen=True)
+class _SiteRun(_Run):
+    event: Event
+    choosing: _Blur
+    """At `CHOOSING_DEPTH`."""
 
     def likelihood_endpoints(self, blur: _Blur) -> list[Observation]:
         return [
@@ -581,6 +641,96 @@ class _SiteRun:
             for obs in self.event.observed.likelihood_endpoints
             if math.isfinite(blur.grid_error.get(obs.id, math.inf))
         ]
+
+
+@dataclass(frozen=True)
+class _Weighed:
+    """The members a forecast rests on, with the weight of each."""
+
+    paths: list[Path]
+    weights: F64
+    flat: F64
+    """The same members with flat friction (B6)."""
+    batches: int
+
+
+def _not_evaluated(why: str) -> dict[str, Any]:
+    return {"not_evaluated": why}
+
+
+def _not_run(reasons: Sequence[str]) -> str:
+    return "not run (" + "; ".join(reasons) + ")"
+
+
+def _mean_deposit_m(final_depth: NDArray[np.float32], wet_m: float) -> float:
+    """Mean thickness of what a run left behind, over the cells it left at least `wet_m` on."""
+    left = final_depth[final_depth >= wet_m]
+    return float(left.mean(dtype=np.float64)) if left.size else 0.0
+
+
+def _deposit_score(
+    root: Path, run: _Run, raster: DepthRaster, weighed: _Weighed, protocol: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Section 8's score of deposit depth, cell by cell against the surveyed raster.
+
+    Three forecasts are scored on the same cells: the learned one, flat friction, and one that
+    leaves nothing anywhere. The mean over cells falls when a member of little weight spreads far,
+    because the cells it adds are nearly right, so the sum over cells is given as well.
+    """
+    path = root / raster.path
+    if not path.is_file():
+        return _not_evaluated(f"{raster.path} is not here")
+    if sha256_of_file(path) != raster.sha256:
+        raise PackError(f"{raster.path} is not the file its pack was built on")
+    surveyed, window = read_grid(path)
+    if window != run.site.window:
+        raise PackError(f"{raster.path} is not on the grid of the runs")
+    wet_m = WET_DEPTHS_M[run.scored.wet_index]
+    known = np.isfinite(surveyed)
+    observed = np.where(known, surveyed, 0.0)
+    used = (weighed.weights > 0) | (weighed.flat > 0)
+    paths = [path for path, use in zip(weighed.paths, used, strict=True) if use]
+    cells = observed >= wet_m
+    for path in paths:
+        cells |= MemberResult.load(path).final_depth >= wet_m
+    cells &= known
+    if not cells.any():
+        return _not_evaluated("neither the survey nor any member has a deposit here")
+    depths = [MemberResult.load(path).final_depth[cells].astype(np.float64) for path in paths]
+    means = [
+        np.array([[_mean_deposit_m(MemberResult.load(p).final_depth, wet_m)] for p in some])
+        for some in (run.forecast_paths[: len(run.fine_paths)], run.fine_paths)
+    ]
+    grid_error = _grid_error(means[0], means[1], protocol)
+    sigma = _with_floor(protocol["structural_error_sigma_ln"][Family.thickness.value], grid_error)
+
+    def score(members: list[tuple[float, F64]]) -> float:
+        return depth_crps_m(
+            members,
+            observed[cells],
+            error_m=raster.error_m,
+            error_share=raster.error_share,
+            sigma_ln=sigma,
+            cells=np.ones(int(cells.sum()), dtype=bool),
+        )
+
+    learned, flat = (
+        score([(float(w), d) for w, d in zip(weights[used], depths, strict=True)])
+        for weights in (weighed.weights, weighed.flat)
+    )
+    area_m2 = float(cells.sum()) * window.cell**2
+    return {
+        "role": "secondary endpoint; no rule uses it",
+        "score_m": learned,
+        "score_m_flat_friction": flat,
+        "score_m_if_nothing_forecast": score([(1.0, np.zeros(int(cells.sum())))]),
+        "scored_km2": area_m2 / 1e6,
+        "observed_km2": float((observed >= wet_m).sum()) * window.cell**2 / 1e6,
+        "summed_score_m3": learned * area_m2,
+        "sigma_ln": sigma,
+        "grid_error_ln": grid_error,
+        "grid_error_measured": math.isfinite(grid_error),
+    }
 
 
 @dataclass(frozen=True)
@@ -711,6 +861,7 @@ class Evaluation:
             for site, event in self.events.items()
             if not self.blocked[site]
         }
+        self._found: dict[str, Evidence] | None = None
 
     def _load(self, site_key: str, event: Event) -> _SiteRun:
         runner, design = self.runner, self.protocol["design"]
@@ -729,21 +880,18 @@ class Evaluation:
         fine_site = build_site(runner.root, event.inputs, refinement=2)
 
         def blur_at(wet_index: int) -> _Blur:
-            floors = self.protocol["structural_error_sigma_ln"]
-            blur = _Blur(wet_index, {}, {})
-            for obs in self._scored(site_key, event):
-                coarse = _predictions(event, site, forecast[: len(fine)], obs, wet_index)
-                half = _predictions(event, fine_site, fine, obs, wet_index)
-                edge = grid_end_km(site) if obs.quantity is Quantity.reach_km else math.inf
-                error = _grid_error(coarse, half, self.protocol, edge=edge)
-                blur.grid_error[obs.id] = error
-                extra = error if math.isfinite(error) else 0.0
-                blur.sigma[obs.id] = math.hypot(floors[obs.family.value], extra)
-            return blur
+            return _measure_blur(
+                self.protocol,
+                self._scored(site_key, event),
+                (site, fine_site),
+                (forecast, fine),
+                wet_index,
+                event,
+            )
 
         choosing = blur_at(CHOOSING_DEPTH)
         scored = choosing if self.wet_index == CHOOSING_DEPTH else blur_at(self.wet_index)
-        return _SiteRun(event, site, stage1, forecast, choosing, scored)
+        return _SiteRun(event.inputs, site, stage1, forecast, fine, scored, event, choosing)
 
     def _scored(self, site_key: str, event: Event) -> list[Observation]:
         out = []
@@ -786,17 +934,17 @@ class Evaluation:
         """
         out = {}
         for key, run in self.runs.items():
-            release = run.event.inputs.release
+            release = run.inputs.release
 
             def ln_like_at(members: Members, blur: _Blur, run: _SiteRun = run) -> F64:
                 paths = list(run.forecast_paths)
                 if members.size > run.stage1.size:
                     paths += self.runner.run_members(
-                        run.event.inputs.event_id, members, "likelihood", start=run.stage1.size
+                        run.inputs.event_id, members, "likelihood", start=run.stage1.size
                     )
                 total = np.zeros(members.size)
                 for obs in run.likelihood_endpoints(blur):
-                    x = _predictions(run.event, run.site, paths, obs, blur.wet_index)
+                    x = _predictions(run.site, paths, obs, blur.wet_index, run.event)
                     total = total + ln_likelihood(obs, x, blur.sigma[obs.id])
                 return total
 
@@ -819,18 +967,32 @@ class Evaluation:
 
     # -- the report ----------------------------------------------------------------------------
 
-    def report(self, *, scale_multiplier: float = 1.0) -> dict[str, Any]:
-        grid = PopulationGrid.from_protocol(self.protocol, self.runner.box, scale_multiplier)
-        surfaces = {
-            key: ln_site_surface(grid, site, self.tier) for key, site in self.evidence().items()
-        }
+    def _surfaces(self, grid: PopulationGrid) -> dict[str, F64 | None]:
+        """What each site that was run says about the population. None says nothing."""
+        if self._found is None:
+            self._found = self.evidence()
+        return {key: ln_site_surface(grid, site, self.tier) for key, site in self._found.items()}
+
+    def report(
+        self, *, scale_multiplier: float = 1.0, entrained_only: bool = False
+    ) -> dict[str, Any]:
+        """Forecast each site from the other five and judge the lot by R1 to R7.
+
+        `entrained_only` leaves out the members without entrainment, a quarter of the design, both
+        where the friction is learned and where it is used (section 6.3). The runs and their blur
+        are the same.
+        """
+        box = self.runner.box
+        if entrained_only:
+            box = replace(box, zero_entrainment_share=0.0)
+        grid = PopulationGrid.from_protocol(self.protocol, box, scale_multiplier)
+        surfaces = self._surfaces(grid)
         sites: dict[str, Any] = {}
         outcomes: list[Outcome] = []
         judged: dict[str, dict[str, _Judged]] = {}
         foot: dict[str, float | None] = {}
         foot_b3: dict[str, float] = {}
         for key, event in sorted(self.events.items()):
-            primary = event.observed.primary
             table = score_baselines(
                 self.runner.root,
                 event,
@@ -844,6 +1006,9 @@ class Evaluation:
             sites[key] = entry
             if key not in self.runs:
                 entry["not_run"] = self.blocked[key]
+                entry["usable"] = False
+                if event.observed.deposit is not None:
+                    entry["deposit_depth"] = _not_evaluated(_not_run(self.blocked[key]))
                 judged[key] = _readings_of_site(event, table, None, usable=False)
                 continue
             run = self.runs[key]
@@ -855,18 +1020,16 @@ class Evaluation:
             entry["grid_error_not_measured"] = sorted(
                 name for name, error in run.scored.grid_error.items() if math.isinf(error)
             )
-            forecast = self._held_out(run, grid, posterior, f"{scale_multiplier:g}")
+            label = f"{scale_multiplier:g}" + ("_entrained" if entrained_only else "")
+            forecast = self._held_out(run, grid, posterior, label)
             entry.update(forecast)
-            validity = Validity(
-                forecast["effective_sample_size"],
-                forecast["edge_weight"],
-                forecast["time_limit_weight"],
-                primary.family is not Family.arrival,
-                run.scored.grid_error[primary.id],
-            )
-            r1 = r1_validity(key, validity, self.protocol)
+            r1 = self._validity(key, run, forecast)
             outcomes.append(r1)
             usable = r1.verdict is not Verdict.failed
+            entry["usable"] = usable
+            if "not_evaluated" in forecast:
+                judged[key] = _readings_of_site(event, table, None, usable=False)
+                continue
             judged[key] = _readings_of_site(event, table, forecast, usable)
             if usable:
                 foot[key] = (forecast.get("footprint") or {}).get(
@@ -888,6 +1051,7 @@ class Evaluation:
             "tier": self.tier.value,
             "wet_index": self.wet_index,
             "scale_multiplier": scale_multiplier,
+            "members_without_entrainment": not entrained_only,
             "sites": sites,
             "rules": [
                 {"rule": o.rule, "verdict": o.verdict.value, "says": o.says, **o.detail}
@@ -895,30 +1059,83 @@ class Evaluation:
             ],
         }
 
-    def _held_out(
-        self, run: _SiteRun, grid: PopulationGrid, posterior: F64, label: str
-    ) -> dict[str, Any]:
-        """Forecast one site from the others, topping up its members if too few carry weight."""
-        release = run.event.inputs.release
-        event_id = run.event.inputs.event_id
+    def _validity(self, key: str, run: _SiteRun, forecast: Mapping[str, Any]) -> Outcome:
+        """R1 for one forecast of one site."""
+        primary = run.event.observed.primary
+        validity = Validity(
+            forecast["effective_sample_size"],
+            forecast.get("edge_weight", math.nan),
+            forecast.get("time_limit_weight", math.nan),
+            primary.family is not Family.arrival,
+            run.scored.grid_error[primary.id],
+        )
+        return r1_validity(key, validity, self.protocol)
+
+    def _weigh(
+        self, run: _Run, grid: PopulationGrid, posterior: F64, label: str, tier: Tier, box: Box
+    ) -> _Weighed:
+        """Weight an event's members, topping them up if too few carry weight."""
+        release = run.inputs.release
         members, weights, batches = forecast_members(
-            self.protocol, self.runner.box, grid, posterior, run.stage1, release, self.tier
+            self.protocol, box, grid, posterior, run.stage1, release, tier
         )
         paths = list(run.forecast_paths)
         if batches:
             # The population depends on what is being scored, so its extra members do too.
-            stage = f"top_up_{self.tier.value}_w{self.wet_index}_s{label}"
-            paths += self.runner.run_members(event_id, members, stage, start=run.stage1.size)
-        flat = flat_weights(self.runner.box, members, release, self.tier)
+            stage = f"top_up_{tier.value}_w{self.wet_index}_s{label}"
+            paths += self.runner.run_members(
+                run.inputs.event_id, members, stage, start=run.stage1.size
+            )
+        return _Weighed(paths, weights, flat_weights(box, members, release, tier), batches)
+
+    def _held_out(
+        self, run: _SiteRun, grid: PopulationGrid, posterior: F64, label: str
+    ) -> dict[str, Any]:
+        """Forecast one site from friction learned elsewhere, and score it."""
+        weighed = self._weigh(run, grid, posterior, label, self.tier, grid.box)
+        paths, weights = weighed.paths, weighed.weights
+        out = self._endpoints(run, self._scored(run.inputs.site, run.event), weighed, run.event)
+        if "not_evaluated" in out:
+            return out
+        edge = limit = 0.0
+        probability = np.zeros(run.site.bed.shape)
+        for w, path in zip(weights, paths, strict=True):
+            result = MemberResult.load(path)
+            edge += float(w) * touches_edge(run.site, result, self.wet_index)
+            limit += float(w) * result.hit_time_limit
+            probability += w * (result.max_depth >= WET_DEPTHS_M[self.wet_index])
+        out["edge_weight"], out["time_limit_weight"] = edge, limit
+        out["footprint"] = _footprint_score(
+            self.runner.root,
+            run.event,
+            probability,
+            run.site.window,
+            _traced_on(run.event, run.site),
+        )
+        if run.event.observed.deposit is not None:
+            out["deposit_depth"] = _deposit_score(
+                self.runner.root, run, run.event.observed.deposit, weighed, self.protocol
+            )
+        return out
+
+    @staticmethod
+    def _endpoints(
+        run: _Run,
+        observations: Sequence[Observation],
+        weighed: _Weighed,
+        event: Event | None = None,
+    ) -> dict[str, Any]:
+        """Score each observed number, with the learned weights and with flat friction."""
+        paths, weights, flat = weighed.paths, weighed.weights, weighed.flat
         out: dict[str, Any] = {
             "effective_sample_size": effective_sample_size(weights),
-            "top_up_batches": batches,
-            "endpoints": {},
-            "flat": {},
-            "_pooled": {},
+            "top_up_batches": weighed.batches,
         }
-        for obs in self._scored(run.event.inputs.site, run.event):
-            x = _predictions(run.event, run.site, paths, obs, self.wet_index)
+        if not (weights.any() and flat.any()):
+            return {**out, **_not_evaluated("no member carries any weight")}
+        out |= {"endpoints": {}, "flat": {}, "_pooled": {}}
+        for obs in observations:
+            x = _predictions(run.site, paths, obs, run.scored.wet_index, event)
             for name, w in (("endpoints", weights), ("flat", flat)):
                 readings = [
                     Forecast.of(x[:, k], w, run.scored.sigma[obs.id]) for k in range(x.shape[1])
@@ -933,21 +1150,363 @@ class Evaluation:
             out["_pooled"][obs.id] = Forecast.of(
                 x.ravel(), np.repeat(weights / x.shape[1], x.shape[1]), run.scored.sigma[obs.id]
             )
-        edge = limit = 0.0
-        probability = np.zeros(run.site.bed.shape)
-        from serac.benchmark.simulate import WET_DEPTHS_M
-
-        for w, path in zip(weights, paths, strict=True):
-            result = MemberResult.load(path)
-            edge += float(w) * touches_edge(run.site, result, self.wet_index)
-            limit += float(w) * result.hit_time_limit
-            probability += w * (result.max_depth >= WET_DEPTHS_M[self.wet_index])
-        out["edge_weight"], out["time_limit_weight"] = edge, limit
-        out["footprint"] = _footprint_score(
-            self.runner.root,
-            run.event,
-            probability,
-            run.site.window,
-            _traced_on(run.event, run.site),
-        )
         return out
+
+    # -- friction from somewhere else ----------------------------------------------------------
+
+    def _from_elsewhere(
+        self,
+        grid: PopulationGrid,
+        learned: Mapping[str, F64 | str],
+        label: str,
+        primary: Mapping[str, Any],
+    ) -> dict[str, dict[str, Any]]:
+        """Forecast every site with other friction than the primary result, and compare the two.
+
+        `learned[site]` is a posterior on `grid`, or the reason there is none. No rule is applied:
+        R2 to R7 need all six sites, and these analyses decide nothing.
+        """
+        sites: dict[str, dict[str, Any]] = {}
+        for key, event in sorted(self.events.items()):
+            source = learned[key]
+            if key not in self.runs:
+                sites[key] = _not_evaluated(_not_run(self.blocked[key]))
+                continue
+            if isinstance(source, str):
+                sites[key] = _not_evaluated(source)
+                continue
+            run = self.runs[key]
+            forecast = self._held_out(run, grid, source, label)
+            forecast.pop("_pooled", None)
+            sites[key] = forecast
+            if "not_evaluated" in forecast:
+                continue
+            r1 = self._validity(key, run, forecast)
+            forecast["usable"] = r1.verdict is not Verdict.failed
+            forecast["validity"] = r1.says
+            endpoint = event.observed.primary.id
+            before = primary["sites"][key].get("endpoints")
+            forecast["primary_endpoint"] = {
+                **_standing(forecast, primary["sites"][key]["baselines"][endpoint], endpoint),
+                "skill_over_primary_forecast": None
+                if before is None
+                else skill(
+                    forecast["endpoints"][endpoint]["score_ln"], before[endpoint]["score_ln"]
+                ),
+            }
+        return sites
+
+    def _primary_standings(self, primary: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+        """The primary result in the form of `_from_elsewhere`, so that the two can be tallied."""
+        out = {}
+        for key, event in sorted(self.events.items()):
+            entry, endpoint = primary["sites"][key], event.observed.primary.id
+            if "endpoints" not in entry:
+                why = entry.get("not_evaluated") or _not_run(entry["not_run"])
+                out[key] = _not_evaluated(why)
+                continue
+            standing = _standing(entry, entry["baselines"][endpoint], endpoint)
+            out[key] = {"usable": entry["usable"], "primary_endpoint": standing}
+        return out
+
+    def within_class(self, primary: Mapping[str, Any]) -> dict[str, Any]:
+        """Section 6.2: each site forecast from the other sites of its own class only."""
+        classes = {key: str(spec["class"]) for key, spec in self.protocol["sites"].items()}
+        grid = PopulationGrid.from_protocol(self.protocol, self.runner.box)
+        surfaces = self._surfaces(grid)
+        learned: dict[str, F64 | str] = {}
+        taught_by: dict[str, list[str]] = {}
+        for key, kind in classes.items():
+            peers = sorted(other for other in classes if other != key and classes[other] == kind)
+            taught_by[key] = [peer for peer in peers if surfaces.get(peer) is not None]
+            if not peers:
+                learned[key] = f"no other site is of the class {kind}"
+            elif not taught_by[key]:
+                learned[key] = f"no other site of the class {kind} says anything: " + ", ".join(
+                    f"{peer} {'was not run' if peer not in self.runs else 'fits no member'}"
+                    for peer in peers
+                )
+            else:
+                learned[key] = population_posterior(grid, [surfaces[p] for p in taught_by[key]])
+        sites = self._from_elsewhere(grid, learned, "1_within_class", primary)
+        everyone = self._primary_standings(primary)
+        by_class = {}
+        for kind in sorted(set(classes.values())):
+            members = sorted(key for key in classes if classes[key] == kind)
+            by_class[kind] = {
+                "sites": members,
+                "learned_within_the_class": _tally({key: sites[key] for key in members}),
+                "learned_from_every_site": _tally({key: everyone[key] for key in members}),
+            }
+        for key, entry in sites.items():
+            entry |= {"class": classes[key], "learned_from": taught_by[key]}
+        return {**_SENSITIVITY, "sites": sites, "by_class": by_class}
+
+    # -- the target ----------------------------------------------------------------------------
+
+    def target(self, primary: Mapping[str, Any]) -> dict[str, Any]:
+        """Section 15, last: rule R8, and friction conditioned on Langtang tried on the six sites.
+
+        `primary` is the finished primary result. It is only read here.
+        """
+        about = {
+            "event_id": TARGET_EVENT,
+            "blind": False,
+            "why_not_blind": "its outcome was known when the protocol was written, and M4 has been "
+            "tuned towards it",
+        }
+        missing, record = self._target_record()
+        if missing or record is None:
+            why = "; ".join(missing)
+            return {
+                **about,
+                "R8": self._r8_document(_no_r8(why), {}),
+                "friction_from_langtang": {**_SENSITIVITY, "blind": False, **_not_evaluated(why)},
+            }
+        run = self._target_run(record)
+        return {
+            **about,
+            "R8": self._consistency(run, record),
+            "friction_from_langtang": self._transfer(run, record, primary),
+        }
+
+    def _target_record(self) -> tuple[list[str], TargetRecord | None]:
+        """Why the target cannot be judged, or what happened there."""
+        missing = self.runner.target_missing()
+        path = record_path(self.runner.root, TARGET_EVENT)
+        frozen = self.runner.check_frozen().observations_sha256.get(TARGET_EVENT)
+        if not path.is_file():
+            missing.append(f"{path.name} is not in the event library")
+        elif frozen != sha256_of_file(path):
+            missing.append(f"{path.name} is not the event record that was frozen")
+        if missing:
+            return missing, None
+        record = load_target_record(self.runner.root)
+        found, wanted = len(record.arrivals), self.protocol["target"]["recorded_arrivals"]
+        if found != wanted:
+            return [f"the event record has {found} arrivals, not {wanted}"], None
+        check_target_pack(self.runner.inputs(TARGET_EVENT), record)
+        return [], record
+
+    def _target_run(self, record: TargetRecord) -> _Run:
+        """The target's own members: the same friction as everywhere, and volumes from its range."""
+        runner, design = self.runner, self.protocol["design"]
+        inputs = runner.inputs(TARGET_EVENT)
+        box = target_box(runner.box, inputs.release)
+        stage1 = design_members(box, design["stage1_members"], design["seed"])
+        coarse, fine = runner.forecast_target(stage1)
+        sites = (
+            build_site(runner.root, inputs),
+            build_site(runner.root, inputs, refinement=2),
+        )
+        blur = _measure_blur(self.protocol, record.arrivals, sites, (coarse, fine), self.wet_index)
+        return _Run(inputs, sites[0], stage1, coarse, fine, blur)
+
+    def _r8_document(self, outcome: Outcome, found: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "analysis": "consistency check on the target; not validation",
+            "decides": "whether serac may publish Langtang-class arrival intervals from the "
+            "event-informed prior; nothing about R1 to R7",
+            "blind": False,
+            "rule": outcome.rule,
+            "verdict": outcome.verdict.value,
+            "says": outcome.says,
+            **found,
+        }
+
+    def _consistency(self, run: _Run, record: TargetRecord) -> dict[str, Any]:
+        """Rule R8: does the prior learned from all six sites exclude what happened?"""
+        absent = [f"{key} {_not_run(why)}" for key, why in sorted(self.blocked.items()) if why]
+        if absent:
+            why = "the population has to come from all six sites: " + "; ".join(absent)
+            return self._r8_document(_no_r8(why), {})
+        grid = PopulationGrid.from_protocol(self.protocol, self.runner.box)
+        surfaces = self._surfaces(grid)
+        telling = sorted(key for key, surface in surfaces.items() if surface is not None)
+        if not telling:
+            return self._r8_document(_no_r8("no site says anything about the population"), {})
+        box = target_box(self.runner.box, run.inputs.release)
+        posterior = population_posterior(grid, list(surfaces.values()))
+        weighed = self._weigh(run, grid, posterior, "target", Tier.public, box)
+        found = self._endpoints(run, record.arrivals, weighed)
+        if "not_evaluated" in found:
+            return self._r8_document(_no_r8(found["not_evaluated"]), found)
+        pooled = found.pop("_pooled")
+        last = last_transect(run.inputs, record)
+        horizon = self.protocol["target"]["horizon_s"]
+        in_time = float(pooled[last.id].cdf(np.array([horizon]))[0])
+        # Flow that leaves the terrain past the last transect hides nothing. Flow that leaves
+        # before it might have arrived there.
+        never = np.isinf(_predictions(run.site, weighed.paths, last, self.wet_index)).any(axis=1)
+        lost = sum(
+            float(w)
+            for w, path, gone in zip(weighed.weights, weighed.paths, never, strict=True)
+            if gone and touches_edge(run.site, MemberResult.load(path), self.wet_index)
+        )
+        validity = Validity(
+            found["effective_sample_size"], lost, 0.0, False, max(run.scored.grid_error.values())
+        )
+        r1 = r1_validity(TARGET_SITE, validity, self.protocol)
+        outcome = r8_target(
+            in_time,
+            [
+                ArrivalCheck(f"{TARGET_SITE}:{obs.transect_id}", pooled[obs.id], obs.low, obs.high)
+                for obs in record.arrivals
+            ],
+            [found["endpoints"][obs.id]["miss"] for obs in record.arrivals],
+            self.protocol,
+            invalid=[r1.says] if r1.verdict is Verdict.failed else [],
+        )
+        return self._r8_document(
+            outcome,
+            {
+                **found,
+                "probability_of_the_last_transect_in_6h": in_time,
+                "last_transect": last.transect_id,
+                "observed_s": {obs.id: [obs.low, obs.high] for obs in record.arrivals},
+                "volume_range_m3": list(record.volume_m3),
+                "population_from": telling,
+                "says_nothing": sorted(set(surfaces) - set(telling)),
+                "edge_weight_before_the_last_transect": lost,
+                "grid_error_ln": dict(run.scored.grid_error),
+            },
+        )
+
+    def _transfer(
+        self, run: _Run, record: TargetRecord, primary: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        """Does friction tuned on Langtang's arrivals carry over to the six sites?"""
+        about = {**_SENSITIVITY, "blind": False}
+        used = [obs for obs in record.arrivals if math.isfinite(run.scored.grid_error[obs.id])]
+        if not used:
+            return {**about, **_not_evaluated("no arrival at Langtang has a measured grid error")}
+        ln_like = np.zeros(run.stage1.size)
+        for obs in used:
+            x = _predictions(run.site, run.forecast_paths, obs, self.wet_index)
+            ln_like = ln_like + ln_likelihood(obs, x, run.scored.sigma[obs.id])
+        release = run.inputs.release
+        grid = PopulationGrid.one_friction(self.protocol, self.runner.box)
+        surface = ln_site_surface(grid, Evidence(run.stage1, ln_like, release), Tier.public)
+        if surface is None:
+            return {**about, **_not_evaluated("no member reproduces the arrivals at Langtang")}
+        fits = normalise(
+            ln_like
+            + ln_volume_prior(release, Tier.public, run.stage1.ln_volume_factor)
+            - run.stage1.ln_density
+        )
+        size = effective_sample_size(fits)
+        enough = self.protocol["validity"]["min_effective_sample_size_likelihood"]
+
+        def spread(ln_values: F64) -> list[float]:
+            found = Forecast.of(np.exp(ln_values), fits)
+            return [found.quantile(p) for p in (0.05, 0.5, 0.95)]
+
+        posterior = population_posterior(grid, [surface])
+        sites = self._from_elsewhere(
+            grid, dict.fromkeys(self.events, posterior), "langtang_friction", primary
+        )
+        return {
+            **about,
+            "arrivals_used": [obs.id for obs in used],
+            "arrivals_without_a_measured_grid_error": sorted(
+                {obs.id for obs in record.arrivals} - {obs.id for obs in used}
+            ),
+            "langtang_effective_sample_size": size,
+            "langtang_rests_on_too_few_members": size < enough,
+            "langtang_mu_5_50_95": spread(run.stage1.ln_mu),
+            "langtang_xi_m_s2_5_50_95": spread(run.stage1.ln_xi),
+            "sites": sites,
+            "all_sites": _tally(sites),
+            "primary_result": _tally(self._primary_standings(primary)),
+        }
+
+
+_SENSITIVITY = {"analysis": "sensitivity", "decides": "nothing"}
+
+
+def _no_r8(why: str) -> Outcome:
+    return Outcome("R8", Verdict.not_evaluated, why)
+
+
+def _standing(
+    forecast: Mapping[str, Any], baselines: Mapping[str, Any], endpoint: str
+) -> dict[str, Any]:
+    """How one forecast did on the primary endpoint, in the terms of R2 and R3."""
+    row = forecast["endpoints"][endpoint]
+    against = baseline_scores(baselines)
+    return {
+        "miss": row["miss"],
+        "score_ln": row["score_ln"],
+        "skill_over_best_baseline": skill(row["score_ln"], best_baseline(against).score),
+        "beats_every_baseline": wins_over(_graded(row), against),
+    }
+
+
+def _tally(sites: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """Counts over the sites that were evaluated. One that failed R1 is a miss and no win (A16)."""
+    done = {key: entry for key, entry in sites.items() if "not_evaluated" not in entry}
+    gains = [
+        entry["primary_endpoint"]["skill_over_best_baseline"]
+        if entry["usable"]
+        else min(entry["primary_endpoint"]["skill_over_best_baseline"], 0.0)
+        for entry in done.values()
+    ]
+    return {
+        "evaluated": sorted(done),
+        "not_evaluated": sorted(set(sites) - set(done)),
+        "failed_R1": sorted(key for key, entry in done.items() if not entry["usable"]),
+        "missed": sorted(
+            key
+            for key, entry in done.items()
+            if entry["primary_endpoint"]["miss"] or not entry["usable"]
+        ),
+        "beats_every_baseline": sorted(
+            key
+            for key, entry in done.items()
+            if entry["primary_endpoint"]["beats_every_baseline"] and entry["usable"]
+        ),
+        "mean_skill_over_best_baseline": sum(gains) / len(gains) if gains else None,
+    }
+
+
+# -- everything, in order --------------------------------------------------------------------------
+
+
+def registered_report(
+    runner: Runner, save: Callable[[dict[str, Any]], None] = lambda _: None
+) -> dict[str, Any]:
+    """Every registered analysis. `save` gets the result once before the target is run at all.
+
+    The target's members take hours, and they come last, so what does not depend on them is
+    written first.
+    """
+    main = Evaluation(runner)
+    primary = {"analysis": "primary", "decides": "R1 to R7", **main.report()}
+    variants: dict[str, dict[str, Any]] = {}
+    for factor in runner.protocol["population_model"]["sensitivity_scale_multipliers"]:
+        variants[f"spread_x{factor:g}"] = main.report(scale_multiplier=factor)
+    variants["without_zero_entrainment_members"] = main.report(entrained_only=True)
+    variants["tier_F"] = Evaluation(runner, tier=Tier.F).report()
+    for index, depth in enumerate(WET_DEPTHS_M[1:], 1):
+        variants[f"wet_{depth:g}_m"] = Evaluation(runner, wet_index=index).report()
+    sensitivities: dict[str, Any] = {
+        name: {**_SENSITIVITY, "verdicts_that_differ": _differences(primary, report), **report}
+        for name, report in variants.items()
+    }
+    sensitivities["pooled_within_class"] = main.within_class(primary)
+    document: dict[str, Any] = {"primary": primary, "sensitivities": sensitivities}
+    save(document)
+    document["target"] = main.target(primary)
+    save(document)
+    return document
+
+
+def _differences(primary: Mapping[str, Any], other: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Rules of all six sites that come out otherwise. Section 11 has such a verdict reported as
+    dependent on a design choice; the primary one stands."""
+
+    def verdicts(report: Mapping[str, Any]) -> dict[str, str]:
+        return {r["rule"]: r["verdict"] for r in report["rules"] if r["rule"] != "R1"}
+
+    ours, theirs = verdicts(primary), verdicts(other)
+    return {rule: [ours[rule], theirs[rule]] for rule in ours if ours[rule] != theirs[rule]}

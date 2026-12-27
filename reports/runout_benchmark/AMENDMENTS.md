@@ -34,6 +34,11 @@ with a new pinned hash. **No runout model had been run on any benchmark event, a
 baselines were already known.** AI agents wrote these entries and the review that led to them. No
 person has reviewed either.
 
+A36 to A41, C16 and D17 were added on 2026-12-27 UTC by a seventh session, an AI agent. They register the
+choices behind the five analyses that D12 listed as missing, which now exist. `protocol.json` is now
+version 1.5.0 with a new pinned hash. **No runout model had been run on any benchmark event or, for this
+benchmark, on Langtang, and the scores of the baselines were already known.** No person has reviewed them.
+
 ## Departures from the protocol
 
 **A1. Flat Creek 2015 uses the ArcticDEM strip of 2014-10-12, not the one of 2015-05-22.**
@@ -479,6 +484,90 @@ hash is now in the freeze record, and a run or a score is refused if the file ha
 does not look at what is really installed, so whoever runs the benchmark has to install from the lock
 file.
 
+### The five analyses that were missing (2026-12-27 UTC, before any run)
+
+All five are part of `serac benchmark evaluate`. Each result says whether it is primary or a sensitivity,
+and **none can change a verdict of R1 to R7**. The registered text leaves choices open in each. The
+choices are below, and all of them are design choices. What lacks an input is reported as "not
+evaluated" with the reason, and never as a pass.
+
+**A36. Pooling within one class (section 6.2). A sensitivity.** Each site is forecast from the other sites
+of its own class, with the registered hyperpriors, tier A and the 0.5 m depth.
+
+- The classes are those in `protocol.json`: Chamoli, Blatten and Bondo; Aru and Flat Creek; and **Kolka
+  alone**. Section 11 speaks of two classes and section 3 describes Kolka as neither of the other two.
+  The two documents did not agree, and the label in `protocol.json` is kept because it needs no new
+  judgement. Kolka is therefore not evaluated here.
+- A site with no other site in its class, or none that was run and says something, is not evaluated.
+  Otherwise the forecast would only show the hyperprior.
+- Aru and Flat Creek each learn from one site. Such a forecast is close to the hyperprior too, and should
+  be read that way.
+- R2 to R7 need six sites, so no rule is applied. The report gives misses, wins over the baselines and
+  mean skill for each class, and the same counts for the primary result. This is also the report "within
+  class" that section 3 promises. A site that fails R1 is a miss and no win, as in A16.
+
+**A37. Without the members that have no entrainment (section 6.3). A sensitivity.** "With" is the primary
+result. "Without" gives those members, a quarter of the design, no weight anywhere: not where friction is
+learned, not in the forecast, and not in flat friction (B6). The runs, the likelihood members and the
+blur stay the same. If a forecast needs more members, only members that entrain are drawn. All six sites
+take part, so the rules are applied and any verdict that differs is listed.
+
+**A38. The depth of Blatten's deposit (section 8). A secondary endpoint; no rule uses it.** Thickness at
+the end of each run is scored cell by cell against the surveyed raster.
+
+- *Union of observed and forecast deposit*: cells where the survey, or any member with weight, has at
+  least the wet depth. A member of little weight that spreads far adds many cells that are nearly right,
+  and that lowers the mean. So the report also gives the score summed over the cells, which does not
+  fall that way.
+- *Blur*: the floor of 0.35 with, in quadrature, the grid error of section 6.4. That error needs one
+  number for each run. It is the mean thickness of what the run left, over cells with at least the wet
+  depth. If it cannot be measured the floor is used and the report says so, as in A19. It does not enter R1.
+- Section 9 names no baseline for depth. The score is printed beside flat friction and beside a forecast
+  that leaves nothing, on the same cells.
+
+**A39. Rule R8, the consistency check on Langtang (section 15). Not blind, and not validation.** Its three
+conditions and their limits are as registered.
+
+- *Observed*: the arrival intervals of the event record at the freeze, which count from the origin time
+  that USGS gives. The model counts from release. The two are taken as the same moment.
+- *Volume*: the record gives a public range and no best value. The lowest figure in it on 2026-12-27 is 10
+  million m3 and the highest 490. Volumes are drawn log-uniformly over the range in the record at the
+  freeze, on the design's own points. The registered factor of 0.25 to 4 is too narrow for a range of 49
+  times. A uniform draw would put three quarters of the weight above 130 million m3, more than most of
+  the published figures. Larger volumes tend to go further, so that choice would have made the first
+  condition easier.
+- *Population*: all six sites, tier A, registered spread. If any site was not run, R8 is not evaluated. A
+  site that ran and fits no member is passed over, as in C14, and the report names it.
+- *Runs that fail R1 cannot pass R8*, in line with A16. This makes R8 harder than section 15 says. The
+  limits are those of R1, with two readings. The grid error is the worst of the four arrivals. Weight at the
+  edge of the terrain counts only for a member that had not yet reached every reading of the last
+  transect: a flow that passes the last transect and then leaves hides nothing. A failure for one of
+  these reasons is a failure of the runs, and the report says which it was.
+- The probability of arrival within six hours comes from the blurred forecast, like every other. Runs
+  must last at least six hours.
+- *Not evaluated* also if a gate blocks arrival at Langtang, or if the event pack, the terrain or one of
+  the four arrivals is missing, or if the record is not the frozen one.
+- Langtang is run by `serac benchmark evaluate` itself, after the primary result and the sensitivities
+  are complete and written. `serac benchmark run` still refuses it.
+
+**A40. Friction conditioned on Langtang and tried on the six sites (section 15). A sensitivity that is not
+blind and decides nothing.** The question is whether friction tuned on Langtang transfers.
+
+- *The friction itself is carried over*, as if Langtang and the site shared one. Treating Langtang as one
+  site of the population was not chosen: the registered spread between sites would widen the forecast
+  until it could hardly miss, and that would answer another question.
+- A finite set of members cannot carry one exact value. The site's friction may differ from Langtang's by
+  one spacing of the 128 members, root-mean-square: 0.58 in ln mu and 0.41 in ln xi.
+- All four arrivals enter together. They come from one flow and are not independent, so the friction found
+  is narrower than it should be. An arrival whose grid error could not be measured is left out and named (A19).
+- Langtang gets no members beyond its 128 (section 13). The report gives their effective sample size and
+  says if it is under 20. If no member explains the arrivals, the analysis is not evaluated.
+- The report sets misses, wins and skill at the six sites beside those of the primary result.
+
+**A41. The freeze covers what A39 and A40 read.** The hash of Langtang's event record is now in the freeze
+record, and so is the code that reads event records. An event pack for Langtang that is added after the
+freeze is not used. `serac benchmark status` says if there is none.
+
 ## Readings, where the protocol leaves a choice
 
 **C1. Solver version.** The protocol asks for "a new solver version" and gives no number. Section 12
@@ -544,6 +633,10 @@ probability of inundation with the mapped outline. The outlines at Aru and Flat 
 behind, and Kolka's shows path and deposit. Flow that crosses traced ground and leaves nothing visible
 therefore counts as an error. The registered comparison is kept. These footprints are secondary, and
 no rule uses them: R7 is judged at Blatten and Chamoli.
+
+**C16. Verdicts that turn on a design choice (2026-12-27 UTC).** Section 11 says that a verdict which changes
+when the spread is halved or doubled is reported as dependent on a design choice. The report now lists, for
+every sensitivity that applies the rules, which of R2 to R7 come out otherwise. The primary verdict stands.
 
 ## Disclosures
 
@@ -639,6 +732,9 @@ and 1.0 m. These are registered and missing:
 
 They have to be written before the freeze, because A22 stops the harness from changing after it.
 
+*Closed 2026-12-27 UTC: all five are written and tested on synthetic outcomes (A36 to A40). D17 says what
+two of them still need before they can give a result.*
+
 **D13. A17 to A23 were written knowing the baseline scores, and no M4 result.** No M4 result exists.
 A17 and A18 make the test harder for M4, and A22 makes it harder to change anything afterwards. A19 and
 A21 correct what a run would have reported or started from, and A20 removes likelihood a member had not
@@ -681,3 +777,19 @@ and can go the other way as it says: it can make R1, R2 and R5 easier to pass. A
 verdict. A32 changes only the sensitivities at 0.1 and 1.0 m. The baselines were computed again and no
 score changed. A review by another AI agent then led to two more refusals, which change no rule: a
 second freeze over any scored run left on disk, and any run that changed after it was hashed.
+
+**D17. A36 to A41 were written knowing the baseline scores and Langtang's outcome, and no M4 result.** No
+M4 result on this benchmark exists. The author, an AI agent, has read the arrival intervals and the public
+volumes at Langtang, and what this file and the protocol say about the range study there. Every test uses
+synthetic outcomes. No threshold was loosened, and no baseline score changed.
+
+- **R8 and the Langtang friction cannot give a result yet.** No event pack for Langtang exists. It needs
+  terrain, a source outline, the traced path and the four transects on it. The outline has to come from
+  someone who has seen no model output, like the others. If the freeze is made without the pack, both stay
+  "not evaluated" for good.
+- **R8 needs all six sites**, so everything that blocks a site blocks R8 too. Gates G5, G6, G7 and G10
+  block it as well.
+- **These analyses can add many runs.** Three of them draw extra members of their own where weight is
+  thin: up to 128 for each of six sites without zero entrainment, six with Langtang's friction and five within
+  class. That is at most 2,176 runs, next to 2,304 for six sites at the 384 members of D7. Langtang adds 128
+  members, 12 pairs and up to 128 more. This belongs in the cost that D7 wants measured before the freeze.

@@ -40,12 +40,15 @@ from serac.benchmark.protocol import (
 from serac.benchmark.simulate import Simulator, build_site, saved_parameters, simulate, summary
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.errors import SeracError
+from serac.models.runout.observed import record_path
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 
 FREEZE_PATH = Path("reports/runout_benchmark/FREEZE.json")
 LOCK_PATH = Path("uv.lock")
 MEMBERS_DIR = Path("data/interim/runout_benchmark")
 SHAKEDOWN_EVENT = "aru-co-2016-09"
+TARGET_SITE = "LAN"
+"""How the gates of section 12 name the target."""
 
 PACKAGE = Path(serac.__file__).parent
 """The code that will actually run, whatever tree `root` is."""
@@ -60,6 +63,8 @@ HARNESS_CODE = (
     "models/runout",
     "adapters/eo/cog_window.py",
     "cli_benchmark.py",
+    "domain/common.py",
+    "domain/events.py",
 )
 """Files and folders that decide what a member, a score or a verdict comes out as."""
 
@@ -133,6 +138,10 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
     for kind, out in hashes.items():
         for path in sorted((root / packs_dir).glob(f"*/{kind}.json")):
             out[path.parent.name] = sha256_of_file(path)
+    # The target has no observation file. What happened there is in its event record (section 15).
+    target = record_path(root, TARGET_EVENT)
+    if target.is_file():
+        hashes["observations"][TARGET_EVENT] = sha256_of_file(target)
     done = [
         path
         for path in (root / MEMBERS_DIR / f"v{SOLVER_VERSION}").glob("*/*/*.npz")
@@ -316,6 +325,44 @@ class Runner:
             done += self.run_members(event_id, pairs, "fine", refinement=2)
             out[event_id] = done
         return out
+
+    def target_missing(self) -> list[str]:
+        """Everything the target's forecast still lacks. Empty means that it can be run."""
+        pack = self.root / self.packs_dir / TARGET_EVENT / "inputs.json"
+        if not pack.is_file():
+            return [f"there is no event pack for {TARGET_EVENT}"]
+        inputs = self.inputs(TARGET_EVENT)
+        out = [f"pack: {b}" for b in inputs.blockers]
+        if TARGET_EVENT not in self.check_frozen().inputs_sha256:
+            out.append("its inputs were not frozen")
+        out += [
+            f"gate {gate}: {transect.id}"
+            for transect in inputs.transects
+            for gate in self.gates.blocked(TARGET_SITE, "arrival", f"arrival_{transect.id}")
+        ]
+        files = [inputs.terrain.path, inputs.flow_path.path]
+        files += [inputs.release.grid.path] if inputs.release.grid else []
+        files += [inputs.release.outline_path] if inputs.release.outline_path else []
+        out += [f"not on this machine: {f}" for f in files if not (self.root / f).is_file()]
+        horizon = self.protocol["target"]["horizon_s"]
+        if inputs.time_limit_s < horizon:
+            out.append(
+                f"its runs stop at {inputs.time_limit_s:g} s, before the {horizon:g} s of R8"
+            )
+        return out
+
+    def forecast_target(self, members: Members) -> tuple[list[Path], list[Path]]:
+        """Step 8: the target's members and their half-cell pairs, after everything else.
+
+        `forecast` refuses the target, so that nobody can run it before the six sites are scored.
+        """
+        self.check_frozen()
+        missing = self.target_missing()
+        if missing:
+            raise SolverNotAdmittedError(f"{TARGET_EVENT}: " + "; ".join(missing))
+        pairs = members.head(self.protocol["design"]["fine_pairs"])
+        done = self.run_members(TARGET_EVENT, members, "forecast")
+        return done, self.run_members(TARGET_EVENT, pairs, "fine", refinement=2)
 
     def run_members(
         self, event_id: str, members: Members, stage: str, *, refinement: int = 1, start: int = 0

@@ -15,7 +15,13 @@ from typing import Annotated, Any
 import typer
 
 from serac.benchmark.packs import PACKS_DIR, event_ids, load_inputs
-from serac.benchmark.protocol import GATES_PATH, load_gates, load_protocol, refusals
+from serac.benchmark.protocol import (
+    GATES_PATH,
+    TARGET_EVENT,
+    load_gates,
+    load_protocol,
+    refusals,
+)
 from serac.benchmark.report import render_baselines
 from serac.benchmark.runner import FREEZE_PATH, Runner, freeze
 from serac.errors import SeracError
@@ -91,6 +97,11 @@ def status(root: RootOption = Path(".")) -> None:
             f"not on this machine: {p}" for p in dict.fromkeys(missing)
         ]
         typer.echo(f"{event_id}: " + ("; ".join(notes) if notes else "pack complete"))
+    if not (root / PACKS_DIR / TARGET_EVENT / "inputs.json").is_file():
+        typer.echo(
+            f"{TARGET_EVENT}: no event pack. If it is frozen like this, rule R8 and the friction "
+            "conditioned on Langtang will be reported as not evaluated"
+        )
 
 
 @app.command("fetch-terrain")
@@ -195,27 +206,22 @@ def evaluate(
     root: RootOption = Path("."),
     out: Annotated[Path, typer.Option(help="Where the result goes.")] = BENCH / "result.json",
 ) -> None:
-    """Steps 7 and 9: likelihood members, scores and rules R1 to R7.
+    """Steps 7 to 9: likelihood members, scores, rules R1 to R7, and Langtang last.
 
-    Sensitivities reported: spread halved and doubled, tier F, and the two other wet depths. Still
-    to be written before the freeze: pooling within class, results without entrainment, Blatten's
-    deposit depth, rule R8 and the Langtang-conditioned friction (AMENDMENTS.md, D12).
+    Sensitivities: spread halved and doubled, no members without entrainment, tier F, the two
+    other wet depths, and pooling within one class. Langtang: rule R8, and friction conditioned on
+    it tried on the six sites. What lacks an input is reported as not evaluated, never as a pass.
     """
-    from serac.benchmark.evaluate import Evaluation
-    from serac.benchmark.inference import Tier
+    from serac.benchmark.evaluate import registered_report
 
+    path = out if out.is_absolute() else root / out
     try:
-        runner = Runner(root, echo=typer.echo)
-        main = Evaluation(runner)
-        document: dict[str, Any] = {"primary": main.report(), "sensitivities": {}}
-        for factor in runner.protocol["population_model"]["sensitivity_scale_multipliers"]:
-            document["sensitivities"][f"spread_x{factor:g}"] = main.report(scale_multiplier=factor)
-        document["sensitivities"]["tier_F"] = Evaluation(runner, tier=Tier.F).report()
-        for index, depth in ((1, 0.1), (2, 1.0)):
-            result = Evaluation(runner, wet_index=index).report()
-            document["sensitivities"][f"wet_{depth:g}_m"] = result
+        document = registered_report(
+            Runner(root, echo=typer.echo), lambda found: _write_json(path, found)
+        )
     except SeracError as exc:
         raise _fail(exc) from exc
-    _write_json(out if out.is_absolute() else root / out, document)
     for rule in document["primary"]["rules"]:
         typer.echo(f"{rule['rule']}: {rule['verdict']} ({rule['says']})")
+    r8 = document["target"]["R8"]
+    typer.echo(f"R8, not blind: {r8['verdict']} ({r8['says']})")
