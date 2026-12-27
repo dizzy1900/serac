@@ -496,8 +496,9 @@ beat is known. The deposits at Aru, Flat Creek and Kolka were traced from satell
 agents working separately, not by human analysts, and no person has checked the lines. Forecasts are
 scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4.75 to 7.27 km2, leaves
 out the published 8 km2. Nothing should be frozen or run until all of this is done. `serac benchmark
-freeze` refuses without the solver gates, the source outlines and terrain, and a cost record for the solver. It only
-names a missing Langtang pack. It cannot check the arrival time or the review.
+freeze` refuses without the solver gates, the source outlines and terrain, the hashed scoring files, and a cost record
+for the solver. It refuses a Langtang pack that is wrong, and only names one that is missing. It cannot check the
+arrival time or the review.
 
 - **A solver that passes its gates.** v0.6.0 was measured on 2026-12-26
   (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
@@ -510,9 +511,10 @@ names a missing Langtang pack. It cannot check the arrival time or the review.
 - **An event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of the
   amendments). They are tested on synthetic outcomes only. Two of them, rule R8 and the friction
   conditioned on Langtang, need this pack. If the freeze is made without it, both stay "not evaluated".
-- **A decision on the top-ups.** The cost is measured for v0.6.0, on made-up valleys and not on any event: about 60
-  core-hours (37 to 132) against a budget of 120, or 93 with the expected top-ups. With every extra run of the
-  new analyses it is about 160, and the protocol does not say whether those count (D18 of the amendments).
+- **A decision on the top-ups.** The cost is measured for v0.6.0 as it is since side outflow was merged, on made-up
+  valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
+  top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
+  (D18 of the amendments).
 - **A person's review.** So far AI agents have written and reviewed the harness and its rules.
 
 Two major faults that a review found in the harness are fixed as of protocol 1.4.0, before any run

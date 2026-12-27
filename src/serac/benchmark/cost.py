@@ -32,25 +32,21 @@ def cost_path(solver_version: str) -> Path:
     return Path(f"reports/runout_benchmark/cost_v{solver_version}.json")
 
 
-class Total(BaseModel):
-    """Core-hours of one reading of "the whole design"."""
+class Seconds(BaseModel):
+    """Processor seconds of a mean member."""
 
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    low: float = Field(ge=0)
+    central: float = Field(gt=0)
+    high: float = Field(gt=0)
+
+
+class EventCost(BaseModel):
     model_config = ConfigDict(extra="allow", frozen=True)
 
-    core_hours: dict[Literal["low", "central", "high"], float]
-
-
-class Projection(BaseModel):
-    model_config = ConfigDict(extra="allow", frozen=True)
-
-    budget_core_hours: float
-    registered_design: dict[str, Total]
-
-    def over_budget(self, scenario: str) -> bool:
-        try:
-            return self.registered_design[scenario].core_hours["central"] > self.budget_core_hours
-        except KeyError as exc:
-            raise CostError(f"the cost record has no {exc} for {scenario}") from exc
+    member_s: Seconds
+    half_cell_member_s: Seconds
 
 
 class CostRecord(BaseModel):
@@ -61,8 +57,16 @@ class CostRecord(BaseModel):
     provenance: Literal["synthetic"]
     solver_version: str
     solver_code_sha256: str = Field(pattern=SHA256_PATTERN)
-    events: dict[str, Any]
-    projection: Projection
+    events: dict[str, EventCost]
+    projection: dict[str, Any]
+    """What `project_design` made of `events` when the record was written."""
+
+    def costs(self) -> dict[str, dict[str, dict[str, float]]]:
+        """`events` in the form `project_design` takes."""
+        return {
+            name: one.model_dump(include={"member_s", "half_cell_member_s"})
+            for name, one in self.events.items()
+        }
 
 
 def load_cost(root: Path, solver_version: str) -> CostRecord:
@@ -139,17 +143,21 @@ def extrapolation_errors(rows: Sequence[Row], guides: Mapping[int, Guide]) -> di
 
     `low` and `high` are the mean ratio less and plus two standard errors, and never on the wrong
     side of 1. What is wanted is the error of a sum over many members, so the mean counts and not
-    the worst case. The worst case is reported beside it.
+    the median or the worst case, which are reported beside it. `of_the_sum` is the same error with
+    each run weighted by its cost. Only runs that finished can be tried, which leaves out the long
+    ones the rule is used on. How many of them were at half the cell size is reported too.
     """
     found: dict[float, Any] = {}
     for share in SHARES:
-        ratios = []
+        ratios, actual, half = [], [], 0
         for place, guide in guides.items():
             r = rows[place]
             if r["finished"] and guide.finished and r["steps"] >= LEAST_STEPS:
                 own = Guide(r["steps"], r["curve"], True)
                 part = own.used_at(share * r["steps"])
                 ratios.append(guide.used_at(share * r["steps"]) / part)
+                actual.append(float(r["processor_s"]))
+                half += r["refinement"] == 2
         if len(ratios) < 2:
             raise CostError("no run that finished can show how good the extrapolation is")
         mean = statistics.fmean(ratios)
@@ -161,18 +169,25 @@ def extrapolation_errors(rows: Sequence[Row], guides: Mapping[int, Guide]) -> di
             "median": statistics.median(ratios),
             "lowest": min(ratios),
             "highest": max(ratios),
+            "of_the_sum": sum(actual) / sum(a / r for a, r in zip(actual, ratios, strict=True)),
             "runs": len(ratios),
+            "runs_at_half_the_cell_size": half,
         }
     return found
 
 
-def whole_run_s(row: Row, guide: Guide | None, errors: Mapping[float, Any]) -> dict[str, float]:
+def whole_run_s(
+    row: Row, guide: Guide | None, errors: Mapping[float, Any], *, correct: bool = True
+) -> dict[str, float]:
     """Processor seconds of a whole run. A run that finished has one value.
 
     One that was stopped is extrapolated: what it used, over the share of the cost that its guide
-    had used at the same share of the steps. The ends come from the errors of that rule at the
-    nearest share tried that is no larger. Where the guide did not finish either, or there is none,
-    the run is taken to go on to its time limit, and `low` is only what was used.
+    had used at the same share of the steps. In the mean that comes out too low, so the central
+    value is raised by the mean error of the rule, and never lowered. Without `correct` it is left
+    as it is. The ends come from the errors too, all at the nearest share tried that is no larger.
+    Where the guide did not finish either, or there is none, the run is taken to go on to its time
+    limit, and `low` is only what was used. With no guide the rule was not used, so its mean error
+    does not apply: a run cannot be expected to cost more than going on to the limit.
     """
     used = float(row["processor_s"])
     if row["finished"]:
@@ -180,16 +195,48 @@ def whole_run_s(row: Row, guide: Guide | None, errors: Mapping[float, Any]) -> d
     steps = row["to_the_end_steps"] if guide is None else guide.steps
     share = row["steps"] / steps
     error = errors[max([s for s in SHARES if s <= share], default=SHARES[0])]
-    central = float(row["to_the_end_s"]) if guide is None else used / guide.used_at(row["steps"])
+    whole = float(row["to_the_end_s"]) if guide is None else used / guide.used_at(row["steps"])
     known = guide is not None and guide.finished
+    raised = max(error["mean"], 1.0) if correct and guide is not None else 1.0
     return {
-        "low": max(used, central * error["low"]) if known else used,
-        "central": max(used, central),
-        "high": max(used, central * error["high"]),
+        "low": max(used, whole * error["low"]) if known else used,
+        "central": max(used, whole * raised),
+        "high": max(used, whole * error["high"]),
     }
 
 
-def summarise(rows: Sequence[Row]) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def _mean_member(
+    runs: Sequence[Row], seconds: Sequence[Mapping[str, float]]
+) -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
+    """A mean member of one event at its own and at half cell size, and how the grounds compare."""
+    cost: dict[tuple[str, float], dict[int, Mapping[str, float]]] = {}
+    for r, taken in zip(runs, seconds, strict=True):
+        cost.setdefault((str(r["ground"]), float(r["refinement"])), {})[int(r["member"])] = taken
+    first = str(runs[0]["ground"])
+
+    def ratio(top: tuple[str, float], below: tuple[str, float], which: str) -> float:
+        """Over the members of `top`. The lower group enters at its central value."""
+        some, under = cost[top], cost[below]
+        return sum(c[which] for c in some.values()) / sum(under[k]["central"] for k in some)
+
+    large = cost[first, 0.5]
+    mean = {b: statistics.fmean(c[b] for c in large.values()) for b in BOUNDS}
+    error = statistics.stdev(c["central"] for c in large.values()) / math.sqrt(len(large))
+    mean["low"], mean["high"] = max(mean["low"] - 2 * error, 0.0), mean["high"] + 2 * error
+    grounds = {g: ratio((g, 1.0), (first, 1.0), "central") for g, size in cost if size == 1.0}
+    ends = {
+        "low": min(grounds.values()),
+        "central": statistics.fmean(grounds.values()),
+        "high": max(grounds.values()),
+    }
+    full = {b: mean[b] * ratio((first, 1.0), (first, 0.5), b) * ends[b] for b in BOUNDS}
+    half = {b: full[b] * ratio((first, 2.0), (first, 1.0), b) for b in BOUNDS}
+    return full, half, grounds
+
+
+def summarise(
+    rows: Sequence[Row], *, correct: bool = True
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Processor seconds of a mean member of each event, and how good the extrapolation is.
 
     The mean over the design comes from the runs at twice the cell size on the first ground, of
@@ -197,37 +244,25 @@ def summarise(rows: Sequence[Row]) -> tuple[dict[str, dict[str, Any]], dict[str,
     at both, and from there in the same way to half the cell size. The other ground is compared with
     the first at the event's cell size. The ends of the range add up everything in one direction:
     two standard errors of the mean over the members, the ends of every extrapolated run, and the
-    cheaper or the dearer ground.
+    cheaper or the dearer ground. They carry the errors of the extrapolation themselves, so raising
+    the central value by its mean error, which is what `correct` asks for, does not move them.
     """
     guides = _guides(rows)
     errors = extrapolation_errors(rows, guides)
     out: dict[str, dict[str, Any]] = {}
     for event in dict.fromkeys(str(r["event"]) for r in rows):
-        cost: dict[tuple[str, float], dict[int, dict[str, float]]] = {}
         mine = [(place, r) for place, r in enumerate(rows) if r["event"] == event]
-        for place, r in mine:
-            group = cost.setdefault((str(r["ground"]), float(r["refinement"])), {})
-            group[int(r["member"])] = whole_run_s(r, guides.get(place), errors)
-        first = str(mine[0][1]["ground"])
 
-        def ratio(top: tuple[str, float], below: tuple[str, float], which: str) -> float:
-            """Over the members of `top`. The lower group enters at its central value."""
-            some = cost[top]  # noqa: B023
-            under = cost[below]  # noqa: B023
-            return sum(c[which] for c in some.values()) / sum(under[k]["central"] for k in some)
+        def whole(corrected: bool) -> list[dict[str, float]]:
+            return [
+                whole_run_s(r, guides.get(place), errors, correct=corrected)
+                for place, r in mine  # noqa: B023
+            ]
 
-        large = cost[first, 0.5]
-        mean = {b: statistics.fmean(c[b] for c in large.values()) for b in BOUNDS}
-        error = statistics.stdev(c["central"] for c in large.values()) / math.sqrt(len(large))
-        mean["low"], mean["high"] = max(mean["low"] - 2 * error, 0.0), mean["high"] + 2 * error
-        grounds = {g: ratio((g, 1.0), (first, 1.0), "central") for g, size in cost if size == 1.0}
-        ends = {
-            "low": min(grounds.values()),
-            "central": statistics.fmean(grounds.values()),
-            "high": max(grounds.values()),
-        }
-        full = {b: mean[b] * ratio((first, 1.0), (first, 0.5), b) * ends[b] for b in BOUNDS}
-        half = {b: full[b] * ratio((first, 2.0), (first, 1.0), b) for b in BOUNDS}
+        plain = _mean_member([r for _, r in mine], whole(False))
+        full, half, grounds = _mean_member([r for _, r in mine], whole(correct))
+        for which in ("low", "high"):
+            full[which], half[which] = plain[0][which], plain[1][which]
         out[event] = {
             "cells": next(r["cells"] for _, r in mine if r["refinement"] == 1),
             "runs": len(mine),

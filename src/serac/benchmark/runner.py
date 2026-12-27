@@ -4,7 +4,8 @@ Nothing starts until the solver is admitted (section 12), the working state matc
 record (step 5), and the packs are the frozen ones. Forecast members of every event are written
 and their hashes ledgered before anything reads an observation. This module does not import
 `load_observations`, and the freeze check compares only the inputs, so a run cannot see what it
-will be scored against even by accident.
+will be scored against even by accident. Before a freeze, `not_ready` asks other modules for the
+names and hashes of the scoring files, and in words whether Langtang's pack fits its event record.
 """
 
 from __future__ import annotations
@@ -25,10 +26,16 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 import serac
 from serac import __version__
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
-from serac.benchmark.cost import SCENARIOS, CostError, cost_path, load_cost
+from serac.benchmark.cost import SCENARIOS, CostError, cost_path, load_cost, project_design
 from serac.benchmark.inference import Box, Members, design_members
-from serac.benchmark.packs import PACKS_DIR, EventInputs, load_inputs
+from serac.benchmark.packs import (
+    PACKS_DIR,
+    EventInputs,
+    load_inputs,
+    scoring_files,
+)
 from serac.benchmark.protocol import (
+    BLOCKS_EVERYTHING,
     GATES_PATH,
     PROTOCOL_SHA256,
     TARGET_EVENT,
@@ -40,6 +47,7 @@ from serac.benchmark.protocol import (
     unwritten_analyses,
 )
 from serac.benchmark.simulate import Simulator, build_site, saved_parameters, simulate, summary
+from serac.benchmark.target import pack_against_record
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.errors import SeracError
 from serac.models.runout.observed import record_path
@@ -141,60 +149,141 @@ def not_ready(root: Path, packs_dir: Path = PACKS_DIR) -> tuple[list[str], list[
 
     The protocol lets two events be missing, and nothing else. The twin at Flat Creek may be
     dropped, because no rule depends on it (section 4). Langtang without a pack makes rule R8 "not
-    evaluated" (A39, A41). Both are lost for good once frozen, so they are said out loud.
+    evaluated" (A39, A41). A site whose primary endpoint a gate blocks is a miss. All of these are
+    lost for good once frozen, so they are said out loud. A Langtang pack that is there but wrong is
+    a mistake that can still be mended, and it stops the freeze.
     """
     protocol = load_protocol(root)
-    goes_without: list[str] = []
+    gates = _gates_or_none(root)
     stops = [
         f"the protocol registers {name}, which the harness does not compute"
         for name in unwritten_analyses(protocol)
     ]
-    try:
-        cost = load_cost(root, SOLVER_VERSION)
-        if cost.solver_version != SOLVER_VERSION or cost.solver_code_sha256 != solver_code_sha256():
-            stops.append(f"{cost_path(SOLVER_VERSION)} was measured with other solver code")
-        if cost.projection.over_budget("section_13_table"):
-            stops.append(
-                "the measured cost is over the budget. Section 13 then gives every event fewer "
-                "members, and the protocol still has the larger design"
-            )
-        for scenario in SCENARIOS[1:]:
-            if not stops and cost.projection.over_budget(scenario):
-                goes_without.append(
-                    f"a decision on the top-ups: {scenario.replace('_', ' ')}, the measured cost "
-                    "is over the budget, and section 13 does not say whether top-ups count"
-                )
-                break
-    except CostError as exc:
-        stops.append(str(exc))
-    for spec in protocol["sites"].values():
+    over, goes_without = _cost_of_the_design(root, protocol)
+    stops += over
+    absent = []
+    for site, spec in protocol["sites"].items():
         for place, event_id in enumerate(spec["events"]):
             lacks = _pack_lacks(root, packs_dir, event_id)
             if lacks:
                 line = f"{event_id}: the pack is incomplete ({'; '.join(lacks)})"
                 (stops if place == 0 else goes_without).append(line)
-    lacks = _pack_lacks(root, packs_dir, TARGET_EVENT)
+        blocked = _own_gates(blocking_primary(gates, site, spec["primary_endpoint"]))
+        if blocked:
+            absent.append(f"{site} is stopped by gate {' and '.join(blocked)}")
+            goes_without.append(
+                f"{spec['events'][0]}: gate {' and '.join(blocked)} is not met and stops its "
+                "primary endpoint, so it counts as a miss"
+            )
+    wrong, lacks = target_state(root, packs_dir, protocol, gates)
+    stops += [f"{TARGET_EVENT}: {line}" for line in wrong]
+    if absent:
+        lacks.append("the population has to come from all six sites, and " + ", ".join(absent))
     if lacks:
         goes_without.append(
-            f"{TARGET_EVENT}: {'; '.join(lacks)}. Rule R8 and the friction conditioned on Langtang "
-            "will be reported as not evaluated, for good"
+            f"{TARGET_EVENT}: {'; '.join(lacks)}. Rule R8 or the friction conditioned on Langtang, "
+            "or both, will be reported as not evaluated, for good"
         )
     return stops, goes_without
 
 
+def _cost_of_the_design(root: Path, protocol: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    """What the cost record says against a freeze, and what it leaves open.
+
+    The totals are added up again from the cost of a member and compared with the protocol's own
+    budget, so a record of another design, or with another budget in it, does not count.
+    """
+    try:
+        cost = load_cost(root, SOLVER_VERSION)
+        design = project_design(protocol, cost.costs())
+    except CostError as exc:
+        return [str(exc)], []
+    stops = []
+    path = cost_path(SOLVER_VERSION)
+    if cost.solver_version != SOLVER_VERSION or cost.solver_code_sha256 != solver_code_sha256():
+        stops.append(f"{path} was measured with other solver code")
+    if cost.projection != design:
+        stops.append(
+            f"the totals in {path} are not those of the registered design; run "
+            "`python scripts/runout_benchmark_cost.py report` again"
+        )
+    over = {name: design["registered_design"][name]["over_budget"]["central"] for name in SCENARIOS}
+    if over["section_13_table"]:
+        stops.append(
+            "the measured cost is over the budget. Section 13 then gives every event fewer "
+            "members, and the protocol still has the larger design"
+        )
+    for scenario in SCENARIOS[1:]:
+        if not stops and over[scenario]:
+            return stops, [
+                f"a decision on the top-ups: {scenario.replace('_', ' ')}, the measured cost "
+                "is over the budget, and section 13 does not say whether top-ups count"
+            ]
+    return stops, []
+
+
+def _own_gates(gates: list[str]) -> list[str]:
+    """Without those that stop every event, which `require_admitted` refuses by themselves."""
+    return [gate for gate in gates if gate not in BLOCKS_EVERYTHING]
+
+
+def blocking_primary(gates: GateReport | None, site: str, endpoint: str) -> list[str]:
+    """The gates that stop a site's primary endpoint, and with it every run of the event."""
+    family = endpoint.split("_")[0]
+    family = {"deposit": "area", "fan": "area"}.get(family, family)
+    return [] if gates is None else gates.blocked(site, family, endpoint)
+
+
+def target_state(
+    root: Path, packs_dir: Path, protocol: Mapping[str, Any], gates: GateReport | None
+) -> tuple[list[str], list[str]]:
+    """What is wrong with Langtang's pack, and what else would leave its rule "not evaluated".
+
+    The two are kept apart because a mistake in the pack can be mended before the freeze.
+    """
+    lacks = _pack_lacks(root, packs_dir, TARGET_EVENT)
+    if not (root / packs_dir / TARGET_EVENT / "inputs.json").is_file():
+        return [], lacks
+    inputs = load_inputs(root / packs_dir, TARGET_EVENT)
+    wrong = []
+    horizon = protocol["target"]["horizon_s"]
+    if inputs.time_limit_s < horizon:
+        wrong.append(f"its runs stop at {inputs.time_limit_s:g} s, before the {horizon:g} s of R8")
+    unlike, absent = pack_against_record(root, inputs, protocol["target"]["recorded_arrivals"])
+    for transect in inputs.transects:
+        name = f"arrival_{transect.id}"
+        blocked = [] if gates is None else gates.blocked(TARGET_SITE, "arrival", name)
+        lacks += [f"gate {gate}: {transect.id}" for gate in _own_gates(blocked)]
+    return wrong + unlike, lacks + absent
+
+
 def _pack_lacks(root: Path, packs_dir: Path, event_id: str) -> list[str]:
+    """What an event's pack still needs. Every file it names has to be there and be the hashed one.
+
+    The files it is scored with are included: an outline that is not the pack's stops the scoring,
+    and a missing one leaves a score out. They are hashed and not read.
+    """
     folder = root / packs_dir / event_id
     if not (folder / "inputs.json").is_file():
         return ["there is no event pack"]
     inputs = load_inputs(root / packs_dir, event_id)
     release = inputs.release
-    files = [inputs.terrain.path, inputs.path_terrain.path, inputs.flow_path.path]
-    files += [release.grid.path] if release.grid else []
-    files += [release.outline_path] if release.outline_path else []
+    files = {f.path: f.sha256 for f in (inputs.terrain, inputs.path_terrain, inputs.flow_path)}
+    if release.grid is not None:
+        files[release.grid.path] = release.grid.sha256
+    if release.outline_path is not None and release.outline_sha256 is not None:
+        files[release.outline_path] = release.outline_sha256
     lacks = list(inputs.blockers)
-    lacks += [f"not on this machine: {f}" for f in dict.fromkeys(files) if not (root / f).is_file()]
-    if event_id != TARGET_EVENT and not (folder / "observations.json").is_file():
-        lacks.append("there are no observations")
+    if event_id != TARGET_EVENT:
+        if (folder / "observations.json").is_file():
+            files |= scoring_files(root / packs_dir, event_id)
+        else:
+            lacks.append("there are no observations")
+    for name, digest in files.items():
+        if not (root / name).is_file():
+            lacks.append(f"not on this machine: {name}")
+        elif sha256_of_file(root / name) != digest:
+            lacks.append(f"not the file the pack was built on: {name}")
     return lacks
 
 
@@ -327,10 +416,8 @@ class Runner:
         reasons = [f"pack: {b}" for b in inputs.blockers]
         site = self.protocol["sites"].get(inputs.site)
         if site is not None:
-            endpoint = site["primary_endpoint"]
-            family = str(endpoint).split("_")[0]
-            family = {"deposit": "area", "fan": "area"}.get(family, family)
-            reasons += [f"gate {g}" for g in self.gates.blocked(inputs.site, family, endpoint)]
+            blocking = blocking_primary(self.gates, inputs.site, site["primary_endpoint"])
+            reasons += [f"gate {gate}" for gate in blocking]
         return reasons
 
     def inputs(self, event_id: str) -> EventInputs:

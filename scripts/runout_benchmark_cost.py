@@ -8,8 +8,8 @@ length and the drop of its path, typed in below. Its bends, its slopes and its s
 invented. The harness's own set-up of a member (`serac.benchmark.simulate.prepare`) is then run on
 it, with members from the registered design.
 
-**What is kept of a run is processor time, steps and counts of cells.** No depth, extent, reach,
-arrival or duration is kept, printed or returned, although the ground is synthetic.
+**What is kept of a run is processor time, steps and counts of wet cells on the invented
+ground.** No map, depth, reach, arrival or duration is kept, printed or returned.
 
 A run is stopped once it has used about two minutes of processor time (`CAP_S`), and the rest is
 extrapolated by steps. The guide is the same member on the same valley at twice the cell size, which
@@ -18,11 +18,13 @@ grows along the way (`serac.benchmark.cost`). It is also run for more members th
 that the mean over the design rests on 32 of them.
 
     python scripts/runout_benchmark_cost.py measure --work DIR [--event ID ...]
-    python scripts/runout_benchmark_cost.py report --work DIR
+    python scripts/runout_benchmark_cost.py report [--work DIR]
 
 `measure` writes one small file for each run into DIR and skips those that are there and were made
 with the same solver code, so it can be stopped and started again. `report` writes
-`reports/runout_benchmark/cost_v<solver version>.json`.
+`reports/runout_benchmark/cost_v<solver version>.json`. The record holds every run with its cost
+curve, so without DIR `report` adds the record's own runs up again, for example after an amendment
+to the design.
 """
 
 from __future__ import annotations
@@ -361,18 +363,50 @@ def measure(root: Path, work: Path, events: list[str], forms: list[str], minutes
     return True
 
 
-def report(root: Path, work: Path) -> None:
+def add_up(rows: list[dict[str, Any]], protocol: dict[str, Any]) -> dict[str, Any]:
+    """Everything of the record that follows from its runs.
+
+    A freeze goes by `projection`, in which the runs that were stopped are raised by the mean error
+    of their extrapolation. The other projection leaves that out, for comparison.
+    """
+
+    def with_twins(events: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        twins = {t: {**events[sibling], "timed_as": sibling} for t, sibling in SAME_AS.items()}
+        return {**events, **twins}
+
+    events, extrapolation = summarise(rows)
+    plain, _ = summarise(rows, correct=False)
+    return {
+        "extrapolation": extrapolation,
+        "events": with_twins(events),
+        "projection": project_design(protocol, with_twins(events)),
+        "projection_without_the_mean_error": project_design(protocol, with_twins(plain)),
+    }
+
+
+def runs_to_report(root: Path, work: Path | None, code: str) -> list[dict[str, Any]]:
+    """The runs of a work folder, or those of the record that is there already."""
+    if work is not None:
+        rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(work.glob("*_x*_*.json"))]
+        if not rows or any(r.pop("solver_code_sha256") != code for r in rows):
+            raise SystemExit(f"{work} has no runs, or has runs of other solver code")
+        return rows
+    path = root / cost_path(SOLVER_VERSION)
+    if not path.is_file():
+        raise SystemExit(f"there is no {path} to add up again; name a folder with --work")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record["solver_code_sha256"] != code:
+        raise SystemExit(f"{path} was measured with other solver code")
+    runs: list[dict[str, Any]] = record["runs"]
+    return runs
+
+
+def report(root: Path, work: Path | None) -> None:
     code = solver_code_sha256()
-    rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(work.glob("*_x*_*.json"))]
-    if not rows or any(r["solver_code_sha256"] != code for r in rows):
-        raise SystemExit(f"{work} has no runs, or has runs of other solver code")
+    rows = runs_to_report(root, work, code)
     wanted = len(SHAPES_OF) * sum(sum(counts) for counts in MEMBERS.values())
     if len(rows) != wanted:
         raise SystemExit(f"{len(rows)} runs of {wanted} are there; run `measure` again")
-    protocol = load_protocol(root)
-    events, extrapolation = summarise(rows)
-    for twin, sibling in SAME_AS.items():
-        events[twin] = {**events[sibling], "timed_as": sibling}
     yard = [r["yardstick_s"] for r in rows]
     document = {
         "provenance": "synthetic",
@@ -383,7 +417,8 @@ def report(root: Path, work: Path) -> None:
         "solver_code_sha256": code,
         "note": (
             "Processor time on made-up valleys with the size of each event. No event terrain was "
-            "opened and no depth, extent, reach, arrival or duration was kept. The laptop was busy "
+            "opened. Of the flow only counts of wet cells on the invented ground were kept: no "
+            "map, depth, reach, arrival or duration. The laptop was busy "
             "with other jobs, which makes processor time longer, not shorter. Building a site, "
             "saving a run and scoring are not included."
         ),
@@ -398,15 +433,14 @@ def report(root: Path, work: Path) -> None:
             min(r["load_average"] for r in rows),
             max(r["load_average"] for r in rows),
         ],
-        "extrapolation": extrapolation,
-        "events": events,
-        "projection": project_design(protocol, events),
-        "runs": [
-            {k: v for k, v in r.items() if k not in ("solver_code_sha256", "curve")} for r in rows
-        ],
+        **add_up(rows, load_protocol(root)),
+        "runs": rows,
     }
     path = root / cost_path(SOLVER_VERSION)
-    path.write_text(json.dumps(document, indent=1, sort_keys=False) + "\n", encoding="utf-8")
+    # one line for each run, or the curves would take 20 lines each
+    runs = ",\n".join("  " + json.dumps(row) for row in rows)
+    text = json.dumps({**document, "runs": []}, indent=1).removesuffix("[]\n}")
+    path.write_text(f"{text}[\n{runs}\n ]\n}}\n", encoding="utf-8")
     sys.stdout.write(f"wrote {path}\n{json.dumps(document['projection'], indent=1)}\n")
 
 
@@ -414,13 +448,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("what", choices=("measure", "report"))
     parser.add_argument("--repo", type=Path, default=Path("."))
-    parser.add_argument("--work", type=Path, required=True, help="folder for one file per run")
+    parser.add_argument("--work", type=Path, help="folder for one file per run")
     parser.add_argument("--event", action="append", choices=sorted(SHAPES_OF))
     parser.add_argument("--ground", action="append", choices=SHAPES)
     parser.add_argument("--minutes", type=float, default=15.0, help="stop after this wall time")
     args = parser.parse_args()
-    args.work.mkdir(parents=True, exist_ok=True)
     if args.what == "measure":
+        if args.work is None:
+            parser.error("measure needs --work")
+        args.work.mkdir(parents=True, exist_ok=True)
         forms = args.ground or list(SHAPES)
         events = args.event or list(SHAPES_OF)
         if not measure(args.repo, args.work, events, forms, args.minutes):

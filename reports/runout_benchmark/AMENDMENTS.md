@@ -649,7 +649,9 @@ every sensitivity that applies the rules, which of R2 to R7 come out otherwise. 
 **D1. The harness and the observations share an author.** Section 14 says the harness is written
 without reading an observation file. The same session wrote the harness, read the papers and built
 the packs. The code keeps them apart (`serac.benchmark.runner` cannot open `observations.json`, and a
-test checks that), but the author was not blind.
+test checks that), but the author was not blind. *Since 2026-12-27 a freeze asks `packs.py` for the names and hashes of
+the files an event is scored with, and `target.py` whether Langtang's pack fits its event record. It gets no outcome
+from either.*
 
 **D2. Baselines were scored before the freeze.** They do not use the solver, and running them was
 part of this task. Whoever runs the solver can therefore see what M4 has to beat
@@ -812,30 +814,55 @@ without running the model. The record is `reports/runout_benchmark/cost_v0.6.0.j
 
 | Core-hours, all events, shakedown and Langtang | Runs + pairs | Low | Central | High |
 |---|---|---|---|---|
-| Table of section 13, no top-ups | 1,504 + 100 | 37 | **60** | 132 |
-| With the top-ups D7 expects | 2,656 + 100 | 60 | **93** | 195 |
-| With every top-up of the new analyses (D17) | 4,960 + 100 | 104 | **160** | 319 |
-| With every top-up the harness can draw | 9,184 + 100 | 186 | **284** | 548 |
+| Table of section 13, no top-ups | 1,504 + 100 | 32 | **65** | 128 |
+| With the top-ups D7 expects | 2,656 + 100 | 50 | **100** | 191 |
+| With every top-up of the new analyses (D17) | 4,960 + 100 | 85 | **168** | 309 |
+| With every top-up the harness can draw | 9,184 + 100 | 151 | **298** | 540 |
 
 - **The registered design stays.** The measured total of section 13's table is under 120, and so it is with the
   top-ups D7 expects. The high end of both is over. If a new measurement goes over, every event drops to 64 + 32
-  members and 8 pairs: 33 core-hours (21 to 76) on the first line.
+  members and 8 pairs: 36 core-hours (18 to 73) on the first line.
 - **Section 13 does not say whether top-ups count towards the 120.** That matters only from the third line on. It is
-  left open here. The smaller design would not solve it: with every top-up of the new analyses it still needs 134.
-- Blatten is about half of the first line. Its cells are 8 m.
+  left open here. The smaller design would not solve it: with every top-up of the new analyses it still needs 139.
+- Blatten, with 8 m cells, is about 40% of the first line, and Kolka about a quarter. The 100 pairs are a third.
 - *How it was extrapolated.* A run was stopped after about 90 s of processor time, or 120 s at twice the cell size.
-  38 of 357 were. The same member at twice the cell size, which always finished, says how many steps are left and what
-  they cost. Tried on 51 runs that did finish, the rule was right to 1% in the middle case. One member, on two
-  grounds, came to rest at the larger cells and went on at the smaller, and cost 6 to 8 times what was expected.
+  33 of 357 were: 20 at the event's cell size, 12 at half of it and one at twice. For the first 32 the same member at
+  twice the cell size, which finished, says how many steps are left and what they cost. The last one is taken to
+  go on to its time limit.
+- **The rule comes out too low in the mean.** It was tried on 57 runs that did finish. The middle case is right to
+  within 4%, but the actual cost is 1.18 to 1.27 times the extrapolated one in the mean, because one member at Bondo's size,
+  on two grounds, came to rest at the larger cells and went on at the smaller. It cost 6 to 8 times what was
+  expected. A total is a sum, so the mean counts. **The central values above are therefore raised by the mean error, and
+  a freeze goes by them.** Without that they are 54, 85, 143 and 256. Weighted by cost the error is only 1.04 to 1.08.
+- *What the trial cannot show.* Only runs that finished can be tried, and the rule is used on the long ones that did
+  not. Of the 57, 52 were at the event's cell size and 5 at half of it, where 12 of the stopped runs are.
 - *The range* adds everything up in one direction: two standard errors over 32 members, two standard errors of the
-  extrapolation, and the dearer ground. A first version multiplied every stopped run by the worst error seen, which
-  gave 1,321 core-hours at the high end. That was changed after seeing it, because a sum over many members does not go
-  wrong by its worst member. The central values did not change.
+  extrapolation, and the dearer ground. The correction of the central values does not move it.
 - *Not covered.* Members drawn later gather around the friction that fits, which may cost more or less than the
-  design's mean. Laying out a site, saving a run and scoring are not timed. The laptop had a load of 9 to 72 on 10
-  cores, and the same small run took from 0.06 to 0.12 s.
+  design's mean. Laying out a site, saving a run and scoring are not timed. The laptop had a load of 5 to 59 on 10
+  cores, and the same small run took from 0.05 to 0.12 s.
 
-`serac benchmark freeze` now also refuses while a registered analysis is not written, while this record is missing,
-was made with other solver code or is over the budget, and while a scored event's pack is incomplete. It goes
-ahead without the 2013 twin at Flat Creek, which section 4 lets be dropped, and without Langtang (A41), and says so.
-This changes no rule and no score. An AI agent wrote it, and no person has reviewed it.
+*What changed after a first measurement.* The first one, earlier the same day, was made before side outflow was
+merged. That changed the solver's code and not its version. It gave 60, 93, 160 and 284 core-hours, without the
+correction above. All 357 runs were timed again with the merged code; every run that finished both times took the same
+number of steps. Two choices about the method were made after seeing numbers. In the first round the range had multiplied every stopped run by the
+worst error seen (1,321 core-hours at the high end), and that was replaced because a sum does not go wrong by its worst
+member. In the second, the mean error was at first also applied to the one run without a guide, and it entered the ends of
+the range through the ratios between cell sizes. That gave 65, 101, 169 and 301, with a high end of 123 on the first
+line. A run cannot be expected to cost more than going on to its limit, and a correction upwards must not lower the high
+end, so both were undone. The decision is the same in every version.
+
+**What a freeze checks since then.** `serac benchmark freeze` also refuses in these cases:
+
+- a registered analysis is not written;
+- the cost record is missing, was made with other solver code, or is over the budget. The totals are added up again from the
+  cost of a member, with the protocol's own design and budget. A record whose totals differ is refused, for example after
+  an amendment to the smaller design. The record holds every run, so `report` can add it up again without timing anything;
+- a scored event's pack is incomplete, or a file it names is missing or is not the hashed one. That includes the outline and the
+  deposit raster it is scored with. They are hashed and not read;
+- Langtang has a pack that contradicts its event record, lacks one of the four transects, or stops its runs before
+  six hours. Before this, such a pack passed, and the fault came out only after all six sites had been run.
+
+It goes ahead, and says so, without the 2013 twin at Flat Creek, which section 4 lets be dropped, without a Langtang pack
+or record (A41), and where a gate stops a site's primary endpoint or Langtang's arrivals. This changes no rule and no
+score. AI agents wrote it and reviewed it, and no person has reviewed it.

@@ -10,12 +10,22 @@ from typing import Any
 import numpy as np
 import pytest
 from scripts import runout_benchmark_cost as script
-from tests.unit.benchmark.conftest import NEW, PACKS, git
+from tests.unit.benchmark.conftest import (
+    NEW,
+    PACKS,
+    add_target,
+    cost_events,
+    edit,
+    git,
+    one_arrival_less,
+    shut_gates,
+    write_cost,
+)
 from typer.testing import CliRunner
 
+from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.benchmark import runner as runner_module
 from serac.benchmark.cost import (
-    SCENARIOS,
     SHARES,
     CostError,
     Guide,
@@ -30,6 +40,7 @@ from serac.benchmark.inference import Box, design_members
 from serac.benchmark.protocol import TARGET_EVENT, load_protocol, unwritten_analyses
 from serac.benchmark.runner import FreezeError, freeze, not_ready
 from serac.cli_benchmark import app
+from serac.models.runout.params import SOLVER_VERSION
 
 
 @pytest.fixture(scope="module")
@@ -79,23 +90,19 @@ def test_the_members_counted_are_those_of_the_protocol(protocol: dict[str, Any])
 
 
 def test_core_hours_are_set_against_the_budget(protocol: dict[str, Any]) -> None:
-    def events(seconds: float) -> dict[str, Any]:
-        cost = {"low": seconds / 2, "central": seconds, "high": seconds * 2}
-        each = {"member_s": cost, "half_cell_member_s": {k: 8 * v for k, v in cost.items()}}
-        return dict.fromkeys(planned_runs(protocol)["section_13_table"], each)
-
-    found = project_design(protocol, events(180.0))
+    found = project_design(protocol, cost_events(protocol, 180.0))
     one = found["registered_design"]["section_13_table"]
     assert one["core_hours"]["central"] == pytest.approx((1504 + 8 * 100) * 180 / 3600, abs=0.1)
     assert one["over_budget"] == {"low": False, "central": False, "high": True}
     assert found["fallback_design"]["section_13_table"]["core_hours"]["high"] < 230.4
+    without = {k: v for k, v in cost_events(protocol, 1.0).items() if k != TARGET_EVENT}
     with pytest.raises(CostError, match=r"no cost was measured for .*langtang"):
-        project_design(protocol, {k: v for k, v in events(1.0).items() if k != TARGET_EVENT})
+        project_design(protocol, without)
 
 
 EVEN = [k / 20 for k in range(1, 21)]
 """A run whose steps all cost the same."""
-EXACT = {share: {"low": 1.0, "high": 1.0} for share in SHARES}
+EXACT = {share: {"low": 1.0, "mean": 1.0, "high": 1.0} for share in SHARES}
 
 
 def test_a_run_that_was_stopped_is_extrapolated_by_steps() -> None:
@@ -104,12 +111,17 @@ def test_a_run_that_was_stopped_is_extrapolated_by_steps() -> None:
     dear_start = [min(2 * x, 0.5 + 2 / 3 * (x - 0.25)) for x in EVEN]
     guide = Guide(2000.0, dear_start, finished=True)
     assert whole_run_s(stopped, guide, EXACT)["central"] == pytest.approx(180.0)
-    errors = {**EXACT, 0.25: {"low": 0.4, "high": 1.5}}
+    errors = {**EXACT, 0.25: {"low": 0.4, "mean": 1.2, "high": 1.5}}
     ends = whole_run_s(stopped, guide, errors)
     # never less than what it had already used
     assert (ends["low"], ends["high"]) == (90.0, pytest.approx(270.0))
+    # the rule is 20% too low in the mean, so the central value is raised by that, never lowered
+    assert ends["central"] == pytest.approx(1.2 * 180.0)
+    assert whole_run_s(stopped, guide, errors, correct=False)["central"] == pytest.approx(180.0)
+    kind = {**EXACT, 0.25: {"low": 0.4, "mean": 0.8, "high": 1.0}}
+    assert whole_run_s(stopped, guide, kind)["central"] == pytest.approx(180.0)
     # with no guide it is taken to go on to its time limit, and nothing is known of the low end
-    alone = whole_run_s(stopped, None, EXACT)
+    alone = whole_run_s(stopped, None, errors)
     assert (alone["low"], alone["central"]) == (90.0, 900.0)
     assert set(whole_run_s(run(0, 7.0), guide, errors).values()) == {7.0}
 
@@ -158,6 +170,11 @@ def test_the_rule_is_tried_on_runs_that_finished() -> None:
     assert tried["0.25"]["lowest"] == pytest.approx(lowest, abs=1e-3)
     assert tried["0.25"]["highest"] == pytest.approx(highest, abs=1e-3)
     ratios = [lowest] * 6 + [highest] * 2
+    assert (tried["0.25"]["runs"], tried["0.25"]["runs_at_half_the_cell_size"]) == (8, 2)
+    # weighted by cost: four runs at 80 s and two at 48 s in all, and two at half size of 192 s
+    took = [8.0, 16.0, 24.0, 32.0, 16.0, 32.0, 64.0, 128.0]
+    said = [seconds / ratio for seconds, ratio in zip(took, ratios, strict=True)]
+    assert tried["0.25"]["of_the_sum"] == pytest.approx(sum(took) / sum(said), abs=1e-3)
     two = 2 * np.std(ratios, ddof=1) / np.sqrt(8)
     assert tried["0.25"]["low"] == pytest.approx(np.mean(ratios) - two, abs=1e-3)
     assert tried["0.25"]["high"] == pytest.approx(np.mean(ratios) + two, abs=1e-3)
@@ -240,6 +257,54 @@ def test_a_projection_keeps_the_recent_pace() -> None:
     assert script.cost_curve(samples, 160, 16.0) == pytest.approx(EVEN)
 
 
+def test_the_committed_record_follows_from_its_own_runs(
+    repo_root: Path, protocol: dict[str, Any]
+) -> None:
+    """The runs it was made from lie in a scratch folder, so the record has to carry them."""
+    record = json.loads((repo_root / cost_path(SOLVER_VERSION)).read_text())
+    again = script.add_up(record["runs"], protocol)
+    for part, found in again.items():
+        assert record[part] == json.loads(json.dumps(found)), part
+    stopped = [r for r in record["runs"] if not r["finished"]]
+    assert stopped and all(len(r["curve"]) == 20 for r in record["runs"])
+    # what a freeze goes by is never the kinder of the two
+    ours, plain = (
+        record[name]["registered_design"]["section_13_table"]["core_hours"]["central"]
+        for name in ("projection", "projection_without_the_mean_error")
+    )
+    assert ours >= plain
+    # and the correction leaves the ends of the range where they were
+    for name, one in record["projection"]["registered_design"].items():
+        other = record["projection_without_the_mean_error"]["registered_design"][name]
+        for end in ("low", "high"):
+            assert one["core_hours"][end] == other["core_hours"][end]
+
+
+def test_a_record_can_be_added_up_again_without_its_folder(
+    admitted: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(script, "SOLVER_VERSION", NEW)
+    path = admitted / cost_path(NEW)
+    code = runner_module.solver_code_sha256()
+    rows = [
+        {**row, "event": event, "yardstick_s": 0.1, "load_average": 1.0}
+        for event in script.SHAPES_OF
+        for row in valley_runs()
+    ]
+    monkeypatch.setattr(script, "MEMBERS", {"all": (len(valley_runs()), 0, 0)})
+    path.write_text(json.dumps({"solver_code_sha256": code, "runs": rows}))
+    script.report(admitted, None)
+    written = json.loads(path.read_text())
+    assert written["runs"] == rows and written["projection"]["budget_core_hours"] == 120.0
+    freeze_it(admitted)
+    path.write_text(json.dumps({"solver_code_sha256": "0" * 64, "runs": rows}))
+    with pytest.raises(SystemExit, match="other solver code"):
+        script.report(admitted, None)
+    path.unlink()
+    with pytest.raises(SystemExit, match="name a folder with --work"):
+        script.report(admitted, None)
+
+
 # -- the freeze ------------------------------------------------------------------------------------
 
 
@@ -290,21 +355,47 @@ def test_no_freeze_without_a_cost_record_for_this_solver(admitted: Path) -> None
 
 def test_no_freeze_of_a_design_that_is_over_the_budget(admitted: Path) -> None:
     """Section 13 then registers a smaller one. Whether top-ups count it does not say."""
-    path = admitted / cost_path(NEW)
-    good = json.loads(path.read_text())
-
-    def cost(**hours: float) -> None:
-        design = {name: {"core_hours": {"central": hours.get(name, 1.0)}} for name in SCENARIOS}
-        projection = {**good["projection"], "registered_design": design}
-        path.write_text(json.dumps({**good, "projection": projection}))
-
-    cost(section_13_table=120.5)
+    write_cost(admitted, 190.0)  # 2,304 members' worth of runs: 121.6 core-hours
     with pytest.raises(FreezeError, match="the measured cost is over the budget"):
         freeze_it(admitted)
-    cost(with_the_top_ups_expected=130.0)
+    write_cost(admitted, 130.0)  # 83.2 for the table, and 124.8 with the top-ups expected
     stops, without = not_ready(admitted, PACKS)
     assert stops == [] and "a decision on the top-ups" in without[0]
     freeze_it(admitted)
+
+
+def test_the_totals_in_the_cost_record_are_not_taken_on_trust(
+    admitted: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The freeze adds them up again from the cost of a member and the protocol's own budget."""
+    path = admitted / cost_path(NEW)
+    good = write_cost(admitted, 1.0)
+
+    def refused(match: str) -> None:
+        with pytest.raises(FreezeError, match=match):
+            freeze_it(admitted)
+
+    def write(**changes: Any) -> None:
+        path.write_text(json.dumps({**good, **changes}))
+
+    # dear members under totals, or a budget, that would let them through
+    write(events=cost_events(load_protocol(admitted), 2000.0))
+    refused("over the budget")
+    write(projection={**good["projection"], "budget_core_hours": 1e9})
+    refused("not those of the registered design")
+    write(events={})
+    refused("no cost was measured for")
+    write(events={k: v for k, v in good["events"].items() if k != "blatten-2025"})
+    refused("no cost was measured for blatten-2025")
+    write(events={**good["events"], "blatten-2025": {"stopped": 3}})
+    refused("is not a cost record")
+    write()
+    freeze_it(admitted)
+    # the protocol is amended to the smaller design, and the record still describes the larger one
+    smaller = copy.deepcopy(load_protocol(admitted))
+    smaller["design"] |= smaller["design"]["fallback_if_over_budget"]
+    monkeypatch.setattr(runner_module, "load_protocol", lambda _: smaller)
+    refused("not those of the registered design")
 
 
 def test_no_freeze_with_an_incomplete_pack_unless_the_protocol_allows_it(admitted: Path) -> None:
@@ -327,6 +418,110 @@ def test_no_freeze_with_an_incomplete_pack_unless_the_protocol_allows_it(admitte
     (admitted / PACKS / "chamoli-2021/observations.json").unlink()
     stops, _ = not_ready(admitted, PACKS)
     assert any("chamoli-2021" in s and "there are no observations" in s for s in stops)
+
+
+def test_no_freeze_with_a_file_that_is_not_the_one_its_pack_names(admitted: Path) -> None:
+    """Inputs and scoring files alike. They are hashed, and nothing in them is read."""
+    pack = admitted / PACKS / "blatten-2025"
+    good = {name: (pack / name).read_text() for name in ("inputs.json", "observations.json")}
+
+    def refused(match: str) -> None:
+        with pytest.raises(FreezeError, match=match):
+            freeze_it(admitted)
+        for name, text in good.items():
+            (pack / name).write_text(text)
+
+    for part in ("terrain", "path_terrain", "flow_path"):
+        if part in json.loads(good["inputs.json"]):
+            edit(pack / "inputs.json", lambda d, part=part: d[part].update(sha256="0" * 64))
+            refused(r"blatten-2025: .*not the file the pack was built on")
+    edit(pack / "inputs.json", lambda d: d["release"]["grid"].update(sha256="0" * 64))
+    refused(r"not the file the pack was built on: .*release\.tif")
+
+    where = (PACKS / "blatten-2025/scored.bin").as_posix()
+    source = {"key": "s", "url": "https://example.org", "sha256": "0" * 64}
+    named = {"path": where, "sha256": "1" * 64, "committed": False, "source": source}
+    deposit = {**named, "error_m": 1.0, "error_share": 0.2}
+    outline = {**named, "kind": "polygon", "epsg": 32632}
+    for part, described in (("deposit", deposit), ("outline", outline)):
+        (admitted / where).unlink(missing_ok=True)
+        edit(pack / "observations.json", lambda d, p=part, v=described: d.update({p: v}))
+        refused(r"not on this machine: .*scored\.bin")
+        (admitted / where).write_bytes(b"not a raster, and nobody looks")
+        edit(pack / "observations.json", lambda d, p=part, v=described: d.update({p: v}))
+        refused(r"not the file the pack was built on: .*scored\.bin")
+        right = {**described, "sha256": sha256_of_file(admitted / where)}
+        edit(pack / "observations.json", lambda d, p=part, v=right: d.update({p: v}))
+        freeze_it(admitted)
+        (pack / "observations.json").write_text(good["observations.json"])
+
+
+def test_a_pack_for_langtang_that_cannot_give_r8_does_not_pass_in_silence(
+    admitted: Path, repo_root: Path
+) -> None:
+    """The evaluation finds each of these out after all six sites have run. Then it is too late."""
+    add_target(admitted, repo_root)
+    folder = admitted / PACKS / TARGET_EVENT
+    record = admitted / "data/events" / f"{TARGET_EVENT}.json"
+    gates = admitted / "reports/runout_benchmark/solver_gates.json"
+    good = {path: path.read_text() for path in (folder / "inputs.json", record, gates)}
+    assert not_ready(admitted, PACKS) == ([], [])
+    freeze_it(admitted)
+
+    def restore() -> None:
+        for path, text in good.items():
+            path.write_text(text)
+
+    # a pack that is wrong can be mended, so it stops the freeze
+    for change, says in (
+        (
+            lambda d: d["release"]["volume_m3"].update(low=1e8, high=2e8),
+            "not the record's public range",
+        ),
+        (lambda d: d.update(time_limit_s=7200.0), "before the 21600 s of R8"),
+        (
+            lambda d: d.update(
+                transects=[t for t in d["transects"] if t["id"] != "rasuwagadhi_gyirong"]
+            ),
+            "rasuwagadhi_gyirong",
+        ),
+    ):
+        edit(folder / "inputs.json", change)
+        with pytest.raises(FreezeError, match=rf"{TARGET_EVENT}: .*{says}"):
+            freeze_it(admitted)
+        restore()
+
+    # what cannot be mended there and then is named, and the freeze goes ahead
+    def without() -> str:
+        stops, lines = not_ready(admitted, PACKS)
+        assert stops == []
+        freeze_it(admitted)
+        restore()
+        (line,) = (one for one in lines if one.startswith(TARGET_EVENT))
+        assert "not evaluated" in line
+        return line
+
+    record.unlink()
+    assert "is not in the event library" in without()
+    edit(record, one_arrival_less)
+    assert "the event record has 3 arrivals, not 4" in without()
+    shut_gates(admitted, "G7")
+    assert "gate G7: rasuwagadhi_gyirong" in without()
+
+
+def test_a_freeze_names_the_sites_that_a_gate_makes_a_miss(admitted: Path) -> None:
+    """R8 needs the population from all six sites, so it goes with them."""
+    assert [line.split(":")[0] for line in not_ready(admitted, PACKS)[1]] == [TARGET_EVENT]
+    shut_gates(admitted, "G5")
+    stops, without = not_ready(admitted, PACKS)
+    assert stops == []
+    assert [line.split(":")[0] for line in without] == [
+        "chamoli-2021",
+        "kolka-karmadon-2002",
+        TARGET_EVENT,
+    ]
+    assert "gate G5 is not met" in without[0] and "counts as a miss" in without[0]
+    assert "CHA is stopped by gate G5, KOL is stopped by gate G5" in without[2]
 
 
 def test_status_says_what_would_stop_a_freeze_and_what_is_not_checked(repo_root: Path) -> None:

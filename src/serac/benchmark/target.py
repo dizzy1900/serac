@@ -16,6 +16,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from serac.benchmark.inference import Box, ln_volume_bounds
 from serac.benchmark.packs import (
     Basis,
@@ -101,6 +103,26 @@ def check_target_pack(inputs: EventInputs, record: TargetRecord) -> None:
         )
     for obs in record.arrivals:
         inputs.transect(str(obs.transect_id))
+
+
+def pack_against_record(
+    root: Path, inputs: EventInputs, wanted: int
+) -> tuple[list[str], list[str]]:
+    """Where the pack contradicts the event record, and what the record itself lacks, in words.
+
+    For a freeze, which must not go ahead on a pack that the evaluation would refuse after all the
+    runs. Nothing of what happened is returned beyond the sentence.
+    """
+    path = record_path(root, TARGET_EVENT)
+    if not path.is_file():
+        return [], [f"{path.name} is not in the event library"]
+    try:
+        record = load_target_record(root)
+        check_target_pack(inputs, record)
+    except (PackError, ValidationError) as exc:
+        return [str(exc)], []
+    found = len(record.arrivals)
+    return [], [] if found == wanted else [f"the event record has {found} arrivals, not {wanted}"]
 
 
 def last_transect(inputs: EventInputs, record: TargetRecord) -> Observation:
