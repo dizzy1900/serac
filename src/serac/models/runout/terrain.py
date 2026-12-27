@@ -51,6 +51,7 @@ from serac.models.runout.connectivity import (
     flood,
 )
 from serac.models.runout.corridor import CorridorFrame
+from serac.models.runout.solver import checked_cells, checked_side_outlets
 from serac.pipelines.grid import to_affine
 
 F32 = NDArray[np.float32]
@@ -248,6 +249,30 @@ class CorridorTerrain:
     """`links`: the bed is only filled, and drains through eight neighbours. `carve`: it was also
     cut so that it drains through faces (`serac.models.runout.connectivity`)."""
     corner_cuts: tuple[CornerCut, ...] = ()
+    side_outlet_mask: BOOL | None = None
+    """Cells of the edge that let water out sideways. `outflow_mask` never includes them: the solver
+    counts the two apart. None where the edge is closed; an empty mask becomes None."""
+    extension_mask: BOOL | None = None
+    """Ground added outside the corridor, because what flows onto it comes back. It is part of the
+    domain and not of the river: a cell there carries the chainage of the nearest river point, so
+    `river_mask` leaves it out of everything that is read along the river. None where none was
+    added; an empty mask becomes None."""
+
+    def __post_init__(self) -> None:
+        side = checked_side_outlets(self.side_outlet_mask, self.outflow_mask, self.domain_mask)
+        added = checked_cells("extension_mask", self.extension_mask, self.domain_mask)
+        object.__setattr__(self, "side_outlet_mask", side)
+        object.__setattr__(self, "extension_mask", added)
+
+    @property
+    def river_mask(self) -> BOOL:
+        """The domain without added ground: the cells that may speak for a place on the river.
+
+        Every profile, front, slab and bin by chainage takes its cells from here.
+        """
+        if self.extension_mask is None:
+            return self.domain_mask
+        return self.domain_mask & ~self.extension_mask
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -263,8 +288,9 @@ class CorridorTerrain:
 
     def thalweg_profile(self, n_bins: int) -> tuple[F64, F64]:
         """`(chainage_centres, minimum conditioned elevation)` in `n_bins` chainage bins."""
-        s = np.asarray(self.chainage_m, dtype=np.float64)[self.domain_mask]
-        z = np.asarray(self.elevation, dtype=np.float64)[self.domain_mask]
+        river = self.river_mask
+        s = np.asarray(self.chainage_m, dtype=np.float64)[river]
+        z = np.asarray(self.elevation, dtype=np.float64)[river]
         edges = np.linspace(0.0, float(s.max()), n_bins + 1)
         idx = np.clip(np.searchsorted(edges, s, side="right") - 1, 0, n_bins - 1)
         profile = np.full(n_bins, np.nan)
@@ -277,13 +303,17 @@ class CorridorTerrain:
 
     def connectivity_report(self) -> dict[str, Any]:
         """What the conditioning changed, and the corners that depend on the solver's links."""
+        outlets = self.outflow_mask
+        if self.side_outlet_mask is not None:
+            outlets = outlets | self.side_outlet_mask
         return connectivity_report(
             connectivity=self.connectivity,
             grid=self.grid,
             elevation_raw=np.asarray(self.elevation_raw, dtype=np.float64),
             bed=np.asarray(self.elevation, dtype=np.float64),
             mask=self.domain_mask,
-            outflow=self.outflow_mask,
+            outflow=outlets,
+            river=self.river_mask,
             cuts=list(self.corner_cuts),
             chainage_m=np.asarray(self.chainage_m, dtype=np.float64),
             offset_m=np.asarray(self.offset_m, dtype=np.float64),
@@ -297,8 +327,18 @@ class CorridorTerrain:
         bed = np.where(self.domain_mask, self.elevation, np.float32(0.0))
         return {"connectivity": self.connectivity, "bed_sha256": array_sha256(bed)}
 
+    def openings_identity(self) -> dict[str, str]:
+        """What a run's hash has to cover of side outlets and added ground: nothing without them."""
+        masks = {"side_outlet": self.side_outlet_mask, "extension": self.extension_mask}
+        return {f"{k}_sha256": array_sha256(m) for k, m in masks.items() if m is not None}
+
     def summary(self) -> dict[str, Any]:
+        openings = {
+            "side_outlet_cells": self.side_outlet_mask,
+            "extension_cells": self.extension_mask,
+        }
         return {
+            **{k: int(mask.sum()) for k, mask in openings.items() if mask is not None},
             "connectivity": self.connectivity,
             "corner_cuts": len(self.corner_cuts),
             "resolution_m": self.grid.resolution_m,

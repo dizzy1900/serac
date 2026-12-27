@@ -74,6 +74,8 @@ class LakeBasin:
     seed: tuple[int, int]
     """The river cell immediately upstream of the dam."""
     dam_chainage_m: float
+    river_mask: BOOL | None = None
+    """The cells whose chainage says how far up the river the lake reaches. None: all of them."""
 
     def fill(self, crest_elevation_m: float) -> LakeFill:
         """Flood every upstream cell that lies below the crest and connects to the dam.
@@ -93,7 +95,8 @@ class LakeBasin:
         while stack:
             r, c = stack.pop()
             depth_sum += crest_elevation_m - float(self.elevation_m[r, c])
-            furthest = min(furthest, float(self.chainage_m[r, c]))
+            if self.river_mask is None or self.river_mask[r, c]:
+                furthest = min(furthest, float(self.chainage_m[r, c]))
             for dr, dc in _NEIGHBOURS:
                 cell = (r + dr, c + dc)
                 if cell in seen:
@@ -177,7 +180,7 @@ class ValleyGeometry:
         z = np.asarray(self.terrain.elevation, dtype=np.float64)
         reach = 2.0 * self.terrain.grid.resolution_m
         at_dam = (
-            self.terrain.domain_mask
+            self.terrain.river_mask
             & (s <= chainage_m)
             & (s > chainage_m - reach)
             & (np.abs(n) <= CHANNEL_SEARCH_M)
@@ -192,6 +195,7 @@ class ValleyGeometry:
             cell_area_m2=self.terrain.cell_area_m2,
             seed=(int(row), int(col)),
             dam_chainage_m=chainage_m,
+            river_mask=self.terrain.river_mask,
         )
 
 
