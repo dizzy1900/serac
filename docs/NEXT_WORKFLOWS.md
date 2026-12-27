@@ -31,6 +31,14 @@ part 1 of L0 (ADR-0023).
 
   Its sha256 must be `c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3`. The box gives the recorded window exactly;
   the download itself was not repeated. The command adds a ledger row, which is right on a new machine.
+- The river beds of workflow 3 also need 24 tiles of AW3D30, SRTM and GLO-30's own quality layers (380 MB, free, no account). This puts them where the
+  ledger says and checks each hash. Without `--yes` it only says what it would do. The addresses answered on 27 December with the recorded sizes:
+
+  ```bash
+  uv run python scripts/fetch_ledgered.py data/raw/dem_aw3d30 data/raw/dem_srtm_gl1 data/raw/dem_glo30_aux --yes
+  ```
+
+- The same script fetches any other raw file that has a URL in `data/manifest.jsonl`: give it the folder under `data/raw/`.
 - Never read an arrival time or a reach at Langtang while choosing a grid, a bed or a parameter. The plans were registered on that promise.
 
 ## 2. Time the compiled solver and choose the grid
@@ -38,7 +46,7 @@ part 1 of L0 (ADR-0023).
 **Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 9 to 43 % early in tests;
 at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 
-1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes `reports/runout/compiled_v0.6.0.json`.
+1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It rewrites the committed `reports/runout/compiled_v0.6.0.json`.
 2. That is one member with one friction. Low friction runs longer, so also time a few members across the plan's
    range of friction, each to six simulated hours, which is the plan's horizon. This needs a small script. Record processor time and steps only.
 3. Project the whole design, all blocks and not only the 640, and put 30 m, 60 m and a mix before the owner.
@@ -69,9 +77,10 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 
 **What is left, in order:**
 
-1. The owner decides whether `lower-of-two` may carry the ensemble. The answer goes into `owner_decisions.json`, which only the owner writes.
+1. The owner decides whether `lower-of-two` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
 2. If yes, first write an amendment to the plan that names the new bed, before any member runs. Then make the launcher build it: `tree_bed` and `BED_SHA256` in
-   `src/serac/models/runout/bed_check.py` still mean today's bed.
+   `src/serac/models/runout/bed_check.py` still mean today's bed. `scripts/runout_bed_l11.py` shows how to build the new one, on the whole AOI grid. Its hash at 60 m was
+   `6fd8eeea28accc5d3e2546d9dd2483fa3b69a5e95a7121db15943cb889af3307` on a Mac (`bed_sha256` in `l11.json`).
 3. If no, the option left is `glo-breach` with longer cuts. Write the amendment to `reports/runout_bed/DESIGN.md` first, and say in it which results had been seen.
 
 **Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
@@ -84,16 +93,40 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m |
-| L4 | the compiled and the plain step compared on at least eight members. The plain step is slow, so plan for hours |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.6.0.json`: copy the 60 m values, because the main block runs at 60 m |
+| L4 | the compiled and the plain step compared on at least eight members. No script does this yet. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's four answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
-| L3, L5 | the pilot: `launch-v2 --pilot`. It is refused until everything else holds |
-| record, L1, L8 | fill in section 10 of the pre-registration, last, from the commit that will be run |
+| L3, L5 | the pilot: `launch-v2 --pilot`. It is refused until **everything else** holds, the launch record included |
+| record, L1, L8 | section 10 of the pre-registration, filled in **before the pilot**, from the commit that will be run |
 
-L2 to L5 go into `launch_evidence.json`; `launch_evidence_template` in `launch.py` gives its form. **`owner_decisions.json` is written by the owner. No
-program or agent may write it.** The four questions are: may this bed carry the ensemble (section 3); may the forecast contract gain the chance that the flow arrives at all; do the old overlap and arrival-error gates
-stay as conditions for promotion; and what range of release volumes. A new volume range changes the design, so it needs an amendment before launch.
+**The order that works.** All these files are in `reports/runout_v2/`, and each has to be committed.
+
+1. Write what L2 and L4 need into `launch_evidence.json`. No command writes that file: `launch_evidence_template` in `launch.py` gives its form.
+2. The owner answers the four questions in `owner_decisions.json`, below, after the code builds the chosen bed.
+3. Fill in section 10, all but two rows: the timing pilot and the library's hash. The L2 row repeats the numbers of `launch_evidence.json`. After this no file under `src/` may change.
+4. Run the pilot: `serac runout launch-v2 --pilot`, eight members. Copy what it measured into `launch_evidence.json` (L3, L5) and fill in the timing row.
+5. `serac runout launch-v2 --check` must now say that all twelve hold.
+
+**`owner_decisions.json` is written by the owner. No program or agent may write it.** Its form, with every answer left open:
+
+```json
+{
+  "decided_by": null,
+  "decided_on": null,
+  "contract_change_accepted": null,
+  "iou_and_mae_stay_promotion_criteria": null,
+  "release_volume_m3": null,
+  "bed": {"sha256": null, "may_carry_the_ensemble": null}
+}
+```
+
+- `decided_by` is a name, and `decided_on` a date such as `2027-01-15`.
+- `contract_change_accepted`: may the forecast contract gain the chance that the flow arrives at all? `true` or `false`.
+- `iou_and_mae_stay_promotion_criteria`: do the old overlap and arrival-error gates stay as conditions for promotion? `true` or `false`.
+- `release_volume_m3`: the lowest and highest volume, as `[low, high]`. It must equal the range in the design, now 10 to 160 million m³. Another range changes the design, so it needs an
+  amendment first.
+- `bed`: may this bed carry the ensemble (section 3)? The hash must be `BED_SHA256` in `bed_check.py`, so an answer about another bed does not count.
 
 Then: `launch-v2` for each block, commit the library's table **before** the verification block runs, and `assemble-v2`.
 **Done when** the library passes its verification. A library that fails twice is refused for good. Then take the three `*_solver_version_matches`
@@ -105,7 +138,8 @@ names off CI's list, as far as they are met.
 
 1. **Get the solver past its gates.** They are measured for v0.6.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
    G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
-   front of a slab counts. G12 needs the outlines of item 3. After any change to `solver.py` or `solver_kernel.py`, run the script again.
+   front of a slab counts. G12 needs the outlines of item 3. Two more do not stop a freeze, but make it count events as misses: G5 (speed in a channel oblique to the
+   grid) for Chamoli and Kolka, and G9 (run-up on a slope) for Blatten. So settle them before the freeze. After any change to `solver.py` or `solver_kernel.py`, run the script again.
 2. **Make the event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of `reports/runout_benchmark/AMENDMENTS.md`), but two of
    them, rule R8 and the friction conditioned on Langtang, need this pack: terrain, a source outline drawn as item 3 asks, the traced path and its four
    transects. If the freeze is made without it, both stay "not evaluated" for good.
@@ -114,7 +148,9 @@ names off CI's list, as far as they are met.
    expected top-ups, against 120. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`
    (about two processor-hours). After a change to the design alone, `report` is enough.
-5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while the solver gates, a source
+5. **Fetch what the packs leave out.** Some inputs are not in git because of their licences: `serac benchmark fetch-terrain kolka-karmadon-2002` for Kolka, and for
+   Chamoli the Zenodo record named in `data/benchmark/runout/README.md`, then `scripts/build_benchmark_terrain.py chamoli`.
+6. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while the solver gates, a source
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
@@ -127,6 +163,10 @@ the pre-registration first, with bounds chosen on synthetic forces. It needs: a 
 more margin against ordinary earthquakes; and weights that follow each channel's noise. Leave out station IN.SHL, whose vertical is faulty.
 Do not open Langtang, Blatten or the ten validation events.
 
+- **Template for the plan:** `reports/m2/PREREGISTRATION_v04.md`. "Files" at the end of `reports/m2/v0.4.0/README.md` names the scripts that made its results.
+- **Inputs, not in git:** the Green's functions (`uv run serac lfh greens plan` says what is missing, `greens build` fetches it) and the recorded noise
+  (`uv run python scripts/fetch_lfh_records.py raw long pre week quakes`, then `scripts/fetch_lfh_noise_v04.py`). All public, no account.
+
 ## 7. Run the corrected slope watch (M3)
 
 **The first run's satellite files are lost.** The owner confirmed on 26 December 2026 that there is no backup of v1's crops or of its job list. So Langtang needs
@@ -137,7 +177,18 @@ all of them again. Chamoli needs 267 jobs and 11 to 13 GB, so the two now cost a
    check that the account's allowance covers them.
 2. The plan counts one more pair, 2026-02-13 to 2026-03-21, only because v1 had left it on disk. It is gone too. Before ordering, add an amendment that says whether it is ordered or left out.
    The check "the dry run must say 19" no longer applies: expect 275, or a few more or fewer if the catalogue has changed.
-3. Run `serac watch submit-insar` without `--yes`: it sends nothing and says how many jobs it would order.
+3. See what would be ordered. The first three commands fetch or make what the last one reads. Only `submit-insar --yes` orders anything:
+
+   ```bash
+   uv run serac ingest dem --aoi lhende-khola-trishuli --bbox 84.9280486,27.7609171,85.5605864,28.3711058 --buffer-m 2000 --yes
+   uv run serac watch select-track --aoi lhende-khola-trishuli --from 2022-01-01 --to 2026-08-26 --online
+   uv run serac watch plan-network --aoi lhende-khola-trishuli --from 2022-01-01 --to 2026-08-26
+   uv run serac watch submit-insar --aoi lhende-khola-trishuli
+   ```
+
+   This elevation crop is not the one of workflows 2 to 4: its sha256 must be `6d3bdb40f5c6727ffba4fa1037ef45dcfab5ebb56fd8a97e7b81bc1bf0123248`, and the slope watch refuses any
+   other. The first three have not been run again since the first run's files were lost. `select-track` rewrites the committed `reports/watch/track_selection_lhende-khola-trishuli.json`: check `git diff` before committing.
+   For Chamoli use `--aoi chamoli-rishiganga`, from 2016-01-01 to 2021-02-07.
 4. The other inputs (elevation, glacier outlines, Sentinel-2 bands) have to be fetched again as well, about 520 MB for Langtang.
 5. **Keep the new crops and the job list this time.** They are not in git, and no DVC remote is set up. Copy them somewhere safe before analysing them (`make dvc-remote` sets a remote).
 
