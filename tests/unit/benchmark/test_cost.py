@@ -1,16 +1,22 @@
-"""What the benchmark costs. All synthetic."""
+"""What the benchmark costs, and what a freeze refuses to go ahead without. All synthetic."""
 
 from __future__ import annotations
 
+import copy
+import json
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 from scripts import runout_benchmark_cost as script
+from tests.unit.benchmark.conftest import NEW, PACKS, git
+from typer.testing import CliRunner
 
+from serac.benchmark import runner as runner_module
 from serac.benchmark.cost import (
     CostError,
+    cost_path,
     extrapolation_factor,
     planned_runs,
     project_design,
@@ -19,7 +25,9 @@ from serac.benchmark.cost import (
     whole_run_s,
 )
 from serac.benchmark.inference import Box, design_members
-from serac.benchmark.protocol import TARGET_EVENT, load_protocol
+from serac.benchmark.protocol import TARGET_EVENT, load_protocol, unwritten_analyses
+from serac.benchmark.runner import FreezeError, freeze, not_ready
+from serac.cli_benchmark import app
 
 
 @pytest.fixture(scope="module")
@@ -191,3 +199,81 @@ def test_a_projection_keeps_the_recent_pace() -> None:
         "processor_s": pytest.approx(20.0),
         "s_per_step": pytest.approx(0.1),
     }
+
+
+# -- the freeze ------------------------------------------------------------------------------------
+
+
+def freeze_it(root: Path) -> None:
+    freeze(root, commit=git(root, "rev-parse", "HEAD"), packs_dir=PACKS)
+
+
+def test_every_registered_analysis_is_written(protocol: dict[str, Any]) -> None:
+    assert unwritten_analyses(protocol) == []
+    longer = copy.deepcopy(protocol)
+    longer["inference"]["sensitivity_to_something"] = "registered later"
+    longer["acceptance"]["R9_more"] = {}
+    longer["definitions"]["another"] = {"role": "secondary"}
+    longer["volume_tiers"]["G"] = {}
+    assert unwritten_analyses(longer) == [
+        "acceptance.R9_more",
+        "definitions.another",
+        "inference.sensitivity_to_something",
+        "volume_tiers.G",
+    ]
+
+
+def test_no_freeze_while_a_registered_analysis_is_not_written(
+    admitted: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    freeze_it(admitted)
+    monkeypatch.setattr(runner_module, "unwritten_analyses", lambda _: ["acceptance.R9_more"])
+    with pytest.raises(FreezeError, match=r"registers acceptance\.R9_more, which the harness"):
+        freeze_it(admitted)
+
+
+def test_no_freeze_without_a_cost_record_for_this_solver(admitted: Path) -> None:
+    path = admitted / cost_path(NEW)
+    good = json.loads(path.read_text())
+    for change in ({"solver_version": "0.3.9"}, {"solver_code_sha256": "0" * 64}):
+        path.write_text(json.dumps({**good, **change}))
+        with pytest.raises(FreezeError, match="measured with other solver code"):
+            freeze_it(admitted)
+    path.write_text("{}")
+    with pytest.raises(FreezeError, match="is not a cost record"):
+        freeze_it(admitted)
+    path.unlink()
+    with pytest.raises(FreezeError, match=r"no cost record for solver v0\.4\.0"):
+        freeze_it(admitted)
+    path.write_text(json.dumps(good))
+    freeze_it(admitted)
+
+
+def test_no_freeze_with_an_incomplete_pack_unless_the_protocol_allows_it(admitted: Path) -> None:
+    def change(event: str, **changes: Any) -> None:
+        path = admitted / PACKS / event / "inputs.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
+
+    # no rule depends on the twin, and Langtang has no pack at all
+    change("flat-creek-2013", blockers=["no outline"])
+    stops, without = not_ready(admitted, PACKS)
+    assert stops == []
+    assert [line.split(":")[0] for line in without] == ["flat-creek-2013", TARGET_EVENT]
+    assert "R8" in without[1]
+    freeze_it(admitted)
+    change("flat-creek-2015", blockers=["no outline"])
+    with pytest.raises(FreezeError, match=r"flat-creek-2015: the pack is incomplete \(no outline"):
+        freeze_it(admitted)
+    change("flat-creek-2015", blockers=[])
+    (admitted / PACKS / "blatten-2025/path.csv").unlink()
+    (admitted / PACKS / "chamoli-2021/observations.json").unlink()
+    stops, _ = not_ready(admitted, PACKS)
+    assert any("chamoli-2021" in s and "there are no observations" in s for s in stops)
+
+
+def test_status_says_what_would_stop_a_freeze_and_what_is_not_checked(repo_root: Path) -> None:
+    result = CliRunner().invoke(app, ["status", "--root", str(repo_root)])
+    assert result.exit_code == 0, result.output
+    assert "freeze: refused" in result.output
+    assert "a freeze would go ahead without langtang-lhende-2026" in result.output
+    assert "freeze does not check that Aru-2, the shakedown, was run" in result.output

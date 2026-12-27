@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from serac.benchmark import runner as runner_module
+from serac.benchmark.cost import cost_path
 from serac.benchmark.protocol import GATE_IDS, load_protocol
 
 PACKS = Path("tests/fixtures/synthetic/runout_benchmark")
@@ -26,7 +27,8 @@ def git(root: Path, *args: str) -> str:
 
 @pytest.fixture
 def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A throw-away repository: the registered protocol, six synthetic sites, all gates met.
+    """A throw-away repository: the registered protocol, six synthetic sites, all gates met,
+    and a stand-in for the cost record.
 
     It has its own copy of the solver and the harness, committed, which the freeze is checked
     against. The code that runs is still the real one.
@@ -93,4 +95,12 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
             (folder / "inputs.json").write_text(json.dumps(inputs))
             (folder / "observations.json").write_text(json.dumps(observed))
     monkeypatch.setattr(runner_module, "SOLVER_VERSION", NEW)
+    cost = {
+        "provenance": "synthetic",
+        "solver_version": NEW,
+        "solver_code_sha256": runner_module.solver_code_sha256(),
+        "events": {},
+        "projection": {},
+    }
+    (tmp_path / cost_path(NEW)).write_text(json.dumps(cost))
     return tmp_path

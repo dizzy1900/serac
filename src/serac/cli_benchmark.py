@@ -17,13 +17,12 @@ import typer
 from serac.benchmark.packs import PACKS_DIR, event_ids, load_inputs
 from serac.benchmark.protocol import (
     GATES_PATH,
-    TARGET_EVENT,
     load_gates,
     load_protocol,
     refusals,
 )
 from serac.benchmark.report import render_baselines
-from serac.benchmark.runner import FREEZE_PATH, Runner, freeze
+from serac.benchmark.runner import FREEZE_PATH, Runner, freeze, not_ready
 from serac.errors import SeracError
 from serac.models.runout.params import SOLVER_VERSION
 
@@ -55,6 +54,18 @@ def _write_json(path: Path, document: Any) -> None:
     path.write_text(text + "\n", encoding="utf-8")
 
 
+NOT_CHECKED = (
+    "freeze does not check that Aru-2, the shakedown, was run; that a person reviewed the rules; "
+    "that whoever drew a source outline had seen no model output; that the event library holds "
+    "every event; or that the installed packages are those of uv.lock"
+)
+
+
+def _say_what_is_missing(goes_without: list[str]) -> None:
+    for line in goes_without:
+        typer.echo(f"  - a freeze would go ahead without {line}")
+
+
 def _clean_commit(root: Path) -> str:
     """HEAD, refusing a tree with uncommitted changes: a freeze names a commit."""
 
@@ -83,6 +94,7 @@ def status(root: RootOption = Path(".")) -> None:
         load_protocol(root)
         gates = load_gates(root) if (root / GATES_PATH).is_file() else None
         reasons = refusals(SOLVER_VERSION, gates)
+        stops, goes_without = not_ready(root)
     except SeracError as exc:
         raise _fail(exc) from exc
     typer.echo(f"solver v{SOLVER_VERSION}: " + ("refused" if reasons else "admitted"))
@@ -97,11 +109,11 @@ def status(root: RootOption = Path(".")) -> None:
             f"not on this machine: {p}" for p in dict.fromkeys(missing)
         ]
         typer.echo(f"{event_id}: " + ("; ".join(notes) if notes else "pack complete"))
-    if not (root / PACKS_DIR / TARGET_EVENT / "inputs.json").is_file():
-        typer.echo(
-            f"{TARGET_EVENT}: no event pack. If it is frozen like this, rule R8 and the friction "
-            "conditioned on Langtang will be reported as not evaluated"
-        )
+    typer.echo("freeze: " + ("refused" if reasons or stops else "nothing found that stops it"))
+    for stop in stops:
+        typer.echo(f"  - {stop}")
+    _say_what_is_missing(goes_without)
+    typer.echo(NOT_CHECKED)
 
 
 @app.command("fetch-terrain")
@@ -183,9 +195,11 @@ def freeze_command(root: RootOption = Path(".")) -> None:
     """Step 5: record the commit, the protocol and every pack hash before the first run."""
     try:
         record = freeze(root, commit=_clean_commit(root))
+        _, goes_without = not_ready(root)
     except SeracError as exc:
         raise _fail(exc) from exc
     (root / FREEZE_PATH).write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    _say_what_is_missing(goes_without)
     typer.echo(f"wrote {FREEZE_PATH}; commit it before `serac benchmark run`")
 
 

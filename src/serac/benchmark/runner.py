@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 import serac
 from serac import __version__
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+from serac.benchmark.cost import CostError, cost_path, load_cost
 from serac.benchmark.inference import Box, Members, design_members
 from serac.benchmark.packs import PACKS_DIR, EventInputs, load_inputs
 from serac.benchmark.protocol import (
@@ -36,6 +37,7 @@ from serac.benchmark.protocol import (
     load_gates,
     load_protocol,
     require_admitted,
+    unwritten_analyses,
 )
 from serac.benchmark.simulate import Simulator, build_site, saved_parameters, simulate, summary
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
@@ -134,11 +136,62 @@ class FreezeRecord(BaseModel):
     observations_sha256: dict[str, str]
 
 
+def not_ready(root: Path, packs_dir: Path = PACKS_DIR) -> tuple[list[str], list[str]]:
+    """What stops a freeze, solver gates and code apart, and what it goes ahead without.
+
+    The protocol lets two events be missing, and nothing else. The twin at Flat Creek may be
+    dropped, because no rule depends on it (section 4). Langtang without a pack makes rule R8 "not
+    evaluated" (A39, A41). Both are lost for good once frozen, so they are said out loud.
+    """
+    protocol = load_protocol(root)
+    stops = [
+        f"the protocol registers {name}, which the harness does not compute"
+        for name in unwritten_analyses(protocol)
+    ]
+    try:
+        cost = load_cost(root, SOLVER_VERSION)
+        if cost.solver_version != SOLVER_VERSION or cost.solver_code_sha256 != solver_code_sha256():
+            stops.append(f"{cost_path(SOLVER_VERSION)} was measured with other solver code")
+    except CostError as exc:
+        stops.append(str(exc))
+    goes_without: list[str] = []
+    for spec in protocol["sites"].values():
+        for place, event_id in enumerate(spec["events"]):
+            lacks = _pack_lacks(root, packs_dir, event_id)
+            if lacks:
+                line = f"{event_id}: the pack is incomplete ({'; '.join(lacks)})"
+                (stops if place == 0 else goes_without).append(line)
+    lacks = _pack_lacks(root, packs_dir, TARGET_EVENT)
+    if lacks:
+        goes_without.append(
+            f"{TARGET_EVENT}: {'; '.join(lacks)}. Rule R8 and the friction conditioned on Langtang "
+            "will be reported as not evaluated, for good"
+        )
+    return stops, goes_without
+
+
+def _pack_lacks(root: Path, packs_dir: Path, event_id: str) -> list[str]:
+    folder = root / packs_dir / event_id
+    if not (folder / "inputs.json").is_file():
+        return ["there is no event pack"]
+    inputs = load_inputs(root / packs_dir, event_id)
+    release = inputs.release
+    files = [inputs.terrain.path, inputs.path_terrain.path, inputs.flow_path.path]
+    files += [release.grid.path] if release.grid else []
+    files += [release.outline_path] if release.outline_path else []
+    lacks = list(inputs.blockers)
+    lacks += [f"not on this machine: {f}" for f in dict.fromkeys(files) if not (root / f).is_file()]
+    if event_id != TARGET_EVENT and not (folder / "observations.json").is_file():
+        lacks.append("there are no observations")
+    return lacks
+
+
 def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRecord:
     """Hash everything the run depends on. Observation files are hashed, not read.
 
-    Refused once any member of this solver version exists, the shakedown's apart: a second freeze
-    would let it be scored by code it was not frozen with.
+    Refused while anything of `not_ready` is missing. Refused once any member of this solver version
+    exists, the shakedown's apart: a second freeze would let it be scored by code it was not frozen
+    with.
     """
     gates = require_admitted(SOLVER_VERSION, _gates_or_none(root))
     load_protocol(root)
@@ -160,6 +213,9 @@ def freeze(root: Path, *, commit: str, packs_dir: Path = PACKS_DIR) -> FreezeRec
             f"{len(done)} members of solver v{SOLVER_VERSION} are already on disk; "
             "this is a one-shot test and it cannot be frozen again over them"
         )
+    stops, _ = not_ready(root, packs_dir)
+    if stops:
+        raise FreezeError("cannot freeze:\n" + "\n".join(f"  - {stop}" for stop in stops))
     if not (root / LOCK_PATH).is_file():
         raise FreezeError(f"cannot freeze: there is no {LOCK_PATH} to say which packages are used")
     record = FreezeRecord(
