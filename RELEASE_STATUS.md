@@ -392,7 +392,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0018 (broadband input for M2, opt-in), ADR-0020 (what an alert says), ADR-0021 (M2's
-candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026 and ADR-0028 (the runout solver), ADR-0023 (the L0 design) and ADR-0027 (M2's opt-in config 0.4.0) came after Prompt 1.
+candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026, ADR-0028 and ADR-0029 (the runout solver), ADR-0023 (the L0 design) and ADR-0027 (M2's opt-in config 0.4.0) came after Prompt 1.
 Number held by an open pull request: 0019 (15).
 
 ### Foundations (Prompt 1)
@@ -480,7 +480,7 @@ Number held by an open pull request: 0019 (15).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -1443,6 +1443,26 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
     reaches 0.192 under 0.4.0, against a floor of 0.20 (0.17 under 0.3.0). That window also fails the
     supporting-station and amplitude tests. No other earthquake windows have been tried.
+
+### M4 side outflow (numbered from 104)
+
+104. **The solver counts side outflow apart, and no bed uses it yet.** Since 2026-12-26 (ADR-0029) the solver, the
+    terrain and the runner take side outlets and added ground. Tested on small synthetic grids only. Left open:
+    (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
+    to the terrain fingerprint and its assumptions to the run's, and then lift its refusal.
+    (b) Pull request 15 still refuses such beds. Its slabs, front and bins have to use `river_mask`, and its plan needs an
+    amendment before any member runs.
+    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. How much that would be on
+    the four beds is not measured, and whether to allow it is not decided.
+    (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
+    refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
+    (`draining_corners`, both ways). None is expected near the river; report any that is.
+    (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
+    before the index is worked out on such a bed.
+    (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
+    `runout_compiled_report.py`, `runout_grid_cost_report.py`, `runout_stability_report.py` and `runout_step_cost_report.py` build the
+    solver without side outlets, so there the edge would be closed without a word. Forecasts carry the standing sentence that every
+    cell drains to the downstream end (`FORECAST_ASSUMPTIONS`), which is false for a surrogate trained on an open bed.
 
 ### What the missed solver cases do to an arrival (number 107)
 
