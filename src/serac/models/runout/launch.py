@@ -1,7 +1,7 @@
 """Start the v2 ensemble, or say why not.
 
 `launch` checks conditions L1 to L10 of `reports/runout_v2/PREREGISTRATION.md` (section 5.6) and L11
-(amendments 1 and 11), and refuses while any one of them does not hold. There is no override. A
+(amendments 1, 11 and 12), and refuses while any one of them does not hold. There is no override. A
 condition is worked out here from the tree, the launch record in section 10, the event record, the
 report on the arrival effects of the cases that the solver misses, and two files that do not exist
 until somebody has done the work behind them:
@@ -40,6 +40,7 @@ from serac.models.runout.bed_check import (
     RIVER_FILL_MAX_M,
     BedMeasurement,
     alternative,
+    map_problems,
     mapped_corridor,
     measure,
     opening_problems,
@@ -614,7 +615,7 @@ def _l9(at: _Situation) -> Condition:
     elif allowed is not True:
         problems.append(
             f"question 4, whether bed {BED_SHA256[:12]} may carry the ensemble with the rules of "
-            "its own design that it misses, is open"
+            "its own design that it misses, is open; amendment 12 says what L11 does not see"
         )
     return Condition("L9", not problems, "; ".join(problems) or "all four answered")
 
@@ -629,7 +630,8 @@ def _beds(repo: Path) -> list[BedMeasurement]:
     found = []
     for resolution in (LIBRARY_RESOLUTION_M, 30.0):
         bed = tree_bed(repo, resolution)
-        found.append(measure(bed, mapped_corridor(repo, bed)))
+        measured = measure(bed, mapped_corridor(repo, bed))
+        found.append(replace(measured, problems=(*map_problems(repo, bed), *measured.problems)))
     first = tree_bed(repo, LIBRARY_RESOLUTION_M)
     if first.side_outlet_mask is not None:
         # The second bed has the same openings in other ground, so it may shut other corner links.
@@ -646,6 +648,11 @@ def _bed_found(resolution_m: float, bed: BedMeasurement) -> str:
         openings = (
             f", {bed.side_outlet_cells} side outlets that shut {bed.links_shut} corner links, "
             f"{bed.added_cells} cells of added ground"
+        )
+    if bed.river_cut_max_m > 0.0:
+        openings += (
+            f", and the river was cut by up to {bed.river_cut_max_m:.1f} m, where fill above the "
+            "cut is not counted"
         )
     return (
         f"{resolution_m:g} m: {bed.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's "

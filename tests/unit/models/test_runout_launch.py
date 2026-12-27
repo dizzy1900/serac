@@ -580,12 +580,24 @@ def test_the_beds_are_judged_with_the_map_and_the_second_bed_with_them(
     beds[30.0] = dataclasses.replace(silent, offset_m=centre)
     monkeypatch.setattr(launcher, "tree_bed", lambda repo, resolution: beds[resolution])
     monkeypatch.setattr(launcher, "mapped_corridor", lambda repo, bed: ramp.domain_mask)
+    monkeypatch.setattr(launcher, "map_problems", lambda repo, bed: [])
     coarse, fine = launcher._beds(tmp_path)
     assert coarse.problems == () and coarse.side_outlet_cells == 5
     assert "outside the mapped corridor" in fine.problems[0]
     monkeypatch.setattr(launcher, "alternative", lambda bed: beds[30.0])
     monkeypatch.setattr(launcher, "opening_problems", lambda bed: ["SYNTHETIC"])
     assert launcher._beds(tmp_path)[0].problems == ("the second bed: SYNTHETIC",)
+    monkeypatch.setattr(launcher, "map_problems", lambda repo, bed: ["SYNTHETIC map"])
+    coarse, fine = launcher._beds(tmp_path)
+    assert coarse.problems[0] == fine.problems[0] == "SYNTHETIC map" and not coarse.acceptable
+
+
+def test_a_bed_that_was_cut_says_how_deep(ready: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    said = "the river was cut by up to 52.0 m, where fill above the cut is not counted"
+    assert said not in _found(ready, "L11")
+    bed = dataclasses.replace(GOOD_BED, river_cut_max_m=52.0)
+    monkeypatch.setattr(launcher, "_beds", lambda repo: [GOOD_BED, bed])
+    assert not _unmet(ready) and _found(ready, "L11").count(said) == 1
 
 
 def test_a_bed_that_cannot_be_measured_stops_it(

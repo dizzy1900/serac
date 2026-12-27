@@ -10,8 +10,8 @@ different beds can share it. `measure` says how much false ground is left, again
 the pre-registration before any member ran. `alternative` is the second bed of the paired block.
 
 A bed may let water out at its edge and add ground beside the corridor. `opening_problems` says what
-is wrong with how it declares them (amendment 11). Such a bed is not fit for an ensemble, whatever
-its fill.
+is wrong with how it declares them (amendment 11), and whether it leaves out part of the mapped
+corridor (amendment 12). Such a bed is not fit for an ensemble, whatever its fill.
 
 Nothing here changes the bed. `terrain.py` builds it.
 """
@@ -30,8 +30,10 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from serac.models.runout.corridor import CENTRELINE_FILENAME, TRANSECTS_FILENAME
 from serac.models.runout.solver import draining_corners
 from serac.models.runout.terrain import (
+    CORRIDOR_FILENAME,
     DEFAULT_AOI,
     FILL_EPSILON_M,
     CorridorTerrain,
@@ -49,6 +51,11 @@ BED_SHA256 = "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660"
 limits below**, so no ensemble may run on it. Whoever changes the bed changes this constant, and
 every library of the old bed is then refused. `validate-runout` works it out again wherever the
 corridor elevation model is on disk."""
+
+MAP_FILES = (CORRIDOR_FILENAME, CENTRELINE_FILENAME, TRANSECTS_FILENAME)
+MAP_SHA256 = "f8c4e993a2b03b23963f90ad9ffedef0e42fbcef791ce403aba2ebe0b1dd005e"
+"""`map_sha256` of the map that says what is river, what is added ground and where an arrival is
+read. Amendment 12 names it. Condition L8 freezes this file and not `data/aoi`."""
 
 EDGE_FILL_MAX_M3 = 5.0e5
 """5 % of the smallest release in the design: what cut-off side valleys may still hold."""
@@ -79,7 +86,8 @@ UNACCOUNTED = (
 
 
 class UnaccountedOpeningError(ValueError):
-    """A terrain or a run has side outlets or added ground that would not be counted rightly."""
+    """Water would not be counted rightly: a terrain has an opening that nothing accounts for, or
+    the volumes of a run do not add up."""
 
 
 def declared_openings(thing: object) -> dict[str, Any]:
@@ -133,7 +141,8 @@ def opening_problems(terrain: CorridorTerrain, corridor: BOOL | None = None) -> 
     """What is wrong with how a bed declares its side outlets and its added ground (amendment 11).
 
     `corridor` are the cells of the mapped corridor on this grid. Without it nobody can tell ground
-    that was added and not declared, so whoever judges a bed for the ensemble has to pass it.
+    that was added and not declared, or left out (amendment 12), so whoever judges a bed for the
+    ensemble has to pass it.
     """
     problems = []
     for name, value in sorted(declared_openings(terrain).items()):
@@ -146,7 +155,9 @@ def opening_problems(terrain: CorridorTerrain, corridor: BOOL | None = None) -> 
             problems.append(f"{name} is set, and {UNACCOUNTED}")
     chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
     river, strip = terrain.river_mask, river_strip(terrain)
-    end = float(chainage[river].max()) - OUTLET_REACH_CELLS * terrain.grid.resolution_m
+    # the end of the river on the map: a bed that was cut short would end at its own outlets
+    known = river if corridor is None else river | corridor
+    end = float(chainage[known].max()) - OUTLET_REACH_CELLS * terrain.grid.resolution_m
     none = np.zeros(terrain.shape, dtype=bool)
     side = none if terrain.side_outlet_mask is None else terrain.side_outlet_mask
     added = none if terrain.extension_mask is None else terrain.extension_mask
@@ -164,6 +175,9 @@ def opening_problems(terrain: CorridorTerrain, corridor: BOOL | None = None) -> 
             "cells of the domain lie outside the mapped corridor and are not declared as added"
         ] = terrain.domain_mask & ~corridor & ~added
         found["cells of the mapped corridor are declared as added ground"] = added & corridor
+        found["cells of the mapped corridor are not in the domain, so nothing is known of them"] = (
+            corridor & ~terrain.domain_mask
+        )
     problems += [f"{int(cells.sum())} {what}" for what, cells in found.items() if cells.any()]
     beside = links_shut_by_side_outlets(terrain)[1]
     if beside:
@@ -210,6 +224,39 @@ def tree_bed(repo: Path, resolution_m: float) -> CorridorTerrain:
 def mapped_corridor(repo: Path, terrain: CorridorTerrain) -> BOOL:
     """The cells of the mapped corridor on the grid of `terrain`, as `terrain.py` rasterises it."""
     return rasterise_mask(terrain.grid, read_corridor_polygons(repo / "data" / "aoi" / DEFAULT_AOI))
+
+
+def map_sha256(repo: Path) -> str:
+    """One hash over the names and the contents of `MAP_FILES` in the working tree."""
+    digest = hashlib.sha256()
+    for name in MAP_FILES:
+        content = (repo / "data" / "aoi" / DEFAULT_AOI / name).read_bytes()
+        digest.update(f"{name}\0".encode() + hashlib.sha256(content).digest())
+    return digest.hexdigest()
+
+
+def map_problems(repo: Path, terrain: CorridorTerrain) -> list[str]:
+    """Why the map on disk cannot say what is missing from this bed (amendment 12)."""
+    problems = []
+    if (found := map_sha256(repo)) != MAP_SHA256:
+        problems.append(f"the map in data/aoi is {found[:12]} and the code names {MAP_SHA256[:12]}")
+    grid = terrain.grid
+    wider = grid.model_copy(
+        update={
+            "x_min": grid.x_min - grid.resolution_m,
+            "x_max": grid.x_max + grid.resolution_m,
+            "y_min": grid.y_min - grid.resolution_m,
+            "y_max": grid.y_max + grid.resolution_m,
+            "width": grid.width + 2,
+            "height": grid.height + 2,
+        }
+    )
+    # one polygon, so it cannot be off the grid without crossing the ring of cells around it
+    ring = rasterise_mask(wider, read_corridor_polygons(repo / "data" / "aoi" / DEFAULT_AOI))
+    ring[1:-1, 1:-1] = False
+    if ring.any():
+        problems.append("the mapped corridor runs off the grid of the bed")
+    return problems
 
 
 @dataclass(frozen=True)

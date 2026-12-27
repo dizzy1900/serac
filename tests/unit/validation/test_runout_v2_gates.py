@@ -29,6 +29,7 @@ from tests.unit.models.runout_synthetic import (
 from serac.domain.forecast import ConfidenceTier
 from serac.domain.manifest import Provenance
 from serac.models.runout import calibration_v2, ensemble_forecast, orderstats, verification
+from serac.models.runout.bed_check import MAP_FILES
 from serac.models.runout.calibration_page import FOLD_MISSES_ACCEPTED, render
 from serac.models.runout.design_v2 import (
     DESIGN_V2_DIR,
@@ -45,8 +46,11 @@ from serac.models.runout.library import (
     TransectRef,
     paired_sensitivity,
 )
+from serac.models.runout.terrain import DEFAULT_AOI
 from serac.validation import runout_v2
 from serac.validation.result import Suite, SuiteResult
+
+MAP = Path("data/aoi") / DEFAULT_AOI
 
 EXPECTED_UNMET = {"v2.inundation_iou", "v2.arrival_mae"}
 """The pre-registration says these two will be unmet: a forecast does not know the friction."""
@@ -978,6 +982,9 @@ def test_the_forecaster_and_the_gates_use_the_same_limits() -> None:
 def repo(repo_root: Path, tmp_path: Path) -> Path:
     before_launch(repo_root, tmp_path)
     shutil.copytree(repo_root / "reports/runout", tmp_path / "reports/runout")
+    (tmp_path / MAP).mkdir(parents=True)
+    for name in MAP_FILES:
+        shutil.copy(repo_root / MAP / name, tmp_path / MAP / name)
     return tmp_path
 
 
@@ -1006,6 +1013,14 @@ def test_rewritten_evidence_is_noticed(repo: Path) -> None:
     path = repo / "reports/runout/surrogate.pt"
     path.write_bytes(path.read_bytes() + b"\0")
     assert _broken(_judge(repo, repo / DESIGN_V2_DIR)) == {"v2.v020_evidence_unchanged"}
+
+
+def test_a_map_that_the_code_does_not_name_is_noticed(repo: Path) -> None:
+    path = repo / MAP / "corridor.geojson"
+    path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    assert _broken(_judge(repo, repo / DESIGN_V2_DIR)) == {"v2.map_is_the_named_one"}
+    path.unlink()
+    assert _broken(_judge(repo, repo / DESIGN_V2_DIR)) == {"v2.map_is_the_named_one"}
 
 
 def test_a_design_edited_by_hand_is_noticed(repo: Path) -> None:

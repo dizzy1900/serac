@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import inspect
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -13,12 +14,17 @@ from numpy.typing import NDArray
 from tests.unit.models.test_runout_pipeline import _ramp_terrain
 
 from serac.models.runout.bed_check import (
+    MAP_FILES,
+    MAP_SHA256,
     RELEASE_HEAD_M,
     UnaccountedOpeningError,
     alternative,
     breach,
     fingerprint,
     links_shut_by_side_outlets,
+    map_problems,
+    map_sha256,
+    mapped_corridor,
     measure,
     opening_problems,
     refuse_unaccounted_openings,
@@ -26,6 +32,7 @@ from serac.models.runout.bed_check import (
 from serac.models.runout.release import emplace_release
 from serac.models.runout.runner import terrain_fingerprint
 from serac.models.runout.terrain import (
+    DEFAULT_AOI,
     FILL_EPSILON_M,
     CorridorTerrain,
     priority_flood_fill,
@@ -259,6 +266,78 @@ def test_ground_that_was_added_in_silence_is_found_by_the_map(downriver: Corrido
     more = ground.extension_mask | cells(ground, (25, 40))
     [found] = opening_problems(dataclasses.replace(ground, extension_mask=more), corridor)
     assert found.startswith("1 cells of the mapped corridor are declared as added")
+
+
+def test_false_ground_is_not_hidden_by_leaving_it_out(slope: CorridorTerrain) -> None:
+    """A basin at the edge that is walled off instead of filled (amendment 12)."""
+    corridor = slope.domain_mask
+    raw = _raw(slope)
+    raw[14:18, 40:44] -= 400.0
+    filled = _with_bed(slope, raw)
+    assert not measure(filled, corridor).acceptable
+    walled = dataclasses.replace(filled, domain_mask=corridor & ~cells(slope, np.s_[14:18, 40:44]))
+    found = measure(walled, corridor)
+    assert found.edge_fill_volume_m3 == 0.0 and not found.acceptable
+    [said] = found.problems
+    assert said.startswith("16 cells of the mapped corridor are not in the domain")
+
+
+def test_a_river_cut_short_does_not_end_at_its_own_outlets(slope: CorridorTerrain) -> None:
+    corridor = slope.domain_mask
+    kept = corridor & (np.arange(slope.shape[1]) < 60)
+    outlets = kept & (np.arange(slope.shape[1]) == 59)
+    short = dataclasses.replace(slope, domain_mask=kept, outflow_mask=outlets)
+    assert opening_problems(short) == []  # the terrain alone cannot tell
+    ends, missing = opening_problems(short, corridor)
+    assert ends.startswith("12 downstream outlets are not at the end of the river")
+    assert missing.startswith("720 cells of the mapped corridor are not in the domain")
+    # three cells of the end is near enough, four is not
+    for column, wrong in ((116, 0), (115, 1)):
+        late = corridor & (np.arange(slope.shape[1]) == column)
+        assert len(opening_problems(dataclasses.replace(slope, outflow_mask=late), corridor)) == (
+            wrong
+        )
+
+
+def test_the_map_is_the_one_the_code_names(repo_root: Path, tmp_path: Path) -> None:
+    """The real map, on empty ground: only the grid matters here."""
+    from serac.models.runout.terrain import coarsen_grid, crop_grid_to_mask
+    from serac.pipelines.grid import grid_path, load_grid
+
+    assert map_sha256(repo_root) == MAP_SHA256
+    slope = _ramp_terrain(tmp_path)
+    whole = coarsen_grid(load_grid(grid_path(repo_root / "data", DEFAULT_AOI)), 2)
+    corridor = mapped_corridor(repo_root, dataclasses.replace(slope, grid=whole))
+    tight = crop_grid_to_mask(whole, corridor, margin_cells=0)
+    assert map_problems(repo_root, dataclasses.replace(slope, grid=tight)) == []
+    short = tight.model_copy(
+        update={"width": tight.width - 1, "x_max": tight.x_max - tight.resolution_m}
+    )
+    on_short = dataclasses.replace(slope, grid=short)
+    assert map_problems(repo_root, on_short) == ["the mapped corridor runs off the grid of the bed"]
+
+    copy = tmp_path / "data" / "aoi" / DEFAULT_AOI
+    copy.mkdir(parents=True)
+    for name in MAP_FILES:
+        shutil.copy(repo_root / "data" / "aoi" / DEFAULT_AOI / name, copy / name)
+    on_tight = dataclasses.replace(slope, grid=tight)
+    assert map_problems(tmp_path, on_tight) == []
+    for name in MAP_FILES:
+        text = (copy / name).read_text(encoding="utf-8")
+        (copy / name).write_text(text + "\n", encoding="utf-8")
+        [said] = map_problems(tmp_path, on_tight)
+        assert said.startswith("the map in data/aoi is ")
+        (copy / name).write_text(text, encoding="utf-8")
+
+
+def test_fill_above_ground_that_was_lowered_first_is_not_counted_and_the_cut_is_said(
+    slope: CorridorTerrain,
+) -> None:
+    """A known limit of L11 (amendment 12): a cut of 50 m filled by 40 m is a cut of 10 m."""
+    ground = slope.elevation - np.where(cells(slope, np.s_[20, 40:50]), 10.0, 0.0)
+    found = measure(dataclasses.replace(slope, elevation=ground.astype(np.float32)))
+    assert found.acceptable and found.river_fill_max_m == 0.0
+    assert found.river_cut_max_m == pytest.approx(10.0, abs=1e-3)
 
 
 def test_a_side_outlet_called_a_downstream_one_is_refused(downriver: CorridorTerrain) -> None:

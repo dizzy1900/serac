@@ -32,7 +32,14 @@ from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
 from serac.domain.manifest import Provenance
-from serac.models.runout.bed_check import BED_SHA256, mapped_corridor, measure, tree_bed
+from serac.models.runout.bed_check import (
+    BED_SHA256,
+    MAP_SHA256,
+    map_sha256,
+    mapped_corridor,
+    measure,
+    tree_bed,
+)
 from serac.models.runout.calibration_page import RENDERED_FILENAME, render
 from serac.models.runout.calibration_v2 import (
     REFERENCE_FILENAME,
@@ -356,7 +363,17 @@ def _check_before_launch(suite: Suite, repo: Path) -> None:
 
 
 def _check_bed(suite: Suite, repo: Path) -> None:
-    """The constant that libraries are compared with must be the bed this tree builds."""
+    """The constants must be the map in this tree and the bed that is built from it."""
+    try:
+        found_map = map_sha256(repo)
+    except OSError as exc:
+        found_map = f"unreadable ({exc})"
+    suite.check(
+        "v2.map_is_the_named_one",
+        found_map == MAP_SHA256,
+        f"the corridor, centreline and transects in data/aoi are {found_map[:80]} and the code "
+        f"names {MAP_SHA256}",
+    )
     try:
         bed = tree_bed(repo, 60.0)
         found = measure(bed, mapped_corridor(repo, bed))
