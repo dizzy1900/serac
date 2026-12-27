@@ -1,8 +1,8 @@
 {
   "protocol": "serac-m4-hindcast-benchmark",
-  "protocol_version": "1.4.0",
+  "protocol_version": "1.5.0",
   "registered_utc_date": "2026-12-24",
-  "status": "registered; amended four times on 2026-12-25 UTC, each time before any benchmark run; no benchmark run exists",
+  "status": "registered; amended four times on 2026-12-25 UTC and once on 2026-12-27 UTC, each time before any benchmark run; no benchmark run exists",
   "normative_text": "reports/runout_benchmark/PREREGISTRATION.md",
   "note": "Machine-readable copy of the frozen numbers. Where this file and PREREGISTRATION.md disagree, neither wins: the disagreement is a defect and is resolved by a dated amendment before any run. Values marked design_assumption are choices of this protocol, not measurements.",
   "sites": {
@@ -142,6 +142,7 @@
       2.0
     ],
     "sensitivity_pooling": "within class only",
+    "sensitivity_pooling_classes": "the class of each site in this file; a site is forecast from the other sites of its class; with none, or none that says anything, it is not evaluated",
     "basis": "design_assumption"
   },
   "inference": {
@@ -158,6 +159,7 @@
     "likelihood_endpoints": "the primary endpoint plus at most one named secondary endpoint from each other family",
     "top_up_members": 64,
     "max_top_ups": 2,
+    "sensitivity_without_zero_entrainment_members": "they get no weight where friction is learned or where it is used, flat friction included; the runs, the likelihood members and the blur stay the same; a top-up then draws only members that entrain",
     "blocked_primary_endpoint": "not run; a miss in R2, a loss in R3, no win in R4, and a failure of R5, R6 and R7 where the site enters them"
   },
   "volume_tiers": {
@@ -219,6 +221,13 @@
         "max_northing_m": 4746380.0,
         "on_land_only": false
       }
+    },
+    "deposit_depth": {
+      "scored_at": "every event with a surveyed deposit raster, which is Blatten alone",
+      "cells": "surveyed cells where the survey or any member with weight has at least the wet depth at the end of the run",
+      "blur": "the thickness floor, with the grid error of the mean thickness of the deposit",
+      "compared_with": "flat friction, and a forecast that leaves nothing, on the same cells",
+      "role": "secondary; no rule uses it"
     },
     "traced_outlines": "only the frozen files in data/benchmark/observations/outlines are scored; Bondo has none and no footprint score"
   },
@@ -284,6 +293,24 @@
     },
     "alert_timing": "M4 arrival times may drive alert timing only if R5 and R6 both pass, at the same transect; neither is enough alone"
   },
+  "target": {
+    "event_id": "langtang-lhende-2026",
+    "blind": false,
+    "observed": "the arrival intervals of the event record, in seconds after its origin time",
+    "recorded_arrivals": 4,
+    "horizon_s": 21600.0,
+    "volume": "log-uniform from the lowest to the highest public estimate in the event record, on the design's own points",
+    "population": "all six sites, at tier A, the registered spread and the primary wet depth; not evaluated unless every site was run",
+    "runs_that_fail_R1": "fail R8. The grid error is the worst of the four arrivals; weight at the terrain edge counts only where the member had not reached every reading of the last transect",
+    "conditioned_friction": {
+      "what": "one friction for Langtang and the six sites, conditioned on the four arrivals together",
+      "spread_between_sites": "Student-t, 4 degrees of freedom, scale half the spacing of the stage-1 members, so that two sites differ by one spacing, root-mean-square",
+      "centre": "uniform over the box, on the registered grid points",
+      "members_at_langtang": "stage 1 only",
+      "role": "a sensitivity that decides nothing"
+    },
+    "missing_input": "not evaluated, with the reason; never a pass"
+  },
   "baselines": {
     "B1": "energy line, tan(alpha) = V^-0.0774 with V in m3 (Lucas et al. 2014 as quoted by Kang et al. 2026)",
     "B1s": "B1 with a spread: Student-t, 5 degrees of freedom, scale the root-mean-square residual of ln(H/L) about the B1 law at the other five sites, over the Tier A volume, with the structural error of the reach family",
@@ -295,5 +322,5 @@
     "B6": "the same members weighted by the design distribution, with no learning from other sites",
     "B7": "area = c V^(2/3), ln c and its scatter from the other sites that have an area, Student-t predictive; applied to whichever area is asked for"
   },
-  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A35"
+  "amendments": "reports/runout_benchmark/AMENDMENTS.md, A10 to A41"
 }

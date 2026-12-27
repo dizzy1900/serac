@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
@@ -25,12 +26,34 @@ from serac.errors import SeracError
 
 PROTOCOL_PATH = Path("reports/runout_benchmark/protocol.json")
 GATES_PATH = Path("reports/runout_benchmark/solver_gates.json")
-PROTOCOL_SHA256 = "128ea28e9a4f547db8e7208a2d41f1e8212a2c38d1dfcadad0a4cb5318ed335e"
+PROTOCOL_SHA256 = "f7f635427969a5801e44fd0cfd668b461ad68407cafad6509dbbcae0c50caff3"
 
 LAST_REFUSED_SOLVER = (0, 3, 0)
 """The newest solver version the registration records as not good enough."""
 
 TARGET_EVENT = "langtang-lhende-2026"
+
+WRITTEN_ANALYSES = frozenset(
+    {
+        "acceptance.R2_calibration",
+        "acceptance.R3_skill",
+        "acceptance.R4_learning",
+        "acceptance.R5_dangerous_miss",
+        "acceptance.R6_arrival",
+        "acceptance.R7_footprint",
+        "acceptance.R8_target",
+        "definitions.deposit_depth",
+        "definitions.wet_depth_sensitivity_m",
+        "inference.sensitivity_without_zero_entrainment_members",
+        "population_model.sensitivity_pooling",
+        "population_model.sensitivity_pooling_classes",
+        "population_model.sensitivity_scale_multipliers",
+        "target.conditioned_friction",
+        "volume_tiers.F",
+    }
+)
+"""The rules and analyses of `protocol.json` that `serac benchmark evaluate` computes. A test holds
+this list to what the command really writes."""
 _CONFIG = ConfigDict(extra="forbid", frozen=True)
 
 
@@ -76,6 +99,26 @@ class GateStatus(StrEnum):
     not_met = "not_met"
     not_measured = "not_measured"
     not_built = "not_built"
+
+
+def unwritten_analyses(protocol: Mapping[str, Any]) -> list[str]:
+    """Rules and analyses the protocol registers and the harness does not compute.
+
+    They are found by how the protocol names them: a rule by its number, a volume tier, a key with
+    "sensitivity" in it, and an entry that states its `role`.
+    """
+    found = set()
+    for section, entries in protocol.items():
+        for key, entry in entries.items() if isinstance(entries, dict) else ():
+            registered = (
+                "sensitivity" in key
+                or (section == "acceptance" and re.match(r"R\d+_", key))
+                or (section == "volume_tiers" and key != "A")
+                or (section != "sites" and isinstance(entry, dict) and "role" in entry)
+            )
+            if registered:
+                found.add(f"{section}.{key}")
+    return sorted(found - WRITTEN_ANALYSES)
 
 
 GATE_IDS = tuple(f"G{n}" for n in range(1, 15))

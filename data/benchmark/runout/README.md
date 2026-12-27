@@ -23,6 +23,7 @@ Every number is marked `published`, `measured` (by this project, from a download
 | `kolka-karmadon-2002` | NASADEM terrain, and the path traced on it | NASA's terms could not be read (the page refused the request), so neither is committed. `serac benchmark fetch-terrain kolka-karmadon-2002` rebuilds both and checks their hashes |
 | `piz-cengalo-bondo-2017`, `kolka-karmadon-2002`, `aru-co-2016-*`, `flat-creek-*` | Source outline | None is open as data. It has to be digitised by someone who has not seen model output |
 | `flat-creek-2013` | The registered IFSAR terrain | Not fetched |
+| `langtang-lhende-2026` | The whole pack | Not made yet. It needs a source outline like the others. Rule R8 and the friction conditioned on Langtang are reported as "not evaluated" without it. Its arrivals and volumes come from `data/events/langtang-lhende-2026.json`, so it gets no `observations.json` |
 
 An event with a blocker is refused by the runner and counts as a miss. `serac benchmark status`
 lists them.
