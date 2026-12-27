@@ -1,19 +1,19 @@
 {
  "provenance": "simulated",
- "generated_at": "2026-12-27T07:49:36+00:00",
+ "generated_at": "2026-12-27T08:01:45+00:00",
  "generated_by": "scripts/runout_arrival_effects.py",
  "definitions": "reports/runout/ARRIVAL_EFFECTS.md",
  "solver": "serac-swe-voellmy v0.6.0",
  "solver_version": "0.6.0",
- "solver_source_sha256": "d90ee0e458daeadf7dda14ccccc7806da95b1c069679ceacc2efe6a78a0485e4",
+ "solver_source_sha256": "80da571ce8cf05070a31cc65b63f94e0bb71c22ff7188528d8abb4f62481955d",
  "solver_source_sha256_is": "one hash over the names and hashes of the files below, by the recipe of library.py, which L2 compares. solver_gates_v*.json has a hash over fewer files by another recipe, so the two differ for the same solver: compare the files",
  "solver_files_sha256": {
-  "models/runout/connectivity.py": "6e5cd1165238193a4feeba970f6b0bbf89da5aee3396863249ca2bb0d08d9e1d",
+  "models/runout/connectivity.py": "80dd6328a76ecea4c11e6a810d55054c42e4a43229c2c781346ba1d8b3f7eb9e",
   "models/runout/params.py": "edc37c2f3b7dcc36ce9705022808cecce4fa9c178594fc206b0e3f4a9199b385",
-  "models/runout/release.py": "275ac59adc3964e007712de7174658d2913e91fe34d119a8960a4ab05861c547",
-  "models/runout/solver.py": "adcf871324f8adce704e3147f0d1fb0e18dbaf22903e20bf32372c1fb3db2a26",
-  "models/runout/solver_kernel.py": "9638a34bf62cca65a1c1fe36d4a1b95f8ad5ae7bcf29a2081f7e1fd9cfe6842f",
-  "models/runout/terrain.py": "7cfd7a9c427c488f0d37893b988417b6352ec35569c06427f3fb9ce916f0a49f"
+  "models/runout/release.py": "dc7de6ccec2b9bac7d1fc9cae65887ce6691574f79a2449cb8a44845f1b10e7b",
+  "models/runout/solver.py": "95e061691777890a28045ad9bca37ac90278f02002e19de08c5dba71c4863a3b",
+  "models/runout/solver_kernel.py": "3404e95ec9f002c72f493b0cbd178bceec47b87aa0a46694154a7edda24ca966",
+  "models/runout/terrain.py": "e5387eed4ba8cd84f968b3b5f49c4e4a8ee454225c7e2af7e3cf309f14842b70"
  },
  "effect": "(arrival - reference) / reference; negative is early; null is not measured",
  "for_l2": "for_l2_60m and for_l2_30m are the only fields that L2 may take. They are null unless the arrival carries the fault of the test. at.*.worst_place goes with them",

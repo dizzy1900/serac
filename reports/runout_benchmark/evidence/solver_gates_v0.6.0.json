@@ -1,14 +1,14 @@
 {
   "generator": "scripts/runout_benchmark_gates.py",
-  "generated_utc": "2026-12-27T07:50:20+00:00",
+  "generated_utc": "2026-12-27T08:33:13+00:00",
   "provenance": "simulated on made-up ground; no benchmark event was run",
   "solver_version": "0.6.0",
-  "solver_commit": "667d20194d35fc8a536f5e170b82053341df1572",
-  "solver_source_sha256": "b187a3191b144c766a37761d12900d2f69bf5c01957e7f10c6747f382b2ac307",
+  "solver_commit": "87f2a8bff444e1d3af44e64e252276755e4795ee",
+  "solver_source_sha256": "f604b611a35d93e59eccd7e9e78aa33776916cb032ddad8a99ce1dccf46868fa",
   "solver_source_sha256_is": "one hash over the names and bytes of the files below. arrival_effects_v*.json has a hash over more files by the recipe of library.py, so the two differ for the same solver: compare the files",
   "solver_files_sha256": {
-    "models/runout/solver.py": "adcf871324f8adce704e3147f0d1fb0e18dbaf22903e20bf32372c1fb3db2a26",
-    "models/runout/solver_kernel.py": "9638a34bf62cca65a1c1fe36d4a1b95f8ad5ae7bcf29a2081f7e1fd9cfe6842f",
+    "models/runout/solver.py": "95e061691777890a28045ad9bca37ac90278f02002e19de08c5dba71c4863a3b",
+    "models/runout/solver_kernel.py": "3404e95ec9f002c72f493b0cbd178bceec47b87aa0a46694154a7edda24ca966",
     "models/runout/params.py": "edc37c2f3b7dcc36ce9705022808cecce4fa9c178594fc206b0e3f4a9199b385"
   },
   "protocol_sha256": "128ea28e9a4f547db8e7208a2d41f1e8212a2c38d1dfcadad0a4cb5318ed335e",

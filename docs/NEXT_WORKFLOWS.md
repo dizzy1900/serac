@@ -77,7 +77,7 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | four measurements of the solver, and the effect on arrival of each of the 41 test cases it misses (gap 84). **The largest piece of work here** |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m |
 | L4 | the compiled and the plain step compared on at least eight members. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's three answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
@@ -97,14 +97,15 @@ names off CI's list, as far as they are met.
 
 **Why.** It is the only test of whether the runout model beats simple laws at places it was not fitted to. `uv run serac benchmark status` says what stops it.
 
-1. **Measure the solver gates again for v0.6.0.** `reports/runout_benchmark/solver_gates.json` is for v0.3.0, so every later solver is refused.
-   No script writes that file: write one. G8, G12 and G13 were not met.
+1. **Get the solver past its gates.** They are measured for v0.6.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
+   G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
+   front of a slab counts. G12 needs the outlines of item 3. After any change to `solver.py` or `solver_kernel.py`, run the script again.
 2. **Write the five missing analyses** listed under D12 in `reports/runout_benchmark/AMENDMENTS.md`. After the freeze it is too late.
 3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
 4. Measure the cost. The estimate's upper end, 344 core-hours, is past its budget of 120; the compiled step should lower it.
 5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` checks only the first item, so check the others yourself.
 
-1, 2 and 4 can start now.
+1, 2 and 4 can start now; for item 1, that means G8.
 
 ## 6. Plan the next force inversion (M2)
 
