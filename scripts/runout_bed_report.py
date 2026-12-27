@@ -1,4 +1,4 @@
-"""Measure the conditioned river beds against `reports/runout_bed/DESIGN.md` and its Amendment 1.
+"""Measure the conditioned river beds against `reports/runout_bed/DESIGN.md` and its amendments.
 
 Run in stages, each about a minute, with intermediates in a scratch directory (`--work`):
 
@@ -37,7 +37,13 @@ Readings of the rules, fixed before any corridor bed was built
   code that built the domain.
 - R11: the local floor is the lowest belt cell per 60 m of chainage; only corridor cells count.
 - Bed B (`multi-source`) rests on AW3D30, whose licence is not verified. Only its pass/fail
-  outcomes and aggregate measures are written to the repository: no cell and no profile.
+  outcomes and aggregate measures are written to the repository: no cell and no profile. Of bed L
+  (`lower-of-two`) only the outcomes are written (Amendment 2, B7).
+- L is judged by every rule that applies to B, and by R13. R13c: "below the lower of the two
+  sources" is counted from the surface step 2 leaves. R13b takes both quantities of launch
+  condition L11 from `scripts/runout_bed_l11.py measure`, which must have run in the same `--work`.
+- Known gap 104 d: a corner link is "shut by a side outlet" when it is open with the downstream
+  outlets only and shut with both.
 """
 
 from __future__ import annotations
@@ -66,11 +72,16 @@ from serac.models.runout import terrain as corridor_bed
 from serac.models.runout.corridor import CorridorFrame, load_frame
 from serac.models.runout.params import SOLVER_VERSION, SolverSettings, VoellmyParameters
 from serac.models.runout.release import emplace_release
+from serac.models.runout.solver import draining_corners
 from serac.pipelines.grid import grid_path, load_grid
 
 AOI = corridor_bed.DEFAULT_AOI
-BED_IDS = ("fill-open", "glo-breach", "multi-source", "kept-barriers")
-CUTTING = ("glo-breach", "multi-source")
+BED_IDS = ("fill-open", "glo-breach", "multi-source", "kept-barriers", "lower-of-two")
+OPTICAL = ("multi-source", "lower-of-two")
+"""Beds that hold AW3D30 heights. No cell, profile or per-depression record of them is committed."""
+WITHHELD = "lower-of-two"
+"""And of this one no number at all: only whether a rule is met."""
+CUTTING = ("glo-breach", *OPTICAL)
 LOWERING = (*CUTTING, "kept-barriers")
 COMMITTED = ("fill-open", "glo-breach", "kept-barriers")
 FLAT_SLOPE = 5.0e-4
@@ -664,15 +675,16 @@ def stage_bed(args: argparse.Namespace) -> None:
     channel = genuine & b.channel_mask
     step = np.where(belt, raw - before, 0.0)
     lowest = native
-    if args.bed == "multi-source":
-        optical = under(layers.aw3d)
+    if args.bed in OPTICAL:
+        optical = under(layers.aw3d) - bedlib.aw3d_offset(layers, ch, belt, b.spec)[..., None]
         swapped = np.isin(under(layers.flm), bedlib.SUBSTITUTED_FLM) & np.isfinite(optical)
-        offset = bedlib.aw3d_offset(layers, ch, belt, b.spec)[..., None]
-        lowest = np.where(swapped, optical - offset, glo).min(axis=2)
+        if b.spec.never_raise:
+            swapped &= optical < glo
+        lowest = np.where(swapped, optical, glo).min(axis=2)
     height = np.full(dom.shape, np.nan)
     height[belt] = lowest[belt] - bedlib.local_floor(lowest[belt], ch[belt], 60.0)
     source = np.zeros(dom.shape, dtype=bool)
-    if args.bed == "multi-source":  # there a bank cell may move with its source, not by the floor
+    if args.bed in OPTICAL:  # there a bank cell may move with its source, not by the floor
         source = np.isin(under(layers.flm), bedlib.SUBSTITUTED_FLM).any(axis=2)
     lowered_by_floor = belt & (step > 0.01) & ~(source & ~b.channel_mask)
     out["R10"] = {
@@ -686,6 +698,29 @@ def stage_bed(args: argparse.Namespace) -> None:
         ),
         "largest_floor_lowering_m": float(step.max()),
     }
+    out["R13"] = {
+        "cells_raised_by_step_2": int((dom & (before - raw > 0.01)).sum()),
+        "reaches_lowered_over_the_error": [asdict(r) for r in b.lowered_reaches],
+        "reaches_not_named": sum(
+            not any(
+                f"km {r.from_m / 1000.0:.1f} to {r.to_m / 1000.0:.1f} ({r.max_lowering_m:.1f} m"
+                in a
+                for a in b.assumptions
+            )
+            for r in b.lowered_reaches
+        ),
+        "deep_cuts": sum(d.max_cut_m > b.spec.structural_error_m for d in b.depressions),
+        "deep_cuts_not_named": sum(
+            d.max_cut_m > b.spec.structural_error_m
+            and not any(
+                a.startswith("Cuts that go more than the error")
+                and f"km {d.chainage_m / 1000.0:.1f} ({d.max_cut_m:.1f} m)" in a
+                for a in b.assumptions
+            )
+            for d in b.depressions
+        ),
+    }
+    out["corner_links"] = links_shut_by_side_outlets(t)
     water = np.where(under(extra["wbm"]) == 3, under(extra["glo_nearest"]), np.inf).min(axis=2)
     flow = b.spill_surface  # equals the bed except over kept basins
     path = trace(flow, corridor, t.outflow_mask, ch)
@@ -707,7 +742,7 @@ def stage_bed(args: argparse.Namespace) -> None:
     }
 
     # R4
-    reference = np.where(belt, before, native) if args.bed == "multi-source" else native
+    reference = np.where(belt, before, native) if args.bed in OPTICAL else native
     along, floor_along = flow[on], reference[on]
     drop, floor_drop = -np.diff(along), np.maximum(-np.diff(floor_along), 0.0)
     out["R4"] = step_statistics(path, flow, res)
@@ -721,8 +756,8 @@ def stage_bed(args: argparse.Namespace) -> None:
     out["R4"]["length_m"] = float(hop.sum())
     out["R4"]["leaves_belt_cells"] = int((~belt[on]).sum())
     bins = int(np.nanmax(extra["s"][extra["mask"]]) // 60) + 1
-    if args.bed == "multi-source" and res == 30.0:
-        np.save(args.work / "floor_multi.npy", belt_floor(before, ch, belt, bins))
+    if args.bed in OPTICAL and res == 30.0:
+        np.save(args.work / f"floor_{args.bed}.npy", belt_floor(before, ch, belt, bins))
     fine_belt = extra["mask"] & (np.abs(extra["n"]) < 90.0)
     np.save(
         args.work / f"floor_glo_{int(res)}.npy",
@@ -758,6 +793,28 @@ def stage_bed(args: argparse.Namespace) -> None:
     keep = {k: v for k, v in out.items() if k not in ("depressions", "assumptions")}
     keep["R2"] = {k: v for k, v in out["R2"].items() if k != "structures"}
     say(json.dumps(keep, indent=1))
+
+
+def links_shut_by_side_outlets(t: corridor_bed.CorridorTerrain) -> dict[str, Any]:
+    """Corners a link may open with the downstream outlets only, and not once the side ones count.
+
+    A side outlet level with the river can take all of it that way (ADR-0029, known gap 104 d).
+    """
+    ground = np.asarray(t.elevation, np.float64)
+    closed, _ = draining_corners(ground, t.domain_mask, t.outflow_mask)
+    outlets = t.outflow_mask if t.side_outlet_mask is None else t.outflow_mask | t.side_outlet_mask
+    opened, _ = draining_corners(ground, t.domain_mask, outlets)
+    off = np.abs(np.asarray(t.offset_m, np.float64))
+    lost = np.zeros(ground.shape, dtype=bool)
+    for side, may in closed.items():
+        lost[:-1, :-1] |= may & ~opened[side]
+    return {
+        "shut_by_side_outlets": int(lost.sum()),
+        "within_300_m_of_the_river": int((lost & (off <= 300.0)).sum()),
+        "side_outlets_within_300_m_of_the_river": 0
+        if t.side_outlet_mask is None
+        else int((t.side_outlet_mask & (off <= 300.0)).sum()),
+    }
 
 
 def fill_outside(z: np.ndarray, before: np.ndarray, b: bedlib.ConditionedBed, area: float) -> float:
@@ -916,7 +973,7 @@ def stage_release(args: argparse.Namespace) -> None:
             out["member_shares_on_basin"] = dict(
                 zip(map(str, members), (round(x, 5) for x in shares["on_basin"]), strict=True)
             )
-        elif name != "multi-source":
+        elif name not in OPTICAL:
             out[name]["sideways_share_by_member"] = dict(
                 zip(map(str, members), (round(x, 5) for x in shares["sideways"]), strict=True)
             )
@@ -928,9 +985,6 @@ def stage_short(args: argparse.Namespace) -> None:
     from serac.models.runout.solver import VoellmySolver
 
     t = load_terrain(args, args.bed, 60.0)
-    leave = t.outflow_mask.copy()
-    if t.bed is not None:
-        leave |= t.bed.side_outlet_mask
     settings = SolverSettings(resolution_m=60.0, max_time_s=300.0, stop_kinetic_fraction=0.0)
     out: dict[str, Any] = {}
     for case, entrain in (("release", 0.01), ("river_sheet", 0.0)):
@@ -950,7 +1004,8 @@ def stage_short(args: argparse.Namespace) -> None:
         result = VoellmySolver(
             bed=np.asarray(t.elevation, np.float64),
             domain_mask=t.domain_mask,
-            outflow_mask=leave,
+            outflow_mask=t.outflow_mask,
+            side_outlet_mask=t.side_outlet_mask,
             erodible_depth=np.asarray(t.erodible_depth, np.float64),
             parameters=parameters,
             settings=settings,
@@ -970,15 +1025,11 @@ def stage_short(args: argparse.Namespace) -> None:
             )
             if t.bed is not None
             else None,
-            # the solver has one total; only when that is zero is the side share known
-            "lateral_outflow_volume_m3": 0.0
-            if result.mass_balance["outflow_volume_m3"] == 0.0
-            else None,
+            "lateral_outflow_volume_m3": result.lateral_outflow_volume_m3,
         }
     out["note"] = (
-        "outflow_volume_m3 adds downstream and side outflow; the solver cannot separate them"
-        if t.bed is not None
-        else "no side outlets"
+        "outflow_volume_m3 is what left downstream; lateral_outflow_volume_m3 is what left by side "
+        "outlets, null where the bed has none"
     )
     (args.work / f"short_{args.bed}.json").write_text(json.dumps(out, indent=1))
     say(json.dumps(out, indent=1))
@@ -1092,9 +1143,7 @@ def refinement(args: argparse.Namespace, bed: str, m60: Any, m30: Any) -> dict[s
 
 def slope_windows(args: argparse.Namespace, bed: str, res: int) -> dict[str, float]:
     p = np.load(args.work / f"profile_{bed}_{res}.npz")
-    floor = np.load(
-        args.work / ("floor_multi.npy" if bed == "multi-source" else "floor_glo_30.npy")
-    )
+    floor = np.load(args.work / (f"floor_{bed}.npy" if bed in OPTICAL else "floor_glo_30.npy"))
     size = min(p["thalweg"].size, floor.size)
     centres = p["centres"][:size]
     use = (centres > 2000.0) & np.isfinite(floor[:size])
@@ -1159,7 +1208,7 @@ def judge_bed(
         "0 outlets",
     )
     if bed in LOWERING:
-        most = 6 if bed == "multi-source" else 23
+        most = 6 if bed in OPTICAL else 23
         both(
             "R2a", lambda x: x["R2"]["lowered_outside_belt_and_paths"], lambda v: v == 0, "0 cells"
         )
@@ -1358,7 +1407,7 @@ def judge_bed(
             lambda v: v == 0,
             "0 cells over 4.7 m above the local floor",
         )
-    if bed in LOWERING and bed != "multi-source":
+    if bed in LOWERING and bed not in OPTICAL:
         out.append(
             rule(
                 "R10b",
@@ -1403,6 +1452,45 @@ def judge_bed(
             lambda v: v is not None and v >= 0.95,
             ">= 95 % of each kept basin's volume",
         )
+    if bed == WITHHELD:
+        both(
+            "R13a", lambda x: x["R13"]["cells_raised_by_step_2"], lambda v: v == 0, "0 cells raised"
+        )
+        l11 = {r: json.loads((args.work / f"l11_{bed}_{r}.json").read_text()) for r in (60, 30)}
+        for part, met in (
+            (
+                "R13b as L11 counts",
+                {r: x["edge_limit_met"] and x["river_limit_met"] for r, x in l11.items()},
+            ),
+            (
+                "R13b above the bed's own ground",
+                {r: x["above_the_beds_own_ground"]["both_limits_met"] for r, x in l11.items()},
+            ),
+        ):
+            out.append(
+                rule(
+                    part,
+                    bed,
+                    met[60] and met[30],
+                    [met[60], met[30]],
+                    "both quantities of L11 within its limits at 60 m and at 30 m",
+                    value_30m=met[30],
+                    outcome_30m="pass" if met[30] else "fail",
+                    outcome_60m_alone="pass" if met[60] else "fail",
+                )
+            )
+        both(
+            "R13c",
+            lambda x: x["R13"]["deep_cuts_not_named"],
+            lambda v: v == 0,
+            "0 cuts more than the error below both sources left unnamed",
+        )
+        both(
+            "R13e",
+            lambda x: x["R13"]["reaches_not_named"],
+            lambda v: v == 0,
+            "0 reaches lowered by more than the error in step 2 left unnamed",
+        )
     both("R12d", lambda x: x["R12"]["bias_stated"], lambda v: bool(v), "bias stated")
     both(
         "R7h",
@@ -1410,7 +1498,17 @@ def judge_bed(
         lambda v: v == 0,
         "0 cells",
     )
-    return out
+    return [without_numbers(r) for r in out] if bed == WITHHELD else out
+
+
+def without_numbers(judged: dict[str, Any]) -> dict[str, Any]:
+    """An outcome with every measured number taken out."""
+    kept = ("rule", "bed", "outcome", "outcome_30m", "outcome_60m_alone", "limit", "note")
+    return {
+        **{k: v for k, v in judged.items() if k in kept},
+        "value": None,
+        "withheld": "this bed holds AW3D30 heights, licence not confirmed",
+    }
 
 
 def judge_cases(junit: Path) -> list[dict[str, Any]]:
@@ -1427,7 +1525,21 @@ def judge_cases(junit: Path) -> list[dict[str, Any]]:
             state = "fail"  # the only skips in that file are strict expected failures
         groups.setdefault(rid, []).append((name, state))
     out = []
-    for rid in ("R5a", "R7a", "R7b", "R7c", "R7d", "R7e", "R7f", "R7g", "R7h", "R9", "R10", "R12"):
+    for rid in (
+        "R5a",
+        "R7a",
+        "R7b",
+        "R7c",
+        "R7d",
+        "R7e",
+        "R7f",
+        "R7g",
+        "R7h",
+        "R9",
+        "R10",
+        "R12",
+        "R13",
+    ):
         cases = groups[rid]
         failed = [n for n, s in cases if s == "fail"]
         out.append(
@@ -1547,6 +1659,9 @@ def stage_compile(args: argparse.Namespace) -> None:
     river_profile(args, reports / "profile_60m.csv")
     detail: dict[str, Any] = {}
     for b in BED_IDS:
+        if b == WITHHELD:
+            detail[b] = {"withheld": "every number; the outcomes are under `rules`"}
+            continue
         entry: dict[str, Any] = {"refinement": refinement(args, b, beds[b][60], beds[b][30])}
         for r in (60, 30):
             x = beds[b][r]
@@ -1566,6 +1681,7 @@ def stage_compile(args: argparse.Namespace) -> None:
                     "R9",
                     "R10",
                     "R12",
+                    "corner_links",
                     "by_reach",
                 )
             }
@@ -1574,7 +1690,7 @@ def stage_compile(args: argparse.Namespace) -> None:
             entry[f"{r}m"]["R4"]["at_most_1cm"] = int((-np.diff(z) <= 0.01).sum())
             entry[f"{r}m"]["R4"]["at_most_5cm"] = int((-np.diff(z) <= 0.05).sum())
             entry[f"{r}m"]["slope_windows"] = slope_windows(args, b, r)
-            if b != "multi-source" and r == 60:
+            if b not in OPTICAL and r == 60:
                 entry["60m"]["depressions_cut_over_14m_or_filled_over_10m"] = [
                     d for d in x["depressions"] if d["max_cut_m"] > 14 or d["max_fill_m"] > 10
                 ]
@@ -1588,12 +1704,17 @@ def stage_compile(args: argparse.Namespace) -> None:
             )
         detail[b] = entry
     short = {
-        b: json.loads((args.work / f"short_{b}.json").read_text()) for b in ("today", *BED_IDS)
+        b: json.loads((args.work / f"short_{b}.json").read_text())
+        for b in ("today", *BED_IDS)
+        if b != WITHHELD
     }
+    for r in release.values():
+        r.pop(WITHHELD)
     doc = {
         "generator": "scripts/runout_bed_report.py",
         "design": "reports/runout_bed/DESIGN.md",
-        "design_note": "judged after Amendment 1; the first beds' results are in git at da4d720",
+        "design_note": "judged after Amendment 3; the first beds' results are in git at da4d720, "
+        "the second build's at dfb518a",
         "judged_at_resolution_m": 60.0,
         "dem_sha256": corridor_bed.find_corridor_dem(args.repo, path=args.dem)[1],
         "solver_version": SOLVER_VERSION,
@@ -1613,7 +1734,8 @@ def stage_compile(args: argparse.Namespace) -> None:
         "committed, because the AW3D30 licence is not verified at source. The evidence class of a "
         "depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is "
         "committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor statistics "
-        "from AW3D30 are committed as well.",
+        "from AW3D30 are committed as well. Bed lower-of-two: every number; only its outcomes are "
+        "given.",
     }
     (reports / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
     for r in rules:

@@ -6,7 +6,7 @@ by the mask edge, and noise on the river itself becomes ponds and lips. This mod
 that does neither, and records every cell it changes. It is **off by default** and imports nothing
 from the solver.
 
-Order of work in `condition_bed` (as amended, DESIGN.md Amendment 1):
+Order of work in `condition_bed` (as amended, DESIGN.md Amendments 1 and 3):
 
 1. **Edge.** Lower ground beyond the corridor is followed downhill. Where it returns to the
    corridor, those cells join the domain. Only where it never returns, within the ground supplied,
@@ -15,7 +15,9 @@ Order of work in `condition_bed` (as amended, DESIGN.md Amendment 1):
    value under it, but only if that value is within `channel_height_m` of the local floor. Banks
    keep their average. In the `multi-source` bed, native cells that the Copernicus filling mask
    says were patched from ASTER or SRTM first take the optical AW3D30 value, less a locally
-   measured datum offset.
+   measured datum offset. In the `lower-of-two` bed they take the lower of the two instead, so
+   that ground only one source shows is not believed, and every place where that lowers the river
+   by more than the error is named.
 3. **Breach.** Each remaining low point is cut to lower ground along the path that removes the
    least volume, across cell faces only (after Lindsay 2016, doi:10.1002/hyp.10648). A cut longer
    or deeper than the limits is not made. The `kept-barriers` bed leaves depressions that every
@@ -68,6 +70,8 @@ _ALL = (*_FACES, (-1, -1), (-1, 1), (1, -1), (1, 1))
 EVIDENCE_MIN_DEPTH_M = 10.0
 EVIDENCE_ABSENT_RATIO = 0.25
 EVIDENCED = "present_in_every_source"
+NO_POND_M = 1.0
+"""DESIGN.md calls a patch a pond when the fill raises it by more than this."""
 
 
 @dataclass(frozen=True)
@@ -78,6 +82,8 @@ class BedSpec:
     native_floor: bool
     breach: bool
     substitute_sources: bool = False
+    never_raise: bool = False
+    """With `substitute_sources`: take AW3D30 only where it is the lower of the two."""
     keep_evidenced: bool = False
     """Neither cut nor fill a depression that every elevation source shows."""
     belt_half_width_m: float = 90.0
@@ -100,6 +106,13 @@ class BedSpec:
     structure_offset_m: float = 600.0
     datum_window_m: float = 5000.0
     datum_min_cells: int = 30
+    reach_gap_m: float = 180.0
+    """Lowered cells farther apart along the river than this are listed as separate reaches."""
+
+    @property
+    def structural_error_m(self) -> float:
+        """More than this is not error, where GLO-30 gives none of its own."""
+        return self.structural_factor * self.default_error_m
 
 
 BEDS: dict[str, BedSpec] = {
@@ -109,6 +122,9 @@ BEDS: dict[str, BedSpec] = {
         "multi-source", native_floor=True, breach=True, substitute_sources=True
     ),
     "kept-barriers": BedSpec("kept-barriers", native_floor=True, breach=True, keep_evidenced=True),
+    "lower-of-two": BedSpec(
+        "lower-of-two", native_floor=True, breach=True, substitute_sources=True, never_raise=True
+    ),
 }
 
 
@@ -176,6 +192,24 @@ class Depression:
 
 
 @dataclass(frozen=True)
+class LoweredReach:
+    """A stretch of river that step 2 lowered by more than the error, because AW3D30 is lower.
+
+    No cut is recorded there, so this is the only trace of a barrier that vanished in step 2.
+    """
+
+    from_m: float
+    to_m: float
+    deepest_at_m: float
+    max_lowering_m: float
+    cells: int
+    evidence: str
+    """Class of the deepest pond within `reach_gap_m` of the reach before the change, or `no_pond`.
+    A pond lies upstream of its barrier, so it is not under the lowered cells themselves."""
+    structure_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class ConditionedBed:
     """The bed, its outlets, and a record of every change."""
 
@@ -202,6 +236,8 @@ class ConditionedBed:
     breach_mask: BOOL
     alterations: NDArray[Any]
     depressions: tuple[Depression, ...]
+    lowered_reaches: tuple[LoweredReach, ...]
+    """Only in a bed that takes the lower of two sources."""
     assumptions: tuple[str, ...]
     dropped_cells: int
     unconnected_cells: int
@@ -451,7 +487,7 @@ def aw3d_offset(native: NativeLayers, chainage: F64, belt: BOOL, spec: BedSpec) 
     the window doubling until it holds `datum_min_cells`.
     """
     if native.aw3d is None or native.flm is None:
-        raise ValueError("the multi-source bed needs the AW3D30 layer and the filling mask")
+        raise ValueError(f"bed {spec.bed_id!r} needs the AW3D30 layer and the filling mask")
     factor = native.glo.shape[0] // chainage.shape[0]
     genuine = _blocks(native.flm, factor) == FLM_TANDEMX
     difference = _blocks(native.aw3d - native.glo, factor)
@@ -505,13 +541,16 @@ def _channel_floor(
     replaced = np.zeros(glo.shape, dtype=bool)
     if spec.substitute_sources:
         if native.aw3d is None or native.flm is None:
-            raise ValueError("the multi-source bed needs the AW3D30 layer and the filling mask")
+            raise ValueError(f"bed {spec.bed_id!r} needs the AW3D30 layer and the filling mask")
         optical = _blocks(native.aw3d, factor)
         patched = np.isin(_blocks(native.flm, factor), SUBSTITUTED_FLM)
         replaced = patched & belt[..., None] & np.isfinite(optical)
         if replaced.any():
             offset = aw3d_offset(native, chainage, belt, spec)
-            patched_floor = np.where(replaced, optical - offset[..., None], glo)
+            optical = optical - offset[..., None]
+            if spec.never_raise:
+                replaced &= optical < glo
+            patched_floor = np.where(replaced, optical, glo)
             shift = np.nan_to_num(patched_floor - glo).mean(axis=2)
             base, glo = raw + shift, patched_floor
     pick = np.argmin(np.where(np.isfinite(glo), glo, np.inf), axis=2)[..., None]
@@ -531,6 +570,52 @@ def _channel_floor(
     substituted = mask & belt & replaced.any(axis=2)
     surface = np.where(channel, np.minimum(base, lowest), np.where(mask & belt, base, raw))
     return _Floor(surface, channel, substituted, flm, error)
+
+
+def lowered_reaches(
+    raw: F64,
+    floor: _Floor,
+    chainage: F64,
+    belt: BOOL,
+    spec: BedSpec,
+    source_depths: dict[str, F64],
+    structures: Sequence[Structure],
+) -> tuple[LoweredReach, ...]:
+    """Where step 2 lowers the river by more than the error on the word of AW3D30."""
+    drop = np.where(floor.substituted, raw - floor.surface, 0.0)
+    cells = np.flatnonzero(drop > spec.structural_error_m)
+    if not cells.size:
+        return ()
+    cells = cells[np.argsort(chainage.ravel()[cells], kind="stable")]
+    along = chainage.ravel()[cells]
+    out = []
+    for part in np.split(cells, np.flatnonzero(np.diff(along) > spec.reach_gap_m) + 1):
+        s, fall = chainage.ravel()[part], drop.ravel()[part]
+        first, last = float(s.min()), float(s.max())
+        near = belt & (chainage >= first - spec.reach_gap_m) & (chainage <= last + spec.reach_gap_m)
+        depths = {name: float(d[near].max()) for name, d in source_depths.items()}
+        pond = depths.get("glo")
+        out.append(
+            LoweredReach(
+                from_m=first,
+                to_m=last,
+                deepest_at_m=float(s[np.argmax(fall)]),
+                max_lowering_m=float(fall.max()),
+                cells=int(part.size),
+                evidence="no_pond"
+                if pond is not None and pond <= NO_POND_M
+                else classify_evidence(*(depths.get(k) for k in ("glo", "srtm", "aw3d"))),
+                structure_ids=tuple(
+                    t.structure_id
+                    for t in structures
+                    if abs(t.offset_m) < spec.structure_offset_m
+                    and first - spec.structure_upstream_m
+                    < t.chainage_m
+                    < last + spec.structure_downstream_m
+                ),
+            )
+        )
+    return tuple(out)
 
 
 def local_floor(lowest: F64, chainage: F64, bin_m: float) -> F64:
@@ -773,6 +858,10 @@ def condition_bed(
         found = np.asarray([v == EVIDENCED for v in _evidence(labels, count, source_depths)])
         kept = np.asarray(found[labels], dtype=bool)
 
+    lowered: tuple[LoweredReach, ...] = ()
+    if spec.never_raise:
+        lowered = lowered_reaches(raw, floor, chainage, belt, spec, source_depths, structures)
+
     if spec.breach:
         cut_surface, on_path, graded, cuts = _breach(
             before, raw, mask, outlets, resolution_m, spec, kept, level
@@ -909,14 +998,18 @@ def condition_bed(
         breach_mask=on_path & domain,
         alterations=table,
         depressions=tuple(depressions),
-        assumptions=_assumptions(spec, structures, depressions),
+        lowered_reaches=lowered,
+        assumptions=_assumptions(spec, structures, depressions, lowered),
         dropped_cells=dropped,
         unconnected_cells=int((mask & ~corridor & ~reached).sum()),
     )
 
 
 def _assumptions(
-    spec: BedSpec, structures: Sequence[Structure], depressions: Sequence[Depression]
+    spec: BedSpec,
+    structures: Sequence[Structure],
+    depressions: Sequence[Depression],
+    lowered: Sequence[LoweredReach],
 ) -> tuple[str, ...]:
     """What a run on this bed must say about it."""
     river = {
@@ -927,6 +1020,10 @@ def _assumptions(
         ),
         "multi-source": (
             "as glo-breach, with river cells GLO-30 patched from ASTER or SRTM taken from AW3D30"
+        ),
+        "lower-of-two": (
+            "as glo-breach, with river cells GLO-30 patched from ASTER or SRTM taken from AW3D30 "
+            "wherever that is lower"
         ),
         "kept-barriers": (
             "as glo-breach, but closed lows that every elevation source shows stay open basins"
@@ -964,6 +1061,30 @@ def _assumptions(
             "Possible real barriers, seen in every elevation source, that this bed cuts through: "
             f"{named}."
         )
+    if lowered:
+        names = {t.structure_id: f"{t.name or 'unnamed'} ({t.structure_id})" for t in structures}
+        listed = []
+        for r in lowered:
+            near = "".join(f", near {names[i]}" for i in r.structure_ids)
+            listed.append(
+                f"km {r.from_m / 1000.0:.1f} to {r.to_m / 1000.0:.1f} ({r.max_lowering_m:.1f} m, "
+                f"{r.evidence}{near})"
+            )
+        out.append(
+            "River ground lowered by more than the error because AW3D30 alone is lower. A real "
+            "barrier that only the other source shows is gone from this bed there, and so is a "
+            f"deposit that formed between the dates of the two sources: {'; '.join(listed)}."
+        )
+    if spec.never_raise:
+        deep = sorted(
+            (d for d in depressions if d.max_cut_m > spec.structural_error_m),
+            key=lambda d: d.chainage_m,
+        )
+        if deep:
+            named = "; ".join(f"km {d.chainage_m / 1000.0:.1f} ({d.max_cut_m:.1f} m)" for d in deep)
+            out.append(
+                f"Cuts that go more than the error below the lower of the two sources: {named}."
+            )
     if structures:
         named = "; ".join(f"{t.name or 'unnamed'} ({t.structure_id})" for t in structures)
         out.append(

@@ -25,7 +25,7 @@ from serac.domain.geo import GridSpec
 from serac.models.runout import bed
 from serac.models.runout import terrain as terrain_module
 
-CUTTING = ("glo-breach", "multi-source")
+CUTTING = ("glo-breach", "multi-source", "lower-of-two")
 ALL_BEDS = ("fill-open", *CUTTING, "kept-barriers")
 
 
@@ -742,6 +742,94 @@ def test_evidence_classes_follow_the_design_table(
     glo: float | None, srtm: float | None, aw3d: float | None, expected: str
 ) -> None:
     assert bed.classify_evidence(glo, srtm, aw3d) == expected
+
+
+# --- R13 ------------------------------------------------------------------------------------------
+
+
+def with_a_wall_only_glo30_shows(rows: slice, height: float) -> Valley:
+    """A trough whose floor, all of it near the river, GLO-30 raises over `rows` in ASTER patches.
+    AW3D30 shows no wall."""
+    v = trough(rows=90, slope=0.05, floor_cells=3)
+    ground = v.raw.copy()
+    dam(v, rows, height, 3)
+    filled, _ = bed.flood(v.raw, v.mask, v.outflow, 0.0)
+    v.native = native_like(v.raw, v.res)
+    v.native.aw3d[:] = ground + 3.0  # a datum offset, measured in genuine cells and removed
+    v.native.flm[rows] = bed.FLM_ASTER
+    v.native.pond_depth["glo"][:] = filled - v.raw
+    return v
+
+
+def seen_by_both(v: Valley) -> Valley:
+    v.native.aw3d[:] = v.raw + 3.0
+    v.native.pond_depth["aw3d"][:] = v.native.pond_depth["glo"]
+    v.native.pond_depth["srtm"][:] = v.native.pond_depth["glo"]
+    return v
+
+
+WALLS = [(slice(40, 42), 30.0), (slice(35, 65), 75.0), (slice(40, 42), 150.0)]
+"""Within both cut limits; longer than 1,200 m; higher than 80 m."""
+
+
+@pytest.mark.parametrize(("rows", "height"), WALLS)
+def test_r13_a_barrier_only_the_patch_shows_is_gone(rows: slice, height: float) -> None:
+    v = with_a_wall_only_glo30_shows(rows, height)
+    out = v.condition("lower-of-two")
+    belt = np.abs(v.offset) < 90.0
+    np.testing.assert_allclose(out.elevation[belt], v.native.aw3d[belt] - 3.0, atol=0.05)
+    assert (out.surface_before <= v.raw + 1e-9).all()
+
+
+@pytest.mark.parametrize(("rows", "height"), WALLS[1:])
+def test_r13_a_barrier_both_sources_show_is_filled_beyond_the_limits(
+    rows: slice, height: float
+) -> None:
+    v = seen_by_both(with_a_wall_only_glo30_shows(rows, height))
+    out = v.condition("lower-of-two")
+    assert not out.lowered_reaches
+    assert "fill" in {d.action for d in out.depressions}
+    np.testing.assert_array_equal(out.elevation, v.condition("glo-breach").elevation)
+
+
+def test_r13_the_bed_is_glo_breach_where_aw3d30_is_nowhere_lower() -> None:
+    v = with_a_wall_only_glo30_shows(slice(40, 42), 30.0)
+    v.native.aw3d[:] = v.raw + 3.0
+    v.native.aw3d[40:42] += 25.0  # higher there, which this bed never believes
+    a, b = v.condition("glo-breach"), v.condition("lower-of-two")
+    np.testing.assert_array_equal(a.elevation, b.elevation)
+    np.testing.assert_array_equal(a.surface_before, b.surface_before)
+
+
+def test_r13_the_banks_move_with_their_source() -> None:
+    """At 60 m a bank of patched ground sinks by the mean change of source under it."""
+    v = with_a_wall_only_glo30_shows(slice(40, 42), 30.0)
+    v.native.aw3d[:, 4] += 12.0  # 9 m above the river floor beside it, still 18 m below the wall
+    out = v.condition("lower-of-two")
+    assert not out.channel_mask[40, 4]
+    np.testing.assert_allclose(out.surface_before[40, 4], v.raw[40, 4] - 18.0, atol=1e-6)
+
+
+def test_r13_ground_lowered_without_a_cut_is_named() -> None:
+    v = with_a_wall_only_glo30_shows(slice(40, 42), 30.0)
+    works = bed.Structure("way/1", "Some Dam", "dam", float(v.chainage[41, 0]), 0.0)
+    out = v.condition("lower-of-two", structures=(works,))
+    (reach,) = out.lowered_reaches
+    assert reach.max_lowering_m == pytest.approx(30.0, abs=0.05)
+    assert reach.evidence == "absent_from_aw3d30"
+    assert reach.structure_ids == ("way/1",)
+    assert not [d for d in out.depressions if d.max_cut_m > 0.01]  # so nothing else would say it
+    (said,) = [a for a in out.assumptions if a.startswith("River ground lowered")]
+    assert f"km {reach.from_m / 1000.0:.1f} to {reach.to_m / 1000.0:.1f} (30.0 m" in said
+    assert "Some Dam (way/1)" in said
+
+
+def test_r13_deep_cuts_are_named() -> None:
+    v = seen_by_both(with_a_wall_only_glo30_shows(slice(40, 42), 30.0))
+    out = v.condition("lower-of-two")
+    (cut,) = [d for d in out.depressions if d.max_cut_m > 14.1]
+    (said,) = [a for a in out.assumptions if a.startswith("Cuts that go more than the error")]
+    assert f"km {cut.chainage_m / 1000.0:.1f} ({cut.max_cut_m:.1f} m)" in said
 
 
 # --- R5a ------------------------------------------------------------------------------------------

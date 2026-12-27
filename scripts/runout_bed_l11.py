@@ -18,12 +18,15 @@ Two more things are measured, neither of them part of L11:
 - **fill above the bed's own ground.** L11 counts from the raw GLO-30 ground. A bed that first
   lowers its channel can then hold a pond that L11 sees only in part. The same two quantities are
   therefore also counted from the surface the pond was filled on (`surface_before`).
-- **glo-breach without its cut limits.** A diagnostic of what the limits leave standing. It is not
-  a bed and nothing may run on it.
+- **two diagnostics**, which are not beds and which nothing may run on. `glo-breach` without its cut
+  limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept that SRTM
+  agrees with shows whether that bed's result hangs on believing AW3D30 against the other two
+  (DESIGN.md Amendment 3).
 
 No flow model is run and nothing here reads an arrival time or a reach. Values that depend on
 AW3D30 heights are not written to the repository, because its licence is not confirmed: the
-numbers of `multi-source`, and the AW3D30 profiles. They stay in `--work`.
+numbers of `multi-source`, of `lower-of-two` and of its diagnostic, and the AW3D30 profiles.
+They stay in `--work`.
 """
 
 from __future__ import annotations
@@ -55,8 +58,11 @@ stops the script: measure again, and say in RESULTS.md which definition was used
 
 RESOLUTIONS = (60, 30)
 UNLIMITED = "glo-breach-without-cut-limits"
-BEDS = ("today", *bedlib.BEDS, UNLIMITED)
-WITHHELD = "multi-source"
+LOWER = "lower-of-two"
+SRTM_HEARD = "lower-of-two-where-srtm-does-not-object"
+DIAGNOSTIC_ONLY = (UNLIMITED, SRTM_HEARD)
+BEDS = ("today", *bedlib.BEDS, *DIAGNOSTIC_ONLY)
+WITHHELD = ("multi-source", LOWER, SRTM_HEARD)
 STRUCTURE_REACH_M = 1000.0
 BARRIER_CUT_M = 14.1
 """Three times the 4.7 m default error of DESIGN.md section 3.2: more than this is not error."""
@@ -264,7 +270,20 @@ def report_script(repo: Path) -> ModuleType:
 def bed_spec(bed: str) -> bedlib.BedSpec:
     if bed == UNLIMITED:
         return replace(bedlib.BEDS["glo-breach"], max_cut_depth_m=1.0e6, max_cut_length_m=1.0e5)
-    return bedlib.BEDS[bed]
+    return bedlib.BEDS[LOWER if bed == SRTM_HEARD else bed]
+
+
+def srtm_supports(layers: bedlib.NativeLayers, extra: Any) -> np.ndarray:
+    """Native cells patched from ASTER where SRTM is not lower than the patch by more than error.
+
+    SRTM is first shifted onto GLO-30 the way AW3D30 is. A patch that is itself SRTM says nothing.
+    """
+    chainage = np.nan_to_num(extra["s"].astype(np.float64))
+    belt = extra["mask"] & (np.abs(extra["n"]) < 90.0)
+    srtm = extra["srtm"].astype(np.float64)
+    shift = bedlib.aw3d_offset(replace(layers, aw3d=srtm), chainage, belt, bedlib.BEDS[LOWER])
+    supported = srtm - shift >= layers.glo - BARRIER_CUT_M
+    return np.asarray(belt & (layers.flm == bedlib.FLM_ASTER) & supported)
 
 
 def build(args: argparse.Namespace, bed: str) -> Any:
@@ -276,7 +295,11 @@ def build(args: argparse.Namespace, bed: str) -> Any:
     report = report_script(args.repo)
     inputs = None
     if bed != "today":
-        layers, _ = report.cached_layers(args, args.res)
+        layers, extra = report.cached_layers(args, args.res)
+        if bed == SRTM_HEARD:
+            layers = replace(
+                layers, aw3d=np.where(srtm_supports(layers, extra), np.nan, layers.aw3d)
+            )
         inputs = bedlib.BedInputs(bed_spec(bed), layers, structures_on(args, report))
     terrain = report.terrain_on(args, args.res, inputs)
     with kept.open("wb") as handle:
@@ -376,8 +399,71 @@ def stage_evidence(args: argparse.Namespace) -> None:
             }
         )
     (args.work / f"l11_evidence_{int(args.res)}.json").write_text(json.dumps(out, indent=1))
+    lowered = floor_reaches(args, layers, extra)
+    (args.work / f"l11_reaches_{int(args.res)}.json").write_text(json.dumps(lowered, indent=1))
+    (args.work / "l11_scatter.json").write_text(json.dumps(srtm_scatter(extra), indent=1))
     profile(args, extra, layers)
     say(json.dumps(out, indent=1))
+
+
+def srtm_scatter(extra: Any) -> dict[str, dict[str, float]]:
+    """How closely GLO-30 follows SRTM in the gorge (km 4 to 20), by what GLO-30 was patched from.
+
+    The scatter of GLO-30 minus SRTM once a median over 5 by 5 native cells is taken off, as 1.4826
+    times the median absolute value. Patches as close to it as SRTM itself are no second witness.
+    """
+    from scipy import ndimage
+
+    away = np.nan_to_num(extra["glo_nearest"].astype(np.float64) - extra["srtm"])
+    away -= ndimage.median_filter(away, 5)
+    chainage = np.nan_to_num(extra["s"])
+    gorge = extra["mask"] & (np.abs(extra["n"]) < 90.0) & (chainage > 4e3) & (chainage < 2e4)
+    names = {"tandemx": 2, "aster_patch": 3, "srtm90_patch": 4, "srtm30_patch": 5}
+    out = {}
+    for name, number in names.items():
+        cells = gorge & (extra["flm"] == number)
+        scatter = 1.4826 * float(np.median(np.abs(away[cells])))
+        out[name] = {"cells": int(cells.sum()), "scatter_m": round(scatter, 1)}
+    return out
+
+
+def floor_reaches(
+    args: argparse.Namespace, layers: bedlib.NativeLayers, extra: Any
+) -> list[dict[str, Any]]:
+    """Where `lower-of-two` lowers the river by more than the error in step 2, and who agrees."""
+    terrain = build(args, LOWER)
+    b = terrain.bed
+    ground = np.asarray(terrain.elevation_raw, dtype=np.float64)
+    drop = np.where(b.domain_mask, ground - b.surface_before, 0.0)
+    over = drop > BARRIER_CUT_M
+    chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
+    factor = layers.glo.shape[0] // drop.shape[0]
+    support = bedlib._blocks(srtm_supports(layers, extra), factor)
+    patched = bedlib._blocks(layers.flm, factor)
+    out = []
+    for r in b.lowered_reaches:
+        cells = over & (chainage >= r.from_m - 1.0) & (chainage <= r.to_m + 1.0)
+        aster = patched[cells] == bedlib.FLM_ASTER
+        srtm = np.isin(patched[cells], (bedlib.FLM_SRTM90, bedlib.FLM_SRTM30))
+        out.append(
+            {
+                "from_m": round(r.from_m),
+                "to_m": round(r.to_m),
+                "cells": r.cells,
+                "evidence": r.evidence,
+                "aster_patch_share": round(float(aster.mean()), 2),
+                "srtm_patch_share": round(float(srtm.mean()), 2),
+                "aster_patch_that_srtm_agrees_with_share": round(
+                    float((aster & support[cells]).mean()), 2
+                ),
+                "structure_ids": list(r.structure_ids),
+                "withheld": {
+                    "max_lowering_m": r.max_lowering_m,
+                    "deepest_at_m": r.deepest_at_m,
+                },
+            }
+        )
+    return out
 
 
 REACHES_KM = ((11.4, 15.6), (16.8, 19.2), (21.0, 24.0), (50.0, 52.2))
@@ -422,7 +508,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def without_aw3d30(bed: str, result: dict[str, Any]) -> dict[str, Any]:
     """What may be committed of one measurement."""
-    if bed != WITHHELD:
+    if bed not in WITHHELD:
         return result
     kept = {k: v for k, v in result.items() if isinstance(v, bool)}
     kept["above_the_beds_own_ground"] = {
@@ -467,8 +553,18 @@ def stage_write(args: argparse.Namespace) -> None:
         "is refused by amendment 6 of the plan until these are counted apart.",
         "dem_sha256": find_corridor_dem(args.repo, path=args.dem)[1],
         "beds": beds,
-        "diagnostic_only": [UNLIMITED],
+        "diagnostic_only": list(DIAGNOSTIC_ONLY),
         "glo_breach_ponds": evidence,
+        "glo30_minus_srtm_scatter_km_4_to_20": json.loads(
+            (args.work / "l11_scatter.json").read_text()
+        ),
+        "lower_of_two_reaches_lowered_over_the_error": {
+            f"{r}m": [
+                {k: v for k, v in e.items() if k != "withheld"}
+                for e in json.loads((args.work / f"l11_reaches_{r}.json").read_text())
+            ]
+            for r in RESOLUTIONS
+        },
         "withheld": "Everything that rests on AW3D30 heights, apart from evidence classes and "
         "whether a limit is met. SRTM heights are left out too. `evidence` writes them to --work.",
     }
