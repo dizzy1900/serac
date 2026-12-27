@@ -1414,14 +1414,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
       is not on its list of estimates left out.
     - L9: four questions wait for the owner. Three are in section 9 of the plan. The fourth came with amendment 11: may this
       bed carry the ensemble, given which rules of its own design it misses? The launcher refuses until the owner has written the answer.
+      What is known of `lower-of-two` on pull request 14, the only bed that meets both numbers of L11 (amendment 12 lists it, from that branch's results):
+      it fails nine rules of its own at 60 m and R4a (flat steps) too at 30 m; it changes an idealised gentle valley that needs no change (R7a);
+      counted from its own floor, after the false ground is taken away, it **fails the river limit at both grids** (R13b); and a variant that keeps
+      the patched ground where SRTM agrees with GLO-30 fails L11 at 30 m, so the pass rests on AW3D30 being right where two others agree. The owner has not yet accepted the licence of that source.
+      **L11 counts from the raw elevation model, so it does not see fill above ground that was first lowered.** It now says how deep the river was cut.
     - L11: measured on the bed in the tree. At 60 m, 85.6 million m³ of fill in basins at the corridor's edge and 67.3 m deepest in the river. At
-      30 m, 76.3 million m³ and 78.5 m. The limits are 0.5 million m³ and 10 m.
+      30 m, 76.3 million m³ and 78.5 m. The limits are 0.5 million m³ and 10 m. Since amendment 12 a bed is also refused if it leaves out
+      any cell of the mapped corridor, or if the map in `data/aoi` is not the one the code names. The bed in the tree leaves out none at either grid.
 
     Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
     pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
     main block, which is 60 m, where the solver is 7 to 51 % early over drops; the four owner decisions; and the volume estimate of L6.
-    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26 and once on 2026-12-27,
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26 and twice on 2026-12-27,
     before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe
@@ -1500,18 +1506,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
     to the terrain fingerprint and its assumptions to the run's, and then lift its refusal.
     (b) **The new ensemble (ADR-0019) counts such beds since 2026-12-27**, as amendment 11 of its plan lays down. Slabs, front, bins, arrivals
-    and reach use `river_mask`. Each member stores what left downstream, what left sideways and what stood on added ground. The launch check first
-    asks how the bed declares its openings, and gives no number for one that does not declare them. Tested on small synthetic grids. It has not
-    been run on a bed of pull request 14. On closed beds every number is the same as before: compared on 120 synthetic valleys and, for the
+    and reach use `river_mask`. A member whose volumes do not close to 1e-9 stops the ensemble. Each member stores what left downstream, what left sideways and what stood on added ground. The launch check first
+    asks how the bed declares its openings, and gives no number for one that does not declare them. Tested on small synthetic grids. No member has
+    been run on a bed of pull request 14; the review built `fill-open` and measured it as 14 had. On closed beds every number is the same as before: compared on 120 synthetic valleys and, for the
     measure of the bed, on the 60 and 30 m corridor. Two limits: a member whose water still stands on added ground at the end is not marked as unfinished, and
     loss sideways can shorten a reach without marking it as open. The volumes are stored, so both can be counted.
     (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. The new ensemble refuses it: no
     side outlet may lie on the river in its first 6 km, and a member whose release touches one stops the run. The driver of older
-    studies still allows it. How much that would be on the beds of pull request 14 is not measured.
+    studies still allows it. Pull request 14 measured it on its five beds, at 60 m and 30 m, for the releases of the old ensemble: none of any
+    release starts on a side outlet or drains out sideways (its rules R5c and R9b, `reports/runout_bed/RESULTS.md` there).
     (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
     refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
     (`draining_corners`, both ways). None is expected near the river; report any that is. The new ensemble counts them, reports the number,
-    and refuses a bed on which one ends within 90 m of the centreline. No bed of pull request 14 has been counted with it.
+    and refuses a bed on which one ends within 90 m of the centreline. Pull request 14 counted its five beds itself: no link is shut, at either
+    grid. With the new ensemble's own check an AI review built one of them, `fill-open`, at both grids and found the same. The other four have not been counted with it.
     (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
     before the index is worked out on such a bed.
     (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
