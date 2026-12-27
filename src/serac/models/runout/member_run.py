@@ -14,7 +14,7 @@ is run again. A member whose inputs have not changed is not.
 If the solver raises, or the run ends early while still wet, the member is run once more at half the
 CFL number, and that result stands. If it fails again it is recorded as `failed` and never dropped.
 An error anywhere else is a mistake in the code or in the configuration. It stops the ensemble, and
-nothing is stored for that member.
+nothing is stored for that member. So does a volume balance that does not close (amendments 11, 12).
 
 Nothing here decides whether a member may be run. `serac.models.runout.launch` does.
 """
@@ -94,17 +94,24 @@ class StoredMember:
 LATERAL = "lateral_outflow_volume_m3"
 """What the solver calls volume that left by side outlets."""
 CLOSES_TO = 1e-9
-"""Of the volume supplied: how well the terms that are stored must close the balance."""
+"""Of the volume supplied: how well the balance must close, and the stored terms with it."""
 
 
 def _stored_volumes(terrain: CorridorTerrain, result: RunResult) -> dict[str, float | None]:
     """What stood on the river and on added ground when the run ended, once every term is known.
 
-    Raises if volume left the run by a way that is not stored. Told by name, or by the arithmetic:
-    the terms known here must close the balance exactly as well as the solver says that it closes. A
-    run that did not close at all is the gates' business.
+    Raises if the solver says that the balance did not close, or if volume left the run by a way
+    that is not stored. Told by name, or by the arithmetic: the terms known here must close the
+    balance exactly as well as the solver says that it closes. A run whose numbers are not finite is
+    not judged here. `outcome` calls it failed.
     """
     balance = result.mass_balance
+    error = balance["relative_error"]
+    if math.isfinite(error) and abs(error) > CLOSES_TO:
+        raise UnaccountedOpeningError(
+            f"the solver's volume balance does not close: {error:.3g} of the volume supplied is "
+            f"unaccounted for, and at most {CLOSES_TO:g} may be"
+        )
     lateral = balance["lateral_outflow_volume_m3"]
     depth = np.asarray(result.final_depth, dtype=np.float64)
     river = float(depth[terrain.river_mask].sum() * terrain.cell_area_m2)
@@ -120,7 +127,7 @@ def _stored_volumes(terrain: CorridorTerrain, result: RunResult) -> dict[str, fl
     )
     final, out = balance["final_volume_m3"], balance["outflow_volume_m3"]
     kept = math.fsum((final, out, lateral or 0.0))
-    unknown = balance["relative_error"] - (kept - supplied) / max(supplied, 1e-9)
+    unknown = error - (kept - supplied) / max(supplied, 1e-9)
     nowhere = (final - river - (added or 0.0)) / max(supplied, 1e-9)
     named = {*declared_openings(result), *declared_openings(balance)}
     if (lateral is None) == (terrain.side_outlet_mask is None):

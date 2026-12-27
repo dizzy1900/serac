@@ -1311,3 +1311,42 @@ def test_assembling_nothing_is_refused(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(launcher, "require_launch", lambda repo, block_name: None)
     with pytest.raises(LaunchRefusedError, match="not complete"):
         launcher.assemble(tmp_path)
+
+
+@pytest.mark.parametrize("bed", ["closed", "open"])
+def test_a_run_that_loses_water_and_says_so_stops_the_ensemble(
+    slope_store: MemberStore,
+    open_store: MemberStore,
+    monkeypatch: pytest.MonkeyPatch,
+    bed: str,
+) -> None:
+    """SYNTHETIC: amendments 11 and 12. Every term has a name, and together they do not close."""
+    store = open_store if bed == "open" else slope_store
+    lost = "lateral_outflow_volume_m3" if bed == "open" else "entrained_volume_m3"
+    advance = VoellmySolver.run
+    found = []
+
+    def lossy(self: VoellmySolver, *args: Any, **kwargs: Any) -> RunResult:
+        done = advance(self, *args, **kwargs)
+        off = getattr(done, lost) + 1.0e-8 * done.initial_volume_m3
+        found.append(dataclasses.replace(done, **{lost: off}))
+        return found[-1]
+
+    monkeypatch.setattr(VoellmySolver, "run", lossy)
+    with pytest.raises(UnaccountedOpeningError, match="does not close"):
+        _slope_member(store, volume_m3=1.0e6)
+    [run] = found  # it is not tried again with a smaller step: that is for a run that broke off
+    assert 5.0e-9 < abs(run.mass_balance["relative_error"]) < 2.0e-8
+    assert not list(store.root.rglob("run.json"))
+
+
+def test_a_run_whose_numbers_are_not_finite_is_a_failed_member_and_no_leak(
+    slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    advance = VoellmySolver.run
+
+    def broken(self: VoellmySolver, *args: Any, **kwargs: Any) -> RunResult:
+        return dataclasses.replace(advance(self, *args, **kwargs), final_volume_m3=math.nan)
+
+    monkeypatch.setattr(VoellmySolver, "run", broken)
+    assert _slope_member(slope_store).row.failed.all()
