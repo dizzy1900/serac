@@ -74,11 +74,17 @@ class LakeBasin:
     seed: tuple[int, int]
     """The river cell immediately upstream of the dam."""
     dam_chainage_m: float
+    river_mask: BOOL | None = None
+    """The cells whose chainage says how far up the river the lake reaches. None: all of them."""
+    side_outlet_mask: BOOL | None = None
+    """Cells where water leaves the corridor sideways. None: there are none."""
 
     def fill(self, crest_elevation_m: float) -> LakeFill:
         """Flood every upstream cell that lies below the crest and connects to the dam.
 
         An unknown crest is refused: no cell lies below NaN, so it would read as an empty lake.
+        So is a lake that would stand over a side outlet. It would drain there, so the volume up to
+        the crest is too high, and how high the water does stand is not worked out.
         """
         if not math.isfinite(crest_elevation_m):
             raise ValueError(f"the crest elevation must be finite, got {crest_elevation_m}")
@@ -92,8 +98,15 @@ class LakeBasin:
         truncated = False
         while stack:
             r, c = stack.pop()
+            if self.side_outlet_mask is not None and self.side_outlet_mask[r, c]:
+                raise ValueError(
+                    f"a lake filled to {crest_elevation_m:.1f} m behind the dam at chainage "
+                    f"{self.dam_chainage_m:.0f} m stands over a side outlet at row {r}, column "
+                    f"{c}, where it would drain: its volume is not known (known gap 104)"
+                )
             depth_sum += crest_elevation_m - float(self.elevation_m[r, c])
-            furthest = min(furthest, float(self.chainage_m[r, c]))
+            if self.river_mask is None or self.river_mask[r, c]:
+                furthest = min(furthest, float(self.chainage_m[r, c]))
             for dr, dc in _NEIGHBOURS:
                 cell = (r + dr, c + dc)
                 if cell in seen:
@@ -177,7 +190,7 @@ class ValleyGeometry:
         z = np.asarray(self.terrain.elevation, dtype=np.float64)
         reach = 2.0 * self.terrain.grid.resolution_m
         at_dam = (
-            self.terrain.domain_mask
+            self.terrain.river_mask
             & (s <= chainage_m)
             & (s > chainage_m - reach)
             & (np.abs(n) <= CHANNEL_SEARCH_M)
@@ -192,6 +205,8 @@ class ValleyGeometry:
             cell_area_m2=self.terrain.cell_area_m2,
             seed=(int(row), int(col)),
             dam_chainage_m=chainage_m,
+            river_mask=self.terrain.river_mask,
+            side_outlet_mask=self.terrain.side_outlet_mask,
         )
 
 

@@ -24,6 +24,7 @@ NUMBERS = (
     "initial_volume_m3",
     "entrained_volume_m3",
     "outflow_volume_m3",
+    "lateral_outflow_volume_m3",
     "final_volume_m3",
     "flags",
     "history",
@@ -44,6 +45,7 @@ class Case:
     erosion: float = 1e-3
     erodible: F64 | None = None  # 1.5 m everywhere
     settings: dict[str, float] = field(default_factory=dict)
+    side: Any = None  # side outlets
 
     def solver(self, compiled: bool) -> VoellmySolver:
         return VoellmySolver(
@@ -64,6 +66,7 @@ class Case:
                 {"resolution_m": 30.0, "max_time_s": 100.0, **self.settings}
             ),
             compiled=compiled,
+            side_outlet_mask=self.side,
         )
 
     def run(self, compiled: bool) -> tuple[RunResult, list[tuple[F64, F64]]]:
@@ -124,6 +127,49 @@ def assert_same(case: Case) -> RunResult:
 def test_the_compiled_step_gives_the_same_values(seed: int) -> None:
     result = assert_same(valley(seed))
     assert result.steps > 10
+
+
+def with_side_outlets(case: Case, seed: int) -> Case:
+    """`case` with a third of the cells at three sides of the grid open sideways."""
+    edge = np.zeros(case.bed.shape, dtype=bool)
+    edge[0] = edge[-1] = edge[:, 0] = True
+    some = np.random.default_rng(1000 + seed).random(edge.shape) < 0.35
+    return replace(case, side=edge & some & case.mask & ~case.outflow)
+
+
+@pytest.mark.parametrize("seed", range(24))
+def test_so_it_does_with_side_outlets_which_only_split_the_total(seed: int) -> None:
+    """The water moves as if every outlet were in the one mask there was before, and the two
+    totals add up to the one that mask gives."""
+    case = with_side_outlets(valley(seed), seed)
+    split = assert_same(case)
+    whole = replace(case, outflow=case.outflow | case.side, side=None).run(True)[0]
+    for name in FIELDS:
+        np.testing.assert_array_equal(getattr(split, name), getattr(whole, name), name)
+    assert (split.steps, split.flags.reasons) == (whole.steps, whole.flags.reasons)
+    assert whole.lateral_outflow_volume_m3 is None
+    assert split.lateral_outflow_volume_m3 is not None
+    both = split.outflow_volume_m3 + split.lateral_outflow_volume_m3
+    assert both == pytest.approx(whole.outflow_volume_m3, rel=1e-12)
+    assert abs(split.mass_balance["relative_error"]) < 1e-12
+
+
+def test_those_valleys_let_water_out_both_ways() -> None:
+    """Or the test above would compare zeros."""
+    runs = [with_side_outlets(valley(seed), seed).run(True)[0] for seed in range(24)]
+    assert sum((r.lateral_outflow_volume_m3 or 0.0) > 0.0 for r in runs) > 10
+    assert sum(r.outflow_volume_m3 > 0.0 < (r.lateral_outflow_volume_m3 or 0.0) for r in runs) > 3
+
+
+@pytest.mark.parametrize("seed", [2, 5])
+def test_an_empty_side_mask_is_no_side_mask(seed: int) -> None:
+    case = valley(seed)
+    plain, empty = case.run(True)[0], replace(case, side=np.zeros_like(case.mask)).run(True)[0]
+    assert empty.lateral_outflow_volume_m3 is None
+    for name in FIELDS:
+        np.testing.assert_array_equal(getattr(empty, name), getattr(plain, name), name)
+    for name in NUMBERS:
+        assert getattr(empty, name) == getattr(plain, name), name
 
 
 def test_so_it_does_where_speeds_are_capped() -> None:

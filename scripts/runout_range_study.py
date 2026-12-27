@@ -140,7 +140,13 @@ def design() -> dict[str, Any]:
 
 def terrain(resolution_m: float) -> CorridorTerrain:
     """The corridor terrain on the DEM this study froze, whatever the current default is."""
-    return corridor_terrain(REPO, aoi_id=AOI, resolution_m=resolution_m, dem_sha256=DEM_SHA256)
+    ground = corridor_terrain(REPO, aoi_id=AOI, resolution_m=resolution_m, dem_sha256=DEM_SHA256)
+    if ground.side_outlet_mask is not None or ground.extension_mask is not None:
+        raise ValueError(
+            "this study reads reach and arrivals over the whole domain and closes the edge, so it "
+            "cannot use a bed with side outlets or added ground"
+        )
+    return ground
 
 
 _CACHE: dict[float, CorridorTerrain] = {}

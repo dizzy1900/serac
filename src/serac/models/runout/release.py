@@ -82,7 +82,7 @@ def emplace_release(
     low, high = parameters.release_elevation_band_m
     elevation = np.asarray(terrain.elevation, dtype=np.float64)
     chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
-    head = terrain.domain_mask & (chainage <= head_length_m)
+    head = terrain.river_mask & (chainage <= head_length_m)
     if not head.any():
         raise ValueError("no corridor cells within the head reach")
 

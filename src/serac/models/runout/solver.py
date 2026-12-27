@@ -185,9 +185,12 @@ in it, and it is **not** the full Audusse scheme.
 face and the wall exerts no pressure gradient, so mass cannot leak through the mask, and nothing
 about the bed outside it can enter the solution. Momentum aimed at a wall is *not* reflected; it is
 spent as the water piles up, and where a cell's own water can leave neither way along an axis
-(across a channel one cell wide) it is set to zero. The single exception is `outflow_mask`, the
-downstream end of the corridor: those cells are emptied at the end of every step, and the removed
-volume is accumulated in `RunResult.outflow_volume_m3` so the mass balance still closes.
+(across a channel one cell wide) it is set to zero. The exceptions are the outlets, whose cells are
+emptied at the end of every step, so nothing comes back from them: `outflow_mask`, the downstream
+end of the corridor, and `side_outlet_mask`, cells of its edge with a way down that never returns.
+Both work the same way and are counted apart, in `RunResult.outflow_volume_m3` and
+`lateral_outflow_volume_m3`, so the mass balance still closes. Without side outlets the second is
+None, not zero.
 
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
@@ -247,7 +250,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import numpy as np
 from numpy.typing import NDArray
@@ -324,6 +327,19 @@ class RunFlags:
         return out
 
 
+class MassBalance(TypedDict):
+    """Every way volume got into a run or out of it, and what is left over."""
+
+    initial_volume_m3: float
+    entrained_volume_m3: float
+    repaired_volume_m3: float
+    outflow_volume_m3: float
+    lateral_outflow_volume_m3: float | None
+    final_volume_m3: float
+    residual_m3: float
+    relative_error: float
+
+
 @dataclass
 class RunResult:
     """What one solve produced. Fields are on the solver grid unless named otherwise."""
@@ -335,6 +351,7 @@ class RunResult:
     deposit_depth: F64
     entrained_volume_m3: float
     outflow_volume_m3: float
+    """What left at the downstream end, and only that."""
     initial_volume_m3: float
     final_volume_m3: float
     steps: int
@@ -342,25 +359,58 @@ class RunResult:
     wall_time_s: float
     flags: RunFlags
     history: list[dict[str, float]] = field(default_factory=list)
+    lateral_outflow_volume_m3: float | None = None
+    """What left by the side outlets. None where the bed has none."""
 
     @property
-    def mass_balance(self) -> dict[str, float]:
+    def mass_balance(self) -> MassBalance:
         """Closed volume budget. `repaired_volume_m3` is mass the scheme fabricated by clamping
         a negative depth to zero; it is a *source* in the budget rather than being hidden in the
         residual, so `relative_error` stays a statement about the flux discretisation and the
         fabricated volume stays separately visible on every member's `run.json`."""
         supplied = self.initial_volume_m3 + self.entrained_volume_m3 + self.flags.repaired_volume_m3
         accounted = self.final_volume_m3 + self.outflow_volume_m3
+        if self.lateral_outflow_volume_m3 is not None:
+            accounted += self.lateral_outflow_volume_m3
         denom = max(supplied, 1e-9)
         return {
             "initial_volume_m3": self.initial_volume_m3,
             "entrained_volume_m3": self.entrained_volume_m3,
             "repaired_volume_m3": self.flags.repaired_volume_m3,
             "outflow_volume_m3": self.outflow_volume_m3,
+            "lateral_outflow_volume_m3": self.lateral_outflow_volume_m3,
             "final_volume_m3": self.final_volume_m3,
             "residual_m3": accounted - supplied,
             "relative_error": (accounted - supplied) / denom,
         }
+
+
+def checked_cells(name: str, cells: BOOL | None, domain: BOOL) -> BOOL | None:
+    """`cells` as a mask of the domain, or None where it is None or empty.
+
+    A mask that does not fit is refused, not trimmed: whoever made it meant other ground.
+    """
+    if cells is None:
+        return None
+    if cells.dtype != np.bool_ or cells.shape != domain.shape:
+        raise ValueError(
+            f"{name} must be a boolean mask of shape {domain.shape}, "
+            f"not {cells.dtype} of shape {cells.shape}"
+        )
+    if (outside := int((cells & ~domain).sum())) > 0:
+        raise ValueError(f"{name} has {outside} cells outside the domain")
+    return cells if cells.any() else None
+
+
+def checked_side_outlets(side: BOOL | None, outflow: BOOL, domain: BOOL) -> BOOL | None:
+    """`checked_cells` for side outlets, which no downstream outlet may share a cell with."""
+    side = checked_cells("side_outlet_mask", side, domain)
+    if side is not None and (shared := int((side & outflow).sum())) > 0:
+        raise ValueError(
+            f"side_outlet_mask and outflow_mask share {shared} cells, so what leaves there "
+            "would belong to both"
+        )
+    return side
 
 
 def _velocity(h: F64, hu: F64, hv: F64, dry: float) -> tuple[F64, F64]:
@@ -924,7 +974,10 @@ class _Ground:
     mask: BOOL
     wall_bed: F64
     outflow: BOOL
+    """Every cell that lets water out, downstream or sideways."""
     has_outflow: bool
+    side_outlet: BOOL | None
+    """Those of them that are side outlets. None where the window has none."""
     cos_theta: F64
     weight: F64
     open_faces: list[BOOL]
@@ -951,8 +1004,12 @@ class VoellmySolver:
         settings: SolverSettings,
         gravity: float = GRAVITY,
         compiled: bool = True,
+        side_outlet_mask: BOOL | None = None,
     ) -> None:
-        """`compiled=False` takes the steps with `_stage` below, the reference, and not with
+        """`side_outlet_mask` are cells that let water out sideways, counted apart from
+        `outflow_mask`. None and an empty mask both mean a closed edge.
+
+        `compiled=False` takes the steps with `_stage` below, the reference, and not with
         `solver_kernel.py`. The values are equal; it is several times slower."""
         self.compiled = compiled
         if bed.shape != domain_mask.shape:
@@ -961,6 +1018,11 @@ class VoellmySolver:
         self.bed = np.array(bed, dtype=np.float64, order="C")
         self.mask = np.array(domain_mask, dtype=bool, order="C")
         self.outflow = np.ascontiguousarray(outflow_mask, dtype=bool) & self.mask
+        side = checked_side_outlets(side_outlet_mask, self.outflow, self.mask)
+        self.side_outlet = None if side is None else side.copy()
+        self.outlets = self.outflow
+        if self.side_outlet is not None:
+            self.outlets = np.ascontiguousarray(self.outflow | self.side_outlet)
         if not np.isfinite(self.bed[self.mask]).all():
             raise ValueError("the bed must be finite inside the domain")
         self.erodible0 = np.where(self.mask, np.asarray(erodible_depth, dtype=np.float64), 0.0)
@@ -988,7 +1050,7 @@ class VoellmySolver:
         self.corner_planes = {
             side: _planar_corner(self.wall_bed, self.mask, side) for side in (1.0, -1.0)
         }
-        self.may_open, self.notches_shut = draining_corners(self.bed, self.mask, self.outflow)
+        self.may_open, self.notches_shut = draining_corners(self.bed, self.mask, self.outlets)
 
     # -- one step -------------------------------------------------------------------------------
 
@@ -1236,12 +1298,14 @@ class VoellmySolver:
             (rows, slice(cols.start, cols.stop - 1)),
         )
         corner = (between[0][0], between[1][1])
-        outflow = self.outflow[window]
+        outflow = self.outlets[window]
+        side = None if self.side_outlet is None else self.side_outlet[window]
         return _Ground(
             mask=self.mask[window],
             wall_bed=self.wall_bed[window],
             outflow=outflow,
             has_outflow=bool(outflow.any()),
+            side_outlet=side if side is not None and side.any() else None,
             cos_theta=self.cos_theta[window],
             weight=self.g * self.cos_theta[window],
             open_faces=[self.open_faces[axis][between[axis]] for axis in (0, 1)],
@@ -1253,17 +1317,18 @@ class VoellmySolver:
 
     def _stage(
         self, ground: _Ground, h: F64, hu: F64, hv: F64, erodible: F64, dt: float, flags: RunFlags
-    ) -> tuple[float, float, F64, F64]:
+    ) -> tuple[float, float, float, F64, F64]:
         """One explicit step of `dt`, in place.
 
-        Returns the volumes (m3) entrained and let out, and the velocities it ended with.
+        Returns the volumes (m3) entrained, let out downstream and let out sideways, and the
+        velocities it ended with.
         """
         mask, wall_bed, outflow = ground.mask, ground.wall_bed, ground.outflow
         cos_theta, weight = ground.cos_theta, ground.weight
         open_faces, planar_steps = ground.open_faces, ground.planar_steps
         corner_slopes, corner_planes = ground.corner_slopes, ground.corner_planes
         may_open = ground.may_open
-        entrained = left_domain = 0.0
+        entrained = left_domain = left_sideways = 0.0
         u, v = _velocity(h, hu, hv, self.s.dry_depth_m)
         wet = (h > self.s.dry_depth_m) & mask
         surface = h + wall_bed
@@ -1477,14 +1542,25 @@ class VoellmySolver:
         np.multiply(h, u, out=hu)
         np.multiply(h, v, out=hv)
 
-        # free outflow at the downstream end
+        # free outflow at the downstream end and at the side outlets
         if ground.has_outflow:
             leaving = h * outflow
-            left_domain = float(leaving.sum() * self.cell_area)
+            left_domain, left_sideways = self._let_out(leaving, ground.side_outlet)
             h -= leaving
             hu[outflow] = 0.0
             hv[outflow] = 0.0
-        return entrained, left_domain, u, v
+        return entrained, left_domain, left_sideways, u, v
+
+    def _let_out(self, leaving: F64, side_outlet: BOOL | None) -> tuple[float, float]:
+        """The volumes (m3) let out downstream and sideways, of the depths `leaving`.
+
+        Both steps end here, so that they add in the same order.
+        """
+        if side_outlet is None:
+            return float(leaving.sum() * self.cell_area), 0.0
+        sideways = leaving * side_outlet
+        downstream = leaving * ~side_outlet
+        return float(downstream.sum() * self.cell_area), float(sideways.sum() * self.cell_area)
 
     def _compiled_window(
         self,
@@ -1518,11 +1594,18 @@ class VoellmySolver:
         )
 
     def _compiled_stage(
-        self, window: CompiledWindow, has_outflow: bool, dt: float, ends_at: float, flags: RunFlags
-    ) -> tuple[float, float, bool]:
+        self,
+        window: CompiledWindow,
+        has_outflow: bool,
+        dt: float,
+        ends_at: float,
+        flags: RunFlags,
+        side_outlet: BOOL | None = None,
+    ) -> tuple[float, float, float, bool]:
         """`_stage` with the compiled step, and the records of `run`.
 
-        Returns the volumes (m3) entrained and let out, and whether any cell is still wet.
+        Returns the volumes (m3) entrained, let out downstream and let out sideways, and whether
+        any cell is still wet.
         """
         p, s = self.p, self.s
         negative, clipped, any_wet = window.step(
@@ -1545,12 +1628,12 @@ class VoellmySolver:
             below = window.repaired.ravel()[:negative]
             flags.repaired_volume_m3 += float(-below.sum() * self.cell_area)
         flags.velocity_clipped_steps += clipped
-        entrained = left_domain = 0.0
+        entrained = left_domain = left_sideways = 0.0
         if p.entrainment_coefficient > 0.0:
             entrained = float(window.taken.sum() * self.cell_area)
         if has_outflow:
-            left_domain = float(window.leaving.sum() * self.cell_area)
-        return entrained, left_domain, any_wet
+            left_domain, left_sideways = self._let_out(window.leaving, side_outlet)
+        return entrained, left_domain, left_sideways, any_wet
 
     # -- the solve ------------------------------------------------------------------------------
 
@@ -1597,6 +1680,7 @@ class VoellmySolver:
         initial_volume = float(h_full.sum() * self.cell_area)
         entrained_total = 0.0
         outflow_total = 0.0
+        lateral_total = 0.0
 
         max_depth = h_full.copy()
         max_speed = np.zeros_like(h_full)
@@ -1658,13 +1742,15 @@ class VoellmySolver:
                 break
 
             if kernel is not None:
-                entrained, left_domain, any_wet = self._compiled_stage(
-                    kernel, ground.has_outflow, dt, t + dt, flags
+                entrained, left_domain, left_sideways, any_wet = self._compiled_stage(
+                    kernel, ground.has_outflow, dt, t + dt, flags, ground.side_outlet
                 )
                 u, v, speed = kernel.u, kernel.v, kernel.speed
                 kinetic = float(kernel.kinetic.sum())
             else:
-                entrained, left_domain, u, v = self._stage(ground, h, hu, hv, erodible, dt, flags)
+                entrained, left_domain, left_sideways, u, v = self._stage(
+                    ground, h, hu, hv, erodible, dt, flags
+                )
                 speed = np.hypot(u, v)
                 wet_now = h > self.s.dry_depth_m
                 any_wet = bool(wet_now.any())
@@ -1675,6 +1761,7 @@ class VoellmySolver:
                 kinetic = float((0.5 * h * speed * speed).sum())
             entrained_total += entrained
             outflow_total += left_domain
+            lateral_total += left_sideways
             t += dt
             step += 1
 
@@ -1735,6 +1822,7 @@ class VoellmySolver:
             wall_time_s=_time.perf_counter() - started,
             flags=flags,
             history=history,
+            lateral_outflow_volume_m3=None if self.side_outlet is None else lateral_total,
         )
         flags.mass_error_relative = result.mass_balance["relative_error"]
         return result
