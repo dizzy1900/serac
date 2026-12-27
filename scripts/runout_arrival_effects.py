@@ -28,7 +28,7 @@ import sys
 import time
 from collections.abc import Callable, Iterator
 from contextlib import nullcontext, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -329,6 +329,11 @@ def pass_bed(name: str) -> Row:
     )
 
 
+def level_bed(bed: str, *args: Any) -> Row:
+    """The same water and station with nothing to climb."""
+    return replace(reference_bed(bed, *args), ground=lambda x: 0.0 * x)
+
+
 def step_bed() -> Row:
     """`climb_over(20, 2, 15)`: 20 m up within 30 m."""
     return Row(
@@ -469,6 +474,7 @@ def reference_bed(bed: str, *args: Any) -> Row:
         "slanted": slanted,
         "cliff as a ramp": cliff_as_a_ramp,
         "valley": valley_bed,
+        "level": level_bed,
     }
     return beds[bed](*args)
 
@@ -577,30 +583,34 @@ def straight_channel(angle: float, width: float, dx: float) -> tuple[Any, F64, f
     return channel, along, a
 
 
-def drawn_channel(shape: str, dx: float, split: int) -> tuple[Any, F64, float]:
-    """`chain` or `staircase` 6 km long. `split` draws each cell of the pattern as 2 x 2."""
-    if shape == "3-2":
-        columns = math.ceil(6000.0 * math.cos(math.atan2(1, 3)) / (dx * split)) + 2
-        channel, a = staircase(3, 2, columns=columns)
+FINER = {"3-2": (3, 4), "EED": (3, 2), "EEEED": (5, 2)}
+"""The channel that each pattern stands for, drawn with cells half as wide: `(columns to a step up,
+cells across)`, as `_wide_front` does in the tests."""
+
+
+def drawn_channel(shape: str, dx: float, finer: bool) -> tuple[Any, F64, float]:
+    """The test's pattern of cells 6 km long, or with `finer` the channel it stands for."""
+    if finer or shape == "3-2":
+        columns_up, across = FINER[shape] if finer else (3, 2)
+        a = math.atan2(1, columns_up)
+        channel, a = staircase(columns_up, across, columns=math.ceil(6000.0 * math.cos(a) / dx) + 2)
     else:
         a = math.atan2(shape.count("D"), len(shape))
-        channel, a = chain(
-            shape, carved=True, length=math.ceil(6000.0 * math.cos(a) / (dx * split)) + 2
-        )
-    channel = np.kron(channel, np.ones((split, split), dtype=bool))
+        length = math.ceil(6000.0 * math.cos(a) / dx) + 2
+        channel, a = chain(shape, carved=True, length=length)
     y, x = np.mgrid[: channel.shape[0], : channel.shape[1]]
     along = ((x + 0.5) * math.cos(a) + (y + 0.5) * math.sin(a)) * dx
     return channel, along - float(along[channel].min()), a
 
 
 def run_channel(
-    shape: str, dx: float, angle: float = 0.0, width: float = 0.0, split: int = 1
+    shape: str, dx: float, angle: float = 0.0, width: float = 0.0, finer: bool = False
 ) -> dict[str, Any]:
     if shape == "straight":
         channel, along, a = straight_channel(angle, width, dx)
         front = 1800.0
     else:
-        channel, along, a = drawn_channel(shape, dx, split)
+        channel, along, a = drawn_channel(shape, dx, finer)
         inside = along[channel]
         front = float(inside[inside < 1800.0].max() + inside[inside >= 1800.0].min()) / 2.0
     h = np.where(channel & (along < front), DEPTH, 0.0)
@@ -616,44 +626,51 @@ def run_channel(
     )
 
 
-def run_slanted(name: str, dx: float, split: int = 1) -> dict[str, Any]:
-    """A channel at 45 degrees, one cell wide, or that cell drawn as 2 x 2."""
-    row = slanted(name, dx * split)
-    n = math.ceil(row.length / (dx * split * math.sqrt(2.0)))
-    y, x = np.mgrid[: n * split, : n * split]
-    channel = x // split == y // split
-    along = (x + y + 1.0) / 2.0 * dx * math.sqrt(2.0)
-    if split > 1 and name == "cliff":
-        along_block = (x // split + 0.5) * dx * split * math.sqrt(2.0)
-        ground = row.ground(along_block)
-    else:
-        ground = row.ground(along)
+def diagonal_strip(n: int, finer: bool) -> tuple[Any, F64]:
+    """`(strip, distance along it in cells)` at 45 degrees: one cell wide and joined at corners, or
+    with `finer` two cells half as wide, which cover the same ground as a strip."""
+    y, x = np.mgrid[:n, :n]
+    return (x == y) | (finer & (x == y + 1)), (x + y + 1.0) / 2.0
+
+
+def run_slanted(name: str, dx: float, finer: bool = False) -> dict[str, Any]:
+    """A channel at 45 degrees between banks 450 m high, one cell wide or drawn finer."""
+    row = slanted(name, 2.0 * dx if finer else dx)
+    step = dx * math.sqrt(2.0)
+    channel, cells = diagonal_strip(math.ceil(row.length / step), finer)
+    along = cells * step
+    ground = row.ground(along + 1e-6)
     h, q = np.zeros(ground.shape), np.zeros(ground.shape)
-    block = (x // split + 0.5) * dx * split * math.sqrt(2.0)
     for low, high, depth, speed in row.blocks:
-        inside = channel & (block > low - 1e-6) & (block < high + 1e-6)
+        inside = channel & (along > low - 1e-6) & (along < high - 1e-6)
         h[inside], q[inside] = depth, depth * speed * math.sqrt(0.5)
     watch: list[Watch] = [Line(along, channel, row.station)]
-    bank = 450.0
     return watched(
-        np.where(channel, ground, ground + bank), h, dx, watch, row.give_up_s, hu=q, hv=q, **SMOOTH
+        np.where(channel, ground, ground + 450.0),
+        h,
+        dx,
+        watch,
+        row.give_up_s,
+        hu=q,
+        hv=q,
+        **SMOOTH,
     )
 
 
-def run_branch(length: int, dx: float, corners: str = "rule", split: int = 1) -> dict[str, Any]:
+def run_branch(
+    length: int, dx: float, corners: str = "rule", finer: bool = False
+) -> dict[str, Any]:
     """`side_branch` with 60 m or 30 m cells. `length` 0 draws no branch; `corners="open"` opens
-    every corner. `split` 2 draws each 60 m cell as four of 30 m."""
-    step = dx * split
-    half = round(60.0 / step)
+    every corner. `finer` draws the valley and the branch of 60 m cells with cells of 30 m."""
+    split = 2 if finer else 1
+    half = round(60.0 / (dx * split))
     n, at = 50 * half, 25 * half
     y, x = np.mgrid[: n * split, : n * split]
-    col, row_ = x // split, y // split
-    valley = col == row_
-    distance = (x + y + 1.0) / 2.0 * dx * math.sqrt(2.0)
+    valley, cells = diagonal_strip(n * split, finer)
+    distance = cells * dx * math.sqrt(2.0)
     fall = 1.8 / CORNER_M
-    bed = np.where(valley, 100.0, 300.0) - fall * (
-        distance if split > 1 else (x + 0.5) * CORNER_M / half
-    )
+    eastward = (x + 0.5) * dx * math.sqrt(2.0)
+    bed = np.where(valley, 100.0 - fall * distance, 300.0 - fall * eastward)
     if length:
 
         def floor(cell: int) -> float:
@@ -663,12 +680,11 @@ def run_branch(length: int, dx: float, corners: str = "rule", split: int = 1) ->
         path = [(at + k, at - 1) for k in range(length + 1)]
         path += [(at + length, at - 1 + k) for k in range(1, length + 1)]
         for k, (r, c) in enumerate(path):
-            bed[(row_ == r) & (col == c)] = top + (foot - top) * k / len(path)
+            bed[(y // split == r) & (x // split == c)] = top + (foot - top) * k / len(path)
     outlet = np.zeros(bed.shape, dtype=bool)
     outlet[-1, -1] = True
     bed, _ = flood(bed, np.ones(bed.shape, dtype=bool), outlet, 1e-3, neighbours=8)
-    block = (col + 0.5) * CORNER_M / half
-    h = np.where(valley & (block > 2 * CORNER_M) & (block < 12 * CORNER_M), 6.0, 0.0)
+    h = np.where(valley & (distance > 2 * CORNER_M) & (distance < 12 * CORNER_M - 1e-6), 6.0, 0.0)
     watch: list[Watch] = [Line(distance, valley, 40.5 * CORNER_M)]
     size = bed.shape[0] - 1
     every = np.ones((size, size), dtype=bool)
@@ -701,18 +717,18 @@ def run_lake(angle: float, share: float, dx: float) -> dict[str, Any]:
     return filled(average(lake_bed(crest).ground(along)), s, mask, crest, dx, lake_bed(crest))
 
 
-def run_wall(dx: float, split: int = 1) -> dict[str, Any]:
-    """The diagonal wall: cells that touch only at corners, or each drawn as 2 x 2."""
-    step = dx * split
+def run_wall(dx: float, finer: bool = False) -> dict[str, Any]:
+    """The diagonal wall: cells that touch only at corners, or the same ground drawn finer."""
     reach, half = LAKE_LENGTH_M, 300.0
-    n = math.ceil((reach + half) * math.sqrt(2.0) / step) + 2
-    y, x = np.mgrid[: n * split, : n * split]
-    s = (x - y) * dx / math.sqrt(2.0) + 1200.0
-    across = (x + y + 1.0 - n * split) * dx / math.sqrt(2.0)
+    n = 2 * math.ceil((reach + half) / math.sqrt(2.0) / dx) + 2
+    y, x = np.mgrid[:n, :n]
+    wall, _ = diagonal_strip(n, finer)
+    s = (x - y - 0.5 * finer) * dx / math.sqrt(2.0) + 1200.0
+    across = (x + y + 1.0 - n) * dx / math.sqrt(2.0)
     mask = (np.abs(across) < half) & (s > 0.0) & (s < reach)
-    wall = x // split == y // split
     bed = (LAKE_LENGTH_M - s) * WALL_SLOPE + np.where(wall, 30.0, 0.0)
-    return filled(bed, s, mask, 1200.0, dx, wall_bed(step / math.sqrt(2.0)))
+    thick = dx * (2.0 if finer else 1.0) / math.sqrt(2.0)
+    return filled(bed, s, mask, 1200.0, dx, wall_bed(thick))
 
 
 PULSE_S = 5.0
@@ -786,6 +802,42 @@ def run_surge(dx: float, seed: int) -> dict[str, Any]:
         "stations": {name: found.get(name) for name in SURGE_STATIONS},
         "ran_to_s": last["t"],
         "mass_error": last["volume"] / start - 1.0,
+    }
+
+
+def run_rounding(dx: float) -> dict[str, Any]:
+    """The box of `run_surge`: how far 1e-12 m in the bed moves the arrival in a single cell, the
+    first time that it is 1.5 m deep, over five draws. The station of a run is wider than a cell."""
+    n = round(2400.0 / dx)
+    x, y = np.meshgrid((np.arange(n) + 0.5) * dx, (np.arange(n) + 0.5) * dx)
+    plane = 0.3 * (2370.0 - x) + 0.15 * (2370.0 - y)
+    h = np.where((x > 300) & (x < 720) & (y > 540) & (y < 960), 8.0, 0.0) + 1.0
+
+    def arrivals(seed: int) -> F64:
+        noise = np.random.default_rng(seed).uniform(-1.0, 1.0, plane.shape) * 1e-12
+        first = np.full(plane.shape, np.nan)
+
+        def probe(t: float, dt: float, d: F64, u: F64, v: F64) -> None:
+            first[np.isnan(first) & (d > 1.5)] = t
+
+        march(plane + noise * (seed > 0), h, t_end=80.0, dx=dx, mu=0.05, xi=1000.0, probe=probe)
+        first[h > 1.5] = np.nan
+        return first
+
+    plain = arrivals(0)
+    shifts, only_one = [], 0
+    for seed in range(1, 6):
+        noisy = arrivals(seed)
+        both = np.isfinite(plain) & np.isfinite(noisy)
+        only_one = max(only_one, int((np.isfinite(plain) != np.isfinite(noisy)).sum()))
+        shifts.append(np.abs(noisy[both] / plain[both] - 1.0))
+    every = np.concatenate(shifts)
+    return {
+        "arrival_s": None,
+        "cells_that_arrive": int(np.isfinite(plain).sum()),
+        "largest_shift_in_one_cell": float(every.max()),
+        "share_of_cells_moved_by_more_than_1_percent": float((every > 0.01).mean()),
+        "cells_that_arrive_in_only_one_of_two_runs": only_one,
     }
 
 
@@ -927,6 +979,7 @@ RUNS: dict[str, Callable[..., dict[str, Any]]] = {
     "lake": run_lake,
     "wall": run_wall,
     "surge": run_surge,
+    "rounding": run_rounding,
     "slab": run_slab,
     "layer": run_layer,
     "stopped": run_stopped,
@@ -991,10 +1044,11 @@ class Definition:
     headline: str = "largest"
     """`largest` of the pairs in size, or the `first`, with the others as places of the grid."""
     same_feature: Callable[[], list[Pair]] | None = None
-    """At 30 m, the feature that is one cell at 60 m drawn as it is, 2 x 2 cells."""
-    beside: Callable[[float], dict[str, Run]] | None = None
-    """Runs that say how much of the effect is the fault."""
+    """The ground that is one cell wide at 60 m, drawn with cells of 30 m."""
+    beside: Callable[[float], dict[str, Run | Pair]] | None = None
+    """Runs that say how much of the effect is the fault, some with a reference of their own."""
     facts: tuple[Run, ...] = ()
+    """Runs that measure something other than an arrival at the station."""
     why_null: str | None = None
 
 
@@ -1035,7 +1089,11 @@ def climb(family: str, name: str, own: float, *, bed: str = "pass") -> Definitio
         (own,),
         INDEPENDENT,
         beside=lambda dx: {
-            "with_cos_theta_1": Run.of("row", bed=bed, args=args, dx=dx, cosine=False)
+            "with_cos_theta_1": Run.of("row", bed=bed, args=args, dx=dx, cosine=False),
+            "with_nothing_to_climb": (
+                Run.of("row", bed="level", args=[bed, *args], dx=dx),
+                Reference.of_bed("level", bed, *args),
+            ),
         },
     )
 
@@ -1065,7 +1123,7 @@ def stairs(shape: str) -> Definition:
         (60.0,),
         INDEPENDENT,
         same_feature=lambda: [
-            (Run.of("channel", shape=shape, dx=30.0, split=2), Reference.of_bed("channel"))
+            (Run.of("channel", shape=shape, dx=30.0, finer=True), Reference.of_bed("channel"))
         ],
     )
 
@@ -1100,7 +1158,7 @@ def lake(degrees: float) -> Definition:
 
 
 def branch(length: int) -> Definition:
-    def beside(dx: float) -> dict[str, Run]:
+    def beside(dx: float) -> dict[str, Run | Pair]:
         return {
             "every_corner_open": Run.of("branch", length=length, dx=dx, corners="open"),
             "no_branch": Run.of("branch", length=0, dx=dx),
@@ -1114,7 +1172,7 @@ def branch(length: int) -> Definition:
         INDEPENDENT + ". It has no branch, so water that the branch truly takes is in the effect",
         beside=beside,
         same_feature=lambda: [
-            (Run.of("branch", length=length, dx=30.0, split=2), Reference.of_bed("valley"))
+            (Run.of("branch", length=length, dx=30.0, finer=True), Reference.of_bed("valley"))
         ],
     )
 
@@ -1168,6 +1226,7 @@ def surge() -> Definition:
         pairs,
         (60.0,),
         "this solver at 5 m cells; uncertainty: its change from 10 m",
+        facts=tuple(Run.of("rounding", dx=dx) for dx in GRIDS_M),
     )
 
 
@@ -1175,9 +1234,10 @@ def slanted_case(family: str, name: str) -> Definition:
     checks = (Run.of("reference", bed="cliff as a ramp", args=[], dx=REFERENCE_M[0]),)
     more = checks if name == "cliff" else ()
 
-    def pair(dx: float, split: int) -> list[Pair]:
-        run = Run.of("slanted", name=name, dx=dx, split=split)
-        return [(run, Reference.of_bed("slanted", name, dx * split, checks=more))]
+    def pair(dx: float, finer: bool) -> list[Pair]:
+        run = Run.of("slanted", name=name, dx=dx, finer=finer)
+        drawn = 2.0 * dx if finer else dx
+        return [(run, Reference.of_bed("slanted", name, drawn, checks=more))]
 
     method = {
         "run-up": "the test's channel and block, the slope cut off at half the total head of the "
@@ -1188,26 +1248,26 @@ def slanted_case(family: str, name: str) -> Definition:
     return Definition(
         family,
         method,
-        lambda dx: pair(dx, 1),
+        lambda dx: pair(dx, False),
         (60.0,),
         INDEPENDENT + ("; and from the cliff spread over 60 m" if more else ""),
-        same_feature=lambda: pair(30.0, 2),
+        same_feature=lambda: pair(30.0, True),
     )
 
 
 def wall() -> Definition:
-    def pair(dx: float, split: int) -> list[Pair]:
-        thick = dx * split / math.sqrt(2.0)
-        return [(Run.of("wall", dx=dx, split=split), Reference.of_bed("wall", thick))]
+    def pair(dx: float, finer: bool) -> list[Pair]:
+        thick = dx * (2.0 if finer else 1.0) / math.sqrt(2.0)
+        return [(Run.of("wall", dx=dx, finer=finer), Reference.of_bed("wall", thick))]
 
     return Definition(
         "dams and leaks",
         "the test's floor and wall, the wall 30 m high; the valley behind it fills from empty at "
         "20 m^2/s and the overflow reaches the 60 m that begin 120 m past the wall",
-        lambda dx: pair(dx, 1),
+        lambda dx: pair(dx, False),
         (60.0,),
         INDEPENDENT,
-        same_feature=lambda: pair(30.0, 2),
+        same_feature=lambda: pair(30.0, True),
     )
 
 
@@ -1345,8 +1405,12 @@ def runs_of(this: Definition) -> Iterator[Run]:
         for run, reference in this.pairs(dx):
             yield run
             yield from reference.runs
-        if this.beside:
-            yield from this.beside(dx).values()
+        for beside in this.beside(dx).values() if this.beside else ():
+            if isinstance(beside, Run):
+                yield beside
+            else:
+                yield beside[0]
+                yield from beside[1].runs
     if this.same_feature:
         for run, reference in this.same_feature():
             yield run
@@ -1509,8 +1573,11 @@ def at_cells(this: Definition, dx: float, results: Results) -> dict[str, Any]:
     if this.beside:
         due = reference_arrival(this.pairs(dx)[0][1], results)[0]
         out["beside"] = {}
-        for name, run in this.beside(dx).items():
-            there = results(run)["arrival_s"]
+        for name, other in this.beside(dx).items():
+            if not isinstance(other, Run):
+                out["beside"][name] = measured([other], results, "first")["effect"]
+                continue
+            there = results(other)["arrival_s"]
             known = there is not None and due is not None
             out["beside"][name] = round(there / due - 1.0, 4) if known else None
     return out
@@ -1530,12 +1597,13 @@ def described(case: str, file: str, results: Results) -> dict[str, Any]:
         "sign_30m": None,
         "effect_own_cells": None,
     }
-    if this.pairs is None:
-        out["why_null"] = this.why_null
-        out["measured_instead"] = [
+    if this.facts:
+        out["also_measured"] = [
             json.loads(run.options) | {k: v for k, v in results(run).items() if k != "arrival_s"}
             for run in this.facts
         ]
+    if this.pairs is None:
+        out["why_null"] = this.why_null
         return out
     cells = {dx: at_cells(this, dx, results) for dx in dict.fromkeys((*GRIDS_M, *this.own_cells))}
     for dx in GRIDS_M:

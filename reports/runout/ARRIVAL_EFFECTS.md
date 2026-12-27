@@ -116,6 +116,21 @@ the tests runs for six hours as well. At 60 m friction holds its end face, and i
 the face is steeper than friction can hold, so the slab must slump: it is reported under
 `edge_too_steep`, from the start and from half an hour on. Whoever takes the 30 m value has to look at both.
 
-## 5. Results
+## 5. What was changed after the first run
+
+The solver had been run on every bed, and the results had been read, when these were made. Sections 1
+to 4 stand as they were. No effect at 60 m or 30 m, no reference and no threshold was changed.
+
+1. **How `same_feature_30m` is drawn.** Section 1 says 2 x 2 cells for each cell. That is the wrong picture.
+   A row of 60 m blocks that touch at corners is, at 30 m, a row of pools joined by necks, and a staircase
+   of 60 m blocks has real corners 60 m long. The tests say the same of their own refinement
+   (`_wide_front`). Drawn like that, the front in the three staircase patterns was 68 to 130 % late, the side
+   branches 122 and 145 % and the cliff 207 %, the wall still leaked, and nothing got through the run-up channel. The feature is now
+   drawn as the strip of ground it stands for: the straight channel of about the same width for a staircase, and
+   two 30 m cells across, joined by faces, for a diagonal channel or wall.
+2. **More runs beside the effects.** Climbs: the same water and distance with nothing to climb. The surge: how far noise in
+   the bed moves the arrival in single cells, because a station wider than a cell showed nothing.
+
+## 6. Results
 
 Not measured yet.
