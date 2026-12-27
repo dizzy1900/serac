@@ -96,7 +96,13 @@ def _refuse_unaccounted_loss(result: RunResult) -> None:
     as the solver says that it closes. A run that did not close at all is the gates' business.
     """
     balance = result.mass_balance
-    supplied = math.fsum(balance[f"{k}_volume_m3"] for k in ("initial", "entrained", "repaired"))
+    supplied = math.fsum(
+        (
+            balance["initial_volume_m3"],
+            balance["entrained_volume_m3"],
+            balance["repaired_volume_m3"],
+        )
+    )
     kept = balance["final_volume_m3"] + balance["outflow_volume_m3"]
     unknown = balance["relative_error"] - (kept - supplied) / max(supplied, 1e-9)
     named = sorted({**declared_openings(result), **declared_openings(balance)})

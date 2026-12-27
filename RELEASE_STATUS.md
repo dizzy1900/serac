@@ -398,7 +398,7 @@ the real service), **validated-against-events** (checked against event-library r
 `yes (card)` in the *designed* column means the design record is a `reports/MODEL_CARD_*.md`
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0018 (broadband input for M2, opt-in), ADR-0020 (what an alert says), ADR-0021 (M2's
-candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026 and ADR-0028 (the runout solver), ADR-0023 (the L0 design) and ADR-0027 (M2's opt-in config 0.4.0) came after Prompt 1.
+candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026, ADR-0028 and ADR-0029 (the runout solver), ADR-0023 (the L0 design) and ADR-0027 (M2's opt-in config 0.4.0) came after Prompt 1.
 ADR-0019 (the v2 forecast) comes with this tree.
 
 ### Foundations (Prompt 1)
@@ -486,7 +486,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
@@ -505,9 +505,9 @@ scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4
 out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
 only the first item: `serac benchmark freeze` does not check the others.
 
-- **A solver that passes its gates.** v0.3.0 and older are refused, and so are v0.4.0 to v0.6.0, because the gate
-  report on file is for v0.3.0. In that report, of the 14 gates, G5, G7, G8, G9 and
-  G10 are not met and G6 is not measured. G12, G13 and G14 are also recorded as not met.
+- **A solver that passes its gates.** v0.6.0 was measured on 2026-12-26
+  (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
+  G10, G11 and G14 are not, and G12 cannot be measured yet. G3, G8 and G12 stop every event (gap 108).
 - **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
   release grid also have to be fetched, because neither may be committed.
@@ -1337,6 +1337,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (35) or
     `test_runout_solver_channels.py` (6). v0.5.0 missed 38: one of those is now met, and four cases it met are
     missed (ADR-0026).
+    What each does to an arrival time, or why that cannot be said, is in `reports/runout/ARRIVAL_EFFECTS.md` (gap 107).
     (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
     with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
     (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
@@ -1351,7 +1352,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
     (c) A wall one cell thick that runs diagonally leaks 24 % in 10 min.
     A cliff in such a channel (one cell wide, joined only at corners) also adds energy: 6 % of what
-    1 m of water can release over 150 m.
+    1 m of water can release over 150 m in this test, and far more at smaller cells (gap 108).
     (d) Channels at a small angle to the grid are slow: 0.82 and 0.84 of the analytic speed at 5.7°
     (240 and 120 m wide, 60 m cells), 0.89 and 0.81 at 14°, and 0.86 at 36.9° and 120 m, against a
     5 % bound. v0.5.0 lost 1 to 3 points less.
@@ -1482,3 +1483,75 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
     reaches 0.192 under 0.4.0, against a floor of 0.20 (0.17 under 0.3.0). That window also fails the
     supporting-station and amplitude tests. No other earthquake windows have been tried.
+
+### M4 side outflow (numbered from 104)
+
+104. **The solver counts side outflow apart, and no bed uses it yet.** Since 2026-12-26 (ADR-0029) the solver, the
+    terrain and the runner take side outlets and added ground. Tested on small synthetic grids only. Left open:
+    (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
+    to the terrain fingerprint and its assumptions to the run's, and then lift its refusal.
+    (b) Pull request 15 still refuses such beds. Its slabs, front and bins have to use `river_mask`, and its plan needs an
+    amendment before any member runs.
+    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. How much that would be on
+    the four beds is not measured, and whether to allow it is not decided.
+    (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
+    refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
+    (`draining_corners`, both ways). None is expected near the river; report any that is.
+    (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
+    before the index is worked out on such a bed.
+    (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
+    `runout_compiled_report.py`, `runout_grid_cost_report.py`, `runout_stability_report.py` and `runout_step_cost_report.py` build the
+    solver without side outlets, so there the edge would be closed without a word. Forecasts carry the standing sentence that every
+    cell drains to the downstream end (`FORECAST_ASSUMPTIONS`), which is false for a surrogate trained on an open bed.
+
+### What the missed solver cases do to an arrival (number 107)
+
+107. **Condition L2 of the new ensemble has a number for 28 of the 41 missed cases at 60 m cells and for 27 at 30 m.** An arrival
+    error was measured on the bed of 38. In 10 and 11 of them the arrival does not carry the fault of the test, so it is not that fault's effect.
+    Measured 2026-12-26 on made-up beds (`reports/runout/ARRIVAL_EFFECTS.md`, `scripts/runout_arrival_effects.py`).
+    (a) **Three cases have no arrival in them**: the two of the slab edge and the one of the stopped flow. The true
+    arrival does not exist, so there is no fraction of it. L2 asks for a finite number and stays refused. Whether
+    another kind of evidence is enough for these is a rule for the owner to change, not a measurement to make.
+    **The fault is not isolated** in the six energy cases, the two of a run-up that stays too low, the noise and the surge, nor at 30 m in the
+    slow slug: without what triggers the fault, the arrival is about as wrong. **Near the greatest height the solver arrives where the
+    independent scheme never does**: on
+    slopes of 10 and 20 %, at 1.2 of the flow's head, at every cell size from 60 to 7.5 m. Such an arrival has no relative error.
+    (b) **The errors have both signs, and 30 m cells mend only the early ones.** Drops: 14 to 47 % early at 60 m, 6 to 24 %
+    at 30 m. Dams that fill: 31 to 42 % and 13 to 19 % early. Channels at a shallow angle: 5 to 12 % late at
+    60 m, 6 to 17 % at 30 m. A side branch: up to 59 and 34 % late. Which sign wins on a real bed is not known. A sill is 7 and 9 % late against
+    a smooth bed, and 12 and 11 % early against the independent scheme on the vertical step, where the equations have no single answer.
+    (c) **A front without friction does not converge.** 8 m deep at Fr = 1 on level ground it goes from 8.7 % late at
+    60 m to 4.0 % early at 3.75 m, against an exact solution. Fronts with friction on an even slope keep
+    their speed to 2 % in the tests at 60 m. The cause is not known.
+    (d) **Rounding can move the arrival in a single cell by up to 48 %** at 30 m, where a surge meets still water. Over a
+    station 60 m wide it is below 0.03 %. An arrival must be read over a station and not in one cell.
+    (e) **The creep criterion of L2 is met at 60 m and not settled at 30 m.** A layer that friction holds everywhere does not move. The slab of the
+    tests, whose end is steeper than that, moves 3 cells of 30 m in its first half hour and then rests. Both fit the words of L2, which
+    nothing may excuse. An amendment or the owner has to say which counts before a 30 m grid can be launched.
+
+### The solver conditions of the hindcast benchmark (numbered from 108)
+
+108. **v0.6.0 is refused by the hindcast benchmark: three conditions stop every event.** Measured
+    2026-12-26 with `scripts/runout_benchmark_gates.py`, on made-up ground, with no event run. Values and
+    bounds are in `reports/runout_benchmark/evidence/solver_gates_v0.6.0.json`.
+    (a) **G8, energy at a cliff, is not met and is worse than gap 84 says.** The bound is 2 % of what is
+    available over a 150 m cliff. In a diagonal channel one cell wide, water 1 m deep or more gains up to
+    9 % at 60 m cells, 20 % at 30 m and 39 % at 15 m. Where the channel turns between a face and a corner
+    it is 64, 111 and 203 %. Two cells wide it is 2.2 % at 30 m and 6 % at 15 m. On straight and oblique
+    edges, and in a channel three cells wide, the bound holds. It grows as cells shrink, so refining does
+    not help. No benchmark terrain has a 150 m drop at such a corner: the greatest is 39 m (Flat Creek
+    2015, away from the path), and 30 m within 1 km of a path (Flat Creek 2013). But all seven terrains
+    have some of 5 m or more within 1 km of the path at their coarse cell, and the channel that turns
+    breaks 2 % even at a 5 m drop. What that does to a runout is not measured.
+    (b) **G3, a slab below yield, keeps its number and is still not met.** Its centre moves 0.1 cells at most.
+    Its steep front edge spreads 90 m at 30 m cells, two tests expect that failure, and reading C5
+    counts an expected failure against its condition. The registered words do not say whether the centre
+    or the front counts. That has to be settled in `AMENDMENTS.md` before a run, not in the script.
+    (c) **G12, the emplaced release, cannot be measured for five of seven events**, because their source outlines
+    are not drawn. At Chamoli and Blatten the volume is exact.
+    (d) **G9, run-up, misses its bound at 60 m cells** (0.72 of the value at 30 m, against 10 %). Only Langtang uses that size. At those of
+    the six sites the number keeps the bound, and one expected failure is behind it.
+    G13, the twin test, is met for the first time: 200 synthetic benchmarks with this solver as the
+    forward model cover 88.5 % and beat B6 by a skill of 0.40. It says that the harness recovers what the solver was
+    given on a coarse synthetic valley, not that the solver is right. No condition of section 12 is about
+    flow that arrives early over drops (gap 84 a), the largest known error in arrival times.

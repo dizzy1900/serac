@@ -107,11 +107,12 @@ def run_one(
         erodible_depth=np.asarray(terrain.erodible_depth, dtype=np.float64),
         parameters=parameters,
         settings=settings,
+        side_outlet_mask=terrain.side_outlet_mask,
     )
     result = solver.run(emplacement.depth)
     profile = reduce_to_corridor(terrain, result)
     chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
-    wet = np.isfinite(result.arrival_time_s) & terrain.domain_mask
+    wet = np.isfinite(result.arrival_time_s) & terrain.river_mask
     return ResolutionResult(
         resolution_m=resolution_m,
         terrain=terrain,
@@ -121,7 +122,7 @@ def run_one(
         steps=result.steps,
         simulated_time_s=result.time_s,
         reach_m=float(chainage[wet].max()) if wet.any() else 0.0,
-        max_depth_m=float(np.nanmax(result.max_depth)),
+        max_depth_m=float(np.nanmax(result.max_depth[terrain.river_mask])),
         mass_relative_error=result.mass_balance["relative_error"],
         active_cells=terrain.active_cells,
     )

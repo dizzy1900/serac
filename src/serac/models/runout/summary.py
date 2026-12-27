@@ -56,6 +56,15 @@ def summarise_ensemble(repo: Path, reports_dir: Path, *, write: bool = True) -> 
         [float(m["parameters"]["mu"]) for m in valid if "parameters" in m], dtype=np.float64
     )
 
+    sideways = np.array(
+        [
+            float(volume)
+            for m in valid
+            if (volume := m.get("results", {}).get("lateral_outflow_volume_m3")) is not None
+        ],
+        dtype=np.float64,
+    )
+
     root = repo / "data" / "interim" / "runout"
     total_bytes = directory_bytes(root) if root.exists() else 0
 
@@ -91,6 +100,8 @@ def summarise_ensemble(repo: Path, reports_dir: Path, *, write: bool = True) -> 
             "max": round(float(reach.max()) / 1000.0, 3) if reach.size else None,
             "min": round(float(reach.min()) / 1000.0, 3) if reach.size else None,
         },
+        # null where no member's bed has a side outlet
+        "lateral_outflow_volume_m3": percentiles(sideways) or None,
         "wall_time_s": percentiles(wall),
         "wall_time_total_core_s": round(float(wall.sum()), 1),
         "mu": percentiles(mu),
