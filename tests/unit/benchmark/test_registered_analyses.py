@@ -17,7 +17,14 @@ from typing import Any
 
 import numpy as np
 import pytest
-from tests.unit.benchmark.conftest import PACKS
+from tests.unit.benchmark.conftest import (
+    PACKS,
+    TRANSECTS_KM,
+    add_target,
+    edit,
+    one_arrival_less,
+    shut_gates,
+)
 from tests.unit.benchmark.test_runner import SMALL_GRID, make, write_freeze
 from typer.testing import CliRunner
 
@@ -29,7 +36,9 @@ from serac.benchmark.evaluate import (
     Evaluation,
     _Blur,
     _deposit_score,
+    _differences,
     _Run,
+    _tally,
     _Weighed,
     registered_report,
 )
@@ -45,7 +54,7 @@ from serac.benchmark.inference import (
     top_up,
 )
 from serac.benchmark.packs import Basis, DepthRaster, Interval, PackError, Release, load_inputs
-from serac.benchmark.protocol import TARGET_EVENT, load_protocol
+from serac.benchmark.protocol import TARGET_EVENT, SolverNotAdmittedError, load_protocol
 from serac.benchmark.runner import FreezeError, Runner
 from serac.benchmark.simulate import MemberResult, Simulator, Site, build_site
 from serac.benchmark.target import load_target_record, target_box
@@ -72,12 +81,6 @@ def glide(*, with_entrainment: float = 1.0) -> Simulator:
         return MemberResult(depth, depth, (first,) * 3, 30.0 + reach / 30.0, False, 0.0)
 
     return run
-
-
-def edit(path: Path, change: Callable[[dict[str, Any]], None]) -> None:
-    document = json.loads(path.read_text())
-    change(document)
-    path.write_text(json.dumps(document))
 
 
 def observe_reach(root: Path, runner_events: dict[str, str], reach_km: dict[str, float]) -> None:
@@ -122,17 +125,6 @@ def small(root: Path, simulator: Simulator, **validity: float) -> Runner:
 
 def primary_of(evaluation: Evaluation) -> dict[str, Any]:
     return {"analysis": "primary", **evaluation.report()}
-
-
-def shut_gates(root: Path, *names: str) -> None:
-    """Mark gates as not met, which blocks the sites they name."""
-
-    def change(document: dict[str, Any]) -> None:
-        for gate in document["gates"]:
-            if gate["id"] in names:
-                gate["status"] = "not_met"
-
-    edit(root / "reports/runout_benchmark/solver_gates.json", change)
 
 
 @pytest.fixture(scope="module")
@@ -345,54 +337,6 @@ def test_a_missing_survey_is_not_evaluated_and_another_one_is_refused(
 
 # -- 4. rule R8 (section 15) -----------------------------------------------------------------------
 
-TRANSECTS_KM = {
-    "rasuwagadhi-gyirong": 0.9,
-    "syabrubesi": 1.2,
-    "betrawati": 1.5,
-    "galchhi": 2.0,
-}
-FAR_KM = 4.1
-
-
-def add_target(root: Path, repo_root: Path, *, km: dict[str, float] | None = None) -> None:
-    """A synthetic Langtang on the plane, with an event record whose arrivals fit `glide`."""
-    places = {**TRANSECTS_KM, "far": FAR_KM, **(km or {})}
-    folder = root / PACKS / TARGET_EVENT
-    shutil.copytree(repo_root / PACKS / "plane", folder)
-    record = root / "data/events" / f"{TARGET_EVENT}.json"
-    record.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(repo_root / "data/events" / record.name, record)
-
-    def times(document: dict[str, Any]) -> None:
-        for place in document["transect_observations"]:
-            minutes = 1000.0 * places[place["transect_id"]] / 30.0 / 60.0
-            place["arrival_time_min"].update(
-                low=0.9 * minutes,
-                high=1.1 * minutes,
-                best=None,
-                disputed=False,
-                estimates=[],
-                notes="Synthetic: made up for a test.",
-            )
-
-    edit(record, times)
-    low, high = load_target_record(root).volume_m3
-
-    def places_in(document: dict[str, Any]) -> None:
-        document.update(site="LAN", event_id=TARGET_EVENT, time_limit_s=21600.0)
-        document["release"]["volume_m3"].update(low=low, high=high)
-        toe = document["transects"][0]
-        document["transects"] = [
-            {
-                **toe,
-                "id": name.replace("-", "_"),
-                "chainage_km": {**toe["chainage_km"], "low": at, "high": at},
-            }
-            for name, at in places.items()
-        ]
-
-    edit(folder / "inputs.json", places_in)
-
 
 def test_the_real_record_gives_four_arrivals_and_a_range_of_volumes(repo_root: Path) -> None:
     """Read here for its form. Langtang is not blind, and no run is compared with it."""
@@ -490,7 +434,115 @@ def test_r8_judges_the_population_of_all_six_sites_against_the_record(
     assert thin["verdict"] == "failed" and "effective sample size" in thin["says"]
 
 
-def test_a_target_that_lacks_something_is_never_a_pass(admitted: Path, repo_root: Path) -> None:
+def on_langtang(change: Callable[[Site, int, MemberResult], MemberResult]) -> Simulator:
+    """`glide`, with what it gives for Langtang alone put through `change`."""
+    plain = glide()
+
+    def run(site: Site, members: Members, index: int) -> MemberResult:
+        result = plain(site, members, index)
+        return change(site, index, result) if site.inputs.site == "LAN" else result
+
+    return run
+
+
+def leaves_early(site: Site, index: int, result: MemberResult) -> MemberResult:
+    """Every other member goes out over the side at 1.7 km, before the last transect at 2.0 km."""
+    if index % 2:
+        return result
+    wet = (site.chainage_m > 60.0) & (site.chainage_m <= 1700.0)
+    wet &= (site.offset_m <= 150.0) | (site.chainage_m > 1600.0)
+    depth = np.where(wet, 5.0, 0.0).astype(np.float32)
+    first = np.where(wet, site.chainage_m / 30.0, np.nan).astype(np.float32)
+    return replace(result, max_depth=depth, final_depth=depth, first_wet=(first,) * 3)
+
+
+def slowed(
+    factor: float, *, fine: float = 1.0
+) -> Callable[[Site, int, MemberResult], MemberResult]:
+    """Arrivals `factor` times later, and at half the cell size another `fine` times."""
+
+    def change(site: Site, index: int, result: MemberResult) -> MemberResult:
+        late = factor * (fine if site.cell_m < site.inputs.terrain.cell_m else 1.0)
+        first = (result.first_wet[0] * late).astype(np.float32)
+        return replace(result, first_wet=(first,) * 3)
+
+    return change
+
+
+def test_r8_fails_for_each_thing_that_can_be_wrong_with_langtangs_runs(
+    admitted: Path, repo_root: Path
+) -> None:
+    """One at a time, with everything else as it is where R8 passes (A39)."""
+    observe_reach(admitted, events_of(admitted), dict.fromkeys(SITES[1:], 2.5))
+    add_target(admitted, repo_root)
+    edit(admitted / PACKS / TARGET_EVENT / "inputs.json", lambda d: d.update(time_limit_s=1e6))
+    write_freeze(admitted)
+    runner = small(admitted, glide())
+    runner.forecast()
+    evaluation = Evaluation(runner)
+    record = load_target_record(admitted)
+
+    def judged(
+        change: Callable[[Site, int, MemberResult], MemberResult], scale: float = 1.0
+    ) -> Any:
+        for folder in admitted.glob(f"data/interim/runout_benchmark/*/{TARGET_EVENT}"):
+            shutil.rmtree(folder)
+        runner.simulator = on_langtang(change)
+        seen = [
+            obs.model_copy(update={"low": scale * obs.low, "high": scale * obs.high})
+            for obs in record.arrivals
+        ]
+        moved = replace(record, arrivals=seen)
+        return evaluation._consistency(evaluation._target_run(moved), moved)
+
+    good = judged(slowed(1.0))
+    assert good["verdict"] == "passed", good["says"]
+
+    lost = judged(leaves_early)
+    assert lost["verdict"] == "failed"
+    assert lost["edge_weight_before_the_last_transect"] > 0.05
+    assert "edge" in lost["says"] and ";" not in lost["says"], "and for no other reason"
+    assert lost["probability_of_the_last_transect_in_6h"] > 0.05
+
+    coarse = judged(slowed(1.0, fine=1.3))
+    assert coarse["verdict"] == "failed"
+    assert max(coarse["grid_error_ln"].values()) == pytest.approx(math.log(1.3), abs=0.03)
+    assert "coarse and fine" in coarse["says"] and ";" not in coarse["says"]
+    assert judged(slowed(1.0, fine=1.15))["verdict"] == "passed", "within 0.20"
+
+    # the last transect is reached after eleven hours, as observed; six are allowed
+    late = judged(slowed(600.0), 600.0)
+    assert late["verdict"] == "failed"
+    assert late["probability_of_the_last_transect_in_6h"] < 0.05
+    assert "reaches the last transect in six hours" in late["says"] and ";" not in late["says"]
+    assert judged(slowed(200.0), 200.0)["verdict"] == "passed", "under four hours"
+
+
+@pytest.mark.parametrize("gate", ["G7", "G10"])
+def test_a_gate_that_blocks_langtang_stops_its_runs_and_its_rule(
+    admitted: Path, repo_root: Path, gate: str
+) -> None:
+    """The pack is complete here, and all six sites are run: only the gate is in the way."""
+    add_target(admitted, repo_root)
+    shut_gates(admitted, gate)
+    write_freeze(admitted)
+    runner = small(admitted, glide())
+    assert set(runner.forecast()) == set(runner.benchmark_events())
+    evaluation = Evaluation(runner)
+    found = evaluation.target(primary_of(evaluation))
+    assert found["R8"]["verdict"] == "not evaluated"
+    assert f"gate {gate}: galchhi" in found["R8"]["says"]
+    assert found["friction_from_langtang"]["not_evaluated"] == found["R8"]["says"]
+    assert not list(admitted.glob(f"data/interim/runout_benchmark/*/{TARGET_EVENT}"))
+    with pytest.raises(SolverNotAdmittedError, match=f"gate {gate}"):
+        runner.forecast_target(design_members(runner.box, 4, 1))
+
+
+def test_a_target_that_lacks_something_is_never_a_pass(
+    admitted: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a freeze refuses some of these packs by itself; the evaluation must not rely on that
+    monkeypatch.setattr(runner_module, "not_ready", lambda *_: ([], []))
     folder = admitted / PACKS / TARGET_EVENT
     record = admitted / "data/events" / f"{TARGET_EVENT}.json"
     runner = small(admitted, glide())
@@ -519,16 +571,7 @@ def test_a_target_that_lacks_something_is_never_a_pass(admitted: Path, repo_root
     assert "is not in the event library" in refused()
     record.write_text(good_record)
 
-    def one_less(document: dict[str, Any]) -> None:
-        document["transect_observations"][1]["arrival_time_min"] = None
-        for source in document["sources"]:
-            source["claims_supported"] = [
-                claim
-                for claim in source["claims_supported"]
-                if claim != "transect_observations[1].arrival_time_min"
-            ] or ["notes"]
-
-    edit(record, one_less)
+    edit(record, one_arrival_less)
     refreeze()
     assert refused() == "the event record has 3 arrivals, not 4"
     record.write_text(good_record)
@@ -612,6 +655,84 @@ def test_langtang_arrivals_no_member_can_explain_condition_nothing(
     )
     found = evaluation._transfer(unmeasured, record, primary)
     assert found["not_evaluated"] == "no arrival at Langtang has a measured grid error"
+
+
+# -- counting misses and wins ----------------------------------------------------------------------
+
+
+def standing(miss: bool, wins: bool, skill: float, **readings: tuple[bool, bool]) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "miss": miss,
+        "beats_every_baseline": wins,
+        "skill_over_best_baseline": skill,
+    }
+    if readings:
+        out["by_reading"] = {
+            label: {"miss": m, "beats_every_baseline": w} for label, (m, w) in readings.items()
+        }
+    return out
+
+
+def test_a_site_that_failed_r1_is_a_miss_whatever_its_forecast_did() -> None:
+    good = standing(False, True, 0.6)
+    tally = _tally(
+        {
+            "BLA": {"usable": True, "primary_endpoint": good},
+            "BON": {"usable": False, "primary_endpoint": good},
+            "KOL": {"usable": False, "primary_endpoint": standing(True, False, -0.4)},
+            "ARU": {"not_evaluated": "not run"},
+        }
+    )
+    assert tally["failed_R1"] == tally["missed"] == ["BON", "KOL"]
+    assert tally["beats_every_baseline"] == ["BLA"]
+    # its good skill counts as nothing, and its bad skill in full
+    assert tally["mean_skill_over_best_baseline"] == pytest.approx((0.6 + 0.0 - 0.4) / 3)
+    assert tally["evaluated"] == ["BLA", "BON", "KOL"] and tally["not_evaluated"] == ["ARU"]
+
+
+def test_a_contested_site_counts_only_if_it_does_at_every_reading() -> None:
+    """The wide interval of A2 is easy to hit. The rules look at each reading, and so do these."""
+
+    def counted(**readings: tuple[bool, bool]) -> dict[str, Any]:
+        one = standing(False, True, 0.6, **readings)
+        return _tally({"CHA": {"usable": True, "primary_endpoint": one}})
+
+    fine = counted(early=(False, True), late=(False, True))
+    assert (fine["missed"], fine["beats_every_baseline"]) == ([], ["CHA"])
+    assert fine["turns_on_a_reading"] == []
+    for readings in ({"early": (True, True)}, {"early": (False, False)}):
+        torn = counted(**readings, late=(False, True))
+        assert torn["missed"] == (["CHA"] if readings["early"][0] else [])
+        assert torn["beats_every_baseline"] == (["CHA"] if readings["early"][1] else [])
+        assert torn["turns_on_a_reading"] == ["CHA"]
+
+
+def test_chamoli_is_not_won_in_any_table_that_its_readings_would_not_grant(admitted: Path) -> None:
+    """No forecast can satisfy both of the synthetic readings of `admitted`."""
+    write_freeze(admitted)
+    runner = small(admitted, glide())
+    runner.forecast()
+    evaluation = Evaluation(runner)
+    primary = primary_of(evaluation)
+    found = evaluation.within_class(primary)
+    endpoint = found["sites"]["CHA"]["primary_endpoint"]
+    assert set(endpoint["by_reading"]) == {"early", "late"}
+    assert any(one["miss"] for one in endpoint["by_reading"].values())
+    counts = found["by_class"]["bedrock_rock_ice"]
+    for source in ("learned_within_the_class", "learned_from_every_site"):
+        tally = counts[source]
+        assert "CHA" in tally["missed"] and "CHA" not in tally["beats_every_baseline"]
+
+
+def test_a_verdict_that_differs_is_listed_and_r1_is_not() -> None:
+    def report(**verdicts: str) -> dict[str, Any]:
+        rules = [{"rule": "R1", "verdict": verdicts.pop("R1", "passed")}] * 6
+        return {"rules": rules + [{"rule": r, "verdict": v} for r, v in verdicts.items()]}
+
+    ours = report(R2="passed", R3="failed", R4="passed")
+    assert _differences(ours, report(R2="passed", R3="failed", R4="passed")) == {}
+    other = report(R1="failed", R2="inconclusive", R3="failed", R4="passed")
+    assert _differences(ours, other) == {"R2": ["passed", "inconclusive"]}
 
 
 # -- all of it -------------------------------------------------------------------------------------

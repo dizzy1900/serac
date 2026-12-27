@@ -1431,19 +1431,43 @@ def _no_r8(why: str) -> Outcome:
 def _standing(
     forecast: Mapping[str, Any], baselines: Mapping[str, Any], endpoint: str
 ) -> dict[str, Any]:
-    """How one forecast did on the primary endpoint, in the terms of R2 and R3."""
+    """How one forecast did on the primary endpoint, in the terms of R2 and R3.
+
+    A contested observation is also judged at each of its readings alone, as the rules do (A2).
+    """
+
+    def judged(row: Mapping[str, Any], rows: Mapping[str, Any]) -> dict[str, Any]:
+        against = baseline_scores(rows)
+        return {
+            "miss": row["miss"],
+            "score_ln": row["score_ln"],
+            "skill_over_best_baseline": skill(row["score_ln"], best_baseline(against).score),
+            "beats_every_baseline": wins_over(_graded(row), against),
+        }
+
     row = forecast["endpoints"][endpoint]
-    against = baseline_scores(baselines)
-    return {
-        "miss": row["miss"],
-        "score_ln": row["score_ln"],
-        "skill_over_best_baseline": skill(row["score_ln"], best_baseline(against).score),
-        "beats_every_baseline": wins_over(_graded(row), against),
-    }
+    out = judged(row, baselines)
+    if "by_reading" in row:
+        out["by_reading"] = {
+            label: judged(one, baselines["by_reading"][label])
+            for label, one in row["by_reading"].items()
+        }
+    return out
+
+
+def _at_every_reading(entry: Mapping[str, Any], what: str) -> list[bool]:
+    """`miss` or `beats_every_baseline` as recorded and at each reading of the observation."""
+    standing = entry["primary_endpoint"]
+    return [bool(one[what]) for one in (standing, *standing.get("by_reading", {}).values())]
 
 
 def _tally(sites: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """Counts over the sites that were evaluated. One that failed R1 is a miss and no win (A16)."""
+    """Counts over the sites that were evaluated. One that failed R1 is a miss and no win (A16).
+
+    A site whose observation is contested is a hit, or a win, only if it is one as recorded and at
+    every reading. The wide interval alone is easy to hit (A2). `turns_on_a_reading` names the sites
+    where the readings disagree. Skill is that of the recorded interval.
+    """
     done = {key: entry for key, entry in sites.items() if "not_evaluated" not in entry}
     gains = [
         entry["primary_endpoint"]["skill_over_best_baseline"]
@@ -1458,12 +1482,20 @@ def _tally(sites: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
         "missed": sorted(
             key
             for key, entry in done.items()
-            if entry["primary_endpoint"]["miss"] or not entry["usable"]
+            if any(_at_every_reading(entry, "miss")) or not entry["usable"]
         ),
         "beats_every_baseline": sorted(
             key
             for key, entry in done.items()
-            if entry["primary_endpoint"]["beats_every_baseline"] and entry["usable"]
+            if all(_at_every_reading(entry, "beats_every_baseline")) and entry["usable"]
+        ),
+        "turns_on_a_reading": sorted(
+            key
+            for key, entry in done.items()
+            if any(
+                len(set(_at_every_reading(entry, what))) > 1
+                for what in ("miss", "beats_every_baseline")
+            )
         ),
         "mean_skill_over_best_baseline": sum(gains) / len(gains) if gains else None,
     }

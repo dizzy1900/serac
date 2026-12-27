@@ -505,6 +505,11 @@ of its own class, with the registered hyperpriors, tier A and the 0.5 m depth.
 - R2 to R7 need six sites, so no rule is applied. The report gives misses, wins over the baselines and
   mean skill for each class, and the same counts for the primary result. This is also the report "within
   class" that section 3 promises. A site that fails R1 is a miss and no win, as in A16.
+- Chamoli counts as a hit, or as a win, only if it is one on the recorded interval and again on each reading of
+  A2 alone. A2 calls the recorded interval easy to hit. The report gives both readings and names Chamoli under
+  `turns_on_a_reading` if they disagree. Skill is taken on the recorded interval, as A2 says of scores. (Added
+  later the same day, after a review by an AI agent found that these counts used the recorded interval alone.
+  No verdict was affected, and there was still no M4 result.)
 
 **A37. Without the members that have no entrainment (section 6.3). A sensitivity.** "With" is the primary
 result. "Without" gives those members, a quarter of the design, no weight anywhere: not where friction is
@@ -562,7 +567,8 @@ blind and decides nothing.** The question is whether friction tuned on Langtang 
   is narrower than it should be. An arrival whose grid error could not be measured is left out and named (A19).
 - Langtang gets no members beyond its 128 (section 13). The report gives their effective sample size and
   says if it is under 20. If no member explains the arrivals, the analysis is not evaluated.
-- The report sets misses, wins and skill at the six sites beside those of the primary result.
+- The report sets misses, wins and skill at the six sites beside those of the primary result. Chamoli is counted
+  as in A36.
 
 **A41. The freeze covers what A39 and A40 read.** The hash of Langtang's event record is now in the freeze
 record, and so is the code that reads event records. An event pack for Langtang that is added after the
