@@ -56,8 +56,10 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 "Side outlets and added ground") says that such a bed does not meet L11 at all, because water leaving sideways, or a flow in a side valley, would be counted as if it were
 in the river. So merging 14 does not clear L11 by itself. In order:
 
-1. On `feat/m4-channel-bed` (14), give the solver a second outflow mask, so that side outflow is counted apart from the downstream outlet. Do it in both the
-   plain and the compiled step, which must stay equal. Keep the added ground out of every profile binned along the river. Then lift the refusal in `RunoutRunner`. Gap 99 on 14 lists the parts.
+1. The solver, the terrain and the runner now count side outflow apart and keep added ground out of everything read along the river (ADR-0029).
+   On `feat/m4-channel-bed` (14), pass the bed's masks to `CorridorTerrain` as `side_outlet_mask` and `extension_mask`, add the bed id to the fingerprint and the bed's
+   assumptions to the run's, count the corner links that the side outlets shut, then lift the refusal in `RunoutRunner`. Gap 104 lists the parts, and two questions: may a release
+   start on a side outlet, and how high does a lake stand that reaches one?
 2. On 15, do the same for its slabs, front and bins, and **write the amendment that says how before any member runs**. L11 may then be measured on such a bed.
 3. Measure the two fill limits of L11 on each of the four beds, at 60 m and 30 m. Neither branch records those numbers. They decide whether any bed can be used.
 4. 14's own rules are judged at 60 m, and no bed passes them all. If the owner picks 30 m, amend the rules first, then judge again: more pass there, but not all.
@@ -75,7 +77,7 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | four measurements of the solver, and the effect on arrival of each of the 41 test cases it misses (gap 84). **The largest piece of work here** |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m |
 | L4 | the compiled and the plain step compared on at least eight members. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's three answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
@@ -95,21 +97,15 @@ names off CI's list, as far as they are met.
 
 **Why.** It is the only test of whether the runout model beats simple laws at places it was not fitted to. `uv run serac benchmark status` says what stops it.
 
-1. **Measure the solver gates again for v0.6.0.** `reports/runout_benchmark/solver_gates.json` is for v0.3.0, so every later solver is refused.
-   No script writes that file: write one. G8, G12 and G13 were not met.
-2. **Done: the five missing analyses** (A36 to A41 in `reports/runout_benchmark/AMENDMENTS.md`). Two of them, rule R8 and the friction
-   conditioned on Langtang, still need **an event pack for Langtang** in `data/benchmark/runout/`: terrain, a source outline drawn under the
-   same condition as in 3, the traced path and the four transects. Without it at the freeze they stay "not evaluated" for good.
+1. **Get the solver past its gates.** They are measured for v0.6.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
+   G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
+   front of a slab counts. G12 needs the outlines of item 3. After any change to `solver.py` or `solver_kernel.py`, run the script again.
+2. **Write the five missing analyses** listed under D12 in `reports/runout_benchmark/AMENDMENTS.md`. After the freeze it is too late.
 3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
-4. **Done for v0.6.0: the cost** (D18). About 60 core-hours (37 to 132) for the registered design, and 93 with the expected top-ups, against
-   a budget of 120. So the design stays as it is. With every extra run of the new analyses it is 160, and the protocol does not say
-   whether those count: **settle that before the freeze.** Measured on made-up valleys. Repeat it if the solver's code changes:
-   `python scripts/runout_benchmark_cost.py measure --work DIR`, then `report`.
-5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while 1, 2, 3 or 4 is missing,
-   except the Langtang pack and the 2013 event at Flat Creek, which it only names. It does **not** check the shakedown, the review,
-   that whoever drew an outline had seen no model output, or the event library.
+4. Measure the cost. The estimate's upper end, 344 core-hours, is past its budget of 120; the compiled step should lower it.
+5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` checks only the first item, so check the others yourself.
 
-1 and the parts of the Langtang pack other than its outline can start now.
+1, 2 and 4 can start now; for item 1, that means G8.
 
 ## 6. Plan the next force inversion (M2)
 

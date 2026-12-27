@@ -135,10 +135,10 @@ gh pr list                          # the open work
 
 | | `main` | 14 | 15 |
 |---|---|---|---|
-| Known gaps | 1 to 84, 86 to 88, 90 to 94, 100 to 103 | 95 to 99 | 85 |
-| ADRs | to 0018, 0020 to 0028 | | 0019 |
+| Known gaps | 1 to 84, 86 to 88, 90 to 94, 100 to 104 | 95 to 99 | 85 |
+| ADRs | to 0018, 0020 to 0029 | | 0019 |
 
-The next free numbers are gap 104 and ADR-0029.
+The next free numbers are gap 105 and ADR-0030.
 
 **Things that cost time before:**
 

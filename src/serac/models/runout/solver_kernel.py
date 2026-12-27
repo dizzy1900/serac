@@ -30,7 +30,11 @@ BOOL = NDArray[np.bool_]
 INT = NDArray[np.int64]
 
 Terrain = tuple[BOOL, F64, F64, F64, BOOL, tuple[BOOL, BOOL], tuple[F64, F64]]
-"""mask, bed with walls, cos(theta), g cos(theta), outflow, open faces and planar steps by axis."""
+"""mask, bed with walls, cos(theta), g cos(theta), outlets, open faces and planar steps by axis.
+
+The outlets are those at the downstream end and those at the side together. Both empty a cell in the
+same way, so the step does not tell them apart: it records what each cell let out, and
+`VoellmySolver._let_out` adds the two up apart, for this step and for the reference."""
 Corners = tuple[tuple[F64, F64], tuple[F64, F64], tuple[BOOL, BOOL]]
 """Slopes, planes and which may open, each for `side` +1 and then -1."""
 

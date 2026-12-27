@@ -55,6 +55,7 @@ from serac.models.runout.solver import RunResult, VoellmySolver
 from serac.models.runout.terrain import (
     CONDITIONING_ASSUMPTION,
     ERODIBLE_ASSUMPTION,
+    OPEN_CONDITIONING_ASSUMPTION,
     CorridorTerrain,
 )
 from serac.pipelines.grid import to_affine
@@ -95,6 +96,7 @@ def terrain_fingerprint(terrain: CorridorTerrain) -> str:
                 6,
             ),
             **terrain.connectivity_identity(),
+            **terrain.openings_identity(),
         }
     )
 
@@ -148,8 +150,11 @@ def reduce_to_corridor(
     frame's non-invertible region (see `corridor.py`) does not affect this reduction. Depth and
     speed are binned as maxima and arrival as the minimum, because what matters downstream is
     the worst case reaching a chainage and the earliest time it did.
+
+    Added ground is left out. It carries the chainage of the nearest river point, so a flow there
+    would otherwise be an arrival on a river it has not reached.
     """
-    mask = terrain.domain_mask
+    mask = terrain.river_mask
     s = np.asarray(terrain.chainage_m, dtype=np.float64)[mask]
     edges = np.linspace(0.0, float(np.asarray(terrain.chainage_m)[mask].max()), n_bins + 1)
     idx = np.clip(np.searchsorted(edges, s, side="right") - 1, 0, n_bins - 1)
@@ -275,8 +280,25 @@ class RunoutRunner:
 
     def assumptions(self, parameters: VoellmyParameters) -> list[str]:
         """The assumption strings that must travel with every number this member produces."""
+        base = list(BASE_ASSUMPTIONS)
+        openings: list[str] = []
+        if (side := self.terrain.side_outlet_mask) is not None:
+            base[base.index(CONDITIONING_ASSUMPTION)] = OPEN_CONDITIONING_ASSUMPTION
+            openings.append(
+                f"The corridor's edge lets water out at {int(side.sum())} cells. What leaves there "
+                "never comes back and is counted in lateral_outflow_volume_m3, apart from the "
+                "outflow at the downstream end."
+            )
+        if (added := self.terrain.extension_mask) is not None:
+            openings.append(
+                f"{int(added.sum())} cells of ground were added outside the corridor. Water flows "
+                "over them, and nothing measured there counts as being on the river: not in the "
+                "corridor profile, the reach, the wet cells or the largest depth and speed "
+                "of the results. The history rows, the rasters and the volumes do include it."
+            )
         return [
-            *BASE_ASSUMPTIONS,
+            *base,
+            *openings,
             (
                 f"Voellmy-Salm coefficients mu={parameters.mu:.4g} and "
                 f"xi={parameters.xi_m_s2:.4g} m/s2 are sampled from the published range for "
@@ -329,6 +351,7 @@ class RunoutRunner:
             erodible_depth=np.asarray(self.terrain.erodible_depth, dtype=np.float64),
             parameters=parameters,
             settings=settings,
+            side_outlet_mask=self.terrain.side_outlet_mask,
         )
         started = datetime.now(tz=UTC)
         result = solver.run(emplacement.depth, record_history=record_history)
@@ -356,7 +379,8 @@ class RunoutRunner:
         )
 
         chainage = np.asarray(self.terrain.chainage_m, dtype=np.float64)
-        wet = np.isfinite(result.arrival_time_s) & self.terrain.domain_mask
+        river = self.terrain.river_mask
+        wet = np.isfinite(result.arrival_time_s) & river
         reach_m = float(chainage[wet].max()) if wet.any() else 0.0
 
         flag_reasons = list(result.flags.reasons)
@@ -396,11 +420,12 @@ class RunoutRunner:
                 "steps": result.steps,
                 "simulated_time_s": result.time_s,
                 "reach_m": reach_m,
-                "max_depth_m": float(np.nanmax(result.max_depth)),
-                "max_speed_m_s": float(np.nanmax(result.max_speed)),
+                "max_depth_m": float(np.nanmax(result.max_depth[river])),
+                "max_speed_m_s": float(np.nanmax(result.max_speed[river])),
                 "wet_cells": int(wet.sum()),
                 "entrained_volume_m3": result.entrained_volume_m3,
                 "outflow_volume_m3": result.outflow_volume_m3,
+                "lateral_outflow_volume_m3": result.lateral_outflow_volume_m3,
             },
             "history": result.history,
             "assumptions": self.assumptions(parameters),
