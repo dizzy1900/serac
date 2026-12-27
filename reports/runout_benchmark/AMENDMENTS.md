@@ -692,6 +692,8 @@ lower, by an amount nobody has measured. Section 13 already says the cost is to 
 the freeze and that above 120 core-hours every event shrinks alike. That measurement is now needed,
 not optional. A pair at half cell size on Blatten also needs an estimated 1.3 GB of memory.
 
+*Measured 2026-12-27 UTC: see D18.*
+
 **D8. These corrections were made knowing the baseline scores.** The baselines had been run and
 published in this folder before A2 to A8 were written. No runout model had been run on any of these
 events. Every scored interval was widened, except two that moved: Aru's area went down by 0.4 to 0.7
@@ -793,3 +795,41 @@ synthetic outcomes. No threshold was loosened, and no baseline score changed.
   thin: up to 128 for each of six sites without zero entrainment, six with Langtang's friction and five within
   class. That is at most 2,176 runs, next to 2,304 for six sites at the 384 members of D7. Langtang adds 128
   members, 12 pairs and up to 128 more. This belongs in the cost that D7 wants measured before the freeze.
+
+**D18. The cost was measured on made-up valleys, for solver v0.6.0 (2026-12-27 UTC, before any run).**
+Section 13 asks for "the idealised cases", and section 12 bars any benchmark event until the gates hold. So no
+event's terrain or release was opened, and the timing kept processor time, steps and counts of cells only. Each
+valley has an event's grid, cell size, time limit and volume, and the ends, length and drop of its path. The
+rest is invented. How much of the grid gets wet comes from the made-up flow; at the real event nobody can know it
+without running the model. The record is `reports/runout_benchmark/cost_v0.6.0.json`, written by
+`scripts/runout_benchmark_cost.py`.
+
+| Core-hours, all events, shakedown and Langtang | Runs + pairs | Low | Central | High |
+|---|---|---|---|---|
+| Table of section 13, no top-ups | 1,504 + 100 | 37 | **60** | 132 |
+| With the top-ups D7 expects | 2,656 + 100 | 60 | **93** | 195 |
+| With every top-up of the new analyses (D17) | 4,960 + 100 | 104 | **160** | 319 |
+| With every top-up the harness can draw | 9,184 + 100 | 186 | **284** | 548 |
+
+- **The registered design stays.** The measured total of section 13's table is under 120, and so it is with the
+  top-ups D7 expects. The high end of both is over. If a new measurement goes over, every event drops to 64 + 32
+  members and 8 pairs: 33 core-hours (21 to 76) on the first line.
+- **Section 13 does not say whether top-ups count towards the 120.** That matters only from the third line on. It is
+  left open here. The smaller design would not solve it: with every top-up of the new analyses it still needs 134.
+- Blatten is about half of the first line. Its cells are 8 m.
+- *How it was extrapolated.* A run was stopped after about 90 s of processor time, or 120 s at twice the cell size.
+  38 of 357 were. The same member at twice the cell size, which always finished, says how many steps are left and what
+  they cost. Tried on 51 runs that did finish, the rule was right to 1% in the middle case. One member, on two
+  grounds, came to rest at the larger cells and went on at the smaller, and cost 6 to 8 times what was expected.
+- *The range* adds everything up in one direction: two standard errors over 32 members, two standard errors of the
+  extrapolation, and the dearer ground. A first version multiplied every stopped run by the worst error seen, which
+  gave 1,321 core-hours at the high end. That was changed after seeing it, because a sum over many members does not go
+  wrong by its worst member. The central values did not change.
+- *Not covered.* Members drawn later gather around the friction that fits, which may cost more or less than the
+  design's mean. Laying out a site, saving a run and scoring are not timed. The laptop had a load of 9 to 72 on 10
+  cores, and the same small run took from 0.06 to 0.12 s.
+
+`serac benchmark freeze` now also refuses while a registered analysis is not written, while this record is missing,
+was made with other solver code or is over the budget, and while a scored event's pack is incomplete. It goes
+ahead without the 2013 twin at Flat Creek, which section 4 lets be dropped, and without Langtang (A41), and says so.
+This changes no rule and no score. An AI agent wrote it, and no person has reviewed it.

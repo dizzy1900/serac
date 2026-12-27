@@ -495,8 +495,9 @@ person has reviewed the protocol or its amendments. The baselines were scored fi
 beat is known. The deposits at Aru, Flat Creek and Kolka were traced from satellite scenes by two AI
 agents working separately, not by human analysts, and no person has checked the lines. Forecasts are
 scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4.75 to 7.27 km2, leaves
-out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
-only the first item: `serac benchmark freeze` does not check the others.
+out the published 8 km2. Nothing should be frozen or run until all of this is done. `serac benchmark
+freeze` refuses without the solver gates, the source outlines and terrain, and a cost record for the solver. It only
+names a missing Langtang pack. It cannot check the arrival time or the review.
 
 - **A solver that passes its gates.** v0.3.0 and older are refused, and so are v0.4.0 to v0.6.0, because the gate
   report on file is for v0.3.0. In that report, of the 14 gates, G5, G7, G8, G9 and
@@ -509,8 +510,9 @@ only the first item: `serac benchmark freeze` does not check the others.
 - **An event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of the
   amendments). They are tested on synthetic outcomes only. Two of them, rule R8 and the friction
   conditioned on Langtang, need this pack. If the freeze is made without it, both stay "not evaluated".
-- **A measured cost.** The upper bound of the estimate, 344 core-hours or more, is past the budget of 120,
-  and the new analyses can add up to 2,176 runs to it.
+- **A decision on the top-ups.** The cost is measured for v0.6.0, on made-up valleys and not on any event: about 60
+  core-hours (37 to 132) against a budget of 120, or 93 with the expected top-ups. With every extra run of the
+  new analyses it is about 160, and the protocol does not say whether those count (D18 of the amendments).
 - **A person's review.** So far AI agents have written and reviewed the harness and its rules.
 
 Two major faults that a review found in the harness are fixed as of protocol 1.4.0, before any run

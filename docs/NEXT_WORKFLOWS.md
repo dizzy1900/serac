@@ -101,11 +101,15 @@ names off CI's list, as far as they are met.
    conditioned on Langtang, still need **an event pack for Langtang** in `data/benchmark/runout/`: terrain, a source outline drawn under the
    same condition as in 3, the traced path and the four transects. Without it at the freeze they stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
-4. Measure the cost. The estimate's upper end, 344 core-hours, is past its budget of 120; the compiled step should lower it.
-   Count the extra members of the new analyses too, at most 2,176 runs (D17).
-5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` checks only the first item, so check the others yourself.
+4. **Done for v0.6.0: the cost** (D18). About 60 core-hours (37 to 132) for the registered design, and 93 with the expected top-ups, against
+   a budget of 120. So the design stays as it is. With every extra run of the new analyses it is 160, and the protocol does not say
+   whether those count: **settle that before the freeze.** Measured on made-up valleys. Repeat it if the solver's code changes:
+   `python scripts/runout_benchmark_cost.py measure --work DIR`, then `report`.
+5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while 1, 2, 3 or 4 is missing,
+   except the Langtang pack and the 2013 event at Flat Creek, which it only names. It does **not** check the shakedown, the review,
+   that whoever drew an outline had seen no model output, or the event library.
 
-1, 4 and the parts of the Langtang pack other than its outline can start now.
+1 and the parts of the Langtang pack other than its outline can start now.
 
 ## 6. Plan the next force inversion (M2)
 
