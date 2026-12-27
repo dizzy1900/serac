@@ -69,6 +69,7 @@ The families are of 41 cases in all. The script holds the exact numbers, and rea
 
 - **Half of the total head** for a pass. Near the greatest height that the flow can reach, any fault
   makes the arrival infinitely late; near the bottom, none matters. Half is neither.
+  *(Added 2026-12-26: the first half of this sentence is wrong for a fault that adds energy. See section 5.2, item 1.)*
 - **A lake that fills from empty at a steady rate.** The test's still pond should never pass its dam,
   and an arrival that should not exist has no relative error. A filling lake must overflow, and a low
   crest makes it overflow early. The effect is about the share of the lake that is missing. In a level
@@ -131,6 +132,53 @@ to 4 stand as they were. No effect at 60 m or 30 m, no reference and no threshol
 2. **More runs beside the effects.** Climbs: the same water and distance with nothing to climb. The surge: how far noise in
    the bed moves the arrival in single cells, because a station wider than a cell showed nothing.
 3. **Finer cells** for the climbs and for the noise case, in the data file only, to see whether the error goes away.
+
+### 5.2 Definitions added after a review
+
+An AI agent that had not made these measurements reviewed the page and its numbers, and reran part of them with code of its own.
+What follows was written and committed on 2026-12-26 **before any of the runs it asks for**, but after everything in section 6 had been
+read, and after the review's own results: on a 20 % and a 100 % slope with the pass at 1.2 of the total head, the solver arrives and
+no reference does; without the film, the cliff's arrival is the same; the vertical sill gives 314 s with the independent scheme. So the outcome of
+several of these runs was expected. Sections 1 to 4 stand, and so does every effect defined there.
+
+1. **"Infinitely late" is wrong for the climbs.** A fault that adds energy does the reverse near the greatest height: the solver arrives
+   where nothing should. A pass at half of the head hides that. So every climb and run-up case except the fixed 20 m step is run again with
+   the pass at **0.8, 1.0 and 1.2 of the total head**, everything else the same. There are four outcomes: both arrive (then there is
+   an effect), only the solver arrives, only the reference arrives, neither does. The last three have no number, and are never
+   given one. The solver with `cos(theta) = 1` is run beside each, because its own equations let water rise by
+   `u^2 / (2 g cos(theta))`. A run is given up after 300 s, or 1,000 s for the slow slug. The step keeps its height: other
+   heights are other tests, which are met.
+2. **Does the arrival carry the fault?** Each case gets a control, which is the same water and distance without what triggers the
+   fault, with a reference of its own where the ground differs. The control's effect is subtracted. The arrival **carries the fault** at a cell size if the effect, and what is left
+   of it, both have the sign that the fault has in its test, and what is left is more than 1 % and more than the uncertainty of the
+   reference. The 1 % is a choice, made with most of the numbers known.
+
+   | Family | Control | Sign of the fault |
+   |---|---|---|
+   | Drops | an even slope with the same mean fall | early |
+   | Oblique dam | the same lake, each cell at its highest ground, so that the crest is 30 m | early |
+   | Diagonal wall | a wall two cells thick, joined through faces | early |
+   | Shallow angles, staircases | a straight channel along the grid | late |
+   | Climbs, run-up | nothing to climb | early for the energy cases and the slow slug, which goes too far; late for the two run-up cases, which stay too low |
+   | Cliff | the same without the film whose fall adds the energy | early |
+   | Sills | no sill | late |
+   | Side branches | every corner open, as in the test | late |
+   | Noise, surge | no noise in the water, or in the bed | either |
+   | Refinement only | none: what the test misses is the error of the speed itself, so all of the arrival error is it | |
+
+3. **What L2 may take.** The effect of a case whose arrival carries the fault. For every other case the number is
+   an arrival error on that bed with the fault not isolated, and the field for L2 is null, with the reason. This is stricter than section 1,
+   and it can only take numbers away from L2.
+4. **The worst place on the grid** is given beside the test's own place for the drops. The headline stays the test's place.
+5. **The reference on steep ground.** 7.5 to 3.75 m understates how far it can still move. For the drops at the test's place, and for every climb, the independent scheme is
+   also run at 1.875 m. The reference stays the one at 3.75 m, so no effect moves, and its uncertainty is the larger of the two changes.
+6. **The sill's reference is a limit.** At a vertical step the shallow-water equations have no single answer. The exact value is
+   that of a smooth bed as it gets steeper. The independent scheme is run on the vertical step, and with the rise spread over 60 and 240 m, and
+   its answer is given beside the exact one. No uncertainty of 0 is printed for it.
+7. **Creep at 30 m is not settled.** Section 4 reads "a layer below its friction angle on a slope" as a layer that friction holds
+   everywhere. The slab of the tests also fits those words, and moves 3 cells of 30 m. That it does was known when section 4 was written: it
+   is one of the 41 cases. A reading chosen by the agent that measures must not decide whether a 30 m grid may be launched. So the value at 30 m is
+   null, with both numbers beside it, until the pre-registration's owner or an amendment says which counts.
 
 ## 6. Results for v0.6.0
 
