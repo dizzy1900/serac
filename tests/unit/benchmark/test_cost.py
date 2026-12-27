@@ -15,9 +15,11 @@ from typer.testing import CliRunner
 
 from serac.benchmark import runner as runner_module
 from serac.benchmark.cost import (
+    SCENARIOS,
+    SHARES,
     CostError,
+    Guide,
     cost_path,
-    extrapolation_factor,
     planned_runs,
     project_design,
     step_ratio,
@@ -45,8 +47,9 @@ def run(member: int, seconds: float, **changes: Any) -> dict[str, Any]:
         "finished": True,
         "steps": 1000,
         "processor_s": seconds,
-        "whole_run_s": seconds,
-        "projected_early_s": {},
+        "to_the_end_s": seconds,
+        "to_the_end_steps": changes.get("steps", 1000),
+        "curve": EVEN,
     }
     return {**row, **changes}
 
@@ -78,7 +81,7 @@ def test_the_members_counted_are_those_of_the_protocol(protocol: dict[str, Any])
 def test_core_hours_are_set_against_the_budget(protocol: dict[str, Any]) -> None:
     def events(seconds: float) -> dict[str, Any]:
         cost = {"low": seconds / 2, "central": seconds, "high": seconds * 2}
-        each = {"coarse_member_s": cost, "fine_member_s": {k: 8 * v for k, v in cost.items()}}
+        each = {"member_s": cost, "half_cell_member_s": {k: 8 * v for k, v in cost.items()}}
         return dict.fromkeys(planned_runs(protocol)["section_13_table"], each)
 
     found = project_design(protocol, events(180.0))
@@ -90,40 +93,74 @@ def test_core_hours_are_set_against_the_budget(protocol: dict[str, Any]) -> None
         project_design(protocol, {k: v for k, v in events(1.0).items() if k != TARGET_EVENT})
 
 
+EVEN = [k / 20 for k in range(1, 21)]
+"""A run whose steps all cost the same."""
+EXACT = {share: {"low": 1.0, "high": 1.0} for share in SHARES}
+
+
 def test_a_run_that_was_stopped_is_extrapolated_by_steps() -> None:
-    stopped = run(
-        0,
-        90.0,
-        refinement=2,
-        finished=False,
-        steps=2000,
-        whole_run_s=400.0,
-        recent_s_per_step=0.05,
-    )
-    # the same member took 1500 steps at full size, so 3000 here: another 1000 at 50 ms
-    known = whole_run_s(stopped, run(0, 10.0, steps=1500), factor=1.2, ratio=2.0)
-    assert known == {"low": 90.0, "central": pytest.approx(140.0), "high": pytest.approx(480.0)}
-    # without that, it is taken to go on to its time limit
-    other = run(0, 90.0, finished=False)
-    assert whole_run_s(stopped, other, 1.2, 2.0)["central"] == 400.0
-    assert whole_run_s(run(0, 7.0), None, 1.2, 2.0) == {"low": 7.0, "central": 7.0, "high": 7.0}
+    stopped = run(0, 90.0, finished=False, steps=500, to_the_end_s=900.0)
+    # the guide expects 2000 steps, and that the first quarter of them take half of the time
+    dear_start = [min(2 * x, 0.5 + 2 / 3 * (x - 0.25)) for x in EVEN]
+    guide = Guide(2000.0, dear_start, finished=True)
+    assert whole_run_s(stopped, guide, EXACT)["central"] == pytest.approx(180.0)
+    errors = {**EXACT, 0.25: {"low": 0.4, "high": 1.5}}
+    ends = whole_run_s(stopped, guide, errors)
+    # never less than what it had already used
+    assert (ends["low"], ends["high"]) == (90.0, pytest.approx(270.0))
+    # with no guide it is taken to go on to its time limit, and nothing is known of the low end
+    alone = whole_run_s(stopped, None, EXACT)
+    assert (alone["low"], alone["central"]) == (90.0, 900.0)
+    assert set(whole_run_s(run(0, 7.0), guide, errors).values()) == {7.0}
+
+
+def valley_runs() -> list[dict[str, Any]]:
+    """Eight times the cost and twice the steps for every halving of the cell size."""
+    rows = [run(k, 1.0 * (k + 1), refinement=0.5, steps=500) for k in range(8)]
+    rows += [run(k, 8.0 * (k + 1)) for k in range(4)]
+    rows += [run(k, 64.0 * (k + 1), refinement=2, steps=2000) for k in range(2)]
+    rows += [run(k, 1.0 * (k + 1), refinement=0.5, steps=500, ground="open") for k in range(2)]
+    return rows + [run(k, 16.0 * (k + 1), ground="open") for k in range(2)]
 
 
 def test_the_mean_member_carries_its_uncertainty() -> None:
-    rows = [run(k, 10.0 * (k + 1), projected_early_s={"0.5": 10.0 * k + 8.0}) for k in range(4)]
-    rows += [run(k, 80.0 * (k + 1), refinement=2, steps=2200) for k in range(2)]
-    rows += [run(k, 20.0 * (k + 1), ground="open") for k in range(2)]
-    assert extrapolation_factor(rows) == pytest.approx(10.0 / 8.0)
-    assert step_ratio(rows) == pytest.approx(2.2)
-    found = summarise(rows)["a-valley"]
-    # mean 25 s on the first ground, twice that on the other
-    assert found["coarse_member_s"]["low"] == 25.0
-    assert found["coarse_member_s"]["central"] == 37.5
-    error = np.std([10, 20, 30, 40], ddof=1) / 2
-    assert found["coarse_member_s"]["high"] == pytest.approx(2 * (25 + 2 * error), abs=0.1)
-    assert found["fine_member_s"]["central"] == pytest.approx(8 * 37.5)
+    rows = valley_runs()
+    assert step_ratio(rows, 0.5) == step_ratio(rows, 1) == 2.0
+    events, rule = summarise(rows)
+    found = events["a-valley"]
+    # 4.5 s at twice the cell size, 36 s at its own, and the other ground costs twice that
+    assert found["member_s"]["central"] == pytest.approx(36.0 * 1.5)
+    assert found["half_cell_member_s"]["central"] == pytest.approx(8 * 36.0 * 1.5)
+    error = 8 * np.std(np.arange(8), ddof=1) / np.sqrt(8)
+    assert found["member_s"]["high"] == pytest.approx(2 * (36.0 + 2 * error), abs=0.1)
+    assert found["member_s"]["low"] == pytest.approx(36.0 - 2 * error, abs=0.1)
+    tried = rule["actual_over_extrapolated_when_stopped_at"]["0.25"]
+    assert (tried["low"], tried["high"], tried["highest"]) == (1.0, 1.0, 1.0)
+    # one of the dear members is stopped early: the central value does not move
+    rows[11] |= {"finished": False, "steps": 400, "processor_s": 12.8, "to_the_end_s": 500.0}
+    again = summarise(rows)[0]["a-valley"]
+    assert again["stopped"] == 1
+    assert again["member_s"]["central"] == pytest.approx(36.0 * 1.5)
     with pytest.raises(CostError, match="no member finished at both cell sizes"):
-        step_ratio([run(0, 1.0)])
+        step_ratio([run(0, 1.0)], 1)
+
+
+def test_the_rule_is_tried_on_runs_that_finished() -> None:
+    """At full size the first half costs three times what the guide leads one to expect."""
+    rows = valley_runs()
+    slow_start = [min(1.5 * x, 0.5 + 0.5 * x) for x in EVEN]
+    for row in rows:
+        if row["refinement"] == 1:
+            row["curve"] = slow_start
+    tried = summarise(rows)[1]["actual_over_extrapolated_when_stopped_at"]
+    # it had used 0.375 of its cost a quarter of the way, and the guide says 0.25
+    lowest, highest = 0.25 / 0.375, 0.375 / 0.25  # the second at half size, guided by full
+    assert tried["0.25"]["lowest"] == pytest.approx(lowest, abs=1e-3)
+    assert tried["0.25"]["highest"] == pytest.approx(highest, abs=1e-3)
+    ratios = [lowest] * 6 + [highest] * 2
+    two = 2 * np.std(ratios, ddof=1) / np.sqrt(8)
+    assert tried["0.25"]["low"] == pytest.approx(np.mean(ratios) - two, abs=1e-3)
+    assert tried["0.25"]["high"] == pytest.approx(np.mean(ratios) + two, abs=1e-3)
 
 
 # -- the timing script -----------------------------------------------------------------------------
@@ -160,9 +197,10 @@ def test_the_timing_opens_no_ground_and_keeps_no_outcome(
     shape = script.Shape(80, 100, 60.0, (0.8, 0.2), (0.1, 0.8), 6500.0, 1500.0)
     members = design_members(Box.from_protocol(protocol), 2, 1)
     for form in script.SHAPES:
-        for refinement in (1, 2):
+        for refinement in script.REFINEMENTS:
             site = script.valley(inputs, shape, form, refinement)
             assert site.bed.shape == (80 * refinement, 100 * refinement)
+            assert site.cell_m * refinement == shape.cell_m
             row = script.measure_one(site, members, 0, 60.0)
             assert row["finished"] and row["steps"] > 0
             assert set(row) == {
@@ -171,9 +209,9 @@ def test_the_timing_opens_no_ground_and_keeps_no_outcome(
                 "processor_s",
                 "wet_cells_mean",
                 "wet_cells_most",
-                "projected_early_s",
-                "whole_run_s",
-                "whole_run_steps",
+                "to_the_end_s",
+                "to_the_end_steps",
+                "curve",
             }
 
 
@@ -187,8 +225,8 @@ def test_a_run_past_its_processor_time_is_stopped_and_extrapolated(
     row = script.measure_one(site, design_members(Box.from_protocol(protocol), 1, 1), 0, 1e-9)
     assert row["steps"] == 4  # two samples: one is not enough to see how fast it goes
     assert not row["finished"]
-    assert row["whole_run_steps"] > row["steps"]
-    assert row["whole_run_s"] > row["processor_s"] and row["recent_s_per_step"] > 0
+    assert row["to_the_end_steps"] > row["steps"]
+    assert row["to_the_end_s"] > row["processor_s"]
 
 
 def test_a_projection_keeps_the_recent_pace() -> None:
@@ -197,8 +235,9 @@ def test_a_projection_keeps_the_recent_pace() -> None:
     assert script.project_at(samples, 7, 20.0) == {
         "steps": pytest.approx(200.0),
         "processor_s": pytest.approx(20.0),
-        "s_per_step": pytest.approx(0.1),
     }
+    assert script.cost_curve(samples, 80, 8.0) == pytest.approx(EVEN)
+    assert script.cost_curve(samples, 160, 16.0) == pytest.approx(EVEN)
 
 
 # -- the freeze ------------------------------------------------------------------------------------
@@ -246,6 +285,25 @@ def test_no_freeze_without_a_cost_record_for_this_solver(admitted: Path) -> None
     with pytest.raises(FreezeError, match=r"no cost record for solver v0\.4\.0"):
         freeze_it(admitted)
     path.write_text(json.dumps(good))
+    freeze_it(admitted)
+
+
+def test_no_freeze_of_a_design_that_is_over_the_budget(admitted: Path) -> None:
+    """Section 13 then registers a smaller one. Whether top-ups count it does not say."""
+    path = admitted / cost_path(NEW)
+    good = json.loads(path.read_text())
+
+    def cost(**hours: float) -> None:
+        design = {name: {"core_hours": {"central": hours.get(name, 1.0)}} for name in SCENARIOS}
+        projection = {**good["projection"], "registered_design": design}
+        path.write_text(json.dumps({**good, "projection": projection}))
+
+    cost(section_13_table=120.5)
+    with pytest.raises(FreezeError, match="the measured cost is over the budget"):
+        freeze_it(admitted)
+    cost(with_the_top_ups_expected=130.0)
+    stops, without = not_ready(admitted, PACKS)
+    assert stops == [] and "a decision on the top-ups" in without[0]
     freeze_it(admitted)
 
 

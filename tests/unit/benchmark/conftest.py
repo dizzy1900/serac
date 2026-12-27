@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from serac.benchmark import runner as runner_module
-from serac.benchmark.cost import cost_path
+from serac.benchmark.cost import SCENARIOS, cost_path
 from serac.benchmark.protocol import GATE_IDS, load_protocol
 
 PACKS = Path("tests/fixtures/synthetic/runout_benchmark")
@@ -100,7 +100,10 @@ def admitted(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         "solver_version": NEW,
         "solver_code_sha256": runner_module.solver_code_sha256(),
         "events": {},
-        "projection": {},
+        "projection": {
+            "budget_core_hours": 120.0,
+            "registered_design": {s: {"core_hours": {"central": 1.0}} for s in SCENARIOS},
+        },
     }
     (tmp_path / cost_path(NEW)).write_text(json.dumps(cost))
     return tmp_path

@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 import serac
 from serac import __version__
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
-from serac.benchmark.cost import CostError, cost_path, load_cost
+from serac.benchmark.cost import SCENARIOS, CostError, cost_path, load_cost
 from serac.benchmark.inference import Box, Members, design_members
 from serac.benchmark.packs import PACKS_DIR, EventInputs, load_inputs
 from serac.benchmark.protocol import (
@@ -137,13 +137,14 @@ class FreezeRecord(BaseModel):
 
 
 def not_ready(root: Path, packs_dir: Path = PACKS_DIR) -> tuple[list[str], list[str]]:
-    """What stops a freeze, solver gates and code apart, and what it goes ahead without.
+    """What stops a freeze, solver gates and code apart, and what it would go ahead without.
 
     The protocol lets two events be missing, and nothing else. The twin at Flat Creek may be
     dropped, because no rule depends on it (section 4). Langtang without a pack makes rule R8 "not
     evaluated" (A39, A41). Both are lost for good once frozen, so they are said out loud.
     """
     protocol = load_protocol(root)
+    goes_without: list[str] = []
     stops = [
         f"the protocol registers {name}, which the harness does not compute"
         for name in unwritten_analyses(protocol)
@@ -152,9 +153,20 @@ def not_ready(root: Path, packs_dir: Path = PACKS_DIR) -> tuple[list[str], list[
         cost = load_cost(root, SOLVER_VERSION)
         if cost.solver_version != SOLVER_VERSION or cost.solver_code_sha256 != solver_code_sha256():
             stops.append(f"{cost_path(SOLVER_VERSION)} was measured with other solver code")
+        if cost.projection.over_budget("section_13_table"):
+            stops.append(
+                "the measured cost is over the budget. Section 13 then gives every event fewer "
+                "members, and the protocol still has the larger design"
+            )
+        for scenario in SCENARIOS[1:]:
+            if not stops and cost.projection.over_budget(scenario):
+                goes_without.append(
+                    f"a decision on the top-ups: {scenario.replace('_', ' ')}, the measured cost "
+                    "is over the budget, and section 13 does not say whether top-ups count"
+                )
+                break
     except CostError as exc:
         stops.append(str(exc))
-    goes_without: list[str] = []
     for spec in protocol["sites"].values():
         for place, event_id in enumerate(spec["events"]):
             lacks = _pack_lacks(root, packs_dir, event_id)

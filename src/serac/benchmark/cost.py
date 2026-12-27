@@ -8,10 +8,13 @@ the budget every event alike drops to the registered smaller design. Nothing her
 from __future__ import annotations
 
 import math
+import statistics
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from serac.benchmark.protocol import TARGET_EVENT
@@ -29,6 +32,27 @@ def cost_path(solver_version: str) -> Path:
     return Path(f"reports/runout_benchmark/cost_v{solver_version}.json")
 
 
+class Total(BaseModel):
+    """Core-hours of one reading of "the whole design"."""
+
+    model_config = ConfigDict(extra="allow", frozen=True)
+
+    core_hours: dict[Literal["low", "central", "high"], float]
+
+
+class Projection(BaseModel):
+    model_config = ConfigDict(extra="allow", frozen=True)
+
+    budget_core_hours: float
+    registered_design: dict[str, Total]
+
+    def over_budget(self, scenario: str) -> bool:
+        try:
+            return self.registered_design[scenario].core_hours["central"] > self.budget_core_hours
+        except KeyError as exc:
+            raise CostError(f"the cost record has no {exc} for {scenario}") from exc
+
+
 class CostRecord(BaseModel):
     """What a freeze needs of the cost report. The rest of the file is for readers."""
 
@@ -38,7 +62,7 @@ class CostRecord(BaseModel):
     solver_version: str
     solver_code_sha256: str = Field(pattern=SHA256_PATTERN)
     events: dict[str, Any]
-    projection: dict[str, Any]
+    projection: Projection
 
 
 def load_cost(root: Path, solver_version: str) -> CostRecord:
@@ -51,111 +75,174 @@ def load_cost(root: Path, solver_version: str) -> CostRecord:
         raise CostError(f"{path} is not a cost record: {exc}") from exc
 
 
-def _mean(values: Sequence[float]) -> float:
-    return sum(values) / len(values)
+Row = Mapping[str, Any]
+SHARES = (0.05, 0.1, 0.25, 0.5)
+"""How far along a run is, in steps, when the extrapolation is tried on runs that did finish."""
+LEAST_STEPS = 500
+"""Shorter runs are sampled too seldom to try it on."""
 
 
-def extrapolation_factor(rows: Sequence[Mapping[str, Any]]) -> float:
-    """By how much a run that finished cost more than was projected half way through, at worst.
+@dataclass(frozen=True)
+class Guide:
+    """What the same member at a larger cell size says: the steps to expect and the cost curve."""
 
-    At least 1. Applied to the high end of every run that was stopped at the cap.
-    """
-    ratios = [
-        float(r["processor_s"] / r["projected_early_s"]["0.5"])
-        for r in rows
-        if r["finished"] and "0.5" in r.get("projected_early_s", {})
+    steps: float
+    curve: Sequence[float]
+    """Share of the processor time used at each twentieth of the steps."""
+    finished: bool
+
+    def used_at(self, steps: float) -> float:
+        n = len(self.curve)
+        return float(
+            np.interp(min(steps / self.steps, 1.0), np.arange(n + 1) / n, [0, *self.curve])
+        )
+
+
+def step_ratio(rows: Sequence[Row], larger: float) -> float:
+    """Steps at half of a cell size over steps at that size, over the pairs that both finished."""
+    at = {(r["event"], r["ground"], r["member"], r["refinement"]): r for r in rows}
+    pairs = [
+        (at[*key[:3], 2 * larger]["steps"], r["steps"])
+        for key, r in at.items()
+        if key[3] == larger and r["finished"] and at.get((*key[:3], 2 * larger), {}).get("finished")
     ]
-    return max([1.0, *ratios])
-
-
-def step_ratio(rows: Sequence[Mapping[str, Any]]) -> float:
-    """Steps at half the cell size over steps at full size, over the pairs that both finished."""
-    pairs = _pairs(rows)
-    done = [(f["steps"], c["steps"]) for f, c in pairs if f["finished"] and c["finished"]]
-    if not done:
+    if not pairs:
         raise CostError("no member finished at both cell sizes, so their steps cannot be compared")
-    return float(sum(f for f, _ in done) / sum(c for _, c in done))
+    return float(sum(fine for fine, _ in pairs) / sum(coarse for _, coarse in pairs))
 
 
-def _pairs(
-    rows: Sequence[Mapping[str, Any]],
-) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
-    def key(r: Mapping[str, Any]) -> tuple[Any, ...]:
-        return r["event"], r["ground"], r["member"]
+def _guides(rows: Sequence[Row]) -> dict[int, Guide]:
+    """The guide of every run that has one, by its place in `rows`.
 
-    coarse = {key(r): r for r in rows if r["refinement"] == 1}
-    return [(r, coarse[key(r)]) for r in rows if r["refinement"] == 2]
+    It is the nearest larger cell size that finished, or else the largest there is, which is then
+    taken to go on to its time limit.
+    """
+    at = {(r["event"], r["ground"], r["member"], r["refinement"]): r for r in rows}
+    ratios = {0.5: step_ratio(rows, 0.5), 1: step_ratio(rows, 1)}
+    out = {}
+    for place, r in enumerate(rows):
+        size, ratio = r["refinement"], 1.0
+        while size > 0.5:
+            size = size / 2
+            ratio *= ratios[size]
+            other = at[r["event"], r["ground"], r["member"], size]
+            if other["finished"] or size == 0.5:
+                out[place] = Guide(
+                    ratio * other["to_the_end_steps"], other["curve"], bool(other["finished"])
+                )
+                break
+    return out
 
 
-def whole_run_s(
-    row: Mapping[str, Any], full_size: Mapping[str, Any] | None, factor: float, ratio: float
-) -> dict[str, float]:
+def extrapolation_errors(rows: Sequence[Row], guides: Mapping[int, Guide]) -> dict[float, Any]:
+    """Actual cost over extrapolated cost, had the runs that finished been stopped part way.
+
+    `low` and `high` are the mean ratio less and plus two standard errors, and never on the wrong
+    side of 1. What is wanted is the error of a sum over many members, so the mean counts and not
+    the worst case. The worst case is reported beside it.
+    """
+    found: dict[float, Any] = {}
+    for share in SHARES:
+        ratios = []
+        for place, guide in guides.items():
+            r = rows[place]
+            if r["finished"] and guide.finished and r["steps"] >= LEAST_STEPS:
+                own = Guide(r["steps"], r["curve"], True)
+                part = own.used_at(share * r["steps"])
+                ratios.append(guide.used_at(share * r["steps"]) / part)
+        if len(ratios) < 2:
+            raise CostError("no run that finished can show how good the extrapolation is")
+        mean = statistics.fmean(ratios)
+        two = 2 * statistics.stdev(ratios) / math.sqrt(len(ratios))
+        found[share] = {
+            "low": min(1.0, mean - two),
+            "high": max(1.0, mean + two),
+            "mean": mean,
+            "median": statistics.median(ratios),
+            "lowest": min(ratios),
+            "highest": max(ratios),
+            "runs": len(ratios),
+        }
+    return found
+
+
+def whole_run_s(row: Row, guide: Guide | None, errors: Mapping[float, Any]) -> dict[str, float]:
     """Processor seconds of a whole run. A run that finished has one value.
 
-    One that was stopped at the cap is extrapolated by steps. `low` is what it had used. `high` is
-    what it costs to go on to the time limit, times `factor`. `central` is the same without the
-    factor. Where the member finished at full cell size, `central` takes that run's steps times
-    `ratio` instead.
+    One that was stopped is extrapolated: what it used, over the share of the cost that its guide
+    had used at the same share of the steps. The ends come from the errors of that rule at the
+    nearest share tried that is no larger. Where the guide did not finish either, or there is none,
+    the run is taken to go on to its time limit, and `low` is only what was used.
     """
-    used, limit = float(row["processor_s"]), float(row["whole_run_s"])
+    used = float(row["processor_s"])
     if row["finished"]:
         return dict.fromkeys(BOUNDS, used)
-    central = limit
-    if full_size is not None and full_size["finished"]:
-        left = max(ratio * full_size["steps"] - row["steps"], 0.0)
-        central = min(used + left * row["recent_s_per_step"], limit)
-    return {"low": used, "central": central, "high": limit * factor}
+    steps = row["to_the_end_steps"] if guide is None else guide.steps
+    share = row["steps"] / steps
+    error = errors[max([s for s in SHARES if s <= share], default=SHARES[0])]
+    central = float(row["to_the_end_s"]) if guide is None else used / guide.used_at(row["steps"])
+    known = guide is not None and guide.finished
+    return {
+        "low": max(used, central * error["low"]) if known else used,
+        "central": max(used, central),
+        "high": max(used, central * error["high"]),
+    }
 
 
-def summarise(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Processor seconds of a mean member of each event, at its cell size and at half of it.
+def summarise(rows: Sequence[Row]) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """Processor seconds of a mean member of each event, and how good the extrapolation is.
 
-    The first ground carries most of the members. Another ground, and half the cell size, are
-    measured on a few of the same members: their mean is the ratio to those, times the mean of all.
-    `central` is the mean over the grounds, `low` the cheapest and `high` the dearest ground with
-    two standard errors of the mean over the members added.
+    The mean over the design comes from the runs at twice the cell size on the first ground, of
+    which there are most. It is carried to the event's cell size by the ratio over the members run
+    at both, and from there in the same way to half the cell size. The other ground is compared with
+    the first at the event's cell size. The ends of the range add up everything in one direction:
+    two standard errors of the mean over the members, the ends of every extrapolated run, and the
+    cheaper or the dearer ground.
     """
-    factor, ratio = extrapolation_factor(rows), step_ratio(rows)
+    guides = _guides(rows)
+    errors = extrapolation_errors(rows, guides)
     out: dict[str, dict[str, Any]] = {}
     for event in dict.fromkeys(str(r["event"]) for r in rows):
-        mine = [r for r in rows if r["event"] == event]
-        full_size = {(r["ground"], r["member"]): r for r in mine if r["refinement"] == 1}
-        cost: dict[tuple[str, int], dict[int, dict[str, float]]] = {}
-        for r in mine:
-            other = full_size[r["ground"], r["member"]] if r["refinement"] == 2 else None
-            place = cost.setdefault((str(r["ground"]), int(r["refinement"])), {})
-            place[int(r["member"])] = whole_run_s(r, other, factor, ratio)
-        grounds = list(dict.fromkeys(ground for ground, _ in cost))
-        main = cost[grounds[0], 1]
-        mean = {b: _mean([c[b] for c in main.values()]) for b in BOUNDS}
-        spread = sum((c["high"] - mean["high"]) ** 2 for c in main.values()) / (len(main) - 1)
-        mean["high"] += 2.0 * math.sqrt(spread / len(main))
+        cost: dict[tuple[str, float], dict[int, dict[str, float]]] = {}
+        mine = [(place, r) for place, r in enumerate(rows) if r["event"] == event]
+        for place, r in mine:
+            group = cost.setdefault((str(r["ground"]), float(r["refinement"])), {})
+            group[int(r["member"])] = whole_run_s(r, guides.get(place), errors)
+        first = str(mine[0][1]["ground"])
 
-        def relative(
-            some: Mapping[int, Mapping[str, float]],
-            which: str,
-            main: Mapping[int, Mapping[str, float]] = main,
-        ) -> float:
-            return sum(c[which] for c in some.values()) / sum(main[k][which] for k in some)
+        def ratio(top: tuple[str, float], below: tuple[str, float], which: str) -> float:
+            """Over the members of `top`. The lower group enters at its central value."""
+            some = cost[top]  # noqa: B023
+            under = cost[below]  # noqa: B023
+            return sum(c[which] for c in some.values()) / sum(under[k]["central"] for k in some)
 
-        by_ground = {g: {b: relative(cost[g, 1], b) for b in BOUNDS} for g in grounds}
-        half = {b: relative(cost[grounds[0], 2], b) for b in BOUNDS}
-        coarse = {
-            "low": mean["low"] * min(g["low"] for g in by_ground.values()),
-            "central": mean["central"] * _mean([g["central"] for g in by_ground.values()]),
-            "high": mean["high"] * max(g["high"] for g in by_ground.values()),
+        large = cost[first, 0.5]
+        mean = {b: statistics.fmean(c[b] for c in large.values()) for b in BOUNDS}
+        error = statistics.stdev(c["central"] for c in large.values()) / math.sqrt(len(large))
+        mean["low"], mean["high"] = max(mean["low"] - 2 * error, 0.0), mean["high"] + 2 * error
+        grounds = {g: ratio((g, 1.0), (first, 1.0), "central") for g, size in cost if size == 1.0}
+        ends = {
+            "low": min(grounds.values()),
+            "central": statistics.fmean(grounds.values()),
+            "high": max(grounds.values()),
         }
+        full = {b: mean[b] * ratio((first, 1.0), (first, 0.5), b) * ends[b] for b in BOUNDS}
+        half = {b: full[b] * ratio((first, 2.0), (first, 1.0), b) for b in BOUNDS}
         out[event] = {
-            "cells": full_size[grounds[0], min(main)]["cells"],
+            "cells": next(r["cells"] for _, r in mine if r["refinement"] == 1),
             "runs": len(mine),
-            "stopped_at_the_cap": sum(not r["finished"] for r in mine),
-            "coarse_member_s": {b: round(coarse[b], 1) for b in BOUNDS},
-            "fine_member_s": {b: round(coarse[b] * half[b], 1) for b in BOUNDS},
-            "half_cell_over_full": round(half["central"], 1),
-            "dearest_member_s": round(max(c["central"] for c in main.values()), 1),
-            "relative_to_first_ground": {g: round(v["central"], 2) for g, v in by_ground.items()},
+            "stopped": sum(not r["finished"] for _, r in mine),
+            "member_s": {b: round(full[b], 1) for b in BOUNDS},
+            "half_cell_member_s": {b: round(half[b], 1) for b in BOUNDS},
+            "relative_to_first_ground": {g: round(v, 2) for g, v in grounds.items()},
         }
-    return out
+    rule = {
+        "steps_at_half_the_cell_size": [step_ratio(rows, 0.5), step_ratio(rows, 1)],
+        "actual_over_extrapolated_when_stopped_at": {
+            f"{s:g}": {k: round(v, 3) for k, v in e.items()} for s, e in errors.items()
+        },
+    }
+    return out, rule
 
 
 def planned_runs(
@@ -230,8 +317,8 @@ def project_design(
             hours = {
                 which: sum(
                     (
-                        coarse * events[event]["coarse_member_s"][which]
-                        + fine * events[event]["fine_member_s"][which]
+                        coarse * events[event]["member_s"][which]
+                        + fine * events[event]["half_cell_member_s"][which]
                     )
                     / 3600.0
                     for event, (coarse, fine) in runs.items()
