@@ -286,12 +286,14 @@ def test_the_model_card_is_what_the_committed_reports_render_to() -> None:
 
 
 def test_ci_excuses_only_the_criteria_the_owner_accepted() -> None:
-    """Four from the brief, and ten the project's owner accepted by name on 2026-12-26."""
+    """Four from the brief; ten the owner accepted by name on 2026-12-26, and two on 2026-12-27."""
     workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     lists = re.findall(r"--allow-unmet '([^']*)'", workflow)
     assert len(lists) == 1
     assert sorted(lists[0].split(",")) == [
+        "arrival_interval_coverage",
         "class_stable_under_window_shift",
+        "each_side_of_the_intervals_is_missed_as_stated",
         "ensemble_solver_version_matches",
         "false_alarm_rate_acceptable",
         "forced_groups_detected[loro_hma]",

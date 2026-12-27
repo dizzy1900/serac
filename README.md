@@ -111,8 +111,7 @@ Known gap 68).
 
 ## Open work
 
-Two pull requests are open: the runout model's river beds ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
-([15](https://github.com/dizzy1900/serac/pull/15)). Each waits for one answer from the owner. `docs/HANDOVER.md` says which, and what comes next.
+No pull request is open. `docs/HANDOVER.md` says what comes next and which decisions belong to the owner.
 
 ## Layout
 

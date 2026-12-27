@@ -4,13 +4,13 @@ Each section can be picked up on its own by somebody who has not seen the earlie
 checked against the code and the branches. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
-time, no alert and no avoided loss. Before them come
-the owner's two answers that let 14 and 15 merge (`docs/HANDOVER.md`, "What is still open"). Number 1 was done on 26 December.
+time, no alert and no avoided loss. Number 1 was done on 26 December.
+Numbers such as 14 and 15 in the text are merged pull requests.
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
 | 2 | Time the compiled solver and choose the grid | a quiet machine; then the owner picks | yes |
-| 3 | Settle which river bed the ensemble may run on | the owner: the licence, then the bed | in part |
+| 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | in part |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
 | 6 | Plan the next force inversion (M2) | nobody | yes |
@@ -35,7 +35,7 @@ part 1 of L0 (ADR-0023).
 
 ## 2. Time the compiled solver and choose the grid
 
-**Why.** The registered plan (on 15) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 9 to 43 % early in tests;
+**Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 9 to 43 % early in tests;
 at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 
 1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes `reports/runout/compiled_v0.6.0.json`.
@@ -44,42 +44,42 @@ at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 3. Project the whole design, all blocks and not only the 640, and put 30 m, 60 m and a mix before the owner.
 
 **What is known:** four simulated hours took 984 s at 30 m and 103 s at 60 m, on a busy laptop. That is about 175 and 18 core-hours for 640 members.
-**Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment on 15 first, which is allowed because no member has run.
+**Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
 ## 3. Settle which river bed the ensemble may run on
 
-**Why.** Condition L11 of the plan on 15 refuses even the timing pilot unless the bed, at 60 m *and* at 30 m, has at
+**Why.** Condition L11 of the plan refuses even the timing pilot unless the bed, at 60 m *and* at 30 m, has at
 most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fill deeper than 10 m within 90 m of the river. Today's bed has 85.6 and
 76.3 million m³, and 67.3 and 78.5 m. Neither limit can be excused, and neither may be moved to fit a bed.
 
 **Done:**
 
-- The solver, the terrain and the runner count side outflow apart (ADR-0029), and 14's beds use it.
-- 15 counts such beds too, and its plan says how (amendments 11 and 12). No member had been run.
-- L11 was measured on all five beds of 14, at both grids. **Only `lower-of-two` meets both limits.** `fill-open` meets neither. `glo-breach`, `multi-source` and `kept-barriers` keep the
+- The solver, the terrain and the runner count side outflow apart (ADR-0029), and the river beds use it.
+- The new ensemble counts such beds too, and its plan says how (amendments 11 to 13). No member had been run.
+- L11 was measured on all five beds, at both grids, with the stricter rules of amendment 12 (`reports/runout_bed/l11.json`). **Only `lower-of-two` meets both limits.** `fill-open` meets neither. `glo-breach`, `multi-source` and `kept-barriers` keep the
   limit at the edge and miss the one in the river.
 
-**What is wrong with the bed that passes** (`reports/runout_bed/RESULTS.md` on 14):
+**What is wrong with the bed that passes** (`reports/runout_bed/RESULTS.md`):
 
-- it fails nine of 14's own rules at 60 m, and one more at 30 m. A channel's size still depends on the grid;
+- it fails nine of its own rules at 60 m, and one more at 30 m. A channel's size still depends on the grid;
 - counted from its own floor, after false ground was taken away, its fill breaks the river limit at both grids. L11 counts from the raw elevation and does not see that;
+- it cuts the river ground by up to 204 m at 60 m and 222 m at 30 m;
 - it rests on AW3D30 where GLO-30 and SRTM agree with each other. If their ground is kept there, it fails at 30 m.
 
 **What is left, in order:**
 
-1. The owner answers on the AW3D30 licence, and 14 merges, with or without what was made from it.
-2. With 14 and 15 in one tree, measure L11 again on each bed. 15's check became stricter after 14 measured: a bed may not leave out any part of the mapped corridor.
-   `docs/HANDOVER.md`, "How the branches fit together", says what to change in the script.
-3. The owner decides whether `lower-of-two` may carry the ensemble. The answer goes into `owner_decisions.json`, which only the owner writes.
-4. If the answer is no, or AW3D30 is refused, the option left is `glo-breach` with longer cuts. Write the amendment to `reports/runout_bed/DESIGN.md` first, and say in it which results had been seen.
+1. The owner decides whether `lower-of-two` may carry the ensemble. The answer goes into `owner_decisions.json`, which only the owner writes.
+2. If yes, first write an amendment to the plan that names the new bed, before any member runs. Then make the launcher build it: `tree_bed` and `BED_SHA256` in
+   `src/serac/models/runout/bed_check.py` still mean today's bed.
+3. If no, the option left is `glo-breach` with longer cuts. Write the amendment to `reports/runout_bed/DESIGN.md` first, and say in it which results had been seen.
 
 **Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
 **Stop if** no bed can pass. Say so to the owner.
 
 ## 4. Meet the launch conditions of the new ensemble, then run it
 
-On `feat/m4-forecast-v2` (15). `serac runout launch-v2 --check` lists every condition and runs nothing. On 27 December 2 of 12 held: L7 and L10.
+`serac runout launch-v2 --check` lists every condition and runs nothing. On 27 December 2 of 12 held: L7 and L10.
 There is no override, and there must not be one.
 
 | Condition | What it needs |
@@ -95,8 +95,7 @@ L2 to L5 go into `launch_evidence.json`; `launch_evidence_template` in `launch.p
 program or agent may write it.** The four questions are: may this bed carry the ensemble (section 3); may the forecast contract gain the chance that the flow arrives at all; do the old overlap and arrival-error gates
 stay as conditions for promotion; and what range of release volumes. A new volume range changes the design, so it needs an amendment before launch.
 
-15 is also red on `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`. Both belong to the old surrogate, which it retires. Ask the
-owner to accept them by name, or leave it open. Then: `launch-v2` for each block, commit the library's table **before** the verification block runs, and `assemble-v2`.
+Then: `launch-v2` for each block, commit the library's table **before** the verification block runs, and `assemble-v2`.
 **Done when** the library passes its verification. A library that fails twice is refused for good. Then take the three `*_solver_version_matches`
 names off CI's list, as far as they are met.
 
