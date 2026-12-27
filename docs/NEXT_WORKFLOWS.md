@@ -97,12 +97,15 @@ names off CI's list, as far as they are met.
 
 1. **Measure the solver gates again for v0.6.0.** `reports/runout_benchmark/solver_gates.json` is for v0.3.0, so every later solver is refused.
    No script writes that file: write one. G8, G12 and G13 were not met.
-2. **Write the five missing analyses** listed under D12 in `reports/runout_benchmark/AMENDMENTS.md`. After the freeze it is too late.
+2. **Done: the five missing analyses** (A36 to A41 in `reports/runout_benchmark/AMENDMENTS.md`). Two of them, rule R8 and the friction
+   conditioned on Langtang, still need **an event pack for Langtang** in `data/benchmark/runout/`: terrain, a source outline drawn under the
+   same condition as in 3, the traced path and the four transects. Without it at the freeze they stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
 4. Measure the cost. The estimate's upper end, 344 core-hours, is past its budget of 120; the compiled step should lower it.
+   Count the extra members of the new analyses too, at most 2,176 runs (D17).
 5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` checks only the first item, so check the others yourself.
 
-1, 2 and 4 can start now.
+1, 4 and the parts of the Langtang pack other than its outline can start now.
 
 ## 6. Plan the next force inversion (M2)
 
