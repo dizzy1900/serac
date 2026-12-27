@@ -1,0 +1,1163 @@
+{
+  "generator": "scripts/runout_benchmark_gates.py",
+  "generated_utc": "2026-12-27T06:40:53+00:00",
+  "provenance": "simulated on made-up ground; no benchmark event was run",
+  "solver_version": "0.6.0",
+  "solver_commit": "667d20194d35fc8a536f5e170b82053341df1572",
+  "solver_source_sha256": "b187a3191b144c766a37761d12900d2f69bf5c01957e7f10c6747f382b2ac307",
+  "protocol_sha256": "128ea28e9a4f547db8e7208a2d41f1e8212a2c38d1dfcadad0a4cb5318ed335e",
+  "gates": {
+    "G1": {
+      "condition": "Mass closes to 1e-10; a lake at rest stays at rest",
+      "bound": {
+        "relative mass error": 1e-10,
+        "movement of a lake, m and m/s": 1e-10
+      },
+      "status": "met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {},
+      "says": "mass closes to 2.2e-16 (1e-10 allowed); six lakes on rough ground move by 0.0e+00 m or m/s",
+      "numbers": {
+        "relative_mass_error": {
+          "open outlet, slope 0": 0.0,
+          "open outlet, slope 0.03": 2.15584e-16,
+          "closed rough box 0": 0.0,
+          "closed rough box 1": 0.0,
+          "closed rough box 2": 0.0
+        },
+        "greatest_change_of_a_lake_m_or_m_s": {
+          "lake 0": 0.0,
+          "lake 1": 0.0,
+          "lake 2": 0.0,
+          "lake 3": 0.0,
+          "lake 4": 0.0,
+          "lake 5": 0.0
+        }
+      }
+    },
+    "G2": {
+      "condition": "Thin flow settles within 2% of terminal speed at 30, 60 and 90 m cells; fronts within 2%",
+      "bound": {
+        "distance from the terminal speed": 0.02
+      },
+      "status": "met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {},
+      "says": "thin flow within 0.00% of the terminal speed at 30, 60 and 90 m; fronts 0.995 to 1.006 (2% allowed)",
+      "numbers": {
+        "thin_flow_over_terminal_speed": {
+          "slope 0.1, 2 m deep, 90 m cells": 0.999999,
+          "slope 0.1, 2 m deep, 60 m cells": 0.999999,
+          "slope 0.1, 2 m deep, 30 m cells": 0.999998,
+          "slope 0.2, 2 m deep, 90 m cells": 1.0,
+          "slope 0.2, 2 m deep, 60 m cells": 1.0,
+          "slope 0.2, 2 m deep, 30 m cells": 1.0,
+          "slope 0.3, 3 m deep, 90 m cells": 1.0,
+          "slope 0.3, 3 m deep, 60 m cells": 1.0,
+          "slope 0.3, 3 m deep, 30 m cells": 1.0
+        },
+        "front_over_terminal_speed": {
+          "slope 0.03, 90 m cells": 1.0024,
+          "slope 0.03, 60 m cells": 1.00254,
+          "slope 0.03, 30 m cells": 1.00599,
+          "slope 0.1, 90 m cells": 0.995075,
+          "slope 0.1, 60 m cells": 0.997148,
+          "slope 0.1, 30 m cells": 0.997926,
+          "slope 0.2, 90 m cells": 1.00499,
+          "slope 0.2, 60 m cells": 1.00079,
+          "slope 0.2, 30 m cells": 0.998593
+        }
+      }
+    },
+    "G3": {
+      "condition": "A slab below yield does not move: under one cell in 30 minutes at every cell size used",
+      "bound": {
+        "travel in 30 minutes, cells": 1.0
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {
+        "test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]": "front 90 m, bound 30 m",
+        "test_a_slab_below_yield_only_relaxes_its_edge_on_a_fine_grid": "front 90 m, bound 30 m"
+      },
+      "says": "the centre of a slab below yield moves by 0.10 cells at most at 90 m, 60 m, 30 m, 20 m, 15 m, 10 m, 8 m, 4 m (under one allowed); its steep front edge spreads by up to 11 cells; the number keeps the bound, but 2 tests behind it are expected failures",
+      "numbers": {
+        "setup": "5 m slab at rest on a 20% slope, mu 0.3, 30 minutes",
+        "centre_travel_m": {
+          "90 m": 0.0,
+          "60 m": 0.0,
+          "30 m": 0.845579,
+          "20 m": 0.566716,
+          "15 m": 0.442973,
+          "10 m": 0.372686,
+          "8 m": 0.349319,
+          "4 m": 0.389588
+        },
+        "front_travel_m": {
+          "90 m": 0.0,
+          "60 m": 0.0,
+          "30 m": 90.0,
+          "20 m": 60.0,
+          "15 m": 60.0,
+          "10 m": 50.0,
+          "8 m": 40.0,
+          "4 m": 44.0
+        },
+        "centre_travel_cells": {
+          "90 m": 0.0,
+          "60 m": 0.0,
+          "30 m": 0.028186,
+          "20 m": 0.0283358,
+          "15 m": 0.0295316,
+          "10 m": 0.0372686,
+          "8 m": 0.0436648,
+          "4 m": 0.0973971
+        },
+        "front_travel_cells": {
+          "90 m": 0.0,
+          "60 m": 0.0,
+          "30 m": 3.0,
+          "20 m": 3.0,
+          "15 m": 4.0,
+          "10 m": 5.0,
+          "8 m": 5.0,
+          "4 m": 11.0
+        }
+      }
+    },
+    "G4": {
+      "condition": "Straight confined channel, one to ten cells wide, within 5% of the analytic speed",
+      "bound": {
+        "distance from the analytic speed": 0.05
+      },
+      "status": "met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {},
+      "says": "straight channels one to ten cells wide run at 0.998 to 0.998 of the analytic speed (5% allowed)",
+      "numbers": {
+        "speed_over_analytic": {
+          "1 cells of 60 m, wall": 0.997819,
+          "1 cells of 60 m, open": 0.997819,
+          "2 cells of 60 m, wall": 0.997819,
+          "2 cells of 60 m, open": 0.997819,
+          "4 cells of 60 m, wall": 0.997819,
+          "4 cells of 60 m, open": 0.997819,
+          "10 cells of 60 m, wall": 0.997819,
+          "10 cells of 60 m, open": 0.997819,
+          "1 cells of 30 m, wall": 0.997938,
+          "1 cells of 30 m, open": 0.997938,
+          "2 cells of 30 m, wall": 0.997938,
+          "2 cells of 30 m, open": 0.997938,
+          "4 cells of 30 m, wall": 0.997938,
+          "4 cells of 30 m, open": 0.997938,
+          "10 cells of 30 m, wall": 0.997938,
+          "10 cells of 30 m, open": 0.997938,
+          "1 cells of 20 m, wall": 0.997977,
+          "1 cells of 20 m, open": 0.997977,
+          "2 cells of 20 m, wall": 0.997977,
+          "2 cells of 20 m, open": 0.997977,
+          "4 cells of 20 m, wall": 0.997977,
+          "4 cells of 20 m, open": 0.997977,
+          "10 cells of 20 m, wall": 0.997977,
+          "10 cells of 20 m, open": 0.997977,
+          "1 cells of 8 m, wall": 0.998022,
+          "1 cells of 8 m, open": 0.998022,
+          "2 cells of 8 m, wall": 0.998022,
+          "2 cells of 8 m, open": 0.998022,
+          "4 cells of 8 m, wall": 0.998022,
+          "4 cells of 8 m, open": 0.998022,
+          "10 cells of 8 m, wall": 0.998022,
+          "10 cells of 8 m, open": 0.998022
+        }
+      }
+    },
+    "G5": {
+      "condition": "Channel oblique to the grid, two or more cells wide, at least 0.90 of the analytic speed",
+      "bound": {
+        "least share of the analytic speed": 0.9
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": false,
+      "expected_failures_behind_it": {
+        "test_an_oblique_channel_converges_at_fixed_width": "errors under 3e-5 at every cell size",
+        "test_a_front_follows_a_wider_staircase[3-2]": "0.891",
+        "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": "0.864",
+        "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": "0.894",
+        "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": "0.808",
+        "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": "0.818",
+        "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": "0.840"
+      },
+      "says": "oblique channels two or more cells wide run at 0.63 to 1.01 of the analytic speed; 16 of 36 are under 0.90, the slowest at 14.036 deg, 2 cells of 30 m, open; 7 tests behind it are expected failures",
+      "numbers": {
+        "speed_over_analytic": {
+          "45 deg, 2 cells of 60 m, open": 0.999956,
+          "45 deg, 2 cells of 60 m, wall": 1.00003,
+          "45 deg, 4 cells of 60 m, open": 0.999995,
+          "45 deg, 4 cells of 60 m, wall": 1.00004,
+          "36.87 deg, 2 cells of 60 m, open": 0.863557,
+          "36.87 deg, 2 cells of 60 m, wall": 0.86328,
+          "36.87 deg, 4 cells of 60 m, open": 0.955224,
+          "36.87 deg, 4 cells of 60 m, wall": 0.954691,
+          "26.565 deg, 2 cells of 60 m, open": 1.00027,
+          "26.565 deg, 2 cells of 60 m, wall": 1.00002,
+          "26.565 deg, 4 cells of 60 m, open": 0.999971,
+          "26.565 deg, 4 cells of 60 m, wall": 1.00001,
+          "14.036 deg, 2 cells of 60 m, open": 0.808387,
+          "14.036 deg, 2 cells of 60 m, wall": 0.822433,
+          "14.036 deg, 4 cells of 60 m, open": 0.893827,
+          "14.036 deg, 4 cells of 60 m, wall": 0.895071,
+          "5.711 deg, 2 cells of 60 m, open": 0.840192,
+          "5.711 deg, 2 cells of 60 m, wall": 0.83997,
+          "5.711 deg, 4 cells of 60 m, open": 0.818123,
+          "5.711 deg, 4 cells of 60 m, wall": 0.818107,
+          "45 deg, 2 cells of 30 m, open": 1.00007,
+          "45 deg, 4 cells of 30 m, open": 1.00004,
+          "36.87 deg, 2 cells of 30 m, open": 0.70912,
+          "36.87 deg, 4 cells of 30 m, open": 0.901806,
+          "26.565 deg, 2 cells of 30 m, open": 1.00026,
+          "26.565 deg, 4 cells of 30 m, open": 1.00007,
+          "14.036 deg, 2 cells of 30 m, open": 0.630936,
+          "14.036 deg, 4 cells of 30 m, open": 0.763829,
+          "5.711 deg, 2 cells of 30 m, open": 0.830536,
+          "5.711 deg, 4 cells of 30 m, open": 0.838682
+        },
+        "front_over_analytic": {
+          "2 cells wide, one up in 1": 1.01486,
+          "2 cells wide, one up in 2": 1.00244,
+          "2 cells wide, one up in 3": 0.8915,
+          "4 cells wide, one up in 1": 0.992604,
+          "4 cells wide, one up in 2": 1.00706,
+          "4 cells wide, one up in 3": 0.953431
+        }
+      }
+    },
+    "G6": {
+      "condition": "Channel between 150 m banks within 5% of the analytic speed (the bank-slope cosine)",
+      "bound": {
+        "distance from the analytic speed": 0.05
+      },
+      "status": "met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {},
+      "says": "a straight channel between dry 150 m banks runs at 0.998 to 0.998 of the analytic speed (5% allowed; 0.77 in the range study)",
+      "numbers": {
+        "speed_over_analytic": {
+          "1 cells of 60 m": 0.997819,
+          "2 cells of 60 m": 0.997819,
+          "5 cells of 60 m": 0.997819,
+          "1 cells of 30 m": 0.997938,
+          "2 cells of 30 m": 0.997938,
+          "5 cells of 30 m": 0.997938,
+          "1 cells of 20 m": 0.997977,
+          "2 cells of 20 m": 0.997977,
+          "5 cells of 20 m": 0.997977,
+          "1 cells of 8 m": 0.998022,
+          "2 cells of 8 m": 0.998022,
+          "5 cells of 8 m": 0.998022
+        }
+      }
+    },
+    "G7": {
+      "condition": "Subcritical flow on a stepped bed drifts under 5%",
+      "bound": {
+        "drift": 0.05
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {
+        "test_v16_in_subcritical_flow_down_a_stepped_bed": "0.0007, 0.0015",
+        "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.07, 0.15, 0.13%"
+      },
+      "says": "subcritical flow on a stepped bed drifts by 0.16% at most (5% allowed); the number keeps the bound, but 2 tests behind it are expected failures",
+      "numbers": {
+        "drift": {
+          "90 m, launched at the terminal speed": 0.00157177,
+          "90 m, against its own mean speed": 0.00157177,
+          "60 m, launched at the terminal speed": -0.000703858,
+          "60 m, against its own mean speed": -0.000703858,
+          "30 m, launched at the terminal speed": -0.00147931,
+          "30 m, against its own mean speed": -0.00147931,
+          "15 m, launched at the terminal speed": -0.00127349,
+          "15 m, against its own mean speed": -0.00127349
+        }
+      }
+    },
+    "G8": {
+      "condition": "Total energy does not rise by more than 2% of what is available going over a 150 m cliff",
+      "bound": {
+        "rise over what is available": 0.02
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": false,
+      "expected_failures_behind_it": {
+        "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "+5.8% of what falls"
+      },
+      "says": "over a 150 m cliff energy rises by more than the 2% allowed of what is available in channels oblique to the grid (corners, corners ED, 2 cells wide): up to 64% at 60 m cells, 111% at 30 m cells, 203% at 15 m cells where the water is 1 m deep or more, and up to 466% with thinner films and smaller cells; elsewhere (straight, oblique 20, oblique 45, 3 cells wide) by 0.2% at most; 1 test behind it is an expected failure",
+      "numbers": {
+        "worst_by_shape": {
+          "straight": -0.0061644,
+          "oblique 20": -0.00616439,
+          "oblique 45": -0.00600634,
+          "corners": 1.22711,
+          "corners ED": 4.66219,
+          "2 cells wide": 0.27748,
+          "3 cells wide": 0.00167681
+        },
+        "water_at_rest_at_the_edge": {
+          "straight": {
+            "60 m": -0.0061644,
+            "30 m": -0.0061644,
+            "20 m": -0.0061644,
+            "15 m": -0.0061644,
+            "10 m": -0.0061644,
+            "8 m": -0.0061644,
+            "4 m": -0.0061644
+          },
+          "oblique 20": {
+            "60 m": -0.00616439,
+            "30 m": -0.00616439,
+            "20 m": -0.00616439,
+            "15 m": -0.00616439,
+            "10 m": -0.00616439,
+            "8 m": -0.00616439,
+            "4 m": -0.00616439
+          },
+          "oblique 45": {
+            "60 m": -0.00600634,
+            "30 m": -0.00600634,
+            "20 m": -0.00600634,
+            "15 m": -0.00600634,
+            "10 m": -0.00600634,
+            "8 m": -0.00600634,
+            "4 m": -0.00600634
+          },
+          "corners": {
+            "60 m": 0.0947608,
+            "30 m": 0.196266,
+            "20 m": 0.29372,
+            "15 m": 0.387224,
+            "10 m": 0.563681,
+            "8 m": 0.687898,
+            "4 m": 1.22711
+          },
+          "corners ED": {
+            "60 m": 0.642428,
+            "30 m": 1.10617,
+            "20 m": 1.64202,
+            "15 m": 2.18327,
+            "10 m": 3.25837,
+            "8 m": 4.05903,
+            "4 m": 4.66219
+          },
+          "2 cells wide": {
+            "60 m": 0.014282,
+            "30 m": 0.0322974,
+            "20 m": 0.050814,
+            "15 m": 0.0695461,
+            "10 m": 0.10729,
+            "8 m": 0.135693,
+            "4 m": 0.27748
+          },
+          "3 cells wide": {
+            "60 m": -0.00450001,
+            "30 m": -0.00394419,
+            "20 m": -0.00367955,
+            "15 m": -0.00351904,
+            "10 m": -0.00332707,
+            "8 m": -0.00323652,
+            "4 m": -0.00301126
+          }
+        },
+        "worst_water_at_rest": {
+          "straight, 60 m": "film 0.03 m, pool 40 m",
+          "straight, 30 m": "film 0.03 m, pool 40 m",
+          "straight, 20 m": "film 0.03 m, pool 40 m",
+          "straight, 15 m": "film 0.03 m, pool 40 m",
+          "straight, 10 m": "film 0.03 m, pool 40 m",
+          "straight, 8 m": "film 0.03 m, pool 40 m",
+          "straight, 4 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 60 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 30 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 20 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 15 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 10 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 8 m": "film 0.03 m, pool 40 m",
+          "oblique 20, 4 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 60 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 30 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 20 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 15 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 10 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 8 m": "film 0.03 m, pool 40 m",
+          "oblique 45, 4 m": "film 0.03 m, pool 40 m",
+          "corners, 60 m": "film 1 m, pool 1 m",
+          "corners, 30 m": "film 1 m, pool 1 m",
+          "corners, 20 m": "film 1 m, pool 1 m",
+          "corners, 15 m": "film 1 m, pool 1 m",
+          "corners, 10 m": "film 1 m, pool 1 m",
+          "corners, 8 m": "film 1 m, pool 1 m",
+          "corners, 4 m": "film 1 m, pool 1 m",
+          "corners ED, 60 m": "film 1 m, pool 0 m",
+          "corners ED, 30 m": "film 1 m, pool 0 m",
+          "corners ED, 20 m": "film 0.03 m, pool 0 m",
+          "corners ED, 15 m": "film 0.03 m, pool 0 m",
+          "corners ED, 10 m": "film 0.03 m, pool 0 m",
+          "corners ED, 8 m": "film 0.03 m, pool 0 m",
+          "corners ED, 4 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 60 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 30 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 20 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 15 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 10 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 8 m": "film 0.03 m, pool 1 m",
+          "2 cells wide, 4 m": "film 0.03 m, pool 1 m",
+          "3 cells wide, 60 m": "film 0.03 m, pool 40 m",
+          "3 cells wide, 30 m": "film 0.03 m, pool 40 m",
+          "3 cells wide, 20 m": "film 0.03 m, pool 40 m",
+          "3 cells wide, 15 m": "film 0.03 m, pool 40 m",
+          "3 cells wide, 10 m": "film 0.03 m, pool 40 m",
+          "3 cells wide, 8 m": "film 0.03 m, pool 40 m",
+          "3 cells wide, 4 m": "film 0.03 m, pool 40 m"
+        },
+        "water_at_rest_1_m_deep_or_more": {
+          "straight": {
+            "60 m": -0.0202809,
+            "30 m": -0.0286559,
+            "20 m": -0.0350723,
+            "15 m": -0.0359591,
+            "10 m": -0.0359591,
+            "8 m": -0.0359591,
+            "4 m": -0.0359591
+          },
+          "oblique 20": {
+            "60 m": -0.0263747,
+            "30 m": -0.0359589,
+            "20 m": -0.0359589,
+            "15 m": -0.0359589,
+            "10 m": -0.0359589,
+            "8 m": -0.0359589,
+            "4 m": -0.0359589
+          },
+          "oblique 45": {
+            "60 m": -0.0312507,
+            "30 m": -0.0350388,
+            "20 m": -0.0350388,
+            "15 m": -0.0350388,
+            "10 m": -0.0350388,
+            "8 m": -0.0350388,
+            "4 m": -0.0350388
+          },
+          "corners": {
+            "60 m": 0.0947608,
+            "30 m": 0.196266,
+            "20 m": 0.29372,
+            "15 m": 0.387224,
+            "10 m": 0.563681,
+            "8 m": 0.687898,
+            "4 m": 1.22711
+          },
+          "corners ED": {
+            "60 m": 0.642428,
+            "30 m": 1.10617,
+            "20 m": 1.56761,
+            "15 m": 2.02851,
+            "10 m": 2.98855,
+            "8 m": 3.68854,
+            "4 m": 3.94222
+          },
+          "2 cells wide": {
+            "60 m": 0.00161539,
+            "30 m": 0.0215085,
+            "20 m": 0.0422752,
+            "15 m": 0.0627614,
+            "10 m": 0.101831,
+            "8 m": 0.129241,
+            "4 m": 0.243857
+          },
+          "3 cells wide": {
+            "60 m": -0.0253833,
+            "30 m": -0.0230968,
+            "20 m": -0.0215599,
+            "15 m": -0.0206276,
+            "10 m": -0.0195125,
+            "8 m": -0.0189864,
+            "4 m": -0.0176776
+          }
+        },
+        "flow_5_m_deep_at_30_m_s": {
+          "straight": {
+            "60 m": -0.0234519,
+            "30 m": -0.0234519,
+            "20 m": -0.0234519,
+            "15 m": -0.0234519,
+            "10 m": -0.0234519,
+            "8 m": -0.0234519,
+            "4 m": -0.0234519
+          },
+          "oblique 20": {
+            "60 m": -0.0161873,
+            "30 m": -0.0161873,
+            "20 m": -0.0161873,
+            "15 m": -0.0161873,
+            "10 m": -0.0161873,
+            "8 m": -0.0161873,
+            "4 m": -0.0161873
+          },
+          "oblique 45": {
+            "60 m": -0.0211937,
+            "30 m": -0.0211937,
+            "20 m": -0.0211937,
+            "15 m": -0.0211937,
+            "10 m": -0.0211937,
+            "8 m": -0.0211937,
+            "4 m": -0.0211937
+          },
+          "corners": {
+            "60 m": -0.00361043,
+            "30 m": -0.00361043,
+            "20 m": -0.00361043,
+            "15 m": -0.00361043,
+            "10 m": -0.00361043,
+            "8 m": -0.00361043,
+            "4 m": -0.00361043
+          },
+          "corners ED": {
+            "60 m": 0.249223,
+            "30 m": 0.249223,
+            "20 m": 0.249223,
+            "15 m": 0.249223,
+            "10 m": 0.249223,
+            "8 m": 0.249223,
+            "4 m": 0.249223
+          },
+          "2 cells wide": {
+            "60 m": -0.0112146,
+            "30 m": -0.0112146,
+            "20 m": -0.0112146,
+            "15 m": -0.0112146,
+            "10 m": -0.0112146,
+            "8 m": -0.0112146,
+            "4 m": -0.0112146
+          },
+          "3 cells wide": {
+            "60 m": -0.02151,
+            "30 m": -0.0223809,
+            "20 m": -0.0227135,
+            "15 m": -0.0228874,
+            "10 m": 0.000921168,
+            "8 m": 0.00117587,
+            "4 m": 0.00167681
+          }
+        },
+        "runs_that_met_the_120_m_s_limit": 8,
+        "by_drop_1_m_deep_or_more_no_pool": {
+          "corners": {
+            "60 m": {
+              "5 m": -0.0364994,
+              "10 m": -0.0300578,
+              "20 m": -0.0229791,
+              "40 m": -0.0119438,
+              "80 m": 0.0085064,
+              "150 m": 0.0435879
+            },
+            "30 m": {
+              "5 m": -0.049721,
+              "10 m": -0.0391904,
+              "20 m": -0.0261103,
+              "40 m": -0.00424299,
+              "80 m": 0.0372636,
+              "150 m": 0.108929
+            },
+            "20 m": {
+              "5 m": -0.0590304,
+              "10 m": -0.0447405,
+              "20 m": -0.0257209,
+              "40 m": 0.00717625,
+              "80 m": 0.0703016,
+              "150 m": 0.179608
+            },
+            "15 m": {
+              "5 m": -0.0662866,
+              "10 m": -0.0483854,
+              "20 m": -0.0234131,
+              "40 m": 0.0207064,
+              "80 m": 0.105922,
+              "150 m": 0.253731
+            },
+            "10 m": {
+              "5 m": -0.0771886,
+              "10 m": -0.0522727,
+              "20 m": -0.0152761,
+              "40 m": 0.0518133,
+              "80 m": 0.182409,
+              "150 m": 0.409389
+            },
+            "8 m": {
+              "5 m": -0.0833282,
+              "10 m": -0.0532353,
+              "20 m": -0.00709256,
+              "40 m": 0.0776396,
+              "80 m": 0.243184,
+              "150 m": 0.533071
+            },
+            "4 m": {
+              "5 m": -0.100448,
+              "10 m": -0.044571,
+              "20 m": 0.0490064,
+              "40 m": 0.226385,
+              "80 m": 0.576068,
+              "150 m": 1.1858
+            }
+          },
+          "corners ED": {
+            "60 m": {
+              "5 m": 0.203097,
+              "10 m": 0.315869,
+              "20 m": 0.372662,
+              "40 m": 0.37509,
+              "80 m": 0.445573,
+              "150 m": 0.642428
+            },
+            "30 m": {
+              "5 m": 0.227471,
+              "10 m": 0.327947,
+              "20 m": 0.345744,
+              "40 m": 0.425784,
+              "80 m": 0.653905,
+              "150 m": 1.10617
+            },
+            "20 m": {
+              "5 m": 0.243661,
+              "10 m": 0.315051,
+              "20 m": 0.366484,
+              "40 m": 0.521062,
+              "80 m": 0.893814,
+              "150 m": 1.56761
+            },
+            "15 m": {
+              "5 m": 0.256127,
+              "10 m": 0.325665,
+              "20 m": 0.40269,
+              "40 m": 0.62884,
+              "80 m": 1.13991,
+              "150 m": 2.02851
+            },
+            "10 m": {
+              "5 m": 0.275491,
+              "10 m": 0.343971,
+              "20 m": 0.492615,
+              "40 m": 0.855559,
+              "80 m": 1.63243,
+              "150 m": 2.98855
+            },
+            "8 m": {
+              "5 m": 0.277494,
+              "10 m": 0.365632,
+              "20 m": 0.566173,
+              "40 m": 1.02814,
+              "80 m": 1.99775,
+              "150 m": 3.68854
+            },
+            "4 m": {
+              "5 m": 0.289563,
+              "10 m": 0.505889,
+              "20 m": 0.949338,
+              "40 m": 1.86809,
+              "80 m": 3.70253,
+              "150 m": 3.94222
+            }
+          }
+        },
+        "terrain_of_the_events": {
+          "chamoli-2021": {
+            "30 m": {
+              "cell_m": 30.0,
+              "corners_joined_like_a_channel": 510,
+              "their_greatest_drop_m": 23.5625,
+              "their_greatest_drop_near_the_path_m": 9.25,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 26,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 158.438,
+              "falls_of_150_m_between_two_cells": 2,
+              "of_those_near_the_path": 0
+            },
+            "15 m": {
+              "cell_m": 15.0,
+              "corners_joined_like_a_channel": 438,
+              "their_greatest_drop_m": 4.18359,
+              "their_greatest_drop_near_the_path_m": 2.46875,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 0,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 79.1719,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          },
+          "blatten-2025": {
+            "8 m": {
+              "cell_m": 8.0,
+              "corners_joined_like_a_channel": 541,
+              "their_greatest_drop_m": 15.8281,
+              "their_greatest_drop_near_the_path_m": 15.8281,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 30,
+                "10 m": 4,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 45.0312,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            },
+            "4 m": {
+              "cell_m": 4.0,
+              "corners_joined_like_a_channel": 333,
+              "their_greatest_drop_m": 2.51562,
+              "their_greatest_drop_near_the_path_m": 2.51562,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 0,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 21.1836,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          },
+          "piz-cengalo-bondo-2017": {
+            "30 m": {
+              "cell_m": 30.0,
+              "corners_joined_like_a_channel": 303,
+              "their_greatest_drop_m": 15.5625,
+              "their_greatest_drop_near_the_path_m": 11.25,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 12,
+                "10 m": 1,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 106.0,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            },
+            "15 m": {
+              "cell_m": 15.0,
+              "corners_joined_like_a_channel": 200,
+              "their_greatest_drop_m": 2.44141,
+              "their_greatest_drop_near_the_path_m": 2.44141,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 0,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 51.5859,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          },
+          "kolka-karmadon-2002": {
+            "30 m": {
+              "cell_m": 30.0,
+              "corners_joined_like_a_channel": 2677,
+              "their_greatest_drop_m": 27.9375,
+              "their_greatest_drop_near_the_path_m": 20.75,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 12,
+                "10 m": 4,
+                "20 m": 2,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 139.812,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            },
+            "15 m": {
+              "cell_m": 15.0,
+              "corners_joined_like_a_channel": 2317,
+              "their_greatest_drop_m": 12.25,
+              "their_greatest_drop_near_the_path_m": 10.375,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 1,
+                "10 m": 1,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 68.8281,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          },
+          "aru-co-2016-07": {
+            "30 m": {
+              "cell_m": 30.0,
+              "corners_joined_like_a_channel": 697,
+              "their_greatest_drop_m": 12.0625,
+              "their_greatest_drop_near_the_path_m": 6.75,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 3,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 46.8125,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            },
+            "15 m": {
+              "cell_m": 15.0,
+              "corners_joined_like_a_channel": 409,
+              "their_greatest_drop_m": 1.875,
+              "their_greatest_drop_near_the_path_m": 0.1875,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 0,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 23.4062,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          },
+          "flat-creek-2015": {
+            "20 m": {
+              "cell_m": 20.0,
+              "corners_joined_like_a_channel": 7366,
+              "their_greatest_drop_m": 38.9375,
+              "their_greatest_drop_near_the_path_m": 10.4375,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 16,
+                "10 m": 1,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 280.188,
+              "falls_of_150_m_between_two_cells": 26,
+              "of_those_near_the_path": 0
+            },
+            "10 m": {
+              "cell_m": 10.0,
+              "corners_joined_like_a_channel": 3826,
+              "their_greatest_drop_m": 2.625,
+              "their_greatest_drop_near_the_path_m": 1.53125,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 0,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 134.773,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          },
+          "flat-creek-2013": {
+            "20 m": {
+              "cell_m": 20.0,
+              "corners_joined_like_a_channel": 15045,
+              "their_greatest_drop_m": 30.375,
+              "their_greatest_drop_near_the_path_m": 30.375,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 32,
+                "10 m": 10,
+                "20 m": 2,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 206.625,
+              "falls_of_150_m_between_two_cells": 8,
+              "of_those_near_the_path": 0
+            },
+            "10 m": {
+              "cell_m": 10.0,
+              "corners_joined_like_a_channel": 7380,
+              "their_greatest_drop_m": 8.65234,
+              "their_greatest_drop_near_the_path_m": 8.65234,
+              "of_them_near_the_path_dropping_at_least": {
+                "5 m": 2,
+                "10 m": 0,
+                "20 m": 0,
+                "40 m": 0,
+                "80 m": 0,
+                "150 m": 0
+              },
+              "greatest_fall_between_two_cells_m": 97.6094,
+              "falls_of_150_m_between_two_cells": 0,
+              "of_those_near_the_path": 0
+            }
+          }
+        }
+      }
+    },
+    "G9": {
+      "condition": "Run-up at the event's cell size within 10% of the value at half that size",
+      "bound": {
+        "distance from the value at half the cell size": 0.1
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {
+        "test_run_up_does_not_depend_on_the_cell_size": "73.0 m for 81.25 m"
+      },
+      "says": "at the events' cell sizes run-up is 0.95 to 1.00 of its value at half the size (10% allowed); at 60 m, which no event uses, 0.72; the number keeps the bound, but 1 test behind it is an expected failure",
+      "numbers": {
+        "setup": "5 m of frictionless flow at 30 m/s climbing a plane",
+        "run_up_m": {
+          "slope 0.05": {
+            "60 m": 75.5,
+            "30 m": 79.25,
+            "20 m": 81.5,
+            "15 m": 81.875,
+            "10 m": 82.75,
+            "8 m": 83.0,
+            "4 m": 83.3
+          },
+          "slope 0.1": {
+            "60 m": 73.0,
+            "30 m": 77.5,
+            "20 m": 81.0,
+            "15 m": 81.25,
+            "10 m": 82.5,
+            "8 m": 82.8,
+            "4 m": 83.4
+          },
+          "slope 0.3": {
+            "60 m": 57.0,
+            "30 m": 79.5,
+            "20 m": 81.0,
+            "15 m": 81.75,
+            "10 m": 85.5,
+            "8 m": 85.2,
+            "4 m": 85.8
+          }
+        },
+        "ratio": {
+          "60 m over 30 m, slope 0.05": 0.952681,
+          "60 m over 30 m, slope 0.1": 0.941935,
+          "60 m over 30 m, slope 0.3": 0.716981,
+          "30 m over 15 m, slope 0.05": 0.967939,
+          "30 m over 15 m, slope 0.1": 0.953846,
+          "30 m over 15 m, slope 0.3": 0.972477,
+          "20 m over 10 m, slope 0.05": 0.984894,
+          "20 m over 10 m, slope 0.1": 0.981818,
+          "20 m over 10 m, slope 0.3": 0.947368,
+          "8 m over 4 m, slope 0.05": 0.996399,
+          "8 m over 4 m, slope 0.1": 0.992806,
+          "8 m over 4 m, slope 0.3": 0.993007
+        }
+      }
+    },
+    "G10": {
+      "condition": "Dam break over a sill within 15% at 10 m, and no worse when refined",
+      "bound": {
+        "distance from the critical-flow value at 10 m": 0.15
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": false,
+      "expected_failures_behind_it": {
+        "test_v13_discharge_over_a_sill[20.0]": "0.829",
+        "test_v13_discharge_over_a_sill[10.0]": "0.826",
+        "test_v13_discharge_over_a_sill[5.0]": "0.824",
+        "test_v13_discharge_over_a_sill[2.5]": "0.824",
+        "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "0.829, 0.826, 0.824, 0.824"
+      },
+      "says": "discharge over a sill is 0.826 of the critical-flow value at 10 m (15% allowed), 0.824 at 5 m and 0.824 at 2.5 m; 5 tests behind it are expected failures",
+      "numbers": {
+        "discharge_over_critical_flow": {
+          "20 m": 0.82945,
+          "10 m": 0.826111,
+          "5 m": 0.823789,
+          "2.5 m": 0.823831
+        }
+      }
+    },
+    "G11": {
+      "condition": "An independent code (D-Claw) agrees within 10% on the straight idealised channels",
+      "bound": {
+        "distance from D-Claw": 0.1
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": false,
+      "expected_failures_behind_it": {},
+      "says": "1 cells: 15.5 m/s against D-Claw's 15.4 and an analytic 15.5; 2 cells: 15.5 m/s against D-Claw's 17.3 and an analytic 15.5; 5 cells: 15.5 m/s against D-Claw's 15.4 and an analytic 15.5 (10% allowed)",
+      "numbers": {
+        "speeds": {
+          "1 cells": {
+            "serac_m_s": 15.4555,
+            "dclaw_m_s": 15.36,
+            "analytic_m_s": 15.47,
+            "serac_over_dclaw": 1.00622,
+            "serac_over_analytic": 0.999065
+          },
+          "2 cells": {
+            "serac_m_s": 15.4555,
+            "dclaw_m_s": 17.31,
+            "analytic_m_s": 15.47,
+            "serac_over_dclaw": 0.892867,
+            "serac_over_analytic": 0.999065
+          },
+          "5 cells": {
+            "serac_m_s": 15.4555,
+            "dclaw_m_s": 15.37,
+            "analytic_m_s": 15.47,
+            "serac_over_dclaw": 1.00557,
+            "serac_over_analytic": 0.999065
+          }
+        }
+      }
+    },
+    "G12": {
+      "condition": "The emplaced release matches the registered volume within 0.5%, slope-normal grids converted",
+      "bound": {
+        "relative volume error": 0.005
+      },
+      "status": "not_measured",
+      "number_keeps_the_bound": null,
+      "expected_failures_behind_it": {},
+      "says": "volumes are within 0.000% (0.5% allowed) for chamoli-2021 and blatten-2025, for a slope-normal grid turned upright, and in runs of this solver on synthetic ground; 5 of 7 events have no release that can be put on the grid yet",
+      "numbers": {
+        "emplaced_release_of_real_events_nothing_run": {
+          "chamoli-2021": {
+            "30 m cells, 0.25 times the published volume": 0.0,
+            "30 m cells, 1 times the published volume": 0.0,
+            "30 m cells, 4 times the published volume": 0.0,
+            "15 m cells, 0.25 times the published volume": 0.0,
+            "15 m cells, 1 times the published volume": 0.0,
+            "15 m cells, 4 times the published volume": 0.0,
+            "the grid as published, before scaling": 1.77278e-09
+          },
+          "blatten-2025": {
+            "8 m cells, 0.25 times the published volume": 0.0,
+            "8 m cells, 1 times the published volume": 0.0,
+            "8 m cells, 4 times the published volume": 0.0,
+            "4 m cells, 0.25 times the published volume": 0.0,
+            "4 m cells, 1 times the published volume": 0.0,
+            "4 m cells, 4 times the published volume": 0.0,
+            "the grid as published, before scaling": 2.87883e-08
+          }
+        },
+        "events_that_cannot_be_measured": {
+          "piz-cengalo-bondo-2017": "piz-cengalo-bondo-2017 cannot be run: source outline not digitised",
+          "kolka-karmadon-2002": "kolka-karmadon-2002 cannot be run: source outline not digitised",
+          "aru-co-2016-07": "aru-co-2016-07 cannot be run: source outline not digitised",
+          "flat-creek-2015": "flat-creek-2015 cannot be run: source outline not digitised",
+          "flat-creek-2013": "flat-creek-2013 cannot be run: source outline not digitised; the registered IFSAR terrain has not been fetched"
+        },
+        "slope_normal_grid_turned_upright": 4.08993e-11,
+        "left_on_the_grid_after_a_run_on_synthetic_ground": {
+          "30 m cells, 0.25 times the volume": 1.73919e-09,
+          "30 m cells, 1 times the volume": 1.8301e-09,
+          "30 m cells, 4 times the volume": -1.33848e-09,
+          "an outline at one thickness, 30 m cells": 0.0,
+          "15 m cells, 0.25 times the volume": -1.3681e-10,
+          "15 m cells, 1 times the volume": 5.19786e-10,
+          "15 m cells, 4 times the volume": 2.93024e-10,
+          "an outline at one thickness, 15 m cells": 0.0
+        }
+      }
+    },
+    "G13": {
+      "condition": "The harness passes a twin test on synthetic terrain: with observations generated by the model itself, 90% intervals cover between 85% and 95% of 200 synthetic benchmarks, and the true model outscores B6",
+      "bound": {
+        "least coverage": 0.85,
+        "greatest coverage": 0.95,
+        "benchmarks": 200
+      },
+      "status": "met",
+      "number_keeps_the_bound": true,
+      "expected_failures_behind_it": {},
+      "says": "twin test with this solver as the forward model, on a synthetic valley: 200 of 200 benchmarks, 90% intervals cover 88.5% (85 to 95% allowed), skill over B6 0.40 (above 0 needed)",
+      "numbers": {
+        "provenance": "synthetic",
+        "benchmarks": 200,
+        "forecasts": 1200,
+        "coverage": 0.885,
+        "mean_skill_over_b6": 0.396774,
+        "wins_over_b6": 0.8125,
+        "least_effective_sample_size": 62.906,
+        "valley": {
+          "cell_m": 250.0,
+          "columns": 400,
+          "rows": 4,
+          "head_m": 1000.0,
+          "e_folding_m": 700.0,
+          "release_cells": 4,
+          "level_until_m": 60000.0,
+          "adverse_slope_after": 0.05,
+          "time_limit_s": 14400.0
+        }
+      }
+    },
+    "G14": {
+      "condition": "No test behind G1 to G10 is marked as an expected failure",
+      "bound": {
+        "expected failures behind G1 to G10": 0
+      },
+      "status": "not_met",
+      "number_keeps_the_bound": false,
+      "expected_failures_behind_it": {},
+      "says": "18 of 41 expected failures are behind G3, G5, G7, G8, G9, G10",
+      "numbers": {}
+    }
+  },
+  "expected_failures_behind_no_condition": {
+    "test_a_flow_that_stops_stays_where_it_stopped": "one cell at 90 m keeps 0.4 mm/s; G3 is about a slab below its yield slope; here a film drains off a slope above it",
+    "test_noise_on_a_uniform_flow_decays[1.0]": "keeps 19%: at Fr = 1 one wave stands still; no condition of section 12 names this",
+    "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": "4.49 m; no condition of section 12 names this",
+    "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.823; G9 compares run-up at two cell sizes; this compares a position with theory",
+    "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.743; G5 asks for two or more cells; this channel is one cell wide",
+    "test_a_front_follows_a_channel_carved_through_faces[EEEED]": "0.789; G5 asks for two or more cells; this channel is one cell wide",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": "970 s for 1080 s; no condition of section 12 names this, although the flow arrives early: G7 is about subcritical drift",
+    "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": "555 s for 665 s; no condition of section 12 names this, although the flow arrives early: G7 is about subcritical drift",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]": "leaks up to 0.112; no condition of section 12 names this",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]": "leaks up to 0.043; no condition of section 12 names this",
+    "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": "leaks up to 0.026; no condition of section 12 names this",
+    "test_a_diagonal_wall_one_cell_thick_holds_water": "leaks 0.233; no condition of section 12 names this",
+    "test_climbing_an_even_slope_never_adds_energy[0.1]": "+0.5%; G8 is about a cliff; this is a ramp",
+    "test_climbing_an_even_slope_never_adds_energy[0.2]": "+2.6%; G8 is about a cliff; this is a ramp",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": "+4.2%; G8 is about a cliff; this is a ramp",
+    "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": "+11.8%; G8 is about a cliff; this is a ramp",
+    "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": "387 s for 467 s; no condition of section 12 names this, although the flow arrives early: G7 is about subcritical drift",
+    "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "322 s for 526 s; no condition of section 12 names this, although the flow arrives early: G7 is about subcritical drift",
+    "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": "518 s for 866 s; no condition of section 12 names this, although the flow arrives early: G7 is about subcritical drift",
+    "test_a_side_branch_does_not_hold_up_the_valley[3]": "7% later; no condition of section 12 names this",
+    "test_a_side_branch_does_not_hold_up_the_valley[14]": "41% later; no condition of section 12 names this",
+    "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": "1.0513; no condition of section 12 names this",
+    "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861; G9 compares run-up at two cell sizes; this compares it with a plane"
+  }
+}

@@ -1,21 +1,98 @@
 {
-  "solver_version": "0.3.0",
-  "solver_commit": "deb5e57",
-  "expected_failures": ["G7", "G8", "G9"],
+  "solver_version": "0.6.0",
+  "solver_commit": "667d20194d35fc8a536f5e170b82053341df1572",
+  "expected_failures": [
+    "G3",
+    "G5",
+    "G7",
+    "G8",
+    "G9",
+    "G10"
+  ],
   "gates": [
-    {"id": "G1", "status": "met", "measured": "mass and a lake at rest close to 0.0", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
-    {"id": "G2", "status": "met", "measured": "terminal speed ratio 1.0; fronts 0.991 to 1.008", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
-    {"id": "G3", "status": "met", "measured": "slab below yield moves 0, 0 and 1.4 m", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
-    {"id": "G4", "status": "met", "measured": "straight channel 0.998 of the analytic speed", "evidence": "reports/runout/verification_v0.3.0.json at deb5e57"},
-    {"id": "G5", "status": "not_met", "measured": "oblique channel 0.65 to 0.87 of the analytic speed; 0.90 needed", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G6", "status": "not_measured", "measured": "not measured on v0.3.0; 0.77 in the range study", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G7", "status": "not_met", "measured": "subcritical flow on a stepped bed 16 to 45% fast; 5% allowed", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G8", "status": "not_met", "measured": "energy rises by up to 16% over a 150 m cliff; 2% allowed", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G9", "status": "not_met", "measured": "run-up 49 m on 60 m cells against 71 m on 15 m", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G10", "status": "not_met", "measured": "dam break over a sill 0.78, and worse when refined", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G11", "status": "met", "measured": "D-Claw 15.4 against 16.1 m/s in the range study", "evidence": "PREREGISTRATION.md, section 12"},
-    {"id": "G12", "status": "not_met", "measured": "emplacement is built and refuses errors above 0.5%, tested on synthetic grids and on Blatten's; not yet exercised by an admitted solver", "evidence": "src/serac/benchmark/emplace.py"},
-    {"id": "G13", "status": "not_met", "measured": "the harness half passes with a formula as the forward model; the half that uses the solver's own output has not been run", "evidence": "reports/runout_benchmark/twin_harness.json"},
-    {"id": "G14", "status": "not_met", "measured": "three tests are strict expected failures: G7, G8 and G9", "evidence": "tests/unit/models/test_runout_solver_channels.py at deb5e57"}
+    {
+      "id": "G1",
+      "status": "met",
+      "measured": "mass closes to 2.2e-16 (1e-10 allowed); six lakes on rough ground move by 0.0e+00 m or m/s",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G1; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G2",
+      "status": "met",
+      "measured": "thin flow within 0.00% of the terminal speed at 30, 60 and 90 m; fronts 0.995 to 1.006 (2% allowed)",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G2; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G3",
+      "status": "not_met",
+      "measured": "the centre of a slab below yield moves by 0.10 cells at most at 90 m, 60 m, 30 m, 20 m, 15 m, 10 m, 8 m, 4 m (under one allowed); its steep front edge spreads by up to 11 cells; the number keeps the bound, but 2 tests behind it are expected failures",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G3; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G4",
+      "status": "met",
+      "measured": "straight channels one to ten cells wide run at 0.998 to 0.998 of the analytic speed (5% allowed)",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G4; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G5",
+      "status": "not_met",
+      "measured": "oblique channels two or more cells wide run at 0.63 to 1.01 of the analytic speed; 16 of 36 are under 0.90, the slowest at 14.036 deg, 2 cells of 30 m, open; 7 tests behind it are expected failures",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G5; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G6",
+      "status": "met",
+      "measured": "a straight channel between dry 150 m banks runs at 0.998 to 0.998 of the analytic speed (5% allowed; 0.77 in the range study)",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G6; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G7",
+      "status": "not_met",
+      "measured": "subcritical flow on a stepped bed drifts by 0.16% at most (5% allowed); the number keeps the bound, but 2 tests behind it are expected failures",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G7; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G8",
+      "status": "not_met",
+      "measured": "over a 150 m cliff energy rises by more than the 2% allowed of what is available in channels oblique to the grid (corners, corners ED, 2 cells wide): up to 64% at 60 m cells, 111% at 30 m cells, 203% at 15 m cells where the water is 1 m deep or more, and up to 466% with thinner films and smaller cells; elsewhere (straight, oblique 20, oblique 45, 3 cells wide) by 0.2% at most; 1 test behind it is an expected failure",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G8; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G9",
+      "status": "not_met",
+      "measured": "at the events' cell sizes run-up is 0.95 to 1.00 of its value at half the size (10% allowed); at 60 m, which no event uses, 0.72; the number keeps the bound, but 1 test behind it is an expected failure",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G9; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G10",
+      "status": "not_met",
+      "measured": "discharge over a sill is 0.826 of the critical-flow value at 10 m (15% allowed), 0.824 at 5 m and 0.824 at 2.5 m; 5 tests behind it are expected failures",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G10; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G11",
+      "status": "not_met",
+      "measured": "1 cells: 15.5 m/s against D-Claw's 15.4 and an analytic 15.5; 2 cells: 15.5 m/s against D-Claw's 17.3 and an analytic 15.5; 5 cells: 15.5 m/s against D-Claw's 15.4 and an analytic 15.5 (10% allowed)",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G11; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G12",
+      "status": "not_measured",
+      "measured": "volumes are within 0.000% (0.5% allowed) for chamoli-2021 and blatten-2025, for a slope-normal grid turned upright, and in runs of this solver on synthetic ground; 5 of 7 events have no release that can be put on the grid yet",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G12; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G13",
+      "status": "met",
+      "measured": "twin test with this solver as the forward model, on a synthetic valley: 200 of 200 benchmarks, 90% intervals cover 88.5% (85 to 95% allowed), skill over B6 0.40 (above 0 needed)",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G13; solver source b187a3191b144c76"
+    },
+    {
+      "id": "G14",
+      "status": "not_met",
+      "measured": "18 of 41 expected failures are behind G3, G5, G7, G8, G9, G10",
+      "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.6.0.json, gates.G14; solver source b187a3191b144c76"
+    }
   ]
 }
