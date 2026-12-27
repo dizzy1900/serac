@@ -58,7 +58,8 @@ in the river. So merging 14 does not clear L11 by itself. In order:
 
 1. The solver, the terrain and the runner now count side outflow apart and keep added ground out of everything read along the river (ADR-0029).
    On `feat/m4-channel-bed` (14), pass the bed's masks to `CorridorTerrain` as `side_outlet_mask` and `extension_mask`, add the bed id to the fingerprint and the bed's
-   assumptions to the run's, then lift the refusal in `RunoutRunner`. Gap 104 lists the parts, and one question: may a release start on a side outlet?
+   assumptions to the run's, count the corner links that the side outlets shut, then lift the refusal in `RunoutRunner`. Gap 104 lists the parts, and two questions: may a release
+   start on a side outlet, and how high does a lake stand that reaches one?
 2. On 15, do the same for its slabs, front and bins, and **write the amendment that says how before any member runs**. L11 may then be measured on such a bed.
 3. Measure the two fill limits of L11 on each of the four beds, at 60 m and 30 m. Neither branch records those numbers. They decide whether any bed can be used.
 4. 14's own rules are judged at 60 m, and no bed passes them all. If the owner picks 30 m, amend the rules first, then judge again: more pass there, but not all.
