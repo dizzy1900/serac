@@ -1443,6 +1443,24 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     reaches 0.192 under 0.4.0, against a floor of 0.20 (0.17 under 0.3.0). That window also fails the
     supporting-station and amplitude tests. No other earthquake windows have been tried.
 
+### What the missed solver cases do to an arrival (number 107)
+
+107. **Condition L2 of the new ensemble has a number for 38 of the 41 missed cases, and cannot have one for three.**
+    Measured 2026-12-26 on made-up beds (`reports/runout/ARRIVAL_EFFECTS.md`, `scripts/runout_arrival_effects.py`).
+    (a) **Three cases have no arrival in them**: the two of the slab edge and the one of the stopped flow. The true
+    arrival does not exist, so there is no fraction of it. L2 asks for a finite number and stays refused. Whether
+    another kind of evidence is enough for these is a rule for the owner to change, not a measurement to make.
+    (b) **The errors have both signs, and 30 m cells mend only the early ones.** Drops: 14 to 47 % early at 60 m, 6 to 24 %
+    at 30 m. Dams that fill: 31 to 42 % and 13 to 19 % early. Channels at a shallow angle: 5 to 12 % late at
+    60 m, 6 to 17 % at 30 m. A side branch: up to 59 and 34 % late. Which sign wins on a real bed is not known.
+    (c) **A front without friction does not converge.** 8 m deep at Fr = 1 on level ground it goes from 8.7 % late at
+    60 m to 4.0 % early at 3.75 m, against an exact solution. Fronts with friction on an even slope keep
+    their speed to 2 % in the tests at 60 m. The cause is not known.
+    (d) **Rounding can move the arrival in a single cell by up to 48 %** at 30 m, where a surge meets still water. Over a
+    station 60 m wide it is below 0.03 %. An arrival must be read over a station and not in one cell.
+    (e) A slab whose end is steeper than friction holds moves 3 cells of 30 m in its first half hour and then rests.
+    The creep criterion is met by layers that friction holds, at both sizes. At 30 m its wording has to say which counts.
+
 ### The solver conditions of the hindcast benchmark (numbered from 108)
 
 108. **v0.6.0 is refused by the hindcast benchmark: three conditions stop every event.** Measured
