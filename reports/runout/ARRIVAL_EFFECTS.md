@@ -2,6 +2,9 @@
 
 > **NOT r.avaflow.** Everything here is about `serac-swe-voellmy`, the solver of this repository, on
 > made-up beds. No Langtang arrival or reach was read or used.
+>
+> **Not about the stored ensemble.** The ensemble and the other results in this folder came from solver
+> v0.2.0, which is superseded. Every number here is from v0.6.0. They cannot be used to correct those runs.
 
 Solver v0.6.0 misses 41 of its verification cases (`RELEASE_STATUS.md` gap 84). Condition L2 of the
 new ensemble asks what each one does to an arrival time. Most of the cases do not measure an arrival:
