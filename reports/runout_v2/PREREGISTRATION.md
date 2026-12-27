@@ -1142,6 +1142,61 @@ of the members it used lost volume sideways, and the largest such loss as a shar
 
 **A closed bed** must give exactly the numbers it gave before. That is compared and not argued.
 
+### Amendment 12 (2026-12-27): what a review of amendment 11 found
+
+- sha256 of this file before it: `2c130c2a30361d80927842b1c317c0e24ef1cba29157ee751ee682f528461d72`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** An AI review of amendment 11 and of its code found that the code kept one promise only in part, that a rule on beds could be
+passed by leaving ground out, and that amendment 11 did not list everything that was known when it was written. No member of
+any block has been run, and nobody has seen a result. No threshold, prior, seed, block or design hash changes. Every change
+makes a condition stricter. It is written before the code that carries it out. The text of amendment 11 is not touched.
+
+**A volume balance that does not close stops the ensemble.** This is what amendment 11 says. The code compared its sum only with the
+error that the solver reported. So a run that lost water, and said so, was stored. It now stops when the reported
+error is above 1e-9 of the volume supplied, and nothing is stored for that member. Two things follow:
+
+- G-member in section 4 says that a member with a larger mass error is flagged and stays in the ensemble. For the volume balance
+  amendment 11 holds instead, and it said nothing of this conflict. The gate still reads the stored column, as a check on the table.
+  The other reasons for a flag stand, and those members still stay in.
+- Such a run is not tried again at half the CFL number. That is for a run that raised or broke off. A run whose numbers are not finite is
+  still a failed attempt, as before.
+
+**A bed may not leave out part of the mapped corridor.** Amendment 11 asks for ground that was added without a word. It
+did not ask for ground that is missing. On the 60 m bed of today, taking 379 cells of edge basins out of the domain brought the edge
+fill of L11 from 85.6 million m³ to 0, and no rule objected. L11 now also refuses a bed, at either grid, if:
+
+- any cell of the mapped corridor is not in the domain, or the corridor runs off the grid of the bed. The limit is zero cells. A cell
+  without an elevation counts as missing;
+- the downstream outlets are more than three cells short of the furthest chainage of the mapped corridor. This is rule 3 of amendment 11,
+  which took the end of the river from the bed itself. So a river that was cut short ended at its own outlets, and passed.
+
+The bed of today misses no cell at 60 m or at 30 m. In the review the same was found for `fill-open`, one of the five beds of pull request 14. The other
+four have not been counted.
+
+**The map is named.** The corridor, the centreline and the transects decide what is river, what is added ground and where an arrival is read. They
+are read from `data/aoi/lhende-khola-trishuli/`, and L8 covers `src` only. The code now names one sha256 over the three
+files `corridor.geojson`, `river_centreline.geojson` and `transects.geojson`, beside that of the bed. L11 refuses while the files are not those. The files of today give
+`f8c4e993a2b03b23963f90ad9ffedef0e42fbcef791ce403aba2ebe0b1dd005e`.
+
+**What was known of the beds of pull request 14, and not said in amendment 11.** The results of that branch were committed before
+amendment 11 (`reports/runout_bed/RESULTS.md` at `3f94731`, sections 1, 2 and 12). Of `lower-of-two`, the only one that meets both numbers of
+L11, they also say:
+
+- **It fails the river limit at both grids when fill is counted from the bed's own floor** (its rule R13b), after the false ground has been taken
+  away. That branch had expected it. The numbers of L11 count from the raw elevation model;
+- at 30 m it fails R4a too: more than 5 % of the steps along the river are nearly flat. Amendment 11 gave the count at 60 m only;
+- it fails R7a, on an idealised valley: a gentle valley that needs no change is changed at 60 m;
+- a variant that keeps patched ground where SRTM shows the same height as GLO-30 fails the river limit of L11 at 30 m. So the pass rests on
+  one source, AW3D30, being right where the two others agree.
+
+**So L11 does not see fill above ground that was first lowered.** It takes the bed the solver runs on, less the raw model. Where a bed was cut by 50 m
+and then filled by 40 m, that is a cut of 10 m and no fill. Amendment 11 is right that false ground cannot be hidden by declaring it added. It
+can be hidden by lowering the ground first. Meeting both numbers is therefore weaker evidence for a bed that was carved or lowered than for one that was only
+filled. The rule and its limits stay as they are, and L11 now also says how deep the river was cut. It is part of the owner's fourth question
+whether that is enough.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
