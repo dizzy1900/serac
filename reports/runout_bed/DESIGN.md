@@ -1,6 +1,7 @@
 # River bed for the runout model: diagnosis, design and acceptance rules
 
-**Amended on 2026-12-24: see Amendment 1 at the end, which replaces sections 3.1 and 4 in part.**
+**Amended on 2026-12-24: see Amendment 1 at the end, which replaces sections 3.1 and 4 in part.
+Amendment 2 (2026-12-26) proposes a fifth bed. It is not built and is to be reviewed first.**
 
 Status: **design only, written before any implementation.** Nothing in `src/serac/models/runout/`
 is changed by this document and no model run was made for it. Every figure below is a
@@ -535,3 +536,139 @@ them. Those rules assume that nothing is left standing.
 
 Unchanged: the 80 m and 1,200 m cut limits, the budget of R2b, and drainage across faces only. If a
 bed still fails them, it fails.
+
+---
+
+# Amendment 2 (2026-12-26, before any bed was built with it): a river floor from two sources
+
+Sections 1 to 7 and Amendment 1 are kept as written. **No bed has been built with this amendment.** It is to
+be reviewed first.
+
+**What had been seen when it was written.** The outcome of every rule for the four beds (`RESULTS.md`). Both
+quantities of launch condition L11 on every bed at both grids (`l11.json`), including those of `multi-source`,
+whose numbers are not committed. Every elevation source at the ponds below. What `glo-breach` would cut with
+no limits on cutting. How long and deep the cuts would be along a profile of the river line with the floor
+proposed here: a line, not a bed. **No arrival time and no reach at Langtang was read, and no member was run.**
+
+**The aim is to meet L11, and that is a reason to distrust the choice.** So section B3 gives the evidence for
+each step, B6 what speaks against it, and B5 allows one attempt.
+
+## B1. Which ponds break L11
+
+L11 allows at most 0.5 million m³ of fill in basins at the edge, and no fill deeper than 10 m within 90 m of
+the river line. No bed meets both. The edge is settled in every bed that cuts; the river is not. `glo-breach`
+is left with five ponds in four places:
+
+| km | Grid | Deepest fill (m) | Volume (m³) | Why it was not cut | Evidence class | Mapped river works within 1 km |
+|---|---|---|---|---|---|---|
+| 12.3 to 13.8 | 60 m | 62.0 | 4.85e6 | needs 82 m of depth | absent from AW3D30 | none |
+| 21.9 to 22.7 | 60 m | 18.8 | 4.9e5 | needs 1,380 m of length | absent from AW3D30 | none |
+| 17.1 to 18.0 | 30 m | 44.1 | 2.06e6 | needs 1,230 m of length | absent from AW3D30 | Rasuwagadhi Hydropower Dam, km 17.4 |
+| 21.9 to 23.1 | 30 m | 27.8 | 1.15e6 | needs 1,440 m of length | absent from AW3D30 | none |
+| 50.7 to 51.3 | 30 m | 13.7 | 2.0e5 | needs 1,230 m of length | absent from AW3D30 | none |
+
+Fill is counted from the raw ground, as L11 does. Counted from the surface the pond was filled on, the first is 76 m.
+
+## B2. Real barrier or artefact?
+
+"Error" below is three times the 4.7 m of section 3.2, about 14 m. "Barrier" is the ground that a cut would
+have to lower by more than that. AW3D30 is described in words only, because its licence is not confirmed.
+
+**All four.** Every barrier cell is a patch from ASTER or SRTM. None has a height-error value, so none is
+TanDEM-X data, and none is flagged as water. These are surface models: a lake behind a real barrier would show as a
+flat surface at the level of its outlet. None does. The river cannot run uphill, so each pond is an error in
+the elevation model. What has to be settled is *which end is wrong*: the barrier too high, or the low point too deep.
+
+| Place | Barrier | Low point | Verdict |
+|---|---|---|---|
+| km 13.1 to 14.2 | Three quarters SRTM90 patch. SRTM's own floor falls by about 200 m in 240 m of river here and climbs most of it back, which no river bed does. AW3D30 falls steadily through, far below the crest | too high as well: both other sources are lower | **Artefact.** The barrier is false. AW3D30 is the only independent witness |
+| km 22.1 to 23.2 | A third ASTER, two thirds SRTM30. SRTM shows it too, but mostly it is the same data. AW3D30 shows no barrier, and lies below the crest by more than the error | too deep: both other sources are higher by more than the error | **Most likely an artefact**, at both ends. For the barrier it rests on one source |
+| km 17.8 to 18.3 | All ASTER. AW3D30 and SRTM both lie below the crest by more than the error | too deep: both other sources are higher by more than the error | **Artefact**, at both ends; two sources agree |
+| km 51.3 | All ASTER. AW3D30 and SRTM agree with the crest within the error | too deep: both other sources are higher by more than the error | **Not a barrier but a false pit.** Filling it is right |
+
+The Rasuwagadhi dam is mapped inside the third pond, at least 350 m *upstream* of the barrier, so it is not the
+barrier. Its geometry stays `null`. Whether any source was acquired after it was built is not known here.
+
+## B3. Two ways to change the method
+
+**Longer and deeper cuts for ponds that another source does not show: rejected.** With no limits, `glo-breach`
+meets both quantities of L11 at both grids. But the class says only that the *pond* is absent, not which end is wrong. In
+the last three places the cut would run at the level of a pit that is itself too deep. At km 22 and km 18 it would
+remove ground that GLO-30 *and* AW3D30 both show, by more than the error. At km 51.3 it would cut a crest that every
+source shows. Some cuts that `glo-breach` makes today do the same; that is no reason to add longer ones.
+And the new limits could only be read off the cuts that are needed.
+
+**A river floor from two sources: proposed.** The barriers are ground that one source shows and another does
+not. The remedy that follows is to stop believing that ground, not to cut deeper. Where GLO-30 is itself a
+patch from another product, the floor is the lower of the patch and AW3D30:
+
+- Step 2 of section 3.2 already takes the lowest native value under a cell as the channel. This does the same across sources.
+- Section 2.3 measured nearly this floor before any bed existed (the lower of the two in every belt cell, not only the
+  patched ones). Of the five floors tried it has the least uphill rise, though AW3D30 alone has fewer obstacles (4 against 6).
+- It is a rule for every patched cell near the river, not a list of places.
+- The limits of 80 m and 1,200 m keep their values. Along the river line at 30 m, no low that is left needs a cut beyond either.
+
+`multi-source` also uses AW3D30, but *replaces* the patch, up or down. That fails L11 twice over: ground it
+raises counts as fill, and it leaves real ponds too.
+
+## B4. The rule
+
+A fifth bed. The other four do not change.
+
+| Bed | River | Stands for |
+|---|---|---|
+| **L** `lower-of-two` | as A, but the floor of patched belt cells is the lower of two sources | a barrier that one source shows and another does not is false |
+
+1. **Floor.** A native belt cell patched from ASTER or SRTM (FLM 3, 4, 5) takes the lower of its GLO-30 value and the
+   AW3D30 value less the datum offset that `multi-source` already uses. It is never raised.
+2. **Channel only.** The rule of A2 then applies unchanged: only channel cells take the new value, and banks
+   keep their GLO-30 average.
+3. **Cut limits.** 80 m and 1,200 m, as before. The depth is counted from the surface that step 2 leaves. The code now
+   also counts it from today's ground, which here would charge the cut with ground that step 2 has
+   already found to be false. **This reads one limit more widely than the code does**, for this bed only. It was chosen
+   knowing that the present reading leaves ponds in `multi-source`.
+
+## B5. How it will be judged
+
+By every rule that applies to B, with no limit changed. It is expected to fail R2b, R2c and R2d, as B does: the
+false ground at km 13.9 stands higher above the river than R2d lets any cell be lowered. New:
+
+**R13 Floor from two sources.**
+- a. Step 2 raises no cell.
+- b. Both quantities of L11 are within its limits at 60 m and at 30 m, counted from the raw ground *and* from the
+  surface step 2 leaves. The second count is stricter: without it, a pond in ground just lowered would hardly show.
+- c. Every cut that goes more than the error below the lower of the two sources is named by place in
+  the bed's assumptions.
+- d. Idealised valleys: a barrier only the patch shows is gone, however high or long. A barrier that both show, beyond
+  the limits, is filled as before. Where AW3D30 is nowhere lower, the bed equals `glo-breach` exactly.
+
+**One attempt.** If R13b fails at either grid, the rule is not adjusted again to pass it. The result is then
+that no bed can meet L11, and the owner is told so.
+
+## B6. What speaks against it
+
+- **It does not repair pits.** At km 17.7, 21.9 and 50.8 the low point is too deep, and this bed keeps it and
+  grades the river down to it. The best correction there is to raise the ground. L11 counts any raise above raw
+  GLO-30 as fill, whatever its source, so a bed that did this would fail. Whether L11 should is a
+  question for the plan, not for this document. Its limits are not touched.
+- **It leans low.** The lower of two noisy values is on average below the truth, in every patched reach. What that does to a flow's
+  speed is not known.
+- **The channel can be a slot.** Where the false ground is high, a channel one cell wide will run between walls that are
+  still false.
+- **It has one witness.** At km 13.1 to 14.2 and 22.1 to 23.2 everything rests on AW3D30 (2006 to 2011).
+- **It says nothing about a barrier formed or removed since**, the 2026 deposits included.
+- **Passing R13b is not passing L11.** The plan also refuses any bed with side outlets or added ground until both
+  are counted apart. All five have them.
+
+## B7. AW3D30's licence, and doing without it
+
+This bed holds AW3D30 heights, so like `multi-source` its cells, profile and numbers stay out of the repository until
+the owner has confirmed the licence. Without AW3D30 a reader can repeat every number in `l11.json` except those of
+`kept-barriers`, whose choice of basins rests on the evidence classes. What cannot be repeated is the classes, the
+outcomes of `multi-source`, what B2 says of AW3D30, and this bed.
+
+**From GLO-30 and SRTM alone, no bed meets L11 on evidence.** `glo-breach` holds no AW3D30 height, and fails. Its
+version without cut limits meets both quantities, but nothing in those two sources says that the barriers are the false
+end: at km 13.1 to 14.2 and at most of km 22.1 to 23.2, SRTM is the patch. SRTM in AW3D30's place
+in the rule of B4 does not help either: along the river line, the lows at km 13.5 and 21.9 would still need cuts
+beyond the limits.
