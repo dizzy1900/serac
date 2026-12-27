@@ -1047,6 +1047,8 @@ class Definition:
     """The ground that is one cell wide at 60 m, drawn with cells of 30 m."""
     beside: Callable[[float], dict[str, Run | Pair]] | None = None
     """Runs that say how much of the effect is the fault, some with a reference of their own."""
+    finer_cells: tuple[float, ...] = ()
+    """Cells at which the same is measured to see whether the error goes away."""
     facts: tuple[Run, ...] = ()
     """Runs that measure something other than an arrival at the station."""
     why_null: str | None = None
@@ -1095,12 +1097,18 @@ def climb(family: str, name: str, own: float, *, bed: str = "pass") -> Definitio
                 Reference.of_bed("level", bed, *args),
             ),
         },
+        finer_cells=(15.0, 7.5),
     )
 
 
-def angle(degrees: float, width: float, own: tuple[float, ...] = (60.0,)) -> Definition:
+def angle(
+    degrees: float,
+    width: float,
+    own: tuple[float, ...] = (60.0,),
+    family: str = "shallow angles",
+) -> Definition:
     return Definition(
-        "shallow angles",
+        family,
         "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the "
         "front reaches a station 3,000 m ahead",
         lambda dx: [
@@ -1280,6 +1288,7 @@ def noise() -> Definition:
         (60.0,),
         "exact: a centred fan",
         beside=lambda dx: {"without_noise": Run.of("noise", dx=dx, size=0.0)},
+        finer_cells=(15.0, 7.5, 3.75),
     )
 
 
@@ -1350,7 +1359,7 @@ def definition(case: str) -> Definition:
         "test_a_flow_that_stops_stays_where_it_stopped": stopped,
         "test_noise_on_a_uniform_flow_decays[1.0]": noise,
         "test_an_oblique_channel_converges_at_fixed_width": lambda: angle(
-            45.0, 170.0, (60.0, 30.0, 15.0)
+            45.0, 170.0, (60.0, 30.0, 15.0), "refinement only"
         ),
     }
     if angles and name == "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid":
@@ -1397,11 +1406,15 @@ CRITERIA: dict[str, list[Run]] = {
 }
 
 
+def cells_measured(this: Definition) -> list[float]:
+    return list(dict.fromkeys((*GRIDS_M, *this.own_cells, *this.finer_cells)))
+
+
 def runs_of(this: Definition) -> Iterator[Run]:
     yield from this.facts
     if this.pairs is None:
         return
-    for dx in dict.fromkeys((*GRIDS_M, *this.own_cells)):
+    for dx in cells_measured(this):
         for run, reference in this.pairs(dx):
             yield run
             yield from reference.runs
@@ -1605,7 +1618,7 @@ def described(case: str, file: str, results: Results) -> dict[str, Any]:
     if this.pairs is None:
         out["why_null"] = this.why_null
         return out
-    cells = {dx: at_cells(this, dx, results) for dx in dict.fromkeys((*GRIDS_M, *this.own_cells))}
+    cells = {dx: at_cells(this, dx, results) for dx in cells_measured(this)}
     for dx in GRIDS_M:
         out[f"effect_{dx:g}m"] = cells[dx]["effect"]
         out[f"sign_{dx:g}m"] = sign(cells[dx]["effect"])
@@ -1688,6 +1701,30 @@ def summary(cases: dict[str, dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+START, END = "<!-- the table is written by the script -->", "<!-- end of the table -->"
+
+
+def table(found: dict[str, Any]) -> str:
+    """The effects for the page, in per cent, so that no number there is typed by hand."""
+
+    def show(value: float | None) -> str:
+        return "null" if value is None else f"{100.0 * value:+.1f}"
+
+    lines = [
+        "| Family | Case | 60 m | 30 m | Own cells | Same feature at 30 m | Reference |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for name, row in sorted(found["cases"].items(), key=lambda item: item[1]["family"]):
+        at = row.get("at", {}).get("60 m", {})
+        due = "none"
+        if at:
+            due = f"{at['reference_s']:.0f} s ± {100.0 * at['reference_uncertainty']:.1f} %"
+        same = show(row["same_feature_30m"]["effect"]) if "same_feature_30m" in row else ""
+        shown = [show(row[k]) for k in ("effect_60m", "effect_30m", "effect_own_cells")]
+        lines.append(f"| {row['family']} | `{name}` | {' | '.join(shown)} | {same} | {due} |")
+    return "\n".join(lines)
+
+
 def report(work: Path) -> dict[str, Any]:
     cases = missed_cases()
     records: dict[Run, dict[str, Any]] = {}
@@ -1734,9 +1771,16 @@ def main() -> None:
         left = carry_out(options.work, (i, n), options.minutes)
         sys.stdout.write(f"part {i}/{n}: {left} runs left\n")
         raise SystemExit(3 if left else 0)
+    found = report(options.work)
     path = options.out / f"arrival_effects_v{SOLVER_VERSION}.json"
-    path.write_text(json.dumps(report(options.work), indent=1) + "\n", encoding="utf-8")
-    sys.stdout.write(f"wrote {path}\n")
+    path.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
+    page = options.out / "ARRIVAL_EFFECTS.md"
+    before, _, rest = page.read_text(encoding="utf-8").partition(START)
+    _, marker, after = rest.partition(END)
+    if not marker:
+        raise SystemExit(f"{page} has no place for the table")
+    page.write_text(f"{before}{START}\n{table(found)}\n{END}{after}", encoding="utf-8")
+    sys.stdout.write(f"wrote {path} and the table of {page}. Its prose is not rewritten\n")
 
 
 if __name__ == "__main__":

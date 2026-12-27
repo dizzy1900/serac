@@ -1,0 +1,2303 @@
+{
+ "provenance": "simulated",
+ "generated_at": "2026-12-27T06:39:49+00:00",
+ "generated_by": "scripts/runout_arrival_effects.py",
+ "definitions": "reports/runout/ARRIVAL_EFFECTS.md",
+ "solver": "serac-swe-voellmy v0.6.0",
+ "solver_version": "0.6.0",
+ "solver_source_sha256": "d90ee0e458daeadf7dda14ccccc7806da95b1c069679ceacc2efe6a78a0485e4",
+ "effect": "(arrival - reference) / reference; negative is early; null is not measured",
+ "arrival_depth_m": 0.5,
+ "limits": "Made-up beds. **No Langtang arrival or reach is read or used.**",
+ "runs": 351,
+ "summary": {
+  "60 m": {
+   "early": 12,
+   "late": 26,
+   "neither": 0,
+   "null": 3,
+   "within_5_percent": 3,
+   "within_10_percent": 20,
+   "earliest": [
+    "test_a_diagonal_wall_one_cell_thick_holds_water",
+    -0.8122
+   ],
+   "latest": [
+    "test_a_side_branch_does_not_hold_up_the_valley[14]",
+    0.5895
+   ]
+  },
+  "30 m": {
+   "early": 12,
+   "late": 26,
+   "neither": 0,
+   "null": 3,
+   "within_5_percent": 6,
+   "within_10_percent": 22,
+   "earliest": [
+    "test_a_diagonal_wall_one_cell_thick_holds_water",
+    -0.8087
+   ],
+   "latest": [
+    "test_a_front_follows_a_channel_carved_through_faces[EED]",
+    0.7947
+   ]
+  }
+ },
+ "criteria": {
+  "creep_cells_in_six_hours": {
+   "bound": "below 1",
+   "value": {
+    "60 m": 0.0,
+    "30 m": 0.0
+   },
+   "from": {
+    "60 m": {
+     "held": [
+      {
+       "body": "layer",
+       "mu": 0.3,
+       "cells": 0.0,
+       "cells_after_half_an_hour": 0.0
+      },
+      {
+       "body": "layer",
+       "mu": 0.25,
+       "cells": 0.0,
+       "cells_after_half_an_hour": 0.0
+      },
+      {
+       "body": "slab",
+       "mu": 0.3,
+       "cells": 0.0,
+       "cells_after_half_an_hour": 0.0
+      }
+     ],
+     "edge_too_steep": []
+    },
+    "30 m": {
+     "held": [
+      {
+       "body": "layer",
+       "mu": 0.3,
+       "cells": 0.0,
+       "cells_after_half_an_hour": 0.0
+      },
+      {
+       "body": "layer",
+       "mu": 0.25,
+       "cells": 0.0,
+       "cells_after_half_an_hour": 0.0
+      }
+     ],
+     "edge_too_steep": [
+      {
+       "body": "slab",
+       "mu": 0.3,
+       "cells": 3.0,
+       "cells_after_half_an_hour": 0.0
+      }
+     ]
+    }
+   }
+  },
+  "mass_error": {
+   "bound": "at most 1e-9",
+   "value": 1.0436096431476471e-14,
+   "from": [
+    {
+     "dx": 60.0,
+     "arrival_s": null,
+     "eroded_over_released": 0.37368947662733204,
+     "left_over_released": 1.3672537744139732,
+     "mass_error": 1.0761455380778134e-15
+    },
+    {
+     "dx": 30.0,
+     "arrival_s": null,
+     "eroded_over_released": 0.29360500215465374,
+     "left_over_released": 1.2841706070718908,
+     "mass_error": -1.7141513041245376e-15
+    }
+   ]
+  },
+  "dry_bank_channel_speed_ratio": {
+   "bound": "at least 0.95",
+   "value": {
+    "60 m": 0.9978187940084761,
+    "30 m": 0.997938173662585
+   },
+   "from": {
+    "60 m": {
+     "1": 0.9978187940084763,
+     "2": 0.9978187940084763,
+     "4": 0.9978187940084763,
+     "10": 0.9978187940084761
+    },
+    "30 m": {
+     "1": 0.997938173662585,
+     "2": 0.997938173662585,
+     "4": 0.997938173662585,
+     "10": 0.9979381736625851
+    }
+   }
+  },
+  "diagonal_channel_loss": {
+   "bound": "measured",
+   "value": {
+    "60 m": -0.0036617108540184518,
+    "30 m": -0.04062092913837101
+   }
+  }
+ },
+ "cases": {
+  "test_a_slab_below_yield_only_relaxes_its_edge_on_a_fine_grid": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_slab_below_yield_only_relaxes_its_edge_on_a_fine_grid",
+   "family": "slab edges",
+   "method": "none: see why_null",
+   "reference": null,
+   "own_cells_m": [
+    30.0
+   ],
+   "effect_60m": null,
+   "effect_30m": null,
+   "sign_60m": null,
+   "sign_30m": null,
+   "effect_own_cells": null,
+   "also_measured": [
+    {
+     "dx": 60.0,
+     "hours": 0.5,
+     "front_travel_m": 0.0,
+     "centroid_travel_m": 0.0,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 30.0,
+     "hours": 0.5,
+     "front_travel_m": 90.0,
+     "centroid_travel_m": 0.8455785106405074,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 15.0,
+     "hours": 0.5,
+     "front_travel_m": 60.0,
+     "centroid_travel_m": 0.44297326440960205,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 7.5,
+     "hours": 0.5,
+     "front_travel_m": 45.0,
+     "centroid_travel_m": 0.3470466500234579,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    }
+   ],
+   "why_null": "The layer rests before and after. Its edge slumps too far by some tens of metres within seconds, and truly nothing ever arrives there or further down: the reference arrival does not exist, so there is nothing to divide by. A flow that crosses the slab arrives by its own motion and does not carry this fault."
+  },
+  "test_a_front_follows_a_wider_staircase[3-2]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_front_follows_a_wider_staircase[3-2]",
+   "family": "staircases",
+   "method": "the test's pattern of cells made 6 km long; 1,800 m start full at the terminal speed and the front reaches a station 3,000 m ahead, measured along the axis",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0949,
+   "effect_30m": 0.2746,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0949,
+   "same_feature_30m": {
+    "effect": 0.1239,
+    "arrival_s": 226.1,
+    "reference_s": 201.2,
+    "reference_uncertainty": 0.0002
+   },
+   "at": {
+    "60 m": {
+     "effect": 0.0949,
+     "arrival_s": 220.3,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.2746,
+     "arrival_s": 256.5,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water",
+   "family": "surge into still water",
+   "method": "the test's bed and water; the surge deepens a 60 m square in its path to 1.5 m, and water gathers 4 m deep in the lowest 120 m square. Without noise in the bed and with five draws of it",
+   "reference": "this solver at 5 m cells; uncertainty: its change from 10 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0674,
+   "effect_30m": 0.0268,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0674,
+   "also_measured": [
+    {
+     "dx": 60.0,
+     "cells_that_arrive": 646,
+     "largest_shift_in_one_cell": 0.018464746335159266,
+     "share_of_cells_moved_by_more_than_1_percent": 0.0006191950464396285,
+     "cells_that_arrive_in_only_one_of_two_runs": 0
+    },
+    {
+     "dx": 30.0,
+     "cells_that_arrive": 2439,
+     "largest_shift_in_one_cell": 0.4771536704869368,
+     "share_of_cells_moved_by_more_than_1_percent": 0.024552471670224996,
+     "cells_that_arrive_in_only_one_of_two_runs": 8
+    }
+   ],
+   "at": {
+    "60 m": {
+     "effect": 0.0674,
+     "arrival_s": 15.6,
+     "reference_s": 14.6,
+     "reference_uncertainty": 0.0024,
+     "station": "low corner",
+     "seed": 3,
+     "every_run": [
+      {
+       "effect": 0.0405,
+       "station": "in its path",
+       "seed": 0
+      },
+      {
+       "effect": 0.0405,
+       "station": "in its path",
+       "seed": 1
+      },
+      {
+       "effect": 0.0404,
+       "station": "in its path",
+       "seed": 2
+      },
+      {
+       "effect": 0.0404,
+       "station": "in its path",
+       "seed": 3
+      },
+      {
+       "effect": 0.0404,
+       "station": "in its path",
+       "seed": 4
+      },
+      {
+       "effect": 0.0404,
+       "station": "in its path",
+       "seed": 5
+      },
+      {
+       "effect": 0.0672,
+       "station": "low corner",
+       "seed": 0
+      },
+      {
+       "effect": 0.0673,
+       "station": "low corner",
+       "seed": 1
+      },
+      {
+       "effect": 0.0673,
+       "station": "low corner",
+       "seed": 2
+      },
+      {
+       "effect": 0.0674,
+       "station": "low corner",
+       "seed": 3
+      },
+      {
+       "effect": 0.0673,
+       "station": "low corner",
+       "seed": 4
+      },
+      {
+       "effect": 0.0673,
+       "station": "low corner",
+       "seed": 5
+      }
+     ]
+    },
+    "30 m": {
+     "effect": 0.0268,
+     "arrival_s": 15.0,
+     "reference_s": 14.6,
+     "reference_uncertainty": 0.0024,
+     "station": "low corner",
+     "seed": 2,
+     "every_run": [
+      {
+       "effect": 0.0206,
+       "station": "in its path",
+       "seed": 0
+      },
+      {
+       "effect": 0.0205,
+       "station": "in its path",
+       "seed": 1
+      },
+      {
+       "effect": 0.0205,
+       "station": "in its path",
+       "seed": 2
+      },
+      {
+       "effect": 0.0205,
+       "station": "in its path",
+       "seed": 3
+      },
+      {
+       "effect": 0.0205,
+       "station": "in its path",
+       "seed": 4
+      },
+      {
+       "effect": 0.0205,
+       "station": "in its path",
+       "seed": 5
+      },
+      {
+       "effect": 0.0266,
+       "station": "low corner",
+       "seed": 0
+      },
+      {
+       "effect": 0.0267,
+       "station": "low corner",
+       "seed": 1
+      },
+      {
+       "effect": 0.0268,
+       "station": "low corner",
+       "seed": 2
+      },
+      {
+       "effect": 0.0268,
+       "station": "low corner",
+       "seed": 3
+      },
+      {
+       "effect": 0.0268,
+       "station": "low corner",
+       "seed": 4
+      },
+      {
+       "effect": 0.0268,
+       "station": "low corner",
+       "seed": 5
+      }
+     ]
+    }
+   }
+  },
+  "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]",
+   "family": "run-up",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    15.0
+   ],
+   "effect_60m": -0.1674,
+   "effect_30m": -0.0794,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.0201,
+   "at": {
+    "60 m": {
+     "effect": -0.1674,
+     "arrival_s": 87.7,
+     "reference_s": 105.3,
+     "reference_uncertainty": 0.0177,
+     "beside": {
+      "with_cos_theta_1": -0.1674,
+      "with_nothing_to_climb": -0.0478
+     }
+    },
+    "30 m": {
+     "effect": -0.0794,
+     "arrival_s": 97.0,
+     "reference_s": 105.3,
+     "reference_uncertainty": 0.0177,
+     "beside": {
+      "with_cos_theta_1": -0.0794,
+      "with_nothing_to_climb": -0.1053
+     }
+    },
+    "15 m": {
+     "effect": -0.0201,
+     "arrival_s": 103.2,
+     "reference_s": 105.3,
+     "reference_uncertainty": 0.0177,
+     "beside": {
+      "with_cos_theta_1": -0.0201,
+      "with_nothing_to_climb": -0.0513
+     }
+    },
+    "7.5 m": {
+     "effect": -0.0069,
+     "arrival_s": 104.6,
+     "reference_s": 105.3,
+     "reference_uncertainty": 0.0177,
+     "beside": {
+      "with_cos_theta_1": -0.007,
+      "with_nothing_to_climb": -0.0273
+     }
+    }
+   }
+  },
+  "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]",
+   "family": "shallow angles",
+   "method": "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0545,
+   "effect_30m": 0.0702,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0545,
+   "at": {
+    "60 m": {
+     "effect": 0.0545,
+     "arrival_s": 212.2,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.0702,
+     "arrival_s": 215.3,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]",
+   "family": "shallow angles",
+   "method": "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0606,
+   "effect_30m": 0.0612,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0606,
+   "at": {
+    "60 m": {
+     "effect": 0.0606,
+     "arrival_s": 213.4,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.0612,
+     "arrival_s": 213.5,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]",
+   "family": "shallow angles",
+   "method": "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.1201,
+   "effect_30m": 0.1491,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1201,
+   "at": {
+    "60 m": {
+     "effect": 0.1201,
+     "arrival_s": 225.4,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.1491,
+     "arrival_s": 231.2,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]",
+   "family": "shallow angles",
+   "method": "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0723,
+   "effect_30m": 0.0651,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0723,
+   "at": {
+    "60 m": {
+     "effect": 0.0723,
+     "arrival_s": 215.7,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.0651,
+     "arrival_s": 214.3,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]",
+   "family": "shallow angles",
+   "method": "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.09,
+   "effect_30m": 0.1655,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.09,
+   "at": {
+    "60 m": {
+     "effect": 0.09,
+     "arrival_s": 219.3,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.1655,
+     "arrival_s": 234.5,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_a_front_follows_a_channel_carved_through_faces[EED]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_front_follows_a_channel_carved_through_faces[EED]",
+   "family": "staircases",
+   "method": "the test's pattern of cells made 6 km long; 1,800 m start full at the terminal speed and the front reaches a station 3,000 m ahead, measured along the axis",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.2981,
+   "effect_30m": 0.7947,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.2981,
+   "same_feature_30m": {
+    "effect": 0.2746,
+    "arrival_s": 256.5,
+    "reference_s": 201.2,
+    "reference_uncertainty": 0.0002
+   },
+   "at": {
+    "60 m": {
+     "effect": 0.2981,
+     "arrival_s": 261.2,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.7947,
+     "arrival_s": 361.1,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_a_front_follows_a_channel_carved_through_faces[EEEED]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_front_follows_a_channel_carved_through_faces[EEEED]",
+   "family": "staircases",
+   "method": "the test's pattern of cells made 6 km long; 1,800 m start full at the terminal speed and the front reaches a station 3,000 m ahead, measured along the axis",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.261,
+   "effect_30m": 0.6429,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.261,
+   "same_feature_30m": {
+    "effect": 0.3307,
+    "arrival_s": 267.7,
+    "reference_s": 201.2,
+    "reference_uncertainty": 0.0002
+   },
+   "at": {
+    "60 m": {
+     "effect": 0.261,
+     "arrival_s": 253.7,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.6429,
+     "arrival_s": 330.6,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_v13_discharge_over_a_sill[20.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_v13_discharge_over_a_sill[20.0]",
+   "family": "sills",
+   "method": "the test's dam break over a 12 m sill, on a longer bed; the front on the plateau reaches a station 1,800 m past the sill",
+   "reference": "exact: critical flow over the sill, then a centred fan on level ground",
+   "own_cells_m": [
+    20.0
+   ],
+   "effect_60m": 0.0714,
+   "effect_30m": 0.0883,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0978,
+   "at": {
+    "60 m": {
+     "effect": 0.0714,
+     "arrival_s": 276.3,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0694
+     }
+    },
+    "30 m": {
+     "effect": 0.0883,
+     "arrival_s": 280.7,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0392
+     }
+    },
+    "20 m": {
+     "effect": 0.0978,
+     "arrival_s": 283.1,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0277
+     }
+    }
+   }
+  },
+  "test_v13_discharge_over_a_sill[10.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_v13_discharge_over_a_sill[10.0]",
+   "family": "sills",
+   "method": "the test's dam break over a 12 m sill, on a longer bed; the front on the plateau reaches a station 1,800 m past the sill",
+   "reference": "exact: critical flow over the sill, then a centred fan on level ground",
+   "own_cells_m": [
+    10.0
+   ],
+   "effect_60m": 0.0714,
+   "effect_30m": 0.0883,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1086,
+   "at": {
+    "60 m": {
+     "effect": 0.0714,
+     "arrival_s": 276.3,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0694
+     }
+    },
+    "30 m": {
+     "effect": 0.0883,
+     "arrival_s": 280.7,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0392
+     }
+    },
+    "10 m": {
+     "effect": 0.1086,
+     "arrival_s": 285.9,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0132
+     }
+    }
+   }
+  },
+  "test_v13_discharge_over_a_sill[5.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_v13_discharge_over_a_sill[5.0]",
+   "family": "sills",
+   "method": "the test's dam break over a 12 m sill, on a longer bed; the front on the plateau reaches a station 1,800 m past the sill",
+   "reference": "exact: critical flow over the sill, then a centred fan on level ground",
+   "own_cells_m": [
+    5.0
+   ],
+   "effect_60m": 0.0714,
+   "effect_30m": 0.0883,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1149,
+   "at": {
+    "60 m": {
+     "effect": 0.0714,
+     "arrival_s": 276.3,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0694
+     }
+    },
+    "30 m": {
+     "effect": 0.0883,
+     "arrival_s": 280.7,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0392
+     }
+    },
+    "5 m": {
+     "effect": 0.1149,
+     "arrival_s": 287.5,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.007
+     }
+    }
+   }
+  },
+  "test_v13_discharge_over_a_sill[2.5]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_v13_discharge_over_a_sill[2.5]",
+   "family": "sills",
+   "method": "the test's dam break over a 12 m sill, on a longer bed; the front on the plateau reaches a station 1,800 m past the sill",
+   "reference": "exact: critical flow over the sill, then a centred fan on level ground",
+   "own_cells_m": [
+    2.5
+   ],
+   "effect_60m": 0.0714,
+   "effect_30m": 0.0883,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1183,
+   "at": {
+    "60 m": {
+     "effect": 0.0714,
+     "arrival_s": 276.3,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0694
+     }
+    },
+    "30 m": {
+     "effect": 0.0883,
+     "arrival_s": 280.7,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0392
+     }
+    },
+    "2.5 m": {
+     "effect": 0.1183,
+     "arrival_s": 288.4,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0037
+     }
+    }
+   }
+  },
+  "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_v13_discharge_over_a_sill_does_not_fall_under_refinement",
+   "family": "sills",
+   "method": "the test's dam break over a 12 m sill, on a longer bed; the front on the plateau reaches a station 1,800 m past the sill",
+   "reference": "exact: critical flow over the sill, then a centred fan on level ground",
+   "own_cells_m": [
+    20.0,
+    10.0,
+    5.0,
+    2.5
+   ],
+   "effect_60m": 0.0714,
+   "effect_30m": 0.0883,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1183,
+   "at": {
+    "60 m": {
+     "effect": 0.0714,
+     "arrival_s": 276.3,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0694
+     }
+    },
+    "30 m": {
+     "effect": 0.0883,
+     "arrival_s": 280.7,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0392
+     }
+    },
+    "20 m": {
+     "effect": 0.0978,
+     "arrival_s": 283.1,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0277
+     }
+    },
+    "10 m": {
+     "effect": 0.1086,
+     "arrival_s": 285.9,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0132
+     }
+    },
+    "5 m": {
+     "effect": 0.1149,
+     "arrival_s": 287.5,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.007
+     }
+    },
+    "2.5 m": {
+     "effect": 0.1183,
+     "arrival_s": 288.4,
+     "reference_s": 257.9,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_the_sill": -0.0037
+     }
+    }
+   }
+  },
+  "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]",
+   "family": "drops",
+   "method": "the test's own bed and release; the front reaches a station 3.8 km (15 m deep) or 1.9 km (10 m deep) ahead of the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.1409,
+   "effect_30m": -0.0732,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.1409,
+   "at": {
+    "60 m": {
+     "effect": -0.1409,
+     "arrival_s": 979.6,
+     "reference_s": 1140.3,
+     "reference_uncertainty": 0.0071,
+     "grid_moved_by_m": 0.0,
+     "effect_by_the_rule_of_the_test": -0.1386,
+     "every_run": [
+      {
+       "effect": -0.1409,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.1386
+      },
+      {
+       "effect": -0.1889,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.186
+      },
+      {
+       "effect": -0.2163,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.2116
+      },
+      {
+       "effect": -0.1659,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.1636
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.141
+     }
+    },
+    "30 m": {
+     "effect": -0.0732,
+     "arrival_s": 1056.8,
+     "reference_s": 1140.3,
+     "reference_uncertainty": 0.0071,
+     "grid_moved_by_m": 0.0,
+     "effect_by_the_rule_of_the_test": -0.0604,
+     "every_run": [
+      {
+       "effect": -0.0732,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.0604
+      },
+      {
+       "effect": -0.0959,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.0834
+      },
+      {
+       "effect": -0.074,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.0608
+      },
+      {
+       "effect": -0.0956,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.0826
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.0732
+     }
+    }
+   }
+  },
+  "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]",
+   "family": "drops",
+   "method": "the test's own bed and release; the front reaches a station 3.8 km (15 m deep) or 1.9 km (10 m deep) ahead of the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.192,
+   "effect_30m": -0.0726,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.192,
+   "at": {
+    "60 m": {
+     "effect": -0.192,
+     "arrival_s": 556.0,
+     "reference_s": 688.1,
+     "reference_uncertainty": 0.0059,
+     "grid_moved_by_m": 0.0,
+     "effect_by_the_rule_of_the_test": -0.1883,
+     "every_run": [
+      {
+       "effect": -0.192,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.1883
+      },
+      {
+       "effect": -0.1864,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.1856
+      },
+      {
+       "effect": -0.1908,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.1892
+      },
+      {
+       "effect": -0.1919,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.1894
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.1921
+     }
+    },
+    "30 m": {
+     "effect": -0.0726,
+     "arrival_s": 638.2,
+     "reference_s": 688.1,
+     "reference_uncertainty": 0.0059,
+     "grid_moved_by_m": 0.0,
+     "effect_by_the_rule_of_the_test": -0.065,
+     "every_run": [
+      {
+       "effect": -0.0726,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.065
+      },
+      {
+       "effect": -0.0634,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.0547
+      },
+      {
+       "effect": -0.071,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.0644
+      },
+      {
+       "effect": -0.0613,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.0537
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.0727
+     }
+    }
+   }
+  },
+  "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]",
+   "family": "dams and leaks",
+   "method": "a level valley behind the test's dam fills from empty at 20 m^2/s; the overflow reaches the 60 m that begin 60 m past the toe. The worst of the test's three places",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.4207,
+   "effect_30m": -0.1851,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.4207,
+   "at": {
+    "60 m": {
+     "effect": -0.4207,
+     "arrival_s": 1173.7,
+     "reference_s": 2026.0,
+     "reference_uncertainty": 0.0025,
+     "share": 0.0,
+     "every_run": [
+      {
+       "effect": -0.4207,
+       "share": 0.0
+      },
+      {
+       "effect": -0.2068,
+       "share": 0.25
+      },
+      {
+       "effect": -0.1767,
+       "share": 0.5
+      }
+     ]
+    },
+    "30 m": {
+     "effect": -0.1851,
+     "arrival_s": 1651.0,
+     "reference_s": 2026.0,
+     "reference_uncertainty": 0.0025,
+     "share": 0.0,
+     "every_run": [
+      {
+       "effect": -0.1851,
+       "share": 0.0
+      },
+      {
+       "effect": -0.1152,
+       "share": 0.25
+      },
+      {
+       "effect": -0.088,
+       "share": 0.5
+      }
+     ]
+    }
+   }
+  },
+  "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]",
+   "family": "dams and leaks",
+   "method": "a level valley behind the test's dam fills from empty at 20 m^2/s; the overflow reaches the 60 m that begin 60 m past the toe. The worst of the test's three places",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.3466,
+   "effect_30m": -0.1614,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.3466,
+   "at": {
+    "60 m": {
+     "effect": -0.3466,
+     "arrival_s": 1360.0,
+     "reference_s": 2081.4,
+     "reference_uncertainty": 0.0025,
+     "share": 0.5,
+     "every_run": [
+      {
+       "effect": -0.3127,
+       "share": 0.0
+      },
+      {
+       "effect": -0.3462,
+       "share": 0.25
+      },
+      {
+       "effect": -0.3466,
+       "share": 0.5
+      }
+     ]
+    },
+    "30 m": {
+     "effect": -0.1614,
+     "arrival_s": 1710.6,
+     "reference_s": 2039.9,
+     "reference_uncertainty": 0.0025,
+     "share": 0.25,
+     "every_run": [
+      {
+       "effect": -0.1592,
+       "share": 0.0
+      },
+      {
+       "effect": -0.1614,
+       "share": 0.25
+      },
+      {
+       "effect": -0.1567,
+       "share": 0.5
+      }
+     ]
+    }
+   }
+  },
+  "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]",
+   "family": "dams and leaks",
+   "method": "a level valley behind the test's dam fills from empty at 20 m^2/s; the overflow reaches the 60 m that begin 60 m past the toe. The worst of the test's three places",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.3093,
+   "effect_30m": -0.1317,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.3093,
+   "at": {
+    "60 m": {
+     "effect": -0.3093,
+     "arrival_s": 1437.6,
+     "reference_s": 2081.4,
+     "reference_uncertainty": 0.0025,
+     "share": 0.5,
+     "every_run": [
+      {
+       "effect": -0.1962,
+       "share": 0.0
+      },
+      {
+       "effect": -0.2128,
+       "share": 0.25
+      },
+      {
+       "effect": -0.3093,
+       "share": 0.5
+      }
+     ]
+    },
+    "30 m": {
+     "effect": -0.1317,
+     "arrival_s": 1783.3,
+     "reference_s": 2053.7,
+     "reference_uncertainty": 0.0025,
+     "share": 0.5,
+     "every_run": [
+      {
+       "effect": -0.1204,
+       "share": 0.0
+      },
+      {
+       "effect": -0.0868,
+       "share": 0.25
+      },
+      {
+       "effect": -0.1317,
+       "share": 0.5
+      }
+     ]
+    }
+   }
+  },
+  "test_a_diagonal_wall_one_cell_thick_holds_water": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_diagonal_wall_one_cell_thick_holds_water",
+   "family": "dams and leaks",
+   "method": "the test's floor and wall, the wall 30 m high; the valley behind it fills from empty at 20 m^2/s and the overflow reaches the 60 m that begin 120 m past the wall",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.8122,
+   "effect_30m": -0.8087,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.8122,
+   "same_feature_30m": {
+    "effect": -0.0368,
+    "arrival_s": 1042.5,
+    "reference_s": 1082.3,
+    "reference_uncertainty": 0.0015
+   },
+   "at": {
+    "60 m": {
+     "effect": -0.8122,
+     "arrival_s": 203.3,
+     "reference_s": 1082.3,
+     "reference_uncertainty": 0.0015
+    },
+    "30 m": {
+     "effect": -0.8087,
+     "arrival_s": 206.8,
+     "reference_s": 1081.1,
+     "reference_uncertainty": 0.0041
+    }
+   }
+  },
+  "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel",
+   "family": "energy on climbs",
+   "method": "the test's cliff, film and pool, with a dry level floor below the pool; the front reaches a station 1,000 m beyond the pool",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m; and from the cliff spread over 60 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.1,
+   "effect_30m": 0.0534,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1,
+   "same_feature_30m": {
+    "effect": 0.053,
+    "arrival_s": 94.9,
+    "reference_s": 90.2,
+    "reference_uncertainty": 0.002
+   },
+   "at": {
+    "60 m": {
+     "effect": 0.1,
+     "arrival_s": 99.2,
+     "reference_s": 90.2,
+     "reference_uncertainty": 0.002
+    },
+    "30 m": {
+     "effect": 0.0534,
+     "arrival_s": 95.0,
+     "reference_s": 90.2,
+     "reference_uncertainty": 0.002
+    }
+   }
+  },
+  "test_climbing_an_even_slope_never_adds_energy[0.1]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_climbing_an_even_slope_never_adds_energy[0.1]",
+   "family": "energy on climbs",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0756,
+   "effect_30m": 0.0665,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0756,
+   "at": {
+    "60 m": {
+     "effect": 0.0756,
+     "arrival_s": 47.5,
+     "reference_s": 44.1,
+     "reference_uncertainty": 0.0104,
+     "beside": {
+      "with_cos_theta_1": 0.0764,
+      "with_nothing_to_climb": 0.0826
+     }
+    },
+    "30 m": {
+     "effect": 0.0665,
+     "arrival_s": 47.1,
+     "reference_s": 44.1,
+     "reference_uncertainty": 0.0104,
+     "beside": {
+      "with_cos_theta_1": 0.0672,
+      "with_nothing_to_climb": 0.0818
+     }
+    },
+    "15 m": {
+     "effect": 0.0457,
+     "arrival_s": 46.1,
+     "reference_s": 44.1,
+     "reference_uncertainty": 0.0104,
+     "beside": {
+      "with_cos_theta_1": 0.0461,
+      "with_nothing_to_climb": 0.0678
+     }
+    },
+    "7.5 m": {
+     "effect": 0.0275,
+     "arrival_s": 45.3,
+     "reference_s": 44.1,
+     "reference_uncertainty": 0.0104,
+     "beside": {
+      "with_cos_theta_1": 0.0281,
+      "with_nothing_to_climb": 0.0535
+     }
+    }
+   }
+  },
+  "test_climbing_an_even_slope_never_adds_energy[0.2]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_climbing_an_even_slope_never_adds_energy[0.2]",
+   "family": "energy on climbs",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0831,
+   "effect_30m": 0.0638,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0831,
+   "at": {
+    "60 m": {
+     "effect": 0.0831,
+     "arrival_s": 42.6,
+     "reference_s": 39.3,
+     "reference_uncertainty": 0.0015,
+     "beside": {
+      "with_cos_theta_1": 0.086,
+      "with_nothing_to_climb": 0.0791
+     }
+    },
+    "30 m": {
+     "effect": 0.0638,
+     "arrival_s": 41.8,
+     "reference_s": 39.3,
+     "reference_uncertainty": 0.0015,
+     "beside": {
+      "with_cos_theta_1": 0.0665,
+      "with_nothing_to_climb": 0.0825
+     }
+    },
+    "15 m": {
+     "effect": 0.0416,
+     "arrival_s": 40.9,
+     "reference_s": 39.3,
+     "reference_uncertainty": 0.0015,
+     "beside": {
+      "with_cos_theta_1": 0.0447,
+      "with_nothing_to_climb": 0.0707
+     }
+    },
+    "7.5 m": {
+     "effect": 0.0217,
+     "arrival_s": 40.1,
+     "reference_s": 39.3,
+     "reference_uncertainty": 0.0015,
+     "beside": {
+      "with_cos_theta_1": 0.0245,
+      "with_nothing_to_climb": 0.0556
+     }
+    }
+   }
+  },
+  "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]",
+   "family": "energy on climbs",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    30.0
+   ],
+   "effect_60m": 0.1468,
+   "effect_30m": 0.1168,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1168,
+   "at": {
+    "60 m": {
+     "effect": 0.1468,
+     "arrival_s": 35.8,
+     "reference_s": 31.3,
+     "reference_uncertainty": 0.0009,
+     "beside": {
+      "with_cos_theta_1": 0.1524,
+      "with_nothing_to_climb": 0.1181
+     }
+    },
+    "30 m": {
+     "effect": 0.1168,
+     "arrival_s": 34.9,
+     "reference_s": 31.3,
+     "reference_uncertainty": 0.0009,
+     "beside": {
+      "with_cos_theta_1": 0.1317,
+      "with_nothing_to_climb": 0.1186
+     }
+    },
+    "15 m": {
+     "effect": 0.0576,
+     "arrival_s": 33.1,
+     "reference_s": 31.3,
+     "reference_uncertainty": 0.0009,
+     "beside": {
+      "with_cos_theta_1": 0.0755,
+      "with_nothing_to_climb": 0.0934
+     }
+    },
+    "7.5 m": {
+     "effect": 0.0212,
+     "arrival_s": 31.9,
+     "reference_s": 31.3,
+     "reference_uncertainty": 0.0009,
+     "beside": {
+      "with_cos_theta_1": 0.0405,
+      "with_nothing_to_climb": 0.0672
+     }
+    }
+   }
+  },
+  "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]",
+   "family": "energy on climbs",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    15.0
+   ],
+   "effect_60m": 0.1428,
+   "effect_30m": 0.1083,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0472,
+   "at": {
+    "60 m": {
+     "effect": 0.1428,
+     "arrival_s": 35.3,
+     "reference_s": 30.9,
+     "reference_uncertainty": 0.0133,
+     "beside": {
+      "with_cos_theta_1": 0.1502,
+      "with_nothing_to_climb": 0.1118
+     }
+    },
+    "30 m": {
+     "effect": 0.1083,
+     "arrival_s": 34.3,
+     "reference_s": 30.9,
+     "reference_uncertainty": 0.0133,
+     "beside": {
+      "with_cos_theta_1": 0.1206,
+      "with_nothing_to_climb": 0.1183
+     }
+    },
+    "15 m": {
+     "effect": 0.0472,
+     "arrival_s": 32.4,
+     "reference_s": 30.9,
+     "reference_uncertainty": 0.0133,
+     "beside": {
+      "with_cos_theta_1": 0.0789,
+      "with_nothing_to_climb": 0.0936
+     }
+    },
+    "7.5 m": {
+     "effect": -0.0041,
+     "arrival_s": 30.8,
+     "reference_s": 30.9,
+     "reference_uncertainty": 0.0133,
+     "beside": {
+      "with_cos_theta_1": 0.0334,
+      "with_nothing_to_climb": 0.0672
+     }
+    }
+   }
+  },
+  "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]",
+   "family": "drops",
+   "method": "the test's own bed and release; the front reaches a station 3.8 km (15 m deep) or 1.9 km (10 m deep) ahead of the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.2364,
+   "effect_30m": -0.1441,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.2364,
+   "at": {
+    "60 m": {
+     "effect": -0.2364,
+     "arrival_s": 395.9,
+     "reference_s": 518.4,
+     "reference_uncertainty": 0.01,
+     "grid_moved_by_m": 45.0,
+     "effect_by_the_rule_of_the_test": -0.2421,
+     "every_run": [
+      {
+       "effect": -0.2364,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.2421
+      },
+      {
+       "effect": -0.1687,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.1743
+      },
+      {
+       "effect": -0.2854,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.2923
+      },
+      {
+       "effect": -0.3126,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.318
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.2369
+     }
+    },
+    "30 m": {
+     "effect": -0.1441,
+     "arrival_s": 443.8,
+     "reference_s": 518.4,
+     "reference_uncertainty": 0.01,
+     "grid_moved_by_m": 45.0,
+     "effect_by_the_rule_of_the_test": -0.1275,
+     "every_run": [
+      {
+       "effect": -0.1441,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.1275
+      },
+      {
+       "effect": -0.0955,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.0778
+      },
+      {
+       "effect": -0.1458,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.1283
+      },
+      {
+       "effect": -0.0931,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.0762
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.1461
+     }
+    }
+   }
+  },
+  "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]",
+   "family": "drops",
+   "method": "the test's own bed and release; the front reaches a station 3.8 km (15 m deep) or 1.9 km (10 m deep) ahead of the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.4335,
+   "effect_30m": -0.2203,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.4335,
+   "at": {
+    "60 m": {
+     "effect": -0.4335,
+     "arrival_s": 332.3,
+     "reference_s": 586.6,
+     "reference_uncertainty": 0.0122,
+     "grid_moved_by_m": 45.0,
+     "effect_by_the_rule_of_the_test": -0.4407,
+     "every_run": [
+      {
+       "effect": -0.4335,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.4407
+      },
+      {
+       "effect": -0.3537,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.3622
+      },
+      {
+       "effect": -0.3259,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.3331
+      },
+      {
+       "effect": -0.2925,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.3011
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.4337
+     }
+    },
+    "30 m": {
+     "effect": -0.2203,
+     "arrival_s": 457.4,
+     "reference_s": 586.6,
+     "reference_uncertainty": 0.0122,
+     "grid_moved_by_m": 45.0,
+     "effect_by_the_rule_of_the_test": -0.2039,
+     "every_run": [
+      {
+       "effect": -0.2203,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.2039
+      },
+      {
+       "effect": -0.1066,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.0912
+      },
+      {
+       "effect": -0.2235,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.2076
+      },
+      {
+       "effect": -0.1072,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.0908
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.2215
+     }
+    }
+   }
+  },
+  "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]",
+   "family": "drops",
+   "method": "the test's own bed and release; the front reaches a station 3.8 km (15 m deep) or 1.9 km (10 m deep) ahead of the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.4654,
+   "effect_30m": -0.2365,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.4654,
+   "at": {
+    "60 m": {
+     "effect": -0.4654,
+     "arrival_s": 536.1,
+     "reference_s": 1002.9,
+     "reference_uncertainty": 0.0122,
+     "grid_moved_by_m": 45.0,
+     "effect_by_the_rule_of_the_test": -0.4611,
+     "every_run": [
+      {
+       "effect": -0.4654,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.4611
+      },
+      {
+       "effect": -0.3517,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.358
+      },
+      {
+       "effect": -0.3201,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.3275
+      },
+      {
+       "effect": -0.2943,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.3006
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.4657
+     }
+    },
+    "30 m": {
+     "effect": -0.2365,
+     "arrival_s": 765.7,
+     "reference_s": 1002.9,
+     "reference_uncertainty": 0.0122,
+     "grid_moved_by_m": 45.0,
+     "effect_by_the_rule_of_the_test": -0.2153,
+     "every_run": [
+      {
+       "effect": -0.2365,
+       "grid_moved_by_m": 45.0,
+       "effect_by_the_rule_of_the_test": -0.2153
+      },
+      {
+       "effect": -0.1112,
+       "grid_moved_by_m": 0.0,
+       "effect_by_the_rule_of_the_test": -0.0903
+      },
+      {
+       "effect": -0.2406,
+       "grid_moved_by_m": 15.0,
+       "effect_by_the_rule_of_the_test": -0.2195
+      },
+      {
+       "effect": -0.1098,
+       "grid_moved_by_m": 30.0,
+       "effect_by_the_rule_of_the_test": -0.0897
+      }
+     ],
+     "beside": {
+      "with_cos_theta_1": -0.2378
+     }
+    }
+   }
+  },
+  "test_a_side_branch_does_not_hold_up_the_valley[3]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_side_branch_does_not_hold_up_the_valley[3]",
+   "family": "side branches",
+   "method": "the test's valley, release and station (cell 40, 2.4 km ahead of the release)",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m. It has no branch, so water that the branch truly takes is in the effect",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.1809,
+   "effect_30m": 0.1607,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1809,
+   "same_feature_30m": {
+    "effect": 0.1406,
+    "arrival_s": 335.1,
+    "reference_s": 293.8,
+    "reference_uncertainty": 0.0002
+   },
+   "at": {
+    "60 m": {
+     "effect": 0.1809,
+     "arrival_s": 346.9,
+     "reference_s": 293.8,
+     "reference_uncertainty": 0.0002,
+     "beside": {
+      "every_corner_open": 0.1011,
+      "no_branch": -0.0281
+     }
+    },
+    "30 m": {
+     "effect": 0.1607,
+     "arrival_s": 341.0,
+     "reference_s": 293.8,
+     "reference_uncertainty": 0.0002,
+     "beside": {
+      "every_corner_open": 0.0945,
+      "no_branch": -0.0136
+     }
+    }
+   }
+  },
+  "test_a_side_branch_does_not_hold_up_the_valley[14]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_a_side_branch_does_not_hold_up_the_valley[14]",
+   "family": "side branches",
+   "method": "the test's valley, release and station (cell 40, 2.4 km ahead of the release)",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m. It has no branch, so water that the branch truly takes is in the effect",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.5895,
+   "effect_30m": 0.3388,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.5895,
+   "same_feature_30m": {
+    "effect": 0.0952,
+    "arrival_s": 321.7,
+    "reference_s": 293.8,
+    "reference_uncertainty": 0.0002
+   },
+   "at": {
+    "60 m": {
+     "effect": 0.5895,
+     "arrival_s": 466.9,
+     "reference_s": 293.8,
+     "reference_uncertainty": 0.0002,
+     "beside": {
+      "every_corner_open": 0.141,
+      "no_branch": -0.0281
+     }
+    },
+    "30 m": {
+     "effect": 0.3388,
+     "arrival_s": 393.3,
+     "reference_s": 293.8,
+     "reference_uncertainty": 0.0002,
+     "beside": {
+      "every_corner_open": 0.1388,
+      "no_branch": -0.0136
+     }
+    }
+   }
+  },
+  "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed",
+   "family": "refinement only",
+   "method": "the test's bed and depth; 1,800 m of flow start at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    90.0,
+    60.0,
+    30.0,
+    15.0
+   ],
+   "effect_60m": 0.0017,
+   "effect_30m": 0.0022,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": -0.0057,
+   "at": {
+    "60 m": {
+     "effect": 0.0017,
+     "arrival_s": 1222.4,
+     "reference_s": 1220.4,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.0022,
+     "arrival_s": 1223.1,
+     "reference_s": 1220.4,
+     "reference_uncertainty": 0.0002
+    },
+    "90 m": {
+     "effect": -0.0057,
+     "arrival_s": 1213.4,
+     "reference_s": 1220.4,
+     "reference_uncertainty": 0.0002
+    },
+    "15 m": {
+     "effect": 0.0019,
+     "arrival_s": 1222.7,
+     "reference_s": 1220.4,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]",
+   "family": "energy on climbs",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    15.0
+   ],
+   "effect_60m": 0.0822,
+   "effect_30m": 0.0735,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0263,
+   "at": {
+    "60 m": {
+     "effect": 0.0822,
+     "arrival_s": 48.2,
+     "reference_s": 44.6,
+     "reference_uncertainty": 0.0478,
+     "beside": {
+      "with_cos_theta_1": 0.0823,
+      "with_nothing_to_climb": 0.0935
+     }
+    },
+    "30 m": {
+     "effect": 0.0735,
+     "arrival_s": 47.9,
+     "reference_s": 44.6,
+     "reference_uncertainty": 0.0478,
+     "beside": {
+      "with_cos_theta_1": 0.0751,
+      "with_nothing_to_climb": 0.0844
+     }
+    },
+    "15 m": {
+     "effect": 0.0263,
+     "arrival_s": 45.7,
+     "reference_s": 44.6,
+     "reference_uncertainty": 0.0478,
+     "beside": {
+      "with_cos_theta_1": 0.0346,
+      "with_nothing_to_climb": 0.0624
+     }
+    },
+    "7.5 m": {
+     "effect": -0.0054,
+     "arrival_s": 44.3,
+     "reference_s": 44.6,
+     "reference_uncertainty": 0.0478,
+     "beside": {
+      "with_cos_theta_1": 0.0074,
+      "with_nothing_to_climb": 0.0432
+     }
+    }
+   }
+  },
+  "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": {
+   "test": "tests/unit/models/test_runout_solver_acceptance.py::test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]",
+   "family": "run-up",
+   "method": "the test's channel and block, the slope cut off at half the total head of the flow and level beyond; the front reaches a station 1,000 m past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.0632,
+   "effect_30m": -0.02,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.0632,
+   "same_feature_30m": {
+    "effect": 0.0109,
+    "arrival_s": 53.6,
+    "reference_s": 53.0,
+    "reference_uncertainty": 0.0157
+   },
+   "at": {
+    "60 m": {
+     "effect": -0.0632,
+     "arrival_s": 49.7,
+     "reference_s": 53.0,
+     "reference_uncertainty": 0.0157
+    },
+    "30 m": {
+     "effect": -0.02,
+     "arrival_s": 53.0,
+     "reference_s": 54.1,
+     "reference_uncertainty": 0.0167
+    }
+   }
+  },
+  "test_a_flow_that_stops_stays_where_it_stopped": {
+   "test": "tests/unit/models/test_runout_solver_channels.py::test_a_flow_that_stops_stays_where_it_stopped",
+   "family": "stopped flow",
+   "method": "none: see why_null",
+   "reference": null,
+   "own_cells_m": [
+    90.0
+   ],
+   "effect_60m": null,
+   "effect_30m": null,
+   "sign_60m": null,
+   "sign_30m": null,
+   "effect_own_cells": null,
+   "also_measured": [
+    {
+     "dx": 90.0,
+     "reach_after_half_an_hour_m": 4185.0,
+     "reach_after_six_hours_m": 4185.0,
+     "cells_that_pass_0.5_m_later": 0,
+     "furthest_of_them_m": null,
+     "ran_to_s": 21600.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 60.0,
+     "reach_after_half_an_hour_m": 4170.0,
+     "reach_after_six_hours_m": 4170.0,
+     "cells_that_pass_0.5_m_later": 0,
+     "furthest_of_them_m": null,
+     "ran_to_s": 21600.0,
+     "mass_error": 2.1558392930913855e-16
+    },
+    {
+     "dx": 30.0,
+     "reach_after_half_an_hour_m": 4215.0,
+     "reach_after_six_hours_m": 4215.0,
+     "cells_that_pass_0.5_m_later": 0,
+     "furthest_of_them_m": null,
+     "ran_to_s": 21600.0,
+     "mass_error": -6.467517879274157e-16
+    }
+   ],
+   "why_null": "The motion this case finds starts after the flow has passed and stopped, in a cell at the foot of the slope behind the front. An arrival on this bed comes before the fault, so it would not measure it, and nothing arrives later. Whether anything does in six hours is measured beside it."
+  },
+  "test_run_up_does_not_depend_on_the_cell_size": {
+   "test": "tests/unit/models/test_runout_solver_channels.py::test_run_up_does_not_depend_on_the_cell_size",
+   "family": "run-up",
+   "method": "the test's block and slope, the slope cut off at half the total head of the flow and level beyond; the front reaches a station past the crest",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.1032,
+   "effect_30m": 0.0716,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.1032,
+   "at": {
+    "60 m": {
+     "effect": 0.1032,
+     "arrival_s": 60.3,
+     "reference_s": 54.7,
+     "reference_uncertainty": 0.016,
+     "beside": {
+      "with_cos_theta_1": 0.1041,
+      "with_nothing_to_climb": 0.0905
+     }
+    },
+    "30 m": {
+     "effect": 0.0716,
+     "arrival_s": 58.6,
+     "reference_s": 54.7,
+     "reference_uncertainty": 0.016,
+     "beside": {
+      "with_cos_theta_1": 0.0725,
+      "with_nothing_to_climb": 0.0765
+     }
+    },
+    "15 m": {
+     "effect": 0.0432,
+     "arrival_s": 57.0,
+     "reference_s": 54.7,
+     "reference_uncertainty": 0.016,
+     "beside": {
+      "with_cos_theta_1": 0.0436,
+      "with_nothing_to_climb": 0.0547
+     }
+    },
+    "7.5 m": {
+     "effect": 0.0225,
+     "arrival_s": 55.9,
+     "reference_s": 54.7,
+     "reference_uncertainty": 0.016,
+     "beside": {
+      "with_cos_theta_1": 0.0229,
+      "with_nothing_to_climb": 0.0378
+     }
+    }
+   }
+  },
+  "test_v16_in_subcritical_flow_down_a_stepped_bed": {
+   "test": "tests/unit/models/test_runout_solver_channels.py::test_v16_in_subcritical_flow_down_a_stepped_bed",
+   "family": "refinement only",
+   "method": "the test's bed and depth; 1,800 m of flow start at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0,
+    30.0
+   ],
+   "effect_60m": 0.0017,
+   "effect_30m": 0.0022,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0022,
+   "at": {
+    "60 m": {
+     "effect": 0.0017,
+     "arrival_s": 1222.4,
+     "reference_s": 1220.4,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": 0.0022,
+     "arrival_s": 1223.1,
+     "reference_s": 1220.4,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  },
+  "test_noise_on_a_uniform_flow_decays[1.0]": {
+   "test": "tests/unit/models/test_runout_solver_channels.py::test_noise_on_a_uniform_flow_decays[1.0]",
+   "family": "noise",
+   "method": "3 km of water 8 m deep, disturbed as in the test, runs at Fr = 1 onto dry level ground; the front reaches a station 2,000 m ahead",
+   "reference": "exact: a centred fan",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": 0.0874,
+   "effect_30m": 0.0318,
+   "sign_60m": "late",
+   "sign_30m": "late",
+   "effect_own_cells": 0.0874,
+   "at": {
+    "60 m": {
+     "effect": 0.0874,
+     "arrival_s": 110.7,
+     "reference_s": 101.8,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_noise": 0.0874
+     }
+    },
+    "30 m": {
+     "effect": 0.0318,
+     "arrival_s": 105.1,
+     "reference_s": 101.8,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_noise": 0.0317
+     }
+    },
+    "15 m": {
+     "effect": -0.0072,
+     "arrival_s": 101.1,
+     "reference_s": 101.8,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_noise": -0.007
+     }
+    },
+    "7.5 m": {
+     "effect": -0.0283,
+     "arrival_s": 99.0,
+     "reference_s": 101.8,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_noise": -0.0282
+     }
+    },
+    "3.75 m": {
+     "effect": -0.0395,
+     "arrival_s": 97.8,
+     "reference_s": 101.8,
+     "reference_uncertainty": 0.0,
+     "beside": {
+      "without_noise": -0.0394
+     }
+    }
+   }
+  },
+  "test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]": {
+   "test": "tests/unit/models/test_runout_solver_channels.py::test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]",
+   "family": "slab edges",
+   "method": "none: see why_null",
+   "reference": null,
+   "own_cells_m": [
+    30.0
+   ],
+   "effect_60m": null,
+   "effect_30m": null,
+   "sign_60m": null,
+   "sign_30m": null,
+   "effect_own_cells": null,
+   "also_measured": [
+    {
+     "dx": 60.0,
+     "hours": 0.5,
+     "front_travel_m": 0.0,
+     "centroid_travel_m": 0.0,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 30.0,
+     "hours": 0.5,
+     "front_travel_m": 90.0,
+     "centroid_travel_m": 0.8455785106405074,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 15.0,
+     "hours": 0.5,
+     "front_travel_m": 60.0,
+     "centroid_travel_m": 0.44297326440960205,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    },
+    {
+     "dx": 7.5,
+     "hours": 0.5,
+     "front_travel_m": 45.0,
+     "centroid_travel_m": 0.3470466500234579,
+     "front_travel_after_half_an_hour_m": 0.0,
+     "centroid_travel_after_half_an_hour_m": 0.0,
+     "ran_to_s": 1800.0,
+     "mass_error": 0.0
+    }
+   ],
+   "why_null": "The layer rests before and after. Its edge slumps too far by some tens of metres within seconds, and truly nothing ever arrives there or further down: the reference arrival does not exist, so there is nothing to divide by. A flow that crosses the slab arrives by its own motion and does not carry this fault."
+  },
+  "test_an_oblique_channel_converges_at_fixed_width": {
+   "test": "tests/unit/models/test_runout_solver_channels.py::test_an_oblique_channel_converges_at_fixed_width",
+   "family": "refinement only",
+   "method": "the test's channel made 6 km long; 1,800 m of it start full at the terminal speed and the front reaches a station 3,000 m ahead",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m",
+   "own_cells_m": [
+    60.0,
+    30.0,
+    15.0
+   ],
+   "effect_60m": -0.0065,
+   "effect_30m": -0.0048,
+   "sign_60m": "early",
+   "sign_30m": "early",
+   "effect_own_cells": -0.0065,
+   "at": {
+    "60 m": {
+     "effect": -0.0065,
+     "arrival_s": 199.9,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "30 m": {
+     "effect": -0.0048,
+     "arrival_s": 200.2,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    },
+    "15 m": {
+     "effect": 0.0029,
+     "arrival_s": 201.8,
+     "reference_s": 201.2,
+     "reference_uncertainty": 0.0002
+    }
+   }
+  }
+ }
+}
