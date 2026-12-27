@@ -93,7 +93,7 @@ def study_command(
     dem_sha256: DemShaOpt = None,
 ) -> None:
     """Timing and grid convergence. Run this **before** sizing the ensemble."""
-    from serac.models.runout.params import SolverVersionMismatchError
+    from serac.models.runout.errors import SolverVersionMismatchError
     from serac.models.runout.study import run_study
 
     values = tuple(float(v) for v in resolutions.split(","))
@@ -174,7 +174,7 @@ def run_command(
 ) -> None:
     """Run the frozen ensemble. Resume-safe: members already in the index are skipped."""
     from serac.models.runout.driver import run_ensemble
-    from serac.models.runout.params import SolverVersionMismatchError
+    from serac.models.runout.errors import SolverVersionMismatchError
 
     reports = _reports(repo, reports_dir)
     design = design_from_payload(read_frozen_design(reports))
@@ -219,7 +219,7 @@ def train_command(
     ] = "cpu",
 ) -> None:
     """Retired (ADR-0019). Train the v0 surrogate; refused on members of a superseded solver."""
-    from serac.models.runout.params import SolverVersionMismatchError
+    from serac.models.runout.errors import SolverVersionMismatchError
     from serac.models.runout.training import train_and_evaluate
 
     try:

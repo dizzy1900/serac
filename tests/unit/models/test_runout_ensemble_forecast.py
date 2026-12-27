@@ -39,8 +39,9 @@ from serac.models.runout.ensemble_forecast import (
     EnsembleForecaster,
     OutsideDesignError,
 )
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.library import Library, MemberTable, Status
-from serac.models.runout.params import SOLVER_VERSION, SolverVersionMismatchError
+from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.verification import NOT_VERIFIED
 
 ORIGIN = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)

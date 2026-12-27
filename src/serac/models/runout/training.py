@@ -45,10 +45,10 @@ from serac.models.runout.conformal import (
 )
 from serac.models.runout.corridor import TransectChainage, load_frame, transect_chainages
 from serac.models.runout.driver import ensemble_solver_version, iter_index
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.params import (
     SOLVER_NAME,
     SOLVER_VERSION,
-    SolverVersionMismatchError,
 )
 from serac.models.runout.surrogate import (
     CORRIDOR_BINS,

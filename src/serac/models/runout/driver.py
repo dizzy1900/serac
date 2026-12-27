@@ -31,10 +31,10 @@ from pathlib import Path
 from typing import Any
 
 from serac.models.runout.ensemble import EnsembleDesign
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.params import (
     SOLVER_VERSION,
     SolverSettings,
-    SolverVersionMismatchError,
     VoellmyParameters,
 )
 from serac.models.runout.runner import MemberOutcome, RunoutRunner

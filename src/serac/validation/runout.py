@@ -51,6 +51,7 @@ from serac.models.runout.ensemble import (
     design_from_payload,
     read_frozen_design,
 )
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.langtang import (
     FORBIDDEN_VOCABULARY,
     SANITY_FILENAME,
@@ -61,7 +62,6 @@ from serac.models.runout.observed import record_path, verify_targets_against_rec
 from serac.models.runout.params import (
     SOLVER_VERSION,
     SUPERSEDED_SOLVER_VERSIONS,
-    SolverVersionMismatchError,
 )
 from serac.models.runout.summary import SUMMARY_FILENAME
 from serac.models.runout.surrogate import DEPTH_THRESHOLD_M

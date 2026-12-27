@@ -42,9 +42,9 @@ from serac.models.runout.conformal import (
     ConformalMode,
     apply_correction,
 )
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.params import (
     SOLVER_NAME,
-    SolverVersionMismatchError,
     superseded_notice,
 )
 from serac.models.runout.surrogate import (

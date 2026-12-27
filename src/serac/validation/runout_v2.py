@@ -57,6 +57,7 @@ from serac.models.runout.ensemble_forecast import (
     EnsembleForecaster,
     VerificationFailedError,
 )
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.library import (
     LIBRARY_MANIFEST,
     Library,
@@ -67,7 +68,6 @@ from serac.models.runout.library import (
 from serac.models.runout.params import (
     SOLVER_VERSION,
     SUPERSEDED_SOLVER_VERSIONS,
-    SolverVersionMismatchError,
 )
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,

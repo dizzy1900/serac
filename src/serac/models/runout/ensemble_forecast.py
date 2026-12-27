@@ -56,6 +56,7 @@ from serac.models.runout.design_v2 import (
     REGIMES,
     regime_shares,
 )
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.library import (
     ARRIVAL_DEPTH_M,
     MAIN_BLOCK,
@@ -76,7 +77,6 @@ from serac.models.runout.orderstats import (
 from serac.models.runout.params import (
     RESOLUTION_LIMITATION,
     SOLVER_VERSION,
-    SolverVersionMismatchError,
     not_ravaflow,
     superseded_notice,
 )

@@ -18,8 +18,9 @@ from typer.testing import CliRunner
 from serac.cli_runout import app
 from serac.domain.forecast import ConfidenceTier
 from serac.models.runout.conformal import ConformalCalibration, ConformalMode, apply_correction
+from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.forecast import RunoutSurrogate
-from serac.models.runout.params import SOLVER_VERSION, SolverVersionMismatchError
+from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.surrogate import (
     CorridorFNO,
     Dataset,
