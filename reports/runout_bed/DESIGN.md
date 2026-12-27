@@ -779,3 +779,8 @@ R13 is now:
 Some sentences of Amendment 2 compare AW3D30 with a stated number of metres at a named place (B2, B3 and B5). Read with the GLO-30 floors in `l11_profiles.csv`, they bound AW3D30's
 height there. They are derived from AW3D30, so **the owner's answer on the licence must cover them too**, with the pond depths of section 2.3. This amendment
 gives no such number. The new bed's results give outcomes only, and the reaches it lowers by place, patch and class, without depths.
+
+---
+
+**Note, 27 December 2026.** The project's owner accepted the use of AW3D30 under JAXA's general terms (`docs/DATA_SOURCES.md`). The answer covers everything that B7 and C7 list. It changes
+no rule and no result. The text above stands as it was written.

@@ -1408,8 +1408,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     be used as a set. Open design questions: drainage across corners (the solver now passes them
     itself, gap 83), and channels narrower than a cell.
 98. **No conditioned bed is checked against independent levels.** No surveyed river or ground level
-    is held for the corridor, so rule R3a is `null`. The beds `multi-source` and `lower-of-two` also depend on AW3D30,
-    whose licence was not verified at source; their cells and profiles are not committed, and for `lower-of-two` no number is. The crest and
+    is held for the corridor, so rule R3a is `null`. The beds `multi-source` and `lower-of-two` also depend on AW3D30.
+    The owner accepted its use under JAXA's general terms on 2026-12-27 (`docs/DATA_SOURCES.md`). They were built before that, so their cells and profiles are not committed. The crest and
     pond levels of the 16 mapped river structures are `null`, and no bed contains them.
 99. **Closed 2026-12-26: a model run can use a conditioned bed.** The solver counts side outflow apart (ADR-0029), so rule R5a passes. `build_terrain`
     hands over the side outlets and the added ground, the bed's id and hash are in `terrain_fingerprint`, and its assumptions are in the run's.
