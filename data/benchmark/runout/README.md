@@ -19,7 +19,7 @@ Every number is marked `published`, `measured` (by this project, from a download
 
 | Event | Missing | Reason |
 |---|---|---|
-| `chamoli-2021` | Release grid, trimlines | The r.avaflow package states no licence. Fetch Zenodo record 4751059 and run `scripts/build_benchmark_terrain.py chamoli`; the hashes are in `inputs.json`. Its corridor terrain is no longer used (A11) |
+| `chamoli-2021` | Release grid, trimlines | The r.avaflow package states no licence. From Zenodo record 4751059, fetch the r.avaflow simulation package. Copy `ch_trimlines.*` from its `PostprocessData.zip` into `data/raw/runout_benchmark/chamoli-2021/`, unpack `chamoli.zip`, and run `scripts/build_benchmark_terrain.py chamoli chamoli/PERMANENT/fcell`. The ledger and `inputs.json` have the hashes. Its corridor terrain is no longer used (A11) |
 | `kolka-karmadon-2002` | NASADEM terrain, and the path traced on it | NASA's terms could not be read (the page refused the request), so neither is committed. `serac benchmark fetch-terrain kolka-karmadon-2002` rebuilds both and checks their hashes |
 | `piz-cengalo-bondo-2017`, `kolka-karmadon-2002`, `aru-co-2016-*`, `flat-creek-*` | Source outline | None is open as data. It has to be digitised by someone who has not seen model output |
 | `flat-creek-2013` | The registered IFSAR terrain | Not fetched |
