@@ -131,16 +131,20 @@ def test_an_edited_protocol_is_refused(repo_root: Path, tmp_path: Path) -> None:
 
 def test_only_the_scoring_step_can_open_an_observation(repo_root: Path) -> None:
     package = repo_root / "src/serac/benchmark"
-    readers = set()
+    readers, target_readers = set(), set()
     for path in package.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = [a.name for a in node.names] if isinstance(node, ast.ImportFrom) else []
             if "load_observations" in names or "EventObservations" in names:
                 readers.add(path.name)
+            if "load_target_record" in names or "MassMovementEvent" in names:
+                target_readers.add(path.name)
             if isinstance(node, ast.ImportFrom | ast.Import) and path.name != "evaluate.py":
                 module = getattr(node, "module", None) or ""
                 assert "benchmark.evaluate" not in module, path.name
     assert readers == {"evaluate.py"}
+    # what happened at Langtang is in its event record, and only one module knows how to read it
+    assert target_readers == {"evaluate.py", "target.py"}
 
 
 # -- the packs -------------------------------------------------------------------------------------

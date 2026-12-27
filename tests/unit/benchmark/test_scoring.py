@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import numpy as np
 import pytest
@@ -162,3 +163,21 @@ def test_depth_score_matches_brute_force() -> None:
     near = np.einsum("i,ijk->jk", weights, np.abs(depths - observed))
     apart = np.einsum("i,l,iljk->jk", weights, weights, np.abs(depths[:, None] - depths[None]))
     assert got == pytest.approx(float(np.mean(near - 0.5 * apart)))
+
+
+def test_the_depth_score_does_not_depend_on_how_it_is_cut_up(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rng = np.random.default_rng(4)
+    members = [(w, rng.uniform(0.0, 9.0, (5, 7))) for w in (0.5, 0.3, 0.2)]
+    observed = rng.uniform(0.0, 9.0, (5, 7))
+    settings: dict[str, Any] = {"error_m": 1.0, "error_share": 0.2, "sigma_ln": 0.35}
+    whole = depth_crps_m(members, observed, **settings)
+    monkeypatch.setattr("serac.benchmark.scoring._DEPTH_BLOCK", 3)
+    assert depth_crps_m(members, observed, **settings) == pytest.approx(whole)
+    # naming the cells makes several forecasts comparable
+    some = np.zeros((5, 7), dtype=bool)
+    some[1, 2] = some[3, 4] = True
+    row = np.arange(5)[:, None]
+    parts = [depth_crps_m(members, observed, cells=some & (row == k), **settings) for k in (1, 3)]
+    assert depth_crps_m(members, observed, cells=some, **settings) == pytest.approx(np.mean(parts))

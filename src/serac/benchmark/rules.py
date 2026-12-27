@@ -21,6 +21,8 @@ class Verdict(StrEnum):
     passed = "passed"
     inconclusive = "inconclusive"
     failed = "failed"
+    not_evaluated = "not evaluated"
+    """Something it needs is missing. Only R8 can end this way: a site that is missing is a miss."""
 
 
 @dataclass(frozen=True)
@@ -97,6 +99,16 @@ class Graded:
     """How far the median lies outside the observed interval, ln units; zero inside it."""
 
 
+def best_baseline(baselines: Mapping[str, Graded]) -> Graded:
+    return min(baselines.values(), key=lambda graded: graded.score)
+
+
+def wins_over(ours: Graded, baselines: Mapping[str, Graded]) -> bool:
+    """Whether a site is won, in the sense of R3."""
+    best = best_baseline(baselines)
+    return ours.score < best.score and ours.median_error <= best.median_error
+
+
 def r3_skill(
     model: Mapping[str, Graded | None],
     baselines: Mapping[str, Mapping[str, Graded]],
@@ -118,12 +130,12 @@ def r3_skill(
     _all_sites(model, protocol)
     wins, gains = [], []
     for site, ours in model.items():
-        best = min(baselines[site].values(), key=lambda graded: graded.score)
+        best = best_baseline(baselines[site])
         gain = 0.0 if ours is None else skill(ours.score, best.score)
         gains.append(min(gain, 0.0) if site in invalid else gain)
         if ours is None or site in invalid:
             continue
-        if ours.score < best.score and ours.median_error <= best.median_error:
+        if wins_over(ours, baselines[site]):
             wins.append(site)
     mean = sum(gains) / len(gains)
     n = len(wins)
@@ -235,12 +247,18 @@ def r8_target(
     checks: Sequence[ArrivalCheck],
     missed: Sequence[bool],
     protocol: Mapping[str, Any],
+    *,
+    invalid: Sequence[str] = (),
 ) -> Outcome:
-    """Consistency with Langtang, whose outcome was known in advance. Never called validation."""
+    """Consistency with Langtang, whose outcome was known in advance. Never called validation.
+
+    `invalid` says what is wrong with the forecast's own runs, if anything. As for the six sites
+    (AMENDMENTS.md, A16), a run that failed to work properly cannot count as a success.
+    """
     limits = protocol["acceptance"]["R8_target"]
     late = r5_no_late_surprises(checks, protocol).detail["late"]
-    problems = []
-    if reaches_last_in_6h < limits["min_probability_reaching_last_transect_in_6h"]:
+    problems = list(invalid)
+    if not reaches_last_in_6h >= limits["min_probability_reaching_last_transect_in_6h"]:
         problems.append(f"only {reaches_last_in_6h:.1%} reaches the last transect in six hours")
     if sum(missed) > limits["max_transects_outside_interval"]:
         problems.append(f"{sum(missed)} of {len(missed)} transects outside the interval")

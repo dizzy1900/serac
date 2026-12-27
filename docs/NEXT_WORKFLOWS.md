@@ -1,16 +1,17 @@
 # Next workflows
 
-Each section can be picked up on its own by somebody who has not seen the earlier work. Written on 26 December 2026 and
-checked that day against the code and the branches. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
+Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 27 December 2026 and
+checked against the code and the branches. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
-time, no alert and no avoided loss. Number 1, merging 20 and 27, was done on 26 December.
+time, no alert and no avoided loss. Before them come
+the owner's two answers that let 14 and 15 merge (`docs/HANDOVER.md`, "What is still open"). Number 1 was done on 26 December.
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
 | 2 | Time the compiled solver and choose the grid | a quiet machine; then the owner picks | yes |
-| 3 | Make a river bed the ensemble may run on | the owner's licence answer, before 14 merges | yes, on 14's branch |
-| 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and three owner decisions | in part |
+| 3 | Settle which river bed the ensemble may run on | the owner: the licence, then the bed | in part |
+| 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | in part |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
 | 6 | Plan the next force inversion (M2) | nobody | yes |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
@@ -46,46 +47,52 @@ at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment on 15 first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
-## 3. Make a river bed the ensemble may run on
+## 3. Settle which river bed the ensemble may run on
 
-**Why. This is the hardest thing in the way of the ensemble.** Condition L11 of the plan refuses even the timing pilot unless the bed, at 60 m *and* at 30 m, has at
+**Why.** Condition L11 of the plan on 15 refuses even the timing pilot unless the bed, at 60 m *and* at 30 m, has at
 most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fill deeper than 10 m within 90 m of the river. Today's bed has 85.6 and
-76.3 million m³, and 67.3 and 78.5 m. Neither limit can be excused.
+76.3 million m³, and 67.3 and 78.5 m. Neither limit can be excused, and neither may be moved to fit a bed.
 
-**The beds on 14 do not fit the plan on 15 yet.** All four open the edge of the corridor with side outlets. An amendment in 15's pre-registration (section
-"Side outlets and added ground") says that such a bed does not meet L11 at all, because water leaving sideways, or a flow in a side valley, would be counted as if it were
-in the river. So merging 14 does not clear L11 by itself. In order:
+**Done:**
 
-1. The solver, the terrain and the runner now count side outflow apart and keep added ground out of everything read along the river (ADR-0029).
-   On `feat/m4-channel-bed` (14), pass the bed's masks to `CorridorTerrain` as `side_outlet_mask` and `extension_mask`, add the bed id to the fingerprint and the bed's
-   assumptions to the run's, count the corner links that the side outlets shut, then lift the refusal in `RunoutRunner`. Gap 104 lists the parts, and two questions: may a release
-   start on a side outlet, and how high does a lake stand that reaches one?
-2. On 15, do the same for its slabs, front and bins, and **write the amendment that says how before any member runs**. L11 may then be measured on such a bed.
-3. Measure the two fill limits of L11 on each of the four beds, at 60 m and 30 m. Neither branch records those numbers. They decide whether any bed can be used.
-4. 14's own rules are judged at 60 m, and no bed passes them all. If the owner picks 30 m, amend the rules first, then judge again: more pass there, but not all.
-5. The main failure is the change with grid size: 1.5 times the cross-section at 60 m, against a limit of 1.25. 30 m cells or a channel width below the grid size are the two ways out.
+- The solver, the terrain and the runner count side outflow apart (ADR-0029), and 14's beds use it.
+- 15 counts such beds too, and its plan says how (amendments 11 and 12). No member had been run.
+- L11 was measured on all five beds of 14, at both grids. **Only `lower-of-two` meets both limits.** `fill-open` meets neither. `glo-breach`, `multi-source` and `kept-barriers` keep the
+  limit at the edge and miss the one in the river.
 
-**The licence.** 14 commits 33 pond depths and some floor statistics derived from JAXA's AW3D30. Do not merge it until the owner has confirmed the licence.
-If they would rather not, take those values out: `multi-source` and the barrier classes depend on them.
-**Done when** one bed passes the amended L11 at both grids, its failed rules are written down, and the runner accepts it.
-**Stop if** no bed can pass. Say so to the owner: the limits must not be moved to fit a bed.
+**What is wrong with the bed that passes** (`reports/runout_bed/RESULTS.md` on 14):
+
+- it fails nine of 14's own rules at 60 m, and one more at 30 m. A channel's size still depends on the grid;
+- counted from its own floor, after false ground was taken away, its fill breaks the river limit at both grids. L11 counts from the raw elevation and does not see that;
+- it rests on AW3D30 where GLO-30 and SRTM agree with each other. If their ground is kept there, it fails at 30 m.
+
+**What is left, in order:**
+
+1. The owner answers on the AW3D30 licence, and 14 merges, with or without what was made from it.
+2. With 14 and 15 in one tree, measure L11 again on each bed. 15's check became stricter after 14 measured: a bed may not leave out any part of the mapped corridor.
+   `docs/HANDOVER.md`, "How the branches fit together", says what to change in the script.
+3. The owner decides whether `lower-of-two` may carry the ensemble. The answer goes into `owner_decisions.json`, which only the owner writes.
+4. If the answer is no, or AW3D30 is refused, the option left is `glo-breach` with longer cuts. Write the amendment to `reports/runout_bed/DESIGN.md` first, and say in it which results had been seen.
+
+**Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
+**Stop if** no bed can pass. Say so to the owner.
 
 ## 4. Meet the launch conditions of the new ensemble, then run it
 
-On `feat/m4-forecast-v2` (15). `serac runout launch-v2 --check` lists every condition and runs nothing. On 26 December 2 of 12 held: L7 and L10.
+On `feat/m4-forecast-v2` (15). `serac runout launch-v2 --check` lists every condition and runs nothing. On 27 December 2 of 12 held: L7 and L10.
 There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
 | L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m |
 | L4 | the compiled and the plain step compared on at least eight members. The plain step is slow, so plan for hours |
-| L6, L9 | the owner's three answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
+| L6, L9 | the owner's four answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
 | L3, L5 | the pilot: `launch-v2 --pilot`. It is refused until everything else holds |
 | record, L1, L8 | fill in section 10 of the pre-registration, last, from the commit that will be run |
 
 L2 to L5 go into `launch_evidence.json`; `launch_evidence_template` in `launch.py` gives its form. **`owner_decisions.json` is written by the owner. No
-program or agent may write it.** The three questions are: may the forecast contract gain the chance that the flow arrives at all; do the old overlap and arrival-error gates
+program or agent may write it.** The four questions are: may this bed carry the ensemble (section 3); may the forecast contract gain the chance that the flow arrives at all; do the old overlap and arrival-error gates
 stay as conditions for promotion; and what range of release volumes. A new volume range changes the design, so it needs an amendment before launch.
 
 15 is also red on `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`. Both belong to the old surrogate, which it retires. Ask the
@@ -100,12 +107,19 @@ names off CI's list, as far as they are met.
 1. **Get the solver past its gates.** They are measured for v0.6.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
    G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
    front of a slab counts. G12 needs the outlines of item 3. After any change to `solver.py` or `solver_kernel.py`, run the script again.
-2. **Write the five missing analyses** listed under D12 in `reports/runout_benchmark/AMENDMENTS.md`. After the freeze it is too late.
+2. **Make the event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of `reports/runout_benchmark/AMENDMENTS.md`), but two of
+   them, rule R8 and the friction conditioned on Langtang, need this pack: terrain, a source outline drawn as item 3 asks, the traced path and its four
+   transects. If the freeze is made without it, both stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
-4. Measure the cost. The estimate's upper end, 344 core-hours, is past its budget of 120; the compiled step should lower it.
-5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` checks only the first item, so check the others yourself.
+4. **Decide whether the top-ups count towards the budget.** The cost is measured on made-up valleys (D18): about 65 core-hours (32 to 128), or 100 with the
+   expected top-ups, against 120. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count.
+   If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`
+   (about two processor-hours). After a change to the design alone, `report` is enough.
+5. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while the solver gates, a source
+   outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
+   `serac benchmark status` lists all of it.
 
-1, 2 and 4 can start now; for item 1, that means G8.
+G8, and every part of the Langtang pack except its outline, can start now.
 
 ## 6. Plan the next force inversion (M2)
 

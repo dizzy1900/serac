@@ -312,8 +312,11 @@ Simulator = Callable[[Site, Members, int], MemberResult]
 """(site, members, index) -> result. The runner takes one, so tests need not run the solver."""
 
 
-def simulate(site: Site, members: Members, index: int) -> MemberResult:
-    """Run the Voellmy solver for one member."""
+def prepare(site: Site, members: Members, index: int) -> tuple[VoellmySolver, F64]:
+    """The solver and the starting depth of one member, not yet run.
+
+    `scripts/runout_benchmark_cost.py` times this very set-up on synthetic ground.
+    """
     volume = site.inputs.release.volume_m3.middle * float(np.exp(members.ln_volume_factor[index]))
     open_cells = site.domain & ~site.edge
     initial = scale_to_volume(site.release_shape, volume, site.cell_m, open_cells)
@@ -335,6 +338,12 @@ def simulate(site: Site, members: Members, index: int) -> MemberResult:
         ),
         settings=SolverSettings(resolution_m=site.cell_m, max_time_s=site.inputs.time_limit_s),
     )
+    return solver, initial
+
+
+def simulate(site: Site, members: Members, index: int) -> MemberResult:
+    """Run the Voellmy solver for one member."""
+    solver, initial = prepare(site, members, index)
     first_wet = FirstWet(initial)
     result: RunResult = solver.run(initial, observers=[first_wet])
     if result.flags.hit_step_limit:

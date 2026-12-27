@@ -652,6 +652,16 @@ def load_observations(root: Path, event_id: str) -> EventObservations:
     return pack
 
 
+def scoring_files(root: Path, event_id: str) -> dict[str, str]:
+    """The files one event is scored with, path to sha256: its outline and its deposit raster.
+
+    For checking before a freeze that they are there. Nothing else in `observations.json` is
+    returned, and the files themselves are not opened.
+    """
+    observed = load_observations(root, event_id)
+    return {f.path: f.sha256 for f in (observed.outline, observed.deposit) if f is not None}
+
+
 def event_ids(root: Path) -> list[str]:
     """Every event with a pack under `root`."""
     return sorted(p.parent.name for p in root.glob("*/inputs.json"))

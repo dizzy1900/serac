@@ -1,6 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-26, when pull requests 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted) were merged, and for the v2 forecast (pull request 15). A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-27, when pull requests 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals) and 35 (the benchmark's missing analyses and cost) were merged. On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). It also describes this branch: the v2 forecast (pull request 15). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
@@ -148,20 +148,12 @@ there.
 ## Open pull requests
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. `docs/HANDOVER.md` says what would close each one. Pull requests
-[18](https://github.com/dizzy1900/serac/pull/18), [19](https://github.com/dizzy1900/serac/pull/19) and
-[13](https://github.com/dizzy1900/serac/pull/13) are not in the table because this tree contains them. 18
-withdraws v0's detections and adds a continuous detector, v2, which stopped in development with its test
-set unopened. It makes seven more M1 criteria red by design. 19 adds two M2 configs,
-0.2.1 and 0.3.0. Both are opt-in, neither is accepted as better, and the default is unchanged (gaps 24, 26
-and 82). 13 is the runout solver, now v0.6.0, and [28](https://github.com/dizzy1900/serac/pull/28) compiles its step.
-[20](https://github.com/dizzy1900/serac/pull/20) measures the wave paths and adopts no correction (gaps 90 to 94), and
-[27](https://github.com/dizzy1900/serac/pull/27) adds a third opt-in M2 config, 0.4.0, which broke 5 of its 13 rules (gaps 100 to 103).
+it says so. `docs/HANDOVER.md` says what would close each one, and lists what was merged since 24 December.
 The v2 forecast, pull request [15](https://github.com/dizzy1900/serac/pull/15), is described above and below as part of this tree. No ensemble member has been run for it.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option | none of its four beds passes every rule, mainly because the result depends on the grid size |
+| [14](https://github.com/dizzy1900/serac/pull/14) river beds | five beds with fewer false lakes, all off by default | two of them are built from AW3D30, and the owner has not yet accepted its licence. No bed passes every rule. One, `lower-of-two`, meets both terrain limits of the new ensemble and fails nine other rules at 60 m |
 
 ## Deferred — read this before starting new work
 
@@ -493,7 +485,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.4.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes; five registered analyses, no | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
+| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.5.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes, with every registered analysis; no event pack for Langtang | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
 
 **The hindcast benchmark is present and has no result.** It asks whether M4 predicts events that had no
 part in setting its friction, and does so better than simple laws. Added 2026-12-24 and
@@ -502,8 +494,10 @@ person has reviewed the protocol or its amendments. The baselines were scored fi
 beat is known. The deposits at Aru, Flat Creek and Kolka were traced from satellite scenes by two AI
 agents working separately, not by human analysts, and no person has checked the lines. Forecasts are
 scored only on the ground they traced. At Flat Creek 2015 the scored interval, 4.75 to 7.27 km2, leaves
-out the published 8 km2. Nothing should be frozen or run until all of this is done. The code enforces
-only the first item: `serac benchmark freeze` does not check the others.
+out the published 8 km2. Nothing should be frozen or run until all of this is done. `serac benchmark
+freeze` refuses without the solver gates, the source outlines and terrain, the hashed scoring files, and a cost record
+for the solver. It refuses a Langtang pack that is wrong, and only names one that is missing. It cannot check the
+arrival time or the review.
 
 - **A solver that passes its gates.** v0.6.0 was measured on 2026-12-26
   (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
@@ -513,8 +507,13 @@ only the first item: `serac benchmark freeze` does not check the others.
   release grid also have to be fetched, because neither may be committed.
 - **Chamoli's arrival time.** Two sources differ by about five minutes. While they do, the strongest
   result (rules R1 to R7 all passed) is out of reach for any model.
-- **The five missing analyses** (D12 of the amendments), and a measured cost: the upper bound of the
-  estimate, 344 core-hours or more, is past the budget of 120.
+- **An event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of the
+  amendments). They are tested on synthetic outcomes only. Two of them, rule R8 and the friction
+  conditioned on Langtang, need this pack. If the freeze is made without it, both stay "not evaluated".
+- **A decision on the top-ups.** The cost is measured for v0.6.0 as it is since side outflow was merged, on made-up
+  valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
+  top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
+  (D18 of the amendments).
 - **A person's review.** So far AI agents have written and reviewed the harness and its rules.
 
 Two major faults that a review found in the harness are fixed as of protocol 1.4.0, before any run

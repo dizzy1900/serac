@@ -36,6 +36,9 @@ _TIER_F = stats.truncnorm(
 class Tier(StrEnum):
     A = "A"
     F = "F"
+    public = "public"
+    """Log-uniform over the interval. For Langtang, whose volume is known to a factor of 49 and has
+    no best value. The six sites never use it (AMENDMENTS.md, A39)."""
 
 
 @dataclass(frozen=True)
@@ -165,6 +168,11 @@ def ln_volume_prior(release: Release, tier: Tier, ln_factor: F64) -> F64:
     if tier is Tier.F:
         out: F64 = _TIER_F.logpdf(ln_factor)
         return out
+    if tier is Tier.public:
+        low, high = ln_volume_bounds(release)
+        # rounding must not lose a member that was drawn at an end of the range
+        near = (ln_factor >= low - 1e-9) & (ln_factor <= high + 1e-9)
+        return np.where(near, -math.log(high - low), -np.inf)
     factor = np.exp(ln_factor)
     if release.volume_is_normal:
         sd = 0.5 * (v.high - v.low) / v.middle
@@ -175,6 +183,25 @@ def ln_volume_prior(release: Release, tier: Tier, ln_factor: F64) -> F64:
     if high <= low:
         raise ValueError("tier A needs a volume with a width")
     return np.where(inside, ln_factor - math.log(high - low), -np.inf)
+
+
+def ln_volume_bounds(release: Release) -> tuple[float, float]:
+    """The ends of a release's volume interval, as ln factors of its middle."""
+    v = release.volume_m3
+    if not 0.0 < v.low < v.high:
+        raise ValueError("the public range needs two different positive ends")
+    return math.log(v.low / v.middle), math.log(v.high / v.middle)
+
+
+def ln_entrainment_prior(box: Box, members: Members) -> F64:
+    """Zero for a member the prior on entrainment allows, and minus infinity for one it does not.
+
+    Members are always drawn from that prior, so it cancels, with one exception: a box whose
+    `zero_entrainment_share` is zero asks for the results without the members that have no
+    entrainment (section 6.3), and gives those no weight.
+    """
+    allowed = (members.entrainment > 0) | (box.zero_entrainment_share > 0)
+    return np.where(allowed, 0.0, -np.inf)
 
 
 def effective_sample_size(weights: F64) -> float:
@@ -260,6 +287,12 @@ class Evidence:
     release: Release
 
 
+def _axis(bounds: tuple[float, float], n: int) -> F64:
+    """`n` points at the middles of equal steps."""
+    step = (bounds[1] - bounds[0]) / n
+    return np.asarray(bounds[0] + step * (np.arange(n) + 0.5), dtype=np.float64)
+
+
 @dataclass(frozen=True)
 class PopulationGrid:
     """Centres and spreads of the friction population, with the log prior of each point."""
@@ -279,17 +312,13 @@ class PopulationGrid:
         points = protocol["inference"]["grid_points"]
         hyper = protocol["population_model"]["hyperpriors"]
 
-        def axis(bounds: tuple[float, float], n: int) -> F64:
-            step = (bounds[1] - bounds[0]) / n
-            return np.asarray(bounds[0] + step * (np.arange(n) + 0.5), dtype=np.float64)
-
         def scales(name: str, n: int) -> tuple[F64, F64]:
             sd = float(hyper[name]["scale"]) * scale_multiplier
-            s = axis((0.0, 3.0 * sd), n)
+            s = _axis((0.0, 3.0 * sd), n)
             return s, np.asarray(stats.halfnorm.logpdf(s, scale=sd), dtype=np.float64)
 
-        location_mu = axis(box.ln_mu, points["location_ln_mu"])
-        location_xi = axis(box.ln_xi, points["location_ln_xi"])
+        location_mu = _axis(box.ln_mu, points["location_ln_mu"])
+        location_xi = _axis(box.ln_xi, points["location_ln_xi"])
         scale_mu, prior_mu = scales("scale_ln_mu", points["scale_ln_mu"])
         scale_xi, prior_xi = scales("scale_ln_xi", points["scale_ln_xi"])
         return cls(
@@ -299,6 +328,35 @@ class PopulationGrid:
             scale_xi,
             np.tile(prior_mu, location_mu.size),
             np.tile(prior_xi, location_xi.size),
+            box,
+        )
+
+    @classmethod
+    def one_friction(cls, protocol: Mapping[str, Any], box: Box) -> PopulationGrid:
+        """A population whose sites all share one friction, as far as the design can tell.
+
+        Centres are uniform over the box, on the registered points. Two sites drawn from it differ
+        by one spacing of the design members (root-mean-square, in each of ln mu and ln xi), which
+        is the least that a finite set of members can resolve. Conditioning it on one event and
+        forecasting another asks whether the friction itself carries over (AMENDMENTS.md, A40).
+        """
+        points = protocol["inference"]["grid_points"]
+        side = math.sqrt(protocol["design"]["stage1_members"])
+
+        def spread(bounds: tuple[float, float]) -> F64:
+            # A Student-t with 4 degrees of freedom has a variance of twice its scale squared, and
+            # two sites differ by two such draws.
+            return np.array([(bounds[1] - bounds[0]) / side / 2.0])
+
+        location_mu = _axis(box.ln_mu, points["location_ln_mu"])
+        location_xi = _axis(box.ln_xi, points["location_ln_xi"])
+        return cls(
+            location_mu,
+            spread(box.ln_mu),
+            location_xi,
+            spread(box.ln_xi),
+            np.zeros(location_mu.size),
+            np.zeros(location_xi.size),
             box,
         )
 
@@ -327,6 +385,7 @@ def ln_site_surface(grid: PopulationGrid, site: Evidence, tier: Tier = Tier.A) -
     ln_c = (
         site.ln_like
         + ln_volume_prior(site.release, tier, site.members.ln_volume_factor)
+        + ln_entrainment_prior(grid.box, site.members)
         - site.members.ln_density
     )
     if not np.isfinite(ln_c).any():
@@ -363,14 +422,17 @@ def forecast_weights(
     density = np.einsum("gi,gh,ih->i", mu, posterior, xi, optimize=True)
     with np.errstate(divide="ignore"):
         ln_w = np.log(density) + ln_volume_prior(release, tier, members.ln_volume_factor)
-    return normalise(ln_w - members.ln_density)
+    return normalise(ln_w + ln_entrainment_prior(grid.box, members) - members.ln_density)
 
 
 def flat_weights(box: Box, members: Members, release: Release, tier: Tier = Tier.A) -> F64:
     """B6: friction uniform over the box, so nothing is learned from any other site."""
     ln_flat = -math.log((box.ln_mu[1] - box.ln_mu[0]) * (box.ln_xi[1] - box.ln_xi[0]))
     return normalise(
-        ln_flat + ln_volume_prior(release, tier, members.ln_volume_factor) - members.ln_density
+        ln_flat
+        + ln_volume_prior(release, tier, members.ln_volume_factor)
+        + ln_entrainment_prior(box, members)
+        - members.ln_density
     )
 
 
@@ -401,11 +463,15 @@ def top_up(
         ln_new = np.log(
             np.einsum("gi,gh,ih->i", mu, posterior, xi, optimize=True)
         ) + ln_volume_prior(release, tier, joined.ln_volume_factor)
-    share = stage1.size / joined.size
+    # Batches are drawn from `box`. Where it leaves out the members without entrainment, only the
+    # rest of the design members count towards the mixture.
+    first = int(np.isfinite(ln_entrainment_prior(box, stage1)).sum())
+    share = first / (first + joined.size - stage1.size)
     return replace(
         joined,
         ln_density=np.logaddexp(
-            _uniform_ln_density(box) + math.log(share), ln_new + math.log(1.0 - share)
+            _uniform_ln_density(box) + (math.log(share) if share else -math.inf),
+            ln_new + math.log(1.0 - share),
         ),
     )
 
@@ -432,7 +498,9 @@ def _draw_forecast(
         return np.clip(value, *bounds)
 
     v = release.volume_m3
-    if tier is Tier.F:
+    if tier is Tier.public:
+        ln_factor = rng.uniform(*ln_volume_bounds(release), n)
+    elif tier is Tier.F:
         ln_factor = np.asarray(_TIER_F.rvs(size=n, random_state=rng), dtype=np.float64)
     elif release.volume_is_normal:
         ln_factor = np.log(rng.normal(1.0, 0.5 * (v.high - v.low) / v.middle, n))
