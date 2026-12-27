@@ -69,6 +69,14 @@ HARNESS_CODE = (
 """Files and folders that decide what a member, a score or a verdict comes out as."""
 
 
+def solver_code_sha256() -> str:
+    """One hash over the solver code that is running, whatever the version string says."""
+    found = hashlib.sha256()
+    for part in SOLVER_CODE:
+        found.update(part.encode() + b"\0" + (PACKAGE / part).read_bytes() + b"\0")
+    return found.hexdigest()
+
+
 class FreezeError(SeracError):
     """The tree is not the one that was frozen."""
 

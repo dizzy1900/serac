@@ -1,0 +1,430 @@
+"""What will the hindcast benchmark cost? Timed on synthetic valleys, never on an event.
+
+Section 13 of `reports/runout_benchmark/PREREGISTRATION.md` asks for the cost to be measured "on the
+idealised cases before the freeze", and section 12 bars a run of any benchmark event until the
+solver's gates hold. So no event's terrain, release or path file is opened here. For each event a
+valley is made up with that event's grid, cell size, time limit and volume, and with the ends, the
+length and the drop of its path, typed in below. Its bends, its slopes and its side walls are
+invented. The harness's own set-up of a member is then run
+on it (`serac.benchmark.simulate.prepare`), with members from the registered design.
+
+**What is kept of a run is processor time, steps and counts of cells.** No depth, extent, reach,
+arrival or duration is kept, printed or returned, although the ground is synthetic.
+
+A run is stopped once it has used `CAP_S` of processor time, and the rest is extrapolated by steps,
+at the recent cost of a step. `project_at` gives the steps it would need to reach its time limit.
+Many runs come to rest sooner, so `serac.benchmark.cost.summarise` prefers the steps of the same
+member at full cell size where that one finished. Runs that finish are used to see how far off
+`project_at` is.
+
+    python scripts/runout_benchmark_cost.py measure --work DIR [--event ID ...]
+    python scripts/runout_benchmark_cost.py report --work DIR
+
+`measure` writes one small file for each run into DIR and skips those that are there and were made
+with the same solver code, so it can be stopped and started again. `report` writes
+`reports/runout_benchmark/cost_v<solver version>.json`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.ndimage import gaussian_filter
+from scipy.optimize import brentq
+
+from serac.adapters.eo.cog_window import GridWindow
+from serac.benchmark.cost import cost_path, project_design, summarise
+from serac.benchmark.emplace import refine
+from serac.benchmark.inference import Box, Members, design_members
+from serac.benchmark.packs import PACKS_DIR, EventInputs, load_inputs
+from serac.benchmark.protocol import TARGET_EVENT, load_protocol
+from serac.benchmark.runner import SHAKEDOWN_EVENT, solver_code_sha256
+from serac.benchmark.simulate import FirstWet, Site, _refine_surface, along_path, prepare
+from serac.benchmark.target import target_box
+from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+from serac.models.runout.terrain import (
+    EROSION_MAX_DEPTH_M,
+    EROSION_OFFSET_SCALE_M,
+    EROSION_SLOPE_CUTOFF_DEG,
+    slope_degrees,
+)
+
+F64 = NDArray[np.float64]
+
+CAP_S = 90.0
+MEMBERS: dict[str, tuple[int, int]] = {"confined": (8, 3), "open": (4, 0)}
+"""Members timed on each ground, at full and at half cell size: the first points of the registered
+sequence. Eight of them put one member in each eighth of the range of every parameter, so their
+mean stands for the mean over the box."""
+SHAPES = tuple(MEMBERS)
+"""`confined`: 30 degree walls all the way. `open`: from half way down the walls fall to 1 degree,
+like a fan, so that the flow can spread."""
+OPEN_FROM = 0.5
+FLOOR_HALF_WIDTH_M = 60.0
+RELEASE_THICKNESS_M = 40.0
+PROFILE_DECAY = 4.0
+"""The long profile is exp(-4 s): steep at the top, about 1/55 of that at the end."""
+ROUGHNESS_M = 2.0
+SAMPLE_STEPS = 50
+YARDSTICK_S = 30.0
+"""Simulated seconds of the fixed small run that is timed before every member."""
+
+
+class CapReachedError(Exception):
+    """The run has used its processor time."""
+
+
+@dataclass(frozen=True)
+class Shape:
+    """All that is taken from an event: sizes, the two ends of its path, and its total drop."""
+
+    rows: int
+    cols: int
+    cell_m: float
+    start: tuple[float, float]
+    end: tuple[float, float]
+    """Where the valley begins and ends, as shares of the window from its west and north sides."""
+    length_m: float
+    drop_m: float
+
+
+# start, end and drop are those of each pack's path, rounded; the course between them is invented
+SHAPES_OF: dict[str, Shape] = {
+    "chamoli-2021": Shape(970, 717, 30.0, (0.67, 0.87), (0.0, 0.14), 32_200.0, 4_200.0),
+    "blatten-2025": Shape(1100, 1113, 8.0, (0.88, 0.41), (0.15, 1.0), 12_600.0, 1_900.0),
+    "piz-cengalo-bondo-2017": Shape(412, 671, 30.0, (0.77, 0.68), (0.0, 0.45), 19_600.0, 2_900.0),
+    "kolka-karmadon-2002": Shape(1523, 717, 30.0, (0.25, 0.9), (0.43, 0.0), 51_000.0, 3_800.0),
+    "aru-co-2016-07": Shape(678, 932, 30.0, (0.5, 0.51), (0.67, 0.0), 13_000.0, 900.0),
+    "flat-creek-2015": Shape(1178, 936, 20.0, (0.34, 0.79), (0.83, 0.39), 18_200.0, 1_650.0),
+    # No pack exists. The window is the 60 m one of reports/runout/terrain.json, the length that of
+    # its centreline, and the ends are a guess.
+    TARGET_EVENT: Shape(1024, 879, 60.0, (0.9, 0.05), (0.05, 0.95), 100_000.0, 5_100.0),
+}
+SAME_AS = {SHAKEDOWN_EVENT: "aru-co-2016-07", "flat-creek-2013": "flat-creek-2015"}
+"""Events on the grid of another, whose volume is within a factor of 2.1 of it: not timed again."""
+
+
+def inputs_of(root: Path, event_id: str) -> EventInputs:
+    """Volume, density and time limit. For Langtang, those that the protocol fixes for it."""
+    if event_id != TARGET_EVENT:
+        return load_inputs(root / PACKS_DIR, event_id)
+    stand_in = load_inputs(root / PACKS_DIR, "aru-co-2016-07")
+    volume = stand_in.release.volume_m3.model_copy(update={"low": 1.0e7, "high": 4.9e8})
+    release = stand_in.release.model_copy(update={"volume_m3": volume, "rock_fraction": None})
+    horizon = load_protocol(root)["target"]["horizon_s"]
+    return stand_in.model_copy(update={"release": release, "time_limit_s": horizon})
+
+
+def centreline(shape: Shape) -> F64:
+    """A course of the given length between the two ends: a bow or a few bends inside the window."""
+    width, height = shape.cols * shape.cell_m, shape.rows * shape.cell_m
+    a = np.array([shape.start[0] * width, -shape.start[1] * height])
+    b = np.array([shape.end[0] * width, -shape.end[1] * height])
+    chord = b - a
+    span = float(np.hypot(*chord))
+    across = np.array([-chord[1], chord[0]]) / span
+    u = np.linspace(0.0, 1.0, 2001)[:, None]
+
+    def bent(half_waves: int, amplitude: float) -> F64:
+        out: F64 = a + u * chord + amplitude * np.sin(half_waves * math.pi * u) * across
+        return out
+
+    def length(line: F64) -> float:
+        return float(np.hypot(*np.diff(line, axis=0).T).sum())
+
+    for half_waves in range(1, 13):
+        amplitude = brentq(lambda x, n=half_waves: length(bent(n, x)) - shape.length_m, 0.0, span)
+        for sign in (1.0, -1.0):
+            line = bent(half_waves, sign * amplitude)
+            if (
+                line[:, 0].min() >= -1.0
+                and line[:, 0].max() <= width + 1.0
+                and line[:, 1].max() <= 1.0
+                and line[:, 1].min() >= -height - 1.0
+            ):
+                return line
+    raise ValueError("no course of that length fits in the window")
+
+
+def valley(inputs: EventInputs, shape: Shape, form: str, refinement: int = 1) -> Site:
+    """Made-up ground with the size of an event, laid out as the harness lays out a real one."""
+    line = centreline(shape)
+    chainage = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+    rows, cols = np.indices((shape.rows, shape.cols))
+    centres = np.stack(
+        [(cols.ravel() + 0.5) * shape.cell_m, -(rows.ravel() + 0.5) * shape.cell_m], axis=1
+    )
+    offset, along = along_path(line, chainage, centres)
+    offset, along = offset.reshape(rows.shape), along.reshape(rows.shape)
+    share = along / shape.length_m
+    profile = (np.exp(-PROFILE_DECAY * share) - math.exp(-PROFILE_DECAY)) / (
+        1.0 - math.exp(-PROFILE_DECAY)
+    )
+    wall = np.full(rows.shape, math.tan(math.radians(30.0)))
+    if form == "open":
+        opening = np.clip((share - OPEN_FROM) / 0.1, 0.0, 1.0)
+        wall += opening * (math.tan(math.radians(1.0)) - wall)
+    noise = gaussian_filter(np.random.default_rng(20261224).standard_normal(rows.shape), 2.0)
+    bed = shape.drop_m * profile + wall * np.maximum(offset - FLOOR_HALF_WIDTH_M, 0.0)
+    bed += ROUGHNESS_M * noise / noise.std()
+    # a round patch near the top, at one thickness, as for the events with only an outline
+    radius = math.sqrt(inputs.release.volume_m3.middle / RELEASE_THICKNESS_M / math.pi)
+    middle = line[np.searchsorted(chainage, radius + 3.0 * shape.cell_m)]
+    away = np.hypot(centres[:, 0] - middle[0], centres[:, 1] - middle[1]).reshape(rows.shape)
+    patch = np.where(away <= radius, RELEASE_THICKNESS_M, 0.0)
+    cell = shape.cell_m / refinement
+    if refinement > 1:
+        bed, offset, along = (_refine_surface(z, refinement) for z in (bed, offset, along))
+        patch = refine(patch, refinement)
+    edge = np.zeros(bed.shape, dtype=bool)
+    edge[[0, -1], :] = edge[:, [0, -1]] = True
+    patch = np.where(edge, 0.0, patch)
+    mantle = (
+        EROSION_MAX_DEPTH_M
+        * np.clip(1.0 - slope_degrees(bed, cell) / EROSION_SLOPE_CUTOFF_DEG, 0.0, 1.0)
+        * np.exp(-0.5 * (offset / EROSION_OFFSET_SCALE_M) ** 2)
+    )
+    return Site(
+        inputs=inputs,
+        window=GridWindow(32633, 0.0, 0.0, cell, bed.shape[1], bed.shape[0]),
+        bed=bed,
+        domain=np.ones(bed.shape, dtype=bool),
+        edge=edge,
+        lake=np.zeros(bed.shape, dtype=bool),
+        erodible=mantle,
+        release_shape=patch,
+        chainage_m=along,
+        offset_m=offset,
+    )
+
+
+class Clock:
+    """Solver observer: processor time, steps and wet cells, and nothing else about the flow."""
+
+    def __init__(self, limit_s: float, dry_m: float, cap_s: float) -> None:
+        self.limit_s, self.dry_m, self.cap_s = limit_s, dry_m, cap_s
+        self.steps = 0
+        self.aside = 0.0
+        """Processor time of this observer's own counting, which no benchmark run has."""
+        self.samples: list[tuple[int, float, float]] = []
+        """Steps, processor seconds and simulated seconds. Never written anywhere."""
+        self.wet_cells: list[int] = []
+        self.began = time.process_time()
+
+    def spent(self) -> float:
+        return time.process_time() - self.began - self.aside
+
+    def __call__(self, t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+        self.steps += 1
+        if self.steps % SAMPLE_STEPS:
+            return
+        spent = self.spent()
+        began = time.process_time()
+        self.samples.append((self.steps, spent, t))
+        self.wet_cells.append(int(np.count_nonzero(h > self.dry_m)))
+        self.aside += time.process_time() - began
+        # one sample cannot say how fast a run goes
+        if spent > self.cap_s and len(self.samples) > 1:
+            raise CapReachedError
+
+
+def project_at(samples: list[tuple[int, float, float]], k: int, limit_s: float) -> dict[str, float]:
+    """What a run stopped at sample `k` would need to reach its time limit.
+
+    The recent part is the last quarter of the samples up to `k`. A run that would have come to rest
+    sooner costs less, so this is what it costs if it does not.
+    """
+    now, then = np.array(samples[k]), np.array(samples[max(k - max(k // 4, 1), 0)])
+    steps, seconds, simulated = now - then
+    left = (limit_s - now[2]) / simulated * steps
+    return {
+        "steps": now[0] + left,
+        "processor_s": now[1] + left * seconds / steps,
+        "s_per_step": seconds / steps,
+    }
+
+
+def yardstick(site: Site, members: Members) -> float:
+    """Processor time of one fixed small run: how fast this machine is at this moment."""
+    solver, initial = prepare(site, members, 0)
+    began = time.process_time()
+    solver.run(initial)
+    return time.process_time() - began
+
+
+def small_site(root: Path) -> tuple[Site, Members]:
+    inputs = inputs_of(root, "piz-cengalo-bondo-2017").model_copy(
+        update={"time_limit_s": YARDSTICK_S}
+    )
+    site = valley(inputs, SHAPES_OF["piz-cengalo-bondo-2017"], "confined")
+    one = np.zeros(1)
+    return site, Members(one + math.log(0.05), one + math.log(1000.0), one, one, one)
+
+
+def measure_one(site: Site, members: Members, index: int, cap_s: float) -> dict[str, Any]:
+    """Time one member. What it returns says nothing about where the flow went."""
+    solver, initial = prepare(site, members, index)
+    limit = site.inputs.time_limit_s
+    clock = Clock(limit, solver.s.dry_depth_m, cap_s)
+    first_wet = FirstWet(initial)
+    finished = True
+    try:
+        solver.run(initial, observers=[first_wet, clock])
+    except CapReachedError:
+        finished = False
+    spent = clock.spent()
+    row: dict[str, Any] = {
+        "finished": finished,
+        "steps": clock.steps,
+        "processor_s": round(spent, 3),
+        "wet_cells_mean": round(float(np.mean(clock.wet_cells))) if clock.wet_cells else None,
+        "wet_cells_most": max(clock.wet_cells, default=None),
+    }
+    samples = clock.samples
+    if finished:
+        # what the rule would have said a quarter and half of the way through
+        early = {}
+        for share in (0.25, 0.5):
+            k = next((i for i, s in enumerate(samples) if s[1] >= share * spent), None)
+            if k is not None and k >= 8:
+                early[f"{share:g}"] = round(project_at(samples, k, limit)["processor_s"], 3)
+        row["projected_early_s"] = early
+        row["whole_run_s"] = row["processor_s"]
+        row["whole_run_steps"] = row["steps"]
+    else:
+        whole = project_at(samples, len(samples) - 1, limit)
+        row["whole_run_s"] = round(whole["processor_s"], 1)
+        row["whole_run_steps"] = round(whole["steps"])
+        row["recent_s_per_step"] = whole["s_per_step"]
+    return row
+
+
+def measure(
+    root: Path, work: Path, events: list[str], forms: list[str], cap_s: float, minutes: float
+) -> bool:
+    """Time every member that is not in `work` yet. False if `minutes` ran out before the end."""
+    until = time.monotonic() + 60.0 * minutes
+    protocol = load_protocol(root)
+    box = Box.from_protocol(protocol)
+    seed = protocol["design"]["seed"]
+    code = solver_code_sha256()
+    small, one = small_site(root)
+    yardstick(small, one)  # loads the compiled code
+    for event_id in events:
+        inputs = inputs_of(root, event_id)
+        drawn = target_box(box, inputs.release) if event_id == TARGET_EVENT else box
+        members = design_members(drawn, max(n for n, _ in MEMBERS.values()), seed)
+        for form in forms:
+            for refinement, count in zip((1, 2), MEMBERS[form], strict=True):
+                site: Site | None = None
+                for index in range(count):
+                    path = work / f"{event_id}_{form}_x{refinement}_{index:02d}.json"
+                    if path.is_file():
+                        old = json.loads(path.read_text(encoding="utf-8"))
+                        if old["solver_code_sha256"] == code and old["cap_s"] == cap_s:
+                            continue
+                    if time.monotonic() > until:
+                        return False
+                    if site is None:
+                        site = valley(inputs, SHAPES_OF[event_id], form, refinement)
+                    row = {
+                        "event": event_id,
+                        "ground": form,
+                        "refinement": refinement,
+                        "member": index,
+                        "cells": int(site.bed.size),
+                        "cell_m": site.cell_m,
+                        "solver_code_sha256": code,
+                        "cap_s": cap_s,
+                        "yardstick_s": round(yardstick(small, one), 3),
+                        **measure_one(site, members, index, cap_s),
+                        "load_average": round(os.getloadavg()[0], 1),
+                    }
+                    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+                    sys.stdout.write(json.dumps(row) + "\n")
+                    sys.stdout.flush()
+    return True
+
+
+def report(root: Path, work: Path) -> None:
+    code = solver_code_sha256()
+    rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(work.glob("*_x*_*.json"))]
+    if not rows or any(r["solver_code_sha256"] != code for r in rows):
+        raise SystemExit(f"{work} has no runs, or has runs of other solver code")
+    wanted = len(SHAPES_OF) * sum(coarse + fine for coarse, fine in MEMBERS.values())
+    if len(rows) != wanted:
+        raise SystemExit(f"{len(rows)} runs of {wanted} are there; run `measure` again")
+    protocol = load_protocol(root)
+    events = summarise(rows)
+    for twin, sibling in SAME_AS.items():
+        events[twin] = {**events[sibling], "timed_as": sibling}
+    yard = [r["yardstick_s"] for r in rows]
+    document = {
+        "provenance": "synthetic",
+        "generated_utc": datetime.now(tz=UTC).isoformat(),
+        "generator": "scripts/runout_benchmark_cost.py",
+        "solver": SOLVER_NAME,
+        "solver_version": SOLVER_VERSION,
+        "solver_code_sha256": code,
+        "note": (
+            "Processor time on made-up valleys with the size of each event. No event terrain was "
+            "opened and no depth, extent, reach, arrival or duration was kept. The laptop was busy "
+            "with other jobs, which makes processor time longer, not shorter. Building a site, "
+            "saving a run and scoring are not included."
+        ),
+        "cap_s": rows[0]["cap_s"],
+        "yardstick_s": {
+            "what": "one fixed small run, timed before every member",
+            "fastest": min(yard),
+            "median": round(float(np.median(yard)), 3),
+            "slowest": max(yard),
+        },
+        "load_average": [
+            min(r["load_average"] for r in rows),
+            max(r["load_average"] for r in rows),
+        ],
+        "events": events,
+        "projection": project_design(protocol, events),
+        "runs": [
+            {k: v for k, v in r.items() if k not in ("solver_code_sha256", "cap_s")} for r in rows
+        ],
+    }
+    path = root / cost_path(SOLVER_VERSION)
+    path.write_text(json.dumps(document, indent=1, sort_keys=False) + "\n", encoding="utf-8")
+    sys.stdout.write(f"wrote {path}\n{json.dumps(document['projection'], indent=1)}\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("what", choices=("measure", "report"))
+    parser.add_argument("--repo", type=Path, default=Path("."))
+    parser.add_argument("--work", type=Path, required=True, help="folder for one file per run")
+    parser.add_argument("--event", action="append", choices=sorted(SHAPES_OF))
+    parser.add_argument("--ground", action="append", choices=SHAPES)
+    parser.add_argument("--cap", type=float, default=CAP_S)
+    parser.add_argument("--minutes", type=float, default=15.0, help="stop after this wall time")
+    args = parser.parse_args()
+    args.work.mkdir(parents=True, exist_ok=True)
+    if args.what == "measure":
+        forms = args.ground or list(SHAPES)
+        events = args.event or list(SHAPES_OF)
+        if not measure(args.repo, args.work, events, forms, args.cap, args.minutes):
+            sys.stdout.write("time is up; run the same command again to go on\n")
+            raise SystemExit(3)
+    else:
+        report(args.repo, args.work)
+
+
+if __name__ == "__main__":
+    main()
