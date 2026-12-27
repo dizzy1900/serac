@@ -23,7 +23,11 @@ from serac.models.runout.release import emplace_release
 from serac.models.runout.runner import RunoutRunner, reduce_to_corridor, terrain_fingerprint
 from serac.models.runout.solver import F64, RunFlags, RunResult
 from serac.models.runout.summary import summarise_ensemble
-from serac.models.runout.terrain import CorridorTerrain
+from serac.models.runout.terrain import (
+    CONDITIONING_ASSUMPTION,
+    OPEN_CONDITIONING_ASSUMPTION,
+    CorridorTerrain,
+)
 
 
 def _case(bed: F64, depth: F64, *, outflow: Any, side: Any, seconds: float, **more: Any) -> Case:
@@ -123,6 +127,45 @@ def test_a_side_outlet_beside_a_corner_link(outlet: tuple[int, int], leaves: boo
     assert abs(result.mass_balance["relative_error"]) < 1e-12
 
 
+@pytest.mark.parametrize(
+    ("above_m", "by_a_face", "shut"),
+    [(None, False, 0), (1.0, False, 0), (0.0, False, 1), (0.0, True, 0)],
+    ids=["no side outlet", "1 m above", "level", "level, and the river goes on by a face"],
+)
+def test_a_side_outlet_level_with_the_river_shuts_its_corner_link(
+    above_m: float | None, by_a_face: bool, shut: int
+) -> None:
+    """Not wanted, but it is what the link rule gives (ADR-0029, known gap 104).
+
+    A channel one cell wide with a level reach that goes on across a corner. An outlet beside that
+    reach and level with it is a way down through a face, so the link shuts and all the water leaves
+    sideways. Where the river goes on by a face, or the outlet is higher, the two share the water.
+    """
+    bed = np.full((24, 24), 400.0)
+    bed[8, :9] = 200.0 - 2.0 * np.arange(9)
+    bed[8, 9:12] = 182.0
+    bed[9, 12:] = 178.0 - 2.0 * np.arange(12)
+    if by_a_face:
+        bed[9, 11] = 180.0
+    side = None
+    if above_m is not None:
+        bed[7, 10] = 182.0 + above_m
+        side = _cells(bed.shape, (7, 10))
+    depth = np.zeros(bed.shape)
+    depth[8, 1:6] = 4.0
+    case = _case(bed, depth, outflow=_cells(bed.shape, (9, 23)), side=side, seconds=900.0)
+    assert case.solver(True).notches_shut == shut
+    result = assert_same(case)
+    downstream = result.outflow_volume_m3 / result.initial_volume_m3
+    if shut:
+        assert downstream == 0.0
+        assert _sideways(result) > 0.9 * result.initial_volume_m3
+    else:
+        assert downstream > 0.4
+    if side is not None:
+        assert _sideways(result) > 0.2 * result.initial_volume_m3
+
+
 def test_what_climbs_onto_an_outlet_does_not_flow_back() -> None:
     """Water runs up to the edge. Where the edge is closed it comes back down; where it is open the
     outlet is empty after every step and what left stays out."""
@@ -200,6 +243,15 @@ def test_added_ground_outside_the_domain_is_refused(tmp_path: Path) -> None:
     ground = _ramp_terrain(tmp_path)
     with pytest.raises(ValueError, match="extension_mask has 1 cells outside the domain"):
         replace(ground, extension_mask=_cells(ground.shape, (0, 0)))
+
+
+def test_a_downstream_outlet_on_added_ground_is_refused(tmp_path: Path) -> None:
+    """What leaves a side valley there would count as having passed the downstream end."""
+    ground = _with_side_valley(tmp_path)
+    side = ground.side_outlet_mask
+    assert side is not None
+    with pytest.raises(ValueError, match="outflow_mask has 10 cells on added ground"):
+        replace(ground, side_outlet_mask=None, outflow_mask=ground.outflow_mask | side)
 
 
 # -- the terrain and what is read along the river ----------------------------------------------
@@ -290,7 +342,15 @@ def test_a_member_on_an_open_bed_says_what_left_sideways(tmp_path: Path) -> None
     assert member["terrain"]["side_outlet_cells"] == 10
     assert member["terrain"]["extension_cells"] == 1200
     assert any("lateral_outflow_volume_m3" in a for a in member["assumptions"])
-    assert any("added outside the corridor" in a for a in member["assumptions"])
+    (added,) = (a for a in member["assumptions"] if "added outside the corridor" in a)
+
+    # the history counts added ground and the results do not, so the file has to say so
+    assert max(row["wet_cells"] for row in member["history"]) > member["results"]["wet_cells"]
+    assert "The history rows, the rasters and the volumes do include it" in added
+
+    # "every corridor cell drains to the outlet" is false here
+    assert CONDITIONING_ASSUMPTION not in member["assumptions"]
+    assert OPEN_CONDITIONING_ASSUMPTION in member["assumptions"]
 
 
 def test_the_reach_of_a_member_is_measured_on_the_river(tmp_path: Path) -> None:
@@ -315,7 +375,8 @@ def test_a_member_on_a_closed_bed_says_null(tmp_path: Path) -> None:
     assert member["results"]["lateral_outflow_volume_m3"] is None
     assert member["mass_balance"]["lateral_outflow_volume_m3"] is None
     assert not {"side_outlet_cells", "extension_cells"} & set(member["terrain"])
-    assert not any("sideways" in a or "were added" in a for a in member["assumptions"])
+    assert not any("side outlet" in a or "were added" in a for a in member["assumptions"])
+    assert CONDITIONING_ASSUMPTION in member["assumptions"]
 
 
 @pytest.mark.parametrize(("volumes", "expected"), [((None, None), None), ((None, 5.0), 5.0)])
@@ -385,3 +446,26 @@ def test_added_ground_is_neither_the_river_nor_how_far_up_it_a_lake_reaches() ->
     lake, before = basin.fill(crest), plain.fill(crest)
     assert lake.volume_m3 > before.volume_m3, "the water does stand on added ground"
     assert lake.backwater_m == before.backwater_m
+
+
+def test_a_lake_that_would_stand_over_a_side_outlet_is_refused() -> None:
+    """It would drain there, so the volume up to the crest is not what it holds."""
+    valley = _valley(0.01, left_bank_m=100.0, right_bank_m=100.0)
+    plain = valley.basin_at(4500.0)
+    assert plain is not None
+    row, column = plain.seed
+    bed = float(plain.elevation_m[plain.seed])
+    for outlet in ((row, column - 5), plain.seed):  # on the lake's floor, and right at the dam
+        side = _cells(valley.terrain.shape, outlet)
+        ground = replace(valley.terrain, side_outlet_mask=side)
+        basin = replace(valley, terrain=ground).basin_at(4500.0)
+        assert basin is not None
+        with pytest.raises(ValueError, match="stands over a side outlet"):
+            basin.fill(bed + 10.0)
+        assert basin.fill(bed).volume_m3 == 0.0
+
+    far = _cells(valley.terrain.shape, (row, 0))  # above the crest: the lake does not reach it
+    open_far = replace(valley, terrain=replace(valley.terrain, side_outlet_mask=far))
+    basin = open_far.basin_at(4500.0)
+    assert basin is not None
+    assert basin.fill(bed + 10.0) == plain.fill(bed + 10.0)

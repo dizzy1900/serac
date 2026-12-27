@@ -87,6 +87,14 @@ CONDITIONING_ASSUMPTION = (
     "downstream outflow edge only, so every corridor cell drains to the outlet. Filling removes "
     "real closed basins as well as artefacts; at 30 m the two are not separable."
 )
+"""True of a bed whose only way out is the downstream end."""
+
+OPEN_CONDITIONING_ASSUMPTION = (
+    "This bed drains at the downstream end and at its side outlets, so a corridor cell may drain "
+    "to either. Filling a DEM removes real closed basins as well as artefacts, and the grid "
+    "cannot tell the two apart."
+)
+"""Takes the place of `CONDITIONING_ASSUMPTION` on a bed with side outlets."""
 
 
 def read_corridor_polygons(aoi_dir: Path) -> list[dict[str, Any]]:
@@ -261,6 +269,11 @@ class CorridorTerrain:
     def __post_init__(self) -> None:
         side = checked_side_outlets(self.side_outlet_mask, self.outflow_mask, self.domain_mask)
         added = checked_cells("extension_mask", self.extension_mask, self.domain_mask)
+        if added is not None and (shared := int((added & self.outflow_mask).sum())) > 0:
+            raise ValueError(
+                f"outflow_mask has {shared} cells on added ground, so what leaves a side valley "
+                "would count as having passed the downstream end"
+            )
         object.__setattr__(self, "side_outlet_mask", side)
         object.__setattr__(self, "extension_mask", added)
 
@@ -268,7 +281,8 @@ class CorridorTerrain:
     def river_mask(self) -> BOOL:
         """The domain without added ground: the cells that may speak for a place on the river.
 
-        Every profile, front, slab and bin by chainage takes its cells from here.
+        Everything under `src/serac/models/runout` that reads by chainage takes its cells from here.
+        Scripts may not: known gap 104 lists those that take `domain_mask` or the closed edge.
         """
         if self.extension_mask is None:
             return self.domain_mask

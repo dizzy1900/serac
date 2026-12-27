@@ -55,6 +55,7 @@ from serac.models.runout.solver import RunResult, VoellmySolver
 from serac.models.runout.terrain import (
     CONDITIONING_ASSUMPTION,
     ERODIBLE_ASSUMPTION,
+    OPEN_CONDITIONING_ASSUMPTION,
     CorridorTerrain,
 )
 from serac.pipelines.grid import to_affine
@@ -279,8 +280,10 @@ class RunoutRunner:
 
     def assumptions(self, parameters: VoellmyParameters) -> list[str]:
         """The assumption strings that must travel with every number this member produces."""
+        base = list(BASE_ASSUMPTIONS)
         openings: list[str] = []
         if (side := self.terrain.side_outlet_mask) is not None:
+            base[base.index(CONDITIONING_ASSUMPTION)] = OPEN_CONDITIONING_ASSUMPTION
             openings.append(
                 f"The corridor's edge lets water out at {int(side.sum())} cells. What leaves there "
                 "never comes back and is counted in lateral_outflow_volume_m3, apart from the "
@@ -290,10 +293,11 @@ class RunoutRunner:
             openings.append(
                 f"{int(added.sum())} cells of ground were added outside the corridor. Water flows "
                 "over them, and nothing measured there counts as being on the river: not in the "
-                "corridor profile, the reach, the wet cells or the largest depth and speed."
+                "corridor profile, the reach, the wet cells or the largest depth and speed "
+                "of the results. The history rows, the rasters and the volumes do include it."
             )
         return [
-            *BASE_ASSUMPTIONS,
+            *base,
             *openings,
             (
                 f"Voellmy-Salm coefficients mu={parameters.mu:.4g} and "
