@@ -9,6 +9,8 @@
         "sentinel2_earthsearch",
         "nisar_asf",
         "dem_glo30",
+        "dem_srtm_gl1",
+        "dem_aw3d30",
         "era5_cds",
         "gacos",
         "fdsn_waveforms",
@@ -119,7 +121,7 @@
       "title": "Bbox 4326"
     },
     "contract_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "title": "Contract Version",
       "type": "string"
     },

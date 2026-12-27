@@ -25,7 +25,12 @@ from typer.testing import CliRunner
 from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.cli_runout import app
 from serac.models.runout import launch as launcher
-from serac.models.runout.bed_check import BED_SHA256, BedMeasurement, UnaccountedOpeningError
+from serac.models.runout.bed_check import (
+    BED_SHA256,
+    BedMeasurement,
+    UnaccountedOpeningError,
+    fingerprint,
+)
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, LIBRARY_SEED, block, design_hash
 from serac.models.runout.launch import (
     CONDITIONS,
@@ -987,7 +992,9 @@ def test_no_member_is_run_on_a_bed_that_hides_an_opening(
 
     with pytest.raises(UnaccountedOpeningError, match="recorded as an arrival on the river"):
         store(opened(slope_store.terrain, **{which: True}))
-    assert store(opened(slope_store.terrain)).terrain_hash == slope_store.terrain_hash
+    # one that opens nothing is taken, under its own name
+    named = opened(slope_store.terrain)
+    assert store(named).terrain_hash == fingerprint(named) != slope_store.terrain_hash
 
 
 @pytest.fixture

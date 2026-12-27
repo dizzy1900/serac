@@ -93,9 +93,9 @@ class UnaccountedOpeningError(ValueError):
 def declared_openings(thing: object) -> dict[str, Any]:
     """What a terrain, the bed it carries, or a run says of side outlets and of added ground.
 
-    Beds with both are made on another branch, whose terrain also carries the bed that they came
-    from (`terrain.bed`). They are looked for by name, so this works before and after that branch
-    is merged. An empty mask, a zero and None declare nothing. A dictionary is searched by its keys.
+    The conditioned river beds (`bed.py`) have both, and their terrain also carries the bed it came
+    from (`terrain.bed`). They are looked for by name, so a new kind of opening is not missed. An
+    empty mask, a zero and None declare nothing. A dictionary is searched by its keys.
     """
     out: dict[str, Any] = {}
     for prefix, part in (("", thing), ("bed.", getattr(thing, "bed", None))):
@@ -198,7 +198,8 @@ def fingerprint(terrain: CorridorTerrain) -> str:
     """sha256 over the grid and the bytes of every array of the bed that the solver reads.
 
     Side outlets and added ground are part of it where a bed has them, and so is the connectivity
-    of a bed that was carved. A bed that was only filled has the hash it always had.
+    of a bed that was carved, and the name of a conditioned river bed. A bed that was only filled
+    has the hash it always had.
     """
     digest = hashlib.sha256()
     digest.update(json.dumps(terrain.grid.model_dump(mode="json"), sort_keys=True).encode())
@@ -208,7 +209,8 @@ def fingerprint(terrain: CorridorTerrain) -> str:
         inside = np.where(terrain.domain_mask, array, np.zeros((), dtype=array.dtype))
         digest.update(f"{name} {inside.dtype.str} {inside.shape}\n".encode())
         digest.update(inside.tobytes())
-    for name, text in sorted(terrain.connectivity_identity().items()):
+    identity = {**terrain.connectivity_identity(), **terrain.bed_identity()}
+    for name, text in sorted(identity.items()):
         digest.update(f"{name} {text}\n".encode())
     for name, value in sorted(declared_openings(terrain).items()):
         digest.update(f"{name}\n".encode() + np.ascontiguousarray(value).tobytes())

@@ -6,13 +6,14 @@ import dataclasses
 import inspect
 import shutil
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
 from numpy.typing import NDArray
 from tests.unit.models.test_runout_pipeline import _ramp_terrain
 
+from serac.models.runout.bed import ConditionedBed
 from serac.models.runout.bed_check import (
     MAP_FILES,
     MAP_SHA256,
@@ -168,18 +169,15 @@ def test_every_cell_of_a_breached_bed_drains() -> None:
 
 @dataclasses.dataclass(frozen=True)
 class OtherBed:
-    """SYNTHETIC. What `terrain.bed` looks like on the branch that opens the corridor's edge."""
+    """SYNTHETIC. The parts of `bed.ConditionedBed` that say what it opens, and its name."""
 
     side_outlet_mask: NDArray[np.bool_]
     extension_mask: NDArray[np.bool_]
     bed_id: str = "synthetic"
 
 
-@dataclasses.dataclass(frozen=True)
-class OpenTerrain(CorridorTerrain):
-    """SYNTHETIC. `CorridorTerrain` with the field that branch adds to it."""
-
-    bed: OtherBed | None = None
+def carrying(terrain: CorridorTerrain, bed: OtherBed) -> CorridorTerrain:
+    return dataclasses.replace(terrain, bed=cast(ConditionedBed, bed))
 
 
 def cells(terrain: CorridorTerrain, *where: Any) -> NDArray[np.bool_]:
@@ -189,12 +187,13 @@ def cells(terrain: CorridorTerrain, *where: Any) -> NDArray[np.bool_]:
     return out
 
 
-def opened(terrain: CorridorTerrain, *, side: bool = False, extended: bool = False) -> OpenTerrain:
+def opened(
+    terrain: CorridorTerrain, *, side: bool = False, extended: bool = False
+) -> CorridorTerrain:
     """A bed that names openings which the terrain does not declare."""
-    known = {f.name: getattr(terrain, f.name) for f in dataclasses.fields(CorridorTerrain)}
     out, added = np.zeros(terrain.shape, dtype=bool), np.zeros(terrain.shape, dtype=bool)
     out[14, 40], added[25, 50:60] = side, extended
-    return OpenTerrain(**known, bed=OtherBed(out, added))
+    return carrying(terrain, OtherBed(out, added))
 
 
 @pytest.fixture
@@ -241,16 +240,15 @@ def test_a_bed_that_declares_its_openings_is_measured(slope: CorridorTerrain) ->
     assert found.problems == () and found.acceptable
     assert (found.side_outlet_cells, found.added_cells, found.links_shut) == (5, 300, 0)
     refuse_unaccounted_openings(ground)
-    # the same bed as the branch that builds them hands it over
-    known = {f.name: getattr(ground, f.name) for f in dataclasses.fields(CorridorTerrain)}
+    # the same bed as `build_terrain` hands it over
     side, added = ground.side_outlet_mask, ground.extension_mask
     assert side is not None and added is not None
-    handed = OpenTerrain(**known, bed=OtherBed(side, added))
+    handed = carrying(ground, OtherBed(side, added))
     assert measure(handed, corridor).acceptable
     # and one that differs from what it hands over by a single cell
     fewer = side.copy()
     fewer[26, 89] = False
-    handed = OpenTerrain(**known, bed=OtherBed(fewer, added))
+    handed = carrying(ground, OtherBed(fewer, added))
     assert "bed.side_outlet_mask is set" in measure(handed, corridor).problems[0]
 
 
@@ -417,9 +415,18 @@ def test_the_alternative_of_an_open_bed_drains_by_its_side_outlets_too(
 
 
 def test_a_bed_with_nothing_opened_is_as_good_as_no_bed(slope: CorridorTerrain) -> None:
-    for terrain in (slope, opened(slope), dataclasses.replace(opened(slope), bed=None)):
+    named = opened(slope)
+    for terrain in (slope, named, dataclasses.replace(named, bed=None)):
         refuse_unaccounted_openings(terrain)
-        assert measure(terrain).acceptable and fingerprint(terrain) == fingerprint(slope)
+        assert measure(terrain).acceptable
+    assert fingerprint(dataclasses.replace(named, bed=None)) == fingerprint(slope)
+
+
+def test_the_fingerprint_names_the_river_bed(slope: CorridorTerrain) -> None:
+    """Two beds can alter nothing on some ground, and a run still says which one it was for."""
+    nothing = np.zeros(slope.shape, dtype=bool)
+    beds = [carrying(slope, OtherBed(nothing, nothing, name)) for name in ("one", "two")]
+    assert len({fingerprint(t) for t in (slope, *beds)}) == 3
 
 
 def test_two_beds_that_open_in_different_places_have_different_fingerprints(
@@ -427,7 +434,5 @@ def test_two_beds_that_open_in_different_places_have_different_fingerprints(
 ) -> None:
     one, two = opened(slope, side=True), opened(slope, extended=True)
     assert one.bed is not None
-    elsewhere = dataclasses.replace(
-        one, bed=dataclasses.replace(one.bed, side_outlet_mask=one.bed.side_outlet_mask[:, ::-1])
-    )
+    elsewhere = carrying(slope, OtherBed(one.bed.side_outlet_mask[:, ::-1], one.bed.extension_mask))
     assert len({fingerprint(t) for t in (one, two, elsewhere)}) == 3

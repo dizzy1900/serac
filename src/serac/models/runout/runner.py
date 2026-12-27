@@ -86,9 +86,28 @@ def terrain_fingerprint(terrain: CorridorTerrain) -> str:
     """Hash of everything about the ground that can move a number: the arrays themselves.
 
     It used to hash the fill volume and the cell counts, which two different beds can share. How a
-    bed was made to drain counts too: `fingerprint` covers it wherever a bed is not only filled.
+    bed was made to drain counts too, and which conditioned river bed it is: `fingerprint` covers
+    both wherever a bed is not only filled.
     """
     return fingerprint(terrain)
+
+
+def refuse_uncounted_openings(terrain: CorridorTerrain) -> None:
+    """Raise if the river bed opens the edge or adds ground that `terrain` does not declare.
+
+    The solver counts side outflow apart only for the outlets it is given, and only declared ground
+    is kept out of what is read along the river.
+    """
+    if terrain.bed is None:
+        return
+    for name in ("side_outlet_mask", "extension_mask"):
+        opened = getattr(terrain.bed, name) & terrain.domain_mask
+        declared = getattr(terrain, name)
+        if not np.array_equal(opened, np.zeros_like(opened) if declared is None else declared):
+            raise ValueError(
+                f"bed {terrain.bed.bed_id!r} has {int(opened.sum())} cells in its {name}, and the "
+                "terrain does not declare the same ones, so they would not be counted apart"
+            )
 
 
 def member_hash(
@@ -255,6 +274,7 @@ class RunoutRunner:
         data_dir: Path | None = None,
         ledger: JsonlManifestLedger | None = None,
     ) -> None:
+        refuse_uncounted_openings(terrain)
         self.repo = repo
         self.terrain = terrain
         self.aoi_id = aoi_id
@@ -286,6 +306,8 @@ class RunoutRunner:
                 "never comes back and is counted in lateral_outflow_volume_m3, apart from the "
                 "outflow at the downstream end."
             )
+        elif self.terrain.bed is not None:
+            base.remove(CONDITIONING_ASSUMPTION)  # the bed says below how it was conditioned
         if (added := self.terrain.extension_mask) is not None:
             openings.append(
                 f"{int(added.sum())} cells of ground were added outside the corridor. Water flows "
@@ -296,6 +318,7 @@ class RunoutRunner:
         return [
             *base,
             *openings,
+            *(() if self.terrain.bed is None else self.terrain.bed.assumptions),
             (
                 f"Voellmy-Salm coefficients mu={parameters.mu:.4g} and "
                 f"xi={parameters.xi_m_s2:.4g} m/s2 are sampled from the published range for "

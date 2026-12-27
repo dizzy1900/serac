@@ -1,19 +1,20 @@
 {
  "provenance": "simulated",
- "generated_at": "2026-12-27T08:01:45+00:00",
+ "generated_at": "2026-12-27T20:23:53+00:00",
  "generated_by": "scripts/runout_arrival_effects.py",
  "definitions": "reports/runout/ARRIVAL_EFFECTS.md",
  "solver": "serac-swe-voellmy v0.6.0",
  "solver_version": "0.6.0",
- "solver_source_sha256": "80da571ce8cf05070a31cc65b63f94e0bb71c22ff7188528d8abb4f62481955d",
+ "solver_source_sha256": "9433268c278965dee8234ee90a6ea08b89497cabbfa3e46b9f34dafa1973accc",
  "solver_source_sha256_is": "one hash over the names and hashes of the files below, by the recipe of library.py, which L2 compares. solver_gates_v*.json has a hash over fewer files by another recipe, so the two differ for the same solver: compare the files",
  "solver_files_sha256": {
+  "models/runout/bed.py": "0d8b504cfea803409d24997707d8c30a40a520d7a946b34d971efb883e57d2dc",
   "models/runout/connectivity.py": "80dd6328a76ecea4c11e6a810d55054c42e4a43229c2c781346ba1d8b3f7eb9e",
   "models/runout/params.py": "edc37c2f3b7dcc36ce9705022808cecce4fa9c178594fc206b0e3f4a9199b385",
   "models/runout/release.py": "dc7de6ccec2b9bac7d1fc9cae65887ce6691574f79a2449cb8a44845f1b10e7b",
   "models/runout/solver.py": "95e061691777890a28045ad9bca37ac90278f02002e19de08c5dba71c4863a3b",
   "models/runout/solver_kernel.py": "3404e95ec9f002c72f493b0cbd178bceec47b87aa0a46694154a7edda24ca966",
-  "models/runout/terrain.py": "e5387eed4ba8cd84f968b3b5f49c4e4a8ee454225c7e2af7e3cf309f14842b70"
+  "models/runout/terrain.py": "11e97a26cdab40cffcb61406d1fa75fe7db320f251e219249d20fb4a681e2507"
  },
  "effect": "(arrival - reference) / reference; negative is early; null is not measured",
  "for_l2": "for_l2_60m and for_l2_30m are the only fields that L2 may take. They are null unless the arrival carries the fault of the test. at.*.worst_place goes with them",
