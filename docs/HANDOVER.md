@@ -144,7 +144,8 @@ gh pr list                          # the open work
 **How the branches fit together.** 14 and 15 both build on `main` and conflict with each other in `RELEASE_STATUS.md`,
 `docs/ARCHITECTURE.md` and `runner.py`. Keep both sides. When both are in:
 
-- `terrain.py` has changed, so measure the arrival effects again (about 4 minutes), or L2 calls them another solver's:
+- The arrival effects of gap 107 need nothing: 14 changes `terrain.py` and already carries them measured with it. Every value was the same. If one of
+  the files they depend on changes again, L2 calls them another solver's until they are measured again (about 5 minutes):
   `uv run python scripts/runout_arrival_effects.py run --work DIR --minutes 18`, then `write --work DIR`.
 - `scripts/runout_bed_l11.py` of 14 names an old hash of `bed_check.py` and a field that is now called `problems`. Update both and measure the beds again:
   15's rules became stricter.
