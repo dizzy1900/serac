@@ -1472,7 +1472,7 @@
    "limit": "0 cells",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R1b",
@@ -1481,7 +1481,7 @@
    "limit": "<= 1.05",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R1c",
@@ -1490,7 +1490,7 @@
    "limit": "0 cells within 300 m; >= 90 % downstream",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R1d",
@@ -1499,7 +1499,7 @@
    "limit": "0 outlets",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2a",
@@ -1508,7 +1508,7 @@
    "limit": "0 cells",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2b",
@@ -1517,7 +1517,7 @@
    "limit": "< 2.9e7 m3 and < bed F fill (7.3e+07 m3)",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2c",
@@ -1526,7 +1526,7 @@
    "limit": "<= 6 depressions, each with a class",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2d",
@@ -1535,7 +1535,7 @@
    "limit": "<= 80 m",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2e",
@@ -1544,7 +1544,7 @@
    "limit": "no cut over 1,200 m or 80 m",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2f",
@@ -1553,7 +1553,7 @@
    "limit": "rows = changed cells; all with a reason; structural ones with a depression",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R2g",
@@ -1562,7 +1562,7 @@
    "limit": "0 cuts",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R3a",
@@ -1571,7 +1571,7 @@
    "limit": "median <= 5 m, 90 % within 15 m",
    "note": "no independent river levels are held",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R3b",
@@ -1580,7 +1580,7 @@
    "limit": "<= 1 m",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R3c",
@@ -1589,7 +1589,7 @@
    "limit": "every water cell within 2 m",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R4a",
@@ -1598,7 +1598,7 @@
    "limit": "0 rises; flat steps <= 5 %, as 2 mm and as 5 in 10,000",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R4b",
@@ -1607,7 +1607,7 @@
    "limit": "0 steps",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R4c",
@@ -1616,7 +1616,7 @@
    "limit": "0 steps",
    "outcome_30m": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R4d",
@@ -1625,7 +1625,7 @@
    "limit": ">= 95 % of windows",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R4e",
@@ -1634,7 +1634,7 @@
    "limit": "within 15 m of the raw drop (2835.3 m)",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R5b",
@@ -1643,7 +1643,7 @@
    "limit": "0 of release volume",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R5c",
@@ -1651,7 +1651,7 @@
    "outcome": "pass",
    "limit": "reported per member, flagged above 1 %",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R6a",
@@ -1659,7 +1659,7 @@
    "outcome": "pass",
    "limit": "median <= 3 m; 95 % within 10 m",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R6b",
@@ -1667,7 +1667,7 @@
    "outcome": "pass",
    "limit": "fill within 25 %",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R6c",
@@ -1675,7 +1675,7 @@
    "outcome": "fail",
    "limit": "cut volume within a factor of 1.5; thalweg length within 3 %",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R6d",
@@ -1683,7 +1683,7 @@
    "outcome": "pass",
    "limit": "within 30 %",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R9a",
@@ -1692,7 +1692,7 @@
    "limit": "0 edge cells with lower ground outside that returns",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R9b",
@@ -1701,7 +1701,7 @@
    "limit": "0 corridor cells drain out that would return; 0 of any member's release drains out",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R9c",
@@ -1709,7 +1709,7 @@
    "outcome": "pass",
    "limit": "added area within 30 %",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R10a",
@@ -1718,7 +1718,7 @@
    "limit": "0 cells over 4.7 m above the local floor",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R11a",
@@ -1726,7 +1726,7 @@
    "outcome": "fail",
    "limit": "median 60/30 ratio of cross-section 0.8 to 1.25 at 10 m and 20 m",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R11b",
@@ -1734,7 +1734,7 @@
    "outcome": "fail",
    "limit": "altered volume within a factor of 1.5",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R12a",
@@ -1743,7 +1743,7 @@
    "limit": "0 evidenced barriers cut without being named",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R13a",
@@ -1752,7 +1752,7 @@
    "limit": "0 cells raised",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R13b as L11 counts",
@@ -1762,7 +1762,7 @@
    "outcome_30m": "pass",
    "outcome_60m_alone": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R13b above the bed's own ground",
@@ -1772,7 +1772,7 @@
    "outcome_30m": "fail",
    "outcome_60m_alone": "fail",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R13c",
@@ -1781,7 +1781,7 @@
    "limit": "0 cuts more than the error below both sources left unnamed",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R13e",
@@ -1790,7 +1790,7 @@
    "limit": "0 reaches lowered by more than the error in step 2 left unnamed",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R12d",
@@ -1799,7 +1799,7 @@
    "limit": "bias stated",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R7h",
@@ -1808,7 +1808,7 @@
    "limit": "0 cells",
    "outcome_30m": "pass",
    "value": null,
-   "withheld": "this bed holds AW3D30 heights, licence not confirmed"
+   "withheld": "this bed holds AW3D30 heights; built before that licence was accepted"
   },
   {
    "rule": "R5a (idealised)",
@@ -13611,5 +13611,5 @@
    "sha256": "98c8424796c5778a4369d2642c959d0bba98862f7a4b17070ee1e4e8ada0cfb5"
   }
  },
- "withheld": "Bed multi-source: altered cells, per-depression records and profile are not committed, because the AW3D30 licence is not verified at source. The evidence class of a depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor statistics from AW3D30 are committed as well. Bed lower-of-two: every number; only its outcomes are given."
+ "withheld": "Bed multi-source: altered cells, per-depression records and profile are not committed, because they were built before the AW3D30 licence was accepted. The evidence class of a depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor statistics from AW3D30 are committed as well. Bed lower-of-two: every number; only its outcomes are given."
 }

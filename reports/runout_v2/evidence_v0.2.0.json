@@ -1,0 +1,14 @@
+{
+  "what": "sha256 of the solver v0.2.0 ensemble and surrogate, as committed at deb5e57. They are evidence of what v0.2.0 did and may not change.",
+  "sha256": {
+    "reports/runout/ENSEMBLE_FROZEN.md": "8aa69a56350606cbfd585764852ad18308157d429563609f1576835e53b90394",
+    "reports/runout/ensemble_design.json": "a575d3c10f5d40f4f6b04371e89f1a1db817725de4bedcb9961744b2d1404e45",
+    "reports/runout/ensemble_index.jsonl": "1d48a689295e8b602ceda537b418a84dcbdc96432080b75113d120e3d4120eb6",
+    "reports/runout/ensemble_summary.json": "9c6eb2c97249be2402194e2e13dca31ac5a3959fb2857395afd78e99de654a3c",
+    "reports/runout/grid_convergence.json": "0ae661415cb575549b99f94131ff31244d7283634f7d71cad41cb169d12682ae",
+    "reports/runout/surrogate.pt": "edcaf3a683e25bb05292a5fe3b37d34afdae80e9276f392865ffa9b533bee70b",
+    "reports/runout/surrogate_metrics.json": "4cdabe0b5dd69796ebb33db0d9a82f3f94df3b8806d021013995b4cb929e155f",
+    "reports/runout/terrain.json": "21c0d0dd26e0731758ebb340e7e9192be8b73d264a2f5d8a1988ae743f71fd84",
+    "reports/runout/timing.json": "af25a12177d7137111023c988364901568f261da8970635d90a141ac6cc63403"
+  }
+}

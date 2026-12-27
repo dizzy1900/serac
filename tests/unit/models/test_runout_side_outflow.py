@@ -397,9 +397,13 @@ def test_the_ensemble_summary_does_not_turn_null_into_zero(
 
 
 def test_only_open_beds_change_the_fingerprint(tmp_path: Path) -> None:
-    """The first value is what `terrain_fingerprint` gave for the ramp before beds could be open."""
+    """The first value is what `terrain_fingerprint` gave for the ramp before beds could be open.
+
+    It is a hash of the arrays themselves (`bed_check.fingerprint`), worked out with the code of
+    `c9256e3`.
+    """
     ramp = _ramp_terrain(tmp_path)
-    before = "b5224880c8b635d864da38e1c238c53f3e28dce549605d9ed86e17c21a47c91f"
+    before = "b6613111c4861b0783b7a83c0e487df2cf72707cdd64031b729ecf1c4ba92cb1"
     assert terrain_fingerprint(ramp) == before
     nothing = _cells(ramp.shape)
     empty = replace(ramp, side_outlet_mask=nothing, extension_mask=nothing)

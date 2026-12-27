@@ -29,6 +29,7 @@ the tree, which is the part a machine can own.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -189,3 +190,13 @@ def test_the_gap_parsers_read_the_forms_in_use() -> None:
     assert cited_gaps(f"# see Known {word}\n    # 904") == {904}
     assert cited_gaps(f'"see {word} "\n    "905)"') == {905}
     assert cited_gaps("TODO(RELEASE_STATUS" + "#906)") == {906}
+
+
+def test_the_number_of_checks_is_stated_once_and_is_the_sum_of_the_suites(repo_root: Path) -> None:
+    """The table said 451 while the row on the validation harness still said 443."""
+    text = (repo_root / "RELEASE_STATUS.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| \**`validate-[a-z0-9-]+`\** \| \**(\d+)\** \|", text, re.MULTILINE)
+    [total] = re.findall(r"^\| \*\*total\*\* \| \*\*(\d+)\*\* \|", text, re.MULTILINE)
+    assert len(rows) == 11
+    assert sum(map(int, rows)) == int(total)
+    assert set(re.findall(r"\d+ suites, (\d+) checks", text)) <= {total}

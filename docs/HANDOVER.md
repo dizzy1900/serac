@@ -52,20 +52,15 @@ ledger.
 
 | Pull request | What it gives |
 |---|---|
-| [33](https://github.com/dizzy1900/serac/pull/33) | The solver, the terrain and the runner count water that leaves sideways apart from what flows downstream (ADR-0029). Without side outlets the results are unchanged, bit for bit. No bed on `main` has side outlets yet |
+| [33](https://github.com/dizzy1900/serac/pull/33) | The solver, the terrain and the runner count water that leaves sideways apart from what flows downstream (ADR-0029). Without side outlets the results are unchanged, bit for bit. The river beds of 14 use it |
 | [34](https://github.com/dizzy1900/serac/pull/34) | What the solver's 41 known misses do to an arrival time: 28 have a number at 60 m cells and 27 at 30 m (gap 107). Its benchmark conditions were measured too, and three still stop every event (gap 108) |
 | [35](https://github.com/dizzy1900/serac/pull/35) | The benchmark's five missing analyses, its cost (about 65 core-hours against a budget of 120), and a stricter freeze. **Still no model has been run on it** |
+| [14](https://github.com/dizzy1900/serac/pull/14) | Five river beds with fewer false lakes, all off by default. No bed passes every rule. One, `lower-of-two`, meets both terrain limits of launch condition L11 and fails nine other rules of its own at 60 m (gaps 95 to 99). The owner accepted the AW3D30 licence |
+| [15](https://github.com/dizzy1900/serac/pull/15) | The old surrogate is retired, and a forecast is to be read off a stored ensemble (ADR-0019, gap 85). **No ensemble member has been run**, so there is still no forecast. The plan has thirteen amendments, all made before any run. The launcher refuses to start: 2 of 12 conditions hold. The owner accepted the two failing checks of the old surrogate |
 
 ## What is still open
 
-Both are finished as far as an AI agent can take them, and each waits for one answer from the owner. AI agents reviewed both, and the faults they found are fixed. No person has reviewed either.
-
-| Pull request | State | What would close it |
-|---|---|---|
-| [14](https://github.com/dizzy1900/serac/pull/14) river beds | CI is green. Five beds, all off by default. One, `lower-of-two`, is the first to meet both limits of launch condition L11 at 60 m and at 30 m. It fails nine other rules of its own at 60 m, and rests on one elevation source where two others disagree. No bed passes every rule | **The owner's answer on the AW3D30 licence.** If yes, merge it. If no, take out the 33 pond depths, the floor statistics, the comparisons in metres and the two beds built from AW3D30 (`multi-source`, `lower-of-two`), then merge |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | It retires the old surrogate. No ensemble member has been run. Its plan has twelve amendments, all made before any run. Since amendments 11 and 12 it can count beds with side outlets. Its launcher refuses to start: 2 of 12 conditions hold | **The owner's answer on its two red checks**, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`. Both are about the old surrogate. If they are accepted, add the two names to CI's list and merge |
-
-Nothing in this table is part of `main`. Merging both does not give a forecast: that needs the ensemble.
+No pull request is open. What is missing is an ensemble, and the decisions it waits for.
 
 [8](https://github.com/dizzy1900/serac/pull/8), a plan for rented compute, was closed on 26 December without merging: its script reported success after a
 failed build, half of it was for another project, and its serac runs used a withdrawn solver. Its branch `ops/vultr-compute-plan` is kept.
@@ -74,13 +69,12 @@ failed build, half of it was for another project, and its serac runs used a with
 
 **`docs/NEXT_WORKFLOWS.md` has the steps, commands, conditions and stopping points of each**, under the numbers 2 to 7. In short:
 
-1. **Get the owner's two answers, and merge 14 and 15.** Whichever merges second takes over the first. "How the branches fit together" below says what then has to be measured again.
-2. **Time the compiled solver on a quiet machine** (2), so that the owner can choose a 30 or 60 m grid.
-3. **Settle which river bed may carry the ensemble** (3). It is a choice of the owner's, not a missing piece of code.
-4. **Meet the other launch conditions, then run the ensemble** (4).
-5. **Get the hindcast benchmark ready** (5). It says whether the model beats simple laws at places it was not fitted to. It needs a person to draw outlines.
-6. **Plan the next force inversion, M2** (6). Some bearings come out reversed.
-7. **Run the corrected slope watch, M3** (7). The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
+1. **Time the compiled solver on a quiet machine** (2), so that the owner can choose a 30 or 60 m grid.
+2. **Settle which river bed may carry the ensemble** (3). It is a choice of the owner's, not a missing piece of code.
+3. **Meet the other launch conditions, then run the ensemble** (4).
+4. **Get the hindcast benchmark ready** (5). It says whether the model beats simple laws at places it was not fitted to. It needs a person to draw outlines.
+5. **Plan the next force inversion, M2** (6). Some bearings come out reversed.
+6. **Run the corrected slope watch, M3** (7). The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
 
 Later: a third detector plan, and part 1 of L0.
 
@@ -91,9 +85,9 @@ benchmark rules and the solver.
 
 | Decision | Recommendation |
 |---|---|
-| **May AW3D30 elevation data be used under JAXA's general terms (14)?** | Yes. They allow use, change and redistribution with a credit, which is given, and ask for notice before commercial use. The dataset's own pages were offline from 24 to 27 December. Google's catalogue says it is free to use and links the same terms. `docs/DATA_SOURCES.md` on 14 has the links |
-| **May CI allow the two red checks of 15?** | Yes. They describe the old surrogate, which 15 retires. They stay reported as not met |
-| May a bed that meets L11 but fails its own rules carry the ensemble (14, 15)? | Not before a person has looked at it. L11 does not see fill above ground that was first lowered, and at 30 m the pass depends on AW3D30 alone |
+| May AW3D30 elevation data be used under JAXA's general terms (14)? | **Decided on 27 December: yes.** Credit JAXA, and tell them before any commercial use. JAXA's own page for the dataset was offline and has not been read (`docs/DATA_SOURCES.md`) |
+| May CI allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated` (15)? | **Decided on 27 December: yes**, until the old surrogate is taken out. They are still reported as not met |
+| May a bed that meets L11 but fails its own rules carry the ensemble (14, 15)? | Not before a person has looked at it. L11 does not see fill above ground that was first lowered, at 30 m the pass depends on AW3D30 alone, and the bed cuts the river ground by up to 222 m |
 | What evidence is enough for the missed solver cases without a number, and does the creep at 30 m count (15, gap 107)? | Decide together with the grid. More runs of the same kind will not settle it |
 | Do the top-up runs count towards the benchmark's 120 core-hours? | Yes, and raise the budget if every new analysis should be topped up (about 168) |
 | Does the centre or the front of a slab count in benchmark condition G3 (gap 108)? | Ask the person who reviews the rules |
@@ -121,45 +115,39 @@ git clone https://github.com/dizzy1900/serac && cd serac
 brew install libomp                 # macOS only
 uv sync --all-extras
 make lint typecheck test            # offline; green on main
-uv run serac validate all           # exit code 3 is expected: fourteen criteria are not met
+uv run serac validate all           # exit code 3 is expected: sixteen criteria are not met
 gh pr list                          # the open work
 ```
 
 - **Merge with a merge commit only. Never squash or rebase.** Several plans were committed before their
   results. The git history proves the order, `validate-watch` checks it, and squashing destroys it.
-- **CI allows fourteen unmet criteria, so a green `main` does not mean the models work: three suites are red.**
+- **CI allows sixteen unmet criteria, so a green `main` does not mean the models work: three suites are red.**
   Four are of the brief: `forced_groups_detected[loro_hma]`, `forced_groups_detected[time_forward]`,
   `lfh.reproductions_within_stated_uncertainty` and `lfh.duration_within_stated_uncertainty`. The owner
   accepted ten more on 26 December: seven for the detector, which `RELEASE_STATUS.md` lists, and
   `frozen_solver_version_matches`, `ensemble_solver_version_matches` and `surrogate_solver_version_matches`, because the
-  stored runout results are from the old solver. Take those three off when a new ensemble exists. CI fails on any other. Nobody but the owner should add to that list.
-- **CI is red by design on 15:**
-  `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`.
+  stored runout results are from the old solver. Take those three off when a new ensemble exists. On 27 December the owner accepted two more, `arrival_interval_coverage` and
+  `each_side_of_the_intervals_is_missed_as_stated`, which describe the retired surrogate. CI fails on any other. The plan of the new ensemble forbids adding any of its own gates. Nobody but the owner should add to that list.
 - **Read first:** `CLAUDE.md` (the rules), then the Deferred and Known gaps sections of
   `RELEASE_STATUS.md`, then the model card of the part you work on.
 - **Ask before** any download above 5 GB or anything that costs money.
 
 ## Notes for the next agent
 
-**How the branches fit together.** 14 and 15 both build on `main` and conflict with each other in `RELEASE_STATUS.md`,
-`docs/ARCHITECTURE.md` and `runner.py`. Keep both sides. When both are in:
+**Free numbers.** The next free ones are gap 109 and ADR-0030. Gaps 89, 105 and 106 were never used.
 
-- The arrival effects of gap 107 need nothing: 14 changes `terrain.py` and already carries them measured with it. Every value was the same. If one of
-  the files they depend on changes again, L2 calls them another solver's until they are measured again (about 5 minutes):
-  `uv run python scripts/runout_arrival_effects.py run --work DIR --minutes 18`, then `write --work DIR`.
-- `scripts/runout_bed_l11.py` of 14 names an old hash of `bed_check.py` and a field that is now called `problems`. Update both and measure the beds again:
-  15's rules became stricter.
-- The solver itself does not change, so the benchmark's gates and cost stay valid. After any change to `solver.py`, `solver_kernel.py` or `params.py`,
-  both have to be measured again (`docs/NEXT_WORKFLOWS.md`, section 5).
+**What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
-**Numbers already taken**, so that branches do not collide:
+| If this changes | Measure again |
+|---|---|
+| `solver.py` or `params.py` | arrival effects, benchmark conditions, benchmark cost |
+| `solver_kernel.py` | benchmark conditions, benchmark cost |
+| `terrain.py`, `release.py`, `connectivity.py` or `bed.py` | arrival effects |
+| `bed_check.py` | L11 on the river beds |
 
-| | `main` | 14 | 15 |
-|---|---|---|---|
-| Known gaps | 1 to 84, 86 to 88, 90 to 94, 100 to 104, 107, 108 | 95 to 99 | 85 |
-| ADRs | to 0018, 0020 to 0029 | | 0019 |
-
-The next free numbers are gap 109 and ADR-0030.
+- arrival effects, about 5 minutes: `uv run python scripts/runout_arrival_effects.py run --work DIR --minutes 18`, then `write --work DIR`;
+- benchmark conditions, about an hour: `scripts/runout_benchmark_gates.py --work DIR`. Benchmark cost, about two processor-hours: `scripts/runout_benchmark_cost.py`, `measure` then `report`;
+- L11, a few minutes: `scripts/runout_bed_report.py layers`, then `scripts/runout_bed_l11.py`, `measure`, `evidence` and `write`. It needs the elevation files below.
 
 **Things that cost time before:**
 
@@ -186,6 +174,6 @@ The elevation model of the frozen ensemble is the ledger row whose checksum star
 `docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch
 are lost: they were never in git, and the owner has no backup.
 
-The owner's own checkout also holds about 1.4 GB of files that git ignores, kept from worktrees that were removed on 27 December:
-`data/interim/` has the Green's functions and M2's null tests, and `data/raw/` the waveforms of M1, its unfinished v2 and the wave-path study. There is no other copy, so
+The owner's own checkout also holds about 1.7 GB of files that git ignores, kept from worktrees that were removed on 27 December:
+`data/interim/` has the Green's functions and M2's null tests, and `data/raw/` the waveforms of M1, its unfinished v2 and the wave-path study, and the elevation files of the river beds and the benchmark. There is no other copy, so
 do not run `git clean -x` there. Some belong to test sets that must stay unopened.

@@ -1,12 +1,12 @@
 """Measure launch condition L11 of the new ensemble on every river bed, at 60 m and at 30 m.
 
-L11 (`reports/runout_v2/PREREGISTRATION.md`, amendments 1 and 6, on branch `feat/m4-forecast-v2`)
-allows at most 0.5 million m3 of fill in basins that touch the edge of the model domain, and no
-fill deeper than 10 m within 90 m of the mapped river line. `bed_check.measure` on that branch is
-the one definition. This script does not repeat it: it reads that module from git at a pinned
-commit, or from the tree once the branch is merged, and takes the limits from it. What the script
-adds is the list of ponds behind the two numbers. The list is counted separately, and the script
-stops unless it adds up to what `measure` says.
+L11 (`reports/runout_v2/PREREGISTRATION.md`, amendments 1, 6, 11 and 12) allows at most 0.5 million
+m3 of fill in basins that touch the edge of the model domain, and no fill deeper than 10 m within
+90 m of the mapped river line. It also refuses a bed that leaves out part of the mapped corridor,
+adds ground or outlets without declaring them, or lets a side outlet take the river.
+`serac.models.runout.bed_check` is the one definition. This script does not repeat it, and takes
+the limits from it. What the script adds is the list of ponds behind the two numbers. The list is
+counted separately, and the script stops unless it adds up to what `measure` says.
 
     layers RES     (scripts/runout_bed_report.py) the elevation sources, into `--work`
     measure RES    build every bed and measure it, into `--work`
@@ -23,22 +23,20 @@ Two more things are measured, neither of them part of L11:
   agrees with shows whether that bed's result hangs on believing AW3D30 against the other two
   (DESIGN.md Amendment 3).
 
-No flow model is run and nothing here reads an arrival time or a reach. Values that depend on
-AW3D30 heights are not written to the repository, because its licence is not confirmed: the
-numbers of `multi-source`, of `lower-of-two` and of its diagnostic, and the AW3D30 profiles.
-They stay in `--work`.
+No flow model is run and nothing here reads an arrival time or a reach. The numbers of
+`multi-source`, of `lower-of-two` and of its diagnostic rest on AW3D30, which the project's owner
+accepted under JAXA's general terms on 27 December 2026 (`docs/DATA_SOURCES.md`). The SRTM and
+AW3D30 profiles, and by how much `lower-of-two` lowers each reach, stay in `--work`.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
-import functools
 import hashlib
 import importlib.util
 import json
 import pickle
-import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -48,13 +46,13 @@ from typing import Any
 import numpy as np
 
 from serac.models.runout import bed as bedlib
+from serac.models.runout import bed_check as serac_bed_check
 from serac.models.runout import bed_layers
 
 BED_CHECK_PATH = "src/serac/models/runout/bed_check.py"
-BED_CHECK_COMMIT = "103983b"
-BED_CHECK_SHA256 = "11557ab02276f20437e66983f6db91b3c284680d4391be51ee6293048f2ad927"
-"""The definition of L11 this script was written against. If branch 15 changes the module, this
-stops the script: measure again, and say in RESULTS.md which definition was used."""
+BED_CHECK_SHA256 = "50bcb134d5968ba33782bd0805ef4dbf93b70a72add85a9df4689a0a3b8a4b6f"
+"""The definition of L11 the committed numbers were measured with. If the module changes, this stops
+the script and a test fails: measure again, then name the new one."""
 
 RESOLUTIONS = (60, 30)
 UNLIMITED = "glo-breach-without-cut-limits"
@@ -62,7 +60,11 @@ LOWER = "lower-of-two"
 SRTM_HEARD = "lower-of-two-where-srtm-does-not-object"
 DIAGNOSTIC_ONLY = (UNLIMITED, SRTM_HEARD)
 BEDS = ("today", *bedlib.BEDS, *DIAGNOSTIC_ONLY)
-WITHHELD = ("multi-source", LOWER, SRTM_HEARD)
+FROM_AW3D30 = ("multi-source", LOWER, SRTM_HEARD)
+CREDIT = (
+    "Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by JAXA. It is used "
+    "in " + ", ".join(FROM_AW3D30)
+)
 STRUCTURE_REACH_M = 1000.0
 BARRIER_CUT_M = 14.1
 """Three times the 4.7 m default error of DESIGN.md section 3.2: more than this is not error."""
@@ -72,27 +74,12 @@ def say(*parts: Any) -> None:
     sys.stdout.write(" ".join(str(p) for p in parts) + "\n")
 
 
-@functools.lru_cache(maxsize=1)
 def bed_check(repo: Path) -> ModuleType:
-    """`bed_check.py`: from the tree if it is there, else from the pinned commit."""
-    path = repo / BED_CHECK_PATH
-    if path.exists():
-        source = path.read_bytes()
-    else:
-        command = ["git", "-C", str(repo), "show", f"{BED_CHECK_COMMIT}:{BED_CHECK_PATH}"]
-        shown = subprocess.run(command, capture_output=True, check=False)
-        if shown.returncode:
-            raise FileNotFoundError(
-                f"{BED_CHECK_PATH} is not in the tree and commit {BED_CHECK_COMMIT} is not in "
-                "this clone; run `git fetch origin feat/m4-forecast-v2`"
-            )
-        source = shown.stdout
-    if (found := hashlib.sha256(source).hexdigest()) != BED_CHECK_SHA256:
+    """`serac.models.runout.bed_check`, if it is the definition named above."""
+    found = hashlib.sha256((repo / BED_CHECK_PATH).read_bytes()).hexdigest()
+    if found != BED_CHECK_SHA256:
         raise ValueError(f"bed_check.py hashes to {found}, not to the definition measured against")
-    module = ModuleType("serac_bed_check_for_l11")
-    sys.modules[module.__name__] = module  # dataclasses look their module up by name
-    exec(compile(source, BED_CHECK_PATH, "exec"), module.__dict__)
-    return module
+    return serac_bed_check
 
 
 # --- the ponds behind the two numbers -------------------------------------------------------------
@@ -187,10 +174,18 @@ def nearest_structures(
 
 
 def measure_bed(
-    terrain: Any, structures: tuple[bedlib.Structure, ...], check: ModuleType
+    terrain: Any,
+    structures: tuple[bedlib.Structure, ...],
+    check: ModuleType,
+    repo: Path | None = None,
 ) -> dict[str, Any]:
-    """L11 on one bed by `bed_check.measure`, and the ponds that make it up."""
-    m = check.measure(terrain)
+    """L11 on one bed by `bed_check.measure`, and the ponds that make it up.
+
+    With `repo`, the bed is also held against the mapped corridor there, as the launch check does.
+    """
+    corridor = None if repo is None else check.mapped_corridor(repo, terrain)
+    m = check.measure(terrain, corridor)
+    problems = [*m.problems, *([] if repo is None else check.map_problems(repo, terrain))]
     area = terrain.cell_area_m2
     mask = terrain.domain_mask
     raw = np.asarray(terrain.elevation_raw, dtype=np.float64)
@@ -249,7 +244,10 @@ def measure_bed(
         else float(
             (terrain.bed.spill_surface - terrain.bed.elevation)[terrain.bed.kept_mask].sum() * area
         ),
-        "not_counted_apart_by_the_plan": list(m.unaccounted),
+        "river_cut_max_m": m.river_cut_max_m,
+        "corner_links_shut_by_side_outlets": m.links_shut,
+        "refused_because": problems,
+        "meets_l11": m.acceptable and not problems,
         "ponds_over_a_limit": listed,
     }
 
@@ -316,7 +314,7 @@ def stage_measure(args: argparse.Namespace) -> None:
     check = bed_check(args.repo)
     structures = structures_on(args, report_script(args.repo))
     for bed in BEDS:
-        out = measure_bed(build(args, bed), structures, check)
+        out = measure_bed(build(args, bed), structures, check, args.repo)
         (args.work / f"l11_{bed}_{int(args.res)}.json").write_text(json.dumps(out, indent=1))
         say(
             f"{bed} {int(args.res)} m: edge {out['edge_fill_volume_m3']:.0f} m3, river "
@@ -506,18 +504,6 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def without_aw3d30(bed: str, result: dict[str, Any]) -> dict[str, Any]:
-    """What may be committed of one measurement."""
-    if bed not in WITHHELD:
-        return result
-    kept = {k: v for k, v in result.items() if isinstance(v, bool)}
-    kept["above_the_beds_own_ground"] = {
-        "both_limits_met": result["above_the_beds_own_ground"]["both_limits_met"]
-    }
-    kept["withheld"] = "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
-    return kept
-
-
 def stage_write(args: argparse.Namespace) -> None:
     from serac.models.runout.terrain import find_corridor_dem
 
@@ -525,9 +511,7 @@ def stage_write(args: argparse.Namespace) -> None:
     reports = args.repo / "reports" / "runout_bed"
     beds = {
         bed: {
-            f"{r}m": without_aw3d30(
-                bed, json.loads((args.work / f"l11_{bed}_{r}.json").read_text())
-            )
+            f"{r}m": json.loads((args.work / f"l11_{bed}_{r}.json").read_text())
             for r in RESOLUTIONS
         }
         for bed in BEDS
@@ -543,14 +527,14 @@ def stage_write(args: argparse.Namespace) -> None:
         "generator": "scripts/runout_bed_l11.py",
         "definition": {
             "path": BED_CHECK_PATH,
-            "commit": BED_CHECK_COMMIT,
             "sha256": BED_CHECK_SHA256,
             "edge_fill_max_m3": check.EDGE_FILL_MAX_M3,
             "river_fill_max_m": check.RIVER_FILL_MAX_M,
             "river_half_width_m": check.RIVER_HALF_WIDTH_M,
         },
-        "note": "Meeting both limits is not meeting L11: a bed with side outlets or added ground "
-        "is refused by amendment 6 of the plan until these are counted apart.",
+        "note": "meets_l11 is the whole condition on a bed: both limits, and nothing in "
+        "refused_because. It does not say that the bed passes its own rules (RESULTS.md).",
+        "credit": CREDIT,
         "dem_sha256": find_corridor_dem(args.repo, path=args.dem)[1],
         "beds": beds,
         "diagnostic_only": list(DIAGNOSTIC_ONLY),
@@ -565,8 +549,8 @@ def stage_write(args: argparse.Namespace) -> None:
             ]
             for r in RESOLUTIONS
         },
-        "withheld": "Everything that rests on AW3D30 heights, apart from evidence classes and "
-        "whether a limit is met. SRTM heights are left out too. `evidence` writes them to --work.",
+        "not_here": "The SRTM and AW3D30 profiles, and by how much lower-of-two lowers each reach. "
+        "`evidence` writes them to --work.",
     }
     (reports / "l11.json").write_text(json.dumps(doc, indent=1) + "\n")
     (reports / "l11_profiles.csv").write_bytes((args.work / "l11_profiles.csv").read_bytes())

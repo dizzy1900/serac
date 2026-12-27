@@ -2,13 +2,13 @@
  "generator": "scripts/runout_bed_l11.py",
  "definition": {
   "path": "src/serac/models/runout/bed_check.py",
-  "commit": "103983b",
-  "sha256": "11557ab02276f20437e66983f6db91b3c284680d4391be51ee6293048f2ad927",
+  "sha256": "50bcb134d5968ba33782bd0805ef4dbf93b70a72add85a9df4689a0a3b8a4b6f",
   "edge_fill_max_m3": 500000.0,
   "river_fill_max_m": 10.0,
   "river_half_width_m": 90.0
  },
- "note": "Meeting both limits is not meeting L11: a bed with side outlets or added ground is refused by amendment 6 of the plan until these are counted apart.",
+ "note": "meets_l11 is the whole condition on a bed: both limits, and nothing in refused_because. It does not say that the bed passes its own rules (RESULTS.md).",
+ "credit": "Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by JAXA. It is used in multi-source, lower-of-two, lower-of-two-where-srtm-does-not-object",
  "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
  "beds": {
   "today": {
@@ -24,7 +24,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": null,
-    "not_counted_apart_by_the_plan": [],
+    "river_cut_max_m": 0.0,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 510,
@@ -979,7 +982,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": null,
-    "not_counted_apart_by_the_plan": [],
+    "river_cut_max_m": 0.0,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 510,
@@ -1954,12 +1960,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": 0.0,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 0.0,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 12172,
@@ -3538,12 +3542,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": 0.0,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 0.0,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 12229,
@@ -4758,12 +4760,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": 0.0,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 58.0611572265625,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 12257,
@@ -4813,12 +4813,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": 0.0,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 78.7955322265625,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 17135,
@@ -4884,20 +4882,2944 @@
   },
   "multi-source": {
    "60m": {
+    "edge_fill_volume_m3": 1945.458984375,
+    "river_fill_max_m": 109.115234375,
+    "fill_volume_m3": 18917614.489746094,
     "edge_limit_met": true,
     "river_limit_met": false,
     "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 1945.458984375,
+     "river_fill_max_m": 38.2912460531129,
      "both_limits_met": false
     },
-    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 203.719970703125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
+    "ponds_over_a_limit": [
+     {
+      "from_m": 49789,
+      "to_m": 51140,
+      "deepest_at_m": 50100,
+      "offset_m": -82,
+      "volume_m3": 2327900.537109375,
+      "deepest_fill_m": 109.115234375,
+      "deepest_fill_near_river_m": 109.115234375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 16945,
+      "to_m": 17989,
+      "deepest_at_m": 17479,
+      "offset_m": -55,
+      "volume_m3": 1995501.708984375,
+      "deepest_fill_m": 37.2276611328125,
+      "deepest_fill_near_river_m": 37.2276611328125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 37920,
+      "to_m": 38828,
+      "deepest_at_m": 37920,
+      "offset_m": 68,
+      "volume_m3": 668482.470703125,
+      "deepest_fill_m": 33.630859375,
+      "deepest_fill_near_river_m": 33.630859375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840465",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38014,
+        "offset_m": -71,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553925861",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38280,
+        "offset_m": -139,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553840461",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38370,
+        "offset_m": -197,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553925860",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38400,
+        "offset_m": -156,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553840460",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38449,
+        "offset_m": -121,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 21805,
+      "to_m": 22073,
+      "deepest_at_m": 22008,
+      "offset_m": -75,
+      "volume_m3": 546726.708984375,
+      "deepest_fill_m": 37.956787109375,
+      "deepest_fill_near_river_m": 37.956787109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 10414,
+      "to_m": 10610,
+      "deepest_at_m": 10556,
+      "offset_m": -77,
+      "volume_m3": 546442.3828125,
+      "deepest_fill_m": 45.154052734375,
+      "deepest_fill_near_river_m": 45.154052734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 10011,
+      "to_m": 10227,
+      "deepest_at_m": 10227,
+      "offset_m": -86,
+      "volume_m3": 533961.03515625,
+      "deepest_fill_m": 48.92724609375,
+      "deepest_fill_near_river_m": 48.92724609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 5547,
+      "to_m": 5790,
+      "deepest_at_m": 5790,
+      "offset_m": 85,
+      "volume_m3": 530393.5546875,
+      "deepest_fill_m": 70.236328125,
+      "deepest_fill_near_river_m": 70.236328125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 29758,
+      "to_m": 30038,
+      "deepest_at_m": 29970,
+      "offset_m": -85,
+      "volume_m3": 514720.458984375,
+      "deepest_fill_m": 47.1978759765625,
+      "deepest_fill_near_river_m": 47.1978759765625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 19110,
+      "to_m": 19267,
+      "deepest_at_m": 19176,
+      "offset_m": -78,
+      "volume_m3": 511508.056640625,
+      "deepest_fill_m": 58.353515625,
+      "deepest_fill_near_river_m": 58.353515625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 30194,
+      "to_m": 30601,
+      "deepest_at_m": 30350,
+      "offset_m": -66,
+      "volume_m3": 486192.48046875,
+      "deepest_fill_m": 27.62109375,
+      "deepest_fill_near_river_m": 27.62109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 18664,
+      "to_m": 18978,
+      "deepest_at_m": 18685,
+      "offset_m": -81,
+      "volume_m3": 430645.60546875,
+      "deepest_fill_m": 48.7318115234375,
+      "deepest_fill_near_river_m": 48.7318115234375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 23160,
+      "to_m": 23590,
+      "deepest_at_m": 23210,
+      "offset_m": -62,
+      "volume_m3": 381864.111328125,
+      "deepest_fill_m": 19.896728515625,
+      "deepest_fill_near_river_m": 19.896728515625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 41713,
+      "to_m": 42037,
+      "deepest_at_m": 41850,
+      "offset_m": 89,
+      "volume_m3": 328532.080078125,
+      "deepest_fill_m": 41.3671875,
+      "deepest_fill_near_river_m": 41.3671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 795
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 733
+       }
+      ]
+     },
+     {
+      "from_m": 41070,
+      "to_m": 41265,
+      "deepest_at_m": 41070,
+      "offset_m": -89,
+      "volume_m3": 277309.423828125,
+      "deepest_fill_m": 24.7532958984375,
+      "deepest_fill_near_river_m": 24.7532958984375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 152
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 90
+       }
+      ]
+     },
+     {
+      "from_m": 54123,
+      "to_m": 54707,
+      "deepest_at_m": 54600,
+      "offset_m": -20,
+      "volume_m3": 276830.859375,
+      "deepest_fill_m": 11.42578125,
+      "deepest_fill_near_river_m": 11.42578125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 44755,
+      "to_m": 45032,
+      "deepest_at_m": 44879,
+      "offset_m": -57,
+      "volume_m3": 252269.384765625,
+      "deepest_fill_m": 21.4468994140625,
+      "deepest_fill_near_river_m": 21.4468994140625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840458",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -293,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553925863",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -347,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 39125,
+      "to_m": 39244,
+      "deepest_at_m": 39244,
+      "offset_m": 61,
+      "volume_m3": 247204.6875,
+      "deepest_fill_m": 29.2799072265625,
+      "deepest_fill_near_river_m": 29.2799072265625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925861",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38280,
+        "offset_m": -139,
+        "metres_from_pond_along_river": 845
+       },
+       {
+        "structure_id": "way/1553840461",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38370,
+        "offset_m": -197,
+        "metres_from_pond_along_river": 755
+       },
+       {
+        "structure_id": "way/1553925860",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38400,
+        "offset_m": -156,
+        "metres_from_pond_along_river": 725
+       },
+       {
+        "structure_id": "way/1553840460",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38449,
+        "offset_m": -121,
+        "metres_from_pond_along_river": 676
+       }
+      ]
+     },
+     {
+      "from_m": 12825,
+      "to_m": 13069,
+      "deepest_at_m": 12960,
+      "offset_m": 86,
+      "volume_m3": 239565.234375,
+      "deepest_fill_m": 19.640380859375,
+      "deepest_fill_near_river_m": 19.640380859375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 10946,
+      "to_m": 11120,
+      "deepest_at_m": 10946,
+      "offset_m": -82,
+      "volume_m3": 224925.29296875,
+      "deepest_fill_m": 21.424072265625,
+      "deepest_fill_near_river_m": 21.424072265625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 6714,
+      "to_m": 6870,
+      "deepest_at_m": 6870,
+      "offset_m": 87,
+      "volume_m3": 214471.58203125,
+      "deepest_fill_m": 22.749755859375,
+      "deepest_fill_near_river_m": 22.749755859375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 9275,
+      "to_m": 9360,
+      "deepest_at_m": 9360,
+      "offset_m": 83,
+      "volume_m3": 205984.86328125,
+      "deepest_fill_m": 21.414794921875,
+      "deepest_fill_near_river_m": 21.414794921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 1980,
+      "to_m": 2310,
+      "deepest_at_m": 2310,
+      "offset_m": 64,
+      "volume_m3": 202273.2421875,
+      "deepest_fill_m": 19.810546875,
+      "deepest_fill_near_river_m": 19.810546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 40061,
+      "to_m": 40533,
+      "deepest_at_m": 40350,
+      "offset_m": 71,
+      "volume_m3": 199890.52734375,
+      "deepest_fill_m": 12.2763671875,
+      "deepest_fill_near_river_m": 12.2763671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 385
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 447
+       }
+      ]
+     },
+     {
+      "from_m": 44133,
+      "to_m": 44207,
+      "deepest_at_m": 44207,
+      "offset_m": -83,
+      "volume_m3": 180397.265625,
+      "deepest_fill_m": 26.040283203125,
+      "deepest_fill_near_river_m": 26.040283203125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840464",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 43710,
+        "offset_m": -930,
+        "metres_from_pond_along_river": 423
+       },
+       {
+        "structure_id": "way/1553840458",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -293,
+        "metres_from_pond_along_river": 823
+       },
+       {
+        "structure_id": "way/1553925863",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -347,
+        "metres_from_pond_along_river": 823
+       }
+      ]
+     },
+     {
+      "from_m": 21036,
+      "to_m": 21433,
+      "deepest_at_m": 21433,
+      "offset_m": 53,
+      "volume_m3": 178068.1640625,
+      "deepest_fill_m": 11.126953125,
+      "deepest_fill_near_river_m": 11.126953125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 19638,
+      "to_m": 19680,
+      "deepest_at_m": 19680,
+      "offset_m": -74,
+      "volume_m3": 170589.55078125,
+      "deepest_fill_m": 39.00537109375,
+      "deepest_fill_near_river_m": 39.00537109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 4657,
+      "to_m": 4890,
+      "deepest_at_m": 4689,
+      "offset_m": 86,
+      "volume_m3": 158672.4609375,
+      "deepest_fill_m": 22.2294921875,
+      "deepest_fill_near_river_m": 22.2294921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 18341,
+      "to_m": 18453,
+      "deepest_at_m": 18341,
+      "offset_m": -70,
+      "volume_m3": 154730.126953125,
+      "deepest_fill_m": 19.6470947265625,
+      "deepest_fill_near_river_m": 19.6470947265625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 907
+       }
+      ]
+     },
+     {
+      "from_m": 51813,
+      "to_m": 52111,
+      "deepest_at_m": 51914,
+      "offset_m": 65,
+      "volume_m3": 153600.5126953125,
+      "deepest_fill_m": 12.34295654296875,
+      "deepest_fill_near_river_m": 12.34295654296875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 42118,
+      "to_m": 42458,
+      "deepest_at_m": 42160,
+      "offset_m": 51,
+      "volume_m3": 147896.630859375,
+      "deepest_fill_m": 27.7030029296875,
+      "deepest_fill_near_river_m": 27.7030029296875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 43425,
+      "to_m": 43602,
+      "deepest_at_m": 43484,
+      "offset_m": -58,
+      "volume_m3": 146764.16015625,
+      "deepest_fill_m": 16.1690673828125,
+      "deepest_fill_near_river_m": 16.1690673828125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840464",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 43710,
+        "offset_m": -930,
+        "metres_from_pond_along_river": 108
+       }
+      ]
+     },
+     {
+      "from_m": 51401,
+      "to_m": 51614,
+      "deepest_at_m": 51614,
+      "offset_m": 84,
+      "volume_m3": 138125.830078125,
+      "deepest_fill_m": 25.9921875,
+      "deepest_fill_near_river_m": 25.9921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 7478,
+      "to_m": 7637,
+      "deepest_at_m": 7538,
+      "offset_m": 85,
+      "volume_m3": 116608.88671875,
+      "deepest_fill_m": 13.853515625,
+      "deepest_fill_near_river_m": 13.853515625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 0,
+      "to_m": 145,
+      "deepest_at_m": 45,
+      "offset_m": 48,
+      "volume_m3": 114635.7421875,
+      "deepest_fill_m": 12.66650390625,
+      "deepest_fill_near_river_m": 12.66650390625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 5921,
+      "to_m": 5940,
+      "deepest_at_m": 5921,
+      "offset_m": 77,
+      "volume_m3": 110666.6015625,
+      "deepest_fill_m": 20.13818359375,
+      "deepest_fill_near_river_m": 20.13818359375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 22410,
+      "to_m": 22640,
+      "deepest_at_m": 22640,
+      "offset_m": -81,
+      "volume_m3": 108400.341796875,
+      "deepest_fill_m": 12.9466552734375,
+      "deepest_fill_near_river_m": 12.9466552734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 4175,
+      "to_m": 4470,
+      "deepest_at_m": 4238,
+      "offset_m": 75,
+      "volume_m3": 99113.37890625,
+      "deepest_fill_m": 17.377685546875,
+      "deepest_fill_near_river_m": 17.377685546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 15198,
+      "to_m": 15401,
+      "deepest_at_m": 15279,
+      "offset_m": 58,
+      "volume_m3": 95092.822265625,
+      "deepest_fill_m": 13.963623046875,
+      "deepest_fill_near_river_m": 13.963623046875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 9591,
+      "to_m": 9688,
+      "deepest_at_m": 9591,
+      "offset_m": 80,
+      "volume_m3": 81600.29296875,
+      "deepest_fill_m": 12.822265625,
+      "deepest_fill_near_river_m": 12.822265625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 12513,
+      "to_m": 12580,
+      "deepest_at_m": 12580,
+      "offset_m": 49,
+      "volume_m3": 77453.61328125,
+      "deepest_fill_m": 15.281494140625,
+      "deepest_fill_near_river_m": 15.281494140625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 12186,
+      "to_m": 12292,
+      "deepest_at_m": 12292,
+      "offset_m": 58,
+      "volume_m3": 74648.14453125,
+      "deepest_fill_m": 11.54248046875,
+      "deepest_fill_near_river_m": 11.54248046875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 41022,
+      "to_m": 41205,
+      "deepest_at_m": 41137,
+      "offset_m": 64,
+      "volume_m3": 74583.544921875,
+      "deepest_fill_m": 12.0882568359375,
+      "deepest_fill_near_river_m": 12.0882568359375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 104
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 42
+       }
+      ]
+     },
+     {
+      "from_m": 42262,
+      "to_m": 42390,
+      "deepest_at_m": 42390,
+      "offset_m": -78,
+      "volume_m3": 72960.64453125,
+      "deepest_fill_m": 15.5926513671875,
+      "deepest_fill_near_river_m": 15.5926513671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 299,
+      "to_m": 372,
+      "deepest_at_m": 356,
+      "offset_m": 19,
+      "volume_m3": 72149.4140625,
+      "deepest_fill_m": 14.47412109375,
+      "deepest_fill_near_river_m": 14.47412109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 40838,
+      "to_m": 40897,
+      "deepest_at_m": 40838,
+      "offset_m": -75,
+      "volume_m3": 66284.47265625,
+      "deepest_fill_m": 10.1409912109375,
+      "deepest_fill_near_river_m": 10.1409912109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 21
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 83
+       }
+      ]
+     },
+     {
+      "from_m": 1580,
+      "to_m": 1634,
+      "deepest_at_m": 1580,
+      "offset_m": 85,
+      "volume_m3": 61187.6953125,
+      "deepest_fill_m": 14.566650390625,
+      "deepest_fill_near_river_m": 14.566650390625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 47112,
+      "to_m": 47186,
+      "deepest_at_m": 47186,
+      "offset_m": -48,
+      "volume_m3": 53940.673828125,
+      "deepest_fill_m": 10.177001953125,
+      "deepest_fill_near_river_m": 10.177001953125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 4995,
+      "to_m": 4995,
+      "deepest_at_m": 4995,
+      "offset_m": 88,
+      "volume_m3": 51989.94140625,
+      "deepest_fill_m": 14.441650390625,
+      "deepest_fill_near_river_m": 14.441650390625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 13255,
+      "to_m": 13290,
+      "deepest_at_m": 13290,
+      "offset_m": -78,
+      "volume_m3": 50724.31640625,
+      "deepest_fill_m": 10.337158203125,
+      "deepest_fill_near_river_m": 10.337158203125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 49470,
+      "to_m": 49614,
+      "deepest_at_m": 49510,
+      "offset_m": 54,
+      "volume_m3": 44466.7236328125,
+      "deepest_fill_m": 10.33612060546875,
+      "deepest_fill_near_river_m": 10.33612060546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840463",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 48492,
+        "offset_m": -456,
+        "metres_from_pond_along_river": 978
+       }
+      ]
+     },
+     {
+      "from_m": 22730,
+      "to_m": 22730,
+      "deepest_at_m": 22730,
+      "offset_m": -83,
+      "volume_m3": 42975.0,
+      "deepest_fill_m": 11.9375,
+      "deepest_fill_near_river_m": 11.9375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 11254,
+      "to_m": 11254,
+      "deepest_at_m": 11254,
+      "offset_m": -88,
+      "volume_m3": 37496.77734375,
+      "deepest_fill_m": 10.415771484375,
+      "deepest_fill_near_river_m": 10.415771484375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     }
+    ]
    },
    "30m": {
+    "edge_fill_volume_m3": 0.0,
+    "river_fill_max_m": 117.07708740234375,
+    "fill_volume_m3": 22769185.061645508,
     "edge_limit_met": true,
     "river_limit_met": false,
     "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 0.0,
+     "river_fill_max_m": 28.00098063353903,
      "both_limits_met": false
     },
-    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 221.91064453125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
+    "ponds_over_a_limit": [
+     {
+      "from_m": 49806,
+      "to_m": 51220,
+      "deepest_at_m": 50116,
+      "offset_m": -72,
+      "volume_m3": 2745023.126220703,
+      "deepest_fill_m": 117.07708740234375,
+      "deepest_fill_near_river_m": 117.07708740234375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 16919,
+      "to_m": 17900,
+      "deepest_at_m": 16950,
+      "offset_m": -81,
+      "volume_m3": 2390522.4975585938,
+      "deepest_fill_m": 54.4832763671875,
+      "deepest_fill_near_river_m": 54.4832763671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 29850,
+      "to_m": 30810,
+      "deepest_at_m": 29987,
+      "offset_m": -72,
+      "volume_m3": 1045886.1328125,
+      "deepest_fill_m": 45.626708984375,
+      "deepest_fill_near_river_m": 45.626708984375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 18586,
+      "to_m": 19512,
+      "deepest_at_m": 19197,
+      "offset_m": -81,
+      "volume_m3": 948627.685546875,
+      "deepest_fill_m": 68.6820068359375,
+      "deepest_fill_near_river_m": 68.6820068359375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 5529,
+      "to_m": 6144,
+      "deepest_at_m": 5778,
+      "offset_m": 74,
+      "volume_m3": 820885.9130859375,
+      "deepest_fill_m": 57.430419921875,
+      "deepest_fill_near_river_m": 57.430419921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 37863,
+      "to_m": 38862,
+      "deepest_at_m": 37926,
+      "offset_m": 70,
+      "volume_m3": 736309.9731445312,
+      "deepest_fill_m": 46.6907958984375,
+      "deepest_fill_near_river_m": 46.6907958984375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840465",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38014,
+        "offset_m": -71,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553925861",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38280,
+        "offset_m": -139,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553840461",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38370,
+        "offset_m": -197,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553925860",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38400,
+        "offset_m": -156,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553840460",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38449,
+        "offset_m": -121,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 10216,
+      "to_m": 10650,
+      "deepest_at_m": 10344,
+      "offset_m": -89,
+      "volume_m3": 624585.498046875,
+      "deepest_fill_m": 55.492431640625,
+      "deepest_fill_near_river_m": 55.492431640625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 21854,
+      "to_m": 22088,
+      "deepest_at_m": 21962,
+      "offset_m": -87,
+      "volume_m3": 500247.18017578125,
+      "deepest_fill_m": 45.339599609375,
+      "deepest_fill_near_river_m": 45.339599609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 23121,
+      "to_m": 23580,
+      "deepest_at_m": 23160,
+      "offset_m": -90,
+      "volume_m3": 389236.81640625,
+      "deepest_fill_m": 29.93310546875,
+      "deepest_fill_near_river_m": 29.93310546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 53979,
+      "to_m": 54724,
+      "deepest_at_m": 54602,
+      "offset_m": 1,
+      "volume_m3": 360770.03173828125,
+      "deepest_fill_m": 15.05419921875,
+      "deepest_fill_near_river_m": 15.05419921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 41665,
+      "to_m": 42040,
+      "deepest_at_m": 41776,
+      "offset_m": 88,
+      "volume_m3": 338101.94091796875,
+      "deepest_fill_m": 36.5120849609375,
+      "deepest_fill_near_river_m": 36.5120849609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 747
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 685
+       }
+      ]
+     },
+     {
+      "from_m": 40724,
+      "to_m": 41298,
+      "deepest_at_m": 41070,
+      "offset_m": -85,
+      "volume_m3": 328629.8583984375,
+      "deepest_fill_m": 28.169677734375,
+      "deepest_fill_near_river_m": 28.169677734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 39043,
+      "to_m": 39364,
+      "deepest_at_m": 39216,
+      "offset_m": 88,
+      "volume_m3": 311009.5458984375,
+      "deepest_fill_m": 52.2554931640625,
+      "deepest_fill_near_river_m": 52.2554931640625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925861",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38280,
+        "offset_m": -139,
+        "metres_from_pond_along_river": 763
+       },
+       {
+        "structure_id": "way/1553840461",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38370,
+        "offset_m": -197,
+        "metres_from_pond_along_river": 673
+       },
+       {
+        "structure_id": "way/1553925860",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38400,
+        "offset_m": -156,
+        "metres_from_pond_along_river": 643
+       },
+       {
+        "structure_id": "way/1553840460",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38449,
+        "offset_m": -121,
+        "metres_from_pond_along_river": 593
+       }
+      ]
+     },
+     {
+      "from_m": 18145,
+      "to_m": 18476,
+      "deepest_at_m": 18182,
+      "offset_m": -90,
+      "volume_m3": 288207.421875,
+      "deepest_fill_m": 30.6346435546875,
+      "deepest_fill_near_river_m": 30.6346435546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 710
+       }
+      ]
+     },
+     {
+      "from_m": 44739,
+      "to_m": 45052,
+      "deepest_at_m": 44864,
+      "offset_m": -43,
+      "volume_m3": 283191.943359375,
+      "deepest_fill_m": 30.8460693359375,
+      "deepest_fill_near_river_m": 30.8460693359375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840458",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -293,
+        "metres_from_pond_along_river": 0
+       },
+       {
+        "structure_id": "way/1553925863",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -347,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     },
+     {
+      "from_m": 42120,
+      "to_m": 42447,
+      "deepest_at_m": 42255,
+      "offset_m": 57,
+      "volume_m3": 277333.8134765625,
+      "deepest_fill_m": 39.2728271484375,
+      "deepest_fill_near_river_m": 39.2728271484375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 12791,
+      "to_m": 13121,
+      "deepest_at_m": 12960,
+      "offset_m": 69,
+      "volume_m3": 260644.04296875,
+      "deepest_fill_m": 28.930908203125,
+      "deepest_fill_near_river_m": 28.930908203125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 4560,
+      "to_m": 5130,
+      "deepest_at_m": 4680,
+      "offset_m": 71,
+      "volume_m3": 252997.3388671875,
+      "deepest_fill_m": 25.31982421875,
+      "deepest_fill_near_river_m": 25.31982421875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 22410,
+      "to_m": 23034,
+      "deepest_at_m": 23005,
+      "offset_m": -76,
+      "volume_m3": 247119.2138671875,
+      "deepest_fill_m": 18.2734375,
+      "deepest_fill_near_river_m": 18.2734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 40002,
+      "to_m": 40531,
+      "deepest_at_m": 40350,
+      "offset_m": 50,
+      "volume_m3": 244984.3505859375,
+      "deepest_fill_m": 17.4964599609375,
+      "deepest_fill_near_river_m": 17.4964599609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 387
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 449
+       }
+      ]
+     },
+     {
+      "from_m": 19580,
+      "to_m": 19753,
+      "deepest_at_m": 19680,
+      "offset_m": -86,
+      "volume_m3": 244480.40771484375,
+      "deepest_fill_m": 47.7291259765625,
+      "deepest_fill_near_river_m": 47.7291259765625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 20950,
+      "to_m": 21495,
+      "deepest_at_m": 21468,
+      "offset_m": 85,
+      "volume_m3": 237531.4453125,
+      "deepest_fill_m": 24.1279296875,
+      "deepest_fill_near_river_m": 24.1279296875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 6731,
+      "to_m": 6970,
+      "deepest_at_m": 6764,
+      "offset_m": 83,
+      "volume_m3": 213934.7900390625,
+      "deepest_fill_m": 33.2109375,
+      "deepest_fill_near_river_m": 33.2109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 9135,
+      "to_m": 9402,
+      "deepest_at_m": 9301,
+      "offset_m": 83,
+      "volume_m3": 207217.08984375,
+      "deepest_fill_m": 44.67431640625,
+      "deepest_fill_near_river_m": 44.67431640625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 9965,
+      "to_m": 10169,
+      "deepest_at_m": 10080,
+      "offset_m": -81,
+      "volume_m3": 205122.4365234375,
+      "deepest_fill_m": 40.640869140625,
+      "deepest_fill_near_river_m": 40.640869140625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 44109,
+      "to_m": 44231,
+      "deepest_at_m": 44152,
+      "offset_m": -60,
+      "volume_m3": 180210.60791015625,
+      "deepest_fill_m": 38.1396484375,
+      "deepest_fill_near_river_m": 38.1396484375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840464",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 43710,
+        "offset_m": -930,
+        "metres_from_pond_along_river": 399
+       },
+       {
+        "structure_id": "way/1553840458",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -293,
+        "metres_from_pond_along_river": 799
+       },
+       {
+        "structure_id": "way/1553925863",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -347,
+        "metres_from_pond_along_river": 799
+       }
+      ]
+     },
+     {
+      "from_m": 43366,
+      "to_m": 43648,
+      "deepest_at_m": 43468,
+      "offset_m": -70,
+      "volume_m3": 149186.865234375,
+      "deepest_fill_m": 30.0096435546875,
+      "deepest_fill_near_river_m": 30.0096435546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840464",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 43710,
+        "offset_m": -930,
+        "metres_from_pond_along_river": 62
+       }
+      ]
+     },
+     {
+      "from_m": 10987,
+      "to_m": 11108,
+      "deepest_at_m": 11019,
+      "offset_m": -82,
+      "volume_m3": 147306.6650390625,
+      "deepest_fill_m": 32.22021484375,
+      "deepest_fill_near_river_m": 32.22021484375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 7260,
+      "to_m": 7400,
+      "deepest_at_m": 7380,
+      "offset_m": 80,
+      "volume_m3": 147243.3837890625,
+      "deepest_fill_m": 34.399169921875,
+      "deepest_fill_near_river_m": 34.399169921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 51743,
+      "to_m": 52272,
+      "deepest_at_m": 51945,
+      "offset_m": 74,
+      "volume_m3": 142643.24340820312,
+      "deepest_fill_m": 14.12017822265625,
+      "deepest_fill_near_river_m": 14.12017822265625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 41010,
+      "to_m": 41190,
+      "deepest_at_m": 41105,
+      "offset_m": 52,
+      "volume_m3": 140750.57373046875,
+      "deepest_fill_m": 19.4356689453125,
+      "deepest_fill_near_river_m": 19.4356689453125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 92
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 30
+       }
+      ]
+     },
+     {
+      "from_m": 2198,
+      "to_m": 2348,
+      "deepest_at_m": 2310,
+      "offset_m": 83,
+      "volume_m3": 137821.728515625,
+      "deepest_fill_m": 22.267333984375,
+      "deepest_fill_near_river_m": 22.267333984375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 960,
+      "to_m": 1121,
+      "deepest_at_m": 990,
+      "offset_m": 43,
+      "volume_m3": 137306.4697265625,
+      "deepest_fill_m": 26.46337890625,
+      "deepest_fill_near_river_m": 26.46337890625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 0,
+      "to_m": 126,
+      "deepest_at_m": 0,
+      "offset_m": 87,
+      "volume_m3": 131557.32421875,
+      "deepest_fill_m": 20.0771484375,
+      "deepest_fill_near_river_m": 20.0771484375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 12440,
+      "to_m": 12661,
+      "deepest_at_m": 12580,
+      "offset_m": 70,
+      "volume_m3": 124564.5263671875,
+      "deepest_fill_m": 29.04736328125,
+      "deepest_fill_near_river_m": 29.04736328125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 39176,
+      "to_m": 39590,
+      "deepest_at_m": 39262,
+      "offset_m": -67,
+      "volume_m3": 120889.16015625,
+      "deepest_fill_m": 16.200439453125,
+      "deepest_fill_near_river_m": 16.200439453125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925861",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38280,
+        "offset_m": -139,
+        "metres_from_pond_along_river": 896
+       },
+       {
+        "structure_id": "way/1553840461",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38370,
+        "offset_m": -197,
+        "metres_from_pond_along_river": 806
+       },
+       {
+        "structure_id": "way/1553925860",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38400,
+        "offset_m": -156,
+        "metres_from_pond_along_river": 776
+       },
+       {
+        "structure_id": "way/1553840460",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38449,
+        "offset_m": -121,
+        "metres_from_pond_along_river": 727
+       }
+      ]
+     },
+     {
+      "from_m": 4206,
+      "to_m": 4464,
+      "deepest_at_m": 4258,
+      "offset_m": 82,
+      "volume_m3": 117655.224609375,
+      "deepest_fill_m": 23.17138671875,
+      "deepest_fill_near_river_m": 23.17138671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 7467,
+      "to_m": 7669,
+      "deepest_at_m": 7547,
+      "offset_m": 66,
+      "volume_m3": 114131.689453125,
+      "deepest_fill_m": 21.0703125,
+      "deepest_fill_near_river_m": 21.0703125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 1951,
+      "to_m": 2130,
+      "deepest_at_m": 2130,
+      "offset_m": 89,
+      "volume_m3": 105659.033203125,
+      "deepest_fill_m": 19.932373046875,
+      "deepest_fill_near_river_m": 19.932373046875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 42265,
+      "to_m": 42390,
+      "deepest_at_m": 42273,
+      "offset_m": -75,
+      "volume_m3": 103323.33984375,
+      "deepest_fill_m": 28.6551513671875,
+      "deepest_fill_near_river_m": 28.6551513671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 51403,
+      "to_m": 51634,
+      "deepest_at_m": 51593,
+      "offset_m": 89,
+      "volume_m3": 99270.263671875,
+      "deepest_fill_m": 29.46087646484375,
+      "deepest_fill_near_river_m": 29.46087646484375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 283,
+      "to_m": 448,
+      "deepest_at_m": 374,
+      "offset_m": 8,
+      "volume_m3": 93786.767578125,
+      "deepest_fill_m": 19.65185546875,
+      "deepest_fill_near_river_m": 19.65185546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 47097,
+      "to_m": 47190,
+      "deepest_at_m": 47151,
+      "offset_m": -77,
+      "volume_m3": 86332.5439453125,
+      "deepest_fill_m": 24.6455078125,
+      "deepest_fill_near_river_m": 24.6455078125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 56879,
+      "to_m": 56970,
+      "deepest_at_m": 56910,
+      "offset_m": 88,
+      "volume_m3": 84756.55517578125,
+      "deepest_fill_m": 21.8323974609375,
+      "deepest_fill_near_river_m": 21.8323974609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 38751,
+      "to_m": 38783,
+      "deepest_at_m": 38751,
+      "offset_m": -61,
+      "volume_m3": 84039.36767578125,
+      "deepest_fill_m": 27.54541015625,
+      "deepest_fill_near_river_m": 27.54541015625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840465",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38014,
+        "offset_m": -71,
+        "metres_from_pond_along_river": 736
+       },
+       {
+        "structure_id": "way/1553925861",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38280,
+        "offset_m": -139,
+        "metres_from_pond_along_river": 471
+       },
+       {
+        "structure_id": "way/1553840461",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38370,
+        "offset_m": -197,
+        "metres_from_pond_along_river": 381
+       },
+       {
+        "structure_id": "way/1553925860",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38400,
+        "offset_m": -156,
+        "metres_from_pond_along_river": 351
+       },
+       {
+        "structure_id": "way/1553840460",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 38449,
+        "offset_m": -121,
+        "metres_from_pond_along_river": 301
+       }
+      ]
+     },
+     {
+      "from_m": 15255,
+      "to_m": 15422,
+      "deepest_at_m": 15307,
+      "offset_m": 66,
+      "volume_m3": 83286.03515625,
+      "deepest_fill_m": 31.317138671875,
+      "deepest_fill_near_river_m": 31.317138671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 10840,
+      "to_m": 10928,
+      "deepest_at_m": 10870,
+      "offset_m": -82,
+      "volume_m3": 80322.36328125,
+      "deepest_fill_m": 29.653564453125,
+      "deepest_fill_near_river_m": 29.653564453125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 17964,
+      "to_m": 18030,
+      "deepest_at_m": 18000,
+      "offset_m": -78,
+      "volume_m3": 74847.216796875,
+      "deepest_fill_m": 30.5225830078125,
+      "deepest_fill_near_river_m": 30.5225830078125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 529
+       }
+      ]
+     },
+     {
+      "from_m": 12181,
+      "to_m": 12300,
+      "deepest_at_m": 12254,
+      "offset_m": 66,
+      "volume_m3": 74342.28515625,
+      "deepest_fill_m": 18.49462890625,
+      "deepest_fill_near_river_m": 18.49462890625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 13388,
+      "to_m": 13440,
+      "deepest_at_m": 13430,
+      "offset_m": 77,
+      "volume_m3": 71563.4033203125,
+      "deepest_fill_m": 32.363037109375,
+      "deepest_fill_near_river_m": 32.363037109375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 18337,
+      "to_m": 18600,
+      "deepest_at_m": 18570,
+      "offset_m": 71,
+      "volume_m3": 67985.48583984375,
+      "deepest_fill_m": 10.7120361328125,
+      "deepest_fill_near_river_m": 10.7120361328125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 902
+       }
+      ]
+     },
+     {
+      "from_m": 44530,
+      "to_m": 44649,
+      "deepest_at_m": 44591,
+      "offset_m": -62,
+      "volume_m3": 64994.56787109375,
+      "deepest_fill_m": 19.3438720703125,
+      "deepest_fill_near_river_m": 19.3438720703125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840464",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 43710,
+        "offset_m": -930,
+        "metres_from_pond_along_river": 820
+       },
+       {
+        "structure_id": "way/1553840458",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -293,
+        "metres_from_pond_along_river": 381
+       },
+       {
+        "structure_id": "way/1553925863",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -347,
+        "metres_from_pond_along_river": 381
+       }
+      ]
+     },
+     {
+      "from_m": 49425,
+      "to_m": 49550,
+      "deepest_at_m": 49530,
+      "offset_m": 47,
+      "volume_m3": 64332.2021484375,
+      "deepest_fill_m": 12.95770263671875,
+      "deepest_fill_near_river_m": 12.95770263671875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840463",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 48492,
+        "offset_m": -456,
+        "metres_from_pond_along_river": 933
+       }
+      ]
+     },
+     {
+      "from_m": 11171,
+      "to_m": 11265,
+      "deepest_at_m": 11177,
+      "offset_m": -89,
+      "volume_m3": 62655.6884765625,
+      "deepest_fill_m": 27.6494140625,
+      "deepest_fill_near_river_m": 27.6494140625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 73644,
+      "to_m": 73669,
+      "deepest_at_m": 73668,
+      "offset_m": 89,
+      "volume_m3": 57895.44982910156,
+      "deepest_fill_m": 22.6605224609375,
+      "deepest_fill_near_river_m": 22.6605224609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 52631,
+      "to_m": 52830,
+      "deepest_at_m": 52698,
+      "offset_m": 83,
+      "volume_m3": 54472.30224609375,
+      "deepest_fill_m": 11.115234375,
+      "deepest_fill_near_river_m": 11.115234375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 13210,
+      "to_m": 13395,
+      "deepest_at_m": 13395,
+      "offset_m": -81,
+      "volume_m3": 53080.0048828125,
+      "deepest_fill_m": 11.777099609375,
+      "deepest_fill_near_river_m": 11.777099609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 9549,
+      "to_m": 9709,
+      "deepest_at_m": 9667,
+      "offset_m": 76,
+      "volume_m3": 50711.7919921875,
+      "deepest_fill_m": 16.836181640625,
+      "deepest_fill_near_river_m": 16.836181640625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 73860,
+      "to_m": 74004,
+      "deepest_at_m": 73913,
+      "offset_m": 63,
+      "volume_m3": 49574.267578125,
+      "deepest_fill_m": 13.45703125,
+      "deepest_fill_near_river_m": 13.45703125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 39686,
+      "to_m": 39836,
+      "deepest_at_m": 39820,
+      "offset_m": -89,
+      "volume_m3": 42591.46728515625,
+      "deepest_fill_m": 11.714599609375,
+      "deepest_fill_near_river_m": 11.714599609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 9450,
+      "to_m": 9480,
+      "deepest_at_m": 9466,
+      "offset_m": -77,
+      "volume_m3": 42062.255859375,
+      "deepest_fill_m": 21.98974609375,
+      "deepest_fill_near_river_m": 21.98974609375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 20609,
+      "to_m": 20609,
+      "deepest_at_m": 20609,
+      "offset_m": -87,
+      "volume_m3": 42023.14453125,
+      "deepest_fill_m": 46.6923828125,
+      "deepest_fill_near_river_m": 46.6923828125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 16110,
+      "to_m": 16290,
+      "deepest_at_m": 16159,
+      "offset_m": -85,
+      "volume_m3": 41809.7900390625,
+      "deepest_fill_m": 16.600341796875,
+      "deepest_fill_near_river_m": 16.600341796875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 53314,
+      "to_m": 53504,
+      "deepest_at_m": 53352,
+      "offset_m": 69,
+      "volume_m3": 40857.4951171875,
+      "deepest_fill_m": 10.25372314453125,
+      "deepest_fill_near_river_m": 10.25372314453125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 1590,
+      "to_m": 1736,
+      "deepest_at_m": 1613,
+      "offset_m": 85,
+      "volume_m3": 37867.4560546875,
+      "deepest_fill_m": 13.200927734375,
+      "deepest_fill_near_river_m": 13.200927734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 40480,
+      "to_m": 40500,
+      "deepest_at_m": 40500,
+      "offset_m": -50,
+      "volume_m3": 34505.52978515625,
+      "deepest_fill_m": 15.947509765625,
+      "deepest_fill_near_river_m": 15.947509765625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 418
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 480
+       }
+      ]
+     },
+     {
+      "from_m": 68460,
+      "to_m": 68524,
+      "deepest_at_m": 68513,
+      "offset_m": 32,
+      "volume_m3": 33876.3427734375,
+      "deepest_fill_m": 14.0447998046875,
+      "deepest_fill_near_river_m": 14.0447998046875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 41940,
+      "to_m": 41980,
+      "deepest_at_m": 41949,
+      "offset_m": -71,
+      "volume_m3": 31276.0986328125,
+      "deepest_fill_m": 12.3685302734375,
+      "deepest_fill_near_river_m": 12.3685302734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 960
+       }
+      ]
+     },
+     {
+      "from_m": 12474,
+      "to_m": 12582,
+      "deepest_at_m": 12474,
+      "offset_m": -86,
+      "volume_m3": 29203.1982421875,
+      "deepest_fill_m": 12.667236328125,
+      "deepest_fill_near_river_m": 12.667236328125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 7539,
+      "to_m": 7572,
+      "deepest_at_m": 7560,
+      "offset_m": -67,
+      "volume_m3": 28873.1689453125,
+      "deepest_fill_m": 10.288818359375,
+      "deepest_fill_near_river_m": 10.288818359375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 41640,
+      "to_m": 41820,
+      "deepest_at_m": 41820,
+      "offset_m": -77,
+      "volume_m3": 27374.52392578125,
+      "deepest_fill_m": 11.962158203125,
+      "deepest_fill_near_river_m": 11.962158203125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553925862",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40918,
+        "offset_m": -284,
+        "metres_from_pond_along_river": 722
+       },
+       {
+        "structure_id": "way/1553840459",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 40980,
+        "offset_m": -275,
+        "metres_from_pond_along_river": 660
+       }
+      ]
+     },
+     {
+      "from_m": 58600,
+      "to_m": 58657,
+      "deepest_at_m": 58627,
+      "offset_m": -36,
+      "volume_m3": 26234.80224609375,
+      "deepest_fill_m": 11.09552001953125,
+      "deepest_fill_near_river_m": 11.09552001953125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 44441,
+      "to_m": 44472,
+      "deepest_at_m": 44472,
+      "offset_m": -59,
+      "volume_m3": 21959.80224609375,
+      "deepest_fill_m": 10.4677734375,
+      "deepest_fill_near_river_m": 10.4677734375,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1553840464",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 43710,
+        "offset_m": -930,
+        "metres_from_pond_along_river": 731
+       },
+       {
+        "structure_id": "way/1553840458",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -293,
+        "metres_from_pond_along_river": 558
+       },
+       {
+        "structure_id": "way/1553925863",
+        "name": "Upper Trishuli-3 Hydropower Project",
+        "chainage_m": 45030,
+        "offset_m": -347,
+        "metres_from_pond_along_river": 558
+       }
+      ]
+     },
+     {
+      "from_m": 14279,
+      "to_m": 14341,
+      "deepest_at_m": 14279,
+      "offset_m": 71,
+      "volume_m3": 20914.453125,
+      "deepest_fill_m": 13.8653564453125,
+      "deepest_fill_near_river_m": 13.8653564453125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 29440,
+      "to_m": 29500,
+      "deepest_at_m": 29440,
+      "offset_m": -61,
+      "volume_m3": 17540.9912109375,
+      "deepest_fill_m": 11.8839111328125,
+      "deepest_fill_near_river_m": 11.8839111328125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 3508,
+      "to_m": 3548,
+      "deepest_at_m": 3516,
+      "offset_m": -54,
+      "volume_m3": 16915.4296875,
+      "deepest_fill_m": 12.92919921875,
+      "deepest_fill_near_river_m": 12.92919921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 17846,
+      "to_m": 17947,
+      "deepest_at_m": 17947,
+      "offset_m": 71,
+      "volume_m3": 15855.35888671875,
+      "deepest_fill_m": 10.6502685546875,
+      "deepest_fill_near_river_m": 10.6502685546875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 411
+       }
+      ]
+     },
+     {
+      "from_m": 15027,
+      "to_m": 15027,
+      "deepest_at_m": 15027,
+      "offset_m": 89,
+      "volume_m3": 13961.31591796875,
+      "deepest_fill_m": 15.5125732421875,
+      "deepest_fill_near_river_m": 15.5125732421875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 21695,
+      "to_m": 21723,
+      "deepest_at_m": 21723,
+      "offset_m": -78,
+      "volume_m3": 13845.95947265625,
+      "deepest_fill_m": 10.3790283203125,
+      "deepest_fill_near_river_m": 10.3790283203125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 73797,
+      "to_m": 73797,
+      "deepest_at_m": 73797,
+      "offset_m": 86,
+      "volume_m3": 11402.215576171875,
+      "deepest_fill_m": 12.66912841796875,
+      "deepest_fill_near_river_m": 12.66912841796875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 70156,
+      "to_m": 70156,
+      "deepest_at_m": 70156,
+      "offset_m": 46,
+      "volume_m3": 10801.42822265625,
+      "deepest_fill_m": 12.0015869140625,
+      "deepest_fill_near_river_m": 12.0015869140625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/755069236",
+        "name": "Trishuli Hydro Power Dam",
+        "chainage_m": 70470,
+        "offset_m": -417,
+        "metres_from_pond_along_river": 314
+       }
+      ]
+     },
+     {
+      "from_m": 11505,
+      "to_m": 11505,
+      "deepest_at_m": 11505,
+      "offset_m": -84,
+      "volume_m3": 9963.9404296875,
+      "deepest_fill_m": 11.071044921875,
+      "deepest_fill_near_river_m": 11.071044921875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     },
+     {
+      "from_m": 69834,
+      "to_m": 69834,
+      "deepest_at_m": 69834,
+      "offset_m": 25,
+      "volume_m3": 9591.558837890625,
+      "deepest_fill_m": 10.65728759765625,
+      "deepest_fill_near_river_m": 10.65728759765625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/755069236",
+        "name": "Trishuli Hydro Power Dam",
+        "chainage_m": 70470,
+        "offset_m": -417,
+        "metres_from_pond_along_river": 636
+       }
+      ]
+     },
+     {
+      "from_m": 8140,
+      "to_m": 8140,
+      "deepest_at_m": 8140,
+      "offset_m": 47,
+      "volume_m3": 9233.7890625,
+      "deepest_fill_m": 10.259765625,
+      "deepest_fill_near_river_m": 10.259765625,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": null,
+      "evidence": null,
+      "limit_exceeded": null,
+      "structures_within_1_km": []
+     }
+    ]
    }
   },
   "kept-barriers": {
@@ -4913,12 +7835,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": 19413500.271680083,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 57.494384765625,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 12257,
@@ -5070,12 +7990,10 @@
      "both_limits_met": false
     },
     "standing_basins_m3": 17286035.42944404,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 78.7955322265625,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
     "ponds_over_a_limit": [
      {
       "from_m": 17135,
@@ -5173,20 +8091,40 @@
   },
   "lower-of-two": {
    "60m": {
+    "edge_fill_volume_m3": 1945.458984375,
+    "river_fill_max_m": 0.0,
+    "fill_volume_m3": 2425208.642578125,
     "edge_limit_met": true,
     "river_limit_met": true,
     "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 1945.458984375,
+     "river_fill_max_m": 15.292013051658614,
      "both_limits_met": false
     },
-    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 203.719970703125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
+    "ponds_over_a_limit": []
    },
    "30m": {
+    "edge_fill_volume_m3": 0.0,
+    "river_fill_max_m": 0.0,
+    "fill_volume_m3": 3090411.2548828125,
     "edge_limit_met": true,
     "river_limit_met": true,
     "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 0.0,
+     "river_fill_max_m": 28.00098063353903,
      "both_limits_met": false
     },
-    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 221.91064453125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
+    "ponds_over_a_limit": []
    }
   },
   "glo-breach-without-cut-limits": {
@@ -5202,12 +8140,10 @@
      "both_limits_met": true
     },
     "standing_basins_m3": 0.0,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 87.3497314453125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
     "ponds_over_a_limit": []
    },
    "30m": {
@@ -5222,31 +8158,75 @@
      "both_limits_met": true
     },
     "standing_basins_m3": 0.0,
-    "not_counted_apart_by_the_plan": [
-     "bed.extension_mask",
-     "bed.side_outlet_mask",
-     "extension_mask",
-     "side_outlet_mask"
-    ],
+    "river_cut_max_m": 78.7955322265625,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
     "ponds_over_a_limit": []
    }
   },
   "lower-of-two-where-srtm-does-not-object": {
    "60m": {
+    "edge_fill_volume_m3": 1945.458984375,
+    "river_fill_max_m": 0.0,
+    "fill_volume_m3": 2425208.642578125,
     "edge_limit_met": true,
     "river_limit_met": true,
     "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 1945.458984375,
+     "river_fill_max_m": 30.127727050781232,
      "both_limits_met": false
     },
-    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 203.719970703125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
+    "ponds_over_a_limit": []
    },
    "30m": {
+    "edge_fill_volume_m3": 0.0,
+    "river_fill_max_m": 34.848876953125,
+    "fill_volume_m3": 4153292.3583984375,
     "edge_limit_met": true,
     "river_limit_met": false,
     "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 0.0,
+     "river_fill_max_m": 34.848876953125,
      "both_limits_met": false
     },
-    "withheld": "numbers and ponds: this bed holds AW3D30 heights, licence not confirmed"
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 221.91064453125,
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
+    "ponds_over_a_limit": [
+     {
+      "from_m": 17175,
+      "to_m": 17900,
+      "deepest_at_m": 17698,
+      "offset_m": -26,
+      "volume_m3": 1062881.103515625,
+      "deepest_fill_m": 34.848876953125,
+      "deepest_fill_near_river_m": 34.848876953125,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": 194,
+      "evidence": "absent_from_aw3d30",
+      "limit_exceeded": "length",
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     }
+    ]
    }
   }
  },
@@ -6467,5 +9447,5 @@
    }
   ]
  },
- "withheld": "Everything that rests on AW3D30 heights, apart from evidence classes and whether a limit is met. SRTM heights are left out too. `evidence` writes them to --work."
+ "not_here": "The SRTM and AW3D30 profiles, and by how much lower-of-two lowers each reach. `evidence` writes them to --work."
 }

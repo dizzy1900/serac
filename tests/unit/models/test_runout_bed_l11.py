@@ -1,9 +1,8 @@
-"""`scripts/runout_bed_l11.py`: its ponds add up to what `bed_check.measure` says, and no more is
-written down than may be.
+"""`scripts/runout_bed_l11.py`: its ponds add up to what `bed_check.measure` says, and what is
+committed was measured with the definition in the tree.
 
 The terrain here is **synthetic**: a flat floor with pits, built in memory. The real corridor is
-measured by the script, because its elevation model is not committed. The definition of L11 is
-read from git, from branch `feat/m4-forecast-v2`; a clone without that commit skips those tests.
+measured by the script, because its elevation model is not committed.
 """
 
 from __future__ import annotations
@@ -39,10 +38,7 @@ def l11() -> ModuleType:
 
 @pytest.fixture(scope="module")
 def check(l11: ModuleType) -> ModuleType:
-    try:
-        module: ModuleType = l11.bed_check(Path(__file__).parents[3])
-    except FileNotFoundError as missing:
-        pytest.skip(str(missing))
+    module: ModuleType = l11.bed_check(Path(__file__).parents[3])
     return module
 
 
@@ -138,7 +134,7 @@ def test_a_disagreement_stops_the_script(
 ) -> None:
     terrain = filled_ground({RIVER_PIT: 12.0})
     wrong = dataclasses.replace(check.measure(terrain), river_fill_max_m=11.0)
-    monkeypatch.setattr(check, "measure", lambda _terrain: wrong)
+    monkeypatch.setattr(check, "measure", lambda _terrain, _corridor=None: wrong)
     with pytest.raises(AssertionError, match=r"bed_check\.measure gives"):
         l11.measure_bed(terrain, (), check)
 
@@ -210,27 +206,27 @@ def test_todays_bed_measures_as_the_plan_recorded_it(
 def test_the_committed_outcomes_follow_from_the_committed_numbers(
     l11: ModuleType, committed: dict[str, Any]
 ) -> None:
-    for bed, grids in committed["beds"].items():
+    for grids in committed["beds"].values():
         for result in grids.values():
-            if bed in l11.WITHHELD:
-                continue
             assert result["edge_limit_met"] == (result["edge_fill_volume_m3"] <= 5.0e5)
             assert result["river_limit_met"] == (result["river_fill_max_m"] <= 10.0)
             broken = {b for p in result["ponds_over_a_limit"] for b in p["breaks"]}
             assert ("river" in broken) == (not result["river_limit_met"])
             assert ("edge" in broken) == (not result["edge_limit_met"])
+            both = result["edge_limit_met"] and result["river_limit_met"]
+            assert result["meets_l11"] == (both and not result["refused_because"])
 
 
-def test_no_height_from_aw3d30_is_committed(l11: ModuleType, committed: dict[str, Any]) -> None:
-    def numbers(value: Any) -> int:
-        if isinstance(value, dict):
-            return sum(numbers(v) for v in value.values())
-        if isinstance(value, list):
-            return sum(numbers(v) for v in value)
-        return isinstance(value, int | float) and not isinstance(value, bool)
+def test_what_rests_on_aw3d30_carries_the_credit(
+    l11: ModuleType, committed: dict[str, Any]
+) -> None:
+    from_it = {b for b, s in BEDS.items() if s.substitute_sources}
+    assert from_it <= set(l11.FROM_AW3D30)
+    assert "original data provided by JAXA" in committed["credit"]
+    assert all(bed in committed["credit"] for bed in l11.FROM_AW3D30)
 
-    assert {b for b, s in BEDS.items() if s.substitute_sources} <= set(l11.WITHHELD)
-    assert all(numbers(committed["beds"][bed]) == 0 for bed in l11.WITHHELD)
+
+def test_no_profile_of_another_source_is_committed(committed: dict[str, Any]) -> None:
     for reaches in committed["lower_of_two_reaches_lowered_over_the_error"].values():
         assert reaches
         assert all("withheld" not in r and not [k for k in r if "lowering" in k] for r in reaches)

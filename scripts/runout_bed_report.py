@@ -36,9 +36,9 @@ Readings of the rules, fixed before any corridor bed was built
 - R9a is checked by walking down from every lower neighbour outside the domain, not by asking the
   code that built the domain.
 - R11: the local floor is the lowest belt cell per 60 m of chainage; only corridor cells count.
-- Bed B (`multi-source`) rests on AW3D30, whose licence is not verified. Only its pass/fail
-  outcomes and aggregate measures are written to the repository: no cell and no profile. Of bed L
-  (`lower-of-two`) only the outcomes are written (Amendment 2, B7).
+- Bed B (`multi-source`) rests on AW3D30, whose licence was accepted after this was built. Only its
+  pass/fail outcomes and aggregate measures are written to the repository: no cell and no profile.
+  Of bed L (`lower-of-two`) only the outcomes are written (Amendment 2, B7).
 - L is judged by every rule that applies to B, and by R13. R13c: "below the lower of the two
   sources" is counted from the surface step 2 leaves. R13b takes both quantities of launch
   condition L11 from `scripts/runout_bed_l11.py measure`, which must have run in the same `--work`.
@@ -1510,7 +1510,7 @@ def without_numbers(judged: dict[str, Any]) -> dict[str, Any]:
     return {
         **{k: v for k, v in judged.items() if k in kept},
         "value": None,
-        "withheld": "this bed holds AW3D30 heights, licence not confirmed",
+        "withheld": "this bed holds AW3D30 heights; built before that licence was accepted",
     }
 
 
@@ -1734,11 +1734,11 @@ def stage_compile(args: argparse.Namespace) -> None:
         "short_runs": short,
         "altered_cell_tables": tables,
         "withheld": "Bed multi-source: altered cells, per-depression records and profile are not "
-        "committed, because the AW3D30 licence is not verified at source. The evidence class of a "
-        "depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the class is "
-        "committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor statistics "
-        "from AW3D30 are committed as well. Bed lower-of-two: every number; only its outcomes are "
-        "given.",
+        "committed, because they were built before the AW3D30 licence was accepted. The evidence "
+        "class of a depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the "
+        "class is committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor "
+        "statistics from AW3D30 are committed as well. Bed lower-of-two: every number; only its "
+        "outcomes are given.",
     }
     (reports / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
     for r in rules:

@@ -22,11 +22,11 @@ inherits no external conventions; everything it needs is defined in this reposit
 #   brew install libomp
 uv sync --all-extras
 make lint typecheck test
-make validate-serac         # fails today, on fourteen criteria that are not met
+make validate-serac         # fails today, on sixteen criteria that are not met
 ```
 
 `uv run serac validate all` tells the two kinds of failure apart: exit code 1 means something is broken,
-3 means every suite ran and a criterion is not met. CI allows exactly fourteen of them by name. Only
+3 means every suite ran and a criterion is not met. CI allows exactly these sixteen by name. Only
 the project's owner decides whether to add to that list.
 
 **Merge pull requests with a merge commit. Never squash or rebase them.** Several plans were written

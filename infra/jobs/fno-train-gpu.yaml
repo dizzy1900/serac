@@ -1,4 +1,8 @@
 # serac — surrogate training at scale (M4). Portable container-host manifest, AWS-annotated.
+#
+# RETIRED (ADR-0019), kept as the record of a design that was never run. The forecast is now made by
+# ranking the members of a stored ensemble, and `serac runout train` refuses the committed ensemble
+# because its solver, v0.2.0, is superseded.
 apiVersion: serac.dev/v0
 kind: TrainingJob
 metadata:

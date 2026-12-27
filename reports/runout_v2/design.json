@@ -1,0 +1,209 @@
+{
+  "blocks": [
+    {
+      "name": "library",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "the forecast",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 640,
+      "zero_entrainment": false
+    },
+    {
+      "name": "verification",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "fresh draws, run only after the library's sha256 is committed",
+      "regime_a_only": false,
+      "seed": 20261225,
+      "settings": {},
+      "size": 128,
+      "zero_entrainment": false
+    },
+    {
+      "name": "grid30",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "grid sensitivity, paired",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {
+        "resolution_m": 30.0
+      },
+      "size": 32,
+      "zero_entrainment": false
+    },
+    {
+      "name": "bed_alt",
+      "only_after_failure": false,
+      "other_bed": true,
+      "purpose": "effect of a second bed, paired",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 32,
+      "zero_entrainment": false
+    },
+    {
+      "name": "no_entrainment",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "effect of the entrainment closure, paired",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 32,
+      "zero_entrainment": true
+    },
+    {
+      "name": "half_cfl",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "time-step sensitivity, paired",
+      "regime_a_only": true,
+      "seed": 20261224,
+      "settings": {
+        "cfl": 0.225
+      },
+      "size": 8,
+      "zero_entrainment": false
+    },
+    {
+      "name": "dry_5mm",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "dry-depth sensitivity, paired",
+      "regime_a_only": true,
+      "seed": 20261224,
+      "settings": {
+        "dry_depth_m": 0.005
+      },
+      "size": 8,
+      "zero_entrainment": false
+    },
+    {
+      "name": "repeat",
+      "only_after_failure": false,
+      "other_bed": false,
+      "purpose": "determinism",
+      "regime_a_only": false,
+      "seed": 20261224,
+      "settings": {},
+      "size": 4,
+      "zero_entrainment": false
+    },
+    {
+      "name": "verification2",
+      "only_after_failure": true,
+      "other_bed": false,
+      "purpose": "one further test, only after a failure of the first",
+      "regime_a_only": false,
+      "seed": 20261226,
+      "settings": {},
+      "size": 128,
+      "zero_entrainment": false
+    }
+  ],
+  "critical_shear_pa": 500.0,
+  "design_hashes": {
+    "bed_alt": "2e685e138f70c0dc50b34f4dc8684991d3b1d90bc058d8f7523bc01abe91521a",
+    "dry_5mm": "de09466a76bb16b1948ca5df2e270f5caf95ba682ff095f9ca47d2048185394e",
+    "grid30": "5735fda451e10ef9f63e89578f1ef06f8d5cb1dfa842a87309cec91616715d0e",
+    "half_cfl": "2e0f46a63fdf63827abd9febb0b0cbaa792b2e08aaa8df7a040719c6dafebd9c",
+    "library": "5d27969738b132af857af6107c0c57712a2daf4e9ed0021fa435c70da66feedd",
+    "no_entrainment": "84e9b99a95b82d5d0d1180e2729e04144957d18980f13f739248f46be0bfe8ed",
+    "repeat": "abcee9c8797ae5461141079c59dfbd688774caa7ad58c582d1f783a77fe5b226",
+    "verification": "cee44f1f1d83ba7ab66500c79571ae193e8e9335a8a4997d68340f8443076e0b",
+    "verification2": "8f7d5e303f72f9be1d9aa2e036bd540e54487fe52cbd2df36a0b634fc7b49004"
+  },
+  "design_version": "2.1.0",
+  "extension": {
+    "at_transects_with_a_share_of_at_least": 0.1,
+    "max_extra": 640,
+    "step": 128,
+    "while_fewer_arrivals_than": 100
+  },
+  "priors": [
+    {
+      "high": 0.3,
+      "log": true,
+      "low": 0.001,
+      "name": "mu",
+      "source": "regime A: doi:10.31223/x5250r, doi:10.31223/x5rr8v; regime B: unsourced",
+      "source_note": "Both preprints inferred the values below 0.02 from this event's arrival times. The floor of 0.001 and the range from 0.02 to 0.30 have no source in this repository.",
+      "unit": "1"
+    },
+    {
+      "high": 6500.0,
+      "log": true,
+      "low": 500.0,
+      "name": "xi_m_s2",
+      "source": "upper part: doi:10.31223/x5250r, doi:10.31223/x5rr8v; lower bound: unsourced",
+      "source_note": "Also inferred from this event.",
+      "unit": "m/s2"
+    },
+    {
+      "high": 160000000.0,
+      "log": true,
+      "low": 10000000.0,
+      "name": "release_volume_m3",
+      "source": "doi:10.1007/s10346-026-02886-8, doi:10.31223/x5250r, doi:10.21203/rs.3.rs-11386405/v1, doi:10.31223/x5rr8v, doi:10.21203/rs.3.rs-11990148/v1, doi:10.53055/icimod.1150, doi:10.64123/mijce.v3.i1.1",
+      "source_note": "This event's own attributed estimates. The range awaits the owner's decision (preregistration, section 9, question 3).",
+      "unit": "m3"
+    },
+    {
+      "high": 0.35,
+      "log": false,
+      "low": 0.1,
+      "name": "ice_fraction",
+      "source": "data/events/langtang-lhende-2026.json (rock_fraction)",
+      "source_note": "Enters this solver only through the bulk density.",
+      "unit": "1"
+    },
+    {
+      "high": 0.03,
+      "log": true,
+      "low": 0.0001,
+      "name": "entrainment_coefficient",
+      "source": "unsourced",
+      "source_note": "No measured coefficient exists for this closure. A paired block at zero measures its effect.",
+      "unit": "1"
+    },
+    {
+      "high": 4600.0,
+      "log": false,
+      "low": 3600.0,
+      "name": "release_band_base_m",
+      "source": "modelling device, as in the v0 design",
+      "source_note": "Not an observation of where the release started.",
+      "unit": "m"
+    },
+    {
+      "high": 1200.0,
+      "log": false,
+      "low": 400.0,
+      "name": "release_band_width_m",
+      "source": "modelling device, as in the v0 design",
+      "source_note": "Not an observation of how wide the release was.",
+      "unit": "m"
+    }
+  ],
+  "regime_split_mu": 0.02,
+  "retry_of_a_failed_member": {
+    "cfl_factor": 0.5,
+    "times": 1
+  },
+  "sampling": "independent draws; member j is PCG64(SeedSequence([seed, j]))",
+  "settings": {
+    "cfl": 0.45,
+    "dry_depth_m": 0.02,
+    "max_time_s": 21600.0,
+    "output_interval_s": 30.0,
+    "resolution_m": 60.0,
+    "stop_kinetic_fraction": 0.0
+  },
+  "status": "Frozen. PREREGISTRATION.md, section 10, says whether this design has been launched, when, and with which solver.",
+  "total_runs": 884
+}

@@ -21,7 +21,7 @@ for comparison).
 | `s1-stack.yaml` | list and download a Sentinel-1 SLC/GRD stack for an AOI (the > 5 GB gate applies) | Earthdata Login |
 | `m2-greens-library.yaml` | pre-build the Syngine Green's-function library M2's warm path needs | none (public Syngine) |
 | `runout-ensemble-10k.yaml` | a 10⁴-member `serac-swe-voellmy` Latin-hypercube ensemble over the corridor | none |
-| `fno-train-gpu.yaml` | train the M4 corridor surrogate on a GPU host | none |
+| `fno-train-gpu.yaml` | **retired** (ADR-0019), never run: train the M4 corridor surrogate on a GPU host. `serac runout train` refuses the committed ensemble | none |
 | `discriminator-train-deep.yaml` | train the M1 station-axis transformer at full scale and re-score the sealed test folds | none |
 
 ## Schema

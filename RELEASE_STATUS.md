@@ -1,19 +1,20 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-27, when pull requests 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals) and 35 (the benchmark's missing analyses and cost) were merged. On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). It also describes this branch: the conditioned river beds (pull request 14). A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-27, when pull requests 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast) were merged. On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
-the detector meant to replace it stopped in development. M2's forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
-frozen runs stop short of the motivating event. M5 has never costed an asset. L0 is a design. What does
-work is the machinery around them: sourced event records, a provenance ledger, refusals, sealed
+the detector meant to replace it stopped in development. M2's
+forces, masses and bearings are unreliable because of a filter fault. M3 has no current result. M4's
+frozen runs stop short of the motivating event, and the forecast that replaces its surrogate has no
+ensemble yet. M5 has never costed an asset. L0 is a design. What does work is the machinery around them: sourced event records, a provenance ledger, refusals, sealed
 configurations and gates that go red.
 
 ## Gate status — read this first
 
 **`make validate-serac` is RED.** All eleven suites run — the aggregate no longer stops at the
-first failure — and eight pass. Three fail, on fourteen unmet criteria. Three are in `validate-runout`, because
-the solver changed (gap 74). Four are of the brief:
+first failure — and eight pass. Three fail, on sixteen unmet criteria. The five of `validate-runout` are
+described under the table below. Four are of the brief:
 
 > the brief requires Langtang and Chamoli both detected. Detected: `['chamoli-2021']`.
 > — `reports/validation/discriminator.json`, `forced_groups_detected[loro_hma]` and
@@ -55,11 +56,13 @@ Consequences, all intended:
   gates say a tree *may* be promoted; only a person says it *is*.
 - **CI now runs the gates, and a green tick still means less than it looks.**
   `.github/workflows/ci.yml` runs `ruff`, `mypy --strict`, the offline test suite, every
-  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming fourteen
-  criteria, the nine of `validate-discriminator` and the two of `validate-lfh` quoted above and the three of `validate-runout`, and **fails on
+  validation suite and `underwriting-check`. The gate step passes `--allow-unmet` naming sixteen
+  criteria, the nine of `validate-discriminator` and the two of `validate-lfh` quoted above and the five of `validate-runout`, and **fails on
   any other unmet criterion or any broken suite**. Seven of the nine are the streaming, leakage and v2
-  criteria (gaps 86 to 88), which the owner accepted by name on 2026-12-26. The owner accepted the three of `validate-runout`
-  (gap 74) the same day: the stored runs are from solver v0.2.0. They come off the list when a new ensemble exists. What CI proves is that the harness runs and its results have not moved;
+  criteria (gaps 86 to 88), which the owner accepted by name on 2026-12-26. The owner accepted three of `validate-runout`
+  (gap 74) the same day: the stored runs are from solver v0.2.0. They come off the list when a new ensemble exists.
+  The other two, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`, describe the retired surrogate (gap 85). The owner accepted
+  them by name on 2026-12-27. They come off when that surrogate is taken out. None of the gates of the v2 forecast may be put on this list: its plan forbids it. What CI proves is that the harness runs and its results have not moved;
   it is not evidence that any model works. Until the Prompt 2 components merged, CI ran no
   validation suite at all, so every "CI green" recorded before 2026-09-04 means lint, types and
   tests only.
@@ -74,10 +77,10 @@ Consequences, all intended:
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **26** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
 | **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (gaps 14, 86 to 88) |
-| **`validate-runout`** | **33** | **FAIL — 3 unmet criteria** (the solver is v0.6.0; the only ensemble and the surrogate are v0.2.0's), 1 warning: arrival coverage 0.794 |
+| **`validate-runout`** | **40** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **445** | |
+| **total** | **452** | |
 
 The counts in this table, except the row of `validate-runout` and the total, were read from GitHub run
 [51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
@@ -87,7 +90,11 @@ exception. The `validate-discriminator` row and the 599 transient rows of `valid
 pull request 18's branch, where `validate-lfh` was 25 checks. Pull request 19 adds one, which stops the rejected config 0.3.0
 from being sealed. The suite judges M2's default config 0.1.0 only. The row of `validate-runout` was measured
 on 2026-12-26 with solver v0.6.0 in the tree (gap 74): the suite passed until the solver changed. The project's owner accepted
-its three unmet criteria by name on 2026-12-26, so CI allows them until a new ensemble exists.
+the three unmet criteria this left by name on 2026-12-26, so CI allows them until a new ensemble exists.
+The other two are the retired surrogate's: its arrival
+coverage was only a warning, and the missing record of each side's misses was not reported at all. The
+owner accepted both by name on 2026-12-27, so CI allows them too. They are still not met. The v2
+forecast also brings checks of its pre-registration, its design and the bed.
 
 Whole-suite test counts from before solver v0.4.0 was merged, each read from a GitHub run, network blocked:
 
@@ -141,13 +148,7 @@ there.
 
 ## Open pull requests
 
-These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. `docs/HANDOVER.md` says what would close each one, and lists what was merged since 24 December.
-The river beds, pull request [14](https://github.com/dizzy1900/serac/pull/14), are described above and below as part of this tree. None passes every rule. One, `lower-of-two`, meets both limits of launch condition L11 (gap 95).
-
-| Pull request | What it does | Why it is open |
-|---|---|---|
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | two red checks about the old surrogate, which only the owner may accept. No ensemble member has been run |
+None on 27 December 2026. `docs/HANDOVER.md` lists what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
 
@@ -385,7 +386,7 @@ the real service), **validated-against-events** (checked against event-library r
 rather than an ADR. ADR-0016 (modelled data is derived, not synthetic), ADR-0017 (the CAP renderer in the
 stream lane), ADR-0018 (broadband input for M2, opt-in), ADR-0020 (what an alert says), ADR-0021 (M2's
 candidate config 0.3.0), ADR-0022 and ADR-0024 to ADR-0026, ADR-0028 and ADR-0029 (the runout solver), ADR-0023 (the L0 design) and ADR-0027 (M2's opt-in config 0.4.0) came after Prompt 1.
-Number held by an open pull request: 0019 (15).
+ADR-0019 (the v2 forecast) comes with this tree.
 
 ### Foundations (Prompt 1)
 
@@ -421,7 +422,7 @@ Number held by an open pull request: 0019 (15).
 | Detector **stub** (`detector_stub.py`) | yes | yes (placeholder LP/SP ratio, threshold 10 untuned) | yes (golden on chamoli-2021) | n/a | **no — on Chamoli it fires on background noise before the event; on Langtang it first fires 45 s after origin** (gap 57) | no |
 | CAP 1.2 renderer + **stub** + XSD validation | yes | yes | yes (offline XSD) | n/a | n/a | no |
 | Replay + latency report (`serac replay`) | yes | yes | yes (chamoli-2021, langtang-2026, synthetic-lp-burst) | no | plumbing only — **defaults to `DetectorStub`**; `--detector discriminator` runs the trained model, here and in `serac stream run detector` | no |
-| Validation harness (`validate-*`, `validate-serac`, `promote`) | yes | yes | yes (**11 suites, 435 checks**; `promote` additionally requires a named human in `PROMOTE_APPROVED_BY`) | n/a | n/a | no |
+| Validation harness (`validate-*`, `validate-serac`, `promote`) | yes | yes | yes (**11 suites**; `promote` additionally requires a named human in `PROMOTE_APPROVED_BY`) | n/a | n/a | no |
 | `underwriting-check` (runs the Lhende avoided-loss table) | yes | yes | yes | n/a | n/a | no |
 | Ingest port + `BaseIngestAdapter` (dry-run, 5 GiB gate, credentials path, ledger) | yes | yes | yes | n/a | n/a | no |
 | Seismic contracts (`SeismicTrace`, `Envelope`+codec, `DetectionCandidate`, `ForceHistory`, `CAPMessage`, `ReplayReport`) | yes | yes | yes | n/a | no | no |
@@ -468,7 +469,7 @@ Number held by an open pull request: 0019 (15).
 | v1 autoencoder hook (`CubeAutoencoderWatch` on the `WatchAnomalyModel` port, `contracts/watch-anomaly-score.v0.json`) | interface only | **interface only — no weight format, no backend, never trained**; every unit scores `insufficient_data` / `not_fitted`, never Quiet and never a residual | yes (the refusal, causality `max_input_time <= as_of`, and no torch import) | n/a | no | no |
 | v0 robust-z on the same port (`RobustZWatch`) | yes (wraps the pre-registered functions) | yes | yes (matches `walk_forward` on synthetic series) | n/a | no — the backtest still calls `anomaly.walk_forward` directly and is not remounted on the port | no |
 
-### M4 — runout surrogate (L3)
+### M4 — runout (L3)
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
@@ -476,7 +477,8 @@ Number held by an open pull request: 0019 (15).
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
+| Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
+| Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.5.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes, with every registered analysis; no event pack for Langtang | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
@@ -851,7 +853,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     because the gorge is still only one or two cells wide at 30 m.
 42. **The surrogate fails one of its five gates.** 5–95 % arrival coverage **0.794** against a
     0.85–0.95 target. The arrival-MAE gate that passes (46.5 s, ≤ 90 s) **rests on 3 held-out
-    members at one transect**; three of four transects scored nothing at all.
+    members at one transect**; three of four transects scored nothing at all. Since 2026-12-24 the
+    miss is an unmet criterion and no longer a warning, and so is the missing record of how often
+    each side of an interval is missed. The lower depth bound is 0 m everywhere: it is a dead unit,
+    never missed, and two-sided coverage of 0.914 passed with it.
 43. **Modelled arrival times are biased, and how depends on the solver version.** In both versions the
     release is emplaced *at rest* at the head of the centreline, so roughly **1,300 m** of fall from the
     Langtang Lirung flank contributes no initial kinetic energy: late.
@@ -1385,6 +1390,51 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     starts off moving into walls. Flow about one cell wide changed its arrival by up to 40 % with where the
     channel falls on the grid (a reviewer's measurement).
     (a), (b), (d), (f) and (g) bear on arrival time and reach, and qualify any corridor re-run.
+85. **There is no usable runout forecast.** The v0 surrogate had four defects: a lower depth bound of
+    0 m everywhere, checkpoints written with a key that torch's strict loader refuses, an interval
+    correction written along the wrong axis, and a default grid of 30 m that nothing had been scored
+    at. The last three are fixed, the first cannot be without training again, and the surrogate is
+    retired: `RunoutSurrogate.predict()` refuses a checkpoint of another solver unless overridden,
+    and that is every checkpoint there is. `validate-runout` had seen none of it, because it read
+    `gate_pass` flags out of the file it was judging. It now works from the numbers.
+    Its replacement (ADR-0019) selects and ranks members of a stored ensemble. It is built and tested
+    on synthetic members with known answers, and **has no ensemble to read**. `serac runout launch-v2`
+    refuses to start one until twelve pre-registered conditions hold; `--check` lists them. Run on
+    2026-12-27 on this tree, **2 of the 12 hold**: L7 (the priors say what is unsourced) and L10 (disk space). The others do not:
+    - record, L1, L8: the launch record in section 10 of the plan is blank. The solver in the tree (v0.6.0) is new enough.
+    - L2: of the 41 cases that the solver misses, 28 have a measured effect on arrival at 60 m cells
+      (`reports/runout/arrival_effects_v0.6.0.json`, gap 107). **The other 13 have none and stay refused.** None is in the launch
+      evidence yet, because that file does not exist. The four criteria on creep, mass, dry banks and the diagonal channel are unmet for the same reason.
+    - L3, L4, L5: no pilot member has been run, so there is no entry point, no comparison with the compiled kernel and no timing.
+    - L6: the Kathmandu Post estimate of 100 to 200 million m³ (quoting ICIMOD) lies partly outside the pre-registered range and
+      is not on its list of estimates left out.
+    - L9: four questions wait for the owner. Three are in section 9 of the plan. The fourth came with amendment 11: may this
+      bed carry the ensemble, given which rules of its own design it misses? The launcher refuses until the owner has written the answer.
+      What is known of `lower-of-two` (gap 95), the only bed that meets both numbers of L11 (amendment 12 lists it):
+      it fails nine rules of its own at 60 m and R4a (flat steps) too at 30 m; it changes an idealised gentle valley that needs no change (R7a);
+      counted from its own floor, after the false ground is taken away, it **fails the river limit at both grids** (R13b); and a variant that keeps
+      the patched ground where SRTM agrees with GLO-30 fails L11 at 30 m, so the pass rests on AW3D30 being right where two others agree. The owner accepted the licence of that source on 2026-12-27.
+      **L11 counts from the raw elevation model, so it does not see fill above ground that was first lowered.** It now says how deep the river was cut: on this bed up to 204 m at 60 m and 222 m at 30 m.
+    - L11: measured on the bed in the tree. At 60 m, 85.6 million m³ of fill in basins at the corridor's edge and 67.3 m deepest in the river. At
+      30 m, 76.3 million m³ and 78.5 m. The limits are 0.5 million m³ and 10 m. Since amendment 12 a bed is also refused if it leaves out
+      any cell of the mapped corridor, or if the map in `data/aoi` is not the one the code names. The bed in the tree leaves out none at either grid.
+
+    Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
+    corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
+    pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
+    main block, which is 60 m, where the solver is 7 to 51 % early over drops; the four owner decisions; and the volume estimate of L6.
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26 and three times on 2026-12-27,
+    before any member had been run.
+    Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
+    simulator's spread and holds **no allowance for model error**, so its early bound is not a safe
+    earliest time for a real flow. Solver v0.6.0 brings flow over level ground broken by short drops
+    too early, and the net direction of its errors on this corridor is not known (gap 43). After an
+    arrival is observed upstream, few of 640 members match: about 12, 8 and 5 at the three
+    transects below in the synthetic trial. Such an interval is the range of those members and not a
+    5 % bound, and the gate on it (G-twin) has little power. The reach probability of a transect has
+    no field in the contract, and the alert generator reads every listed transect as one the flow will
+    reach. A test keeps alerting, avoided loss, streaming and the pipelines from importing the v2
+    forecaster until that field exists.
 95. **Five conditioned river beds exist and none passes its acceptance rules.** They address gap 83.
     `src/serac/models/runout/bed.py` builds them, off by default. Since 2026-12-26 a model run can use them (gap 99).
     Over the five beds and the idealised cases 125 rule outcomes pass, 51 fail and 5 could not be evaluated
@@ -1393,7 +1443,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     grid dependence: on the beds that cut, a flow 10 m deep has 1.5 times the cross-section at 60 m that it has at 30 m.
     **One bed, `lower-of-two`, meets both limits of launch condition L11 at 60 m and at 30 m.** It fails nine of its other rules at 60 m. It
     rests on believing AW3D30 where SRTM and the patched GLO-30 agree against it: with those patches kept, it fails L11 at 30 m. Counted from its own
-    floor it fails at both grids. The other four beds fail the river limit.
+    floor it fails at both grids. It cuts the river ground by up to 204 m at 60 m and 222 m at 30 m. The other four beds fail the river limit.
     **No ensemble should run on any of them yet, and gap 83 stays open.**
 96. **Releases on the v0.2.0 bed touched a false basin.** On its 60 m bed, 139 of 222 members placed
     release on a false basin at chainage 0.5 km: median 4.5 % and at most 8.3 % of the volume. On the
@@ -1409,7 +1459,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     itself, gap 83), and channels narrower than a cell.
 98. **No conditioned bed is checked against independent levels.** No surveyed river or ground level
     is held for the corridor, so rule R3a is `null`. The beds `multi-source` and `lower-of-two` also depend on AW3D30.
-    The owner accepted its use under JAXA's general terms on 2026-12-27 (`docs/DATA_SOURCES.md`). They were built before that, so their cells and profiles are not committed. The crest and
+    The owner accepted its use under JAXA's general terms on 2026-12-27 (`docs/DATA_SOURCES.md`). They were built before that, so their cells and profiles are not committed. Their L11 numbers are. The crest and
     pond levels of the 16 mapped river structures are `null`, and no bed contains them.
 99. **Closed 2026-12-26: a model run can use a conditioned bed.** The solver counts side outflow apart (ADR-0029), so rule R5a passes. `build_terrain`
     hands over the side outlets and the added ground, the bed's id and hash are in `terrain_fingerprint`, and its assumptions are in the run's.
@@ -1479,13 +1529,18 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 104. **The solver counts side outflow apart; what else has to follow.** Since 2026-12-26 (ADR-0029) the solver, the
     terrain and the runner take side outlets and added ground. Beyond small synthetic grids this was run only for 300 s on the corridor, where nothing left by the side. Left open:
     (a) Done 2026-12-26: `build_terrain` sets both masks (gap 99).
-    (b) The new ensemble counts such beds only on pull request 15 (amendments 11 and 12 of its plan).
+    (b) **The new ensemble (ADR-0019) counts such beds since 2026-12-27**, as amendment 11 of its plan lays down. Slabs, front, bins, arrivals
+    and reach use `river_mask`. A member whose volumes do not close to 1e-9 stops the ensemble. Each member stores what left downstream, what left sideways and what stood on added ground. The launch check first
+    asks how the bed declares its openings, and gives no number for one that does not declare them. Tested on small synthetic grids. No member has
+    been run on a conditioned river bed. On closed beds every number is the same as before: compared on 120 synthetic valleys and, for the
+    measure of the bed, on the 60 and 30 m corridor. Two limits: a member whose water still stands on added ground at the end is not marked as unfinished, and
+    loss sideways can shorten a reach without marking it as open. The volumes are stored, so both can be counted.
     (c) **A release may start on a side outlet.** That water would leave in the first step, as lateral outflow. On the five river beds
-    it does not happen: no v0.2.0 member's release reaches a side outlet (rules R5c and R9b), and all of these lie beyond km 98. Whether to allow it on another bed is
-    not decided.
+    it does not happen: no v0.2.0 member's release reaches a side outlet (rules R5c and R9b), and all of these lie beyond km 98. The new ensemble refuses
+    it on any bed: no side outlet may lie on the river in its first 6 km, and a member whose release touches one stops the run.
     (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Counted on 2026-12-26 on the
     five river beds, at 60 m and at 30 m: no link is shut, and no side outlet lies within 300 m of the river. A new bed has to be counted again
-    (`corner_links` in `reports/runout_bed/results.json`).
+    (`corner_links` in `reports/runout_bed/results.json`). The new ensemble counts them itself, and refuses a bed on which one ends within 90 m of the centreline.
     (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
     before the index is worked out on such a bed.
     (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.

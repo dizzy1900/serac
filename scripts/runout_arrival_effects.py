@@ -1636,7 +1636,14 @@ def solver_files() -> dict[str, str]:
     }
 
 
-SOLVER_FILES = ("connectivity.py", "params.py", "release.py", "solver.py", "terrain.py")
+SOLVER_FILES = (
+    "bed.py",
+    "connectivity.py",
+    "params.py",
+    "release.py",
+    "solver.py",
+    "terrain.py",
+)
 
 
 def source_of(run: Run) -> str:

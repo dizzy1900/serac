@@ -1,13 +1,14 @@
 {
  "provenance": "simulated",
- "generated_at": "2026-12-27T11:52:17+00:00",
+ "generated_at": "2026-12-27T20:23:53+00:00",
  "generated_by": "scripts/runout_arrival_effects.py",
  "definitions": "reports/runout/ARRIVAL_EFFECTS.md",
  "solver": "serac-swe-voellmy v0.6.0",
  "solver_version": "0.6.0",
- "solver_source_sha256": "ab5251e1d1aca9389e56665890325cb82d9b8eeccc7037cf658d6c94f387f8f5",
+ "solver_source_sha256": "9433268c278965dee8234ee90a6ea08b89497cabbfa3e46b9f34dafa1973accc",
  "solver_source_sha256_is": "one hash over the names and hashes of the files below, by the recipe of library.py, which L2 compares. solver_gates_v*.json has a hash over fewer files by another recipe, so the two differ for the same solver: compare the files",
  "solver_files_sha256": {
+  "models/runout/bed.py": "0d8b504cfea803409d24997707d8c30a40a520d7a946b34d971efb883e57d2dc",
   "models/runout/connectivity.py": "80dd6328a76ecea4c11e6a810d55054c42e4a43229c2c781346ba1d8b3f7eb9e",
   "models/runout/params.py": "edc37c2f3b7dcc36ce9705022808cecce4fa9c178594fc206b0e3f4a9199b385",
   "models/runout/release.py": "dc7de6ccec2b9bac7d1fc9cae65887ce6691574f79a2449cb8a44845f1b10e7b",
