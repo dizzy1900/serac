@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
+import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import numpy as np
 import pytest
-from scripts import runout_benchmark_cost as script
 from tests.unit.benchmark.conftest import (
     NEW,
     PACKS,
@@ -41,6 +43,20 @@ from serac.benchmark.protocol import TARGET_EVENT, load_protocol, unwritten_anal
 from serac.benchmark.runner import FreezeError, freeze, not_ready
 from serac.cli_benchmark import app
 from serac.models.runout.params import SOLVER_VERSION
+
+
+def _load_script() -> ModuleType:
+    """By path: GitHub runs plain `pytest`, where `scripts` cannot be imported as a package."""
+    path = Path(__file__).resolve().parents[3] / "scripts" / "runout_benchmark_cost.py"
+    spec = importlib.util.spec_from_file_location("runout_benchmark_cost_under_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+script = _load_script()
 
 
 @pytest.fixture(scope="module")
