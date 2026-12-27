@@ -125,11 +125,11 @@ def test_a_bin_is_reached_exactly_when_it_was_deep_enough(tmp_path: Path) -> Non
 
 
 def test_a_quantity_this_code_does_not_read_is_refused() -> None:
-    """A table with side outflow in it, written by other code, says something the forecast hides."""
+    """A table with another loss in it, written by other code, says something the forecast hides."""
     stored = library(20).members.to_arrow(IDS)
-    more = stored.append_column("lateral_outflow_m3", [[1.0e6] * 20])
+    more = stored.append_column("seepage_m3", [[1.0e6] * 20])
     MemberTable.from_arrow(stored, IDS)
-    with pytest.raises(LibraryError, match=r"does not read: \['lateral_outflow_m3'\]"):
+    with pytest.raises(LibraryError, match=r"does not read: \['seepage_m3'\]"):
         MemberTable.from_arrow(more, IDS)
 
 

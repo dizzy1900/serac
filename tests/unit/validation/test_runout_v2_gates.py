@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pyarrow.parquet as pq
 import pytest
 from tests.unit.models.runout_synthetic import (
     TRANSECTS,
@@ -431,6 +432,12 @@ def _one_failed_untried(members: MemberTable) -> MemberTable:
     return dataclasses.replace(failed, cfl=cfl)
 
 
+def _left_sideways_called_the_end(members: MemberTable) -> MemberTable:
+    """`left_corridor` for members of which nothing left at the downstream end."""
+    end = np.where(members.end_status == "stopped", "left_corridor", members.end_status)
+    return dataclasses.replace(members, end_status=end)
+
+
 BAD_MEMBERS: list[tuple[str, Callable[[MemberTable], MemberTable]]] = [
     ("v2.members_are_the_design", _another_draw),
     ("v2.members_are_the_design", lambda members: members.take(np.arange(639))),
@@ -441,6 +448,7 @@ BAD_MEMBERS: list[tuple[str, Callable[[MemberTable], MemberTable]]] = [
     ("v2.bounds_are_possible", _too_fast(16)),
     ("v2.fronts_are_as_stated", _censored_called_stopped),
     ("v2.fronts_are_as_stated", _censored_called_stopped_throughout),
+    ("v2.fronts_are_as_stated", _left_sideways_called_the_end),
     ("v2.members_are_the_design", _one_failed_untried),
     ("v2.members_are_the_design", _with("cfl", 3, 0.3)),
 ]
@@ -459,6 +467,7 @@ BAD_MEMBERS: list[tuple[str, Callable[[MemberTable], MemberTable]]] = [
         "too fast a bound",
         "censored called stopped",
         "censored called stopped throughout",
+        "called gone downstream when nothing left there",
         "failed without a retry",
         "another cfl",
     ],
@@ -469,6 +478,34 @@ def test_members_that_cannot_be_trusted_are_noticed(
     lib = library(640)
     _publish(tmp_path / "v2", Library(lib.manifest, change(lib.members)), paired_blocks())
     assert gate in _broken(_judge(repo_root, tmp_path / "v2"))
+
+
+def test_volumes_that_do_not_fit_the_beds_openings_are_noticed(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Null for no opening, a number for every completed member of a bed that has one."""
+
+    def judge(members: MemberTable, **openings: int) -> str | None:
+        manifest = library(40, failed=(3,)).manifest.model_copy(update=openings)
+        ids = list(TRANSECTS)
+        pq.write_table(members.to_arrow(ids), tmp_path / "table.parquet")
+        tables = {"library": runout_v2._read(tmp_path / "table.parquet", ids)}
+        suite = Suite("runout", repo_root)
+        runout_v2._check_volumes(suite, manifest, tables)
+        [check] = suite.result().checks
+        assert check.name == "v2.side_outflow_is_counted_apart"
+        return check.details if check.failed else None
+
+    closed = library(40, failed=(3,)).members
+    lost = np.where(closed.failed, np.nan, 2.0)
+    opened = dataclasses.replace(closed, lateral_outflow_m3=lost)
+    assert judge(closed) is None
+    assert judge(opened, side_outlet_cells=31) is None
+    assert "39 of 39 completed members have a volume for side" in (judge(opened) or "")
+    assert "0 of 39 completed members have a volume for side" in (
+        judge(closed, side_outlet_cells=31) or ""
+    )
+    assert "volume for added ground" in (judge(closed, added_cells=5) or "")
 
 
 def test_too_many_failures_are_noticed(repo_root: Path, tmp_path: Path) -> None:

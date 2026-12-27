@@ -107,6 +107,7 @@ DECISIONS = {
     "contract_change_accepted": True,
     "iou_and_mae_stay_promotion_criteria": True,
     "release_volume_m3": [1.0e7, 1.6e8],
+    "bed": {"sha256": BED_SHA256, "may_carry_the_ensemble": True},
 }
 
 
@@ -322,6 +323,10 @@ def _more_ice(document: dict[str, Any]) -> None:
         _decision_with("contract_change_accepted", None),
         _decision_with("iou_and_mae_stay_promotion_criteria", "yes"),
         _decision_with("release_volume_m3", [1.8e7, 1.2e8]),
+        _decision_with("bed", None),
+        _decision_with("bed", {"sha256": BED_SHA256, "may_carry_the_ensemble": False}),
+        _decision_with("bed", {"sha256": BED_SHA256, "may_carry_the_ensemble": "yes"}),
+        _decision_with("bed", {"sha256": "0" * 64, "may_carry_the_ensemble": True}),
         pytest.param("event", _add_estimate, "L6", id="L6 an estimate outside the range"),
         pytest.param("event", _drop_estimates, "L6", id="L6 no estimates"),
         pytest.param("event", _more_ice, "L6", id="L6 ice"),
@@ -525,7 +530,7 @@ def test_the_recorded_projection_must_be_the_pilots(ready: Path) -> None:
         [dataclasses.replace(GOOD_BED, river_fill_max_m=10.1), GOOD_BED],
         [GOOD_BED, dataclasses.replace(GOOD_BED, edge_fill_volume_m3=7.6e7)],
         [dataclasses.replace(GOOD_BED, fingerprint="0" * 64), GOOD_BED],
-        [GOOD_BED, dataclasses.replace(GOOD_BED, unaccounted=("bed.side_outlet_mask",))],
+        [GOOD_BED, dataclasses.replace(GOOD_BED, problems=("SYNTHETIC",))],
     ],
     ids=["fill at the edge", "fill in the river", "the 30 m bed", "another bed", "a side outlet"],
 )
@@ -538,16 +543,49 @@ def test_the_wrong_bed_stops_it(
         require_launch(ready, "library", pilot=True)
 
 
-def test_the_refusal_names_what_opens_the_corridor(
+def test_a_bed_that_does_not_declare_its_openings_is_refused_without_a_number(
     ready: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    bed = dataclasses.replace(GOOD_BED, unaccounted=("bed.extension_mask", "bed.side_outlet_mask"))
+    bed = dataclasses.replace(GOOD_BED, problems=("SYNTHETIC one", "SYNTHETIC two"))
+    monkeypatch.setattr(launcher, "_beds", lambda repo: [bed, GOOD_BED])
+    said = _found(ready, "L11")
+    assert said.startswith("60 m: refused and not measured: SYNTHETIC one; SYNTHETIC two; 30 m: ")
+    assert said.count("m3 of fill in basins") == 1
+
+
+def test_a_bed_that_declares_its_openings_may_meet_the_condition(
+    ready: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bed = dataclasses.replace(GOOD_BED, side_outlet_cells=31, added_cells=900, links_shut=2)
     monkeypatch.setattr(launcher, "_beds", lambda repo: [bed, bed])
-    with pytest.raises(LaunchRefusedError) as refused:
-        require_launch(ready, "library")
-    said = str(refused.value)
-    assert said.count("bed.extension_mask: this code cannot count it") == 1
-    assert said.count("bed.side_outlet_mask: this code cannot count it") == 1
+    assert not _unmet(ready)
+    said = "31 side outlets that shut 2 corner links, 900 cells of added ground"
+    assert _found(ready, "L11").count(said) == 2
+
+
+def test_the_beds_are_judged_with_the_map_and_the_second_bed_with_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.models.test_runout_bed_check import with_side_valley
+    from tests.unit.models.test_runout_pipeline import _ramp_terrain
+
+    ramp = _ramp_terrain(tmp_path)
+    ground = with_side_valley(
+        dataclasses.replace(ramp, offset_m=np.full(ramp.shape, 500.0, dtype=np.float32))
+    )
+    silent = dataclasses.replace(ground, extension_mask=None, side_outlet_mask=None)
+    centre = ground.offset_m.copy()
+    centre[20] = 0.0
+    beds = {60.0: dataclasses.replace(ground, offset_m=centre)}
+    beds[30.0] = dataclasses.replace(silent, offset_m=centre)
+    monkeypatch.setattr(launcher, "tree_bed", lambda repo, resolution: beds[resolution])
+    monkeypatch.setattr(launcher, "mapped_corridor", lambda repo, bed: ramp.domain_mask)
+    coarse, fine = launcher._beds(tmp_path)
+    assert coarse.problems == () and coarse.side_outlet_cells == 5
+    assert "outside the mapped corridor" in fine.problems[0]
+    monkeypatch.setattr(launcher, "alternative", lambda bed: beds[30.0])
+    monkeypatch.setattr(launcher, "opening_problems", lambda bed: ["SYNTHETIC"])
+    assert launcher._beds(tmp_path)[0].problems == ("the second bed: SYNTHETIC",)
 
 
 def test_a_bed_that_cannot_be_measured_stops_it(
@@ -847,7 +885,7 @@ def slope_store(tmp_path: Path) -> MemberStore:
     return MemberStore(tmp_path, _ramp_terrain(tmp_path), transects, aoi_id="test-aoi")
 
 
-def _slope_member(store: MemberStore, **settings: Any) -> StoredMember:
+def _slope_member(store: MemberStore, *, volume_m3: float = 2.0e5, **settings: Any) -> StoredMember:
     from serac.models.runout.params import SolverSettings, VoellmyParameters
 
     drawn = {k: float(v[0]) for k, v in table(1, [0]).parameters.items()}
@@ -855,7 +893,7 @@ def _slope_member(store: MemberStore, **settings: Any) -> StoredMember:
         "library",
         "library-0000",
         VoellmyParameters(
-            release_volume_m3=2.0e5,
+            release_volume_m3=volume_m3,
             ice_fraction=0.2,
             release_elevation_band_m=(3900.0, 4000.0),
             entrainment_coefficient=0.0,
@@ -923,8 +961,11 @@ def test_a_member_keeps_when_each_bin_of_the_corridor_was_reached(
     assert reached[0] == 0.0 and (np.diff(reached) >= 0.0).all() and reached[-1] > 30.0
 
 
+# -- side outlets and added ground ---------------------------------------------------------------
+
+
 @pytest.mark.parametrize("which", ["side", "extended"])
-def test_no_member_is_run_on_a_bed_that_opens_the_corridor(
+def test_no_member_is_run_on_a_bed_that_hides_an_opening(
     slope_store: MemberStore, which: str
 ) -> None:
     from tests.unit.models.test_runout_bed_check import opened
@@ -937,17 +978,115 @@ def test_no_member_is_run_on_a_bed_that_opens_the_corridor(
     assert store(opened(slope_store.terrain)).terrain_hash == slope_store.terrain_hash
 
 
+@pytest.fixture
+def open_store(slope_store: MemberStore) -> MemberStore:
+    """The slope with a side valley as in `test_runout_side_outflow.py`: no wall stands between the
+    two, so the release spills over, runs down the side valley and leaves at its end."""
+    from tests.unit.models.test_runout_side_outflow import _with_side_valley
+
+    ground = _with_side_valley(slope_store.repo)
+    rows = np.arange(ground.shape[0], dtype=np.float32)[:, None]
+    offset = np.broadcast_to((rows - 18.0) * 30.0, ground.shape).copy()
+    ground = dataclasses.replace(ground, offset_m=offset)
+    return MemberStore(slope_store.repo, ground, slope_store.transects, aoi_id="test-aoi")
+
+
+def _run_json(store: MemberStore) -> dict[str, Any]:
+    path = store.root / "library" / "library-0000" / "run.json"
+    return dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_a_flow_in_a_side_valley_is_no_arrival_on_the_river(
+    open_store: MemberStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A wall stands across the river at 800 m, and the water runs down the side valley instead."""
+    ground = open_store.terrain
+    assert ground.extension_mask is not None
+    wall = ground.river_mask & (ground.chainage_m > 800.0) & (ground.chainage_m < 900.0)
+    bed = np.where(wall, ground.elevation + 200.0, ground.elevation).astype(np.float32)
+    walled = dataclasses.replace(ground, elevation=bed)
+    store = MemberStore(open_store.repo, walled, open_store.transects, aoi_id="test-aoi")
+    row = _slope_member(store, volume_m3=1.0e6, max_time_s=600.0).row
+    assert row.lateral_outflow_m3[0] > 2.0e5, "the control: it did run down the side valley"
+    assert "arrived" not in row.status
+    assert row.outflow_m3[0] == 0.0 and row.end_status[0] != "left_corridor"
+    assert row.runout_m[0] < 900.0
+    assert np.isnan(row.arrival_bins_s[0][np.arange(400) * 3570.0 / 400 > 900.0]).all()
+    assert max(_run_json(store)["front_m"]) < 900.0
+
+    # with the same water and nothing declared, the side valley speaks for the river
+    monkeypatch.setattr(
+        "serac.models.runout.member_run.refuse_unaccounted_openings", lambda terrain: None
+    )
+    hidden = dataclasses.replace(walled, extension_mask=None)
+    fooled = MemberStore(open_store.repo, hidden, open_store.transects, aoi_id="test-aoi")
+    assert (_slope_member(fooled, volume_m3=1.0e6, max_time_s=600.0).row.status == "arrived").all()
+
+
+def test_the_volumes_of_a_member_on_an_open_bed_close(open_store: MemberStore) -> None:
+    row = _slope_member(open_store, volume_m3=1.0e6).row
+    run = _run_json(open_store)
+    balance, volumes = run["mass_balance"], run["volumes"]
+    supplied = sum(balance[f"{k}_volume_m3"] for k in ("initial", "entrained", "repaired"))
+    stored = (
+        volumes["on_the_river_m3"]
+        + row.added_ground_m3[0]
+        + row.outflow_m3[0]
+        + row.lateral_outflow_m3[0]
+    )
+    assert stored == pytest.approx(supplied, rel=1e-9)
+    assert row.added_ground_m3[0] == volumes["on_added_ground_m3"] > 0.0
+    assert row.lateral_outflow_m3[0] == balance["lateral_outflow_volume_m3"] > 0.0
+    assert run["openings"] == {
+        "side_outlet_cells": 10,
+        "added_cells": 1200,
+        "corner_links_shut_by_side_outlets": 0,
+    }
+    assert _slope_member(open_store, volume_m3=1.0e6).cached
+
+
+def test_a_member_on_a_closed_bed_says_null(slope_store: MemberStore) -> None:
+    row = _slope_member(slope_store).row
+    run = _run_json(slope_store)
+    assert np.isnan(row.lateral_outflow_m3[0]) and np.isnan(row.added_ground_m3[0])
+    assert run["mass_balance"]["lateral_outflow_volume_m3"] is None
+    assert run["volumes"]["on_added_ground_m3"] is None
+    assert row.outflow_m3[0] == run["mass_balance"]["outflow_volume_m3"]
+    assert run["openings"]["side_outlet_cells"] == run["openings"]["added_cells"] == 0
+
+
+@pytest.mark.parametrize("name", ["side_outlet_mask", "extension_mask"])
+def test_a_release_that_starts_off_the_river_stops_the_ensemble(
+    open_store: MemberStore, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """The bed is refused before this can happen. This is the guard behind that."""
+    from serac.models.runout import member_run
+
+    place = member_run.emplace_release
+
+    def elsewhere(terrain: Any, parameters: Any) -> Any:
+        release = place(terrain, parameters)
+        only = np.where(getattr(terrain, name), 1.0, 0.0)
+        return dataclasses.replace(release, depth=only)
+
+    monkeypatch.setattr(member_run, "emplace_release", elsewhere)
+    # the outlets of this bed lie on its added ground, so either mask may be named first
+    with pytest.raises(UnaccountedOpeningError, match="the release covers 10 cells of the side"):
+        _slope_member(open_store)
+    assert not list(open_store.root.rglob("run.json"))
+
+
 @pytest.mark.parametrize("named", [True, False], ids=["a term named so", "a term with any name"])
-def test_volume_that_leaves_by_a_side_outlet_stops_the_ensemble(
+def test_volume_that_no_stored_term_explains_stops_the_ensemble(
     slope_store: MemberStore, monkeypatch: pytest.MonkeyPatch, named: bool
 ) -> None:
-    """SYNTHETIC: a solver that closes its balance with a term this code has never heard of."""
+    """SYNTHETIC: a solver that closes its balance with a term that this bed cannot have."""
     advance = VoellmySolver.run
     term = "lateral_outflow_volume_m3" if named else "seepage_m3"
 
     class Open(RunResult):
         @property
-        def mass_balance(self) -> dict[str, float]:
+        def mass_balance(self) -> Any:
             return {**super().mass_balance, term: 5.0e3, "relative_error": 0.0}
 
     def leaky(self: VoellmySolver, *args: Any, **kwargs: Any) -> RunResult:
@@ -959,6 +1098,20 @@ def test_volume_that_leaves_by_a_side_outlet_stops_the_ensemble(
     with pytest.raises(UnaccountedOpeningError, match=term if named else "unnamed"):
         _slope_member(slope_store)
     assert not list(slope_store.root.rglob("run.json"))
+
+
+def test_water_that_is_neither_on_the_river_nor_on_added_ground_stops_the_ensemble(
+    open_store: MemberStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    advance = VoellmySolver.run
+
+    def misplaced(self: VoellmySolver, *args: Any, **kwargs: Any) -> RunResult:
+        done = advance(self, *args, **kwargs)
+        return dataclasses.replace(done, final_depth=0.5 * done.final_depth)
+
+    monkeypatch.setattr(VoellmySolver, "run", misplaced)
+    with pytest.raises(UnaccountedOpeningError, match="neither on the river nor on added ground"):
+        _slope_member(open_store)
 
 
 def test_a_member_that_breaks_once_is_run_again_at_half_the_step(
@@ -1103,10 +1256,11 @@ def test_the_finished_blocks_become_a_library_that_passes_its_gates(
         ids = made_up.manifest.transect_ids
         transects = made_up.manifest.transects
         terrain_hash = made_up.manifest.bed_sha256
+        openings = {"side_outlet_cells": 0, "added_cells": 0}
 
         class terrain:  # noqa: N801
-            chainage_m = np.array([[0.0, 100_000.0]])
-            domain_mask = np.array([[True, True]])
+            chainage_m = np.array([[0.0, 100_000.0, 170_000.0]])
+            river_mask = np.array([[True, True, False]])
 
         def load(self, which: Any, index: int) -> StoredMember | None:
             if which.name not in tables:

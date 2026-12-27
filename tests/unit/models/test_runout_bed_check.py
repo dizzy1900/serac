@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import dataclasses
+import inspect
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -11,13 +13,17 @@ from numpy.typing import NDArray
 from tests.unit.models.test_runout_pipeline import _ramp_terrain
 
 from serac.models.runout.bed_check import (
+    RELEASE_HEAD_M,
     UnaccountedOpeningError,
     alternative,
     breach,
     fingerprint,
+    links_shut_by_side_outlets,
     measure,
+    opening_problems,
     refuse_unaccounted_openings,
 )
+from serac.models.runout.release import emplace_release
 from serac.models.runout.runner import terrain_fingerprint
 from serac.models.runout.terrain import (
     FILL_EPSILON_M,
@@ -169,28 +175,166 @@ class OpenTerrain(CorridorTerrain):
     bed: OtherBed | None = None
 
 
+def cells(terrain: CorridorTerrain, *where: Any) -> NDArray[np.bool_]:
+    out = np.zeros(terrain.shape, dtype=bool)
+    for at in where:
+        out[at] = True
+    return out
+
+
 def opened(terrain: CorridorTerrain, *, side: bool = False, extended: bool = False) -> OpenTerrain:
+    """A bed that names openings which the terrain does not declare."""
     known = {f.name: getattr(terrain, f.name) for f in dataclasses.fields(CorridorTerrain)}
     out, added = np.zeros(terrain.shape, dtype=bool), np.zeros(terrain.shape, dtype=bool)
     out[14, 40], added[25, 50:60] = side, extended
     return OpenTerrain(**known, bed=OtherBed(out, added))
 
 
+@pytest.fixture
+def downriver(slope: CorridorTerrain) -> CorridorTerrain:
+    """The same slope, 10 km down the river, where no release starts."""
+    return dataclasses.replace(slope, chainage_m=slope.chainage_m + np.float32(10_000.0))
+
+
+def with_side_valley(terrain: CorridorTerrain) -> CorridorTerrain:
+    """Five rows of added ground beside the corridor, 60 m lower, open sideways at their end."""
+    added = cells(terrain, np.s_[26:31, 30:90])
+    ground = np.where(added, terrain.elevation - 60.0, terrain.elevation).astype(np.float32)
+    return dataclasses.replace(
+        terrain,
+        elevation=ground,
+        elevation_raw=ground,
+        domain_mask=terrain.domain_mask | added,
+        extension_mask=added,
+        side_outlet_mask=cells(terrain, np.s_[26:31, 89]),
+    )
+
+
 @pytest.mark.parametrize(
     ("which", "name"), [("side", "bed.side_outlet_mask"), ("extended", "bed.extension_mask")]
 )
-def test_a_bed_that_opens_the_corridor_is_not_acceptable(
+def test_a_bed_with_openings_that_the_terrain_does_not_declare_is_refused(
     slope: CorridorTerrain, which: str, name: str
 ) -> None:
     open_bed = opened(slope, **{which: True})
     found = measure(open_bed)
-    assert found.unaccounted == (name,) and not found.acceptable
-    assert dataclasses.replace(found, unaccounted=()).acceptable
-    with pytest.raises(UnaccountedOpeningError, match=f"{name} is set, and this code cannot"):
+    assert len(found.problems) == 1 and not found.acceptable
+    assert dataclasses.replace(found, problems=()).acceptable
+    with pytest.raises(UnaccountedOpeningError, match=f"{name} is set, and the masks that"):
         refuse_unaccounted_openings(open_bed)
     # the second bed of the paired block is made from the first, and says the same
-    assert measure(alternative(open_bed)).unaccounted == (name,)
+    assert measure(alternative(open_bed)).problems == found.problems
     assert fingerprint(open_bed) != fingerprint(slope)
+
+
+def test_a_bed_that_declares_its_openings_is_measured(slope: CorridorTerrain) -> None:
+    corridor = slope.domain_mask
+    ground = with_side_valley(slope)
+    found = measure(ground, corridor)
+    assert found.problems == () and found.acceptable
+    assert (found.side_outlet_cells, found.added_cells, found.links_shut) == (5, 300, 0)
+    refuse_unaccounted_openings(ground)
+    # the same bed as the branch that builds them hands it over
+    known = {f.name: getattr(ground, f.name) for f in dataclasses.fields(CorridorTerrain)}
+    side, added = ground.side_outlet_mask, ground.extension_mask
+    assert side is not None and added is not None
+    handed = OpenTerrain(**known, bed=OtherBed(side, added))
+    assert measure(handed, corridor).acceptable
+    # and one that differs from what it hands over by a single cell
+    fewer = side.copy()
+    fewer[26, 89] = False
+    handed = OpenTerrain(**known, bed=OtherBed(fewer, added))
+    assert "bed.side_outlet_mask is set" in measure(handed, corridor).problems[0]
+
+
+def test_ground_that_was_added_in_silence_is_found_by_the_map(downriver: CorridorTerrain) -> None:
+    corridor, ground = downriver.domain_mask, with_side_valley(downriver)
+    silent = dataclasses.replace(ground, extension_mask=None)
+    assert opening_problems(silent) == []  # the terrain alone cannot tell
+    [found] = opening_problems(silent, corridor)
+    assert found.startswith("300 cells of the domain lie outside the mapped corridor")
+    assert not measure(silent, corridor).acceptable
+
+    assert ground.extension_mask is not None
+    more = ground.extension_mask | cells(ground, (25, 40))
+    [found] = opening_problems(dataclasses.replace(ground, extension_mask=more), corridor)
+    assert found.startswith("1 cells of the mapped corridor are declared as added")
+
+
+def test_a_side_outlet_called_a_downstream_one_is_refused(downriver: CorridorTerrain) -> None:
+    """What left there would count as having passed the end of the river."""
+    outlets = downriver.outflow_mask | cells(downriver, (14, 60))
+    [found] = opening_problems(dataclasses.replace(downriver, outflow_mask=outlets))
+    assert found.startswith("1 downstream outlets are not at the end of the river")
+
+
+@pytest.mark.parametrize(
+    ("at", "says"),
+    [
+        ((14, 60), None),
+        ((16, 60), "not at the edge of the domain"),
+        ((18, 60), "within 90 m of the centreline"),
+    ],
+)
+def test_where_a_side_outlet_may_lie(
+    downriver: CorridorTerrain, slope: CorridorTerrain, at: tuple[int, int], says: str | None
+) -> None:
+    ground = dataclasses.replace(downriver, side_outlet_mask=cells(downriver, at))
+    found = opening_problems(ground, downriver.domain_mask)
+    assert found == [] if says is None else any(says in p for p in found)
+    # the same place at the head of the river, where a release may start
+    head = dataclasses.replace(slope, side_outlet_mask=cells(slope, at))
+    assert any("where a release may start" in p for p in opening_problems(head))
+
+
+def test_a_release_may_start_as_far_down_as_the_release_says() -> None:
+    assert inspect.signature(emplace_release).parameters["head_length_m"].default == RELEASE_HEAD_M
+
+
+@pytest.mark.parametrize(("river_row", "beside"), [(20, 0), (15, 1)])
+def test_a_link_that_a_side_outlet_shuts_is_counted_and_beside_the_river_refused(
+    downriver: CorridorTerrain, river_row: int, beside: int
+) -> None:
+    """A diagonal channel at the edge whose upper cell is level with an outlet on its other side."""
+    ground = np.full(downriver.shape, 100.0, dtype=np.float32)
+    ground[14, 60], ground[14, 61], ground[15, 62] = 50.0, 50.0, 40.0
+    rows = np.arange(ground.shape[0], dtype=np.float32)[:, None]
+    offset = np.broadcast_to((rows - river_row) * 30.0, ground.shape).copy()
+    bed = dataclasses.replace(downriver, elevation=ground, elevation_raw=ground, offset_m=offset)
+    assert links_shut_by_side_outlets(bed) == (0, 0)
+    outlet = dataclasses.replace(bed, side_outlet_mask=cells(bed, (14, 60)))
+    assert links_shut_by_side_outlets(outlet) == (1, beside)
+    assert measure(outlet).links_shut == 1
+    said = [p for p in opening_problems(outlet) if "corner links" in p]
+    assert len(said) == beside
+
+
+def test_false_ground_is_not_hidden_by_declaring_it_added(slope: CorridorTerrain) -> None:
+    ground = with_side_valley(slope)
+    deep = _raw(ground)
+    deep[30, 50:60] -= 100.0
+    filled = dataclasses.replace(ground, elevation_raw=deep.astype(np.float32))
+    found = measure(filled, slope.domain_mask)
+    assert found.problems == () and not found.acceptable
+    assert found.edge_fill_volume_m3 == pytest.approx(10 * 100.0 * ground.cell_area_m2)
+
+
+def test_the_alternative_of_an_open_bed_drains_by_its_side_outlets_too(
+    slope: CorridorTerrain,
+) -> None:
+    ground = with_side_valley(slope)
+    raw = _raw(ground)
+    raw[28, 60] -= 30.0
+    outlets = ground.outflow_mask | with_side_valley(slope).side_outlet_mask
+    filled, _ = priority_flood_fill(raw, ground.domain_mask, outlets, FILL_EPSILON_M)
+    bed = dataclasses.replace(
+        ground, elevation_raw=raw.astype(np.float32), elevation=filled.astype(np.float32)
+    )
+    other = alternative(bed)
+    np.testing.assert_array_equal(other.side_outlet_mask, bed.side_outlet_mask)
+    river = slope.domain_mask
+    np.testing.assert_array_equal(other.elevation[river], bed.elevation[river])
+    assert other.elevation[28, 60] == bed.elevation_raw[28, 60] < bed.elevation[28, 60]
 
 
 def test_a_bed_with_nothing_opened_is_as_good_as_no_bed(slope: CorridorTerrain) -> None:

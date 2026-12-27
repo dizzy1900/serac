@@ -124,6 +124,7 @@ def table(
     if deepen is not None:
         depth = depth * deepen[:, None]
     profile = np.where(BINS[None, :] <= front[:, None], depth[:, :1], 0.0)
+    gone = front >= CORRIDOR_M
     runout = np.asarray([BINS[row > 1.0].max(initial=0.0) for row in profile])
     bad = np.isin(np.asarray(indices), failed)
     status[bad] = Status.failed
@@ -140,13 +141,18 @@ def table(
         peak_depth_m=np.where(arrived, depth, np.nan),
         peak_discharge_m3s=np.where(arrived, depth * speed[:, None] * 60.0, np.nan),
         runout_m=np.where(bad, np.nan, runout),
-        runout_open=(moving | (front >= CORRIDOR_M)) & ~bad,
+        runout_open=(moving | gone) & ~bad,
+        outflow_m3=np.where(bad, np.nan, np.where(gone, 1.0e5, 0.0)),
+        lateral_outflow_m3=unknown.copy(),
+        added_ground_m3=unknown.copy(),
         mass_error=np.where(bad, np.nan, 1.0e-14),
         last_clip_s=unknown.copy(),
         cfl=np.where(bad, cfl / 2.0, cfl),
         final_advance_m=np.where(bad, np.nan, np.where(moving, speed * 1800.0, 0.0)),
         release_entry_m=np.where(bad, np.nan, 500.0),
-        end_status=np.where(bad, "failed", np.where(moving, "moving", "stopped")),
+        end_status=np.where(
+            bad, "failed", np.where(moving, "moving", np.where(gone, "left_corridor", "stopped"))
+        ),
         max_depth_bins_m=np.where(bad[:, None], 0.0, profile),
         arrival_bins_s=np.where((profile > 0.0) & ~bad[:, None], BINS / speed[:, None], np.nan),
         deposit_bins_m=np.where(bad[:, None], 0.0, 0.2 * profile),

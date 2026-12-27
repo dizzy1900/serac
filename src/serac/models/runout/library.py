@@ -38,7 +38,8 @@ from serac.models.runout.params import SOLVER_NAME
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
 
-LIBRARY_VERSION = "1.2.0"
+LIBRARY_VERSION = "1.3.0"
+"""1.3.0 added the volumes that left each member, and the openings of the bed (amendment 11)."""
 LIBRARY_MANIFEST = "library.json"
 MAIN_BLOCK = "library"
 
@@ -124,6 +125,12 @@ class MemberTable:
     runout_open: BOOL
     """The front was still moving at the horizon, or had left the corridor: runout is at least
     this."""
+    outflow_m3: F64
+    """What left at the downstream end."""
+    lateral_outflow_m3: F64
+    """What left by the side outlets. NaN where the bed has none, and 0 where nothing did."""
+    added_ground_m3: F64
+    """What stood on added ground when the run ended. NaN where the bed has none."""
     mass_error: F64
     last_clip_s: F64
     """When the velocity cap last acted; NaN if it never did."""
@@ -185,6 +192,16 @@ class MemberTable:
                 problems.append("a failed member has a runout")
             elif not np.isfinite(self.runout_m[~failed.all(axis=1)]).all():
                 problems.append("a completed member has no runout")
+            ran = ~failed.all(axis=1)
+            if (np.isfinite(self.outflow_m3) != ran).any() or (self.outflow_m3[ran] < 0.0).any():
+                problems.append("a completed member has no downstream outflow, or a failed one has")
+            for name in OPENING_VOLUMES:
+                volume = getattr(self, name)
+                known = np.isfinite(volume)
+                if known[~ran].any() or (volume[known] < 0.0).any():
+                    problems.append(f"{name} is negative, or a failed member has one")
+                if known.any() and not known[ran].all():
+                    problems.append(f"{name} is null for some members only, and all share one bed")
             reached, depth = np.isfinite(self.arrival_bins_s), self.max_depth_bins_m
             if (reached & (depth < ARRIVAL_DEPTH_M) | ~reached & (depth > ARRIVAL_DEPTH_M)).any():
                 problems.append(f"bins reached are not those deeper than {ARRIVAL_DEPTH_M} m")
@@ -270,8 +287,11 @@ _PER_TRANSECT = (
     "peak_depth_m",
     "peak_discharge_m3s",
 )
+OPENING_VOLUMES = ("lateral_outflow_m3", "added_ground_m3")
 _PER_MEMBER = (
     "runout_m",
+    "outflow_m3",
+    *OPENING_VOLUMES,
     "mass_error",
     "last_clip_s",
     "release_entry_m",
@@ -342,6 +362,10 @@ class LibraryManifest(BaseModel):
     solver_source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     bed_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     """`bed_check.fingerprint` of the 60 m bed the members ran on."""
+    side_outlet_cells: int = Field(default=0, ge=0)
+    """Cells of that bed that let water out sideways."""
+    added_cells: int = Field(default=0, ge=0)
+    """Cells of that bed outside the corridor. Nothing there counts as being on the river."""
     design_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     aoi_id: str
     resolution_m: float = Field(gt=0.0)
@@ -390,6 +414,17 @@ class Library:
 
     manifest: LibraryManifest
     members: MemberTable
+
+    def __post_init__(self) -> None:
+        ran = ~self.members.failed
+        said = (self.manifest.side_outlet_cells, self.manifest.added_cells)
+        for cells, name in zip(said, OPENING_VOLUMES, strict=True):
+            stored = np.isfinite(getattr(self.members, name)[ran])
+            if ran.any() and stored.any() != (cells > 0):
+                raise LibraryError(
+                    f"{name} is {'given' if stored.any() else 'null'}, and the manifest gives the "
+                    f"bed {cells} cells that it could belong to"
+                )
 
     def table_sha256(self) -> str:
         """The sha256 the member table has on disk, without writing it."""

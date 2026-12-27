@@ -32,7 +32,7 @@ from numpy.typing import NDArray
 
 from serac.domain.forecast import CascadeForecast
 from serac.domain.manifest import Provenance
-from serac.models.runout.bed_check import BED_SHA256, UNACCOUNTED, measure, tree_bed
+from serac.models.runout.bed_check import BED_SHA256, mapped_corridor, measure, tree_bed
 from serac.models.runout.calibration_page import RENDERED_FILENAME, render
 from serac.models.runout.calibration_v2 import (
     REFERENCE_FILENAME,
@@ -123,6 +123,9 @@ class _Table:
     parameters: dict[str, F64]
     status: NDArray[np.str_]
     arrival: F64
+    outflow: F64
+    lateral: F64
+    on_added_ground: F64
     mass_error: F64
     last_clip: F64
     end_status: NDArray[np.str_]
@@ -173,6 +176,9 @@ def _read(path: Path, ids: list[str]) -> _Table:
         parameters={p.name: numbers(p.name) for p in PRIORS},
         status=np.stack([np.asarray(stored[f"status:{t}"].to_pylist()) for t in ids], axis=1),
         arrival=np.stack([numbers(f"arrival_s:{t}") for t in ids], axis=1),
+        outflow=numbers("outflow_m3"),
+        lateral=numbers("lateral_outflow_m3"),
+        on_added_ground=numbers("added_ground_m3"),
         mass_error=numbers("mass_error"),
         last_clip=numbers("last_clip_s"),
         end_status=np.asarray(stored["end_status"].to_pylist()),
@@ -352,7 +358,8 @@ def _check_before_launch(suite: Suite, repo: Path) -> None:
 def _check_bed(suite: Suite, repo: Path) -> None:
     """The constant that libraries are compared with must be the bed this tree builds."""
     try:
-        found = measure(tree_bed(repo, 60.0))
+        bed = tree_bed(repo, 60.0)
+        found = measure(bed, mapped_corridor(repo, bed))
     except (OSError, ValueError, RuntimeError) as exc:
         suite.warn(
             "v2.bed_is_the_named_one",
@@ -367,7 +374,7 @@ def _check_bed(suite: Suite, repo: Path) -> None:
         f"the tree builds bed {found.fingerprint[:12]} and the code names {BED_SHA256[:12]}; "
         f"{found.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's edge, "
         f"{found.river_fill_max_m:.1f} m deepest in the river; fit for an ensemble: "
-        f"{found.acceptable}" + "".join(f"; {name}: {UNACCOUNTED}" for name in found.unaccounted),
+        f"{found.acceptable}" + "".join(f"; {problem}" for problem in found.problems),
     )
 
 
@@ -432,6 +439,7 @@ def run_checks(
     _check_manifest(suite, repo, manifest)
     _check_design(suite, tables)
     _check_fronts(suite, tables)
+    _check_volumes(suite, manifest, tables)
     _check_members(suite, manifest, tables["library"])
     if "verification" not in tables:
         _check_library_alone(suite, directory, manifest)
@@ -625,11 +633,14 @@ def _check_fronts(suite: Suite, tables: dict[str, _Table]) -> None:
                 fine = table.end_status[row] == "failed" and set(table.status[row]) == {"failed"}
             else:
                 moving = table.final_advance[row] >= cell
-                ends = {"left_corridor", "moving" if moving else "stopped"}
+                end = "moving" if moving else "stopped"
+                if table.outflow[row] > 0.0:  # by the downstream end, and not sideways
+                    end = "left_corridor"
                 fine = (
                     math.isfinite(table.final_advance[row])
                     and status <= {"censored" if moving else "stopped_short"}
-                    and table.end_status[row] in ends
+                    and table.end_status[row] == end
+                    and table.runout_open[row] == (moving or table.outflow[row] > 0.0)
                 )
             if not fine:
                 wrong.append(
@@ -637,6 +648,39 @@ def _check_fronts(suite: Suite, tables: dict[str, _Table]) -> None:
                     f"is called {sorted(status)}, {table.end_status[row]}"
                 )
     suite.check("v2.fronts_are_as_stated", not wrong, _listed(wrong, "every status worked out"))
+
+
+def _check_volumes(suite: Suite, manifest: LibraryManifest, tables: dict[str, _Table]) -> None:
+    """What left sideways, and what stood on added ground, for every member or for none.
+
+    Null says that the bed has no such opening, and zero that nothing went there. A null read as a
+    zero would hide a bed that was never counted rightly.
+    """
+    wrong = []
+    for name, table in tables.items():
+        ran = ~table.failed
+        for what, values, cells in (
+            ("side outlets", table.lateral, manifest.side_outlet_cells),
+            ("added ground", table.on_added_ground, manifest.added_cells),
+        ):
+            known = np.isfinite(values)
+            expected = ran if cells else np.zeros_like(ran)
+            if (known != expected).any() or (values[known] < 0.0).any():
+                wrong.append(
+                    f"{name}: {int(known.sum())} of {int(ran.sum())} completed members have a "
+                    f"volume for {what}, and the manifest gives the bed {cells} cells of it"
+                )
+        if (np.isfinite(table.outflow) != ran).any() or (table.outflow[ran] < 0.0).any():
+            wrong.append(f"{name}: a completed member has no volume for the downstream end")
+    suite.check(
+        "v2.side_outflow_is_counted_apart",
+        not wrong,
+        _listed(
+            wrong,
+            f"{manifest.side_outlet_cells} side outlets and {manifest.added_cells} cells of added "
+            "ground, and the volumes of every member agree with that",
+        ),
+    )
 
 
 def _check_members(suite: Suite, manifest: LibraryManifest, library: _Table) -> None:

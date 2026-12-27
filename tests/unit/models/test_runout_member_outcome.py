@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from tests.unit.models.runout_synthetic import draws
 
-from serac.models.runout.library import MemberTable, Status
+from serac.models.runout.library import LibraryError, MemberTable, Status
 from serac.models.runout.member_outcome import (
     CorridorRecorder,
     MemberRun,
@@ -38,6 +38,8 @@ def _run(**changes: object) -> MemberRun:
         deposit_bins_m=np.array([1.0, 0.5, 0.0, 0.0]),
         bin_chainage_m=np.array([125.0, 375.0, 625.0, 875.0]),
         outflow_m3=0.0,
+        lateral_outflow_m3=None,
+        added_ground_m3=None,
         mass_error=-3e-14,
         release_entry_m=100.0,
     )
@@ -100,6 +102,25 @@ def test_a_corridor_that_emptied_early_is_complete() -> None:
     assert not row.failed[0]
     assert row.end_status[0] == "left_corridor" and row.runout_open[0]
     assert row.final_advance_m[0] == 0.0
+
+
+def test_water_that_left_sideways_did_not_pass_the_end_of_the_river() -> None:
+    row = _row(_run(end_time_s=4000.0, emptied=True, lateral_outflow_m3=5.0, added_ground_m3=0.0))
+    assert row.end_status[0] == "stopped" and not row.runout_open[0]
+    assert (row.outflow_m3[0], row.lateral_outflow_m3[0], row.added_ground_m3[0]) == (0.0, 5.0, 0.0)
+    closed = _row(_run())
+    assert np.isnan(closed.lateral_outflow_m3[0]) and np.isnan(closed.added_ground_m3[0])
+    assert np.isnan(_row(None).outflow_m3[0])
+
+
+def test_the_members_of_one_table_share_one_bed() -> None:
+    """A null beside a number would be read as a member from which nothing left sideways."""
+    closed = _row(_run())
+    opened = dataclasses.replace(_row(_run(lateral_outflow_m3=0.0)), index=np.array([1]))
+    with pytest.raises(LibraryError, match="lateral_outflow_m3 is null for some members only"):
+        stack([closed, opened])
+    failed = dataclasses.replace(_row(None), index=np.array([2]))
+    assert len(stack([opened, failed])) == 2
 
 
 def test_the_front_has_stopped_when_it_gains_less_than_a_cell_in_half_an_hour() -> None:

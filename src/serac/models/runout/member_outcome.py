@@ -41,7 +41,9 @@ class CorridorRecorder:
     """Watches the transects and the front while a member runs."""
 
     chainage_m: F64
-    domain_mask: BOOL
+    river_mask: BOOL
+    """`CorridorTerrain.river_mask`: the domain without added ground. A cell there carries the
+    chainage of a place on the river, so its water would count as having arrived."""
     cell_area_m2: float
     transect_chainage_m: Sequence[float]
     velocity_cap_m_s: float
@@ -67,15 +69,15 @@ class CorridorRecorder:
         self.peak_depth_m = np.zeros(t)
         self.peak_discharge_m3s = np.zeros(t)
         self._slabs = [
-            np.flatnonzero(self.domain_mask & (np.abs(self.chainage_m - s) <= SLAB_HALF_WIDTH_M))
+            np.flatnonzero(self.river_mask & (np.abs(self.chainage_m - s) <= SLAB_HALF_WIDTH_M))
             for s in self.transect_chainage_m
         ]
         empty = [s for s, cells in zip(self.transect_chainage_m, self._slabs, strict=True)
                  if cells.size == 0]  # fmt: skip
         if empty:
             raise ValueError(f"no corridor cell within {SLAB_HALF_WIDTH_M:g} m of {empty}")
-        self._inside = np.flatnonzero(self.domain_mask)
-        self._bins = chainage_bins(self.chainage_m, self.domain_mask, self.n_bins)[1]
+        self._inside = np.flatnonzero(self.river_mask)
+        self._bins = chainage_bins(self.chainage_m, self.river_mask, self.n_bins)[1]
         self.bin_first_s = np.full(self.n_bins, np.nan)
         if self.release_depth_m is not None:
             self._reach(0.0, self.release_depth_m)
@@ -108,7 +110,7 @@ class CorridorRecorder:
         self.bin_first_s[deep[np.isnan(self.bin_first_s[deep])]] = t
 
     def _front(self, t: float, h: F64) -> None:
-        deep = self.domain_mask & (h > ARRIVAL_DEPTH_M)
+        deep = self.river_mask & (h > ARRIVAL_DEPTH_M)
         self.front_s.append(t)
         self.front_m.append(float(self.chainage_m[deep].max()) if deep.any() else 0.0)
 
@@ -131,6 +133,11 @@ class MemberRun:
     deposit_bins_m: F64
     bin_chainage_m: F64
     outflow_m3: float
+    """What left at the downstream end, and only that."""
+    lateral_outflow_m3: float | None
+    """What left by the side outlets. None where the bed has none."""
+    added_ground_m3: float | None
+    """What stood on added ground when the run ended. None where the bed has none."""
     mass_error: float
     release_entry_m: float
 
@@ -190,6 +197,9 @@ def outcome(
             peak_discharge_m3s=nothing,
             runout_m=np.asarray([np.nan]),
             runout_open=np.asarray([False], dtype=np.bool_),
+            outflow_m3=np.asarray([np.nan]),
+            lateral_outflow_m3=np.asarray([np.nan]),
+            added_ground_m3=np.asarray([np.nan]),
             mass_error=np.asarray([np.nan]),
             last_clip_s=np.asarray([np.nan]),
             release_entry_m=np.asarray([np.nan]),
@@ -200,7 +210,7 @@ def outcome(
             deposit_bins_m=np.zeros((1, n_bins)),
         )
     moving = not run.emptied and front_is_moving(run.front_s, run.front_m, resolution_m)
-    left = run.outflow_m3 > 0.0
+    left = run.outflow_m3 > 0.0  # what left sideways did not pass the downstream end
     ended = EndStatus.moving if moving else EndStatus.stopped
     arrival = run.first_s[1]
     waiting = Status.censored if moving else Status.stopped_short
@@ -215,6 +225,9 @@ def outcome(
         peak_discharge_m3s=run.peak_discharge_m3s[None, :],
         runout_m=np.asarray([float(run.bin_chainage_m[deep].max()) if deep.any() else 0.0]),
         runout_open=np.asarray([moving or left], dtype=np.bool_),
+        outflow_m3=np.asarray([run.outflow_m3]),
+        lateral_outflow_m3=np.asarray([_or_nan(run.lateral_outflow_m3)]),
+        added_ground_m3=np.asarray([_or_nan(run.added_ground_m3)]),
         mass_error=np.asarray([abs(run.mass_error)]),
         last_clip_s=np.asarray([run.last_clip_s]),
         release_entry_m=np.asarray([run.release_entry_m]),
@@ -227,6 +240,10 @@ def outcome(
         arrival_bins_s=run.arrival_bins_s[None, :],
         deposit_bins_m=run.deposit_bins_m[None, :],
     )
+
+
+def _or_nan(volume_m3: float | None) -> float:
+    return math.nan if volume_m3 is None else volume_m3
 
 
 def stack(rows: Sequence[MemberTable]) -> MemberTable:

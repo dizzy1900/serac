@@ -7,6 +7,7 @@ that the library never saw.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -40,8 +41,9 @@ from serac.models.runout.ensemble_forecast import (
     OutsideDesignError,
 )
 from serac.models.runout.errors import SolverVersionMismatchError
-from serac.models.runout.library import Library, MemberTable, Status
+from serac.models.runout.library import Library, LibraryError, MemberTable, Status
 from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, OPEN_CONDITIONING_ASSUMPTION
 from serac.models.runout.verification import NOT_VERIFIED
 
 ORIGIN = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)
@@ -76,6 +78,34 @@ def test_what_a_forecast_says_of_solver_and_bed_was_written_for_the_ones_in_the_
     """If this fails, read `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` again, correct what the new
     solver or bed has made untrue, and only then change `STATED_FOR`."""
     assert (SOLVER_VERSION, BED_SHA256) == STATED_FOR
+
+
+def test_a_forecast_from_an_open_bed_says_what_left_sideways(lib: Library) -> None:
+    said = _forecast(lib, volume_m3=WHOLE).cascade.assumptions
+    assert CONDITIONING_ASSUMPTION in said and "sideways" not in "".join(said)
+
+    volume = lib.members.parameters["release_volume_m3"]
+    lost = np.where(lib.members.index % 2 == 0, 0.031 * volume, 0.0)
+    members = dataclasses.replace(
+        lib.members, lateral_outflow_m3=lost, added_ground_m3=np.zeros(len(volume))
+    )
+    openings = {"side_outlet_cells": 31, "added_cells": 900}
+    opened = Library(lib.manifest.model_copy(update=openings), members)
+    said = _forecast(opened, volume_m3=WHOLE).cascade.assumptions
+    assert CONDITIONING_ASSUMPTION not in said and OPEN_CONDITIONING_ASSUMPTION in said
+    [found] = [a for a in said if "sideways at 31 cells" in a]
+    assert "320 of the 640 members" in found and "at most 3.10% of their release" in found
+    assert sum("900 cells of ground were added" in a for a in said) == 1
+
+
+@pytest.mark.parametrize("name", ["side_outlet_cells", "added_cells"])
+def test_a_manifest_that_hides_or_invents_an_opening_is_refused(lib: Library, name: str) -> None:
+    with pytest.raises(LibraryError, match="and the manifest gives the bed 3 cells"):
+        Library(lib.manifest.model_copy(update={name: 3}), lib.members)
+    volume = {"side_outlet_cells": "lateral_outflow_m3", "added_cells": "added_ground_m3"}[name]
+    members = dataclasses.replace(lib.members, **{volume: np.zeros(len(lib.members))})
+    with pytest.raises(LibraryError, match=f"{volume} is given, and the manifest gives"):
+        Library(lib.manifest, members)
 
 
 def test_a_forecast_issued_before_its_event_is_refused(lib: Library) -> None:

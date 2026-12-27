@@ -80,6 +80,7 @@ from serac.models.runout.params import (
     not_ravaflow,
     superseded_notice,
 )
+from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, OPEN_CONDITIONING_ASSUMPTION
 from serac.models.runout.verification import (
     REPORT_MISSING,
     not_to_be_used,
@@ -910,6 +911,28 @@ class EnsembleForecaster:
             valley=valley,
         ).cascade
 
+    def _ground(self, chosen: BOOL) -> list[str]:
+        """What holds for any run of this solver, as far as the bed's openings let it hold."""
+        manifest, members = self.library.manifest, self.library.members
+        out = list(PHYSICS_ASSUMPTIONS)
+        if manifest.side_outlet_cells:
+            out[out.index(CONDITIONING_ASSUMPTION)] = OPEN_CONDITIONING_ASSUMPTION
+            lost = members.lateral_outflow_m3[chosen & ~members.failed]
+            volume = members.parameters["release_volume_m3"][chosen & ~members.failed]
+            share = float((lost / volume).max(initial=0.0))
+            out.append(
+                f"The bed lets water out sideways at {manifest.side_outlet_cells} cells, and what "
+                f"leaves there never comes back. {int((lost > 0.0).sum())} of the {len(lost)} "
+                "members used that ran to the end lost volume there, at most "
+                f"{share:.2%} of their release. A reach that this shortens is not marked as open."
+            )
+        if manifest.added_cells:
+            out.append(
+                f"{manifest.added_cells} cells of ground were added outside the corridor. Water "
+                "flows over them, and nothing there counts as having arrived on the river."
+            )
+        return out
+
     def _assumptions(
         self,
         selection: Selection,
@@ -937,7 +960,7 @@ class EnsembleForecaster:
                 "No number here describes any flow."
             )
         out.append(f"{UNQUALIFIED_PREFIX} {'; '.join(shortfalls)}.")
-        out += PHYSICS_ASSUMPTIONS
+        out += self._ground(selection.members)
         out += [
             f"Prior the members were drawn from: {ranges}. Several of these ranges have no source, "
             "and the lowest friction values were inferred by others from the timing of the August "

@@ -1,15 +1,17 @@
 """Start the v2 ensemble, or say why not.
 
 `launch` checks conditions L1 to L10 of `reports/runout_v2/PREREGISTRATION.md` (section 5.6) and L11
-(amendment 1), and refuses while any one of them does not hold. There is no override. A condition is
-worked out here from the tree, the launch record in section 10, the event record, and two files that
-do not exist until somebody has done the work behind them:
+(amendments 1 and 11), and refuses while any one of them does not hold. There is no override. A
+condition is worked out here from the tree, the launch record in section 10, the event record, the
+report on the arrival effects of the cases that the solver misses, and two files that do not exist
+until somebody has done the work behind them:
 
 * `launch_evidence.json` -- **measurements** of the solver, of its compiled kernel and of the
   timing pilot. Numbers only. `launch_evidence_template` lists what is needed.
-* `owner_decisions.json` -- the three answers of section 9, and the name of the person who gave
-  them. This program cannot tell who wrote the file. It checks that a name is there and that the
-  answers agree with the design, and no program may write it.
+* `owner_decisions.json` -- the three answers of section 9, whether this bed may carry the ensemble
+  (amendment 11), and the name of the person who gave them. This program cannot tell who wrote the
+  file. It checks that a name is there and that the answers agree with the design, and no program
+  may write it.
 
 Members run one at a time in this process. There is no worker pool. `limit` lets a caller hold the
 machine for one member at a time, and a finished member is never run twice.
@@ -36,10 +38,11 @@ from serac.models.runout.bed_check import (
     BED_SHA256,
     EDGE_FILL_MAX_M3,
     RIVER_FILL_MAX_M,
-    UNACCOUNTED,
     BedMeasurement,
     alternative,
+    mapped_corridor,
     measure,
+    opening_problems,
     tree_bed,
 )
 from serac.models.runout.calibration_v2 import write as write_calibration
@@ -604,7 +607,16 @@ def _l9(at: _Situation) -> Condition:
             f"question 3, the volume range: decided {chosen}, the design has "
             f"{volume.low:.3g} to {volume.high:.3g} m3"
         )
-    return Condition("L9", not problems, "; ".join(problems) or "all three answered")
+    bed = _mapping(decisions.get("bed"))
+    allowed = bed.get("may_carry_the_ensemble") if bed.get("sha256") == BED_SHA256 else None
+    if allowed is False:
+        problems.append(f"question 4: the owner does not let bed {BED_SHA256[:12]} carry it")
+    elif allowed is not True:
+        problems.append(
+            f"question 4, whether bed {BED_SHA256[:12]} may carry the ensemble with the rules of "
+            "its own design that it misses, is open"
+        )
+    return Condition("L9", not problems, "; ".join(problems) or "all four answered")
 
 
 def _l10(at: _Situation) -> Condition:
@@ -614,7 +626,31 @@ def _l10(at: _Situation) -> Condition:
 
 def _beds(repo: Path) -> list[BedMeasurement]:
     """The beds of the design as the tree builds them: 60 m, then 30 m."""
-    return [measure(tree_bed(repo, resolution)) for resolution in (LIBRARY_RESOLUTION_M, 30.0)]
+    found = []
+    for resolution in (LIBRARY_RESOLUTION_M, 30.0):
+        bed = tree_bed(repo, resolution)
+        found.append(measure(bed, mapped_corridor(repo, bed)))
+    first = tree_bed(repo, LIBRARY_RESOLUTION_M)
+    if first.side_outlet_mask is not None:
+        # The second bed has the same openings in other ground, so it may shut other corner links.
+        second = [f"the second bed: {p}" for p in opening_problems(alternative(first))]
+        found[0] = replace(found[0], problems=(*found[0].problems, *second))
+    return found
+
+
+def _bed_found(resolution_m: float, bed: BedMeasurement) -> str:
+    if bed.problems:
+        return f"{resolution_m:g} m: refused and not measured: {'; '.join(bed.problems)}"
+    openings = ""
+    if bed.side_outlet_cells or bed.added_cells:
+        openings = (
+            f", {bed.side_outlet_cells} side outlets that shut {bed.links_shut} corner links, "
+            f"{bed.added_cells} cells of added ground"
+        )
+    return (
+        f"{resolution_m:g} m: {bed.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's "
+        f"edge, {bed.river_fill_max_m:.1f} m deepest in the river{openings}"
+    )
 
 
 def _l11(at: _Situation) -> Condition:
@@ -624,20 +660,12 @@ def _l11(at: _Situation) -> Condition:
         return Condition("L11", False, f"the bed cannot be measured: {type(exc).__name__}: {exc}")
     named = recorded(at.text, "Corridor elevation model sha256")
     same = beds[0].fingerprint == BED_SHA256 == named
-    found = "; ".join(
-        f"{grid:g} m: {bed.edge_fill_volume_m3:.3g} m3 of fill in basins at the corridor's edge, "
-        f"{bed.river_fill_max_m:.1f} m deepest in the river"
-        for grid, bed in zip((LIBRARY_RESOLUTION_M, 30.0), beds, strict=True)
-    )
+    found = "; ".join(map(_bed_found, (LIBRARY_RESOLUTION_M, 30.0), beds))
     return Condition(
         "L11",
         same and all(bed.acceptable for bed in beds),
         f"{found}; at most {EDGE_FILL_MAX_M3:.3g} m3 and {RIVER_FILL_MAX_M:g} m; the 60 m bed, the "
-        f"code and the launch record name the same one: {same}"
-        + "".join(
-            f"; {name}: {UNACCOUNTED}"
-            for name in sorted({n for bed in beds for n in bed.unaccounted})
-        ),
+        f"code and the launch record name the same one: {same}",
     )
 
 
@@ -908,7 +936,7 @@ def assemble(repo: Path, directory: Path | None = None) -> Path:
         table = _finished(_store(repo, which), which, block_indices(which))
         if table is not None:
             tables[which.name] = table
-    chainage = np.asarray(main_store.terrain.chainage_m)[main_store.terrain.domain_mask]
+    chainage = np.asarray(main_store.terrain.chainage_m)[main_store.terrain.river_mask]
     length = float(chainage.max())
     n_bins = tables[MAIN_BLOCK].max_depth_bins_m.shape[1]
     paired = {
@@ -922,6 +950,8 @@ def assemble(repo: Path, directory: Path | None = None) -> Path:
                 "solver_version": SOLVER_VERSION,
                 "solver_source_sha256": solver_source_sha256(),
                 "bed_sha256": main_store.terrain_hash,
+                "side_outlet_cells": main_store.openings["side_outlet_cells"],
+                "added_cells": main_store.openings["added_cells"],
                 "design_hash": design_hash(MAIN_BLOCK),
                 "aoi_id": main_store.aoi_id,
                 "resolution_m": LIBRARY_RESOLUTION_M,

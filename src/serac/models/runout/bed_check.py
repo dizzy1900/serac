@@ -9,6 +9,10 @@ Filled ground is nearly flat (1 mm per cell), and flat ground stops a flow.
 different beds can share it. `measure` says how much false ground is left, against limits fixed in
 the pre-registration before any member ran. `alternative` is the second bed of the paired block.
 
+A bed may let water out at its edge and add ground beside the corridor. `opening_problems` says what
+is wrong with how it declares them (amendment 11). Such a bed is not fit for an ensemble, whatever
+its fill.
+
 Nothing here changes the bed. `terrain.py` builds it.
 """
 
@@ -26,11 +30,15 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from serac.models.runout.solver import draining_corners
 from serac.models.runout.terrain import (
+    DEFAULT_AOI,
     FILL_EPSILON_M,
     CorridorTerrain,
     corridor_terrain,
     priority_flood_fill,
+    rasterise_mask,
+    read_corridor_polygons,
 )
 
 F64 = NDArray[np.float64]
@@ -49,6 +57,11 @@ RIVER_FILL_MAX_M = 10.0
 fill than that is as large as the flow itself."""
 RIVER_HALF_WIDTH_M = 90.0
 """How far from the mapped centreline a cell still counts as the river: 1.5 cells of 60 m."""
+RELEASE_HEAD_M = 6000.0
+"""How far down the river a release may start: the default of `release.emplace_release`."""
+OUTLET_REACH_CELLS = 3.0
+"""How far from the end of the river a downstream outlet may lie. `terrain.py` puts them within two
+cells of the end of the centreline."""
 FILLED_M = 0.01
 """Fill shallower than this is the drainage gradient, not a basin."""
 
@@ -56,22 +69,25 @@ NEIGHBOURS = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 
 
 
 OPENING_NAMES = ("side_outlet", "lateral", "extension")
+COUNTED = ("side_outlet_mask", "extension_mask")
+"""The two masks of `CorridorTerrain` that the solver and everything read along the river use."""
 UNACCOUNTED = (
-    "this code cannot count it. A flow in a side valley would be recorded as an arrival on the "
-    "river, and what leaves by a side outlet would not be told apart from outflow at the end"
+    "the masks that the solver reads do not hold it. A flow in a side valley would be recorded as "
+    "an arrival on the river, and what leaves by a side outlet would not be told apart from "
+    "outflow at the end"
 )
 
 
 class UnaccountedOpeningError(ValueError):
-    """A terrain or a run has side outlets or added ground that this code does not account for."""
+    """A terrain or a run has side outlets or added ground that would not be counted rightly."""
 
 
 def declared_openings(thing: object) -> dict[str, Any]:
     """What a terrain, the bed it carries, or a run says of side outlets and of added ground.
 
-    Beds with both are made on another branch (`terrain.bed.side_outlet_mask`, `extension_mask`).
-    They are looked for by name, so this works before and after that branch is merged. An empty
-    mask, a zero and None declare nothing. A dictionary is searched by its keys.
+    Beds with both are made on another branch, whose terrain also carries the bed that they came
+    from (`terrain.bed`). They are looked for by name, so this works before and after that branch
+    is merged. An empty mask, a zero and None declare nothing. A dictionary is searched by its keys.
     """
     out: dict[str, Any] = {}
     for prefix, part in (("", thing), ("bed.", getattr(thing, "bed", None))):
@@ -82,11 +98,86 @@ def declared_openings(thing: object) -> dict[str, Any]:
     return out
 
 
-def refuse_unaccounted_openings(thing: object) -> None:
-    """Raise unless `thing` has one way out, at the downstream end, and no ground was added."""
-    found = declared_openings(thing)
-    if found:
-        raise UnaccountedOpeningError(f"{', '.join(sorted(found))} is set, and {UNACCOUNTED}")
+def river_strip(terrain: CorridorTerrain) -> BOOL:
+    """The river cells within `RIVER_HALF_WIDTH_M` of the mapped centreline."""
+    near: BOOL = np.abs(np.asarray(terrain.offset_m)) <= RIVER_HALF_WIDTH_M
+    return terrain.river_mask & near
+
+
+def links_shut_by_side_outlets(terrain: CorridorTerrain) -> tuple[int, int]:
+    """`(all, those with an end in the river strip)`: corner links that the side outlets shut.
+
+    A link is open only where the upper cell has no way down through a face, and an outlet is a way
+    down. So an outlet level with the river can shut the link that the river drains through, and
+    then takes all of it (ADR-0029).
+    """
+    side_outlets = terrain.side_outlet_mask
+    if side_outlets is None:
+        return 0, 0
+    bed = np.asarray(terrain.elevation, dtype=np.float64)
+    without, _ = draining_corners(bed, terrain.domain_mask, terrain.outflow_mask)
+    with_them, _ = draining_corners(bed, terrain.domain_mask, terrain.outflow_mask | side_outlets)
+    strip = river_strip(terrain)
+    shut = beside = 0
+    for side, may_open in without.items():
+        lost = may_open & ~with_them[side]
+        upper, lower = (
+            (strip[:-1, :-1], strip[1:, 1:]) if side > 0.0 else (strip[:-1, 1:], strip[1:, :-1])
+        )
+        shut += int(lost.sum())
+        beside += int((lost & (upper | lower)).sum())
+    return shut, beside
+
+
+def opening_problems(terrain: CorridorTerrain, corridor: BOOL | None = None) -> list[str]:
+    """What is wrong with how a bed declares its side outlets and its added ground (amendment 11).
+
+    `corridor` are the cells of the mapped corridor on this grid. Without it nobody can tell ground
+    that was added and not declared, so whoever judges a bed for the ensemble has to pass it.
+    """
+    problems = []
+    for name, value in sorted(declared_openings(terrain).items()):
+        if name in COUNTED:
+            continue
+        mask = getattr(terrain, name.removeprefix("bed."), None)
+        held = np.zeros(terrain.shape, dtype=bool) if mask is None else mask
+        named = name.removeprefix("bed.") in COUNTED and np.shape(value) == terrain.shape
+        if not named or not np.array_equal(np.asarray(value) & terrain.domain_mask, held):
+            problems.append(f"{name} is set, and {UNACCOUNTED}")
+    chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
+    river, strip = terrain.river_mask, river_strip(terrain)
+    end = float(chainage[river].max()) - OUTLET_REACH_CELLS * terrain.grid.resolution_m
+    none = np.zeros(terrain.shape, dtype=bool)
+    side = none if terrain.side_outlet_mask is None else terrain.side_outlet_mask
+    added = none if terrain.extension_mask is None else terrain.extension_mask
+    found = {
+        "downstream outlets are not at the end of the river, so what leaves there has not passed "
+        "it": terrain.outflow_mask & (chainage < end),
+        "side outlets are not at the edge of the domain": side & ~_beside_edge(terrain.domain_mask),
+        f"side outlets lie within {RIVER_HALF_WIDTH_M:g} m of the centreline, so they are outlets "
+        "of the river": side & strip,
+        f"side outlets lie in the first {RELEASE_HEAD_M / 1000:g} km of the river, where a release "
+        "may start": side & river & (chainage <= RELEASE_HEAD_M),
+    }
+    if corridor is not None:
+        found[
+            "cells of the domain lie outside the mapped corridor and are not declared as added"
+        ] = terrain.domain_mask & ~corridor & ~added
+        found["cells of the mapped corridor are declared as added ground"] = added & corridor
+    problems += [f"{int(cells.sum())} {what}" for what, cells in found.items() if cells.any()]
+    beside = links_shut_by_side_outlets(terrain)[1]
+    if beside:
+        problems.append(
+            f"{beside} corner links beside the centreline are shut by side outlets, so the river "
+            "could leave there"
+        )
+    return problems
+
+
+def refuse_unaccounted_openings(terrain: CorridorTerrain) -> None:
+    """Raise if side outlets or added ground of `terrain` would not be counted rightly."""
+    if problems := opening_problems(terrain):
+        raise UnaccountedOpeningError("; ".join(problems))
 
 
 def fingerprint(terrain: CorridorTerrain) -> str:
@@ -116,6 +207,11 @@ def tree_bed(repo: Path, resolution_m: float) -> CorridorTerrain:
     return corridor_terrain(repo, resolution_m=resolution_m)
 
 
+def mapped_corridor(repo: Path, terrain: CorridorTerrain) -> BOOL:
+    """The cells of the mapped corridor on the grid of `terrain`, as `terrain.py` rasterises it."""
+    return rasterise_mask(terrain.grid, read_corridor_polygons(repo / "data" / "aoi" / DEFAULT_AOI))
+
+
 @dataclass(frozen=True)
 class BedMeasurement:
     """The false ground of one bed. Numbers only."""
@@ -128,26 +224,36 @@ class BedMeasurement:
     """Deepest fill within `RIVER_HALF_WIDTH_M` of the centreline."""
     river_cut_max_m: float
     """Deepest cut there, if the bed was carved. Reported, and not limited."""
-    unaccounted: tuple[str, ...] = ()
-    """Side outlets and added ground that the bed has and this code cannot count."""
+    problems: tuple[str, ...] = ()
+    """What is wrong with how it declares its openings: `opening_problems`."""
+    side_outlet_cells: int = 0
+    added_cells: int = 0
+    links_shut: int = 0
+    """Corner links that its side outlets shut."""
 
     @property
     def acceptable(self) -> bool:
         return (
-            not self.unaccounted
+            not self.problems
             and self.edge_fill_volume_m3 <= EDGE_FILL_MAX_M3
             and self.river_fill_max_m <= RIVER_FILL_MAX_M
         )
 
 
-def _touching_edge(filled: BOOL, mask: BOOL) -> BOOL:
-    """The filled cells of every basin that has a cell beside the edge of `mask`."""
+def _beside_edge(mask: BOOL) -> BOOL:
+    """The cells that have a neighbour outside `mask`, or off the grid."""
     height, width = mask.shape
     padded = np.pad(mask, 1, constant_values=False)
     beside = np.zeros_like(mask)
     for dr, dc in NEIGHBOURS:
         beside |= ~padded[1 + dr : 1 + dr + height, 1 + dc : 1 + dc + width]
-    out = filled & beside
+    return beside
+
+
+def _touching_edge(filled: BOOL, mask: BOOL) -> BOOL:
+    """The filled cells of every basin that has a cell beside the edge of `mask`."""
+    height, width = mask.shape
+    out = filled & _beside_edge(mask)
     waiting = list(zip(*np.nonzero(out), strict=True))
     while waiting:
         r, c = waiting.pop()
@@ -160,8 +266,12 @@ def _touching_edge(filled: BOOL, mask: BOOL) -> BOOL:
     return out
 
 
-def measure(terrain: CorridorTerrain) -> BedMeasurement:
-    """How far the bed the solver runs on was raised above the elevation model, and where."""
+def measure(terrain: CorridorTerrain, corridor: BOOL | None = None) -> BedMeasurement:
+    """How far the bed the solver runs on was raised above the elevation model, and where.
+
+    Added ground counts like the rest, and the edge is that of the whole domain, so fill cannot be
+    hidden by declaring it added. `corridor` is for `opening_problems`.
+    """
     mask = terrain.domain_mask
     raw = np.asarray(terrain.elevation_raw, dtype=np.float64)
     change = np.where(mask, np.asarray(terrain.elevation, dtype=np.float64) - raw, 0.0)
@@ -176,8 +286,15 @@ def measure(terrain: CorridorTerrain) -> BedMeasurement:
         edge_fill_volume_m3=float(fill[edge].sum() * terrain.cell_area_m2),
         river_fill_max_m=float(fill[river].max()),
         river_cut_max_m=float(max(0.0, -change[river].min())),
-        unaccounted=tuple(sorted(declared_openings(terrain))),
+        problems=tuple(opening_problems(terrain, corridor)),
+        side_outlet_cells=_count(terrain.side_outlet_mask),
+        added_cells=_count(terrain.extension_mask),
+        links_shut=links_shut_by_side_outlets(terrain)[0],
     )
+
+
+def _count(mask: BOOL | None) -> int:
+    return 0 if mask is None else int(mask.sum())
 
 
 def breach(elevation: F64, mask: BOOL, seeds: BOOL, epsilon: float) -> F64:
@@ -217,11 +334,14 @@ def breach(elevation: F64, mask: BOOL, seeds: BOOL, epsilon: float) -> F64:
 def alternative(terrain: CorridorTerrain) -> CorridorTerrain:
     """The other bed of the paired block: carved, or filled if the bed in use is itself carved.
 
-    Only the elevation differs. The corridor, its outlet and the erodible layer stay the same. The
+    Only the elevation differs. The domain, its outlets and the erodible layer stay the same. A bed
+    with side outlets is cut to drain to those as well. The
     release is placed by elevation, so where the two beds differ in its band a few of its cells do.
     """
     raw = np.asarray(terrain.elevation_raw, dtype=np.float64)
     mask, outflow = terrain.domain_mask, terrain.outflow_mask
+    if terrain.side_outlet_mask is not None:
+        outflow = outflow | terrain.side_outlet_mask
     carved = np.asarray(breach(raw, mask, outflow, FILL_EPSILON_M), dtype=np.float32)
     other = replace(terrain, elevation=np.where(mask, carved, terrain.elevation))
     if fingerprint(other) == fingerprint(terrain):

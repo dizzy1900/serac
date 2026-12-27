@@ -4,8 +4,8 @@ Under `data/interim/runout_v2/v<solver>/<block>/<run_id>/`:
 
 * `outcome.parquet` -- the member's one row of the outcome table.
 * `run.json` -- parameters, settings, solver version and source hash, the hash of the code that
-  recorded the run, bed hash, mass balance, the front every 60 s, and a 30 s hydrograph at each
-  transect.
+  recorded the run, bed hash, mass balance, what left by side outlets and what stood on added ground
+  (amendment 11), the front every 60 s, and a 30 s hydrograph at each transect.
 * the four rasters v0 wrote.
 
 Each file gets a ledger entry, and `run.json` is put in place last, so a member that was interrupted
@@ -34,12 +34,14 @@ from typing import Any
 
 import numpy as np
 import pyarrow.parquet as pq
+from numpy.typing import NDArray
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.models.runout.bed_check import (
     UnaccountedOpeningError,
     declared_openings,
+    links_shut_by_side_outlets,
     refuse_unaccounted_openings,
 )
 from serac.models.runout.design_v2 import RETRY_CFL_FACTOR, Block, member, member_values
@@ -89,13 +91,26 @@ class StoredMember:
     cached: bool
 
 
-def _refuse_unaccounted_loss(result: RunResult) -> None:
-    """Raise if volume left the run by a way that is not the outflow this code stores.
+LATERAL = "lateral_outflow_volume_m3"
+"""What the solver calls volume that left by side outlets."""
+CLOSES_TO = 1e-9
+"""Of the volume supplied: how well the terms that are stored must close the balance."""
 
-    Told by name, or by the arithmetic: the terms known here must close the balance exactly as well
-    as the solver says that it closes. A run that did not close at all is the gates' business.
+
+def _stored_volumes(terrain: CorridorTerrain, result: RunResult) -> dict[str, float | None]:
+    """What stood on the river and on added ground when the run ended, once every term is known.
+
+    Raises if volume left the run by a way that is not stored. Told by name, or by the arithmetic:
+    the terms known here must close the balance exactly as well as the solver says that it closes. A
+    run that did not close at all is the gates' business.
     """
     balance = result.mass_balance
+    lateral = balance["lateral_outflow_volume_m3"]
+    depth = np.asarray(result.final_depth, dtype=np.float64)
+    river = float(depth[terrain.river_mask].sum() * terrain.cell_area_m2)
+    added = None
+    if terrain.extension_mask is not None:
+        added = float(depth[terrain.extension_mask].sum() * terrain.cell_area_m2)
     supplied = math.fsum(
         (
             balance["initial_volume_m3"],
@@ -103,14 +118,38 @@ def _refuse_unaccounted_loss(result: RunResult) -> None:
             balance["repaired_volume_m3"],
         )
     )
-    kept = balance["final_volume_m3"] + balance["outflow_volume_m3"]
+    final, out = balance["final_volume_m3"], balance["outflow_volume_m3"]
+    kept = math.fsum((final, out, lateral or 0.0))
     unknown = balance["relative_error"] - (kept - supplied) / max(supplied, 1e-9)
-    named = sorted({**declared_openings(result), **declared_openings(balance)})
-    if named or abs(unknown) > 1e-9:
+    nowhere = (final - river - (added or 0.0)) / max(supplied, 1e-9)
+    named = {*declared_openings(result), *declared_openings(balance)}
+    if (lateral is None) == (terrain.side_outlet_mask is None):
+        named -= {LATERAL}
+    else:
+        named |= {LATERAL}
+    if named or abs(unknown) > CLOSES_TO or abs(nowhere) > CLOSES_TO:
         raise UnaccountedOpeningError(
-            f"the solver's volume balance has a term that is not stored: {named or 'unnamed'}, and "
-            f"{unknown:.3g} of the volume supplied is in it. A side outlet must be counted apart"
+            "the solver's volume balance has a term that this bed does not explain: "
+            f"{sorted(named) or 'unnamed'}. Of the volume supplied, {unknown:.3g} is in no term "
+            f"that is stored, and {nowhere:.3g} is neither on the river nor on added ground"
         )
+    return {"on_the_river_m3": river, "on_added_ground_m3": added}
+
+
+def _refuse_release_beside_the_river(terrain: CorridorTerrain, release: Emplacement) -> None:
+    """Raise if released water starts on a side outlet or on added ground (amendment 11).
+
+    It would leave in the first step, or count nowhere, and the member would not have the volume
+    that it was drawn with.
+    """
+    for name in ("side_outlet_mask", "extension_mask"):
+        mask = getattr(terrain, name)
+        if mask is not None and (cells := int((mask & (release.depth > 0.0)).sum())):
+            raise UnaccountedOpeningError(f"the release covers {cells} cells of the {name}")
+
+
+def _count(mask: NDArray[np.bool_] | None) -> int:
+    return 0 if mask is None else int(mask.sum())
 
 
 class MemberStore:
@@ -136,6 +175,12 @@ class MemberStore:
         self.root = data / "interim" / "runout_v2" / f"v{SOLVER_VERSION}"
         self.ledger = JsonlManifestLedger(data / "manifest.jsonl")
         self.terrain_hash = terrain_fingerprint(terrain)
+        shut, _ = links_shut_by_side_outlets(terrain)
+        self.openings = {
+            "side_outlet_cells": _count(terrain.side_outlet_mask),
+            "added_cells": _count(terrain.extension_mask),
+            "corner_links_shut_by_side_outlets": shut,
+        }
         self.source = solver_source_sha256()
         self.recording = {
             "source": recording_source_sha256(),
@@ -224,12 +269,14 @@ class MemberStore:
             "solver": {"name": SOLVER_NAME, "version": SOLVER_VERSION, "source": self.source},
             "recording": self.recording,
             "terrain_hash": self.terrain_hash,
+            "openings": self.openings,
             "parameters": parameters.model_dump(mode="json"),
             "settings": settings.model_dump(mode="json"),
             "started_utc": started.isoformat(),
             "assumptions": [NOT_RAVAFLOW],
         }
         release = emplace_release(self.terrain, parameters)
+        _refuse_release_beside_the_river(self.terrain, release)
         attempts: list[dict[str, Any]] = []
         for cfl in (settings.cfl, settings.cfl * RETRY_CFL_FACTOR):
             attempt: dict[str, Any] = {"cfl": cfl}
@@ -284,7 +331,7 @@ class MemberStore:
         terrain = self.terrain
         recorder = CorridorRecorder(
             chainage_m=np.asarray(terrain.chainage_m, dtype=np.float64),
-            domain_mask=terrain.domain_mask,
+            river_mask=terrain.river_mask,
             cell_area_m2=terrain.cell_area_m2,
             transect_chainage_m=[t.chainage_m for t in self.transects],
             velocity_cap_m_s=settings.max_velocity_m_s,
@@ -297,6 +344,7 @@ class MemberStore:
             erodible_depth=np.asarray(terrain.erodible_depth, dtype=np.float64),
             parameters=parameters,
             settings=settings,
+            side_outlet_mask=terrain.side_outlet_mask,
         )
         return solver, recorder
 
@@ -309,8 +357,8 @@ class MemberStore:
         settings: SolverSettings,
     ) -> tuple[MemberRun, dict[str, Any]]:
         """The run as the row needs it, and the rest of `run.json`. Writes the rasters."""
-        _refuse_unaccounted_loss(result)
         terrain = self.terrain
+        volumes = _stored_volumes(terrain, result)
         profile = reduce_to_corridor(terrain, result)
         for name, data in (
             ("max_depth", result.max_depth),
@@ -334,11 +382,14 @@ class MemberStore:
             deposit_bins_m=profile.deposit_depth_m,
             bin_chainage_m=profile.chainage_m,
             outflow_m3=result.outflow_volume_m3,
+            lateral_outflow_m3=result.lateral_outflow_volume_m3,
+            added_ground_m3=volumes["on_added_ground_m3"],
             mass_error=float(balance["relative_error"]),
             release_entry_m=release.chainage_max_m,
         )
         return run, {
             "mass_balance": balance,
+            "volumes": volumes,
             "numerical_flags": result.flags.as_dict(),
             "steps": result.steps,
             "simulated_time_s": result.time_s,
