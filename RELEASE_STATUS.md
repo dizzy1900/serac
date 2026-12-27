@@ -1,6 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-26, when pull requests 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted) were merged. A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-27, when pull requests 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals) and 35 (the benchmark's missing analyses and cost) were merged. On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
@@ -142,20 +142,13 @@ there.
 ## Open pull requests
 
 These are not merged. Nothing on them is part of `main`, and nothing above or below describes them unless
-it says so. `docs/HANDOVER.md` says what would close each one. Pull requests
-[18](https://github.com/dizzy1900/serac/pull/18), [19](https://github.com/dizzy1900/serac/pull/19) and
-[13](https://github.com/dizzy1900/serac/pull/13) are not in the table because this tree contains them. 18
-withdraws v0's detections and adds a continuous detector, v2, which stopped in development with its test
-set unopened. It makes seven more M1 criteria red by design. 19 adds two M2 configs,
-0.2.1 and 0.3.0. Both are opt-in, neither is accepted as better, and the default is unchanged (gaps 24, 26
-and 82). 13 is the runout solver, now v0.6.0, and [28](https://github.com/dizzy1900/serac/pull/28) compiles its step.
-[20](https://github.com/dizzy1900/serac/pull/20) measures the wave paths and adopts no correction (gaps 90 to 94), and
-[27](https://github.com/dizzy1900/serac/pull/27) adds a third opt-in M2 config, 0.4.0, which broke 5 of its 13 rules (gaps 100 to 103).
+it says so. `docs/HANDOVER.md` says what would close each one, and lists what was merged since 24 December.
+Both are as finished as an AI agent can make them.
 
 | Pull request | What it does | Why it is open |
 |---|---|---|
-| [14](https://github.com/dizzy1900/serac/pull/14) river bed | removes false lakes from the corridor terrain, as an option | none of its four beds passes every rule, mainly because the result depends on the grid size |
-| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | no ensemble member has been run; needs 14 |
+| [14](https://github.com/dizzy1900/serac/pull/14) river beds | five beds with fewer false lakes, all off by default | two of them are built from AW3D30, and the owner has not yet accepted its licence. No bed passes every rule. One, `lower-of-two`, meets both terrain limits of the new ensemble and fails nine other rules at 60 m |
+| [15](https://github.com/dizzy1900/serac/pull/15) forecast v2 | replaces the surrogate with order statistics of a pre-registered ensemble | two red checks about the old surrogate, which only the owner may accept. No ensemble member has been run |
 
 ## Deferred — read this before starting new work
 
@@ -1457,10 +1450,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     terrain and the runner take side outlets and added ground. Tested on small synthetic grids only. Left open:
     (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
     to the terrain fingerprint and its assumptions to the run's, and then lift its refusal.
-    (b) Pull request 15 still refuses such beds. Its slabs, front and bins have to use `river_mask`, and its plan needs an
-    amendment before any member runs.
-    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. How much that would be on
-    the four beds is not measured, and whether to allow it is not decided.
+    (b) The new ensemble counts such beds only on pull request 15 (amendments 11 and 12 of its plan). `main` has no such ensemble.
+    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. Pull request 14
+    found none on its beds for the releases of the old ensemble. Whether to allow it is not decided.
     (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
     refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
     (`draining_corners`, both ways). None is expected near the river; report any that is.
