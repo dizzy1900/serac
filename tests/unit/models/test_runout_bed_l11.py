@@ -20,6 +20,7 @@ import numpy as np
 import pytest
 
 from serac.domain.geo import GridSpec
+from serac.models.runout.bed import BEDS, FLM_ASTER, FLM_SRTM30, FLM_TANDEMX, NativeLayers
 from serac.models.runout.terrain import CorridorTerrain
 
 RES = 60.0
@@ -161,6 +162,23 @@ def test_structures_are_looked_for_along_the_river(l11: ModuleType) -> None:
     ]
 
 
+def test_an_aster_patch_is_supported_only_where_srtm_is_not_lower(l11: ModuleType) -> None:
+    glo = np.full((3, 40), 1000.0)
+    srtm = glo + 5.0  # a datum offset, measured in the genuine cells and removed
+    srtm[1, 10:20] -= 10.0  # lower, but within the error
+    srtm[1, 20:30] -= 20.0  # lower by more
+    flm = np.full(glo.shape, FLM_TANDEMX, dtype=np.uint8)
+    flm[1, 5:30] = FLM_ASTER
+    flm[1, 5:10] = FLM_SRTM30  # says nothing about itself
+    layers = NativeLayers(30.0, glo, flm=flm, aw3d=glo)
+    chainage = np.tile((np.arange(40) + 0.5) * 30.0, (3, 1))
+    extra = {"s": chainage, "n": np.zeros(glo.shape), "mask": glo > 0, "srtm": srtm}
+    supported = l11.srtm_supports(layers, extra)
+    expected = np.zeros(glo.shape, dtype=bool)
+    expected[1, 10:20] = True
+    np.testing.assert_array_equal(supported, expected)
+
+
 # --- what is committed ----------------------------------------------------------------------------
 
 
@@ -190,11 +208,11 @@ def test_todays_bed_measures_as_the_plan_recorded_it(
 
 
 def test_the_committed_outcomes_follow_from_the_committed_numbers(
-    committed: dict[str, Any],
+    l11: ModuleType, committed: dict[str, Any]
 ) -> None:
     for bed, grids in committed["beds"].items():
         for result in grids.values():
-            if bed == "multi-source":
+            if bed in l11.WITHHELD:
                 continue
             assert result["edge_limit_met"] == (result["edge_fill_volume_m3"] <= 5.0e5)
             assert result["river_limit_met"] == (result["river_fill_max_m"] <= 10.0)
@@ -203,7 +221,7 @@ def test_the_committed_outcomes_follow_from_the_committed_numbers(
             assert ("edge" in broken) == (not result["edge_limit_met"])
 
 
-def test_no_height_from_aw3d30_is_committed(committed: dict[str, Any]) -> None:
+def test_no_height_from_aw3d30_is_committed(l11: ModuleType, committed: dict[str, Any]) -> None:
     def numbers(value: Any) -> int:
         if isinstance(value, dict):
             return sum(numbers(v) for v in value.values())
@@ -211,7 +229,11 @@ def test_no_height_from_aw3d30_is_committed(committed: dict[str, Any]) -> None:
             return sum(numbers(v) for v in value)
         return isinstance(value, int | float) and not isinstance(value, bool)
 
-    assert numbers(committed["beds"]["multi-source"]) == 0
+    assert {b for b, s in BEDS.items() if s.substitute_sources} <= set(l11.WITHHELD)
+    assert all(numbers(committed["beds"][bed]) == 0 for bed in l11.WITHHELD)
+    for reaches in committed["lower_of_two_reaches_lowered_over_the_error"].values():
+        assert reaches
+        assert all("withheld" not in r and not [k for k in r if "lowering" in k] for r in reaches)
     for ponds in committed["glo_breach_ponds"].values():
         assert all("withheld" not in p and "aw3d30" not in json.dumps(p) for p in ponds)
     path = Path(__file__).parents[3] / "reports" / "runout_bed" / "l11_profiles.csv"

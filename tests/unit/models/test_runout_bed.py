@@ -13,6 +13,7 @@ criterion on record, not a loosened tolerance.
 from __future__ import annotations
 
 import dataclasses
+import importlib.util
 import inspect
 from collections import deque
 from pathlib import Path
@@ -1000,3 +1001,32 @@ def test_a_bed_that_keeps_its_basins_cannot_be_carved() -> None:
         )
     _, _, conditioned, cuts = drained_terrain(v, "kept-barriers", "links")
     assert conditioned.kept_mask.any() and cuts == []
+
+
+@pytest.mark.parametrize(("above_m", "shut"), [(0.0, 1), (1.0, 0)])
+def test_the_report_counts_corner_links_that_a_side_outlet_shuts(above_m: float, shut: int) -> None:
+    """Known gap 104 d. The river goes on across a corner, beside an outlet level with it or not."""
+    path = Path(__file__).parents[3] / "scripts" / "runout_bed_report.py"
+    spec = importlib.util.spec_from_file_location("runout_bed_report_under_test", path)
+    assert spec is not None and spec.loader is not None
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    ground = np.full((24, 24), 400.0)
+    ground[8, :9] = 200.0 - 2.0 * np.arange(9)
+    ground[8, 9:12] = 182.0
+    ground[9, 12:] = 178.0 - 2.0 * np.arange(12)
+    ground[7, 10] = 182.0 + above_m
+    side, out = np.zeros((2, 24, 24), dtype=bool)
+    side[7, 10] = out[9, 23] = True
+    v = trough(rows=90, slope=0.05, floor_cells=3)
+    terrain = corridor(v, v.condition("glo-breach"))
+    terrain = dataclasses.replace(
+        terrain,
+        elevation=ground.astype(np.float32),
+        domain_mask=np.ones(ground.shape, dtype=bool),
+        outflow_mask=out,
+        side_outlet_mask=side,
+        offset_m=np.zeros(ground.shape, dtype=np.float32),
+    )
+    counted = report.links_shut_by_side_outlets(terrain)
+    assert counted["shut_by_side_outlets"] == counted["within_300_m_of_the_river"] == shut

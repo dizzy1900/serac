@@ -16,7 +16,7 @@ Order of work in `condition_bed` (as amended, DESIGN.md Amendments 1 and 3):
    keep their average. In the `multi-source` bed, native cells that the Copernicus filling mask
    says were patched from ASTER or SRTM first take the optical AW3D30 value, less a locally
    measured datum offset. In the `lower-of-two` bed they take the lower of the two instead, so
-   that ground only one source shows is not believed, and every place where that lowers the river
+   that ground AW3D30 does not show is not believed, and every place where that lowers the river
    by more than the error is named.
 3. **Breach.** Each remaining low point is cut to lower ground along the path that removes the
    least volume, across cell faces only (after Lindsay 2016, doi:10.1002/hyp.10648). A cut longer
@@ -1067,12 +1067,12 @@ def _assumptions(
         for r in lowered:
             near = "".join(f", near {names[i]}" for i in r.structure_ids)
             listed.append(
-                f"km {r.from_m / 1000.0:.1f} to {r.to_m / 1000.0:.1f} ({r.max_lowering_m:.1f} m, "
-                f"{r.evidence}{near})"
+                f"km {r.from_m / 1000.0:.1f} to {r.to_m / 1000.0:.1f} ({r.max_lowering_m:.1f} m "
+                f"at km {r.deepest_at_m / 1000.0:.1f}, {r.evidence}{near})"
             )
         out.append(
-            "River ground lowered by more than the error because AW3D30 alone is lower. A real "
-            "barrier that only the other source shows is gone from this bed there, and so is a "
+            "River ground lowered by more than the error because AW3D30 is lower there. A real "
+            "barrier that AW3D30 does not show is gone from this bed there, and so is a "
             f"deposit that formed between the dates of the two sources: {'; '.join(listed)}."
         )
     if spec.never_raise:

@@ -89,6 +89,9 @@ REACHES = ((0, 6), (6, 20), (20, 45), (45, 60), (60, 101))
 NB8 = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
 FLAT_M = 0.002
 
+BASE = "0c8f38d"
+"""R8b: the last commit of `main` that is merged here. Work merged from `main` changes
+`reports/runout/` (new solver versions); the river beds may not."""
 TODAY_SHA256 = {
     60.0: "df7f9293",
     30.0: "933d579e",
@@ -1639,7 +1642,7 @@ def stage_compile(args: argparse.Namespace) -> None:
         )
     )
     changed = subprocess.run(
-        ["git", "-C", str(args.repo), "diff", "--stat", "811bdd5", "--", "reports/runout"],
+        ["git", "-C", str(args.repo), "diff", "--stat", BASE, "--", "reports/runout"],
         capture_output=True,
         text=True,
         check=True,
@@ -1650,7 +1653,7 @@ def stage_compile(args: argparse.Namespace) -> None:
             None,
             changed == "",
             changed or "no file changed",
-            "reports/runout as at commit 811bdd5",
+            f"reports/runout as at commit {BASE} of main",
         )
     )
     tables = {}
