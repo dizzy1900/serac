@@ -96,7 +96,7 @@ Known gap 68).
 
 | Document | Contents |
 |---|---|
-| `docs/HANDOVER.md` | **start here**: where the project stands, the open pull requests, what to do next |
+| `docs/HANDOVER.md` | **start here**: where the project stands, what to do next, which decisions are the owner's |
 | `docs/NEXT_WORKFLOWS.md` | the next pieces of work, each ready to pick up |
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |

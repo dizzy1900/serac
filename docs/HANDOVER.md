@@ -147,7 +147,8 @@ gh pr list                          # the open work
 
 - arrival effects, about 5 minutes: `uv run python scripts/runout_arrival_effects.py run --work DIR --minutes 18`, then `write --work DIR`;
 - benchmark conditions, about an hour: `scripts/runout_benchmark_gates.py --work DIR`. Benchmark cost, about two processor-hours: `scripts/runout_benchmark_cost.py`, `measure` then `report`;
-- L11, a few minutes: `scripts/runout_bed_report.py layers`, then `scripts/runout_bed_l11.py`, `measure`, `evidence` and `write`. It needs the elevation files below.
+- L11, about ten minutes: with `--dem CROP --work DIR` on each, run `scripts/runout_bed_report.py layers --res R`, then `scripts/runout_bed_l11.py measure --res R` and
+  `evidence --res R`, for `R` 60 and 30, then `scripts/runout_bed_l11.py write`. `CROP` is the corridor elevation file. `docs/NEXT_WORKFLOWS.md`, "Before any of them", fetches it and the tiles.
 
 **Things that cost time before:**
 
@@ -171,7 +172,7 @@ gh pr list                          # the open work
 rebuilt: raw waveforms, elevation tiles and Green's functions (the ledger has each URL and checksum), and the
 large intermediate files of the wave-path study (`reports/lfh_paths/RESULTS.md` ends with the commands).
 The elevation model of the frozen ensemble is the ledger row whose checksum starts with `c00e9032`;
-`docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch
+`docs/NEXT_WORKFLOWS.md` has the command that fetches it. `scripts/fetch_ledgered.py` fetches any other raw file whose ledger URL is the file itself, and checks it. v1's satellite crops and job list for the slope watch
 are lost: they were never in git, and the owner has no backup.
 
 The owner's own checkout also holds about 1.7 GB of files that git ignores, kept from worktrees that were removed on 27 December:

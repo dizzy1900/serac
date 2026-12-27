@@ -185,7 +185,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | static (C-band radar, surveyed 2000-02-11 to 2000-02-22 per the OpenTopography catalogue page) |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | none. Fetched by hand on 2026-12-24 (adapter name `dem_srtm_gl1_manual`) as a second elevation source for the river-bed diagnosis in `reports/runout_bed/DESIGN.md` |
+| Adapter | none. `scripts/fetch_ledgered.py` fetches the ledgered tiles again. First fetched by hand on 2026-12-24 (adapter name `dem_srtm_gl1_manual`) as a second elevation source for the river-bed diagnosis in `reports/runout_bed/DESIGN.md` |
 | Ledger source | `dem_srtm_gl1` |
 | Fixture | none |
 | Ledger state | 4 rows, all `fetched`, whole tiles N27-28 E084-085 under the gitignored `data/raw/dem_srtm_gl1/` |
@@ -201,7 +201,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Cadence | static (optical stereo, acquired 2006-2011 per the OpenTopography catalogue page) |
 | Latency | n/a |
 | Credentials | none |
-| Adapter | none. Fetched by hand on 2026-12-24 (adapter name `dem_aw3d30_manual`) as an elevation source independent of radar for the river-bed diagnosis in `reports/runout_bed/DESIGN.md` |
+| Adapter | none. `scripts/fetch_ledgered.py` fetches the ledgered tiles again. First fetched by hand on 2026-12-24 (adapter name `dem_aw3d30_manual`) as an elevation source independent of radar for the river-bed diagnosis in `reports/runout_bed/DESIGN.md` |
 | Ledger source | `dem_aw3d30` |
 | Fixture | none |
 | Ledger state | 4 rows, all `fetched`, whole tiles N027-028 E084-085 under the gitignored `data/raw/dem_aw3d30/` |

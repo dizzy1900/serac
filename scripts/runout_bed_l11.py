@@ -245,6 +245,7 @@ def measure_bed(
             (terrain.bed.spill_surface - terrain.bed.elevation)[terrain.bed.kept_mask].sum() * area
         ),
         "river_cut_max_m": m.river_cut_max_m,
+        "bed_sha256": m.fingerprint,
         "corner_links_shut_by_side_outlets": m.links_shut,
         "refused_because": problems,
         "meets_l11": m.acceptable and not problems,
