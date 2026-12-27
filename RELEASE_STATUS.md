@@ -480,7 +480,7 @@ Number held by an open pull request: 0019 (15).
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target** | no |
@@ -1442,3 +1442,15 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
     reaches 0.192 under 0.4.0, against a floor of 0.20 (0.17 under 0.3.0). That window also fails the
     supporting-station and amplitude tests. No other earthquake windows have been tried.
+
+### M4 side outflow (numbered from 104)
+
+104. **The solver counts side outflow apart, and no bed uses it yet.** Since 2026-12-26 (ADR-0029) the solver, the
+    terrain and the runner take side outlets and added ground. Tested on small synthetic grids only. Left open:
+    (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
+    to the terrain fingerprint and its assumptions to the run's (the standing one, that every cell drains to the downstream end,
+    is false on such a bed), and then lift its refusal.
+    (b) Pull request 15 still refuses such beds. Its slabs, front and bins have to use `river_mask`, and its plan needs an
+    amendment before any member runs.
+    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. How much that would be on
+    the four beds is not measured, and whether to allow it is not decided.
