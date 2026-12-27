@@ -87,7 +87,7 @@ benchmark rules and the solver.
 |---|---|
 | May AW3D30 elevation data be used under JAXA's general terms (14)? | **Decided on 27 December: yes.** Credit JAXA, and tell them before any commercial use. JAXA's own page for the dataset was offline and has not been read (`docs/DATA_SOURCES.md`) |
 | May CI allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated` (15)? | **Decided on 27 December: yes**, until the old surrogate is taken out. They are still reported as not met |
-| May a bed that meets L11 but fails its own rules carry the ensemble (14, 15)? | Not before a person has looked at it. L11 does not see fill above ground that was first lowered, and at 30 m the pass depends on AW3D30 alone |
+| May a bed that meets L11 but fails its own rules carry the ensemble (14, 15)? | Not before a person has looked at it. L11 does not see fill above ground that was first lowered, at 30 m the pass depends on AW3D30 alone, and the bed cuts the river ground by up to 222 m |
 | What evidence is enough for the missed solver cases without a number, and does the creep at 30 m count (15, gap 107)? | Decide together with the grid. More runs of the same kind will not settle it |
 | Do the top-up runs count towards the benchmark's 120 core-hours? | Yes, and raise the budget if every new analysis should be topped up (about 168) |
 | Does the centre or the front of a slab count in benchmark condition G3 (gap 108)? | Ask the person who reviews the rules |
@@ -174,6 +174,6 @@ The elevation model of the frozen ensemble is the ledger row whose checksum star
 `docs/NEXT_WORKFLOWS.md` has the command that fetches it. v1's satellite crops and job list for the slope watch
 are lost: they were never in git, and the owner has no backup.
 
-The owner's own checkout also holds about 1.4 GB of files that git ignores, kept from worktrees that were removed on 27 December:
+The owner's own checkout also holds about 1.7 GB of files that git ignores, kept from worktrees that were removed on 27 December:
 `data/interim/` has the Green's functions and M2's null tests, and `data/raw/` the waveforms of M1, its unfinished v2 and the wave-path study, and the elevation files of the river beds and the benchmark. There is no other copy, so
 do not run `git clean -x` there. Some belong to test sets that must stay unopened.
