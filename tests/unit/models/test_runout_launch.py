@@ -355,8 +355,9 @@ def test_every_case_the_solver_misses_needs_its_effect_on_arrival(ready: Path) -
     path.write_text(f'UNMET: dict[str, str] = {{"{case}": "539 s for 665 s"}}\n', "utf-8")
     assert _unmet(ready) == {"L2"}  # not committed, so it is no record
     _git(ready, "commit", "-qam", "a miss")
-    [found] = [c.found for c in check_conditions(ready) if c.name == "L2"]
-    assert case in found
+    assert f"1 have none and stay refused (first {case})" in _found(ready, "L2")
+    _effects(ready, {case: -0.19})
+    assert "of 1 verification cases missed, 1 have a measured effect" in _found(ready, "L2")
     _edit(
         ready,
         "launch_evidence.json",
@@ -365,6 +366,61 @@ def test_every_case_the_solver_misses_needs_its_effect_on_arrival(ready: Path) -
     assert _unmet(ready) == {"L2"}  # the launch record does not name it
     _rewrite(ready, "`none`", f"`{case}=-0.19`")
     assert not _unmet(ready)
+
+
+def _found(repo: Path, condition: str) -> str:
+    [found] = [c.found for c in check_conditions(repo) if c.name == condition]
+    return found
+
+
+def _effects(repo: Path, known: dict[str, float | None], **changes: Any) -> None:
+    """SYNTHETIC: the report on what each missed case does to an arrival."""
+    cases = {name: {"for_l2_60m": value, "for_l2_30m": 0.5} for name, value in known.items()}
+    document = {"solver_source_sha256": solver_source_sha256(), "cases": cases, **changes}
+    _write(repo / launcher.ARRIVAL_EFFECTS, document)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "effects")
+
+
+def test_a_case_without_a_measured_effect_stays_refused_whatever_the_evidence_says(
+    ready: Path,
+) -> None:
+    """No arrival carries its fault, says the report. A number written elsewhere is no answer."""
+    names = {"test_a": -0.19, "test_b": 0.05}
+    misses = dict.fromkeys(names, "SYNTHETIC")
+    (ready / launcher.SOLVER_TESTS[0]).write_text(f"UNMET = {misses!r}\n", encoding="utf-8")
+    _effects(ready, names)
+    _edit(
+        ready,
+        "launch_evidence.json",
+        lambda d: d["missed_criteria_effect_on_arrival"].update(names),
+    )
+    _rewrite(ready, "`none`", "`test_a=-0.19, test_b=0.05`")
+    assert not _unmet(ready)
+
+    _effects(ready, {**names, "test_b": None})
+    assert _unmet(ready) == {"L2"}
+    said = _found(ready, "L2")
+    assert "of 2 verification cases missed, 1 have a measured effect on arrival at 60 m" in said
+    assert "1 have none and stay refused (first test_b); 1 are in the launch evidence" in said
+
+    _effects(ready, {**names, "test_b": 0.06})  # another number than the evidence gives
+    assert _unmet(ready) == {"L2"}
+    _effects(ready, names, solver_source_sha256="0" * 64)  # of another solver
+    assert _unmet(ready) == {"L2"}
+    _effects(ready, names)
+    assert not _unmet(ready)
+    (ready / launcher.ARRIVAL_EFFECTS).unlink()
+    assert _unmet(ready) == {"L2"}
+
+
+def test_the_effects_in_this_tree_are_those_of_its_solver(repo_root: Path) -> None:
+    """Every missed case is in the report. Which of them have a number is for the report to say."""
+    misses = launcher.verification_misses(repo_root)
+    report = json.loads((repo_root / launcher.ARRIVAL_EFFECTS).read_text(encoding="utf-8"))
+    assert misses is not None and set(misses) == set(report["cases"])
+    found = launcher._arrival_effects(repo_root, 60.0)
+    assert found.usable and 0 < len(found.known) < len(misses)
 
 
 @pytest.mark.parametrize("text", ["", "UNMET = misses()\n", "UNMET = 3\n", "UNMET = {\n"])

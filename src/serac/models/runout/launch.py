@@ -88,6 +88,9 @@ from serac.models.runout.preregistration import (
 EVIDENCE_FILENAME = "launch_evidence.json"
 DECISIONS_FILENAME = "owner_decisions.json"
 EVENT_RECORD = Path("data/events/langtang-lhende-2026.json")
+ARRIVAL_EFFECTS = f"reports/runout/arrival_effects_v{SOLVER_VERSION}.json"
+"""What each missed verification case does to an arrival, measured (`scripts/`
+`runout_arrival_effects.py`). Null where an arrival does not carry the fault of the case."""
 
 FIRST_SOLVER = (0, 4, 0)
 PILOT_MEMBERS = tuple(range(8))
@@ -320,6 +323,31 @@ def verification_misses(repo: Path) -> list[str] | None:
     return names
 
 
+@dataclass(frozen=True)
+class _Effects:
+    """The effects on arrival that have been measured, by case. One that is not here has none."""
+
+    known: dict[str, float]
+    usable: bool
+    """The report is committed, and is about the solver whose source is in the tree."""
+
+
+def _arrival_effects(repo: Path, resolution_m: float) -> _Effects:
+    path = repo / ARRIVAL_EFFECTS
+    report = _json(path).content
+    key = f"for_l2_{resolution_m:g}m"
+    values = {
+        name: _number(_mapping(case).get(key))
+        for name, case in _mapping(report.get("cases")).items()
+    }
+    return _Effects(
+        known={name: value for name, value in values.items() if math.isfinite(value)},
+        usable=path.exists()
+        and _is_committed(repo, path)
+        and report.get("solver_source_sha256") == solver_source_sha256(),
+    )
+
+
 def _missed_criteria(written: str) -> dict[str, float] | None:
     """`none`, or `name=effect, name=effect`. Anything else is None, and agrees with nothing."""
     if written == "none":
@@ -350,7 +378,29 @@ def _l2(at: _Situation) -> Condition:
         or not math.isfinite(_number(measured.get(name)))
         or not math.isfinite(_number(effects.get(name)))
     ]
-    unmeasured = [n for n in cases or [] if not math.isfinite(_number(effects.get(n)))]
+    report = _arrival_effects(at.repo, LIBRARY_RESOLUTION_M)
+    without = [n for n in cases or [] if n not in report.known]
+    # a case whose effect nobody could measure stays refused, whatever the evidence says of it
+    not_taken = [
+        n
+        for n in cases or []
+        if n in report.known
+        and not math.isclose(_number(effects.get(n)), report.known[n], rel_tol=1e-9)
+    ]
+    settled = not cases or (report.usable and not without and not not_taken)
+    if cases is None:
+        said = "the committed list of verification cases missed cannot be read"
+    elif not cases:
+        said = "no verification case is missed"
+    else:
+        said = (
+            f"of {len(cases)} verification cases missed, {len(cases) - len(without)} have a "
+            f"measured effect on arrival at {LIBRARY_RESOLUTION_M:g} m cells in {ARRIVAL_EFFECTS} "
+            f"and {len(without)} have none and stay refused"
+            f"{f' (first {without[0]})' if without else ''}; "
+            f"{len(cases) - len(without) - len(not_taken)} are in the launch evidence with that "
+            f"number; the report is committed and about the solver in the tree: {report.usable}"
+        )
     written = recorded(at.text, "v0.4 verification criteria missed")
     noted = written is not None and _missed_criteria(written) == {
         name: _number(effects.get(name)) for name in [*missed, *(cases or [])]
@@ -360,13 +410,10 @@ def _l2(at: _Situation) -> Condition:
         _measured_on_this_solver(at)
         and not unexplained
         and cases is not None
-        and not unmeasured
+        and settled
         and noted,
         f"{sum(met.values())} of {len(met)} criteria met; missed and not excused by a measured "
-        f"effect on arrival, or not measured: {unexplained or 'none'}; verification cases missed "
-        f"with no measured effect on arrival: "
-        f"{'the committed list cannot be read' if cases is None else len(unmeasured)}"
-        f"{f' of {len(cases)}, first {unmeasured[0]}' if cases and unmeasured else ''}; "
+        f"effect on arrival, or not measured: {unexplained or 'none'}; {said}; "
         f"the same in the launch record: {noted}",
     )
 
