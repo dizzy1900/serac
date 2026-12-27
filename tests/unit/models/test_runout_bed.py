@@ -16,7 +16,6 @@ import dataclasses
 import inspect
 from collections import deque
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -799,14 +798,64 @@ def test_r8a_the_bed_option_is_off_by_default() -> None:
     assert inspect.signature(terrain_module.build_terrain).parameters["bed"].default is None
 
 
-def test_the_member_runner_refuses_a_bed_whose_side_outflow_it_cannot_report(
-    tmp_path: Path,
+@pytest.mark.parametrize("name", ["side_outlet_mask", "extension_mask"])
+def test_the_member_runner_refuses_a_bed_whose_openings_are_not_declared(
+    tmp_path: Path, name: str
 ) -> None:
     from serac.models.runout.runner import RunoutRunner
 
-    terrain = SimpleNamespace(bed=valley().condition("fill-open"))
-    with pytest.raises(NotImplementedError, match="side outlets"):
-        RunoutRunner(tmp_path, terrain)  # type: ignore[arg-type]
+    v, _ = notched() if name == "side_outlet_mask" else looped()
+    terrain = corridor(v, v.condition("glo-breach"))
+    declared = getattr(terrain, name)
+    RunoutRunner(tmp_path, terrain)
+    one_short = declared.copy()
+    one_short[tuple(np.argwhere(declared)[0])] = False
+    for mask in (None, one_short):
+        with pytest.raises(ValueError, match=name):
+            RunoutRunner(tmp_path, dataclasses.replace(terrain, **{name: mask}))
+
+
+def test_a_run_on_a_bed_counts_side_outflow_and_says_what_the_bed_is(tmp_path: Path) -> None:
+    from serac.models.runout.params import SolverSettings, VoellmyParameters
+    from serac.models.runout.runner import RunoutRunner
+    from serac.models.runout.terrain import CONDITIONING_ASSUMPTION
+
+    v, _ = notched()
+    terrain = corridor(v, v.condition("glo-breach"))
+    parameters = VoellmyParameters(
+        release_volume_m3=1.0e6,
+        ice_fraction=0.4,
+        release_elevation_band_m=(2000.0, 6000.0),
+        entrainment_coefficient=0.0,
+        mu=0.02,
+        xi_m_s2=1000.0,
+    )
+    settings = SolverSettings(resolution_m=v.res, max_time_s=120.0)
+    record = RunoutRunner(tmp_path, terrain).run("one", parameters, settings).run_json
+    results = record["results"]
+    assert results["lateral_outflow_volume_m3"] > 0.0
+    assert terrain.bed is not None
+    assert set(terrain.bed.assumptions) <= set(record["assumptions"])
+    assert CONDITIONING_ASSUMPTION not in record["assumptions"]
+    assert record["terrain"]["river_bed"] == "glo-breach"
+
+
+def test_the_fingerprint_tells_two_beds_apart() -> None:
+    from serac.models.runout.runner import terrain_fingerprint
+
+    v = silled()
+    a = corridor(v, v.condition("glo-breach"))
+    assert a.bed is not None
+    renamed = dataclasses.replace(a.bed, spec=dataclasses.replace(a.bed.spec, bed_id="other"))
+    moved = a.elevation.copy()
+    moved[50, [4, 5]] = moved[50, [5, 4]] + np.float32(1.0)
+    grounds = (
+        a,
+        dataclasses.replace(a, bed=renamed),
+        dataclasses.replace(a, elevation=moved),
+        dataclasses.replace(a, bed=None),
+    )
+    assert len({terrain_fingerprint(t) for t in grounds}) == 4
 
 
 # --- the bed and the 4-connected carve ------------------------------------------------------------

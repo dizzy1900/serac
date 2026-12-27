@@ -350,12 +350,20 @@ class CorridorTerrain:
         masks = {"side_outlet": self.side_outlet_mask, "extension": self.extension_mask}
         return {f"{k}_sha256": array_sha256(m) for k, m in masks.items() if m is not None}
 
+    def bed_identity(self) -> dict[str, str]:
+        """What a run's hash has to cover of a conditioned river bed: nothing without one."""
+        if self.bed is None:
+            return {}
+        ground = np.where(self.domain_mask, self.elevation, np.float32(0.0))
+        return {"river_bed": self.bed.bed_id, "river_bed_sha256": array_sha256(ground)}
+
     def summary(self) -> dict[str, Any]:
         openings = {
             "side_outlet_cells": self.side_outlet_mask,
             "extension_cells": self.extension_mask,
         }
         return {
+            **({} if self.bed is None else {"river_bed": self.bed.bed_id}),
             **{k: int(mask.sum()) for k, mask in openings.items() if mask is not None},
             "connectivity": self.connectivity,
             "corner_cuts": len(self.corner_cuts),
