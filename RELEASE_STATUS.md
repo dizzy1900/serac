@@ -1327,6 +1327,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (35) or
     `test_runout_solver_channels.py` (6). v0.5.0 missed 38: one of those is now met, and four cases it met are
     missed (ADR-0026).
+    What each does to an arrival time, or why that cannot be said, is in `reports/runout/ARRIVAL_EFFECTS.md` (gap 107).
     (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
     with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
     (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
@@ -1445,21 +1446,28 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### What the missed solver cases do to an arrival (number 107)
 
-107. **Condition L2 of the new ensemble has a number for 38 of the 41 missed cases, and cannot have one for three.**
+107. **Condition L2 of the new ensemble has a number for 28 of the 41 missed cases at 60 m cells and for 27 at 30 m.** An arrival
+    error was measured on the bed of 38. In 10 and 11 of them the arrival does not carry the fault of the test, so it is not that fault's effect.
     Measured 2026-12-26 on made-up beds (`reports/runout/ARRIVAL_EFFECTS.md`, `scripts/runout_arrival_effects.py`).
     (a) **Three cases have no arrival in them**: the two of the slab edge and the one of the stopped flow. The true
     arrival does not exist, so there is no fraction of it. L2 asks for a finite number and stays refused. Whether
     another kind of evidence is enough for these is a rule for the owner to change, not a measurement to make.
+    **The fault is not isolated** in the six energy cases, the two of a run-up that stays too low, the noise and the surge, nor at 30 m in the
+    slow slug: without what triggers the fault, the arrival is about as wrong. **Near the greatest height the solver arrives where the
+    independent scheme never does**: on
+    slopes of 10 and 20 %, at 1.2 of the flow's head, at every cell size from 60 to 7.5 m. Such an arrival has no relative error.
     (b) **The errors have both signs, and 30 m cells mend only the early ones.** Drops: 14 to 47 % early at 60 m, 6 to 24 %
     at 30 m. Dams that fill: 31 to 42 % and 13 to 19 % early. Channels at a shallow angle: 5 to 12 % late at
-    60 m, 6 to 17 % at 30 m. A side branch: up to 59 and 34 % late. Which sign wins on a real bed is not known.
+    60 m, 6 to 17 % at 30 m. A side branch: up to 59 and 34 % late. Which sign wins on a real bed is not known. A sill is 7 and 9 % late against
+    a smooth bed, and 12 and 11 % early against the independent scheme on the vertical step, where the equations have no single answer.
     (c) **A front without friction does not converge.** 8 m deep at Fr = 1 on level ground it goes from 8.7 % late at
     60 m to 4.0 % early at 3.75 m, against an exact solution. Fronts with friction on an even slope keep
     their speed to 2 % in the tests at 60 m. The cause is not known.
     (d) **Rounding can move the arrival in a single cell by up to 48 %** at 30 m, where a surge meets still water. Over a
     station 60 m wide it is below 0.03 %. An arrival must be read over a station and not in one cell.
-    (e) A slab whose end is steeper than friction holds moves 3 cells of 30 m in its first half hour and then rests.
-    The creep criterion is met by layers that friction holds, at both sizes. At 30 m its wording has to say which counts.
+    (e) **The creep criterion of L2 is met at 60 m and not settled at 30 m.** A layer that friction holds everywhere does not move. The slab of the
+    tests, whose end is steeper than that, moves 3 cells of 30 m in its first half hour and then rests. Both fit the words of L2, which
+    nothing may excuse. An amendment or the owner has to say which counts before a 30 m grid can be launched.
 
 ### The solver conditions of the hindcast benchmark (numbered from 108)
 
@@ -1481,6 +1489,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     or the front counts. That has to be settled in `AMENDMENTS.md` before a run, not in the script.
     (c) **G12, the emplaced release, cannot be measured for five of seven events**, because their source outlines
     are not drawn. At Chamoli and Blatten the volume is exact.
+    (d) **G9, run-up, misses its bound at 60 m cells** (0.72 of the value at 30 m, against 10 %). Only Langtang uses that size. At those of
+    the six sites the number keeps the bound, and one expected failure is behind it.
     G13, the twin test, is met for the first time: 200 synthetic benchmarks with this solver as the
     forward model cover 88.5 % and beat B6 by a skill of 0.40. It says that the harness recovers what the solver was
     given on a coarse synthetic valley, not that the solver is right. No condition of section 12 is about
