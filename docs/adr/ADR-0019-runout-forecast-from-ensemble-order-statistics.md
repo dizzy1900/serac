@@ -37,8 +37,9 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
    loads. `RunoutSurrogate.predict()` refuses it without an override.
 8. **Nothing runs until the preregistered launch conditions hold.** The launcher checks them, and
    measures the bed itself. The present bed fails: most of its fill lies in side valleys that the
-   edge of the corridor cuts off. A bed with side outlets or ground added beside the corridor is
-   refused too, until the slabs, the bins and the volume balance can tell a side valley from the river.
+   edge of the corridor cuts off. A bed may have side outlets and ground added beside the corridor
+   (ADR-0029, amendment 11). Then only the river counts as the river, what leaves sideways is stored
+   apart, and a bed that does not declare its openings is refused before it is measured.
 9. **Every v2.0 forecast is `unqualified`**, because none has an allowance for model error. It lists
    all its reasons.
 10. **No consumer reads a v2 forecast yet.** Alerting and avoided loss take a listed transect for one
@@ -46,7 +47,8 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
     the reach probability.
 11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
     the file before it, and git is asked whether any member outcome existed. Six were made on
-    2026-12-24, two on 2026-12-25 and two on 2026-12-26, before any member had been run.
+    2026-12-24, two on 2026-12-25, two on 2026-12-26 and one on 2026-12-27, before any member had
+    been run.
 
 ## Waiting for the owner
 
@@ -54,6 +56,9 @@ The reach probability of a transect has no field in `CascadeForecast` 0.3.0. The
 proposes one additive optional list, `transect_reach`. It was to be version 0.3.0, a number that another
 change has taken since, so it would be the next one. The contract is unchanged here:
 the probability is returned beside the forecast and written into its notes and `assumptions[]`.
+
+Whether a bed that meets condition L11 but fails rules of its own design may carry the ensemble is
+also the owner's decision. The launcher asks for it by the hash of the bed, and refuses without it.
 
 ## Alternatives considered
 

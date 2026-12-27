@@ -30,7 +30,8 @@ counting differs.
   one mask, and one function adds the two totals up, for both steps. So they cannot drift apart here.
 
 **The terrain carries both masks**: `CorridorTerrain.side_outlet_mask` and `extension_mask`, the added ground. The second has the name that
-pull request 14 gives it. The check on pull request 15 looks for that name, so it keeps refusing such beds until its own code is ready.
+pull request 14 gives it. The check on pull request 15 looks for that name, so it kept refusing such beds until its own code was ready
+(amendment 11 of its plan, 2026-12-27).
 
 **Added ground never speaks for the river.** `CorridorTerrain.river_mask` is the domain without it. The corridor profile, the river-bed
 profile, the reach, the wet cells, the largest depth and speed of a member, the cells a release may start from, the river

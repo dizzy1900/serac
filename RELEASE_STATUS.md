@@ -1403,17 +1403,26 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `gate_pass` flags out of the file it was judging. It now works from the numbers.
     Its replacement (ADR-0019) selects and ranks members of a stored ensemble. It is built and tested
     on synthetic members with known answers, and **has no ensemble to read**. `serac runout launch-v2`
-    refuses to start one until twelve pre-registered conditions hold; `--check` lists them. Still
-    open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
-    corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); a
-    compiled kernel for the solver and a timing test of it; the effect on arrival of each of the 41 cases
-    it misses (gap 84), which condition L2 requires and the launcher now asks for by name; the grid of the
-    main block, which is 60 m, where the solver is 7 to 51 % early over drops; the three owner decisions of section 9 of
-    `reports/runout_v2/PREREGISTRATION.md`, and the updated Langtang record, whose attributed volume
-    of 100 to 200 million m³ (Kathmandu Post, quoting ICIMOD) lies partly outside the pre-registered
-    range and is not on its list of estimates left out.
-    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25 and twice on 2026-12-26, before any member
-    had been run.
+    refuses to start one until twelve pre-registered conditions hold; `--check` lists them. Run on
+    2026-12-27 on this tree, **2 of the 12 hold**: L7 (the priors say what is unsourced) and L10 (disk space). The others do not:
+    - record, L1, L8: the launch record in section 10 of the plan is blank. The solver in the tree (v0.6.0) is new enough.
+    - L2: of the 41 cases that the solver misses, 28 have a measured effect on arrival at 60 m cells
+      (`reports/runout/arrival_effects_v0.6.0.json`, gap 107). **The other 13 have none and stay refused.** None is in the launch
+      evidence yet, because that file does not exist. The four criteria on creep, mass, dry banks and the diagonal channel are unmet for the same reason.
+    - L3, L4, L5: no pilot member has been run, so there is no entry point, no comparison with the compiled kernel and no timing.
+    - L6: the Kathmandu Post estimate of 100 to 200 million m³ (quoting ICIMOD) lies partly outside the pre-registered range and
+      is not on its list of estimates left out.
+    - L9: four questions wait for the owner. Three are in section 9 of the plan. The fourth came with amendment 11: may this
+      bed carry the ensemble, given which rules of its own design it misses? The launcher refuses until the owner has written the answer.
+    - L11: measured on the bed in the tree. At 60 m, 85.6 million m³ of fill in basins at the corridor's edge and 67.3 m deepest in the river. At
+      30 m, 76.3 million m³ and 78.5 m. The limits are 0.5 million m³ and 10 m.
+
+    Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
+    corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
+    pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
+    main block, which is 60 m, where the solver is 7 to 51 % early over drops; the four owner decisions; and the volume estimate of L6.
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26 and once on 2026-12-27,
+    before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe
     earliest time for a real flow. Solver v0.6.0 brings flow over level ground broken by short drops
@@ -1490,13 +1499,19 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     terrain and the runner take side outlets and added ground. Tested on small synthetic grids only. Left open:
     (a) `build_terrain` never sets the two masks. The beds that need them are on pull request 14, which must pass them on, add its bed id
     to the terrain fingerprint and its assumptions to the run's, and then lift its refusal.
-    (b) Pull request 15 still refuses such beds. Its slabs, front and bins have to use `river_mask`, and its plan needs an
-    amendment before any member runs.
-    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. How much that would be on
-    the four beds is not measured, and whether to allow it is not decided.
+    (b) **The new ensemble (ADR-0019) counts such beds since 2026-12-27**, as amendment 11 of its plan lays down. Slabs, front, bins, arrivals
+    and reach use `river_mask`. Each member stores what left downstream, what left sideways and what stood on added ground. The launch check first
+    asks how the bed declares its openings, and gives no number for one that does not declare them. Tested on small synthetic grids. It has not
+    been run on a bed of pull request 14. On closed beds every number is the same as before: compared on 120 synthetic valleys and, for the
+    measure of the bed, on the 60 and 30 m corridor. Two limits: a member whose water still stands on added ground at the end is not marked as unfinished, and
+    loss sideways can shorten a reach without marking it as open. The volumes are stored, so both can be counted.
+    (c) **A release may start on a side outlet.** That water leaves in the first step, as lateral outflow. The new ensemble refuses it: no
+    side outlet may lie on the river in its first 6 km, and a member whose release touches one stops the run. The driver of older
+    studies still allows it. How much that would be on the beds of pull request 14 is not measured.
     (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Before 14 lifts its
     refusal, count on each bed the links that are open with the downstream outlets only and shut once the side outlets are added
-    (`draining_corners`, both ways). None is expected near the river; report any that is.
+    (`draining_corners`, both ways). None is expected near the river; report any that is. The new ensemble counts them, reports the number,
+    and refuses a bed on which one ends within 90 m of the centreline. No bed of pull request 14 has been counted with it.
     (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
     before the index is worked out on such a bed.
     (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
