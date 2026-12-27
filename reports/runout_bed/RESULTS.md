@@ -1,6 +1,7 @@
 # River bed for the runout model: results
 
-**No bed passes all of its rules, so none should be used for an ensemble yet.** Over four beds, 96
+**No bed passes all of its rules, and none meets launch condition L11 (section 12), so none may be used for an
+ensemble.** Over four beds, 96
 rule outcomes pass, 41 fail and 4 could not be evaluated. The option is off by default and the
 member runner refuses these beds.
 
@@ -338,9 +339,44 @@ Solver v0.3.0, 60 m, 300 s simulated, on the final beds. Two starts: a nominal 2
 2. Decide how a 60 m grid should represent a channel narrower than a cell (R11a, R2b). A sub-grid
    width, or 30 m runs, would address it; conditioning will not.
 3. Settle the cut limits for the ponds at 13.6 and 22.0 km, and what K should do with ponds it can neither
-   cut nor keep.
+   cut nor keep. The first half is what section 12 and Amendment 2 of `DESIGN.md` are about.
 4. Obtain independent river levels (R3a). Without them there is no ground for choosing between the
    beds, and they should be used as a set.
 
 Not tested: canopy, bridges, the bed under water, gorges narrower than 30 m, and change since the
 source dates, including the 2026 deposits. The solver runs used v0.3.0, not v0.4.
+
+## 12. Launch condition L11 of the new ensemble
+
+**Added 26 December 2026. No bed meets L11.** The new ensemble may run only on a bed with at most 0.5 million m³ of
+fill in basins at the edge of the model, and no fill deeper than 10 m within 90 m of the river line, at 60 m *and* at 30 m
+(`reports/runout_v2/PREREGISTRATION.md`, amendments 1 and 6, on `feat/m4-forecast-v2`). The numbers are in `l11.json`,
+made by `scripts/runout_bed_l11.py` with that branch's own `bed_check.measure`. For today's bed they are the ones the plan recorded.
+
+| Bed | Edge fill, 60 m / 30 m (million m³) | Deepest river fill, 60 m / 30 m (m) | Edge | River |
+|---|---|---|---|---|
+| Limit | 0.5 | 10 | | |
+| Today | 85.6 / 76.3 | 67.3 / 78.5 | fail | fail |
+| F `fill-open` | 13.8 / 5.1 | 67.0 / 78.1 | fail | fail |
+| A `glo-breach` | 0.002 / 0 | 62.0 / 44.1 | **pass** | fail |
+| B `multi-source` | not committed | not committed | **pass** | fail |
+| K `kept-barriers` | 0.002 / 0 | 62.0 / 44.1 | **pass** | fail |
+| *A without its cut limits, a diagnostic* | 0.002 / 0 | 0 / 0 | pass | pass |
+
+- **A** fails at two ponds at 60 m (km 12.3 to 13.8 and 21.9 to 22.7) and three at 30 m (km 17.1 to 18.0, 21.9 to 23.1 and
+  50.7 to 51.3). `DESIGN.md` Amendment 2 reads the evidence at each.
+- **K** has the same ponds, apart from more where a kept basin is in the way of a cut: km 11.8, 37.7 and 41.1 at 60 m, km
+  40.3 to 41.3 at 30 m. The last two places are beside mapped works of Upper Trishuli-3. L11 does not see
+  the 17 to 19 million m³ of open basins that K leaves on purpose, because nothing there is filled.
+- **B** was thought the likeliest to pass. It does not. Most of what L11 counts is ground raised where
+  AW3D30 stands higher than GLO-30, and no pond. But it also has real ponds deeper than 10 m on the river at both
+  grids: its cuts are refused where today's ground is already far above the new floor.
+- **F** has 76 ponds over a limit at 60 m and 59 at 30 m; `l11.json` lists them.
+- **L11 counts from raw GLO-30.** A pond in a channel that was lowered first is deeper than it looks: 76 m and not 62 m
+  in A at km 13.6. `l11.json` gives both counts. No outcome differs.
+- **Meeting both limits would still not be meeting L11.** The plan refuses a bed with side outlets or added ground
+  until these are counted apart. All four have both.
+
+**Next:** Amendment 2 of `DESIGN.md` proposes a fifth bed, whose channel floor is the lower of two sources where GLO-30
+was patched. It is not built. `l11_profiles.csv` gives the GLO-30 floor, filling mask, height-error and water
+counts along the river at the four places. The SRTM and AW3D30 profiles are not committed.

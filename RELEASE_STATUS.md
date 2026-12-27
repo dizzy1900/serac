@@ -1405,7 +1405,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     elevation sources show are cut in the breached bed; whether any is real is unknown. Only the
     `kept-barriers` bed holds them open, and it is not an upper limit on arrival time. The beds may only
     be used as a set. Open design questions: drainage across corners (the solver now passes them
-    itself, gap 83), channels narrower than a cell, and the cut limits for the ponds at 13.6 and 22.0 km.
+    itself, gap 83), channels narrower than a cell, and the ponds on the river that the cut limits leave.
+    Because of those, no bed meets launch condition L11 of the new ensemble (`reports/runout_bed/l11.json`).
+    `reports/runout_bed/DESIGN.md` Amendment 2 proposes a fifth bed, not built yet.
 98. **No conditioned bed is checked against independent levels.** No surveyed river or ground level
     is held for the corridor, so rule R3a is `null`. The multi-source bed also depends on AW3D30,
     whose licence was not verified at source; its cells and profile are not committed. The crest and
