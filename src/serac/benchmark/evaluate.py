@@ -526,7 +526,11 @@ def _predictions(
     event: Event | None = None,
 ) -> F64:
     """One row per member. `event` is needed where only the traced ground counts."""
-    counted = _traced_on(event, site) if event is not None and obs.on_traced_ground else None
+    counted = None
+    if obs.on_traced_ground:
+        if event is None:
+            raise ValueError(f"{obs.id}: without the event nobody knows which ground was traced")
+        counted = _traced_on(event, site)
     return np.stack(
         [
             predict(
