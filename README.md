@@ -12,7 +12,7 @@ serac is a standalone project: no parent organisation, no private dependencies. 
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
 `serac` internals.
 
-> **Status on 26 December 2026: research code, paused. Do not use it for warnings or decisions.**
+> **Status on 27 December 2026: research code. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
 > this work; no person has reviewed it. Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -46,7 +46,7 @@ that reason. `RELEASE_STATUS.md` has the details.
 - It has no runout forecast for a real event. Of 230 frozen simulations of the Langtang corridor, 45 reach
   the first river transect, 6 to 41 minutes later than recorded, and none reaches the other three
   (`reports/runout_range/REPORT.md`). A benchmark on six other past sites has its rules fixed
-  (`reports/runout_benchmark/PREREGISTRATION.md`), but no runout model has been scored on it.
+  (`reports/runout_benchmark/PREREGISTRATION.md`) and its code written, but no runout model has been scored on it.
 - It does not fill gaps with guesses. A number is `null` when no reliable estimate exists or when published
   ones disagree too widely. The Langtang 2026 volume is `null`: thirteen attributed estimates differ by
   more than a factor of ten.
@@ -79,7 +79,7 @@ Make targets:
 | `make replay EVENT=chamoli-2021 SPEED=max` | replay archived waveforms through the lane; writes `reports/replay/<event>.json` |
 | `make dvc-remote` | configure the DVC remote from `DVC_REMOTE_URL` |
 
-`make validate-lfh`, `make validate-discriminator` and `make validate-serac` fail today, on criteria that
+`make validate-lfh`, `make validate-discriminator`, `make validate-runout` and `make validate-serac` fail today, on criteria that
 are not met. `make promote` is therefore blocked. `RELEASE_STATUS.md` explains each one.
 
 Credentials (none needed for `make test`; all believed free, verify on registration): copy `.env.example` to `.env`
@@ -111,8 +111,8 @@ Known gap 68).
 
 ## Open work
 
-These pull requests are open: the runout model's river bed ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
-([15](https://github.com/dizzy1900/serac/pull/15)). `docs/HANDOVER.md` says why each is open and what would close it.
+Two pull requests are open: the runout model's river beds ([14](https://github.com/dizzy1900/serac/pull/14)) and its forecast
+([15](https://github.com/dizzy1900/serac/pull/15)). Each waits for one answer from the owner. `docs/HANDOVER.md` says which, and what comes next.
 
 ## Layout
 
