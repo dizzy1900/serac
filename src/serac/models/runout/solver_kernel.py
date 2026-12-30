@@ -75,7 +75,17 @@ _HL, _HR, _MASS, _NORMAL_OUT, _ACROSS, _NORMAL_IN, _BARE, _RUN, _LEAN = range(9)
 # to the face: it is the slope of the depth in the cell along the same axis
 _LINK = _FACE + 2 * 9
 _WEIGHT, _LINK_HL, _LINK_HR, _FLUX = range(4)
-WORK_FIELDS = _LINK + 2 * 8
+# `_SHUT` is how far the cell is shut towards higher and lower rows, then higher and lower columns,
+# `_CLEAR` how open its faces are along each axis, `_WIDE` two parts of what banks add to the width
+# of each, `_WAY` what they add for each way round the corner links of side +1 and -1, and
+# `_TREAD` what `_treads` keeps for one turn.
+_SHUT = _LINK + 2 * 8
+_CLEAR = _SHUT + 4
+_WIDE = _CLEAR + 2
+_WAY = _WIDE + 4
+_TREAD = _WAY + 4
+_BEFORE, _AFTER, _FROM, _TO, _LEANS, _LEAN_BEHIND, _LEAN_AHEAD = range(_TREAD, _TREAD + 7)
+WORK_FIELDS = _TREAD + 7
 
 
 @_compiled
@@ -359,6 +369,183 @@ def _depths(
 
 
 @_compiled
+def _tread_turn(
+    h: F64, work: F64, bank_cells: INT, count: int, transpose: bool, bank: int, on: int
+) -> None:
+    """`_treads` for one turn of the grid, added to `_WIDE` and `_WAY`.
+
+    The bank lies `bank` rows away (columns with `transpose`) and `on` is the way along it, both +1
+    or -1. Only the cells in `bank_cells` are shut towards anything, and only those shut towards
+    this bank count: every term of the reference has the share of such a cell as a factor.
+    """
+    rows, cols = h.shape
+    br, bc, ar, ac = (0, bank, on, 0) if transpose else (bank, 0, 0, on)
+    axis = 0 if transpose else 1
+    towards = _SHUT + (2 if transpose else 0) + (0 if bank > 0 else 1)
+    behind = _SHUT + (0 if transpose else 2) + (1 if on > 0 else 0)
+    # a face is kept by the cell with the lower index
+    back_r, back_c, on_r, on_c = (ar, ac, 0, 0) if on > 0 else (0, 0, ar, ac)
+    any_bank = any_lean = False
+    for k in range(count):
+        cell = work[bank_cells[k, 0], bank_cells[k, 1]]
+        if cell[towards] > 0.0:
+            any_bank = True
+        for f in range(_TREAD, _TREAD + 7):
+            cell[f] = 0.0
+    if not any_bank:
+        return
+    for k in range(count):
+        r, c = bank_cells[k if on > 0 else count - 1 - k]
+        cell = work[r, c]
+        up = cell[towards]
+        if not up > 0.0:
+            continue
+        before, from_riser = up, cell[behind]
+        i, j = r - ar, c - ac
+        if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
+            last, clear = work[i, j], work[r - back_r, c - back_c, _CLEAR + axis]
+            if last[towards] > 0.0:
+                before += up * clear * last[_BEFORE]
+                from_riser += clear * last[towards] * last[_FROM]
+        cell[_BEFORE], cell[_FROM] = before, from_riser
+    for k in range(count):
+        r, c = bank_cells[count - 1 - k if on > 0 else k]
+        cell = work[r, c]
+        up = cell[towards]
+        if not up > 0.0:
+            continue
+        after = up
+        i, j = r + ar, c + ac
+        if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
+            ahead, clear = work[i, j], work[r + on_r, c + on_c, _CLEAR + axis]
+            riser = 0.0
+            m, n = i + br, j + bc
+            if m >= 0 and n >= 0 and m < rows and n < cols and h[m, n] > 0.0:
+                riser = clear * (1.0 - ahead[towards]) * work[m, n, behind]
+            further = 0.0
+            if ahead[towards] > 0.0:
+                after += up * clear * ahead[_AFTER]
+                further = clear * ahead[towards] * ahead[_TO]
+            cell[_TO] = riser + further
+            cell[_LEANS] = riser
+        cell[_AFTER] = after
+    for k in range(count):
+        r, c = bank_cells[k, 0], bank_cells[k, 1]
+        cell = work[r, c]
+        riser = cell[_LEANS]
+        if not riser > 0.0:
+            continue
+        beyond = work[r + ar + br, c + ac + bc]
+        cell[_LEANS] = 0.0
+        if not beyond[towards] > 0.0:
+            continue
+        n1, n2 = cell[_BEFORE], beyond[_AFTER]
+        lean = riser * cell[towards] * beyond[towards]
+        lean *= 0.5 * (n1 - n2) / max(n1 + n2, 1e-300)
+        if lean == 0.0:
+            continue
+        any_lean = True
+        cell[_LEANS] = lean
+        # the cell of the bank is beside the upper end of the corner, or below it
+        k_side = 0 if (ar + br) * (ac + bc) > 0 else 1
+        way = 0 if (ar + br > 0) == (br == 0) else 1
+        work[min(r, r + ar + br), min(c, c + ac + bc), _WAY + 2 * k_side + way] += lean
+    if any_lean:
+        for k in range(count):
+            r, c = bank_cells[k if on > 0 else count - 1 - k]
+            cell = work[r, c]
+            if not cell[towards] > 0.0:
+                continue
+            total = 0.0
+            i, j = r - ar, c - ac
+            if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
+                last = work[i, j]
+                if last[towards] > 0.0:
+                    clear = work[r - back_r, c - back_c, _CLEAR + axis]
+                    total = clear * last[towards] * last[_LEAN_BEHIND]
+            i, j = i - br, j - bc
+            inside = i >= 0 and j >= 0 and i < rows and j < cols
+            if inside and h[i, j] > 0.0 and work[i, j, towards] > 0.0:
+                total += work[i, j, _LEANS]
+            cell[_LEAN_BEHIND] = total
+        for k in range(count):
+            r, c = bank_cells[count - 1 - k if on > 0 else k]
+            cell = work[r, c]
+            if not cell[towards] > 0.0:
+                continue
+            total = 0.0
+            i, j = r + ar, c + ac
+            if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
+                ahead = work[i, j]
+                if ahead[towards] > 0.0:
+                    clear = work[r + on_r, c + on_c, _CLEAR + axis]
+                    total = clear * ahead[towards] * ahead[_LEAN_AHEAD]
+            cell[_LEAN_AHEAD] = total + cell[_LEANS]
+    part = _WIDE + 2 * axis + (0 if (bank > 0) == (on > 0) else 1)
+    for k in range(count):
+        r, c = bank_cells[k, 0], bank_cells[k, 1]
+        cell = work[r, c]
+        i, j = r + ar, c + ac
+        if not cell[towards] > 0.0 or i < 0 or j < 0 or i >= rows or j >= cols:
+            continue
+        ahead = work[i, j]
+        if not (h[i, j] > 0.0 and ahead[towards] > 0.0):
+            continue
+        clear = work[r + on_r, c + on_c, _CLEAR + axis]
+        n1, n2 = cell[_BEFORE], ahead[_AFTER]
+        share = n1 / max(n1 + n2, 1e-300)
+        wider = cell[_FROM] * ahead[_TO] * (share - 0.5)
+        wider += cell[_LEAN_BEHIND] * ahead[_TO] * (1.0 - share)
+        wider += cell[_FROM] * ahead[_LEAN_AHEAD] * share
+        work[r + on_r, c + on_c, part] += clear * cell[towards] * ahead[towards] * wider
+
+
+@_compiled
+def _banks(h: F64, spans: INT, work: F64) -> None:
+    """`_bank_widths`, less the 1 of a face and the 1/2 of a way round a corner."""
+    rows, cols = h.shape
+    most = 0
+    for r in range(rows):
+        for c in range(spans[r, 4], spans[r, 5] + 1):
+            for f in range(_SHUT, _TREAD):
+                work[r, c, f] = 0.0
+        most += max(spans[r, 1] - spans[r, 0] + 1, 0)
+    bank_cells = np.empty((most, 2), dtype=np.int64)
+    count = 0
+    first, second = _FACE, _FACE + 9
+    for r in range(rows):
+        for c in range(spans[r, 0], spans[r, 1] + 1):
+            depth = h[r, c]
+            if not depth > 0.0:
+                continue
+            cell = work[r, c]
+            down = up = right = left = 1.0
+            if r + 1 < rows:
+                down = 1.0 - _share(cell[first + _HL], depth, False)
+            if r > 0:
+                up = 1.0 - _share(work[r - 1, c, first + _HR], depth, False)
+            if c + 1 < cols:
+                right = 1.0 - _share(cell[second + _HL], depth, False)
+            if c > 0:
+                left = 1.0 - _share(work[r, c - 1, second + _HR], depth, False)
+            cell[_SHUT], cell[_SHUT + 1] = down, up
+            cell[_SHUT + 2], cell[_SHUT + 3] = right, left
+            if r > 0 and h[r - 1, c] > 0.0:
+                work[r - 1, c, _CLEAR] = (1.0 - work[r - 1, c, _SHUT]) * (1.0 - up)
+            if c > 0 and h[r, c - 1] > 0.0:
+                work[r, c - 1, _CLEAR + 1] = (1.0 - work[r, c - 1, _SHUT + 2]) * (1.0 - left)
+            if down > 0.0 or up > 0.0 or right > 0.0 or left > 0.0:
+                bank_cells[count, 0], bank_cells[count, 1] = r, c
+                count += 1
+    if count == 0:
+        return
+    for transpose in (False, True):
+        for bank in (1, -1):
+            for on in (1, -1):
+                _tread_turn(h, work, bank_cells, count, transpose, bank, on)
+
+
+@_compiled
 def _faces(
     h: F64, u: F64, v: F64, terrain: Terrain, spans: INT, work: F64, dry: float, held_fall: float
 ) -> None:
@@ -401,6 +588,8 @@ def _faces(
                     transverse[i, j],
                     math.sqrt(g_r * face_r),
                 )
+                wide = max(1.0 + (cell[_WIDE + 2 * axis] + cell[_WIDE + 2 * axis + 1]), 0.0)
+                f_h, f_n, f_t = f_h * wide, f_n * wide, f_t * wide
                 # `_pressure_left_out`, by `_room`
                 difference = g_l * face_l * face_l - g_r * face_r * face_r
                 apart = face_l - face_r
@@ -505,7 +694,9 @@ def _links(
                 there = _share(hl, h_me, bed_me >= bed_nb)
                 and_back = _share(hr, h_nb, bed_nb >= bed_me)
                 direct = max(max(there, and_back), 1e-300)
-                link = 0.5 * (1.0 - min(beside / direct, 1.0)) + 0.5 * (
+                by_beside = min(max(0.5 + work[r, c, _WAY + 2 * k], 0.0), 1.0)
+                by_below = min(max(0.5 + work[r, c, _WAY + 2 * k + 1], 0.0), 1.0)
+                link = by_beside * (1.0 - min(beside / direct, 1.0)) + by_below * (
                     1.0 - min(below / direct, 1.0)
                 )
                 work[r, c, at + _WEIGHT] = link
@@ -529,6 +720,9 @@ def _links(
                 rise = bed_nb - bed_me - part
                 nb_pays = _toll(un_l, h_me, h_nb, rise, f_h, g_me, dry)
                 me_pays = _toll(-un_r, h_nb, h_me, -rise, -f_h, g_nb, dry)
+                bare = _bare(bed_me, bed_nb, h_me + bed_me, h_nb + bed_nb, slopes[k][r, c])
+                nb_pays -= _gain(un_l, -bare, f_h, g_me)
+                me_pays -= _gain(-un_r, bare, -f_h, g_nb)
                 given, got = f_n - me_pays, f_n - nb_pays
                 work[r, c, at + _FLUX] = f_h
                 work[r, c, at + _FLUX + 1] = (side * given - f_t) * half
@@ -812,6 +1006,7 @@ def advance(
     scale = dt / dx
     held_fall = mu * dx
     _depths(h, u, v, terrain, spans, work, dry, held_fall)
+    _banks(h, spans, work)
     _faces(h, u, v, terrain, spans, work, dry, held_fall)
     any_links = _links(h, u, v, terrain, corners, spans, work, dry, held_fall)
     _limit(h, spans, work, scale)
