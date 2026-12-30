@@ -208,9 +208,9 @@ None, not zero.
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
 * **A channel oblique to the grid is right only between banks that are walls to its water.** There
-  it runs at 0.93 to 1.00 of the analytic speed at any angle. Between banks lower than its total head
-  it is slower: 0.6 to 0.8 at 14 degrees where the banks are as high as the water. In valleys with
-  gentle sides arrivals are as they were in v0.6.0, up to 89% late on a 5% slope at 60 m cells.
+  it runs at 0.93 to 1.00 of the analytic speed at any angle. Between banks lower than its total
+  head it is slower: 0.6 to 0.8 at 14 degrees where the banks are as high as the water. In valleys
+  with gentle sides arrivals are as in v0.6.0, up to 89% late on a 5% slope at 60 m cells.
   A one-cell channel *carved* through faces in a mixed pattern (EED) runs its front at 0.90 (0.74
   in v0.6.0); the same channel left joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
@@ -224,9 +224,10 @@ None, not zero.
   valley floor, and leaks.
 * **Flow about one cell wide depends on where the channel falls on the grid**, by up to 40% in
   arrival time (measured on v0.4.0).
-* **Fast flow over a cliff in a channel one cell wide can add energy**: 3% of what is available for
-  5 m of water at 30 m/s over 150 m, at 15 m cells and below, in one staircase of the many tried
-  (one row up in six; v0.6.0: 5%).
+* **`cos(theta)` can read a wall and a cliff as one steep slope.** A cell with a bank on one side
+  and a drop on the other falls both ways alike. Its `cos(theta)` is then far too small, so fast
+  water climbs the bank: 5 m at 30 m/s over a 150 m cliff in one staircase channel (one row up in
+  six) gains 3% of what is available at cells of 15 m and less. v0.6.0 did it too (4 to 5%).
 * **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell
   at exactly zero speed, and rounding can decide which cells those are. Where a surge meets still
   water in a corner of a 30% slope, 1e-12 m of noise in the bed changed depth by up to 4.6 m in a

@@ -134,9 +134,11 @@ BELONGS: dict[str, str] = {
     "test_an_oblique_channel_converges_at_fixed_width": "G5",
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid": "G5",
     "test_a_front_follows_a_wider_staircase": "G5",
+    "test_the_error_does_not_grow_under_refinement": "G5",
     "test_v16_in_subcritical_flow_down_a_stepped_bed": "G7",
     "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "G7",
     "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "G8",
+    "test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy": "G8",
     "test_run_up_does_not_depend_on_the_cell_size": "G9",
     "test_v13_discharge_over_a_sill": "G10",
     "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": "G10",
@@ -537,9 +539,13 @@ SHAPES = (
     "corners ED",
     "2 cells wide",
     "3 cells wide",
+    "one up in 6",
 )
 """An edge along the grid or across it on open ground; channels that run diagonally: one cell wide
-and joined only at corners, the same with every other step through a face, two and three wide."""
+and joined only at corners, the same with every other step through a face, two and three wide.
+The last, a one-cell channel that steps up a row every six columns, was added with solver v0.7.0,
+because it is where a search over staircases found energy to rise most. Its cliff is where the
+search found it."""
 
 
 def cliff_ground(shape: str) -> tuple[Any, Any, Any, tuple[float, float]]:
@@ -555,6 +561,12 @@ def cliff_ground(shape: str) -> tuple[Any, Any, Any, tuple[float, float]]:
         y, x = np.mgrid[:20, :20] - 9.7
         channel = np.ones((20, 20), dtype=bool)
         top = x * along[0] + y * along[1] < 0.0
+    elif shape == "one up in 6":
+        channel, angle = acceptance.staircase(6, 1, columns=30)
+        along = (math.cos(angle), math.sin(angle))
+        y, x = np.mgrid[: channel.shape[0], : channel.shape[1]]
+        distance = x * along[0] + y * along[1]
+        top = channel & (distance < np.median(distance[channel]) + 2.1)
     else:
         if shape == "corners ED":
             channel, angle = acceptance.chain("ED", carved=False, length=16)
@@ -727,14 +739,15 @@ def g8(root: Path) -> Numbers:
     says = "over a 150 m cliff total energy never rises by more than the 2% allowed"
     if bad:
         rises = ", ".join(
-            f"{max(deep[s][name] for s in bad):.0%} at {name} cells"
+            f"{max(0.0, *(deep[s][name] for s in bad), *(moving[s][name] for s in bad)):.1%} at "
+            f"{name} cells"
             for name in ("60 m", "30 m", "15 m")
         )
         rest = max(0.0, *(by_shape[s] for s in good))
         says = (
             "over a 150 m cliff energy rises by more than the 2% allowed of what is available in "
             f"channels oblique to the grid ({', '.join(bad)}): up to {rises} where the water is "
-            f"1 m deep or more, and up to {max(by_shape.values()):.0%} with thinner films and "
+            f"1 m deep or more, and up to {max(by_shape.values()):.1%} with thinner films and "
             f"smaller cells; elsewhere ({', '.join(good)}) by {rest:.1%} at most"
         )
     return {

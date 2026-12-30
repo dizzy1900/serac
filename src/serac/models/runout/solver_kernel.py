@@ -375,8 +375,8 @@ def _tread_turn(
     """`_treads` for one turn of the grid, added to `_WIDE` and `_WAY`.
 
     The bank lies `bank` rows away (columns with `transpose`) and `on` is the way along it, both +1
-    or -1. Only the cells in `bank_cells` are shut towards anything, and only those shut towards
-    this bank count: every term of the reference has the share of such a cell as a factor.
+    or -1. `bank_cells` are the cells shut towards this bank, by row and column. Every term
+    of the reference has the share of such a cell as a factor, so no other counts.
     """
     rows, cols = h.shape
     br, bc, ar, ac = (0, bank, on, 0) if transpose else (bank, 0, 0, on)
@@ -385,21 +385,14 @@ def _tread_turn(
     behind = _SHUT + (0 if transpose else 2) + (1 if on > 0 else 0)
     # a face is kept by the cell with the lower index
     back_r, back_c, on_r, on_c = (ar, ac, 0, 0) if on > 0 else (0, 0, ar, ac)
-    any_bank = any_lean = False
+    any_lean = False
     for k in range(count):
         cell = work[bank_cells[k, 0], bank_cells[k, 1]]
-        if cell[towards] > 0.0:
-            any_bank = True
-        for f in range(_TREAD, _TREAD + 7):
-            cell[f] = 0.0
-    if not any_bank:
-        return
+        cell[_TO] = cell[_LEANS] = cell[_LEAN_BEHIND] = cell[_LEAN_AHEAD] = 0.0
     for k in range(count):
         r, c = bank_cells[k if on > 0 else count - 1 - k]
         cell = work[r, c]
         up = cell[towards]
-        if not up > 0.0:
-            continue
         before, from_riser = up, cell[behind]
         i, j = r - ar, c - ac
         if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
@@ -412,8 +405,6 @@ def _tread_turn(
         r, c = bank_cells[count - 1 - k if on > 0 else k]
         cell = work[r, c]
         up = cell[towards]
-        if not up > 0.0:
-            continue
         after = up
         i, j = r + ar, c + ac
         if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
@@ -454,8 +445,6 @@ def _tread_turn(
         for k in range(count):
             r, c = bank_cells[k if on > 0 else count - 1 - k]
             cell = work[r, c]
-            if not cell[towards] > 0.0:
-                continue
             total = 0.0
             i, j = r - ar, c - ac
             if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
@@ -471,8 +460,6 @@ def _tread_turn(
         for k in range(count):
             r, c = bank_cells[count - 1 - k if on > 0 else k]
             cell = work[r, c]
-            if not cell[towards] > 0.0:
-                continue
             total = 0.0
             i, j = r + ar, c + ac
             if i >= 0 and j >= 0 and i < rows and j < cols and h[i, j] > 0.0:
@@ -486,7 +473,7 @@ def _tread_turn(
         r, c = bank_cells[k, 0], bank_cells[k, 1]
         cell = work[r, c]
         i, j = r + ar, c + ac
-        if not cell[towards] > 0.0 or i < 0 or j < 0 or i >= rows or j >= cols:
+        if i < 0 or j < 0 or i >= rows or j >= cols:
             continue
         ahead = work[i, j]
         if not (h[i, j] > 0.0 and ahead[towards] > 0.0):
@@ -510,8 +497,8 @@ def _banks(h: F64, spans: INT, work: F64) -> None:
             for f in range(_SHUT, _TREAD):
                 work[r, c, f] = 0.0
         most += max(spans[r, 1] - spans[r, 0] + 1, 0)
-    bank_cells = np.empty((most, 2), dtype=np.int64)
-    count = 0
+    bank_cells = np.empty((4, most, 2), dtype=np.int64)
+    counts = [0, 0, 0, 0]
     first, second = _FACE, _FACE + 9
     for r in range(rows):
         for c in range(spans[r, 0], spans[r, 1] + 1):
@@ -534,15 +521,16 @@ def _banks(h: F64, spans: INT, work: F64) -> None:
                 work[r - 1, c, _CLEAR] = (1.0 - work[r - 1, c, _SHUT]) * (1.0 - up)
             if c > 0 and h[r, c - 1] > 0.0:
                 work[r, c - 1, _CLEAR + 1] = (1.0 - work[r, c - 1, _SHUT + 2]) * (1.0 - left)
-            if down > 0.0 or up > 0.0 or right > 0.0 or left > 0.0:
-                bank_cells[count, 0], bank_cells[count, 1] = r, c
-                count += 1
-    if count == 0:
-        return
+            for side in range(4):
+                if cell[_SHUT + side] > 0.0:
+                    bank_cells[side, counts[side], 0] = r
+                    bank_cells[side, counts[side], 1] = c
+                    counts[side] += 1
     for transpose in (False, True):
         for bank in (1, -1):
+            side = (2 if transpose else 0) + (0 if bank > 0 else 1)
             for on in (1, -1):
-                _tread_turn(h, work, bank_cells, count, transpose, bank, on)
+                _tread_turn(h, work, bank_cells[side], counts[side], transpose, bank, on)
 
 
 @_compiled
