@@ -1609,3 +1609,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (c) Valleys with a flat floor 120 or 200 m wide are within 9 %, and a parabola within 12 %.
     This may be larger than the early arrival over drops, and has the other sign. The benchmark has no condition for it, so a solver may pass G5 and
     still have it. Nobody has measured it on a real bed. ADR-0030 has what was tried.
+
+### Valleys that cross the grid (numbered from 125)
+
+125. **False pits in the bed are what makes flow late in V-shaped valleys that cross the grid (gap 109), and the benchmark's ground has them.** Found 2026-12-30 on made-up
+    valleys (`reports/v_valleys/RESULTS.md`, ADR-0032, proposed). A V drawn in cells has pits along its lowest line wherever its sides are steep against its slope. With them filled, 89 % late becomes 38 %, and flow that never came arrives.
+    No change to the scheme that was tried does that. The ensemble's corridor beds are filled or cut, so they do not have these pits. **The event packs go to the solver with theirs.** By the shape of the valley alone, 22 to 31 % of the
+    path of the proposed Langtang pack is slow at 60 m cells, and 4 to 21 % would be at 30 m. The other packs were not measured. Nothing has been built.
+126. **The pits hide the early arrival over drops.** In valleys that cross the grid and have real drops, filling the pits turns "late or never" into up to 20 % early at 30 m cells and 53 % at 60 m (made-up valleys, against this solver at 20 m
+    cells along the grid). So mending gap 125 shows more of gap 84. Cutting the sills in place of filling is 4 to 11 points earlier still.
+127. **Narrow valleys stay late without any pits**: up to 38 % at 30 m cells and 48 % at 60 m with `xi` 800, 50 to 65 % with `xi` 2000, and 83 % at 60 m where the sides rise by 1.0. The lowest line falls in steps and turns at each, and the water runs up the bank
+    at every turn. This concerns the ensemble too. Floors two cells wide or more are within 9 % at angles up to 30 degrees. No remedy was tried that would mend it.
