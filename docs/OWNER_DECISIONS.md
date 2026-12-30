@@ -16,7 +16,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | | Question | Recommendation | When | Blind |
 |---|---|---|---|---|
 | **Q1** | Who reviews this work? | One runout specialist first | **now** | |
-| **Q2** | Accept solver v0.7.0? | Yes, once its cost is known | **after the cost record** | yes |
+| **Q2** | Accept solver v0.7.0? | Yes, once its cost is timed again | **after a second timing** | yes |
 | **Q3** | Which river bed may carry the runs? | None yet. A terrain specialist looks first | after Q1 | yes |
 | **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q2 and Q3 | yes |
 | **Q5** | What evidence is enough for solver faults that have no measured effect? | Accept a stated bound, signed by a specialist | after Q1, Q2 and Q4 | yes |
@@ -26,15 +26,16 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
 | **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 and Q2 | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | Yes | **now** | yes |
-| **Q12** | Do extra runs count towards the benchmark's budget? | Yes, and set the budget anew | **after the cost record** | yes |
+| **Q12** | Do extra runs count towards the benchmark's budget? | Yes, and set the budget anew | **after a second timing** | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
 | **Q14 to Q21** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 
 ## What comes before what
 
 1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q13. Finding people takes longest.
-2. **When pull request [40](https://github.com/dizzy1900/serac/pull/40) has its cost record:** Q2 and Q12. The record is still being measured. It says what the
-   *benchmark* costs with solver v0.7.0. **It does not say what the ensemble costs.** Q4 needs a separate timing test, which has not been run.
+2. **When solver v0.7.0 has been timed again on a quiet machine:** Q2 and Q12. The first cost record came in on 30 December (pull request [40](https://github.com/dizzy1900/serac/pull/40)):
+   145 core-hours against a budget of 120. The machine was busy, and the figure is probably too high. A fair repeat takes about three hours. **You can help here: leave the machine to it.**
+   The record is about the *benchmark* and does not say what the ensemble costs. Q4 needs a separate timing test, which has not been run and needs a quiet machine too.
 3. **Q3**, once a specialist has looked. It does not depend on Q2.
 4. **Q4**, after Q2 and Q3: a change of solver or bed makes the timing test start again.
 5. **Q5**, after Q2 and Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
@@ -69,7 +70,7 @@ AI agents wrote and reviewed everything. Q3, Q5 and Q10 need judgement that no a
 
 ### Q2. Accept solver v0.7.0, or keep v0.6.0?
 
-Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR-0030](https://github.com/dizzy1900/serac/blob/b2f9f189a22469d379e66350c2d8fcdf8f64a454/docs/adr/ADR-0030-corner-falls-and-staircase-banks.md), all on made-up ground.
+Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR-0030](https://github.com/dizzy1900/serac/blob/7685b0c86d344b4d6a13cc7bf826642c8df7b357/docs/adr/ADR-0030-corner-falls-and-staircase-banks.md), all on made-up ground.
 
 | | v0.6.0 | v0.7.0 |
 |---|---|---|
@@ -78,12 +79,14 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 | Slowest channel that crosses the grid between high banks (limit 0.90 of the right speed) | 0.63 | 0.93 |
 | Early arrival over drops along the grid, 60 m cells | 9 to 43 % | the same |
 | Pools in a diagonal channel two cells wide, 60 m cells | 14 % early on average, 25 % at worst | **18 %, and 36 % at worst** |
-| Time for one step | 1 | 1.3 to 1.4; an AI review measured 1.5 |
+| Time for one step | 1 | 1.24 to 1.5, timed on a busy machine |
+| Cost of the benchmark (budget 120 core-hours) | 65 | 145, probably too high: see Q12 |
 
 - **Accept:** costs longer runs, one case that v0.6.0 met, and the worse pools. It unlocks a fixed solver for Q4, Q5 and the benchmark, though it opens neither by itself.
 - **Keep v0.6.0:** no new measurements, but the false energy and the slow channels stay.
 
-**Recommendation:** accept, after the cost record is in and CI is green. One test fails until that record exists. **Unknown:** its cost, and which way its errors add up on a real valley.
+**Recommendation:** accept, after the second timing, if you can live with the worse pools. If the cost stays over the budget, the benchmark gets fewer runs or needs another budget (Q12). You could accept without waiting, if a
+smaller benchmark is fine with you: the ensemble does not depend on this number. **Unknown:** the true cost, and which way its errors add up on a real valley.
 
 ### Q3. Which river bed may carry the ensemble?
 
@@ -133,7 +136,7 @@ errors stated in every forecast. Avoid the mix. Approve no paid computing before
 
 Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, **23 of 36 have a number at 60 m cells and 22 at 30 m** (v0.6.0: 28 and 27 of 41).
 Of the 13 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault, and in three nothing arrives, so no number can exist. More runs will not help.
-Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v0.7.0](https://github.com/dizzy1900/serac/blob/b2f9f189a22469d379e66350c2d8fcdf8f64a454/reports/runout/ARRIVAL_EFFECTS.md).
+Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v0.7.0](https://github.com/dizzy1900/serac/blob/7685b0c86d344b4d6a13cc7bf826642c8df7b357/reports/runout/ARRIVAL_EFFECTS.md).
 
 | Option | Cost | Unlocks | Risk |
 |---|---|---|---|
@@ -195,7 +198,7 @@ Seven outlines at five sites are missing. Without them four of the six test site
 
 ### Q10. When does the solver meet a benchmark condition?
 
-The rules count a condition as failed if any test behind it is an *expected failure*, even when its registered number is good. Values are for [v0.7.0](https://github.com/dizzy1900/serac/blob/b2f9f189a22469d379e66350c2d8fcdf8f64a454/reports/runout_benchmark/solver_gates.json).
+The rules count a condition as failed if any test behind it is an *expected failure*, even when its registered number is good. Values are for [v0.7.0](https://github.com/dizzy1900/serac/blob/7685b0c86d344b4d6a13cc7bf826642c8df7b357/reports/runout_benchmark/solver_gates.json).
 
 | Condition | Number, and limit | What it stops today |
 |---|---|---|
@@ -229,19 +232,23 @@ Pull request 40 asks whether this fault should become a benchmark condition. If 
 
 ### Q12. Do extra runs count towards the benchmark's budget?
 
-If the main table costs more than 120 core-hours, every event gets fewer runs. The rules do not say whether extra runs, drawn where evidence is thin, count too. Evidence: item D18 of the [amendments](../reports/runout_benchmark/AMENDMENTS.md).
+If the main table costs more than 120 core-hours, every event gets fewer runs. The rules do not say whether extra runs, drawn where evidence is thin, count too. Evidence: items D18 and D20 of the
+[amendments](https://github.com/dizzy1900/serac/blob/7685b0c86d344b4d6a13cc7bf826642c8df7b357/reports/runout_benchmark/AMENDMENTS.md) in pull request 40.
 
-| Core-hours, middle estimate | v0.6.0, measured on made-up valleys | v0.7.0, if a step takes 1.3 to 1.5 times as long |
-|---|---|---|
-| Main table | 65 (32 to 128) | 84 to 97 |
-| With the extra runs expected | 100 | 130 to 150 |
-| With all those of the new analyses | 168 | 218 to 251 |
+| Core-hours, middle estimate (range) | v0.6.0 | v0.7.0, as measured | v0.7.0, if four cut-off runs had finished as with v0.6.0 |
+|---|---|---|---|
+| Main table | 65 (32 to 128) | **145** (21 to 431) | 95 |
+| With the extra runs expected | 100 | 224 | 144 |
+| With all those of the new analyses | 168 | 380 | not worked out |
+| Smaller design, main table | 36 | 83 | not worked out |
 
-- **They count, and the budget stays:** v0.7.0 probably falls to the smaller design, with weaker results.
+The last column is a calculation made after the total was seen, so nothing may rest on it. As measured, the freeze of the rules refuses v0.7.0.
+
+- **They count, and the budget stays:** v0.7.0 probably gets the smaller design (about half the runs of the main table), with weaker results.
 - **They count, and the budget is raised:** more computer time on your own machine, and the full design.
-- **They do not count:** nothing changes, and the true cost is hidden.
+- **They do not count:** only the main table has to fit, and the true cost is hidden.
 
-**Recommendation:** wait for the v0.7.0 record. Then count them, and set a budget that covers the line you want, before the rules are frozen. **Unknown:** the true cost. The last column is arithmetic, not a measurement.
+**Recommendation:** time all 357 runs again, one at a time, on a quiet machine. Then count the extra runs, and set a budget that covers the line you want, before the rules are frozen. **Unknown:** on which side of 120 the main table lies.
 
 ### Q13. Get the source that settles Chamoli's arrival time?
 
