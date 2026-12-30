@@ -76,12 +76,12 @@ The first design worked, so there was no second one. Its shipped form differs fr
   neighbour counts with half its rise. The first form of this slowed a steep chain that turns between faces and corners from 0.80 to
   0.50 of its speed. The shipped one leaves every chain as it was.
 - **The widths come from the water and not from a map of cells.** Each cell has shares: how far it is shut towards each side, and how far the
-  way along that side is open. Treads are counted with those shares, up to eight cells each way. A film on a bank therefore cannot switch the rule on or off,
-  and 1e-12 m of noise moves nothing by more than about 1e-9 m. Where a bank is partly under water the rule applies in part.
+  way along that side is open. Treads are counted with those shares, however long they are. A film on a bank therefore cannot switch the rule on or off,
+  and noise in the depths moves the widths by no more than its own size. The solver as a whole is as sensitive to rounding as v0.6.0 (gap 84). Where a bank is partly under water the rule applies in part.
 - **The water that falls through a corner brings the speed of half the drop**, as at a face. Without this, drops in diagonal channels came out up to
   23% late.
 
-Neither part has a constant fitted to a result. The factor two, the half and the eight cells are choices of form.
+Neither part has a constant fitted to a result. The factor two and the half are choices of form.
 The plain and the compiled step give equal values in every test.
 
 ## What it gives
@@ -123,6 +123,12 @@ So the largest known arrival error, early arrival over drops, is **not mended**.
    the expected top-ups, so 1.3 to 1.4 times that could pass the budget with top-ups. The equality of the plain and the compiled step was not checked again on the corridor bed.
 6. The 5.7 degree channel, 240 m wide between 4 m banks, went from 0.739 to 0.737 of its speed.
 
+7. **Pools in a channel that runs diagonally, two or three cells wide, are crossed too early, and earlier than with v0.6.0.** An independent review found this
+   on 30 December 2026. On 20 made-up beds that fall 4% and carry waves 2 to 4 m high and 250 to 560 m long, 8 m of water released at rest arrives 2.1 km down
+   a channel two cells wide 18% early at 60 m cells in the mean, where v0.6.0 is 14% early, against the same bed along the grid at 7.5 m cells. The worst bed went from 25 to
+   36%, and all 20 are earlier than before. At 30 m the mean goes from 3 to 6%; at 15 m, on 6 beds, the two agree. The cause is the speed that
+   water now brings through a corner. With that gain switched off, the six beds tried are back within 5 s of v0.6.0.
+
 Water that climbs a step through corners changed as well. Of 5 m at 30 m/s, which meets a 40 m step in a one-cell channel at 45 degrees, 0.10 gets past where
 v0.6.0 let 0.44 past. Along the grid the same step lets 0.06 past. Steps of 10 and 20 m changed by less than 0.02 (`verification_v0.7.0.json`).
 
@@ -135,8 +141,8 @@ The first is new; the second was there with v0.6.0.
 
 ## Decision
 
-For the owner: accept v0.7.0, or keep v0.6.0. The recommendation is to accept it. It is better or equal everywhere measured, apart from
-points 2, 4, 5 and 6. It does not open the benchmark: G8 and G5 stay `not_met` as
+For the owner: accept v0.7.0, or keep v0.6.0. The recommendation is to accept it. It is better or equal nearly everywhere measured, apart from
+points 2, 4, 5, 6 and 7. It does not open the benchmark: G8 and G5 stay `not_met` as
 said above, and G3 and G12 stop every event for reasons that are not the solver's.
 
 A next attempt at item 1 would have to treat a sloping bank that the water covers in part. That is a different scheme and not a correction of this one.

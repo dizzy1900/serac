@@ -344,7 +344,7 @@ Decision, alternatives and every case that got worse: `docs/adr/ADR-0030-corner-
 A cliff in a one-cell diagonal channel was taken for slope, so energy appeared at its edge. And water piled up at each step of a bank that crosses the
 grid, which slowed such channels to 0.63 of their speed. Both are mended: energy no longer rises in the shapes measured before, and channels between high banks run at 0.93 or more.
 
-What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. A step took 1.3 to 1.4 times as long on a made-up valley, on a busy machine; the cost of the benchmark has not been measured again.
+What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. Pools in a diagonal channel two or three cells wide are crossed too early, and earlier than with v0.6.0: 18% against 14% in the mean of 20 beds at 60 m cells, two cells wide (ADR-0030, item 7). A step took 1.3 to 1.4 times as long on a made-up valley, on a busy machine; the cost of the benchmark has not been measured again.
 What did not change: arrivals over drops along the grid, and smooth V-shaped valleys, which stay far too slow (gap 109).
 
 Not re-run: everything listed under v0.3.0 below.
