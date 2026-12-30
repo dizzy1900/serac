@@ -39,6 +39,9 @@ choices behind the five analyses that D12 listed as missing, which now exist. `p
 version 1.5.0 with a new pinned hash. **No runout model had been run on any benchmark event or, for this
 benchmark, on Langtang, and the scores of the baselines were already known.** No person has reviewed them.
 
+C17 and D19 were added on 2026-12-30 UTC by an AI agent that made Langtang's event pack. `protocol.json` did not
+change. **No runout model was run.** No person has reviewed them.
+
 ## Departures from the protocol
 
 **A1. Flat Creek 2015 uses the ArcticDEM strip of 2014-10-12, not the one of 2015-05-22.**
@@ -644,6 +647,20 @@ no rule uses them: R7 is judged at Blatten and Chamoli.
 when the spread is halved or doubled is reported as dependent on a design choice. The report now lists, for
 every sensitivity that applies the rules, which of R2 to R7 come out otherwise. The primary verdict stands.
 
+**C17. Langtang's event pack (2026-12-30 UTC).** The protocol fixes GLO-30, 60 m cells and the four transects.
+The rest are choices:
+
+- *Terrain*: averaged to 60 m, as Flat Creek's was to 20 m. The window is the grid of the project's area
+  `lhende-khola-trishuli`, 63 by 69 km, which existed before the benchmark. It goes about 9 km past the last transect.
+- *Path*: from the cell at or above 5,200 m nearest the published position, the rule used at Aru and Kolka. That cell
+  is at 5,577 m, because the published position lies that high on this terrain. Where the path starts shifts every
+  chainage alike and moves no transect on the ground.
+- *Transects*: the points of the project's area, 9 to 42 m from the path. Each span is plus or minus 0.5 km, as at
+  Bondo's sensor, and the 69 to 535 m between the mapped place and the point.
+- *Rock share*: 0.65 to 0.9, the range of the event record. The harness uses the middle, and only for density.
+- *Hollows in the gorge* are up to 51 m deep on the path and are kept, as in the other packs. They can hold back a
+  flow and delay arrivals. Along much of the first 45 km GLO-30 is itself filled from older products.
+
 ## Disclosures
 
 **D1. The harness and the observations share an author.** Section 14 says the harness is written
@@ -866,3 +883,10 @@ end, so both were undone. The decision is the same in every version.
 It goes ahead, and says so, without the 2013 twin at Flat Creek, which section 4 lets be dropped, without a Langtang pack
 or record (A41), and where a gate stops a site's primary endpoint or Langtang's arrivals. This changes no rule and no
 score. AI agents wrote it and reviewed it, and no person has reviewed it.
+
+**D19. Langtang's pack was made knowing its outcome (2026-12-30 UTC).** The author, an AI agent, had read the arrival
+intervals in the event record, and statements in this repository that earlier runs of the runout model stop short
+there. It could not have drawn the source outline and did not. The path is computed by the registered tracer. Paths
+from other starts nearby and on two other grids run down the same valley. D17 says that no pack exists; now only the
+source outline is missing. The cost of D18 was measured on a window of 1024 by 879 cells. The pack has 1143 by 1053,
+a third more, and the cost was not measured again.

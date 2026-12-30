@@ -482,7 +482,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.5.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes, with every registered analysis; no event pack for Langtang | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
+| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.5.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes, with every registered analysis; the event pack for Langtang lacks its source outline | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
 
 **The hindcast benchmark is present and has no result.** It asks whether M4 predicts events that had no
 part in setting its friction, and does so better than simple laws. Added 2026-12-24 and
@@ -499,14 +499,15 @@ arrival time or the review.
 - **A solver that passes its gates.** v0.6.0 was measured on 2026-12-26
   (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
   G10, G11 and G14 are not, and G12 cannot be measured yet. G3, G8 and G12 stop every event (gap 108).
-- **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
+- **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by someone who has seen no model output
+  (`docs/SOURCE_OUTLINES.md`).
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
   release grid also have to be fetched, because neither may be committed.
 - **Chamoli's arrival time.** Two sources differ by about five minutes. While they do, the strongest
   result (rules R1 to R7 all passed) is out of reach for any model.
-- **An event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of the
-  amendments). They are tested on synthetic outcomes only. Two of them, rule R8 and the friction
-  conditioned on Langtang, need this pack. If the freeze is made without it, both stay "not evaluated".
+- **Langtang's source outline.** The rest of its event pack is made (C17 of the amendments). Rule R8 and the
+  friction conditioned on Langtang need the outline. If the freeze is made without it, both stay "not evaluated".
+  They are tested on synthetic outcomes only.
 - **A decision on the top-ups.** The cost is measured for v0.6.0 as it is since side outflow was merged, on made-up
   valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
   top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
