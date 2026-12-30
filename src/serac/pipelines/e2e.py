@@ -682,9 +682,9 @@ def render_markdown(result: E2EResult) -> str:
         "3. **The runout model needs a mass.** Without one there is nothing to run the "
         "surrogate on, so no footprint, no arrival and no stage exist to alert on or to cost.",
         "4. **The loss layer needs values and populations.** Even given a forecast, the "
-        "committed exposure layer carries no replacement value for any asset and no population "
-        "for any settlement. That gap is independent of the three above and is the cheapest to "
-        "close.",
+        "committed exposure layer holds a published cost for seven of the fourteen Langtang "
+        "assets and for no Chamoli asset, and each is the cost of a whole project, with no "
+        "source for the share a flood can reach. That gap is independent of the three above.",
         "",
     ]
     return "\n".join(lines) + "\n"

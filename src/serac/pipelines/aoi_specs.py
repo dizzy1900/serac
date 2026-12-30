@@ -24,6 +24,11 @@ from serac.domain.common import AttributedEstimate, Range, SourceKind, SourceRef
 from serac.domain.events import AssetType
 from serac.domain.geo import AssetStatus
 from serac.pipelines.aoi_build import AoiSpec, AssetSpec, StatedLocation, TransectSpec
+from serac.pipelines.aoi_values import (
+    REPLACEMENT_VALUE_NOTES,
+    REPLACEMENT_VALUES,
+    VALUE_SOURCES,
+)
 
 RECORD_CREATED = datetime(2026, 9, 3, 12, 0, tzinfo=UTC)
 FIXTURE_DATE = "2026-09-03"
@@ -408,13 +413,13 @@ AIIB_UT1 = SourceRef(
     url="https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf",
     year=2025,
     publisher="Asian Infrastructure Investment Bank",
-    accessed_utc=_utc("2026-12-24T19:04:39.719106Z"),
+    accessed_utc=_utc("2026-12-30T20:47:31Z"),
     sha256="1d7965cb4ff6eb382a6657c9b5ec98f9f785511e1c68fb13f0ab2c512b20e8dd",
     content_type="application/pdf",
     licence="No licence stated in the document",
     claims_supported=[
-        "exposed_assets.upper-trishuli-1.notes",
         "exposed_assets.upper-trishuli-1.capacity_mw",
+        "exposed_assets.upper-trishuli-1.replacement_value",
     ],
     peer_reviewed=False,
 )
@@ -624,8 +629,7 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
                 "inside the DoED licence rectangle. Neither retrieved source states a commissioning "
                 "date, so status is unknown. OSM construction ways named 'Upper Trishuli-3 "
                 "Hydropower Project' (28.08-28.13 N) fall inside this licence rectangle and were "
-                "not used. COST: total project cost USD 647.4 million (AIIB, October 2025), about "
-                "USD 3.0 million per MW."
+                "not used."
             ),
         ),
         AssetSpec(
@@ -850,7 +854,10 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
         RDNA_2026,
         AIIB_UT1,
         ANNAPURNA_BRIDGE,
+        *VALUE_SOURCES,
     ),
+    replacement_values=REPLACEMENT_VALUES,
+    replacement_value_notes=REPLACEMENT_VALUE_NOTES,
     extent_source_refs=(COMCAT_US7000TBWB.id,),
     notes=(
         "DESIGN CHOICES: the source zone is a rectangle 85.51-85.53 E, 28.27-28.29 N chosen so "
@@ -868,7 +875,9 @@ LHENDE_KHOLA_TRISHULI = AoiSpec(
         "'seen in press only'. Sanjen, Sanjen (Upper) and Upper Trishuli 3B have no OSM feature "
         "and are placed at the centre of their DoED licence rectangles (approximate, ±3 km). "
         "Settlement populations (added 24 Dec 2026) are ranges with no best: ward census counts, "
-        "map-frame grids or press surveys, never a count of the settlement itself."
+        "map-frame grids or press surveys, never a count of the settlement itself. Replacement values "
+        "(added 30 Dec 2026) are published costs of whole projects, in their own currency and price "
+        "year; an asset without one says why (docs/ASSET_VALUES.md)."
     ),
     record_created_utc=RECORD_CREATED,
 )
