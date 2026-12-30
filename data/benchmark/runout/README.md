@@ -21,9 +21,9 @@ Every number is marked `published`, `measured` (by this project, from a download
 |---|---|---|
 | `chamoli-2021` | Release grid, trimlines | The r.avaflow package states no licence. From Zenodo record 4751059, fetch the r.avaflow simulation package. Copy `ch_trimlines.*` from its `PostprocessData.zip` into `data/raw/runout_benchmark/chamoli-2021/`, unpack `chamoli.zip`, and run `scripts/build_benchmark_terrain.py chamoli chamoli/PERMANENT/fcell`. The ledger and `inputs.json` have the hashes. Its corridor terrain is no longer used (A11) |
 | `kolka-karmadon-2002` | NASADEM terrain, and the path traced on it | NASA's terms could not be read (the page refused the request), so neither is committed. `serac benchmark fetch-terrain kolka-karmadon-2002` rebuilds both and checks their hashes |
-| `piz-cengalo-bondo-2017`, `kolka-karmadon-2002`, `aru-co-2016-*`, `flat-creek-*` | Source outline | None is open as data. It has to be digitised by someone who has not seen model output |
+| `piz-cengalo-bondo-2017`, `kolka-karmadon-2002`, `aru-co-2016-*`, `flat-creek-*` | Source outline | None is open as data. It has to be digitised by someone who has not seen model output: `docs/SOURCE_OUTLINES.md` |
 | `flat-creek-2013` | The registered IFSAR terrain | Not fetched |
-| `langtang-lhende-2026` | The whole pack | Not made yet. It needs a source outline like the others. Rule R8 and the friction conditioned on Langtang are reported as "not evaluated" without it. Its arrivals and volumes come from `data/events/langtang-lhende-2026.json`, so it gets no `observations.json` |
+| `langtang-lhende-2026` | Source outline | As above. Rule R8 and the friction conditioned on Langtang are reported as "not evaluated" without it. Its arrivals come from `data/events/langtang-lhende-2026.json`, so it has no `observations.json` |
 
 An event with a blocker is refused by the runner and counts as a miss. `serac benchmark status`
 lists them.
@@ -52,4 +52,5 @@ and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA
 reserved. Blatten grids and outline: Kang et al. 2026, Zenodo 21511788, CC-BY-4.0, regridded. The
 2024 surface in that record is swissALTI3D, source: Federal Office of Topography swisstopo; below
 7 km `blatten-2025/terrain.tif` is Copernicus GLO-30.
+The four places at Langtang: © OpenStreetMap contributors, ODbL 1.0.
 Flat Creek: ArcticDEM strips, Polar Geospatial Center, CC-BY-4.0, averaged to 20 m.
