@@ -48,11 +48,28 @@ part 1 of L0 (ADR-0023).
 at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 
 1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It rewrites the committed `reports/runout/compiled_v0.6.0.json`.
-2. That is one member with one friction. Low friction runs longer, so also time a few members across the plan's
-   range of friction, each to six simulated hours, which is the plan's horizon. This needs a small script. Record processor time and steps only.
-3. Project the whole design, all blocks and not only the 640, and put 30 m, 60 m and a mix before the owner.
+2. That is one member with one friction, for four simulated hours, and without the recorder that every member of the ensemble carries. So also time five library
+   members across the plan's range of friction, each to the plan's six hours, at both grids, one at a time:
 
-**What is known:** four simulated hours took 984 s at 30 m and 103 s at 60 m, on a busy laptop. That is about 175 and 18 core-hours for 640 members.
+   ```bash
+   uv run python scripts/runout_timing_sweep.py measure --work DIR
+   ```
+
+   `DIR` is a folder outside the repository. Stop it at any time: the same command goes on where it was, and `--minutes 60` starts no further run after an hour. It keeps
+   processor time, steps and the load of the machine, never an arrival or a reach, and says so when the machine was busy. Expect some hours. After a change to the solver or the bed
+   it times everything again.
+3. Project the whole design, every block and not only the 640, and put 30 m, 60 m and the two mixes (low or high friction at 30 m) before the owner:
+
+   ```bash
+   uv run python scripts/runout_timing_sweep.py report --work DIR
+   ```
+
+   It writes `timing_sweep_v<solver version>.json` into `reports/runout/`, with each plan against the stop at 40 core-hours, and the share of the members that could run at 30 m within it.
+   It also sets the plan's own figures for storage against its cap of 512 MB: every plan with main members at 30 m is above it, unless the pilot finds smaller members than the plan assumes.
+   The design has **884 runs**: section 5.5 of the plan says 852, and amendment 1 added the 32 of `bed_alt`. What may be added later, a larger library or a second verification block, is listed apart.
+
+**What is known:** **four** simulated hours of one member took 984 s at 30 m and 103 s at 60 m, on a busy laptop. For 640 members of four hours that is about 175 and 18 core-hours.
+**The plan runs six hours**, so its library costs more: about 262 and 28 if each further hour costs the same as the first four did on average, which nobody has measured. The other 244 runs come on top.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
@@ -95,7 +112,7 @@ There is no override, and there must not be one.
 | Condition | What it needs |
 |---|---|
 | L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.6.0.json`: copy the 60 m values, because the main block runs at 60 m |
-| L4 | the compiled and the plain step compared on at least eight members. No script does this yet. The plain step is slow, so plan for hours |
+| L4 | the compiled and the plain step compared on at least eight members, with the two commands below. Not measured yet. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's four answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
 | L3, L5 | the pilot: `launch-v2 --pilot`. It is refused until **everything else** holds, the launch record included |
@@ -103,7 +120,15 @@ There is no override, and there must not be one.
 
 **The order that works.** All these files are in `reports/runout_v2/`, and each has to be committed.
 
-1. Write what L2 and L4 need into `launch_evidence.json`. No command writes that file: `launch_evidence_template` in `launch.py` gives its form.
+1. Write what L2 and L4 need into `launch_evidence.json`. No command writes that file: `launch_evidence_template` in `launch.py` gives its form. For L4, once the solver, the grid and the bed are settled:
+
+   ```bash
+   uv run python scripts/runout_kernel_check.py measure --work DIR
+   uv run python scripts/runout_kernel_check.py report --work DIR
+   ```
+
+   The first runs library members 0 to 7 with both steps, on the launcher's own bed, grid and horizon. Stopped, it loses only the member it was on; the same command goes on, and `--minutes 60` works here too.
+   The second writes `kernel_check_v<solver version>.json` into `reports/runout/`. Copy the three entries of its `launch_evidence` by hand. Only differences are kept, never an arrival or a reach.
 2. The owner answers the four questions in `owner_decisions.json`, below, after the code builds the chosen bed.
 3. Fill in section 10, all but two rows: the timing pilot and the library's hash. The L2 row repeats the numbers of `launch_evidence.json`. The row "Corridor elevation model sha256"
    takes the hash of the 60 m **bed** (`BED_SHA256`), not of the elevation file. After this no file under `src/` may change.
