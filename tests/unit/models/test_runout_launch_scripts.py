@@ -162,6 +162,10 @@ def test_the_sweep_stops_for_the_clock_and_refuses_what_is_missing_or_stale(
         sweep.rows_of(store_at, tmp_path, [0])
     assert sweep.measure(store_at, tmp_path, [0], None)
     assert len(sweep.rows_of(store_at, tmp_path, [0])) == 1
+    with monkeypatch.context() as patch:
+        patch.setattr(sweep, "HORIZON_S", 120.0)
+        with pytest.raises(SystemExit, match="not timed"):
+            sweep.rows_of(store_at, tmp_path, [0])
     monkeypatch.setattr(sweep, "recording_source_sha256", lambda: "0" * 64)
     with pytest.raises(SystemExit, match="not timed with this code"):
         sweep.rows_of(store_at, tmp_path, [0])

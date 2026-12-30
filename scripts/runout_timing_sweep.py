@@ -161,7 +161,11 @@ def identity(store: MemberStore, index: int, resolution_m: float) -> str:
             "bed": fingerprint(store.terrain),
             "transects": [t.model_dump(mode="json") for t in store.transects],
             "parameters": parameters.model_dump(mode="json"),
-            "settings": {**settings.model_dump(mode="json"), "resolution_m": resolution_m},
+            "settings": {
+                **settings.model_dump(mode="json"),
+                "resolution_m": resolution_m,
+                "max_time_s": HORIZON_S,
+            },
         }
     )
 
