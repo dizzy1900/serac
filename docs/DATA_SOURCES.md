@@ -480,5 +480,19 @@ or fails; it never synthesises discharges.
 | Adapter | `scripts/make_synthetic_fixtures.py` (adapter name `synthetic-fixture`) |
 | Ledger source | `synthetic` |
 | Fixture | everything under `tests/fixtures/synthetic/`, and nowhere else — `ManifestEntry` rejects a synthetic entry with any other path, and rejects anything synthetic under `data/` |
-| Ledger state | a synthetic double is recorded under the source it stands in for, with `status: synthetic` and `provenance: synthetic`; three such rows exist (two HyP3 rasters, one ERA5 regridding sample). The made-up valley under `tests/fixtures/synthetic/runout_benchmark/` stands in for no dataset, so its files carry this source |
+| Ledger state | a synthetic double is recorded under the source it stands in for, with `status: synthetic` and `provenance: synthetic`; three such rows exist (two HyP3 rasters, one ERA5 regridding sample). The made-up valley under `tests/fixtures/synthetic/runout_benchmark/` stands in for no dataset, so its files carry this source; so do the invented costs under `tests/fixtures/synthetic/asset_values/` |
 | Known gaps | `synthetic` means a fabricated stand-in and never modelled physics: Syngine Green's functions and runout outputs are `derived` (ADR-0016). Any layer or fixture flagged synthetic must be described as synthetic wherever it is mentioned |
+
+## Published costs of the exposed assets
+
+| | |
+|---|---|
+| URL | one per document, in `data/aoi/lhende-khola-trishuli/aoi.json`: owners' annual reports, NEA (Internet Archive copies), AIIB, IFC and two press reports |
+| Licence | none stated in the owners' and lenders' documents; press is copyright. Figures are cited and no copy is kept |
+| Cadence | yearly (accounts) |
+| Latency | months after the Nepali fiscal year ends in mid-July |
+| Credentials | none |
+| Adapter | none: fetched by hand (adapter name `asset_value_search`) |
+| Ledger source | `source_document` |
+| Ledger state | 12 rows, all `listed`, 2026-12-30 |
+| Known gaps | half of the assets have no usable value and none is at today's prices (`docs/ASSET_VALUES.md`, `RELEASE_STATUS.md` known gaps 120 to 123) |
