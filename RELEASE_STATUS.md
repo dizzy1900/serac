@@ -1517,6 +1517,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     passed the refusal tests. Taan Fiord's bearing is a different failure: 336 degrees against a
     published 96, on both station sets, with an interval that excludes 96. Its cause is not known. No
     bearing from M2 should be used.
+    **Since 2026-12-30 the main cause of the reversals is known, and most of Taan Fiord's error goes with it (gaps 115 and 116).** Nothing is repaired yet.
 102. **M2 reads short pushes low without saying so.** Its band starts at 20 s. Synthetic forces lasting
     30 s in all come back at 0.51 to 0.81 of their peak in the median under 0.4.0, and many of them
     compute. A peak force is a lower bound if the source may have been short.
@@ -1599,3 +1600,25 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     forward model cover 88.5 % and beat B6 by a skill of 0.40. It says that the harness recovers what the solver was
     given on a coarse synthetic valley, not that the solver is right. No condition of section 12 is about
     flow that arrives early over drops (gap 84 a), the largest known error in arrival times.
+
+### M2 directions, before config 0.5.0 (numbered from 115)
+
+Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/README.md`. The plan is
+`reports/m2/PREREGISTRATION_v05.md`, the decision ADR-0031 (Proposed). Config 0.5.0 does not exist yet.
+
+115. **M2's 300 s force window lets it turn a slide around, and its synthetic slides hid the test that shows it.** The band ends at a period of
+    150 s, so a slow cycle as long as the window costs almost no fit, and it can change the sign of the momentum. On synthetics a 210 s window with
+    weights that follow the noise reverses 0 of 1,583, where 0.4.0's settings reverse 81 of 1,262. The force itself shows the fault: it
+    points up the slope. 0.4.0's own synthetics could not show that, because `shaped_force` in `src/serac/models/lfh/acceptance_v04.py` gives the
+    vertical force the sign of a slide that goes uphill. Its results on size, bearing and mass do not depend on that sign as far as was seen. It is left as it is,
+    because the 0.4.0 records depend on it.
+116. **Taan Fiord's 120 degrees come from the same window, but what sets it off is not known.** Every force window of 120 to 240 s gives 101 to 127 degrees
+    against a published 96. Station polarity, single stations, sensor azimuths, the rotation convention, ak135f, small delays and a moved point source do not explain it.
+    The records hold something with a period near 300 s that no synthetic slide in ordinary noise reproduces. It may be noise, tilt, water in the fjord
+    or a slow end of the slide. The event's answer was known when this was found. Lamplugh has the opposite problem: a steady bearing that its vertical force contradicts.
+117. **No M2 config notices a slide that outlasts its force window.** On synthetics such a slide comes back reversed, or the right way round at about half
+    its force, and passes every test of 0.4.0. With 0.4.0's 300 s window that takes a slide that ends more than 240 s after the given origin; a shorter window makes it
+    likelier. The plan of 0.5.0 has a test for it.
+118. **A validation event lies in one of 0.3.0's noise weeks.** Mount Steele, 2015-10-12 02:01:41 UTC, one of the ten events M2 must not score, is in the week before Taan Fiord. Ten
+    windows of `reports/m2/v0.3.0/null_windows.jsonl` have its signal in their records. All were refused before an inversion, so nothing about it was seen. The exploration of 0.4.0 used the same 33 h as
+    noise. Whether that spoils it as a blind event is for the owner to decide.

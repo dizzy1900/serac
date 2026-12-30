@@ -73,7 +73,7 @@ failed build, half of it was for another project, and its serac runs used a with
 2. **Settle which river bed may carry the ensemble** (3). It is a choice of the owner's, not a missing piece of code.
 3. **Meet the other launch conditions, then run the ensemble** (4).
 4. **Get the hindcast benchmark ready** (5). It says whether the model beats simple laws at places it was not fitted to. It needs a person to draw outlines.
-5. **Plan the next force inversion, M2** (6). Some bearings come out reversed.
+5. **Build and test the next force inversion, M2** (6). Its plan is written, and the owner has a choice to make in it first.
 6. **Run the corrected slope watch, M3** (7). The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
 
 Later: a third detector plan, and part 1 of L0.
@@ -134,7 +134,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 109 and ADR-0030. Gaps 89, 105 and 106 were never used.
+**Free numbers.** The next free ones are gap 119 and ADR-0032. Gaps 109 to 114 and ADR-0030 were set aside for work on other branches. Gaps 89, 105 and 106 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

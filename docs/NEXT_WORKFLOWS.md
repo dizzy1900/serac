@@ -13,7 +13,7 @@ Numbers such as 14 and 15 in the text are merged pull requests.
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | in part |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
-| 6 | Plan the next force inversion (M2) | nobody | yes |
+| 6 | Build and test the next force inversion (M2) | the owner, on one rule of its plan | yes |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which only makes sense with a design that decides within 180 s, and
@@ -158,15 +158,16 @@ names off CI's list, as far as they are met.
 
 G8, and every part of the Langtang pack except its outline, can start now.
 
-## 6. Plan the next force inversion (M2)
+## 6. Build and test the next force inversion (M2)
 
-Config 0.4.0 (`reports/m2/v0.4.0/README.md`) repaired the kernels, but 57 of 744 synthetic cases come out with the direction reversed and nothing notices. Write
-the pre-registration first, with bounds chosen on synthetic forces. It needs: a test that refuses an undecided direction; an explanation of Taan Fiord's bearing, 120° off;
-more margin against ordinary earthquakes; and weights that follow each channel's noise. Leave out station IN.SHL, whose vertical is faulty.
-Do not open Langtang, Blatten or the ten validation events.
+Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. The main cause is found (`reports/m2/v0.5.0/README.md`) and the plan of 0.5.0 is written:
+`reports/m2/PREREGISTRATION_v05.md`, with ADR-0031 (Proposed). **Follow it as it stands**, from step 2 of its section 8. Do not edit it: only a dated amendment
+that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
 
-- **Template for the plan:** `reports/m2/PREREGISTRATION_v04.md`. "Files" at the end of `reports/m2/v0.4.0/README.md` names the scripts that made its results.
-- **Inputs, not in git.** All are public and need no account. These commands open only the four development events:
+- **Ask the owner first** about rule G12: 0.5.0 is expected to refuse Lamplugh, and the plan lets it pass without that event. A stricter reading means that it cannot be accepted.
+- **Still to write:** the config block, the weights, tests R6 and R7, `acceptance_v05.py`, a synthetic slide that goes down, and scripts to fetch the new noise and earthquake records.
+- `scripts/diagnose_lfh_v05.py` has the weights and the slope test in a quick form that solves on a 5 s basis at a fixed place. It is not the implementation.
+- **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:
 
   ```bash
   uv run python scripts/run_lfh_acceptance.py greens
