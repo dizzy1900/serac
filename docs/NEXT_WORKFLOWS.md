@@ -65,6 +65,7 @@ at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
    ```
 
    It writes `timing_sweep_v<solver version>.json` into `reports/runout/`, with each plan against the stop at 40 core-hours, and the share of the members that could run at 30 m within it.
+   It also sets the plan's own figures for storage against its cap of 512 MB: every plan with main members at 30 m is above it, unless the pilot finds smaller members than the plan assumes.
    The design has **884 runs**: section 5.5 of the plan says 852, and amendment 1 added the 32 of `bed_alt`. What may be added later, a larger library or a second verification block, is listed apart.
 
 **What is known:** **four** simulated hours of one member took 984 s at 30 m and 103 s at 60 m, on a busy laptop. For 640 members of four hours that is about 175 and 18 core-hours.

@@ -54,8 +54,12 @@ from serac.models.runout.design_v2 import (
     member_values,
     regime_of,
 )
-from serac.models.runout.launch import MAX_CORE_HOURS, _store_at
-from serac.models.runout.library import MAIN_BLOCK, recording_source_sha256
+from serac.models.runout.launch import MAX_BYTES, MAX_CORE_HOURS, _store_at
+from serac.models.runout.library import (
+    MAIN_BLOCK,
+    recording_source_sha256,
+    solver_source_sha256,
+)
 from serac.models.runout.member_run import MemberStore
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION, stable_hash
 from serac.models.runout.release import emplace_release
@@ -293,9 +297,15 @@ def project(plan: Plan, costs: Costs) -> dict[str, Any]:
         key: round(sum(row[key] for row in always.values()), 2)
         for key in ("runs", "runs_at_30m", "core_hours", "core_hours_if_all_cost_the_dearest")
     }
+    planned_mb = (
+        total["runs_at_30m"] * PLANNED_MB[FINE]
+        + (total["runs"] - total["runs_at_30m"]) * PLANNED_MB[COARSE]
+    )
     return {
         "blocks": always,
         "total": total,
+        "planned_storage_mb_at_most": round(planned_mb, 1),
+        "planned_storage_within_the_cap": planned_mb * 1e6 <= MAX_BYTES,
         "within_the_stop": total["core_hours"] <= MAX_CORE_HOURS,
         "within_the_stop_if_all_cost_the_dearest": (
             total["core_hours_if_all_cost_the_dearest"] <= MAX_CORE_HOURS
@@ -319,6 +329,7 @@ def add_up(rows: list[dict[str, Any]]) -> dict[str, Any]:
     share = (MAX_CORE_HOURS - coarse) / (fine - coarse) if fine > coarse else 1.0
     return {
         "stop_core_hours": MAX_CORE_HOURS,
+        "storage_cap_mb": round(MAX_BYTES / 1e6, 1),
         "plans": plans,
         "share_at_30m_that_fits_the_stop": round(min(max(share, 0.0), 1.0), 3),
     }
@@ -353,6 +364,7 @@ def document(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "generator": "scripts/runout_timing_sweep.py",
         "solver": SOLVER_NAME,
         "solver_version": SOLVER_VERSION,
+        "solver_source_sha256": solver_source_sha256(),
         "horizon_s": HORIZON_S,
         "machine": {
             "cores": os.cpu_count(),
@@ -363,9 +375,11 @@ def document(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "Processor time and steps of single runs. No arrival, reach, depth or status was kept. "
             "Between the timed members the cost follows the logarithm of friction; volume, xi and "
             "entrainment are near the middle of their ranges, so their effect on cost is not in "
-            "it. A finer CFL number costs in proportion, and a smaller dry depth and the second "
-            "bed are taken to cost nothing extra: none of the three was timed. Building the "
-            "terrain and writing a member are not included. If the main members run at 30 m, the "
+            "it. A finer CFL number costs in proportion. A smaller dry depth, the second bed and "
+            "no entrainment are taken to change no cost. None of the four was timed. Building the "
+            "terrain and writing a member are not included. Storage is the plan's own upper figure "
+            "for each member and was not measured; the share that fits the stop looks at "
+            "core-hours alone. If the main members run at 30 m, the "
             "grid block is taken to run at 60 m; that, and any grid but 60 m, needs an amendment."
         ),
         **add_up(rows),
@@ -396,7 +410,8 @@ def main() -> None:
         sys.stdout.write(
             f"{name}: {total['core_hours']} core-hours for {total['runs']} runs, "
             f"{total['core_hours_if_all_cost_the_dearest']} if all cost the dearest "
-            f"(stop {MAX_CORE_HOURS:g})\n"
+            f"(stop {MAX_CORE_HOURS:g}); storage planned at most "
+            f"{plan['planned_storage_mb_at_most']:.0f} MB (cap {record['storage_cap_mb']:.0f})\n"
         )
     sys.stdout.write(f"wrote {path}\n")
 

@@ -233,6 +233,15 @@ def test_the_sweeps_own_load_does_not_make_the_machine_busy(
     assert sweep.document(rows)["machine"]["busy"] is (others > 1.0)
 
 
+def test_only_the_registered_plan_is_planned_to_fit_the_storage_cap() -> None:
+    """Section 5.5: at most 0.4 MB for a member at 60 m and 1.5 MB at 30 m, and a cap of 512 MB."""
+    sweep = _script("runout_timing_sweep")
+    plans = {n: sweep.project(p, _costs(sweep, 1.0, 1.0)) for n, (_, p) in sweep.PLANS.items()}
+    assert plans["60 m"]["planned_storage_mb_at_most"] == pytest.approx(852 * 0.4 + 32 * 1.5)
+    fits = [name for name, plan in plans.items() if plan["planned_storage_within_the_cap"]]
+    assert fits == ["60 m"]
+
+
 def test_the_projection_covers_every_block_of_the_design() -> None:
     sweep = _script("runout_timing_sweep")
     plans = {
