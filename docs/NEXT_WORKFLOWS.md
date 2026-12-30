@@ -142,10 +142,10 @@ names off CI's list, as far as they are met.
    G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
    front of a slab counts. G12 needs the outlines of item 3. Two more do not stop a freeze, but make it count events as misses: G5 (speed in a channel oblique to the
    grid) for Chamoli and Kolka, and G9 (run-up on a slope) for Blatten. So settle them before the freeze. After any change to `solver.py` or `solver_kernel.py`, run the script again.
-2. **Make the event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of `reports/runout_benchmark/AMENDMENTS.md`), but two of
-   them, rule R8 and the friction conditioned on Langtang, need this pack: terrain, a source outline drawn as item 3 asks, the traced path and its four
-   transects. If the freeze is made without it, both stay "not evaluated" for good.
-3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
+2. **Finish the event pack for Langtang.** Terrain, traced path and the four transects are there (C17 of `reports/runout_benchmark/AMENDMENTS.md`). Only the source
+   outline of item 3 is missing. If the freeze is made without it, rule R8 and the friction conditioned on Langtang stay "not evaluated" for good.
+3. **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
+   Give that person `docs/SOURCE_OUTLINES.md` and nothing else.
 4. **Decide whether the top-ups count towards the budget.** The cost is measured on made-up valleys (D18): about 65 core-hours (32 to 128), or 100 with the
    expected top-ups, against 120. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`
@@ -156,7 +156,7 @@ names off CI's list, as far as they are met.
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
-G8, and every part of the Langtang pack except its outline, can start now.
+G8 can start now.
 
 ## 6. Plan the next force inversion (M2)
 
