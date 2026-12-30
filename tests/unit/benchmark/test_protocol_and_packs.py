@@ -29,6 +29,7 @@ from serac.benchmark.profile import drainage, energy_line_stop, trace
 from serac.benchmark.protocol import (
     GATE_IDS,
     PROTOCOL_SHA256,
+    TARGET_EVENT,
     GateReport,
     ProtocolError,
     SolverNotAdmittedError,
@@ -159,20 +160,21 @@ def packs(repo_root: Path) -> dict[str, EventInputs]:
 def test_every_registered_event_has_a_pack(repo_root: Path, packs: dict[str, EventInputs]) -> None:
     protocol = load_protocol(repo_root)
     expected = {event for site in protocol["sites"].values() for event in site["events"]}
-    assert set(packs) == expected | {SHAKEDOWN}
+    assert set(packs) == expected | {SHAKEDOWN, TARGET_EVENT}
     for site, spec in protocol["sites"].items():
         for event in spec["events"]:
             assert packs[event].site == site
         observed = load_observations(repo_root / PACKS_DIR, spec["events"][0])
         assert observed.primary.id == spec["primary_endpoint"]
-    assert not (repo_root / PACKS_DIR / SHAKEDOWN / "observations.json").exists()
+    for never_scored in (SHAKEDOWN, TARGET_EVENT):
+        assert not (repo_root / PACKS_DIR / never_scored / "observations.json").exists()
 
 
 def test_packs_are_in_canonical_form(repo_root: Path, packs: dict[str, EventInputs]) -> None:
     for event_id, pack in packs.items():
         folder = repo_root / PACKS_DIR / event_id
         assert (folder / "inputs.json").read_text(encoding="utf-8") == dump_pack(pack)
-        if event_id != SHAKEDOWN:
+        if event_id not in (SHAKEDOWN, TARGET_EVENT):
             observed = load_observations(repo_root / PACKS_DIR, event_id)
             assert (folder / "observations.json").read_text(encoding="utf-8") == dump_pack(observed)
 
@@ -323,6 +325,73 @@ def test_blattens_terrain_is_from_before_the_collapse(
     assert above[released > 0].mean() > 10.0  # the glacier is still there
 
 
+def test_langtangs_pack_fits_its_record_and_lacks_only_the_outline(
+    repo_root: Path, packs: dict[str, EventInputs]
+) -> None:
+    from serac.benchmark.target import pack_against_record
+
+    pack, target = packs[TARGET_EVENT], load_protocol(repo_root)["target"]
+    assert pack_against_record(repo_root, pack, target["recorded_arrivals"]) == ([], [])
+    assert pack.time_limit_s == target["horizon_s"]
+    assert pack.blockers == ["source outline not digitised"]
+    assert pack.release.outline_path is None and pack.release.grid is None
+    assert pack.release.missing is not None
+
+
+def test_whoever_draws_an_outline_is_kept_from_every_page_with_results(repo_root: Path) -> None:
+    """The front page of the repository says how far the model ran at Langtang."""
+    page = (repo_root / "docs" / "SOURCE_OUTLINES.md").read_text(encoding="utf-8")
+    barred = page.partition("## Who may draw")[2].partition("\n## ")[0]
+    for place in ("README.md", "RELEASE_STATUS.md", "CLAUDE.md", "reports/", "data/", "docs/"):
+        assert f"`{place}`" in barred, place
+    assert "pull\n  requests" in barred
+
+
+def test_langtangs_path_and_places_follow_from_the_stated_rules(
+    repo_root: Path, packs: dict[str, EventInputs]
+) -> None:
+    """Computed from pre-event ground and the published position, and never drawn (C17)."""
+    from pyproj import Transformer
+
+    from serac.benchmark.simulate import along_path, load_path
+
+    pack = packs[TARGET_EVENT]
+    surface, window = read_grid(repo_root / pack.terrain.path)
+    to_grid = Transformer.from_crs(4326, window.epsg, always_xy=True)
+    record = json.loads((repo_root / f"data/events/{TARGET_EVENT}.json").read_text("utf-8"))
+    place = record["source_location"]
+    x, y = to_grid.transform(place["lon"], place["lat"])
+    rows, cols = np.indices(surface.shape)
+    away = np.hypot(
+        window.west + (cols + 0.5) * window.cell - x, window.north - (rows + 0.5) * window.cell - y
+    )
+    high_enough = np.where(surface >= pack.release.top_elevation_m.low, away, np.inf)
+    start = np.unravel_index(int(high_enough.argmin()), surface.shape)
+    assert pack.flow_path.start_cell == (int(start[0]), int(start[1]))
+
+    path = load_path(repo_root, pack)
+    line = np.stack(
+        [
+            window.west + (path.x_cells + 0.5) * window.cell,
+            window.north - (path.y_cells + 0.5) * window.cell,
+        ],
+        axis=1,
+    )
+    area = repo_root / "data/aoi/lhende-khola-trishuli/transects.geojson"
+    places = json.loads(area.read_text("utf-8"))["features"]
+    assert len(places) == len(pack.transects) == 4
+    for feature in places:
+        about = feature["properties"]
+        point = np.array([to_grid.transform(*feature["geometry"]["coordinates"])])
+        offset, chainage = along_path(line, path.profile.chainage_m, point)
+        assert offset[0] < window.cell, about["id"]
+        span = pack.transect(about["id"].replace("-", "_")).chainage_km
+        half = 0.5 + about["positional_accuracy_m"] / 1000.0
+        assert span.low == pytest.approx(chainage[0] / 1000.0 - half, abs=0.006)
+        assert span.high == pytest.approx(chainage[0] / 1000.0 + half, abs=0.006)
+        assert span.high < pack.flow_path.length_km - 5.0
+
+
 def test_a_published_number_needs_its_words(repo_root: Path) -> None:
     observed = load_observations(repo_root / PACKS_DIR, "kolka-karmadon-2002")
     document = json.loads(dump_pack(observed))
@@ -410,7 +479,7 @@ def test_traced_outlines_are_the_frozen_ones_and_come_with_their_limits(repo_roo
     limits = load_protocol(repo_root)["definitions"]["traced_ground"]
     used = set()
     for event_id in event_ids(repo_root / PACKS_DIR):
-        if event_id == SHAKEDOWN:
+        if event_id in (SHAKEDOWN, TARGET_EVENT):
             continue
         observed = load_observations(repo_root / PACKS_DIR, event_id)
         traced = observed.outline is not None and observed.outline.traced
