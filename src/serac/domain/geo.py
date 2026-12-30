@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import math
 from enum import StrEnum
-from typing import Self
+from typing import Final, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from serac.domain.avoided_loss import MoneyRange
 from serac.domain.common import (
     DOMAIN_CONFIG,
+    AttributedEstimate,
+    FieldNote,
     GeometryQuality,
     Range,
     RecordMeta,
@@ -23,6 +26,10 @@ from serac.domain.common import (
 )
 from serac.domain.events import AssetType
 from serac.domain.geometry import Geometry, LineString, MultiPolygon, Point, Polygon
+
+EXPOSED_ASSET_CONTRACT_VERSION: Final = "0.2.0"
+"""0.2.0 adds `replacement_value` and `replacement_value_note`, both optional. Records written
+before it carry no version and still validate."""
 
 Bbox4326 = tuple[float, float, float, float]
 """`(west, south, east, north)` in degrees."""
@@ -178,11 +185,48 @@ class AssetStatus(StrEnum):
     unknown = "unknown"
 
 
+class ValuationKind(StrEnum):
+    """What a published cost measures. None of them is brought to today's prices."""
+
+    as_built_cost = "as_built_cost"
+    """What the finished asset cost, in the money of the years it was built."""
+
+    under_construction_cost = "under_construction_cost"
+    """The cost of an asset that is not finished: spent so far, budgeted in total, or both."""
+
+    replacement_cost = "replacement_cost"
+    """A stated cost of building the asset again."""
+
+
+class SourcedValue(MoneyRange):
+    """A published cost of a whole asset, with its sources.
+
+    Never derived from capacity or from a similar asset, never converted between currencies and
+    never adjusted for inflation. `price_year` is the year of a stated estimate or balance; for
+    `as_built_cost` it is the year the asset was commissioned, and the money was spent over the
+    years before it. `basis` says how `low` and `high` were read from the sources.
+    """
+
+    kind: ValuationKind
+    covers: str = Field(min_length=1, description="What the figure pays for, and what it omits")
+    source_refs: list[Slug] = Field(min_length=1)
+    estimates: list[AttributedEstimate] = Field(
+        default_factory=list, description="Published figures, each in its own currency"
+    )
+
+    @model_validator(mode="after")
+    def _above_zero(self) -> Self:
+        if self.low <= 0:
+            raise ValueError("low must be above zero: an unknown value is null, never zero")
+        return self
+
+
 class ExposedAsset(BaseModel):
     """Something in the corridor that a cascade can reach."""
 
     model_config = DOMAIN_CONFIG
 
+    contract_version: Literal["0.2.0"] = EXPOSED_ASSET_CONTRACT_VERSION
     id: Slug
     aoi_id: Slug
     name: str = Field(min_length=1)
@@ -191,6 +235,16 @@ class ExposedAsset(BaseModel):
     geometry: Geometry
     capacity_mw: Range | None = Field(default=None, description="Hydropower plants only")
     population: Range | None = Field(default=None, description="Settlements only")
+    replacement_value: SourcedValue | None = Field(
+        default=None, description="Published cost of the whole asset; null when none was found"
+    )
+    replacement_value_note: FieldNote | None = Field(
+        default=None,
+        description=(
+            "Why replacement_value is null, where it was looked for, and the published figures "
+            "that do not qualify. When present, no value may be derived for this asset"
+        ),
+    )
     transect_id: Slug | None = Field(default=None, description="Nearest transect, if any")
     geometry_quality: GeometryQuality
     positional_accuracy_m: float | None = Field(default=None, ge=0, allow_inf_nan=False)
@@ -212,6 +266,8 @@ class ExposedAsset(BaseModel):
                 problems.append(f"population: only valid for settlement, not {self.asset_type}")
             if self.population.unit != "persons":
                 problems.append(f"population.unit must be 'persons', got {self.population.unit!r}")
+        if self.replacement_value is not None and self.replacement_value_note is not None:
+            problems.append("replacement_value_note: only for an asset without replacement_value")
         if problems:
             raise ValueError("; ".join(problems))
         return self

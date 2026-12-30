@@ -1,6 +1,6 @@
 # End-to-end replay: Chamoli / Rishiganga, 7 February 2021
 
-`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-26T18:34:32.833488+00:00.
+`serac cascade e2e --event chamoli-2021` on serac 0.1.0, run 2026-12-30T21:06:02.713291+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.1531,
+      "compute_seconds_total": 0.1509,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 193,
       "class_label": null,
-      "compute_seconds_total": 0.1291,
+      "compute_seconds_total": 0.1664,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -188,5 +188,5 @@ The reason this chain stops is not a defect in the integration. Each stage refus
 1. **Detection here needs more than two receivers.** The committed replay fixtures carry two vertical-component stations each; they were assembled in Prompt 1 to exercise the streaming plumbing. The discriminator needs three contributing stations before it scores a window at all. Its own multi-station waveform set lives under `data/raw/` (DVC-tracked, absent from a fresh clone), and `reports/m1/latency_*.json` records what it did there.
 2. **The inversion needs station geometry it does not have.** M2's refusals are about how many broadband receivers recorded the event, how they are distributed in azimuth, and whether the long-period signal is above the noise. More compute does not help; more instruments, closer, would.
 3. **The runout model needs a mass.** Without one there is nothing to run the surrogate on, so no footprint, no arrival and no stage exist to alert on or to cost.
-4. **The loss layer needs values and populations.** Even given a forecast, the committed exposure layer carries no replacement value for any asset and no population for any settlement. That gap is independent of the three above and is the cheapest to close.
+4. **The loss layer needs values and populations.** Even given a forecast, the committed exposure layer holds a published cost for seven of the fourteen Langtang assets and for no Chamoli asset, and each is the cost of a whole project, with no source for the share a flood can reach. That gap is independent of the three above.
 
