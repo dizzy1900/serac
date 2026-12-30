@@ -194,6 +194,20 @@ several of these runs was expected. Sections 1 to 4 stand, and so does every eff
 2. No other definition was touched. The rule of 5.2, item 2, gives the same answers with 2 % in place of 1 %. If what is left had to be
    at least half of the effect, one more case would drop out at both sizes: the side branch of 3 cells.
 
+### 5.4 Two definitions added for solver v0.7.0 (2026-12-30)
+
+v0.7.0 misses two cases that had no definition. No other definition was touched. The page's own run for
+v0.7.0 had not been started. The first definition had been tried once at each cell size, to see that it runs.
+
+1. **Fast flow over a cliff in a staircase** (`test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]`), in the family
+   "energy on climbs". The test is new; v0.6.0 misses it too. The test's channel, one cell wide and one row up in six, with 1,200 m of its flow, 5 m
+   deep at 30 m/s, over the 150 m cliff onto a dry level floor. The front reaches a station 1,500 m past the foot. Like the other cliff it has
+   two references, the vertical cliff and the same spread over 60 m. The control is `cos(theta)` = 1, with which the energy does not
+   rise. The fault is given the sign "early", as for the other energy cases. The trial showed the opposite, water that climbs the bank
+   comes later, so by the rule the arrival will not count as carrying the fault. The sign was not changed after that.
+2. **The front at 45 degrees** (`test_the_error_does_not_grow_under_refinement[front at 45 degrees]`), in the family "refinement only". The
+   same front in a straight channel 240 m wide at 45 degrees, defined like the oblique channel of that family.
+
 ## 6. Results for v0.6.0
 
 **An arrival error was measured on the bed of 38 of the 41 cases. It is a measured effect of the case's fault for 28 of them at

@@ -460,6 +460,23 @@ def cliff_as_a_ramp(film: float = 1.0) -> Row:
     )
 
 
+def fast_cliff_bed(over: float = 0.0) -> Row:
+    """5 m at 30 m/s on a level floor that ends in a drop of 150 m, at once or `over` metres."""
+    return Row(
+        lambda x: 150.0 * np.clip((FAST_EDGE_M + over / 2 - x) / max(over, 1e-9), 0.0, 1.0),
+        4200.0,
+        ((600.0, FAST_EDGE_M, 5.0, 30.0),),
+        FAST_EDGE_M + 1500.0,
+        SMOOTH["mu"],
+        SMOOTH["xi"],
+        400.0,
+        line=True,
+    )
+
+
+FAST_EDGE_M = 1800.0
+
+
 def valley_bed() -> Row:
     """The filled diagonal valley of `side_branch`, without the branch. Release at rest."""
     return Row(
@@ -501,6 +518,7 @@ def reference_bed(bed: str, *args: Any) -> Row:
         "wall": wall_bed,
         "slanted": slanted,
         "cliff as a ramp": cliff_as_a_ramp,
+        "fast cliff": fast_cliff_bed,
         "valley": valley_bed,
         "level": level_bed,
     }
@@ -690,6 +708,42 @@ def run_slanted(
             row.give_up_s,
             hu=q,
             hv=q,
+            **SMOOTH,
+        )
+
+
+def run_fast_cliff(dx: float, cosine: bool = True) -> dict[str, Any]:
+    """`fast_cliff_bed` in the test's channel, one cell wide and one row up in six. The drop is at
+    the column of a tread at which the test misses, with a bank on one side of the cell above it."""
+
+    def cut(columns: int) -> tuple[Any, F64, float]:
+        channel, a = staircase(6, 1, columns=columns)
+        y, x = np.mgrid[: channel.shape[0], : channel.shape[1]]
+        return channel, x * math.cos(a) + y * math.sin(a), a
+
+    channel, along, _ = cut(30)
+    top = channel & (along < np.median(along[channel]) + 2.1)
+    column = int(np.nonzero(top)[1][np.argmax(along[top])]) % 6
+    row = fast_cliff_bed()
+    channel, along, a = cut(math.ceil((row.length + 720.0) / dx))
+    r, c = np.nonzero(channel & (np.arange(channel.shape[1]) % 6 == column))
+    ends = np.sort(along[r, c])
+    last = ends[ends * dx > FAST_EDGE_M][0]
+    top = channel & (along <= last)
+    lip = (last + along[channel & ~top].min()) / 2.0
+    along = (along - lip) * dx + FAST_EDGE_M
+    ((low, _, depth, speed),) = row.blocks
+    h = np.where(top & (along > low), depth, 0.0)
+    watch: list[Watch] = [Line(along, channel, row.station)]
+    with nullcontext() if cosine else no_cosine():
+        return watched(
+            np.where(channel, np.where(top, 150.0, 0.0), 450.0),
+            h,
+            dx,
+            watch,
+            row.give_up_s,
+            hu=h * speed * math.cos(a),
+            hv=h * speed * math.sin(a),
             **SMOOTH,
         )
 
@@ -1015,6 +1069,7 @@ RUNS: dict[str, Callable[..., dict[str, Any]]] = {
     "noise": run_noise,
     "channel": run_channel,
     "slanted": run_slanted,
+    "fast cliff": run_fast_cliff,
     "branch": run_branch,
     "lake": run_lake,
     "wall": run_wall,
@@ -1424,6 +1479,26 @@ def slanted_case(family: str, name: str) -> Definition:
     )
 
 
+def fast_cliff() -> Definition:
+    def pair(dx: float, cosine: bool) -> list[Pair]:
+        ramp = Run.of("reference", bed="fast cliff", args=[60.0], dx=REFERENCE_M[0])
+        run = Run.of("fast cliff", dx=dx, cosine=cosine)
+        return [(run, Reference.of_bed("fast cliff", checks=(ramp,)))]
+
+    return Definition(
+        "energy on climbs",
+        "the test's channel and flow, 1,200 m of it, over the 150 m cliff onto a dry level floor; "
+        "the front reaches a station 1,500 m past the foot, measured along the axis",
+        lambda dx: pair(dx, True),
+        (15.0,),
+        INDEPENDENT + "; and from the cliff spread over 60 m",
+        finer_cells=(15.0,),
+        fault="early",
+        control=lambda dx: pair(dx, False),
+        control_is="`cos(theta)` = 1, with which the test's energy does not rise",
+    )
+
+
 def wall() -> Definition:
     def pair(dx: float, finer: bool) -> list[Pair]:
         thick = dx * (2.0 if finer else 1.0) / math.sqrt(2.0)
@@ -1497,6 +1572,10 @@ def definition(case: str) -> Definition:
         "test_a_diagonal_wall_one_cell_thick_holds_water": wall,
         "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": lambda: slanted_case(
             "energy on climbs", "cliff"
+        ),
+        "test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]": fast_cliff,
+        "test_the_error_does_not_grow_under_refinement[front at 45 degrees]": lambda: angle(
+            45.0, 240.0, (60.0, 30.0, 15.0), "refinement only", ONLY_REFINEMENT
         ),
         "test_climbing_an_even_slope_never_adds_energy[0.1]": lambda: climb(
             "energy on climbs", "even 10%", 60.0, fault="early"
