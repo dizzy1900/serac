@@ -506,7 +506,8 @@ arrival time or the review.
 - **An event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of the
   amendments). They are tested on synthetic outcomes only. Two of them, rule R8 and the friction
   conditioned on Langtang, need this pack. If the freeze is made without it, both stay "not evaluated".
-- **A decision on the top-ups.** The cost is measured for v0.6.0 as it is since side outflow was merged, on made-up
+- **The cost for solver v0.7.0, then a decision on the top-ups.** Its measurement was stopped after 117 of 357 runs for want of disk space, and
+  a freeze refuses without it. A step takes 1.3 to 1.4 times as long as in v0.6.0 (ADR-0030). The cost was measured for v0.6.0, on made-up
   valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
   top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
   (D18 of the amendments).
@@ -866,7 +867,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     reported velocity, and that outweighed the splitting error in every front timed on open slopes
     (8 m deep, 3-20 %): all were early. This entry used to call v0.2.0 "biased late, three times over";
     the net effect on a corridor run is not known.
-    **v0.7.0, which has no corridor run beyond a comparison of its two steps.** Gap 74 and the splitting error are gone since v0.3.0. Channels
+    **v0.7.0, which has not been run on the corridor.** Gap 74 and the splitting error are gone since v0.3.0. Channels
     that cross the grid run at 0.93 of their speed or more between high banks, but slow between low ones and in V-shaped valleys (gap 109): late. **Flow over level ground broken by
     short drops arrives early: 9 to 43 % at 60 m cells and 6 to 19 % at 30 m, on seven beds with drops
     of 4 to 100 m** (gap 84). It is largest for the highest drops and depends on where the grid falls. A drainage fill

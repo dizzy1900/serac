@@ -52,7 +52,7 @@ at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
    range of friction, each to six simulated hours, which is the plan's horizon. This needs a small script. Record processor time and steps only.
 3. Project the whole design, all blocks and not only the 640, and put 30 m, 60 m and a mix before the owner.
 
-**What is known:** with solver v0.6.0 four simulated hours took 984 s at 30 m and 103 s at 60 m, on a busy laptop. @COMP2@ That is about 175 and 18 core-hours for 640 members.
+**What is known:** with solver v0.6.0 four simulated hours took 984 s at 30 m and 103 s at 60 m, on a busy laptop. A step of v0.7.0 took 1.3 to 1.4 times as long on a made-up valley (ADR-0030), and no corridor member has been timed with it. That is about 175 and 18 core-hours for 640 members.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 

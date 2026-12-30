@@ -75,7 +75,9 @@ spec:
       may not, so time a few members before committing spend.
       THE STEP IS NOW COMPILED (ADR-0028), and none of the above allows for it. One member of
       four simulated hours that may not stop early took 984 s of processor time at 30 m and 103 s at
-      60 m (reports/runout/compiled_v0.6.0.json), on a busy laptop. That is v0.6.0. @COMP@
+      60 m (reports/runout/compiled_v0.6.0.json), on a busy laptop. That is
+      v0.6.0. A step of v0.7.0 took 1.3 to 1.4 times as long on a made-up valley, on a busy machine
+      (ADR-0030); no corridor member has been timed with it.
     wall_clock_hours_at_200_shards: 5
     wall_clock_basis: "core_hours / (200 shards x 8 vCPU), plus ~10% scheduling overhead."
 

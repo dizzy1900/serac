@@ -330,7 +330,7 @@ of 230 members reach `rasuwagadhi-gyirong`, 6.06 to 40.73 minutes later than the
 interval, and none reaches the other three. That comparison describes solver v0.2.0. It is **not**
 used to adjust anything, the choice of the new scheme included.
 
-**How far v0.7.0 goes is not known.** It has run on the corridor only for minutes of simulated time,
+**How far v0.7.0 goes is not known.** It has not been run on the corridor. v0.6.0 was, for minutes of simulated time,
 to check stability, mass balance and cost. No arrival or reach was read. Nothing here says that it
 reaches further than v0.2.0, or agrees better with what was observed. The range study used its own
 corrected flux, not this solver.
@@ -344,7 +344,7 @@ Decision, alternatives and every case that got worse: `docs/adr/ADR-0030-corner-
 A cliff in a one-cell diagonal channel was taken for slope, so energy appeared at its edge. And water piled up at each step of a bank that crosses the
 grid, which slowed such channels to 0.63 of their speed. Both are mended: energy no longer rises in the shapes measured before, and channels between high banks run at 0.93 or more.
 
-What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. A step costs more: @COST@.
+What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. A step took 1.3 to 1.4 times as long on a made-up valley, on a busy machine; the cost of the benchmark has not been measured again.
 What did not change: arrivals over drops along the grid, and smooth V-shaped valleys, which stay far too slow (gap 109).
 
 Not re-run: everything listed under v0.3.0 below.

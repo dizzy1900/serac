@@ -117,7 +117,10 @@ So the largest known arrival error, early arrival over drops, is **not mended**.
    and with `cos(theta)` = 1 the energy does not rise. A search over staircases found it. It is now a test, which misses, and a shape of the G8 measurement, so
    **G8 stays `not_met`**. Leaving it out would have made G8 `met` on the shapes it had before.
 4. In the same flow two cells wide the rise went up, from 1.0 to 1.7% at 15 m cells. That is inside the bound.
-5. **A step costs about 1.3 to 1.5 times as much** (1.36 to 1.64 ms before, 1.79 to 2.34 ms now, on a busy machine).
+5. **A step takes about 1.3 to 1.4 times as long** (1.36 and 1.64 ms before, 1.79 and 2.34 ms now, two rounds on one made-up valley on a busy machine).
+   **The cost of the benchmark is not known for v0.7.0.** Its measurement was stopped after 117 of 357 runs, because the disk was nearly full. So
+   `cost_v0.7.0.json` does not exist, a test that asks for it fails, and `serac benchmark freeze` refuses. For v0.6.0 it was 65 core-hours of 120 allowed, or 100 with
+   the expected top-ups, so 1.3 to 1.4 times that could pass the budget with top-ups. The equality of the plain and the compiled step was not checked again on the corridor bed.
 6. The 5.7 degree channel, 240 m wide between 4 m banks, went from 0.739 to 0.737 of its speed.
 
 Water that climbs a step through corners changed as well. Of 5 m at 30 m/s, which meets a 40 m step in a one-cell channel at 45 degrees, 0.10 gets past where
