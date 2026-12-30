@@ -64,7 +64,7 @@ AI agents wrote and reviewed everything. Q3, Q5 and Q10 need judgement that no a
 | One runout specialist now, a seismologist before M2 (the force inversion) is used | their time; no price known | Q3, Q5, Q10 | a delay |
 | Go on without | none | nothing new | faults shared by all the agents stay hidden, and computing is spent on them |
 
-**Recommendation:** the first. Ask for the benchmark rules and the solver first. The specialist may read everything, so it cannot be the person of Q9.
+**Recommendation:** the first. Ask for the benchmark rules and the solver first. Get their advice on the blind questions before they read any Langtang result. It cannot be the person of Q9, because the review shows how the model errs.
 **Unknown:** who, and what it costs.
 
 ### Q2. Accept solver v0.7.0, or keep v0.6.0?
