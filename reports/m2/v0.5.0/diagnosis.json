@@ -1,0 +1,1883 @@
+{
+ "what": "Exploratory. Looked at before PREREGISTRATION_v05.md was written; not blind.",
+ "script": "scripts/diagnose_lfh_v05.py",
+ "provenance": "synthetic forces in recorded noise, except `events`, `candidates`, `quakes`",
+ "committed_rows_of_0.4.0": {
+  "cases": 744,
+  "reversed": 57,
+  "between_45_and_135": 4,
+  "reversed_of_cases_by_length_s": { "120": [ 6, 195 ], "150": [ 1, 206 ], "60": [ 28, 155 ], "90": [ 22, 188 ] },
+  "by_shape": { "asym": [ 18, 235 ], "double": [ 20, 240 ], "sine": [ 19, 269 ] },
+  "by_stations": { "bingham-canyon-2013-1": [ 11, 73 ], "chamoli-2021": [ 4, 269 ], "lamplugh-glacier-2016": [ 5, 82 ], "taan-fiord-2015": [ 12, 73 ], "virtual-39n-104w-2012": [ 25, 247 ] },
+  "by_force_n": { "1e+12": [ 11, 186 ], "2e+11": [ 28, 228 ], "3e+12": [ 16, 232 ], "5e+11": [ 2, 98 ] },
+  "by_stations_and_noise_window": { "bingham-canyon-2013-1 0": [ 0, 2 ], "bingham-canyon-2013-1 1": [ 5, 5 ], "bingham-canyon-2013-1 3": [ 0, 10 ], "bingham-canyon-2013-1 5": [ 0, 8 ], "bingham-canyon-2013-1 6": [ 4, 12 ], "bingham-canyon-2013-1 7": [ 0, 12 ], "bingham-canyon-2013-1 8": [ 2, 12 ], "bingham-canyon-2013-1 9": [ 0, 12 ], "chamoli-2021 0": [ 0, 20 ], "chamoli-2021 1": [ 0, 28 ], "chamoli-2021 2": [ 2, 23 ], "chamoli-2021 3": [ 0, 34 ], "chamoli-2021 4": [ 0, 24 ], "chamoli-2021 5": [ 0, 33 ], "chamoli-2021 6": [ 0, 27 ], "chamoli-2021 7": [ 2, 24 ], "chamoli-2021 8": [ 0, 22 ], "chamoli-2021 9": [ 0, 34 ], "lamplugh-glacier-2016 0": [ 0, 9 ], "lamplugh-glacier-2016 1": [ 0, 4 ], "lamplugh-glacier-2016 2": [ 1, 1 ], "lamplugh-glacier-2016 3": [ 2, 5 ], "lamplugh-glacier-2016 4": [ 0, 10 ], "lamplugh-glacier-2016 5": [ 1, 10 ], "lamplugh-glacier-2016 6": [ 1, 12 ], "lamplugh-glacier-2016 7": [ 0, 11 ], "lamplugh-glacier-2016 8": [ 0, 9 ], "lamplugh-glacier-2016 9": [ 0, 11 ], "taan-fiord-2015 0": [ 0, 6 ], "taan-fiord-2015 1": [ 0, 12 ], "taan-fiord-2015 2": [ 0, 12 ], "taan-fiord-2015 3": [ 2, 2 ], "taan-fiord-2015 6": [ 0, 12 ], "taan-fiord-2015 7": [ 0, 12 ], "taan-fiord-2015 8": [ 7, 12 ], "taan-fiord-2015 9": [ 3, 5 ], "virtual-39n-104w-2012 0": [ 1, 33 ], "virtual-39n-104w-2012 1": [ 1, 23 ], "virtual-39n-104w-2012 2": [ 6, 25 ], "virtual-39n-104w-2012 3": [ 0, 34 ], "virtual-39n-104w-2012 4": [ 10, 13 ], "virtual-39n-104w-2012 5": [ 0, 32 ], "virtual-39n-104w-2012 6": [ 0, 36 ], "virtual-39n-104w-2012 7": [ 5, 12 ], "virtual-39n-104w-2012 8": [ 2, 8 ], "virtual-39n-104w-2012 9": [ 0, 31 ] },
+  "measures": {
+   "variance_reduction": { "median_reversed": 0.8067, "median_rest": 0.8672, "chance_that_a_reversed_case_is_higher": 0.335 },
+   "equal_weight_variance_reduction": { "median_reversed": 0.7656, "median_rest": 0.8364, "chance_that_a_reversed_case_is_higher": 0.319 },
+   "prediction_variance_reduction": { "median_reversed": 0.7647, "median_rest": 0.8208, "chance_that_a_reversed_case_is_higher": 0.353 },
+   "peak_to_noise": { "median_reversed": 6.181, "median_rest": 7.306, "chance_that_a_reversed_case_is_higher": 0.312 },
+   "peak_over_truth": { "median_reversed": 0.8982, "median_rest": 0.9672, "chance_that_a_reversed_case_is_higher": 0.398 },
+   "n_kept_stations": { "median_reversed": 9.0, "median_rest": 9.0, "chance_that_a_reversed_case_is_higher": 0.486 },
+   "kept_gap_deg": { "median_reversed": 129.0, "median_rest": 129.0, "chance_that_a_reversed_case_is_higher": 0.343 },
+   "supporting_gap_deg": { "median_reversed": 129.0, "median_rest": 129.0, "chance_that_a_reversed_case_is_higher": 0.327 },
+   "duration_s": { "median_reversed": 90.0, "median_rest": 120.0, "chance_that_a_reversed_case_is_higher": 0.238 }
+  }
+ },
+ "agreement_with_0.4.0": { "cases": 1080, "same_decision": 1036, "both_compute": 724, "reversed_in_both": 51, "reversed_only_in_0.4.0": 5, "reversed_only_here": 3 },
+ "uphill_slope_-0.5_as_in_0.4.0": {
+  "flat 300": {
+   "cases": 1080,
+   "computed": 748,
+   "momentum_bearing": { "median_error_deg": 4.1, "between_45_and_135": 4, "reversed": 59 },
+   "lower_end_bearing": { "median_error_deg": 176.6, "between_45_and_135": 4, "reversed": 744 },
+   "displacement_reversed": 43,
+   "median_peak_over_truth_by_length": { "60": 0.876, "90": 0.931, "120": 0.966, "150": 0.965 },
+   "peak_outside_a_factor_1.5": 17
+  },
+  "flat 240": {
+   "cases": 1080,
+   "computed": 1020,
+   "momentum_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 39 },
+   "lower_end_bearing": { "median_error_deg": 177.7, "between_45_and_135": 0, "reversed": 1020 },
+   "displacement_reversed": 27,
+   "median_peak_over_truth_by_length": { "60": 0.835, "90": 0.919, "120": 0.957, "150": 0.958 },
+   "peak_outside_a_factor_1.5": 40
+  },
+  "flat 210": {
+   "cases": 1080,
+   "computed": 1030,
+   "momentum_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 16 },
+   "lower_end_bearing": { "median_error_deg": 178.1, "between_45_and_135": 0, "reversed": 1030 },
+   "displacement_reversed": 10,
+   "median_peak_over_truth_by_length": { "60": 0.837, "90": 0.917, "120": 0.954, "150": 0.954 },
+   "peak_outside_a_factor_1.5": 38
+  },
+  "flat 180": {
+   "cases": 1080,
+   "computed": 1028,
+   "momentum_bearing": { "median_error_deg": 2.1, "between_45_and_135": 0, "reversed": 102 },
+   "lower_end_bearing": { "median_error_deg": 178.3, "between_45_and_135": 0, "reversed": 1028 },
+   "displacement_reversed": 92,
+   "median_peak_over_truth_by_length": { "60": 0.844, "90": 0.926, "120": 0.946, "150": 0.772 },
+   "peak_outside_a_factor_1.5": 100
+  },
+  "flat 120": {
+   "cases": 1080,
+   "computed": 969,
+   "momentum_bearing": { "median_error_deg": 176.2, "between_45_and_135": 0, "reversed": 585 },
+   "lower_end_bearing": { "median_error_deg": 178.7, "between_45_and_135": 0, "reversed": 969 },
+   "displacement_reversed": 605,
+   "median_peak_over_truth_by_length": { "60": 0.845, "90": 0.937, "120": 0.696, "150": 0.584 },
+   "peak_outside_a_factor_1.5": 422
+  },
+  "flat 300 first": {
+   "cases": 1080,
+   "computed": 924,
+   "momentum_bearing": { "median_error_deg": 3.8, "between_45_and_135": 2, "reversed": 197 },
+   "lower_end_bearing": { "median_error_deg": 177.3, "between_45_and_135": 2, "reversed": 922 },
+   "displacement_reversed": 181,
+   "median_peak_over_truth_by_length": { "60": 0.849, "90": 0.896, "120": 0.878, "150": 0.834 },
+   "peak_outside_a_factor_1.5": 56
+  },
+  "spectral 300": {
+   "cases": 1080,
+   "computed": 1008,
+   "momentum_bearing": { "median_error_deg": 1.8, "between_45_and_135": 0, "reversed": 37 },
+   "lower_end_bearing": { "median_error_deg": 178.3, "between_45_and_135": 0, "reversed": 1008 },
+   "displacement_reversed": 39,
+   "median_peak_over_truth_by_length": { "60": 0.827, "90": 0.918, "120": 0.949, "150": 0.965 },
+   "peak_outside_a_factor_1.5": 34
+  },
+  "spectral 240": {
+   "cases": 1080,
+   "computed": 1028,
+   "momentum_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 23 },
+   "lower_end_bearing": { "median_error_deg": 178.6, "between_45_and_135": 0, "reversed": 1028 },
+   "displacement_reversed": 11,
+   "median_peak_over_truth_by_length": { "60": 0.828, "90": 0.918, "120": 0.948, "150": 0.957 },
+   "peak_outside_a_factor_1.5": 27
+  },
+  "spectral 210": {
+   "cases": 1080,
+   "computed": 1028,
+   "momentum_bearing": { "median_error_deg": 1.3, "between_45_and_135": 0, "reversed": 6 },
+   "lower_end_bearing": { "median_error_deg": 178.8, "between_45_and_135": 0, "reversed": 1028 },
+   "displacement_reversed": 6,
+   "median_peak_over_truth_by_length": { "60": 0.839, "90": 0.925, "120": 0.948, "150": 0.957 },
+   "peak_outside_a_factor_1.5": 24
+  }
+ },
+ "downhill_slopes_0.5_and_0.25": {
+  "flat 300": {
+   "cases": 1680,
+   "computed": 1262,
+   "momentum_bearing": { "median_error_deg": 2.2, "between_45_and_135": 5, "reversed": 81 },
+   "lower_end_bearing": { "median_error_deg": 2.1, "between_45_and_135": 1, "reversed": 0 },
+   "displacement_reversed": 50,
+   "median_peak_over_truth_by_length": { "60": 0.866, "90": 0.938, "120": 0.966, "150": 0.977 },
+   "peak_outside_a_factor_1.5": 32
+  },
+  "flat 240": {
+   "cases": 1680,
+   "computed": 1560,
+   "momentum_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 41 },
+   "lower_end_bearing": { "median_error_deg": 1.9, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 37,
+   "median_peak_over_truth_by_length": { "60": 0.861, "90": 0.931, "120": 0.966, "150": 0.963 },
+   "peak_outside_a_factor_1.5": 36
+  },
+  "flat 210": {
+   "cases": 1680,
+   "computed": 1565,
+   "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 9 },
+   "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 15,
+   "median_peak_over_truth_by_length": { "60": 0.864, "90": 0.932, "120": 0.964, "150": 0.96 },
+   "peak_outside_a_factor_1.5": 32
+  },
+  "flat 180": {
+   "cases": 1680,
+   "computed": 1559,
+   "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 129 },
+   "lower_end_bearing": { "median_error_deg": 1.3, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 127,
+   "median_peak_over_truth_by_length": { "60": 0.866, "90": 0.932, "120": 0.954, "150": 0.776 },
+   "peak_outside_a_factor_1.5": 114
+  },
+  "flat 120": {
+   "cases": 1680,
+   "computed": 1483,
+   "momentum_bearing": { "median_error_deg": 175.9, "between_45_and_135": 0, "reversed": 883 },
+   "lower_end_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 918,
+   "median_peak_over_truth_by_length": { "60": 0.857, "90": 0.948, "120": 0.705, "150": 0.579 },
+   "peak_outside_a_factor_1.5": 643
+  },
+  "flat 300 first": {
+   "cases": 1680,
+   "computed": 1443,
+   "momentum_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 209 },
+   "lower_end_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 214,
+   "median_peak_over_truth_by_length": { "60": 0.845, "90": 0.905, "120": 0.903, "150": 0.854 },
+   "peak_outside_a_factor_1.5": 57
+  },
+  "spectral 300": {
+   "cases": 1680,
+   "computed": 1561,
+   "momentum_bearing": { "median_error_deg": 1.1, "between_45_and_135": 0, "reversed": 47 },
+   "lower_end_bearing": { "median_error_deg": 1.1, "between_45_and_135": 0, "reversed": 6 },
+   "displacement_reversed": 60,
+   "median_peak_over_truth_by_length": { "60": 0.833, "90": 0.93, "120": 0.952, "150": 0.964 },
+   "peak_outside_a_factor_1.5": 72
+  },
+  "spectral 240": {
+   "cases": 1680,
+   "computed": 1581,
+   "momentum_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 20 },
+   "lower_end_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 18,
+   "median_peak_over_truth_by_length": { "60": 0.842, "90": 0.926, "120": 0.96, "150": 0.959 },
+   "peak_outside_a_factor_1.5": 40
+  },
+  "spectral 210": {
+   "cases": 1680,
+   "computed": 1583,
+   "momentum_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 0 },
+   "lower_end_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 0 },
+   "displacement_reversed": 2,
+   "median_peak_over_truth_by_length": { "60": 0.845, "90": 0.925, "120": 0.959, "150": 0.962 },
+   "peak_outside_a_factor_1.5": 38
+  }
+ },
+ "downhill_by_stations": {
+  "bingham-canyon-2013-1": {
+   "flat 300": {
+    "cases": 240,
+    "computed": 134,
+    "momentum_bearing": { "median_error_deg": 3.8, "between_45_and_135": 0, "reversed": 13 },
+    "lower_end_bearing": { "median_error_deg": 3.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 5,
+    "median_peak_over_truth_by_length": { "60": 1.0, "90": 1.044, "120": 0.99, "150": 1.008 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 2.4, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 1,
+    "median_peak_over_truth_by_length": { "60": 0.972, "90": 1.004, "120": 1.016, "150": 1.001 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 210": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 2,
+    "median_peak_over_truth_by_length": { "60": 0.96, "90": 0.994, "120": 0.99, "150": 0.988 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 8,
+    "median_peak_over_truth_by_length": { "60": 0.984, "90": 0.996, "120": 0.985, "150": 0.997 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 210": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 0.7, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 0.98, "90": 0.991, "120": 0.986, "150": 0.996 },
+    "peak_outside_a_factor_1.5": 0
+   }
+  },
+  "chamoli-2021": {
+   "flat 300": {
+    "cases": 480,
+    "computed": 457,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 3 },
+    "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 2,
+    "median_peak_over_truth_by_length": { "60": 0.759, "90": 0.892, "120": 0.975, "150": 0.994 },
+    "peak_outside_a_factor_1.5": 15
+   },
+   "flat 240": {
+    "cases": 480,
+    "computed": 480,
+    "momentum_bearing": { "median_error_deg": 1.3, "between_45_and_135": 0, "reversed": 4 },
+    "lower_end_bearing": { "median_error_deg": 1.3, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 3,
+    "median_peak_over_truth_by_length": { "60": 0.715, "90": 0.87, "120": 0.965, "150": 0.94 },
+    "peak_outside_a_factor_1.5": 23
+   },
+   "flat 210": {
+    "cases": 480,
+    "computed": 480,
+    "momentum_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 4,
+    "median_peak_over_truth_by_length": { "60": 0.707, "90": 0.86, "120": 0.959, "150": 0.94 },
+    "peak_outside_a_factor_1.5": 26
+   },
+   "spectral 240": {
+    "cases": 480,
+    "computed": 480,
+    "momentum_bearing": { "median_error_deg": 0.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 0.712, "90": 0.837, "120": 0.943, "150": 0.947 },
+    "peak_outside_a_factor_1.5": 13
+   },
+   "spectral 210": {
+    "cases": 480,
+    "computed": 480,
+    "momentum_bearing": { "median_error_deg": 0.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 0.715, "90": 0.835, "120": 0.944, "150": 0.949 },
+    "peak_outside_a_factor_1.5": 16
+   }
+  },
+  "lamplugh-glacier-2016": {
+   "flat 300": {
+    "cases": 240,
+    "computed": 120,
+    "momentum_bearing": { "median_error_deg": 5.5, "between_45_and_135": 5, "reversed": 8 },
+    "lower_end_bearing": { "median_error_deg": 4.6, "between_45_and_135": 1, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 1.002, "90": 1.026, "120": 1.001, "150": 0.99 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 2.6, "between_45_and_135": 0, "reversed": 10 },
+    "lower_end_bearing": { "median_error_deg": 2.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 4,
+    "median_peak_over_truth_by_length": { "60": 0.951, "90": 1.008, "120": 0.982, "150": 0.989 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 210": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 1.8, "between_45_and_135": 0, "reversed": 3 },
+    "lower_end_bearing": { "median_error_deg": 1.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 0.958, "90": 1.008, "120": 0.986, "150": 0.987 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 2.2, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 1,
+    "median_peak_over_truth_by_length": { "60": 0.981, "90": 1.001, "120": 0.99, "150": 0.986 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 210": {
+    "cases": 240,
+    "computed": 207,
+    "momentum_bearing": { "median_error_deg": 1.6, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.6, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 0.989, "90": 0.982, "120": 0.967, "150": 0.973 },
+    "peak_outside_a_factor_1.5": 0
+   }
+  },
+  "taan-fiord-2015": {
+   "flat 300": {
+    "cases": 240,
+    "computed": 162,
+    "momentum_bearing": { "median_error_deg": 5.5, "between_45_and_135": 0, "reversed": 28 },
+    "lower_end_bearing": { "median_error_deg": 3.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 24,
+    "median_peak_over_truth_by_length": { "60": 1.007, "90": 1.026, "120": 1.007, "150": 1.014 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 240,
+    "computed": 224,
+    "momentum_bearing": { "median_error_deg": 2.6, "between_45_and_135": 0, "reversed": 14 },
+    "lower_end_bearing": { "median_error_deg": 2.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 12,
+    "median_peak_over_truth_by_length": { "60": 0.951, "90": 1.011, "120": 0.996, "150": 1.002 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 210": {
+    "cases": 240,
+    "computed": 231,
+    "momentum_bearing": { "median_error_deg": 2.2, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 2.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 5,
+    "median_peak_over_truth_by_length": { "60": 0.944, "90": 1.003, "120": 0.995, "150": 0.994 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 240,
+    "computed": 231,
+    "momentum_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 6,
+    "median_peak_over_truth_by_length": { "60": 0.976, "90": 0.995, "120": 0.991, "150": 0.994 },
+    "peak_outside_a_factor_1.5": 1
+   },
+   "spectral 210": {
+    "cases": 240,
+    "computed": 231,
+    "momentum_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 2,
+    "median_peak_over_truth_by_length": { "60": 0.981, "90": 1.004, "120": 0.99, "150": 0.991 },
+    "peak_outside_a_factor_1.5": 1
+   }
+  },
+  "virtual-39n-104w-2012": {
+   "flat 300": {
+    "cases": 480,
+    "computed": 389,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 29 },
+    "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 19,
+    "median_peak_over_truth_by_length": { "60": 0.738, "90": 0.869, "120": 0.92, "150": 0.934 },
+    "peak_outside_a_factor_1.5": 17
+   },
+   "flat 240": {
+    "cases": 480,
+    "computed": 442,
+    "momentum_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 13 },
+    "lower_end_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 17,
+    "median_peak_over_truth_by_length": { "60": 0.756, "90": 0.871, "120": 0.929, "150": 0.96 },
+    "peak_outside_a_factor_1.5": 13
+   },
+   "flat 210": {
+    "cases": 480,
+    "computed": 440,
+    "momentum_bearing": { "median_error_deg": 1.8, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.8, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 4,
+    "median_peak_over_truth_by_length": { "60": 0.749, "90": 0.883, "120": 0.938, "150": 0.96 },
+    "peak_outside_a_factor_1.5": 6
+   },
+   "spectral 240": {
+    "cases": 480,
+    "computed": 456,
+    "momentum_bearing": { "median_error_deg": 2.6, "between_45_and_135": 0, "reversed": 2 },
+    "lower_end_bearing": { "median_error_deg": 2.6, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 3,
+    "median_peak_over_truth_by_length": { "60": 0.731, "90": 0.869, "120": 0.93, "150": 0.96 },
+    "peak_outside_a_factor_1.5": 26
+   },
+   "spectral 210": {
+    "cases": 480,
+    "computed": 458,
+    "momentum_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "60": 0.735, "90": 0.88, "120": 0.935, "150": 0.961 },
+    "peak_outside_a_factor_1.5": 21
+   }
+  }
+ },
+ "curved_slopes": {
+  "0.7 to 0.0": {
+   "flat 300": {
+    "cases": 600,
+    "computed": 435,
+    "momentum_bearing": { "median_error_deg": 3.0, "between_45_and_135": 3, "reversed": 36 },
+    "lower_end_bearing": { "median_error_deg": 2.7, "between_45_and_135": 1, "reversed": 0 },
+    "displacement_reversed": 28,
+    "median_peak_over_truth_by_length": { "60": 0.902, "90": 0.948, "120": 0.966, "150": 0.977 },
+    "peak_outside_a_factor_1.5": 10
+   },
+   "flat 240": {
+    "cases": 600,
+    "computed": 575,
+    "momentum_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 22 },
+    "lower_end_bearing": { "median_error_deg": 1.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 18,
+    "median_peak_over_truth_by_length": { "60": 0.891, "90": 0.941, "120": 0.969, "150": 0.968 },
+    "peak_outside_a_factor_1.5": 4
+   },
+   "flat 210": {
+    "cases": 600,
+    "computed": 578,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 7,
+    "median_peak_over_truth_by_length": { "60": 0.9, "90": 0.942, "120": 0.965, "150": 0.967 },
+    "peak_outside_a_factor_1.5": 5
+   },
+   "spectral 240": {
+    "cases": 600,
+    "computed": 584,
+    "momentum_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 9 },
+    "lower_end_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 5,
+    "median_peak_over_truth_by_length": { "60": 0.918, "90": 0.946, "120": 0.958, "150": 0.965 },
+    "peak_outside_a_factor_1.5": 9
+   },
+   "spectral 210": {
+    "cases": 600,
+    "computed": 585,
+    "momentum_bearing": { "median_error_deg": 0.8, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.8, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 1,
+    "median_peak_over_truth_by_length": { "60": 0.915, "90": 0.958, "120": 0.96, "150": 0.967 },
+    "peak_outside_a_factor_1.5": 8
+   }
+  },
+  "0.7 to -0.2": {
+   "flat 300": {
+    "cases": 600,
+    "computed": 412,
+    "momentum_bearing": { "median_error_deg": 3.2, "between_45_and_135": 3, "reversed": 36 },
+    "lower_end_bearing": { "median_error_deg": 2.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 27,
+    "median_peak_over_truth_by_length": { "60": 0.894, "90": 0.936, "120": 0.965, "150": 0.981 },
+    "peak_outside_a_factor_1.5": 9
+   },
+   "flat 240": {
+    "cases": 600,
+    "computed": 574,
+    "momentum_bearing": { "median_error_deg": 2.1, "between_45_and_135": 0, "reversed": 20 },
+    "lower_end_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 16,
+    "median_peak_over_truth_by_length": { "60": 0.89, "90": 0.951, "120": 0.971, "150": 0.971 },
+    "peak_outside_a_factor_1.5": 4
+   },
+   "flat 210": {
+    "cases": 600,
+    "computed": 576,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 6,
+    "median_peak_over_truth_by_length": { "60": 0.9, "90": 0.946, "120": 0.968, "150": 0.969 },
+    "peak_outside_a_factor_1.5": 5
+   },
+   "spectral 240": {
+    "cases": 600,
+    "computed": 580,
+    "momentum_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 9 },
+    "lower_end_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 1 },
+    "displacement_reversed": 5,
+    "median_peak_over_truth_by_length": { "60": 0.917, "90": 0.95, "120": 0.959, "150": 0.967 },
+    "peak_outside_a_factor_1.5": 8
+   },
+   "spectral 210": {
+    "cases": 600,
+    "computed": 581,
+    "momentum_bearing": { "median_error_deg": 0.8, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.8, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 1,
+    "median_peak_over_truth_by_length": { "60": 0.926, "90": 0.96, "120": 0.964, "150": 0.969 },
+    "peak_outside_a_factor_1.5": 7
+   }
+  }
+ },
+ "timing_slope_0.5": {
+  "120 s from -25 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 122,
+    "momentum_bearing": { "median_error_deg": 2.7, "between_45_and_135": 0, "reversed": 9 },
+    "lower_end_bearing": { "median_error_deg": 2.3, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 7,
+    "median_peak_over_truth_by_length": { "120": 1.012 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 146,
+    "momentum_bearing": { "median_error_deg": 2.1, "between_45_and_135": 0, "reversed": 4 },
+    "lower_end_bearing": { "median_error_deg": 2.1, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 2,
+    "median_peak_over_truth_by_length": { "120": 0.986 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 147,
+    "momentum_bearing": { "median_error_deg": 1.1, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.1, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "120": 0.997 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 147,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "120": 0.974 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 147,
+    "momentum_bearing": { "median_error_deg": 0.7, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "120": 0.984 },
+    "peak_outside_a_factor_1.5": 0
+   }
+  },
+  "120 s from +60 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 110,
+    "momentum_bearing": { "median_error_deg": 2.1, "between_45_and_135": 0, "reversed": 8 },
+    "lower_end_bearing": { "median_error_deg": 1.6, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 5,
+    "median_peak_over_truth_by_length": { "120": 0.985 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 148,
+    "momentum_bearing": { "median_error_deg": 1.6, "between_45_and_135": 0, "reversed": 6 },
+    "lower_end_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 6,
+    "median_peak_over_truth_by_length": { "120": 0.976 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 148,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "120": 0.971 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 148,
+    "momentum_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "120": 0.965 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 148,
+    "momentum_bearing": { "median_error_deg": 0.8, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 0.8, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "120": 0.967 },
+    "peak_outside_a_factor_1.5": 0
+   }
+  },
+  "180 s from +0 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 107,
+    "momentum_bearing": { "median_error_deg": 2.7, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "180": 0.986 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 130,
+    "momentum_bearing": { "median_error_deg": 1.9, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "180": 0.971 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 131,
+    "momentum_bearing": { "median_error_deg": 1.6, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.6, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "180": 0.97 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 131,
+    "momentum_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "180": 0.969 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 130,
+    "momentum_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "180": 0.974 },
+    "peak_outside_a_factor_1.5": 0
+   }
+  },
+  "180 s from +40 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 113,
+    "momentum_bearing": { "median_error_deg": 2.3, "between_45_and_135": 0, "reversed": 1 },
+    "lower_end_bearing": { "median_error_deg": 2.6, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "180": 0.975 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 128,
+    "momentum_bearing": { "median_error_deg": 177.8, "between_45_and_135": 0, "reversed": 128 },
+    "lower_end_bearing": { "median_error_deg": 2.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 127,
+    "median_peak_over_truth_by_length": { "180": 1.146 },
+    "peak_outside_a_factor_1.5": 1
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 125,
+    "momentum_bearing": { "median_error_deg": 178.3, "between_45_and_135": 0, "reversed": 125 },
+    "lower_end_bearing": { "median_error_deg": 1.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 117,
+    "median_peak_over_truth_by_length": { "180": 0.881 },
+    "peak_outside_a_factor_1.5": 16
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 121,
+    "momentum_bearing": { "median_error_deg": 176.7, "between_45_and_135": 0, "reversed": 120 },
+    "lower_end_bearing": { "median_error_deg": 3.3, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 120,
+    "median_peak_over_truth_by_length": { "180": 0.855 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 118,
+    "momentum_bearing": { "median_error_deg": 175.8, "between_45_and_135": 0, "reversed": 107 },
+    "lower_end_bearing": { "median_error_deg": 3.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 89,
+    "median_peak_over_truth_by_length": { "180": 0.729 },
+    "peak_outside_a_factor_1.5": 21
+   }
+  },
+  "210 s from -20 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 100,
+    "momentum_bearing": { "median_error_deg": 2.3, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.3, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "210": 0.99 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 114,
+    "momentum_bearing": { "median_error_deg": 2.4, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "210": 0.823 },
+    "peak_outside_a_factor_1.5": 8
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 113,
+    "momentum_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "210": 0.882 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 109,
+    "momentum_bearing": { "median_error_deg": 3.1, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "210": 0.841 },
+    "peak_outside_a_factor_1.5": 3
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 111,
+    "momentum_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "210": 0.9 },
+    "peak_outside_a_factor_1.5": 0
+   }
+  },
+  "210 s from +5 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 104,
+    "momentum_bearing": { "median_error_deg": 2.4, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.6, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "210": 0.966 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 108,
+    "momentum_bearing": { "median_error_deg": 176.4, "between_45_and_135": 0, "reversed": 94 },
+    "lower_end_bearing": { "median_error_deg": 2.3, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 79,
+    "median_peak_over_truth_by_length": { "210": 0.791 },
+    "peak_outside_a_factor_1.5": 33
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 103,
+    "momentum_bearing": { "median_error_deg": 169.3, "between_45_and_135": 0, "reversed": 61 },
+    "lower_end_bearing": { "median_error_deg": 2.7, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 56,
+    "median_peak_over_truth_by_length": { "210": 0.674 },
+    "peak_outside_a_factor_1.5": 47
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 101,
+    "momentum_bearing": { "median_error_deg": 169.9, "between_45_and_135": 0, "reversed": 67 },
+    "lower_end_bearing": { "median_error_deg": 3.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 60,
+    "median_peak_over_truth_by_length": { "210": 0.714 },
+    "peak_outside_a_factor_1.5": 30
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 87,
+    "momentum_bearing": { "median_error_deg": 9.8, "between_45_and_135": 0, "reversed": 38 },
+    "lower_end_bearing": { "median_error_deg": 4.8, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 28,
+    "median_peak_over_truth_by_length": { "210": 0.62 },
+    "peak_outside_a_factor_1.5": 52
+   }
+  },
+  "240 s from +0 s": {
+   "flat 300": {
+    "cases": 150,
+    "computed": 95,
+    "momentum_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "lower_end_bearing": { "median_error_deg": 2.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 0,
+    "median_peak_over_truth_by_length": { "240": 0.937 },
+    "peak_outside_a_factor_1.5": 0
+   },
+   "flat 240": {
+    "cases": 150,
+    "computed": 91,
+    "momentum_bearing": { "median_error_deg": 176.0, "between_45_and_135": 0, "reversed": 80 },
+    "lower_end_bearing": { "median_error_deg": 3.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 71,
+    "median_peak_over_truth_by_length": { "240": 0.615 },
+    "peak_outside_a_factor_1.5": 61
+   },
+   "flat 210": {
+    "cases": 150,
+    "computed": 92,
+    "momentum_bearing": { "median_error_deg": 169.6, "between_45_and_135": 0, "reversed": 55 },
+    "lower_end_bearing": { "median_error_deg": 3.1, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 55,
+    "median_peak_over_truth_by_length": { "240": 0.554 },
+    "peak_outside_a_factor_1.5": 90
+   },
+   "spectral 240": {
+    "cases": 150,
+    "computed": 91,
+    "momentum_bearing": { "median_error_deg": 173.6, "between_45_and_135": 0, "reversed": 69 },
+    "lower_end_bearing": { "median_error_deg": 3.1, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 56,
+    "median_peak_over_truth_by_length": { "240": 0.583 },
+    "peak_outside_a_factor_1.5": 80
+   },
+   "spectral 210": {
+    "cases": 150,
+    "computed": 79,
+    "momentum_bearing": { "median_error_deg": 13.5, "between_45_and_135": 0, "reversed": 38 },
+    "lower_end_bearing": { "median_error_deg": 3.1, "between_45_and_135": 0, "reversed": 1 },
+    "displacement_reversed": 37,
+    "median_peak_over_truth_by_length": { "240": 0.504 },
+    "peak_outside_a_factor_1.5": 75
+   }
+  }
+ },
+ "tests_for_an_undecided_direction": {
+  "downhill": {
+   "flat 300": {
+    "computed": 1262,
+    "reversed": 81,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 80, "falsely_refused": 466, "false_refusal_rate": 0.3963 },
+     "over 0.1": { "caught": 74, "falsely_refused": 353, "false_refusal_rate": 0.3002 },
+     "over 0.2": { "caught": 61, "falsely_refused": 216, "false_refusal_rate": 0.1837 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 49, "falsely_refused": 142, "false_refusal_rate": 0.1207 },
+     "under 0.001": { "caught": 69, "falsely_refused": 366, "false_refusal_rate": 0.3112 },
+     "under 0.002": { "caught": 81, "falsely_refused": 725, "false_refusal_rate": 0.6165 },
+     "under 0.005": { "caught": 81, "falsely_refused": 1091, "false_refusal_rate": 0.9277 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 26, "falsely_refused": 27, "false_refusal_rate": 0.023 },
+     "under 2": { "caught": 38, "falsely_refused": 49, "false_refusal_rate": 0.0417 },
+     "under 3": { "caught": 51, "falsely_refused": 112, "false_refusal_rate": 0.0952 },
+     "under 5": { "caught": 60, "falsely_refused": 237, "false_refusal_rate": 0.2015 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 51, "falsely_refused": 139, "false_refusal_rate": 0.1182 },
+     "over 90": { "caught": 51, "falsely_refused": 138, "false_refusal_rate": 0.1173 },
+     "over 135": { "caught": 50, "falsely_refused": 138, "false_refusal_rate": 0.1173 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 26, "falsely_refused": 183, "false_refusal_rate": 0.1556 },
+     "under 7": { "caught": 50, "falsely_refused": 363, "false_refusal_rate": 0.3087 },
+     "under 8": { "caught": 68, "falsely_refused": 566, "false_refusal_rate": 0.4813 },
+     "under 10": { "caught": 81, "falsely_refused": 809, "false_refusal_rate": 0.6879 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 0, "falsely_refused": 24, "false_refusal_rate": 0.0204 },
+     "under 0.7": { "caught": 17, "falsely_refused": 84, "false_refusal_rate": 0.0714 },
+     "under 0.8": { "caught": 43, "falsely_refused": 309, "false_refusal_rate": 0.2628 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 81, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 81, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 81, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 81, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 81, "falsely_refused": 1, "false_refusal_rate": 0.0009 },
+     "under 0.5": { "caught": 81, "falsely_refused": 2, "false_refusal_rate": 0.0017 }
+    }
+   },
+   "flat 240": {
+    "computed": 1560,
+    "reversed": 41,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 30, "falsely_refused": 214, "false_refusal_rate": 0.1409 },
+     "over 0.1": { "caught": 26, "falsely_refused": 150, "false_refusal_rate": 0.0987 },
+     "over 0.2": { "caught": 20, "falsely_refused": 69, "false_refusal_rate": 0.0454 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 1, "falsely_refused": 4, "false_refusal_rate": 0.0026 },
+     "under 0.001": { "caught": 8, "falsely_refused": 38, "false_refusal_rate": 0.025 },
+     "under 0.002": { "caught": 21, "falsely_refused": 184, "false_refusal_rate": 0.1211 },
+     "under 0.005": { "caught": 41, "falsely_refused": 557, "false_refusal_rate": 0.3667 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 13, "falsely_refused": 18, "false_refusal_rate": 0.0118 },
+     "under 2": { "caught": 17, "falsely_refused": 48, "false_refusal_rate": 0.0316 },
+     "under 3": { "caught": 19, "falsely_refused": 92, "false_refusal_rate": 0.0606 },
+     "under 5": { "caught": 23, "falsely_refused": 202, "false_refusal_rate": 0.133 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 26, "falsely_refused": 48, "false_refusal_rate": 0.0316 },
+     "over 90": { "caught": 26, "falsely_refused": 48, "false_refusal_rate": 0.0316 },
+     "over 135": { "caught": 26, "falsely_refused": 48, "false_refusal_rate": 0.0316 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 38, "false_refusal_rate": 0.025 },
+     "under 7": { "caught": 5, "falsely_refused": 99, "false_refusal_rate": 0.0652 },
+     "under 8": { "caught": 10, "falsely_refused": 217, "false_refusal_rate": 0.1429 },
+     "under 10": { "caught": 24, "falsely_refused": 444, "false_refusal_rate": 0.2923 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 1, "falsely_refused": 79, "false_refusal_rate": 0.052 },
+     "under 0.7": { "caught": 10, "falsely_refused": 179, "false_refusal_rate": 0.1178 },
+     "under 0.8": { "caught": 17, "falsely_refused": 524, "false_refusal_rate": 0.345 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   },
+   "flat 210": {
+    "computed": 1565,
+    "reversed": 9,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 7, "falsely_refused": 76, "false_refusal_rate": 0.0488 },
+     "over 0.1": { "caught": 5, "falsely_refused": 57, "false_refusal_rate": 0.0366 },
+     "over 0.2": { "caught": 3, "falsely_refused": 26, "false_refusal_rate": 0.0167 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 1, "falsely_refused": 9, "false_refusal_rate": 0.0058 },
+     "under 0.005": { "caught": 9, "falsely_refused": 109, "false_refusal_rate": 0.0701 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 3, "falsely_refused": 10, "false_refusal_rate": 0.0064 },
+     "under 2": { "caught": 7, "falsely_refused": 27, "false_refusal_rate": 0.0174 },
+     "under 3": { "caught": 9, "falsely_refused": 66, "false_refusal_rate": 0.0424 },
+     "under 5": { "caught": 9, "falsely_refused": 140, "false_refusal_rate": 0.09 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 7, "falsely_refused": 32, "false_refusal_rate": 0.0206 },
+     "over 90": { "caught": 7, "falsely_refused": 32, "false_refusal_rate": 0.0206 },
+     "over 135": { "caught": 7, "falsely_refused": 32, "false_refusal_rate": 0.0206 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 2, "false_refusal_rate": 0.0013 },
+     "under 7": { "caught": 0, "falsely_refused": 15, "false_refusal_rate": 0.0096 },
+     "under 8": { "caught": 0, "falsely_refused": 53, "false_refusal_rate": 0.0341 },
+     "under 10": { "caught": 3, "falsely_refused": 145, "false_refusal_rate": 0.0932 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 0, "falsely_refused": 79, "false_refusal_rate": 0.0508 },
+     "under 0.7": { "caught": 0, "falsely_refused": 188, "false_refusal_rate": 0.1208 },
+     "under 0.8": { "caught": 0, "falsely_refused": 540, "false_refusal_rate": 0.347 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 9, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 9, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 9, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 9, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 9, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 9, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   },
+   "spectral 240": {
+    "computed": 1581,
+    "reversed": 20,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 19, "falsely_refused": 168, "false_refusal_rate": 0.1076 },
+     "over 0.1": { "caught": 17, "falsely_refused": 106, "false_refusal_rate": 0.0679 },
+     "over 0.2": { "caught": 14, "falsely_refused": 50, "false_refusal_rate": 0.032 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 6, "falsely_refused": 10, "false_refusal_rate": 0.0064 },
+     "under 0.001": { "caught": 17, "falsely_refused": 40, "false_refusal_rate": 0.0256 },
+     "under 0.002": { "caught": 20, "falsely_refused": 125, "false_refusal_rate": 0.0801 },
+     "under 0.005": { "caught": 20, "falsely_refused": 428, "false_refusal_rate": 0.2742 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 10, "falsely_refused": 14, "false_refusal_rate": 0.009 },
+     "under 2": { "caught": 13, "falsely_refused": 29, "false_refusal_rate": 0.0186 },
+     "under 3": { "caught": 17, "falsely_refused": 61, "false_refusal_rate": 0.0391 },
+     "under 5": { "caught": 20, "falsely_refused": 141, "false_refusal_rate": 0.0903 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 17, "falsely_refused": 44, "false_refusal_rate": 0.0282 },
+     "over 90": { "caught": 17, "falsely_refused": 44, "false_refusal_rate": 0.0282 },
+     "over 135": { "caught": 17, "falsely_refused": 44, "false_refusal_rate": 0.0282 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 7": { "caught": 0, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 8": { "caught": 0, "falsely_refused": 7, "false_refusal_rate": 0.0045 },
+     "under 10": { "caught": 0, "falsely_refused": 32, "false_refusal_rate": 0.0205 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 6, "falsely_refused": 77, "false_refusal_rate": 0.0493 },
+     "under 0.7": { "caught": 8, "falsely_refused": 199, "false_refusal_rate": 0.1275 },
+     "under 0.8": { "caught": 8, "falsely_refused": 548, "false_refusal_rate": 0.3511 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 20, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 20, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 20, "falsely_refused": 2, "false_refusal_rate": 0.0013 },
+     "under 0.3": { "caught": 20, "falsely_refused": 3, "false_refusal_rate": 0.0019 },
+     "under 0.4": { "caught": 20, "falsely_refused": 6, "false_refusal_rate": 0.0038 },
+     "under 0.5": { "caught": 20, "falsely_refused": 8, "false_refusal_rate": 0.0051 }
+    }
+   },
+   "spectral 210": {
+    "computed": 1583,
+    "reversed": 0,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 0, "falsely_refused": 55, "false_refusal_rate": 0.0347 },
+     "over 0.1": { "caught": 0, "falsely_refused": 38, "false_refusal_rate": 0.024 },
+     "over 0.2": { "caught": 0, "falsely_refused": 17, "false_refusal_rate": 0.0107 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 2, "false_refusal_rate": 0.0013 },
+     "under 0.002": { "caught": 0, "falsely_refused": 15, "false_refusal_rate": 0.0095 },
+     "under 0.005": { "caught": 0, "falsely_refused": 111, "false_refusal_rate": 0.0701 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 0, "falsely_refused": 5, "false_refusal_rate": 0.0032 },
+     "under 2": { "caught": 0, "falsely_refused": 6, "false_refusal_rate": 0.0038 },
+     "under 3": { "caught": 0, "falsely_refused": 23, "false_refusal_rate": 0.0145 },
+     "under 5": { "caught": 0, "falsely_refused": 78, "false_refusal_rate": 0.0493 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 0, "falsely_refused": 11, "false_refusal_rate": 0.0069 },
+     "over 90": { "caught": 0, "falsely_refused": 11, "false_refusal_rate": 0.0069 },
+     "over 135": { "caught": 0, "falsely_refused": 11, "false_refusal_rate": 0.0069 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 7": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 8": { "caught": 0, "falsely_refused": 2, "false_refusal_rate": 0.0013 },
+     "under 10": { "caught": 0, "falsely_refused": 13, "false_refusal_rate": 0.0082 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 0, "falsely_refused": 84, "false_refusal_rate": 0.0531 },
+     "under 0.7": { "caught": 0, "falsely_refused": 206, "false_refusal_rate": 0.1301 },
+     "under 0.8": { "caught": 0, "falsely_refused": 563, "false_refusal_rate": 0.3557 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   }
+  },
+  "curved": {
+   "flat 300": {
+    "computed": 847,
+    "reversed": 72,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 68, "falsely_refused": 293, "false_refusal_rate": 0.381 },
+     "over 0.1": { "caught": 62, "falsely_refused": 220, "false_refusal_rate": 0.2861 },
+     "over 0.2": { "caught": 50, "falsely_refused": 126, "false_refusal_rate": 0.1638 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 39, "falsely_refused": 89, "false_refusal_rate": 0.1157 },
+     "under 0.001": { "caught": 58, "falsely_refused": 248, "false_refusal_rate": 0.3225 },
+     "under 0.002": { "caught": 72, "falsely_refused": 510, "false_refusal_rate": 0.6632 },
+     "under 0.005": { "caught": 72, "falsely_refused": 739, "false_refusal_rate": 0.961 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 18, "falsely_refused": 16, "false_refusal_rate": 0.0208 },
+     "under 2": { "caught": 24, "falsely_refused": 36, "false_refusal_rate": 0.0468 },
+     "under 3": { "caught": 36, "falsely_refused": 68, "false_refusal_rate": 0.0884 },
+     "under 5": { "caught": 45, "falsely_refused": 153, "false_refusal_rate": 0.199 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 45, "falsely_refused": 68, "false_refusal_rate": 0.0884 },
+     "over 90": { "caught": 45, "falsely_refused": 68, "false_refusal_rate": 0.0884 },
+     "over 135": { "caught": 45, "falsely_refused": 68, "false_refusal_rate": 0.0884 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 14, "falsely_refused": 170, "false_refusal_rate": 0.2211 },
+     "under 7": { "caught": 44, "falsely_refused": 274, "false_refusal_rate": 0.3563 },
+     "under 8": { "caught": 65, "falsely_refused": 373, "false_refusal_rate": 0.485 },
+     "under 10": { "caught": 72, "falsely_refused": 483, "false_refusal_rate": 0.6281 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 3, "falsely_refused": 52, "false_refusal_rate": 0.0676 },
+     "under 0.7": { "caught": 20, "falsely_refused": 79, "false_refusal_rate": 0.1027 },
+     "under 0.8": { "caught": 35, "falsely_refused": 195, "false_refusal_rate": 0.2536 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 56, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 72, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 72, "falsely_refused": 2, "false_refusal_rate": 0.0026 },
+     "under 0.3": { "caught": 72, "falsely_refused": 15, "false_refusal_rate": 0.0195 },
+     "under 0.4": { "caught": 72, "falsely_refused": 65, "false_refusal_rate": 0.0845 },
+     "under 0.5": { "caught": 72, "falsely_refused": 196, "false_refusal_rate": 0.2549 }
+    }
+   },
+   "flat 240": {
+    "computed": 1149,
+    "reversed": 42,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 24, "falsely_refused": 149, "false_refusal_rate": 0.1346 },
+     "over 0.1": { "caught": 21, "falsely_refused": 98, "false_refusal_rate": 0.0885 },
+     "over 0.2": { "caught": 12, "falsely_refused": 41, "false_refusal_rate": 0.037 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 2, "falsely_refused": 2, "false_refusal_rate": 0.0018 },
+     "under 0.001": { "caught": 4, "falsely_refused": 21, "false_refusal_rate": 0.019 },
+     "under 0.002": { "caught": 11, "falsely_refused": 121, "false_refusal_rate": 0.1093 },
+     "under 0.005": { "caught": 41, "falsely_refused": 421, "false_refusal_rate": 0.3803 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 9, "falsely_refused": 17, "false_refusal_rate": 0.0154 },
+     "under 2": { "caught": 11, "falsely_refused": 28, "false_refusal_rate": 0.0253 },
+     "under 3": { "caught": 17, "falsely_refused": 54, "false_refusal_rate": 0.0488 },
+     "under 5": { "caught": 19, "falsely_refused": 119, "false_refusal_rate": 0.1075 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 24, "falsely_refused": 35, "false_refusal_rate": 0.0316 },
+     "over 90": { "caught": 24, "falsely_refused": 34, "false_refusal_rate": 0.0307 },
+     "over 135": { "caught": 24, "falsely_refused": 34, "false_refusal_rate": 0.0307 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 1, "falsely_refused": 32, "false_refusal_rate": 0.0289 },
+     "under 7": { "caught": 3, "falsely_refused": 126, "false_refusal_rate": 0.1138 },
+     "under 8": { "caught": 12, "falsely_refused": 244, "false_refusal_rate": 0.2204 },
+     "under 10": { "caught": 24, "falsely_refused": 449, "false_refusal_rate": 0.4056 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 4, "falsely_refused": 107, "false_refusal_rate": 0.0967 },
+     "under 0.7": { "caught": 10, "falsely_refused": 166, "false_refusal_rate": 0.15 },
+     "under 0.8": { "caught": 14, "falsely_refused": 377, "false_refusal_rate": 0.3406 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 38, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 42, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 42, "falsely_refused": 2, "false_refusal_rate": 0.0018 },
+     "under 0.3": { "caught": 42, "falsely_refused": 10, "false_refusal_rate": 0.009 },
+     "under 0.4": { "caught": 42, "falsely_refused": 96, "false_refusal_rate": 0.0867 },
+     "under 0.5": { "caught": 42, "falsely_refused": 300, "false_refusal_rate": 0.271 }
+    }
+   },
+   "flat 210": {
+    "computed": 1154,
+    "reversed": 12,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 8, "falsely_refused": 66, "false_refusal_rate": 0.0578 },
+     "over 0.1": { "caught": 6, "falsely_refused": 49, "false_refusal_rate": 0.0429 },
+     "over 0.2": { "caught": 4, "falsely_refused": 22, "false_refusal_rate": 0.0193 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 1, "falsely_refused": 6, "false_refusal_rate": 0.0053 },
+     "under 0.005": { "caught": 12, "falsely_refused": 83, "false_refusal_rate": 0.0727 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 4, "falsely_refused": 6, "false_refusal_rate": 0.0053 },
+     "under 2": { "caught": 7, "falsely_refused": 26, "false_refusal_rate": 0.0228 },
+     "under 3": { "caught": 12, "falsely_refused": 63, "false_refusal_rate": 0.0552 },
+     "under 5": { "caught": 12, "falsely_refused": 117, "false_refusal_rate": 0.1025 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 8, "falsely_refused": 31, "false_refusal_rate": 0.0271 },
+     "over 90": { "caught": 8, "falsely_refused": 30, "false_refusal_rate": 0.0263 },
+     "over 135": { "caught": 8, "falsely_refused": 30, "false_refusal_rate": 0.0263 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 3, "false_refusal_rate": 0.0026 },
+     "under 7": { "caught": 0, "falsely_refused": 21, "false_refusal_rate": 0.0184 },
+     "under 8": { "caught": 0, "falsely_refused": 53, "false_refusal_rate": 0.0464 },
+     "under 10": { "caught": 3, "falsely_refused": 219, "false_refusal_rate": 0.1918 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 0, "falsely_refused": 112, "false_refusal_rate": 0.0981 },
+     "under 0.7": { "caught": 0, "falsely_refused": 179, "false_refusal_rate": 0.1567 },
+     "under 0.8": { "caught": 2, "falsely_refused": 389, "false_refusal_rate": 0.3406 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 10, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 12, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 12, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 12, "falsely_refused": 5, "false_refusal_rate": 0.0044 },
+     "under 0.4": { "caught": 12, "falsely_refused": 101, "false_refusal_rate": 0.0884 },
+     "under 0.5": { "caught": 12, "falsely_refused": 310, "false_refusal_rate": 0.2715 }
+    }
+   },
+   "spectral 240": {
+    "computed": 1164,
+    "reversed": 18,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 18, "falsely_refused": 120, "false_refusal_rate": 0.1047 },
+     "over 0.1": { "caught": 16, "falsely_refused": 81, "false_refusal_rate": 0.0707 },
+     "over 0.2": { "caught": 10, "falsely_refused": 40, "false_refusal_rate": 0.0349 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 3, "falsely_refused": 8, "false_refusal_rate": 0.007 },
+     "under 0.001": { "caught": 14, "falsely_refused": 29, "false_refusal_rate": 0.0253 },
+     "under 0.002": { "caught": 18, "falsely_refused": 109, "false_refusal_rate": 0.0951 },
+     "under 0.005": { "caught": 18, "falsely_refused": 361, "false_refusal_rate": 0.315 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 9, "falsely_refused": 8, "false_refusal_rate": 0.007 },
+     "under 2": { "caught": 11, "falsely_refused": 21, "false_refusal_rate": 0.0183 },
+     "under 3": { "caught": 15, "falsely_refused": 47, "false_refusal_rate": 0.041 },
+     "under 5": { "caught": 18, "falsely_refused": 103, "false_refusal_rate": 0.0899 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 16, "falsely_refused": 30, "false_refusal_rate": 0.0262 },
+     "over 90": { "caught": 16, "falsely_refused": 30, "false_refusal_rate": 0.0262 },
+     "over 135": { "caught": 16, "falsely_refused": 30, "false_refusal_rate": 0.0262 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 2, "false_refusal_rate": 0.0017 },
+     "under 7": { "caught": 0, "falsely_refused": 9, "false_refusal_rate": 0.0079 },
+     "under 8": { "caught": 0, "falsely_refused": 9, "false_refusal_rate": 0.0079 },
+     "under 10": { "caught": 0, "falsely_refused": 26, "false_refusal_rate": 0.0227 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 6, "falsely_refused": 103, "false_refusal_rate": 0.0899 },
+     "under 0.7": { "caught": 6, "falsely_refused": 174, "false_refusal_rate": 0.1518 },
+     "under 0.8": { "caught": 8, "falsely_refused": 387, "false_refusal_rate": 0.3377 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 15, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 18, "falsely_refused": 1, "false_refusal_rate": 0.0009 },
+     "under 0.2": { "caught": 18, "falsely_refused": 8, "false_refusal_rate": 0.007 },
+     "under 0.3": { "caught": 18, "falsely_refused": 17, "false_refusal_rate": 0.0148 },
+     "under 0.4": { "caught": 18, "falsely_refused": 113, "false_refusal_rate": 0.0986 },
+     "under 0.5": { "caught": 18, "falsely_refused": 322, "false_refusal_rate": 0.281 }
+    }
+   },
+   "spectral 210": {
+    "computed": 1166,
+    "reversed": 0,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 0, "falsely_refused": 56, "false_refusal_rate": 0.048 },
+     "over 0.1": { "caught": 0, "falsely_refused": 34, "false_refusal_rate": 0.0292 },
+     "over 0.2": { "caught": 0, "falsely_refused": 16, "false_refusal_rate": 0.0137 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 0, "falsely_refused": 19, "false_refusal_rate": 0.0163 },
+     "under 0.005": { "caught": 0, "falsely_refused": 114, "false_refusal_rate": 0.0978 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 0, "falsely_refused": 7, "false_refusal_rate": 0.006 },
+     "under 2": { "caught": 0, "falsely_refused": 10, "false_refusal_rate": 0.0086 },
+     "under 3": { "caught": 0, "falsely_refused": 16, "false_refusal_rate": 0.0137 },
+     "under 5": { "caught": 0, "falsely_refused": 54, "false_refusal_rate": 0.0463 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 0, "falsely_refused": 10, "false_refusal_rate": 0.0086 },
+     "over 90": { "caught": 0, "falsely_refused": 9, "false_refusal_rate": 0.0077 },
+     "over 135": { "caught": 0, "falsely_refused": 9, "false_refusal_rate": 0.0077 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 2, "false_refusal_rate": 0.0017 },
+     "under 7": { "caught": 0, "falsely_refused": 6, "false_refusal_rate": 0.0051 },
+     "under 8": { "caught": 0, "falsely_refused": 6, "false_refusal_rate": 0.0051 },
+     "under 10": { "caught": 0, "falsely_refused": 13, "false_refusal_rate": 0.0111 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 0, "falsely_refused": 112, "false_refusal_rate": 0.0961 },
+     "under 0.7": { "caught": 0, "falsely_refused": 184, "false_refusal_rate": 0.1578 },
+     "under 0.8": { "caught": 0, "falsely_refused": 396, "false_refusal_rate": 0.3396 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 0, "falsely_refused": 7, "false_refusal_rate": 0.006 },
+     "under 0.4": { "caught": 0, "falsely_refused": 108, "false_refusal_rate": 0.0926 },
+     "under 0.5": { "caught": 0, "falsely_refused": 327, "false_refusal_rate": 0.2804 }
+    }
+   }
+  },
+  "timing": {
+   "flat 300": {
+    "computed": 751,
+    "reversed": 18,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 18, "falsely_refused": 97, "false_refusal_rate": 0.1323 },
+     "over 0.1": { "caught": 17, "falsely_refused": 63, "false_refusal_rate": 0.0859 },
+     "over 0.2": { "caught": 16, "falsely_refused": 35, "false_refusal_rate": 0.0477 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 2, "falsely_refused": 2, "false_refusal_rate": 0.0027 },
+     "under 0.001": { "caught": 13, "falsely_refused": 17, "false_refusal_rate": 0.0232 },
+     "under 0.002": { "caught": 18, "falsely_refused": 77, "false_refusal_rate": 0.105 },
+     "under 0.005": { "caught": 18, "falsely_refused": 251, "false_refusal_rate": 0.3424 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 11, "falsely_refused": 13, "false_refusal_rate": 0.0177 },
+     "under 2": { "caught": 13, "falsely_refused": 17, "false_refusal_rate": 0.0232 },
+     "under 3": { "caught": 15, "falsely_refused": 38, "false_refusal_rate": 0.0518 },
+     "under 5": { "caught": 17, "falsely_refused": 68, "false_refusal_rate": 0.0928 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 16, "falsely_refused": 40, "false_refusal_rate": 0.0546 },
+     "over 90": { "caught": 16, "falsely_refused": 39, "false_refusal_rate": 0.0532 },
+     "over 135": { "caught": 16, "falsely_refused": 39, "false_refusal_rate": 0.0532 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 6, "falsely_refused": 110, "false_refusal_rate": 0.1501 },
+     "under 7": { "caught": 11, "falsely_refused": 193, "false_refusal_rate": 0.2633 },
+     "under 8": { "caught": 15, "falsely_refused": 265, "false_refusal_rate": 0.3615 },
+     "under 10": { "caught": 18, "falsely_refused": 365, "false_refusal_rate": 0.498 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 0, "falsely_refused": 37, "false_refusal_rate": 0.0505 },
+     "under 0.7": { "caught": 1, "falsely_refused": 77, "false_refusal_rate": 0.105 },
+     "under 0.8": { "caught": 6, "falsely_refused": 201, "false_refusal_rate": 0.2742 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 18, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 18, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 18, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 18, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 18, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 18, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   },
+   "flat 240": {
+    "computed": 865,
+    "reversed": 312,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 39, "falsely_refused": 46, "false_refusal_rate": 0.0832 },
+     "over 0.1": { "caught": 35, "falsely_refused": 27, "false_refusal_rate": 0.0488 },
+     "over 0.2": { "caught": 22, "falsely_refused": 18, "false_refusal_rate": 0.0325 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 0, "falsely_refused": 1, "false_refusal_rate": 0.0018 },
+     "under 0.005": { "caught": 9, "falsely_refused": 19, "false_refusal_rate": 0.0344 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 25, "falsely_refused": 30, "false_refusal_rate": 0.0542 },
+     "under 2": { "caught": 40, "falsely_refused": 49, "false_refusal_rate": 0.0886 },
+     "under 3": { "caught": 49, "falsely_refused": 72, "false_refusal_rate": 0.1302 },
+     "under 5": { "caught": 53, "falsely_refused": 101, "false_refusal_rate": 0.1826 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 20, "falsely_refused": 23, "false_refusal_rate": 0.0416 },
+     "over 90": { "caught": 20, "falsely_refused": 22, "false_refusal_rate": 0.0398 },
+     "over 135": { "caught": 20, "falsely_refused": 22, "false_refusal_rate": 0.0398 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 8, "falsely_refused": 7, "false_refusal_rate": 0.0127 },
+     "under 7": { "caught": 17, "falsely_refused": 50, "false_refusal_rate": 0.0904 },
+     "under 8": { "caught": 36, "falsely_refused": 95, "false_refusal_rate": 0.1718 },
+     "under 10": { "caught": 67, "falsely_refused": 176, "false_refusal_rate": 0.3183 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 111, "falsely_refused": 50, "false_refusal_rate": 0.0904 },
+     "under 0.7": { "caught": 182, "falsely_refused": 89, "false_refusal_rate": 0.1609 },
+     "under 0.8": { "caught": 238, "falsely_refused": 191, "false_refusal_rate": 0.3454 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 312, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 312, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 312, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 312, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 312, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 312, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   },
+   "flat 210": {
+    "computed": 859,
+    "reversed": 241,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 17, "falsely_refused": 1, "false_refusal_rate": 0.0016 },
+     "over 0.1": { "caught": 9, "falsely_refused": 1, "false_refusal_rate": 0.0016 },
+     "over 0.2": { "caught": 4, "falsely_refused": 1, "false_refusal_rate": 0.0016 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 10, "falsely_refused": 2, "false_refusal_rate": 0.0032 },
+     "under 2": { "caught": 17, "falsely_refused": 4, "false_refusal_rate": 0.0065 },
+     "under 3": { "caught": 32, "falsely_refused": 21, "false_refusal_rate": 0.034 },
+     "under 5": { "caught": 51, "falsely_refused": 61, "false_refusal_rate": 0.0987 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 6, "falsely_refused": 2, "false_refusal_rate": 0.0032 },
+     "over 90": { "caught": 6, "falsely_refused": 2, "false_refusal_rate": 0.0032 },
+     "over 135": { "caught": 6, "falsely_refused": 2, "false_refusal_rate": 0.0032 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 2, "falsely_refused": 2, "false_refusal_rate": 0.0032 },
+     "under 7": { "caught": 7, "falsely_refused": 6, "false_refusal_rate": 0.0097 },
+     "under 8": { "caught": 12, "falsely_refused": 17, "false_refusal_rate": 0.0275 },
+     "under 10": { "caught": 39, "falsely_refused": 57, "false_refusal_rate": 0.0922 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 151, "falsely_refused": 52, "false_refusal_rate": 0.0841 },
+     "under 0.7": { "caught": 196, "falsely_refused": 100, "false_refusal_rate": 0.1618 },
+     "under 0.8": { "caught": 219, "falsely_refused": 216, "false_refusal_rate": 0.3495 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 241, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 241, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 241, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 241, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 241, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 241, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   },
+   "spectral 240": {
+    "computed": 848,
+    "reversed": 256,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 20, "falsely_refused": 35, "false_refusal_rate": 0.0591 },
+     "over 0.1": { "caught": 13, "falsely_refused": 23, "false_refusal_rate": 0.0389 },
+     "over 0.2": { "caught": 11, "falsely_refused": 11, "false_refusal_rate": 0.0186 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 2, "falsely_refused": 3, "false_refusal_rate": 0.0051 },
+     "under 0.005": { "caught": 5, "falsely_refused": 21, "false_refusal_rate": 0.0355 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 15, "falsely_refused": 17, "false_refusal_rate": 0.0287 },
+     "under 2": { "caught": 25, "falsely_refused": 39, "false_refusal_rate": 0.0659 },
+     "under 3": { "caught": 34, "falsely_refused": 75, "false_refusal_rate": 0.1267 },
+     "under 5": { "caught": 45, "falsely_refused": 116, "false_refusal_rate": 0.1959 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 13, "falsely_refused": 16, "false_refusal_rate": 0.027 },
+     "over 90": { "caught": 12, "falsely_refused": 16, "false_refusal_rate": 0.027 },
+     "over 135": { "caught": 12, "falsely_refused": 16, "false_refusal_rate": 0.027 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 2, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 7": { "caught": 3, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 8": { "caught": 9, "falsely_refused": 4, "false_refusal_rate": 0.0068 },
+     "under 10": { "caught": 18, "falsely_refused": 19, "false_refusal_rate": 0.0321 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 144, "falsely_refused": 48, "false_refusal_rate": 0.0811 },
+     "under 0.7": { "caught": 197, "falsely_refused": 93, "false_refusal_rate": 0.1571 },
+     "under 0.8": { "caught": 224, "falsely_refused": 202, "false_refusal_rate": 0.3412 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 255, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 256, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 256, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 256, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 256, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.5": { "caught": 256, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+    }
+   },
+   "spectral 210": {
+    "computed": 820,
+    "reversed": 183,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 25, "falsely_refused": 10, "false_refusal_rate": 0.0157 },
+     "over 0.1": { "caught": 22, "falsely_refused": 8, "false_refusal_rate": 0.0126 },
+     "over 0.2": { "caught": 15, "falsely_refused": 5, "false_refusal_rate": 0.0078 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 0, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 0, "falsely_refused": 1, "false_refusal_rate": 0.0016 },
+     "under 0.002": { "caught": 0, "falsely_refused": 1, "false_refusal_rate": 0.0016 },
+     "under 0.005": { "caught": 3, "falsely_refused": 3, "false_refusal_rate": 0.0047 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 18, "falsely_refused": 8, "false_refusal_rate": 0.0126 },
+     "under 2": { "caught": 29, "falsely_refused": 16, "false_refusal_rate": 0.0251 },
+     "under 3": { "caught": 36, "falsely_refused": 22, "false_refusal_rate": 0.0345 },
+     "under 5": { "caught": 43, "falsely_refused": 48, "false_refusal_rate": 0.0754 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 15, "falsely_refused": 9, "false_refusal_rate": 0.0141 },
+     "over 90": { "caught": 14, "falsely_refused": 9, "false_refusal_rate": 0.0141 },
+     "over 135": { "caught": 14, "falsely_refused": 9, "false_refusal_rate": 0.0141 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 2, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 7": { "caught": 6, "falsely_refused": 1, "false_refusal_rate": 0.0016 },
+     "under 8": { "caught": 7, "falsely_refused": 2, "false_refusal_rate": 0.0031 },
+     "under 10": { "caught": 15, "falsely_refused": 3, "false_refusal_rate": 0.0047 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 130, "falsely_refused": 64, "false_refusal_rate": 0.1005 },
+     "under 0.7": { "caught": 157, "falsely_refused": 118, "false_refusal_rate": 0.1852 },
+     "under 0.8": { "caught": 172, "falsely_refused": 238, "false_refusal_rate": 0.3736 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 182, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 183, "falsely_refused": 1, "false_refusal_rate": 0.0016 },
+     "under 0.2": { "caught": 183, "falsely_refused": 4, "false_refusal_rate": 0.0063 },
+     "under 0.3": { "caught": 183, "falsely_refused": 5, "false_refusal_rate": 0.0078 },
+     "under 0.4": { "caught": 183, "falsely_refused": 6, "false_refusal_rate": 0.0094 },
+     "under 0.5": { "caught": 183, "falsely_refused": 7, "false_refusal_rate": 0.011 }
+    }
+   }
+  }
+ },
+ "tests_for_a_slide_that_outlasts_the_window": {
+  "flat 210": {
+   "outlast": 192,
+   "outlast_and_wrong_by_1.5": 57,
+   "end_inside": 3124,
+   "peak under 300 s over peak": {
+    "over 1.1": { "caught": 56, "falsely_refused": 324, "false_refusal_rate": 0.1037 },
+    "over 1.2": { "caught": 56, "falsely_refused": 76, "false_refusal_rate": 0.0243 },
+    "over 1.25": { "caught": 55, "falsely_refused": 30, "false_refusal_rate": 0.0096 },
+    "over 1.3": { "caught": 55, "falsely_refused": 10, "false_refusal_rate": 0.0032 },
+    "over 1.4": { "caught": 53, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+   },
+   "fit gained with 300 s": {
+    "over 0.005": { "caught": 57, "falsely_refused": 302, "false_refusal_rate": 0.0967 },
+    "over 0.01": { "caught": 57, "falsely_refused": 35, "false_refusal_rate": 0.0112 },
+    "over 0.012": { "caught": 56, "falsely_refused": 19, "false_refusal_rate": 0.0061 },
+    "over 0.02": { "caught": 53, "falsely_refused": 0, "false_refusal_rate": 0.0 }
+   }
+  },
+  "spectral 210": {
+   "outlast": 211,
+   "outlast_and_wrong_by_1.5": 53,
+   "end_inside": 3174,
+   "peak under 300 s over peak": {
+    "over 1.1": { "caught": 53, "falsely_refused": 140, "false_refusal_rate": 0.0441 },
+    "over 1.2": { "caught": 53, "falsely_refused": 55, "false_refusal_rate": 0.0173 },
+    "over 1.25": { "caught": 53, "falsely_refused": 50, "false_refusal_rate": 0.0158 },
+    "over 1.3": { "caught": 52, "falsely_refused": 34, "false_refusal_rate": 0.0107 },
+    "over 1.4": { "caught": 49, "falsely_refused": 4, "false_refusal_rate": 0.0013 }
+   },
+   "fit gained with 300 s": {
+    "over 0.005": { "caught": 53, "falsely_refused": 269, "false_refusal_rate": 0.0848 },
+    "over 0.01": { "caught": 53, "falsely_refused": 40, "false_refusal_rate": 0.0126 },
+    "over 0.012": { "caught": 53, "falsely_refused": 19, "false_refusal_rate": 0.006 },
+    "over 0.02": { "caught": 51, "falsely_refused": 8, "false_refusal_rate": 0.0025 }
+   }
+  }
+ },
+ "proposed_for_0.5.0": {
+  "bingham-canyon-2013-1, inside the window": { "cases": 570, "pass_r1_to_r5": 518, "compute": 518, "median_bearing_error_deg": 0.8, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "bingham-canyon-2013-1, outlasting the window": { "cases": 120, "pass_r1_to_r5": 35, "compute": 12, "median_bearing_error_deg": 0.9, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "chamoli-2021, inside the window": { "cases": 810, "pass_r1_to_r5": 810, "compute": 810, "median_bearing_error_deg": 0.5, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 23 },
+  "chamoli-2021, outlasting the window": { "cases": 120, "pass_r1_to_r5": 109, "compute": 20, "median_bearing_error_deg": 1.5, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "lamplugh-glacier-2016, inside the window": { "cases": 570, "pass_r1_to_r5": 531, "compute": 481, "median_bearing_error_deg": 1.4, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "lamplugh-glacier-2016, outlasting the window": { "cases": 120, "pass_r1_to_r5": 64, "compute": 14, "median_bearing_error_deg": 3.0, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "taan-fiord-2015, inside the window": { "cases": 570, "pass_r1_to_r5": 525, "compute": 525, "median_bearing_error_deg": 1.0, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "taan-fiord-2015, outlasting the window": { "cases": 120, "pass_r1_to_r5": 74, "compute": 20, "median_bearing_error_deg": 1.5, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 },
+  "virtual-39n-104w-2012, inside the window": { "cases": 810, "pass_r1_to_r5": 764, "compute": 764, "median_bearing_error_deg": 2.0, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 27 },
+  "virtual-39n-104w-2012, outlasting the window": { "cases": 120, "pass_r1_to_r5": 97, "compute": 32, "median_bearing_error_deg": 3.7, "over_20_deg": 0, "reversed": 0, "peak_outside_a_factor_1.5": 0 }
+ },
+ "earthquakes": {
+  "flat 300": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1861, 0.1519, 0.1374, 0.1329, 0.1294 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2109,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 4, "0.3": 15, "0.35": 35, "0.4": 60, "0.45": 89, "0.5": 133 }
+  },
+  "flat 240": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1837, 0.1547, 0.1441, 0.1372, 0.1318 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2709,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 6, "0.3": 22, "0.35": 53, "0.4": 108, "0.45": 170, "0.5": 239 }
+  },
+  "flat 210": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1723, 0.1564, 0.1457, 0.1385, 0.1126 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2719,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 6, "0.3": 19, "0.35": 47, "0.4": 103, "0.45": 165, "0.5": 237 }
+  },
+  "flat 180": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1664, 0.1453, 0.1332, 0.1234, 0.1201 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2712,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 5, "0.3": 24, "0.35": 51, "0.4": 107, "0.45": 175, "0.5": 260 }
+  },
+  "flat 120": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1168, 0.115, 0.1075, 0.1026, 0.1019 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2572,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 45, "0.3": 152, "0.35": 272, "0.4": 414, "0.45": 608, "0.5": 839 }
+  },
+  "flat 300 first": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1873, 0.1826, 0.1568, 0.1442, 0.1438 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2460,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 5, "0.3": 24, "0.35": 61, "0.4": 116, "0.45": 173, "0.5": 232 }
+  },
+  "spectral 300": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1911, 0.1834, 0.1596, 0.1373, 0.1241 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2715,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 7, "0.3": 24, "0.35": 65, "0.4": 120, "0.45": 179, "0.5": 243 }
+  },
+  "spectral 240": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.182, 0.1759, 0.1571, 0.1515, 0.1281 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2745,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 7, "0.3": 21, "0.35": 58, "0.4": 114, "0.45": 174, "0.5": 247 }
+  },
+  "spectral 210": {
+   "inverted": 130,
+   "computed": 0,
+   "best_leave_one_out": [ 0.1664, 0.1376, 0.134, 0.1274, 0.1246 ],
+   "pass_all_but_r3": 0,
+   "synthetics_computed": 2749,
+   "synthetics_lost_at_floor": { "0.2": 0, "0.25": 6, "0.3": 20, "0.35": 54, "0.4": 113, "0.45": 175, "0.5": 248 }
+  }
+ },
+ "events": {
+  "bingham-canyon-2013-1/lh": {
+   "flat 300": { "fit": 0.7145, "prediction": 0.5742, "supporting": 8, "peak_to_noise": 4.142, "computed": false, "loo_turn_deg": 65.9, "evidence": 12327.366, "lambda": 1.27, "peak_n": 190400000000.0, "momentum_deg": 245.2, "downhill_deg": 241.6, "displacement_deg": 257.0, "downhill_cosine": 0.052, "momentum_margin": 100.0 },
+   "flat 240": { "fit": 0.713, "prediction": 0.5754, "supporting": 8, "peak_to_noise": 7.702, "computed": true, "loo_turn_deg": 56.7, "evidence": 12356.117, "lambda": 1.27, "peak_n": 173600000000.0, "momentum_deg": 197.2, "downhill_deg": 210.3, "displacement_deg": 233.8, "downhill_cosine": 0.724, "momentum_margin": 17.415, "opposed_share": 0.09, "reversal_cost": 0.00229 },
+   "flat 210": { "fit": 0.7129, "prediction": 0.5767, "supporting": 8, "peak_to_noise": 10.815, "computed": true, "loo_turn_deg": 78.9, "evidence": 12371.938, "lambda": 1.27, "peak_n": 173300000000.0, "momentum_deg": 193.9, "downhill_deg": 209.8, "displacement_deg": 241.3, "downhill_cosine": 0.715, "momentum_margin": 4.912, "opposed_share": 0.035, "reversal_cost": 0.00653 },
+   "spectral 240": { "fit": 0.7096, "prediction": 0.5967, "supporting": 8, "peak_to_noise": 12.611, "computed": true, "loo_turn_deg": 27.1, "evidence": -4749.565, "lambda": 0.79, "peak_n": 179700000000.0, "momentum_deg": 187.5, "downhill_deg": 201.8, "displacement_deg": 189.3, "downhill_cosine": 0.74, "momentum_margin": 6.657, "opposed_share": 0.115, "reversal_cost": 0.00182 },
+   "spectral 210": { "fit": 0.7097, "prediction": 0.5975, "supporting": 8, "peak_to_noise": 16.736, "computed": true, "loo_turn_deg": 26.1, "evidence": -4729.854, "lambda": 0.79, "peak_n": 178600000000.0, "momentum_deg": 189.1, "downhill_deg": 204.1, "displacement_deg": 215.1, "downhill_cosine": 0.746, "momentum_margin": 3.915, "opposed_share": 0.06, "reversal_cost": 0.00476 }
+  },
+  "bingham-canyon-2013-1/multiband": {
+   "flat 300": { "fit": 0.63, "prediction": 0.44, "supporting": 7, "peak_to_noise": 5.969, "computed": true, "loo_turn_deg": 39.5, "evidence": 13381.413, "lambda": 1.27, "peak_n": 184200000000.0, "momentum_deg": 341.7, "downhill_deg": 164.3, "displacement_deg": 317.5, "downhill_cosine": -0.398, "momentum_margin": 100.0, "opposed_share": 0.05, "reversal_cost": 0.00198 },
+   "flat 240": { "fit": 0.6265, "prediction": 0.4434, "supporting": 7, "peak_to_noise": 6.235, "computed": true, "loo_turn_deg": 8.6, "evidence": 13407.154, "lambda": 1.27, "peak_n": 143800000000.0, "momentum_deg": 214.8, "downhill_deg": 218.0, "displacement_deg": 199.3, "downhill_cosine": 0.795, "momentum_margin": 8.912, "opposed_share": 0.11, "reversal_cost": 0.00257 },
+   "flat 210": { "fit": 0.6312, "prediction": 0.4443, "supporting": 7, "peak_to_noise": 8.172, "computed": true, "loo_turn_deg": 7.8, "evidence": 13425.892, "lambda": 0.79, "peak_n": 151600000000.0, "momentum_deg": 213.5, "downhill_deg": 217.1, "displacement_deg": 150.2, "downhill_cosine": 0.759, "momentum_margin": 3.94, "opposed_share": 0.095, "reversal_cost": 0.00747 },
+   "spectral 240": { "fit": 0.6202, "prediction": 0.4381, "supporting": 7, "peak_to_noise": 13.633, "computed": true, "loo_turn_deg": 9.9, "evidence": -5613.841, "lambda": 0.79, "peak_n": 135800000000.0, "momentum_deg": 211.5, "downhill_deg": 214.5, "displacement_deg": 211.6, "downhill_cosine": 0.816, "momentum_margin": 16.182, "opposed_share": 0.065, "reversal_cost": 0.00258 },
+   "spectral 210": { "fit": 0.6201, "prediction": 0.4397, "supporting": 7, "peak_to_noise": 14.615, "computed": true, "loo_turn_deg": 7.9, "evidence": -5593.726, "lambda": 0.79, "peak_n": 135800000000.0, "momentum_deg": 211.4, "downhill_deg": 214.4, "displacement_deg": 209.2, "downhill_cosine": 0.806, "momentum_margin": 14.829, "opposed_share": 0.025, "reversal_cost": 0.00831 }
+  },
+  "chamoli-2021/multiband": {
+   "flat 300": { "fit": 0.0, "prediction": 0.0, "supporting": 0, "peak_to_noise": 1.6, "computed": false, "loo_turn_deg": 162.8, "evidence": 12327.852, "lambda": 10000.0, "peak_n": 2199000.0, "momentum_deg": 150.3, "downhill_deg": 359.7, "displacement_deg": 178.0, "downhill_cosine": -0.52, "momentum_margin": 43.253 },
+   "flat 240": { "fit": 0.0, "prediction": 0.0, "supporting": 0, "peak_to_noise": 1.772, "computed": false, "loo_turn_deg": 28.9, "evidence": 12327.852, "lambda": 10000.0, "peak_n": 1419000.0, "momentum_deg": 295.4, "downhill_deg": 117.7, "displacement_deg": 297.2, "downhill_cosine": -0.375, "momentum_margin": 100.0 },
+   "flat 210": { "fit": 0.0, "prediction": 0.0, "supporting": 0, "peak_to_noise": 1.864, "computed": false, "loo_turn_deg": 33.4, "evidence": 12327.852, "lambda": 10000.0, "peak_n": 1559000.0, "momentum_deg": 288.9, "downhill_deg": 288.1, "displacement_deg": 288.7, "downhill_cosine": 0.803, "momentum_margin": 100.0 },
+   "spectral 240": { "fit": 0.0, "prediction": 0.0, "supporting": 0, "peak_to_noise": 2.15, "computed": false, "loo_turn_deg": 16.7, "evidence": -7164.198, "lambda": 10000.0, "peak_n": 934600.0, "momentum_deg": 339.6, "downhill_deg": 157.4, "displacement_deg": 341.3, "downhill_cosine": -0.926, "momentum_margin": 100.0 },
+   "spectral 210": { "fit": 0.0, "prediction": 0.0, "supporting": 0, "peak_to_noise": 1.922, "computed": false, "loo_turn_deg": 27.1, "evidence": -7164.198, "lambda": 10000.0, "peak_n": 851600.0, "momentum_deg": 304.8, "downhill_deg": 124.6, "displacement_deg": 304.4, "downhill_cosine": -0.146, "momentum_margin": 100.0 }
+  },
+  "lamplugh-glacier-2016/lh": {
+   "flat 300": { "fit": 0.7048, "prediction": 0.6488, "supporting": 8, "peak_to_noise": 6.202, "computed": true, "loo_turn_deg": 175.0, "evidence": 13518.092, "lambda": 0.79, "peak_n": 518900000000.0, "momentum_deg": 348.0, "downhill_deg": 168.0, "displacement_deg": 341.4, "downhill_cosine": -0.204, "momentum_margin": 100.0, "opposed_share": 0.34, "reversal_cost": 0.000402 },
+   "flat 240": { "fit": 0.7075, "prediction": 0.651, "supporting": 8, "peak_to_noise": 10.155, "computed": true, "loo_turn_deg": 179.4, "evidence": 13558.592, "lambda": 0.492, "peak_n": 524400000000.0, "momentum_deg": 349.8, "downhill_deg": 169.3, "displacement_deg": 71.2, "downhill_cosine": -0.274, "momentum_margin": 2.812, "opposed_share": 0.28, "reversal_cost": 0.0007 },
+   "flat 210": { "fit": 0.7072, "prediction": 0.6518, "supporting": 8, "peak_to_noise": 12.289, "computed": true, "loo_turn_deg": 5.8, "evidence": 13581.822, "lambda": 0.492, "peak_n": 532100000000.0, "momentum_deg": 351.3, "downhill_deg": 170.5, "displacement_deg": 60.8, "downhill_cosine": -0.294, "momentum_margin": 3.899, "opposed_share": 0.135, "reversal_cost": 0.00307 },
+   "spectral 240": { "fit": 0.7035, "prediction": 0.6624, "supporting": 8, "peak_to_noise": 25.648, "computed": true, "loo_turn_deg": 4.3, "evidence": -6298.41, "lambda": 0.492, "peak_n": 567000000000.0, "momentum_deg": 353.1, "downhill_deg": 172.1, "displacement_deg": 6.0, "downhill_cosine": -0.338, "momentum_margin": 5.252, "opposed_share": 0.115, "reversal_cost": 0.00144 },
+   "spectral 210": { "fit": 0.7033, "prediction": 0.6625, "supporting": 8, "peak_to_noise": 28.267, "computed": true, "loo_turn_deg": 4.5, "evidence": -6275.396, "lambda": 0.492, "peak_n": 571000000000.0, "momentum_deg": 354.5, "downhill_deg": 173.2, "displacement_deg": 16.6, "downhill_cosine": -0.32, "momentum_margin": 27.374, "opposed_share": 0.01, "reversal_cost": 0.00582 }
+  },
+  "lamplugh-glacier-2016/multiband": {
+   "flat 300": { "fit": 0.6488, "prediction": 0.5792, "supporting": 8, "peak_to_noise": 7.023, "computed": true, "loo_turn_deg": 176.1, "evidence": 12712.862, "lambda": 0.79, "peak_n": 458800000000.0, "momentum_deg": 335.6, "downhill_deg": 156.1, "displacement_deg": 56.7, "downhill_cosine": -0.074, "momentum_margin": 2.686, "opposed_share": 0.46, "reversal_cost": 0.000547 },
+   "flat 240": { "fit": 0.6482, "prediction": 0.5802, "supporting": 8, "peak_to_noise": 13.753, "computed": true, "loo_turn_deg": 14.1, "evidence": 12750.669, "lambda": 0.79, "peak_n": 460100000000.0, "momentum_deg": 334.6, "downhill_deg": 154.7, "displacement_deg": 292.5, "downhill_cosine": -0.037, "momentum_margin": 28.279, "opposed_share": 0.015, "reversal_cost": 0.00317 },
+   "flat 210": { "fit": 0.6522, "prediction": 0.5806, "supporting": 8, "peak_to_noise": 17.393, "computed": true, "loo_turn_deg": 10.5, "evidence": 12773.69, "lambda": 0.492, "peak_n": 482300000000.0, "momentum_deg": 343.2, "downhill_deg": 162.9, "displacement_deg": 312.9, "downhill_cosine": -0.106, "momentum_margin": 14.583, "opposed_share": 0.005, "reversal_cost": 0.00919 },
+   "spectral 240": { "fit": 0.6459, "prediction": 0.5838, "supporting": 8, "peak_to_noise": 26.025, "computed": true, "loo_turn_deg": 6.9, "evidence": -5922.05, "lambda": 0.492, "peak_n": 488900000000.0, "momentum_deg": 348.8, "downhill_deg": 168.3, "displacement_deg": 331.1, "downhill_cosine": -0.123, "momentum_margin": 14.883, "opposed_share": 0.015, "reversal_cost": 0.00357 },
+   "spectral 210": { "fit": 0.646, "prediction": 0.5841, "supporting": 8, "peak_to_noise": 33.773, "computed": true, "loo_turn_deg": 7.2, "evidence": -5898.017, "lambda": 0.492, "peak_n": 490700000000.0, "momentum_deg": 351.2, "downhill_deg": 170.6, "displacement_deg": 352.9, "downhill_cosine": -0.109, "momentum_margin": 74.653, "opposed_share": 0.005, "reversal_cost": 0.0122 }
+  },
+  "taan-fiord-2015/lh": {
+   "flat 300": { "fit": 0.6388, "prediction": 0.5314, "supporting": 8, "peak_to_noise": 9.817, "computed": true, "loo_turn_deg": 8.3, "evidence": 12056.499, "lambda": 1.27, "peak_n": 351300000000.0, "momentum_deg": 334.4, "downhill_deg": 154.9, "displacement_deg": 343.3, "downhill_cosine": -0.969, "momentum_margin": 100.0, "opposed_share": 0.0, "reversal_cost": 0.0114 },
+   "flat 240": { "fit": 0.595, "prediction": 0.5025, "supporting": 8, "peak_to_noise": 10.384, "computed": true, "loo_turn_deg": 8.1, "evidence": 12023.479, "lambda": 1.27, "peak_n": 240600000000.0, "momentum_deg": 116.6, "downhill_deg": 117.4, "displacement_deg": 179.0, "downhill_cosine": 0.706, "momentum_margin": 3.02, "opposed_share": 0.085, "reversal_cost": 0.00464 },
+   "flat 210": { "fit": 0.5905, "prediction": 0.5033, "supporting": 8, "peak_to_noise": 12.364, "computed": true, "loo_turn_deg": 179.6, "evidence": 12032.939, "lambda": 1.27, "peak_n": 219100000000.0, "momentum_deg": 105.7, "downhill_deg": 105.8, "displacement_deg": 170.9, "downhill_cosine": 0.615, "momentum_margin": 1.532, "opposed_share": 0.225, "reversal_cost": 0.00915 },
+   "spectral 240": { "fit": 0.5895, "prediction": 0.5037, "supporting": 8, "peak_to_noise": 15.132, "computed": true, "loo_turn_deg": 4.4, "evidence": -4918.426, "lambda": 0.79, "peak_n": 232900000000.0, "momentum_deg": 102.1, "downhill_deg": 102.9, "displacement_deg": 180.6, "downhill_cosine": 0.597, "momentum_margin": 2.351, "opposed_share": 0.26, "reversal_cost": 0.00295 },
+   "spectral 210": { "fit": 0.5863, "prediction": 0.5047, "supporting": 8, "peak_to_noise": 20.022, "computed": true, "loo_turn_deg": 1.2, "evidence": -4902.38, "lambda": 0.79, "peak_n": 236100000000.0, "momentum_deg": 99.3, "downhill_deg": 99.7, "displacement_deg": 158.8, "downhill_cosine": 0.596, "momentum_margin": 2.883, "opposed_share": 0.035, "reversal_cost": 0.011 }
+  },
+  "taan-fiord-2015/multiband": {
+   "flat 300": { "fit": 0.4953, "prediction": 0.435, "supporting": 8, "peak_to_noise": 10.656, "computed": true, "loo_turn_deg": 27.3, "evidence": 14098.6, "lambda": 1.27, "peak_n": 339300000000.0, "momentum_deg": 331.2, "downhill_deg": 151.6, "displacement_deg": 338.9, "downhill_cosine": -0.966, "momentum_margin": 100.0, "opposed_share": 0.0, "reversal_cost": 0.00712 },
+   "flat 240": { "fit": 0.4667, "prediction": 0.4271, "supporting": 8, "peak_to_noise": 14.038, "computed": true, "loo_turn_deg": 14.0, "evidence": 14089.449, "lambda": 1.27, "peak_n": 261900000000.0, "momentum_deg": 122.0, "downhill_deg": 123.6, "displacement_deg": 181.7, "downhill_cosine": 0.715, "momentum_margin": 4.1, "opposed_share": 0.09, "reversal_cost": 0.00418 },
+   "flat 210": { "fit": 0.4624, "prediction": 0.4255, "supporting": 8, "peak_to_noise": 17.1, "computed": true, "loo_turn_deg": 178.2, "evidence": 14098.847, "lambda": 1.27, "peak_n": 236200000000.0, "momentum_deg": 105.5, "downhill_deg": 105.6, "displacement_deg": 135.2, "downhill_cosine": 0.589, "momentum_margin": 1.72, "opposed_share": 0.22, "reversal_cost": 0.00699 },
+   "spectral 240": { "fit": 0.4633, "prediction": 0.4445, "supporting": 8, "peak_to_noise": 18.136, "computed": true, "loo_turn_deg": 8.5, "evidence": -6429.53, "lambda": 0.79, "peak_n": 265100000000.0, "momentum_deg": 103.5, "downhill_deg": 104.3, "displacement_deg": 161.8, "downhill_cosine": 0.602, "momentum_margin": 4.583, "opposed_share": 0.07, "reversal_cost": 0.00273 },
+   "spectral 210": { "fit": 0.461, "prediction": 0.4455, "supporting": 8, "peak_to_noise": 21.704, "computed": true, "loo_turn_deg": 2.5, "evidence": -6413.446, "lambda": 0.79, "peak_n": 271800000000.0, "momentum_deg": 99.5, "downhill_deg": 99.9, "displacement_deg": 129.7, "downhill_cosine": 0.589, "momentum_margin": 6.277, "opposed_share": 0.01, "reversal_cost": 0.0114 }
+  }
+ },
+ "candidates_for_taan_fiord": [
+  { "key": "taan-fiord-2015/lh/180/earth model/ak135f instead of PREM", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "ak135f instead of PREM", "refused": null, "bearing_deg": 107.4, "downhill_deg": 107.4, "downhill_cosine": 0.753, "peak_n": 260900000000.0, "fit": 0.5371, "prediction": 0.43 },
+  { "key": "taan-fiord-2015/lh/180/earth model/random delays of 2 s, draw 0", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 0", "refused": null, "bearing_deg": 107.5, "downhill_deg": 107.5, "downhill_cosine": 0.726, "peak_n": 250800000000.0, "fit": 0.5531, "prediction": 0.4574 },
+  { "key": "taan-fiord-2015/lh/180/earth model/random delays of 2 s, draw 1", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 1", "refused": null, "bearing_deg": 106.9, "downhill_deg": 106.9, "downhill_cosine": 0.708, "peak_n": 270100000000.0, "fit": 0.5612, "prediction": 0.4508 },
+  { "key": "taan-fiord-2015/lh/180/earth model/random delays of 2 s, draw 2", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 2", "refused": null, "bearing_deg": 108.7, "downhill_deg": 108.8, "downhill_cosine": 0.76, "peak_n": 247000000000.0, "fit": 0.5409, "prediction": 0.4282 },
+  { "key": "taan-fiord-2015/lh/180/earth model/random delays of 2 s, draw 3", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 3", "refused": null, "bearing_deg": 107.4, "downhill_deg": 107.4, "downhill_cosine": 0.731, "peak_n": 260900000000.0, "fit": 0.5785, "prediction": 0.5049 },
+  { "key": "taan-fiord-2015/lh/180/earth model/records read +1 s a degree later", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "records read +1 s a degree later", "refused": null, "bearing_deg": 110.0, "downhill_deg": 110.2, "downhill_cosine": 0.721, "peak_n": 286400000000.0, "fit": 0.6237, "prediction": 0.5696 },
+  { "key": "taan-fiord-2015/lh/180/earth model/records read +2 s a degree later", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "records read +2 s a degree later", "refused": null, "bearing_deg": 111.8, "downhill_deg": 111.9, "downhill_cosine": 0.728, "peak_n": 282100000000.0, "fit": 0.5924, "prediction": 0.518 },
+  { "key": "taan-fiord-2015/lh/180/earth model/records read -1 s a degree later", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "records read -1 s a degree later", "refused": null, "bearing_deg": 107.5, "downhill_deg": 107.5, "downhill_cosine": 0.732, "peak_n": 243500000000.0, "fit": 0.4942, "prediction": 0.3469 },
+  { "key": "taan-fiord-2015/lh/180/earth model/records read -2 s a degree later", "station_set": "lh", "window_s": 180, "cause": "earth model", "change": "records read -2 s a degree later", "refused": null, "bearing_deg": 108.7, "downhill_deg": 108.7, "downhill_cosine": 0.717, "peak_n": 218300000000.0, "fit": 0.418, "prediction": 0.2344 },
+  { "key": "taan-fiord-2015/lh/180/noise before the slide/without channels whose last noise block is 3 times their median", "station_set": "lh", "window_s": 180, "cause": "noise before the slide", "change": "without channels whose last noise block is 3 times their median", "refused": null, "bearing_deg": 105.7, "downhill_deg": 105.8, "downhill_cosine": 0.741, "peak_n": 265500000000.0, "fit": 0.6111, "prediction": 0.5243 },
+  { "key": "taan-fiord-2015/lh/180/none/as it is", "station_set": "lh", "window_s": 180, "cause": "none", "change": "as it is", "refused": null, "bearing_deg": 107.8, "downhill_deg": 107.8, "downhill_cosine": 0.721, "peak_n": 264700000000.0, "fit": 0.5831, "prediction": 0.5048 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.BAGL", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.BAGL", "refused": null, "bearing_deg": 109.1, "downhill_deg": 109.2, "downhill_cosine": 0.745, "peak_n": 266300000000.0, "fit": 0.6094, "prediction": 0.5035 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.BCP", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.BCP", "refused": null, "bearing_deg": 107.8, "downhill_deg": 107.8, "downhill_cosine": 0.703, "peak_n": 259300000000.0, "fit": 0.571, "prediction": 0.4834 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.CYK", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.CYK", "refused": null, "bearing_deg": 108.7, "downhill_deg": 108.7, "downhill_cosine": 0.701, "peak_n": 262400000000.0, "fit": 0.5811, "prediction": 0.4909 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.GRNC", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.GRNC", "refused": null, "bearing_deg": 107.3, "downhill_deg": 107.3, "downhill_cosine": 0.652, "peak_n": 263500000000.0, "fit": 0.5824, "prediction": 0.4661 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.LOGN", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.LOGN", "refused": null, "bearing_deg": 105.6, "downhill_deg": 105.7, "downhill_cosine": 0.758, "peak_n": 265600000000.0, "fit": 0.611, "prediction": 0.4987 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.PNL", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.PNL", "refused": null, "bearing_deg": 107.7, "downhill_deg": 107.7, "downhill_cosine": 0.721, "peak_n": 259600000000.0, "fit": 0.5647, "prediction": 0.4776 },
+  { "key": "taan-fiord-2015/lh/180/one station/without AK.SII", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without AK.SII", "refused": null, "bearing_deg": 108.6, "downhill_deg": 108.6, "downhill_cosine": 0.745, "peak_n": 267100000000.0, "fit": 0.5771, "prediction": 0.4925 },
+  { "key": "taan-fiord-2015/lh/180/one station/without TA.N31M", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without TA.N31M", "refused": null, "bearing_deg": 107.5, "downhill_deg": 107.5, "downhill_cosine": 0.727, "peak_n": 266300000000.0, "fit": 0.5704, "prediction": 0.4813 },
+  { "key": "taan-fiord-2015/lh/180/one station/without US.EGAK", "station_set": "lh", "window_s": 180, "cause": "one station", "change": "without US.EGAK", "refused": null, "bearing_deg": 108.3, "downhill_deg": 108.4, "downhill_cosine": 0.703, "peak_n": 282600000000.0, "fit": 0.6318, "prediction": 0.5847 },
+  { "key": "taan-fiord-2015/lh/180/point source/2000 m deep", "station_set": "lh", "window_s": 180, "cause": "point source", "change": "2000 m deep", "refused": null, "bearing_deg": 107.7, "downhill_deg": 107.7, "downhill_cosine": 0.717, "peak_n": 269800000000.0, "fit": 0.5821, "prediction": 0.5035 },
+  { "key": "taan-fiord-2015/lh/180/point source/500 m deep", "station_set": "lh", "window_s": 180, "cause": "point source", "change": "500 m deep", "refused": null, "bearing_deg": 107.8, "downhill_deg": 107.8, "downhill_cosine": 0.722, "peak_n": 262100000000.0, "fit": 0.5835, "prediction": 0.5053 },
+  { "key": "taan-fiord-2015/lh/180/point source/moved +0 km N, +5 km E", "station_set": "lh", "window_s": 180, "cause": "point source", "change": "moved +0 km N, +5 km E", "refused": null, "bearing_deg": 107.2, "downhill_deg": 107.2, "downhill_cosine": 0.738, "peak_n": 255700000000.0, "fit": 0.5805, "prediction": 0.5006 },
+  { "key": "taan-fiord-2015/lh/180/point source/moved +0 km N, -5 km E", "station_set": "lh", "window_s": 180, "cause": "point source", "change": "moved +0 km N, -5 km E", "refused": null, "bearing_deg": 108.6, "downhill_deg": 108.6, "downhill_cosine": 0.692, "peak_n": 270200000000.0, "fit": 0.5863, "prediction": 0.5127 },
+  { "key": "taan-fiord-2015/lh/180/point source/moved +5 km N, +0 km E", "station_set": "lh", "window_s": 180, "cause": "point source", "change": "moved +5 km N, +0 km E", "refused": null, "bearing_deg": 108.5, "downhill_deg": 108.5, "downhill_cosine": 0.729, "peak_n": 260000000000.0, "fit": 0.5919, "prediction": 0.521 },
+  { "key": "taan-fiord-2015/lh/180/point source/moved -5 km N, +0 km E", "station_set": "lh", "window_s": 180, "cause": "point source", "change": "moved -5 km N, +0 km E", "refused": null, "bearing_deg": 107.1, "downhill_deg": 107.1, "downhill_cosine": 0.716, "peak_n": 267600000000.0, "fit": 0.5816, "prediction": 0.5067 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.BAGL turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.BAGL turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.098 (floor 0.20)", "bearing_deg": 114.2, "downhill_deg": 114.0, "downhill_cosine": 0.879, "peak_n": 210600000000.0, "fit": 0.352, "prediction": 0.0981 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.BCP turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.BCP turned over", "refused": null, "bearing_deg": 103.6, "downhill_deg": 103.6, "downhill_cosine": 0.479, "peak_n": 182600000000.0, "fit": 0.4017, "prediction": 0.2604 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.CYK turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.CYK turned over", "refused": null, "bearing_deg": 118.3, "downhill_deg": 118.2, "downhill_cosine": 0.754, "peak_n": 244300000000.0, "fit": 0.4723, "prediction": 0.3077 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.GRNC turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.GRNC turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.015 (floor 0.20)", "bearing_deg": 100.2, "downhill_deg": 100.5, "downhill_cosine": 0.646, "peak_n": 176300000000.0, "fit": 0.2979, "prediction": 0.0149 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.LOGN turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.LOGN turned over", "refused": "R3 prediction: leave-one-station-out variance reduction -0.017 (floor 0.20)", "bearing_deg": 97.0, "downhill_deg": 97.2, "downhill_cosine": 0.476, "peak_n": 154200000000.0, "fit": 0.2665, "prediction": -0.0165 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.PNL turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.PNL turned over", "refused": null, "bearing_deg": 99.2, "downhill_deg": 99.2, "downhill_cosine": 0.462, "peak_n": 172800000000.0, "fit": 0.3855, "prediction": 0.2123 },
+  { "key": "taan-fiord-2015/lh/180/polarity/AK.SII turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "AK.SII turned over", "refused": null, "bearing_deg": 117.6, "downhill_deg": 117.7, "downhill_cosine": 0.638, "peak_n": 234400000000.0, "fit": 0.4635, "prediction": 0.3009 },
+  { "key": "taan-fiord-2015/lh/180/polarity/TA.N31M turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "TA.N31M turned over", "refused": null, "bearing_deg": 115.0, "downhill_deg": 115.0, "downhill_cosine": 0.719, "peak_n": 212300000000.0, "fit": 0.4052, "prediction": 0.2149 },
+  { "key": "taan-fiord-2015/lh/180/polarity/US.EGAK turned over", "station_set": "lh", "window_s": 180, "cause": "polarity", "change": "US.EGAK turned over", "refused": null, "bearing_deg": 101.3, "downhill_deg": 101.3, "downhill_cosine": 0.707, "peak_n": 255000000000.0, "fit": 0.5255, "prediction": 0.3742 },
+  { "key": "taan-fiord-2015/lh/180/rotation/azimuth at the source, as before 0.4.0", "station_set": "lh", "window_s": 180, "cause": "rotation", "change": "azimuth at the source, as before 0.4.0", "refused": null, "bearing_deg": 107.8, "downhill_deg": 107.8, "downhill_cosine": 0.72, "peak_n": 264700000000.0, "fit": 0.5832, "prediction": 0.5048 },
+  { "key": "taan-fiord-2015/lh/180/sensor azimuth/horizontals only", "station_set": "lh", "window_s": 180, "cause": "sensor azimuth", "change": "horizontals only", "refused": "R1 geometry: only 3 station(s) contributed, below the minimum of 5; 3 stations / 6 channels, azimuthal gap 298 deg, distance 0.55-0.66 deg, median pre-event SNR 1.40" },
+  { "key": "taan-fiord-2015/lh/180/sensor azimuth/verticals only, which have none", "station_set": "lh", "window_s": 180, "cause": "sensor azimuth", "change": "verticals only, which have none", "refused": null, "bearing_deg": 104.0, "downhill_deg": 104.0, "downhill_cosine": 0.701, "peak_n": 257400000000.0, "fit": 0.6772, "prediction": 0.5668 },
+  { "key": "taan-fiord-2015/lh/180/zero impulse/not required", "station_set": "lh", "window_s": 180, "cause": "zero impulse", "change": "not required", "refused": null, "bearing_deg": 311.6, "downhill_deg": 131.7, "downhill_cosine": -0.904, "peak_n": 391500000000.0, "fit": 0.5947, "prediction": 0.4995 },
+  { "key": "taan-fiord-2015/lh/300/earth model/ak135f instead of PREM", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "ak135f instead of PREM", "refused": null, "bearing_deg": 336.1, "downhill_deg": 156.5, "downhill_cosine": -0.973, "peak_n": 365400000000.0, "fit": 0.5845, "prediction": 0.4616 },
+  { "key": "taan-fiord-2015/lh/300/earth model/random delays of 2 s, draw 0", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 0", "refused": null, "bearing_deg": 335.4, "downhill_deg": 155.8, "downhill_cosine": -0.972, "peak_n": 356600000000.0, "fit": 0.6038, "prediction": 0.4898 },
+  { "key": "taan-fiord-2015/lh/300/earth model/random delays of 2 s, draw 1", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 1", "refused": null, "bearing_deg": 333.6, "downhill_deg": 154.0, "downhill_cosine": -0.971, "peak_n": 362200000000.0, "fit": 0.6191, "prediction": 0.4752 },
+  { "key": "taan-fiord-2015/lh/300/earth model/random delays of 2 s, draw 2", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 2", "refused": null, "bearing_deg": 338.2, "downhill_deg": 158.6, "downhill_cosine": -0.976, "peak_n": 360400000000.0, "fit": 0.5912, "prediction": 0.4665 },
+  { "key": "taan-fiord-2015/lh/300/earth model/random delays of 2 s, draw 3", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 3", "refused": null, "bearing_deg": 334.4, "downhill_deg": 154.8, "downhill_cosine": -0.972, "peak_n": 356000000000.0, "fit": 0.6366, "prediction": 0.5291 },
+  { "key": "taan-fiord-2015/lh/300/earth model/records read +1 s a degree later", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "records read +1 s a degree later", "refused": null, "bearing_deg": 332.9, "downhill_deg": 153.4, "downhill_cosine": -0.968, "peak_n": 343400000000.0, "fit": 0.6771, "prediction": 0.5962 },
+  { "key": "taan-fiord-2015/lh/300/earth model/records read +2 s a degree later", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "records read +2 s a degree later", "refused": null, "bearing_deg": 328.0, "downhill_deg": 148.5, "downhill_cosine": -0.959, "peak_n": 331500000000.0, "fit": 0.6435, "prediction": 0.5416 },
+  { "key": "taan-fiord-2015/lh/300/earth model/records read -1 s a degree later", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "records read -1 s a degree later", "refused": null, "bearing_deg": 336.3, "downhill_deg": 156.6, "downhill_cosine": -0.975, "peak_n": 356600000000.0, "fit": 0.5431, "prediction": 0.38 },
+  { "key": "taan-fiord-2015/lh/300/earth model/records read -2 s a degree later", "station_set": "lh", "window_s": 300, "cause": "earth model", "change": "records read -2 s a degree later", "refused": null, "bearing_deg": 336.6, "downhill_deg": 156.9, "downhill_cosine": -0.976, "peak_n": 350200000000.0, "fit": 0.4698, "prediction": 0.2422 },
+  { "key": "taan-fiord-2015/lh/300/force window/120 s from 30 s before origin", "station_set": "lh", "window_s": 300, "cause": "force window", "change": "120 s from 30 s before origin", "refused": null, "bearing_deg": 101.3, "downhill_deg": 101.3, "downhill_cosine": 0.599, "peak_n": 240200000000.0, "fit": 0.561, "prediction": 0.4819 },
+  { "key": "taan-fiord-2015/lh/300/force window/150 s from 30 s before origin", "station_set": "lh", "window_s": 300, "cause": "force window", "change": "150 s from 30 s before origin", "refused": null, "bearing_deg": 106.6, "downhill_deg": 106.6, "downhill_cosine": 0.643, "peak_n": 241800000000.0, "fit": 0.568, "prediction": 0.4928 },
+  { "key": "taan-fiord-2015/lh/300/force window/180 s from 60 s before origin", "station_set": "lh", "window_s": 300, "cause": "force window", "change": "180 s from 60 s before origin", "refused": null, "bearing_deg": 110.8, "downhill_deg": 110.8, "downhill_cosine": 0.643, "peak_n": 243600000000.0, "fit": 0.5704, "prediction": 0.4829 },
+  { "key": "taan-fiord-2015/lh/300/force window/210 s from 30 s before origin", "station_set": "lh", "window_s": 300, "cause": "force window", "change": "210 s from 30 s before origin", "refused": null, "bearing_deg": 105.9, "downhill_deg": 106.0, "downhill_cosine": 0.636, "peak_n": 230200000000.0, "fit": 0.5924, "prediction": 0.5026 },
+  { "key": "taan-fiord-2015/lh/300/force window/240 s from 60 s before origin", "station_set": "lh", "window_s": 300, "cause": "force window", "change": "240 s from 60 s before origin", "refused": null, "bearing_deg": 121.0, "downhill_deg": 121.9, "downhill_cosine": 0.76, "peak_n": 255900000000.0, "fit": 0.5977, "prediction": 0.5023 },
+  { "key": "taan-fiord-2015/lh/300/noise before the slide/without channels whose last noise block is 3 times their median", "station_set": "lh", "window_s": 300, "cause": "noise before the slide", "change": "without channels whose last noise block is 3 times their median", "refused": null, "bearing_deg": 333.9, "downhill_deg": 155.9, "downhill_cosine": -0.95, "peak_n": 262300000000.0, "fit": 0.6521, "prediction": 0.5476 },
+  { "key": "taan-fiord-2015/lh/300/none/as it is", "station_set": "lh", "window_s": 300, "cause": "none", "change": "as it is", "refused": null, "bearing_deg": 335.0, "downhill_deg": 155.4, "downhill_cosine": -0.972, "peak_n": 358800000000.0, "fit": 0.6416, "prediction": 0.5309 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.BAGL", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.BAGL", "refused": null, "bearing_deg": 339.0, "downhill_deg": 159.4, "downhill_cosine": -0.971, "peak_n": 318800000000.0, "fit": 0.6703, "prediction": 0.5147 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.BCP", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.BCP", "refused": null, "bearing_deg": 330.1, "downhill_deg": 150.4, "downhill_cosine": -0.97, "peak_n": 406200000000.0, "fit": 0.6407, "prediction": 0.5221 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.CYK", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.CYK", "refused": null, "bearing_deg": 343.5, "downhill_deg": 163.9, "downhill_cosine": -0.975, "peak_n": 361600000000.0, "fit": 0.6423, "prediction": 0.5234 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.GRNC", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.GRNC", "refused": null, "bearing_deg": 331.7, "downhill_deg": 151.8, "downhill_cosine": -0.97, "peak_n": 384400000000.0, "fit": 0.6416, "prediction": 0.5084 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.LOGN", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.LOGN", "refused": "R5 amplitude: peak force 2.53e+11 N is 4.9 times the median of 13 noise windows (need 5 times, 5 windows)", "bearing_deg": 336.1, "downhill_deg": 157.6, "downhill_cosine": -0.96, "peak_n": 253500000000.0, "fit": 0.6355, "prediction": 0.5238 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.PNL", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.PNL", "refused": null, "bearing_deg": 333.1, "downhill_deg": 153.5, "downhill_cosine": -0.972, "peak_n": 384400000000.0, "fit": 0.629, "prediction": 0.5003 },
+  { "key": "taan-fiord-2015/lh/300/one station/without AK.SII", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without AK.SII", "refused": null, "bearing_deg": 329.5, "downhill_deg": 149.9, "downhill_cosine": -0.97, "peak_n": 367200000000.0, "fit": 0.6363, "prediction": 0.5135 },
+  { "key": "taan-fiord-2015/lh/300/one station/without TA.N31M", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without TA.N31M", "refused": null, "bearing_deg": 333.8, "downhill_deg": 154.2, "downhill_cosine": -0.972, "peak_n": 362700000000.0, "fit": 0.6323, "prediction": 0.507 },
+  { "key": "taan-fiord-2015/lh/300/one station/without US.EGAK", "station_set": "lh", "window_s": 300, "cause": "one station", "change": "without US.EGAK", "refused": null, "bearing_deg": 336.6, "downhill_deg": 156.9, "downhill_cosine": -0.974, "peak_n": 367100000000.0, "fit": 0.6849, "prediction": 0.6019 },
+  { "key": "taan-fiord-2015/lh/300/point source/2000 m deep", "station_set": "lh", "window_s": 300, "cause": "point source", "change": "2000 m deep", "refused": null, "bearing_deg": 334.7, "downhill_deg": 155.0, "downhill_cosine": -0.972, "peak_n": 365300000000.0, "fit": 0.6409, "prediction": 0.5301 },
+  { "key": "taan-fiord-2015/lh/300/point source/500 m deep", "station_set": "lh", "window_s": 300, "cause": "point source", "change": "500 m deep", "refused": null, "bearing_deg": 335.2, "downhill_deg": 155.6, "downhill_cosine": -0.973, "peak_n": 355600000000.0, "fit": 0.6417, "prediction": 0.531 },
+  { "key": "taan-fiord-2015/lh/300/point source/moved +0 km N, +5 km E", "station_set": "lh", "window_s": 300, "cause": "point source", "change": "moved +0 km N, +5 km E", "refused": null, "bearing_deg": 338.6, "downhill_deg": 158.9, "downhill_cosine": -0.974, "peak_n": 342400000000.0, "fit": 0.6381, "prediction": 0.5257 },
+  { "key": "taan-fiord-2015/lh/300/point source/moved +0 km N, -5 km E", "station_set": "lh", "window_s": 300, "cause": "point source", "change": "moved +0 km N, -5 km E", "refused": null, "bearing_deg": 332.9, "downhill_deg": 153.3, "downhill_cosine": -0.972, "peak_n": 365200000000.0, "fit": 0.645, "prediction": 0.5385 },
+  { "key": "taan-fiord-2015/lh/300/point source/moved +5 km N, +0 km E", "station_set": "lh", "window_s": 300, "cause": "point source", "change": "moved +5 km N, +0 km E", "refused": null, "bearing_deg": 335.5, "downhill_deg": 155.8, "downhill_cosine": -0.974, "peak_n": 342500000000.0, "fit": 0.6506, "prediction": 0.5476 },
+  { "key": "taan-fiord-2015/lh/300/point source/moved -5 km N, +0 km E", "station_set": "lh", "window_s": 300, "cause": "point source", "change": "moved -5 km N, +0 km E", "refused": null, "bearing_deg": 335.6, "downhill_deg": 156.0, "downhill_cosine": -0.971, "peak_n": 359800000000.0, "fit": 0.6384, "prediction": 0.5299 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.BAGL turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.BAGL turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.101 (floor 0.20)", "bearing_deg": 353.6, "downhill_deg": 173.0, "downhill_cosine": -0.968, "peak_n": 227400000000.0, "fit": 0.3726, "prediction": 0.101 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.BCP turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.BCP turned over", "refused": null, "bearing_deg": 333.2, "downhill_deg": 153.5, "downhill_cosine": -0.97, "peak_n": 353500000000.0, "fit": 0.468, "prediction": 0.2989 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.CYK turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.CYK turned over", "refused": null, "bearing_deg": 343.7, "downhill_deg": 163.9, "downhill_cosine": -0.971, "peak_n": 354000000000.0, "fit": 0.5196, "prediction": 0.346 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.GRNC turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.GRNC turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.022 (floor 0.20)", "bearing_deg": 338.7, "downhill_deg": 158.7, "downhill_cosine": -0.973, "peak_n": 297300000000.0, "fit": 0.3207, "prediction": 0.0217 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.LOGN turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.LOGN turned over", "refused": "R3 prediction: leave-one-station-out variance reduction -0.046 (floor 0.20); R5 amplitude: peak force 1.31e+11 N is 4.2 times the median of 13 noise windows (need 5 times, 5 windows)", "bearing_deg": 142.3, "downhill_deg": 142.0, "downhill_cosine": 0.272, "peak_n": 131400000000.0, "fit": 0.2457, "prediction": -0.0457 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.PNL turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.PNL turned over", "refused": null, "bearing_deg": 342.1, "downhill_deg": 162.4, "downhill_cosine": -0.974, "peak_n": 270000000000.0, "fit": 0.4267, "prediction": 0.243 },
+  { "key": "taan-fiord-2015/lh/300/polarity/AK.SII turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "AK.SII turned over", "refused": null, "bearing_deg": 331.0, "downhill_deg": 151.3, "downhill_cosine": -0.968, "peak_n": 357500000000.0, "fit": 0.5066, "prediction": 0.3231 },
+  { "key": "taan-fiord-2015/lh/300/polarity/TA.N31M turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "TA.N31M turned over", "refused": null, "bearing_deg": 334.6, "downhill_deg": 154.9, "downhill_cosine": -0.975, "peak_n": 320300000000.0, "fit": 0.4486, "prediction": 0.2373 },
+  { "key": "taan-fiord-2015/lh/300/polarity/US.EGAK turned over", "station_set": "lh", "window_s": 300, "cause": "polarity", "change": "US.EGAK turned over", "refused": null, "bearing_deg": 315.7, "downhill_deg": 136.7, "downhill_cosine": -0.91, "peak_n": 281000000000.0, "fit": 0.5493, "prediction": 0.3554 },
+  { "key": "taan-fiord-2015/lh/300/rotation/azimuth at the source, as before 0.4.0", "station_set": "lh", "window_s": 300, "cause": "rotation", "change": "azimuth at the source, as before 0.4.0", "refused": null, "bearing_deg": 334.9, "downhill_deg": 155.3, "downhill_cosine": -0.972, "peak_n": 359400000000.0, "fit": 0.6416, "prediction": 0.5309 },
+  { "key": "taan-fiord-2015/lh/300/sensor azimuth/horizontals only", "station_set": "lh", "window_s": 300, "cause": "sensor azimuth", "change": "horizontals only", "refused": "R1 geometry: only 3 station(s) contributed, below the minimum of 5; 3 stations / 6 channels, azimuthal gap 298 deg, distance 0.55-0.66 deg, median pre-event SNR 1.40" },
+  { "key": "taan-fiord-2015/lh/300/sensor azimuth/verticals only, which have none", "station_set": "lh", "window_s": 300, "cause": "sensor azimuth", "change": "verticals only, which have none", "refused": null, "bearing_deg": 330.8, "downhill_deg": 161.4, "downhill_cosine": -0.889, "peak_n": 220200000000.0, "fit": 0.723, "prediction": 0.5939 },
+  { "key": "taan-fiord-2015/lh/300/zero impulse/not required", "station_set": "lh", "window_s": 300, "cause": "zero impulse", "change": "not required", "refused": null, "bearing_deg": 168.8, "downhill_deg": 168.8, "downhill_cosine": 0.994, "peak_n": 681000000000.0, "fit": 0.6433, "prediction": 0.5295 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/ak135f instead of PREM", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "ak135f instead of PREM", "refused": null, "bearing_deg": 106.4, "downhill_deg": 106.5, "downhill_cosine": 0.713, "peak_n": 276000000000.0, "fit": 0.4513, "prediction": 0.4303 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/random delays of 2 s, draw 0", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 0", "refused": null, "bearing_deg": 106.7, "downhill_deg": 106.7, "downhill_cosine": 0.726, "peak_n": 266400000000.0, "fit": 0.4352, "prediction": 0.3922 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/random delays of 2 s, draw 1", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 1", "refused": null, "bearing_deg": 106.9, "downhill_deg": 107.0, "downhill_cosine": 0.696, "peak_n": 272300000000.0, "fit": 0.4404, "prediction": 0.4092 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/random delays of 2 s, draw 2", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 2", "refused": null, "bearing_deg": 109.0, "downhill_deg": 109.1, "downhill_cosine": 0.75, "peak_n": 259500000000.0, "fit": 0.4265, "prediction": 0.369 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/random delays of 2 s, draw 3", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "random delays of 2 s, draw 3", "refused": null, "bearing_deg": 106.4, "downhill_deg": 106.5, "downhill_cosine": 0.732, "peak_n": 272000000000.0, "fit": 0.4398, "prediction": 0.404 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/records read +1 s a degree later", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "records read +1 s a degree later", "refused": null, "bearing_deg": 107.4, "downhill_deg": 107.5, "downhill_cosine": 0.705, "peak_n": 277700000000.0, "fit": 0.4612, "prediction": 0.4412 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/records read +2 s a degree later", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "records read +2 s a degree later", "refused": null, "bearing_deg": 107.7, "downhill_deg": 107.8, "downhill_cosine": 0.706, "peak_n": 273700000000.0, "fit": 0.4509, "prediction": 0.4271 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/records read -1 s a degree later", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "records read -1 s a degree later", "refused": null, "bearing_deg": 107.2, "downhill_deg": 107.3, "downhill_cosine": 0.7, "peak_n": 271300000000.0, "fit": 0.4446, "prediction": 0.4207 },
+  { "key": "taan-fiord-2015/multiband/180/earth model/records read -2 s a degree later", "station_set": "multiband", "window_s": 180, "cause": "earth model", "change": "records read -2 s a degree later", "refused": null, "bearing_deg": 107.9, "downhill_deg": 108.0, "downhill_cosine": 0.683, "peak_n": 267800000000.0, "fit": 0.4357, "prediction": 0.4077 },
+  { "key": "taan-fiord-2015/multiband/180/noise before the slide/without channels whose last noise block is 3 times their median", "station_set": "multiband", "window_s": 180, "cause": "noise before the slide", "change": "without channels whose last noise block is 3 times their median", "refused": null, "bearing_deg": 102.4, "downhill_deg": 102.4, "downhill_cosine": 0.718, "peak_n": 277300000000.0, "fit": 0.4527, "prediction": 0.435 },
+  { "key": "taan-fiord-2015/multiband/180/none/as it is", "station_set": "multiband", "window_s": 180, "cause": "none", "change": "as it is", "refused": null, "bearing_deg": 107.0, "downhill_deg": 107.1, "downhill_cosine": 0.706, "peak_n": 276500000000.0, "fit": 0.4576, "prediction": 0.4372 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AK.BAGL", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AK.BAGL", "refused": null, "bearing_deg": 108.9, "downhill_deg": 109.0, "downhill_cosine": 0.729, "peak_n": 276300000000.0, "fit": 0.456, "prediction": 0.4283 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AK.BCP", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AK.BCP", "refused": null, "bearing_deg": 107.0, "downhill_deg": 107.1, "downhill_cosine": 0.695, "peak_n": 272700000000.0, "fit": 0.4358, "prediction": 0.4123 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AK.CYK", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AK.CYK", "refused": null, "bearing_deg": 108.4, "downhill_deg": 108.5, "downhill_cosine": 0.677, "peak_n": 271800000000.0, "fit": 0.4491, "prediction": 0.4273 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AK.GRNC", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AK.GRNC", "refused": null, "bearing_deg": 106.4, "downhill_deg": 106.5, "downhill_cosine": 0.645, "peak_n": 274400000000.0, "fit": 0.4384, "prediction": 0.4139 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AK.LOGN", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AK.LOGN", "refused": null, "bearing_deg": 100.4, "downhill_deg": 100.5, "downhill_cosine": 0.733, "peak_n": 284600000000.0, "fit": 0.4332, "prediction": 0.4112 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AT.OHAK", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AT.OHAK", "refused": null, "bearing_deg": 108.0, "downhill_deg": 108.2, "downhill_cosine": 0.702, "peak_n": 287800000000.0, "fit": 0.5686, "prediction": 0.5423 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without AT.YKU2", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without AT.YKU2", "refused": null, "bearing_deg": 107.6, "downhill_deg": 107.7, "downhill_cosine": 0.707, "peak_n": 278300000000.0, "fit": 0.4293, "prediction": 0.4033 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without CN.YUK4", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without CN.YUK4", "refused": null, "bearing_deg": 107.2, "downhill_deg": 107.3, "downhill_cosine": 0.722, "peak_n": 277700000000.0, "fit": 0.4656, "prediction": 0.444 },
+  { "key": "taan-fiord-2015/multiband/180/one station/without CN.YUK6", "station_set": "multiband", "window_s": 180, "cause": "one station", "change": "without CN.YUK6", "refused": null, "bearing_deg": 107.2, "downhill_deg": 107.2, "downhill_cosine": 0.72, "peak_n": 278500000000.0, "fit": 0.4671, "prediction": 0.4428 },
+  { "key": "taan-fiord-2015/multiband/180/point source/2000 m deep", "station_set": "multiband", "window_s": 180, "cause": "point source", "change": "2000 m deep", "refused": null, "bearing_deg": 107.0, "downhill_deg": 107.1, "downhill_cosine": 0.704, "peak_n": 282500000000.0, "fit": 0.457, "prediction": 0.4363 },
+  { "key": "taan-fiord-2015/multiband/180/point source/500 m deep", "station_set": "multiband", "window_s": 180, "cause": "point source", "change": "500 m deep", "refused": null, "bearing_deg": 107.0, "downhill_deg": 107.1, "downhill_cosine": 0.706, "peak_n": 273500000000.0, "fit": 0.4578, "prediction": 0.4374 },
+  { "key": "taan-fiord-2015/multiband/180/point source/moved +0 km N, +5 km E", "station_set": "multiband", "window_s": 180, "cause": "point source", "change": "moved +0 km N, +5 km E", "refused": null, "bearing_deg": 106.0, "downhill_deg": 106.2, "downhill_cosine": 0.719, "peak_n": 270200000000.0, "fit": 0.4556, "prediction": 0.4329 },
+  { "key": "taan-fiord-2015/multiband/180/point source/moved +0 km N, -5 km E", "station_set": "multiband", "window_s": 180, "cause": "point source", "change": "moved +0 km N, -5 km E", "refused": null, "bearing_deg": 108.5, "downhill_deg": 108.6, "downhill_cosine": 0.666, "peak_n": 278800000000.0, "fit": 0.4524, "prediction": 0.4285 },
+  { "key": "taan-fiord-2015/multiband/180/point source/moved +5 km N, +0 km E", "station_set": "multiband", "window_s": 180, "cause": "point source", "change": "moved +5 km N, +0 km E", "refused": null, "bearing_deg": 108.3, "downhill_deg": 108.5, "downhill_cosine": 0.715, "peak_n": 268100000000.0, "fit": 0.4517, "prediction": 0.4239 },
+  { "key": "taan-fiord-2015/multiband/180/point source/moved -5 km N, +0 km E", "station_set": "multiband", "window_s": 180, "cause": "point source", "change": "moved -5 km N, +0 km E", "refused": null, "bearing_deg": 106.4, "downhill_deg": 106.5, "downhill_cosine": 0.698, "peak_n": 279200000000.0, "fit": 0.451, "prediction": 0.426 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AK.BAGL turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AK.BAGL turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.092 (floor 0.20); R4 support: 5 station(s) predicted at 0.20 or better, gap 237 deg (need 5 within 200)", "bearing_deg": 114.2, "downhill_deg": 114.4, "downhill_cosine": 0.854, "peak_n": 210100000000.0, "fit": 0.2812, "prediction": 0.0916 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AK.BCP turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AK.BCP turned over", "refused": null, "bearing_deg": 101.7, "downhill_deg": 101.7, "downhill_cosine": 0.476, "peak_n": 187100000000.0, "fit": 0.2988, "prediction": 0.2025 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AK.CYK turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AK.CYK turned over", "refused": null, "bearing_deg": 120.9, "downhill_deg": 120.9, "downhill_cosine": 0.743, "peak_n": 253300000000.0, "fit": 0.3781, "prediction": 0.2742 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AK.GRNC turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AK.GRNC turned over", "refused": "R2 fit: variance reduction 0.232 weighted and 0.172 with equal channel weights (floor 0.20 for both); R3 prediction: leave-one-station-out variance reduction -0.017 (floor 0.20)", "bearing_deg": 97.4, "downhill_deg": 98.0, "downhill_cosine": 0.568, "peak_n": 175500000000.0, "fit": 0.232, "prediction": -0.0168 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AK.LOGN turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AK.LOGN turned over", "refused": "R2 fit: variance reduction 0.163 weighted and 0.161 with equal channel weights (floor 0.20 for both); R3 prediction: leave-one-station-out variance reduction -0.076 (floor 0.20)", "bearing_deg": 93.3, "downhill_deg": 93.4, "downhill_cosine": 0.486, "peak_n": 141600000000.0, "fit": 0.1632, "prediction": -0.0758 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AT.OHAK turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AT.OHAK turned over", "refused": null, "bearing_deg": 111.3, "downhill_deg": 111.4, "downhill_cosine": 0.689, "peak_n": 261400000000.0, "fit": 0.4351, "prediction": 0.4104 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/AT.YKU2 turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "AT.YKU2 turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.115 (floor 0.20)", "bearing_deg": 89.4, "downhill_deg": 89.3, "downhill_cosine": 0.242, "peak_n": 174900000000.0, "fit": 0.2883, "prediction": 0.1151 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/CN.YUK4 turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "CN.YUK4 turned over", "refused": null, "bearing_deg": 109.9, "downhill_deg": 109.9, "downhill_cosine": 0.751, "peak_n": 265400000000.0, "fit": 0.4012, "prediction": 0.3653 },
+  { "key": "taan-fiord-2015/multiband/180/polarity/CN.YUK6 turned over", "station_set": "multiband", "window_s": 180, "cause": "polarity", "change": "CN.YUK6 turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.189 (floor 0.20)", "bearing_deg": 114.1, "downhill_deg": 114.1, "downhill_cosine": 0.725, "peak_n": 213900000000.0, "fit": 0.3024, "prediction": 0.1886 },
+  { "key": "taan-fiord-2015/multiband/180/rotation/azimuth at the source, as before 0.4.0", "station_set": "multiband", "window_s": 180, "cause": "rotation", "change": "azimuth at the source, as before 0.4.0", "refused": null, "bearing_deg": 107.0, "downhill_deg": 107.1, "downhill_cosine": 0.705, "peak_n": 276600000000.0, "fit": 0.4576, "prediction": 0.437 },
+  { "key": "taan-fiord-2015/multiband/180/sensor azimuth/horizontals only", "station_set": "multiband", "window_s": 180, "cause": "sensor azimuth", "change": "horizontals only", "refused": "R3 prediction: leave-one-station-out variance reduction 0.155 (floor 0.20); R4 support: 2 station(s) predicted at 0.20 or better, gap 326 deg (need 5 within 200)", "bearing_deg": 71.8, "downhill_deg": 42.1, "downhill_cosine": 0.72, "peak_n": 427600000000.0, "fit": 0.2429, "prediction": 0.1555 },
+  { "key": "taan-fiord-2015/multiband/180/sensor azimuth/verticals only, which have none", "station_set": "multiband", "window_s": 180, "cause": "sensor azimuth", "change": "verticals only, which have none", "refused": null, "bearing_deg": 99.8, "downhill_deg": 99.9, "downhill_cosine": 0.674, "peak_n": 271100000000.0, "fit": 0.6361, "prediction": 0.608 },
+  { "key": "taan-fiord-2015/multiband/180/zero impulse/not required", "station_set": "multiband", "window_s": 180, "cause": "zero impulse", "change": "not required", "refused": null, "bearing_deg": 313.9, "downhill_deg": 133.9, "downhill_cosine": -0.877, "peak_n": 364900000000.0, "fit": 0.4649, "prediction": 0.4245 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/ak135f instead of PREM", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "ak135f instead of PREM", "refused": null, "bearing_deg": 333.2, "downhill_deg": 153.5, "downhill_cosine": -0.972, "peak_n": 352800000000.0, "fit": 0.4804, "prediction": 0.4214 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/random delays of 2 s, draw 0", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 0", "refused": null, "bearing_deg": 331.6, "downhill_deg": 151.9, "downhill_cosine": -0.969, "peak_n": 345900000000.0, "fit": 0.467, "prediction": 0.3893 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/random delays of 2 s, draw 1", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 1", "refused": null, "bearing_deg": 330.6, "downhill_deg": 150.9, "downhill_cosine": -0.968, "peak_n": 341900000000.0, "fit": 0.4721, "prediction": 0.4039 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/random delays of 2 s, draw 2", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 2", "refused": null, "bearing_deg": 335.8, "downhill_deg": 156.2, "downhill_cosine": -0.974, "peak_n": 352300000000.0, "fit": 0.4585, "prediction": 0.3719 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/random delays of 2 s, draw 3", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "random delays of 2 s, draw 3", "refused": null, "bearing_deg": 331.8, "downhill_deg": 152.1, "downhill_cosine": -0.971, "peak_n": 337800000000.0, "fit": 0.4705, "prediction": 0.3961 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/records read +1 s a degree later", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "records read +1 s a degree later", "refused": null, "bearing_deg": 333.5, "downhill_deg": 153.8, "downhill_cosine": -0.971, "peak_n": 343000000000.0, "fit": 0.5022, "prediction": 0.4423 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/records read +2 s a degree later", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "records read +2 s a degree later", "refused": null, "bearing_deg": 336.4, "downhill_deg": 156.8, "downhill_cosine": -0.973, "peak_n": 338000000000.0, "fit": 0.4922, "prediction": 0.429 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/records read -1 s a degree later", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "records read -1 s a degree later", "refused": null, "bearing_deg": 331.3, "downhill_deg": 151.6, "downhill_cosine": -0.971, "peak_n": 342900000000.0, "fit": 0.4749, "prediction": 0.4118 },
+  { "key": "taan-fiord-2015/multiband/300/earth model/records read -2 s a degree later", "station_set": "multiband", "window_s": 300, "cause": "earth model", "change": "records read -2 s a degree later", "refused": null, "bearing_deg": 331.9, "downhill_deg": 152.2, "downhill_cosine": -0.972, "peak_n": 342200000000.0, "fit": 0.4648, "prediction": 0.3982 },
+  { "key": "taan-fiord-2015/multiband/300/force window/120 s from 30 s before origin", "station_set": "multiband", "window_s": 300, "cause": "force window", "change": "120 s from 30 s before origin", "refused": null, "bearing_deg": 102.6, "downhill_deg": 102.8, "downhill_cosine": 0.625, "peak_n": 255900000000.0, "fit": 0.4436, "prediction": 0.4278 },
+  { "key": "taan-fiord-2015/multiband/300/force window/150 s from 30 s before origin", "station_set": "multiband", "window_s": 300, "cause": "force window", "change": "150 s from 30 s before origin", "refused": null, "bearing_deg": 107.3, "downhill_deg": 107.4, "downhill_cosine": 0.651, "peak_n": 252300000000.0, "fit": 0.4462, "prediction": 0.4275 },
+  { "key": "taan-fiord-2015/multiband/300/force window/180 s from 60 s before origin", "station_set": "multiband", "window_s": 300, "cause": "force window", "change": "180 s from 60 s before origin", "refused": null, "bearing_deg": 113.9, "downhill_deg": 113.9, "downhill_cosine": 0.656, "peak_n": 252900000000.0, "fit": 0.449, "prediction": 0.4203 },
+  { "key": "taan-fiord-2015/multiband/300/force window/210 s from 30 s before origin", "station_set": "multiband", "window_s": 300, "cause": "force window", "change": "210 s from 30 s before origin", "refused": null, "bearing_deg": 106.0, "downhill_deg": 106.1, "downhill_cosine": 0.618, "peak_n": 246800000000.0, "fit": 0.4646, "prediction": 0.4291 },
+  { "key": "taan-fiord-2015/multiband/300/force window/240 s from 60 s before origin", "station_set": "multiband", "window_s": 300, "cause": "force window", "change": "240 s from 60 s before origin", "refused": null, "bearing_deg": 127.4, "downhill_deg": 129.1, "downhill_cosine": 0.778, "peak_n": 274200000000.0, "fit": 0.4695, "prediction": 0.4307 },
+  { "key": "taan-fiord-2015/multiband/300/noise before the slide/without channels whose last noise block is 3 times their median", "station_set": "multiband", "window_s": 300, "cause": "noise before the slide", "change": "without channels whose last noise block is 3 times their median", "refused": "R5 amplitude: peak force 2.36e+11 N is 4.9 times the median of 13 noise windows (need 5 times, 5 windows)", "bearing_deg": 309.6, "downhill_deg": 133.5, "downhill_cosine": -0.847, "peak_n": 236400000000.0, "fit": 0.4704, "prediction": 0.437 },
+  { "key": "taan-fiord-2015/multiband/300/none/as it is", "station_set": "multiband", "window_s": 300, "cause": "none", "change": "as it is", "refused": null, "bearing_deg": 331.5, "downhill_deg": 151.8, "downhill_cosine": -0.97, "peak_n": 346600000000.0, "fit": 0.498, "prediction": 0.4378 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AK.BAGL", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AK.BAGL", "refused": null, "bearing_deg": 333.5, "downhill_deg": 154.0, "downhill_cosine": -0.965, "peak_n": 304600000000.0, "fit": 0.4873, "prediction": 0.3973 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AK.BCP", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AK.BCP", "refused": null, "bearing_deg": 327.1, "downhill_deg": 147.4, "downhill_cosine": -0.972, "peak_n": 385100000000.0, "fit": 0.4726, "prediction": 0.4087 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AK.CYK", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AK.CYK", "refused": null, "bearing_deg": 341.4, "downhill_deg": 161.7, "downhill_cosine": -0.976, "peak_n": 342000000000.0, "fit": 0.4803, "prediction": 0.4238 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AK.GRNC", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AK.GRNC", "refused": null, "bearing_deg": 328.1, "downhill_deg": 148.2, "downhill_cosine": -0.969, "peak_n": 382900000000.0, "fit": 0.4756, "prediction": 0.409 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AK.LOGN", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AK.LOGN", "refused": "R5 amplitude: peak force 2.33e+11 N is 4.4 times the median of 13 noise windows (need 5 times, 5 windows)", "bearing_deg": 303.8, "downhill_deg": 127.4, "downhill_cosine": -0.823, "peak_n": 233200000000.0, "fit": 0.4464, "prediction": 0.4087 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AT.OHAK", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AT.OHAK", "refused": null, "bearing_deg": 336.7, "downhill_deg": 157.0, "downhill_cosine": -0.972, "peak_n": 333800000000.0, "fit": 0.6128, "prediction": 0.5412 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without AT.YKU2", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without AT.YKU2", "refused": null, "bearing_deg": 330.7, "downhill_deg": 151.0, "downhill_cosine": -0.971, "peak_n": 370400000000.0, "fit": 0.4613, "prediction": 0.3758 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without CN.YUK4", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without CN.YUK4", "refused": null, "bearing_deg": 330.7, "downhill_deg": 151.1, "downhill_cosine": -0.971, "peak_n": 350900000000.0, "fit": 0.5076, "prediction": 0.4467 },
+  { "key": "taan-fiord-2015/multiband/300/one station/without CN.YUK6", "station_set": "multiband", "window_s": 300, "cause": "one station", "change": "without CN.YUK6", "refused": null, "bearing_deg": 326.1, "downhill_deg": 146.4, "downhill_cosine": -0.971, "peak_n": 373000000000.0, "fit": 0.5034, "prediction": 0.4335 },
+  { "key": "taan-fiord-2015/multiband/300/point source/2000 m deep", "station_set": "multiband", "window_s": 300, "cause": "point source", "change": "2000 m deep", "refused": null, "bearing_deg": 331.2, "downhill_deg": 151.5, "downhill_cosine": -0.97, "peak_n": 354500000000.0, "fit": 0.4979, "prediction": 0.4373 },
+  { "key": "taan-fiord-2015/multiband/300/point source/500 m deep", "station_set": "multiband", "window_s": 300, "cause": "point source", "change": "500 m deep", "refused": null, "bearing_deg": 331.6, "downhill_deg": 152.0, "downhill_cosine": -0.97, "peak_n": 342700000000.0, "fit": 0.498, "prediction": 0.4379 },
+  { "key": "taan-fiord-2015/multiband/300/point source/moved +0 km N, +5 km E", "station_set": "multiband", "window_s": 300, "cause": "point source", "change": "moved +0 km N, +5 km E", "refused": null, "bearing_deg": 335.3, "downhill_deg": 155.6, "downhill_cosine": -0.972, "peak_n": 329300000000.0, "fit": 0.4857, "prediction": 0.4217 },
+  { "key": "taan-fiord-2015/multiband/300/point source/moved +0 km N, -5 km E", "station_set": "multiband", "window_s": 300, "cause": "point source", "change": "moved +0 km N, -5 km E", "refused": null, "bearing_deg": 329.4, "downhill_deg": 149.8, "downhill_cosine": -0.969, "peak_n": 352400000000.0, "fit": 0.4929, "prediction": 0.4296 },
+  { "key": "taan-fiord-2015/multiband/300/point source/moved +5 km N, +0 km E", "station_set": "multiband", "window_s": 300, "cause": "point source", "change": "moved +5 km N, +0 km E", "refused": null, "bearing_deg": 332.6, "downhill_deg": 152.9, "downhill_cosine": -0.973, "peak_n": 332700000000.0, "fit": 0.4925, "prediction": 0.4225 },
+  { "key": "taan-fiord-2015/multiband/300/point source/moved -5 km N, +0 km E", "station_set": "multiband", "window_s": 300, "cause": "point source", "change": "moved -5 km N, +0 km E", "refused": null, "bearing_deg": 332.7, "downhill_deg": 153.1, "downhill_cosine": -0.969, "peak_n": 341900000000.0, "fit": 0.4806, "prediction": 0.4154 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AK.BAGL turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AK.BAGL turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.048 (floor 0.20); R4 support: 5 station(s) predicted at 0.20 or better, gap 237 deg (need 5 within 200)", "bearing_deg": 347.9, "downhill_deg": 167.4, "downhill_cosine": -0.967, "peak_n": 214100000000.0, "fit": 0.2878, "prediction": 0.0481 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AK.BCP turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AK.BCP turned over", "refused": null, "bearing_deg": 329.5, "downhill_deg": 149.7, "downhill_cosine": -0.971, "peak_n": 319600000000.0, "fit": 0.3313, "prediction": 0.2114 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AK.CYK turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AK.CYK turned over", "refused": null, "bearing_deg": 342.3, "downhill_deg": 162.4, "downhill_cosine": -0.971, "peak_n": 342500000000.0, "fit": 0.4049, "prediction": 0.2826 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AK.GRNC turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AK.GRNC turned over", "refused": "R2 fit: variance reduction 0.242 weighted and 0.184 with equal channel weights (floor 0.20 for both); R3 prediction: leave-one-station-out variance reduction -0.048 (floor 0.20); R4 support: 4 station(s) predicted at 0.20 or better, gap 274 deg (need 5 within 200)", "bearing_deg": 334.5, "downhill_deg": 154.5, "downhill_cosine": -0.976, "peak_n": 287300000000.0, "fit": 0.2417, "prediction": -0.0482 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AK.LOGN turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AK.LOGN turned over", "refused": "R2 fit: variance reduction 0.173 weighted and 0.166 with equal channel weights (floor 0.20 for both); R3 prediction: leave-one-station-out variance reduction -0.076 (floor 0.20); R4 support: 3 station(s) predicted at 0.20 or better, gap 160 deg (need 5 within 200)", "bearing_deg": 182.6, "downhill_deg": 182.5, "downhill_cosine": 0.448, "peak_n": 170100000000.0, "fit": 0.1734, "prediction": -0.0758 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AT.OHAK turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AT.OHAK turned over", "refused": null, "bearing_deg": 344.2, "downhill_deg": 164.3, "downhill_cosine": -0.973, "peak_n": 318100000000.0, "fit": 0.4634, "prediction": 0.407 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/AT.YKU2 turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "AT.YKU2 turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.122 (floor 0.20)", "bearing_deg": 339.4, "downhill_deg": 159.7, "downhill_cosine": -0.956, "peak_n": 226000000000.0, "fit": 0.313, "prediction": 0.1218 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/CN.YUK4 turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "CN.YUK4 turned over", "refused": null, "bearing_deg": 330.1, "downhill_deg": 150.4, "downhill_cosine": -0.972, "peak_n": 345400000000.0, "fit": 0.4302, "prediction": 0.3569 },
+  { "key": "taan-fiord-2015/multiband/300/polarity/CN.YUK6 turned over", "station_set": "multiband", "window_s": 300, "cause": "polarity", "change": "CN.YUK6 turned over", "refused": "R3 prediction: leave-one-station-out variance reduction 0.188 (floor 0.20)", "bearing_deg": 325.0, "downhill_deg": 145.2, "downhill_cosine": -0.973, "peak_n": 364500000000.0, "fit": 0.3426, "prediction": 0.188 },
+  { "key": "taan-fiord-2015/multiband/300/rotation/azimuth at the source, as before 0.4.0", "station_set": "multiband", "window_s": 300, "cause": "rotation", "change": "azimuth at the source, as before 0.4.0", "refused": null, "bearing_deg": 331.2, "downhill_deg": 151.6, "downhill_cosine": -0.97, "peak_n": 347000000000.0, "fit": 0.498, "prediction": 0.4376 },
+  { "key": "taan-fiord-2015/multiband/300/sensor azimuth/horizontals only", "station_set": "multiband", "window_s": 300, "cause": "sensor azimuth", "change": "horizontals only", "refused": "R3 prediction: leave-one-station-out variance reduction 0.145 (floor 0.20); R4 support: 3 station(s) predicted at 0.20 or better, gap 298 deg (need 5 within 200); R5 amplitude: peak force 4.82e+11 N is 4.8 times the median of 13 noise windows (need 5 times, 5 windows)", "bearing_deg": 320.6, "downhill_deg": 132.2, "downhill_cosine": -0.651, "peak_n": 482200000000.0, "fit": 0.2918, "prediction": 0.1451 },
+  { "key": "taan-fiord-2015/multiband/300/sensor azimuth/verticals only, which have none", "station_set": "multiband", "window_s": 300, "cause": "sensor azimuth", "change": "verticals only, which have none", "refused": "R5 amplitude: peak force 2.07e+11 N is 4.8 times the median of 13 noise windows (need 5 times, 5 windows)", "bearing_deg": 297.2, "downhill_deg": 122.1, "downhill_cosine": -0.691, "peak_n": 206800000000.0, "fit": 0.6785, "prediction": 0.6247 },
+  { "key": "taan-fiord-2015/multiband/300/zero impulse/not required", "station_set": "multiband", "window_s": 300, "cause": "zero impulse", "change": "not required", "refused": null, "bearing_deg": 138.0, "downhill_deg": 138.1, "downhill_cosine": 0.991, "peak_n": 698000000000.0, "fit": 0.4894, "prediction": 0.423 }
+ ]
+}
