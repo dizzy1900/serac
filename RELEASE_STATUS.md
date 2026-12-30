@@ -1422,7 +1422,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
     pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
     main block, which is 60 m, where the solver is 7 to 51 % early over drops; the four owner decisions; and the volume estimate of L6.
-    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26 and three times on 2026-12-27,
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27 and once on 2026-12-30,
     before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe
