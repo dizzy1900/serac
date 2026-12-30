@@ -17,8 +17,9 @@ are not blind. No person has reviewed this.
   degrees on both station sets, against 332 and 335 with 300 s and a published 96. No other candidate
   explains it alone.
 - **What puts the slow cycle into Taan Fiord's records is not known.**
+- **On other cases the zero does not hold, and the weights add nothing** (section 8, a later review). The window does.
 - **One test catches every reversal: does the force point down the slope it says it moved along?** On synthetics it
-  refuses almost nothing else. It would refuse Lamplugh, and whether that is right is not known.
+  refuses almost nothing else. It would refuse Lamplugh, and that is probably wrong (section 8).
 - **A window that is too short does its own damage.** A slide that outlasts it is read backwards or at
   half its force. That needs a second test.
 
@@ -56,7 +57,8 @@ All counts share the same 50 noise windows and three directions of push. They ar
 
 ## 3. The window, the smoothing and the weights
 
-Slides down slopes of 0.25 and 0.5, over by 170 s. 1,680 cases each.
+Slides down slopes of 0.25 and 0.5, over by 170 s. 1,680 cases each. The weakest far force of 0.4.0's cases, 5e11 N, is
+left out here; section 8 has weaker forces. On 0.4.0's own cases, which go uphill and include it, the last row reverses 6 of 1,028 and not 0.
 
 | Weights | Force window | Compute | Reversed | Median peak over truth, 60 / 150 s |
 |---|---|---|---|---|
@@ -172,7 +174,7 @@ the new weights that is 2.
 2. The remaining 3 to 10 degrees.
 3. **Lamplugh.** Its bearing hardly depends on the window (336 to 354 degrees), but its vertical force
    disagrees with it: slope correlations of -0.12 and -0.32. A slide of 1.6 km down over 10.5 km has little vertical
-   force, so the test may be wrong there, or the bearing may be. No published bearing is in the tree.
+   force, so the test may be wrong there, or the bearing may be. No published bearing is in the tree. Section 8 has what speaks for the bearing.
 4. Response removal tapers the records between 150 and 300 s, and the kernels are not tapered. It moves Taan Fiord by about 3 degrees in
    the short window. It was not repaired or studied further.
 
@@ -215,10 +217,41 @@ Green's functions (ak135f at Taan Fiord's stations) have rows. 342 MB were downl
 
 **A validation event lies inside a noise week.** Mount Steele, 2015-10-12 02:01:41, is in 0.3.0's noise week before Taan Fiord.
 Ten of its windows have that signal in their records. All ten were refused before an inversion. 0.4.0's held-out windows start later and
-do not contain it, but its exploration used the first 33 h of that week as noise. The new plan keeps clear of every slide in the ESEC catalogue.
+do not contain it, but its exploration used the first 33 h of that week as noise. The noise records of the new plan (items 1 to 3 of its section 4) hold one slide of the ESEC catalogue, in Austria, which stays in. **Its earthquake
+ranges (item 4) hold ten more**, of which Mount La Perouse, 2014-02-16, is large. No validation event lies in them; Karrat Fjord, 2017-06-17, comes just after the last one ends. Check the list of windows against the catalogue before it is committed.
+
+## 8. Independent review, 30 December 2026
+
+By another AI agent, after the plan was committed. Same noise windows, same quick solver. 0.5.0 was not built and no record of the plan's section 4 was opened.
+`diagnosis.json` was rebuilt from the raw rows first and came out identical.
+
+**Equal cases.** A method that refuses more is counted on easier cases. On the same ones the gain is larger, not smaller, and the window and the weights overlap
+(`equal_cases`). "Drawn" are new cases: any direction, any start from 20 s before to 30 s after the origin, as the plan draws them, at 2e11 N near field and 3e12 N far.
+
+| Reversed | 0.4.0 | Window alone | Weights alone | Both |
+|---|---|---|---|---|
+| Section 3, the 1,259 cases every method computes | 79 | 7 | 16 | 0 |
+| Section 3, all 1,652 inverted, before any refusal | 203 | 17 | 59 | 0 |
+| 0.4.0's uphill slides, all 1,063 inverted | 177 | 23 | 44 | 8 |
+| **Drawn, all 1,167 inverted** | 107 | **13** | 37 | **13** |
+
+- **The window is the main cause, and the sign of the vertical force is not**: slides that go up gain as much.
+- **"None in 1,583" does not hold on other cases.** On the drawn ones both changes together reverse 13 of 1,126 that compute, and 25 of 720 at 1e11 N near field and 5e11 N far.
+  The weights remove none that the window leaves there (13 of 1,125 without them). They let more weak slides compute.
+- **R6 caught every one** of the 38, and refused none of the slides that were right.
+- So rule G5 of the plan will hold because of R6 and not because the window and weights are right. Its synthetics go down by construction, and R6 refuses what goes up.
+  Before R6 its 1 % would be broken: 2.0 % of the drawn cases at the plan's own forces pass R1 to R5 reversed. **Report G5 before R6 as well**, and by noise window: those cases come from 9 of 50.
+
+**R6 probably refuses Lamplugh wrongly.**
+
+- The slide came off a north-facing ridge and ran 10 km down the glacier (Dufresne et al., doi:10.5194/egusphere-egu2020-391). M2 reads 351 and 354 degrees, and 334 to 354 whatever the window.
+- "Slides go down" does not imply that R6 passes. A slide that drops in its first tenth and then runs on a 3 % slope reads -0.05 to 0.01 **without any noise**
+  (`tests/unit/models/lfh/test_diagnose_v05_script.py`). Lamplugh reads -0.11 and -0.32.
+- No synthetic of the plan has that shape, so G7 cannot measure it. Of the three published slides that compute, R6 refuses one, and that one is probably right.
+
 
 ## Files
 
 - `diagnosis.json`: the summary. Synthetic, except `events`, `candidates_for_taan_fiord` and `earthquakes`.
-- `scripts/diagnose_lfh_v05.py`: `synthetic`, `curved`, `timing`, `events`, `quakes` and `candidates`, then `summary`. The rows go to
-  the git-ignored `data/interim/lfh_v05/`. About 40 minutes in all on one busy core.
+- `scripts/diagnose_lfh_v05.py`: `synthetic`, `curved`, `timing`, `random`, `events`, `quakes` and `candidates`, then `summary`. The rows go to
+  the git-ignored `data/interim/lfh_v05/`. About 45 minutes in all on one busy core.

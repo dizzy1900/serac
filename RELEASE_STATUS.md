@@ -1609,14 +1609,14 @@ Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/RE
 
 115. **M2's 300 s force window lets it turn a slide around, and its synthetic slides hid the test that shows it.** The band ends at a period of
     150 s, so a slow cycle as long as the window costs almost no fit, and it can change the sign of the momentum. On synthetics a 210 s window with
-    weights that follow the noise reverses 0 of 1,583, where 0.4.0's settings reverse 81 of 1,262. The force itself shows the fault: it
+    weights that follow the noise reverses 0 of 1,583, where 0.4.0's settings reverse 81 of 1,262. With drawn directions and starts it is 13 of 1,126, with or without the new weights. The force itself shows the fault: it
     points up the slope. 0.4.0's own synthetics could not show that, because `shaped_force` in `src/serac/models/lfh/acceptance_v04.py` gives the
     vertical force the sign of a slide that goes uphill. Its results on size, bearing and mass do not depend on that sign as far as was seen. It is left as it is,
     because the 0.4.0 records depend on it.
 116. **Taan Fiord's 120 degrees come from the same window, but what sets it off is not known.** Every force window of 120 to 240 s gives 101 to 127 degrees
     against a published 96. Station polarity, single stations, sensor azimuths, the rotation convention, ak135f, small delays and a moved point source do not explain it.
     The records hold something with a period near 300 s that no synthetic slide in ordinary noise reproduces. It may be noise, tilt, water in the fjord
-    or a slow end of the slide. The event's answer was known when this was found. Lamplugh has the opposite problem: a steady bearing that its vertical force contradicts.
+    or a slow end of the slide. The event's answer was known when this was found. Lamplugh has the opposite problem: a steady bearing that its vertical force contradicts. The bearing is probably right and the test wrong (section 8 of the README).
 117. **No M2 config notices a slide that outlasts its force window.** On synthetics such a slide comes back reversed, or the right way round at about half
     its force, and passes every test of 0.4.0. With 0.4.0's 300 s window that takes a slide that ends more than 240 s after the given origin; a shorter window makes it
     likelier. The plan of 0.5.0 has a test for it.

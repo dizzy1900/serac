@@ -34,7 +34,9 @@ A separate configuration, 0.5.0: 0.4.0 with one more block of settings.
 
 ## Consequences
 
-- **M2 would refuse more.** Lamplugh, one of its three published slides, is expected to refuse R6. Whether that is a false alarm is not known.
+- **M2 would refuse more.** Lamplugh, one of its three published slides, is expected to refuse R6. **That is probably a false alarm**: the slide
+  came off a north-facing ridge (doi:10.5194/egusphere-egu2020-391) and the bearing that R6 refuses is 351 to 354 degrees. A slide that drops first and then
+  runs level reads a slope correlation of about 0 without any noise, although it never goes uphill (review, `reports/m2/v0.5.0/README.md`, section 8).
 - Slides that last longer than about 180 s cannot be measured. They should refuse.
 - Every inversion is solved twice, for R7.
 - The new weights make R5 weak against earthquakes. The higher R3 floor has to make up for it.
@@ -44,7 +46,8 @@ A separate configuration, 0.5.0: 0.4.0 with one more block of settings.
 ## Alternatives looked at
 
 - **Keep 300 s and add R6 alone.** It catches the reversals on synthetics, but Taan Fiord would refuse, and so would 6 % of slides that a shorter window reads correctly.
-- **240 s**: 20 reversals of 1,581 with the new weights, against 0 of 1,583 with 210 s.
+- **240 s**: 20 reversals of 1,581 with the new weights, against 0 of 1,583 with 210 s. On cases drawn afterwards by a reviewer it is 12 of 1,125 against 13 of 1,126.
+- **The 210 s window with 0.4.0's weights**: 13 of 1,125 on those drawn cases, the same as with the new weights.
 - **180 s or less**: cuts off slides of 150 s and reverses them.
 - **First differences instead of second**: more reversals, 209 of 1,443.
 - **Choose the window by evidence**: picks 300 s for Taan Fiord's LH set.
