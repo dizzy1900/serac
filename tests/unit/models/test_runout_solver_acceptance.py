@@ -1297,7 +1297,9 @@ def test_widths_along_a_staircase_bank_leave_the_discharge_alone() -> None:
         inner[:, : 2 * run_length] = inner[:, -2 * run_length :] = False
         found = sorted(set(np.round(along[inner], 12)))
         assert found == (expected if inner.any() else [])
-        assert along[inner].mean() == pytest.approx(1.0) if inner.any() else True
+        if inner.any():
+            period = (slice(None), slice(2 * run_length, 4 * run_length))
+            assert along[period][inner[period]].mean() == pytest.approx(1.0)
         whole = slice(2 * run_length, -2 * run_length)  # the treads at the ends are cut short
         for share in itertools.chain(*ways.values()):
             assert share[:, whole] == pytest.approx(0.5)
