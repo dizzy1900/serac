@@ -45,8 +45,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 SETUPS = HERE / "tests" / "unit" / "models"
-if str(SETUPS) not in sys.path:
-    sys.path.insert(0, str(SETUPS))
+for folder in (HERE, SETUPS):  # one of the two files imports the other as `tests.unit.models`
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
 
 import test_runout_solver_acceptance as acceptance  # noqa: E402
 import test_runout_solver_channels as channels  # noqa: E402
