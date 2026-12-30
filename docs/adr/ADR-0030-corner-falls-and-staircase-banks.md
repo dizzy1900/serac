@@ -1,7 +1,9 @@
 # ADR-0030: Falls at corners, and banks that run across the grid
 
-- Status: proposed. Diagnosis and design, written before the code
+- Status: **proposed**. Built as solver v0.7.0; the owner has not accepted it, and no person has reviewed it
 - Date: 2026-12-30
+
+The sections up to "How it is judged" were committed before the code (`a8775a0`) and are unchanged. What was built, and what came out, follows them.
 
 ## Context
 
@@ -64,3 +66,74 @@ largest known arrival error.
 
 The benchmark's own numbers for G5 and G8, every existing solver case, and the seven beds with drops. No bound is moved. No benchmark
 event is run, and no Langtang arrival or reach is read. A case that v0.6.0 meets and the new version misses is listed here.
+
+## What was built
+
+The first design worked, so there was no second one. Its shipped form differs from the text above in three ways.
+
+- **The even part is used for the depths that cross a corner as well**, and not only in the gradient. With it in the gradient alone the
+  channel two cells wide still gained 4 to 5%. "No steeper than" became: no more than twice the gentler of the two grounds, where a diagonal
+  neighbour counts with half its rise. The first form of this slowed a steep chain that turns between faces and corners from 0.80 to
+  0.50 of its speed. The shipped one leaves every chain as it was.
+- **The widths come from the water and not from a map of cells.** Each cell has shares: how far it is shut towards each side, and how far the
+  way along that side is open. Treads are counted with those shares, up to eight cells each way. A film on a bank therefore cannot switch the rule on or off,
+  and 1e-12 m of noise moves nothing by more than about 1e-9 m. Where a bank is partly under water the rule applies in part.
+- **The water that falls through a corner brings the speed of half the drop**, as at a face. Without this, drops in diagonal channels came out up to
+  23% late.
+
+Neither part has a constant fitted to a result. The factor two, the half and the eight cells are choices of form.
+The plain and the compiled step give equal values in every test.
+
+## What it gives
+
+Measured on made-up beds. No benchmark event was run and no Langtang arrival or reach was read.
+
+| | v0.6.0 | v0.7.0 | Bound |
+|---|---|---|---|
+| G8: greatest rise of energy at the cliff, water 1 m deep or more, 60 / 30 / 15 m cells | 64 / 111 / 203% | below 0 in all seven shapes measured so far; the new eighth one is item 3 below | 2% |
+| G5: slowest of 36 oblique channels between 150 m banks | 0.63, 16 under 0.90 | 0.93, none under 0.90 | 0.90 |
+| Arrival in the oblique channels that v0.6.0 missed, 60 m cells | 5 to 12% late | within 1% | |
+| Drops in a diagonal channel joined at corners, 60 / 30 / 15 m cells, against 7.5 m cells along the grid | 25 to 54 / 17 to 37 / 9 to 27% early | 18 to 37 / 11 to 23 / 3 to 13% early | |
+| The seven beds with drops along the grid | 9 to 43% early | **the same**: all 14 arrivals at 60 and 30 m equal to the last digit | |
+
+The drops in diagonal channels, and the valleys and banks below, are in `reports/runout/oblique_channels_v0.7.0.json` and
+`oblique_channels_v0.6.0.json`, from `scripts/runout_oblique_channels.py`. The rest is in `solver_gates_v0.7.0.json` and
+`arrival_effects_v0.7.0.json`.
+
+So the largest known arrival error, early arrival over drops, is **not mended**. It is smaller in diagonal one-cell channels and untouched along the grid.
+
+## What it does not give
+
+1. **In a smooth valley that crosses the grid, G5's fault is still there.** The rule for banks needs banks that are walls to the water. G5 is measured
+   between banks of 150 m. In V-shaped valleys arrivals are what they were: up to 89% late at 60 m cells where the sides rise by 0.3, and the flow takes
+   1.5 to 3.7 times as long at 30 m cells where they rise by 1.0. At some angles nothing arrives within 900 s. Troughs with a flat floor gain up to 7 points at 60 m. Between straight banks no higher than
+   the water, 8 m, the speed is 0.63 to 0.80 of the analytic one (v0.6.0: 0.60 to 0.77). These references are this solver along the grid at 10 m cells.
+   **Keeping the number of G5 does not show that a real valley is right.**
+2. **A case that v0.6.0 met is missed**: `test_the_error_does_not_grow_under_refinement[front at 45 degrees]`. The errors at 60, 30 and 15 m are 0.2, 1.6
+   and 1.1%, and may grow by one point per halving. They were 1.2, 1.6 and 1.3%. The finer ones are no larger; the coarse one became small.
+3. **Energy can still rise by more than 2% in one place that G8 did not look at.** 5 m of water at 30 m/s goes over the 150 m cliff in a one-cell channel
+   that steps up a row every six columns: 2.7% at 15 m cells and 3.3% at 4 m, and 3.2 and 4.6% with other
+   depths in the benchmark's own measurement. At 60 and 30 m cells it does not rise. In the first pair of cases v0.6.0 gives 4.0 and 4.6%. The cause is another one: `cos(theta)` takes the bank on one side and the cliff on the other for one steep slope,
+   and with `cos(theta)` = 1 the energy does not rise. A search over staircases found it. It is now a test, which misses, and a shape of the G8 measurement, so
+   **G8 stays `not_met`**. Leaving it out would have made G8 `met` on the shapes it had before.
+4. In the same flow two cells wide the rise went up, from 1.0 to 1.7% at 15 m cells. That is inside the bound.
+5. **A step costs about 1.3 to 1.5 times as much** (1.36 to 1.64 ms before, 1.79 to 2.34 ms now, on a busy machine).
+6. The 5.7 degree channel, 240 m wide between 4 m banks, went from 0.739 to 0.737 of its speed.
+
+Water that climbs a step through corners changed as well. Of 5 m at 30 m/s, which meets a 40 m step in a one-cell channel at 45 degrees, 0.10 gets past where
+v0.6.0 let 0.44 past. Along the grid the same step lets 0.06 past. Steps of 10 and 20 m changed by less than 0.02 (`verification_v0.7.0.json`).
+
+Seven cases that v0.6.0 missed are met: five oblique channels, the front along a 3-2 staircase and the diagonal cliff. With the new miss and the
+new test, the solver misses 36 cases where v0.6.0 missed 41.
+
+**G5 stays `not_met` as well.** Its number holds, but two expected failures are behind it: the front at 45 degrees (item 2) and the convergence of an oblique
+channel, where errors below 0.007% do not fall at every refinement. Reading C5 of the benchmark counts an expected failure against its condition.
+The first is new; the second was there with v0.6.0.
+
+## Decision
+
+For the owner: accept v0.7.0, or keep v0.6.0. The recommendation is to accept it. It is better or equal everywhere measured, apart from
+points 2, 4, 5 and 6. It does not open the benchmark: G8 and G5 stay `not_met` as
+said above, and G3 and G12 stop every event for reasons that are not the solver's.
+
+A next attempt at item 1 would have to treat a sloping bank that the water covers in part. That is a different scheme and not a correction of this one.

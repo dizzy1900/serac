@@ -80,7 +80,7 @@ UNMET: dict[str, str] = {
     "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": "322 s for 526 s",
     "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": "518 s for 866 s",
     "test_a_side_branch_does_not_hold_up_the_valley[3]": "7% later",
-    "test_a_side_branch_does_not_hold_up_the_valley[14]": "41% later",
+    "test_a_side_branch_does_not_hold_up_the_valley[14]": "39% later",
     "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.07, 0.15, 0.13%",
     "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": "1.0513",
     "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861",

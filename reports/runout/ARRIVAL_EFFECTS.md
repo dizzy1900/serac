@@ -4,9 +4,9 @@
 > made-up beds. No Langtang arrival or reach was read or used.
 >
 > **Not about the stored ensemble.** The ensemble and the other results in this folder came from solver
-> v0.2.0, which is superseded. Every number here is from v0.6.0. They cannot be used to correct those runs.
+> v0.2.0, which is superseded. Every number here is from v0.7.0. They cannot be used to correct those runs.
 
-Solver v0.6.0 misses 41 of its verification cases (`RELEASE_STATUS.md` gap 84). Condition L2 of the
+Solver v0.7.0 misses 36 of its verification cases (`RELEASE_STATUS.md` gap 84). Condition L2 of the
 new ensemble asks what each one does to an arrival time. Most of the cases do not measure an arrival:
 they measure an energy, a leak or a height. This page says how each fault is carried to one.
 
@@ -66,7 +66,7 @@ independent scheme's does not. On beds with ramps, the solver is also run with `
 | Slab edges | 2 | none: null | | |
 | Stopped flow | 1 | none: null | | |
 
-The families are of 41 cases in all. The script holds the exact numbers, and reads the cases from the tests.
+The families are of the 41 cases of v0.6.0. Section 5.4 has the two that came with v0.7.0. The script holds the exact numbers, and reads the cases from the tests.
 
 **Choices that set the size of an effect**, each made once and before any run:
 
@@ -208,20 +208,20 @@ v0.7.0 had not been started. The first definition had been tried once at each ce
 2. **The front at 45 degrees** (`test_the_error_does_not_grow_under_refinement[front at 45 degrees]`), in the family "refinement only". The
    same front in a straight channel 240 m wide at 45 degrees, defined like the oblique channel of that family.
 
-## 6. Results for v0.6.0
+## 6. Results for v0.7.0
 
-**An arrival error was measured on the bed of 38 of the 41 cases. It is a measured effect of the case's fault for 28 of them at
-60 m and 27 at 30 m.** For the other 10 and 11 the arrival does not carry the fault, and three have no arrival at all.
+**An arrival error was measured on the bed of 33 of the 36 cases. It is a measured effect of the case's fault for 23 of them at
+60 m and 22 at 30 m.** For the other 10 and 11 the arrival does not carry the fault, and three have no arrival at all.
 
 In per cent of the reference arrival; minus is early. "Own cells" is the largest effect at the cell sizes
-at which the test itself misses. The data are in `reports/runout/arrival_effects_v0.6.0.json`. There, only `for_l2_60m` and `for_l2_30m` are
+at which the test itself misses. The data are in `reports/runout/arrival_effects_v0.7.0.json`; those of v0.6.0 are beside it. There, only `for_l2_60m` and `for_l2_30m` are
 for L2, and they go together with `worst_place`.
 
 <!-- the table is written by the script -->
 | Family | Case | 60 m | 30 m | Worst place, 60 and 30 m | Own cells | Same feature at 30 m | Reference |
 |---|---|---|---|---|---|---|---|
 | dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]` | -42.1 | -18.5 | -42.1, -18.5 | -42.1 |  | 2026 s ± 0.2 % |
-| dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]` | -34.7 | -16.1 | -34.7, -16.1 | -34.7 |  | 2081 s ± 0.2 % |
+| dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]` | -34.8 | -16.3 | -34.8, -16.3 | -34.8 |  | 2081 s ± 0.2 % |
 | dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]` | -30.9 | -13.2 | -30.9, -13.2 | -30.9 |  | 2081 s ± 0.2 % |
 | dams and leaks | `test_a_diagonal_wall_one_cell_thick_holds_water` | -81.2 | -80.9 |  | -81.2 | -3.7 | 1082 s ± 0.1 % |
 | drops | `test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]` | -14.1 | -7.3 | -21.6, -9.6 | -14.1 |  | 1140 s ± 0.7 % |
@@ -229,26 +229,22 @@ for L2, and they go together with `worst_place`.
 | drops | `test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]` | -23.6 | -14.4 | -31.3, -14.6 | -23.6 |  | 518 s ± 1.0 % |
 | drops | `test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]` | -43.4 | -22.0 | -43.4, -22.4 | -43.4 |  | 587 s ± 1.2 % |
 | drops | `test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]` | -46.5 | -23.6 | -46.5, -24.1 | -46.5 |  | 1003 s ± 1.2 % |
-| energy on climbs | `test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel` | +10.0 | +5.3 |  | +10.0 | +5.3 | 90 s ± 0.2 % |
+| energy on climbs | `test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]` | -17.6 | -11.2 |  | +10.1 |  | 39 s ± 39.5 % |
 | energy on climbs | `test_climbing_an_even_slope_never_adds_energy[0.1]` | +7.6 | +6.7 |  | +7.6 |  | 44 s ± 1.0 % |
 | energy on climbs | `test_climbing_an_even_slope_never_adds_energy[0.2]` | +8.3 | +6.4 |  | +8.3 |  | 39 s ± 1.1 % |
 | energy on climbs | `test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]` | +14.7 | +11.7 |  | +11.7 |  | 31 s ± 1.1 % |
 | energy on climbs | `test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]` | +14.3 | +10.8 |  | +4.7 |  | 31 s ± 1.7 % |
 | energy on climbs | `test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]` | +8.2 | +7.3 |  | +2.6 |  | 45 s ± 4.8 % |
 | noise | `test_noise_on_a_uniform_flow_decays[1.0]` | +8.7 | +3.2 |  | +8.7 |  | 102 s ± 0.0 % |
+| refinement only | `test_the_error_does_not_grow_under_refinement[front at 45 degrees]` | -1.2 | +0.1 |  | -1.2 |  | 201 s ± 0.0 % |
 | refinement only | `test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed` | +0.2 | +0.2 |  | -0.6 |  | 1220 s ± 0.0 % |
 | refinement only | `test_v16_in_subcritical_flow_down_a_stepped_bed` | +0.2 | +0.2 |  | +0.2 |  | 1220 s ± 0.0 % |
 | refinement only | `test_an_oblique_channel_converges_at_fixed_width` | -0.7 | -0.5 |  | -0.7 |  | 201 s ± 0.0 % |
 | run-up | `test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]` | -16.7 | -7.9 |  | -2.0 |  | 105 s ± 1.8 % |
 | run-up | `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | -6.3 | -2.0 |  | -6.3 | +1.1 | 53 s ± 1.6 % |
 | run-up | `test_run_up_does_not_depend_on_the_cell_size` | +10.3 | +7.2 |  | +10.3 |  | 55 s ± 1.6 % |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]` | +5.5 | +7.0 |  | +5.5 |  | 201 s ± 0.0 % |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]` | +6.1 | +6.1 |  | +6.1 |  | 201 s ± 0.0 % |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]` | +12.0 | +14.9 |  | +12.0 |  | 201 s ± 0.0 % |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]` | +7.2 | +6.5 |  | +7.2 |  | 201 s ± 0.0 % |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]` | +9.0 | +16.6 |  | +9.0 |  | 201 s ± 0.0 % |
-| side branches | `test_a_side_branch_does_not_hold_up_the_valley[3]` | +18.1 | +16.1 |  | +18.1 | +14.1 | 294 s ± 0.0 % |
-| side branches | `test_a_side_branch_does_not_hold_up_the_valley[14]` | +59.0 | +33.9 |  | +59.0 | +9.5 | 294 s ± 0.0 % |
+| side branches | `test_a_side_branch_does_not_hold_up_the_valley[3]` | +17.8 | +16.0 |  | +17.8 | +15.8 | 294 s ± 0.0 % |
+| side branches | `test_a_side_branch_does_not_hold_up_the_valley[14]` | +58.1 | +33.8 |  | +58.1 | +11.6 | 294 s ± 0.0 % |
 | sills | `test_v13_discharge_over_a_sill[20.0]` | +7.1 | +8.8 |  | +9.8 |  | 258 s on a smooth bed; 314 s by the independent scheme on the step |
 | sills | `test_v13_discharge_over_a_sill[10.0]` | +7.1 | +8.8 |  | +10.9 |  | 258 s on a smooth bed; 314 s by the independent scheme on the step |
 | sills | `test_v13_discharge_over_a_sill[5.0]` | +7.1 | +8.8 |  | +11.5 |  | 258 s on a smooth bed; 314 s by the independent scheme on the step |
@@ -256,9 +252,8 @@ for L2, and they go together with `worst_place`.
 | sills | `test_v13_discharge_over_a_sill_does_not_fall_under_refinement` | +7.1 | +8.8 |  | +11.8 |  | 258 s on a smooth bed; 314 s by the independent scheme on the step |
 | slab edges | `test_a_slab_below_yield_only_relaxes_its_edge_on_a_fine_grid` | null | null |  | null |  | none |
 | slab edges | `test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]` | null | null |  | null |  | none |
-| staircases | `test_a_front_follows_a_wider_staircase[3-2]` | +9.5 | +27.5 |  | +9.5 | +12.4 | 201 s ± 0.0 % |
-| staircases | `test_a_front_follows_a_channel_carved_through_faces[EED]` | +29.8 | +79.5 |  | +29.8 | +27.5 | 201 s ± 0.0 % |
-| staircases | `test_a_front_follows_a_channel_carved_through_faces[EEEED]` | +26.1 | +64.3 |  | +26.1 | +33.1 | 201 s ± 0.0 % |
+| staircases | `test_a_front_follows_a_channel_carved_through_faces[EED]` | +7.9 | +13.8 |  | +7.9 | +1.2 | 201 s ± 0.0 % |
+| staircases | `test_a_front_follows_a_channel_carved_through_faces[EEEED]` | +11.7 | +24.1 |  | +11.7 | +2.4 | 201 s ± 0.0 % |
 | stopped flow | `test_a_flow_that_stops_stays_where_it_stopped` | null | null |  | null |  | none |
 | surge into still water | `test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water` | +6.7 | +2.7 | +6.7, +2.7 | +6.7 |  | 15 s ± 0.2 % |
 
@@ -267,42 +262,37 @@ for L2, and they go together with `worst_place`.
 | Family | Case | Fault makes it | Control | Left at 60 m | Left at 30 m | Carried at 60 m | Carried at 30 m |
 |---|---|---|---|---|---|---|---|
 | dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]` | early | the same lake at the same place, each cell at its highest ground | -35.2 | -16.1 | yes | yes |
-| dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]` | early | the same lake at the same place, each cell at its highest ground | -32.8 | -15.2 | yes | yes |
-| dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]` | early | the same lake at the same place, each cell at its highest ground | -28.3 | -12.1 | yes | yes |
-| dams and leaks | `test_a_diagonal_wall_one_cell_thick_holds_water` | early | a wall two cells thick, joined through faces | -77.1 | -77.2 | yes | yes |
+| dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]` | early | the same lake at the same place, each cell at its highest ground | -32.9 | -15.3 | yes | yes |
+| dams and leaks | `test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]` | early | the same lake at the same place, each cell at its highest ground | -28.7 | -12.3 | yes | yes |
+| dams and leaks | `test_a_diagonal_wall_one_cell_thick_holds_water` | early | a wall two cells thick, joined through faces | -77.0 | -77.2 | yes | yes |
 | drops | `test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]` | early | an even slope with the same mean fall | -14.2 | -7.5 | yes | yes |
 | drops | `test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]` | early | an even slope with the same mean fall | -19.2 | -7.4 | yes | yes |
 | drops | `test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]` | early | an even slope with the same mean fall | -25.5 | -15.9 | yes | yes |
 | drops | `test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]` | early | an even slope with the same mean fall | -46.4 | -24.4 | yes | yes |
 | drops | `test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]` | early | an even slope with the same mean fall | -49.7 | -26.2 | yes | yes |
-| energy on climbs | `test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel` | early | no film on the lip | -1.5 | +0.0 | **no** | **no** |
+| energy on climbs | `test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]` | early | `cos(theta)` = 1, with which the test's energy does not rise | +6.1 | +9.0 | **no** | **no** |
 | energy on climbs | `test_climbing_an_even_slope_never_adds_energy[0.1]` | early | nothing to climb | -0.7 | -1.5 | **no** | **no** |
 | energy on climbs | `test_climbing_an_even_slope_never_adds_energy[0.2]` | early | nothing to climb | +0.4 | -1.9 | **no** | **no** |
 | energy on climbs | `test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]` | early | nothing to climb | +2.9 | -0.2 | **no** | **no** |
 | energy on climbs | `test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]` | early | nothing to climb | +3.1 | -1.0 | **no** | **no** |
 | energy on climbs | `test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]` | early | nothing to climb | -1.1 | -1.1 | **no** | **no** |
 | noise | `test_noise_on_a_uniform_flow_decays[1.0]` | either | no noise in the water | +0.0 | +0.0 | **no** | **no** |
+| refinement only | `test_the_error_does_not_grow_under_refinement[front at 45 degrees]` | either | none: all of it is the error | all | all | yes | yes |
 | refinement only | `test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed` | either | none: all of it is the error | all | all | yes | yes |
 | refinement only | `test_v16_in_subcritical_flow_down_a_stepped_bed` | either | none: all of it is the error | all | all | yes | yes |
 | refinement only | `test_an_oblique_channel_converges_at_fixed_width` | either | none: all of it is the error | all | all | yes | yes |
 | run-up | `test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]` | early | nothing to climb | -12.0 | +2.6 | yes | **no** |
 | run-up | `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | late | nothing to climb | +1.1 | +0.2 | **no** | **no** |
 | run-up | `test_run_up_does_not_depend_on_the_cell_size` | late | nothing to climb | +1.3 | -0.5 | **no** | **no** |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[36.87-120.0]` | late | a straight channel as wide, along the grid | +5.6 | +6.9 | yes | yes |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-240.0]` | late | a straight channel as wide, along the grid | +6.2 | +6.0 | yes | yes |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[14.036-120.0]` | late | a straight channel as wide, along the grid | +12.2 | +14.8 | yes | yes |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-240.0]` | late | a straight channel as wide, along the grid | +7.4 | +6.4 | yes | yes |
-| shallow angles | `test_a_channel_has_the_same_speed_at_any_angle_to_the_grid[5.711-120.0]` | late | a straight channel as wide, along the grid | +9.2 | +16.4 | yes | yes |
-| side branches | `test_a_side_branch_does_not_hold_up_the_valley[3]` | late | every corner open | +8.0 | +6.6 | yes | yes |
-| side branches | `test_a_side_branch_does_not_hold_up_the_valley[14]` | late | every corner open | +44.9 | +20.0 | yes | yes |
+| side branches | `test_a_side_branch_does_not_hold_up_the_valley[3]` | late | every corner open | +7.7 | +6.6 | yes | yes |
+| side branches | `test_a_side_branch_does_not_hold_up_the_valley[14]` | late | every corner open | +42.7 | +18.7 | yes | yes |
 | sills | `test_v13_discharge_over_a_sill[20.0]` | late | no sill | +14.1 | +12.8 | yes | yes |
 | sills | `test_v13_discharge_over_a_sill[10.0]` | late | no sill | +14.1 | +12.8 | yes | yes |
 | sills | `test_v13_discharge_over_a_sill[5.0]` | late | no sill | +14.1 | +12.8 | yes | yes |
 | sills | `test_v13_discharge_over_a_sill[2.5]` | late | no sill | +14.1 | +12.8 | yes | yes |
 | sills | `test_v13_discharge_over_a_sill_does_not_fall_under_refinement` | late | no sill | +14.1 | +12.8 | yes | yes |
-| staircases | `test_a_front_follows_a_wider_staircase[3-2]` | late | a straight channel 120 m wide, along the grid | +9.6 | +27.3 | yes | yes |
-| staircases | `test_a_front_follows_a_channel_carved_through_faces[EED]` | late | a straight channel 120 m wide, along the grid | +30.0 | +79.3 | yes | yes |
-| staircases | `test_a_front_follows_a_channel_carved_through_faces[EEEED]` | late | a straight channel 120 m wide, along the grid | +26.2 | +64.1 | yes | yes |
+| staircases | `test_a_front_follows_a_channel_carved_through_faces[EED]` | late | a straight channel 120 m wide, along the grid | +8.0 | +13.6 | yes | yes |
+| staircases | `test_a_front_follows_a_channel_carved_through_faces[EEEED]` | late | a straight channel 120 m wide, along the grid | +11.8 | +23.9 | yes | yes |
 | surge into still water | `test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water` | either | the same station with no noise in the bed | +0.0 | +0.0 | **no** | **no** |
 
 **A pass near the greatest height.** The effect where both arrive; otherwise which one does. In brackets: the solver with `cos(theta) = 1`.
@@ -324,9 +314,9 @@ for L2, and they go together with `worst_place`.
 | `test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]` | 0.8 | 200 s ± 2 % | -11.1 (-11.1) | +2.5 (+2.5) | +3.1 (+3.1) | +3.7 (+3.7) |
 | `test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]` | 1 | never | neither (neither) | neither (neither) | neither (neither) | neither (neither) |
 | `test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]` | 1.2 | never | neither (neither) | neither (neither) | neither (neither) | neither (neither) |
-| `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | 0.8 | 65 s ± 2 % | -5.8 (-5.8) | -1.8 (-1.8) |  |  |
+| `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | 0.8 | 65 s ± 2 % | -5.9 (-5.9) | -1.8 (-1.8) |  |  |
 | `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | 1 | 78 s ± 3 % | -5.5 (-5.5) | -2.2 (-2.2) |  |  |
-| `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | 1.2 | 114 s at 3.75 m; never at 7.5 m; never at 1.875 m | not settled; the solver at 98 s (not settled; the solver at 98 s) | not settled; the solver at 99 s (not settled; the solver at 99 s) |  |  |
+| `test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]` | 1.2 | 114 s at 3.75 m; never at 7.5 m; never at 1.875 m | not settled; the solver at 98 s (not settled; the solver at 98 s) | not settled; the solver at 100 s (not settled; the solver at 100 s) |  |  |
 | `test_run_up_does_not_depend_on_the_cell_size` | 0.8 | 67 s ± 2 % | +10.1 (+10.3) | +5.9 (+6.0) | +2.5 (+2.7) | +0.3 (+0.5) |
 | `test_run_up_does_not_depend_on_the_cell_size` | 1 | 80 s ± 3 % | +8.5 (+8.8) | +3.5 (+3.8) | -0.4 (-0.1) | -2.6 (-2.4) |
 | `test_run_up_does_not_depend_on_the_cell_size` | 1.2 | 116 s ± 12 % | -5.3 (-4.7) | -12.0 (-11.7) | -16.3 (-15.9) | -18.7 (-18.4) |
@@ -334,16 +324,30 @@ for L2, and they go together with `worst_place`.
 
 | | 60 m | 30 m |
 |---|---|---|
-| **The arrival carries the fault** | **28 cases** (11 early, 17 late) | **27** (10 early, 17 late) |
+| **The arrival carries the fault** | **23 cases** (12 early, 11 late) | **22** (10 early, 12 late) |
 | Fault not isolated | 10 | 11 |
-| Early | 12 cases | 12 cases |
-| Late | 26 | 26 |
+| Early | 14 cases | 13 cases |
+| Late | 19 | 20 |
 | Null | 3 | 3 |
-| Within 10 % | 20 of 38 | 22 of 38 |
+| Within 10 % | 16 of 33 | 19 of 33 |
 | Earliest | -81 %, the diagonal wall; then -47 %, drops of 100 m | -81 %, a wall one 30 m cell thick; then -24 %, drops of 100 m |
-| Latest | +59 %, a side branch of 14 cells | +79 %, a channel carved in the pattern EED, one 30 m cell wide; +34 %, the side branch |
+| Latest | +58 %, a side branch of 14 cells | +34 %, the same |
 
-The five sill cases share one bed at 60 and 30 m, and so do the two stepped-slope cases, so these are 33 different numbers and not 38. Of the 28 and 27, 23 and 22 are different.
+The five sill cases share one bed at 60 and 30 m, and so do the two stepped-slope cases, so these are 28 different numbers and not 33. Of the 23 and 22, 18 and 17 are different.
+
+**What changed from v0.6.0.** The bed of each case that v0.6.0 missed and v0.7.0 meets was run again. In per cent, v0.6.0 then v0.7.0:
+
+| Case, now met | 60 m | 30 m |
+|---|---|---|
+| channel at 14.0 degrees, 120 m wide | +12.0, +0.2 | +14.9, +0.3 |
+| channel at 14.0 degrees, 240 m wide | +6.1, -0.3 | +6.1, +0.2 |
+| channel at 36.9 degrees, 120 m wide | +5.5, 0.0 | +7.0, +1.5 |
+| channel at 5.7 degrees, 120 m wide | +9.0, +0.7 | +16.6, +1.1 |
+| channel at 5.7 degrees, 240 m wide | +7.2, +0.4 | +6.5, +0.4 |
+| front along the 3-2 staircase | +9.5, -0.4 | +27.5, +1.2 |
+| cliff in a diagonal channel (the pool below it, not the fault) | +10.0, +11.3 | +5.3, +5.3 |
+
+These channels have banks of 150 m. In a smooth valley the gain is small or none (gap 109). Arrivals over drops did not change at all.
 
 **What each family says.**
 
@@ -353,12 +357,10 @@ The five sill cases share one bed at 60 and 30 m, and so do the two stepped-slop
   With each cell at its highest ground the same lakes are 1 to 7 % early, so the averaged crest is nearly all of it.
   The **wall one cell thick** leaks almost from the start at either size. The same wall drawn with 30 m cells
   is two cells thick and holds: 4 % early.
-- **Shallow angles** are late by 5 to 12 % at 60 m and 6 to 17 % at 30 m. The speeds of the tests were 11 to 19 % low; the
-  start of the run, which is faster, makes the arrival less late than that.
-- **Staircases** are late by 9 to 30 % at 60 m. The same channels at 30 m: 12 to 33 %. The same patterns with
-  30 m cells, half as wide: 27 to 79 %.
-- **Side branches**: 18 and 59 % late at 60 m. About 10 and 14 points of that remain with every corner open, so
-  they are the water that the branch takes and not the fault. The same valleys at 30 m: 14 and 10 % late.
+- **Staircases** carved in a mixed pattern are late by 8 and 12 % at 60 m (v0.6.0: 30 and 26 %). The same channels at 30 m: 1 and 2 %. The same patterns with
+  30 m cells, half as wide: 14 and 24 %.
+- **Side branches**: 18 and 58 % late at 60 m. About 10 and 14 points of that remain with every corner open, so
+  they are the water that the branch takes and not the fault. The same valleys at 30 m: 16 and 12 % late.
 - **Sills**: 7 % late at 60 m, 9 % at 30 m, 12 % at 2.5 m. It grows because an error of the other sign shrinks: with no
   sill the front is 7 % early at 60 m and 4 % at 30 m. In the tests the discharge is short by 17 to 18 % at every size.
   **The sign depends on the reference.** 258 s is right for a smooth bed: with the rise spread over 60 or 240 m the independent scheme gives
@@ -377,12 +379,13 @@ The five sill cases share one bed at 60 and 30 m, and so do the two stepped-slop
 - **Run-up**: neither case of a run-up that stays too low can be seen in the arrival. The one along the grid is late by 10 %, but by 9 % with nothing to
   climb. The diagonal one is early by 6 %, and by 7 % with nothing to climb. The slow slug, which goes too far, is
   12 points early at 60 m without its control. At 30 m the sign is the other one, so there it is not isolated.
-- **Cliff**: 10 and 5 % late with the film, 11 and 5 % without it. What is measured is the dam break of the pool. The film, whose fall
-  adds the energy, moves the arrival by -1.5 points at 60 m and not at all at 30 m.
+- **Fast flow over a cliff in a staircase**: 18 and 11 % early at 60 and 30 m, and 10 % late at 15 m, against a reference that is itself only known
+  to 40 %, because it depends on whether the fall keeps its speed. With `cos(theta)` = 1 the arrival is 24, 20 and 16 % early. So the fault,
+  water that climbs the bank, makes the flow later, not earlier as was assumed in 5.4, and the case has no number for L2.
 - **Noise**: 9 and 3 % late, the same to 0.1 points without the noise. The case has no visible effect of its own.
 - **Surge into still water**: 7 and 3 % late, all of it from the cell size. Rounding moves a station by less than 0.03 %. In
   **single cells** it moves the arrival by up to 2 % at 60 m and up to 48 % at 30 m, where it is more than 1 % in 2.5 % of the cells.
-- **Refinement only**: below 1 %.
+- **Refinement only**: at most 1.2 %.
 - **Slab edges and stopped flow**: null. The slab's front moves 0, 90, 60 and 45 m at 60, 30, 15 and 7.5 m. On the bed of the
   stopped flow, no new ground gets 0.5 m deep between half an hour and six hours, at 90, 60 or 30 m.
 
@@ -406,8 +409,8 @@ L2 does not let anything excuse creep, so a 30 m grid cannot be launched before 
 
 - 30 m cells cut the early errors of drops and dams to 40 to 60 % of what they are at 60 m, and repair a barrier that is one
   60 m cell thick.
-- 30 m cells do not mend most of the late errors. Channels at a shallow angle, staircases and sills are about as late, or
-  later. Only the side branches gain, from 18 and 59 % to 14 and 10 % for the same valley.
+- 30 m cells do not mend the sills, which are about as late. The side branches gain a little, from 18 and 58 % to 16 and 12 % for the same valley, and so do
+  the carved staircases.
 - A feature one cell wide is as wrong at 30 m as at 60 m. It is then a feature 30 m wide, which a 60 m grid
   cannot draw at all.
 - So the errors have both signs on both grids. On a real bed they partly cancel, by an amount that nobody
@@ -415,13 +418,13 @@ L2 does not let anything excuse creep, so a 30 m grid cannot be launched before 
 - No factor taken from this table can correct a run: the effects depend on the distance, the place of the grid and the
   beds chosen here.
 
-**L2** has a number for 28 of the 41 cases at 60 m and for 27 at 30 m. By the rule that is in place it stays refused. An arrival that should not exist, as
+**L2** has a number for 23 of the 36 cases at 60 m and for 22 at 30 m. By the rule that is in place it stays refused. An arrival that should not exist, as
 near the top of the climbs, has no relative error, so more runs of this kind will not give those cases a number.
 
 ## 7. How to repeat it
 
 One command runs what is missing for the source in the tree, and another writes the data and the table. The prose of
-section 6 is for v0.6.0 and has to be written again. The whole of it, 655 runs, took about 17 minutes of processor time, the longest single run about 2.
+section 6 is for v0.7.0 and has to be written again for another solver. The whole of it, 637 runs, took about 17 minutes of processor time, the longest single run about 2.
 A new solver repeats 449 of them, about 4 minutes; those of the independent scheme are kept.
 
 ```

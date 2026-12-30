@@ -123,8 +123,10 @@ MODEL_ERROR_PREFIX = "Model-error term:"
 
 BIAS_DIRECTIONS = (
     "Known directions of bias. Late: the release starts at rest, so the fall from the detachment "
-    "adds no speed; a channel at a small angle to the grid runs 11 to 19 % slow; and a side branch "
-    "can hold up a filled diagonal valley, by 7 and 41 % in two tests. Early: over level ground "
+    "adds no speed; a channel that crosses the grid between banks no higher than its flow runs 20 "
+    "to 37 % slow at 60 m cells, and arrivals down V-shaped test valleys that cross it were up to "
+    "3.7 times as late, or never came; and a side branch "
+    "can hold up a filled diagonal valley, by 7 and 39 % in two tests. Early: over level ground "
     "broken by drops of 4 to 100 m, which a drainage-filled bed can have, flow arrives 7 to 51 % "
     "too soon at 60 m cells and 6 to 30 % at 30 m, on seven test beds. The net "
     "direction on this corridor is not known. The early bound is therefore not a safe earliest "
@@ -132,7 +134,7 @@ BIAS_DIRECTIONS = (
     "16 to 24 m. Total energy rises in some verification cases where it should not. "
     "RELEASE_STATUS.md gap 84 lists the cases this solver misses."
 )
-STATED_FOR = ("0.6.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
+STATED_FOR = ("0.7.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
 """The solver and the bed that `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` describe. A test fails
 when either one changes, so that somebody reads those sentences again before they are published."""
 REACH_NOT_IN_CONTRACT = (

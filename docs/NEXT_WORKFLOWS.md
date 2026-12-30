@@ -47,12 +47,12 @@ part 1 of L0 (ADR-0023).
 **Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 9 to 43 % early in tests;
 at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 
-1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It rewrites the committed `reports/runout/compiled_v0.6.0.json`.
+1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It rewrites `reports/runout/compiled_v0.7.0.json`.
 2. That is one member with one friction. Low friction runs longer, so also time a few members across the plan's
    range of friction, each to six simulated hours, which is the plan's horizon. This needs a small script. Record processor time and steps only.
 3. Project the whole design, all blocks and not only the 640, and put 30 m, 60 m and a mix before the owner.
 
-**What is known:** four simulated hours took 984 s at 30 m and 103 s at 60 m, on a busy laptop. That is about 175 and 18 core-hours for 640 members.
+**What is known:** with solver v0.6.0 four simulated hours took 984 s at 30 m and 103 s at 60 m, on a busy laptop. @COMP2@ That is about 175 and 18 core-hours for 640 members.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
@@ -94,7 +94,7 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.6.0.json`: copy the 60 m values, because the main block runs at 60 m |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 23 of the 36 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
 | L4 | the compiled and the plain step compared on at least eight members. No script does this yet. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's four answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
@@ -138,14 +138,15 @@ names off CI's list, as far as they are met.
 
 **Why.** It is the only test of whether the runout model beats simple laws at places it was not fitted to. `uv run serac benchmark status` says what stops it.
 
-1. **Get the solver past its gates.** They are measured for v0.6.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
-   G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
+1. **Get the solver past its gates.** They are measured for v0.7.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
+   G8 (energy at a cliff) is left in one flow only, fast water in a channel that steps up a row every six columns. It comes from `cos(theta)` in the equations and not from the corners (ADR-0030). G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
    front of a slab counts. G12 needs the outlines of item 3. Two more do not stop a freeze, but make it count events as misses: G5 (speed in a channel oblique to the
-   grid) for Chamoli and Kolka, and G9 (run-up on a slope) for Blatten. So settle them before the freeze. After any change to `solver.py` or `solver_kernel.py`, run the script again.
+   grid; its number holds, and two expected failures behind it still count) for Chamoli and Kolka, and G9 (run-up on a slope) for Blatten. So settle them before the freeze. After any change to `solver.py` or `solver_kernel.py`, run the script again.
 2. **Make the event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of `reports/runout_benchmark/AMENDMENTS.md`), but two of
    them, rule R8 and the friction conditioned on Langtang, need this pack: terrain, a source outline drawn as item 3 asks, the traced path and its four
    transects. If the freeze is made without it, both stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
+   **A gate can hold and a valley still be wrong**: V-shaped valleys that cross the grid are far too slow (gap 109), and no condition looks at them.
 4. **Decide whether the top-ups count towards the budget.** The cost is measured on made-up valleys (D18): about 65 core-hours (32 to 128), or 100 with the
    expected top-ups, against 120. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`

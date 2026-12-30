@@ -1,14 +1,14 @@
 # Model card — M4 runout: `serac-swe-voellmy` v0 and its neural surrogate
 
 > **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`
-> v0.6.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
+> v0.7.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
 > repository. r.avaflow could not be obtained — no official GRASS addon (404), no canonical
 > public repository, and avaflow.org's download behind a registration wall. The acquisition
 > attempt is recorded with dates and URLs in `infra/docker/ravaflow/README.md`.
 > **Cross-validation against r.avaflow is outstanding.** There is no independent simulator
 > against which to separate this model's structural biases from implementation error.
 
-> **SUPERSEDED RESULTS.** The solver is v0.6.0. The frozen ensemble, the surrogate trained on it,
+> **SUPERSEDED RESULTS.** The solver is v0.7.0. The frozen ensemble, the surrogate trained on it,
 > the convergence study, the damming numbers and the Langtang comparison were all produced by
 > solver v0.2.0, which got confined channels wrong. **None of them has been re-run.** They are kept
 > as evidence of what v0.2.0 did and are not output of the current solver. `validate-runout`
@@ -26,7 +26,7 @@
 | | |
 |---|---|
 | Component | M4 — L3 cascade runout |
-| Simulator | `serac-swe-voellmy` **v0.6.0** (`src/serac/models/runout/solver.py`) |
+| Simulator | `serac-swe-voellmy` **v0.7.0** (`src/serac/models/runout/solver.py`) |
 | Surrogate (retired) | 1-D corridor FNO with 5/50/95 quantile heads + transect regressor, v0.1.0; **trained on solver v0.2.0** |
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
@@ -85,7 +85,8 @@ replaced an approach that looked more standard on paper:
    not count as a step, moving water may climb by its velocity head, and cells that share only a
    corner exchange water when the way round the corner is shut. Since v0.5.0 the depth
    has a slope in each cell. Since v0.6.0 a face also passes the pressure that the centred source
-   of item 2 leaves out (ADR-0026). The reasons are in the change log.
+   of item 2 leaves out (ADR-0026). Since v0.7.0 a corner counts as slope only as far as the channel falls on evenly, and
+   faces along a bank that crosses the grid are as wide as a smooth bank would leave them (ADR-0030). The reasons are in the change log.
 
 ### Verification — measured, not asserted
 
@@ -97,10 +98,11 @@ replaced an approach that looked more standard on paper:
 | Voellmy terminal velocity | exact at every CFL from 0.05 to 0.45 |
 | Thin flow, 2-3 m deep on 10-30% slopes, 60 and 90 m cells | holds the terminal speed |
 | Straight channel, 60 to 600 m wide, 60 m cells, dry banks or mask walls | 0.998 of the analytic speed at every width, from rest, after 3.5 time constants |
-| Channel 240 m wide at 45 / 37 / 27 / 14 / 6 degrees to the grid, 60 m cells | 1.000 / 0.955 / 1.000 / **0.894 / 0.818**. The last two miss a 5% bound |
-| The same, 120 m wide | 1.000 / **0.864** / 1.000 / **0.808 / 0.840**. Three miss |
+| Channel 240 m wide at 45 / 37 / 27 / 14 / 6 degrees to the grid, 60 m cells, banks of 150 m | 1.000 / 0.986 / 1.000 / 0.986 / 0.969 (v0.6.0: down to 0.818) |
+| The same, 120 m wide | 1.000 / 0.953 / 1.000 / 0.961 / 0.960 (v0.6.0: down to 0.808) |
+| The same between banks as high as the water, 8 m | no bound. **0.63 to 0.80** (`oblique_channels_v0.7.0.json`) |
 | Front along a one-cell channel joined only at corners (four patterns) | 1.00 to 1.04 (v0.3.0: 0, it was a dam) |
-| Front along a one-cell channel carved through faces | 1.00 and 1.00; **0.74 and 0.79 on mixed patterns**, against a 10% bound |
+| Front along a one-cell channel carved through faces | 0.98 and 1.00; **0.8996 and 0.89 on mixed patterns**, against a 10% bound (v0.6.0: 0.74 and 0.79) |
 | Bore against a step it cannot reach | nothing crosses; foot depth within 1% |
 | Mass speed against the reported velocity, Froude number above 1, slopes 3 to 20% | centroid 0.8 to 1.1% slow at 60 m cells (v0.4.0: 0.1% fast); 0.8% fast on level ground |
 | The same in subcritical flow, Froude number 0.55 on a 5% slope | 0.2 / 0.07 / 0.15 / 0.13% off at 90 / 60 / 30 / 15 m (v0.4.0: 2.5 / 1.6 / 0.8 / 0.4%). **It does not fall at every refinement, which is a miss** |
@@ -125,22 +127,24 @@ replaced an approach that looked more standard on paper:
 | Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, against an independent scheme at 7.5 m cells | **9 to 43% early at 60 m, 6 to 19% at 30 m** (v0.5.0: 14 to 47% and 9 to 22%) |
 | The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 51% early at 60 m, 6 to 30% at 30 m, 2 to 15% at 15 m**; four of the seven beds are within 10% at every place at 30 m, six at 15 m (`grid_convergence_v0.6.0.json`) |
 | The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **8 to 45% early at 60 m, 6 to 20% at 30 m**; up to 16 points more or less with the place of the grid |
-| Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 41% for 14**: the ridge rule shuts the valley's own corner |
+| Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 39% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
 | Wall of cells that touch only at corners | **leaks 24% in 10 min** |
 | Total energy on random ground, twelve beds, 20 to 600 m of relief, 0.03 to 5 m of water at rest, no friction, `cos(theta)` 1 | never rises above the start (v0.4.0: up to 56% above). **At 1,500 m of relief it peaks 0.5% above** (v0.4.0: 11%) |
 | Depth after a dam break down a straight slope of 10 or 20%, with and without 1e-9 m of water on the cliffs beside it, or 1e-12 m of noise in the bed | the same to 1e-6 m, and to 0.05 m (first v0.5.0: 1 to 2 m apart) |
 | The same noise, where a surge meets still water in the corner of an oblique 30% slope | **up to 4.6 m apart in one cell for a time, and 1% of the volume** (v0.4.0: 0.4 m and 0.6%) |
-| Total energy at a 150 m cliff in a one-cell diagonal channel | **rises by 6%** of what 1 m of water can release |
+| Total energy at a 150 m cliff in channels one to three cells wide that cross the grid, 0.03 to 5 m of water | rises by 0.2% of what falls at most (v0.6.0: up to 109%), **except by 2.7% at 15 m cells for 5 m at 30 m/s in a one-cell channel, one row up in six**, against 2% |
+| Front in a channel 240 m wide at 45 degrees, 60 / 30 / 15 m cells | **0.2 / 1.6 / 1.1% off: it grows by more than one point at the first halving** (v0.6.0 met this: 1.2 / 1.6 / 1.3%) |
+| Arrival down smooth V-shaped valleys that cross the grid, against the same along the grid at 10 m cells | no test and no bound. **Up to 89% late at 60 m cells; with steep sides up to 3.7 times as late at 30 m, or never** (gap 109, `oblique_channels_v0.7.0.json`) |
 | Smooth frictionless bowl, ten periods | total energy rises by at most 0.6% (v0.4.0: 7%, against a 10% bound) |
 | Dam break onto a sill (case V13), over an energy-conserving estimate | **0.83 / 0.83 / 0.82 / 0.82** at 20 / 10 / 5 / 2.5 m, against a 15% bound; it falls under refinement, which is also a miss (v0.4.0: 0.89 / 0.86 / 0.85 / 0.84) |
 | Entrainment | conserves mass exactly; cannot over-draw the bed; costs momentum |
 | Outflow | mass balance closes to < 1e-10 |
 
-These are v0.6.0's, from `reports/runout/verification_v0.6.0.json`, `independent_1d_v0.6.0.json` and the
-acceptance tests. The
+These are v0.7.0's, from `reports/runout/verification_v0.7.0.json`, `oblique_channels_v0.7.0.json` and the
+acceptance tests. The two rows that name `v0.6.0` files, over drops, were not measured again: v0.7.0 gives the same arrivals on those beds, to the last digit. The
 entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
-lists all forty-one. Records for older solvers are beside it: `verification_v0.5.0.json`, `verification_v0.4.0.json`,
+lists all thirty-six. Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
 `verification_v0.3.0.json`, and `verification.json` for v0.2.0. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
 
@@ -326,12 +330,24 @@ of 230 members reach `rasuwagadhi-gyirong`, 6.06 to 40.73 minutes later than the
 interval, and none reaches the other three. That comparison describes solver v0.2.0. It is **not**
 used to adjust anything, the choice of the new scheme included.
 
-**How far v0.6.0 goes is not known.** It has run on the corridor only for minutes of simulated time,
+**How far v0.7.0 goes is not known.** It has run on the corridor only for minutes of simulated time,
 to check stability, mass balance and cost. No arrival or reach was read. Nothing here says that it
 reaches further than v0.2.0, or agrees better with what was observed. The range study used its own
 corrected flux, not this solver.
 
 ## Change log
+
+### v0.7.0 — corners at cliffs, and banks that cross the grid (proposed, not accepted by the owner)
+
+Decision, alternatives and every case that got worse: `docs/adr/ADR-0030-corner-falls-and-staircase-banks.md`.
+
+A cliff in a one-cell diagonal channel was taken for slope, so energy appeared at its edge. And water piled up at each step of a bank that crosses the
+grid, which slowed such channels to 0.63 of their speed. Both are mended: energy no longer rises in the shapes measured before, and channels between high banks run at 0.93 or more.
+
+What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. A step costs more: @COST@.
+What did not change: arrivals over drops along the grid, and smooth V-shaped valleys, which stay far too slow (gap 109).
+
+Not re-run: everything listed under v0.3.0 below.
 
 ### v0.6.0, compiled — the same results, sooner
 

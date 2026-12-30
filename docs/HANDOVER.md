@@ -17,7 +17,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
 | M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100) |
-| M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
+| M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.7.0 (gaps 40, 74, 84, 109) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52) |
 
 What can be relied on more: 14 sourced event records, the provenance ledger, the refusal rules, the
@@ -58,9 +58,15 @@ ledger.
 | [14](https://github.com/dizzy1900/serac/pull/14) | Five river beds with fewer false lakes, all off by default. No bed passes every rule. One, `lower-of-two`, meets both terrain limits of launch condition L11 and fails nine other rules of its own at 60 m (gaps 95 to 99). The owner accepted the AW3D30 licence |
 | [15](https://github.com/dizzy1900/serac/pull/15) | The old surrogate is retired, and a forecast is to be read off a stored ensemble (ADR-0019, gap 85). **No ensemble member has been run**, so there is still no forecast. The plan has thirteen amendments, all made before any run. The launcher refuses to start: 2 of 12 conditions hold. The owner accepted the two failing checks of the old surrogate |
 
+## What was proposed on 30 December
+
+Runout solver 0.7.0 (ADR-0030). It mends two faults that stopped the hindcast benchmark: energy that appeared at cliffs in diagonal channels, and slow flow in
+channels that cross the grid. It misses 36 test cases where 0.6.0 missed 41. **It does not open the benchmark**, does not change how early flow arrives over drops along the grid, and
+leaves smooth V-shaped valleys far too slow (gap 109). **The owner has to accept it or keep 0.6.0**, and no person has reviewed the code.
+
 ## What is still open
 
-No pull request is open. What is missing is an ensemble, and the decisions it waits for.
+What is missing is an ensemble, and the decisions it waits for.
 
 [8](https://github.com/dizzy1900/serac/pull/8), a plan for rented compute, was closed on 26 December without merging: its script reported success after a
 failed build, half of it was for another project, and its serac runs used a withdrawn solver. Its branch `ops/vultr-compute-plan` is kept.
