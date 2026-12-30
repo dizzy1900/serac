@@ -1,0 +1,220 @@
+{
+  "baseline_terrain": null,
+  "blockers": [
+    "source outline not digitised"
+  ],
+  "event_date": "2026-08-26",
+  "event_id": "langtang-lhende-2026",
+  "flow_path": {
+    "epsg": 32645,
+    "length_km": 108.033,
+    "path": "data/benchmark/runout/langtang-lhende-2026/path.csv",
+    "sha256": "275b23c40720863b32bcef6ab7c46e371525791e001edc0664c5dbbc4b6b9fd6",
+    "start_cell": [
+      199,
+      975
+    ],
+    "start_rule": "cell at or above 5,200 m nearest the published position (USGS us7000tbwb, 28.271 N, 85.515 E)",
+    "traced_on": "Copernicus DEM GLO-30"
+  },
+  "name": "Langtang Lirung rock-ice avalanche, Lhende Khola",
+  "notes": [
+    "The target, not one of the six sites. It never informs the prior and is forecast last (section 15).",
+    "What happened here is in data/events/langtang-lhende-2026.json and not in this folder. No arrival time, depth or speed is given here.",
+    "The path starts at 5,577 m, above the published top of the release, because the published position lies that high on this terrain. It crosses 5,200 m after about 0.2 km. The transects are measured on the same path, so where it starts moves none of them on the ground.",
+    "In the gorge the 60 m terrain has closed hollows, up to 51 m deep on the path. They are left as they are, as in every other pack."
+  ],
+  "provenance": "real",
+  "regions": [],
+  "release": {
+    "grid": null,
+    "missing": "No source outline has been drawn. Section 7 requires one digitised from open pre- and post-event imagery by someone with no access to model output. docs/SOURCE_OUTLINES.md says how.",
+    "outline_path": null,
+    "rock_fraction": {
+      "basis": "published",
+      "high": 0.9,
+      "low": 0.65,
+      "notes": "The range of the event record, which gives no best value. The papers state the share of ice; this is one minus it. It only sets the density. With no value here the harness would take 0.5, below every published estimate.",
+      "sources": [
+        {
+          "doi": "10.64123/mijce.v3.i1.1",
+          "key": "mijce-2026-ice-rock",
+          "quote": "an ice-to-rock ratio of approximately 1:1.9",
+          "sha256": "0e2426807d26e796066825d32f1bcda092dd2b5661b7e09534d78b1b9617ae1d",
+          "url": "https://journal.marasofipublishing.co.id/index.php/mijce/article/download/193/186"
+        },
+        {
+          "doi": "10.26599/hyd.2026.9380013.v1",
+          "key": "gong-2026-hydrosphere",
+          "quote": "of which ice made up 10%–15%",
+          "sha256": "c9e4e63bf2fa370255a50fd9c4c0adde7dfe71a933f0adc6ad6d06af32eee247",
+          "url": "https://www.sciopen.com/article_pdf/10.26599/HYD.2026.9380013.V1"
+        }
+      ],
+      "unit": "1"
+    },
+    "top_elevation_m": {
+      "basis": "published",
+      "high": 5200.0,
+      "low": 5200.0,
+      "notes": "The best value of the event record, rounded in every source. Its range is 5,000 to 5,200 m.",
+      "sources": [
+        {
+          "doi": "10.26599/hyd.2026.9380013.v1",
+          "key": "gong-2026-hydrosphere",
+          "quote": "left the north slope of Langtang Lirung in Nepal at about 5200 m",
+          "sha256": "c9e4e63bf2fa370255a50fd9c4c0adde7dfe71a933f0adc6ad6d06af32eee247",
+          "url": "https://www.sciopen.com/article_pdf/10.26599/HYD.2026.9380013.V1"
+        }
+      ],
+      "unit": "m"
+    },
+    "volume_is_normal": false,
+    "volume_m3": {
+      "basis": "published",
+      "high": 490000000.0,
+      "low": 10000000.0,
+      "notes": "From the lowest to the highest public estimate in the event record, which gives no best value. The estimates do not measure the same thing: the lowest is rock only, from the area of the source; the highest is the mass that would explain the seismic force. Neither end is a bound.",
+      "sources": [
+        {
+          "doi": "10.1007/s10346-026-02886-8",
+          "key": "carla-2026-landslides",
+          "quote": "the source volume may reasonably range from 107 m3 to more than 108 m3, excluding the overlying ice mass",
+          "sha256": "5247baa42d4cc7a431058cde71bb521598c3596e2468037b2022e4a030e87347",
+          "url": "https://eartharxiv.org/repository/object/14979/download/28328/"
+        },
+        {
+          "doi": "10.31223/x5250r",
+          "key": "park-2026-eartharxiv",
+          "quote": "EarthScope, quoted as 200–490 × 106 m3",
+          "sha256": "40689ac9b26c5f26c028eaee2411251a368ff792c774709ad6f6eeb0b3b9ee06",
+          "url": "https://eartharxiv.org/repository/object/14849/download/25811/"
+        }
+      ],
+      "unit": "m3"
+    }
+  },
+  "sink": null,
+  "site": "LAN",
+  "terrain": {
+    "acquired_from": "2011-01-01",
+    "acquired_source": {
+      "doi": null,
+      "key": "copdem",
+      "quote": "acquired by the TanDEM-X mission between 2011 and 2015",
+      "sha256": "e0bdadcac82ee9ee1a9f825820ea7b8b4263d98b987221e21992c8473a5aa85b",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+    },
+    "acquired_to": "2015-12-31",
+    "bounds": [
+      295800.0,
+      3071520.0,
+      358980.0,
+      3140100.0
+    ],
+    "cell_m": 60.0,
+    "committed": true,
+    "epsg": 32645,
+    "includes_release": true,
+    "licence": "Copernicus DEM licence, attribution required: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "notes": "Averaged to 60 m, the registered cell size, in UTM and rounded to 1/16 m. The window is the grid of the project's area lhende-khola-trishuli, its north edge moved out by half a cell. Along most of the first 45 km of the river, GLO-30 has no TanDEM-X data of its own and was filled from older products (ASTER, SRTM and AW3D30; reports/runout_bed/DESIGN.md), so the floor of the gorge is older than the dates given and less certain.",
+    "path": "data/benchmark/runout/langtang-lhende-2026/terrain_glo30.tif",
+    "product": "Copernicus DEM GLO-30",
+    "resampling": "average",
+    "sha256": "5d0e471c9dbe49eaa38fa4c100f6f04c58fd4dddf79f3c27e903527d5ff6380c",
+    "urls": [
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E085_00_DEM/Copernicus_DSM_COG_10_N28_00_E085_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_E084_00_DEM/Copernicus_DSM_COG_10_N28_00_E084_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E085_00_DEM/Copernicus_DSM_COG_10_N27_00_E085_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E084_00_DEM/Copernicus_DSM_COG_10_N27_00_E084_00_DEM.tif"
+    ],
+    "vertical_datum": "EGM2008"
+  },
+  "time_limit_s": 21600.0,
+  "transects": [
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 22.92,
+        "low": 21.78,
+        "notes": "The project's point for this place, 9 m from the traced path at 22.35 km. Plus or minus 0.5 km (design) and the 69 m between the mapped place and that point. (c) OpenStreetMap contributors, ODbL-1.0.",
+        "sources": [
+          {
+            "doi": null,
+            "key": "osm-overpass-lhende-khola-trishuli",
+            "quote": null,
+            "sha256": "10962690511b1706db79bc9a9243b4216ff4d7066b14672204e254093c718c96",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "rasuwagadhi_gyirong",
+      "name": "Rasuwagadhi (Nepal-China border, Lhende Khola-Bhote Koshi confluence)"
+    },
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 36.69,
+        "low": 35.54,
+        "notes": "The project's point for this place, 42 m from the traced path at 36.12 km. Plus or minus 0.5 km (design) and the 73 m between the mapped place and that point. (c) OpenStreetMap contributors, ODbL-1.0.",
+        "sources": [
+          {
+            "doi": null,
+            "key": "osm-overpass-lhende-khola-trishuli",
+            "quote": null,
+            "sha256": "10962690511b1706db79bc9a9243b4216ff4d7066b14672204e254093c718c96",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "syabrubesi",
+      "name": "Syabrubesi (Langtang Khola confluence)"
+    },
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 66.59,
+        "low": 65.22,
+        "notes": "The project's point for this place, 33 m from the traced path at 65.90 km. Plus or minus 0.5 km (design) and the 184 m between the mapped place and that point. (c) OpenStreetMap contributors, ODbL-1.0.",
+        "sources": [
+          {
+            "doi": null,
+            "key": "osm-overpass-lhende-khola-trishuli",
+            "quote": null,
+            "sha256": "10962690511b1706db79bc9a9243b4216ff4d7066b14672204e254093c718c96",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "betrawati",
+      "name": "Betrawati"
+    },
+    {
+      "chainage_km": {
+        "basis": "measured",
+        "high": 99.61,
+        "low": 97.54,
+        "notes": "The project's point for this place, 12 m from the traced path at 98.58 km. Plus or minus 0.5 km (design) and the 535 m between the mapped place and that point. (c) OpenStreetMap contributors, ODbL-1.0.",
+        "sources": [
+          {
+            "doi": null,
+            "key": "osm-overpass-lhende-khola-trishuli",
+            "quote": null,
+            "sha256": "10962690511b1706db79bc9a9243b4216ff4d7066b14672204e254093c718c96",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        ],
+        "unit": "km"
+      },
+      "half_width_m": 1000.0,
+      "id": "galchhi",
+      "name": "Galchhi"
+    }
+  ]
+}

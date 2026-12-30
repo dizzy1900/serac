@@ -54,6 +54,7 @@ LIVING_DOCS = (
     "docs/EVENT_LIBRARY.md",
     "docs/HANDOVER.md",
     "docs/NEXT_WORKFLOWS.md",
+    "docs/SOURCE_OUTLINES.md",
 )
 
 LEDGERS = ("RELEASE_STATUS.md",)
