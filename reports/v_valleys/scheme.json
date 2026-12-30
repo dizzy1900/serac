@@ -1,0 +1,90 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-30T21:54:58+00:00",
+ "generator": "scripts/runout_v_valleys.py scheme",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "note": "Made-up valleys. Effects are arrival / reference - 1; null: no arrival.",
+ "rows": [
+  {
+   "changed": "plain step, nothing changed",
+   "sides_0.3_60m_along_the_grid": 0.129,
+   "sides_0.3_60m_at_20_deg": 0.887,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.38,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.196,
+   "sides_1.0_30m_at_6_deg": 0.519
+  },
+  {
+   "changed": "flux viscosity x 0.7",
+   "sides_0.3_60m_along_the_grid": 0.136,
+   "sides_0.3_60m_at_20_deg": 1.11,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.501,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.268,
+   "sides_1.0_30m_at_6_deg": 0.569
+  },
+  {
+   "changed": "flux viscosity x 1.5",
+   "sides_0.3_60m_along_the_grid": 0.12,
+   "sides_0.3_60m_at_20_deg": 0.651,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.235,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.1,
+   "sides_1.0_30m_at_6_deg": 0.481
+  },
+  {
+   "changed": "depth without slopes in a cell",
+   "sides_0.3_60m_along_the_grid": 0.093,
+   "sides_0.3_60m_at_20_deg": 0.845,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.368,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.181,
+   "sides_1.0_30m_at_6_deg": 0.453
+  },
+  {
+   "changed": "every fall of the bed is a step",
+   "sides_0.3_60m_along_the_grid": 0.108,
+   "sides_0.3_60m_at_20_deg": 0.882,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.362,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.188,
+   "sides_1.0_30m_at_6_deg": 0.202
+  },
+  {
+   "changed": "every fall under water is slope",
+   "sides_0.3_60m_along_the_grid": 0.129,
+   "sides_0.3_60m_at_20_deg": 1.149,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.453,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.421,
+   "sides_1.0_30m_at_6_deg": 0.513
+  },
+  {
+   "changed": "no climb by the velocity head",
+   "sides_0.3_60m_along_the_grid": 0.131,
+   "sides_0.3_60m_at_20_deg": 0.728,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.186,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": -0.044,
+   "sides_1.0_30m_at_6_deg": 0.478
+  },
+  {
+   "changed": "no corner links",
+   "sides_0.3_60m_along_the_grid": 0.127,
+   "sides_0.3_60m_at_20_deg": 1.319,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.978,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": null,
+   "sides_1.0_30m_at_6_deg": 0.576
+  },
+  {
+   "changed": "no staircase rule",
+   "sides_0.3_60m_along_the_grid": 0.129,
+   "sides_0.3_60m_at_20_deg": 0.883,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.405,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.191,
+   "sides_1.0_30m_at_6_deg": 0.502
+  },
+  {
+   "changed": "cos(theta) = 1",
+   "sides_0.3_60m_along_the_grid": 0.128,
+   "sides_0.3_60m_at_20_deg": 0.869,
+   "sides_0.3_60m_at_20_deg_pits_filled": 0.369,
+   "sides_0.3_60m_at_20_deg_thalweg_at_axis_height": 0.188,
+   "sides_1.0_30m_at_6_deg": 0.524
+  }
+ ]
+}
