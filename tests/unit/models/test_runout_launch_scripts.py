@@ -189,6 +189,20 @@ def test_a_run_that_broke_off_gives_no_cost(
         sweep.rows_of(store_at, tmp_path, [0])
 
 
+def test_a_run_cut_off_at_the_step_limit_gives_no_cost(
+    sweep: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The ensemble would call it failed and run it again. Its time is not that of a member."""
+
+    def short(which: Block, index: int) -> tuple[str, VoellmyParameters, SolverSettings]:
+        name, parameters, settings = _small_member(which, index)
+        return name, parameters, settings.model_copy(update={"max_steps": 3})
+
+    monkeypatch.setattr(sweep, "member", short)
+    row = sweep.run_once(_store(tmp_path, 60.0), 0, 60.0, 60.0)
+    assert row["steps"] == 3 and row["error"] == "Incomplete"
+
+
 def test_the_projection_covers_every_block_of_the_design() -> None:
     sweep = _script("runout_timing_sweep")
     plans = {
@@ -337,6 +351,19 @@ def test_a_step_that_raises_gives_no_difference(
     monkeypatch.setattr(VoellmySolver, "run", fails)
     row = check.compare(_store(tmp_path, 60.0), 0)
     assert row["errors"] == {"plain": "FloatingPointError"}
+    assert row["reach_difference_m"] is None and row["arrival_relative_difference"] is None
+
+
+def test_two_runs_cut_off_at_the_step_limit_are_no_agreement(
+    check: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def short(which: Block, index: int) -> tuple[str, VoellmyParameters, SolverSettings]:
+        name, parameters, settings = _small_member(which, index)
+        return name, parameters, settings.model_copy(update={"max_steps": 3})
+
+    monkeypatch.setattr(check, "member", short)
+    row = check.compare(_store(tmp_path, 60.0), 0)
+    assert row["errors"] == {"compiled": "Incomplete", "plain": "Incomplete"}
     assert row["reach_difference_m"] is None and row["arrival_relative_difference"] is None
 
 

@@ -140,6 +140,9 @@ def compare(store: MemberStore, index: int) -> dict[str, Any]:
             runs[name] = solver.run(release.depth, observers=[recorder]), recorder
         except SolverError as exc:
             row["errors"][name] = type(exc).__name__
+        else:
+            if runs[name][0].flags.hit_step_limit:
+                row["errors"][name] = "Incomplete"  # two halves that agree are no whole member
         row[f"{name}_processor_s"] = round(time.process_time() - began, 2)
     if not row["errors"]:
         (fast, fast_seen), (slow, slow_seen) = runs["compiled"], runs["plain"]

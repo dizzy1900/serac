@@ -140,9 +140,13 @@ def run_once(store: MemberStore, index: int, resolution_m: float, seconds: float
 
     error = None
     try:
-        solver.run(release.depth, observers=[watch])
+        result = solver.run(release.depth, observers=[watch])
     except SolverError as exc:
         error = type(exc).__name__
+    else:
+        # `outcome` calls such a member failed, and it is then run again at another cost
+        if result.flags.hit_step_limit or not math.isfinite(result.mass_balance["relative_error"]):
+            error = "Incomplete"
     return {
         "processor_s": round(time.process_time() - began, 3),
         "of_which_recording_s": round(recording, 3),
