@@ -54,6 +54,7 @@ LIVING_DOCS = (
     "docs/EVENT_LIBRARY.md",
     "docs/HANDOVER.md",
     "docs/NEXT_WORKFLOWS.md",
+    "docs/OWNER_DECISIONS.md",
     "docs/SOURCE_OUTLINES.md",
 )
 
