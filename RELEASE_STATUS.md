@@ -1607,8 +1607,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 ### Values of the exposed assets (numbered from 120)
 
 120. **The recorded values are what the plants cost, not what rebuilding them would cost.** They are in
-    the money of 2003 to 2026, in rupees and dollars, and include interest during construction (Chilime
-    does not say). Nothing is converted or adjusted for inflation, so scenario totals come in one row per
+    the money of 2003 to 2026, in rupees and dollars, and most include interest during construction (Chilime,
+    the low end of Upper Trishuli 3A and the lenders of Upper Trishuli-1 do not say). Nothing is converted or adjusted for inflation, so scenario totals come in one row per
     currency and price year. An old value such as Chilime's (2003) is far below today's. The owner has to
     choose a sourced price index and a method before they can be brought to one year.
 121. **No source says what share of a plant a flood can destroy.** The value is the whole project, with

@@ -249,10 +249,16 @@ REPLACEMENT_VALUES: dict[str, SourcedValue] = {
         currency="NPR",
         price_year=2019,
         covers="the whole project; the project data include the 220 kV line to Kathmandu, and the two figures do not say whether they do",
-        basis="low is the owner's 'fixed assets' of the plant in FY 2022/23, which does not say gross or net; high is the completion cost with NPR 2.89 billion of interest, press only",
+        basis="low is the owner's 'fixed assets' of the plant in FY 2022/23, which does not say gross or net; high is the completion cost with NPR 2.89 billion of interest, press only. The owner's table of FY 2019/20 has NPR 29.5 million for this plant, with no depreciation, and the table that gives low has figures for Trishuli and Devighat that contradict the earlier one. Low is kept because the press estimate without interest is within 3 % of it",
         source_refs=[NEA_GENERATION_2023.id, NEA_GENERATION_2020.id, ONLINEKHABAR_HYDRO.id],
         estimates=[
             _figure(NEA_GENERATION_2023, "NPR", 14_022_458_000.0, "fixed assets, FY 2022/23"),
+            _figure(
+                NEA_GENERATION_2020,
+                "NPR",
+                29_522_110.0,
+                "fixed assets, FY 2019/20, with no depreciation: not the cost of the plant",
+            ),
             _figure(
                 ONLINEKHABAR_HYDRO, "NPR", 14_430_000_000.0, "estimate without interest; press"
             ),
@@ -261,7 +267,7 @@ REPLACEMENT_VALUES: dict[str, SourcedValue] = {
                 NEA_GENERATION_2020,
                 "USD",
                 125_775_000.0,
-                "estimated project cost; older than completion, and not converted",
+                "estimated project cost; older than completion, and not converted. The press report gives the same amount as the Chinese loan",
             ),
         ],
     ),
@@ -272,7 +278,7 @@ REPLACEMENT_VALUES: dict[str, SourcedValue] = {
         currency="NPR",
         price_year=2003,
         covers="the whole plant: headworks, canal, reservoir, tunnel, powerhouse and equipment; high adds project land, buildings, vehicles and tools",
-        basis="gross cost in the 2019/20 accounts, dated to commissioning (August 2003) because the main civil lines carry 17-18 years of depreciation; later purchases in the other lines cannot be separated. Low is the sum of the eight plant lines of note 1.2; high is the company total less the NPR 183,373,609 of land not related to the project",
+        basis="gross cost in the 2019/20 accounts, dated to commissioning, 25 August 2003 in the same report; the main civil lines carry 17 to 19 years of depreciation at July 2020. Later purchases in the other lines cannot be separated. Low is the sum of the eight plant lines of note 1.2; high is the company total less the NPR 183,373,609 of land not related to the project",
         source_refs=[CHILIME_AR.id],
         estimates=[
             _figure(CHILIME_AR, "NPR", 245_085_627.0, "headworks only"),
@@ -297,7 +303,7 @@ REPLACEMENT_VALUES: dict[str, SourcedValue] = {
         high=650_000_000.0,
         currency="USD",
         price_year=2019,
-        covers="the whole project when finished, with financing costs; the plant was still being built, and no source says how much had been spent",
+        covers="the whole project when finished; neither lender says whether interest during construction is in it. The plant was still being built, and no source says how much had been spent",
         basis="budget of the lenders: USD 647.4 million (AIIB, September 2019, repeated in October 2025) and about USD 650 million (IFC, 2018). It is the project cost, not the USD 453.2 million of loans",
         source_refs=[AIIB_UT1_2019.id, "aiib-psi-000085-upper-trishuli-1", IFC_UT1.id],
     ),

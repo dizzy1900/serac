@@ -33,12 +33,16 @@ All seven are costs of the whole project. No source says what share a flood can 
 | Asset | Value | Price year | What it covers | Sources |
 |---|---|---|---|---|
 | `rasuwagadhi-hep` | NPR 23.24–23.55 billion | 2024 | finished project with 132 kV line, land and interest | owner's audited accounts 2024/25 |
-| `chilime-hep` | NPR 2.50–2.71 billion | 2003 | plant lines of the accounts; high adds project land, buildings and vehicles. The year is read from the depreciation; some equipment may be newer | owner's accounts 2019/20 |
+| `chilime-hep` | NPR 2.50–2.71 billion | 2003 | plant lines of the accounts; high adds project land, buildings and vehicles. The year is that of commissioning, which the report states; some equipment may be newer | owner's accounts 2019/20 |
 | `upper-trishuli-3a` | NPR 14.02–17.32 billion | 2019 | finished project; high includes NPR 2.89 billion of interest. Whether the 220 kV line is included is not stated | NEA (book figure, 2022/23), press (high) |
 | `upper-trishuli-3b` | NPR 7.11–8.23 billion | 2026 | unfinished: spent by July 2026, to the 2018 budget, which the company expects to exceed | owner's audited accounts and annual report |
-| `upper-trishuli-1` | USD 647.4–650 million | 2019 | budget of the finished project with financing costs. The plant was unfinished | AIIB, IFC |
+| `upper-trishuli-1` | USD 647.4–650 million | 2019 | budget of the finished project. Whether it includes interest is not stated. The plant was unfinished | AIIB, IFC |
 | `sanjen-hep` | NPR 9.57–9.78 billion | 2024 | finished project with line, land and interest. **Names no transect** | owner's annual report 2024/25 |
 | `sanjen-upper-hep` | NPR 3.27–3.36 billion | 2023 | as above. **Names no transect** | owner's annual report 2024/25 |
+
+The low end for Upper Trishuli 3A is weaker than it looks. The same NEA table has figures for Trishuli and Devighat that contradict
+NEA's table of three years before, and that earlier table gives Upper Trishuli 3A only NPR 29.5 million. It is kept because the press
+estimate without interest, NPR 14.43 billion, is within 3 % of it.
 
 The USD 647.4 million is AIIB's total project cost. The loans are USD 453.2 million of it and were not used.
 

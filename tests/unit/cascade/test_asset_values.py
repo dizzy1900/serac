@@ -169,3 +169,15 @@ def test_a_made_up_depth_at_every_transect_costs_five_lhende_assets(
     assert len(blocked) == 7
     assert set(blocked.values()) == {BlockReason.no_replacement_value}
     assert "SOURCED for 7 of 14" in render_loss_table(result, exposure)
+
+
+def test_figures_that_contradict_a_recorded_value_are_listed_with_it(repo_root: Path) -> None:
+    """The owner's two tables disagree about Upper Trishuli 3A, as they do about two null assets."""
+    path = repo_root / "data/aoi" / LHENDE / "exposed_assets.geojson"
+    features = json.loads(path.read_text(encoding="utf-8"))["features"]
+    value = {f["properties"]["id"]: f["properties"].get("replacement_value") for f in features}
+    listed = [e for e in value["upper-trishuli-3a"]["estimates"] if e["unit"] == "NPR"]
+    assert any(e["high"] < 0.01 * value["upper-trishuli-3a"]["low"] for e in listed)
+    assert "contradict" in value["upper-trishuli-3a"]["basis"]
+    # neither lender says that interest is in the budget
+    assert "neither lender says" in value["upper-trishuli-1"]["covers"]
