@@ -62,7 +62,8 @@ ledger.
 
 Runout solver 0.7.0 (ADR-0030). It mends two faults that stopped the hindcast benchmark: energy that appeared at cliffs in diagonal channels, and slow flow in
 channels that cross the grid. It misses 36 test cases where 0.6.0 missed 41. **It does not open the benchmark**, does not change how early flow arrives over drops along the grid, and
-leaves smooth V-shaped valleys far too slow (gap 109). **The owner has to accept it or keep 0.6.0**, and no person has reviewed the code.
+leaves smooth V-shaped valleys far too slow (gap 109). Its measured cost for the benchmark is 145 core-hours, over the budget of 120, but it was timed on a busy machine and is
+probably too high (D20 of the benchmark's amendments). **The owner has to accept it or keep 0.6.0**, and no person has reviewed the code.
 
 ## What is still open
 
@@ -95,7 +96,7 @@ benchmark rules and the solver.
 | May CI allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated` (15)? | **Decided on 27 December: yes**, until the old surrogate is taken out. They are still reported as not met |
 | May a bed that meets L11 but fails its own rules carry the ensemble (14, 15)? | Not before a person has looked at it. L11 does not see fill above ground that was first lowered, at 30 m the pass depends on AW3D30 alone, and the bed cuts the river ground by up to 222 m |
 | What evidence is enough for the missed solver cases without a number, and does the creep at 30 m count (15, gap 107)? | Decide together with the grid. More runs of the same kind will not settle it |
-| Do the top-up runs count towards the benchmark's 120 core-hours? | Yes, and raise the budget if every new analysis should be topped up (about 168) |
+| Do the top-up runs count towards the benchmark's 120 core-hours? | Yes, and raise the budget if every new analysis should be topped up (about 168 with solver 0.6.0; 0.7.0 is over without any, D20) |
 | Does the centre or the front of a slab count in benchmark condition G3 (gap 108)? | Ask the person who reviews the rules |
 | May CI allow the three `*_solver_version_matches` checks? | **Decided on 26 December: yes**, until a new ensemble exists |
 | The grid of the new ensemble: 30 or 60 m (15)? | Decide after the timing test. 30 m is more accurate and does not fit the plan's 40 core-hours |
@@ -152,7 +153,7 @@ gh pr list                          # the open work
 | `bed_check.py` | L11 on the river beds |
 
 - arrival effects, about 5 minutes: `uv run python scripts/runout_arrival_effects.py run --work DIR --minutes 18`, then `write --work DIR`;
-- benchmark conditions, about an hour: `scripts/runout_benchmark_gates.py --work DIR`. Benchmark cost, about two processor-hours: `scripts/runout_benchmark_cost.py`, `measure` then `report`;
+- benchmark conditions, about an hour: `scripts/runout_benchmark_gates.py --work DIR`. Benchmark cost, about three processor-hours, one process at a time on a quiet machine: `scripts/runout_benchmark_cost.py`, `measure` then `report`;
 - L11, about ten minutes: with `--dem CROP --work DIR` on each, run `scripts/runout_bed_report.py layers --res R`, then `scripts/runout_bed_l11.py measure --res R` and
   `evidence --res R`, for `R` 60 and 30, then `scripts/runout_bed_l11.py write`. `CROP` is the corridor elevation file. `docs/NEXT_WORKFLOWS.md`, "Before any of them", fetches it and the tiles.
 

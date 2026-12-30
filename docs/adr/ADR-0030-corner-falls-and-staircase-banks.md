@@ -118,9 +118,10 @@ So the largest known arrival error, early arrival over drops, is **not mended**.
    **G8 stays `not_met`**. Leaving it out would have made G8 `met` on the shapes it had before.
 4. In the same flow two cells wide the rise went up, from 1.0 to 1.7% at 15 m cells. That is inside the bound.
 5. **A step takes about 1.3 to 1.4 times as long** (1.36 and 1.64 ms before, 1.79 and 2.34 ms now, two rounds on one made-up valley on a busy machine).
-   **The cost of the benchmark is not known for v0.7.0.** Its measurement was stopped after 117 of 357 runs, because the disk was nearly full. So
-   `cost_v0.7.0.json` does not exist, a test that asks for it fails, and `serac benchmark freeze` refuses. For v0.6.0 it was 65 core-hours of 120 allowed, or 100 with
-   the expected top-ups, so 1.3 to 1.4 times that could pass the budget with top-ups. The equality of the plain and the compiled step was not checked again on the corridor bed.
+   In 310 runs of the cost measurement that finished with both versions, with the same number of steps, v0.7.0 used 1.24 times the processor time in the median and 1.38 times in the sum.
+   **The cost of the benchmark is over its budget: 145 core-hours (21 to 431) against 120**, where v0.6.0 has 65 (32 to 128). With the expected top-ups it is 224
+   against 100. `serac benchmark freeze` refuses it. The machine was busy and the figure may well be too high: with four of the 357 runs corrected for that it would be about 95, and 144 with
+   the top-ups. D20 of `reports/runout_benchmark/AMENDMENTS.md` has this in full. The equality of the plain and the compiled step was not checked again on the corridor bed.
 6. The 5.7 degree channel, 240 m wide between 4 m banks, went from 0.739 to 0.737 of its speed.
 
 7. **Pools in a channel that runs diagonally, two or three cells wide, are crossed too early, and earlier than with v0.6.0.** An independent review found this
@@ -141,7 +142,8 @@ The first is new; the second was there with v0.6.0.
 
 ## Decision
 
-For the owner: accept v0.7.0, or keep v0.6.0. The recommendation is to accept it. It is better or equal nearly everywhere measured, apart from
+For the owner: accept v0.7.0, or keep v0.6.0. The recommendation is to time the benchmark again on a quiet machine first, because its cost now stands over the
+budget, and then to accept v0.7.0 if the owner can live with item 7. It is better or equal nearly everywhere measured, apart from
 points 2, 4, 5, 6 and 7. It does not open the benchmark: G8 and G5 stay `not_met` as
 said above, and G3 and G12 stop every event for reasons that are not the solver's.
 

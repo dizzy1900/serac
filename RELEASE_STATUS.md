@@ -507,8 +507,9 @@ arrival time or the review.
 - **Langtang's source outline.** The rest of its event pack is made (C17 of the amendments). Rule R8 and the
   friction conditioned on Langtang need the outline. If the freeze is made without it, both stay "not evaluated".
   They are tested on synthetic outcomes only.
-- **The cost for solver v0.7.0, then a decision on the top-ups.** Its measurement was stopped after 117 of 357 runs for want of disk space, and
-  a freeze refuses without it. A step takes 1.3 to 1.4 times as long as in v0.6.0 (ADR-0030). The cost was measured for v0.6.0, on made-up
+- **A cost within the budget, then a decision on the top-ups.** With solver v0.7.0 the measured cost is **145 core-hours (21 to 431) against a
+  budget of 120**, and 224 with the expected top-ups, so a freeze refuses. The machine was busy, and the figure is probably too high: about 95 if four runs that hit their time cap had
+  finished as they did with v0.6.0 (D20 of the amendments). It has to be timed again on a quiet machine. For v0.6.0 it was, also on made-up
   valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
   top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
   (D18 of the amendments).
