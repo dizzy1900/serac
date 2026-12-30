@@ -65,7 +65,9 @@ GRIDS_M = (COARSE, FINE)
 MEMBERS = 5
 WARM_UP_S = 5.0
 BUSY_LOAD = 1.0
-"""Load before a run, this one not included. Above it the machine was doing something else."""
+"""Load of other programs before a run. Above it the machine was doing something else."""
+PLANNED_MB = {COARSE: 0.4, FINE: 1.5}
+"""Of one stored member, at most (section 5.5). Planned, and not measured here."""
 
 SolverError = (ArithmeticError, ValueError, RuntimeError)
 """What `member_run` counts as the solver failing a member."""
@@ -208,6 +210,7 @@ def launcher_store(repo: Path) -> StoreAt:
 def measure(store_at: StoreAt, work: Path, members: list[int], minutes: float | None) -> bool:
     """Time what is not in `work` yet, one run after another. False if `minutes` ran out."""
     until = math.inf if minutes is None else time.monotonic() + 60.0 * minutes
+    own_load = 0.0  # a run before this one, in this process, leaves a load of about 1 behind
     for resolution_m in GRIDS_M:
         store = store_at(resolution_m)
         warm = False
@@ -221,7 +224,9 @@ def measure(store_at: StoreAt, work: Path, members: list[int], minutes: float | 
                 run_once(store, index, resolution_m, WARM_UP_S)
                 warm = True
             before, wall = os.getloadavg()[0], time.perf_counter()
+            busy = before - own_load > BUSY_LOAD
             timed = run_once(store, index, resolution_m, HORIZON_S)
+            own_load = 1.0
             row = {
                 "index": index,
                 "resolution_m": resolution_m,
@@ -229,6 +234,7 @@ def measure(store_at: StoreAt, work: Path, members: list[int], minutes: float | 
                 **timed,
                 "load_average_before": round(before, 2),
                 "load_average_after": round(os.getloadavg()[0], 2),
+                "machine_was_busy": busy,
                 "share_of_a_core": round(
                     timed["processor_s"] / max(time.perf_counter() - wall, 1e-9), 2
                 ),
@@ -238,7 +244,7 @@ def measure(store_at: StoreAt, work: Path, members: list[int], minutes: float | 
             write_whole(path, json.dumps(row) + "\n")
             sys.stdout.write(json.dumps(row) + "\n")
             sys.stdout.flush()
-            if before > BUSY_LOAD:
+            if busy:
                 sys.stdout.write(f"  the machine was busy (load {before:.1f}): not a final time\n")
     return True
 
@@ -351,7 +357,7 @@ def document(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "machine": {
             "cores": os.cpu_count(),
             "load_average_before_a_run": [min(before), max(before)],
-            "busy": max(before) > BUSY_LOAD,
+            "busy": any(r["machine_was_busy"] for r in rows),
         },
         "note": (
             "Processor time and steps of single runs. No arrival, reach, depth or status was kept. "

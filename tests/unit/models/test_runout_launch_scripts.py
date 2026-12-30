@@ -203,6 +203,36 @@ def test_a_run_cut_off_at_the_step_limit_gives_no_cost(
     assert row["steps"] == 3 and row["error"] == "Incomplete"
 
 
+@pytest.mark.parametrize("others", [0.1, 1.5])
+def test_the_sweeps_own_load_does_not_make_the_machine_busy(
+    sweep: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    others: float,
+) -> None:
+    """After its first run a sweep alone on the machine leaves a load of about 1."""
+    ran: list[int] = []
+
+    def run_once(*_: Any) -> dict[str, Any]:
+        ran.append(1)
+        return {"processor_s": 1.0, "steps": 1, "error": None}
+
+    def load() -> tuple[float, float, float]:
+        # the first call to `run_once` only warms up, and is too short to leave a load
+        return others + (1.0 if len(ran) > 1 else 0.0), 0.0, 0.0
+
+    monkeypatch.setattr(sweep, "run_once", run_once)
+    monkeypatch.setattr(sweep.os, "getloadavg", load)
+
+    def store_at(resolution_m: float) -> MemberStore:
+        return _store(tmp_path, resolution_m)
+
+    assert sweep.measure(store_at, tmp_path, [0, 2], None)
+    rows = sweep.rows_of(store_at, tmp_path, [0, 2])
+    assert [r["machine_was_busy"] for r in rows] == [others > 1.0] * 4
+    assert sweep.document(rows)["machine"]["busy"] is (others > 1.0)
+
+
 def test_the_projection_covers_every_block_of_the_design() -> None:
     sweep = _script("runout_timing_sweep")
     plans = {
