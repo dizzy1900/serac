@@ -145,7 +145,7 @@ names off CI's list, as far as they are met.
 2. **Finish the event pack for Langtang.** Terrain, traced path and the four transects are there (C17 of `reports/runout_benchmark/AMENDMENTS.md`). Only the source
    outline of item 3 is missing. If the freeze is made without it, rule R8 and the friction conditioned on Langtang stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
-   Give that person `docs/SOURCE_OUTLINES.md` and nothing else.
+   Give that person `docs/SOURCE_OUTLINES.md` as a file and nothing else. A link leads to the project's front page, which states model results.
 4. **Decide whether the top-ups count towards the budget.** The cost is measured on made-up valleys (D18): about 65 core-hours (32 to 128), or 100 with the
    expected top-ups, against 120. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`

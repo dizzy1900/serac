@@ -338,6 +338,15 @@ def test_langtangs_pack_fits_its_record_and_lacks_only_the_outline(
     assert pack.release.missing is not None
 
 
+def test_whoever_draws_an_outline_is_kept_from_every_page_with_results(repo_root: Path) -> None:
+    """The front page of the repository says how far the model ran at Langtang."""
+    page = (repo_root / "docs" / "SOURCE_OUTLINES.md").read_text(encoding="utf-8")
+    barred = page.partition("## Who may draw")[2].partition("\n## ")[0]
+    for place in ("README.md", "RELEASE_STATUS.md", "CLAUDE.md", "reports/", "data/", "docs/"):
+        assert f"`{place}`" in barred, place
+    assert "pull\n  requests" in barred
+
+
 def test_langtangs_path_and_places_follow_from_the_stated_rules(
     repo_root: Path, packs: dict[str, EventInputs]
 ) -> None:

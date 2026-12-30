@@ -11,7 +11,9 @@ must not be influenced by any model.
 A person who has seen **no output of any runout model** for these events, from this project or from a paper.
 Until you have sent your files:
 
-- Do not open `reports/`, `data/events/`, `data/benchmark/`, or any other page in `docs/`.
+- Do not open anything else of this project. Its front page (`README.md`), `RELEASE_STATUS.md`, `CLAUDE.md`, the pull
+  requests, `reports/`, `data/` and the other pages in `docs/` say how far the model ran or how large an event was,
+  or lead you to a page that does.
 - Do not read papers or news about these events, and do not look at published maps of them.
 - Do not ask how large the area should be. If your line looks surprising, leave it and say why.
 
