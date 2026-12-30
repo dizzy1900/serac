@@ -5,7 +5,7 @@ warning/intervention scenarios (always including the `none` baseline);
 `AvoidedLossResponse` returns expected loss per scenario, and `by_asset` returns the rows
 behind that total, each either costed or explicitly blocked with the input that stopped it.
 
-The response's `contract_version` is `"0.1.0"`, the request's `"0.2.0"`. The three statuses
+The `contract_version` of both the response and the request is `"0.2.0"`. The three statuses
 are distinct on purpose:
 `not_implemented` means no computation was attempted, `insufficient_input` means it ran and
 its upstream inputs did not arrive, and `computed` carries numbers. Collapsing the middle one
@@ -26,8 +26,11 @@ from serac.domain.common import DOMAIN_CONFIG, Range, RangeUnit, Slug
 from serac.domain.events import AssetType
 from serac.domain.forecast import CascadeForecast, ForecastModel
 
-AVOIDED_LOSS_CONTRACT_VERSION: Final = "0.1.0"
-"""Version of the response. serac writes it, so its row units are not enforced by the schema."""
+AVOIDED_LOSS_CONTRACT_VERSION: Final = "0.2.0"
+"""Version of the response. serac writes it, so its row units are not enforced by the schema.
+
+0.2.0: `losses` holds one row per scenario, currency and price year, so a scenario can have
+several. Amounts in different money are never added up. A 0.1.0 response is still accepted."""
 
 AVOIDED_LOSS_REQUEST_CONTRACT_VERSION: Final = "0.2.0"
 """0.2.0: units are enforced on the request, which other systems write. A 0.1.0 request that
@@ -152,7 +155,7 @@ class LossBlockedBy(StrEnum):
 
 
 class ScenarioLoss(BaseModel):
-    """Expected loss under one scenario."""
+    """Expected loss under one scenario, over the assets valued in one currency and price year."""
 
     model_config = DOMAIN_CONFIG
 
@@ -206,13 +209,16 @@ class AvoidedLossResponse(BaseModel):
 
     model_config = DOMAIN_CONFIG
 
-    contract_version: Literal["0.1.0"] = AVOIDED_LOSS_CONTRACT_VERSION
+    contract_version: Literal["0.1.0", "0.2.0"] = AVOIDED_LOSS_CONTRACT_VERSION
     request_id: Slug
     status: AvoidedLossStatus
     computed_utc: AwareDatetime
     model: ForecastModel | None = None
     assumptions: list[str] = Field(min_length=1)
-    losses: list[ScenarioLoss] = Field(default_factory=list)
+    losses: list[ScenarioLoss] = Field(
+        default_factory=list,
+        description="One row per scenario, currency and price year; rows must not be added up",
+    )
     by_asset: list[AssetScenarioLoss] = Field(default_factory=list)
     lives_in_warned_zone: Range | None = Field(
         default=None, description="Null when no exposure carries a population; never 0 by default."

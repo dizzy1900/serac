@@ -280,7 +280,8 @@ class ReplacementValueRule(BaseModel):
     @property
     def assumption(self) -> str:
         return (
-            f"{ASSUMPTION_MARKER}: where a caller supplies no replacement value, a hydropower "
+            f"{ASSUMPTION_MARKER}: where neither the caller nor the asset record gives a "
+            "replacement value, and the record does not say that a search found none, a hydropower "
             f"plant is valued at {self.hydropower_usd_per_mw_low / 1e6:g}-"
             f"{self.hydropower_usd_per_mw_high / 1e6:g} million {self.currency} per installed "
             f"MW ({self.price_year} prices). {self.rates_origin}; applying them to every plant is "

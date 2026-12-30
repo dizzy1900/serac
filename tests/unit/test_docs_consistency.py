@@ -49,6 +49,7 @@ LIVING_DOCS = (
     "CLAUDE.md",
     "CONTRIBUTING.md",
     "docs/ARCHITECTURE.md",
+    "docs/ASSET_VALUES.md",
     "docs/CREDENTIALS.md",
     "docs/DATA_SOURCES.md",
     "docs/EVENT_LIBRARY.md",

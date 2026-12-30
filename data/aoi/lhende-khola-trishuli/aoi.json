@@ -429,13 +429,13 @@
       "authors": [],
       "year": 2025,
       "publisher": "Asian Infrastructure Investment Bank",
-      "accessed_utc": "2026-12-24T19:04:39.719106Z",
+      "accessed_utc": "2026-12-30T20:47:31Z",
       "sha256": "1d7965cb4ff6eb382a6657c9b5ec98f9f785511e1c68fb13f0ab2c512b20e8dd",
       "content_type": "application/pdf",
       "licence": "No licence stated in the document",
       "claims_supported": [
-        "exposed_assets.upper-trishuli-1.notes",
-        "exposed_assets.upper-trishuli-1.capacity_mw"
+        "exposed_assets.upper-trishuli-1.capacity_mw",
+        "exposed_assets.upper-trishuli-1.replacement_value"
       ],
       "peer_reviewed": false
     },
@@ -456,9 +456,205 @@
       ],
       "excerpt": "The bridge will span 90 meters and have a load-bearing capacity of 55 tons.",
       "peer_reviewed": false
+    },
+    {
+      "id": "rghpcl-annual-report-2081-82",
+      "kind": "operator_statement",
+      "title": "Rasuwagadhi Hydropower Company Limited: 13th annual report, FY 2081/82 (2024/25), audited accounts",
+      "url": "https://rghpcl.com.np/media/2026/01/13th-Annual-Report_RGHPCL.pdf",
+      "authors": [],
+      "year": 2026,
+      "publisher": "Rasuwagadhi Hydropower Company Limited",
+      "accessed_utc": "2026-12-30T20:49:58Z",
+      "sha256": "133d26fd8f87e071a24c43ec8208dc6df8e5227b31c8d347d079c822a700fce7",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.rasuwagadhi-hep.replacement_value"
+      ],
+      "excerpt": "amount of CWIP has been capitalized under PPE amounting NPR. 23,235,910,072.25",
+      "peer_reviewed": false
+    },
+    {
+      "id": "chilime-annual-report-2019-20",
+      "kind": "operator_statement",
+      "title": "Chilime Hydropower Company Limited: annual report 2019/2020, note 1.2, property, plant and equipment",
+      "url": "https://www.chilime.com.np/media/Noticeboard/Annual-report-2019_2020-EN.pdf",
+      "authors": [],
+      "year": 2020,
+      "publisher": "Chilime Hydropower Company Limited",
+      "accessed_utc": "2026-12-30T20:47:23Z",
+      "sha256": "81f5c1e03c514992473aeb8c2ab08fa90709644de8065edd999ea3c3a0daa105",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.chilime-hep.replacement_value"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "sjcl-annual-report-2081-82",
+      "kind": "operator_statement",
+      "title": "Sanjen Jalavidhyut Company Limited: 15th annual report, FY 2081/82 (2024/25), audited accounts",
+      "url": "https://sjcl.com.np/wp-content/uploads/final-annual-report-2081-082_compressed.pdf",
+      "authors": [],
+      "year": 2025,
+      "publisher": "Sanjen Jalavidhyut Company Limited",
+      "accessed_utc": "2026-12-30T20:49:59Z",
+      "sha256": "54aa889bd6a910ce90b10cc26615d37d1ed4ed4ab867015f70ca1483895a6fbb",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.sanjen-hep.replacement_value",
+        "exposed_assets.sanjen-upper-hep.replacement_value"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "tjvcl-annual-report-2081-82",
+      "kind": "operator_statement",
+      "title": "Trishuli Jalvidhyut Company Limited: annual report FY 2081/82 (2024/25)",
+      "url": "https://tjvcl.com/wp-content/uploads/2026/01/Annual-Report-2081-82.pdf",
+      "authors": [],
+      "year": 2026,
+      "publisher": "Trishuli Jalvidhyut Company Limited",
+      "accessed_utc": "2026-12-30T20:50:04Z",
+      "sha256": "12c7cc442d93ebffb33218caca7d91a4ec84afd5496205ee10055ae43d4aa26c",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-3b.replacement_value"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "tjvcl-audited-accounts-2082-83",
+      "kind": "operator_statement",
+      "title": "Trishuli Jalvidhyut Company Limited: audited accounts as at 16 July 2026 (FY 2082/83)",
+      "url": "https://tjvcl.com/wp-content/uploads/2026/12/Audited-Financial-FY-2082.83.pdf",
+      "authors": [],
+      "year": 2026,
+      "publisher": "Trishuli Jalvidhyut Company Limited",
+      "accessed_utc": "2026-12-30T20:48:59Z",
+      "sha256": "f2f50bb69a9baa90141cbdd78f448b62781736c06db2739d46434c7dac8acbcd",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-3b.replacement_value"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "nea-generation-2079-80",
+      "kind": "operator_statement",
+      "title": "NEA Generation Directorate 2079/2080, 15th issue: operation and generation cost FY 2022/23 (Internet Archive copy)",
+      "url": "https://web.archive.org/web/20230923020417id_/https://www.nea.org.np/admin/assets/uploads/annual_publications/Generation_2080.pdf",
+      "authors": [],
+      "year": 2023,
+      "publisher": "Nepal Electricity Authority",
+      "accessed_utc": "2026-12-30T20:56:15Z",
+      "sha256": "8968f7a690d6c70d8a5b7db75a29008bc2e69eaeae7f4436874212897cea57fd",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-3a.replacement_value",
+        "exposed_assets.trishuli-hep.replacement_value_note",
+        "exposed_assets.devighat-hep.replacement_value_note"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "nea-generation-2076-77",
+      "kind": "operator_statement",
+      "title": "NEA Generation Directorate 2076/2077, 12th issue: project data and generation cost FY 2019/20 (Internet Archive copy)",
+      "url": "https://web.archive.org/web/20200901060809id_/https://www.nea.org.np/admin/assets/uploads/annual_publications/Generation_NEA_Final_book_2077.pdf",
+      "authors": [],
+      "year": 2020,
+      "publisher": "Nepal Electricity Authority",
+      "accessed_utc": "2026-12-30T20:54:00Z",
+      "sha256": "f14b95a626d77f55e552993e3ada0f0791fd6051b2cb2e6f6f4c16f9c37e6d84",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-3a.replacement_value",
+        "exposed_assets.trishuli-hep.replacement_value_note",
+        "exposed_assets.devighat-hep.replacement_value_note"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "onlinekhabar-2026-hydropower-investment",
+      "kind": "press_report",
+      "title": "Online Khabar (Nepali), 22 Sep 2026: investment in the hydropower projects of the Rasuwa corridor",
+      "url": "https://www.onlinekhabar.com/2026/09/2022943/investments-worth-rs-1-5-trillion-from-ifc-to-provident-fund-at-risk-as-rasuwa-floods-wipe-out-hydropower",
+      "authors": [],
+      "year": 2026,
+      "publisher": "Online Khabar",
+      "accessed_utc": "2026-12-30T20:49:58Z",
+      "sha256": "68ae3c85c08231a602f65ceb4743e2bf5be678b80d56d7407f5c598aa0ad4c8b",
+      "content_type": "text/html",
+      "licence": "Copyright Online Khabar; press report",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-3a.replacement_value",
+        "exposed_assets.devighat-hep.replacement_value_note"
+      ],
+      "peer_reviewed": false
+    },
+    {
+      "id": "aiib-p000085-upper-trishuli-1-2019",
+      "kind": "agency_official",
+      "title": "Project Summary Information P000085: Nepal Upper Trishuli-1 Hydropower Project (11 September 2019)",
+      "url": "https://www.aiib.org/en/projects/approved/2019/_download/nepal/Nepal-Upper-Trishuli-P00085-Sept-2019.pdf",
+      "authors": [],
+      "year": 2019,
+      "publisher": "Asian Infrastructure Investment Bank",
+      "accessed_utc": "2026-12-30T20:58:38Z",
+      "sha256": "dd9f2553e320a2e5832d6982d6965a70b23e3efa526de6b5d19b32cfc1573b7c",
+      "content_type": "application/pdf",
+      "licence": "No licence stated in the document; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-1.replacement_value"
+      ],
+      "excerpt": "Total project cost: USD647.4 million",
+      "peer_reviewed": false
+    },
+    {
+      "id": "ifc-sii-35701-upper-trishuli-1",
+      "kind": "agency_official",
+      "title": "IFC Summary of Investment Information 35701: Upper Trishuli-1 (disclosed 30 July 2018)",
+      "url": "https://disclosures.ifc.org/project-detail/SII/35701/upper-trishuli-1",
+      "authors": [],
+      "year": 2018,
+      "publisher": "International Finance Corporation",
+      "accessed_utc": "2026-12-30T20:52:33Z",
+      "sha256": "6e449bf5809dd5c07bea23784977a3359cc404e5b10c00410ee2554268b5f3f1",
+      "content_type": "text/html;charset=utf-8",
+      "licence": "Copyright International Finance Corporation; cited, not redistributed",
+      "claims_supported": [
+        "exposed_assets.upper-trishuli-1.replacement_value"
+      ],
+      "excerpt": "Project cost is estimated at about $650 million.",
+      "peer_reviewed": false
+    },
+    {
+      "id": "nepalnews-2026-customs-building",
+      "kind": "press_report",
+      "title": "Nepal News (Nepali), 28 Jul 2026: the integrated customs building at Rasuwagadhi, unfinished after 10 years",
+      "url": "https://nepalnews.com/2026/07/28/rasuwagadhi-integrated-customs-building-which-was-supposed-to-be-completed-in-3-years-has-been-incomplete-for-10-years-photos/",
+      "authors": [],
+      "year": 2026,
+      "publisher": "Nepal News",
+      "accessed_utc": "2026-12-30T20:49:58Z",
+      "sha256": "d956d2ca5af71ca127ab1ccb1a80e9584d6f31fb9e90afd337b8a442384e5e50",
+      "content_type": "text/html; charset=UTF-8",
+      "licence": "Copyright Nepal News; press report",
+      "claims_supported": [
+        "exposed_assets.rasuwagadhi-kerung-border-post.replacement_value_note"
+      ],
+      "peer_reviewed": false
     }
   ],
-  "notes": "DESIGN CHOICES: the source zone is a rectangle 85.51-85.53 E, 28.27-28.29 N chosen so that the USGS ComCat epicentre of us7000tbwb (85.515 E, 28.271 N, fixture data/fixtures/usgs_comcat/us7000tbwb.geojson) lies inside it; it is not a mapped scar. The corridor follows the OSM Lhende Khola (Lende Khola / 东林藏布) to its confluence with the Bhote Koshi at Rasuwagadhi, then the Bhote Koshi and Trishuli past Galchhi; the downstream target (84.65 E, 27.86 N) is on the Trishuli west of Galchhi and the centreline is clipped to 100 km chainage. In OSM the Lhende Khola is a Tibetan tributary joining at Rasuwagadhi; the unnamed streams mapped inside the source zone are not connected to it in OSM, so chainage 0 is on the nearest connected reach (offset reported in BUILD). STATUS CAVEAT: asset statuses are as of the cited sources (pre-26 Aug 2026); impacts of the event belong to the event record, not here. ASSETS: every requested asset has a retrieved source; none was omitted as 'seen in press only'. Sanjen, Sanjen (Upper) and Upper Trishuli 3B have no OSM feature and are placed at the centre of their DoED licence rectangles (approximate, ±3 km). Settlement populations (added 24 Dec 2026) are ranges with no best: ward census counts, map-frame grids or press surveys, never a count of the settlement itself. BUILD (from OSM data as of 2026-09-03T10:15:35Z, © OpenStreetMap contributors, ODbL-1.0): centreline chainage 0 is the OSM river-network node nearest the source-zone centroid that connects to the downstream target, 5.16 km from the centroid at (85.4674016, 28.2793443); clipped at 100 km of a 149.3 km path; transect chainages: rasuwagadhi-gyirong=16.9 km, syabrubesi=31.1 km, betrawati=62.4 km, galchhi=97.0 km. Corridor = centreline buffered 1500 m in EPSG:32645; cube extent = source zone union corridor buffered 3000 m, 30 m grid snapped to the resolution. OVERPASS QUERY: [out:json][timeout:180]; ( way[\"waterway\"][\"name\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i](27.75,84.95,28.45,85.65); way[\"waterway\"][\"name:en\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i](27.75,84.95,28.45,85.65); relation[\"waterway\"][\"name\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i][\"name\"!~\"system\",i](27.75,84.95,28.45,85.65); relation[\"waterway\"][\"name:en\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i][\"name\"!~\"system\",i](27.75,84.95,28.45,85.65); way[\"waterway\"~\"^(river|stream)$\"](28.24,85.44,28.33,85.56); node[\"place\"][\"name\"~\"Timure|Syabru|Syafru|Syaphru|Syapru|स्याफ्रु|स्याब्रु|Betrawati|Galchhi|Galchi|Rasuwagadhi|Rasuwa Gadhi|Kerung|Gyirong|Trishuli|Trisuli|Dhunche|Kyanjin|Langtang|Mailung|Devighat|Chilime\",i](27.75,84.95,28.45,85.65); node[\"place\"][\"name:en\"~\"Timure|Syabru|Syafru|Syaphru|Syapru|स्याफ्रु|स्याब्रु|Betrawati|Galchhi|Galchi|Rasuwagadhi|Rasuwa Gadhi|Kerung|Gyirong|Trishuli|Trisuli|Dhunche|Kyanjin|Langtang|Mailung|Devighat|Chilime\",i](27.75,84.95,28.45,85.65); nwr[\"power\"=\"plant\"][\"plant:source\"!=\"solar\"](27.75,84.95,28.45,85.65); nwr[\"man_made\"=\"dam\"](27.75,84.95,28.45,85.65); nwr[\"waterway\"=\"dam\"](27.75,84.95,28.45,85.65); nw[\"name\"~\"Miteri|Friendship Bridge|Rasuwagadhi|Rasuwa Gadhi|Kerung|Sanjen|Devighat\",i](27.75,84.95,28.45,85.65); nw[\"name:en\"~\"Miteri|Friendship Bridge|Rasuwagadhi|Rasuwa Gadhi|Kerung|Sanjen|Devighat\",i](27.75,84.95,28.45,85.65); nwr[\"barrier\"=\"border_control\"](27.75,84.95,28.45,85.65); nwr[\"amenity\"=\"customs\"](27.75,84.95,28.45,85.65); nwr[\"name\"~\"Hydropower|Hydro Power|Hydroelectric\",i](27.75,84.95,28.45,85.65); nwr[\"name:en\"~\"Hydropower|Hydro Power|Hydroelectric\",i](27.75,84.95,28.45,85.65); ); out geom;",
+  "notes": "DESIGN CHOICES: the source zone is a rectangle 85.51-85.53 E, 28.27-28.29 N chosen so that the USGS ComCat epicentre of us7000tbwb (85.515 E, 28.271 N, fixture data/fixtures/usgs_comcat/us7000tbwb.geojson) lies inside it; it is not a mapped scar. The corridor follows the OSM Lhende Khola (Lende Khola / 东林藏布) to its confluence with the Bhote Koshi at Rasuwagadhi, then the Bhote Koshi and Trishuli past Galchhi; the downstream target (84.65 E, 27.86 N) is on the Trishuli west of Galchhi and the centreline is clipped to 100 km chainage. In OSM the Lhende Khola is a Tibetan tributary joining at Rasuwagadhi; the unnamed streams mapped inside the source zone are not connected to it in OSM, so chainage 0 is on the nearest connected reach (offset reported in BUILD). STATUS CAVEAT: asset statuses are as of the cited sources (pre-26 Aug 2026); impacts of the event belong to the event record, not here. ASSETS: every requested asset has a retrieved source; none was omitted as 'seen in press only'. Sanjen, Sanjen (Upper) and Upper Trishuli 3B have no OSM feature and are placed at the centre of their DoED licence rectangles (approximate, ±3 km). Settlement populations (added 24 Dec 2026) are ranges with no best: ward census counts, map-frame grids or press surveys, never a count of the settlement itself. Replacement values (added 30 Dec 2026) are published costs of whole projects, in their own currency and price year; an asset without one says why (docs/ASSET_VALUES.md). BUILD (from OSM data as of 2026-09-03T10:15:35Z, © OpenStreetMap contributors, ODbL-1.0): centreline chainage 0 is the OSM river-network node nearest the source-zone centroid that connects to the downstream target, 5.16 km from the centroid at (85.4674016, 28.2793443); clipped at 100 km of a 149.3 km path; transect chainages: rasuwagadhi-gyirong=16.9 km, syabrubesi=31.1 km, betrawati=62.4 km, galchhi=97.0 km. Corridor = centreline buffered 1500 m in EPSG:32645; cube extent = source zone union corridor buffered 3000 m, 30 m grid snapped to the resolution. OVERPASS QUERY: [out:json][timeout:180]; ( way[\"waterway\"][\"name\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i](27.75,84.95,28.45,85.65); way[\"waterway\"][\"name:en\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i](27.75,84.95,28.45,85.65); relation[\"waterway\"][\"name\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i][\"name\"!~\"system\",i](27.75,84.95,28.45,85.65); relation[\"waterway\"][\"name:en\"~\"Trishuli|Trisuli|Bhote Koshi|Bhotekoshi|Lhende|Lende|Langtang Khola\",i][\"name\"!~\"system\",i](27.75,84.95,28.45,85.65); way[\"waterway\"~\"^(river|stream)$\"](28.24,85.44,28.33,85.56); node[\"place\"][\"name\"~\"Timure|Syabru|Syafru|Syaphru|Syapru|स्याफ्रु|स्याब्रु|Betrawati|Galchhi|Galchi|Rasuwagadhi|Rasuwa Gadhi|Kerung|Gyirong|Trishuli|Trisuli|Dhunche|Kyanjin|Langtang|Mailung|Devighat|Chilime\",i](27.75,84.95,28.45,85.65); node[\"place\"][\"name:en\"~\"Timure|Syabru|Syafru|Syaphru|Syapru|स्याफ्रु|स्याब्रु|Betrawati|Galchhi|Galchi|Rasuwagadhi|Rasuwa Gadhi|Kerung|Gyirong|Trishuli|Trisuli|Dhunche|Kyanjin|Langtang|Mailung|Devighat|Chilime\",i](27.75,84.95,28.45,85.65); nwr[\"power\"=\"plant\"][\"plant:source\"!=\"solar\"](27.75,84.95,28.45,85.65); nwr[\"man_made\"=\"dam\"](27.75,84.95,28.45,85.65); nwr[\"waterway\"=\"dam\"](27.75,84.95,28.45,85.65); nw[\"name\"~\"Miteri|Friendship Bridge|Rasuwagadhi|Rasuwa Gadhi|Kerung|Sanjen|Devighat\",i](27.75,84.95,28.45,85.65); nw[\"name:en\"~\"Miteri|Friendship Bridge|Rasuwagadhi|Rasuwa Gadhi|Kerung|Sanjen|Devighat\",i](27.75,84.95,28.45,85.65); nwr[\"barrier\"=\"border_control\"](27.75,84.95,28.45,85.65); nwr[\"amenity\"=\"customs\"](27.75,84.95,28.45,85.65); nwr[\"name\"~\"Hydropower|Hydro Power|Hydroelectric\",i](27.75,84.95,28.45,85.65); nwr[\"name:en\"~\"Hydropower|Hydro Power|Hydroelectric\",i](27.75,84.95,28.45,85.65); ); out geom;",
   "record": {
     "created_utc": "2026-09-03T12:00:00Z",
     "created_by": "aoi-build"
