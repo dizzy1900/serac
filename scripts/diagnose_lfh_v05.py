@@ -7,7 +7,8 @@
 source at the nominal position and a 5 s force basis, which makes a solution cost milliseconds. It
 solves each case under several source windows and smoothness priors, reads the bearing by several
 definitions and measures candidate tests for an undecided direction. `curved` does the same on
-slopes that change and `timing` on slides that start early or late, or last long. `quakes` takes the
+slopes that change and `timing` on slides that start early or late, or last long. `random` draws the
+direction and the start and adds weaker forces; an independent review added it. `quakes` takes the
 earthquake windows, `events` the four development events, and `candidates` tries one possible cause
 of Taan Fiord's bearing at a time.
 
@@ -102,6 +103,8 @@ WINDOWS = {
 N_DRAWS = 200
 #: The methods the summary shows in full.
 SHOWN = ("flat 300", "flat 240", "flat 210", "spectral 240", "spectral 210")
+#: The window and the weights, each changed alone and together.
+EQUAL = ("flat 300", "flat 210", "spectral 300", "spectral 210")
 
 
 # --- solving on part of the window -------------------------------------------------------------
@@ -574,6 +577,51 @@ def run_timing(event: str, part: tuple[int, int]) -> None:
     run_synthetic(event, part, "timing")
 
 
+def run_random(event: str, part: tuple[int, int]) -> None:
+    """Drawn directions and starts, as the plan of 0.5.0 draws them, and a weaker force as well.
+
+    Added by the independent review of 30 December 2026, after the plan was written. The other
+    parts push in three directions, start at one time and leave the weak forces out.
+    """
+    bench = HeldOut(Path(".").resolve(), event)
+    peaks = (5e11, 3e12) if event in v04.FAR else (1e11, 2e11)
+    priors = make_priors()
+    stream, inventory = bench.synthetic_noise()
+    rows = Rows(WORK / f"random.{event}.{part[0]}of{part[1]}.jsonl")
+    trials = list(enumerate(v04.synthetic_origins(event, bench.origin)))
+    for index, trial in trials[part[0] :: part[1]]:
+        noise = in_range(bench, bench.prepare(stream, inventory, trial))
+        case = Case(bench, noise, truth=True)
+        for number, (kind, duration) in enumerate(product(v04.SHAPES, v04.DURATIONS_S[1:])):
+            rng = np.random.default_rng(
+                [20261231, (*v04.NEAR, *v04.FAR).index(event), index, number]
+            )
+            azimuth, start = float(rng.uniform(0.0, 360.0)), float(rng.uniform(-20.0, 30.0))
+            clock = bench.config.model_copy(update={"source_lead_s": 40.0 + start})
+            unit = v04.shaped_force(kind, duration, 1.0, azimuth, clock)
+            for slope in (0.5, 0.25):
+                force = slide(unit, azimuth, (slope, slope))
+                clean = {c.key: case.ground(c, force) for c in noise}
+                for force_n in peaks:
+                    key = f"{event}/{force_n:.0e}/{kind}/{duration:.0f}/{index}/{slope}"
+                    if key in rows.done:
+                        continue
+                    signal = {k: force_n * v for k, v in clean.items()}
+                    head = {
+                        "provenance": "synthetic",
+                        "slope": slope,
+                        "event": event,
+                        "duration_s": duration,
+                        "starts_s": round(start, 1),
+                        "true_peak_n": force_n,
+                        "true_bearing_deg": (azimuth + 180.0) % 360.0,
+                        "kind": kind,
+                        "window": index,
+                    }
+                    rows.add(key, head | {"methods": solve_all(case, signal, priors, rng)})
+        print(f"{event} window {index}", flush=True)
+
+
 def run_quakes(event: str, part: tuple[int, int]) -> None:
     """The earthquake windows of 0.3.0 and 0.4.0. Each method takes the place that fits best.
 
@@ -874,6 +922,27 @@ def method_table(rows: list[dict[str, Any]], method: str) -> dict[str, Any]:
     }
 
 
+def equal_cases(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Reversals of every method on the same cases, whatever each method lets through.
+
+    A method that refuses more is otherwise counted on easier cases.
+    """
+    solved = [r for r in rows if r["methods"]]
+    shared = [r for r in solved if all(r["methods"][m]["computed"] for m in EQUAL)]
+
+    def reversed_in(some: list[dict[str, Any]]) -> dict[str, int]:
+        return {
+            m: sum(_error(r, r["methods"][m], "momentum_deg") >= 135 for r in some) for m in EQUAL
+        }
+
+    return {
+        "computed_by_all": len(shared),
+        "reversed_of_these": reversed_in(shared),
+        "inverted": len(solved),
+        "reversed_before_any_refusal": reversed_in(solved),
+    }
+
+
 def _bearing(errors: np.ndarray) -> dict[str, float]:
     return {
         "median_error_deg": round(float(np.median(errors)), 1),
@@ -994,7 +1063,9 @@ def quake_table(
 
 def run_summary(event: str, part: tuple[int, int]) -> None:
     straight, curved, quakes = _read("synthetic"), _read("curved"), _read("quakes")
-    timing = _read("timing")
+    timing, drawn = _read("timing"), _read("random")
+    weak = [r for r in drawn if r["true_peak_n"] in (1e11, 5e11)]
+    strong = [r for r in drawn if r["true_peak_n"] in (2e11, 3e12)]
     downhill = [r for r in straight if r["slope"] > 0]
     methods = [f"{w} {n}" + (" first" if o == 1 else "") for w, n, o in METHODS]
     sets = sorted({r["event"] for r in straight})
@@ -1009,6 +1080,20 @@ def run_summary(event: str, part: tuple[int, int]) -> None:
             m: method_table([r for r in straight if r["slope"] == -0.5], m) for m in methods
         },
         "downhill_slopes_0.5_and_0.25": {m: method_table(downhill, m) for m in methods},
+        "equal_cases": {
+            "downhill": equal_cases(downhill),
+            "uphill": equal_cases([r for r in straight if r["slope"] < 0]),
+            "curved": equal_cases(curved),
+            "random, strong": equal_cases(strong),
+            "random, weak": equal_cases(weak),
+        },
+        "random_directions_and_starts": {
+            f"{name}: {force}": {m: method_table(some, m) for m in methods}
+            for name, force, some in (
+                ("strong", "2e11 N near field, 3e12 N far", strong),
+                ("weak", "1e11 N near field, 5e11 N far", weak),
+            )
+        },
         "downhill_by_stations": {
             e: {m: method_table([r for r in downhill if r["event"] == e], m) for m in SHOWN}
             for e in sets
@@ -1032,6 +1117,7 @@ def run_summary(event: str, part: tuple[int, int]) -> None:
             "downhill": {m: check_table(downhill, m) for m in SHOWN},
             "curved": {m: check_table(curved, m) for m in SHOWN},
             "timing": {m: check_table(timing, m) for m in SHOWN},
+            "random": {m: check_table(drawn, m) for m in SHOWN},
         },
         "tests_for_a_slide_that_outlasts_the_window": {
             m: length_table([*downhill, *curved, *timing], m) for m in ("flat 210", "spectral 210")
@@ -1057,6 +1143,7 @@ PARTS = {
     "synthetic": run_synthetic,
     "curved": run_curved,
     "timing": run_timing,
+    "random": run_random,
     "quakes": run_quakes,
     "events": run_events,
     "summary": run_summary,

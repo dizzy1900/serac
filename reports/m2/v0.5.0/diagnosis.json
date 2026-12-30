@@ -190,6 +190,206 @@
    "peak_outside_a_factor_1.5": 38
   }
  },
+ "equal_cases": {
+  "downhill": {
+   "computed_by_all": 1259,
+   "reversed_of_these": { "flat 300": 79, "flat 210": 7, "spectral 300": 16, "spectral 210": 0 },
+   "inverted": 1652,
+   "reversed_before_any_refusal": { "flat 300": 203, "flat 210": 17, "spectral 300": 59, "spectral 210": 0 }
+  },
+  "uphill": {
+   "computed_by_all": 747,
+   "reversed_of_these": { "flat 300": 59, "flat 210": 7, "spectral 300": 8, "spectral 210": 2 },
+   "inverted": 1063,
+   "reversed_before_any_refusal": { "flat 300": 177, "flat 210": 23, "spectral 300": 44, "spectral 210": 8 }
+  },
+  "curved": {
+   "computed_by_all": 846,
+   "reversed_of_these": { "flat 300": 72, "flat 210": 11, "spectral 300": 12, "spectral 210": 0 },
+   "inverted": 1198,
+   "reversed_before_any_refusal": { "flat 300": 173, "flat 210": 13, "spectral 300": 51, "spectral 210": 0 }
+  },
+  "random, strong": {
+   "computed_by_all": 898,
+   "reversed_of_these": { "flat 300": 54, "flat 210": 8, "spectral 300": 17, "spectral 210": 7 },
+   "inverted": 1167,
+   "reversed_before_any_refusal": { "flat 300": 107, "flat 210": 13, "spectral 300": 37, "spectral 210": 13 }
+  },
+  "random, weak": {
+   "computed_by_all": 196,
+   "reversed_of_these": { "flat 300": 12, "flat 210": 0, "spectral 300": 8, "spectral 210": 2 },
+   "inverted": 951,
+   "reversed_before_any_refusal": { "flat 300": 196, "flat 210": 53, "spectral 300": 113, "spectral 210": 38 }
+  }
+ },
+ "random_directions_and_starts": {
+  "strong: 2e11 N near field, 3e12 N far": {
+   "flat 300": {
+    "cases": 1200,
+    "computed": 900,
+    "momentum_bearing": { "median_error_deg": 2.6, "between_45_and_135": 13, "reversed": 55 },
+    "lower_end_bearing": { "median_error_deg": 2.5, "between_45_and_135": 13, "reversed": 0 },
+    "displacement_reversed": 61,
+    "median_peak_over_truth_by_length": { "60": 0.908, "90": 0.961, "120": 0.976, "150": 0.983 },
+    "peak_outside_a_factor_1.5": 22
+   },
+   "flat 240": {
+    "cases": 1200,
+    "computed": 1120,
+    "momentum_bearing": { "median_error_deg": 1.8, "between_45_and_135": 0, "reversed": 31 },
+    "lower_end_bearing": { "median_error_deg": 1.7, "between_45_and_135": 0, "reversed": 1 },
+    "displacement_reversed": 26,
+    "median_peak_over_truth_by_length": { "60": 0.902, "90": 0.947, "120": 0.966, "150": 0.98 },
+    "peak_outside_a_factor_1.5": 22
+   },
+   "flat 210": {
+    "cases": 1200,
+    "computed": 1125,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 13 },
+    "lower_end_bearing": { "median_error_deg": 1.5, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 18,
+    "median_peak_over_truth_by_length": { "60": 0.915, "90": 0.962, "120": 0.972, "150": 0.986 },
+    "peak_outside_a_factor_1.5": 22
+   },
+   "flat 180": {
+    "cases": 1200,
+    "computed": 1120,
+    "momentum_bearing": { "median_error_deg": 1.3, "between_45_and_135": 0, "reversed": 44 },
+    "lower_end_bearing": { "median_error_deg": 1.3, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 46,
+    "median_peak_over_truth_by_length": { "60": 0.918, "90": 0.962, "120": 0.976, "150": 0.937 },
+    "peak_outside_a_factor_1.5": 27
+   },
+   "flat 120": {
+    "cases": 1200,
+    "computed": 1072,
+    "momentum_bearing": { "median_error_deg": 2.8, "between_45_and_135": 0, "reversed": 398 },
+    "lower_end_bearing": { "median_error_deg": 1.2, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 389,
+    "median_peak_over_truth_by_length": { "60": 0.945, "90": 0.972, "120": 0.764, "150": 0.601 },
+    "peak_outside_a_factor_1.5": 366
+   },
+   "flat 300 first": {
+    "cases": 1200,
+    "computed": 1062,
+    "momentum_bearing": { "median_error_deg": 2.5, "between_45_and_135": 5, "reversed": 132 },
+    "lower_end_bearing": { "median_error_deg": 2.2, "between_45_and_135": 3, "reversed": 2 },
+    "displacement_reversed": 126,
+    "median_peak_over_truth_by_length": { "60": 0.898, "90": 0.941, "120": 0.92, "150": 0.898 },
+    "peak_outside_a_factor_1.5": 37
+   },
+   "spectral 300": {
+    "cases": 1200,
+    "computed": 1121,
+    "momentum_bearing": { "median_error_deg": 1.5, "between_45_and_135": 3, "reversed": 36 },
+    "lower_end_bearing": { "median_error_deg": 1.4, "between_45_and_135": 3, "reversed": 6 },
+    "displacement_reversed": 38,
+    "median_peak_over_truth_by_length": { "60": 0.935, "90": 0.951, "120": 0.963, "150": 0.971 },
+    "peak_outside_a_factor_1.5": 33
+   },
+   "spectral 240": {
+    "cases": 1200,
+    "computed": 1125,
+    "momentum_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 12 },
+    "lower_end_bearing": { "median_error_deg": 1.4, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 9,
+    "median_peak_over_truth_by_length": { "60": 0.927, "90": 0.95, "120": 0.965, "150": 0.98 },
+    "peak_outside_a_factor_1.5": 27
+   },
+   "spectral 210": {
+    "cases": 1200,
+    "computed": 1126,
+    "momentum_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 13 },
+    "lower_end_bearing": { "median_error_deg": 1.0, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 13,
+    "median_peak_over_truth_by_length": { "60": 0.954, "90": 0.962, "120": 0.972, "150": 0.984 },
+    "peak_outside_a_factor_1.5": 29
+   }
+  },
+  "weak: 1e11 N near field, 5e11 N far": {
+   "flat 300": {
+    "cases": 1200,
+    "computed": 198,
+    "momentum_bearing": { "median_error_deg": 5.4, "between_45_and_135": 2, "reversed": 12 },
+    "lower_end_bearing": { "median_error_deg": 5.3, "between_45_and_135": 2, "reversed": 3 },
+    "displacement_reversed": 6,
+    "median_peak_over_truth_by_length": { "60": 1.054, "90": 0.971, "120": 1.001, "150": 0.982 },
+    "peak_outside_a_factor_1.5": 4
+   },
+   "flat 240": {
+    "cases": 1200,
+    "computed": 593,
+    "momentum_bearing": { "median_error_deg": 4.1, "between_45_and_135": 9, "reversed": 28 },
+    "lower_end_bearing": { "median_error_deg": 3.7, "between_45_and_135": 9, "reversed": 8 },
+    "displacement_reversed": 15,
+    "median_peak_over_truth_by_length": { "60": 0.88, "90": 0.949, "120": 0.972, "150": 0.991 },
+    "peak_outside_a_factor_1.5": 15
+   },
+   "flat 210": {
+    "cases": 1200,
+    "computed": 694,
+    "momentum_bearing": { "median_error_deg": 3.1, "between_45_and_135": 6, "reversed": 29 },
+    "lower_end_bearing": { "median_error_deg": 2.9, "between_45_and_135": 5, "reversed": 1 },
+    "displacement_reversed": 22,
+    "median_peak_over_truth_by_length": { "60": 0.866, "90": 0.95, "120": 0.975, "150": 0.995 },
+    "peak_outside_a_factor_1.5": 19
+   },
+   "flat 180": {
+    "cases": 1200,
+    "computed": 729,
+    "momentum_bearing": { "median_error_deg": 2.8, "between_45_and_135": 1, "reversed": 33 },
+    "lower_end_bearing": { "median_error_deg": 2.5, "between_45_and_135": 1, "reversed": 1 },
+    "displacement_reversed": 28,
+    "median_peak_over_truth_by_length": { "60": 0.865, "90": 0.94, "120": 0.959, "150": 0.918 },
+    "peak_outside_a_factor_1.5": 30
+   },
+   "flat 120": {
+    "cases": 1200,
+    "computed": 653,
+    "momentum_bearing": { "median_error_deg": 3.2, "between_45_and_135": 0, "reversed": 224 },
+    "lower_end_bearing": { "median_error_deg": 1.9, "between_45_and_135": 0, "reversed": 0 },
+    "displacement_reversed": 219,
+    "median_peak_over_truth_by_length": { "60": 0.883, "90": 0.899, "120": 0.753, "150": 0.61 },
+    "peak_outside_a_factor_1.5": 164
+   },
+   "flat 300 first": {
+    "cases": 1200,
+    "computed": 447,
+    "momentum_bearing": { "median_error_deg": 4.9, "between_45_and_135": 1, "reversed": 80 },
+    "lower_end_bearing": { "median_error_deg": 3.7, "between_45_and_135": 1, "reversed": 4 },
+    "displacement_reversed": 69,
+    "median_peak_over_truth_by_length": { "60": 0.871, "90": 0.91, "120": 0.873, "150": 0.819 },
+    "peak_outside_a_factor_1.5": 14
+   },
+   "spectral 300": {
+    "cases": 1200,
+    "computed": 596,
+    "momentum_bearing": { "median_error_deg": 2.8, "between_45_and_135": 16, "reversed": 37 },
+    "lower_end_bearing": { "median_error_deg": 2.7, "between_45_and_135": 15, "reversed": 3 },
+    "displacement_reversed": 28,
+    "median_peak_over_truth_by_length": { "60": 0.869, "90": 0.952, "120": 0.95, "150": 0.963 },
+    "peak_outside_a_factor_1.5": 22
+   },
+   "spectral 240": {
+    "cases": 1200,
+    "computed": 707,
+    "momentum_bearing": { "median_error_deg": 3.0, "between_45_and_135": 3, "reversed": 34 },
+    "lower_end_bearing": { "median_error_deg": 2.8, "between_45_and_135": 2, "reversed": 8 },
+    "displacement_reversed": 23,
+    "median_peak_over_truth_by_length": { "60": 0.877, "90": 0.943, "120": 0.953, "150": 0.97 },
+    "peak_outside_a_factor_1.5": 14
+   },
+   "spectral 210": {
+    "cases": 1200,
+    "computed": 720,
+    "momentum_bearing": { "median_error_deg": 2.4, "between_45_and_135": 4, "reversed": 25 },
+    "lower_end_bearing": { "median_error_deg": 2.3, "between_45_and_135": 3, "reversed": 0 },
+    "displacement_reversed": 29,
+    "median_peak_over_truth_by_length": { "60": 0.886, "90": 0.942, "120": 0.963, "150": 0.976 },
+    "peak_outside_a_factor_1.5": 17
+   }
+  }
+ },
  "downhill_by_stations": {
   "bingham-canyon-2013-1": {
    "flat 300": {
@@ -1533,6 +1733,233 @@
      "under 0.3": { "caught": 183, "falsely_refused": 5, "false_refusal_rate": 0.0078 },
      "under 0.4": { "caught": 183, "falsely_refused": 6, "false_refusal_rate": 0.0094 },
      "under 0.5": { "caught": 183, "falsely_refused": 7, "false_refusal_rate": 0.011 }
+    }
+   }
+  },
+  "random": {
+   "flat 300": {
+    "computed": 1098,
+    "reversed": 67,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 65, "falsely_refused": 406, "false_refusal_rate": 0.3996 },
+     "over 0.1": { "caught": 60, "falsely_refused": 318, "false_refusal_rate": 0.313 },
+     "over 0.2": { "caught": 48, "falsely_refused": 200, "false_refusal_rate": 0.1969 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 43, "falsely_refused": 62, "false_refusal_rate": 0.061 },
+     "under 0.001": { "caught": 57, "falsely_refused": 203, "false_refusal_rate": 0.1998 },
+     "under 0.002": { "caught": 67, "falsely_refused": 467, "false_refusal_rate": 0.4596 },
+     "under 0.005": { "caught": 67, "falsely_refused": 891, "false_refusal_rate": 0.877 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 27, "falsely_refused": 39, "false_refusal_rate": 0.0384 },
+     "under 2": { "caught": 35, "falsely_refused": 66, "false_refusal_rate": 0.065 },
+     "under 3": { "caught": 43, "falsely_refused": 140, "false_refusal_rate": 0.1378 },
+     "under 5": { "caught": 52, "falsely_refused": 216, "false_refusal_rate": 0.2126 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 43, "falsely_refused": 139, "false_refusal_rate": 0.1368 },
+     "over 90": { "caught": 43, "falsely_refused": 129, "false_refusal_rate": 0.127 },
+     "over 135": { "caught": 43, "falsely_refused": 125, "false_refusal_rate": 0.123 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 35, "falsely_refused": 258, "false_refusal_rate": 0.2539 },
+     "under 7": { "caught": 51, "falsely_refused": 432, "false_refusal_rate": 0.4252 },
+     "under 8": { "caught": 55, "falsely_refused": 573, "false_refusal_rate": 0.564 },
+     "under 10": { "caught": 62, "falsely_refused": 723, "false_refusal_rate": 0.7116 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 6, "falsely_refused": 41, "false_refusal_rate": 0.0404 },
+     "under 0.7": { "caught": 8, "falsely_refused": 123, "false_refusal_rate": 0.1211 },
+     "under 0.8": { "caught": 22, "falsely_refused": 315, "false_refusal_rate": 0.31 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 65, "falsely_refused": 2, "false_refusal_rate": 0.002 },
+     "under 0": { "caught": 67, "falsely_refused": 4, "false_refusal_rate": 0.0039 },
+     "under 0.2": { "caught": 67, "falsely_refused": 6, "false_refusal_rate": 0.0059 },
+     "under 0.3": { "caught": 67, "falsely_refused": 9, "false_refusal_rate": 0.0089 },
+     "under 0.4": { "caught": 67, "falsely_refused": 14, "false_refusal_rate": 0.0138 },
+     "under 0.5": { "caught": 67, "falsely_refused": 19, "false_refusal_rate": 0.0187 }
+    }
+   },
+   "flat 240": {
+    "computed": 1713,
+    "reversed": 59,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 51, "falsely_refused": 260, "false_refusal_rate": 0.1581 },
+     "over 0.1": { "caught": 47, "falsely_refused": 169, "false_refusal_rate": 0.1027 },
+     "over 0.2": { "caught": 40, "falsely_refused": 96, "false_refusal_rate": 0.0584 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 6, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 0.001": { "caught": 22, "falsely_refused": 23, "false_refusal_rate": 0.014 },
+     "under 0.002": { "caught": 41, "falsely_refused": 127, "false_refusal_rate": 0.0772 },
+     "under 0.005": { "caught": 52, "falsely_refused": 521, "false_refusal_rate": 0.3167 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 29, "falsely_refused": 17, "false_refusal_rate": 0.0103 },
+     "under 2": { "caught": 35, "falsely_refused": 41, "false_refusal_rate": 0.0249 },
+     "under 3": { "caught": 42, "falsely_refused": 115, "false_refusal_rate": 0.0699 },
+     "under 5": { "caught": 44, "falsely_refused": 216, "false_refusal_rate": 0.1313 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 43, "falsely_refused": 115, "false_refusal_rate": 0.0699 },
+     "over 90": { "caught": 43, "falsely_refused": 104, "false_refusal_rate": 0.0632 },
+     "over 135": { "caught": 43, "falsely_refused": 98, "false_refusal_rate": 0.0596 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 11, "falsely_refused": 118, "false_refusal_rate": 0.0717 },
+     "under 7": { "caught": 30, "falsely_refused": 288, "false_refusal_rate": 0.1751 },
+     "under 8": { "caught": 40, "falsely_refused": 483, "false_refusal_rate": 0.2936 },
+     "under 10": { "caught": 48, "falsely_refused": 810, "false_refusal_rate": 0.4924 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 10, "falsely_refused": 114, "false_refusal_rate": 0.0693 },
+     "under 0.7": { "caught": 22, "falsely_refused": 302, "false_refusal_rate": 0.1836 },
+     "under 0.8": { "caught": 40, "falsely_refused": 690, "false_refusal_rate": 0.4195 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 59, "falsely_refused": 5, "false_refusal_rate": 0.003 },
+     "under 0": { "caught": 59, "falsely_refused": 11, "false_refusal_rate": 0.0067 },
+     "under 0.2": { "caught": 59, "falsely_refused": 15, "false_refusal_rate": 0.0091 },
+     "under 0.3": { "caught": 59, "falsely_refused": 21, "false_refusal_rate": 0.0128 },
+     "under 0.4": { "caught": 59, "falsely_refused": 27, "false_refusal_rate": 0.0164 },
+     "under 0.5": { "caught": 59, "falsely_refused": 30, "false_refusal_rate": 0.0182 }
+    }
+   },
+   "flat 210": {
+    "computed": 1819,
+    "reversed": 42,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 35, "falsely_refused": 135, "false_refusal_rate": 0.0762 },
+     "over 0.1": { "caught": 34, "falsely_refused": 90, "false_refusal_rate": 0.0508 },
+     "over 0.2": { "caught": 26, "falsely_refused": 40, "false_refusal_rate": 0.0226 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 1, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.001": { "caught": 5, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.002": { "caught": 19, "falsely_refused": 8, "false_refusal_rate": 0.0045 },
+     "under 0.005": { "caught": 39, "falsely_refused": 67, "false_refusal_rate": 0.0378 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 24, "falsely_refused": 16, "false_refusal_rate": 0.009 },
+     "under 2": { "caught": 33, "falsely_refused": 43, "false_refusal_rate": 0.0243 },
+     "under 3": { "caught": 37, "falsely_refused": 103, "false_refusal_rate": 0.0582 },
+     "under 5": { "caught": 39, "falsely_refused": 190, "false_refusal_rate": 0.1073 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 27, "falsely_refused": 84, "false_refusal_rate": 0.0474 },
+     "over 90": { "caught": 27, "falsely_refused": 77, "false_refusal_rate": 0.0435 },
+     "over 135": { "caught": 27, "falsely_refused": 77, "false_refusal_rate": 0.0435 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 7, "falsely_refused": 40, "false_refusal_rate": 0.0226 },
+     "under 7": { "caught": 12, "falsely_refused": 102, "false_refusal_rate": 0.0576 },
+     "under 8": { "caught": 22, "falsely_refused": 202, "false_refusal_rate": 0.1141 },
+     "under 10": { "caught": 32, "falsely_refused": 455, "false_refusal_rate": 0.2569 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 9, "falsely_refused": 161, "false_refusal_rate": 0.0909 },
+     "under 0.7": { "caught": 17, "falsely_refused": 385, "false_refusal_rate": 0.2174 },
+     "under 0.8": { "caught": 26, "falsely_refused": 806, "false_refusal_rate": 0.4551 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 41, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 42, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 0.2": { "caught": 42, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 0.3": { "caught": 42, "falsely_refused": 3, "false_refusal_rate": 0.0017 },
+     "under 0.4": { "caught": 42, "falsely_refused": 7, "false_refusal_rate": 0.004 },
+     "under 0.5": { "caught": 42, "falsely_refused": 9, "false_refusal_rate": 0.0051 }
+    }
+   },
+   "spectral 240": {
+    "computed": 1832,
+    "reversed": 46,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 36, "falsely_refused": 280, "false_refusal_rate": 0.157 },
+     "over 0.1": { "caught": 33, "falsely_refused": 194, "false_refusal_rate": 0.1088 },
+     "over 0.2": { "caught": 32, "falsely_refused": 109, "false_refusal_rate": 0.0611 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 13, "falsely_refused": 17, "false_refusal_rate": 0.0095 },
+     "under 0.001": { "caught": 21, "falsely_refused": 61, "false_refusal_rate": 0.0342 },
+     "under 0.002": { "caught": 28, "falsely_refused": 152, "false_refusal_rate": 0.0852 },
+     "under 0.005": { "caught": 45, "falsely_refused": 508, "false_refusal_rate": 0.2849 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 19, "falsely_refused": 15, "false_refusal_rate": 0.0084 },
+     "under 2": { "caught": 22, "falsely_refused": 29, "false_refusal_rate": 0.0163 },
+     "under 3": { "caught": 26, "falsely_refused": 88, "false_refusal_rate": 0.0494 },
+     "under 5": { "caught": 32, "falsely_refused": 173, "false_refusal_rate": 0.097 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 42, "falsely_refused": 82, "false_refusal_rate": 0.046 },
+     "over 90": { "caught": 42, "falsely_refused": 81, "false_refusal_rate": 0.0454 },
+     "over 135": { "caught": 41, "falsely_refused": 80, "false_refusal_rate": 0.0449 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 4, "falsely_refused": 21, "false_refusal_rate": 0.0118 },
+     "under 7": { "caught": 16, "falsely_refused": 78, "false_refusal_rate": 0.0437 },
+     "under 8": { "caught": 18, "falsely_refused": 134, "false_refusal_rate": 0.0752 },
+     "under 10": { "caught": 26, "falsely_refused": 239, "false_refusal_rate": 0.134 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 12, "falsely_refused": 158, "false_refusal_rate": 0.0886 },
+     "under 0.7": { "caught": 30, "falsely_refused": 386, "false_refusal_rate": 0.2165 },
+     "under 0.8": { "caught": 43, "falsely_refused": 813, "false_refusal_rate": 0.456 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 45, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 0": { "caught": 46, "falsely_refused": 8, "false_refusal_rate": 0.0045 },
+     "under 0.2": { "caught": 46, "falsely_refused": 12, "false_refusal_rate": 0.0067 },
+     "under 0.3": { "caught": 46, "falsely_refused": 14, "false_refusal_rate": 0.0079 },
+     "under 0.4": { "caught": 46, "falsely_refused": 23, "false_refusal_rate": 0.0129 },
+     "under 0.5": { "caught": 46, "falsely_refused": 27, "false_refusal_rate": 0.0151 }
+    }
+   },
+   "spectral 210": {
+    "computed": 1846,
+    "reversed": 38,
+    "posterior draws that point back": {
+     "over 0.05": { "caught": 31, "falsely_refused": 144, "false_refusal_rate": 0.0798 },
+     "over 0.1": { "caught": 25, "falsely_refused": 99, "false_refusal_rate": 0.0549 },
+     "over 0.2": { "caught": 20, "falsely_refused": 59, "false_refusal_rate": 0.0327 }
+    },
+    "fit lost by pointing back": {
+     "under 0.0005": { "caught": 5, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 0.001": { "caught": 8, "falsely_refused": 8, "false_refusal_rate": 0.0044 },
+     "under 0.002": { "caught": 18, "falsely_refused": 29, "false_refusal_rate": 0.0161 },
+     "under 0.005": { "caught": 35, "falsely_refused": 130, "false_refusal_rate": 0.0721 }
+    },
+    "momentum along over against": {
+     "under 1.5": { "caught": 16, "falsely_refused": 8, "false_refusal_rate": 0.0044 },
+     "under 2": { "caught": 22, "falsely_refused": 27, "false_refusal_rate": 0.015 },
+     "under 3": { "caught": 31, "falsely_refused": 64, "false_refusal_rate": 0.0355 },
+     "under 5": { "caught": 33, "falsely_refused": 143, "false_refusal_rate": 0.0793 }
+    },
+    "turn when a station is left out, deg": {
+     "over 45": { "caught": 26, "falsely_refused": 37, "false_refusal_rate": 0.0205 },
+     "over 90": { "caught": 25, "falsely_refused": 36, "false_refusal_rate": 0.02 },
+     "over 135": { "caught": 25, "falsely_refused": 36, "false_refusal_rate": 0.02 }
+    },
+    "peak over noise": {
+     "under 6": { "caught": 0, "falsely_refused": 2, "false_refusal_rate": 0.0011 },
+     "under 7": { "caught": 1, "falsely_refused": 13, "false_refusal_rate": 0.0072 },
+     "under 8": { "caught": 4, "falsely_refused": 46, "false_refusal_rate": 0.0255 },
+     "under 10": { "caught": 8, "falsely_refused": 135, "false_refusal_rate": 0.0748 }
+    },
+    "fit": {
+     "under 0.6": { "caught": 7, "falsely_refused": 168, "false_refusal_rate": 0.0931 },
+     "under 0.7": { "caught": 22, "falsely_refused": 406, "false_refusal_rate": 0.2251 },
+     "under 0.8": { "caught": 26, "falsely_refused": 847, "false_refusal_rate": 0.4695 }
+    },
+    "slope test": {
+     "under -0.4": { "caught": 37, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0": { "caught": 38, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.2": { "caught": 38, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.3": { "caught": 38, "falsely_refused": 0, "false_refusal_rate": 0.0 },
+     "under 0.4": { "caught": 38, "falsely_refused": 1, "false_refusal_rate": 0.0006 },
+     "under 0.5": { "caught": 38, "falsely_refused": 6, "false_refusal_rate": 0.0033 }
     }
    }
   }
