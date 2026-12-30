@@ -641,7 +641,7 @@
   "avoided_loss_response": {
     "assumptions": [
       "ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement curve comes from a debris flow in South Tyrol. Every other damage and warning parameter is a stated assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.",
-      "ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf and https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.",
+      "ASSUMPTION: where neither the caller nor the asset record gives a replacement value, and the record does not say that a search found none, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf and https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.",
       "Lives in the warned zone are reported as null, not zero. The settlements in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carry resident population ranges, but these are ward census counts, map-frame grids or press surveys with no best value, and nothing was found for travellers, traders and workers at the border post, the bridge or the hydropower sites. serac also has no sourced estimate of how many people a warning would move. It therefore does not count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.",
       "ASSUMPTION: damage function 'hydropower-headworks-v0' for hydropower_plant is 1-exp(-(d/d0)^1.2) with d0 in [1, 6] m (central 2.5 m). No source: run-of-river headworks (weir, intake, desilting basin) sit in the channel, so they are loaded by the first metre of a debris-laden flow; the small d0 reflects that, and the interval is wide because no fragility study for Himalayan run-of-river intakes was fetched",
       "ASSUMPTION: damage function 'hydropower-powerhouse-v0' for hydropower_plant is 1-exp(-(d/d0)^1.5) with d0 in [2, 12] m (central 5 m). No source: powerhouses sit on a terrace above the normal channel and are built as reinforced concrete, so they tolerate more depth than the headworks before total loss; the steeper shape reflects the step from 'wet' to 'flooded to the machine hall'",
@@ -1165,8 +1165,8 @@
         "scenario_id": "serac-counterfactual-warning"
       }
     ],
-    "computed_utc": "2026-12-26T18:34:49.964081Z",
-    "contract_version": "0.1.0",
+    "computed_utc": "2026-12-30T21:05:51.987383Z",
+    "contract_version": "0.2.0",
     "lives_in_warned_zone": null,
     "losses": [],
     "model": {
@@ -1318,7 +1318,7 @@
   ],
   "event_id": "langtang-lhende-2026",
   "event_name": "Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026",
-  "finished_utc": "2026-12-26T18:34:53.676247+00:00",
+  "finished_utc": "2026-12-30T21:05:58.209881+00:00",
   "report_version": "0.1.0",
   "serac_version": "0.1.0",
   "stages": [
@@ -1357,7 +1357,7 @@
           "batch_600s": {
             "chunks_ingested": 194,
             "class_label": null,
-            "compute_seconds_total": 0.1893,
+            "compute_seconds_total": 0.0477,
             "fired": false,
             "min_contributing_stations": 3,
             "probability": null,
@@ -1366,7 +1366,7 @@
           "sliding_180s": {
             "chunks_ingested": 194,
             "class_label": null,
-            "compute_seconds_total": 0.1477,
+            "compute_seconds_total": 0.0626,
             "fired": false,
             "min_contributing_stations": 3,
             "probability": null,
@@ -1387,7 +1387,7 @@
       "summary": "no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored"
     },
     {
-      "artifact_generated_utc": "2026-12-26T18:34:53.563347+00:00",
+      "artifact_generated_utc": "2026-12-30T21:05:58.190011+00:00",
       "artifact_path": null,
       "artifact_sha256": null,
       "blocks_downstream": true,
@@ -1407,7 +1407,7 @@
         ],
         "status": "failed",
         "variance_reduction": null,
-        "wall_clock_s": 1.799
+        "wall_clock_s": 5.318
       },
       "notes": [
         "M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.",
@@ -1483,7 +1483,7 @@
       "summary": "status=insufficient_input; costed 0 of 14 exposed asset(s)"
     }
   ],
-  "started_utc": "2026-12-26T18:34:49.964081+00:00",
+  "started_utc": "2026-12-30T21:05:51.987383+00:00",
   "stopped_at": "detection",
   "stopped_because": "no candidate in either mode: the committed fixture carries 2 receiver(s) against the detector's minimum of 3 contributing stations, and no window was ever scored"
 }

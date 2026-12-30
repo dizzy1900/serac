@@ -6,8 +6,8 @@ whichever one is missing rather than substituting a default:
 1. the **transect** the asset sits at (`ExposureItem.transect_id`),
 2. an **arrival** at that transect in the forecast (`TransectArrival`),
 3. a **flow depth** at that arrival (`TransectArrival.peak_stage_m`), and
-4. a **replacement value**, either supplied by the caller or derivable from an
-   asset-specific input serac actually holds.
+4. a **replacement value**: the caller's, or the sourced one in the asset record, or one
+   derived from capacity where the record does not say that a search found none.
 
 Missing any of them makes that asset `undetermined`, with `blocked_by` naming the first thing
 that was absent. **An undetermined asset is not a zero.** A zero says "we expect no loss
@@ -20,6 +20,10 @@ comonotonic bound -- it assumes the parameter errors move together, which is tru
 (they are the same stated assumptions applied to every asset) and gives the widest honest
 interval. It is not a convolution of independent uncertainties and does not pretend to be.
 
+Only assets valued in the same currency and price year are summed. serac converts no currency and
+adjusts nothing for inflation, so a scenario has one row of totals for each. Until 2026-12-30 every
+loss was labelled with the default rule's USD 2026, whatever money the caller's value was in.
+
 Avoided loss is the baseline loss times the share the warning avoids. It is **not** one loss
 interval minus the other. Both cases are the same asset, the same flow and the same damage, so
 one draw of value and damage applies to both and cancels out of everything except the share.
@@ -28,7 +32,7 @@ nothing with nearly the whole asset (fixed 2026-12-24).
 
 Contract note
 -------------
-`AvoidedLossResponse` is at contract 0.1.0 and has three statuses -- `computed`,
+`AvoidedLossResponse` has three statuses -- `computed`,
 `insufficient_input`, `not_implemented` -- and a `by_asset` list. A run with no usable input is
 emitted as `status=insufficient_input`, with `notes` beginning `INSUFFICIENT INPUT:`, every
 reason in `assumptions[]`, and every asset in `by_asset` carrying the input that stopped it.
@@ -104,8 +108,8 @@ BLOCK_DETAIL: dict[BlockReason, str] = {
         "put into a damage function"
     ),
     BlockReason.no_replacement_value: (
-        "no replacement value: the caller supplied none and serac holds no asset-specific "
-        "input (installed capacity, span, building count) from which to derive one"
+        "no replacement value: the caller supplied none, the asset record holds no sourced one, "
+        "and serac has no input from which it may derive one"
     ),
 }
 
@@ -178,7 +182,8 @@ def _money(
     low: float,
     high: float,
     *,
-    rule: ReplacementValueRule,
+    currency: str,
+    price_year: int,
     basis: str,
     best: float | None = None,
 ) -> MoneyRange:
@@ -187,8 +192,8 @@ def _money(
         low=max(0.0, lo),
         high=max(0.0, hi),
         best=best,
-        currency=rule.currency,
-        price_year=rule.price_year,
+        currency=currency,
+        price_year=price_year,
         basis=basis,
     )
 
@@ -208,7 +213,8 @@ def replacement_value_for(
     return _money(
         capacity_low * rule.hydropower_usd_per_mw_low,
         capacity_high * rule.hydropower_usd_per_mw_high,
-        rule=rule,
+        currency=rule.currency,
+        price_year=rule.price_year,
         basis=(
             f"derived: installed capacity {capacity_low:g}-{capacity_high:g} MW x "
             f"{rule.hydropower_usd_per_mw_low / 1e6:g}-"
@@ -322,7 +328,8 @@ def _asset_loss(
     avoided = _money(
         baseline_low * share_low,
         baseline_high * share_high,
-        rule=rule,
+        currency=value.currency,
+        price_year=value.price_year,
         basis=(
             "baseline loss x avoidable share, the same value and damage draw in both cases; "
             f"{basis_tail}"
@@ -340,7 +347,8 @@ def _asset_loss(
         expected_loss=_money(
             loss_low,
             loss_high,
-            rule=rule,
+            currency=value.currency,
+            price_year=value.price_year,
             basis=(
                 f"replacement value x damage fraction {damage_low:.3f}-{damage_high:.3f} at "
                 f"depth {depth.low:g}-{depth.high:g} m; {basis_tail}"
@@ -352,40 +360,53 @@ def _asset_loss(
 
 
 def _aggregate(
-    losses: list[AssetLoss], scenario: WarningScenario, rule: ReplacementValueRule, total: int
-) -> ScenarioLoss:
-    determined = [x for x in losses if x.determined and x.expected_loss is not None]
-    low = sum(x.expected_loss.low for x in determined if x.expected_loss)
-    high = sum(x.expected_loss.high for x in determined if x.expected_loss)
-    avoided: MoneyRange | None = None
-    if scenario.intervention != InterventionKind.none:
-        a_low = sum(x.avoided_vs_baseline.low for x in determined if x.avoided_vs_baseline)
-        a_high = sum(x.avoided_vs_baseline.high for x in determined if x.avoided_vs_baseline)
-        avoided = _money(
-            a_low,
-            a_high,
-            rule=rule,
-            basis=(
-                f"sum over the {len(determined)} costed asset(s); "
-                f"{total - len(determined)} of {total} asset(s) are undetermined and contribute "
-                "nothing, which is a gap in coverage rather than a zero loss"
-            ),
+    losses: list[AssetLoss], scenario: WarningScenario, total: int
+) -> list[ScenarioLoss]:
+    """One row per currency and price year: nothing is converted, so nothing else can be added."""
+    groups: dict[tuple[str, int], list[AssetLoss]] = {}
+    for loss in losses:
+        if loss.determined and loss.expected_loss is not None:
+            key = (loss.expected_loss.currency, loss.expected_loss.price_year)
+            groups.setdefault(key, []).append(loss)
+    costed = sum(len(g) for g in groups.values())
+    rows: list[ScenarioLoss] = []
+    for (currency, price_year), group in sorted(groups.items()):
+        scope = f"{len(group)} asset(s) valued in {currency} at {price_year} prices"
+        if len(groups) > 1:
+            scope += (
+                f" ({', '.join(x.asset_id for x in group)}); {costed - len(group)} more costed "
+                "asset(s) are in other rows, in other money, and must not be added to this one"
+            )
+        avoided: MoneyRange | None = None
+        if scenario.intervention != InterventionKind.none:
+            avoided = _money(
+                sum(x.avoided_vs_baseline.low for x in group if x.avoided_vs_baseline),
+                sum(x.avoided_vs_baseline.high for x in group if x.avoided_vs_baseline),
+                currency=currency,
+                price_year=price_year,
+                basis=(
+                    f"sum over {scope}; {total - costed} of {total} asset(s) are undetermined and "
+                    "contribute nothing, which is a gap in coverage rather than a zero loss"
+                ),
+            )
+        rows.append(
+            ScenarioLoss(
+                scenario_id=scenario.scenario_id,
+                expected_loss=_money(
+                    sum(x.expected_loss.low for x in group if x.expected_loss),
+                    sum(x.expected_loss.high for x in group if x.expected_loss),
+                    currency=currency,
+                    price_year=price_year,
+                    basis=(
+                        f"comonotonic sum over {scope}; {total - costed} of {total} asset(s) are "
+                        "undetermined (see by_asset[].blocked_by) and are NOT counted as zero"
+                    ),
+                ),
+                expected_fatalities=None,
+                avoided_vs_baseline=avoided,
+            )
         )
-    return ScenarioLoss(
-        scenario_id=scenario.scenario_id,
-        expected_loss=_money(
-            low,
-            high,
-            rule=rule,
-            basis=(
-                f"comonotonic sum over the {len(determined)} costed asset(s) of "
-                f"{total}; the remaining {total - len(determined)} are undetermined (see "
-                "by_asset[].blocked_by) and are NOT counted as zero"
-            ),
-        ),
-        expected_fatalities=None,
-        avoided_vs_baseline=avoided,
-    )
+    return rows
 
 
 def compute_avoided_loss(
@@ -413,7 +434,7 @@ def compute_avoided_loss(
             for item in request.exposure
         ]
         by_asset.extend(scenario_losses)
-        losses.append(_aggregate(scenario_losses, scenario, value_rule, len(request.exposure)))
+        losses.extend(_aggregate(scenario_losses, scenario, len(request.exposure)))
 
     baseline_id = next(
         s.scenario_id for s in request.scenarios if s.intervention == InterventionKind.none

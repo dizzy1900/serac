@@ -370,7 +370,8 @@ entry. Ordered by what blocks the most.
 
 - M2's 200-draw bootstrap can run in threads since 2026-09-10 (`BootstrapConfig.max_workers`). The
   gain has not been measured. The committed runs were serial and took 376 to 417 s.
-- Exposure valuation. 14 of 14 Lhende assets carry no replacement value. The three settlements
+- Exposure valuation. 7 of 14 Lhende assets carry a published cost since 2026-12-30 and 7 none
+  (`docs/ASSET_VALUES.md`). The three settlements
   have carried sourced resident population ranges since 2026-12-24, with no `best`. That changed no
   M5 output: every asset is still `undetermined`, because the model does not reach it, reports no
   flow depth there, or the asset names no transect.
@@ -928,9 +929,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 50. **The avoided-loss table costs 0 of 14 Lhende assets.** 10 sit at transects no ensemble
     member reaches; 4 sit at `rasuwagadhi-gyirong`, which 45 of 230 members reach, but the
     committed artifacts record arrival times and not stages, so there is no depth to put into a
-    damage function. All 14 are reported `undetermined`, **never zero**.
-51. **No exposure values exist in the AOI layer, and populations are resident ranges only.** 14 of
-    14 assets carry no replacement value. Since 2026-12-24 `timure`, `syabrubesi` and `betrawati`
+    damage function. All 14 are reported `undetermined`, **never zero**. With a depth at every
+    transect five could be costed: Rasuwagadhi, Chilime, Upper Trishuli 3A, 3B and Upper Trishuli-1.
+    The two Sanjen plants have a value and no transect, and seven assets have no value.
+51. **Half of the assets have no value, and populations are resident ranges only.** Since 2026-12-30
+    seven plants carry a published cost (`docs/ASSET_VALUES.md`). Trishuli, Devighat, the border post,
+    the Miteri bridge and the three settlements have none that qualifies. Since 2026-12-24 `timure`, `syabrubesi` and `betrawati`
     carry sourced ranges with no `best`, and nothing was found for travellers, traders or workers.
     Lives-in-warned-zone is therefore still always `null`.
 52. **Both end-to-end replays stop at detection, and no CAP message was produced.** The
@@ -1623,3 +1627,21 @@ Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/RE
 118. **A validation event lies in one of 0.3.0's noise weeks.** Mount Steele, 2015-10-12 02:01:41 UTC, one of the ten events M2 must not score, is in the week before Taan Fiord. Ten
     windows of `reports/m2/v0.3.0/null_windows.jsonl` have its signal in their records. All were refused before an inversion, so nothing about it was seen. The exploration of 0.4.0 used the same 33 h as
     noise. Whether that spoils it as a blind event is for the owner to decide.
+
+### Values of the exposed assets (numbered from 120)
+
+120. **The recorded values are what the plants cost, not what rebuilding them would cost.** They are in
+    the money of 2003 to 2026, in rupees and dollars, and most include interest during construction (Chilime,
+    the low end of Upper Trishuli 3A and the lenders of Upper Trishuli-1 do not say). Nothing is converted or adjusted for inflation, so scenario totals come in one row per
+    currency and price year. An old value such as Chilime's (2003) is far below today's. The owner has to
+    choose a sourced price index and a method before they can be brought to one year.
+121. **No source says what share of a plant a flood can destroy.** The value is the whole project, with
+    tunnels, land and lines. The engine splits it 35/65 between headworks and powerhouse, which is a guess
+    older than these values. The accounts give costs by component for four of the plants, but none
+    says which components a flood reaches.
+122. **Five of the seven values rest on owners' own accounts, one partly on press, one on lenders'
+    budgets.** All have `best: null`. Upper Trishuli 3B and Upper Trishuli-1 are unfinished: 3B's range is
+    spent so far to budget, and Upper Trishuli-1's is the budget of the finished plant, so it overstates what stood there.
+123. **Seven assets have no usable value.** `docs/ASSET_VALUES.md` says what was found and where it was
+    looked for. For these serac no longer derives a value from capacity, which affects Trishuli and
+    Devighat. NEA's book figures for both contradict each other by factors of 200 and ten.
