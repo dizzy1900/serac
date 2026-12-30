@@ -112,9 +112,11 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
     ),
     "contracts/exposed-asset.v0.json": _names(
         """
-        aoi_id asset_type best capacity_mw coordinates disputed estimates geometry
-        geometry_quality high id low name notes population positional_accuracy_m qualifier
-        source_ref source_refs status transect_id type unit
+        aoi_id asset_type basis best capacity_mw contract_version coordinates covers
+        currency disputed estimates geometry geometry_quality high id kind low name
+        notes population positional_accuracy_m price_year public_estimates qualifier
+        reason replacement_value replacement_value_note source_ref source_refs status
+        transect_id type unit
         """
     ),
     "contracts/fixture-manifest.v0.json": _names(

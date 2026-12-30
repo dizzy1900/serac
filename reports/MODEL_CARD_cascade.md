@@ -36,7 +36,8 @@ and its own replacement values through `AvoidedLossRequest` and reads
 ## Out-of-scope use
 
 * **Not a loss estimate for any real event.** Only the settlement curve is published, and it is
-  from another mountain range. No asset in either committed AOI carries a replacement value. A figure this component produces from
+  from another mountain range. Seven of the fourteen Langtang
+  assets carry a published cost, of a whole project (`docs/ASSET_VALUES.md`). A figure this component produces from
   serac's own data is the output of stated assumptions applied to a hazard input that is
   itself unvalidated.
 * **Not an underwriting model, a rating basis, or a reserve calculation.** The intervals do
@@ -86,7 +87,10 @@ The settlement curve describes buildings in another country, which is why it car
 
 ## Replacement values
 
-* A value supplied by the caller in `ExposureItem.replacement_value` always wins.
+* A value supplied by the caller in `ExposureItem.replacement_value` always wins. serac's own
+  exposure layer supplies one for seven Langtang plants: published costs of whole projects, each in
+  its own currency and price year, never converted or adjusted for inflation.
+* An asset whose record says that a search found no value stays **undetermined**.
 * Otherwise, a **hydropower plant** with a sourced installed capacity is valued at
   **1.584–2.997 million USD per MW (2026 prices)**, with `best: null`. The bounds are the Nepal
   government's indicative rate for this event and the project cost of Upper Trishuli-1. Applying
@@ -94,6 +98,13 @@ The settlement curve describes buildings in another country, which is why it car
 * Otherwise the asset's value is **undetermined**. Bridges, settlements, border posts and roads
   get no derived value at all: serac holds no sourced unit cost that fits them, and a class
   average applied to an asset serac knows little about is a fabricated number, not an estimate.
+
+A plant's value is split 35/65 between headworks and powerhouse. That split is a guess, and it is
+applied to a cost that also pays for tunnels, land and lines. Of the plant lines in Chilime's
+accounts the headworks are about a tenth (`RELEASE_STATUS.md`, gap 121).
+
+Losses keep the currency and price year of the value, and totals have one row for each pair. Until
+2026-12-30 every loss was labelled USD 2026 and all were summed. No committed figure was affected.
 
 ## Warning benefit
 

@@ -8,6 +8,8 @@ Checks per AOI (all `error` unless stated):
 * every feature carries non-empty `source_refs` that resolve to `aoi.json` `sources[]`, a
   `geometry_quality` and a `positional_accuracy_m`;
 * every `ExposedAsset.capacity_mw`/`population` with a `best` cites a qualifying source kind;
+* every replacement value, and every figure listed where there is none, names a source that claims
+  it, and a null that was searched for says where;
 * the centreline is a single LineString or MultiLineString whose chainage is monotonic and
   whose projected length matches its declared chainage; transects lie on it and their
   chainages are ordered along it;
@@ -209,6 +211,35 @@ def _best_has_qualifying_source(rng: Range | None, sources: dict[str, SourceRef]
     return any(r in sources and sources[r].kind in BEST_QUALIFYING_KINDS for r in rng.source_refs)
 
 
+def _value_checks(suite: Suite, files: AoiFiles, sources: dict[str, SourceRef]) -> None:
+    """Replacement values: sourced, claimed, and `best` only from a qualifying source."""
+    problems: list[str] = []
+    for a in files.assets:
+        claims: list[tuple[str, set[str]]] = []
+        value, note = a.replacement_value, a.replacement_value_note
+        if value is not None:
+            refs = {*value.source_refs, *(e.source_ref for e in value.estimates)}
+            claims.append(("replacement_value", refs))
+            if value.best is not None and not any(
+                r in sources and sources[r].kind in BEST_QUALIFYING_KINDS for r in value.source_refs
+            ):
+                problems.append(f"{a.id}: best without a qualifying source kind")
+        if note is not None:
+            claims.append(("replacement_value_note", {e.source_ref for e in note.public_estimates}))
+            if not note.notes:
+                problems.append(f"{a.id}: a null value must say where it was looked for")
+        for name, refs in claims:
+            path = f"exposed_assets.{a.id}.{name}"
+            for r in sorted(refs):
+                if r not in sources:
+                    problems.append(f"{path}: source {r!r} not in aoi.json sources[]")
+                elif path not in sources[r].claims_supported:
+                    problems.append(f"{path}: source {r!r} does not claim it")
+    suite.check(
+        f"{files.aoi.id}:assets:replacement_values_sourced", not problems, "; ".join(problems[:6])
+    )
+
+
 def validate_aoi_dir(suite: Suite, path: Path) -> None:
     aoi_id = path.name
     missing = [n for n in AOI_FILES if not (path / n).exists()]
@@ -317,6 +348,7 @@ def validate_aoi_dir(suite: Suite, path: Path) -> None:
     suite.check(
         f"{aoi_id}:assets:range_sources_resolve", range_refs_ok, "Range.source_refs in sources[]"
     )
+    _value_checks(suite, files, source_models)
     for t in files.transects:
         GeoPoint.model_validate(t.point.model_dump())
     suite.warn(

@@ -30,10 +30,12 @@ def test_every_contract_is_a_valid_2020_12_schema(repo_root: Path) -> None:
 
 
 def test_public_avoided_loss_contract_versions_are_pinned(repo_root: Path) -> None:
-    """The request moved to 0.2.0 (units enforced) and still admits 0.1.0; the response did not."""
+    """Both are at 0.2.0 (units enforced; one row of totals per currency) and admit 0.1.0."""
     schema = json.loads((repo_root / "contracts" / "avoided-loss.v0.json").read_text())
     version = schema["properties"]["contract_version"]
     assert version["enum"] == ["0.1.0", "0.2.0"]
     assert version["default"] == "0.2.0"
     response = json.loads((repo_root / "contracts" / "avoided-loss-response.v0.json").read_text())
-    assert response["properties"]["contract_version"]["const"] == "0.1.0"
+    version = response["properties"]["contract_version"]
+    assert version["enum"] == ["0.1.0", "0.2.0"]
+    assert version["default"] == "0.2.0"

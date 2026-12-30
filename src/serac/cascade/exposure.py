@@ -6,9 +6,11 @@ engine needs beyond that (installed capacity, in particular) travels separately 
 `ExposureBundle.capacities`, keyed by asset id, because the published contract has no field
 for it and adding one is not this component's decision to make.
 
-What the AOI actually carries, measured rather than assumed, is recorded in
-`ExposureBundle.gaps`: for `lhende-khola-trishuli` no asset has a replacement value and the
-settlement populations are ranges with no best value.
+A sourced replacement value in the asset record is passed on in its own currency and price year.
+An asset whose record says that a search found none (`replacement_value_note`) is left out of
+`capacities`, so that no value is derived for it: a recorded null beats an estimate.
+
+What the AOI does not carry, measured rather than assumed, is in `ExposureBundle.gaps`.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from serac.domain.avoided_loss import ExposureItem
+from serac.domain.avoided_loss import ExposureItem, MoneyRange
 from serac.domain.common import Range
 from serac.domain.events import AssetType
 from serac.domain.geo import AOI, ExposedAsset, Transect
@@ -72,14 +74,11 @@ def bundle_from(aoi: AOI, assets: list[ExposedAsset], transects: list[Transect])
                 asset_id=asset.id,
                 asset_type=asset.asset_type,
                 transect_id=asset.transect_id,
-                # The AOI layer carries no monetary value for any asset. Deriving one here
-                # would put a number serac cannot source into the contract, so this stays
-                # None and the engine reports the asset as undetermined.
-                replacement_value=None,
+                replacement_value=_money_range(asset),
                 population=asset.population,
             )
         )
-        if asset.capacity_mw is not None:
+        if asset.capacity_mw is not None and asset.replacement_value_note is None:
             capacities[asset.id] = asset.capacity_mw
     return ExposureBundle(
         aoi_id=aoi.id,
@@ -92,21 +91,56 @@ def bundle_from(aoi: AOI, assets: list[ExposedAsset], transects: list[Transect])
     )
 
 
+def _money_range(asset: ExposedAsset) -> MoneyRange | None:
+    """The recorded value as the published exposure contract carries it, or None."""
+    value = asset.replacement_value
+    if value is None:
+        return None
+    return MoneyRange(
+        low=value.low,
+        high=value.high,
+        best=value.best,
+        currency=value.currency,
+        price_year=value.price_year,
+        basis=(
+            f"{value.kind} from {', '.join(value.source_refs)}; "
+            f"covers {value.covers}; {value.basis}"
+        ),
+    )
+
+
 def _gaps(assets: list[ExposedAsset]) -> list[str]:
     """The measured holes in the exposure layer, stated as facts about the committed data."""
     total = len(assets)
     no_transect = [a.id for a in assets if a.transect_id is None]
-    no_value = total  # the AOI layer has no replacement_value field at all
+    valued = [a for a in assets if a.replacement_value is not None]
+    searched = [a.id for a in assets if a.replacement_value_note is not None]
+    unsearched = [
+        a.id for a in assets if a.replacement_value is None and a.replacement_value_note is None
+    ]
     settlements = [a for a in assets if a.asset_type == AssetType.settlement]
     no_population = [a.id for a in settlements if a.population is None]
     no_capacity = [
         a.id for a in assets if a.asset_type == AssetType.hydropower_plant and a.capacity_mw is None
     ]
-    out = [
-        f"{no_value} of {total} exposed asset(s) carry no replacement value: the AOI exposure "
-        "layer has no monetary field, so a value can only come from the caller or, for "
-        "hydropower, be derived from installed capacity under a stated assumption.",
-    ]
+    out = [f"{total - len(valued)} of {total} exposed asset(s) carry no replacement value."]
+    if searched:
+        out.append(
+            f"{len(searched)} of them were searched for and none was found that qualifies "
+            f"({', '.join(searched)}); no value is derived for these."
+        )
+    if unsearched:
+        out.append(
+            f"{len(unsearched)} of them have not been searched for ({', '.join(unsearched)}); a "
+            "value can only come from the caller or, for hydropower, be derived from installed "
+            "capacity under a stated assumption."
+        )
+    if valued:
+        out.append(
+            f"{len(valued)} asset(s) carry a published cost of the WHOLE project, in the money of "
+            "its own year. It includes parts a flood may not reach, such as tunnels, and no "
+            "source says what share is at risk."
+        )
     if no_population:
         out.append(
             f"{len(no_population)} of {len(settlements)} settlement(s) carry population=null "

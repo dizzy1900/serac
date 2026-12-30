@@ -1,6 +1,6 @@
 # End-to-end replay: Langtang Lirung / Lhende Khola / Trishuli, 26 August 2026
 
-`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-30T20:45:19.579358+00:00.
+`serac cascade e2e --event langtang-lhende-2026` on serac 0.1.0, run 2026-12-30T23:56:08.791398+00:00.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "batch_600s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0668,
+      "compute_seconds_total": 0.0472,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -60,7 +60,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
     "sliding_180s": {
       "chunks_ingested": 194,
       "class_label": null,
-      "compute_seconds_total": 0.0865,
+      "compute_seconds_total": 0.0495,
       "fired": false,
       "min_contributing_stations": 3,
       "probability": null,
@@ -96,7 +96,7 @@ No stage downstream of that point ran, and nothing was substituted for the missi
   ],
   "status": "failed",
   "variance_reduction": null,
-  "wall_clock_s": 1.287
+  "wall_clock_s": 3.028
 }
 ```
 > M2 produces no mass, so the runout surrogate has no release volume to be given: the cascade forecast for this event cannot be built from serac's own chain.
@@ -274,14 +274,18 @@ Hazard input       : serac-swe-voellmy-ensemble-prior v0.2.0, provenance=simulat
 Exposure           : REAL — 14 asset(s) from data/aoi/lhende-khola-trishuli/exposed_assets.geojson, each feature sourced
 Transects          : REAL — 4 (rasuwagadhi-gyirong, syabrubesi, betrawati, galchhi)
 Damage functions   : ASSUMPTION — parametric; only the settlement curve is published
-Replacement values : ASSUMPTION where derived; ABSENT for every non-hydropower asset
+Replacement values : SOURCED for 7 of 14 (published costs of whole projects,
+                     each in its own currency and price year); ASSUMPTION where derived
+                     from capacity; ABSENT for the rest
 Warning benefit    : ASSUMPTION — stated ramps, no effectiveness study fetched
 Lives in warned zone: NULL — resident ranges only, no best value, no transients
 ------------------------------------------------------------------------------
 NO VALIDATED FORECAST EXISTS FOR THIS EVENT. serac has no model validated against events (RELEASE_STATUS.md), and for this event the chain produced no forecast at all.
 RESULT: costed 0 of 14 asset(s); 14 undetermined (NOT zero).
 Missing from the exposure layer:
-  - 14 of 14 exposed asset(s) carry no replacement value: the AOI exposure layer has no monetary field, so a value can only come from the caller or, for hydropower, be derived from installed capacity under a stated assumption.
+  - 7 of 14 exposed asset(s) carry no replacement value.
+  - 7 of them were searched for and none was found that qualifies (trishuli-hep, devighat-hep, rasuwagadhi-kerung-border-post, miteri-bridge, timure, syabrubesi, betrawati); no value is derived for these.
+  - 7 asset(s) carry a published cost of the WHOLE project, in the money of its own year. It includes parts a flood may not reach, such as tunnels, and no source says what share is at risk.
   - 2 asset(s) name no transect (sanjen-hep, sanjen-upper-hep), so no forecast arrival can be attached to them.
 ==============================================================================
 ```
@@ -327,7 +331,7 @@ Missing from the exposure layer:
 ### Assumptions
 
 1. ASSUMPTION: serac fetched no depth-damage curve, asset valuation or evacuation-effectiveness study for the Nepal/Tibet Trishuli corridor. The settlement curve comes from a debris flow in South Tyrol. Every other damage and warning parameter is a stated assumption with no cited source, and the monetary outputs inherit that status. They are not a loss estimate; they are what the stated parameters imply.
-2. ASSUMPTION: where a caller supplies no replacement value, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf and https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.
+2. ASSUMPTION: where neither the caller nor the asset record gives a replacement value, and the record does not say that a search found none, a hydropower plant is valued at 1.584-2.997 million USD per installed MW (2026 prices). The bounds are two published figures, the Nepal government's indicative rate for this event and the project cost of Upper Trishuli-1 (https://ndrrma.gov.np/mediafiles/rasuwa/Rapid_Damage_and_Needs_Assessment_RDNA_Rasuwa-Bhotekoshi_Flood_2026.pdf and https://www.aiib.org/en/projects/details/2025/_download/Nepal/PSI-P000085-Nepal-Upper-Trishuli-1-Hydropower-updated-Oct-2025-v2.pdf); applying them to every plant is the assumption, and there is no central value. Bridges, settlements, border posts and roads get NO derived value at all: serac holds no sourced unit cost that fits them, and a class-average figure applied to an asset serac knows little about would be a fabricated number. Those assets come back as 'undetermined', never as zero.
 3. Lives in the warned zone are reported as null, not zero. The settlements in data/aoi/lhende-khola-trishuli/exposed_assets.geojson carry resident population ranges, but these are ward census counts, map-frame grids or press surveys with no best value, and nothing was found for travellers, traders and workers at the border post, the bridge or the hydropower sites. serac also has no sourced estimate of how many people a warning would move. It therefore does not count who is in a warned zone, and reporting a fatality figure of any kind -- including zero -- would be an invented number.
 4. ASSUMPTION: damage function 'hydropower-headworks-v0' for hydropower_plant is 1-exp(-(d/d0)^1.2) with d0 in [1, 6] m (central 2.5 m). No source: run-of-river headworks (weir, intake, desilting basin) sit in the channel, so they are loaded by the first metre of a debris-laden flow; the small d0 reflects that, and the interval is wide because no fragility study for Himalayan run-of-river intakes was fetched
 5. ASSUMPTION: damage function 'hydropower-powerhouse-v0' for hydropower_plant is 1-exp(-(d/d0)^1.5) with d0 in [2, 12] m (central 5 m). No source: powerhouses sit on a terrace above the normal channel and are built as reinforced concrete, so they tolerate more depth than the headworks before total loss; the steeper shape reflects the step from 'wet' to 'flooded to the machine hall'
@@ -366,5 +370,5 @@ The reason this chain stops is not a defect in the integration. Each stage refus
 1. **Detection here needs more than two receivers.** The committed replay fixtures carry two vertical-component stations each; they were assembled in Prompt 1 to exercise the streaming plumbing. The discriminator needs three contributing stations before it scores a window at all. Its own multi-station waveform set lives under `data/raw/` (DVC-tracked, absent from a fresh clone), and `reports/m1/latency_*.json` records what it did there.
 2. **The inversion needs station geometry it does not have.** M2's refusals are about how many broadband receivers recorded the event, how they are distributed in azimuth, and whether the long-period signal is above the noise. More compute does not help; more instruments, closer, would.
 3. **The runout model needs a mass.** Without one there is nothing to run the surrogate on, so no footprint, no arrival and no stage exist to alert on or to cost.
-4. **The loss layer needs values and populations.** Even given a forecast, the committed exposure layer carries no replacement value for any asset and no population for any settlement. That gap is independent of the three above and is the cheapest to close.
+4. **The loss layer needs values and populations.** Even given a forecast, the committed exposure layer holds a published cost for seven of the fourteen Langtang assets and for no Chamoli asset, and each is the cost of a whole project, with no source for the share a flood can reach. That gap is independent of the three above.
 

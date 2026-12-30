@@ -151,7 +151,10 @@ def test_the_lhende_exposure_is_read_and_its_gaps_are_stated(repo_root: Path) ->
     exposure = load_exposure(repo_root, UNDERWRITING_AOI)
     assert len(exposure.items) == 14
     assert exposure.capacities["rasuwagadhi-hep"].best == 111.0
-    assert all(item.replacement_value is None for item in exposure.items)
+    valued = [i for i in exposure.items if i.replacement_value is not None]
+    assert len(valued) == 7
+    assert all(i.replacement_value is not None and i.replacement_value.best is None for i in valued)
+    assert not {"trishuli-hep", "devighat-hep"} & set(exposure.capacities), "searched, none found"
     populations = {i.asset_id: i.population for i in exposure.items if i.population is not None}
     assert set(populations) == {"timure", "syabrubesi", "betrawati"}
     assert all(p.best is None for p in populations.values()), "no source counts the settlement"

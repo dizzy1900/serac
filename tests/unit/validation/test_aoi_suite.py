@@ -223,6 +223,39 @@ def test_best_on_press_only_capacity_fails(tmp_path: Path) -> None:
     assert _failed(run_suite(tmp_path)) == {"test-aoi:assets:best_has_qualifying_source"}
 
 
+def _with_value(repo: Path, repo_root: Path, **changes: object) -> set[str]:
+    fixture = repo_root / "tests/fixtures/synthetic/asset_values/values.json"
+    value = {**json.loads(fixture.read_text())["sourced_value"], **changes}
+    path = repo / "data" / "aoi" / "test-aoi" / "exposed_assets.geojson"
+    doc = json.loads(path.read_text())
+    plant = next(f for f in doc["features"] if f["properties"]["id"] == "test-plant")
+    plant["properties"]["replacement_value"] = value
+    path.write_text(json.dumps(doc))
+    return _failed(run_suite(repo))
+
+
+@pytest.mark.parametrize("ref", ["not-a-source", FICTIONAL_PRESS.id])
+def test_a_value_needs_a_source_that_claims_it(repo: Path, repo_root: Path, ref: str) -> None:
+    failed = _with_value(repo, repo_root, source_refs=[ref])
+    assert "test-aoi:assets:replacement_values_sourced" in failed
+
+
+def test_a_claimed_value_passes_and_best_needs_a_qualifying_source(
+    repo: Path, repo_root: Path
+) -> None:
+    path = repo / "data" / "aoi" / "test-aoi" / "aoi.json"
+    doc = json.loads(path.read_text())
+    for source in doc["sources"]:
+        source["claims_supported"].append("exposed_assets.test-plant.replacement_value")
+    path.write_text(json.dumps(doc))
+    press = [FICTIONAL_PRESS.id]
+    assert _with_value(repo, repo_root, source_refs=press) == set()
+    assert _with_value(repo, repo_root, source_refs=[FICTIONAL_SOURCE.id], best=150.0) == set()
+    assert _with_value(repo, repo_root, source_refs=press, best=150.0) == {
+        "test-aoi:assets:replacement_values_sourced"
+    }
+
+
 def test_duplicate_transect_id_fails(repo: Path) -> None:
     path = repo / "data" / "aoi" / "test-aoi" / "transects.geojson"
     doc = json.loads(path.read_text())
