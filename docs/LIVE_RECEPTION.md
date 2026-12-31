@@ -3,7 +3,7 @@
 **This is four hours of one day (31 December 2026, 12:33 to 16:33 UTC), at one computer on one internet line.** It says nothing about storms, winters, or a power cut at a mountain
 station. It tests no detector, and it does not show that a message within 180 s is possible.
 
-An AI agent (Claude) measured and wrote this, and a second one worked the figures out again from the log. No person has reviewed it. What is measured, and how it is summed up, was written down
+An AI agent (Claude) measured and wrote this, and a second one worked the figures out again from the log with its own program. It found every cell of the first two tables right, and corrected explanations and omissions. No person has reviewed it. What is measured, and how it is summed up, was written down
 first: `reports/live_reception/PLAN.md`. Figures: `reports/live_reception/summary.json`, made by `scripts/live_reception.py`.
 
 ## The answer
@@ -12,7 +12,7 @@ first: `reports/live_reception/PLAN.md`. Figures: `reports/live_reception/summar
 2. **For the three nearest stations of the test valley in Kyrgyzstan, 15 s become 46 s.** The slowest of the three decides. The reach of a first message shrinks from 234 to about 142 km. The valley stays inside it, because its third station is 79 km away.
 3. **Live is not the same as steady.** One of three servers, GEOFON's, stopped after 35 minutes and did not answer again in the 3 h 25 min that were left. It is serac's default server. `TJ.MURGB`, which the
    detector study counted as live, arrives almost three minutes late, and a quarter of its data never came.
-4. **serac's own client had five faults, all mended.** It still gives up after about a minute without a connection, and nothing in serac starts it again.
+4. **Five faults of serac's own client were mended; three weaknesses remain** (gap 194). The worst: it gives up after about a minute without a connection, and nothing in serac starts it again.
 
 ## What was found, station by station
 
@@ -36,9 +36,10 @@ sample at that place in the order did not come before the run ended. The window 
 | `KR.FRU1..BHZ` | Kyrgyzstan | 5.5 | 19.3 / 23.4 / 24.6 | 24.8 / 28.8 / 30.2 | **22.1 / 26.5 / 28.9** | 12 | 100.0 % | 29.3 % |
 | `KR.BOOM..BHZ` | Kyrgyzstan | 14 | 13.7 / 21.8 / 24.1 | 27.6 / 35.7 / 37.8 | **20.8 / 30.3 / 35.5** | 22 | 100.0 % | 46.2 % |
 
-- **Late for two reasons.** A long record is late on a fast line: `AAK` waits 20 s to fill one. But `FRU1` sends records of 5 s, and its data are still 19 s old on arrival. Other stations reach the same server within 2 s, so the time is probably lost before it. This measurement cannot say where.
-- **Breaks of the four stations that had any.** `SHLS` fell silent four times for about five minutes and then sent everything late: nothing was lost. `SHL` lost 57.7 s of data about every half hour (seven times in the window) and some single records.
-  `EVN` lost 60 s in five pieces. `MURGB` is never fresh: its data were older than 60 s for 96 % of the time.
+- **Most of the wait at the `BHZ` stations comes after a record is full.** Their records arrive 14 to 27 s after their own last sample. Filling a record adds about 3 to 10 s in the median. Other stations reach the same server within 2 s, so the time is probably lost before it.
+  This measurement cannot say where.
+- **Breaks at four `HHZ` stations, none at a `BHZ` station.** `SHLS` fell silent four times for about five minutes and then sent everything late: nothing was lost. `SHL` lost 57.7 s of data about every half hour (seven times in the window) and some single records.
+  `EVN` lost 60 s in five pieces. `MURGB` is almost never fresh: its data were older than 60 s for 96 % of the time.
 - **`EVN` came through two servers for 35 minutes.** The same records came 0.7 s later through EarthScope than through GEOFON (median of 390). So the choice of server is not what makes them late.
 
 `LHZ`, one sample a second:
@@ -50,13 +51,47 @@ sample at that place in the order did not come before the run ended. The window 
 | `QZ.SHLS.00.LHZ` | Kazakhstan | 52 | 63.8 / 64.9 / 342 | 115 / 116 / 393 | **92.1 / 115 / 377** | 361 | 0.0 % | 0.0 % |
 | `G.SSB.10.LHZ` | yardstick | 208 | 22.1 / 22.5 / 22.6 | 229 / 231 / 233 | **126 / 209 / 228** | 212 | 18.4 % | 0.0 % |
 
+Age, breaks and losses. An outage is a stretch in which the newest sample is older than 60 s, or 600 s for `LHZ`. Seconds:
+
+| Stream | Age of the newest sample, median / 90 % | Outages | Longest | Together | Seconds that never came |
+|---|---|---|---|---|---|
+| `NK.KKN..BHZ` | 21.0 / 27.0 | 0 | 0 | 0 | 0 |
+| `IO.EVN..HHZ` | 12.7 / 17.7 | 5 | 20 | 51 | 60 |
+| `IN.SHL..HHZ` | 3.9 / 5.7 | 7 | 4 | 25 | 377 |
+| `II.NIL.10.BHZ` | 19.2 / 23.9 | 0 | 0 | 0 | 0 |
+| `II.NIL.10.LHZ` | 702 / 855 | 33 | 851 | 11081 | 116 |
+| `II.AAK.00.BHZ` | 36.6 / 45.6 | 0 | 0 | 0 | 0 |
+| `II.AAK.00.LHZ` | 694 / 862 | 42 | 2914 | 10819 | 241 |
+| `KR.FRU1..BHZ` | 22.1 / 26.6 | 0 | 0 | 0 | 0 |
+| `KR.ARLS.00.HHZ` | 3.6 / 5.3 | 0 | 0 | 0 | 0 |
+| `KR.BOOM..BHZ` | 20.8 / 30.3 | 0 | 0 | 0 | 0 |
+| `KR.DRK.00.HHZ` | 3.7 / 5.4 | 0 | 0 | 0 | 0 |
+| `TJ.MANEM.00.HHZ` | 12.5 / 17.7 | 0 | 0 | 0 | 0 |
+| `TJ.MURGB.00.HHZ` | 172 / 193 | 9 | 3059 | 13269 | 3375 |
+| `QZ.SHLS.00.HHZ` | 4.5 / 10.7 | 4 | 317 | 1143 | 0 |
+| `QZ.SHLS.00.LHZ` | 93.0 / 115 | 0 | 0 | 0 | 0 |
+| `IU.ANMO.10.HHZ` | 6.9 / 9.2 | 0 | 0 | 0 | 0 |
+| `G.SSB.10.HHZ` | 4.2 / 6.3 | 0 | 0 | 0 | 0 |
+| `G.SSB.10.LHZ` | 126 / 209 | 0 | 0 | 0 | 0 |
+
+All of these outages are of the station by the plan's rule: other streams of EarthScope's server went on. `SSB` was alone on its server, where the two could not have been told apart, but it had none. The seconds missing from the `LHZ` of
+`AAK` and `NIL` lie at the very end: their data can take 16 minutes, and the plan allowed 10. **So they are not shown to be lost.** Eight records of `EVN` were older than one already received. No record came twice, ended in the future or belonged to a stream that was not asked for.
+
 ## GEOFON's server
 
-The last record came at 13:08 UTC. serac's client waited two minutes, closed the connection, and tried again 572 times until the end. None was answered, nor was a single try after the run. In the plan's terms this is one outage of
-the connection, of 3 h 25 min. **Why is not known.** The server may have been down, or it may have refused this computer. The client's many quick tries may have made the second worse. For its streams (`GE.WLF`, `IO.EVN`) only the 25 minutes before that are measured:
-`GE.WLF..HHZ` records were 1.0 s late in the median, which is the best of all.
+The last record came at 13:08 UTC. serac's client waited two minutes, closed the connection, and tried again 572 times until the end. None was answered. One more try by hand at 16:35 UTC, which is not in the log, was not answered either. In the plan's terms this is one outage of
+the connection, of 3 h 25 min. **Why is not known.** The server may have been down, or it may have refused this computer. The client's many quick tries may have made the second worse. Before that, its streams were measured for 25 minutes of the window:
 
-EarthScope's server was slow to accept a connection: 49, 265, 153 and 155 s in the three trials and the run. Once connected, it held for the whole run. **So coming back after a break was not shown live.** It works
+| Stream | Records in 25 minutes | Record length | Delay of a record | Wait for its oldest sample |
+|---|---|---|---|---|
+| `IO.EVN..HHZ` | 301 | 4.9 | 10.1 / 16.0 / 33.3 | 15.0 / 20.9 / 38.2 |
+| `IO.EVN..BHZ` | 69 | 21.6 | 39.9 / 63.3 / 70.2 | 61.1 / 84.6 / 91.8 |
+| `GE.WLF..HHZ` | 323 | 4.5 | 1.0 / 1.4 / 1.5 | 5.5 / 6.0 / 6.3 |
+| `GE.WLF..LHZ` | 7 | 209 | 21.1 / 21.2 / 21.2 | 229 / 230 / 231 |
+
+`EVN` shows both kinds from one station: its `BHZ` comes in records four times as long and 30 s later than its `HHZ`. Over the whole window these four streams had data at most 60 s old for 2 to 11 % of the time, because of the outage.
+
+Connecting to EarthScope took 49, 265, 153 and 155 s in the three trials and the run, after repeated time-outs of 10 s, one reset, and in three of the four cases the pause of 30 s after the client had given up. Why is not known either. Once connected, it held for the whole run. **So coming back after a break was not shown live.** It works
 against a made-up server in `tests/unit/adapters/seismic/test_seedlink.py`.
 
 ## serac's client
@@ -71,7 +106,7 @@ Three trials of five minutes came first. The first showed the first fault, and t
 | When a server hung up, it noticed after two minutes | At once. A server that only falls silent still takes two minutes |
 | It tried only the first address of a server | It tries each |
 
-**Not mended** (gap 194): it gives up for good after four failed tries, about a minute. In the run this happened 144 times, and only the script started it again. It does not wait longer from try to try. And when a new client starts, it asks for the newest record and not for what was missed.
+**Not mended** (gap 194): it gives up for good after four failed tries, about a minute. In the run this happened 143 times with GEOFON and once with EarthScope, at the start. Only the script started it again; without it no Asian station but `EVN` would have been heard. It does not wait longer from try to try. And when a new client starts, it asks for the newest record and not for what was missed.
 
 ## What this does to the 180 s
 
@@ -92,17 +127,17 @@ At 99 % the Nepal three have no figure, because more than 1 % of the samples of 
 |---|---|
 | Feed 15 s | **No**, at 9 of 12 Asian main streams. Yes at `SHL`, `ARLS`, `DRK` and both yardsticks that were measured |
 | `HHZ`: newest sample 4 to 8 s old in the median | At 6 of 9 streams (3.6 to 6.9 s). Not at `EVN`, `MANEM` (13 s) and `MURGB` (172 s) |
-| Nine in ten live `HHZ` streams at most 20 s old | Roughly. At 90 % of the time 8 of 9 streams meet it. Over all moments and streams the share is 87 %; `MURGB` alone makes the difference |
+| Nine in ten live `HHZ` streams at most 20 s old | **No**, if silence counts: over all moments and the ten main `HHZ` streams the share is 79 %. Without `GE.WLF`, whose server stopped, it is 87 %, and without `MURGB` too 98 %. The study looked only at streams that were live |
 | `BHZ`: 15 to 17 s | **No.** 19 to 37 s at these five |
 | `LHZ`: 154 to 241 s, too late for 180 s | Too late, yes, at 3 of 4 (over 93 s in the median). `SHLS` is at 92 s, which leaves 3 km. The two `II` stations are far worse than the snapshot said: about 700 s |
 | Data under 20 s old on 95 % of 30 days, the study's bar for opening the question again | **Not tested.** In these hours five of the twelve reach 95 %: `EVN`, `SHL`, `ARLS`, `DRK`, `MANEM` |
 
-**What follows.** When stations are asked for, ask for `HHZ` in short records, and measure the wait for a sample before counting a station. "Live" as the study used it (younger than ten minutes) is too kind. How many of its stations would fail a stricter rule was not worked out (gap 197).
+**What follows.** Prefer `HHZ` with short records, but measure the wait for a sample at each station before counting on it: only three of seven `HHZ` stations here kept within 15 s. "Live" as the study used it (younger than ten minutes) is too kind. How many of its stations would fail a stricter rule was not worked out (gap 197).
 
 ## How far the figures can be trusted
 
 - **The computer's clock** was read from `time.apple.com` with `sntp` nine times, as a query, and was never more than 2.1 ms off (each reading good to about 9 ms). Nothing was corrected. A station's own clock was not checked.
 - **The computer was busy** with other work. A sleep of one second woke up at most 0.6 s late. The script used 0.3 % of one core.
 - **Received** means handed over by serac's client, after decoding.
-- **15 stations are not a sample.** They were chosen because they looked live twelve hours earlier.
+- **15 stations are not a sample.** They were chosen because they looked live eight hours earlier.
 - The log holds times only, no waveform. At 4.1 MB it is too large for the repository, so sums per stream and minute are kept (`reports/live_reception/minutes.csv`) with the checksum of the log. **The percentiles above cannot be worked out again from those sums**, only from the log, which stays on one computer.

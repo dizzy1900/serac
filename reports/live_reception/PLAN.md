@@ -89,9 +89,10 @@ The log goes under `reports/live_reception/` with its checksum. If it is above 5
 
 Written after the run. No station, hour, rule or figure above was changed.
 
-- **Three trials, not one.** The first showed that a station with two sensors sent both. In the second the client gave up on EarthScope's server, which was slow to accept a connection. The client was mended after each. The third was clean.
+- **Three trials, not one.** The first showed that a station with two sensors sent both. In the second the client gave up on EarthScope's server, which was slow to accept a connection. The client was mended after each. In the third no unasked stream came, but the client gave up on EarthScope's server once more; the script started it again and it connected after 153 s. That was left as it is (gap 194).
 - **GEOFON's server stopped after 35 minutes and did not come back.** The run was not repeated: as far as can be told that is no fault of the client or the script, and a longer silence would only have meant more tries at the same server. Its four streams have
-  25 minutes in the window. The page gives no waits for them.
+  25 minutes in the window. The page gives their record delays only, for those 25 minutes.
+- **The last 10 minutes were too short a margin for `LHZ`** of `AAK` and `NIL`, which can take 16. Their missing seconds at the end are not shown to be lost.
 - **The log is 4.1 MB**, so sums per stream and minute are kept, as planned.
 - **"Never" was not foreseen as a word.** A percentile that falls on a sample that did not arrive before the run ended is printed as "never" on the page and as `null` in the summary.
 - **Added:** a comparison of `EVN` through both servers, record by record, over the 35 minutes in which both sent.

@@ -1845,11 +1845,11 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 ### Found while measuring live reception (numbered from 194)
 
-194. **serac's live feed gives up after about a minute without a connection, and nothing starts it again.** Four failed tries end `SeedLinkFeed.run`. In the four hours that happened 144 times, and only the measuring script went on. EarthScope's server
-    took 49 to 265 s to accept a connection, so a feed with the default limit can fail at the start. The pause between tries does not grow, which is unkind to a server in trouble. A new client starts at the newest record and does not ask for what was missed.
+194. **serac's live feed gives up after about a minute without a connection, and nothing starts it again.** Four failed tries end `SeedLinkFeed.run`. In the four hours that happened 144 times, 143 of them with one server, and only the measuring script went on. Connecting to EarthScope's server
+    took 49 to 265 s, so a feed with the default limit can fail at the start. The pause between tries does not grow, which is unkind to a server in trouble. A new client starts at the newest record and does not ask for what was missed.
 195. **serac's default live server stopped after 35 minutes and did not answer again.** `geofon.gfz.de:18000`, 31 December 2026, for the 3 h 25 min that were left. Whether the server was down or refused this computer is not known; 572 quick tries by serac's client
     may have made a refusal last. serac has one server in its settings and no second one to turn to.
 196. **The 15 s for the feed do not hold at most stations that matter.** At 3 of 12 in and near the high mountains of Asia nine in ten samples came within 15 s, at the five `BHZ` stations within 24 to 46 s. For the three nearest the Kyrgyz test valley the reach of a
-    first message falls from 234 to about 142 km. Long records and slow lines cause it, and only the operators can change those. One day's figures.
+    first message falls from 234 to about 142 km. Most of the delay arises before the server; long records add to it. Only the operators can change either. One day's figures.
 197. **The detector study counts a station as live when its data are younger than ten minutes.** `TJ.MURGB` passes and is almost three minutes late, with a quarter of its data missing. So the counts and distances of live stations in `docs/DETECTOR_OPTIONS.md` and `docs/DETECTOR_STATIONS.md`
     are too kind, by an amount nobody has worked out. It takes a new look at the servers and a stricter rule.
