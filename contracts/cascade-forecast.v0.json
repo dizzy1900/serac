@@ -614,6 +614,187 @@
       ],
       "title": "TransectArrival",
       "type": "object"
+    },
+    "TransectReach": {
+      "additionalProperties": false,
+      "description": "In how many of the simulations the flow arrived at one place within a time limit.\n\nThe chance is a **share of the simulations, not a proven probability**. It says what a model did\nunder stated assumptions, with no allowance for the model being wrong. No value of it, and no\ncount of 0, says that a real flow will not arrive.",
+      "properties": {
+        "horizon_min": {
+          "description": "Length of the simulations, in minutes after `origin_time_utc`. Nothing is said about an arrival after it.",
+          "exclusiveMinimum": 0,
+          "title": "Horizon Min",
+          "type": "number"
+        },
+        "probability": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "description": "A share of the simulations, not a proven probability. `best` is runs_arrived / runs_used. A failed run is not known to have arrived, so with failed runs `best` can only be too low, and `high` counts every one of them as an arrival. `low` and `high` are not limits on what a real flow can do.",
+          "properties": {
+            "high": {
+              "maximum": 1
+            },
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "probability"
+            }
+          }
+        },
+        "runs_arrived": {
+          "description": "Arrived within the horizon",
+          "minimum": 0,
+          "title": "Runs Arrived",
+          "type": "integer"
+        },
+        "runs_failed": {
+          "description": "Did not complete: nothing is known about them",
+          "minimum": 0,
+          "title": "Runs Failed",
+          "type": "integer"
+        },
+        "runs_still_moving": {
+          "description": "Not here at the horizon, and still moving: a later arrival is open",
+          "minimum": 0,
+          "title": "Runs Still Moving",
+          "type": "integer"
+        },
+        "runs_stopped_short": {
+          "description": "Came to rest before this place",
+          "minimum": 0,
+          "title": "Runs Stopped Short",
+          "type": "integer"
+        },
+        "runs_used": {
+          "description": "Simulations behind this row: the four counts added",
+          "minimum": 1,
+          "title": "Runs Used",
+          "type": "integer"
+        },
+        "transect_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "title": "Transect Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transect_id",
+        "probability",
+        "horizon_min",
+        "runs_used",
+        "runs_arrived",
+        "runs_stopped_short",
+        "runs_still_moving",
+        "runs_failed"
+      ],
+      "title": "TransectReach",
+      "type": "object"
+    },
+    "VolumeClass": {
+      "additionalProperties": false,
+      "description": "The same forecast from the simulations of one volume class, when no volume is known.\n\nNo class is called likely, and the number of runs in a class is a convention of how the\nsimulations were drawn. It is no evidence about the size of the slide. A class answers one\nquestion: what would the simulations say if the volume turned out to lie here?",
+      "properties": {
+        "class_count": {
+          "minimum": 2,
+          "title": "Class Count",
+          "type": "integer"
+        },
+        "class_number": {
+          "description": "From 1, the smallest volumes, upwards",
+          "minimum": 1,
+          "title": "Class Number",
+          "type": "integer"
+        },
+        "label": {
+          "description": "Always 'class <class_number> of <class_count>, volume not known'. Show it wherever a number of this class is shown.",
+          "title": "Label",
+          "type": "string"
+        },
+        "runs_used": {
+          "minimum": 1,
+          "title": "Runs Used",
+          "type": "integer"
+        },
+        "shortfalls": {
+          "description": "What the runs of this class cannot support, for example too few arrivals for a 5 % bound. Empty does not mean that the class is reliable: every reason in the forecast's `assumptions` holds for its classes too.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Shortfalls",
+          "type": "array"
+        },
+        "transect_arrivals": {
+          "description": "Given arrival, at each place that at least one run of the class reached, however few. A place that is in `transect_reach` and not here was reached by none of them, which does not mean that a real flow will not arrive.",
+          "items": {
+            "$ref": "#/$defs/TransectArrival"
+          },
+          "title": "Transect Arrivals",
+          "type": "array"
+        },
+        "transect_reach": {
+          "description": "The share of this class's runs that arrive at each place. A place that is not listed is not stated, which never means that the flow does not arrive there.",
+          "items": {
+            "$ref": "#/$defs/TransectReach"
+          },
+          "minItems": 1,
+          "title": "Transect Reach",
+          "type": "array"
+        },
+        "used_volume_m3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "description": "The volumes its runs were taken from. Wider than `volume_m3` if `widened`",
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "m3"
+            }
+          }
+        },
+        "volume_m3": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "description": "The edges of the class: a convention, no estimate and no supplied volume",
+          "properties": {
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "m3"
+            }
+          }
+        },
+        "widened": {
+          "description": "True if the class held too few runs and took some from beyond its edges. Its numbers then also describe volumes outside the class.",
+          "title": "Widened",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "class_number",
+        "class_count",
+        "label",
+        "volume_m3",
+        "used_volume_m3",
+        "widened",
+        "runs_used",
+        "transect_reach",
+        "transect_arrivals",
+        "shortfalls"
+      ],
+      "title": "VolumeClass",
+      "type": "object"
     }
   },
   "$id": "https://github.com/dizzy1900/serac/contracts/cascade-forecast.v0.json",
@@ -637,7 +818,7 @@
       "$ref": "#/$defs/ConfidenceTier"
     },
     "contract_version": {
-      "default": "0.3.0",
+      "default": "0.4.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Contract Version",
       "type": "string"
@@ -760,6 +941,40 @@
       },
       "title": "Transect Arrivals",
       "type": "array"
+    },
+    "transect_reach": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/TransectReach"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The share of the simulations that arrive at each place: not a proven probability. If this field is missing, or a place is not in it, the chance is not stated. That never means that the flow does not arrive. With it, a place in `transect_arrivals` is one that at least one run reached, however few.",
+      "title": "Transect Reach"
+    },
+    "volume_classes": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/VolumeClass"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Only when no volume is known: the forecast again for each part of the volume range, beside the one for the whole range. No class is called likely, and the order of the list is by size only. If this field is missing, nothing is stated by class.",
+      "title": "Volume Classes"
     }
   },
   "required": [

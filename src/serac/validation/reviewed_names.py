@@ -17,6 +17,11 @@ session that wrote this module. No person has checked them yet. The times in the
 acquisition and processing times, the time of a past event, and arrivals counted from a failure
 that has happened. The probabilities are of a landslide dam having formed (`cascade-forecast`,
 `avoided-loss`) and of a signal being a mass movement (`detection-candidate`).
+
+Added on 2026-12-31 to `cascade-forecast`, and to `avoided-loss` which holds one: the names of
+`transect_reach` and `volume_classes`. Their `probability` is the share of simulations in which a
+flow that has already started arrives at a place, `horizon_min` is the length of a simulation, and
+the counts are of simulations. None of them speaks of a slope that has not failed.
 """
 
 from __future__ import annotations
@@ -55,15 +60,17 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
     ),
     "contracts/avoided-loss.v0.json": _names(
         """
-        aoi_id arrival_after_breach_min arrival_time_min asset_id asset_type assumptions basis
-        best breach_time_after_formation_min confidence_tier contract_version coordinates
-        currency dam_height_m dam_location damming description detection_id disputed estimates
-        event_id exposure footprint forecast forecast_id high intervention issued_utc label
-        lake_volume_m3 lead_time_min low model name notes origin_chainage_km origin_time_utc
-        peak_discharge_m3s peak_stage_m population price_year probability provenance qualifier
-        replacement_value request_id requested_utc requester run_id runout_km scenario_id
-        scenarios secondary_surges source_location source_ref source_refs source_volume_m3
-        transect_arrivals transect_id type unit version
+        aoi_id arrival_after_breach_min arrival_time_min asset_id asset_type assumptions basis best
+        breach_time_after_formation_min class_count class_number confidence_tier contract_version
+        coordinates currency dam_height_m dam_location damming description detection_id disputed
+        estimates event_id exposure footprint forecast forecast_id high horizon_min intervention
+        issued_utc label lake_volume_m3 lead_time_min low model name notes origin_chainage_km
+        origin_time_utc peak_discharge_m3s peak_stage_m population price_year probability provenance
+        qualifier replacement_value request_id requested_utc requester run_id runout_km runs_arrived
+        runs_failed runs_still_moving runs_stopped_short runs_used scenario_id scenarios
+        secondary_surges shortfalls source_location source_ref source_refs source_volume_m3
+        transect_arrivals transect_id transect_reach type unit used_volume_m3 version volume_classes
+        volume_m3 widened
         """
     ),
     "contracts/cap-message.v0.json": _names(
@@ -79,12 +86,14 @@ REVIEWED_NAMES: dict[str, frozenset[str]] = {
     "contracts/cascade-forecast.v0.json": _names(
         """
         aoi_id arrival_after_breach_min arrival_time_min assumptions best
-        breach_time_after_formation_min confidence_tier contract_version coordinates
-        dam_height_m dam_location damming detection_id disputed estimates event_id footprint
-        forecast_id high issued_utc label lake_volume_m3 lead_time_min low model name notes
-        origin_chainage_km origin_time_utc peak_discharge_m3s peak_stage_m probability
-        provenance qualifier run_id runout_km secondary_surges source_location source_ref
-        source_refs source_volume_m3 transect_arrivals transect_id type unit version
+        breach_time_after_formation_min class_count class_number confidence_tier contract_version
+        coordinates dam_height_m dam_location damming detection_id disputed estimates event_id
+        footprint forecast_id high horizon_min issued_utc label lake_volume_m3 lead_time_min low
+        model name notes origin_chainage_km origin_time_utc peak_discharge_m3s peak_stage_m
+        probability provenance qualifier run_id runout_km runs_arrived runs_failed runs_still_moving
+        runs_stopped_short runs_used secondary_surges shortfalls source_location source_ref
+        source_refs source_volume_m3 transect_arrivals transect_id transect_reach type unit
+        used_volume_m3 version volume_classes volume_m3 widened
         """
     ),
     "contracts/detection-candidate.v0.json": _names(

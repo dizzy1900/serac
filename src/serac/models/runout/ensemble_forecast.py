@@ -17,10 +17,14 @@ contains no allowance for the difference between the simulator and a real flow, 
 is not a safe earliest time for a real flow. Every forecast says this in `assumptions[]`, and for
 that reason alone every one is `unqualified`.
 
-Nothing reads these forecasts yet, and nothing in alerting or avoided loss may until the contract
-can carry a reach probability: both take a listed transect for one the flow will reach.
+With no volume known, the same is done once more for each of four volume classes, and published
+beside the whole range as `volume_classes`. A class is a convention. None is called likely.
 
-ADR-0019; `reports/runout_v2/PREREGISTRATION.md`, sections 2, 3 and 11.
+Nothing reads these forecasts yet, and nothing in alerting or avoided loss may: both take a listed
+transect for one the flow will reach, and neither reads `transect_reach` or `volume_classes`.
+
+ADR-0019 and ADR-0035 (decisions 1 to 3, 6 and 7); `reports/runout_v2/PREREGISTRATION.md`, sections
+2, 3 and 11, and amendment 18.
 """
 
 from __future__ import annotations
@@ -44,6 +48,8 @@ from serac.domain.forecast import (
     ForecastModel,
     ModelProvenance,
     TransectArrival,
+    TransectReach,
+    VolumeClass,
 )
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPTIONS
@@ -54,6 +60,7 @@ from serac.models.runout.design_v2 import (
     PRIORS,
     REGIME_SPLIT_MU,
     REGIMES,
+    design_hash,
     regime_shares,
 )
 from serac.models.runout.errors import SolverVersionMismatchError
@@ -91,13 +98,17 @@ F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
 
 FORECASTER_NAME = "serac-swe-voellmy-ensemble"
-FORECASTER_VERSION = "2.0.0"
-"""Nothing was ever forecast with an earlier state of this file."""
+FORECASTER_VERSION = "2.1.0"
+"""2.1.0 publishes `transect_reach` and `volume_classes`. No version has ever made a forecast from
+real simulations: there are none."""
 MODEL_SOURCE_REF = "serac-swe-voellmy-ensemble-v2"
 
 MIN_WINDOW_MEMBERS = 128
 """A volume window is widened until it holds this many members."""
 WINDOW_STEP = 1.05
+
+VOLUME_CLASSES = 4
+"""Equal parts of the logarithm of the design's volume range (amendment 18)."""
 
 PAIRED_MEDIAN_MAX = 0.10
 PAIRED_P90_MAX = 0.20
@@ -138,9 +149,16 @@ BIAS_DIRECTIONS = (
 STATED_FOR = ("0.7.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
 """The solver and the bed that `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` describe. A test fails
 when either one changes, so that somebody reads those sentences again before they are published."""
-REACH_NOT_IN_CONTRACT = (
-    "The forecast contract has no field for a reach probability, so it is stated here. A transect "
-    "listed under transect_arrivals is one that at least one member reached, however unlikely."
+REACH_IS_A_SHARE = (
+    "The chance of arrival in transect_reach is a share of the simulations, not a proven "
+    "probability. A transect listed under transect_arrivals is one that at least one member "
+    "reached, however unlikely, and one that no member reached is not shown to be safe."
+)
+CLASSES_ARE_A_CONVENTION = (
+    "Each class is an equal part of the logarithm of the range that the simulations were drawn "
+    "from. No class is called likely: how many members fall in one is a convention of the design, "
+    "and no evidence about the size of the slide. Whether the classes are needed, and whether "
+    "their bounds hold, has not been tested (test A of the preregistration, amendment 18)."
 )
 
 
@@ -193,7 +211,7 @@ class ArrivalObservation:
 
 @dataclass(frozen=True)
 class Selection:
-    """Which members a forecast uses, and why."""
+    """Which members a forecast, or one volume class of it, uses, and why."""
 
     members: BOOL
     volume_m3: tuple[float, float]
@@ -209,10 +227,7 @@ class Selection:
 
 @dataclass(frozen=True)
 class Reach:
-    """The probability of arrival at one transect within the horizon.
-
-    Not in the published contract yet: a field for it waits for the owner's agreement (ADR-0019).
-    """
+    """The share of the members that arrive at one transect within the horizon."""
 
     transect_id: str
     probability: Range
@@ -229,11 +244,23 @@ class Reach:
     def sentence(self) -> str:
         p = self.probability
         return (
-            f"{self.transect_id}: probability of arrival within {self.horizon_s / 3600:g} h is "
+            f"{self.transect_id}: share of members arriving within {self.horizon_s / 3600:g} h is "
             f"{p.best:.2f}, limits {p.low:.2f} to {p.high:.2f} "
             f"({self.arrived} of {self.selected} members arrived, {self.stopped_short} stopped "
             f"short, {self.censored} still moving, {self.failed} failed; sampling limits "
             f"{self.sampling_low:.2f} to {self.sampling_high:.2f})"
+        )
+
+    def published(self) -> TransectReach:
+        return TransectReach(
+            transect_id=self.transect_id,
+            probability=self.probability,
+            horizon_min=self.horizon_s / 60.0,
+            runs_used=self.selected,
+            runs_arrived=self.arrived,
+            runs_stopped_short=self.stopped_short,
+            runs_still_moving=self.censored,
+            runs_failed=self.failed,
         )
 
 
@@ -252,6 +279,16 @@ class Population:
 
 
 @dataclass(frozen=True)
+class ClassForecast:
+    """One volume class: its contract object, and the members and ranks behind it."""
+
+    published: VolumeClass
+    selection: Selection
+    reach: list[Reach]
+    populations: list[Population]
+
+
+@dataclass(frozen=True)
 class EnsembleForecast:
     """The contract object, and what the contract has no field for."""
 
@@ -263,6 +300,20 @@ class EnsembleForecast:
     populations: list[Population] = field(default_factory=list)
     inundated_bins: BOOL = field(default_factory=lambda: np.zeros(0, dtype=bool))
     """Corridor bins at least half of the selected members put under more than 1 m."""
+    classes: list[ClassForecast] = field(default_factory=list)
+    """Empty when a volume was supplied."""
+
+
+def volume_class_edges() -> tuple[float, ...]:
+    """The edges of the volume classes, from the design's own range."""
+    prior = next(p for p in PRIORS if p.name == "release_volume_m3")
+    ratio = prior.high / prior.low
+    inner = (prior.low * ratio ** (k / VOLUME_CLASSES) for k in range(1, VOLUME_CLASSES))
+    return (prior.low, *inner, prior.high)
+
+
+def class_label(number: int) -> str:
+    return f"class {number} of {VOLUME_CLASSES}, volume not known"
 
 
 def resolves_arrival(paired: PairedSensitivity) -> bool:
@@ -348,6 +399,10 @@ class EnsembleForecaster:
             )
         self._mu = library.members.parameters["mu"]
         self._volume = library.members.parameters["release_volume_m3"]
+        self._class_of_member = 1 + np.searchsorted(
+            volume_class_edges()[1:-1], self._volume, side="right"
+        )
+        """From 1. A volume exactly on an inner edge belongs to the class above it."""
 
     @classmethod
     def load(cls, directory: Path, *, allow_superseded: bool = False) -> EnsembleForecaster:
@@ -372,13 +427,39 @@ class EnsembleForecaster:
         self,
         volume_m3: tuple[float, float] | None = None,
         observations: Sequence[ArrivalObservation] = (),
+        *,
+        volume_class: int | None = None,
     ) -> Selection:
-        """The members consistent with what is known. Never looks at the outcome being forecast."""
+        """The members consistent with what is known. Never looks at the outcome being forecast.
+
+        `volume_class` asks for one class, from 1. It is not a volume that somebody supplied.
+        """
+        if volume_class is not None and volume_m3 is not None:
+            raise ValueError("a volume class is for a forecast without a volume")
         members = self.library.members
         prior = next(p for p in PRIORS if p.name == "release_volume_m3")
         shortfalls: list[str] = []
         notes: list[str] = []
-        if volume_m3 is None:
+        if volume_class is not None:
+            label = class_label(volume_class)
+            low, high = volume_class_edges()[volume_class - 1 : volume_class + 1]
+            in_class = self._class_of_member == volume_class
+            window, chosen = self._widened((low, high), in_class)
+            notes.append(
+                f"{label}: members of {_millions(low, high)}, a class and not an estimate."
+            )
+            if window != (low, high):
+                held = int(in_class.sum())
+                shortfalls.append(
+                    f"{label}: only {held} members, fewer than {MIN_WINDOW_MEMBERS}, "
+                    f"so it was widened past its edges to {_millions(*window)}"
+                )
+                notes.append(
+                    f"It held only {held} members and was widened past its edges to "
+                    f"{_millions(*window)}, to hold at least {MIN_WINDOW_MEMBERS}. Its numbers "
+                    "also describe volumes outside the class."
+                )
+        elif volume_m3 is None:
             chosen = np.ones(len(members), dtype=bool)
             window = (prior.low, prior.high)
             shortfalls.append("no release volume was supplied")
@@ -402,13 +483,7 @@ class EnsembleForecaster:
                     f"The volume interval supplied, {asked_low:.3g} to {asked_high:.3g} m3, runs "
                     "outside the ensemble. Only the overlap is used."
                 )
-            window, chosen = (low, high), self._in_window(low, high)
-            while chosen.sum() < MIN_WINDOW_MEMBERS and window != (prior.low, prior.high):
-                window = (
-                    max(window[0] / WINDOW_STEP, prior.low),
-                    min(window[1] * WINDOW_STEP, prior.high),
-                )
-                chosen = self._in_window(*window)
+            window, chosen = self._widened((low, high), self._in_window(low, high))
             if window != (low, high):
                 notes.append(
                     f"The volume interval was widened from {low:.3g} to {high:.3g} m3, to "
@@ -462,6 +537,17 @@ class EnsembleForecaster:
                     "observation was not used to select members."
                 )
                 continue
+            if not (chosen & consistent).any() and volume_class is not None:
+                shortfalls.append(
+                    f"no member of {class_label(volume_class)}, reproduces the observation at "
+                    f"{observation.transect_id}, and its numbers ignore that observation"
+                )
+                notes.append(
+                    f"No member selected for this class reproduces the observation at "
+                    f"{observation.transect_id}. The observation was not used for the class, "
+                    "except that nothing earlier than it is given."
+                )
+                continue
             if not (chosen & consistent).any():
                 shortfalls.append(
                     f"no member reproduces the observation at {observation.transect_id}"
@@ -486,6 +572,19 @@ class EnsembleForecaster:
             seen=tuple(tid for tid in ids if tid in seen),
             not_before_s=tuple(not_before),
         )
+
+    def _widened(
+        self, window: tuple[float, float], chosen: BOOL
+    ) -> tuple[tuple[float, float], BOOL]:
+        """`window` and its members, wider by 5 % steps until there are enough of them."""
+        prior = next(p for p in PRIORS if p.name == "release_volume_m3")
+        while chosen.sum() < MIN_WINDOW_MEMBERS and window != (prior.low, prior.high):
+            window = (
+                max(window[0] / WINDOW_STEP, prior.low),
+                min(window[1] * WINDOW_STEP, prior.high),
+            )
+            chosen = self._in_window(*window)
+        return window, chosen
 
     def _in_window(self, low: float, high: float) -> BOOL:
         out: BOOL = (self._volume >= low) & (self._volume <= high)
@@ -560,8 +659,10 @@ class EnsembleForecaster:
                 arrived / n,
                 max(highs),
                 "probability",
-                f"Of arrival within {manifest.horizon_s / 3600:g} h. The limits are what the "
-                "probability could be if the flow were known to be in one mobility regime or the "
+                f"The share of the members that arrive within {manifest.horizon_s / 3600:g} h, not "
+                f"a proven probability. {self._failed_in(count(everyone, Status.failed))}"
+                f"Sampling limits {sampling[0]:.2f} to {sampling[1]:.2f}. The limits are what the "
+                "share could be if the flow were known to be in one mobility regime or the "
                 f"other, each at {REACH_CONFIDENCE:.0%}.",
             ),
             sampling_low=sampling[0],
@@ -572,6 +673,15 @@ class EnsembleForecaster:
             censored=count(everyone, Status.censored),
             failed=count(everyone, Status.failed),
             horizon_s=manifest.horizon_s,
+        )
+
+    @staticmethod
+    def _failed_in(failed: int) -> str:
+        if not failed:
+            return ""
+        return (
+            f"{failed} failed: they count as not arrived in the central value, which can only be "
+            "too low, and as arrived in the upper limit. "
         )
 
     def _possible_arrivals_cut_off(self, j: int, which: BOOL) -> float:
@@ -828,21 +938,14 @@ class EnsembleForecaster:
         if manifest.provenance != Provenance.derived:
             shortfalls.append(f"the ensemble is {manifest.provenance}")
 
-        reaches: list[Reach] = []
-        arrivals: list[TransectArrival] = []
-        found: list[Population] = []
-        for j, tid in enumerate(manifest.transect_ids):
-            if tid in selection.seen:
-                continue
-            reach = self._reach(j, populations)
-            reaches.append(reach)
-            outcome = self._arrival(j, populations, reach, selection.not_before_s[j])
-            if outcome is None:
-                continue
-            arrival, missing, ranks = outcome
-            arrivals.append(arrival)
-            found.extend(ranks)
-            shortfalls += missing
+        reaches, arrivals, found, missing = self._places(selection, populations)
+        shortfalls += missing
+        classes: list[ClassForecast] = []
+        if volume_m3 is None and manifest.design_hash != design_hash(MAIN_BLOCK):
+            # The edges are the present design's. Other draws need not fill the classes.
+            shortfalls.append("the ensemble is of another design, so no volume classes are given")
+        elif volume_m3 is None and reaches:
+            classes = [self._class(k, observations) for k in range(1, VOLUME_CLASSES + 1)]
         unresolved, flips = self._unresolved()
         shortfalls += unresolved
 
@@ -868,6 +971,8 @@ class EnsembleForecaster:
             ),
             runout_km=runout,
             transect_arrivals=arrivals,
+            transect_reach=[r.published() for r in reaches] or None,
+            volume_classes=[c.published for c in classes] or None,
             damming=damming,
             model=ForecastModel(
                 name=FORECASTER_NAME,
@@ -876,7 +981,7 @@ class EnsembleForecaster:
             ),
             confidence_tier=ConfidenceTier.unqualified,
             assumptions=self._assumptions(
-                selection, reaches, shortfalls, flips, damming_statement, populations
+                selection, reaches, shortfalls, flips, damming_statement, populations, classes
             ),
         )
         chosen = populations["all"] & ~self.library.members.failed
@@ -888,7 +993,86 @@ class EnsembleForecaster:
             shortfalls=tuple(shortfalls),
             populations=found,
             inundated_bins=wet.mean(axis=0) >= 0.5,
+            classes=classes,
         )
+
+    def _places(
+        self, selection: Selection, populations: dict[str, BOOL]
+    ) -> tuple[list[Reach], list[TransectArrival], list[Population], list[str]]:
+        """Chance and time of arrival wherever the flow has not been seen, and what is missing."""
+        reaches: list[Reach] = []
+        arrivals: list[TransectArrival] = []
+        found: list[Population] = []
+        shortfalls: list[str] = []
+        for j, tid in enumerate(self.library.manifest.transect_ids):
+            if tid in selection.seen:
+                continue
+            reach = self._reach(j, populations)
+            reaches.append(reach)
+            outcome = self._arrival(j, populations, reach, selection.not_before_s[j])
+            if outcome is None:
+                continue
+            arrival, missing, ranks = outcome
+            arrivals.append(arrival)
+            found.extend(ranks)
+            shortfalls += missing
+        return reaches, arrivals, found, shortfalls
+
+    def _class(self, number: int, observations: Sequence[ArrivalObservation]) -> ClassForecast:
+        """One volume class: an ordinary selection, and every number of it says which class."""
+        selection = self.select(None, observations, volume_class=number)
+        reaches, arrivals, found, missing = self._places(selection, self._populations(selection))
+        label = class_label(number)
+        low, high = volume_class_edges()[number - 1 : number + 1]
+
+        def marked(value: Range) -> Range:
+            return value.model_copy(update={"notes": f"{label}. {value.notes}"})
+
+        published = VolumeClass(
+            class_number=number,
+            class_count=VOLUME_CLASSES,
+            label=label,
+            volume_m3=_range(
+                low,
+                None,
+                high,
+                "m3",
+                f"{label}. The edges of the class: a convention, no estimate.",
+            ),
+            used_volume_m3=_range(
+                selection.volume_m3[0],
+                None,
+                selection.volume_m3[1],
+                "m3",
+                " ".join(selection.notes),
+            ),
+            widened=selection.volume_m3 != (low, high),
+            runs_used=int(selection.members.sum()),
+            transect_reach=[
+                r.published().model_copy(update={"probability": marked(r.probability)})
+                for r in reaches
+            ],
+            transect_arrivals=[
+                a.model_copy(
+                    update={
+                        "arrival_time_min": marked(a.arrival_time_min),
+                        "peak_stage_m": None if a.peak_stage_m is None else marked(a.peak_stage_m),
+                    }
+                )
+                for a in arrivals
+            ],
+            shortfalls=[
+                *selection.shortfalls,
+                *missing,
+                *(
+                    f"{r.transect_id}: none of the {r.selected} members of this class arrives, so "
+                    "no arrival time is given"
+                    for r in reaches
+                    if r.arrived == 0
+                ),
+            ],
+        )
+        return ClassForecast(published, selection, reaches, found)
 
     def predict(
         self,
@@ -944,6 +1128,7 @@ class EnsembleForecaster:
         flips: dict[str, str],
         damming: str,
         populations: dict[str, BOOL],
+        classes: list[ClassForecast],
     ) -> list[str]:
         manifest = self.library.manifest
         mu = next(p for p in PRIORS if p.name == "mu")
@@ -976,7 +1161,7 @@ class EnsembleForecaster:
             + " ".join(selection.notes),
             f"Horizon: {manifest.horizon_s:g} s. Nothing is said about arrival after it. Arrival "
             f"is the first depth above {ARRIVAL_DEPTH_M:g} m.",
-            " ".join([REACH_NOT_IN_CONTRACT, *(f"{r.sentence}." for r in reaches)]),
+            " ".join([REACH_IS_A_SHARE, *(f"{r.sentence}." for r in reaches)]),
             f"Bed: sha256 {manifest.bed_sha256}. "
             + (
                 "On the design's second bed, reach within the horizon changes in "
@@ -997,6 +1182,23 @@ class EnsembleForecaster:
             out.append(
                 f"No forecast is given for {', '.join(selection.seen)}: the flow has been "
                 "observed there or further on."
+            )
+        if classes:
+            out.append(
+                f"No volume is known. Besides the whole range, volume_classes answers for each of "
+                f"{len(classes)} classes: "
+                + "; ".join(
+                    f"{c.published.class_number}: "
+                    f"{_millions(c.published.volume_m3.low, c.published.volume_m3.high)}, "
+                    f"{c.published.runs_used} members"
+                    + (
+                        f", WIDENED to {_millions(*c.selection.volume_m3)}"
+                        if c.published.widened
+                        else ""
+                    )
+                    for c in classes
+                )
+                + f". {CLASSES_ARE_A_CONVENTION}"
             )
         out.append(damming)
         return out
@@ -1030,6 +1232,10 @@ def _read_report(directory: Path, library: Library) -> dict[str, Any] | None:
         if judged != set(library.manifest.transect_ids):
             raise LibraryError(f"{path} does not cover every transect: only {sorted(judged)}")
     return dict(report)
+
+
+def _millions(low: float, high: float) -> str:
+    return f"{low / 1e6:.3g} to {high / 1e6:.3g} million m3"
 
 
 def _minutes(seconds: float | None) -> float | None:
