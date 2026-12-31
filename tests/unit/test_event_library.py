@@ -10,7 +10,7 @@ import pytest
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.common import BEST_QUALIFYING_KINDS, SourceKind, iter_ranges
 from serac.domain.events import EventRole, FailureType, MassMovementEvent
-from serac.pipelines.sources import dump_record
+from serac.pipelines.sources import dump_record, is_signed_link
 from serac.validation.events import TARGET_VOLUME_NULL_REASON
 
 EXPECTED_IDS = {
@@ -233,6 +233,6 @@ def test_no_committed_source_url_is_a_signed_link(repo_root: Path) -> None:
         f"{path.name}: {source['id']}"
         for path in paths
         for source in json.loads(path.read_text(encoding="utf-8")).get("sources", [])
-        if any(mark in source["url"] for mark in ("X-Amz-Signature=", "&sig=", "?sig="))
+        if is_signed_link(source["url"])
     ]
     assert signed == []

@@ -22,9 +22,16 @@ metadata:
 
 spec:
   # The only step of this job that the serac CLI can do: it states the solver in the tree and what
-  # it fails. It exits non-zero today, on unmet criteria that are known. The other steps are
-  # described in `steps`, because r.avaflow is not a serac sub-command (RELEASE_STATUS.md gap 178).
+  # it fails. It exits non-zero today, on unmet criteria that are known. r.avaflow is not a serac
+  # sub-command, so it is named in `external_programs`.
   command: ["serac", "validate", "runout"]
+  external_programs:
+    - name: r.avaflow
+      licence: GPL-3.0
+      argv: null
+      argv_null_because: >-
+        The program that writes its inputs is not in the tree, and no probe has shown how it reads
+        its friction values (sections 3 and 6 of the plan).
   steps:
     - "Make the grids: python scripts/runout_comparison_grids.py write, then check. The reader is src/serac/models/runout/comparison_reader.py."
     - "Build the r.avaflow container from the recipe in section 6 of the plan. Never publish it."

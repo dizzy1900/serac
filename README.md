@@ -10,7 +10,7 @@ Blatten 2025 and Kolka 2002.
 
 serac is a standalone project: no parent organisation, no private dependencies. Downstream
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
-`serac` internals.
+`serac` internals. They have to update before serac does: `contracts/README.md` says why.
 
 > **Status on 30 December 2026: research code. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
@@ -113,6 +113,7 @@ Known gap 68).
 | `docs/adr/` | one record per decision, ADR-0001 to ADR-0036 |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
+| `docs/KNOWN_GAPS.md` | every known gap in one line: whether it is closed, what it touches, who can close it, and the ten that matter most |
 | `docs/STATE_OF_THE_ART.md` | serac beside published methods and systems that really run, with a ranked list of what would help most |
 | `docs/WARNING_MESSAGE.md` | what a warning should say and where people should go, what serac's says, and questions for an authority |
 | `docs/VALLEY_ALARM.md` | what an alarm in one valley of Nepal could look like, whom it could help, and what would show that it is not worth building. Not for planning |
