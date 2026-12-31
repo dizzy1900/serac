@@ -1,7 +1,7 @@
 """`docs/EVENT_LIBRARY.md` describes the records as they are.
 
 Its table of the records is written by hand. It fell behind them: four records had gained sources,
-three `best` values had been changed or withdrawn, and a flag was shown as `false` that holds `null`.
+three `best` values had changed, and a flag that holds `null` was shown as `false`.
 """
 
 from __future__ import annotations

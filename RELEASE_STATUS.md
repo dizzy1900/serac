@@ -164,7 +164,7 @@ The ten majors, in the order I would take them:
    run again on both fixtures and gap 57 now states the two results separately. Item 2 of the "never
    claim" list in `CLAUDE.md` still says "both real fixtures"; changing that list is left to the owner.
 2. ~~**`serac watch` is not a registered CLI command**, so M3's documented reproduction sequence
-   cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all eleven
+   cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all ten
    commands are reachable, and `tests/unit/test_cli_mounting.py` now fails if any `cli_*` module
    defines a Typer app that `serac` never mounts — which is how 460 lines went unreachable
    without anything noticing.
