@@ -6,8 +6,9 @@ same downstream. Sequence numbers count per SNCL from zero for the lifetime of t
 
 The server hostname comes from settings (`SERAC_SEEDLINK_SERVER`, default
 `geofon.gfz.de:18000`). **That endpoint is configuration, not a verified fact.** On 2026-12-31
-this client received four records of one station from it, and that is all that was ever tried
-(RELEASE_STATUS.md Known gaps 58). `describe()` is the dry run and checks nothing.
+it served this client for 35 minutes and then did not answer for the rest of a four-hour run
+(docs/LIVE_RECEPTION.md; RELEASE_STATUS.md Known gaps 193 to 195). `describe()` is
+the dry run and checks nothing.
 
 Two things reconnect. ObsPy itself comes back 30 s after it lost a stream, and asks for what it
 missed. If that fails, the loop in `run` opens a new client, which starts at the newest record.

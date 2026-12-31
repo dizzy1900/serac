@@ -87,4 +87,11 @@ The log goes under `reports/live_reception/` with its checksum. If it is above 5
 
 ## Changed afterwards
 
-Nothing yet.
+Written after the run. No station, hour, rule or figure above was changed.
+
+- **Three trials, not one.** The first showed that a station with two sensors sent both. In the second the client gave up on EarthScope's server, which was slow to accept a connection. The client was mended after each. The third was clean.
+- **GEOFON's server stopped after 35 minutes and did not come back.** The run was not repeated: as far as can be told that is no fault of the client or the script, and a longer silence would only have meant more tries at the same server. Its four streams have
+  25 minutes in the window. The page gives no waits for them.
+- **The log is 4.1 MB**, so sums per stream and minute are kept, as planned.
+- **"Never" was not foreseen as a word.** A percentile that falls on a sample that did not arrive before the run ended is printed as "never" on the page and as `null` in the summary.
+- **Added:** a comparison of `EVN` through both servers, record by record, over the 35 minutes in which both sent.

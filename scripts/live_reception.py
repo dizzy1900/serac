@@ -359,10 +359,14 @@ def add_up(log: Path, out: Path) -> None:
         "groups": groups,
         "records_not_asked_for": sum(len(r) for k, r in rows.items() if k not in asked),
         "client_events": dict(Counter(f"{e[0]} {e[2]}" for e in events if e[0].startswith("feed"))),
+        "failed_connects": dict(
+            Counter(e[2] for e in events if e[0] == "message" and "did not answer" in e[4])
+        ),
         "connection_messages": [
             [round(float(e[1]) - start, 1), e[2], e[4]]
             for e in events
-            if e[0] == "message" and "requesting next" not in e[4]
+            if e[0] == "message"
+            and not any(x in e[4] for x in ("requesting next", "did not answer", "in a row"))
         ],
         "clock_offsets_s": offsets,
         "clock_queries_without_answer": sum(e[0] == "clock" and not e[4] for e in events),

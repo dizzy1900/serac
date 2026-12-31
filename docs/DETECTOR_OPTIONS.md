@@ -91,6 +91,11 @@ This gives the farthest third station that still allows 180 s:
 that v2 read, and that M2 reads by default, arrive in long packets. A second snapshot 18 minutes later gave 4 to 14 s, 15 to 25 s and 141 to 367 s. **They cannot be used within 180 s**: a live detector has to
 filter `HHZ` or `BHZ` itself.
 
+**Measured since, for four hours on 31 December 2026** (`docs/LIVE_RECEPTION.md`; one day, one computer, nothing about storms or winters). The 15 s hold at 3 of 12 stations in and near the high mountains of Asia, all `HHZ`. At the five
+`BHZ` stations nine in ten samples arrive within 24 to 46 s. With the feed of the three stations nearest to the Kyrgyz test valley (46 s) the 234 km above become about 142 km. `LHZ` was too late again. One of three servers stopped
+after 35 minutes and did not come back. "Live" in this study means younger than ten minutes, which let in a station that is three minutes late and loses a quarter of its data, so **the counts of live stations below are too kind** by an unknown amount (gap 197).
+The tables here were not worked out again.
+
 ### Each event of the library
 
 "Then" is the open stations listed for that time; whether they had data was not checked. "Now" is the open stations that were live at the snapshot. Time is a first message with
@@ -283,7 +288,7 @@ split. Whether enough exist is unknown, and is the first thing to count.
 ## 6. What was not done or not verified
 
 - No detector was run. The 60 s of signal, the speeds and the 230 km rest on arithmetic and a synthetic pulse.
-- Feed ages are one moment on four servers, read without receiving any record. serac's own client had never read a live stream then; on 31 December 2026 it received four records (gap 58).
+- Feed ages are one moment on four servers, read without receiving any record. serac's own client had never read a live stream then; on 31 December 2026 it received four records (gap 58), and later that day it ran for four hours (`docs/LIVE_RECEPTION.md`).
 - The tables count distance. Only the paragraph on stations on more than one side looks at direction, and nothing here estimates a location error.
 - Station lists say what should exist, not what works. The grid takes the high ground of four boxes, not the places where slides happen.
 - The model card, which this study had to read, prints v0's Langtang result. It was not used, and no other result on Langtang or Blatten was opened.
