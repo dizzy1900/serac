@@ -89,7 +89,7 @@ As of 31 December. `gh pr list` has the current state.
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** nobody. The last piece was four hours of live reception (`docs/LIVE_RECEPTION.md`, branch `claude/live-reception`, gaps 193 to 197). Of these only 194 can be taken at once: a live feed that does not give up, waits longer from try to try and asks for what it missed.
+**At work on 31 December:** nobody. The last pieces were four hours of live reception (`docs/LIVE_RECEPTION.md`, gaps 193 to 197) and, on branch `claude/feed-recovery`, a live feed that goes on after a break, asks for what it missed and can turn to a second server (194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
@@ -173,7 +173,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 199 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 194 to 198 are kept for the branch at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
+**Free numbers.** The next free ones are gap 201 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176 and 198 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
