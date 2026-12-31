@@ -20,6 +20,7 @@ from serac.adapters.cap.cap12 import read_message
 from serac.alerting.currency import currency_of, info_parameter
 from serac.alerting.example import check_forecast
 from serac.alerting.generator import CapGenerationError, build_alert
+from serac.alerting.texts import TextsError, read_texts
 from serac.cli_alerting import app
 from serac.domain.cap import CAPMessage
 from serac.domain.forecast import ConfidenceTier, ModelProvenance
@@ -315,3 +316,15 @@ def test_the_page_prints_the_message_as_the_generator_writes_it(
     for text in (first.headline, first.description, first.instruction):
         assert text is not None
         assert text in page
+
+
+@pytest.mark.parametrize("value", [False, None, 1, 1.0, "true"])
+def test_only_a_plain_true_says_that_a_person_checked(value: object) -> None:
+    for part, flag in (
+        ("messages", "checker_is_a_person_who_reads_this_language"),
+        ("routes", "checker_is_a_person_who_knows_the_place"),
+    ):
+        file = copy.deepcopy(SYNTHETIC)
+        file[part][0][flag] = value
+        with pytest.raises(TextsError, match=flag):
+            read_texts(json.dumps(file).encode())

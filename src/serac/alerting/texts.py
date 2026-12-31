@@ -101,12 +101,19 @@ def _day(value: object) -> object:
     return value
 
 
+def _said_yes(value: object) -> object:
+    if value is not True:  # Literal[True] alone would take 1, because 1 == True
+        raise ValueError("has to be true")
+    return value
+
+
 def _same_to_a_reader(name: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", name).casefold().split())
 
 
 FinishedText = Annotated[str, AfterValidator(_text)]
 PersonName = Annotated[str, AfterValidator(_person)]
+SaidYes = Annotated[Literal[True], BeforeValidator(_said_yes)]
 Language = Annotated[str, Field(pattern=r"^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$")]
 
 
@@ -137,7 +144,7 @@ class MessageText(_Checked):
     """"For places not named here, no checked way out is known", or the like. Shown when a place
     that is warned has no route in this language: its people must not follow another place's."""
 
-    checker_is_a_person_who_reads_this_language: Literal[True]
+    checker_is_a_person_who_reads_this_language: SaidYes
 
     @model_validator(mode="after")
     def _fits(self) -> Self:
@@ -161,7 +168,7 @@ class RouteText(_Checked):
     transect_id: str = Field(min_length=1)
     place: FinishedText
     text: FinishedText
-    checker_is_a_person_who_knows_the_place: Literal[True]
+    checker_is_a_person_who_knows_the_place: SaidYes
 
 
 class WarningTexts(BaseModel):
