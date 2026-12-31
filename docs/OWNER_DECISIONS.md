@@ -16,7 +16,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 |---|---|---|---|---|
 | **Q1** | Who reviews this work? | One runout specialist first | **answered** on 31 December 2026: go on without, for now | |
 | **Q2** | Accept solver v0.7.0? | Yes | **answered** on 31 December 2026: accepted | |
-| **Q3** | Which river bed may carry the runs? | Let an agent build another bed first (B) | **now** | yes |
+| **Q3** | Which river bed may carry the runs? | Let an agent build another bed first (B) | **first step answered** on 31 December 2026: B. Whether that bed may carry the runs is asked again when it is built | yes |
 | **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q3 | yes |
 | **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound. Nobody is there to sign it (Q1) | after Q4 | yes |
 | **Q6** | Which range of release volumes? | 10 to 200 million m³ | **answered** on 31 December 2026: 10 to 200 | yes |
@@ -51,10 +51,10 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q3, because the ensemble waits for it. Then Q11, Q12a and then Q12b, and Q13. These four are about the benchmark, which stands still while nobody draws the outlines (Q9).
+1. **Now:** Q11, Q12a and then Q12b, and Q13. They are about the benchmark, which stands still while nobody draws the outlines (Q9).
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
-3. **Q3** no longer waits for a specialist (Q1). It does not depend on the solver.
+3. **Q3** comes back when the new bed is built and judged. It does not depend on the solver.
 4. **Q4**, after Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
 5. **Q5**, after Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
 6. **Last, the answer file** `owner_decisions.json`. The launcher reads four answers from it (Q3, Q6, Q7, Q8), with your name and a date. Only you may write it.
@@ -114,7 +114,12 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 **Recommendation:** accept, if you can live with the worse pools. The second timing, for which this answer waited, puts the benchmark within its budget by the middle value.
 **Unknown:** the cost on real ground, and which way the solver's errors add up on a real valley.
 
-### Q3. Which river bed may carry the ensemble?
+### Q3. Which river bed may carry the ensemble? (first step answered)
+
+**B: an agent builds and tests another bed first.** The owner's answer of 31 December 2026. It allows a design, a build and its checks. **It allows no run at Langtang and accepts no bed:** the owner decides that once the result is there. The owner was asked to say
+if they had seen how the flow went at Langtang, and mentioned nothing. The two limits of L11 stay as they are; the owner has not been asked to confirm them.
+
+What follows is the question as it stood, with the recommendation of that day.
 
 Elevation data draw false walls across narrow gorges. Launch condition L11 allows at most 0.5 million m³ of false fill at the corridor's edge and 10 m of fill in the river, on both grids.
 L9 asks whether you allow the chosen bed although it fails rules of its own design. Evidence: [results](../reports/runout_bed/RESULTS.md) and [`l11.json`](../reports/runout_bed/l11.json).
@@ -362,7 +367,6 @@ The repository is public, so think before posting names or prices there.
 Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
-Q3   River bed:                        allow lower-of-two / build another, then ask me / wait
 Q11a False pits:                       state the limit / allow one build
 Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
 Q12a Extra runs count in the budget:   yes / no
@@ -381,4 +385,4 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).
+**Not in the form, because they wait:** Q3 (the new bed), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

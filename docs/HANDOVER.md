@@ -90,9 +90,10 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** three agents. If a branch is on GitHub, go on from there and do not start a second one.
 
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
+- `claude/river-bed-long-cuts`: another river bed, `glo-breach` with longer cuts, designed first, then built and judged by its rules and L11 (Q3, option B). No run at Langtang; the owner decides afterwards (new gaps 239 to 243).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
 
 **Landed on 31 December:** the owner's answers to Q6, Q7, Q8 and Q22 ([67](https://github.com/dizzy1900/serac/pull/67), [71](https://github.com/dizzy1900/serac/pull/71)); the corrected figures for flow over drops, with the two missed pools counted ([69](https://github.com/dizzy1900/serac/pull/69), gaps 211 and 212); and the forecast's chance of arrival and four volume classes ([72](https://github.com/dizzy1900/serac/pull/72), `CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237), tried on made-up runs only.
@@ -127,7 +128,7 @@ failed build, half of it was for another project, and its serac runs used a with
 
 For the owner:
 
-1. **No runout specialist is asked for now** (Q1, 31 December 2026). So no person who knows the field has checked the runout model, and every page has to go on saying so. The invitation stays ready (`docs/SPECIALIST_INVITATION.md`). The river bed (Q3) is now the owner's to decide without that advice.
+1. **No runout specialist is asked for now** (Q1, 31 December 2026). So no person who knows the field has checked the runout model, and every page has to go on saying so. The invitation stays ready (`docs/SPECIALIST_INVITATION.md`). The river bed (Q3) is now the owner's to decide without that advice, once the bed below is built.
 2. **Answer the questions marked "now"** in `docs/OWNER_DECISIONS.md`. Nobody draws the source outlines for now (Q9), so the benchmark stands still. If that changes, it has to be somebody else than the specialist.
 
 For an agent, without waiting for anybody:
@@ -145,7 +146,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-Q1, Q2, Q6 to Q9 and Q22 are answered: Q1 is to go on without a review for now; Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are built (`transect_reach`, `volume_classes`; amendments 18 and 19). They were filled from made-up runs only, and no alert reads them (gaps 234 to 237). ADR-0035's rules for warnings and for sources of a volume are **not** accepted. Q8 is yes too: the two old accuracy targets go on guarding promotion. Q9 is "nobody, for now": no agent may draw the outlines, or freeze the benchmark's rules without asking the owner again. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Q1, Q2, Q6 to Q9 and Q22 are answered: Q1 is to go on without a review for now; the first step of Q3 is to build and test another bed, which accepts none; Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are built (`transect_reach`, `volume_classes`; amendments 18 and 19). They were filled from made-up runs only, and no alert reads them (gaps 234 to 237). ADR-0035's rules for warnings and for sources of a volume are **not** accepted. Q8 is yes too: the two old accuracy targets go on guarding promotion. Q9 is "nobody, for now": no agent may draw the outlines, or freeze the benchmark's rules without asking the owner again. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
@@ -184,7 +185,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 239 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, and 216 to 220 for `claude/ravaflow-comparison`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215, 222 to 228 and 238 were never used.
+**Free numbers.** The next free ones are gap 244 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, 216 to 220 for `claude/ravaflow-comparison` and 239 to 243 for `claude/river-bed-long-cuts`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215, 222 to 228 and 238 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

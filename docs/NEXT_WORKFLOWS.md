@@ -10,7 +10,7 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
 | 2 | Time the compiled solver and choose the grid | the choice of bed (3), because a new one starts it again; a quiet machine. The solver is settled | not usefully |
-| 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
+| 3 | Settle which river bed the ensemble may run on | an agent builds another bed first (Q3, option B, 31 December 2026); then the owner | **at work**: `claude/river-bed-long-cuts` |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines, and a specialist: nobody is asked for now (Q1, Q9) | no: what an agent could do is done |
 | 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
