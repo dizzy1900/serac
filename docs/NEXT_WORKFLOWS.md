@@ -13,7 +13,7 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines, a specialist, and pull request 40 | no: what an agent could do is in 40 |
-| 6 | Build and test the next force inversion (M2) | a review of the mass study (pull request 47), then a new plan | the review and the new plan, yes |
+| 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises to stop at a force | no |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which waits for three live stations within 200 km of one Himalayan valley, or a choice to test elsewhere first (`docs/DETECTOR_OPTIONS.md`, `docs/DETECTOR_STATIONS.md`), and
@@ -190,10 +190,12 @@ Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why
 
 - **Do not run this plan as it stands.** Its mass rule is judged on slides already seen, and fails there at Lamplugh (8 to 10 against a limit of 3), so new records cannot save it. A study of 30 December (`reports/m2/mass/README.md`, pull request [47](https://github.com/dizzy1900/serac/pull/47)) says why and proposes another mass, from the largest momentum and the height fallen.
   An independent review confirmed its numbers and corrected its claims (section 6 there).
-- **Next: write a new plan, with a new version number.** ADR-0034 ends with the ten points it has to contain. The first ones to settle are who gives the height fallen, and a second estimator that does not share the first one's friction assumption. The plan can take over the held-out records, because none has been opened.
-- **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
+- **The new plan is written: `reports/m2/PREREGISTRATION_v07.md`, a proposal for config 0.7.0.** It is not registered, and nothing in it has been run. It answers the ten points of ADR-0034, and **it advises not to run it now and to let M2 stop at a force**: the mass needs a height fallen that nobody has in the first days, the runout model needs
+  a volume and not a mass, and the plan expects to fail its own test on slow slumps.
+- If the owner wants the mass tried all the same: its part 1 only, which opens no held-out record. Start with its section 10. It needs somebody named who gives the fall.
+- **Ask the owner before running any plan** (section 10). The 0.6.0 one is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
   contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
-- If the owner wants the 0.6.0 plan run in spite of that advice, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+- If the owner wants the 0.6.0 plan run in spite of the advice against it, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
 - **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
 - `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
 - **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:
