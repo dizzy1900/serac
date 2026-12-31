@@ -1299,6 +1299,28 @@ in a report that is not peer reviewed. The press estimate of 100 to 200 is insid
 
 **Hashes.** The design is version 2.3.0, and every block has a new design hash (`design.json`). Version 2.2.0 was never merged or run.
 
+### Amendment 17 (2026-12-31): the reference for flow over drops was late, and L2 reads two more cases
+
+- sha256 of this file before it: `753195c5ee433282005b588c3547d9fdc73f4b8ea176a95cdb1f8ee901494922`
+- Touches the design: no
+- Member outcomes existed: no
+
+**Why.** The independent scheme behind the figures for flow over drops had no wall at the end of its grid, so it arrived late and the solver looked earlier
+than it is (gap 211). The solver has not changed. No member of any block has been run, and no Langtang arrival or reach was read. No threshold, prior, seed, block or design hash changes.
+
+**Known directions of bias (section 3.3).** This replaces the first figure of amendment 9, which amendment 14 let stand:
+
+- early: flow over level ground broken by drops of 4 to 100 m, by 7 to 46 % at 60 m cells and 4 to 22 % at 30 m, on seven beds with the grid at four places on
+  each, against the independent scheme at 3.75 m cells with a wall at both ends (`reports/runout/grid_convergence_v0.7.0.json`). v0.6.0 gives the same;
+- early, and not listed before: water in a channel two cells wide at 45 degrees crosses pools too early at 60 m cells, by 34 to 47 % on the one test bed where the effect on arrival could be measured (gap 212).
+
+The net direction on this corridor is still not known. What amendment 9 says of the grid stands: at 60 m one of the seven beds is within 10 % at every place of the grid, at 30 m four.
+
+**L2.** The launch program now also reads the missed cases of `tests/unit/models/test_runout_solver_pools.py`, two pools in a diagonal channel. So it counts 38 cases, not 36.
+24 have a number at 60 m cells and 22 at 30 m (`reports/runout/arrival_effects_v0.7.0.json`). The others have none, one of the two new ones among them, so L2 stays refused.
+
+**Its number.** This text was first committed on its own branch as amendment 15. The two amendments of the volume range reached `main` first, so it became 17 when the branches were joined. Only the number, the hash and this paragraph differ.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
