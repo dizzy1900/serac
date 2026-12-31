@@ -28,6 +28,9 @@ BEDS = {
     "4 m, 560 m": (4.0, 560.0),
     "4 m, 250 m": (4.0, 250.0),
 }
+FRICTION = {"low": (0.005, 1000.0), "high": (0.03, 800.0)}
+"""`mu`, `xi` in m/s2: that of the channels in the other tests, and one that slows the flow so that
+the pools hold it up. Only `high` shows the fault of item 7, which was found after `low` was run."""
 
 
 def floor(s: np.ndarray, height: float, wavelength: float) -> np.ndarray:
@@ -35,8 +38,10 @@ def floor(s: np.ndarray, height: float, wavelength: float) -> np.ndarray:
     return np.asarray((LENGTH_M - s) * FALL + height * np.sin(2.0 * math.pi * s / wavelength))
 
 
-def pool_arrival(dx: float, height: float, wavelength: float, *, diagonal: bool = True) -> float:
-    """Seconds until water released at rest reaches the station.
+def pool_arrival(
+    dx: float, height: float, wavelength: float, *, friction: str = "high", diagonal: bool = True
+) -> float:
+    """Seconds until water released at rest reaches the station. Infinite if not in 25 minutes.
 
     Diagonal: a channel two cells wide at 45 degrees, joined by faces, between banks of 150 m.
     Otherwise the same floor along the grid, uniform across it.
@@ -49,11 +54,14 @@ def pool_arrival(dx: float, height: float, wavelength: float, *, diagonal: bool 
         channel = np.ones((3, round(LENGTH_M / dx)), dtype=bool)
         s = (np.arange(channel.shape[1]) + 0.5) * dx * np.ones((3, 1))
     beyond = channel & (s >= STATION_M)
+    mu, xi = FRICTION[friction]
     _, _, _, trace = run(
         floor(s, height, wavelength) + np.where(channel, 0.0, 150.0),
         np.where(channel & (s > RELEASE_M[0]) & (s < RELEASE_M[1]), DEPTH_M, 0.0),
         dx=dx,
         t_end=1500.0,
+        mu=mu,
+        xi=xi,
         probe=lambda t, dt, h, u, v: (t, bool((h[beyond] > FRONT_M).any())),
     )
     return next((float(t) for t, there in trace if there), math.inf)

@@ -50,3 +50,12 @@ arrive 2.1 km on. The reference is this solver on the same floor along the grid 
 
 **Judged.** By the 10 % that the other arrival tests have, at 60 m cells. A bed that misses becomes a strict expected failure with its number in `UNMET`, like the other known misses. Such a failure is blind to getting worse, so each bed also gets a test that passes today and fails if
 the error grows by more than one point. If no bed misses, that is said, and only the second kind is added. If the independent scheme and the reference differ by more than 5 %, the reference is called unsettled.
+
+### 4a. Added after the four beds had been run (31 December 2026)
+
+At 60 m cells the four beds of section 4 are 2 % early to 6 % late with v0.7.0, so none misses 10 %, and **the error that ADR-0030 reports did not show**. v0.7.0 is earlier than v0.6.0 on all four, as the ADR says, by 1 to 2 points.
+Its 20 beds are not stored, and it does not name their friction. A search over 48 made-up runs then found what matters: with friction 0.03 and 800 m/s² in place of 0.005 and 1,000 the flow is slow enough for pools to hold it up, and the diagonal channel is
+22 to 54 % early in every one of them that has a reference (v0.7.0, against the grid at 15 m cells). That search is not stored. It chose the case below, so **what follows is made to show a fault that was seen first**. It says how large the fault is there, not how often it occurs.
+
+**Measured.** The same four floors and the floor without waves, the same channel, water, station and reference, with friction 0.03 and 800 m/s², beside the runs of section 4. "Never" means not within 1,500 s.
+**Judged** as in section 4. A bed whose reference never arrives has no error in per cent, and it is said whether the diagonal channel lets water arrive there.

@@ -433,58 +433,67 @@ def pools_module() -> Any:
     return module
 
 
-def _pool(case: tuple[str, str, float]) -> float:
+def _pool(case: tuple[str, str, str, float]) -> float | None:
     module = pools_module()
-    name, how, dx = case
+    friction, name, how, dx = case
     height, wavelength = module.BEDS.get(name, (0.0, 400.0))
     if how != "independent":
-        return float(module.pool_arrival(dx, height, wavelength, diagonal=how == "diagonal"))
+        found = module.pool_arrival(
+            dx, height, wavelength, friction=friction, diagonal=how == "diagonal"
+        )
+        return float(found) if math.isfinite(found) else None
     import runout_arrival_effects as effects
 
+    mu, xi = module.FRICTION[friction]
     row = effects.Row(
         lambda s: module.floor(s, height, wavelength),
         module.LENGTH_M,
         ((*module.RELEASE_M, module.DEPTH_M, 0.0),),
         module.STATION_M,
-        0.005,
-        1000.0,
+        mu,
+        xi,
         1500.0,
         also=(module.STATION_M, module.FRONT_M),
     )
-    return float(effects.reference_row(row, dx)["also_s"])
+    arrival: float | None = effects.reference_row(row, dx)["also_s"]
+    return arrival
 
 
 def pools(workers: int) -> None:
-    names = [*pools_module().BEDS, "no waves"]
-    sizes = (60.0, 30.0, 15.0)
-    cases = [(n, "along the grid", 7.5) for n in names]
-    cases += [(n, "independent", 3.75) for n in names]
-    cases += [(n, how, dx) for n in names for how in ("diagonal", "along the grid") for dx in sizes]
+    module = pools_module()
+    names, sizes = [*module.BEDS, "no waves"], (60.0, 30.0, 15.0)
+    ways = [("along the grid", 7.5), ("independent", 3.75)]
+    ways += [(how, dx) for how in ("diagonal", "along the grid") for dx in sizes]
+    cases = [(f, n, *way) for f in module.FRICTION for way in ways for n in names]
     found = dict(zip(cases, many(_pool, cases, workers), strict=True))
+
+    def bed(friction: str, name: str) -> dict[str, Any]:
+        due = found[friction, name, "along the grid", 7.5]
+
+        def error(how: str, dx: float) -> float | None:
+            arrival = found[friction, name, how, dx]
+            return None if arrival is None or due is None else round(arrival / due - 1.0, 4)
+
+        return {
+            "reference_s": None if due is None else round(due, 2),
+            "independent_scheme_at_3.75_m_against_the_reference": error("independent", 3.75),
+            "arrives_at_all": {
+                f"{h}, {dx:g} m": found[friction, name, h, dx] is not None for h, dx in ways
+            },
+        } | {
+            f"error_{how.replace(' ', '_')}": {f"{dx:g} m": error(how, dx) for dx in sizes}
+            for how in ("diagonal", "along the grid")
+        }
+
     write(
         "diagonal_pools",
         {
             "setup": "tests/unit/models/test_runout_solver_pools.py: 8 m of water at rest, 4% fall "
             "with waves, a channel two cells wide at 45 degrees, station 2.1 km on",
             "reference": "this solver on the same floor along the grid at 7.5 m cells",
-            "beds": {
-                n: {
-                    "reference_s": round(found[n, "along the grid", 7.5], 2),
-                    "independent_scheme_at_3.75_m_against_the_reference": round(
-                        found[n, "independent", 3.75] / found[n, "along the grid", 7.5] - 1.0, 4
-                    ),
-                }
-                | {
-                    f"error_{how.replace(' ', '_')}": {
-                        f"{dx:g} m": round(
-                            found[n, how, dx] / found[n, "along the grid", 7.5] - 1, 4
-                        )
-                        for dx in sizes
-                    }
-                    for how in ("diagonal", "along the grid")
-                }
-                for n in names
-            },
+            "null_is": "nothing arrived within 1500 s, in the run or in its reference",
+            "friction_mu_xi": module.FRICTION,
+            "beds": {f"{f} friction": {n: bed(f, n) for n in names} for f in module.FRICTION},
         },
     )
 
