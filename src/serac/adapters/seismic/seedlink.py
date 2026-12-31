@@ -12,7 +12,9 @@ RELEASE_STATUS.md Known gaps 193 to 195). `describe()` is the dry run and checks
 **After a lost connection.** Only the loop in `SeedLinkFeed.run` reconnects; ObsPy's own way back is
 closed, because it hides refusals, never waits longer and knows one server. The loop goes on until
 it is stopped, unless `max_reconnects` is given. The pause doubles from `FIRST_PAUSE_S` to
-`LONGEST_PAUSE_S`, less up to a fifth by chance, and starts again once a new record arrives.
+`LONGEST_PAUSE_S`, less up to a fifth by chance, and starts again
+once new records arrive on a connection that has lasted `STEADY_S`. One that breaks sooner counts as
+a failure in a row, records or not.
 
 **Which server.** After `TRIES_PER_SERVER` failures in a row the feed turns to the next one, and
 after the last to the first. A failure is: no connection, a connection that breaks, or no byte from
@@ -44,6 +46,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
+from urllib.parse import urlsplit
 
 from lxml.etree import XMLSyntaxError
 from obspy import Trace, UTCDateTime
@@ -73,6 +76,8 @@ SILENT_AFTER_S = 120.0
 FIRST_PAUSE_S = 5.0
 LONGEST_PAUSE_S = 300.0
 """A dead server is asked about 50 times in 3 h 25 min; on 2026-12-31 it was 572 times."""
+STEADY_S = 120.0
+"""Else a server that sends a little and hangs up would be asked every few seconds, for ever."""
 TRIES_PER_SERVER = 2
 """The first new try heals a connection that broke by chance, the second failure is the server's."""
 MARGIN_S = 300.0
@@ -82,7 +87,8 @@ LOOK_BACK_S = 3600.0
 """A stream further than this behind the newest one does not set where to go on: a dead station
 would make a server send days again. The longest outage of one station in four hours was 3059 s."""
 SETTLED_S = 600.0
-"""Only a connection that lasted this long is taken to have sent what it had of the time before."""
+"""Only after listening this long, over one connection or several that broke, is a server taken to
+have sent what it had of the time before."""
 REMEMBERED = 10_000
 """For each stream, records by which a repeated one is known: 11 hours of the shortest, 4.1 s."""
 AHEAD_S = 60.0
@@ -150,6 +156,7 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
         self.netto = SILENT_AFTER_S
         self.netdly = 0.25  # what ObsPy waits before the call that raises
         self.since: dict[Station, datetime] = {}
+        self.accepted: set[Station] = set()
         self._was_connected = False
 
     def connect(self) -> None:
@@ -183,23 +190,37 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
 
     def negotiate_station(self, curstream: Any) -> None:
         """Go on by time. A server that refuses is asked by number, or for what comes next."""
-        since = self.since.get((curstream.net, curstream.station))
+        station = (curstream.net, curstream.station)
+        since = self.since.get(station)
         number, self.begin_time = curstream.seqnum, None
         try:
             if since is not None:
                 self.begin_time, curstream.seqnum = UTCDateTime(since), -1
                 try:
                     super().negotiate_station(curstream)
+                    self.accepted.add(station)
                     return
                 except SeedLinkException as exc:
                     name = f"{curstream.net}.{curstream.station}"
                     logger.warning("%s: %s not sent since a time: %s", self.sladdr, name, exc)
                     self.begin_time, curstream.seqnum = None, number
             super().negotiate_station(curstream)
+            self.accepted.add(station)
         except OSError:
             # ObsPy would leave out this station and go on listening without it.
             self.disconnect()
             raise
+
+    def config_link(self) -> None:
+        super().config_link()
+        for stream in self.streams:
+            if (stream.net, stream.station) not in self.accepted:
+                logger.warning(
+                    "%s refuses %s.%s: NOTHING WILL COME from it on this connection",
+                    self.sladdr,
+                    stream.net,
+                    stream.station,
+                )
 
     def receive_data(self, maxbytes: int, code: Any) -> bytes:
         """No bytes mean that the server hung up. ObsPy waits for more, up to two minutes."""
@@ -312,6 +333,14 @@ def server_list(servers: str) -> list[str]:
     found = list(dict.fromkeys(name.strip() for name in servers.split(",") if name.strip()))
     if not found:
         raise SeedLinkFeedError("no SeedLink server is named")
+    for name in found:  # now, and not at the first switch, perhaps weeks later
+        try:
+            parts = urlsplit(name if "://" in name else f"//{name}")
+            usable = bool(parts.hostname) and parts.port != 0
+        except ValueError:
+            usable = False
+        if not usable:
+            raise SeedLinkFeedError(f"not a SeedLink server: {name!r}; expected host:port")
     return found
 
 
@@ -330,7 +359,8 @@ class SeedLinkFeed(WaveformFeed):
         chance: Callable[[], float] = random.random,
     ) -> None:
         """`max_reconnects=None` never gives up. With a number, that many failures in a row are
-        forgiven, and a server that ends the stream ends the run."""
+        forgiven, over all servers together, and a server that ends the stream ends the run. With
+        fewer than `TRIES_PER_SERVER` the second server is never asked."""
         self.servers = server_list(server or get_settings().serac_seedlink_server)
         self.server = self.servers[0]
         """The one in use."""
@@ -362,7 +392,11 @@ class SeedLinkFeed(WaveformFeed):
         self._streaming_since: datetime | None = None
         self._arrived: dict[str, datetime] = {}
         self._due: dict[str, datetime] = {}  # when the next sample of a stream is due
+        self._first: dict[str, datetime] = {}  # start of the first record of a stream
         self._opened: datetime | None = None  # when the connection in use began to stream
+        self._came_back = False  # a connection has ended before the one in use
+        self._listened_s = 0.0  # over connections that broke before the server had settled
+        self._silent = False
         self._reached: dict[str, datetime] = {}  # newest sample from each settled server
         self._handed_over: dict[str, dict[bytes, datetime]] = {}
         self._forgotten: datetime | None = None  # no record that ended later was forgotten
@@ -403,9 +437,7 @@ class SeedLinkFeed(WaveformFeed):
         )
 
     def _chunk(self, trace: Trace) -> SeismicTrace:
-        key = sncl_of(trace).key
-        sequence = self._sequence.get(key, 0)
-        self._sequence[key] = sequence + 1
+        sequence = self._sequence.get(sncl_of(trace).key, 0)
         return trace_to_chunk(trace, provenance=self._provenance(), sequence=sequence)
 
     def _missed_since(self) -> dict[Station, datetime]:
@@ -417,15 +449,20 @@ class SeedLinkFeed(WaveformFeed):
             self._reached.values(), default=self._streaming_since
         )
         oldest: dict[Station, datetime] = {}
+        first: dict[Station, datetime] = {}
         for sncl in self._sncls:
             station = (sncl.network, sncl.station)
             due = self._due.get(sncl.key, self._streaming_since)
             oldest[station] = min(due, oldest.get(station, now))
+            began = self._first.get(sncl.key, self._streaming_since)
+            first[station] = min(began, first.get(station, now))
         margin = timedelta(seconds=MARGIN_S)
+        # Limits get a second more, because a request is cut to whole seconds.
+        second = timedelta(seconds=1)
         floor = newest - timedelta(seconds=LOOK_BACK_S) - margin
         if self._forgotten is not None:
-            floor = max(floor, self._forgotten)
-        return {station: max(due - margin, floor) for station, due in oldest.items()}
+            floor = max(floor, self._forgotten + second)
+        return {s: max(due - margin, floor, first[s] + second) for s, due in oldest.items()}
 
     def _open(self) -> SeedLinkClientLike:
         client = self._client = self._factory(self.server)
@@ -446,13 +483,16 @@ class SeedLinkFeed(WaveformFeed):
             logger.warning("%s: a record ends in the future, at %s", key, end)
             end = now
         else:
-            due = self._due.get(key, start)
+            # A stream first heard after a break may have lost records in it.
+            began = self._streaming_since if self._came_back else None
+            due = self._due.get(key, began or start)
             if start - due > sample:
                 self.gaps[key] += 1
                 self.missing_s[key] = self.missing_s.get(key, 0) + (start - due).total_seconds()
                 logger.info("%s: nothing between %s and %s", key, due, start)
             self._due[key] = max(end, due)
-            if self._opened and now - self._opened >= timedelta(seconds=SETTLED_S):
+            self._first.setdefault(key, start)
+            if self._listened_s + self._lasted_s() >= SETTLED_S:
                 self._reached[self.server] = max(end, self._reached.get(self.server, end))
         marks = self._handed_over.setdefault(key, {})
         marks[mark] = end
@@ -460,6 +500,16 @@ class SeedLinkFeed(WaveformFeed):
             gone = marks.pop(next(iter(marks)))
             self._forgotten = max(gone, self._forgotten or gone)
         self._arrived[key] = now
+        self._sequence[key] = self._sequence.get(key, 0) + 1
+        if self._silent:
+            logger.warning("SeedLink %s: new records again", self.server)
+            self._silent = False
+        if self._lasted_s() >= STEADY_S:
+            self._failures = 0
+
+    def _lasted_s(self) -> float:
+        """How long the connection in use has been streaming."""
+        return (self._clock.now() - self._opened).total_seconds() if self._opened else 0.0
 
     def run(self, on_chunk: Callable[[SeismicTrace], None], *, max_chunks: int | None) -> int:
         if not self._sncls:
@@ -473,6 +523,8 @@ class SeedLinkFeed(WaveformFeed):
         self._started = self._started or self._clock.now()
 
         def handle(trace: Trace) -> None:
+            if self._closing.is_set():
+                raise _StopStreamingError
             key = sncl_of(trace).key
             if key not in wanted:
                 if key not in self.unasked:
@@ -487,14 +539,9 @@ class SeedLinkFeed(WaveformFeed):
                 on_chunk(self._chunk(trace))
             except Exception as exc:
                 raise _RecordError from exc
-            if self._failures:
-                logger.warning("SeedLink %s: new records again", self.server)
-                self._failures = 0
             self._note(trace, mark)
             self._delivered += 1
-            if self._closing.is_set() or (
-                max_chunks is not None and self._delivered - start_count >= max_chunks
-            ):
+            if max_chunks is not None and self._delivered - start_count >= max_chunks:
                 raise _StopStreamingError
 
         while True:
@@ -537,11 +584,13 @@ class SeedLinkFeed(WaveformFeed):
                 f"SeedLink {self.server}: gave up after {self.max_reconnects} reconnects: {exc}"
             ) from exc
         self.reconnects += 1
+        self._silent = True
         failed = self.server
         if len(self.servers) > 1 and self._failures % TRIES_PER_SERVER == 0:
             self.server = self.servers[(self.servers.index(self.server) + 1) % len(self.servers)]
             self.switches += 1
             self._numbers.clear()  # they belong to one server
+            self._listened_s = 0.0
         # The exponent has a limit because 2.0**1024 is an error, months into an outage.
         pause = min(
             self.longest_delay_s, self.reconnect_delay_s * 2.0 ** min(self._failures - 1, 30)
@@ -563,6 +612,10 @@ class SeedLinkFeed(WaveformFeed):
         client, self._client = self._client, None
         if client is None:
             return
+        if self._opened is not None:
+            listened = self._listened_s + self._lasted_s()
+            self._listened_s = 0.0 if listened >= SETTLED_S else listened
+            self._opened, self._came_back = None, True
         # closing a half-open connection must not mask the real error
         with contextlib.suppress(Exception):
             self._numbers.update(client.numbers())

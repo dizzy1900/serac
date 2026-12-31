@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import socket
 import threading
 import time
@@ -23,6 +24,7 @@ from serac.adapters.seismic.seedlink import (
     CONNECT_TIMEOUT_S,
     LONGEST_PAUSE_S,
     MARGIN_S,
+    STEADY_S,
     UNVERIFIED_NOTE,
     SeedLinkClientLike,
     SeedLinkFeed,
@@ -119,6 +121,9 @@ def test_server_defaults_to_settings() -> None:
     assert SeedLinkFeed(" a:1, b:2 ,a:1,").servers == ["a:1", "b:2"]
     with pytest.raises(SeedLinkFeedError, match="no SeedLink server"):
         SeedLinkFeed(" , ")
+    for wrong in ("a:1,b:notaport", "a:1,b:99999", "a:1,:18000"):
+        with pytest.raises(SeedLinkFeedError, match="not a SeedLink server"):
+            SeedLinkFeed(wrong)
 
 
 def test_run_delivers_chunks_with_per_sncl_sequence(fixtures_dir: Path) -> None:
@@ -272,9 +277,11 @@ def test_an_error_of_the_consumer_is_raised_and_not_taken_for_a_lost_connection(
 def test_only_failures_in_a_row_count_towards_giving_up(fixtures_dir: Path) -> None:
     """A feed that runs for weeks loses its connection more than three times."""
     records = _records(fixtures_dir, 9)[:9]
+    clock = VirtualClock()
 
     class BreaksAfterEachRecord(FakeClient):
         def run(self) -> None:
+            clock.advance(STEADY_S)
             self.on_data(records[len(FakeClient.instances) - 1])
             if len(FakeClient.instances) < 9:
                 raise OSError("connection reset")
@@ -282,7 +289,7 @@ def test_only_failures_in_a_row_count_towards_giving_up(fixtures_dir: Path) -> N
     feed = SeedLinkFeed(
         "x:1",
         client_factory=lambda server: BreaksAfterEachRecord(server, records, failures=[0]),
-        clock=VirtualClock(),
+        clock=clock,
         max_reconnects=3,
     )
     feed.subscribe([KKN])
@@ -373,7 +380,7 @@ def test_a_server_that_hangs_up_is_asked_again_for_what_was_missed(
     assert time.monotonic() - began < 30
     first, second = _MadeUpServer.heard[:2]
     assert first == ["HELLO", "STATION  EVN IO", "SELECT BHZ", "DATA", "END"]
-    since = got[0].end_time_utc + timedelta(seconds=1 / got[0].sampling_rate_hz - MARGIN_S)
+    since = got[0].start_time_utc + timedelta(seconds=1)  # not before the first record of all
     asked = (
         f"TIME {since.year},{since.month},{since.day},{since.hour},{since.minute},{since.second}"
     )
@@ -411,6 +418,56 @@ def test_a_server_that_refuses_every_station_is_a_failure_of_the_feed(
     assert len(clock.sleeps) == 1 and len(_MadeUpServer.heard) == 2
 
 
+def test_a_refused_station_is_named(
+    monkeypatch: pytest.MonkeyPatch, fixtures_dir: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(_MadeUpServer, "refuses", ("STATION  KKN",))
+    trace = _records(fixtures_dir)[3]
+    clock = VirtualClock(_utc(trace.stats.endtime))
+    feed = _feed_of_made_up_server(monkeypatch, [encode_mseed(trace)[0][:512]], clock)
+    feed.subscribe([KKN, EVN])
+    assert feed.run(lambda _c: None, max_chunks=1) == 1
+    assert "refuses NK.KKN: NOTHING WILL COME" in caplog.text
+
+
+def test_a_time_out_while_asking_for_a_station_ends_the_connection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ObsPy would go on listening without that station."""
+    fake = SimpleNamespace(**{**vars(socket), "socket": _SocketToNowhere})
+    monkeypatch.setattr(seedlinkconnection, "socket", fake)
+    client = obspy_client_factory("example.invalid:18000")
+    connection = client.conn  # type: ignore[attr-defined]
+    connection.add_stream("NK", "KKN", "BHZ", -1, None)
+    client.go_on({}, {("NK", "KKN"): 0xFFFFFF})
+    assert connection.streams[0].seqnum + 1 == 0xFFFFFF, "the highest number a server knows"
+
+    def no_answer(*_: object) -> bytes:
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(connection, "send_data", no_answer)
+    with pytest.raises(TimeoutError):
+        connection.negotiate_station(connection.streams[0])
+    assert connection.socket is None
+
+
+def test_close_from_another_thread_ends_a_silent_connection(
+    fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(seedlink, "SILENT_AFTER_S", 1.0)
+    monkeypatch.setattr(_MadeUpServer, "then_silent_s", 10.0)
+    trace = _records(fixtures_dir)[3]
+    clock = VirtualClock(_utc(trace.stats.endtime))
+    feed = _feed_of_made_up_server(monkeypatch, [encode_mseed(trace)[0][:512]], clock)
+    feed.subscribe([EVN])
+
+    def close_soon(_chunk: SeismicTrace) -> None:
+        threading.Timer(0.2, feed.close).start()
+
+    assert feed.run(close_soon, max_chunks=None) == 1
+    assert feed.reconnects == 0 and not feed.status().connected
+
+
 def test_a_fault_in_the_code_is_not_taken_for_a_dead_server(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -435,7 +492,7 @@ def _utc(when: Any) -> datetime:
     return when.datetime.replace(tzinfo=UTC)  # type: ignore[no-any-return]
 
 
-def _record(sncl: Sncl, number: int, *, length_s: int = 10) -> Trace:
+def _record(sncl: Sncl, number: int) -> Trace:
     """Made up in memory: ten seconds of one stream, beginning `number` x 10 s after T0."""
     header = {
         "network": sncl.network,
@@ -443,9 +500,9 @@ def _record(sncl: Sncl, number: int, *, length_s: int = 10) -> Trace:
         "location": sncl.location,
         "channel": sncl.channel,
         "sampling_rate": 1.0,
-        "starttime": UTCDateTime(T0) + number * 10,
+        "starttime": UTCDateTime(T0) + number * 10 + 0.5,
     }
-    return Trace(np.arange(length_s, dtype=np.int32) + number, header)
+    return Trace(np.arange(10, dtype=np.int32) + number, header)
 
 
 class Ring:
@@ -496,7 +553,8 @@ class RingClient:
         seconds = {k: (v - T0).total_seconds() for k, v in since.items()}
         self.ring.asked.append((self.ring.now(), seconds))
         self.ring.after.append(dict(after))
-        self.begin = min(seconds.values(), default=None)
+        # A real request is cut to whole seconds, and records seldom begin on one.
+        self.begin = min((math.floor(x) for x in seconds.values()), default=None)
 
     def numbers(self) -> dict[Station, int]:
         return {("NK", "KKN"): 7}
@@ -510,7 +568,7 @@ class RingClient:
                 break
             if self.begin is None:
                 sending = arrives > opened
-            elif arrives >= opened - self.ring.keeps and 10.0 * (number + 1) > self.begin:
+            elif arrives >= opened - self.ring.keeps and 10.0 * (number + 1) + 0.5 > self.begin:
                 sending = True  # and all that came after it, of every stream
             if sending:
                 self.ring.clock.advance(max(0.0, arrives - self.ring.now()))
@@ -543,7 +601,7 @@ def _listen(
     got: dict[str, list[int]] = {}
 
     def keep(chunk: SeismicTrace) -> None:
-        number = round((chunk.start_time_utc - T0).total_seconds() / 10)
+        number = int((chunk.start_time_utc - T0).total_seconds() // 10)
         got.setdefault(chunk.sncl.key, []).append(number)
 
     with pytest.raises(TimeIsUpError):
@@ -569,10 +627,9 @@ def test_a_feed_never_gives_up_and_waits_longer_from_try_to_try() -> None:
 
 def test_the_pause_starts_again_once_new_records_arrive_and_not_for_old_ones() -> None:
     clock = VirtualClock(T0)
-    ring = Ring(clock, [(0, 100), (400, 500), (510, 512), (530, 535), (580, 900)])
+    ring = Ring(clock, [(0, 100), (400, 600), (610, 900)])
     feed, _ = _listen({"a:1": ring}, clock, until=900)
-    first_break = clock.sleeps.index(LONGEST_PAUSE_S) if LONGEST_PAUSE_S in clock.sleeps else 7
-    assert clock.sleeps[:first_break] == [5, 10, 20, 40, 80, 160, 5]
+    assert clock.sleeps[:8] == [5, 10, 20, 40, 80, 160, 5, 10]
     assert feed.repeated["NK.KKN..BHZ"] > 0
 
 
@@ -605,7 +662,7 @@ def test_a_silent_or_dead_server_is_left_for_the_next_and_nothing_comes_twice() 
     status = feed.status()
     assert (status.server, status.switches, feed.reconnects) == ("b:2", 1, 3)
     assert a.asked[1] == (1006.0, {}), "one more try where it was"
-    assert b.asked[0][0] == 1016.0 and b.asked[0][1][("NK", "KKN")] == 1000 - MARGIN_S
+    assert b.asked[0][0] == 1016.0 and b.asked[0][1][("NK", "KKN")] == 1000.5 - MARGIN_S
     assert b.after[0] == {}, "a number of the first server means nothing to the second"
 
 
@@ -646,6 +703,64 @@ def test_a_break_while_it_catches_up_loses_nothing() -> None:
     ring.content = station_by_station  # type: ignore[method-assign]
     _, got = _listen({"a:1": ring}, clock, until=13_001)
     assert got[KKN.key] == got[EVN.key] == list(range(1300))
+
+
+def test_a_server_that_sends_a_little_and_hangs_up_is_not_hammered_but_left() -> None:
+    clock = VirtualClock(T0)
+    a = Ring(clock, [(t, t + 14) for t in range(0, 20_000, 15)])
+    b = Ring(clock, [(0, 20_000)])
+    feed, got = _listen({"a:1": a, "b:2": b}, clock, until=20_000, sncls=[KKN])
+    assert feed.server == "b:2" and feed.reconnects < 5
+    assert got[KKN.key] == list(range(len(got[KKN.key])))
+
+    clock = VirtualClock(T0)
+    a = Ring(clock, [(t, t + 14) for t in range(0, 20_000, 15)])
+    feed, _ = _listen({"a:1": a}, clock, until=5_000, sncls=[KKN])
+    assert max(clock.sleeps) == LONGEST_PAUSE_S and feed.reconnects < 30
+
+
+def test_breaks_and_a_dead_station_do_not_make_it_ask_further_and_further_back() -> None:
+    clock = VirtualClock(T0)
+    silent = {(EVN.key, n) for n in range(10, 2000)}
+    ring = Ring(clock, [(t, t + 500) for t in range(0, 12_000, 510)], lacks=silent)
+    _, got = _listen({"a:1": ring}, clock, until=12_000)
+    back = [at - min(since.values()) for at, since in ring.asked if since]
+    assert max(back) < 3600 + MARGIN_S + 2 * 510
+    assert got[KKN.key] == list(range(len(got[KKN.key])))
+
+
+def test_a_stream_first_heard_after_a_break_is_asked_for_and_its_loss_is_counted() -> None:
+    clock = VirtualClock(T0)
+    ring = Ring(clock, [(0, 5), (3000, 4001)])
+    feed, got = _listen({"a:1": ring}, clock, until=4001, sncls=[KKN])
+    assert got[KKN.key] == list(range(400)) and not feed.gaps
+
+    clock = VirtualClock(T0)
+    ring = Ring(clock, [(0, 5), (1000, 1002), (3000, 4001)], keeps=500.0)
+    feed, got = _listen({"a:1": ring}, clock, until=4001, sncls=[KKN])
+    assert got[KKN.key][0] > 200
+    assert feed.gaps == {KKN.key: 1} and feed.missing_s[KKN.key] == 10 * got[KKN.key][0] + 0.5
+
+
+def test_it_does_not_ask_for_the_time_before_it_began() -> None:
+    clock = VirtualClock(T0 + timedelta(seconds=1000))
+    ring = Ring(clock, [(1000, 1101), (1130, 1500)])
+    _, got = _listen({"a:1": ring}, clock, until=1500, sncls=[KKN])
+    assert got[KKN.key] == list(range(100, 149))
+
+
+def test_a_server_that_ends_the_stream_does_not_end_a_live_feed() -> None:
+    clock = VirtualClock(T0)
+    records = [_record(KKN, n) for n in range(3)]
+
+    class SaysEnd(FakeClient):
+        def run(self) -> None:
+            self.on_data(records[len(FakeClient.instances) - 1])
+
+    feed = SeedLinkFeed("a:1", client_factory=lambda s: SaysEnd(s, [], failures=[0]), clock=clock)
+    feed.subscribe([KKN])
+    assert feed.run(lambda _c: None, max_chunks=3) == 3
+    assert feed.reconnects == 2 and "ended the stream" in str(feed.status().last_error)
 
 
 def test_a_quiet_station_is_no_reason_to_switch_nor_to_ask_for_days_again() -> None:
@@ -696,12 +811,20 @@ def test_a_record_the_consumer_refused_is_asked_for_again() -> None:
         if len(got) == 5 and not feed.status().last_error and clock.now() < T0 + timedelta(hours=1):
             clock.advance(3600)
             raise OSError("the bus is full")
-        got.append(round((chunk.start_time_utc - T0).total_seconds() / 10))
+        got.append(int((chunk.start_time_utc - T0).total_seconds() // 10))
 
     with pytest.raises(OSError, match="the bus is full"):
         feed.run(full_at_five, max_chunks=None)
     assert feed.reconnects == 0
-    feed.run(full_at_five, max_chunks=10)
+    assert ring.after == [{}] and feed._numbers == {}, "it counts the record that was not taken"
+    sequences: list[int] = []
+
+    def keep(chunk: SeismicTrace) -> None:
+        sequences.append(chunk.sequence)
+        full_at_five(chunk)
+
+    feed.run(keep, max_chunks=10)
+    assert sequences == list(range(5, 15))
     assert got == list(range(15))
 
 
