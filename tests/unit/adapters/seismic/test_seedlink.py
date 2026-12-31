@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
+import socket
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from obspy import Trace, read
+from obspy.clients.seedlink.client import seedlinkconnection
 
 from serac.adapters.seismic.seedlink import (
+    CONNECT_TIMEOUT_S,
     UNVERIFIED_NOTE,
     SeedLinkClientLike,
     SeedLinkFeed,
     SeedLinkFeedError,
+    obspy_client_factory,
 )
 from serac.domain.seismic import SeismicTrace, Sncl, TraceEncoding, TraceSource
 from serac.ports.clock import VirtualClock
@@ -151,3 +156,50 @@ def test_run_requires_subscription() -> None:
         feed.run(lambda _c: None, max_chunks=None)
     with pytest.raises(SeedLinkFeedError):
         feed.subscribe([])
+
+
+class _SocketToNowhere:
+    """Stands in for an internet socket: one end of a local pair whose peer has said hello."""
+
+    connects: list[tuple[str, int]] = []
+    time_limits: list[float | None] = []
+
+    def __init__(self, *_: object) -> None:
+        self._end, self._peer = socket.socketpair()
+        self._peer.sendall(b"SeedLink v3.1 (made up) :: SLPROTO:3.1\r\nNobody\r\n")
+
+    def setsockopt(self, *_: object) -> None:
+        pass
+
+    def settimeout(self, value: float | None) -> None:
+        self.time_limits.append(value)
+        self._end.settimeout(value)
+
+    def connect(self, address: tuple[str, int]) -> None:
+        self.connects.append(address)
+
+    def close(self) -> None:
+        self._end.close()
+        self._peer.close()
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._end, name)
+
+
+def test_the_real_client_connects_and_reconnects(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Gap 58: every test used a fake client, and the real one could not connect to any server."""
+    monkeypatch.setattr(_SocketToNowhere, "connects", [])
+    monkeypatch.setattr(_SocketToNowhere, "time_limits", [])
+    fake = SimpleNamespace(**{**vars(socket), "socket": _SocketToNowhere})
+    monkeypatch.setattr(seedlinkconnection, "socket", fake)
+    client = obspy_client_factory("example.invalid:18000")
+    connection = client.conn  # type: ignore[attr-defined]
+    assert _SocketToNowhere.connects == [("example.invalid", 18000)]
+    assert _SocketToNowhere.time_limits[0] == CONNECT_TIMEOUT_S
+    assert connection.timeout is None, "a time limit left behind would end a quiet stream"
+
+    # ObsPy calls connect() again by itself when a stream is lost.
+    connection.disconnect()
+    connection.connect()
+    assert len(_SocketToNowhere.connects) == 2 and connection.timeout is None
+    client.close()

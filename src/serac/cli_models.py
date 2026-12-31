@@ -146,6 +146,7 @@ def train_discriminator(
         typer.secho("no test rows under this scheme; nothing to score.", fg=typer.colors.RED)
         raise typer.Exit(2)
 
+    learned_from = {g for g, tested in zip(groups, is_test, strict=True) if not tested}
     model = bl.load(artifact_dir)
     predicted = model.class_probabilities(features[is_test]).argmax(axis=1)
     probabilities = model.calibrated_probability(features[is_test])
@@ -159,6 +160,7 @@ def train_discriminator(
         regions=regions[is_test],
         group_ids=[g for g, keep in zip(groups, is_test, strict=True) if keep],
         repo=repo,
+        learned_from=learned_from,
         forced_groups=sorted(FORCED_TEST_GROUPS),
         notes=list(assignment.notes),
     )
@@ -199,6 +201,7 @@ def train_discriminator(
         regions=regions[is_test],
         group_ids=[g for g, keep in zip(groups, is_test, strict=True) if keep],
         repo=repo,
+        learned_from=learned_from,
         forced_groups=sorted(FORCED_TEST_GROUPS),
         notes=[
             "deep model softmax used directly as the probability: it carries no separate "
@@ -218,6 +221,8 @@ def train_discriminator(
         challenger_predicted=deep_predicted,
         incumbent_predicted=predicted,
         groups=np.array(groups)[is_test],
+        challenger_learned_from=learned_from,
+        incumbent_learned_from=learned_from,
     )
     (reports / f"paired_{scheme}.json").write_text(
         comparison.model_dump_json(indent=2) + "\n", encoding="utf-8"

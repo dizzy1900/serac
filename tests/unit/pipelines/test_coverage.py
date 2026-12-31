@@ -213,3 +213,15 @@ def test_column_matches_sentinel1_levels(fictional: Fictional) -> None:
     assert not column_matches("hyp3_insar", slc)
     assert column_matches("fdsn_waveforms", row(DataSource.seedlink))
     assert column_matches("s2_l2a", row(DataSource.sentinel2_earthsearch))
+
+
+def test_the_committed_fixtures_count_for_the_event_they_show(repo_root: Path) -> None:
+    """Gap 8: the rows name Langtang by another id, or no event at all, and cannot be rewritten."""
+    ledger = JsonlManifestLedger(repo_root / "data" / "manifest.jsonl")
+    report = build_report(repo_root / "data" / "events", ledger, now=T)
+    langtang = {column: _cells(report, "langtang-lhende-2026", column) for column in COLUMNS}
+    assert langtang["fdsn_waveforms"][1].startswith("fetched(")
+    assert langtang["usgs_comcat"][1] == "fetched(2)", "both signals of 26 August 2026"
+    assert _cells(report, "langtang-2015", "usgs_comcat")[1] == "fetched(1)"
+    for other in ("blatten-2025", "sedongpu-2017"):
+        assert _cells(report, other, "usgs_comcat") == ["-"] * 3

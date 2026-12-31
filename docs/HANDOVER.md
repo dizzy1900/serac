@@ -1,7 +1,7 @@
-# Handover, 30 December 2026
+# Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Three draft pull requests are open and one timing run is waiting for a quiet machine: see "What is still open".
+Two draft pull requests wait for the owner, one timing run is going, and one agent is at work: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -17,25 +17,18 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). The next plan gives no direction (gap 128), and should not be run yet: its two ways of working out the mass disagree by up to a factor of 10 on a slide used for development |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). Two newer plans are written, and neither has been run. The one for 0.6.0 gives no direction and is expected to fail its own mass rule (gaps 128, 131, 138). The one for 0.7.0 is not registered: it advises not to run it and to give M2 no mass (gap 143) |
 | M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.7.0 (gaps 40, 74, 84, 109) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`), but no flow depth is known |
 
 What can be relied on more: 14 sourced event records, the provenance ledger, the refusal rules, the
 alert format checks, and gates that go red when a target is missed. `RELEASE_STATUS.md` is the full
-ledger.
+ledger, and `docs/KNOWN_GAPS.md` has every known gap in one line, with the ten that matter most on top.
 
 ## What was merged on 24 December
 
-| Pull request | What it gives |
-|---|---|
-| [9](https://github.com/dizzy1900/serac/pull/9) | Langtang evidence: 13 attributed volume estimates (the value stays `null`) and sourced arrival times at four river points. A study of why the runout stops short: `reports/runout_range/REPORT.md` |
-| [10](https://github.com/dizzy1900/serac/pull/10) | A warning with no lead time now avoids exactly zero loss. Dam-breach peaks use a published relation, with its wide range |
-| [11](https://github.com/dizzy1900/serac/pull/11) | Rules for what an alert says and when it ends (ADR-0020), commands to update or cancel one, and several holes closed in the gates |
-| [12](https://github.com/dizzy1900/serac/pull/12) | The slope watch repaired, its first results withdrawn, corrected rules registered |
-| [16](https://github.com/dizzy1900/serac/pull/16) | A benchmark for the runout model on six past sites, with rules fixed first. **No model has been run on it** |
-| [17](https://github.com/dizzy1900/serac/pull/17) | Deposit outlines for three of those sites, traced by two AI agents, and the last scoring fixes |
-| [21](https://github.com/dizzy1900/serac/pull/21) | The L0 design and its test plan |
+Langtang's volume estimates and sourced arrival times, and a study of why the runout stops short ([9](https://github.com/dizzy1900/serac/pull/9)); loss without lead time is zero, and dam-breach peaks from a published relation ([10](https://github.com/dizzy1900/serac/pull/10));
+rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); the slope watch repaired and its first results withdrawn ([12](https://github.com/dizzy1900/serac/pull/12)); the runout benchmark, **on which no model has been run** ([16](https://github.com/dizzy1900/serac/pull/16)), with outlines traced by two AI agents ([17](https://github.com/dizzy1900/serac/pull/17)); the L0 design ([21](https://github.com/dizzy1900/serac/pull/21)).
 
 ## What was merged on 26 December
 
@@ -69,19 +62,42 @@ ledger.
 | [45](https://github.com/dizzy1900/serac/pull/45) | A brief for an outside runout specialist (`docs/SPECIALIST_REVIEW.md`), and for the owner an invitation and the commands that make the folder to send (`docs/SPECIALIST_INVITATION.md`). Nobody has been contacted |
 | [44](https://github.com/dizzy1900/serac/pull/44) | One page with every decision that waits for the owner (`docs/OWNER_DECISIONS.md`) |
 | [42](https://github.com/dizzy1900/serac/pull/42) | The plan for M2's config 0.6.0: a force and a mass, no direction (ADR-0033, gaps 128 to 132). **Merged as a record. Nothing has been run**, and the advice is not to run it as it stands |
+
+## What was merged on 31 December
+
+| Pull request | What it gives |
+|---|---|
+| [48](https://github.com/dizzy1900/serac/pull/48) | This page and the status pages, brought up to 30 December |
 | [46](https://github.com/dizzy1900/serac/pull/46) | A study of whether a detector can decide within 180 s. Its answer: not in the Himalaya with today's open live stations, while the Tien Shan and Pamir partly have them. Ask for live data from three stations near one valley first (draft letter in `docs/DETECTOR_STATIONS.md`, gaps 133 to 137). A second AI session reviewed and corrected it. What to do with it is the owner's Q18 |
+| [47](https://github.com/dizzy1900/serac/pull/47) | A study of M2's mass, reviewed and corrected by a second AI session on 30 December. A mass from momentum and height fallen is possible: within a factor of 3 on most made-up slides, 4 if the fall is known within about a factor 2. It probably reads low, and its proposed second estimator is no check (ADR-0034, gaps 138 to 142). Nothing is built, and the 0.6.0 plan stays unrun |
+| [49](https://github.com/dizzy1900/serac/pull/49) | This page and the status pages, brought up to 31 December |
+| [50](https://github.com/dizzy1900/serac/pull/50) | A plan for M2's config 0.7.0, with a mass from momentum and fall (`reports/m2/PREREGISTRATION_v07.md`, gap 143). **It is registered as nothing, nothing in it has been run, and it advises not to run it** |
+| [51](https://github.com/dizzy1900/serac/pull/51) | The open findings of the September audit gone through. The mends change no model, score or stored report; `reports/AUDIT_2026-09-04.md` ends with a verdict on each (gaps 144 to 148) |
+| [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. The living ones were corrected afterwards; gap 171 lists what still says it |
+| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The proposal waits for the owner (Q22), **who should not read it before answering Q6** |
+
+None of these makes a model better or meets another criterion.
 
 ## What is still open
 
-As of 30 December. `gh pr list` has the current state.
+As of 31 December. `gh pr list` has the current state.
 
 | Pull request | What it is | What it waits for |
 |---|---|---|
 | [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark: 145 core-hours against 120, timed on a busy machine and probably too high | the second timing below, then the owner (Q2 of the owner's page). Merging it accepts the solver |
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
-| [47](https://github.com/dizzy1900/serac/pull/47) | A study of M2's mass, reviewed and corrected by a second AI session on 30 December. A mass from momentum and height fallen is possible: within a factor of 3 on most made-up slides, 4 if the fall is known within about a factor 2. It probably reads low, and its proposed second estimator is no check (ADR-0034, gaps 138 to 142). The 0.6.0 plan stays unrun | nothing more: merging it builds and runs nothing |
 
-They change some of the same documents, so expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`. Keep the gaps of both sides, in order of number.
+`main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
+
+**At work on 31 December:** one agent, on `claude/live-reception`. It measures for some hours how late live seismic records arrive and how often they stop (gap 193). If the branch is on GitHub, go on from there and do not start a second one.
+
+**Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
+
+**The comparison with r.avaflow is ready to be started, and nothing was run.** Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
+
+**Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
+
+**The valley study is done** (`docs/VALLEY_ALARM.md`, pull request [55](https://github.com/dizzy1900/serac/pull/55), gaps 166 to 169). It takes the Seti Khola above Pokhara and finds that upkeep comes before new instruments. The next step is a person's: put its questions to the operator of the gauges. Nobody was contacted.
 
 **The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
 was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
@@ -106,9 +122,9 @@ For the owner:
 
 For an agent, without waiting for anybody:
 
-1. **Bring the open pull requests to an end**: solve their conflicts, and record the second timing in 40.
-2. **Write a new plan for M2** with the mass of 47 and the ten points at the end of its ADR-0034 (workflow 6). Writing opens no held-out record; running it needs the owner.
-3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3.
+1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered, the timing run has ended and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
 The slope watch (7) needs about 11.7 GB for Langtang: ask first.
@@ -157,7 +173,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 143 and ADR-0035. The open pull requests hold these: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and 47 has gaps 138 to 142 and ADR-0034. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
+**Free numbers.** The next free ones are gap 199 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 194 to 198 are kept for the branch at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

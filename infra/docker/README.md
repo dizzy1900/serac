@@ -4,7 +4,7 @@
 |---|---|---|
 | `Dockerfile` | **the deployment unit** (ADR-0014): one plain image containing the `serac` package | built and exercised 2026-09-04 on `linux/arm64`; **never pushed to any registry** |
 | `compose.yaml` | dev dependencies for the streaming lane (Redis; commented GRASS placeholder) | file written, **never brought up** (`RELEASE_STATUS.md` Known gap 60) |
-| `ravaflow/README.md` | the record that r.avaflow could not be obtained; there is nothing to build | acquisition **failed**, dated and sourced |
+| `ravaflow/README.md` | where r.avaflow can be had, and why the first search missed it; no Dockerfile yet | **never downloaded, built or run** |
 
 ## The deployment image
 

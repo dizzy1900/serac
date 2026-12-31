@@ -76,6 +76,36 @@ SINGLE_FORCE_QUALIFYING_KINDS: frozenset[SourceKind] = frozenset(
 """Source kinds that may support a `single_force=True` seismic attribution."""
 
 
+# What two records of a source share: this module's `SourceRef`, and the one of the force-history
+# references (`serac.models.lfh.references`), which also says how the DOI was resolved. Each rule
+# is written here once, so a correction cannot reach one of them and miss the other.
+HashedUrl = Annotated[
+    str,
+    Field(
+        pattern=URL_PATTERN,
+        description=(
+            "The URL whose bytes produced `sha256`. A reader who fetches this and hashes it "
+            "must get `sha256`; put a human-facing landing page in `related_url` instead."
+        ),
+    ),
+]
+RelatedUrl = Annotated[
+    str | None,
+    Field(
+        pattern=URL_PATTERN,
+        description="Landing page for a reader, when it differs from the bytes that were hashed.",
+    ),
+]
+Doi = Annotated[str | None, Field(pattern=DOI_PATTERN)]
+PublicationYear = Annotated[int | None, Field(ge=1800, le=2100)]
+
+
+def check_peer_reviewed(source_id: str, kind: str, peer_reviewed: bool) -> None:
+    """A source is peer reviewed exactly when its kind says so."""
+    if (kind == SourceKind.peer_reviewed) != peer_reviewed:
+        raise ValueError(f"{source_id}: peer_reviewed={peer_reviewed} disagrees with kind={kind}")
+
+
 class SourceRef(BaseModel):
     """A document that was actually retrieved, hashed and read in-session.
 
@@ -89,21 +119,11 @@ class SourceRef(BaseModel):
     id: Slug
     kind: SourceKind
     title: str = Field(min_length=1)
-    url: str = Field(
-        pattern=URL_PATTERN,
-        description=(
-            "The URL whose bytes produced `sha256`. A reader who fetches this and hashes it "
-            "must get `sha256`; put a human-facing landing page in `related_url` instead."
-        ),
-    )
-    related_url: str | None = Field(
-        default=None,
-        pattern=URL_PATTERN,
-        description="Landing page for a reader, when it differs from the bytes that were hashed.",
-    )
-    doi: str | None = Field(default=None, pattern=DOI_PATTERN)
+    url: HashedUrl
+    related_url: RelatedUrl = None
+    doi: Doi = None
     authors: list[str] = Field(default_factory=list)
-    year: int | None = Field(default=None, ge=1800, le=2100)
+    year: PublicationYear = None
     publisher: str | None = None
     accessed_utc: AwareDatetime
     sha256: Sha256
@@ -118,11 +138,7 @@ class SourceRef(BaseModel):
 
     @model_validator(mode="after")
     def _kind_matches_flag(self) -> Self:
-        is_peer = self.kind == SourceKind.peer_reviewed
-        if is_peer != self.peer_reviewed:
-            raise ValueError(
-                f"{self.id}: peer_reviewed={self.peer_reviewed} disagrees with kind={self.kind}"
-            )
+        check_peer_reviewed(self.id, self.kind, self.peer_reviewed)
         return self
 
 

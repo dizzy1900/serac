@@ -3,7 +3,8 @@
 Every byte serac retrieves, requests, or declines to fetch is recorded as a `ManifestEntry`
 in `data/manifest.jsonl`. This is the single source of truth for "what data do we actually
 have, where did it come from, and under what licence". Nothing may be written under `data/`
-without a matching entry, and nothing synthetic may ever be recorded as `provenance: real`.
+without a matching entry, and nothing synthetic may ever be recorded as `provenance: real`. One
+writer breaks the first rule: `serac cube build` (RELEASE_STATUS.md Known gap 146).
 """
 
 from __future__ import annotations

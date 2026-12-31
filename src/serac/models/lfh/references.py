@@ -26,14 +26,25 @@ from typing import Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from serac.domain.common import (
+    Doi,
+    HashedUrl,
+    PublicationYear,
+    RelatedUrl,
+    Sha256,
+    check_peer_reviewed,
+)
+
 LFH_REFERENCES_VERSION = "0.1.0"
 REFERENCES_PATH = Path("data/references/lfh_published.json")
 
-SHA256_PATTERN = r"^[0-9a-f]{64}$"
-
 
 class SourceRef(BaseModel):
-    """A source that was actually fetched, hashed and DOI-resolved in session."""
+    """A source that was actually fetched, hashed and DOI-resolved in session.
+
+    The event library has its own `SourceRef` with other fields. What both share, they take from
+    `serac.domain.common`.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -42,30 +53,25 @@ class SourceRef(BaseModel):
     title: str = Field(min_length=1)
     container: str | None = None
     authors: str | None = None
-    year: int | None = None
-    doi: str | None = None
+    year: PublicationYear = None
+    doi: Doi = None
     doi_resolved_via: Literal["crossref", "datacite", "publisher_landing_page"] | None = None
     doi_resolution_url: str | None = None
-    url: str = Field(
-        min_length=1,
-        description=(
-            "The URL whose bytes produced `sha256`. A reader who fetches this and hashes it "
-            "must get `sha256`. Two ESEC sources once recorded a per-event landing page here "
-            "while the digest was of the whole-catalogue response, so re-fetching the url gave "
-            "a different hash and the provenance was unverifiable. A human-facing page that is "
-            "not the hashed bytes belongs in `related_url`."
-        ),
-    )
-    related_url: str | None = Field(
-        default=None,
-        description="Landing page for a reader, when it differs from the bytes that were hashed.",
-    )
+    url: HashedUrl
+    """Two ESEC sources once had a landing page here while the digest was of the whole catalogue."""
+
+    related_url: RelatedUrl = None
     accessed_utc: AwareDatetime
-    sha256: str = Field(pattern=SHA256_PATTERN, description="sha256 of the bytes retrieved.")
+    sha256: Sha256
     content_type: str | None = None
     size_bytes: int | None = Field(default=None, ge=0)
     licence: str = Field(min_length=1)
     peer_reviewed: bool
+
+    @model_validator(mode="after")
+    def _kind_matches_flag(self) -> Self:
+        check_peer_reviewed(self.id, self.kind, self.peer_reviewed)
+        return self
 
     @property
     def clears_citation_bar(self) -> bool:

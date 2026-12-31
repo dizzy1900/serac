@@ -75,6 +75,8 @@ v2 looks for long-period surface waves on continuous records and has no learned 
 
 The positives in this dataset therefore come from ESEC (IRIS/EarthScope SPUD, 319 events 1977-2024, committed verbatim as a fixture) and the serac event library, and from nothing else. For the record of what was missed: ComCat's landslide set is 57 events since 2000, only 6 with M>=4, mostly Alaska ml 1-2, and Chamoli 2021 is absent from it, so it could not have carried this component alone.
 
+**The landslide catalogue of Ekström and Stark (2013) was never fetched**, although the brief names it as a positive source. The build's notes do not mention it, so no reason is recorded. How many of its events ESEC holds as well has not been checked.
+
 ### Counts by class x region x decade
 
 | region | decade | mass_movement | tectonic | noise |
@@ -262,6 +264,8 @@ Promotion rule, fixed before either model was trained: The challenger becomes de
 
 Deep model: 120,091 parameters, best epoch 5 of 13, device `mps`, validation macro F1 0.682. No positional encoding on the receiver axis, so it is permutation-invariant and cannot key on slot order.
 
+It differs from the brief in three ways. It reads peak-normalised waveforms (three components, 12,000 samples), not spectrograms. It uses no SeisBench code: the normalisation and the training loop are serac's own. And no setting puts it into the streaming lane: `serac replay --detector` offers the stub and the baseline only.
+
 Deep on the held-out region: mass_movement F1 0.500 [0.300, 0.640], ROC-AUC 0.863 [0.739, 0.954].
 
 ## Detection latency
@@ -269,6 +273,8 @@ Deep on the held-out region: mass_movement F1 0.500 [0.300, 0.640], ROC-AUC 0.86
 **No detection latency exists.** The figures once given here for Chamoli are withdrawn (see the top of this card); the original reports are kept under `reports/m1/superseded/`. The theoretical floors stand.
 
 The brief's 60 s budget is not reachable for this architecture: the fastest mode cannot decide before its floor of 153 s. The floor is set by travel time to a >=100 km receiver plus the record length a 20-100 s band requires; no amount of compute moves it. Reaching 60 s would need receivers inside 100 km and a shorter-period discriminant, which is a different component with different physics, not a faster version of this one.
+
+These runs were not made with `serac replay`. `serac models measure-latency` fed archived records to the detector, except for Chamoli's `sliding_180s` row. That one comes from the review of 24 December (`reports/m1/streaming_review_2026-12-24.json`), whose scripts and waveforms are not committed. No `serac replay` report with this detector is committed.
 
 ### chamoli-2021
 
@@ -320,6 +326,14 @@ Chamoli 2021 is classified `mass_movement` in the held-out fold under both split
 10. **Events with no open coverage are absent, and their absence is recorded.** They are counted above and appear in `data/manifest.jsonl` as `not_fetched` rows with reasons.
 11. **It raises alarms all the time.** See the false-alarm rate and the withdrawn detections above. This entry used to say that thin coverage, not model skill, was the constraint at Langtang; that is withdrawn. Every training window has its origin at 60 s, and the features that carry about 43% of the gain are spectral-centroid drifts measured across the window, so a window that is not aligned to an origin is out of distribution. A live stream contains nothing else.
 12. **A response gap silently narrows a window.** Receivers whose response could not be read are dropped; a window below three usable receivers is excluded entirely.
+
+## Limitations
+
+- **How often it finds a real event on continuous records is unknown.** Its scores are for windows cut around known origins. All that was measured on continuous records is how often it raises false alarms, and that rate is far too high.
+- **It cannot decide within the brief's 60 s**, by the floors above.
+- **Nine held-out positives cannot settle its skill** in High Mountain Asia, or show that one model is better than another.
+- **It says what kind of source it hears, and nothing about where or how large.**
+- **It depends on open stations 100 to 1500 km away**, at least three of them with data and a readable response.
 
 ## Provenance and anti-tuning
 

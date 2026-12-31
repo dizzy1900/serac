@@ -225,8 +225,8 @@ def main() -> None:
 
 > **NOT r.avaflow.** Every depth, velocity and arrival time below comes from
 > `serac-swe-voellmy` v{solver_version}, a single-phase depth-averaged
-> Voellmy-Salm solver implemented in this repository. r.avaflow could not be obtained; see
-> `infra/docker/ravaflow/README.md` for the acquisition record with dates and URLs.
+> Voellmy-Salm solver implemented in this repository. r.avaflow is public but was never
+> run here; see `infra/docker/ravaflow/README.md`.
 > **Cross-validation against r.avaflow is outstanding.**
 {banner}
 Generated {datetime.now(tz=UTC).date().isoformat()} from the machine-readable records in this

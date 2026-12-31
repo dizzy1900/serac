@@ -140,6 +140,14 @@ def prompt_range(p: Prompter, path: str, field_notes: dict[str, Any]) -> dict[st
     return rng
 
 
+def prompt_uncertainty(p: Prompter, path: str, field_notes: dict[str, Any]) -> float | None:
+    """A plain number for `path`, or None after recording a `FieldNote` for it."""
+    value = p.optional_number(path)
+    if value is None:
+        field_notes[path] = prompt_field_note(p, path)
+    return value
+
+
 def prompt_source(p: Prompter) -> dict[str, Any]:
     """Every `SourceRef` field; `peer_reviewed` follows from `kind`."""
     kind = p.choice("source kind", _values(SourceKind))
@@ -200,14 +208,16 @@ def interactive_record(ask: Asker, now: datetime | None = None) -> dict[str, Any
     }
     record["time"] = {
         "datetime_utc": p.text("time.datetime_utc (ISO 8601, timezone-aware)"),
-        "uncertainty_s": p.optional_number("time.uncertainty_s"),
+        "uncertainty_s": prompt_uncertainty(p, "time.uncertainty_s", field_notes),
         "basis": p.text("time.basis"),
         "source_refs": p.csv("time.source_refs", required=True),
     }
     record["source_location"] = {
         "lat": p.number("source_location.lat"),
         "lon": p.number("source_location.lon"),
-        "uncertainty_radius_m": p.optional_number("source_location.uncertainty_radius_m"),
+        "uncertainty_radius_m": prompt_uncertainty(
+            p, "source_location.uncertainty_radius_m", field_notes
+        ),
         "basis": p.text("source_location.basis"),
         "source_refs": p.csv("source_location.source_refs", required=True),
     }

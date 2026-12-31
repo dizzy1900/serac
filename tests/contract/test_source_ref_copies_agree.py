@@ -7,14 +7,17 @@ a review fix was applied to one copy and silently missed the other: the referenc
 then raised on every run, and the wrong citation metadata stayed live in the committed data
 while the script looked fixed.
 
-This test makes that failure mode loud. It does not force the models to be identical; it
-pins the fields whose meaning must stay the same in both, so a change to one that is not
-mirrored in the other fails here rather than in a data file nobody re-reads.
-
-Consolidating the two is tracked in RELEASE_STATUS.md's known gaps.
+The shared rules are now written once, in `domain/common.py`, and both models use them (known
+gap 62, closed 2026-12-31). The models stay apart, because the event library's one is part of a
+published contract. This test fails when one of them stops using a shared rule.
 """
 
 from __future__ import annotations
+
+from datetime import UTC, datetime
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
 
 from serac.domain.common import SourceRef as DomainSourceRef
 from serac.models.lfh.references import SourceRef as LfhSourceRef
@@ -61,3 +64,37 @@ def test_url_and_related_url_are_documented_as_distinct() -> None:
         related = model.model_fields["related_url"]
         assert related.default is None
         assert (related.description or "").strip(), f"{model.__module__} must document it"
+
+
+# `authors`, `kind` and `content_type` are typed differently on purpose; the other shared fields
+# carry one rule each.
+SAME_RULE = ("url", "related_url", "doi", "year", "accessed_utc", "sha256", "licence", "title")
+
+
+@pytest.mark.parametrize("name", SAME_RULE)
+def test_a_shared_field_has_one_rule(name: str) -> None:
+    """Gap 62: the force-history copy took any text for a URL or a DOI."""
+    ours, theirs = (
+        TypeAdapter(model).json_schema()["properties"][name]
+        for model in (DomainSourceRef, LfhSourceRef)
+    )
+    if name == "licence":  # the published contract describes it, the other does not
+        ours.pop("description", None), theirs.pop("description", None)
+    assert ours == theirs
+
+
+def test_the_force_history_copy_checks_what_the_event_library_checks() -> None:
+    good = {
+        "id": "x",
+        "kind": "peer_reviewed",
+        "title": "x",
+        "url": "https://example.invalid/x",
+        "accessed_utc": datetime(2026, 1, 1, tzinfo=UTC),
+        "sha256": "a" * 64,
+        "licence": "x",
+        "peer_reviewed": True,
+    }
+    LfhSourceRef.model_validate(good)
+    for bad in ({"peer_reviewed": False}, {"url": "x"}, {"doi": "doi:10.1/x"}, {"year": 20133}):
+        with pytest.raises(ValidationError):
+            LfhSourceRef.model_validate(good | bad)

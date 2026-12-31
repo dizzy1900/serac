@@ -5,6 +5,8 @@ Checks (all `error` unless noted):
 * every `data/events/*.json` parses and validates as a `MassMovementEvent`;
 * `data/events/events.parquet` exists and is not stale;
 * every `Range` cites at least one source that resolves;
+* a null `time.uncertainty_s` or `source_location.uncertainty_radius_m` has a field note that says
+  why (the model asks for the notes of the other nullable figures, but not of these two);
 * no `Range.best` without a source of a qualifying kind; press-only ranges carry `best: null`;
 * exactly one `negative_control` (a `moraine_collapse_glof`), at least one
   `evacuation_counterfactual`, at least one `co_seismic_reference`, exactly one `target`
@@ -31,6 +33,7 @@ from serac.domain.common import (
     BEST_QUALIFYING_KINDS,
     FieldNoteReason,
     SourceKind,
+    iter_none_fields,
     iter_ranges,
 )
 from serac.domain.events import EventRole, FailureType, MassMovementEvent
@@ -38,6 +41,10 @@ from serac.pipelines.events_index import INDEX_FILENAME, index_is_stale, record_
 from serac.validation.result import Suite, SuiteResult
 
 SUITE_NAME = "events"
+
+UNCERTAINTIES = ("time.uncertainty_s", "source_location.uncertainty_radius_m")
+"""Plain numbers that the model lets be null in silence. Asking here and not in the model keeps the
+published contract as it is: a record that was valid stays valid for its readers."""
 
 TARGET_VOLUME = "source_volume_m3"
 TARGET_VOLUME_NULL_REASON = (
@@ -126,6 +133,21 @@ def _check_ledger(suite: Suite, record: MassMovementEvent, ledger_sha256s: set[s
         f"{record.event_id}: every source sha256 in ledger",
         not missing,
         "no ledger row carries the sha256 of: " + ", ".join(missing) if missing else "",
+    )
+
+
+def _check_uncertainties(suite: Suite, records: list[MassMovementEvent]) -> None:
+    unexplained: list[str] = []
+    for record in records:
+        null = {path for path, _ in iter_none_fields(record)}
+        for path in UNCERTAINTIES:
+            note = record.field_notes.get(path)
+            if path in null and (note is None or not note.notes.strip()):
+                unexplained.append(f"{record.event_id}: field_notes[{path!r}]")
+    suite.check(
+        "records: every null time or location uncertainty is explained",
+        not unexplained,
+        "missing or blank: " + ", ".join(unexplained) if unexplained else "",
     )
 
 
@@ -260,5 +282,6 @@ def run_suite(repo: Path) -> SuiteResult:
         _check_ledger(suite, record, ledger_sha256s)
         _check_transects(suite, repo, record)
 
+    _check_uncertainties(suite, records)
     _check_roles(suite, records)
     return suite.result()

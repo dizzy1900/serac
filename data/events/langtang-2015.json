@@ -103,6 +103,11 @@
       "notes": "Not established in any source retrieved on 2026-09-03; secondary_surge was previously recorded as false with that caveat in notes. Null until a fetched source states it either way.",
       "public_estimates": [],
       "reason": "not_yet_researched"
+    },
+    "time.uncertainty_s": {
+      "notes": "The recorded time is the origin of the triggering earthquake. ComCat gives that origin an eventtime-error of 1.95 s, which is not the uncertainty of the avalanche's onset. The retrieved text gives no onset time for the avalanche, so how long after the earthquake it began is not known here.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
     }
   },
   "infrastructure_impacts": [

@@ -140,6 +140,11 @@
       ],
       "reason": "no_peer_reviewed_estimate"
     },
+    "source_location.uncertainty_radius_m": {
+      "notes": "ComCat gives a horizontal error of 0 for a location that it says was estimated from satellite images. That zero is not a measured uncertainty, so it is not recorded as one. No radius has been worked out from the mapped outlines named in notes.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
+    },
     "source_volume_m3": {
       "notes": "Kept null. As of 24 December 2026 peer-reviewed figures exist, but published estimates span more than a factor of ten (the ones listed here run from about 10 to 490 million m3) and do not measure the same thing: rock only or rock plus ice, detached mass, the mass that explains the seismic force or the mass needed to reproduce the flow. The one first-hand peer-reviewed estimate (Carla et al.) spans an order of magnitude itself and is open-ended above. The two DEM-based figures read in full (78 and 116 million m3, both preprints) also disagree. The upper end is EarthScope's force inversion, whose own page was not found, so it is entered as Park quotes it. The AIT report quotes a near-identical 197-492 million m3 from two secondary sources; that is probably the same estimate and is not listed twice. No value is chosen here.",
       "public_estimates": [
@@ -236,6 +241,11 @@
         }
       ],
       "reason": "disputed_beyond_range"
+    },
+    "time.uncertainty_s": {
+      "notes": "ComCat's origin for us7000tbwb has an eventtime-error of 0.00 with 0 stations used. A zero without stations is not a measured uncertainty, so it is not recorded as one. The same origin lists a standard-error of 11.91, which ComCat keeps apart from the eventtime-error, so it is not taken for the uncertainty of the time either.",
+      "public_estimates": [],
+      "reason": "not_yet_researched"
     }
   },
   "infrastructure_impacts": [

@@ -148,5 +148,6 @@ class CapStub(Stage):
                 stream_time_utc=detection.detected_at_stream_utc,
                 causation_id=received.envelope.message_id,
                 replay_run_id=received.envelope.replay_run_id,
+                produced_at_utc=self.clock.now(),
             )
         ]

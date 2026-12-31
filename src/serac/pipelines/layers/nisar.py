@@ -4,8 +4,8 @@ No NISAR granule has been fetched (RELEASE_STATUS.md Known gaps 1), so in every 
 so far this layer is `build_empty`: all-NaN, `status: not_fetched`. The reader below targets
 the GCOV HDF5 layout published in the NISAR product specification
 (`/science/LSAR/GCOV/grids/frequencyA/{HHHH, xCoordinates, yCoordinates, projection}`); it
-has never been exercised against a real granule and needs `h5py`, which the locked
-environment does not ship. Both facts are stated in the layer attrs when the reader runs.
+has never been exercised against a real granule, and the layer attrs say so when it runs. It needs
+`h5py`, which the locked environment installs with the optional extras (`uv sync --all-extras`).
 """
 
 from __future__ import annotations
@@ -53,10 +53,11 @@ PROCESSING = (
 def read_gcov_hh(path: Path) -> tuple[np.ndarray, Affine, int]:
     """(HHHH array, affine, EPSG) from a GCOV HDF5. Requires h5py; untested on real data."""
     try:
-        import h5py  # type: ignore[import-untyped]  # not-found without the `insar` extra
-    except ImportError as exc:  # pragma: no cover - environment-dependent
+        import h5py  # type: ignore[import-untyped]  # not-found without the extras
+    except ImportError as exc:
         raise ImportError(
-            "reading NISAR GCOV HDF5 needs h5py, which the locked environment does not ship"
+            "reading NISAR GCOV HDF5 needs h5py, which the `insar` extra installs: "
+            "`uv sync --all-extras`"
         ) from exc
     with h5py.File(path, "r") as fh:
         group = fh[GCOV_GROUP]
