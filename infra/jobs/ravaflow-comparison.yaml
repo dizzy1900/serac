@@ -54,17 +54,17 @@ spec:
     total_gib: 15
     total_basis: >-
       Assumed: about 3 GB for an image with GRASS GIS and a compiler, and at most 2 GB of raw grids
-      for one run, deleted once read. The rest is margin. What is kept is under 10 MB.
+      for one run, deleted once read. The rest is margin. What is kept is small.
 
   compute:
-    core_hours: {low: 0.1, high: 6}
+    core_hours: {low: 0.1, high: 11}
     basis: >-
-      ASSUMED RATE. All cases and cell sizes make 2.2e9 cell-steps by arithmetic (cells x simulated
-      time x a wave speed of 14 to 40 m/s / 0.4 cells). The rate of r.avaflow is not known; 1e5 to
+      ASSUMED RATE. The 86 runs make 3.8e9 cell-steps by arithmetic (cells x simulated
+      time x a wave speed of 15 to 40 m/s / 0.4 cells). The rate of r.avaflow is not known; 1e5 to
       1e7 cell-steps a second is assumed. An emulated processor may be several times slower. Replace
       this by the time that r.avaflow reports for the first runs.
-    serac_core_hours: {low: 0.2, high: 2}
-    serac_basis: "Both versions together, at an assumed 0.2 to 1.6 microseconds a cell-step."
+    serac_core_hours: {low: 1, high: 4}
+    serac_basis: "Both versions together, at an assumed 0.5 to 2 microseconds a cell-step."
 
   aws:
     service: Batch
