@@ -1,7 +1,8 @@
 # River bed for the runout model: diagnosis, design and acceptance rules
 
 **Amended on 2026-12-24: see Amendment 1 at the end, which replaces sections 3.1 and 4 in part.
-Amendment 2 (2026-12-26) proposes a fifth bed. A review sent it back, and Amendment 3 (same day) revises it.**
+Amendment 2 (2026-12-26) proposes a fifth bed. A review sent it back, and Amendment 3 (same day) revises it.
+Amendment 4 (2026-12-31) proposes a sixth.**
 
 Status: **design only, written before any implementation.** Nothing in `src/serac/models/runout/`
 is changed by this document and no model run was made for it. Every figure below is a
@@ -784,3 +785,108 @@ gives no such number. The new bed's results give outcomes only, and the reaches 
 
 **Note, 27 December 2026.** The project's owner accepted the use of AW3D30 under JAXA's general terms (`docs/DATA_SOURCES.md`). The answer covers everything that B7 and C7 list. It changes
 no rule and no result. The text above stands as it was written.
+
+---
+
+# Amendment 4 (2026-12-31, before any code or build): longer cuts, only through patched ground
+
+Everything above is kept as written. The project's owner answered the first step of question Q3 on 31 December 2026 with option B: build and test
+`glo-breach` with longer cuts, then ask again. The owner accepted no bed and allowed no run at Langtang. AI agents wrote this amendment and review it. No person has.
+
+## D1. What had been seen, and what a pass is worth
+
+- **This is not a blind test.** `glo-breach` without its cut limits, a diagnostic, meets both quantities of L11 at both grids (`l11.json`), counted from raw
+  ground and from its own floor. B1 prints the length and depth of every cut that is missing on the river, and `l11.json` prints what the ground there is made of.
+- **So a pass of L11 is expected, and it is weak evidence.** It would say that the false walls no longer hold water back. It would not say that the bed is right.
+- Seen as well: the outcome of every rule for the five beds, and all that Amendments 2 and 3 list, among them that every barrier cell on the river that needs a cut of more
+  than 14.1 m is a patch from ASTER or SRTM (B2). **The rule below is built on that fact, so it is known beforehand to allow most of what is needed.**
+- Not seen: this bed, any trial of its rule, or what lies in the ground that those cuts lower by less than 14.1 m. That is the one place where the rule could still refuse them.
+- No arrival time and no reach at Langtang was read, and no member was run.
+
+## D2. The rule
+
+A sixth bed. The other five do not change.
+
+| Bed | River | Stands for |
+|---|---|---|
+| **P** `patch-breach` | as A, and a low on the river that A leaves filled is cut at any length and depth, if the cut lowers only patched ground by more than the error | a wall across the mapped river is false where GLO-30 is itself a patch |
+
+1. **First the whole of A.** The channel step and every cut of `glo-breach`, with 80 m and 1,200 m.
+2. **Then the lows that A could not cut,** lowest first. Only a low within 90 m of the river line gets a longer cut. There the map says that water gets
+   through, so the ground must be wrong at one end. Off the river a closed basin can be real, and it stays filled, as in A.
+3. **What a longer cut may lower.** The cheapest path, as in section 3.2, with no limit on length or depth. But a cell that is not a patch from ASTER or SRTM (FLM 3, 4, 5) may be lowered
+   by its error at most: three times its height-error value, or 14.1 m where it has none (section 3.2, step 4). Counted from the surface that step 1 leaves. A path that
+   cannot keep to that is not taken. If no path is left, the low is filled as in A, and named.
+4. **When a cell counts as a patch.** A channel cell has its height from one native cell, and that cell's class counts. A bank cell has it from all
+   native cells under it, and all must be patches.
+5. Shape of the cut, order of work, filling, drainage across faces, the domain: as in A.
+
+**Why no number.** C2 names the danger: new limits could only be read off the cuts that are needed. Two ways to argue a number from elsewhere were looked at and dropped.
+The lengths of false barriers found elsewhere are those of this same river, already cut in A within the old limits, so they give no larger number. The width of the patched areas is a real
+limit, but a different one at each place. The rule uses it directly, cell by cell: **a longer cut ends where the patch ends**, give or take the error of the source.
+
+**What then keeps a cut from going through real ground:** ground that GLO-30 measured itself (TanDEM-X), ground its editors changed, and its patches from AW3D30 can be lowered only within the error.
+**What does not:** a patch is doubtful, not false. Where a patch shows a real spur or a real landslide dam, nothing in this rule stops the cut. It can only be named (D5).
+
+**No AW3D30 height shapes this bed.** Nor does any SRTM height, beyond those that GLO-30 took in itself. GLO-30 and its filling mask are enough to repeat it, so its cells and its
+profile can be published. The *names* of its cuts carry the evidence class, which rests on AW3D30. Without that layer the ground is the same and the class reads "not evaluated".
+
+## D3. The objections of B3
+
+- **The cut runs at the level of a pit that is itself too deep: not answered.** At km 17.7, 21.9 and 50.8 the pit is too deep by more than the error (B2). This bed keeps the pit, as
+  A and L do, and grades the river down from it. Raising the pit needs another source, and L11 counts what is raised above raw GLO-30 as fill. So the river is too low from each of these pits to the far end of its cut.
+- **It goes into ground that two sources show: not answered.** It was known to happen at km 18 and 22. A rule against it needs AW3D30. It is counted and named by place instead (R14f).
+- **The crest at km 51.3 that B2 calls real: not answered.** GLO-30 alone cannot tell this crest from a false one: both are ASTER patches. SRTM could, and would spare it. The pond behind it is 13.7 m deep
+  at 30 m, so the bed would then miss L11. **That was known when this rule was written, and it is one reason why the rule does not ask SRTM.** The cut there is
+  16.4 m deep in the diagnostic, and two native cells of 30 m are lowered by more than 14.1 m.
+
+The third point is tested. **A diagnostic is built beside the bed:** the same rule, but an ASTER patch where SRTM is not lower by more than the error (C3) does not count as a patch. It is not a bed, and nothing may run on it. It is expected to
+miss the river limit at 30 m. If it does, the bed meets L11 only by cutting ground that a second source shows, and the results must say so.
+
+## D4. How it will be judged
+
+By every rule that applies to A, with every limit unchanged. **Expected to fail:**
+
+| Rule | Why |
+|---|---|
+| R2e, no cut over 1,200 m or 80 m | that is what this bed is for |
+| R2d, no cell lowered by more than 80 m, at 60 m | the cut at km 13.6 goes 87 m below today's ground in the diagnostic |
+| R1a, R2b, R2c, R4a, R4b, R4c, R6a, R6b, R6c, R11a, R11b at 60 m; R1a, R2c, R4a, R4c at 30 m; R7a on a gentle valley | A fails them. Most come from the channel step and the ordinary cuts, which are the same here. R1a, R6a and R6b are partly due to the ponds that go, and may turn out either way |
+
+R7c (a basin beyond the limits is filled) must still pass where the ground is not a patch. Where it is a patch, R14e replaces it.
+
+**R14 Longer cuts.**
+- a. The bed differs from `glo-breach`, by more than 0.01 m, only on the path of a longer cut and in ponds that `glo-breach` had filled. 0 cells elsewhere.
+- b. No longer cut lowers a cell that is not a patch by more than its error. 0 cells.
+- c. Both quantities of L11 are within their limits at 60 m and at 30 m. Judged twice: from raw ground, which decides whether the bed meets the two limits, and from the surface the channel step leaves. The
+  diagnostic passed both counts, so both are expected to pass, and failing either is a failure.
+- d. Every longer cut is named in the bed's assumptions with place, length, depth, evidence class and mapped works, and so is every low on the river that stays filled by more than 1 m. 0 missing. R2g and R12a hold for longer cuts too.
+- e. Idealised valleys: a false wall in patched ground is gone, however long or high; the same wall in ground that is not patched is filled, not cut; a wall that every source shows is cut if
+  it is a patch, and is named; where no longer cut is needed the bed equals `glo-breach` exactly; the ground is the same without any AW3D30 layer; what each depression is said to have lost and gained adds up to the change of the bed.
+- f. Reported, with no limit: the cells near the river that the bed cuts by more than the error below **both** GLO-30 and AW3D30, as C2 counted them, and below those two **and** SRTM, by place, beside the same counts for A and L.
+
+**One attempt.** If a rule of R14 fails, the rule of D2 is not changed until it passes. The failure is reported. Only code that does not do what D2 says is corrected, and each such correction is listed in the results.
+
+**Not judged:** the solver's stability on this bed (section 8 of `RESULTS.md`). That needs a run of the solver on the corridor, which the owner has not allowed. It is still to be done.
+
+## D5. What a person should look at
+
+Best on satellite images or on site, before anybody relies on this bed.
+
+| Place | Question |
+|---|---|
+| km 12.3 to 14.2 | the deepest cut, about 82 m. Is there a gorge right through, as AW3D30 shows, or a landslide mass that the river goes round or under? |
+| km 14.8, 428 m off the river | every source shows this basin and its wall. It stays filled in this bed, because it is off the river. Is it a real hollow? |
+| km 17.1 to 18.3 | the Rasuwagadhi dam is mapped inside this pond. Where is its crest, and how low is the river below it? |
+| km 21.9 to 23.2 | the longest cut. GLO-30 and AW3D30 both show part of the ground it removes. What is the river's true level at each end? |
+| km 50.7 to 51.3 | is there a real step or bar at km 51.3? Three sources show the crest. If it is real, this bed removes it |
+| km 5.7, 11.1, 11.9, 15.2, 24.3, 35.1, 36.3, 38.8, 42.3 | barriers on the river that every source shows, and that A already cuts within its limits. This bed cuts them too |
+
+## D6. What speaks against it
+
+- It cuts more ground than A and explains less than L: it says only that the ground is doubtful and that water must get through.
+- It leans low and early, like A and L: wherever a removed wall is real, a flow passes too early.
+- The map of the river is trusted. Where the line is drawn off the real channel, a longer cut can go through the wrong ground. How much of each cut lies more than 90 m from the line is reported.
+- The channel through a long wall is one cell wide between walls that are still false.
+- It depends on the filling mask being right about which cells are patches. That was not checked against anything.
+- No independent river level is held (R3a). Meeting L11 cannot make up for that.
