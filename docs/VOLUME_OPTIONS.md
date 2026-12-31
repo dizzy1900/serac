@@ -6,7 +6,7 @@ or held-out record was opened. An AI agent wrote it, and a second one refuted pa
 > **For the owner:** this page says, as ratios, how strongly volume moves the model's arrivals. It gives no arrival time and no reach.
 > Q6 of `docs/OWNER_DECISIONS.md` had to be answered before reading this. It is answered.
 
-> **Since then:** on 31 December 2026 the owner chose the range 10 to 490 million m³ (Q6). Every figure on this page is for 10 to 160. Four classes would be a factor 2.6 wide each, and nothing here was computed again.
+> **Since then:** on 31 December 2026 the owner chose the range 10 to 200 million m³ (Q6) and said yes to the four classes (Q22), each a factor 2.1 wide. The figures on this page are for 10 to 160 unless it says otherwise, and nothing was computed again.
 
 ## The answer
 

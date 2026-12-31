@@ -19,9 +19,9 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q3** | Which river bed may carry the runs? | None yet. A terrain specialist looks first | after Q1 | yes |
 | **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q3 | yes |
 | **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1 and Q4 | yes |
-| **Q6** | Which range of release volumes? | 10 to 200 million m³ | **answered** on 31 December 2026: 10 to 490 | yes |
-| **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **now** | |
-| **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **now**: Q6 is answered | |
+| **Q6** | Which range of release volumes? | 10 to 200 million m³ | **answered** on 31 December 2026: 10 to 200 | yes |
+| **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **answered** on 31 December 2026: yes | |
+| **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **answered** on 31 December 2026: yes | |
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
 | **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
@@ -51,7 +51,7 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q1, Q7, Q22, Q8, Q9, Q11, Q12a and then Q12b, and Q13. Finding people takes longest.
+1. **Now:** Q1, Q8, Q9, Q11, Q12a and then Q12b, and Q13. Finding people takes longest.
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
 3. **Q3**, once a specialist has looked. It does not depend on the solver.
@@ -167,7 +167,7 @@ Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v
 
 ### Q6. Which range of release volumes? (answered)
 
-**10 to 490 million m³**, all thirteen estimates. The owner chose it on 31 December 2026, against the recommendation below, and named nothing that they had seen or remembered about Langtang. The plan of the ensemble has it as an amendment, before any run. What follows is the question as it stood.
+**10 to 200 million m³**, as recommended. The owner chose it on 31 December 2026. Within the hour before, they had chosen 10 to 490, and named nothing that they had seen or remembered about Langtang. The plan of the ensemble has both answers as amendments, made before any run, with what the owner was told in between. What follows is the question as it stood.
 
 Thirteen public estimates of the Langtang volume run from 10 to 490 million m³. They do not all measure the same thing: some count rock only, some rock and ice, some infer a mass. The design covers 10 to 160,
 and a forecast outside the range is refused. Launch condition L6 fails today because one press estimate, 100 to 200, lies partly outside. L9 wants the range from you.
@@ -183,7 +183,9 @@ names both as left out, in [`launch.py`](../src/serac/models/runout/launch.py).
 
 **Recommendation:** 10 to 200. It leaves out nothing new. An older page of the project suggests 10 to 490. **Unknown:** the true volume, and whether the high figures mean detached volume at all.
 
-### Q7. May a forecast state the chance that the flow arrives at all?
+### Q7. May a forecast state the chance that the flow arrives at all? (answered)
+
+**Yes.** The owner's answer of 31 December 2026. The field is not built yet. What follows is the question as it stood.
 
 Today's published forecast format has only an arrival time. It cannot say that some runs do not get to a place, and the alert code would treat every listed place as one that will be hit.
 
@@ -192,11 +194,13 @@ Today's published forecast format has only an arrival time. It cannot say that s
 
 **Recommendation:** yes. L9 needs an answer either way, and either lets the ensemble start. Evidence: [ADR-0019](adr/ADR-0019-runout-forecast-from-ensemble-order-statistics.md).
 
-### Q22. With no volume known, may a forecast answer for each of four volume classes?
+### Q22. With no volume known, may a forecast answer for each of four volume classes? (answered)
+
+**Yes,** the whole range and the four classes beside it. The owner's answer of 31 December 2026. It does not accept the two other rules of ADR-0035, on warnings and on sources of a volume. Nothing is built yet. What follows is the question as it stood.
 
 **The study behind this question** is pull request 53, not linked on purpose. It says how strongly the volume moves the model's arrivals. ADR-0035 also proposes a rule for warnings and one for which sources of a volume count. **A yes here does not accept those two:** read them before you decide on those.
 
-**With your range, 10 to 490,** the four classes are about 10 to 26, 26 to 70, 70 to 185 and 185 to 490 million m³, each a factor 2.6 wide. The study had counted on a factor 2, and its figures are for 10 to 160.
+**With your range, 10 to 200,** the four classes are about 10 to 21, 21 to 45, 45 to 95 and 95 to 200 million m³, each a factor 2.1 wide. The study's figures are for 10 to 160.
 
 The study found nothing that gives a release volume within hours and is good enough to use. Without one, a forecast uses all runs of the range you choose in Q6. Its 5 % bounds are then made to hold on average over that range, and nothing makes them hold for each size of slide.
 The classes would be four equal parts of the range, on a logarithmic scale. None may be called likely.
@@ -335,8 +339,6 @@ Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
 Q1   Reviewer:                         runout specialist now / go on without
-Q7   State the chance of arrival:      yes / no
-Q22  Answer by volume class:           yes / no / separate messages
 Q8   Old targets guard promotion:      yes / no
 Q9   Source outlines:                  I look for a person / nobody
 Q11a False pits:                       state the limit / allow one build

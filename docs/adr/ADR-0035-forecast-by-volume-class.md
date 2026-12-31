@@ -4,7 +4,7 @@
 - Date: 2026-12-31. Would add to decision 1 of ADR-0019. The rest of ADR-0019 is not touched.
 - Written by an AI agent, and corrected after a second one refuted parts of it. No person has reviewed it.
 
-> **Since then:** on 31 December 2026 the owner chose the range 10 to 490 million m³ (Q6). The four classes of decision 1 would be about 10 to 26, 26 to 70, 70 to 185 and 185 to 490, each a factor 2.6 wide and not 2. This page's figures are for 10 to 160.
+> **Since then:** on 31 December 2026 the owner chose the range 10 to 200 million m³ (Q6) and said yes to the classes (Q22): decisions 1 to 3, 6 and 7. **Decisions 4 and 5, on warnings and on sources of a volume, are still open.** The four classes are about 10 to 21, 21 to 45, 45 to 95 and 95 to 200, each a factor 2.1 wide. This page's figures are for 10 to 160.
 
 ## Context
 
