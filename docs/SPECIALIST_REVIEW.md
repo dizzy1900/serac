@@ -85,7 +85,7 @@ Six sites: Chamoli, Blatten, Piz Cengalo-Bondo, Kolka, Aru and Flat Creek. Each 
 | Condition | Measured, and limit | What stands against it |
 |---|---|---|
 | G3, a slab at rest stays put | its centre moves 0.10 cells; limit 1 | its steep front spreads by up to 11 cells |
-| G5, speed in a channel that crosses the grid | 0.93; limit 0.90 | two known misses; smooth valleys are not covered |
+| G5, speed in a channel that crosses the grid | 0.93; limit 0.90 | four known misses, two of them the pools added later; smooth valleys are not covered |
 | G8, no false energy at a cliff | 3.2 % at 15 m cells, 4.6 % at finer ones; limit 2 % | fails either way. The largest such drop at the sites is 39 m, not 150 m |
 | G9, run-up on a slope | 0.95 to 1.00 of the value at half the cell; limit 0.90 | one known miss |
 

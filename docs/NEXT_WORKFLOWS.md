@@ -59,8 +59,8 @@ part 1 of L0 (ADR-0023).
 
 ## 2. Time the compiled solver and choose the grid
 
-**Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 7 to 46 % early in tests, depending on the drops and on
-where they fall on the grid; at 30 m, 4 to 22 %. But the plan stops at 40 core-hours.
+**Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 7 to 46 % early in tests, on seven beds with the grid at four places on each,
+against an independent scheme; at 30 m, 4 to 22 %. But the plan stops at 40 core-hours.
 
 1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes a record for v0.7.0 into `reports/runout/`. The committed one, `reports/runout/compiled_v0.6.0.json`, is of the version before.
 2. That is one member with one friction, for four simulated hours, and without the recorder that every member of the ensemble carries. So also time five library

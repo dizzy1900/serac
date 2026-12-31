@@ -130,7 +130,7 @@ Please also confirm the two limits of L11, which were chosen without data. They 
 ### Q4. Grid of 30 or 60 m, and how much computing?
 
 The registered plan runs its main members at 60 m, and stops if a timing pilot projects more than 40 core-hours or if the files pass 512 MB. 30 m is more accurate: in tests, flow over drops arrives
-4 to 22 % early, against 7 to 46 % at 60 m, depending on the drops and on where they fall on the grid. In drained V-shaped valleys at 45 degrees to the grid it is up to 33 and 59 %, where friction nearly holds the flow.
+4 to 22 % early, against 7 to 46 % at 60 m, on seven beds with the grid at four places on each, measured against an independent scheme. In drained V-shaped valleys at 45 degrees to the grid it is up to 33 and 59 %, where friction nearly holds the flow.
 
 | Main grid | Core-hours, v0.6.0 | With v0.7.0 | Storage limit |
 |---|---|---|---|
