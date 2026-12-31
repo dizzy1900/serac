@@ -265,6 +265,12 @@ def render(repo: Path) -> str:
         "from it, so it could not have carried this component alone."
     )
     add("")
+    add(
+        "**The landslide catalogue of Ekström and Stark (2013) was never fetched**, although the "
+        "brief names it as a positive source. The build's notes do not mention it, so no reason is "
+        "recorded. How many of its events ESEC holds as well has not been checked."
+    )
+    add("")
 
     if index is not None:
         add("### Counts by class x region x decade")
@@ -463,6 +469,13 @@ def render(repo: Path) -> str:
             f"{deep_artifact['best_val_macro_f1']:.3f}. No positional encoding on the receiver "
             "axis, so it is permutation-invariant and cannot key on slot order."
         )
+        add("")
+        add(
+            "It differs from the brief in three ways. It reads peak-normalised waveforms (three "
+            "components, 12,000 samples), not spectrograms. It uses no SeisBench code: the "
+            "normalisation and the training loop are serac's own. And no setting puts it into the "
+            "streaming lane: `serac replay --detector` offers the stub and the baseline only."
+        )
     if loro_deep is not None:
         add("")
         add(
@@ -495,6 +508,13 @@ def render(repo: Path) -> str:
             "component with different physics, not a faster version of this one."
         )
         add("")
+    add(
+        "These runs were not made with `serac replay`. A separate driver fed archived records to "
+        "the detector (`serac models measure-latency`; for Chamoli the longer stream of "
+        "`reports/m1/streaming_review_2026-12-24.json`). No `serac replay` report with this "
+        "detector is committed."
+    )
+    add("")
     for report in latency_reports:
         add(f"### {report['event_id']}")
         add("")
@@ -640,6 +660,21 @@ def render(repo: Path) -> str:
         "an origin is out of distribution. A live stream contains nothing else.\n"
         "12. **A response gap silently narrows a window.** Receivers whose response could not be "
         "read are dropped; a window below three usable receivers is excluded entirely."
+    )
+    add("")
+
+    add("## Limitations")
+    add("")
+    add(
+        "- **How often it finds a real event on continuous records is unknown.** Its scores are "
+        "for windows cut around known origins. All that was measured on continuous records is how "
+        "often it raises false alarms, and that rate is far too high.\n"
+        "- **It cannot decide within the brief's 60 s**, by the floors above.\n"
+        "- **Nine held-out positives cannot settle its skill** in High Mountain Asia, or show that "
+        "one model is better than another.\n"
+        "- **It says what kind of source it hears, and nothing about where or how large.**\n"
+        "- **It depends on open stations 100 to 1500 km away**, at least three of them with data "
+        "and a readable response."
     )
     add("")
 
