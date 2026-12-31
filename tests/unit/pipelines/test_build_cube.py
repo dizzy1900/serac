@@ -12,7 +12,7 @@ import pytest
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.adapters.storage.stac_catalog import read_stac, validate_stac
 from serac.adapters.storage.zarr_store import open_cube, store_format
-from serac.domain.manifest import ManifestStatus
+from serac.domain.manifest import ManifestStatus, Retention
 from serac.pipelines.build_cube import (
     REQUIRED_LAYERS,
     TEMPORAL_LAYERS,
@@ -262,7 +262,9 @@ def test_a_ledgered_file_that_is_not_on_disk_is_left_out_and_named(
     assert report.entries_considered == 0
     assert all(layer.status == "not_fetched" for layer in report.layers)
     named = [w for w in report.warnings if "not on disk" in w]
-    assert len(named) == 1 and f"{len(rows)} ledgered file(s)" in named[0]
+    retained = [e for e in rows if e.retention is Retention.retained]
+    assert len(retained) < len(rows)  # the HyP3 zips were deleted on purpose: not missing
+    assert len(named) == 1 and f"{len(retained)} ledgered file(s)" in named[0]
     assert "dem_glo30=" in named[0] and "sentinel2_earthsearch=" in named[0]
 
 

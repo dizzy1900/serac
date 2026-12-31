@@ -28,7 +28,7 @@ from serac.adapters.eo._base import serac_git_sha
 from serac.adapters.storage.stac_catalog import StacPaths, write_stac
 from serac.adapters.storage.zarr_store import ZARR_FORMAT, write_cube
 from serac.domain.geo import Bbox4326, GridSpec, check_bbox_4326
-from serac.domain.manifest import ManifestEntry, ManifestStatus, Provenance
+from serac.domain.manifest import ManifestEntry, ManifestStatus, Provenance, Retention
 from serac.pipelines.grid import (
     aoi_path,
     grid_from_bbox,
@@ -220,12 +220,16 @@ def split_by_presence(
     """(rows whose file is on disk, rows whose file is not).
 
     A `fetched` row outlives its bytes: `data/raw` is not in git, so in a fresh clone most rows
-    name a file that is not there. Such a row contributes nothing, and the build says so.
+    name a file that is not there. Such a row contributes nothing, and the build says so. A
+    `transient` row is in neither list: its file was deleted on purpose once it had been cropped.
     """
     present: list[ManifestEntry] = []
     absent: list[ManifestEntry] = []
     for e in entries:
-        (present if resolve_path(repo_root, e).is_file() else absent).append(e)
+        if resolve_path(repo_root, e).is_file():
+            present.append(e)
+        elif e.retention is Retention.retained:
+            absent.append(e)
     return present, absent
 
 

@@ -61,7 +61,9 @@ def test_the_dry_run_says_how_many_ledgered_files_are_missing(
     args += ["--bbox", BBOX, "--epsg", "32644", "--dry-run", "--data-dir", str(fake / "data")]
     result = runner.invoke(cube_app, args)
     assert result.exit_code == 0, result.output
-    assert "not on disk" in " ".join(result.output.split())
+    output = " ".join(result.output.split())
+    assert "not on disk" in output
+    assert "2 ledger entries would be considered" in output  # the synthetic pair is all there is
 
 
 def test_cube_build_then_describe(repo_root: Path, tmp_path: Path) -> None:
