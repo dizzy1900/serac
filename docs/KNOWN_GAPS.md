@@ -9,10 +9,11 @@ On the evening of the same day four hours of live reception were measured: gap 1
 That night the live feed was changed: 194 is closed, 195 partly closed, 199 and 200 are new. An agent tried to break the change; it did not check the wording here.
 Then a week of live reception was started: 197 and 199 are partly closed, 221 is new.
 The same night 180 and 186 were closed by new measurements of the solver; 211 and 212 are new.
+Arrival times of past events were collected that day, too: 229 to 233 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 180 gaps, 21 are closed, 28 partly closed, 120 still true, and 11 cannot be checked from the repository.** Of the 159 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-22 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 27 later, and 19 by nobody.
+**Of 185 gaps, 21 are closed, 28 partly closed, 125 still true, and 11 cannot be checked from the repository.** Of the 164 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 29 later, and 21 by nobody.
 
 ## The ten that matter most
 
@@ -223,3 +224,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 211 | A reference without a wall made flow over drops look earlier than it is | still true | result | agent, later |
 | 212 | Pools in diagonal channels are crossed far too early; two lists of misses omit it | still true | life safety | agent, later |
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
+| 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
+| 230 | The one band that passes the rule mixes kinds and rests on six valleys | still true | result | nobody: too few events |
+| 231 | The search for arrival times stopped at its download limit; known sources are unread | still true | documents | agent, later |
+| 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
+| 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |

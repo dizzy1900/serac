@@ -173,4 +173,22 @@ stay under 200 MB.
 
 ## Changes after the search began
 
-None yet.
+Nothing above this line was changed. What was added or done differently, in order. Points 1 to 5 were settled before
+any band was computed, but after the collected times had been seen.
+
+1. **Two sources, two distances.** Section 6 says that an interval spans all sources. The program at first took the two bare
+   figures as the ends. Now each figure first gets its own error, and then they are spanned, which makes the interval wider.
+2. **A new kind of source,** `society_journal`: the Himalayan Club's journal, which printed the gauge times of the Shyok floods.
+   Section 7 does not list such a source, so its rows stand in the table and enter no band and no vote.
+3. **More was collected after the four agents.** They had used 170 of the 200 MB, and much was left unopened. The coordinating
+   agent added five events from open papers and agency pages: Nevado del Ruiz 1985, Redoubt 23 March and 4 April 2009, Río Santa Cruz 2005
+   and Seti 2012. They were chosen because the four agents had named them as leads.
+4. **No distance was measured by this project.** Section 5 allows it only if both places are certain. For the rows without a
+   distance, one end was not certain enough, or only part of the path has a mapped river line.
+5. **Medeu 1973 was taken out.** Its only time counts from the breach of a small built dam on the path.
+6. **Seti 2012 came in after the second reading**, so it was marked `read_once` and kept out of every band until another agent
+   had read it.
+7. **Section 10 in the program:** distances are subtracted only if they come from the same source, and rows that may not enter a
+   band for their source do not vote.
+8. **An interval is still computed where no band is given**, so that a reader can see how far off it is. In `results.json` it is called
+   `interval_tried_m_s`, and `band_m_s` is empty.

@@ -1887,3 +1887,18 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 221. **The live feed's restart was never tried at a real server, and after a day it needs a person.** The state file was tested against made-up servers, crashes and clocks only: the week's measurement holds the one connection that serac allows itself at each server. A file older than a day is refused, so that a server is not asked for days of every stream; then nobody listens until
     somebody passes `--start-anew`, which gives up what was missed. The day is an AI agent's judgement. One file serves one list of servers and streams: adding a station means starting anew, too.
+
+### Found while collecting arrival times of past events (numbered from 229)
+
+Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`reports/arrival_times/PLAN.md`). Not for planning: no person has checked the times. Langtang was left out.
+
+229. **No time band can be given for any kind of flow, at any distance.** The rule asks for six valleys of one kind in one stretch of distance; the best has four, and beyond 25 km there are at most three. What exists beyond 25 km is a list of cases,
+    nearly all slower than the 13.7 m/s that `docs/VALLEY_ALARM.md` takes as slowest. The cells of its table beyond 25 km stay empty.
+230. **The one cell that passes the rule should not be used.** All kinds together, 60 to 100 km: 2.0 to 18.9 m/s from six valleys, the smallest number allowed, 9.7 times wide where the limit is 10. It mixes lakes, lahars, a dam break and a fall of rock and ice, and
+    whether they may be mixed could not be tested. Without witnesses, or without distances of unstated kind, too few valleys are left.
+231. **The search ended at its download limit of 200 MB, not because it ran dry.** Unread, among others: the table of lahar travel times in Pierson and others 2014, a USGS report on the Mount St. Helens lahars, an Icelandic handbook on the Skaftá floods. Several publishers refused.
+    `looked_at_without_result` in `reports/arrival_times/arrivals.json` lists what was tried.
+232. **Most distances and many starts are weaker than they look.** For two thirds of the places that can serve in a band the source does not say whether its distance follows the river; ±15 % is a judgement of the plan. Starts are often an explosion, an earthquake or a slide into a lake.
+    At one landslide dam (Baige 2018) the papers differ by 33 hours on when the outflow began.
+233. **The slow end of the valley study's time band is not the latest possible.** A front of rock and ice in Chile went slower than 13.7 m/s at 27.5 km, just beyond the rule's limit, and the Seti flood itself may have. Its fast end may not be the earliest. Changes to the table of
+    `docs/VALLEY_ALARM.md` are proposed in `docs/ARRIVAL_TIMES.md` and were not made: a person has to check them.
