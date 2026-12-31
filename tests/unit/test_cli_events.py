@@ -38,12 +38,12 @@ def interactive_answers() -> list[str]:
         "",  # aoi_id -> null
         "bedrock_rock_ice_avalanche",  # failure_type
         "2026-01-01T00:00:00Z",  # time.datetime_utc
-        "",  # time.uncertainty_s -> null
+        *("", "not_yet_researched", NOTE),  # time.uncertainty_s -> null, reason, notes
         "test",  # time.basis
         "test-src-1",  # time.source_refs
         "1.0",  # lat
         "2.0",  # lon
-        "",  # uncertainty_radius_m -> null
+        *("", "not_yet_researched", NOTE),  # uncertainty_radius_m -> null, reason, notes
         "test",  # source_location.basis
         "test-src-1",  # source_location.source_refs
     ]
@@ -148,6 +148,9 @@ def test_interactive_record_via_injectable_prompt(fictional: Fictional) -> None:
     assert event.fall_height_m.source_refs == ["test-src-1"]
     assert event.source_elevation_m is None
     assert event.field_notes["source_elevation_m"].notes == NOTE
+    assert event.time.uncertainty_s is None
+    assert event.field_notes["time.uncertainty_s"].notes == NOTE
+    assert event.field_notes["source_location.uncertainty_radius_m"].notes == NOTE
     assert "seismic.magnitude" in event.field_notes
     assert "seismic.agency_range" in event.field_notes
     assert event.seismic is not None and event.seismic.usgs_id == "testid1"

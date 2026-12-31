@@ -147,6 +147,15 @@ def test_target_event_is_honest(records: dict[str, MassMovementEvent]) -> None:
                 assert {kinds[r] for r in rng.source_refs} & BEST_QUALIFYING_KINDS
 
 
+def test_free_text_does_not_contradict_a_null_flag(records: dict[str, MassMovementEvent]) -> None:
+    """Two records called these flags false in prose long after the fields had become null."""
+    for record in records.values():
+        for flag in ("dammed_river", "secondary_surge"):
+            if getattr(record, flag) is None:
+                for value in ("false", "true"):
+                    assert f"{flag} is {value}" not in (record.notes or ""), record.event_id
+
+
 def test_co_seismic_reference_uses_gorkha(records: dict[str, MassMovementEvent]) -> None:
     seismic = records["langtang-2015"].seismic
     assert seismic is not None

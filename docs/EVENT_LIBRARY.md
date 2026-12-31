@@ -6,7 +6,8 @@
 (`serac events validate`) fails if the index drifts, if any range is unsourced, if any `best`
 lacks a qualifying source, if the negative control / evacuation counterfactual / co-seismic
 reference / target are missing, if the target's source volume is not `null`, if that null is not
-explained by a note listing at least one attributed estimate, or if any cited source has no row in
+explained by a note listing at least one attributed estimate, if a null `time.uncertainty_s` or
+`source_location.uncertainty_radius_m` has no note, or if any cited source has no row in
 `data/manifest.jsonl`.
 
 ## The null-not-guess rule
@@ -45,7 +46,9 @@ Two further consequences of the rule, visible in the records:
 | `notes` | free text, including unit conversions (e.g. km/h to m/s) and derivations from stated clock times |
 
 `FieldNote` (required for every `Range | None` field that is `null`, for `seismic`,
-`seismic.magnitude` and `seismic.agency_range`, and for `dammed_river` and `secondary_surge`)
+`seismic.magnitude` and `seismic.agency_range`, and for `dammed_river` and `secondary_surge`. For
+`time.uncertainty_s` and `source_location.uncertainty_radius_m` the contract does not ask for one, but
+`validate-events` does)
 
 | Field | Meaning |
 |---|---|
@@ -116,7 +119,7 @@ needs a peer-reviewed or ComCat source; `dammed_river` and `secondary_surge` are
    not an error (HTML markup usually splits it).
 2. Write the record: `serac events add [--repo .] [--events-dir DIR] [--force]`
    (interactive, schema-validated; every `Range` prompt demands at least one source id and
-   `unknown` opens a `FieldNote` prompt; `seismic` may also be `unknown`) or
+   `unknown` opens a `FieldNote` prompt, as does a blank uncertainty; `seismic` may also be `unknown`) or
    `serac events add --from-json path` for scripted use (the only way to enter list fields
    such as `transect_observations`, `precursors_observed`, `infrastructure_impacts` and
    `related_seismic`). Both write the canonical form (sorted keys, two-space indent) and
@@ -192,7 +195,7 @@ Other per-record content:
 | `sedongpu-2018-10` | null | velocity 0.3 → 25 m/d, crevassed bulges (no lead time) | — | — | 16–18 Oct 2018 window; dammed the Yarlung Tsangpo |
 | `chamoli-2021` | regional network detection; no magnitude | seismic tremors 2:30 h before (Tiwari 2022) | arrivals in min after onset, `raini` 4.7–10.7 (**disputed**: seismograms against a satellite image), `tapovan` 14.7–16.7 (no best) | Rishiganga, Tapovan Vishnugad damaged | onset 04:51:18 UTC (Kumar 2023) |
 | `marmolada-2022` | null (earthquake trigger excluded) | meltwater overpressure since mid-June | — | — | early afternoon, clock time not read |
-| `south-lhonak-2023` | null | — | — | Chungthang hydropower destroyed, 13 bridges | `dammed_river` and `secondary_surge` are `null`; the free text of the record still says `false` (see "Known limits") |
+| `south-lhonak-2023` | null | — | — | Chungthang hydropower destroyed, 13 bridges | `dammed_river` and `secondary_surge` are `null`; no retrieved source settles either |
 | `blatten-2025` | press-reported magnitude 3.1, no best | evacuation order 19 May (**lead time 9 days**, Canton Valais + Federal Council), rockfall 17 May, acceleration ~2 weeks before, radar/camera velocities | — | Blatten evacuated (19 May) and destroyed (28 May), Wiler/Kippel partly evacuated | one person missing per admin.ch; one fatality per Kang et al. (2026) |
 | `piz-cengalo-bondo-2017` | ML 3.0 (Swiss Seismological Service, via Walter et al. 2020) | rockfall and faster movement in early August, rockfall of 0.10–0.15 × 10⁶ m³ on 21 August (Walter et al. 2020; no time of day, no lead time) | — | Bondo damaged | debris-flow surges followed for days: `secondary_surge: true` |
 | `flat-creek-2013` / `-2015` | null (recorded at one station, no catalogue entry) | 2013: a bulge 70.2 ± 9.4 m high in 2009, which advanced by up to 100 m between 2011 and June 2013. 2015: loose ice slid 10 km between 18 and 25 July (no lead times) | — | — | the table in Kääb et al. (2021) prints a latitude that disagrees with its own GLIMS identifier; the identifier is used |
@@ -219,11 +222,8 @@ Other per-record content:
 
 ## Known limits
 
-- `dammed_river` and `secondary_surge` were plain booleans once and are now nullable. The free text of two records was
-  not updated: `south-lhonak-2023` calls both `false` and `blatten-2025` calls `secondary_surge` `false`, while the
-  fields are `null`. The fields and their field notes are what counts (`RELEASE_STATUS.md` Known gap 147).
-- `time.uncertainty_s` and `source_location.uncertainty_radius_m` may be `null` without a note, because the
-  validator does not ask for one. `langtang-lhende-2026` lacks both and `langtang-2015` the first (gap 147).
+- ComCat gives errors of zero for the time and place of `langtang-lhende-2026`, with no station used. They are not
+  measured uncertainties, so both fields are `null`, with a note.
 - Coordinates for Kolka, Aru and Sedongpu come from Kääb et al. (2021) Table 1 (0.01°
   precision); Chamoli, South Lhonak, Blatten and Langtang 2015 use OpenStreetMap features
   as proxies with 1.5–3 km radii.
