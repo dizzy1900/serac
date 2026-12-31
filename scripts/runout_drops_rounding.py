@@ -3,7 +3,8 @@
 Made-up valleys with drops that `scripts/runout_v_valleys.py` has already run, at the angles where
 filled ground arrives earliest there. None is held out for a test of ADR-0032. Each is run again
 as it was, with heights rounded to 1/16 m as in the event packs, and with 1 mm of random noise,
-filled afterwards; the noise also without filling. **No event is run.** Writes
+filled afterwards; the noise also without filling. The last change gives each cell the mean of the
+sides in it, as real terrain has (the drops stay sharp). **No event is run.** Writes
 `reports/v_valleys/drops_rounding.json`.
 
     python scripts/runout_drops_rounding.py      # one process, about half a minute
@@ -45,6 +46,7 @@ def rows() -> list[dict[str, Any]]:
                 return lambda z: z + 1e-3 * np.random.default_rng(seed).standard_normal(z.shape)
 
             v = with_drops(Valley(name, angle, CELL), drop, every)
+            means = with_drops(Valley(name, angle, CELL, averaged=True), drop, every)
             out.append(
                 {
                     "valley": name,
@@ -57,6 +59,10 @@ def rows() -> list[dict[str, Any]]:
                     "as_drawn": effect(solve(v, **how), reference),
                     "pits_filled": lateness(lambda z: z),
                     "rounded_to_a_16th_then_filled": lateness(lambda z: np.round(z * 16) / 16),
+                    "sides_averaged_over_the_cell": effect(solve(means, **how), reference),
+                    "sides_averaged_then_filled": effect(
+                        solve(means, means.filled(), **how), reference
+                    ),
                     "one_mm_of_noise_then_filled": [lateness(shaken(k)) for k in range(SEEDS)],
                     "one_mm_of_noise_not_filled": [
                         lateness(shaken(k), fill=False) for k in range(SEEDS)

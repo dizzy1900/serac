@@ -182,16 +182,16 @@ With the reference at 10 m cells the last one is 51% early. No test of ADR-0032 
 
 **The table of early arrivals above covers 14 to 31 degrees only, as it says. At 45 degrees filled ground is earlier**: up to 42% at 30 m cells and 57% at 60 m (`remedies.json`). There are no false pits at that angle. Without filling, the two valleys tried below are 9 to 42% early there.
 
-**Do those early arrivals hang on details of the bed?** (`scripts/runout_drops_rounding.py`, `drops_rounding.json`; 30 m cells, change of arrival in percent, three draws of 1 mm of noise)
+**Do those early arrivals hang on details of the bed?** (`scripts/runout_drops_rounding.py`, `drops_rounding.json`; 30 m cells, change of arrival in percent, three draws of 1 mm of noise; in the last column cells hold the mean of the sides)
 
-| | Filled | Rounded to 1/16 m, filled | Noise, filled | Noise, not filled |
-|---|---|---|---|---|
-| Sides 1.0, 30 m every 600 m, 31° | -19 | -19 | -19, -19, -19 | none, none, none |
-| the same at 45° | -42 | -42 | -42, -42, -42 | -28, -28, -42 |
-| Sides 0.3, 12 m every 300 m, `mu` 0.03, 31° | -20 | -20 | -20, -20, -20 | 17, 17, 17 |
-| the same at 45° | -31 | -31 | -31, -31, -31 | -9, -13, -29 |
+| | Filled | Rounded to 1/16 m, filled | Noise, filled | Noise, not filled | Means, filled |
+|---|---|---|---|---|---|
+| Sides 1.0, 30 m every 600 m, 31° | -19 | -19 | -19, -19, -19 | none, none, none | -17 |
+| the same at 45° | -42 | -42 | -42, -42, -42 | -28, -28, -42 | -30 |
+| Sides 0.3, 12 m every 300 m, `mu` 0.03, 31° | -20 | -20 | -20, -20, -20 | 17, 17, 17 | -17 |
+| the same at 45° | -31 | -31 | -31, -31, -31 | -9, -13, -29 | -19 |
 
-On filled ground they do not. Without filling, at 45 degrees, they do.
+On filled ground they do not. Without filling, at 45 degrees, they do. Where cells hold means, filled ground is 2 to 12 points less early in these four.
 
 ## Not done, not known
 

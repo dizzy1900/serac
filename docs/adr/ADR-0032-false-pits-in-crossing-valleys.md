@@ -114,6 +114,8 @@ By an AI agent, after the independent review and before any build. No person has
 - T4 now allows 18% early. The prototype was 19 and 20% early at 31 degrees, in two different valleys, and 31 and 42% early at 45 degrees. T4 asks for 34 and 42 degrees. Those two angles have not been run.
 - **The table above gave 20% as the prototype's worst case at 30 m. That left out its runs at 45 degrees**, which are in `remedies.json`. They miss even the old bound of 30%.
 - These numbers do not hang on details of the bed. Rounding it to 1/16 m, or 1 mm of noise, moves them by at most 0.3 points once it is filled.
+- **It is closer on ground like that of the packs.** Those runs used heights at the centre of a cell, which T4 also asks for. With sides averaged over the cell the same two valleys are 17% early at 31 degrees, just inside, and
+  19 and 30% early at 45, outside. So a miss is likely and not certain. Dropping the other kind of cell from T4 would make the test looser, and is not proposed.
 - The early arrival over drops is the solver's own (gap 84). Filling takes away the pits that hide it.
 
 At 20 m cells nothing is known of T4. Only Flat Creek has them, and its arrival is not scored.
