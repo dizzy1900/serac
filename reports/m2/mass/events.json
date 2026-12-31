@@ -1,0 +1,8 @@
+{
+ "bingham-canyon-2013-1/multiband": {"candidate": "fall", "peak_force_n": 135800000000.0, "impulse_ns": 2570000000000.0, "mass_kg": 40700000000.0, "over_the_published_centre": 0.58},
+ "bingham-canyon-2013-1/lh": {"candidate": "fall", "peak_force_n": 178600000000.0, "impulse_ns": 3030000000000.0, "mass_kg": 48100000000.0, "over_the_published_centre": 0.69},
+ "taan-fiord-2015/multiband": {"candidate": "fall", "peak_force_n": 271800000000.0, "impulse_ns": 5460000000000.0, "mass_kg": 94100000000.0, "over_the_published_centre": 0.75},
+ "taan-fiord-2015/lh": {"candidate": "fall", "peak_force_n": 236100000000.0, "impulse_ns": 4800000000000.0, "mass_kg": 82700000000.0, "over_the_published_centre": 0.66},
+ "lamplugh-glacier-2016/multiband": {"candidate": "fall", "peak_force_n": 490700000000.0, "impulse_ns": 7400000000000.0, "mass_kg": 85100000000.0, "over_the_published_centre": 0.62},
+ "lamplugh-glacier-2016/lh": {"candidate": "fall", "peak_force_n": 571000000000.0, "impulse_ns": 6700000000000.0, "mass_kg": 77000000000.0, "over_the_published_centre": 0.56}
+}
