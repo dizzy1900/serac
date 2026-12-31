@@ -2,7 +2,14 @@
 
 ADR-0030, item 7: water in a diagonal channel two cells wide crosses pools too early, and earlier
 than with v0.6.0. No other test looks at that. The beds here are made up, and were fixed before the
-solver was run on any of them (`reports/runout/SOLVER_CHECKS.md`, part 4).
+solver was run on any of them; the higher friction was chosen afterwards, because it shows the fault
+(`reports/runout/SOLVER_CHECKS.md`, sections 4 and 4a).
+
+A strict expected failure says that a bound is missed, and stays silent if the miss grows. So each
+bed has a second test, which passes today and fails if the error grows by more than one point.
+
+The `UNMET` list here is not read by the launch conditions of the ensemble or by the conditions of
+the benchmark, which take theirs from the two older files (gap 212).
 """
 
 from __future__ import annotations
@@ -10,7 +17,16 @@ from __future__ import annotations
 import math
 
 import numpy as np
+import pytest
 from tests.unit.models.test_runout_solver_acceptance import run, staircase
+
+# fmt: off
+UNMET: dict[str, str] = {
+    "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m, 250 m]": "389 s for 705 s",
+    "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m, 400 m]": "804 s for 1252 s",
+}
+# fmt: on
+"""Cases the solver in this tree misses; `conftest.py` makes each a strict xfail."""
 
 FALL = 0.04
 LENGTH_M = 4500.0
@@ -72,3 +88,29 @@ def test_every_bed_has_pools() -> None:
     s = np.arange(0.0, LENGTH_M, 1.0)
     for height, wavelength in BEDS.values():
         assert np.diff(floor(s, height, wavelength)).max() > 0.0
+
+
+ARRIVALS = {
+    # friction, bed: due (s), this solver along the grid at 7.5 m cells; error of v0.7.0 at 60 m
+    ("low", "2 m, 250 m"): (171.46, -0.0230),
+    ("low", "3 m, 400 m"): (184.39, 0.0467),
+    ("low", "4 m, 560 m"): (185.38, 0.0601),
+    ("low", "4 m, 250 m"): (729.54, 0.0623),
+    ("high", "2 m, 250 m"): (705.43, -0.4484),
+    ("high", "3 m, 400 m"): (1252.15, -0.3583),
+}
+"""From `diagonal_pools_v0.7.0.json`. The other two beds are missing at high friction, because there
+the water never gets through in the reference."""
+
+
+@pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS))
+def test_water_crosses_pools_in_a_diagonal_channel_on_time(friction: str, bed: str) -> None:
+    due, _ = ARRIVALS[friction, bed]
+    assert pool_arrival(60.0, *BEDS[bed], friction=friction) == pytest.approx(due, rel=0.1)
+
+
+@pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS))
+def test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0(friction: str, bed: str) -> None:
+    due, today = ARRIVALS[friction, bed]
+    error = pool_arrival(60.0, *BEDS[bed], friction=friction) / due - 1.0
+    assert abs(error) <= abs(today) + 0.01, f"{error:+.4f}, and v0.7.0 gave {today:+.4f}"

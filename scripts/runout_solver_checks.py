@@ -10,10 +10,12 @@ result.
   `oblique_speeds_v<version>.json`.
 - `places`: the seven beds with drops, moved by quarters of a cell (gap 186). Writes
   `drop_places_v<version>.json`.
+- `walls`: the reference of the stored errors over drops with and without a wall at its upper end.
+  Not planned: `places` found it. Writes `drop_reference_wall_v<version>.json`.
 - `pools`: pools in a channel at 45 degrees (ADR-0030, item 7). Writes
   `diagonal_pools_v<version>.json`.
 
-    python scripts/runout_solver_checks.py step|speeds|places|pools [--workers 3] [--tree DIR]
+    python scripts/runout_solver_checks.py step|speeds|places|walls|pools [--workers 3] [--tree DIR]
 
 `--tree` names another checkout, whose solver and test beds are then used in place of this one's. It
 is how v0.6.0 is measured: `git archive 917f30d src tests | tar -x -C DIR`, outside this repository.
@@ -420,6 +422,56 @@ def places(workers: int) -> None:
     )
 
 
+def _wall(name: str) -> dict[str, float]:
+    """The independent scheme as `runout_independent_1d.py` runs it, and with a wall at each end."""
+    import runout_arrival_effects as effects
+    import runout_independent_1d as independent
+
+    row, dx = effects.flight_bed(name), REFERENCE_M
+    x, bed, h, q = effects.cells_of(row, dx)
+    released, t = float(h.sum()), 0.0
+    station, depth = row.also
+    first = int(np.searchsorted(x, station))
+    while not (h[first:] > depth).any():
+        fastest = float(np.max(np.abs(independent.velocity(h, q)) + np.sqrt(9.80665 * h)))
+        dt = 0.2 * dx / fastest
+        h1, q1 = independent.advance(h, q, bed, dx, dt, row.mu)
+        h2, q2 = independent.advance(h1, q1, bed, dx, dt, row.mu)
+        h, q, t = (h + h2) / 2.0, (q + q2) / 2.0, t + dt
+    return {
+        "without_a_wall_s": t,
+        "with_a_wall_s": effects.reference_row(row, dx)["also_s"],
+        "share_of_the_water_in_the_first_cell": float(h[0]) / released,
+        "depth_there_m": float(h[0]),
+    }
+
+
+def walls(workers: int) -> None:
+    """What the missing wall does to the errors stored in `grid_convergence_v0.6.0.json`."""
+    path = OUT / "grid_convergence_v0.6.0.json"
+    stored = json.loads(path.read_text(encoding="utf-8"))["beds"]
+    beds = {}
+    for name, found in zip(stored, many(_wall, list(stored), workers), strict=True):
+        old = {k: v[0] for k, v in stored[name]["error_by_cell_and_place"].items()}
+        late = found["without_a_wall_s"] / found["with_a_wall_s"]
+        beds[name] = {k: round(v, 4) for k, v in found.items()} | {
+            "reference_in_the_stored_file_s": stored[name]["reference_s"],
+            "stored_error_at_the_first_place": old,
+            "the_same_against_the_reference_with_a_wall": {
+                k: round((1.0 + v) * late - 1.0, 3) for k, v in old.items()
+            },
+        }
+    write(
+        "drop_reference_wall",
+        {
+            "note": "The independent scheme has no wall at the ends of its grid: water that "
+            "touches the upper end stays in the first cell. Found while checking gap 186.",
+            "reference_cells_m": REFERENCE_M,
+            "beds": beds,
+        },
+    )
+
+
 # -- 4. pools in a diagonal channel ----------------------------------------------------------------
 
 
@@ -507,7 +559,7 @@ def many(work: Any, cases: list[Any], workers: int) -> list[Any]:
         return list(pool.imap(work, cases))
 
 
-CHECKS = {"step": step, "speeds": speeds, "places": places, "pools": pools}
+CHECKS = {"step": step, "speeds": speeds, "places": places, "walls": walls, "pools": pools}
 
 
 def main() -> None:
