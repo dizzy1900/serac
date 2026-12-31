@@ -22,7 +22,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q6** | Which range of release volumes? | 10 to 200 million m³ | **answered** on 31 December 2026: 10 to 200 | yes |
 | **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **answered** on 31 December 2026: yes | |
 | **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **answered** on 31 December 2026: yes | |
-| **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
+| **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **answered** on 31 December 2026: yes | |
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
 | **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
@@ -51,7 +51,7 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q1, Q8, Q9, Q11, Q12a and then Q12b, and Q13. Finding people takes longest.
+1. **Now:** Q1, Q9, Q11, Q12a and then Q12b, and Q13. Finding people takes longest.
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
 3. **Q3**, once a specialist has looked. It does not depend on the solver.
@@ -213,7 +213,9 @@ The classes would be four equal parts of the range, on a logarithmic scale. None
 
 **The study's recommendation:** yes. It proposes a test, without extra runs, of whether the classes are needed at all; if not, only the whole range is published. An AI agent wrote the study, and a second one corrected it. **Unknown:** the result of that test, because no run of the ensemble exists.
 
-### Q8. Do two old accuracy targets still guard promotion?
+### Q8. Do two old accuracy targets still guard promotion? (answered)
+
+**Yes, both stay.** The owner's answer of 31 December 2026. They can be replaced once there are measured targets that suit a forecast which does not know the friction. Nothing in the code changes. What follows is the question as it stood.
 
 *Promotion* is your formal release of a model. The targets are 70 % overlap of the flooded area, and an average arrival error of at most 90 s. Both were written for a model that is told the friction. The new forecast is not told it, and will very probably miss both for that reason.
 
@@ -339,7 +341,6 @@ Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
 Q1   Reviewer:                         runout specialist now / go on without
-Q8   Old targets guard promotion:      yes / no
 Q9   Source outlines:                  I look for a person / nobody
 Q11a False pits:                       state the limit / allow one build
 Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
