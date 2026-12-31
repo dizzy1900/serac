@@ -7,6 +7,19 @@ from pathlib import Path
 
 PAGE = Path("docs/OWNER_DECISIONS.md")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+PINNED = re.compile(r"/blob/[0-9a-f]{40}/")
+CLOSED = (
+    "README.md",
+    "RELEASE_STATUS.md",
+    "HANDOVER.md",
+    "langtang-lhende-2026",
+    "runout_benchmark/AMENDMENTS.md",
+    "MODEL_CARD_runout.md",
+    "reports/runout_range/",
+    "reports/runout_v2/",
+    "reports/e2e/",
+)
+"""Files that say how the model did at Langtang, or when the flow arrived there."""
 
 
 def test_every_relative_link_leads_to_a_file(repo_root: Path) -> None:
@@ -29,3 +42,16 @@ def test_it_names_no_place_where_an_arrival_is_read(repo_root: Path) -> None:
     text = (repo_root / PAGE).read_text(encoding="utf-8").lower()
     for transect in ("rasuwagadhi", "gyirong", "syabrubesi", "betrawati", "galchhi"):
         assert transect not in text, transect
+
+
+def test_links_into_other_branches_name_a_commit(repo_root: Path) -> None:
+    """A branch moves on, and then the file no longer says what the page says it does."""
+    targets = LINK.findall((repo_root / PAGE).read_text(encoding="utf-8"))
+    loose = [t for t in targets if "/blob/" in t or "/tree/" in t if not PINNED.search(t)]
+    assert not loose, f"{PAGE} links to a file without a commit: {loose}"
+
+
+def test_it_does_not_link_to_a_file_that_gives_a_result_away(repo_root: Path) -> None:
+    text = (repo_root / PAGE).read_text(encoding="utf-8")
+    linked = [t for t in LINK.findall(text) if any(name in t for name in CLOSED)]
+    assert not linked, f"{PAGE} links to files that the owner is asked to keep closed: {linked}"
