@@ -44,7 +44,7 @@ Until you have answered the blind questions, **do not open**:
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
 - the "Files changed" and "Commits" tabs of a pull request, which show parts of those files or speak of them. The descriptions of 40, 42 and 45 are safe;
 - the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang;
-- pull request 53, its study `VOLUME_OPTIONS.md` and ADR-0035, until you have answered Q6. They say how strongly the volume moves the model's arrivals.
+- pull request 53, its study `docs/VOLUME_OPTIONS.md` and ADR-0035, until you have answered Q6. They say how strongly the volume moves the model's arrivals.
 
 If you have seen or remember some of it, say so in your answer. The plans must state what had been seen.
 
@@ -65,7 +65,7 @@ The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say w
 
 **The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
 [46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies. They were merged on 31 December, which runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged too.
-[50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22) is a study too: merging it runs nothing and decides nothing. Do not open it before you have answered Q6.
+[50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22), a study, was merged as well, which runs nothing and decides nothing. Do not open it before you have answered Q6.
 
 ## Up to the ensemble
 
@@ -190,15 +190,15 @@ Today's published forecast format has only an arrival time. It cannot say that s
 
 ### Q22. With no volume known, may a forecast answer for each of four volume classes?
 
-**Answer Q6 before you read the study behind this question** (pull request 53, not linked on purpose). It says how strongly the volume moves the model's arrivals. What stands here is enough for an answer.
+**Answer Q6 before you read the study behind this question** (pull request 53, not linked on purpose). It says how strongly the volume moves the model's arrivals. ADR-0035 also proposes a rule for warnings and one for which sources of a volume count. **A yes here does not accept those two:** read them after Q6.
 
-The study found nothing that gives a release volume within hours and is good enough to use. Without one, a forecast uses all runs of the range you choose in Q6. Its 5 % bounds then hold on average over that range, and not for each size of slide.
+The study found nothing that gives a release volume within hours and is good enough to use. Without one, a forecast uses all runs of the range you choose in Q6. Its 5 % bounds are then made to hold on average over that range, and nothing makes them hold for each size of slide.
 The classes would be four equal parts of the range, on a logarithmic scale. None may be called likely.
 
 | Option | Cost | Unlocks | Risk |
 |---|---|---|---|
 | **Yes:** the whole range, and the four classes beside it | no extra run. One optional field in the forecast format, in the same step as Q7, a small code change, and an amendment to the plan before any run | bounds for each class. A size learned later can be looked up | three intervals for a place become 15. Programs that read the old format refuse the new field until they are updated |
-| **No:** the whole range only | none | nothing | nobody is told that the bounds are weaker for some sizes than for others |
+| **No:** the whole range only | none | nothing | if the bounds turn out weaker for some sizes, the forecast does not say so |
 | **Separate messages,** one for each class and one for the whole range | a small code change and the amendment, but no change of format | the same bounds | somebody can take one class for the whole forecast |
 
 **The study's recommendation:** yes. It proposes a test, without extra runs, of whether the classes are needed at all; if not, only the whole range is published. An AI agent wrote the study, and a second one corrected it. **Unknown:** the result of that test, because no run of the ensemble exists.

@@ -142,7 +142,7 @@ at rest, and too late further down. This is a comparison and not evidence for an
 **r.avaflow:** still unavailable. It is not in the GRASS addons list, its GRASS manual page returns
 404, and only third-party mirrors were found.
 
-> **Note, 2026-12-31.** The paragraph above was wrong when written. r.avaflow 4.0G has been on Zenodo since October
+> **Note, 2026-12-31.** "Still unavailable" was wrong when written. r.avaflow 4.0G has been on Zenodo since October
 > 2024 (record 14005917). It has still not been built or run here (`RELEASE_STATUS.md` gap 160).
 
 **D-Claw: feasible.** The maintained code is [geoflows/dclaw](https://github.com/geoflows/dclaw)

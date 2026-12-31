@@ -21,18 +21,18 @@ part 1 of L0 (ADR-0023).
 
 ## Another order of work: by lives
 
-[`docs/STATE_OF_THE_ART.md`](STATE_OF_THE_ART.md#what-to-do-ranked) compares serac with systems that really run and ranks work by lives, then by proof. **It is an AI agent's advice and not a decision: the owner has not chosen from it.** Its first steps:
+[`docs/STATE_OF_THE_ART.md`](STATE_OF_THE_ART.md#what-to-do-ranked) compares serac with systems that really run and ranks work by lives, then by proof. **It is an AI agent's advice and not a decision: the owner has not chosen from it.** First steps, and what each waits for:
 
 | | Work | First step | Who can take it |
 |---|---|---|---|
 | 1 | An alarm in one valley | a page that compares instruments, sites and failure modes for one valley wholly in Nepal | **under way** on `claude/valley-alarm` |
 | 2 | What a message says, and where people go | ask one authority in Nepal what it needs | the owner. An agent can draft the question list |
-| 3 | Time bands from past events for that valley | write the rule first, then the table | an agent, once 1 has named the valley. Not Langtang's |
-| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9), then workflow 5 |
-| 5 | r.avaflow as a second model | read the licence inside the code, then run made-up channels only | an agent, after the timing run ends on 3 January. A container, and some gigabytes of disk |
+| 3 | Time bands from past events for that valley | write the rule first, then the table | **under way** on the same branch. Not for Langtang's valley. A person must check it before anybody plans with it |
+| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9) and the solver (Q2), then workflow 5 |
+| 5 | r.avaflow as a second model | the straight and slanting channels of `reports/runout_range/REPORT.md`, no event | an agent, once the timing run has ended (3 January at the latest) and the licence inside the code has been read. A container, and some gigabytes of disk |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
-| 8 | A better dam-breach relation | get both newer papers | whoever has access to them |
+| 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
 
 ## Before any of them
 

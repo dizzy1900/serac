@@ -83,7 +83,8 @@ Consequences, all intended:
 | **total** | **457** | |
 
 The counts and results in this table were read from one GitHub run,
-[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026.
+[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026,
+except that `validate-events` gained a check on 31 December (80 before, 456 in all).
 One check of `validate-lfh`, added by pull request 19, stops the rejected config 0.3.0
 from being sealed. The suite judges M2's default config 0.1.0 only. `validate-runout`
 passed until solver v0.6.0 came into the tree on 2026-12-26 (gap 74). The project's owner accepted
@@ -145,7 +146,7 @@ there.
 
 ## Open pull requests
 
-On 31 December 2026: two drafts, 40 (runout solver v0.7.0) and 43 (why flow is late in V-shaped valleys), and 53 (a study of what could give the runout forecast a volume; it ran nothing). Nothing in this file rests on them. `docs/HANDOVER.md`
+On 31 December 2026: two drafts, 40 (runout solver v0.7.0) and 43 (why flow is late in V-shaped valleys). Nothing in this file rests on them. `docs/HANDOVER.md`
 says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
@@ -344,7 +345,7 @@ entry. Ordered by what blocks the most.
   seal hashes configuration, not code: it cannot see that the draw scheme changed after it was
   written, which is why the sentence above has to say so.
 - **Gap 39 — no independent simulator.** `serac-swe-voellmy` has never been cross-validated
-  against r.avaflow or any other code, so its structural bias cannot be separated from
+  against r.avaflow, and against D-Claw only in ideal channels and one shortened corridor. So its structural bias cannot be separated from
   implementation error.
 
 **Half-finished work**
@@ -474,7 +475,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — not cross-validated against an independent multi-phase simulator; r.avaflow is public but was never run here (gap 160)** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — the source is public, nothing was built (gap 160)** | n/a | n/a | n/a | no |
 | Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
@@ -1767,4 +1768,4 @@ Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.m
 
 171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
     docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
-    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
+    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.

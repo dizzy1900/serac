@@ -243,7 +243,7 @@
       "reason": "disputed_beyond_range"
     },
     "time.uncertainty_s": {
-      "notes": "ComCat's origin for us7000tbwb has an eventtime-error of 0.00 with 0 stations used. A zero without stations is not a measured uncertainty, so it is not recorded as one. No other figure for this origin time has been recorded from the sources.",
+      "notes": "ComCat's origin for us7000tbwb has an eventtime-error of 0.00 with 0 stations used. A zero without stations is not a measured uncertainty, so it is not recorded as one. The same origin lists a standard-error of 11.91, which ComCat keeps apart from the eventtime-error, so it is not taken for the uncertainty of the time either.",
       "public_estimates": [],
       "reason": "not_yet_researched"
     }
