@@ -145,7 +145,7 @@ there.
 
 ## Open pull requests
 
-Three drafts on 31 December 2026: 40 (runout solver v0.7.0), 43 (why flow is late in V-shaped valleys) and 50 (a proposed plan for M2's mass, of which nothing has been run; it advises not to run it). Nothing in this file rests on them. `docs/HANDOVER.md`
+On 31 December 2026: two drafts, 40 (runout solver v0.7.0) and 43 (why flow is late in V-shaped valleys), and 53 (a study of what could give the runout forecast a volume; it ran nothing). Nothing in this file rests on them. `docs/HANDOVER.md`
 says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work

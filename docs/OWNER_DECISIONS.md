@@ -21,6 +21,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1, Q2 and Q4 | yes |
 | **Q6** | Which range of release volumes? | 10 to 200 million m³ | **now** | yes |
 | **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **now** | |
+| **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **now, but only after Q6** | |
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
 | **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 and Q2 | yes |
@@ -42,13 +43,14 @@ Until you have answered the blind questions, **do not open**:
 - the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md` and `data/events/langtang-lhende-2026.json`;
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
 - the "Files changed" and "Commits" tabs of a pull request, which show parts of those files or speak of them. The descriptions of 40, 42 and 45 are safe;
-- the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang.
+- the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang;
+- pull request 53, its study `VOLUME_OPTIONS.md` and ADR-0035, until you have answered Q6. They say how strongly the volume moves the model's arrivals.
 
 If you have seen or remember some of it, say so in your answer. The plans must state what had been seen.
 
 ## What comes before what
 
-1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a, Q13. Finding people takes longest.
+1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a, Q13, and Q22 once Q6 is answered. Finding people takes longest.
 2. **After the second timing of solver v0.7.0:** Q2 and Q12b. The first gave 145 core-hours against a budget of 120, on a busy machine, and is probably too high.
    The second is running under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): all 357 runs again, and a run counts only if the machine was quiet before and after it.
    So far only a few count, because the machine is busy; on a quiet one it takes about three hours. If it is not complete after 72 hours, the 145 stands. **You can help: leave the machine to it.**
@@ -63,7 +65,7 @@ The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say w
 
 **The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
 [46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies. They were merged on 31 December, which runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged too.
-A new plan for M2's mass is being written on the branch `claude/m2-mass-plan`. Nothing of it has been run.
+[50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22) is a study too: merging it runs nothing and decides nothing. Do not open it before you have answered Q6.
 
 ## Up to the ensemble
 
@@ -186,6 +188,21 @@ Today's published forecast format has only an arrival time. It cannot say that s
 
 **Recommendation:** yes. L9 needs an answer either way, and either lets the ensemble start. Evidence: [ADR-0019](adr/ADR-0019-runout-forecast-from-ensemble-order-statistics.md).
 
+### Q22. With no volume known, may a forecast answer for each of four volume classes?
+
+**Answer Q6 before you read the study behind this question** (pull request 53, not linked on purpose). It says how strongly the volume moves the model's arrivals. What stands here is enough for an answer.
+
+The study found nothing that gives a release volume within hours and is good enough to use. Without one, a forecast uses all runs of the range you choose in Q6. Its 5 % bounds then hold on average over that range, and not for each size of slide.
+The classes would be four equal parts of the range, on a logarithmic scale. None may be called likely.
+
+| Option | Cost | Unlocks | Risk |
+|---|---|---|---|
+| **Yes:** the whole range, and the four classes beside it | no extra run. One optional field in the forecast format, in the same step as Q7, a small code change, and an amendment to the plan before any run | bounds for each class. A size learned later can be looked up | three intervals for a place become 15. Programs that read the old format refuse the new field until they are updated |
+| **No:** the whole range only | none | nothing | nobody is told that the bounds are weaker for some sizes than for others |
+| **Separate messages,** one for each class and one for the whole range | a small code change and the amendment, but no change of format | the same bounds | somebody can take one class for the whole forecast |
+
+**The study's recommendation:** yes. It proposes a test, without extra runs, of whether the classes are needed at all; if not, only the whole range is published. An AI agent wrote the study, and a second one corrected it. **Unknown:** the result of that test, because no run of the ensemble exists.
+
 ### Q8. Do two old accuracy targets still guard promotion?
 
 *Promotion* is your formal release of a model. The targets are 70 % overlap of the flooded area, and an average arrival error of at most 90 s. Both were written for a model that is told the friction. The new forecast is not told it, and will very probably miss both for that reason.
@@ -285,7 +302,7 @@ Two sources for one place differ by about five minutes. While they do, no model 
 
 | | Question | Options, with cost and risk | Recommendation | Unknown |
 |---|---|---|---|---|
-| **Q14** | Run the new plan for M2, which infers force and mass from seismic records? Pull request [42](https://github.com/dizzy1900/serac/pull/42), [plan](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/reports/m2/PREREGISTRATION_v06.md), [ADR-0033](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/docs/adr/ADR-0033-force-and-mass-without-a-direction.md) (proposed) | It gives no direction, and **is expected to fail its own mass rule**, which leaves a force alone. (a) Is a force alone worth having? Run it: about 280 MB, at most 10 core-hours, and held-out records are used up. Or mend the mass first. If you want it run, ask for the mass rule to be tried first on the three known slides: once the code exists that takes under one core-hour and uses up nothing. (b) Give a direction when an older slope test passes, and none otherwise? On made-up slides it let no reversed case through, but stayed silent on 38 % of the right ones that drop first. With older settings it missed 9 of 55 reversals. (c) The Mount Steele event was in noise data used earlier: still blind, or not? | (a) Mend the mass first, unless you have a use for a force alone: nothing in serac uses one, and publishing it needs a contract change. (b) No. The plan measures it on new records first. (c) Not blind. **A seismologist should check all three** | whether a proposed way to mend the mass holds. The study in [47](https://github.com/dizzy1900/serac/pull/47) says it does on made-up slides if somebody can say how far the slide fell, and advises a new plan instead of this one. A review by another AI agent agrees with that advice, but expects the mass to read low and asks for ten changes first (ADR-0034). A second review, by an AI agent, found no bound of the new plan looser than before and agrees with (a) |
+| **Q14** | Run the new plan for M2, which infers force and mass from seismic records? Pull request [42](https://github.com/dizzy1900/serac/pull/42), [plan](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/reports/m2/PREREGISTRATION_v06.md), [ADR-0033](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/docs/adr/ADR-0033-force-and-mass-without-a-direction.md) (proposed). **Added on 31 December:** A new plan for a mass (config 0.7.0, [`reports/m2/PREREGISTRATION_v07.md`](../reports/m2/PREREGISTRATION_v07.md)) is written and not registered, and it advises not to run it: the mass needs a height fallen that nobody has in the first days, it feeds nothing in serac, and it would very probably fail its own test; so the question is now whether M2 may rest without a mass, and whether you have a use for a force alone, which only the 0.6.0 plan would test. | It gives no direction, and **is expected to fail its own mass rule**, which leaves a force alone. (a) Is a force alone worth having? Run it: about 280 MB, at most 10 core-hours, and held-out records are used up. Or mend the mass first. If you want it run, ask for the mass rule to be tried first on the three known slides: once the code exists that takes under one core-hour and uses up nothing. (b) Give a direction when an older slope test passes, and none otherwise? On made-up slides it let no reversed case through, but stayed silent on 38 % of the right ones that drop first. With older settings it missed 9 of 55 reversals. (c) The Mount Steele event was in noise data used earlier: still blind, or not? | (a) Mend the mass first, unless you have a use for a force alone: nothing in serac uses one, and publishing it needs a contract change. (b) No. The plan measures it on new records first. (c) Not blind. **A seismologist should check all three** | whether a proposed way to mend the mass holds. The study in [47](https://github.com/dizzy1900/serac/pull/47) says it does on made-up slides if somebody can say how far the slide fell, and advises a new plan instead of this one. A review by another AI agent agrees with that advice, but expects the mass to read low and asks for ten changes first (ADR-0034). A second review, by an AI agent, found no bound of the new plan looser than before and agrees with (a) |
 | **Q15** | Delete the records of M2's ten validation events that an earlier design downloaded? | Delete: they are fetched again later. Keep: someone may look | Delete any copy, and say so in the plan | whether a copy exists: nobody has looked, so that they stay unopened |
 | **Q16** | How should asset costs be used? Seven of 14 assets now have a published cost ([list](ASSET_VALUES.md); it mentions damage by the real flow, so open it after the blind questions) | (a) Prices from 2003 to 2026: leave them apart, or bring them to one year with a price index? (b) The share at risk, 35/65 between headworks and powerhouse, is a guess: keep it, or cost nothing until there is a source? (c) Keep the rule that derives a value from capacity where nobody has searched? | (a) Leave them apart until there is a sourced index. (b) Keep it marked as a guess, and ask a hydropower engineer. (c) Drop it: such a value has no source for the plant | what share a flood can destroy. No loss can be costed until a forecast gives a depth |
 | **Q17** | Order satellite data for the slope watch? | Langtang: 275 jobs, 11.7 GB. Chamoli: 267 jobs, 11 to 13 GB. Free, but over the 5 GB limit. It re-examines a known event and predicts nothing | Not yet. If you do, Langtang first, with the registered settings (coherence 0.30, 5 pixels, 15 dates) unchanged | whether the account's credits cover it |
@@ -313,6 +330,7 @@ Seen or remembered about Langtang (model result, or real arrival):  nothing / th
 Q1   Reviewer:                         runout specialist now / go on without
 Q6   Release volume, million m3:       10-160 / 10-200 / 10-490 / other:
 Q7   State the chance of arrival:      yes / no
+Q22  Answer by volume class:           yes / no / separate messages   (answer Q6 first)
 Q8   Old targets guard promotion:      yes / no
 Q9   Source outlines:                  I look for a person / nobody
 Q11a False pits:                       state the limit / allow one build
