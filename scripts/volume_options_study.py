@@ -22,16 +22,28 @@ from typing import Any
 
 import numpy as np
 
-from serac.models.runout.design_v2 import BLOCKS, PRIORS
+from serac.models.runout.design_v2 import BLOCKS, PRIORS, regime_shares
 from serac.models.runout.ensemble_forecast import MIN_WINDOW_MEMBERS
 
 RUNS = Path("reports/runout_range/results.jsonl")
 OUT = Path("reports/volume_options/study.json")
 FACTORS = (1.3, math.sqrt(2), 1.5, 2.0, 3.0, 4.0, 5.0, 10.0)
-ERRORS_LOG10 = (0.1, 0.15, 0.2, 0.3, 0.4, 0.5)
+ERRORS_LOG10 = (0.1, 0.15, 0.2, 0.3, 0.31, 0.4, 0.5, 0.51)
 COLLINS_R2 = 0.79
 """From the abstract of doi:10.1785/0220260018."""
 SEED = 20261231
+COLLINS_WITHIN_TEN = 55 / 58
+"""The same abstract: volumes predicted within one order of magnitude."""
+REGIME_OF = {"low_friction": "A", "high_friction": "B"}
+MSW_AND_MASS = (
+    *((5.6, 2.5), (5.4, 0.108), (5.3, 0.729), (4.9, 0.044), (4.8, 0.034), (5.0, 0.09)),
+    *((5.5, 0.44), (5.4, 0.284), (5.2, 0.108), (5.0, 0.06), (4.9, 0.252), (5.2, 0.134)),
+    *((4.9, 0.052), (5.2, 0.13), (4.9, 0.081), (4.9, 0.023), (4.8, 0.011), (4.6, 0.02)),
+    *((5.0, 0.078), (5.1, 0.14), (5.4, 0.188), (5.1, 0.086), (5.0, 0.059), (4.8, 0.02)),
+)
+"""Long-period magnitude and mass (10^12 kg), table S1 of doi:10.1126/science.1232887.
+Left out: slides without a magnitude, and Mount Steller, Hunza-Attabad and Mount Meager, which are
+validation events of M2."""
 
 
 def window_share(factor: float, span: float) -> float:
@@ -57,28 +69,71 @@ def binomial_at_least(k: int, n: int, p: float) -> float:
     return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
 
 
-def arrival_widths(
-    rows: list[dict[str, Any]], transect: str, span: float
+def pooled_arrivals(
+    blocks: dict[str, list[dict[str, Any]]], transect: str, span: float, low: float
 ) -> dict[str, float] | None:
-    """Log spread of arrival with volume in a centred window, over the spread with the whole range.
+    """What volume does to an arrival when friction is unknown, as in a real forecast.
 
-    One straight line of log arrival on log volume. What is left over is taken as independent of it.
-    `None` where fewer than 15 runs arrive. The counts are not written: they would tell a reach.
+    In each block one straight line of log arrival on log volume, plus its own residuals, drawn over
+    the design's volume range and pooled by the design's shares of low and high friction. A block
+    with under 10 arrivals is left out. Counts and times are not written: they would tell a reach.
     """
-    hit = [r for r in rows if r["arrival_min"][transect] is not None]
-    if len(hit) < 15:
+    rng = np.random.default_rng(SEED)
+    middle, length = math.log(low) + math.log(span) / 2, math.log(span)
+    parts: dict[str, tuple[Any, ...]] = {}
+    friction = next(p for p in PRIORS if p.name == "mu")
+    regimes = regime_shares(friction.low, friction.high)
+    for name, rows in blocks.items():
+        hit = [r for r in rows if r["arrival_min"][transect] is not None]
+        if len(hit) < 10:
+            continue
+        y = np.log([r["arrival_min"][transect] for r in hit])
+        v = np.log([r["parameters"]["release_volume_m3"] for r in hit])
+        slope, level = np.polyfit(v, y, 1)
+        share = regimes[REGIME_OF[name]] * len(hit) / len(rows)
+        parts[name] = (slope, level, y - slope * v - level, share)
+    if not parts:
         return None
-    y = np.log([r["arrival_min"][transect] for r in hit])
-    v = np.log([r["parameters"]["release_volume_m3"] for r in hit])
-    slope, level = np.polyfit(v, y, 1)
-    rest = float(np.std(y - slope * v - level, ddof=2))
+    total = sum(part[3] for part in parts.values())
 
-    def spread(width: float) -> float:
-        return math.hypot(slope * width / math.sqrt(12), rest)
+    def draw(centre: float, width: float) -> tuple[Any, Any]:
+        times, low_friction = [], []
+        for name, (slope, level, rest, share) in parts.items():
+            n = round(200_000 * share / total)
+            v = centre + width * (rng.random(n) - 0.5)
+            times.append(slope * v + level + rng.choice(rest, n))
+            low_friction.append(np.full(n, name == "low_friction"))
+        return np.concatenate(times), np.concatenate(low_friction)
 
-    whole = spread(math.log(span))
-    ratio = {f"{f:.3g}": round(spread(2 * math.log(f)) / whole, 2) for f in (2**0.5, 2.0, 3.0)}
-    return {"volume_known_exactly": round(rest / whole, 2), **ratio}
+    whole, _ = draw(middle, length)
+    bound = np.quantile(whole, 0.05)
+    top, top_low = draw(middle + 3 * length / 8, length / 4)
+    out = {
+        f"spread_left_within_{f:.3g}": float(draw(middle, 2 * math.log(f))[0].std() / whole.std())
+        for f in (1.0, math.sqrt(2), 2.0, 3.0)
+    }
+    out["top_class_earlier_than_whole_range_bound"] = float((top < bound).mean())
+    if top_low.any():
+        fast = top[top_low]
+        out["top_class_low_friction_earlier_than_whole_range_bound"] = float((fast < bound).mean())
+        class_bound = np.quantile(top, 0.05)
+        out["top_class_low_friction_earlier_than_class_bound"] = float((fast < class_bound).mean())
+    return {name: round(value, 2) for name, value in out.items()}
+
+
+def surface_wave_mass() -> dict[str, Any]:
+    """Error of the authors' own law, mass = 0.54 x 10^(2.2 Msw), on their own slides."""
+    errors = [math.log10(m / (0.54 * 10 ** (2.2 * msw - 12))) for msw, m in MSW_AND_MASS]
+    rms = math.sqrt(statistics.fmean(e * e for e in errors))
+    return {
+        "slides": len(errors),
+        "rms_log10": round(rms, 2),
+        "factor_one_sd": round(10**rms, 1),
+        "factor_90_percent": round(10 ** (1.645 * rms), 1),
+        "share_within_factor_2": round(
+            sum(abs(e) <= math.log10(2) for e in errors) / len(errors), 2
+        ),
+    }
 
 
 def events_summary(path: Path) -> dict[str, Any]:
@@ -88,7 +143,8 @@ def events_summary(path: Path) -> dict[str, Any]:
     logs = [math.log10(float(r["Volume"])) for r in main]
     sd = statistics.stdev(logs)
     rmse = sd * math.sqrt(1 - COLLINS_R2)
-    within = 2 * statistics.NormalDist().cdf(math.log10(2) / rmse) - 1
+    normal = statistics.NormalDist()
+    counted = 1 / normal.inv_cdf((1 + COLLINS_WITHIN_TEN) / 2)
     return {
         "events": len(rows),
         "main_regression": len(main),
@@ -96,10 +152,15 @@ def events_summary(path: Path) -> dict[str, Any]:
         "main_above_100_million_m3": sum(x > 8 for x in logs),
         "largest_million_m3": round(10 ** max(logs) / 1e6, 1),
         "sd_log10_volume": round(sd, 3),
-        "error_sd_log10_from_r2": round(rmse, 3),
-        "factor_one_sd": round(10**rmse, 2),
-        "factor_90_percent": round(10 ** (1.645 * rmse), 2),
-        "share_within_factor_2_if_normal": round(within, 2),
+        "error": {
+            name: {
+                "sd_log10": round(sd_error, 2),
+                "factor_one_sd": round(10**sd_error, 1),
+                "factor_90_percent": round(10 ** (1.645 * sd_error), 1),
+                "share_within_factor_2": round(2 * normal.cdf(math.log10(2) / sd_error) - 1, 2),
+            }
+            for name, sd_error in (("from_r2", rmse), ("from_55_of_58_within_ten", counted))
+        },
     }
 
 
@@ -135,19 +196,17 @@ def main() -> None:
             }
             for k in (3, 4, 5)
         },
-        "arrival_spread_ratio": {
+        "pooled_arrivals": {
             "source": f"{RUNS}, corrected flux of the superseded solver v0.2.0",
-            "transects": "not named, sorted by the first number; those with under 15 runs left out",
-            **{
-                name: sorted(
-                    (w for t in transects if (w := arrival_widths(part, t, span))),
-                    key=lambda w: w["volume_known_exactly"],
-                )
-                for name, part in blocks.items()
-            },
+            "transects": "not named, sorted by the first number",
+            "ratios": sorted(
+                (w for x in transects if (w := pooled_arrivals(blocks, x, span, prior.low))),
+                key=lambda w: w["spread_left_within_1"],
+            ),
         },
+        "ekstrom_stark_2013_mass": surface_wave_mass(),
         "test_17_of_20_within_factor_2_passes": {
-            str(p): round(binomial_at_least(17, 20, p), 3) for p in (0.54, 0.7, 0.8, 0.9, 0.95)
+            str(p): round(binomial_at_least(17, 20, p), 3) for p in (0.44, 0.54, 0.74, 0.8, 0.9)
         },
         "collins_2026_events": events_summary(args.events) if args.events else None,
     }

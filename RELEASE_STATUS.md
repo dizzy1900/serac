@@ -1698,9 +1698,9 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
 
 Found 2026-12-31 by a design study, `docs/VOLUME_OPTIONS.md`. Nothing was run. The proposal is ADR-0035.
 
-149. **Nothing gives M4 a release volume within hours.** No published way read for the study is known within a factor 2 for slides of serac's size and distance. The best seismic one has a factor of about 4.7 at 90 %, worked out from its abstract and event list,
-    and was fitted with stations within 300 km. Volumes from elevation models are good to a few per cent and come days later.
-150. **With no volume, the 5 % bounds of a v2 forecast hold on average over the volume range and not for each size.** In a quarter of the range they can miss up to 20 %. In stored runs of an old solver larger slides arrive earlier, so the early bound is weakest for the largest.
-    ADR-0035 proposes to give the answer for four volume classes as well. That needs the owner, a contract field and an amendment before any member is run.
-151. **A new optional field in a contract is refused by readers of the older schema.** The published schemas forbid unknown fields, so a minor version is additive for the writer only. This holds for `transect_reach` of ADR-0019 too. No document tells consumers to update first.
-152. **The published event list of the best seismic volume method has coordinates in the wrong rows.** In doi:10.5066/P13FCYQO several late rows carry the place of the next event. Eight of M2's ten validation events are in that list. Nothing in serac reads it.
+149. **Nothing gives M4 a release volume within hours.** No published way read for the study is known within a factor 2. The best seismic one, a long-period magnitude, is good to about a factor 3.3 at 90 %, for a mass, on the slides it was made from. The one that gives a volume directly is good to about 7.
+    Elevation models are good to a few per cent, and their images come after days.
+150. **With no volume, the 5 % bounds of a v2 forecast hold on average over the volume range and not for each size.** In stored runs of a replaced solver the largest quarter of slides breaks the early bound an estimated 12 to 19 % of the time, and up to 31 % if friction is low too. The late bound has the same fault for small slides.
+    ADR-0035 proposes to give the answer for four volume classes as well. That needs the owner, code, a contract field, and an amendment before any member is run.
+151. **A new optional field in a contract breaks readers of the older schema.** The published schemas forbid unknown fields, and serac writes empty fields out, so even an unused one is refused. This holds for `transect_reach` of ADR-0019 too. No document tells consumers to update first.
+152. **The published event list of a seismic volume method has coordinates in the wrong rows.** In doi:10.5066/P13FCYQO several late rows carry the place of another slide. Eight of M2's ten validation events are in that list. Nothing in serac reads it.
