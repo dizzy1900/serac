@@ -341,7 +341,7 @@ def test_a_server_that_hangs_up_is_asked_again_for_what_was_missed(
 
 
 def test_every_address_of_a_server_is_tried(monkeypatch: pytest.MonkeyPatch) -> None:
-    """On 2026-12-31 one of the two addresses of EarthScope's server did not answer."""
+    """EarthScope's server has two addresses, and ObsPy tried only the first."""
     monkeypatch.setattr(seedlink, "addresses_of", lambda *_: ["192.0.2.1", "192.0.2.2"])
 
     class OneIsDead(_SocketToNowhere):

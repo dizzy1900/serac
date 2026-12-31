@@ -83,8 +83,7 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
     None and always fails, on every server. Set for good, `collect()` ends the stream when no
     packet comes for that long. So it is set only while connecting, also when ObsPy reconnects.
 
-    ObsPy also tries only the first address of a name. A server behind two of them, one of which
-    does not answer, is then lost half of the time. Here each is tried in turn.
+    ObsPy also tries only the first address of a name. Here each is tried in turn.
     """
 
     timeout: float | None
