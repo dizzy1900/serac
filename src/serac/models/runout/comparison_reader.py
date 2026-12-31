@@ -128,12 +128,12 @@ def on_output_times(steps: Iterable[Frame], end_s: float) -> Iterator[Frame]:
                 yield step
             else:
                 part = (t - last.time_s) / (step.time_s - last.time_s)
-                yield _between(last, step, t, part)
+                yield between(last, step, t, part)
             count += 1
         last = step
 
 
-def _between(a: Frame, b: Frame, t: float, part: float) -> Frame:
+def between(a: Frame, b: Frame, t: float, part: float) -> Frame:
     def mix(old: F64 | None, new: F64 | None) -> F64 | None:
         return None if old is None or new is None else old + part * (new - old)
 
