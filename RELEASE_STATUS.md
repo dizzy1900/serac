@@ -416,7 +416,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
 | FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,710 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
 | EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 1,067 by 2026-12-24, 137 of them moment-tensor sets | n/a | no |
-| SeedLink feed + ingestor | yes | yes | yes (fake client) | no (endpoint unverified) | n/a | no |
+| SeedLink feed + ingestor | yes | yes | yes (fake client; the real one against a local socket) | 2026-12-31: four records of one station in two short trials (gaps 58, 193) | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
 | GEOGLOWS ECMWF hydrometric adapter (modelled discharge, not a gauge) | yes | yes | yes (38-day cut of one real retrospective payload) | partial — the cut's 38 values were re-checked against the live `retrospectivedaily/441020026` response on 2026-09-27 and matched exactly; the adapter's own HTTP client has not run online | no | no |
@@ -584,10 +584,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    the record, and `validate-runout` fails if a committed artifact carries anything else
    (`langtang_targets_come_from_the_event_record`, `langtang_sanity_md_renders_from_its_json`).
    Gap 73 is the history.
-8. **The ledger rows of the fixtures do not all name their event.** The four ComCat rows carry no
-   `event_id`. The six seismic rows do, but the three of Langtang say `langtang-2026`, which is no record's
-   id (`langtang-lhende-2026`), so `serac events report` shows that event as `not_fetched`. The ledger is
-   append-only and was not rewritten. (Corrected 2026-12-31: this entry said that the seismic rows carry none.)
+8. ~~**The ledger rows of the fixtures do not all name their event.**~~ Fixed 2026-12-31 in the reader. The three seismic rows of Langtang
+   say `langtang-2026`, which is no record's id, and the ComCat rows name no event. The ledger is append-only and was not rewritten.
+   `src/serac/pipelines/coverage.py` now knows the alias, and finds a ComCat product by the record's own ComCat ids, so `serac events report`
+   no longer calls Langtang's waveforms `not_fetched`. An undated ComCat product counts in all three windows of the report, as every undated row does.
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
    cropped to the AOI and deleted; those rows can never be re-hashed. The crops that replaced
    them are ordinary retained rows, but the crops themselves are lost (gap 10), so nothing can re-hash them either.
@@ -841,6 +841,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 37. **`insufficient_data` can be misread as safe.** A unit outside the footprint, below the
     LOS-sensitivity floor or in layover or shadow is not being watched. It is never reported Quiet, but a reader
     skimming a tier table can still mistake absence for safety.
+    **Partly closed 2026-12-31:** `serac watch tiers` sorted these units last and cut the table at 25 rows, so they could vanish without a word.
+    It now says first how many slopes are NOT WATCHED and that this is no sign of safety, calls them so in their row, and counts what the table leaves out.
+    `contracts/README.md` tells other programs the same. **Still open:** the contract cannot force them to, and nobody outside serac has read the table.
 38. **Slope units are not `r.slopeunits`** and not a hydrological half-basin delineation (GRASS
     containers are amd64-only on the dev machine), so they are not comparable with the
     published slope-unit literature.
@@ -932,6 +935,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     30 m.** That set is published as `CorridorTerrain.frame_valid` rather than averaged in;
     chainage binning needs only `s` and is unaffected, but any future use of `n` must respect
     it.
+    **Closed 2026-12-31.** The offset `n` is in use, by the bed repair, the barrier rule and the bed checks, and only as the distance to the river line.
+    That is right in and outside the set: within 0.6 m on a 30 m lattice over the whole buffer. (A commit message says "on every cell, to 0.17 m"; that was a sample of 4,000 points.)
+    Only the way back to the map is not unique. `tests/unit/models/test_runout_corridor.py` checks the distance, and fails if code outside `corridor.py` takes the way back.
+    The docstring in `corridor.py` still says that only `s` is used. That file belongs to what the launch plan freezes, so it was left alone.
 
 ### M5 — avoided loss and alerting
 
@@ -988,9 +995,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     0.06 and 1.6, and it first fires at 02:52:54Z on `NK.KKN..BHZ` (ratio 23), 45 s after origin. This
     entry used to say that it fires on noise in both. Firing after the origin on one record is not
     evidence that it detects anything. The threshold was deliberately not tuned.
-58. **No live SeedLink stream has ever reached this code.** The endpoint `geofon.gfz.de:18000` itself
-    answered a request for its list of streams, sent by `scripts/detector_options_study.py` and not by
-    serac's client. (Corrected 2026-12-31: this entry called the endpoint unverified.)
+58. ~~**No live SeedLink stream has ever reached this code.**~~ Fixed 2026-12-31, and the cause was a fault of serac: **its client could not connect to any server.**
+    ObsPy 1.5.1 compares its connect time limit with a number, and serac left the limit unset. All tests used a fake client, and the online test skipped, which looked like a server that does not answer.
+    `src/serac/adapters/seismic/seedlink.py` now sets the limit while connecting only. The client then received records of `GE.KBS.00.BHZ` from `geofon.gfz.de:18000` in two short trials, one and three of them, and they were not kept. What that does not show is gap 193.
 59. **Redis Streams untested against a live server.** `RedisStreamsBus` is unit-tested with
     fakeredis only; the `redis`-marked test has never run. That includes the crash recovery and
     dead-lettering added on 2026-12-24 (ADR-0007): before it, a stage killed mid-batch never got
@@ -1013,12 +1020,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     same test also resolves every manifest's argv against the installed CLI, so "never
     executed" no longer implies "never checked": the commands are known to parse, and what is
     unknown is what they cost and produce when run.
-62. **`SourceRef` exists twice** — `domain/common.py` for the event library and
+62. ~~**`SourceRef` exists twice**~~ — `domain/common.py` for the event library and
     `models/lfh/references.py` for the force-history references. The LFH copy carries extra
     resolution provenance, so they are not redundant, but the duplication let a review fix land
     on one copy and silently miss the other.
-    `tests/contract/test_source_ref_copies_agree.py` now fails loudly on divergence; merging the
-    two properly is outstanding.
+    `tests/contract/test_source_ref_copies_agree.py` fails loudly on divergence.
+    **Closed 2026-12-31:** URL, DOI, year, checksum and the peer-review flag have one definition, in `src/serac/domain/common.py`, that both classes use, and the test checks it.
+    The classes stay apart, because one of them is part of a published contract. They still differ in `id`, `kind`, `authors` and `content_type`. No contract changed.
 63. ~~**`make underwriting-check`'s help string is stale.**~~ Fixed: the Makefile, `README.md`
     and `CLAUDE.md` now describe what the target does (the Lhende avoided-loss computation,
     exit 0) rather than the Prompt 1 stub it replaced.
@@ -1111,7 +1119,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     work, or if a claim that the environment lacks a package names one that imports. Every one
     of the failures above is caught by one of those nine checks. What the test cannot check is
     whether prose is *true* — only whether it is consistent with the ledger and the tree.
-71. **The `SLC-BURST` listing cache is written under `data/` with no ledger row.**
+71. ~~**The `SLC-BURST` listing cache is written under `data/` with no ledger row.**~~
     `src/serac/adapters/eo/asf_bursts.py` writes
     `data/interim/watch/bursts/<aoi>_<start>_<end>.json` and appends no `ManifestEntry`, while
     CLAUDE.md's fixture policy says nothing may be written under `data/` without one. Its
@@ -1120,6 +1128,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     M3 track-selection rule and a row written now would carry a retrieval time and a checksum
     for bytes fetched on 2026-09-03. Found while reconciling `docs/DATA_SOURCES.md` against the
     ledger (gap 70). The listing files themselves are not in git, and nothing else holds them (gap 10).
+    **Closed 2026-12-31 for every new listing:** `serac watch select-track --online` appends a row with the checksum. The listings of 2026-09-03 keep none, for the reason above. Other files of the slope watch have none either (gap 192).
 72. ~~**`docs/ARCHITECTURE.md` described the tree of the previous prompt.**~~ Fixed 2026-09-04.
     Dated 2026-09-03 and never revised when M1–M5 merged, it said the LFH inversion and the
     cascade surrogate were `planned (P2)` with their "module path decided in Prompt 2" while
@@ -1233,10 +1242,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     without comment: at 90 m the committed Chamoli fixture covers 2,156 of 12,691 corridor cells and the
     Blatten one 1,963 of 7,013. The terrain summary now counts the cells left out, as
     `corridor_cells_without_dem`.
-    **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
-    it. The slope watch now takes the crop its slope units were cut from, by checksum
-    (`REGISTERED_DEM_SHA256` in `src/serac/models/watch/raster.py`), and stops if it is not on disk; an area
-    with no registered crop still gets its largest.
+    **Closed 2026-12-31:** the path also holds a hash of the pixels that are read, so two boxes no longer share it. The slope watch takes the crop its slope units were cut from, by checksum
+    (`REGISTERED_DEM_SHA256` in `src/serac/models/watch/raster.py`), and stops if it is not on disk. In an area without a registered crop it took the largest; with more than one it now stops and lists them.
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
     fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
@@ -1692,7 +1699,10 @@ arithmetic from public station lists, not measurements of a detector.
 135. **`LHZ` channels arrive too late for a live detector.** On four open servers the newest sample of a live `LHZ` stream was 154 to 241 s old in the median, against 4 to 8 s
     for `HHZ`. v2 read `LHZ`, and M2 0.1.0 reads only `LH?`. A live lane has to filter `HHZ` or `BHZ` itself. One snapshot, 31 December 2026.
 136. **A public pre-trained classifier has learned from the catalogue of M1's unopened test set.** QuakeXNet's third version was trained on 1,866 ESEC waveforms, and the paper does not say from which
-    events. Its earlier versions were tested on 245 ESEC events, and the Alaska detector was tuned partly on ESEC data. Scoring any of them on that test set would prove nothing. Nothing in serac checks for this yet.
+    events. Its earlier versions were tested on 245 ESEC events, and the Alaska detector was tuned partly on ESEC data. Scoring any of them on that test set would prove nothing.
+    **Partly closed 2026-12-31:** the two functions that score a trained classifier (`evaluate` and `paired_bootstrap` in `src/serac/models/discriminator/evaluate.py`) ask for the event groups it learned from.
+    No list, an empty one, or one that names a test event refuses, before the seal is written. **Still open:** an event under another name than serac's is not recognised, so a person has to match an outside list first;
+    and a script with its own scoring, like that of M1 v2, does not pass through these functions. That one judges only v2's own thresholds and stays shut without a committed seal.
 137. **v2's assumed 1,200 s until an earthquake is catalogued is too short for some.** For 15 earthquakes of M5 or more from September to December 2026 that the USGS national centre
     reported, the oldest solution still listed came later than that in three. An earlier one that was deleted would not show.
 
@@ -1794,6 +1804,8 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 172. ~~**The headline can end in the middle of a word.**~~ Fixed 2026-12-31, generator 0.6.0. `src/serac/alerting/generator.py` cut it at 160 characters, and on the check forecast it ended with "2 of 2 tran". A longer headline now ends after a whole part, and says `[more]`. What is dropped, such as how many places are at risk, is in the description. Hazard, place and time come first and survive.
 173. **serac cannot check a supplied text.** It sees that a checker is named and dated, not that the person exists, reads the language, walked the route, or saw the last version of the file. Nor can it see that a text is in the language it claims. The rules of ADR-0036 catch common placeholders and tool names, not every one and not a false statement. The message carries the file's SHA-256, so that somebody can ask.
 174. **A supplied text carries no arrival time of its own.** The block has CAP's `onset` and `expires`, but the times for each place are in the English block only, in UTC. A withdrawal (`Cancel`) is in English only too.
+     **Looked at again on 2026-12-31 and left open.** A time put into or beside the text makes something the checker never saw. serac knows only UTC, and no AOI record holds a time zone: a reader who takes
+     a UTC time for the local one is hours wrong, and could think that the flow has passed. Somebody who knows the valley has to say how a time is written there, and check the finished message.
 175. **No evidence was found that a better text moves people in such a valley.** `docs/WARNING_MESSAGE.md` rests on reviews, surveys and interviews, mostly from the USA and Switzerland. The one trial found with real events was on weather, and there richer texts did not change what people said they had done.
 
 ### Found while planning the comparison with r.avaflow (numbered from 177)
@@ -1813,3 +1825,10 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 184. **In the comparison with r.avaflow "drop" is harder to reach than "keep", on purpose.** One unclear result of r.avaflow stops the first; the second needs two faults. The reasons are in section 5 of the plan. No person has agreed to them.
 185. **Case H of that comparison sees which program still changes with the cells, not which is right.** A steady error is not found unless it also shows in cases C or G. The plan now says "cannot tell" in the second case. The first stays open.
 186. **The stored results for the beds with drops used only two different places of the grid at 30 m cells, not four.** `scripts/runout_arrival_effects.py` moves the bed by 0, 15, 30 and 45 m, and 30 m is a whole cell there. So the median and "worst place" at 30 m in `reports/runout/ARRIVAL_EFFECTS.md` rest on two. No number is wrong. The plan now uses quarters of a cell.
+
+### Found while closing small gaps (numbered from 192)
+
+192. **The slope watch writes other files under `data/` without a ledger row.** The burst listings have one now (gap 71). The slope units and their label raster, the network plan, MintPy's working files and the watch cube have none.
+    None of them is committed. The single files are easy to record when they are next made; for a folder somebody has to decide what a row hashes, as in gap 146.
+193. **Live reception was tried only twice on one day, for four records of one station.** Nobody has measured delay, outages or reconnection over hours. serac also asks for a channel and not for its location code,
+    so a station with two sensors would send both. And the online test skips on any error, which is how gap 58 stayed hidden.

@@ -4,10 +4,11 @@
 
 `RELEASE_STATUS.md` tells each of these gaps in full, over some 1,300 lines. This page says in one line what is wrong, whether it still is, what it touches and who can close it.
 An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
+Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 163 gaps, 12 are closed, 24 partly closed, 117 still true, and 10 cannot be checked from the repository.** Of the 151 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-19 wait for somebody outside, 11 could be taken by an agent now, 10 after the timing run that ends by 3 January 2027, 14 later, and 17 by nobody.
+**Of 165 gaps, 18 are closed, 23 partly closed, 114 still true, and 10 cannot be checked from the repository.** Of the 147 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+21 wait for somebody outside, 3 could be taken by an agent now, 10 after the timing run that ends by 3 January 2027, 16 later, and 17 by nobody.
 
 ## The ten that matter most
 
@@ -45,7 +46,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 5 | No open broadband station within 300 km of Chamoli | not checkable here | result | outside person |
 | 6 | M1's data set was built without the 57 ComCat landslides; the code is mended | partly closed | result | agent, later |
 | 7 | Langtang's volume stays empty: estimates differ more than tenfold | still true | result | nobody: sources disagree |
-| 8 | ComCat fixtures carry no event id; Langtang's waveforms carry one that matches no record | partly closed | documents | agent now |
+| 8 | Fixture rows name Langtang wrongly or not at all; the coverage report now finds them | closed | documents | done: `src/serac/pipelines/coverage.py` |
 | 9 | 517 satellite products were deleted after hashing and cannot be hashed again | still true | documents | nobody: files are lost |
 | 10 | Data versioning never recorded anything, and there is no second copy | still true | running it | owner: storage (Q20 declined) |
 | 11 | Cube prefers real radar pairs now; no cube was rebuilt, and the crops are lost | partly closed | result | owner Q17 |
@@ -74,7 +75,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 34 | Langtang's radar archive starts in 2022 only | still true | result | owner Q17 |
 | 35 | Optical tracking has no valid noise floor: code mended, floors not measured again | partly closed | result | agent, later |
 | 36 | Quiet on hard rock does not mean stable | still true | life safety | nobody: rock can fail without warning |
-| 37 | "Insufficient data" can be read as safe | still true | life safety | agent now |
+| 37 | "Insufficient data" can be read as safe; serac's own table now says "not watched" | partly closed | life safety | outside person |
 | 38 | Slope units are home-made, not comparable with published ones | still true | result | agent, later |
 | 39 | Solver v0.6.0 was never compared with an independent multi-phase model; older versions disagreed with D-Claw | still true | result | agent after timing run |
 | 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q2, Q3, Q4 |
@@ -85,7 +86,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 45 | Erodible depth is assumed: 5 m at most | still true | result | nobody: no survey |
 | 46 | Gorges narrower than 60 m are not resolved | still true | result | owner Q4 |
 | 47 | The damming index is no probability, and rests on old deposits | still true | life safety | nobody: no dam inventory |
-| 48 | Cross-valley coordinate is invalid on most of the corridor; nothing uses it | still true | result | agent now |
+| 48 | Cross-valley offset cannot be mapped back; it is used as a distance only, which is right | closed | result | done: `tests/unit/models/test_runout_corridor.py` |
 | 49 | Damage curves and costs are mostly assumptions | still true | result | outside person |
 | 50 | 0 of 14 assets costed: no forecast gives a depth | still true | result | owner Q2, Q3, Q4 |
 | 51 | Seven assets have no value, and travellers are not counted | still true | result | outside person |
@@ -95,11 +96,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 55 | `validate-e2e` passes although the chain produces nothing | still true | documents | owner Q14, Q18 |
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
-| 58 | SeedLink server answered a status query; serac's client never received a stream | partly closed | running it | agent now |
+| 58 | The SeedLink client could not connect to any server; mended, live records received | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
 | 59 | The Redis bus never met a real server | still true | running it | agent, later |
 | 60 | Docker Compose was never started | still true | running it | agent, later |
 | 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
-| 62 | `SourceRef` exists twice; a test catches divergence | still true | contract | agent now |
+| 62 | Two source records had rules of their own; they share one set now | closed | contract | done: `src/serac/domain/common.py` |
 | 63 | Help text of `underwriting-check` was stale | closed | documents | done: `Makefile` |
 | 64 | Validation stamp is said to be old; it is not in git | not checkable here | documents | owner Q14, Q18 |
 | 65 | No GitHub issues exist; everything is in one long list | still true | documents | agent now |
@@ -108,11 +109,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 68 | Deployment image: never published, one processor type, no GPU build | still true | running it | owner, no question yet |
 | 69 | Two job files used options that never existed | closed | running it | done: `tests/unit/test_job_manifests.py` |
 | 70 | `DATA_SOURCES.md` described an older tree | closed | documents | done: `tests/unit/test_data_sources_doc.py` |
-| 71 | Burst listings are written under `data/` without a ledger row | still true | documents | agent now |
+| 71 | Burst listings had no ledger row; new ones get one, the old cannot | closed | documents | done: `src/serac/adapters/eo/asf_bursts.py` |
 | 72 | `ARCHITECTURE.md` described an older tree | closed | documents | done: `tests/unit/test_architecture_doc.py` |
 | 73 | M4 was compared with timings no record held | closed | result | done: `src/serac/models/runout/observed.py` |
 | 74 | The solver that braked narrow channels is mended; stored results still come from it | partly closed | result | owner Q2, Q3, Q4 |
-| 75 | Elevation crops with different boxes can still share one path | partly closed | result | agent now |
+| 75 | Elevation crops with different boxes shared one path | closed | result | done: `src/serac/adapters/eo/dem_glo30.py` |
 | 76 | Expiring links went into the ledger; three old rows keep theirs | closed | documents | done: `src/serac/pipelines/sources.py` |
 | 77 | Alerts rest on assumptions, and nobody outside serac has read one | still true | life safety | outside person |
 | 78 | Stages, discharges and dam sizes may still be negative | partly closed | contract | agent, later |
@@ -159,7 +160,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 133 | Open live stations in the Himalaya are too far apart for 180 s | still true | life safety | owner Q18 |
 | 134 | The 180 s design allows a third station only within about 25 km | still true | life safety | owner, no question yet |
 | 135 | `LHZ` channels arrive minutes too late for a live detector | still true | life safety | owner Q18 |
-| 136 | Nothing stops scoring a public classifier on events it may have learned from | still true | result | agent now |
+| 136 | Public classifiers may know the test events; scoring asks now, but cannot recognise other names | partly closed | result | agent, later |
 | 137 | M1 v2 waits 1,200 s for the earthquake catalogue; some entries take longer | still true | result | owner Q18 |
 | 138 | M2's two mass estimators cannot agree on slides that drop first | still true | result | owner Q14 |
 | 139 | One M2 estimator reads a slope from force and drops its sign | still true | result | owner Q14 |
@@ -189,7 +190,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 171 | Every run still says that r.avaflow could not be obtained | still true | documents | agent, later |
 | 172 | The headline ended in mid-word | closed | life safety | done: `src/serac/alerting/generator.py` |
 | 173 | serac cannot check who wrote or checked a supplied text | still true | life safety | outside person |
-| 174 | A supplied text shows no arrival times of its own | still true | life safety | agent now |
+| 174 | A supplied text shows no arrival times: its checker would not have seen them | still true | life safety | outside person |
 | 175 | No evidence was found that better texts move people | not checkable here | life safety | nobody: no study found |
 | 177 | r.avaflow is under GPL v3, so none of its code may be copied | not checkable here | documents | nobody: a licence is a fact |
 | 178 | A job file can name another program now; r.avaflow's command is still unknown | partly closed | running it | agent after timing run |
@@ -201,3 +202,5 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |
 | 185 | The winding test valley shows which program still changes, not which is right | still true | result | nobody: no exact answer |
 | 186 | Stored results for beds with drops used two grid places at 30 m, not four | still true | result | agent after timing run |
+| 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
+| 193 | Live reception was tried for half a minute; delay and outages are unmeasured | still true | running it | agent now |
