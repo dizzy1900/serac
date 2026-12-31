@@ -94,6 +94,7 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
 - `claude/drop-figures`: the old "9 to 43 % early over drops" is corrected where it is still quoted, and the two pool misses get into the lists that omit them (gaps 211, 212).
+- `claude/arrival-times`: arrival times of past flows down their valleys, `docs/ARRIVAL_TIMES.md` (new gaps 229 to 233). No band can be given; the table waits for a person's check.
 
 What was not measured when solver 0.7.0 was accepted is measured ([65](https://github.com/dizzy1900/serac/pull/65), `reports/runout/SOLVER_CHECKS.md`; 180 and 186 closed, 211 and 212 new). The plain and the compiled step are equal on the corridor. The often quoted "9 to 43 % early over drops" came from a late reference: over four places of the grid it is 7 to 46 % at 60 m cells and 4 to 22 % at 30 m.
 
@@ -182,7 +183,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 229 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, 216 to 220 for `claude/ravaflow-comparison` and 226 to 228 for `claude/drop-figures`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 225 were never used.
+**Free numbers.** The next free ones are gap 234 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, 216 to 220 for `claude/ravaflow-comparison` and 226 to 228 for `claude/drop-figures`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 225 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

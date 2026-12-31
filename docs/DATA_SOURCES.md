@@ -496,3 +496,17 @@ or fails; it never synthesises discharges.
 | Ledger source | `source_document` |
 | Ledger state | 12 rows, all `listed`, 2026-12-30 |
 | Known gaps | half of the assets have no usable value and none is at today's prices (`docs/ASSET_VALUES.md`, `RELEASE_STATUS.md` known gaps 120 to 123) |
+
+## Published arrival times of past flows
+
+| | |
+|---|---|
+| URL | one per document, in `reports/arrival_times/arrivals.json` (`sources`): papers, theses, reports of agencies, and the Himalayan Club's journal |
+| Licence | as each states it, from CC BY 4.0 and works of the US government to none stated. Only facts are taken over and no copy is kept |
+| Cadence | none: past events |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | none: fetched by hand (adapter name `arrival_time_search`); `scripts/arrival_times.py` checks the table |
+| Ledger source | `source_document` |
+| Ledger state | 39 rows, all `listed`, 2026-12-31. Two more documents were already in the ledger from the Chamoli record |
+| Known gaps | the search stopped at its download limit; most sources do not say whether a distance follows the river; no person has checked a row (`docs/ARRIVAL_TIMES.md`, `RELEASE_STATUS.md` known gaps 229 to 233) |
