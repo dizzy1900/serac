@@ -168,6 +168,9 @@ reach: within about 12% at 60 m cells for drops up to 30 m, and 4% at 30 m. It r
 belongs with the decision on a compiled kernel. It also needs its own proofs of balance at rest and of positive
 depth. Whether it helps the oblique channels is not known; the comparison is one-dimensional.
 
+**Note of 31 December 2026.** The independent scheme that the amendment above compares with had no wall at the end of its grid, so it arrived late on six of
+the seven beds. The early errors of v0.4.0 in it are therefore too large. `reports/runout/DROP_REFERENCE.md` tells by how much; the text above is left as it was written.
+
 ## Alternatives considered
 
 - **`carve` as the default.** It needs 853 cuts at 60 m cells, up to 44 m deep (1,528, up to 32 m, at

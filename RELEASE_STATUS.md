@@ -1366,16 +1366,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     `test_runout_solver_channels.py` (6). v0.6.0 missed 41: seven of those are now met, one case it met is
     missed, and one of the new tests is missed (ADR-0030). Two more were added on 2026-12-31, in a third file: 38 in all (gap 212).
     What each does to an arrival time, or why that cannot be said, is in `reports/runout/ARRIVAL_EFFECTS.md` (gap 107).
-    (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
-    with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
-    (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
-    missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
-    which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
-    case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
-    up to 16 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
-    are within 10 % at every place, at 15 m six. v0.7.0 gives the same arrivals on these beds, to the last digit, so the records were not made again. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
-    not known (`reports/runout/grid_convergence_v0.6.0.json`).
-    **Corrected 2026-12-31: the reference behind these figures is late (gap 211).** Over four places it is 7 to 46 % early at 60 m and 4 to 22 % at 30 m; at the one place first measured 9 to 36 % and 4 to 9 %. The seventh bed is 1 % early at 5 m, and within 10 % at 15 m there.
+    (a) **Flow over level ground broken by short drops arrives early**: 7 to 46 % at 60 m cells and 4 to 22 % at 30 m, on seven beds
+    with drops of 4 to 100 m and the grid at four places on each, against an independent scheme at 3.75 m cells
+    (`reports/runout/grid_convergence_v0.7.0.json`). v0.6.0 gives the same. At 30 m four of the seven beds are within 10 % at every place, at 15 m all,
+    and at 5 m every bed is within 1.1 %. Where the grid falls on the bed moves the error by up to 16 points. At the one place that was measured first it is 9 to 36 % and
+    4 to 9 % (`independent_1d_v0.7.0.json`, against that scheme at 7.5 m); at 30 m that is a good place for the highest drops, so do not quote it alone. v0.5.0 was 14 to 42 % and 7 to 13 % early there.
+    Five cases are missed, all at 60 m, with a 10 % bound. Their recorded references are v0.4.0's fine-grid answers, 2 to 4 % earlier than the independent ones on four beds
+    and 8 to 9 % earlier on the three with the highest drops, so a case that is met may still be more than 10 % early.
+    Up to 2026-12-31 this entry gave 7 to 51 % and 6 to 30 %, and 9 to 43 % and 6 to 19 %, against a reference that was late (gap 211, `reports/runout/DROP_REFERENCE.md`).
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
@@ -1453,7 +1451,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
     pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
-    main block, which is 60 m, where the solver is 7 to 51 % early over drops; and the four owner decisions, of which two are answered in words (the volume range and the chance of arrival).
+    main block, which is 60 m, where the solver is 7 to 46 % early over drops; and the four owner decisions, of which two are answered in words (the volume range and the chance of arrival).
     The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27, once on 2026-12-30 and twice on 2026-12-31,
     before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the

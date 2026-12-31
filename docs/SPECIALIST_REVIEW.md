@@ -46,7 +46,7 @@ All of this was measured on made-up ground, with solver version 0.7.0, which is 
 
 | Fault | Size | Mended? |
 |---|---|---|
-| Flow over level floors broken by drops arrives early | 9 to 43 % at 60 m cells, 6 to 19 % at 30 m | no |
+| Flow over level floors broken by drops arrives early | 7 to 46 % at 60 m cells, 4 to 22 % at 30 m, over four places of the grid. Some files in the folder give other figures, up to 51 and 30 %: their reference was late | no |
 | Pools in a diagonal channel two cells wide are crossed too early | on average 18 % at 60 m, 36 % at worst. **Worse than in 0.6.0** (14 and 25 %) | no |
 | V-shaped valleys that cross the grid hold flow back in pits that are not real | up to 89 % late at 60 m, or it never arrives | a proposal: question 6 |
 | Energy appears where fast water falls over a 150 m cliff in a narrow stepped channel | 3.2 % at 15 m cells, 4.6 % at finer ones; our limit is 2 % | mostly: it was up to 203 % at 15 m |
