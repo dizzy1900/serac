@@ -263,15 +263,17 @@ def test_failed_runs() -> None:
     assert status(frames, Status.TIME_LIMIT) is Status.TIME_LIMIT
     assert judge(CASES["A2"], 60, {}, "serac").verdict is Verdict.FAILED
     with pytest.raises(ValueError, match="no output at 10 s"):
-        status([f for f in frames if f.time_s != 10.0])
+        status([f for f in frames if not 7.0 < f.time_s < 13.0])
     with pytest.raises(ValueError, match="order"):
         status(frames[1::-1])
     with pytest.raises(ValueError, match="speed grids"):
         status(list(resting(run, grids, grids.depth)))
     with pytest.raises(ValueError, match="grid"):
         status([Frame(2.0, grids.depth[1:])])
+    front = Run(CASES["B1"], 60, "R")
+    depth = build(front).depth
     with pytest.raises(ValueError, match="more than 4 s"):
-        status(frames[2:])
+        read_run(front, build(front), [Frame(6.0, depth)])  # an arrival would be too vague
 
 
 def test_an_output_is_compared_with_the_formula_at_its_own_time() -> None:

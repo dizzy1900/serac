@@ -95,7 +95,8 @@ def require_registered(home: Path = HOME) -> str:
 
 
 def require_clean_tree(home: Path = HOME) -> str:
-    """The commit that runs. Raises if a tracked file outside the results differs from it."""
+    """The commit that runs. Raises if a tracked file outside the results differs from it, if a
+    committed row is gone, or if the result has been written: nobody runs on after seeing it."""
 
     def git(*arguments: str) -> str:
         done = subprocess.run(
@@ -108,10 +109,21 @@ def require_clean_tree(home: Path = HOME) -> str:
         f":(exclude,top){(home / name).resolve().relative_to(Path(top).resolve())}"
         for name in ("rows.jsonl", "probes.json", "parameters", "RESULT.md")
     ]
+    if (home / "RESULT.md").exists() or _committed(home / "RESULT.md") is not None:
+        raise RefusedError("the result has been written, so nothing more is run")
+    rows = home / "rows.jsonl"
+    now = rows.read_bytes() if rows.exists() else b""
+    if not now.startswith(_committed(rows) or b""):
+        raise RefusedError("rows.jsonl has lost or changed rows that were committed")
     changed = git("status", "--porcelain", "--untracked-files=no", "--", ":(top)", *kept)
     if changed:
         raise RefusedError(f"these files differ from the commit:\n{changed}")
     return git("rev-parse", "HEAD")
+
+
+def require_committed(path: Path) -> None:
+    if not path.exists() or _committed(path) != path.read_bytes():
+        raise RefusedError(f"commit {path.name} first")
 
 
 def _listed(home: Path) -> dict[str, str]:

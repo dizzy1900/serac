@@ -35,10 +35,13 @@ from serac.models.runout.comparison_ravaflow import Empty, TimeOf
 from serac.models.runout.comparison_reader import (
     Frame,
     Status,
+    Verdict,
     Zeta,
+    judge,
     mean_speed,
     on_output_times,
     read_frames,
+    read_run,
 )
 from serac.models.runout.params import GRAVITY
 from serac.models.runout.solver import VoellmySolver
@@ -564,6 +567,21 @@ def test_the_clock_of_the_grids(tmp_path: Path) -> None:
     assert clock("d", 0.0, 0.0) is TimeOf.SUMMARY
 
 
+def test_the_summary_may_be_laid_out_in_other_ways(tmp_path: Path) -> None:
+    run = Run(PROBES["P3"], 60, "")
+    output = pretend(run, tmp_path)
+    path = output.files / "P360m_files" / "P360m_summary.txt"
+    text = path.read_text()
+    head, first, rest = text.split("\n", 2)
+    path.write_text("some words\n" + head.replace("tsum", "tsum1") + "\n" + rest)
+    assert rav.which_time(output, Empty.NONE) is TimeOf.SUMMARY and first.startswith("0 ")
+    assert len(list(output.frames(build(run), TimeOf.SUMMARY, Empty.NONE))) == 11
+    path.write_text("nothing that is known\n")
+    assert rav.which_time(output, Empty.NONE) is TimeOf.NOMINAL
+    path.unlink()
+    assert rav.which_time(output, Empty.NONE) is TimeOf.NOMINAL
+
+
 def test_empty_cells(tmp_path: Path) -> None:
     probes = all_probes(tmp_path / "a", blank_dry=True)
     found = rav.decide(probes, Zeta.XI)
@@ -664,6 +682,7 @@ def test_probes_decide_and_the_way_to_the_cases(
             (folder / f"{name}.txt").write_text("0m0s 0m0s\n0m1s 0m1s\n")
         (folder / "processor.txt").write_text("x86_64")
         (folder / "run.log").write_text("")
+        (folder / "clock.txt").write_text("1.0")
         return rav.ended(folder), 1.0
 
     monkeypatch.setattr(script, "start", start)
@@ -682,10 +701,142 @@ def test_probes_decide_and_the_way_to_the_cases(
     assert script.main(["probes", "--container", "x"]) == 2
     rows = own.read_rows(home)
     assert len(rows) == 7 and all(row["note"] == "one phase, made-up ground" for row in rows)
+    # the decision is tied to the image and to what r.avaflow is told, and has to be committed
+    monkeypatch.setattr(script, "start", lambda *_, **__: pytest.fail("a case was started"))
+    assert script.main(case) == 2 and "commit probes.json" in capsys.readouterr().err
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "decided")
+    monkeypatch.setattr(script, "image_id", lambda image: "sha256:1")
+    assert script.main(case) == 2 and "not the image" in capsys.readouterr().err
+    monkeypatch.setattr(script, "image_id", lambda image: "sha256:0")
+    with monkeypatch.context() as changed:
+        changed.setattr(rav, "translation", lambda: "another")
+        assert script.main(case) == 2 and "has changed" in capsys.readouterr().err
+    ledger = (home / "rows.jsonl").read_bytes()
+    (home / "rows.jsonl").write_bytes(ledger.split(b"\n", 1)[1])
+    assert script.main(case) == 2 and "lost or changed rows" in capsys.readouterr().err
+    (home / "rows.jsonl").write_bytes(ledger)
     assert script.main(["result"]) == 2 and "may still be started" in capsys.readouterr().err
     assert script.main(["result", "--unfinished"]) == 0
     text = (home / "RESULT.md").read_text()
     assert "comparison not done" in text and "both be wrong" in text
+    assert script.main(case) == 2 and "result has been written" in capsys.readouterr().err
+    (home / "RESULT.md").unlink()
+    # old grids do not serve an amended plan
+    (home / "PREREGISTRATION.md").write_text("**Status: REGISTERED.**\nAmended.\n")
+    pin(home)
+    (home / "probes.json").unlink()
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "amended")
+    assert script.main(["decide", "--echo-read"]) == 2
+    assert "has not worked under this plan" in capsys.readouterr().err
+    assert not (home / "probes.json").exists()
+    # and nothing is probed again once a case was run
+    own.add_row(rows[0] | {"case": "A1", "run": "A1-60m"}, home)
+    assert script.main(["probes", "--container", "x"]) == 2
+    assert "the probes are over" in capsys.readouterr().err
+
+
+def ready_for_cases(home: Path, folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    decision = rav.Decision(
+        zeta=Zeta.XI,
+        time_of=TimeOf.SUMMARY,
+        empty=Empty.NONE,
+        made_with={"image": "sha256:0", "release": "4.0G revision 7"}
+        | {"translation": rav.translation(), "plan_sha256": "p"},
+    )
+    (home / "probes.json").write_text(decision.to_json())
+    git(folder, "add", "-A")
+    git(folder, "commit", "-q", "-m", "decided")
+    monkeypatch.setattr(own, "read_grids", lambda run, home: build(run))
+
+
+def fake_end(folder: Path, code: int = 0) -> None:
+    for name in ("before", "after"):
+        (folder / f"{name}.txt").write_text("0m0s 0m0s\n0m1s 0m1s\n")
+    (folder / "exit.txt").write_text(str(code))
+    (folder / "processor.txt").write_text("x86_64")
+    (folder / "run.log").write_text("last words\n")
+    (folder / "clock.txt").write_text("1.0")
+
+
+def test_output_that_cannot_be_read_is_kept_and_read_again_without_a_new_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    home = registered(tmp_path, monkeypatch)
+    ready_for_cases(home, tmp_path, monkeypatch)
+    starts: list[str] = []
+
+    def start(run: Run, options: object, zeta: object, folder: Path, timing: bool = False):  # type: ignore[no-untyped-def]
+        starts.append(run.name)
+        own.empty_folder(folder)
+        pretend(run, folder, entered=run.case.xi or 0.0)
+        fake_end(folder)
+        return rav.ended(folder), 1.0
+
+    monkeypatch.setattr(script, "start", start)
+    whole = rav.read_ascii
+
+    def broken(path: Path, grids: Grids) -> np.ndarray:
+        raise ValueError("cut off")
+
+    monkeypatch.setattr(rav, "read_ascii", broken)
+    step = ["ravaflow", "A1-60m", "A2-60m", "--container", "x"]
+    assert script.main(step) == 1 and starts == ["A1-60m", "A2-60m"]
+    assert own.read_rows(home) == [] and "cannot be read" in capsys.readouterr().out
+    monkeypatch.setattr(rav, "read_ascii", whole)
+    assert script.main(step) == 0 and len(starts) == 2
+    assert [row["status"] for row in own.read_rows(home)] == ["ok", "ok"]
+
+
+@pytest.mark.parametrize("wrote", ["nothing", "the start", "a flow"])
+def test_a_timing_run_without_a_result_is_not_a_time(
+    wrote: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = registered(tmp_path, monkeypatch)
+    ready_for_cases(home, tmp_path, monkeypatch)
+    monkeypatch.setattr(script, "require_worked", lambda *_: None)
+
+    def start(run: Run, options: object, zeta: object, folder: Path, timing: bool = False):  # type: ignore[no-untyped-def]
+        own.empty_folder(folder)
+        depth = build(run).depth
+        prefix = rav.prefix_of(run)
+        path = rav.Output(run, folder).files / f"{prefix}_ascii"
+        path.mkdir(parents=True)
+        if wrote != "nothing":
+            last = np.roll(depth, 3, axis=1) if wrote == "a flow" else depth
+            (path / f"{prefix}_hflow0001.asc").write_bytes(esri(last, float(run.dx)))
+        fake_end(folder)
+        return rav.ended(folder), 1.0
+
+    monkeypatch.setattr(script, "start", start)
+    assert script.main(["ravaflow", "--timing", "--container", "x"]) == (wrote != "a flow")
+    (row,) = own.read_rows(home)
+    assert row["status"] == ("ok" if wrote == "a flow" else "crashed")
+
+
+def test_the_machines_faults_are_not_ravaflows(tmp_path: Path) -> None:
+    fake_end(tmp_path, 137)
+    assert "killed" in (rav.machine_fault(tmp_path, 60.0) or "")
+    assert rav.machine_fault(tmp_path, 14_500.0) is None
+    fake_end(tmp_path, 1)
+    assert rav.machine_fault(tmp_path, 60.0) is None
+    (tmp_path / "run.log").write_text("write: No space left on device")
+    assert rav.machine_fault(tmp_path, 60.0) is not None
+
+
+def test_a_long_first_step_is_no_reason_to_give_up_a_speed(tmp_path: Path) -> None:
+    """A2 at 60 m cells: from rest, one step at CFL 0.4 takes 5.4 s and passes two output times."""
+    run = Run(CASES["A2"], 60, "")
+    grids, wet = build(run), build(run).depth > 0.0
+
+    def frame(t: float) -> Frame:
+        u = speed_from_rest(t, 0.2, 2.0, 0.1, 500.0)
+        return Frame(t, grids.depth, np.where(wet, u, 0.0), np.zeros_like(grids.depth))
+
+    found = read_run(run, grids, [frame(t) for t in (0.0, 5.42, 7.9, 9.0, 11.6, 20.0, 38.1, 41.7)])
+    assert found.status is Status.OK and found.values["time@10"] == 9.0
+    assert judge(CASES["A2"], 60, {run.name: found}, "r.avaflow").verdict is Verdict.RIGHT
 
 
 def test_serac_goes_from_the_grids_to_a_row(
@@ -696,9 +847,7 @@ def test_serac_goes_from_the_grids_to_a_row(
     run = Run(CASES["A2"], 60, "")
     monkeypatch.setattr(script, "require_this_solver", lambda: None)
     assert script.main(["serac", run.name]) == 2  # the probes come first
-    decision = rav.Decision(zeta=Zeta.XI, time_of=TimeOf.SUMMARY, empty=Empty.NONE)
-    (home / "probes.json").write_text(decision.to_json())
-    monkeypatch.setattr(own, "read_grids", lambda run, home: build(run))
+    ready_for_cases(home, tmp_path, monkeypatch)
     tries: list[bool] = []
 
     def solve(grids: Grids, case: Case, end_s: float, folder: Path, *, home: Path) -> own.Solved:

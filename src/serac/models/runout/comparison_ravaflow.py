@@ -53,7 +53,7 @@ from serac.models.runout.comparison_reader import (
     probes_say,
     read_run,
 )
-from serac.models.runout.comparison_run import one_name
+from serac.models.runout.comparison_run import one_name, sha256
 from serac.models.runout.params import GRAVITY
 
 PROGRAM = "r.avaflow.40G"
@@ -63,7 +63,9 @@ SETUP_FAILED = 90
 """Exit code of our own script when r.avaflow was not reached: no result, and no failed run."""
 SPEED_SHOWN_FROM_M = 0.02
 RELEASES = ("4.0G revision 7", "4.0G revision 6")
-"""The second is the fallback of section 6 and needs an amendment."""
+"""The second is the fallback of section 6 and needs `AMENDMENT_FALLBACK` in the plan."""
+AMENDMENT_FALLBACK = "Amendment: revision 6 of r.avaflow is run."
+CONTAINER = "serac-ravaflow"
 GRIDS_AN_OUTPUT = 12
 """A guess for the disk: depth, change of the bed, a table of points, and GRASS's own copies."""
 PROBE_XI = 500.0
@@ -159,13 +161,19 @@ def parameters(run: Run, zeta: Zeta | None, *, timing: bool = False) -> list[Par
         Parameter("cstopping", "0", said, "none"),
         Parameter("cmelt", "0", said, "none"),
         Parameter("limiter", "1", meant, "minmod: the first of the four that the manual lists"),
-        Parameter("cfl", "0.4,0.001", said, "its default; the second is the first step, s"),
+        Parameter(
+            "cfl",
+            "0.4,0.001",
+            said,
+            "its default; the second is the step, s, if the criterion does not apply",
+        ),
         Parameter(
             "thresholds",
             f"0.1,10000,10000,{SPEED_SHOWN_FROM_M},0.000001",
             meant,
-            "the fourth is said to be for display of speeds only. Its default, 1 m, could blank "
-            "speeds that are read, so it is serac's dry depth. The others are its defaults",
+            "the fourth is 'for the display of velocities and the computation of maximum "
+            "velocities'; whether that maximum sets the time step is not said. Its default, 1 m, "
+            "could blank speeds that are read, so it is serac's dry depth. The others are defaults",
         ),
         Parameter(
             "time",
@@ -191,7 +199,10 @@ LEFT_AT_DEFAULT = {
     "slidepar, tslide": "no block sliding without the map tslide",
     "drag, virtualmass, transformation, melting": "act between phases, or are switched off",
     "entrainment, tstop": "their switches are 0",
-    "flags k, m, t, v": "not given: no kept maps, one run, no waves, no pictures",
+    "indir": "recommended by the manual; our grids are already GRASS maps when it starts",
+    "flags k, m, t": "not given: no kept maps, one run, no waves",
+    "flag v": "not given: no pictures. The manual calls it active by default, so look at the echo: "
+    "pictures would add to the processor time",
 }
 """What the command does not name, and why. INFERRED, all of it."""
 
@@ -257,7 +268,18 @@ def write_work(
 def container_command(image: str, folder: Path) -> list[str]:
     """No network, one folder, the image's own ordinary user."""
     mount = f"{folder.resolve()}:/work"
-    options = ["--rm", "--network", "none", "-v", mount, "-w", "/work"]
+    options = [
+        "--rm",
+        "--init",
+        "--name",
+        CONTAINER,
+        "--network",
+        "none",
+        "-v",
+        mount,
+        "-w",
+        "/work",
+    ]
     return ["docker", "run", *options, image, "sh", "/work/run.sh"]
 
 
@@ -277,6 +299,21 @@ def shell_seconds(times: str) -> float:
     if len(found) != 4:
         raise ValueError(f"cannot read the times of the shell: {times!r}")
     return sum(60.0 * float(m) + float(s) for m, s in found[2:])
+
+
+def machine_fault(folder: Path, clock_s: float) -> str | None:
+    """Why this end says nothing about r.avaflow: killed long before the limit, or a full machine.
+
+    serac's runner treats the same faults alike. If only a part of r.avaflow is killed and it then
+    ends with another code, this does not see it.
+    """
+    if int((folder / "exit.txt").read_text()) == 137 and clock_s < TIME_LIMIT_S:
+        return "it was killed before the time limit, probably for lack of memory"
+    log = (folder / "run.log").read_text(encoding="utf-8", errors="replace")
+    for words in ("No space left on device", "Cannot allocate memory"):
+        if words in log:
+            return words
+    return None
 
 
 def ended(folder: Path) -> Ended:
@@ -383,37 +420,37 @@ class Output:
         return found
 
     def summary_times(self) -> dict[int, float]:
-        """`tsum` for each `nout`. The manual names the columns, not the layout of the file."""
-        name = f"{prefix_of(self.run)}_summary.txt"
-        path = self.files / f"{prefix_of(self.run)}_files" / name
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        at = next(
-            (i for i, line in enumerate(lines) if {"nout", "tsum"} <= set(line.split())), None
-        )
-        if at is None:
-            raise ValueError(f"{name}: no header with nout and tsum")
-        head = lines[at].split()
-        out: dict[int, float] = {}
-        for line in lines[at + 1 :]:
-            row = line.split()
-            if len(row) != len(head) or not row[head.index("nout")].isdecimal():
-                continue
-            out[int(row[head.index("nout")])] = float(row[head.index("tsum")])
-        if not out:
-            raise ValueError(f"{name}: no rows under the header")
-        return out
+        """`tsum` for each `nout`; empty if there is no such table.
+
+        The manual names the columns, not the layout of the file, and says that a number at the end
+        of a header is that of the phase. The start needs no row.
+        """
+        rows = self._summary("tsum")
+        return ({0: 0.0} | rows) if rows else {}
 
     def internal_steps(self) -> int | None:
         """`nsum` of the last row, the number of its own time steps. None if it cannot be read."""
-        try:
-            path = self.files / f"{prefix_of(self.run)}_files"
-            text = (path / f"{prefix_of(self.run)}_summary.txt").read_text(errors="replace")
-            lines = [line.split() for line in text.splitlines()]
-            head = next(row for row in lines if {"nout", "nsum"} <= set(row))
-            rows = [r for r in lines if len(r) == len(head) and r[head.index("nout")].isdecimal()]
-            return int(rows[-1][head.index("nsum")])
-        except (OSError, StopIteration, IndexError, ValueError):
-            return None
+        rows = self._summary("nsum")
+        return int(rows[max(rows)]) if rows else None
+
+    def _summary(self, wanted: str) -> dict[int, float]:
+        prefix = prefix_of(self.run)
+        path = self.files / f"{prefix}_files" / f"{prefix}_summary.txt"
+        if not path.exists():
+            return {}
+        out: dict[int, float] = {}
+        head: list[str] = []
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            row = line.split()
+            names = [re.sub(r"\d+$", "", cell) for cell in row]
+            if {"nout", wanted} <= set(names):
+                head = names
+            elif head and len(row) == len(head) and row[head.index("nout")].isdecimal():
+                try:
+                    out[int(row[head.index("nout")])] = float(row[head.index(wanted)])
+                except ValueError:
+                    return {}
+        return out
 
     def frames(self, grids: Grids, time_of: TimeOf, empty: Empty) -> Iterator[Frame]:
         """In order of time, as the reader of both programs wants them.
@@ -423,10 +460,14 @@ class Output:
         """
         depths, x, y = (self._grids(what) for what in ("hflow", "vflowx", "vflowy"))
         times = self.summary_times() if time_of is TimeOf.SUMMARY else {}
+        before = -1.0
         for number in self.numbers():
             if time_of is TimeOf.SUMMARY and number not in times:
                 raise ValueError(f"{self.run.name}: output {number} is not in the summary")
             time_s = times[number] if times else number * OUTPUT_EVERY_S
+            if time_s == before:
+                continue  # one long step passed two output times: the same moment twice
+            before = time_s
             depth = read_ascii(depths[number], grids)
             speeds: list[F64 | None] = [None, None]
             if number in x and number in y:
@@ -438,6 +479,23 @@ class Output:
                     None if s is None else np.where(np.isnan(s) & dry, 0.0, s) for s in speeds
                 ]
             yield Frame(time_s, depth, *speeds)
+
+    def worked(self, grids: Grids, empty: Empty | None = None) -> bool:
+        """Whether there is an output after the start, whole and with the right volume.
+
+        Its times are not looked at, so it serves the timing run too. `empty` None: a probe, where
+        nobody knows yet what an empty cell is.
+        """
+        numbers = self.numbers()
+        if not numbers:
+            return False
+        depth = read_ascii(self._grids("hflow")[numbers[-1]], grids)
+        if empty is not Empty.DRY and empty is not None and np.isnan(depth).any():
+            return False
+        depth = np.where(np.isnan(depth), 0.0, depth)
+        kept = abs(float(depth.sum()) / float(grids.depth.sum()) - 1.0) <= VOLUME_LIMIT
+        moved = numbers[-1] > 0 and not np.allclose(depth, grids.depth, atol=1e-5)
+        return kept and moved
 
     def echo(self) -> str:
         """The parameters as r.avaflow repeats them."""
@@ -468,6 +526,8 @@ class Decision:
     time_of: TimeOf | None = None
     empty: Empty | None = None
     seen: Mapping[str, float | None] | None = None
+    made_with: Mapping[str, str] | None = None
+    """The plan, image, release and translation of the probes. Cases need the last three alike."""
 
     @property
     def final(self) -> bool:
@@ -499,6 +559,17 @@ def decided(decision: Decision | None, plan: str) -> tuple[Zeta, TimeOf, Empty]:
     if empty is Empty.DRY and AMENDMENT_EMPTY not in " ".join(plan.split()):
         raise UndecidedError(f"the plan lacks the words: {AMENDMENT_EMPTY}")
     return zeta, time_of, empty
+
+
+def translation() -> str:
+    """One checksum of everything that r.avaflow is told, for every run and either reading."""
+    told = [
+        scripts(run, zeta, timing=timing)
+        for run in all_runs()
+        for zeta in Zeta
+        for timing in (False, True)
+    ]
+    return sha256(json.dumps(told, sort_keys=True).encode())
 
 
 def which_empty(outputs: Mapping[str, Output]) -> Empty | None:

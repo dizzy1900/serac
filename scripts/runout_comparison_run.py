@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -122,6 +123,7 @@ def serac(options: argparse.Namespace) -> int:
         return with_solver(options.solver, ["serac", *same])
     require_this_solver()
     rav.decided(decision(), plan_text())  # the plan runs the probes first
+    own.require_committed(HOME / "probes.json")
     version = params.SOLVER_VERSION
     if options.timing:
         return time_serac(plan, commit, version)
@@ -155,6 +157,7 @@ def serac(options: argparse.Namespace) -> int:
 def time_serac(plan: str, commit: str, version: str) -> int:
     rows = own.read_rows(HOME)
     require_worked(rows, "serac", version)
+    own.require_hours(rows, "serac", version)
     if not own.attempts_left(rows, TIMED.name, "serac", version, timing=True):
         raise own.RefusedError("the timing run has been made")
     done = own.solve(own.read_grids(TIMED, HOME), TIMED.case, TIMED.end_s, None, home=HOME)
@@ -191,11 +194,20 @@ def image_id(image: str) -> str:
     return done.stdout.strip()
 
 
+def require_no_other() -> None:
+    """An interrupted run may have left its container at work, on the same folder."""
+    asked = ["docker", "ps", "-q", "--filter", f"name=^{rav.CONTAINER}$"]
+    done = subprocess.run(asked, capture_output=True, check=False, text=True)
+    if done.returncode != 0 or done.stdout.strip():
+        raise own.RefusedError(f"a container {rav.CONTAINER} is at work, or docker does not answer")
+
+
 def start(
     run: Run, options: argparse.Namespace, zeta: Zeta | None, folder: Path, timing: bool = False
 ) -> tuple[rav.Ended, float]:
     """Start r.avaflow once. Raises if it was not reached, which is no result of its own."""
     own.require_registered(HOME)
+    require_no_other()
     grids = own.read_grids(run, HOME)
     own.empty_folder(folder)
     own.require_room(folder, grids.bed.size, run.end_s, rav.GRIDS_AN_OUTPUT)
@@ -210,7 +222,13 @@ def start(
     if not (folder / "exit.txt").exists():
         tail = own.without_home("\n".join((done.stdout + done.stderr).splitlines()[-10:]))
         raise own.RefusedError(f"r.avaflow was not reached (exit {done.returncode}):\n{tail}")
-    return rav.ended(folder), time.monotonic() - clock
+    clock = time.monotonic() - clock
+    fault = rav.machine_fault(folder, clock)
+    if fault is not None:
+        shutil.rmtree(folder)
+        raise own.RefusedError(f"the machine's fault, so nothing was counted: {fault}")
+    (folder / "clock.txt").write_text(f"{clock:.3f}")
+    return rav.ended(folder), clock
 
 
 def ravaflow_row(
@@ -250,6 +268,20 @@ def probe_folder(run: Run, entered: Zeta) -> Path:
     return HOME / "work" / "probes" / (run.name + ("-again" if again else ""))
 
 
+def made_with(options: argparse.Namespace, plan: str) -> dict[str, str]:
+    return {
+        "plan_sha256": plan,
+        "image": image_id(options.container),
+        "release": options.release,
+        "translation": rav.translation(),
+    }
+
+
+def require_cases_not_begun() -> None:
+    if any(row["program"] == RAVAFLOW and row["case"] in CASES for row in own.read_rows(HOME)):
+        raise own.RefusedError("r.avaflow has begun its cases, so the probes are over")
+
+
 def round_of(before: rav.Decision | None) -> Zeta:
     """Which value the probes are at: the first, or the second if the first asked for it."""
     if before is None:
@@ -261,7 +293,10 @@ def round_of(before: rav.Decision | None) -> Zeta:
 
 def probes(options: argparse.Namespace) -> int:
     plan, commit = own.require_registered(HOME), own.require_clean_tree(HOME)
-    image_id(options.container)
+    if options.release != rav.RELEASES[0] and rav.AMENDMENT_FALLBACK not in plan_text():
+        raise own.RefusedError(f"the plan lacks the words: {rav.AMENDMENT_FALLBACK}")
+    require_cases_not_begun()
+    made = made_with(options, plan)
     entered = round_of(decision())
     failed = False
     for run in rav.PROBE_RUNS:
@@ -270,33 +305,65 @@ def probes(options: argparse.Namespace) -> int:
         third = rav.third_value(run, entered)
         # An amended plan has another hash, and may start its probes again
         same = {"timing": False, "friction_third": third, "plan_sha256": plan}
+        own.require_hours(own.read_rows(HOME), RAVAFLOW, options.release)
         while own.attempts_left(own.read_rows(HOME), run.name, RAVAFLOW, options.release, **same):
             folder = probe_folder(run, entered)
             done, clock = start(run, options, entered, folder)
-            own.add_row(ravaflow_row(run, options, entered, done, clock, plan, commit), HOME)
+            status = done.status
+            if status is Status.OK and not rav.Output(run, folder).numbers():
+                status = Status.CRASHED
+            row = ravaflow_row(run, options, entered, done, clock, plan, commit)
+            row |= {"status": status.value, "made_with": made, "folder": folder.name}
+            row["log"] = None if status is Status.OK else own.without_home(done.log)
+            own.add_row(row, HOME)
             keep_echo(rav.Output(run, folder), folder.name)
-            say(f"{RAVAFLOW} {folder.name}: {done.status.value}")
-            failed |= done.status is not Status.OK
+            say(f"{RAVAFLOW} {folder.name}: {status.value}")
+            failed |= status is not Status.OK
     return 1 if failed else 0
 
 
+def probe_outputs(plan: str, entered: Zeta) -> tuple[dict[str, rav.Output], dict[str, str]]:
+    """The grids of the probes, if the last row of each says that they belong to this plan.
+
+    Refuses, and writes nothing, while a probe is missing, failed, or was made with something else.
+    """
+    outputs: dict[str, rav.Output] = {}
+    made: list[dict[str, str]] = []
+    rows = own.read_rows(HOME)
+    for run in rav.PROBE_RUNS:
+        folder = probe_folder(run, entered)
+        mine = [row for row in rows if row.get("folder") == folder.name]
+        last = mine[-1] if mine else None
+        if (
+            last is None
+            or last["status"] != Status.OK.value
+            or last["plan_sha256"] != plan
+            or last["friction_third"] != rav.third_value(run, entered)
+            or not (folder / "exit.txt").exists()
+        ):
+            raise own.RefusedError(f"{folder.name} has not worked under this plan: run `probes`")
+        made.append(last["made_with"])
+        outputs[run.name] = rav.Output(run, folder)
+    if any(m != made[0] for m in made) or made[0]["translation"] != rav.translation():
+        raise own.RefusedError("the probes were not all made with one image and this translation")
+    return outputs, made[0]
+
+
 def decide(options: argparse.Namespace) -> int:
-    own.require_registered(HOME)
+    plan = own.require_registered(HOME)
+    require_cases_not_begun()
     if not options.echo_read:
         raise own.RefusedError(
             "read the files in reports/ravaflow_comparison/parameters/ first: does r.avaflow "
             "repeat every value of `show`? If so, say --echo-read. If not, stop (HOWTO.md)"
         )
     entered = round_of(decision())
-    outputs = {}
-    for run in rav.PROBE_RUNS:
-        folder = probe_folder(run, entered)
-        if (folder / "exit.txt").exists() and rav.ended(folder).status is Status.OK:
-            outputs[run.name] = rav.Output(run, folder)
+    outputs, made = probe_outputs(plan, entered)
     try:
         found = rav.decide(outputs, entered)
     except (OSError, ValueError) as error:
         found = rav.Decision(stop=own.without_home(f"its output cannot be read: {error}"))
+    found = replace(found, made_with=made)
     (HOME / "probes.json").write_text(found.to_json(), encoding="utf-8")
     say(found.to_json())
     if found.repeat:
@@ -304,12 +371,31 @@ def decide(options: argparse.Namespace) -> int:
     return 0 if found.stop is None else 1
 
 
+def release_of_probes() -> str:
+    found = decision()
+    if found is None or found.made_with is None:
+        raise own.RefusedError("probes.json does not say what the probes were made with")
+    return found.made_with["release"]
+
+
+def require_same_as_probes(container: str) -> str:
+    """The release that the probes were run with. Refuses another image or another translation."""
+    release, found = release_of_probes(), decision()
+    assert found is not None and found.made_with is not None
+    if found.made_with["image"] != image_id(container):
+        raise own.RefusedError("this is not the image that the probes were run with")
+    if found.made_with["translation"] != rav.translation():
+        raise own.RefusedError("what r.avaflow is told has changed since the probes")
+    return release
+
+
 def ravaflow(options: argparse.Namespace) -> int:
     plan, commit = own.require_registered(HOME), own.require_clean_tree(HOME)
     zeta, time_of, empty = rav.decided(decision(), plan_text())
-    image_id(options.container)
+    own.require_committed(HOME / "probes.json")
+    options.release = require_same_as_probes(options.container)
     if options.timing:
-        return time_ravaflow(options, zeta, plan, commit)
+        return time_ravaflow(options, zeta, empty, plan, commit)
     failed = False
     for run in chosen(options.runs, options.all, rav.order_for_ravaflow()):
         while own.attempts_left(
@@ -317,14 +403,22 @@ def ravaflow(options: argparse.Namespace) -> int:
         ):
             own.require_hours(own.read_rows(HOME), RAVAFLOW, options.release)
             folder = HOME / "work" / "r.avaflow" / run.name
-            done, clock = start(run, options, zeta, folder)
+            if (folder / "clock.txt").exists():  # it ended before, and could not be read then
+                done, clock = rav.ended(folder), float((folder / "clock.txt").read_text())
+            else:
+                done, clock = start(run, options, zeta, folder)
             output, grids = rav.Output(run, folder), build(run)
             status = done.status
-            if status is Status.OK and not output.numbers():
-                status = Status.CRASHED
-            # An output that cannot be read raises here, leaves no row and keeps its folder
-            frames = output.frames(grids, time_of, empty) if status is Status.OK else iter(())
-            reading = read_run(run, grids, frames, status)
+            try:
+                if status is Status.OK and not output.numbers():
+                    status = Status.CRASHED
+                frames = output.frames(grids, time_of, empty) if status is Status.OK else iter(())
+                reading = read_run(run, grids, frames, status)
+            except (OSError, ValueError, KeyError) as error:
+                why = own.without_home(str(error))
+                say(f"{RAVAFLOW} {run.name}: cannot be read, kept in {folder.name}/: {why}")
+                failed = True
+                break
             row = ravaflow_row(run, options, zeta, done, clock, plan, commit) | {
                 "status": reading.status.value,
                 "readings": dict(reading.values),
@@ -340,19 +434,30 @@ def ravaflow(options: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
-def time_ravaflow(options: argparse.Namespace, zeta: Zeta, plan: str, commit: str) -> int:
+def time_ravaflow(
+    options: argparse.Namespace, zeta: Zeta, empty: rav.Empty, plan: str, commit: str
+) -> int:
     rows = own.read_rows(HOME)
+    own.require_hours(rows, RAVAFLOW, options.release)
     require_worked(rows, RAVAFLOW, options.release)
     if not own.attempts_left(rows, TIMED.name, RAVAFLOW, options.release, timing=True):
         raise own.RefusedError("the timing run has been made")
     folder = HOME / "work" / "r.avaflow" / f"{TIMED.name}-timing"
     done, clock = start(TIMED, options, zeta, folder, timing=True)
+    status = done.status
+    try:
+        if status is Status.OK and not rav.Output(TIMED, folder).worked(build(TIMED), empty):
+            status = Status.CRASHED
+    except (OSError, ValueError, KeyError):
+        status = Status.CRASHED
     row = ravaflow_row(TIMED, options, zeta, done, clock, plan, commit)
     row |= {"timing": True, "command": rav.command(TIMED, zeta, timing=True)}
+    row |= {"status": status.value}
+    row["log"] = None if status is Status.OK else own.without_home(done.log)
     own.add_row(row, HOME)
     shutil.rmtree(folder)
-    say(f"{RAVAFLOW} timing run: {done.status.value}")
-    return 0 if done.status is Status.OK else 1
+    say(f"{RAVAFLOW} timing run: {status.value}")
+    return 0 if status is Status.OK else 1
 
 
 # -- what needs no solver --------------------------------------------------------------------------
@@ -383,6 +488,8 @@ def last_timing(rows: list[dict[str, Any]], program: str, version: str) -> dict[
 
 def result(options: argparse.Namespace) -> int:
     own.require_registered(HOME)
+    own.require_clean_tree(HOME)  # also refuses if there is a result, or a row is gone
+    options.release = release_of_probes()
     rows = own.read_rows(HOME)
     programs = [("serac", version) for version in VERSIONS] + [(RAVAFLOW, options.release)]
     open_runs = [
@@ -407,6 +514,9 @@ def result(options: argparse.Namespace) -> int:
     ]
     if open_runs:
         text += ["", f"**{len(open_runs)} runs were not made. They count as failed.**"]
+    unused = [r for r in rows if r["program"] == RAVAFLOW and r["version"] != options.release]
+    if unused:
+        text += ["", f"{len(unused)} rows of another release of r.avaflow are not used here."]
     for version in VERSIONS:
         ours = own.readings(rows, "serac", version)
         our_time = last_timing(rows, "serac", version)
@@ -439,7 +549,7 @@ def parser() -> argparse.ArgumentParser:
             sub.add_argument("--all", action="store_true")
         if container:
             sub.add_argument("--container", required=True, help="the image that you have built")
-        if container or name == "result":
+        if name == "probes":
             sub.add_argument("--release", choices=rav.RELEASES, default=rav.RELEASES[0])
         return sub
 

@@ -57,7 +57,7 @@ FRONT_STATION_M = 4800.0
 FRONT_SHARE = 0.8
 SLAB_M = 60.0
 TIME_SLACK_S = 0.01
-READ_WITHIN_S = 1.0
+READ_WITHIN_S = OUTPUT_EVERY_S
 """How far from an asked time an output may lie. It is compared with the formula at its own time."""
 LONGEST_GAP_S = 4.0
 SLOWER_BY_EQUATION = 0.03
@@ -258,7 +258,8 @@ def read_run(
             raise ValueError(f"{run.name}: output {frame.depth.shape}, grid {grids.depth.shape}")
         if times and frame.time_s <= times[-1]:
             raise ValueError(f"{run.name}: the outputs are not in order of time")
-        if frame.time_s - (times[-1] if times else 0.0) > LONGEST_GAP_S + TIME_SLACK_S:
+        gap = frame.time_s - (times[-1] if times else 0.0)
+        if watched and gap > LONGEST_GAP_S + TIME_SLACK_S:
             raise ValueError(f"{run.name}: no output for more than 4 s before {frame.time_s:g} s")
         if frame.time_s > run.end_s + READ_WITHIN_S:
             break
@@ -278,7 +279,7 @@ def read_run(
             away, before = abs(frame.time_s - wanted), values.get(f"time@{wanted:g}")
             if away <= READ_WITHIN_S and (before is None or away < abs(before - wanted)):
                 values |= {f"time@{wanted:g}": frame.time_s} | _at(run, grids, frame, wanted)
-    if not times or times[-1] < run.end_s - READ_WITHIN_S:
+    if not times or times[-1] < run.end_s - READ_WITHIN_S + TIME_SLACK_S:
         return Reading(Status.CRASHED, volume_error=worst)
     if abs(worst) > VOLUME_LIMIT:
         return Reading(Status.VOLUME, volume_error=worst)
