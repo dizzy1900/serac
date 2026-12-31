@@ -41,6 +41,7 @@ import logging
 import random
 import socket
 import threading
+import traceback
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -67,7 +68,7 @@ from serac.settings import get_settings
 logger = logging.getLogger(__name__)
 
 ADAPTER_NAME = "SeedLinkFeed"
-ADAPTER_VERSION = "0.2.0"
+ADAPTER_VERSION = "0.2.1"
 CONNECT_TIMEOUT_S = 10.0
 
 # Where the numbers come from. All but the first are judgements of an AI agent, not measured optima.
@@ -178,6 +179,10 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
                     if isinstance(exc.__context__, TypeError):
                         raise exc.__context__ from None  # a fault in the code, as gap 58 was
                     logger.warning("%s at %s did not answer: %s", name, address, exc)
+                    # ObsPy leaves the socket open, and the error keeps hold of it. A server that
+                    # is dead for days would use up the files that a program may have open.
+                    for error in (exc, exc.__context__):
+                        traceback.clear_frames(error.__traceback__ if error else None)
                     failure = exc
                 else:
                     logger.info("%s answered at %s", name, address)
