@@ -109,4 +109,10 @@ Whatever comes out, it is research code on made-up ground. It is not tested agai
 
 ## Changes after the commit
 
-None yet.
+No limit, case or reference was changed.
+
+1. **The slopes in the cells are not minmod** but the mean of the two differences, at most twice the smaller and 0 where they differ in sign, and `H` and `eta` keep theirs in the last wet cell of a front.
+   Made while only the exact cases E1 to E6 had a reference to look at. The dry front in a V (E3) was 22 % late at 10 m cells with minmod; it is 15 % late in the same test now. A flux with the exact answer beside a dry cell gained one point more and was left out.
+2. **E3 still misses its limit of 3 % in the V and the parabola**, known before the valley runs were made. By the rules above that alone rules out both "useful" answers. The limit stays, and the other cases are run and reported all the same.
+3. In E1 the lower end has a bank. The model lets water out there, so an open lake would not be at rest.
+4. In the 100 km valley of L6 no two sections are alike, because equal ones are worked out only once.
