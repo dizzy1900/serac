@@ -16,6 +16,7 @@ from serac.domain.manifest import ManifestStatus
 from serac.pipelines.build_cube import (
     REQUIRED_LAYERS,
     TEMPORAL_LAYERS,
+    CubeAoi,
     CubeBuildReport,
     build_cube,
     resolve_cube_aoi,
@@ -232,6 +233,37 @@ def test_fictional_aoi_reads_committed_files(repo_root: Path, tmp_path: Path) ->
     ds = open_cube(tmp_path / "features" / "testland-valley" / "cube.zarr").load()
     assert bool(ds["dem"].isnull().all()) and ds.sizes["time"] == 0
     assert validate_stac(tmp_path / "features" / "testland-valley" / "stac", SCHEMAS) == []
+
+
+def test_a_ledgered_file_that_is_not_on_disk_is_left_out_and_named(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """A fresh clone has the ledger and not `data/raw`. The build used to die on the first file."""
+    ledger = JsonlManifestLedger(repo_root / "data" / "manifest.jsonl")
+    rows = [
+        e
+        for e in select_entries(ledger, "chamoli-rishiganga", raw_root_rel="data/raw")
+        if e.status is ManifestStatus.fetched
+    ]
+    assert {"dem_glo30", "sentinel2_earthsearch"} <= {e.source.value for e in rows}
+    grid = grid_from_bbox("chamoli-rishiganga", 32644, CHAMOLI, resolution=300.0)
+    (tmp_path / "data").mkdir()
+    report = build_cube(
+        CubeAoi("chamoli-rishiganga", 32644, CHAMOLI, grid, committed_grid=False),
+        T0,
+        T1,
+        raw_root=tmp_path / "data" / "raw",  # the ledger is real, the files are not here
+        ledger=ledger,
+        out=tmp_path / "out",
+        repo_root=tmp_path,
+        reports_dir=tmp_path / "reports",
+        include_synthetic=False,
+    )
+    assert report.entries_considered == 0
+    assert all(layer.status == "not_fetched" for layer in report.layers)
+    named = [w for w in report.warnings if "not on disk" in w]
+    assert len(named) == 1 and f"{len(rows)} ledgered file(s)" in named[0]
+    assert "dem_glo30=" in named[0] and "sentinel2_earthsearch=" in named[0]
 
 
 def test_resolve_cube_aoi_overrides_and_errors(tmp_path: Path) -> None:

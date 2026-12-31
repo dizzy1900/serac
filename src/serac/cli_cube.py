@@ -21,9 +21,11 @@ from serac.pipelines.build_cube import (
     CUBE_DIRNAME,
     REQUIRED_LAYERS,
     CubeBuildReport,
+    absent_warning,
     build_cube,
     resolve_cube_aoi,
     select_entries,
+    split_by_presence,
 )
 from serac.settings import get_settings
 
@@ -147,6 +149,9 @@ def build(
         for e in entries:
             table.add_row(e.source.value, e.status.value, e.product_id, e.path or "-")
         console.print(table)
+        _, absent = split_by_presence(entries, repo_root)
+        if absent:
+            console.print(f"[yellow]warning:[/yellow] {absent_warning(absent)}")
         console.print("[dim]dry run: nothing written.[/dim]")
         return
     try:

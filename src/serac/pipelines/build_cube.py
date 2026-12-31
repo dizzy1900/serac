@@ -2,15 +2,17 @@
 
 Inputs are ledger entries only: a pixel enters the cube if, and only if, a `fetched` (or
 explicitly `synthetic`) row points at a file under `raw_root` (or under
-`tests/fixtures/synthetic/`). Layers with nothing to build are all-NaN with
-`status: not_fetched`. The cube's time axis is the union of the imaging layers' acquisition
-times; every temporal layer is aligned to it and carries a `<layer>_valid(time)` flag.
+`tests/fixtures/synthetic/`). A row whose file is not on disk is left out and counted in a
+warning. Layers with nothing to build are all-NaN with `status: not_fetched`. The cube's time axis
+is the union of the imaging layers' acquisition times; every temporal layer is aligned to it and
+carries a `<layer>_valid(time)` flag.
 """
 
 from __future__ import annotations
 
 import json
 import time as _time
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -40,6 +42,7 @@ from serac.pipelines.layers._base import (
     VALID_SUFFIX,
     LayerBuilder,
     LayerStatus,
+    resolve_path,
     to_utc_naive,
 )
 from serac.pipelines.layers.dem import DemLayerBuilder, derive_terrain
@@ -211,6 +214,31 @@ def select_entries(
     return out
 
 
+def split_by_presence(
+    entries: Sequence[ManifestEntry], repo_root: Path
+) -> tuple[list[ManifestEntry], list[ManifestEntry]]:
+    """(rows whose file is on disk, rows whose file is not).
+
+    A `fetched` row outlives its bytes: `data/raw` is not in git, so in a fresh clone most rows
+    name a file that is not there. Such a row contributes nothing, and the build says so.
+    """
+    present: list[ManifestEntry] = []
+    absent: list[ManifestEntry] = []
+    for e in entries:
+        (present if resolve_path(repo_root, e).is_file() else absent).append(e)
+    return present, absent
+
+
+def absent_warning(absent: Sequence[ManifestEntry]) -> str:
+    """One sentence naming how many ledgered files are missing, by source."""
+    by_source = Counter(e.source.value for e in absent)
+    listed = ", ".join(f"{source}={n}" for source, n in sorted(by_source.items()))
+    return (
+        f"{len(absent)} ledgered file(s) for this AOI are not on disk and were left out "
+        f"({listed}); a layer that needs them is not_fetched, partial, or built from what is left"
+    )
+
+
 def _union_times(layers: Sequence[xr.DataArray]) -> np.ndarray:
     stamps: list[np.datetime64] = []
     for da in layers:
@@ -293,7 +321,10 @@ def build_cube(
     entries = select_entries(
         ledger, aoi.aoi_id, raw_root_rel=raw_root_rel, include_synthetic=include_synthetic
     )
+    entries, absent = split_by_presence(entries, repo_root)
     warnings: list[str] = []
+    if absent:
+        warnings.append(absent_warning(absent))
     if aoi.override_ignored:
         warnings.append(aoi.override_ignored)
 
@@ -301,7 +332,9 @@ def build_cube(
     dem = dem_builder.build(grid, entries, window)
     slope, aspect = derive_terrain(dem, grid)
     if dem.attrs.get("status") == LayerStatus.not_fetched.value:
-        warnings.append("dem: no fetched GLO-30 crop for this AOI; dem/slope/aspect are NaN")
+        warnings.append(
+            "dem: no fetched GLO-30 crop on disk for this AOI; dem/slope/aspect are NaN"
+        )
     else:
         # A DEM crop smaller than the AOI extent leaves real NaN holes. Say so: a 12 %-covered
         # DEM must never read as a complete one (STATIC_COVERAGE_COMPLETE is the threshold).

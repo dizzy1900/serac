@@ -63,6 +63,13 @@ uv run serac --help         # CLI entrypoint
 uv run serac validate all   # every suite, offline; exit code 3 is expected today (unmet criteria)
 ```
 
+To build a small feature cube from the committed samples (a fresh clone has no `data/raw`, so without
+`--raw-root` every layer that needs a fetched file stays empty and the build warns):
+
+```bash
+uv run serac cube build --aoi chamoli-rishiganga --from 2021-01-01 --to 2021-02-15 --raw-root data/fixtures
+```
+
 No credentials and no data download are needed for any of these after the first install. To resume the
 work, read [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
