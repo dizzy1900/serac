@@ -345,16 +345,17 @@ for L2, and they go together with `worst_place`.
 
 | | 60 m | 30 m |
 |---|---|---|
-| **The arrival carries the fault** | **23 cases** (12 early, 11 late) | **22** (10 early, 12 late) |
-| Fault not isolated | 10 | 11 |
-| Early | 14 cases | 13 cases |
+| **The arrival carries the fault** | **24 cases** (13 early, 11 late) | **22** (10 early, 12 late) |
+| Fault not isolated | 10 | 12 |
+| Early | 15 cases | 13 cases |
 | Late | 19 | 20 |
-| Null | 3 | 3 |
-| Within 10 % | 16 of 33 | 19 of 33 |
+| On time | 0 | 1 |
+| Null | 4 | 4 |
+| Within 10 % | 16 of 34 | 20 of 34 |
 | Earliest | -81 %, the diagonal wall; then -47 %, drops of 100 m | -81 %, a wall one 30 m cell thick; then -24 %, drops of 100 m |
 | Latest | +58 %, a side branch of 14 cells | +34 %, the same |
 
-The five sill cases share one bed at 60 and 30 m, and so do the two stepped-slope cases, so these are 28 different numbers and not 33. Of the 23 and 22, 18 and 17 are different.
+The five sill cases share one bed at 60 and 30 m, and so do the two stepped-slope cases, so these are 29 different numbers and not 34. Of the 24 and 22, 19 and 17 are different.
 
 **What changed from v0.6.0.** The bed of each case that v0.6.0 missed and v0.7.0 meets was run again. In per cent, v0.6.0 then v0.7.0:
 
@@ -451,8 +452,8 @@ near the top of the climbs, has no relative error, so more runs of this kind wil
 ## 7. How to repeat it
 
 One command runs what is missing for the source in the tree, and another writes the data and the table. The prose of
-section 6 is for v0.7.0 and has to be written again for another solver. The whole of it, 667 runs, took about 17 minutes of processor time, the longest single run about 2.
-A new solver repeats 449 of them, about 4 minutes; those of the independent scheme are kept.
+section 6 is for v0.7.0 and has to be written again for another solver. The whole of it, 667 runs, took about 15 minutes of processor time on 31 December 2026, the longest single run about 2.
+A new solver repeats 462 of them, about 5 minutes; those of the independent scheme are kept.
 
 ```
 python scripts/runout_arrival_effects.py run --work DIR
