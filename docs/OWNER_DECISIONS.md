@@ -24,7 +24,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
 | **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 and Q2 | yes |
-| **Q11** | Fill false pits in the benchmark's ground? | At 30 m cells and finer, once the tests are stricter | after pull request 43 is updated | yes |
+| **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now**, before the new cost is known | yes |
 | **Q12b** | How large may that budget be? | Set it when the cost is known | after the second timing | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
@@ -41,13 +41,14 @@ Until you have answered the blind questions, **do not open**:
 
 - the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md` and `data/events/langtang-lhende-2026.json`;
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
-- the "Files changed" tab of a pull request, which shows parts of those files. The descriptions of 40, 42 and 43 are safe.
+- the "Files changed" tab of a pull request, which shows parts of those files. The descriptions of 40 and 42 are safe;
+- the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang.
 
 If you have seen or remember some of it, say so in your answer. The plans must state what had been seen.
 
 ## What comes before what
 
-1. **Now:** Q1, Q6, Q7, Q8, Q9, Q12a, Q13. Finding people takes longest.
+1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a, Q13. Finding people takes longest.
 2. **After the second timing of solver v0.7.0:** Q2 and Q12b. The first gave 145 core-hours against a budget of 120, on a busy machine, and is probably too high.
    The second is running under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): all 357 runs again, and a run counts only if the machine was quiet before and after it.
    So far only a few count, because the machine is busy; on a quiet one it takes about three hours. If it is not complete after 72 hours, the 145 stands. **You can help: leave the machine to it.**
@@ -60,7 +61,7 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say whether a forecast beats simple laws at places it was not fitted to.
 
-**The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. [43](https://github.com/dizzy1900/serac/pull/43) (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
+**The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
 [42](https://github.com/dizzy1900/serac/pull/42) (Q14) is a plan: merging it runs nothing.
 
 ## Up to the ensemble
@@ -123,7 +124,7 @@ Please also confirm the two limits of L11, which were chosen without data. They 
 ### Q4. Grid of 30 or 60 m, and how much computing?
 
 The registered plan runs its main members at 60 m, and stops if a timing pilot projects more than 40 core-hours or if the files pass 512 MB. 30 m is more accurate: in tests, flow over drops arrives
-6 to 19 % early, against 9 to 43 % at 60 m. Where drops fall badly on the grid it is up to 30 and 51 %.
+6 to 19 % early, against 9 to 43 % at 60 m. Where drops fall badly on the grid it is up to 30 and 51 %, and in drained V-shaped valleys at 45 degrees to the grid up to 42 and 57 %.
 
 | Main grid | Core-hours, v0.6.0 | With v0.7.0 | Storage limit |
 |---|---|---|---|
@@ -227,25 +228,23 @@ The rules count a condition as failed if any test behind it is an *expected fail
 
 ### Q11. Fill false pits in the benchmark's ground?
 
-In V-shaped valleys that cross the grid, the cells form pits that are not there. Flow arrives up to 89 % late at 60 m cells, or never. The ensemble's beds are already drained; the benchmark's ground is not.
-Evidence: pull request [43](https://github.com/dizzy1900/serac/pull/43), [ADR-0032](https://github.com/dizzy1900/serac/blob/d2a30a9daf07de850931cd693d97b5570dde9f13/docs/adr/ADR-0032-false-pits-in-crossing-valleys.md) (proposed) and [its results](https://github.com/dizzy1900/serac/blob/d2a30a9daf07de850931cd693d97b5570dde9f13/reports/v_valleys/RESULTS.md), only on made-up valleys.
+In V-shaped valleys that cross the grid, the cells form pits that are not there, and flow arrives late or never. The ensemble's beds are already drained; the benchmark's ground is not.
+Evidence: [results](https://github.com/dizzy1900/serac/blob/1126c24ab9620ab8575e1edf09d3966dabd085fe/reports/v_valleys/RESULTS.md) of pull request 43, only on made-up valleys. Filling was proposed first.
+An independent review found its tests too weak, and they were made stricter on 30 December. Nobody has reviewed the stricter tests yet, and nothing is built.
 
-**Do not answer yet.** An independent review confirmed the diagnosis and found the acceptance tests too weak: a build could pass all seven and still bring flow 54 % early at 60 m cells, by filling hollows that are real.
-At 30 m cells the same case stays within 8 %. Another session is making the tests stricter now.
+**Q11a. Build the step that fills them?**
 
 | Option | Cost | Unlocks | Risk |
 |---|---|---|---|
-| A. Fill them at 30 m cells and finer, one attempt only | one small step, stricter tests, an amendment | a fairer benchmark at the six sites | flow over real drops then arrives up to 20 % early. Cells of 20 and 8 m, which two sites have, are not tested |
-| B. Fill them at 60 m too | the same | the same for Langtang | it largely swaps late for early: up to 54 % early, and still up to 205 % late where friction nearly holds the flow |
-| C. Only state the limit | none | nothing | fitted friction makes up for pits that do not exist |
+| A. Only state the limit | none | nothing | flow is 27 to 67 % late at 30 m cells where pits are deep, more in steep valleys, or never arrives. Friction fitted there comes out too low |
+| B. Allow one build, at 30 and 20 m cells | one small step, nine tests, an amendment | a fairer benchmark at five of the six sites, if every test is met | flow over real drops then arrives too early, which is the unsafe side: 17 to 20 % at 31 degrees to the grid and 19 to 42 % at 45, where 18 % is allowed. So a miss is likely, and one miss ends it |
 
-**Recommendation:** A, once the stricter tests are in. Three smaller answers go with it:
+**Recommendation:** A. B probably ends there too. If you choose B, Blatten (8 m cells) and Langtang (60 m) stay unfilled while the others are filled: say whether you accept that.
 
-- *Halve the depth to which a hollow may be filled?* The review says it is about twice too generous. Yes, unless the new tests show otherwise.
-- *May small real hollows be filled too?* Yes, each one listed. The step cannot tell them apart.
-- *Is a 60 m run of Langtang worth making in the benchmark?* Decide after the test over drops; the review would leave it out of this step. The valley floor is under two cells wide on 86 % of the path.
+**Q11b. May the check against Langtang run on ground that still has its hollows?** *Yes:* a note in the amendments, written before the freeze, says what the hollows can do to the result. *No:* the check is reported as not evaluated.
+**Recommendation:** yes. Other conditions stop this check today anyway (Q9, Q10).
 
-Pull request 40 asks whether this fault should become a benchmark condition. If the step is built, its own tests do that job; if not, ask the reviewer. **Unknown:** the effect on real ground.
+Pull request 40 asks whether this fault should become a benchmark condition. Ask the reviewer of Q1. **Unknown:** the effect on real ground, and on how far a flow runs.
 
 ### Q12. Do extra runs count towards the benchmark's budget, and how large may it be?
 
@@ -314,6 +313,8 @@ Q6   Release volume, million m3:       10-160 / 10-200 / 10-490 / other:
 Q7   State the chance of arrival:      yes / no
 Q8   Old targets guard promotion:      yes / no
 Q9   Source outlines:                  I look for a person / nobody
+Q11a False pits:                       state the limit / allow one build
+Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
 Q12a Extra runs count in the budget:   yes / no
 Q13  Chamoli's arrival time:           try for the paper / buy the images / leave it
 Q14a M2, a force alone:                run the plan / mend the mass first / stop M2
@@ -330,4 +331,4 @@ Q20  Large files:                      I moved them to: / I do not know / second
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q2 and Q12b (second timing), Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1, Q2 and Q4), Q11 (stricter tests).
+**Not in the form, because they wait:** Q2 and Q12b (second timing), Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1, Q2 and Q4).
