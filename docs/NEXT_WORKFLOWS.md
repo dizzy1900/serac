@@ -16,7 +16,7 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | 6 | Build and test the next force inversion (M2) | a review of the mass study (pull request 47), then a new plan | the review and the new plan, yes |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
-Later, and nothing waits for them: a third detector plan, which only makes sense with a design that decides within 180 s, and
+Later, and nothing waits for them: a third detector plan, which waits for three live stations within 200 km of one Himalayan valley, or a choice to test elsewhere first (`docs/DETECTOR_OPTIONS.md`, `docs/DETECTOR_STATIONS.md`), and
 part 1 of L0 (ADR-0023).
 
 ## Before any of them
