@@ -69,7 +69,7 @@ Consequences, all intended:
 
 | Suite | Checks | Result |
 |---|---|---|
-| `validate-events` | 80 | pass |
+| `validate-events` | 81 | pass |
 | `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75). Since 31 December 2026 a third: ledgered files that are not on disk (gap 10) |
 | `validate-cube` | 24 | pass |
@@ -80,10 +80,11 @@ Consequences, all intended:
 | **`validate-runout`** | **41** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **456** | |
+| **total** | **457** | |
 
 The counts and results in this table were read from one GitHub run,
-[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026.
+[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026,
+except that `validate-events` gained a check on 31 December (80 before, 456 in all).
 One check of `validate-lfh`, added by pull request 19, stops the rejected config 0.3.0
 from being sealed. The suite judges M2's default config 0.1.0 only. `validate-runout`
 passed until solver v0.6.0 came into the tree on 2026-12-26 (gap 74). The project's owner accepted
@@ -145,7 +146,7 @@ there.
 
 ## Open pull requests
 
-Three drafts on 31 December 2026: 40 (runout solver v0.7.0), 43 (why flow is late in V-shaped valleys) and 50 (a proposed plan for M2's mass, of which nothing has been run; it advises not to run it). Nothing in this file rests on them. `docs/HANDOVER.md`
+On 31 December 2026: two drafts, 40 (runout solver v0.7.0) and 43 (why flow is late in V-shaped valleys). Nothing in this file rests on them. `docs/HANDOVER.md`
 says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
@@ -153,8 +154,8 @@ says what each waits for, what was merged since 24 December, and what comes next
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
 closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The 26 minor ones were gone
-through on 2026-12-31: 7 had been closed, 11 are mended, 3 are parts that were never built (gap 144), and
-5 are still open (gaps 145 to 148). Each has its verdict at the end of the audit file. An AI agent did this, and no
+through on 2026-12-31: 7 had been closed, 13 are mended, 3 are parts that were never built (gap 144), and
+3 are still open (gaps 145, 146 and 148). Each has its verdict at the end of the audit file. An AI agent did this, and no
 person has reviewed it. Most of the ten majors were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
 whose premise is that its reports can be trusted, that is the more serious half of the list.
@@ -344,7 +345,7 @@ entry. Ordered by what blocks the most.
   seal hashes configuration, not code: it cannot see that the draw scheme changed after it was
   written, which is why the sentence above has to say so.
 - **Gap 39 — no independent simulator.** `serac-swe-voellmy` has never been cross-validated
-  against r.avaflow or any other code, so its structural bias cannot be separated from
+  against r.avaflow, and against D-Claw only in ideal channels and one shortened corridor. So its structural bias cannot be separated from
   implementation error.
 
 **Half-finished work**
@@ -399,7 +400,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | CLI skeleton (`serac --help`, `--version`) | yes | yes | yes | n/a | n/a | no |
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
-| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
+| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 81 checks) | sources fetched live 2026-09-03 | n/a | no |
 | AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 107 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
@@ -474,8 +475,8 @@ ADR-0019 (the v2 forecast) comes with this tree.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
-| r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
+| `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — not cross-validated against an independent multi-phase simulator; r.avaflow is public but was never run here (gap 160)** | no |
+| r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — the source is public, nothing was built (gap 160)** | n/a | n/a | n/a | no |
 | Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
@@ -844,10 +845,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow could not be
-    obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
-    a registration wall. The acquisition attempt is recorded with dates and URLs in
-    `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
+39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow is public
+    (gap 160) but was never downloaded, built or run here: `infra/docker/ravaflow/README.md`.
+    **Cross-validation against an independent simulator is
     outstanding**, so structural bias and implementation error cannot be separated.
 40. **The frozen ensemble stops short because of its ranges and a solver error, not because
     single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
@@ -1728,11 +1728,11 @@ Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_20
     cube and its catalogue to `data/features/<aoi>/` and records nothing. No cube is committed. A row is
     not enough by itself: a Chamoli cube built on a fresh clone holds the synthetic Sentinel-1 pair, and nothing synthetic may be under
     `data/`. Somebody has to decide whether such a cube goes elsewhere or is refused, and what a row for a folder hashes.
-147. **Two event records hold unknowns without a note, and two contradict themselves.** `time.uncertainty_s` is `null` in
-    `langtang-lhende-2026` and `langtang-2015`, and so is `source_location.uncertainty_radius_m` in the first, with no field
-    note. The validator does not ask for one. The free text of `south-lhonak-2023` calls `dammed_river` and `secondary_surge`
-    `false`, and that of `blatten-2025` calls `secondary_surge` `false`, where the records hold `null`. Correcting this
-    changes data files and the index built from them, and then the validator can ask for the notes.
+147. ~~**Two event records hold unknowns without a note, and two contradict themselves.**~~ Fixed 2026-12-31. The free text of
+    `south-lhonak-2023` and `blatten-2025` no longer says `false` where the fields are `null`. The three null uncertainties
+    of `langtang-lhende-2026` and `langtang-2015` have a note, and `validate-events` asks for one. No value changed. Nothing
+    registered or stored holds the hash of these four records, except the index, which was rebuilt. The model itself still accepts such a null
+    without a note, so that the published contract stays as it is.
 148. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
     them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.
 
@@ -1751,9 +1751,8 @@ Found 2026-12-31 by a design study, `docs/VOLUME_OPTIONS.md`. Nothing was run. T
 
 Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.md`. No person has reviewed it, and no code was run for it.
 
-160. **"r.avaflow could not be obtained" was wrong when written.** Gap 39, `infra/docker/ravaflow/README.md`, the runout model card and `reports/runout_range/REPORT.md` say so, from 2026-09-03 on. Version 4.0G has been
-    on Zenodo since October 2024 (record 14005917, CC BY 4.0), and the author's site, landslidemodels.org, offers the source without a registration step on the page. The search had tried another site. Nothing was downloaded, built or run, and the licence inside the code was not read. serac's solver is still not r.avaflow, and
-    is still not compared with it.
+160. **"r.avaflow could not be obtained" was wrong when written.** Version 4.0G has been on Zenodo since October 2024 (record 14005917, CC BY 4.0), and the author's site, landslidemodels.org, offers the source without a registration step on the page. The search had tried another site.
+    The living documents were corrected on 2026-12-31. Some places still say it, on purpose: see gap 171. Nothing was downloaded, built or run, and the licence inside the code was not read. serac's solver is still not r.avaflow, and is still not compared with it.
 161. **Alarms in the valley were never compared.** `docs/DETECTOR_OPTIONS.md` says it did not examine river gauges, trip wires, radar or geophones near the channel. The systems found that did warn on such flows use
     exactly those, though only one has a published count (doi:10.5194/nhess-23-3015-2023). serac has no trigger that takes such a signal.
 162. **M2 was never compared with lsforce**, the open USGS package for the same task (doi:10.1785/0220210004). A published use of it explains 85 % of the Blatten records from stations 33 to 110 km away
@@ -1764,3 +1763,9 @@ Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.m
     criticised for being generic and in one language. serac sends nothing, so nobody was affected.
 165. **The breach relation is an old one, fitted to nine dams.** Newer ones are said to rest on 42 and 52 (doi:10.1061/(asce)nh.1527-6996.0000545, doi:10.1007/s10346-011-0271-y). Neither paper was read, and serac's
     relation was never scored beside them.
+
+### Found while correcting these pages (numbered from 171; 166 to 170 are kept for another branch)
+
+171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
+    docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
+    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
