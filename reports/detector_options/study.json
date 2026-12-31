@@ -1,6 +1,6 @@
 {
- "record_version": "1.0.0",
- "computed_at_utc": "2026-12-31T04:21:11+00:00",
+ "record_version": "1.1.0",
+ "computed_at_utc": "2026-12-31T04:44:58+00:00",
  "fetched_at_utc": "2026-12-31T04:17:50+00:00",
  "what_this_is": "Station metadata, stream ages and arithmetic. No waveform, no detector, no measured latency. Proves no 180 s.",
  "events_left_out": [
@@ -1061,6 +1061,445 @@
      "200": 0.76,
      "300": 0.95,
      "400": 1.0
+    }
+   }
+  }
+ },
+ "added_by_the_review": {
+  "parts": {
+   "high_mountain_asia": {
+    "nodes": 249,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 215.0,
+      "p50": 526.0,
+      "p90": 787.0
+     },
+     "share_third_within_km": {
+      "144": 0.06,
+      "200": 0.09,
+      "234": 0.12,
+      "294": 0.16,
+      "468": 0.36,
+      "546": 0.53
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.06
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 336.0,
+      "p50": 899.0,
+      "p90": 1374.0
+     },
+     "share_third_within_km": {
+      "144": 0.02,
+      "200": 0.06,
+      "234": 0.07,
+      "294": 0.08,
+      "468": 0.14,
+      "546": 0.18
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.03
+    }
+   },
+   "himalaya_and_southern_tibet": {
+    "nodes": 54,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 217.0,
+      "p50": 407.0,
+      "p90": 737.0
+     },
+     "share_third_within_km": {
+      "144": 0.04,
+      "200": 0.07,
+      "234": 0.15,
+      "294": 0.22,
+      "468": 0.59,
+      "546": 0.72
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.04
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 530.0,
+      "p50": 768.0,
+      "p90": 982.0
+     },
+     "share_third_within_km": {
+      "144": 0.0,
+      "200": 0.0,
+      "234": 0.0,
+      "294": 0.0,
+      "468": 0.04,
+      "546": 0.13
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.0
+    }
+   },
+   "tien_shan_and_pamir": {
+    "nodes": 24,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 53.0,
+      "p50": 128.0,
+      "p90": 227.0
+     },
+     "share_third_within_km": {
+      "144": 0.58,
+      "200": 0.75,
+      "234": 0.92,
+      "294": 0.96,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.58
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 108.0,
+      "p50": 180.0,
+      "p90": 324.0
+     },
+     "share_third_within_km": {
+      "144": 0.21,
+      "200": 0.62,
+      "234": 0.75,
+      "294": 0.79,
+      "468": 0.96,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.33
+    }
+   },
+   "rest_of_high_mountain_asia": {
+    "nodes": 171,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 427.0,
+      "p50": 570.0,
+      "p90": 795.0
+     },
+     "share_third_within_km": {
+      "144": 0.0,
+      "200": 0.0,
+      "234": 0.0,
+      "294": 0.03,
+      "468": 0.19,
+      "546": 0.41
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.0
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 621.0,
+      "p50": 1002.0,
+      "p90": 1447.0
+     },
+     "share_third_within_km": {
+      "144": 0.0,
+      "200": 0.0,
+      "234": 0.0,
+      "294": 0.01,
+      "468": 0.05,
+      "546": 0.08
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.0
+    }
+   },
+   "alaska_yukon": {
+    "nodes": 78,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 44.0,
+      "p50": 95.0,
+      "p90": 253.0
+     },
+     "share_third_within_km": {
+      "144": 0.63,
+      "200": 0.78,
+      "234": 0.86,
+      "294": 0.97,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.76
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 46.0,
+      "p50": 142.0,
+      "p90": 340.0
+     },
+     "share_third_within_km": {
+      "144": 0.5,
+      "200": 0.67,
+      "234": 0.73,
+      "294": 0.86,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.56
+    }
+   },
+   "european_alps": {
+    "nodes": 34,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 16.0,
+      "p50": 28.0,
+      "p90": 41.0
+     },
+     "share_third_within_km": {
+      "144": 1.0,
+      "200": 1.0,
+      "234": 1.0,
+      "294": 1.0,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 1.0
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 27.0,
+      "p50": 86.0,
+      "p90": 209.0
+     },
+     "share_third_within_km": {
+      "144": 0.71,
+      "200": 0.85,
+      "234": 0.91,
+      "294": 1.0,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.85
+    }
+   },
+   "caucasus": {
+    "nodes": 37,
+    "open_now": {
+     "third_nearest_km": {
+      "p10": 31.0,
+      "p50": 74.0,
+      "p90": 123.0
+     },
+     "share_third_within_km": {
+      "144": 0.89,
+      "200": 0.97,
+      "234": 1.0,
+      "294": 1.0,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.81
+    },
+    "live_now": {
+     "third_nearest_km": {
+      "p10": 85.0,
+      "p50": 159.0,
+      "p90": 241.0
+     },
+     "share_third_within_km": {
+      "144": 0.38,
+      "200": 0.76,
+      "234": 0.86,
+      "294": 0.95,
+      "468": 1.0,
+      "546": 1.0
+     },
+     "share_three_within_234_km_and_gap_below_180_deg": 0.41
+    }
+   }
+  },
+  "places": {
+   "upper_trishuli_nepal": {
+    "latitude": 28.2,
+    "longitude": 85.4,
+    "open_now": [
+     [
+      46,
+      "NK.KKN"
+     ],
+     [
+      141,
+      "IO.EVN"
+     ],
+     [
+      449,
+      "K5.WANG"
+     ],
+     [
+      508,
+      "K5.TRON"
+     ]
+    ],
+    "live_now": [
+     [
+      46,
+      "NK.KKN"
+     ],
+     [
+      141,
+      "IO.EVN"
+     ],
+     [
+      704,
+      "IN.SHL"
+     ],
+     [
+      1236,
+      "MM.NGU"
+     ]
+    ],
+    "gap_of_three_live_deg": 266,
+    "clock_live_now": {
+     "arrival_s": 235,
+     "enough_signal_s": 295,
+     "first_alert_s": 337,
+     "left_of_180_s": -157
+    }
+   },
+   "rishiganga_india": {
+    "latitude": 30.35,
+    "longitude": 79.78,
+    "open_now": [
+     [
+      605,
+      "NK.KKN"
+     ],
+     [
+      715,
+      "II.NIL"
+     ],
+     [
+      733,
+      "IO.EVN"
+     ],
+     [
+      1024,
+      "TJ.MURGB"
+     ]
+    ],
+    "live_now": [
+     [
+      605,
+      "NK.KKN"
+     ],
+     [
+      715,
+      "II.NIL"
+     ],
+     [
+      733,
+      "IO.EVN"
+     ],
+     [
+      1024,
+      "TJ.MURGB"
+     ]
+    ],
+    "gap_of_three_live_deg": 186,
+    "clock_live_now": {
+     "arrival_s": 244,
+     "enough_signal_s": 304,
+     "first_alert_s": 346,
+     "left_of_180_s": -166
+    }
+   },
+   "ala_archa_kyrgyzstan": {
+    "latitude": 42.55,
+    "longitude": 74.5,
+    "open_now": [
+     [
+      9,
+      "KN.AAK"
+     ],
+     [
+      10,
+      "II.AAK"
+     ],
+     [
+      31,
+      "KR.FRU1"
+     ],
+     [
+      31,
+      "KR.FRU2"
+     ]
+    ],
+    "live_now": [
+     [
+      10,
+      "II.AAK"
+     ],
+     [
+      31,
+      "KR.FRU1"
+     ],
+     [
+      79,
+      "KR.ARLS"
+     ],
+     [
+      118,
+      "KR.BOOM"
+     ]
+    ],
+    "gap_of_three_live_deg": 170,
+    "clock_live_now": {
+     "arrival_s": 26,
+     "enough_signal_s": 86,
+     "first_alert_s": 128,
+     "left_of_180_s": 52
+    }
+   },
+   "lunana_bhutan": {
+    "latitude": 28.0,
+    "longitude": 90.2,
+    "open_now": [
+     [
+      63,
+      "K5.WANG"
+     ],
+     [
+      64,
+      "K5.TRON"
+     ],
+     [
+      125,
+      "K5.MONG"
+     ],
+     [
+      210,
+      "IC.LSA"
+     ]
+    ],
+    "live_now": [
+     [
+      317,
+      "IN.SHL"
+     ],
+     [
+      333,
+      "IO.EVN"
+     ],
+     [
+      484,
+      "NK.KKN"
+     ],
+     [
+      893,
+      "MM.NGU"
+     ]
+    ],
+    "gap_of_three_live_deg": 238,
+    "clock_live_now": {
+     "arrival_s": 161,
+     "enough_signal_s": 221,
+     "first_alert_s": 263,
+     "left_of_180_s": -83
     }
    }
   }

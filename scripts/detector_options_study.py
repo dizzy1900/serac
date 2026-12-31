@@ -67,6 +67,19 @@ BOXES = {
     "caucasus": (41.0, 44.0, 40.0, 49.0, 0.5, 1500.0),
 }
 
+# Parts of one box, because its average hides them: south, north, west, east.
+PARTS = {
+    "himalaya_and_southern_tibet": (25.0, 31.0, 77.0, 97.0),
+    "tien_shan_and_pamir": (37.0, 45.0, 65.0, 82.0),
+}
+# Valleys of docs/DETECTOR_STATIONS.md, rounded. The Langtang event's own record is not read.
+PLACES = {
+    "upper_trishuli_nepal": (28.2, 85.4),
+    "rishiganga_india": (30.35, 79.78),
+    "ala_archa_kyrgyzstan": (42.55, 74.5),
+    "lunana_bhutan": (28.0, 90.2),
+}
+
 # Seconds. Sources and reasons are in docs/DETECTOR_OPTIONS.md, section 2.
 OVERHEAD_FIRST_ALERT_S = {"feed": 15.0, "polling": 10.0, "computing": 7.0, "bus_and_cap": 10.0}
 OVERHEAD_FULL_CHAIN_S = OVERHEAD_FIRST_ALERT_S | {"force_inversion": 40.0, "cascade_forecast": 30.0}
@@ -321,6 +334,79 @@ def nearest(lat: float, lon: float, stations: dict, live: dict[str, float] | Non
     return [[km, code] for km, code in rows[:4]]
 
 
+def widest_gap_deg(lat: float, lon: float, stations: list[tuple[float, float]]) -> float:
+    """Largest angle round a place that holds no station. Above 180 all lie on one side."""
+    a = np.radians(lat)
+    bearings = []
+    for there_lat, there_lon in stations:
+        b, d = np.radians(there_lat), np.radians(there_lon - lon)
+        east, north = (
+            np.sin(d) * np.cos(b),
+            np.cos(a) * np.sin(b) - np.sin(a) * np.cos(b) * np.cos(d),
+        )
+        bearings.append(np.degrees(np.arctan2(east, north)) % 360)
+    turn = np.sort(bearings)
+    return float(np.max(np.diff(np.append(turn, turn[0] + 360))))
+
+
+def coverage_of(nodes: list, stations: dict, pool: dict[str, float] | None) -> dict:
+    """Share of nodes by distance of the third station, and with stations on more than one side.
+
+    234 km is the reach with 60 s of signal at 3.0 km/s. 468 km is the same at 6 km/s, the speed of
+    a P wave. 546 km is 40 s of signal at 3.9 km/s with every other delay set to nothing.
+    """
+    usable = {code: where for code, where in stations.items() if pool is None or code in pool}
+    third, surrounded = [], []
+    for lat, lon, _ in nodes:
+        away = {code: distance_km(lat, lon, *where) for code, where in usable.items()}
+        third.append(sorted(away.values())[2])
+        near = [usable[code] for code, km in away.items() if km <= 234]
+        surrounded.append(len(near) >= 3 and widest_gap_deg(lat, lon, near) < 180)
+    return {
+        "third_nearest_km": percentiles(third),
+        "share_third_within_km": {
+            str(km): round(float(np.mean([d <= km for d in third])), 2)
+            for km in (144, 200, 234, 294, 468, 546)
+        },
+        "share_three_within_234_km_and_gap_below_180_deg": round(float(np.mean(surrounded)), 2),
+    }
+
+
+def parts_and_places(work: Path, live: dict[str, float]) -> dict:
+    parts = {}
+    for region, (*_, lowest) in BOXES.items():
+        stations = stations_in(work, f"region_{region}")
+        rows = json.loads((work / f"nodes_{region}.json").read_text())
+        groups = {region: [row for row in rows if row[2] >= lowest]}
+        if region == "high_mountain_asia":
+            for part, (south, north, west, east) in PARTS.items():
+                groups[part] = [
+                    n for n in groups[region] if south <= n[0] <= north and west <= n[1] <= east
+                ]
+            named = [n for part in PARTS for n in groups[part]]
+            groups["rest_of_high_mountain_asia"] = [n for n in groups[region] if n not in named]
+        for name, nodes in groups.items():
+            parts[name] = {
+                "nodes": len(nodes),
+                "open_now": coverage_of(nodes, stations, None),
+                "live_now": coverage_of(nodes, stations, live),
+            }
+    stations = stations_in(work, "region_high_mountain_asia")
+    places = {}
+    for name, (lat, lon) in PLACES.items():
+        row = {
+            "latitude": lat,
+            "longitude": lon,
+            "open_now": nearest(lat, lon, stations, None),
+            "live_now": nearest(lat, lon, stations, live),
+        }
+        first_three = [stations[code] for _, code in row["live_now"][:3]]
+        row["gap_of_three_live_deg"] = round(widest_gap_deg(lat, lon, first_three))
+        row["clock_live_now"] = on_the_clock(row["live_now"])
+        places[name] = row
+    return {"parts": parts, "places": places}
+
+
 def causal_filter_delay() -> dict:
     """SYNTHETIC. Seconds after the pulse arrives until a causal filter shows it."""
     rate = 10.0
@@ -463,7 +549,7 @@ def report(work: Path) -> None:
         for speed in (3.0, 3.9)
     }
     record = {
-        "record_version": "1.0.0",
+        "record_version": "1.1.0",
         "computed_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "fetched_at_utc": datetime.fromtimestamp(
             index["streams_earthscope.txt"]["received_at"], UTC
@@ -474,6 +560,7 @@ def report(work: Path) -> None:
         "feeds": feeds,
         "events": events,
         "regions": regions,
+        "added_by_the_review": parts_and_places(work, live),
         "causal_filter_delay_synthetic": causal_filter_delay(),
         "overhead_first_alert_s": OVERHEAD_FIRST_ALERT_S,
         "overhead_full_chain_s": OVERHEAD_FULL_CHAIN_S,
