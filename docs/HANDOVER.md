@@ -1,7 +1,7 @@
 # Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Two draft pull requests wait for the owner, a study is open (53), one timing run is going, and one agent is comparing valley alarms: see "What is still open".
+Two draft pull requests wait for the owner, one timing run is going, and one agent is comparing valley alarms: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -17,7 +17,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). Two newer plans are written, and neither has been run. The one for 0.6.0 gives no direction and is expected to fail its own mass rule (gap 128). The one for 0.7.0 is not registered: it advises not to run it and to give M2 no mass (gap 143) |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). Two newer plans are written, and neither has been run. The one for 0.6.0 gives no direction and is expected to fail its own mass rule (gaps 128, 131, 138). The one for 0.7.0 is not registered: it advises not to run it and to give M2 no mass (gap 143) |
 | M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`), but no flow depth is known |
 
@@ -73,7 +73,8 @@ rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); t
 | [49](https://github.com/dizzy1900/serac/pull/49) | This page and the status pages, brought up to 31 December |
 | [50](https://github.com/dizzy1900/serac/pull/50) | A plan for M2's config 0.7.0, with a mass from momentum and fall (`reports/m2/PREREGISTRATION_v07.md`, gap 143). **It is registered as nothing, nothing in it has been run, and it advises not to run it** |
 | [51](https://github.com/dizzy1900/serac/pull/51) | The open findings of the September audit gone through. The mends change no model, score or stored report; `reports/AUDIT_2026-09-04.md` ends with a verdict on each (gaps 144 to 148) |
-| [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. They were corrected afterwards, all but the two solver files (gap 171) |
+| [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. The living ones were corrected afterwards; gap 171 lists what still says it |
+| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The proposal waits for the owner (Q22), **who should not read it before answering Q6** |
 
 None of these makes a model better or meets another criterion.
 
@@ -85,11 +86,10 @@ As of 31 December. `gh pr list` has the current state.
 |---|---|---|
 | [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark: 145 core-hours against 120, timed on a busy machine and probably too high | the second timing below, then the owner (Q2 of the owner's page). Merging it accepts the solver |
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
-| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (ADR-0035, proposed; gaps 149 to 152). Nothing was run | merging, which decides nothing. The proposal needs the owner (Q22). **Not to be read before Q6 is answered** |
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** one agent compares alarms in a valley, on the branch `claude/valley-alarm` (number 1 of the ranked list in `docs/STATE_OF_THE_ART.md`). It was not on GitHub yet when this was written. Do not start a second one.
+**At work on 31 December:** one agent compares alarms in a valley, on the branch `claude/valley-alarm` (numbers 1 and 3 of the ranked list in `docs/STATE_OF_THE_ART.md`). It was not on GitHub yet when this was written. Do not start a second one.
 
 **The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
 was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
@@ -115,7 +115,7 @@ For the owner:
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
-2. **Take a first step from the ranked list** of `docs/STATE_OF_THE_ART.md` that waits for nobody. `docs/NEXT_WORKFLOWS.md` shows them. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, only one step is free today: draft the question list on what a warning should say (row 2). r.avaflow (row 5) can follow when the timing run has ended. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -165,7 +165,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 172 and ADR-0036. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, 53 has gaps 149 to 152 and ADR-0035, and gaps 166 to 170 are kept for the valley alarm. Gaps 89, 105, 106, 110 to 114, 119, 124 and 153 to 159 were never used.
+**Free numbers.** The next free ones are gap 172 and ADR-0036. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 166 to 170 are kept for the valley alarm. Gaps 89, 105, 106, 110 to 114, 119, 124 and 153 to 159 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
