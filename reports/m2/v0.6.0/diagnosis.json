@@ -359,7 +359,8 @@
    "lamplugh-glacier-2016": { "cases": 281, "force_2.5_50_97.5": [ 0.58, 0.96, 1.1 ], "force_over_1.5": 0, "force_under_1/1.5": 15, "mass_2.5_50_97.5": [ 0.38, 1.0, 3.53 ], "mass_outside_a_factor_2": 28, "mass_outside_a_factor_3": 15, "mass_interval_holds_the_truth": 0.854, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 2 },
    "chamoli-2021": { "cases": 387, "force_2.5_50_97.5": [ 0.38, 0.81, 1.11 ], "force_over_1.5": 0, "force_under_1/1.5": 110, "mass_2.5_50_97.5": [ 0.29, 0.92, 3.29 ], "mass_outside_a_factor_2": 83, "mass_outside_a_factor_3": 28, "mass_interval_holds_the_truth": 0.739, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 2 },
    "virtual-39n-104w-2012": { "cases": 277, "force_2.5_50_97.5": [ 0.4, 0.87, 1.03 ], "force_over_1.5": 0, "force_under_1/1.5": 67, "mass_2.5_50_97.5": [ 0.34, 0.95, 3.94 ], "mass_outside_a_factor_2": 50, "mass_outside_a_factor_3": 22, "mass_interval_holds_the_truth": 0.791, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 10 }
-  }
+  },
+  "refused_by_r7": { "all": "39 of 1481", "bingham-canyon-2013-1": "0 of 211", "chamoli-2021": "5 of 392", "curved": "6 of 332", "drop": "7 of 258", "gentler": "8 of 322", "lamplugh-glacier-2016": "31 of 312", "rise": "8 of 270", "straight": "10 of 299", "taan-fiord-2015": "1 of 287", "virtual-39n-104w-2012": "2 of 279" }
  },
  "outlasting, spectral 210, computed": {
   "bearings": { "cases": 48, "median_error_deg": 13.0, "between_45_and_135": 0, "reversed": 23, "windows": 30, "windows_with_a_reversal": 15, "upper_95_of_the_share_of_windows": 0.661 },
@@ -685,7 +686,8 @@
    "lamplugh-glacier-2016": { "cases": 5, "force_2.5_50_97.5": [ 0.69, 0.85, 0.97 ], "force_over_1.5": 0, "force_under_1/1.5": 0, "mass_2.5_50_97.5": [ 0.44, 0.73, 0.93 ], "mass_outside_a_factor_2": 2, "mass_outside_a_factor_3": 0, "mass_interval_holds_the_truth": 0.8, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 0 },
    "chamoli-2021": { "cases": 12, "force_2.5_50_97.5": [ 0.79, 0.89, 0.92 ], "force_over_1.5": 0, "force_under_1/1.5": 0, "mass_2.5_50_97.5": [ 0.59, 0.73, 1.41 ], "mass_outside_a_factor_2": 0, "mass_outside_a_factor_3": 0, "mass_interval_holds_the_truth": 0.917, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 0 },
    "virtual-39n-104w-2012": { "cases": 3, "force_2.5_50_97.5": [ 0.8, 0.83, 0.84 ], "force_over_1.5": 0, "force_under_1/1.5": 0, "mass_2.5_50_97.5": [ 0.65, 0.82, 0.86 ], "mass_outside_a_factor_2": 0, "mass_outside_a_factor_3": 0, "mass_interval_holds_the_truth": 1.0, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 0 }
-  }
+  },
+  "refused_by_r7": { "all": "24 of 45", "bingham-canyon-2013-1": "3 of 4", "chamoli-2021": "6 of 18", "lamplugh-glacier-2016": "1 of 6", "outlasts": "24 of 45", "taan-fiord-2015": "9 of 9", "virtual-39n-104w-2012": "5 of 8" }
  },
  "review, spectral 210, computed": {
   "bearings": { "cases": 1846, "median_error_deg": 1.5, "between_45_and_135": 4, "reversed": 38, "windows": 50, "windows_with_a_reversal": 12, "upper_95_of_the_share_of_windows": 0.36 },
@@ -1016,7 +1018,21 @@
    "lamplugh-glacier-2016": { "cases": 329, "force_2.5_50_97.5": [ 0.79, 0.98, 1.1 ], "force_over_1.5": 0, "force_under_1/1.5": 0, "mass_2.5_50_97.5": [ 0.57, 0.94, 1.48 ], "mass_outside_a_factor_2": 7, "mass_outside_a_factor_3": 3, "mass_interval_holds_the_truth": 0.964, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 4 },
    "chamoli-2021": { "cases": 455, "force_2.5_50_97.5": [ 0.64, 0.92, 1.02 ], "force_over_1.5": 0, "force_under_1/1.5": 29, "mass_2.5_50_97.5": [ 0.36, 0.88, 1.51 ], "mass_outside_a_factor_2": 36, "mass_outside_a_factor_3": 9, "mass_interval_holds_the_truth": 0.93, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 0 },
    "virtual-39n-104w-2012": { "cases": 410, "force_2.5_50_97.5": [ 0.66, 0.92, 1.05 ], "force_over_1.5": 0, "force_under_1/1.5": 13, "mass_2.5_50_97.5": [ 0.55, 0.95, 1.59 ], "mass_outside_a_factor_2": 8, "mass_outside_a_factor_3": 4, "mass_interval_holds_the_truth": 0.951, "median_interval_p95_over_p05": 3.35, "line_over_20_deg": 6 }
-  }
+  },
+  "refused_by_r7": { "all": "32 of 1833", "bingham-canyon-2013-1": "0 of 253", "chamoli-2021": "3 of 458", "lamplugh-glacier-2016": "25 of 354", "review": "32 of 1833", "taan-fiord-2015": "1 of 355", "virtual-39n-104w-2012": "3 of 413" }
+ },
+ "verdict_on_the_candidates": {
+  "force": { "1 positive on every path that never climbs": false, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "velocity": { "1 positive on every path that never climbs": true, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "drop": { "1 positive on every path that never climbs": true, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "fastest": { "1 positive on every path that never climbs": true, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "early": { "1 positive on every path that never climbs": true, "2 catches 95 % for both settings": false, "3 refuses few right cases": true },
+  "early_force": { "1 positive on every path that never climbs": false, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "drop_and_out": { "1 positive on every path that never climbs": true, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "either": { "1 positive on every path that never climbs": true, "2 catches 95 % for both settings": false, "3 refuses few right cases": true },
+  "both": { "1 positive on every path that never climbs": false, "2 catches 95 % for both settings": false, "3 refuses few right cases": false },
+  "meets_all": [],
+  "adopted": null
  },
  "reversed_cases": {
   "review": [
@@ -2297,5 +2313,301 @@
   "lamplugh-glacier-2016/7/sine/60/0.25/2e+11": { "in the ten noise windows": [ 2, 0, 0, 2, 0, 1, 2, 179, 1, 2 ], "quiet": 0, "start +10": 3, "start +5": 179, "start -10": 174, "start -5": 177 },
   "lamplugh-glacier-2016/7/sine/60/0.5/2e+11": { "in the ten noise windows": [ 3, 0, 1, 2, 0, 1, 2, 176, 1, 2 ], "quiet": 0, "start +10": 178, "start +5": 179, "start -10": 170, "start -5": 173 }
  },
- "events": {}
+ "events": {
+  "bingham-canyon-2013-1/lh": {
+   "spectral 210": {
+    "fit": 0.7097,
+    "prediction": 0.5975,
+    "supporting": 8,
+    "peak_to_noise": 16.736,
+    "computed": true,
+    "loo_turn_deg": 26.1,
+    "evidence": -4729.854,
+    "lambda": 0.79,
+    "peak_n": 178600000000.0,
+    "momentum_deg": 189.1,
+    "tests": { "force": 0.746, "velocity": 0.939, "drop": 0.72, "fastest": 1.0, "early": 1.0, "early_force": 0.948, "drop_and_out": 0.558, "either": 0.939, "both": 0.746 }
+   },
+   "spectral 300": {
+    "fit": 0.7103,
+    "prediction": 0.5967,
+    "supporting": 8,
+    "peak_to_noise": 9.382,
+    "computed": true,
+    "loo_turn_deg": 10.1,
+    "evidence": -4788.613,
+    "lambda": 0.79,
+    "peak_n": 179800000000.0,
+    "momentum_deg": 188.4,
+    "tests": { "force": 0.742, "velocity": 0.93, "drop": 0.946, "fastest": 0.903, "early": 0.995, "early_force": 0.861, "drop_and_out": 0.946, "either": 0.93, "both": 0.742 }
+   },
+   "flat 300": {
+    "fit": 0.7145,
+    "prediction": 0.5742,
+    "supporting": 8,
+    "peak_to_noise": 4.142,
+    "computed": false,
+    "loo_turn_deg": 65.9,
+    "evidence": 12327.366,
+    "lambda": 1.27,
+    "peak_n": 190400000000.0,
+    "momentum_deg": 245.2,
+    "tests": { "force": 0.052, "velocity": -0.921, "drop": -1.0, "fastest": -0.216, "early": -1.0, "early_force": 0.024, "drop_and_out": -1.0, "either": 0.052, "both": -0.921 }
+   }
+  },
+  "bingham-canyon-2013-1/multiband": {
+   "spectral 210": {
+    "fit": 0.6201,
+    "prediction": 0.4397,
+    "supporting": 7,
+    "peak_to_noise": 14.615,
+    "computed": true,
+    "loo_turn_deg": 7.9,
+    "evidence": -5593.726,
+    "lambda": 0.79,
+    "peak_n": 135800000000.0,
+    "momentum_deg": 211.4,
+    "tests": { "force": 0.806, "velocity": 0.84, "drop": 0.149, "fastest": 0.908, "early": 1.0, "early_force": 0.887, "drop_and_out": 0.149, "either": 0.84, "both": 0.806 }
+   },
+   "spectral 300": {
+    "fit": 0.6232,
+    "prediction": 0.4392,
+    "supporting": 7,
+    "peak_to_noise": 11.269,
+    "computed": true,
+    "loo_turn_deg": 159.3,
+    "evidence": -5652.337,
+    "lambda": 0.79,
+    "peak_n": 145900000000.0,
+    "momentum_deg": 210.1,
+    "tests": { "force": 0.788, "velocity": 0.718, "drop": 1.0, "fastest": 1.0, "early": 1.0, "early_force": 0.942, "drop_and_out": 0.786, "either": 0.788, "both": 0.718 }
+   },
+   "flat 300": {
+    "fit": 0.63,
+    "prediction": 0.44,
+    "supporting": 7,
+    "peak_to_noise": 5.969,
+    "computed": true,
+    "loo_turn_deg": 39.5,
+    "evidence": 13381.413,
+    "lambda": 1.27,
+    "peak_n": 184200000000.0,
+    "momentum_deg": 341.7,
+    "tests": { "force": -0.398, "velocity": -0.497, "drop": -0.132, "fastest": -0.532, "early": 0.241, "early_force": -0.397, "drop_and_out": -0.132, "either": -0.398, "both": -0.497 }
+   }
+  },
+  "chamoli-2021/multiband": {
+   "spectral 210": {
+    "fit": 0.0,
+    "prediction": 0.0,
+    "supporting": 0,
+    "peak_to_noise": 1.922,
+    "computed": false,
+    "loo_turn_deg": 27.1,
+    "evidence": -7164.198,
+    "lambda": 10000.0,
+    "peak_n": 851600.0,
+    "momentum_deg": 304.8,
+    "tests": { "force": -0.146, "velocity": 0.073, "drop": 0.316, "fastest": -0.385, "early": 0.862, "early_force": 0.021, "drop_and_out": 0.316, "either": 0.073, "both": -0.146 }
+   },
+   "spectral 300": {
+    "fit": 0.0,
+    "prediction": 0.0,
+    "supporting": 0,
+    "peak_to_noise": 1.859,
+    "computed": false,
+    "loo_turn_deg": 111.4,
+    "evidence": -7164.198,
+    "lambda": 10000.0,
+    "peak_n": 1115000.0,
+    "momentum_deg": 19.9,
+    "tests": { "force": -0.516, "velocity": -0.811, "drop": -1.0, "fastest": -0.747, "early": -1.0, "early_force": -0.905, "drop_and_out": -1.0, "either": -0.516, "both": -0.811 }
+   },
+   "flat 300": {
+    "fit": 0.0,
+    "prediction": 0.0,
+    "supporting": 0,
+    "peak_to_noise": 1.6,
+    "computed": false,
+    "loo_turn_deg": 162.8,
+    "evidence": 12327.852,
+    "lambda": 10000.0,
+    "peak_n": 2199000.0,
+    "momentum_deg": 150.3,
+    "tests": { "force": -0.52, "velocity": -0.833, "drop": -1.0, "fastest": -0.81, "early": -1.0, "early_force": -0.093, "drop_and_out": -1.0, "either": -0.52, "both": -0.833 }
+   }
+  },
+  "lamplugh-glacier-2016/lh": {
+   "spectral 210": {
+    "fit": 0.7033,
+    "prediction": 0.6625,
+    "supporting": 8,
+    "peak_to_noise": 28.267,
+    "computed": true,
+    "loo_turn_deg": 4.5,
+    "evidence": -6275.396,
+    "lambda": 0.492,
+    "peak_n": 571000000000.0,
+    "momentum_deg": 354.5,
+    "tests": { "force": -0.32, "velocity": 0.42, "drop": 0.734, "fastest": 0.202, "early": 0.992, "early_force": -0.394, "drop_and_out": 0.734, "either": 0.42, "both": -0.32 }
+   },
+   "spectral 300": {
+    "fit": 0.7044,
+    "prediction": 0.6625,
+    "supporting": 8,
+    "peak_to_noise": 18.118,
+    "computed": true,
+    "loo_turn_deg": 5.1,
+    "evidence": -6345.424,
+    "lambda": 0.492,
+    "peak_n": 577700000000.0,
+    "momentum_deg": 351.6,
+    "tests": { "force": -0.318, "velocity": 0.489, "drop": 0.977, "fastest": 0.275, "early": 1.0, "early_force": -0.387, "drop_and_out": 0.883, "either": 0.489, "both": -0.318 }
+   },
+   "flat 300": {
+    "fit": 0.7048,
+    "prediction": 0.6488,
+    "supporting": 8,
+    "peak_to_noise": 6.202,
+    "computed": true,
+    "loo_turn_deg": 175.0,
+    "evidence": 13518.092,
+    "lambda": 0.79,
+    "peak_n": 518900000000.0,
+    "momentum_deg": 348.0,
+    "tests": { "force": -0.204, "velocity": 0.733, "drop": 0.962, "fastest": 0.444, "early": 1.0, "early_force": -0.293, "drop_and_out": 0.962, "either": 0.733, "both": -0.204 }
+   }
+  },
+  "lamplugh-glacier-2016/multiband": {
+   "spectral 210": {
+    "fit": 0.646,
+    "prediction": 0.5841,
+    "supporting": 8,
+    "peak_to_noise": 33.773,
+    "computed": true,
+    "loo_turn_deg": 7.2,
+    "evidence": -5898.017,
+    "lambda": 0.492,
+    "peak_n": 490700000000.0,
+    "momentum_deg": 351.2,
+    "tests": { "force": -0.109, "velocity": 0.702, "drop": 0.99, "fastest": 0.318, "early": 0.984, "early_force": -0.163, "drop_and_out": 0.99, "either": 0.702, "both": -0.109 }
+   },
+   "spectral 300": {
+    "fit": 0.6403,
+    "prediction": 0.5839,
+    "supporting": 8,
+    "peak_to_noise": 18.605,
+    "computed": true,
+    "loo_turn_deg": 7.0,
+    "evidence": -5970.278,
+    "lambda": 0.79,
+    "peak_n": 476200000000.0,
+    "momentum_deg": 349.6,
+    "tests": { "force": -0.089, "velocity": 0.656, "drop": 0.992, "fastest": 0.333, "early": 0.999, "early_force": -0.142, "drop_and_out": 0.982, "either": 0.656, "both": -0.089 }
+   },
+   "flat 300": {
+    "fit": 0.6488,
+    "prediction": 0.5792,
+    "supporting": 8,
+    "peak_to_noise": 7.023,
+    "computed": true,
+    "loo_turn_deg": 176.1,
+    "evidence": 12712.862,
+    "lambda": 0.79,
+    "peak_n": 458800000000.0,
+    "momentum_deg": 335.6,
+    "tests": { "force": -0.074, "velocity": 0.634, "drop": -0.079, "fastest": 0.246, "early": 0.983, "early_force": -0.263, "drop_and_out": -0.079, "either": 0.634, "both": -0.074 }
+   }
+  },
+  "taan-fiord-2015/lh": {
+   "spectral 210": {
+    "fit": 0.5863,
+    "prediction": 0.5047,
+    "supporting": 8,
+    "peak_to_noise": 20.022,
+    "computed": true,
+    "loo_turn_deg": 1.2,
+    "evidence": -4902.38,
+    "lambda": 0.79,
+    "peak_n": 236100000000.0,
+    "momentum_deg": 99.3,
+    "tests": { "force": 0.596, "velocity": 0.622, "drop": 1.0, "fastest": 0.953, "early": 1.0, "early_force": 0.919, "drop_and_out": 0.39, "either": 0.622, "both": 0.596 }
+   },
+   "spectral 300": {
+    "fit": 0.6281,
+    "prediction": 0.5323,
+    "supporting": 8,
+    "peak_to_noise": 10.377,
+    "computed": true,
+    "loo_turn_deg": 26.0,
+    "evidence": -4922.168,
+    "lambda": 0.79,
+    "peak_n": 227200000000.0,
+    "momentum_deg": 316.3,
+    "tests": { "force": -0.843, "velocity": -0.968, "drop": -1.0, "fastest": -0.998, "early": -1.0, "early_force": -0.773, "drop_and_out": -1.0, "either": -0.843, "both": -0.968 }
+   },
+   "flat 300": {
+    "fit": 0.6388,
+    "prediction": 0.5314,
+    "supporting": 8,
+    "peak_to_noise": 9.817,
+    "computed": true,
+    "loo_turn_deg": 8.3,
+    "evidence": 12056.499,
+    "lambda": 1.27,
+    "peak_n": 351300000000.0,
+    "momentum_deg": 334.4,
+    "tests": { "force": -0.969, "velocity": -0.996, "drop": -1.0, "fastest": -1.0, "early": -1.0, "early_force": -0.951, "drop_and_out": -1.0, "either": -0.969, "both": -0.996 }
+   }
+  },
+  "taan-fiord-2015/multiband": {
+   "spectral 210": {
+    "fit": 0.461,
+    "prediction": 0.4455,
+    "supporting": 8,
+    "peak_to_noise": 21.704,
+    "computed": true,
+    "loo_turn_deg": 2.5,
+    "evidence": -6413.446,
+    "lambda": 0.79,
+    "peak_n": 271800000000.0,
+    "momentum_deg": 99.5,
+    "tests": { "force": 0.589, "velocity": 0.788, "drop": 1.0, "fastest": 0.95, "early": 1.0, "early_force": 0.889, "drop_and_out": 0.818, "either": 0.788, "both": 0.589 }
+   },
+   "spectral 300": {
+    "fit": 0.4904,
+    "prediction": 0.4606,
+    "supporting": 8,
+    "peak_to_noise": 13.452,
+    "computed": true,
+    "loo_turn_deg": 49.3,
+    "evidence": -6436.608,
+    "lambda": 0.79,
+    "peak_n": 257200000000.0,
+    "momentum_deg": 0.9,
+    "tests": { "force": -0.938, "velocity": -0.997, "drop": -1.0, "fastest": -1.0, "early": -1.0, "early_force": -0.908, "drop_and_out": -1.0, "either": -0.938, "both": -0.997 }
+   },
+   "flat 300": {
+    "fit": 0.4953,
+    "prediction": 0.435,
+    "supporting": 8,
+    "peak_to_noise": 10.656,
+    "computed": true,
+    "loo_turn_deg": 27.3,
+    "evidence": 14098.6,
+    "lambda": 1.27,
+    "peak_n": 339300000000.0,
+    "momentum_deg": 331.2,
+    "tests": { "force": -0.966, "velocity": -0.995, "drop": -1.0, "fastest": -1.0, "early": -1.0, "early_force": -0.952, "drop_and_out": -1.0, "either": -0.966, "both": -0.995 }
+   }
+  }
+ },
+ "event_sizes": {
+  "bingham-canyon-2013-1/lh": { "peak_20_70_s_n": 122000000000.0, "mass_kg": 115000000000.0, "mass_over_published_centre": 1.64, "estimator_a_over_b": 1.31 },
+  "bingham-canyon-2013-1/multiband": { "peak_20_70_s_n": 85700000000.0, "mass_kg": 102000000000.0, "mass_over_published_centre": 1.46, "estimator_a_over_b": 0.96 },
+  "lamplugh-glacier-2016/lh": { "peak_20_70_s_n": 358000000000.0, "mass_kg": 240000000000.0, "mass_over_published_centre": 1.74, "estimator_a_over_b": 10.13 },
+  "lamplugh-glacier-2016/multiband": { "peak_20_70_s_n": 297000000000.0, "mass_kg": 229000000000.0, "mass_over_published_centre": 1.66, "estimator_a_over_b": 8.22 },
+  "taan-fiord-2015/lh": { "peak_20_70_s_n": 106000000000.0, "mass_kg": 70700000000.0, "mass_over_published_centre": 0.57, "estimator_a_over_b": 2.75 },
+  "taan-fiord-2015/multiband": { "peak_20_70_s_n": 125000000000.0, "mass_kg": 72700000000.0, "mass_over_published_centre": 0.58, "estimator_a_over_b": 3.45 }
+ }
 }

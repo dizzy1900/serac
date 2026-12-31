@@ -60,11 +60,13 @@ import diagnose_lfh_v05 as v05
 import numpy as np
 from run_lfh_acceptance import Rows, read_rows
 from run_lfh_acceptance_v04 import HeldOut
+from scipy.signal import butter, sosfiltfilt
 
 from serac.models.lfh import acceptance_v04 as v04
 from serac.models.lfh.acceptance import bearing_difference, upper_bound_95
 from serac.models.lfh.config import config_for_version
-from serac.models.lfh.mass import seismic_impulse_estimate
+from serac.models.lfh.mass import dem_trajectory_estimate, seismic_impulse_estimate
+from serac.models.lfh.references import load_references
 from serac.models.lfh.trajectory import momentum_axis_bearing
 from serac.ports.greens import EarthModel
 
@@ -503,6 +505,69 @@ def sizes(cases: list[dict[str, Any]], method: str) -> dict[str, Any]:
     return out
 
 
+def length_test(cases: list[dict[str, Any]]) -> dict[str, str]:
+    """R7: how often it refuses a slide that ends inside the window, over the plan's R3 floor."""
+    groups: dict[str, list[bool]] = defaultdict(list)
+    for c in cases:
+        if c["prediction"] >= 0.3:
+            for name in ("all", c["family"], c["event"]):
+                groups[name].append(c["longer"] > 1.25)
+    return {k: f"{sum(v)} of {len(v)}" for k, v in sorted(groups.items())}
+
+
+def verdict(payload: dict[str, Any]) -> dict[str, Any]:
+    """The rule in the module docstring, applied. `adopted` is None when no candidate meets it."""
+    truth = payload["candidates_on_the_true_force"]
+    tables = [payload[f"drawn, {m}, computed"]["tests"] for m in ("spectral 210", "flat 300")]
+    out: dict[str, Any] = {}
+    for name in CANDIDATES:
+        groups = [
+            int(a) / int(b)
+            for a, b in (v.split(" of ") for v in tables[0][name]["by_group"].values())
+        ]
+        out[name] = {
+            "1 positive on every path that never climbs": all(truth[f][name] > 0 for f in DOWNHILL),
+            "2 catches 95 % for both settings": all(
+                t[name]["caught"] >= 0.95 * t["reversed"] for t in tables
+            ),
+            "3 refuses few right cases": tables[0][name]["right_refused_share"] <= 0.05
+            and max(groups) <= 0.15,
+        }
+    meets = [name for name, checks in out.items() if all(checks.values())]
+    return {**out, "meets_all": meets, "adopted": meets or None}
+
+
+def event_sizes(row: dict[str, Any]) -> dict[str, Any]:
+    """Force in the band of Luo et al. (2023), 20-70 s, and the two mass estimates of 0.4.0.
+
+    Estimator A takes the published fall and runout, as 0.4.0 does where there is no terrain file.
+    """
+    event = row["key"].split("/")[0]
+    target = next(t for t in load_references(Path(".")).targets if t.target_id == event)
+    found = row["methods"]["spectral 210"]
+    force = _every_second(found["forces"]) * found["peak_n"]
+    taps = butter(4, (1 / 70, 1 / 20), "bandpass", fs=1.0, output="sos")
+    narrow = sosfiltfilt(taps, np.pad(force, ((0, 0), (600, 600))))
+    out = {"peak_20_70_s_n": float(f"{v05.peak(narrow):.3g}")}
+    a = dem_trajectory_estimate(
+        force,
+        dt=1.0,
+        config=CONFIG.mass,
+        profile=None,
+        published_drop_m=target.fall_height_m,
+        published_runout_m=target.runout_m,
+        published_source=target.geometry_source_ref,
+    ).mass_kg_p50
+    b = seismic_impulse_estimate(force, dt=1.0, config=CONFIG.mass, half_rise=True).mass_kg_p50
+    both = math.sqrt(a * b)
+    centre = v04.PUBLISHED_MASS_KG[event]
+    return out | {
+        "mass_kg": float(f"{both:.3g}"),
+        "mass_over_published_centre": round(both / centre, 2),
+        "estimator_a_over_b": round(a / b, 2),
+    }
+
+
 def explained() -> dict[str, Any]:
     """The 13 cases, one line each: the error in degrees after each change."""
     out: dict[str, dict[str, Any]] = defaultdict(lambda: {"in the ten noise windows": [None] * 10})
@@ -566,7 +631,9 @@ def run_summary(_: str) -> None:
             "bearings": bearings(planned),
             "tests": compare(planned),
             "sizes": sizes(planned, "spectral 210"),
+            "refused_by_r7": length_test(judged(rows, "spectral 210", all_inverted=False)),
         }
+    payload["verdict_on_the_candidates"] = verdict(payload)
     payload["reversed_cases"] = {
         name: listing(judged(rows, "spectral 210", all_inverted=False))
         for name, rows in (("review", review), ("drawn", inside))
@@ -580,6 +647,11 @@ def run_summary(_: str) -> None:
         }
         for r in events
         if r["methods"]
+    }
+    payload["event_sizes"] = {
+        r["key"]: event_sizes(r)
+        for r in events
+        if r["methods"] and r["methods"]["spectral 210"]["computed"]
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, indent=1)
