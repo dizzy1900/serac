@@ -1,4 +1,4 @@
-# Decisions for the owner, 30 December 2026
+# Decisions for the owner, 31 December 2026
 
 > **If you will draw the source outlines, stop here.** This page says how the model errs, and your lines
 > must not be influenced by that. Read `docs/SOURCE_OUTLINES.md` and nothing else.
@@ -62,7 +62,8 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say whether a forecast beats simple laws at places it was not fitted to.
 
 **The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
-[46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies: merging them runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged.
+[46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies. They were merged on 31 December, which runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged too.
+A new plan for M2's mass is being written on the branch `claude/m2-mass-plan`. Nothing of it has been run.
 
 ## Up to the ensemble
 
