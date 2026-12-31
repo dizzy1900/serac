@@ -1,7 +1,7 @@
 # Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Two draft pull requests wait for the owner, one timing run is going, and one agent is comparing valley alarms: see "What is still open".
+Two draft pull requests wait for the owner, one timing run is going, and two agents are at work: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -89,7 +89,9 @@ As of 31 December. `gh pr list` has the current state.
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** one agent compares alarms in a valley, on the branch `claude/valley-alarm` (numbers 1 and 3 of the ranked list in `docs/STATE_OF_THE_ART.md`). It was not on GitHub yet when this was written. Do not start a second one.
+**At work on 31 December:** two agents, from the ranked list in `docs/STATE_OF_THE_ART.md`. One works on what a warning says (row 2) on `claude/message-and-routes`, the other writes the rules of a comparison with r.avaflow (row 5) on `claude/ravaflow-plan`, without running it. If a branch is on GitHub, go on from there and do not start a second one.
+
+**The valley study is done** (`docs/VALLEY_ALARM.md`, pull request [55](https://github.com/dizzy1900/serac/pull/55), gaps 166 to 169). It takes the Seti Khola above Pokhara and finds that upkeep comes before new instruments. The next step is a person's: put its questions to the operator of the gauges. Nobody was contacted.
 
 **The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
 was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
@@ -115,7 +117,7 @@ For the owner:
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, only one step is free today: draft the question list on what a warning should say (row 2). r.avaflow (row 5) can follow when the timing run has ended. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, two steps are under way: what a warning should say (row 2), and the rules for a comparison with r.avaflow (row 5), which can be run once the timing run has ended. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -165,7 +167,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 172 and ADR-0036. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 166 to 170 are kept for the valley alarm. Gaps 89, 105, 106, 110 to 114, 119, 124 and 153 to 159 were never used.
+**Free numbers.** The next free ones are gap 182 and ADR-0036. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 172 to 181 are kept for the two branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159 and 170 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

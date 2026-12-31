@@ -63,6 +63,7 @@ LIVING_DOCS = (
     "docs/SPECIALIST_REVIEW.md",
     "docs/VOLUME_OPTIONS.md",
     "docs/STATE_OF_THE_ART.md",
+    "docs/VALLEY_ALARM.md",
 )
 
 LEDGERS = ("RELEASE_STATUS.md",)
