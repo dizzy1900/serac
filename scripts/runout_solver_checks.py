@@ -13,9 +13,10 @@ result.
 - `walls`: the reference of the stored errors over drops with and without a wall at its upper end.
   Not planned: `places` found it. Writes `drop_reference_wall_v<version>.json`.
 - `pools`: pools in a channel at 45 degrees (ADR-0030, item 7). Writes
-  `diagonal_pools_v<version>.json`.
+  `diagonal_pools_v<version>.json`. `more` adds longer runs and other places of the grid, which
+  the review asked for: `diagonal_pools_more_v<version>.json`.
 
-    python scripts/runout_solver_checks.py step|speeds|places|walls|pools [--workers 3] [--tree DIR]
+    python scripts/runout_solver_checks.py CHECK [--workers 3] [--tree DIR]
 
 `--tree` names another checkout, whose solver and test beds are then used in place of this one's. It
 is how v0.6.0 is measured: `git archive 917f30d src tests | tar -x -C DIR`, outside this repository.
@@ -550,6 +551,64 @@ def pools(workers: int) -> None:
     )
 
 
+PATIENCE_S = 6000.0
+
+
+def _more(case: tuple[str, str, float, float]) -> float | None:
+    module = pools_module()
+    name, how, dx, moved = case
+    height, wavelength = module.BEDS[name]
+    if how == "independent":
+        import runout_arrival_effects as effects
+
+        row = effects.Row(
+            lambda s: module.floor(s, height, wavelength),
+            module.LENGTH_M,
+            ((*module.RELEASE_M, module.DEPTH_M, 0.0),),
+            module.STATION_M,
+            *module.FRICTION["high"],
+            PATIENCE_S,
+            also=(module.STATION_M, module.FRONT_M),
+        )
+        arrival: float | None = effects.reference_row(row, dx)["also_s"]
+        return arrival
+    found = module.pool_arrival(
+        dx, height, wavelength, diagonal=how == "diagonal", moved=moved, t_end=PATIENCE_S
+    )
+    return float(found) if math.isfinite(found) else None
+
+
+def more(workers: int) -> None:
+    """High friction again: the bed that was cut off at 1,500 s, and other places of the grid."""
+    third = "4 m, 560 m"
+    ways = [("along the grid", 7.5), ("independent", 7.5)]
+    ways += [(how, dx) for how in ("along the grid", "diagonal") for dx in (15.0, 30.0, 60.0)]
+    # a quarter of the way from one step of the diagonal channel to the next
+    moves = [k * 60.0 * math.sqrt(2.0) / 4.0 for k in range(4)]
+    placed = ["2 m, 250 m", "3 m, 400 m"]
+    cases = [(third, how, dx, 0.0) for how, dx in ways]
+    cases += [(n, "along the grid", 7.5, 0.0) for n in placed]
+    cases += [(n, "diagonal", 60.0, m) for n in placed for m in moves]
+    found = dict(zip(cases, many(_more, cases, workers), strict=True))
+    write(
+        "diagonal_pools_more",
+        {
+            "note": "Asked for by the review of the first results. Friction 0.03, 800 m/s2. "
+            f"Null is nothing within {PATIENCE_S:g} s.",
+            f"arrival_s_on_{third}": {f"{h}, {dx:g} m": found[third, h, dx, 0.0] for h, dx in ways},
+            "error_at_60_m_diagonal_at_four_places": {
+                n: [
+                    round(
+                        found[n, "diagonal", 60.0, m] / found[n, "along the grid", 7.5, 0.0] - 1, 4
+                    )
+                    for m in moves
+                ]
+                for n in placed
+            },
+        },
+    )
+
+
 def many(work: Any, cases: list[Any], workers: int) -> list[Any]:
     """`work` on each case, in processes that import the same solver as this one."""
     if workers == 1:
@@ -559,7 +618,14 @@ def many(work: Any, cases: list[Any], workers: int) -> list[Any]:
         return list(pool.imap(work, cases))
 
 
-CHECKS = {"step": step, "speeds": speeds, "places": places, "walls": walls, "pools": pools}
+CHECKS = {
+    "step": step,
+    "speeds": speeds,
+    "places": places,
+    "walls": walls,
+    "pools": pools,
+    "more": more,
+}
 
 
 def main() -> None:

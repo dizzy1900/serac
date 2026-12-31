@@ -89,10 +89,11 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** one agent. If a branch is on GitHub, go on from there and do not start a second one.
 
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
-- `claude/solver-checks`: what was not measured when 0.7.0 was accepted: the plain against the compiled step on the corridor, and gaps 180 and 186 (new gaps 211 to 215).
+
+What was not measured when solver 0.7.0 was accepted is measured, on branch `claude/solver-checks` (`reports/runout/SOLVER_CHECKS.md`; 180 and 186 closed, 211 and 212 new). The plain and the compiled step are equal on the corridor. The often quoted "9 to 43 % early over drops" came from a late reference: over four places of the grid it is 7 to 46 % at 60 m cells and 4 to 22 % at 30 m.
 
 The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
@@ -175,7 +176,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
+**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 210 and ADR-0037 are kept for the branch at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203 and 213 to 215 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

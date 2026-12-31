@@ -55,9 +55,17 @@ def floor(s: np.ndarray, height: float, wavelength: float) -> np.ndarray:
 
 
 def pool_arrival(
-    dx: float, height: float, wavelength: float, *, friction: str = "high", diagonal: bool = True
+    dx: float,
+    height: float,
+    wavelength: float,
+    *,
+    friction: str = "high",
+    diagonal: bool = True,
+    moved: float = 0.0,
+    t_end: float = 1500.0,
 ) -> float:
-    """Seconds until water released at rest reaches the station. Infinite if not in 25 minutes.
+    """Seconds until water released at rest reaches the station. Infinite if not by `t_end`.
+    `moved` shifts floor, water and station together along the grid, in metres.
 
     Diagonal: a channel two cells wide at 45 degrees, joined by faces, between banks of 150 m.
     Otherwise the same floor along the grid, uniform across it.
@@ -69,13 +77,14 @@ def pool_arrival(
     else:
         channel = np.ones((3, round(LENGTH_M / dx)), dtype=bool)
         s = (np.arange(channel.shape[1]) + 0.5) * dx * np.ones((3, 1))
+    s = s + moved
     beyond = channel & (s >= STATION_M)
     mu, xi = FRICTION[friction]
     _, _, _, trace = run(
         floor(s, height, wavelength) + np.where(channel, 0.0, 150.0),
         np.where(channel & (s > RELEASE_M[0]) & (s < RELEASE_M[1]), DEPTH_M, 0.0),
         dx=dx,
-        t_end=1500.0,
+        t_end=t_end,
         mu=mu,
         xi=xi,
         probe=lambda t, dt, h, u, v: (t, bool((h[beyond] > FRONT_M).any())),
@@ -99,8 +108,12 @@ ARRIVALS = {
     ("high", "2 m, 250 m"): (705.43, -0.4484),
     ("high", "3 m, 400 m"): (1252.15, -0.3583),
 }
-"""From `diagonal_pools_v0.7.0.json`. The other two beds are missing at high friction, because there
-the water never gets through in the reference."""
+"""From `diagonal_pools_v0.7.0.json`, at one place of the grid. The other two beds have no settled
+reference at high friction: nothing arrives there within 25 minutes, in either scheme."""
+
+THIRD_BED_S = 1303.0
+"""Bed "4 m, 560 m" at high friction and 60 m cells. The later the better: this solver needs over an
+hour at 7.5 m cells along the grid, and the independent scheme lets nothing through."""
 
 
 @pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS))
@@ -113,4 +126,9 @@ def test_water_crosses_pools_in_a_diagonal_channel_on_time(friction: str, bed: s
 def test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0(friction: str, bed: str) -> None:
     due, today = ARRIVALS[friction, bed]
     error = pool_arrival(60.0, *BEDS[bed], friction=friction) / due - 1.0
-    assert abs(error) <= abs(today) + 0.01, f"{error:+.4f}, and v0.7.0 gave {today:+.4f}"
+    low, high = min(today, 0.0) - 0.01, max(today, 0.0) + 0.01
+    assert low <= error <= high, f"{error:+.4f}, and v0.7.0 gave {today:+.4f}"
+
+
+def test_pools_that_should_hold_water_back_do_not_let_it_through_sooner() -> None:
+    assert pool_arrival(60.0, *BEDS["4 m, 560 m"]) >= 0.99 * THIRD_BED_S
