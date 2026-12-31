@@ -167,7 +167,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 149 and ADR-0035. The open pull requests hold these: 40 has gap 109 and ADR-0030, and 43 has gaps 125 to 127 and ADR-0032. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
+**Free numbers.** The next free ones are gap 166 and ADR-0036 (gaps 153 to 159 are free too). The open pull requests hold these: 40 has gap 109 and ADR-0030, and 43 has gaps 125 to 127 and ADR-0032. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
