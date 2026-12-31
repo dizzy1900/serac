@@ -14,6 +14,8 @@ first: `reports/live_reception/PLAN.md`. Figures: `reports/live_reception/summar
    detector study counted as live, arrives almost three minutes late, and a quarter of its data never came.
 4. **Five faults of serac's own client were mended; three weaknesses remain** (gap 194). The worst: it gives up after about a minute without a connection, and nothing in serac starts it again.
 
+**The feed was changed later that day**, after these figures: see "What changed since". The figures are of the client as it was.
+
 ## What was found, station by station
 
 Seconds, as **median / 90 % / 99 %**. *Wait for a sample* is the figure to compare with the 15 s: how long after a moment the first record that holds it has arrived. "Never" means that the
@@ -107,6 +109,28 @@ Three trials of five minutes came first. The first showed the first fault, and t
 | It tried only the first address of a server | It tries each |
 
 **Not mended** (gap 194): it gives up for good after four failed tries, about a minute. In the run this happened 143 times with GEOFON and once with EarthScope, at the start. Only the script started it again; without it no Asian station but `EVN` would have been heard. It does not wait longer from try to try. And when a new client starts, it asks for the newest record and not for what was missed.
+
+## What changed since
+
+**31 December 2026, after the measurement.** The three weaknesses above were mended in `src/serac/adapters/seismic/seedlink.py`, which states each rule and where its numbers come from. An AI agent wrote it, a second one tried to break it and found faults, which were corrected. No person has reviewed it.
+
+| Before | Now |
+|---|---|
+| It gave up after four failures | It goes on until it is stopped. A limit can still be set |
+| 5 s between tries, or 30 s when ObsPy tried | 5 s, doubling to 300 s, less up to a fifth by chance. Back to 5 s when records come on a connection that has lasted 120 s. A dead server would be asked about 50 times in 3 h 25 min |
+| A new client started at the newest record | It asks by time for what it missed, from five minutes before the last record on, and hands over no record twice. What the server no longer has is counted |
+| One server | Several, in order. Two failures in a row, and it turns to the next. A failure is no connection, a break, or 120 s without a byte. One quiet station is none |
+| Silence was seen only in the log | `status()` tells since when no new record has come, from which server and for each stream, and counts tries, switches and gaps. `serac stream run seedlink` prints it every five minutes |
+
+The 120 s are ObsPy's limit, with which the four hours ran. The other numbers are an AI agent's judgement.
+
+**Tried live for about six minutes,** at 17:51 and 18:08 UTC, keeping times only:
+
+- **Shown at RESIF's server, with `G.SSB.10.HHZ`:** after a pause of 20 s that serac made itself, a new client got what it had missed. Over two breaks 30 records came, none twice and none missing; 36 repeated ones were left out. After the request, new records took about 15 s to come.
+- **A real failure:** EarthScope's server sent 25 records of four stations and then answered none of eight tries at its two addresses, in two trials. The feed turned to the next server by itself, and got the records of the 86 s in which nobody had listened.
+- **Not shown live:** two servers that send the same station one after the other, a server that falls silent while connected, a break of hours, and going on at EarthScope after a break. These were tested against made-up servers only. GEOFON's server was looked at once, at 17:54 UTC, and did not answer.
+
+This does not make the feed reliable: six minutes at one computer say nothing about weeks. What is left is in gaps 193, 199 and 200. `scripts/live_reception.py` keeps the limit of four failures, so a new measurement can be compared; but its feed now also waits longer and asks for what it missed.
 
 ## What this does to the 180 s
 

@@ -863,6 +863,14 @@ def test_close_ends_a_feed_that_would_go_on_for_ever() -> None:
     assert feed.run(lambda _c: None, max_chunks=None) == 0
     assert feed.reconnects == 4
 
+    class IsClosedWhileItConnects(FakeClient):
+        def run(self) -> None:
+            feed.close()
+            super().run()
+
+    feed._factory = lambda s: IsClosedWhileItConnects(s, [_record(KKN, 0)], failures=[0])
+    assert feed.run(lambda _c: None, max_chunks=None) == 0, "no record after close()"
+
 
 def test_every_address_of_a_server_is_tried(monkeypatch: pytest.MonkeyPatch) -> None:
     """EarthScope's server has two addresses, and ObsPy tried only the first."""
