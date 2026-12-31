@@ -1761,6 +1761,7 @@ Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.m
 164. **Alert texts are in English only, and give no route or safe place.** `src/serac/alerting/generator.py` sets `en-US`, and so do
     `src/serac/streaming/cap_stage.py`, `src/serac/streaming/cap_stub.py` and the default in `src/serac/domain/cap.py`. In August 2026 the official texts in Nepal were
     criticised for being generic and in one language. serac sends nothing, so nobody was affected.
+    **Partly closed on 2026-12-31:** `src/serac/alerting/texts.py` puts texts and routes that a person supplies into a `Test` message (ADR-0036, proposed). No such file exists, so every message is still English and still gives no route.
 165. **The breach relation is an old one, fitted to nine dams.** Newer ones are said to rest on 42 and 52 (doi:10.1061/(asce)nh.1527-6996.0000545, doi:10.1007/s10346-011-0271-y). Neither paper was read, and serac's
     relation was never scored beside them.
 
@@ -1784,7 +1785,14 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
     docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
     Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
 
-### Found while planning the comparison with r.avaflow (numbered from 177; 172 to 176 are not used here)
+### Found while studying what the message says (numbered from 172)
+
+172. **The headline can end in the middle of a word.** `src/serac/alerting/generator.py` cuts it at 160 characters, and on the check forecast it ends with "2 of 2 tran". Hazard, place and time come first and survive. Not mended here, because this work had to leave the default output byte for byte as it was.
+173. **serac cannot check a supplied text.** It sees that a checker is named and dated, not that the person exists, reads the language, walked the route, or saw the last version of the file. Nor can it see that a text is in the language it claims. The rules of ADR-0036 catch common placeholders and tool names, not every one and not a false statement. The message carries the file's SHA-256, so that somebody can ask.
+174. **A supplied text carries no arrival time of its own.** The block has CAP's `onset` and `expires`, but the times for each place are in the English block only, in UTC. A withdrawal (`Cancel`) is in English only too.
+175. **No evidence was found that a better text moves people in such a valley.** `docs/WARNING_MESSAGE.md` rests on reviews, surveys and interviews, mostly from the USA and Switzerland. The one trial found with real events was on weather, and there richer texts did not change what people said they had done.
+
+### Found while planning the comparison with r.avaflow (numbered from 177)
 
 177. **r.avaflow's code is under the GNU GPL, version 3, not only CC BY 4.0.** The licence file lies in its code folder on Zenodo and, byte for byte the same, in revision 7 on the author's site. Gap 160 says that it was not read; it was read on 2026-12-31, by range requests. serac may run it as a separate program and
     store results. It may not copy, translate, link or commit its code. No source file was opened, so whether "or any later version" applies is not known.

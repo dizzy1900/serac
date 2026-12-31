@@ -49,6 +49,10 @@ told what it was told:
 * Every transect arrival becomes `parameter` blocks: ETA, peak stage, and the lead time
   the alert actually delivers (arrival minus `sent`), each as its own low/best/high triple.
 
+* Other languages and routes come only from a file a person supplies (`build_alert(..., texts=...)`,
+  `serac.alerting.texts`), only into `Test` messages, and never from serac. Without the file the
+  output is byte for byte what it was before that option existed.
+
 Signing is optional at this layer and applied by `build_alert(..., private_key=...)`; an
 unsigned message is still valid CAP and says nothing about who produced it.
 """
@@ -72,6 +76,7 @@ from serac.adapters.cap.cap12 import read_header, read_sent_text, render
 from serac.alerting.currency import STALE_PARAMETER
 from serac.alerting.keys import public_key_fingerprint
 from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
+from serac.alerting.texts import Block, TextsError, add_texts
 from serac.domain.cap import (
     CAPArea,
     CAPCertainty,
@@ -693,6 +698,7 @@ def build_alert(
     supersedes: Sequence[bytes | str] = (),
     public_key: Ed25519PublicKey | None = None,
     allow_unsigned: bool = False,
+    texts: bytes | None = None,
 ) -> AlertBuild:
     """Render, XSD-validate and optionally sign one CAP alert for one forecast.
 
@@ -702,6 +708,9 @@ def build_alert(
 
     `supersedes` holds the CAP XML of earlier messages this one replaces; it becomes an `Update`
     that references them. `public_key` and `allow_unsigned` are as in `build_cancel`.
+
+    `texts` is the content of a file of texts that people wrote and checked, for `Test` messages
+    only (`serac.alerting.texts`). It is refused as a whole when any of it cannot be used.
 
     The identifier names the forecast, its issue time and `sent`, and ends in a digest of what the
     message says: the same arguments give the same message, and different content never shares an
@@ -753,12 +762,15 @@ def build_alert(
     common = _common_parameters(forecast, status_rule)
     details = _arrival_parameters(forecast, sent) + _assumption_parameters(forecast)
     infos: list[CAPInfo] = []
+    blocks: list[Block] = []
     if timing.stale_reason is None or surge is None:
         infos.append(
             _primary_info(
                 forecast, status, sent, timing, surge, aoi_name, parameters=common + details
             )
         )
+        ahead = [w.transect_id for w in primary_windows(forecast) if w.in_force(sent)]
+        blocks.append(Block("flow", infos[-1], ahead))
     if surge is not None:
         infos.append(
             _surge_info(
@@ -772,6 +784,12 @@ def build_alert(
                 parameters=common if infos else common + details,
             )
         )
+        blocks.append(Block("surge", infos[-1], surge.transects))
+    if texts is not None:
+        try:
+            infos = add_texts(blocks, texts, status=status, aoi_id=forecast.aoi_id, sent=sent)
+        except TextsError as exc:
+            raise CapGenerationError(str(exc)) from exc
 
     message = CAPMessage(
         identifier=(

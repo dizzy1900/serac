@@ -26,10 +26,10 @@ part 1 of L0 (ADR-0023).
 | | Work | First step | Who can take it |
 |---|---|---|---|
 | 1 | An alarm in one valley | put the questions of [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md) to the operator of the gauges on the Seti Khola | the owner. The desk study is **done**; it says when not to build one |
-| 2 | What a message says, and where people go | ask one authority in Nepal what it needs | the owner. An agent drafts the question list and what the code lacks: **under way** on `claude/message-and-routes` |
+| 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
 | 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9) and the solver (Q2), then workflow 5 |
-| 5 | r.avaflow as a second model | the straight and slanting channels of `reports/runout_range/REPORT.md`, no event | the rules are **being written** on `claude/ravaflow-plan`. Running it: an agent, once the timing run has ended (3 January at the latest) and the licence inside the code has been read. A container, and some gigabytes of disk |
+| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids and reader are **being written** on `claude/ravaflow-tools` | an agent, once the timing run has ended (3 January at the latest) and 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |

@@ -89,7 +89,9 @@ As of 31 December. `gh pr list` has the current state.
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents, from the ranked list in `docs/STATE_OF_THE_ART.md`. One works on what a warning says (row 2) on `claude/message-and-routes`, the other writes the rules of a comparison with r.avaflow (row 5) on `claude/ravaflow-plan`, without running it. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** two agents. One writes the grids and the reader for the comparison with r.avaflow on `claude/ravaflow-tools`, without running a simulation. The other goes through the known gaps and mends small ones on `claude/gap-triage`. If a branch is on GitHub, go on from there and do not start a second one.
+
+**Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
 
 **The valley study is done** (`docs/VALLEY_ALARM.md`, pull request [55](https://github.com/dizzy1900/serac/pull/55), gaps 166 to 169). It takes the Seti Khola above Pokhara and finds that upkeep comes before new instruments. The next step is a person's: put its questions to the operator of the gauges. Nobody was contacted.
 
@@ -117,7 +119,7 @@ For the owner:
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, two steps are under way: what a warning should say (row 2), and the rules for a comparison with r.avaflow (row 5), which can be run once the timing run has ended. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered, its tools are written, the timing run has ended and 15 GB of disk are free. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -167,7 +169,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 182 and ADR-0036. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 172 to 181 are kept for the two branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159 and 170 were never used.
+**Free numbers.** The next free ones are gap 192 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 182 to 191 are kept for the two branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
