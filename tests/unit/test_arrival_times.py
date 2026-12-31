@@ -221,6 +221,15 @@ def test_slowing_needs_six_valleys_that_agree(study: ModuleType) -> None:
     assert study.slowing(table)["said"] == "not shown"
 
 
+def test_the_page_does_not_claim_more_than_both_votes_allow(repo_root: Path) -> None:
+    folder = repo_root / "reports" / "arrival_times"
+    found = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    assert found["slowing"]["said"] == "speed falls"
+    assert found["slowing_with_journals"]["said"] == "not shown"
+    page = (repo_root / "docs" / "ARRIVAL_TIMES.md").read_text(encoding="utf-8")
+    assert "does not claim it as a finding" in page
+
+
 @pytest.mark.parametrize(
     ("change", "says"),
     [

@@ -126,7 +126,7 @@
       "locator": "p. 10; 15 km + 16 km of the same source"
      },
      "arrival": "front",
-     "seen_by": "video_clock",
+     "seen_by": "satellite_image",
      "readings": [
       {
        "start_clock": "2021-02-07T04:51:17",
@@ -147,8 +147,8 @@
      "discharge_m3_s": null,
      "note": "Seen on a satellite image, not a video. The source derives the mean front speed of about 10 m/s over the 16 km from Raini from the images of 05:01 and 05:28; position at the image time, no sentence that the front reached the town then",
      "checked": {
-      "result": "confirmed",
-      "note": "Not worked out from a speed: the source gets its mean speed of about 10 m/s from the front in two satellite images 27 min apart. It has no sentence that says reached at 05:28."
+      "result": "corrected",
+      "note": "Not worked out from a speed: the source gets its mean speed of about 10 m/s from the front in two satellite images 27 min apart. It has no sentence that says reached at 05:28. Last check: seen on a satellite image, which has its own word now."
      }
     },
     {
@@ -2662,10 +2662,10 @@
      "mean_slope": null,
      "slope_source": null,
      "discharge_m3_s": null,
-     "note": "camp destroyed",
+     "note": "camp destroyed; the source (p. 3575) cannot match the times of La Paloma and Los Maitenes in its simulations unless the flow stopped and started again",
      "checked": {
-      "result": "confirmed",
-      "note": null
+      "result": "corrected",
+      "note": "Last check: the source's own doubt added to the note."
      }
     },
     {
@@ -2747,10 +2747,10 @@
      "mean_slope": null,
      "slope_source": null,
      "discharge_m3_s": null,
-     "note": "first, small wave; the larger destructive wave came at 12:37 and is not counted as front",
+     "note": "first, small wave; the larger destructive wave came at 12:37 and is not counted as front; the source (p. 3575) cannot match the times of La Paloma and Los Maitenes in its simulations unless the flow stopped and started again",
      "checked": {
-      "result": "confirmed",
-      "note": "12:14 is given for this plant by two earlier reports and adopted by the source, which calls it an observation."
+      "result": "corrected",
+      "note": "12:14 is given for this plant by two earlier reports and adopted by the source, which calls it an observation. Last check: the source's own doubt added to the note."
      }
     },
     {
@@ -3262,12 +3262,12 @@
     {
      "place": "Le Châble",
      "distance_km": {
-      "low": 15.1,
+      "low": 13.5,
       "high": 15.5,
       "stated_error": false,
-      "basis": "along_river",
+      "basis": "unspecified",
       "source": "ancey-2019",
-      "locator": "p. 11, Figure 5, grey point of the testimonies, read off by pixels (reading error about 0.2 km)"
+      "locator": "p. 11, Figure 5, grey point of the testimonies, read off by pixels (reading error about 0.2 km); p. 15 uses 13.5 km for the model"
      },
      "arrival": "front",
      "seen_by": "witness",
@@ -3316,8 +3316,8 @@
      "discharge_m3_s": null,
      "note": "Table 3 gives a range of two times; the figure plots the point at 2400 s",
      "checked": {
-      "result": "confirmed",
-      "note": null
+      "result": "corrected",
+      "note": "Last check: a second distance of the same paper, 13.5 km, added."
      }
     },
     {
@@ -3326,7 +3326,7 @@
       "low": 30.3,
       "high": 33,
       "stated_error": false,
-      "basis": "along_river",
+      "basis": "unspecified",
       "source": "ancey-2019",
       "locator": "p. 11, Figure 5 grey point at 5400 s (30.5 km, along the stream bed); p. 6 text gives 33 km without saying how measured"
      },
@@ -3376,8 +3376,8 @@
      "discharge_m3_s": null,
      "note": "the source says that the exact spot on the fan is unclear",
      "checked": {
-      "result": "confirmed",
-      "note": null
+      "result": "corrected",
+      "note": "Last check: the 33 km has no stated kind, so the whole row counts as unspecified."
      }
     },
     {
@@ -3520,7 +3520,7 @@
       "source": "walsh-2023",
       "locator": "section 2"
      },
-     "arrival": "front",
+     "arrival": "unclear",
      "seen_by": "video_clock",
      "readings": [
       {
@@ -3556,7 +3556,7 @@
      "note": "camera every 30 s. The other source puts the tower 10 km above the Tangiwai bridges and shows it still unhit at 12:27 local. The figure the source cites for this time shows the head, which came about 10 min after the first rise; the text says arrived",
      "checked": {
       "result": "corrected",
-      "note": "Second reading added with the start of the other paper (11:18 against 11:22 local)."
+      "note": "Second reading added with the start of the other paper (11:18 against 11:22 local). Last check: the time may be that of the head, some ten minutes after the first rise, so front became unclear."
      }
     },
     {
@@ -4201,10 +4201,10 @@
      "mean_slope": null,
      "slope_source": null,
      "discharge_m3_s": null,
-     "note": "leading edge known by logs and debris; no rise of the water and no turbidity noticed then",
+     "note": "leading edge known by logs and debris; no rise of the water and no turbidity noticed then; seen as floating logs and debris, without a rise in level; the water turned muddy hours later",
      "checked": {
       "result": "corrected",
-      "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed."
+      "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed. Last check: note made clearer."
      }
     },
     {
@@ -5655,6 +5655,21 @@
        "start_source": null
       },
       {
+       "start_clock": "2009-03-23T12:38:00",
+       "start_printed_to": "minute",
+       "start_seen_by": "seismic",
+       "arrival_clock": "2009-03-23T13:45:00",
+       "arrival_printed_to": "stated_error",
+       "clock_zone": "UTC",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 16.0,
+       "source": "waythomas-2012",
+       "locator": "p. 6, lahar 3 as first detected seismically",
+       "second_hand": false,
+       "start_source": null
+      },
+      {
        "start_clock": "2009-03-23T09:38:00",
        "start_printed_to": "minute",
        "start_seen_by": "seismic",
@@ -5675,8 +5690,8 @@
      "discharge_m3_s": null,
      "note": "Arrival is given as 13:30 to 14:00 UTC; the source thinks the later explosion more likely",
      "checked": {
-      "result": "confirmed",
-      "note": null
+      "result": "corrected",
+      "note": "Last check: the seismic detection of the lahar at 12:38 UTC added as a third start."
      }
     }
    ]
@@ -5862,7 +5877,7 @@
    "kind_note": "fall of rock onto ice that ran out as a debris flow and flood",
    "start_place": "ridge south of Annapurna IV",
    "start_basis": "release",
-   "start_note": "seismic time of the impact; the second paper infers about 09:09 from a pilot's sighting",
+   "start_note": "seismic time of the impact; the second paper infers about 09:09 from a pilot's sighting; the first paper takes the seismic time from an earlier note and seems to count its 20 km from the head of the river below the scar; the second does not say where its 30 km begin",
    "volume_m3": null,
    "peak_discharge_m3_s": {
     "low": 935,
@@ -5898,7 +5913,7 @@
        "stated_error_min": null,
        "source": "dwivedi-2013",
        "locator": "p. 12",
-       "second_hand": false,
+       "second_hand": true,
        "start_source": null
       },
       {
@@ -5922,8 +5937,8 @@
      "discharge_m3_s": null,
      "note": "the two papers differ by half in the distance",
      "checked": {
-      "result": "read_once",
-      "note": "Read by the coordinating agent only; not yet read a second time"
+      "result": "corrected",
+      "note": "Read by a second agent, which confirmed times, distances and pages; the start of the first reading was marked second hand."
      }
     },
     {
@@ -5944,7 +5959,7 @@
        "stated_error_min": null,
        "source": "dwivedi-2013",
        "locator": "pp. 12 and 14",
-       "second_hand": false,
+       "second_hand": true,
        "start_source": null
       }
      ],
@@ -5953,8 +5968,8 @@
      "discharge_m3_s": null,
      "note": "no distance in either paper; docs/VALLEY_ALARM.md measured about 42 km, its first part as a straight line, so that figure is not used",
      "checked": {
-      "result": "read_once",
-      "note": "Read by the coordinating agent only; not yet read a second time"
+      "result": "corrected",
+      "note": "Read by a second agent, which confirmed times, distances and pages; the start of the first reading was marked second hand."
      }
     }
    ]

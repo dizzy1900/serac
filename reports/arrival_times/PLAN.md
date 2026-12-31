@@ -187,8 +187,16 @@ any band was computed, but after the collected times had been seen.
    distance, one end was not certain enough, or only part of the path has a mapped river line.
 5. **Medeu 1973 was taken out.** Its only time counts from the breach of a small built dam on the path.
 6. **Seti 2012 came in after the second reading**, so it was marked `read_once` and kept out of every band until another agent
-   had read it.
+   had read it. The last check did, and they count now.
 7. **Section 10 in the program:** distances are subtracted only if they come from the same source, and rows that may not enter a
    band for their source do not vote.
 8. **An interval is still computed where no band is given**, so that a reader can see how far off it is. In `results.json` it is called
    `interval_tried_m_s`, and `band_m_s` is empty.
+
+**After the bands had been computed,** from the findings of the last check. None of them changed a verdict:
+
+9. **Point 2 decides the vote on slowing.** With the Shyok flood of 1929 it is 8 of 10, p = 0.11, "not shown"; without it 8 of 9, p = 0.04.
+   The rule's word stands in `results.json`, the other vote beside it (`slowing_with_journals`), and the page does not claim that speed falls.
+10. **Rows changed:** Giétro (Martigny: kind of distance unspecified; Le Châble: a second distance), Redoubt 2009 (a third start), Ruapehu 2007
+    (sensor tower: `unclear`), notes at Parraguirre and Longview, the Seti rows confirmed.
+11. **A new word for how something was seen,** `satellite_image`, for the row below Joshimath. It gets the errors of an instrument.

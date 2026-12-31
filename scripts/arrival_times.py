@@ -38,7 +38,7 @@ KINDS = {
 ARRIVALS = {"front", "crest", "unclear"}
 SEEN_BY = {
     *("seismic", "gauge", "wire_or_sensor", "video_clock", "witness"),
-    *("official_log", "failure_time", "not_stated"),
+    *("official_log", "failure_time", "satellite_image", "not_stated"),
 }
 START_BASES = {
     *("release", "outflow_begins", "overtopping_begins", "peak_outflow", "flow_begins", "unknown"),
@@ -326,10 +326,13 @@ def _middle_minutes(row: dict[str, Any], started: bool) -> float | None:
     return datetime.fromisoformat(clocks[0]).timestamp() / 60
 
 
-def slowing(table: dict[str, Any]) -> dict[str, Any]:
-    """Later stretch against first stretch, inside one event; one vote for each valley."""
+def slowing(table: dict[str, Any], *, journals: bool = False) -> dict[str, Any]:
+    """Later stretch against first stretch, inside one event; one vote for each valley.
+
+    `journals` lets sources vote that section 7 of the plan does not list.
+    """
     ratios: dict[str, list[float]] = defaultdict(list)
-    weak = _weak_sources(table)
+    weak = set() if journals else _weak_sources(table)
     cases = []
     for event in table["events"]:
         started = any(row_minutes(r) is not None for r in event["rows"])
@@ -539,7 +542,7 @@ def results(table: dict[str, Any]) -> dict[str, Any]:
             "rows_in_a_band": sum(5 <= p.middle_km <= 150 for p in main),
             "rows_beyond_25_km_in_a_band": sum(25 < p.middle_km <= 150 for p in main),
             "rows_read_only_once": sum(r["checked"]["result"] == "read_once" for r in rows),
-            "rows_corrected_by_second_reading": sum(
+            "rows_corrected_on_reading_again": sum(
                 r["checked"]["result"] == "corrected" for r in rows
             ),
         },
@@ -547,6 +550,7 @@ def results(table: dict[str, Any]) -> dict[str, Any]:
         "kinds_differ": kinds_differ(by_kind),
         "repeated": variants,
         "slowing": slowing(table),
+        "slowing_with_journals": slowing(table, journals=True),
         "today_rule_m_s": list(TODAY),
         "against_today_rule": compared,
     }

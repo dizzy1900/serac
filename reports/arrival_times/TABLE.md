@@ -12,7 +12,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 |---|---|---|---|---|---|---|---|---|---|
 | Chamoli rock-ice avalanche and debris flow | Rishiganga power plant, Raini | 13 to 17 | unspecified | 4.7 to 11 | seismic | front | 20 to 62 | yes | shugar2021, p. 5 (start), p. 10 (images); tiwari2022, list T1 to T4 |
 | Chamoli rock-ice avalanche and debris flow | Tapovan power plant (barrage) | 21 to 30 | unspecified | 15 to 17 | seismic | front | 21 to 34 | yes | tiwari2022, list T1 and T4 |
-| Chamoli rock-ice avalanche and debris flow | Joshimath (reach below the town) | 26 to 36 | unspecified | 36 to 38 | video clock | front | 12 to 17 | yes | shugar2021, p. 5 (start), p. 10 (images) |
+| Chamoli rock-ice avalanche and debris flow | Joshimath (reach below the town) | 26 to 36 | unspecified | 36 to 38 | satellite image | front | 12 to 17 | yes | shugar2021, p. 5 (start), p. 10 (images) |
 | Chamoli rock-ice avalanche and debris flow | Marwari gauge of the Central Water Commission, Alaknanda | unknown | unknown | 19 to 59 | gauge | unclear |  | no | rautela2022, section on river discharge |
 | Chamoli rock-ice avalanche and debris flow | Pipalkoti dam near Garurganga village, Alaknanda | unknown | unknown | 58 to 60 | seismic | front |  | no | tiwari2022, list T1 and T6 |
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | La Paloma construction camp | 23 to 32 | unspecified | 41 to 53 | not stated | front | 7.4 to 13 | yes | furst-2025, Table 1, p. 3563 |
@@ -27,8 +27,8 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Piz Cengalo - Bondo rock avalanche and debris flow | Prä warning station | 4.7 to 6.3 | unspecified | -3.0 to 9.0 | wire or sensor | front |  | no | mergili-2020, section 2.2; Figure 3b for 09:30 |
 | Piz Cengalo - Bondo rock avalanche and debris flow | Bondo | 5.5 to 7.5 | unspecified | 1.0 to 27 | not stated | front | 3.4 to 125 | yes | mergili-2020, section 2.2; Figure 3b for 09:30 |
 | Mount Meager rock slide and debris flow, Capricorn Creek | Wall of Meager Creek opposite Capricorn Creek | 6.6 to 9.0 | unspecified | 2.5 to 2.6 | seismic | front | 43 to 59 | yes | guthrie2012, Table 2, p. 1287, event F (154.1 s; errors 0.5 s and 1 s at the start) |
-| Seti River flood | Kharapani | 17 to 34 | unspecified | 19 to 39 | not stated | front |  | read once | dwivedi-2013, p. 12; oi-2014, p. 116 |
-| Seti River flood | Irrigation dam, Pokhara | unknown | unknown | 80 to 90 | not stated | front |  | read once | dwivedi-2013, pp. 12 and 14 |
+| Seti River flood | Kharapani | 17 to 34 | unspecified | 19 to 39 | not stated | front | 7.3 to 30 | yes | dwivedi-2013, p. 12; oi-2014, p. 116 |
+| Seti River flood | Irrigation dam, Pokhara | unknown | unknown | 80 to 90 | not stated | front |  | no | dwivedi-2013, pp. 12 and 14 |
 
 ## Glacial lake behind a moraine or rock
 
@@ -63,8 +63,8 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Río Plomo ice-dammed lake outburst, March 1985 | Guido gauging station, Río Mendoza (first rise) | unknown | unknown | 980 to 1360 | gauge | front |  | no | maza-2016, section 2.2, p. 22 |
 | Río Plomo ice-dammed lake outburst, March 1985 | Guido gauging station, Río Mendoza (peak) | unknown | unknown | 1400 to 1780 | gauge | crest |  | no | maza-2016, section 2.2, p. 22 |
 | Giétro / Mauvoisin ice-dammed lake outburst | Champsec | 10 to 12 | along river | 0.0 to 60 | witness | front |  | no | ancey-2019, p. 7, Table 3 |
-| Giétro / Mauvoisin ice-dammed lake outburst | Le Châble | 14 to 16 | along river | 10 to 65 | witness | front | 3.7 to 27 | yes | ancey-2019, p. 7, Table 3; lambiel-2019, PDF p. 8 (printed p. 114) |
-| Giétro / Mauvoisin ice-dammed lake outburst | Martigny | 29 to 35 | along river | 45 to 135 | witness | front | 3.6 to 13 | yes | ancey-2019, p. 6, section 2.3; ancey-2019, p. 7, Table 3; lambiel-2019, first page (introduction) |
+| Giétro / Mauvoisin ice-dammed lake outburst | Le Châble | 11 to 18 | unspecified | 10 to 65 | witness | front | 2.9 to 30 | yes | ancey-2019, p. 7, Table 3; lambiel-2019, PDF p. 8 (printed p. 114) |
+| Giétro / Mauvoisin ice-dammed lake outburst | Martigny | 26 to 38 | unspecified | 45 to 135 | witness | front | 3.2 to 14 | yes | ancey-2019, p. 6, section 2.3; ancey-2019, p. 7, Table 3; lambiel-2019, first page (introduction) |
 | Giétro / Mauvoisin ice-dammed lake outburst | Saint-Maurice | unknown | unknown | 105 to 195 | witness | front |  | no | ancey-2019, p. 7, Table 3 |
 | Giétro / Mauvoisin ice-dammed lake outburst | Noville (Lake Geneva) | unknown | unknown | 345 to 435 | witness | front |  | no | ancey-2019, p. 7, Table 3 |
 | Katla flood of 12 October 1918, first phase | Ford on the Skálm river, Álftaver | 13 to 17 | unspecified | 45 to 135 | witness | front | 1.6 to 6.4 | yes | larsen2021, pp. 12-13 |
@@ -114,7 +114,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Event | Place | Distance, km | Kind of distance | Minutes from the start | Seen by | Arrival | Mean speed, m/s | In a band | Source |
 |---|---|---|---|---|---|---|---|---|---|
 | Ruapehu Crater Lake break-out lahar | Round the Mountain Track (RTMT) | 6.3 to 8.5 | unspecified | 7.0 to 29 | video clock | front | 3.6 to 20 | yes | walsh-2023, section 2 (Data); start from marutani-2007 plate 5; walsh-2023, section 2 (Data); start in section 1.2 |
-| Ruapehu Crater Lake break-out lahar | Trans Rail Gauge / lahar sensor tower (TRAN) | 24 to 32 | unspecified | 66 to 88 | video clock | front | 4.5 to 8.1 | yes | walsh-2023, section 2 (Data); start from marutani-2007 plate 5; walsh-2023, section 2 (Data); start in section 1.2 |
+| Ruapehu Crater Lake break-out lahar | Trans Rail Gauge / lahar sensor tower (TRAN) | 24 to 32 | unspecified | 66 to 88 | video clock | unclear |  | no | walsh-2023, section 2 (Data); start from marutani-2007 plate 5; walsh-2023, section 2 (Data); start in section 1.2 |
 | Ruapehu Crater Lake break-out lahar | Tangiwai rail bridge | 33 to 45 | unspecified | 62 to 142 | not stated | crest |  | no | marutani-2007, p. 63, section 6; start from walsh-2023 section 1.2; marutani-2007, p. 63, section 6; start plate 5 |
 | Ruapehu Crater Lake break-out lahar | Strachan's Bridge | 38 to 52 | unspecified | 126 to 148 | video clock | front | 4.3 to 6.8 | yes | marutani-2007, p. 64, photo 9; start from walsh-2023 section 1.2; marutani-2007, p. 64, photo 9; start plate 5 |
 | Ruapehu Crater Lake break-out lahar | Strachan's Bridge | 38 to 52 | unspecified | 159 to 181 | video clock | crest |  | no | marutani-2007, p. 64, photo 9; start from walsh-2023 section 1.2; marutani-2007, p. 64, photo 9; start plate 5 |
@@ -148,7 +148,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Lahar of the Sacobia River, 28 August 1992 | Mactan observation post | 13 to 17 | unspecified | start unknown | witness | crest |  | no | martinez1996, section on the lahars of August 1992; Table 1 |
 | Lahar of the Sacobia River, 28 August 1992 | Maskup observation post | 20 to 26 | unspecified | start unknown | witness | crest |  | no | martinez1996, section on the lahars of August 1992; Table 1 |
 | Nevado del Ruiz 1985, Lagunillas | Armero | 63 to 85 | unspecified | 122 to 165 | witness | front | 6.4 to 12 | yes | noaa-ruiz, web page, section Lahars; usgs-ruiz, web page, sections on the eruption and Armero |
-| Redoubt 23 March 2009, Drift River | Drift River Marine Terminal | 42 to 46 | along river | 59 to 263 | witness | front | 2.6 to 13 | yes | waythomas-2012, p. 6, if lahar 2; waythomas-2012, p. 6, if lahar 3 |
+| Redoubt 23 March 2009, Drift River | Drift River Marine Terminal | 42 to 46 | along river | 51 to 263 | witness | front | 2.6 to 15 | yes | waythomas-2012, p. 6, if lahar 2; waythomas-2012, p. 6, if lahar 3; waythomas-2012, p. 6, lahar 3 as first detected seismically |
 | Redoubt 4 April 2009, Drift River | Dumbbell Hill | 11 to 15 | unspecified | 11 to 15 | video clock | front | 12 to 23 | yes | waythomas-2012, section Lahar of April 4 |
 
 ## Sources

@@ -49,7 +49,8 @@
 <g><title>huascaran-1970: Tablones, 123 to 168 km, 186 to 248 min</title><path d="M268.7 208.8V187.6M261.6 198.2H274.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="268.7" cy="198.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>bondo-2017: Bondo, 5.5 to 7.5 km, 1.0 to 27 min</title><path d="M137.2 240.1V112.8M130.3 176.4H143.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="137.2" cy="176.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>meager-2010-rock-slide: Wall of Meager Creek opposite Capricorn Creek, 6.6 to 9.0 km, 2.5 to 2.6 min</title><path d="M144.9 150.8V139.3M138.0 145.1H150.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="144.9" cy="145.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<text x="58" y="350" fill="#52514e">valleys: 5, events: 5, places: 12, any distance</text>
+<g><title>seti-2012: Kharapani, 17 to 34 km, 19 to 39 min</title><path d="M195.4 213.4V162.8M177.9 188.1H207.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="195.4" cy="188.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="58" y="350" fill="#52514e">valleys: 6, events: 6, places: 13, any distance</text>
 <text x="420" y="86" font-weight="600">Glacial lake behind a moraine or rock</text>
 <path d="M420.0 96V316" stroke="#e1e0d9"/>
 <text x="420.0" y="332" text-anchor="middle" fill="#52514e">1</text>
@@ -117,9 +118,9 @@
 <text x="776" y="100.0" text-anchor="end" fill="#52514e">200</text>
 <path d="M850.1 190.9L918.2 190.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
 <path d="M850.1 126.3L918.2 126.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
-<path d="M897.5 202.1L928.3 215.9" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
-<g><title>gietro-1818: Le Châble, 14 to 16 km, 10 to 65 min</title><path d="M897.5 237.5V166.7M894.7 202.1H900.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="897.5" cy="202.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<g><title>gietro-1818: Martigny, 29 to 35 km, 45 to 135 min</title><path d="M928.3 238.7V193.2M924.2 215.9H932.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="928.3" cy="215.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M895.6 204.4L928.4 216.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>gietro-1818: Le Châble, 11 to 18 km, 10 to 65 min</title><path d="M895.6 245.4V163.5M885.3 204.4H903.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="895.6" cy="204.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>gietro-1818: Martigny, 26 to 38 km, 45 to 135 min</title><path d="M928.4 242.6V190.0M919.5 216.3H935.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="928.4" cy="216.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <path d="M896.6 242.7L903.1 251.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
 <g><title>katla-1918-phase-1: Ford on the Skálm river, Álftaver, 13 to 17 km, 45 to 135 min</title><path d="M896.6 267.5V217.9M889.7 242.7H902.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="896.6" cy="242.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>katla-1918-phase-1: Hjörleifshöfði and the sea shore beside it, 15 to 20 km, 90 to 150 min</title><path d="M903.1 265.5V237.2M896.6 251.3H908.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="903.1" cy="251.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
@@ -201,9 +202,8 @@
 <text x="414" y="404.0" text-anchor="end" fill="#52514e">200</text>
 <path d="M488.1 494.9L556.2 494.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
 <path d="M488.1 430.3L556.2 430.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
-<path d="M504.7 511.6L561.0 523.8L581.1 527.7L604.1 536.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<path d="M504.7 511.6L581.1 527.7L604.1 536.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
 <g><title>ruapehu-2007: Round the Mountain Track (RTMT), 6.3 to 8.5 km, 7.0 to 29 min</title><path d="M504.7 542.1V481.1M497.8 511.6H510.6" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="504.7" cy="511.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<g><title>ruapehu-2007: Trans Rail Gauge / lahar sensor tower (TRAN), 24 to 32 km, 66 to 88 min</title><path d="M561.0 534.3V513.4M554.1 523.8H566.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="561.0" cy="523.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>ruapehu-2007: Strachan's Bridge, 38 to 52 km, 126 to 148 min</title><path d="M581.1 535.9V519.5M574.2 527.7H587.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="581.1" cy="527.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>ruapehu-2007: Colliers Bridge (COLL), 60 to 95 km, 284 to 306 min</title><path d="M604.1 545.9V526.6M592.9 536.3H612.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="604.1" cy="536.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <path d="M513.0 491.5L579.6 514.1L587.6 513.4L616.2 541.1" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
@@ -212,7 +212,7 @@
 <g><title>st-helens-south-fork-1980: Confluence with North Fork / Highway 504 Bridge, 50 to 55 km, 98 to 118 min</title><path d="M587.6 518.5V508.4M585.4 513.4H589.6" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="587.6" cy="513.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>st-helens-south-fork-1980: Longview Water Treatment Plant intake, Cowlitz River, 98 to 108 km, 443 to 483 min</title><path d="M616.2 544.4V537.8M614.1 541.1H618.3" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="616.2" cy="541.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>ruiz-1985: Armero, 63 to 85 km, 122 to 165 min</title><path d="M602.1 522.1V500.7M595.2 511.4H608.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="602.1" cy="511.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<g><title>redoubt-2009-03-23: Drift River Marine Terminal, 42 to 46 km, 59 to 263 min</title><path d="M580.1 553.1V496.6M577.9 524.9H582.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="580.1" cy="524.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>redoubt-2009-03-23: Drift River Marine Terminal, 42 to 46 km, 51 to 263 min</title><path d="M580.1 553.1V491.5M577.9 522.3H582.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="580.1" cy="522.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>redoubt-2009-04-04: Dumbbell Hill, 11 to 15 km, 11 to 15 min</title><path d="M528.5 498.8V477.1M521.7 487.9H534.4" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="528.5" cy="487.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<text x="420" y="654" fill="#52514e">valleys: 4, events: 5, places: 11, any distance</text>
+<text x="420" y="654" fill="#52514e">valleys: 4, events: 5, places: 10, any distance</text>
 </svg>
