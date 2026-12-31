@@ -21,4 +21,4 @@ A `tier` of `null` in `watch-anomaly-score` means the same. Show such a slope as
 `quiet` is no all-clear either: hard rock can fail without moving first.
 
 Two new fields are proposed for `cascade-forecast.v0.json`, `transect_reach` (ADR-0019) and `volume_classes` (ADR-0035). Neither is in the file, and both wait for the owner.
-`tests/contract/test_readers_update_first.py` shows the refusal.
+One of the contract tests in this repository shows the refusal.
