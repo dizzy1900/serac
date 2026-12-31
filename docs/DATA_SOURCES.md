@@ -259,13 +259,13 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | URL | `SERAC_SEEDLINK_SERVER`, default `geofon.gfz.de:18000` |
 | Licence | as FDSN, per network |
 | Cadence | real-time records |
-| Latency | to be recorded with `make smoke-online` |
+| Latency | measured for four hours on 2026-12-31: `docs/LIVE_RECEPTION.md` |
 | Credentials | none |
 | Adapter | `src/serac/adapters/seismic/seedlink.py`, `src/serac/streaming/seedlink_ingestor.py` |
 | Ledger source | `seedlink` |
 | Fixture | none (replay uses FDSN fixtures) |
 | Ledger state | no rows |
-| Known gaps | tried briefly: on 2026-12-31 the feed received four records of `GE.KBS.00.BHZ` and kept none (gap 58). No delay, outage or longer run was measured, and the ingestor is tested with a fake client only |
+| Known gaps | run once for four hours, on 2026-12-31, keeping times only. The default server stopped answering after 35 minutes (gaps 193 to 197). The ingestor is tested with a fake client only |
 
 ## EarthScope Syngine Green's functions
 

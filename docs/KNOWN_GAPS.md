@@ -5,10 +5,11 @@
 `RELEASE_STATUS.md` tells each of these gaps in full, over some 1,300 lines. This page says in one line what is wrong, whether it still is, what it touches and who can close it.
 An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
+On the evening of the same day four hours of live reception were measured: gap 193 is partly closed, and 194 to 197 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 171 gaps, 18 are closed, 24 partly closed, 118 still true, and 11 cannot be checked from the repository.** Of the 153 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-21 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 16 later, and 19 by nobody.
+**Of 175 gaps, 18 are closed, 25 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 157 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+22 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 19 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -209,4 +210,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 190 | The comparison may misjudge why r.avaflow failed, or its speed | still true | result | agent after timing run |
 | 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
 | 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
-| 193 | Live reception was tried for half a minute; delay and outages are unmeasured | still true | running it | agent now |
+| 193 | Live reception was measured for four hours of one day; weeks, storms and winters are not | partly closed | running it | agent, later |
+| 194 | The live feed gives up after a minute without connection, and nothing restarts it | still true | running it | agent now |
+| 195 | The default live server fell silent after 35 minutes, and serac has no second one | still true | running it | agent, later |
+| 196 | Live data come within 15 s at only 3 of 12 stations in Asia's mountains | still true | life safety | outside person |
+| 197 | The study's "live" stations may be minutes late, so its counts are too kind | still true | result | agent, later |
