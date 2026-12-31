@@ -61,6 +61,7 @@ LIVING_DOCS = (
     "docs/SOURCE_OUTLINES.md",
     "docs/SPECIALIST_INVITATION.md",
     "docs/SPECIALIST_REVIEW.md",
+    "docs/VOLUME_OPTIONS.md",
 )
 
 LEDGERS = ("RELEASE_STATUS.md",)

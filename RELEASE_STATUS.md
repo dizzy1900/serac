@@ -1693,3 +1693,14 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
     assumption: when the first is more than a factor 2 off, the two still agree within a factor 3 in 96 % of synthetic cases. ADR-0034 lists what a new plan has to change.
 143. **The two fixed numbers of the proposed mass are not what published slides give.** Its energy share of 1/3 compares with a mean of 0.24 over 29 slides (doi:10.1126/science.1232887) and single values from 0.06 to 0.31. Its 1.4 between the height from crown to toe and the fall of the centre of mass compares with
     1.4 to 4.2 at five slides. The proposed plan of config 0.7.0 (`reports/m2/PREREGISTRATION_v07.md`) carries both as ranges. It is not registered, nothing in it has been run, and it advises not to run it and to give M2 no mass. While looking for sources its author saw single published values of three validation events; section 1 there says which.
+
+### A release volume for the runout forecast (numbered from 149; 144 to 148 may be used on another branch)
+
+Found 2026-12-31 by a design study, `docs/VOLUME_OPTIONS.md`. Nothing was run. The proposal is ADR-0035.
+
+149. **Nothing gives M4 a release volume within hours.** No published way read for the study is known within a factor 2 for slides of serac's size and distance. The best seismic one has a factor of about 4.7 at 90 %, worked out from its abstract and event list,
+    and was fitted with stations within 300 km. Volumes from elevation models are good to a few per cent and come days later.
+150. **With no volume, the 5 % bounds of a v2 forecast hold on average over the volume range and not for each size.** In a quarter of the range they can miss up to 20 %. In stored runs of an old solver larger slides arrive earlier, so the early bound is weakest for the largest.
+    ADR-0035 proposes to give the answer for four volume classes as well. That needs the owner, a contract field and an amendment before any member is run.
+151. **A new optional field in a contract is refused by readers of the older schema.** The published schemas forbid unknown fields, so a minor version is additive for the writer only. This holds for `transect_reach` of ADR-0019 too. No document tells consumers to update first.
+152. **The published event list of the best seismic volume method has coordinates in the wrong rows.** In doi:10.5066/P13FCYQO several late rows carry the place of the next event. Eight of M2's ten validation events are in that list. Nothing in serac reads it.
