@@ -1,0 +1,1293 @@
+{
+ "record_version": "1.0.0",
+ "computed_at_utc": "2026-12-31T04:21:11+00:00",
+ "fetched_at_utc": "2026-12-31T04:17:50+00:00",
+ "what_this_is": "Station metadata, stream ages and arithmetic. No waveform, no detector, no measured latency. Proves no 180 s.",
+ "events_left_out": [
+  "blatten-2025",
+  "langtang-2015",
+  "langtang-lhende-2026"
+ ],
+ "feeds": {
+  "http://rtserve.earthscope.org/streams": {
+   "HHZ": {
+    "streams": 2144,
+    "live": 2102,
+    "age_s": {
+     "p10": 3.8,
+     "p50": 8.2,
+     "p90": 20.0
+    }
+   },
+   "BHZ": {
+    "streams": 1048,
+    "live": 1035,
+    "age_s": {
+     "p10": 6.8,
+     "p50": 14.6,
+     "p90": 34.6
+    }
+   },
+   "LHZ": {
+    "streams": 959,
+    "live": 820,
+    "age_s": {
+     "p10": 55.3,
+     "p50": 157.3,
+     "p90": 335.4
+    }
+   }
+  },
+  "seedlink://geofon.gfz.de:18000": {
+   "HHZ": {
+    "streams": 234,
+    "live": 188,
+    "age_s": {
+     "p10": 0.9,
+     "p50": 4.1,
+     "p90": 11.1
+    }
+   },
+   "BHZ": {
+    "streams": 198,
+    "live": 151,
+    "age_s": {
+     "p10": 6.3,
+     "p50": 15.1,
+     "p90": 45.8
+    }
+   },
+   "LHZ": {
+    "streams": 159,
+    "live": 107,
+    "age_s": {
+     "p10": 52.8,
+     "p50": 194.3,
+     "p90": 350.4
+    }
+   }
+  },
+  "seedlink://rtserve.resif.fr:18000": {
+   "HHZ": {
+    "streams": 322,
+    "live": 318,
+    "age_s": {
+     "p10": 1.9,
+     "p50": 3.9,
+     "p90": 9.9
+    }
+   },
+   "BHZ": {
+    "streams": 77,
+    "live": 73,
+    "age_s": {
+     "p10": 6.9,
+     "p50": 14.9,
+     "p90": 40.9
+    }
+   },
+   "LHZ": {
+    "streams": 188,
+    "live": 181,
+    "age_s": {
+     "p10": 70.9,
+     "p50": 153.9,
+     "p90": 261.9
+    }
+   }
+  },
+  "seedlink://eida.bgr.de:18000": {
+   "HHZ": {
+    "streams": 129,
+    "live": 112,
+    "age_s": {
+     "p10": 0.6,
+     "p50": 4.1,
+     "p90": 8.3
+    }
+   },
+   "BHZ": {
+    "streams": 114,
+    "live": 101,
+    "age_s": {
+     "p10": 5.7,
+     "p50": 16.8,
+     "p90": 50.3
+    }
+   },
+   "LHZ": {
+    "streams": 76,
+    "live": 63,
+    "age_s": {
+     "p10": 133.8,
+     "p50": 240.9,
+     "p90": 450.0
+    }
+   }
+  }
+ },
+ "events": {
+  "aru-co-2016-07": {
+   "time_uncertainty_s": 86400.0,
+   "open_then": [
+    [
+     651,
+     "8H.EP24"
+    ],
+    [
+     652,
+     "8H.EP25"
+    ],
+    [
+     657,
+     "8H.EP26"
+    ],
+    [
+     680,
+     "8H.EP27"
+    ]
+   ],
+   "open_now": [
+    [
+     749,
+     "NK.KKN"
+    ],
+    [
+     802,
+     "IO.EVN"
+    ],
+    [
+     830,
+     "II.NIL"
+    ],
+    [
+     831,
+     "CB.KSH"
+    ]
+   ],
+   "live_now": [
+    [
+     749,
+     "NK.KKN"
+    ],
+    [
+     802,
+     "IO.EVN"
+    ],
+    [
+     830,
+     "II.NIL"
+    ],
+    [
+     873,
+     "TJ.MURGB"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 219,
+    "enough_signal_s": 279,
+    "first_alert_s": 321,
+    "left_of_180_s": -141
+   },
+   "clock_live_now": {
+    "arrival_s": 277,
+    "enough_signal_s": 337,
+    "first_alert_s": 379,
+    "left_of_180_s": -199
+   }
+  },
+  "aru-co-2016-09": {
+   "time_uncertainty_s": 86400.0,
+   "open_then": [
+    [
+     654,
+     "8H.EP24"
+    ],
+    [
+     655,
+     "8H.EP25"
+    ],
+    [
+     659,
+     "8H.EP26"
+    ],
+    [
+     682,
+     "8H.EP27"
+    ]
+   ],
+   "open_now": [
+    [
+     747,
+     "NK.KKN"
+    ],
+    [
+     799,
+     "IO.EVN"
+    ],
+    [
+     832,
+     "II.NIL"
+    ],
+    [
+     834,
+     "CB.KSH"
+    ]
+   ],
+   "live_now": [
+    [
+     747,
+     "NK.KKN"
+    ],
+    [
+     799,
+     "IO.EVN"
+    ],
+    [
+     832,
+     "II.NIL"
+    ],
+    [
+     875,
+     "TJ.MURGB"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 220,
+    "enough_signal_s": 280,
+    "first_alert_s": 322,
+    "left_of_180_s": -142
+   },
+   "clock_live_now": {
+    "arrival_s": 277,
+    "enough_signal_s": 337,
+    "first_alert_s": 379,
+    "left_of_180_s": -199
+   }
+  },
+  "chamoli-2021": {
+   "time_uncertainty_s": 60.0,
+   "open_then": [
+    [
+     605,
+     "NK.KKN"
+    ],
+    [
+     715,
+     "II.NIL"
+    ],
+    [
+     733,
+     "IO.EVN"
+    ],
+    [
+     1034,
+     "K5.WANG"
+    ]
+   ],
+   "open_now": [
+    [
+     605,
+     "NK.KKN"
+    ],
+    [
+     715,
+     "II.NIL"
+    ],
+    [
+     733,
+     "IO.EVN"
+    ],
+    [
+     1023,
+     "TJ.MURGB"
+    ]
+   ],
+   "live_now": [
+    [
+     605,
+     "NK.KKN"
+    ],
+    [
+     715,
+     "II.NIL"
+    ],
+    [
+     733,
+     "IO.EVN"
+    ],
+    [
+     1023,
+     "TJ.MURGB"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 244,
+    "enough_signal_s": 304,
+    "first_alert_s": 346,
+    "left_of_180_s": -166
+   },
+   "clock_live_now": {
+    "arrival_s": 244,
+    "enough_signal_s": 304,
+    "first_alert_s": 346,
+    "left_of_180_s": -166
+   }
+  },
+  "flat-creek-2013": {
+   "time_uncertainty_s": 180.0,
+   "open_then": [
+    [
+     40,
+     "CN.YUK2"
+    ],
+    [
+     60,
+     "CN.YUK3"
+    ],
+    [
+     65,
+     "AK.BARN"
+    ],
+    [
+     70,
+     "AK.PTPK"
+    ]
+   ],
+   "open_now": [
+    [
+     40,
+     "CN.YUK2"
+    ],
+    [
+     60,
+     "CN.YUK3"
+    ],
+    [
+     65,
+     "AK.BARN"
+    ],
+    [
+     70,
+     "AK.PTPK"
+    ]
+   ],
+   "live_now": [
+    [
+     60,
+     "CN.YUK3"
+    ],
+    [
+     70,
+     "AK.PTPK"
+    ],
+    [
+     79,
+     "AK.BAL"
+    ],
+    [
+     83,
+     "AK.MCAR"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 22,
+    "enough_signal_s": 82,
+    "first_alert_s": 124,
+    "left_of_180_s": 56
+   },
+   "clock_live_now": {
+    "arrival_s": 26,
+    "enough_signal_s": 86,
+    "first_alert_s": 128,
+    "left_of_180_s": 52
+   }
+  },
+  "flat-creek-2015": {
+   "time_uncertainty_s": 180.0,
+   "open_then": [
+    [
+     40,
+     "CN.YUK2"
+    ],
+    [
+     60,
+     "CN.YUK3"
+    ],
+    [
+     65,
+     "AK.BARN"
+    ],
+    [
+     70,
+     "AK.PTPK"
+    ]
+   ],
+   "open_now": [
+    [
+     40,
+     "CN.YUK2"
+    ],
+    [
+     60,
+     "CN.YUK3"
+    ],
+    [
+     65,
+     "AK.BARN"
+    ],
+    [
+     70,
+     "AK.PTPK"
+    ]
+   ],
+   "live_now": [
+    [
+     60,
+     "CN.YUK3"
+    ],
+    [
+     70,
+     "AK.PTPK"
+    ],
+    [
+     79,
+     "AK.BAL"
+    ],
+    [
+     83,
+     "AK.MCAR"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 22,
+    "enough_signal_s": 82,
+    "first_alert_s": 124,
+    "left_of_180_s": 56
+   },
+   "clock_live_now": {
+    "arrival_s": 26,
+    "enough_signal_s": 86,
+    "first_alert_s": 128,
+    "left_of_180_s": 52
+   }
+  },
+  "kolka-karmadon-2002": {
+   "time_uncertainty_s": 86400.0,
+   "open_then": [
+    [
+     197,
+     "II.KIV"
+    ],
+    [
+     260,
+     "KO.KARS"
+    ],
+    [
+     288,
+     "IU.GNI"
+    ],
+    [
+     477,
+     "KO.VANB"
+    ]
+   ],
+   "open_now": [
+    [
+     13,
+     "GO.DVRK"
+    ],
+    [
+     30,
+     "GO.GUDG"
+    ],
+    [
+     50,
+     "N0.KMGR"
+    ],
+    [
+     82,
+     "GO.ONI"
+    ]
+   ],
+   "live_now": [
+    [
+     92,
+     "GO.MTAG"
+    ],
+    [
+     109,
+     "GO.KHRT"
+    ],
+    [
+     131,
+     "GO.TRLT"
+    ],
+    [
+     183,
+     "A0.BVR3"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 96,
+    "enough_signal_s": 156,
+    "first_alert_s": 198,
+    "left_of_180_s": -18
+   },
+   "clock_live_now": {
+    "arrival_s": 44,
+    "enough_signal_s": 104,
+    "first_alert_s": 146,
+    "left_of_180_s": 34
+   }
+  },
+  "marmolada-2022": {
+   "time_uncertainty_s": 7200.0,
+   "open_then": [
+    [
+     23,
+     "OX.AGOR"
+    ],
+    [
+     37,
+     "SI.KOSI"
+    ],
+    [
+     42,
+     "SI.BOSI"
+    ],
+    [
+     47,
+     "IV.CTI"
+    ]
+   ],
+   "open_now": [
+    [
+     23,
+     "OX.AGOR"
+    ],
+    [
+     37,
+     "SI.KOSI"
+    ],
+    [
+     41,
+     "OX.CESM"
+    ],
+    [
+     42,
+     "SI.BOSI"
+    ]
+   ],
+   "live_now": [
+    [
+     124,
+     "CH.FUORN"
+    ],
+    [
+     160,
+     "BW.RJOB"
+    ],
+    [
+     168,
+     "MN.TRI"
+    ],
+    [
+     193,
+     "MN.TUE"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 14,
+    "enough_signal_s": 74,
+    "first_alert_s": 116,
+    "left_of_180_s": 64
+   },
+   "clock_live_now": {
+    "arrival_s": 56,
+    "enough_signal_s": 116,
+    "first_alert_s": 158,
+    "left_of_180_s": 22
+   }
+  },
+  "piz-cengalo-bondo-2017": {
+   "time_uncertainty_s": 60.0,
+   "open_then": [
+    [
+     24,
+     "CH.VDL"
+    ],
+    [
+     28,
+     "MN.TUE"
+    ],
+    [
+     30,
+     "Z3.A289A"
+    ],
+    [
+     35,
+     "CH.BERNI"
+    ]
+   ],
+   "open_now": [
+    [
+     24,
+     "CH.VDL"
+    ],
+    [
+     28,
+     "MN.TUE"
+    ],
+    [
+     35,
+     "CH.BERNI"
+    ],
+    [
+     35,
+     "CH.VDR"
+    ]
+   ],
+   "live_now": [
+    [
+     28,
+     "MN.TUE"
+    ],
+    [
+     60,
+     "CH.MUGIO"
+    ],
+    [
+     62,
+     "CH.FUORN"
+    ],
+    [
+     111,
+     "CH.LIENZ"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 10,
+    "enough_signal_s": 70,
+    "first_alert_s": 112,
+    "left_of_180_s": 68
+   },
+   "clock_live_now": {
+    "arrival_s": 21,
+    "enough_signal_s": 81,
+    "first_alert_s": 123,
+    "left_of_180_s": 57
+   }
+  },
+  "sedongpu-2017": {
+   "time_uncertainty_s": 60.0,
+   "open_then": [
+    [
+     281,
+     "CB.CAD"
+    ],
+    [
+     366,
+     "IC.LSA"
+    ],
+    [
+     373,
+     "CB.NAQ"
+    ],
+    [
+     464,
+     "K5.MONG"
+    ]
+   ],
+   "open_now": [
+    [
+     281,
+     "CB.CAD"
+    ],
+    [
+     366,
+     "IC.LSA"
+    ],
+    [
+     373,
+     "CB.NAQ"
+    ],
+    [
+     464,
+     "K5.MONG"
+    ]
+   ],
+   "live_now": [
+    [
+     559,
+     "IN.SHL"
+    ],
+    [
+     815,
+     "IO.EVN"
+    ],
+    [
+     956,
+     "MM.NGU"
+    ],
+    [
+     965,
+     "NK.KKN"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 124,
+    "enough_signal_s": 184,
+    "first_alert_s": 226,
+    "left_of_180_s": -46
+   },
+   "clock_live_now": {
+    "arrival_s": 319,
+    "enough_signal_s": 379,
+    "first_alert_s": 421,
+    "left_of_180_s": -241
+   }
+  },
+  "sedongpu-2018-10": {
+   "time_uncertainty_s": 172800.0,
+   "open_then": [
+    [
+     281,
+     "CB.CAD"
+    ],
+    [
+     366,
+     "IC.LSA"
+    ],
+    [
+     373,
+     "CB.NAQ"
+    ],
+    [
+     464,
+     "K5.MONG"
+    ]
+   ],
+   "open_now": [
+    [
+     281,
+     "CB.CAD"
+    ],
+    [
+     366,
+     "IC.LSA"
+    ],
+    [
+     373,
+     "CB.NAQ"
+    ],
+    [
+     464,
+     "K5.MONG"
+    ]
+   ],
+   "live_now": [
+    [
+     559,
+     "IN.SHL"
+    ],
+    [
+     815,
+     "IO.EVN"
+    ],
+    [
+     956,
+     "MM.NGU"
+    ],
+    [
+     965,
+     "NK.KKN"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 124,
+    "enough_signal_s": 184,
+    "first_alert_s": 226,
+    "left_of_180_s": -46
+   },
+   "clock_live_now": {
+    "arrival_s": 319,
+    "enough_signal_s": 379,
+    "first_alert_s": 421,
+    "left_of_180_s": -241
+   }
+  },
+  "south-lhonak-2023": {
+   "time_uncertainty_s": 21600.0,
+   "open_then": [
+    [
+     133,
+     "IO.EVN"
+    ],
+    [
+     177,
+     "K5.WANG"
+    ],
+    [
+     236,
+     "K5.TRON"
+    ],
+    [
+     252,
+     "21.UT56"
+    ]
+   ],
+   "open_now": [
+    [
+     133,
+     "IO.EVN"
+    ],
+    [
+     177,
+     "K5.WANG"
+    ],
+    [
+     236,
+     "K5.TRON"
+    ],
+    [
+     283,
+     "NK.KKN"
+    ]
+   ],
+   "live_now": [
+    [
+     133,
+     "IO.EVN"
+    ],
+    [
+     283,
+     "NK.KKN"
+    ],
+    [
+     450,
+     "IN.SHL"
+    ],
+    [
+     1010,
+     "MM.NGU"
+    ]
+   ],
+   "clock_open_then": {
+    "arrival_s": 79,
+    "enough_signal_s": 139,
+    "first_alert_s": 181,
+    "left_of_180_s": -1
+   },
+   "clock_live_now": {
+    "arrival_s": 150,
+    "enough_signal_s": 210,
+    "first_alert_s": 252,
+    "left_of_180_s": -72
+   }
+  }
+ },
+ "regions": {
+  "high_mountain_asia": {
+   "nodes": 249,
+   "lowest_node_m": 3500.0,
+   "open_now": {
+    "stations": 180,
+    "nearest_km": {
+     "p10": 79.0,
+     "p50": 262.0,
+     "p90": 624.0
+    },
+    "third_nearest_km": {
+     "p10": 215.0,
+     "p50": 526.0,
+     "p90": 788.0
+    },
+    "share_third_within_km": {
+     "60": 0.01,
+     "100": 0.03,
+     "200": 0.09,
+     "300": 0.17,
+     "400": 0.25
+    }
+   },
+   "live_now": {
+    "stations": 55,
+    "nearest_km": {
+     "p10": 142.0,
+     "p50": 640.0,
+     "p90": 1166.0
+    },
+    "third_nearest_km": {
+     "p10": 336.0,
+     "p50": 899.0,
+     "p90": 1374.0
+    },
+    "share_third_within_km": {
+     "60": 0.0,
+     "100": 0.01,
+     "200": 0.06,
+     "300": 0.09,
+     "400": 0.12
+    }
+   }
+  },
+  "alaska_yukon": {
+   "nodes": 78,
+   "lowest_node_m": 1000.0,
+   "open_now": {
+    "stations": 524,
+    "nearest_km": {
+     "p10": 19.0,
+     "p50": 60.0,
+     "p90": 157.0
+    },
+    "third_nearest_km": {
+     "p10": 44.0,
+     "p50": 95.0,
+     "p90": 253.0
+    },
+    "share_third_within_km": {
+     "60": 0.23,
+     "100": 0.51,
+     "200": 0.78,
+     "300": 0.97,
+     "400": 1.0
+    }
+   },
+   "live_now": {
+    "stations": 329,
+    "nearest_km": {
+     "p10": 21.0,
+     "p50": 70.0,
+     "p90": 249.0
+    },
+    "third_nearest_km": {
+     "p10": 46.0,
+     "p50": 142.0,
+     "p90": 340.0
+    },
+    "share_third_within_km": {
+     "60": 0.17,
+     "100": 0.36,
+     "200": 0.67,
+     "300": 0.87,
+     "400": 0.96
+    }
+   }
+  },
+  "european_alps": {
+   "nodes": 34,
+   "lowest_node_m": 1500.0,
+   "open_now": {
+    "stations": 2265,
+    "nearest_km": {
+     "p10": 5.0,
+     "p50": 11.0,
+     "p90": 23.0
+    },
+    "third_nearest_km": {
+     "p10": 16.0,
+     "p50": 28.0,
+     "p90": 41.0
+    },
+    "share_third_within_km": {
+     "60": 1.0,
+     "100": 1.0,
+     "200": 1.0,
+     "300": 1.0,
+     "400": 1.0
+    }
+   },
+   "live_now": {
+    "stations": 373,
+    "nearest_km": {
+     "p10": 12.0,
+     "p50": 44.0,
+     "p90": 111.0
+    },
+    "third_nearest_km": {
+     "p10": 26.0,
+     "p50": 86.0,
+     "p90": 208.0
+    },
+    "share_third_within_km": {
+     "60": 0.32,
+     "100": 0.56,
+     "200": 0.88,
+     "300": 1.0,
+     "400": 1.0
+    }
+   }
+  },
+  "caucasus": {
+   "nodes": 37,
+   "lowest_node_m": 1500.0,
+   "open_now": {
+    "stations": 279,
+    "nearest_km": {
+     "p10": 10.0,
+     "p50": 39.0,
+     "p90": 90.0
+    },
+    "third_nearest_km": {
+     "p10": 31.0,
+     "p50": 74.0,
+     "p90": 123.0
+    },
+    "share_third_within_km": {
+     "60": 0.35,
+     "100": 0.81,
+     "200": 0.97,
+     "300": 1.0,
+     "400": 1.0
+    }
+   },
+   "live_now": {
+    "stations": 51,
+    "nearest_km": {
+     "p10": 30.0,
+     "p50": 72.0,
+     "p90": 134.0
+    },
+    "third_nearest_km": {
+     "p10": 85.0,
+     "p50": 159.0,
+     "p90": 241.0
+    },
+    "share_third_within_km": {
+     "60": 0.03,
+     "100": 0.16,
+     "200": 0.76,
+     "300": 0.95,
+     "400": 1.0
+    }
+   }
+  }
+ },
+ "causal_filter_delay_synthetic": {
+  "20-50 s, push of 40 s": {
+   "half_of_peak_s": 34,
+   "peak_s": 50
+  },
+  "20-50 s, push of 60 s": {
+   "half_of_peak_s": 38,
+   "peak_s": 79
+  },
+  "20-50 s, push of 90 s": {
+   "half_of_peak_s": 42,
+   "peak_s": 120
+  },
+  "20-50 s, push of 120 s": {
+   "half_of_peak_s": 24,
+   "peak_s": 150
+  },
+  "10-50 s, push of 40 s": {
+   "half_of_peak_s": 16,
+   "peak_s": 44
+  },
+  "10-50 s, push of 60 s": {
+   "half_of_peak_s": 32,
+   "peak_s": 57
+  },
+  "10-50 s, push of 90 s": {
+   "half_of_peak_s": 38,
+   "peak_s": 99
+  },
+  "10-50 s, push of 120 s": {
+   "half_of_peak_s": 8,
+   "peak_s": 145
+  }
+ },
+ "overhead_first_alert_s": {
+  "feed": 15.0,
+  "polling": 10.0,
+  "computing": 7.0,
+  "bus_and_cap": 10.0
+ },
+ "overhead_full_chain_s": {
+  "feed": 15.0,
+  "polling": 10.0,
+  "computing": 7.0,
+  "bus_and_cap": 10.0,
+  "force_inversion": 40.0,
+  "cascade_forecast": 30.0
+ },
+ "farthest_deciding_station_km": {
+  "first alert, 40 s of signal, 3.0 km/s": 294,
+  "first alert, 40 s of signal, 3.9 km/s": 382,
+  "first alert, 60 s of signal, 3.0 km/s": 234,
+  "first alert, 60 s of signal, 3.9 km/s": 304,
+  "first alert, 90 s of signal, 3.0 km/s": 144,
+  "first alert, 90 s of signal, 3.9 km/s": 187,
+  "full chain, 40 s of signal, 3.0 km/s": 84,
+  "full chain, 40 s of signal, 3.9 km/s": 109,
+  "full chain, 60 s of signal, 3.0 km/s": 24,
+  "full chain, 60 s of signal, 3.9 km/s": 31,
+  "full chain, 90 s of signal, 3.0 km/s": null,
+  "full chain, 90 s of signal, 3.9 km/s": null
+ },
+ "agency_delays": {
+  "landslides": [
+   {
+    "id": "ak025a7d7cil",
+    "place": "44 km NNE of Hobart Bay, Alaska",
+    "magnitude": 5.4,
+    "origin": "2025-08-10T13:26:43+00:00",
+    "source": "us",
+    "first_origin_s": 204332,
+    "first_called_landslide_s": 204332
+   },
+   {
+    "id": "us6000qu4q",
+    "place": "42 km SW of Hualien City, Taiwan",
+    "magnitude": 4.9,
+    "origin": "2025-07-21T09:53:59+00:00",
+    "source": "us",
+    "first_origin_s": 102021,
+    "first_called_landslide_s": 411242
+   },
+   {
+    "id": "us7000kx2u",
+    "place": "eastern Greenland",
+    "magnitude": 4.3,
+    "origin": "2023-09-16T12:35:00+00:00",
+    "source": "us",
+    "first_origin_s": 5068731,
+    "first_called_landslide_s": 5068731
+   },
+   {
+    "id": "ak023bt2cfip",
+    "place": "51 km SSE of Denali National Park, Alaska",
+    "magnitude": 2.6,
+    "origin": "2023-09-14T02:06:49+00:00",
+    "source": "ak",
+    "first_origin_s": 5427,
+    "first_called_landslide_s": 128572
+   },
+   {
+    "id": "ak023brp07sr",
+    "place": "67 km N of Yakutat, Alaska",
+    "magnitude": 3,
+    "origin": "2023-09-13T19:19:29+00:00",
+    "source": "ak",
+    "first_origin_s": 1321471,
+    "first_called_landslide_s": 5381053
+   },
+   {
+    "id": "us20009nlg",
+    "place": "108 km N of Uummannaq, Greenland",
+    "magnitude": 4.2,
+    "origin": "2017-06-17T23:39:12+00:00",
+    "source": "us",
+    "first_origin_s": 113391285,
+    "first_called_landslide_s": 113391285
+   },
+   {
+    "id": "usb000r40g",
+    "place": "12 km SE of Collbran, Colorado",
+    "magnitude": 2.8,
+    "origin": "2014-05-25T23:43:45+00:00",
+    "source": "us",
+    "first_origin_s": 209703376,
+    "first_called_landslide_s": 209703376
+   },
+   {
+    "id": "us6000u1j8",
+    "place": "121 km NNW of Yakutat, Alaska",
+    "magnitude": 3.2,
+    "origin": "2026-10-11T08:00:12+00:00",
+    "source": "us",
+    "first_origin_s": 5237324,
+    "first_called_landslide_s": 5237324
+   },
+   {
+    "id": "us6000u1j7",
+    "place": "64 km ENE of Besisahar, Nepal",
+    "magnitude": 3.8,
+    "origin": "2026-10-10T22:38:58+00:00",
+    "source": "us",
+    "first_origin_s": 343651,
+    "first_called_landslide_s": 343651
+   }
+  ],
+  "earthquakes_by_source": {
+   "us": {
+    "earthquakes": 61,
+    "first_origin_s": {
+     "p10": 815.0,
+     "p50": 2806.0,
+     "p90": 260076.0
+    },
+    "m5_and_above": 15,
+    "m5_first_origin_s": {
+     "p10": 805.0,
+     "p50": 983.0,
+     "p90": 1307.0
+    },
+    "m5_within_1200_s": 12
+   },
+   "ak": {
+    "earthquakes": 7,
+    "first_origin_s": {
+     "p10": 52.0,
+     "p50": 74.0,
+     "p90": 102.0
+    },
+    "m5_and_above": 4,
+    "m5_first_origin_s": {
+     "p10": 48.0,
+     "p50": 59.0,
+     "p90": 89.0
+    },
+    "m5_within_1200_s": 4
+   }
+  }
+ },
+ "esec_reach_by_volume": [
+  {
+   "volume_from": 10000.0,
+   "volume_below": 100000.0,
+   "events": 25,
+   "long_period_seen": 2,
+   "long_period_seen_to_100_km": 1,
+   "long_period_seen_to_300_km": 0
+  },
+  {
+   "volume_from": 100000.0,
+   "volume_below": 1000000.0,
+   "events": 38,
+   "long_period_seen": 19,
+   "long_period_seen_to_100_km": 16,
+   "long_period_seen_to_300_km": 8
+  },
+  {
+   "volume_from": 1000000.0,
+   "volume_below": 10000000.0,
+   "events": 32,
+   "long_period_seen": 25,
+   "long_period_seen_to_100_km": 24,
+   "long_period_seen_to_300_km": 19
+  },
+  {
+   "volume_from": 10000000.0,
+   "volume_below": 10000000000.0,
+   "events": 29,
+   "long_period_seen": 28,
+   "long_period_seen_to_100_km": 27,
+   "long_period_seen_to_300_km": 25
+  }
+ ],
+ "requests_that_failed": [
+  "event_kolka-karmadon-2002_now_bgr.txt: failed: URLError",
+  "event_kolka-karmadon-2002_then_bgr.txt: failed: URLError",
+  "event_marmolada-2022_now_bgr.txt: failed: URLError",
+  "event_marmolada-2022_then_bgr.txt: failed: URLError",
+  "event_piz-cengalo-bondo-2017_now_bgr.txt: failed: URLError",
+  "event_piz-cengalo-bondo-2017_now_ingv.txt: failed: TimeoutError",
+  "event_piz-cengalo-bondo-2017_then_bgr.txt: failed: URLError",
+  "region_caucasus_bgr.txt: failed: URLError",
+  "region_european_alps_bgr.txt: failed: URLError"
+ ],
+ "responses_sha256": "7854a35c7870afb1a7fa922aed64310508be9159a46dea8ca23ec88c6ebbfbcd"
+}
