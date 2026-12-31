@@ -158,7 +158,7 @@ synthetic `s1_coherence_t/s1_los_velocity_t` (flagged, `contains_synthetic: true
 | Trace contracts | `src/serac/domain/seismic.py` (`Sncl`, `TraceProvenance`, `SeismicTrace`), `domain/cap.py`, `domain/replay.py` | `present` |
 | ObsPy codec | `src/serac/adapters/seismic/obspy_codec.py` (the only module importing obspy for MiniSEED encode/decode) | `present` |
 | FDSN archive | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; default EarthScope + GEOFON, ADR-0015; radius station search; `plan()` dry-run) | `present`; 1,710 real waveform and station rows across five data centres |
-| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; `geofon.gfz.de:18000` is configuration, no live stream has reached this code (gap 58) |
+| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; on 2026-12-31 it received three live records of one station from `geofon.gfz.de:18000`, and nothing longer was tried (gap 58) |
 | USGS ComCat | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) | `present`; the catalogue is sparse and contributed nothing to M1 (gap 6) |
 | ESEC catalogue | `src/serac/adapters/seismic/esec.py` (`EsecSpudCatalog`, the M1 positive set) | `present` |
 | Green's-function library | `src/serac/ports/greens.py` (`GreensLibrary`, `EarthModel`, `GreensRequest.cache_key`), `src/serac/adapters/seismic/syngine.py` (IRIS Syngine; modelled physics, ledgered `provenance: derived`) | `present`; the endpoint proved intermittent and a local library is a deployment prerequisite (gap 29, `infra/jobs/m2-greens-library.yaml`) |

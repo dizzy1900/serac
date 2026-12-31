@@ -5,10 +5,11 @@ re-encoded through `obspy_codec.trace_to_chunk` so a live record and a replay ch
 same downstream. Sequence numbers count per SNCL from zero for the lifetime of the feed.
 
 The server hostname comes from settings (`SERAC_SEEDLINK_SERVER`, default
-`geofon.gfz.de:18000`). **That endpoint is configuration, not a verified fact**: nothing in
-this repository has connected to it (RELEASE_STATUS.md Known gaps 58). `describe()` is the
-dry run and says so. The reconnect loop retries a bounded number of times with a `Clock`
-sleep so tests can drive it without waiting.
+`geofon.gfz.de:18000`). **That endpoint is configuration, not a verified fact.** On 2026-12-31
+this client received three records of one station from it, and that is all that was ever tried
+(RELEASE_STATUS.md Known gaps 58). `describe()` is the dry run and checks nothing. The
+reconnect loop retries a bounded number of times with a `Clock` sleep so tests can drive it
+without waiting.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from obspy import Trace
+from obspy.clients.seedlink.client.seedlinkconnection import SeedLinkConnection
 from obspy.clients.seedlink.easyseedlink import EasySeedLinkClient
 
 from serac.adapters.seismic.obspy_codec import trace_to_chunk
@@ -31,9 +33,10 @@ from serac.settings import get_settings
 
 ADAPTER_NAME = "SeedLinkFeed"
 ADAPTER_VERSION = "0.1.0"
+CONNECT_TIMEOUT_S = 10.0
 UNVERIFIED_NOTE = (
-    "SeedLink server hostname is configuration (SERAC_SEEDLINK_SERVER); it has not been "
-    "verified live in this repository. Verify with `make smoke-online`."
+    "SeedLink server hostname is configuration (SERAC_SEEDLINK_SERVER); no run of serac has "
+    "shown that it delivers steadily or on time. Try it with `make smoke-online`."
 )
 
 
@@ -55,11 +58,30 @@ class SeedLinkClientLike(Protocol):
     def close(self) -> None: ...
 
 
+class _Connection(SeedLinkConnection):  # type: ignore[misc]
+    """`SeedLinkConnection` that can connect without a time limit on the stream.
+
+    ObsPy 1.5 uses one `timeout` for two things. Left at None, `connect()` compares a number with
+    None and always fails, on every server. Set for good, `collect()` ends the stream when no
+    packet comes for that long. So it is set only while connecting, also when ObsPy reconnects.
+    """
+
+    def connect(self) -> None:
+        self.timeout = CONNECT_TIMEOUT_S
+        try:
+            super().connect()
+        finally:
+            self.timeout = None
+
+
 class _ObsPyClient(EasySeedLinkClient):  # type: ignore[misc]
     """`EasySeedLinkClient` whose `on_data` is an instance attribute the feed replaces."""
 
     def __init__(self, server: str) -> None:
-        super().__init__(server, autoconnect=True)
+        super().__init__(server, autoconnect=False)
+        self.conn = _Connection()
+        self.conn.set_sl_address(f"{self.server_hostname}:{self.server_port}")
+        self.connect()
         self.on_data: Callable[[Trace], None] = lambda _trace: None
 
     def terminate(self) -> None:

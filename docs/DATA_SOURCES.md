@@ -265,7 +265,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `seedlink` |
 | Fixture | none (replay uses FDSN fixtures) |
 | Ledger state | no rows |
-| Known gaps | the endpoint is **unverified**; no live connection has ever been made, and the ingestor is tested with a fake client only |
+| Known gaps | tried once: on 2026-12-31 the feed received three records of `GE.KBS.00.BHZ` and kept none (gap 58). No delay, outage or longer run was measured, and the ingestor is tested with a fake client only |
 
 ## EarthScope Syngine Green's functions
 
