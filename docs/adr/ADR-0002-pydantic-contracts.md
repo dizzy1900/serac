@@ -39,3 +39,5 @@ from different papers.
   `FieldNote.public_estimates` list, each attributed.
 - Records are verbose. That is the point.
 - Consumers read JSON Schema, not Python; the pydantic classes are an implementation detail.
+- Added 2026-12-31: because the models forbid unknown fields, a consumer with an older schema refuses a
+  message with a new optional field. Consumers update before serac does (`contracts/README.md`, gap 151).

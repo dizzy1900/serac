@@ -11,7 +11,7 @@ serac's alert is in English and gives no route or safe place (gap 164). `docs/WA
 ## Decision
 
 1. **Words come from a file, never from serac.** `build_alert(..., texts=...)` and `serac alerting cap --texts FILE` take the file. They do not translate, shorten or complete it. The repository ships no such file and no text for a real place.
-2. **Without the file the output is byte for byte what it was.** A test holds seven digests taken before the change. So `GENERATOR_VERSION` stays 0.5.0.
+2. **Without the file the output is byte for byte what it was.** A test holds seven digests taken before the change. So `GENERATOR_VERSION` stays 0.5.0. (Later on 31 December 2026 another change, to the end of long headlines, made it 0.6.0 and renewed the digests: gap 172.)
 3. **`Test` messages only.** With `Exercise` or `Actual` the build is refused. The command refuses the HTTP sink too. The streaming lane has no such option.
 4. **Refused as a whole**, if one text has no named checker, no date or a date after the message, holds a line break or an invisible character, matches a list of common placeholders and tool names, is too long for a headline, or is given twice for the same place, hazard and language. One name may not stand for two places. The date may be one day ahead of UTC, because it may be tomorrow there.
 5. **Marked in the message**, if a wanted language has no text (`serac:text_missing:<language>`) or a warned place has no route (`serac:route_missing:<language>:<transect>`). The English block names all of them, and `serac:routes_unused` names routes of the file that were not shown there, for example because a place is misspelt. In another language the reader sees the file's own `no_route_notice`. Nothing is filled in.

@@ -23,7 +23,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 
 What can be relied on more: 14 sourced event records, the provenance ledger, the refusal rules, the
 alert format checks, and gates that go red when a target is missed. `RELEASE_STATUS.md` is the full
-ledger.
+ledger, and `docs/KNOWN_GAPS.md` has every known gap in one line, with the ten that matter most on top.
 
 ## What was merged on 24 December
 

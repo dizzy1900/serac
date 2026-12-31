@@ -76,7 +76,7 @@ from serac.adapters.cap.cap12 import read_header, read_sent_text, render
 from serac.alerting.currency import STALE_PARAMETER
 from serac.alerting.keys import public_key_fingerprint
 from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
-from serac.alerting.texts import Block, TextsError, add_texts
+from serac.alerting.texts import HEADLINE_LIMIT, Block, TextsError, add_texts
 from serac.domain.cap import (
     CAPArea,
     CAPCertainty,
@@ -101,7 +101,10 @@ from serac.errors import SeracError
 from serac.validation.cap import CapValidator
 
 GENERATOR_NAME = "serac.alerting.generator"
-GENERATOR_VERSION = "0.5.0"
+GENERATOR_VERSION = "0.6.0"
+HEADLINE_MORE = " [more]"
+"""Ends a headline that had to be cut, so that nobody takes it for the whole message."""
+
 DEFAULT_SENDER = "cap@serac.invalid"
 OPERATOR_ADDRESSES = "serac-operators"
 DEFAULT_EXPIRES_AFTER = timedelta(hours=6)
@@ -1163,7 +1166,7 @@ def _surge_info(
         onset=timing.onset,
         expires=timing.expires,
         sender_name="serac",
-        headline=headline[:160],
+        headline=_fit_headline(headline),
         description="\n".join([*lines, *_provenance_lines(forecast, status)]),
         instruction=(
             "Stay off the river bed and low terraces downstream of the dam site and be ready to "
@@ -1206,6 +1209,22 @@ def _prefix(status: CAPStatus) -> str:
     return {"Test": "TEST: ", "Exercise": "EXERCISE: "}.get(status, "")
 
 
+def _fit_headline(headline: str) -> str:
+    """At most `HEADLINE_LIMIT` characters, never cut inside a word, and saying when it was cut.
+
+    The cut is made after a whole part ("; "), a whole place of a list (", ") or before a remark in
+    brackets. At any other space it could turn "2 of 2 transect(s) at risk" into "2 of 2". It
+    falls back to a space only when there is no such point.
+    """
+    if len(headline) <= HEADLINE_LIMIT:
+        return headline
+    room = headline[: HEADLINE_LIMIT - len(HEADLINE_MORE) + 1]
+    end = max(room.rfind(mark) for mark in ("; ", ", ", " ("))
+    if end <= 0:
+        end = room.rfind(" ")
+    return room[: end if end > 0 else len(room) - 1].rstrip(" ;,") + HEADLINE_MORE
+
+
 def _headline(
     forecast: CascadeForecast,
     status: CAPStatus,
@@ -1235,7 +1254,7 @@ def _headline(
     if ahead:
         parts.append(f"{len(ahead)} of {len(windows)} transect(s) at risk")
     parts += [f"confidence {forecast.confidence_tier}", f"forecast {forecast.forecast_id}"]
-    return (_prefix(status) + "; ".join(parts))[:160]
+    return _fit_headline(_prefix(status) + "; ".join(parts))
 
 
 def _arrival_line(arrival: TransectArrival, window: ArrivalWindow, sent: datetime) -> str:

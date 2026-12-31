@@ -270,6 +270,54 @@ def test_every_command_in_a_manifest_resolves_against_the_cli(manifest: Path) ->
     )
 
 
+def external_program_problems(doc: dict[str, Any]) -> list[str]:
+    """What is wrong with the programs of a job that are not serac. Their argv is not resolved."""
+    problems: list[str] = []
+    for number, program in enumerate((doc.get("spec") or {}).get("external_programs") or []):
+        name, argv = program.get("name"), program.get("argv")
+        where = f"external_programs[{number}] ({name})"
+        if not name or name == "serac":
+            problems.append(f"{where}: needs the name of a program that is not serac")
+        if not program.get("licence"):
+            problems.append(f"{where}: states no licence")
+        if argv is None:
+            if not program.get("argv_null_because"):
+                problems.append(f"{where}: has no argv and does not say why")
+        elif not argv or not isinstance(argv, list) or not all(isinstance(a, str) for a in argv):
+            problems.append(f"{where}: argv is not a list of strings")
+        elif argv[0] == "serac":
+            problems.append(f"{where}: a serac command belongs in `command`, where it is checked")
+        else:
+            problems.extend(f"{where}: {p}" for p in _substitute(argv, _parameters(doc))[1])
+    return problems
+
+
+@pytest.mark.parametrize("manifest", MANIFESTS, ids=lambda p: p.name)
+def test_a_program_that_is_not_serac_is_named_with_its_licence(manifest: Path) -> None:
+    """RELEASE_STATUS gap 178: r.avaflow could only be described in prose."""
+    assert external_program_problems(yaml.safe_load(manifest.read_text(encoding="utf-8"))) == []
+
+
+@pytest.mark.parametrize(
+    ("program", "problem"),
+    [
+        ({"name": "tool", "licence": "MIT", "argv": ["tool", "--size", "${size}"]}, None),
+        ({"name": "tool", "licence": "MIT", "argv": ["tool", "$(nproc)"]}, "nothing expands"),
+        ({"name": "tool", "licence": "MIT", "argv": None}, "does not say why"),
+        ({"name": "tool", "argv": ["tool"]}, "states no licence"),
+        ({"name": "tool", "licence": "MIT", "argv": "tool --size 3"}, "not a list"),
+        ({"name": "tool", "licence": "MIT", "argv": ["serac", "nonsense"]}, "belongs in `command`"),
+        ({"name": "serac", "licence": "MIT", "argv": ["x"]}, "not serac"),
+    ],
+)
+def test_the_check_of_external_programs_would_catch_a_mistake(
+    program: dict[str, Any], problem: str | None
+) -> None:
+    doc = {"spec": {"parameters": {"size": 3}, "external_programs": [program]}}
+    found = external_program_problems(doc)
+    assert found == [] if problem is None else len(found) == 1 and problem in found[0]
+
+
 @pytest.mark.parametrize("manifest", MANIFESTS, ids=lambda p: p.name)
 def test_the_aws_sketch_runs_the_same_argv_as_the_job(manifest: Path) -> None:
     """Rule 2: one argv written twice is one argv that can be fixed once and stay wrong once."""

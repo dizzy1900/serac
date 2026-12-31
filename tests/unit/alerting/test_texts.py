@@ -80,31 +80,34 @@ def _build(
 @pytest.mark.parametrize(
     ("kwargs", "hours", "sha256"),
     [
-        ({}, 0, "419bcc8c372a6039bdd6692c13b0ba5a8cae8b79ebf6762d87aa4609f4976005"),
-        ({}, 1, "f571e930586f2a7d64c6f142dde46bf50475ed8d2cae58ca03120277e613aad4"),
-        ({}, 3, "5bc0944e70f63721a444f8b488737a2fbef054ebc3142db762a573ae4a9ef4ca"),
-        ({}, 240, "db9ccc9f121ee1c024873ce88b8df682800015586d73bfca3a5651452879bc9b"),
+        ({}, 0, "421153e5d335abe3ddd105fbb4b1fe27b17c4251a26330a5844a15f0596c1c93"),
+        ({}, 1, "9a081aff50a16368692f22e1c3f3f5a0c4b8dd2245491a3c32ae457235979c75"),
+        ({}, 3, "13222c212a86049d43bdc4cb03fe6c667cff157ecf1e0048b1c8da77a49e7fd2"),
+        ({}, 240, "77679b8394d08a07405c3f23e38d17643b0f3844a69ccedb638d699611d9a1d7"),
         (
             {"with_footprint": False},
             0,
-            "3493f9bc52278bc3c829a142329cf00250ac81c9f55b4216f945f00d3050670a",
+            "6462e758b1d72cb04cb1872a2cc6172bff50c3f44cea90dcdb5e5d33ea29d112",
         ),
         (
             {"provenance": ModelProvenance.surrogate, "confidence_tier": ConfidenceTier.low},
             0,
-            "b90433caa52e2966b9134e0c605df09a92b7f069102ac7ec990b53ca930d7346",
+            "bdba9437c5f317def7f3995a66a3927966f0eac4fa78adef7523c7ea81400a0d",
         ),
         (
             {"provenance": ModelProvenance.simulator, "confidence_tier": ConfidenceTier.high},
             0,
-            "35c8aa73f9bcf26b74332bf0e000bcfaecb5113b4e641bc0893c94472bed8183",
+            "07ea0c44838b71cca131e32cf267e6db1588f185e8e174b9b3187c01db8c9491",
         ),
     ],
 )
 def test_without_a_file_the_xml_is_byte_for_byte_what_it_was(
     kwargs: dict[str, Any], hours: float, sha256: str, validator: CapValidator
 ) -> None:
-    """The digests were taken from commit b7919d0, before supplied texts existed."""
+    """Digests of generator 0.6.0, which changed the end of long headlines and nothing else.
+
+    Those of 0.5.0, taken before supplied texts existed, held until then: git has them.
+    """
     xml = _build(validator, hours=hours, **kwargs).xml
     assert xml is not None
     assert hashlib.sha256(xml.encode()).hexdigest() == sha256

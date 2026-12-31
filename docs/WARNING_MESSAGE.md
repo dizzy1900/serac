@@ -6,7 +6,7 @@ It prints no arrival time at Langtang. Sources marked † do: if you still have 
 ## The answer
 
 1. **A message that makes people move says who is speaking, what is coming, which places, by when, and exactly what to do and where to go.** That is the most widely repeated advice. No trial was found that measured people really leaving a valley like these because of a better text.
-2. **serac's message is not one to give to the public.** It names places by internal codes, gives the time in UTC, is in English, and says nothing about where to go. Its headline is cut off in the middle of a word.
+2. **serac's message is not one to give to the public.** It names places by internal codes, gives the time in UTC, is in English, and says nothing about where to go. Its headline does not hold everything and ends with `[more]`.
 3. **serac should not write the missing parts.** The safe place, the way there, the names people use and the words in their language have to come from people who live there, and one of them has to check them.
 4. **What was built is only a slot for that** (`src/serac/alerting/texts.py`, ADR-0036, proposed). A person can hand serac a file of checked texts. serac puts them into a **test** message word for word, and names what is missing. No such file exists.
 5. **The next step is a conversation,** not code. The questions for it are at the end.
@@ -39,7 +39,7 @@ A study of whether people understood it: not found. Complaints about a missing T
 This is a real run of the generator on the **fictional** forecast in `src/serac/alerting/example.py`, "sent" two minutes after the start. It is about no real place. `tests/unit/alerting/test_texts.py` compares it with this page. First the headline, then the description, then the instruction of the first block:
 
 ```text
-TEST: Rock-ice avalanche and debris flow may reach fictional-transect-a from 2000-01-01 00:10 UTC; dam-breach surge possible (probability 0.05-0.4); 2 of 2 tran
+TEST: Rock-ice avalanche and debris flow may reach fictional-transect-a from 2000-01-01 00:10 UTC; dam-breach surge possible (probability 0.05-0.4) [more]
 
 Rock-ice avalanche and debris flow, modelled arrivals:
   fictional-transect-a: flow front arrives between 2000-01-01 00:10 UTC and 2000-01-01 00:30 UTC (8 to 28 min after this message was sent), peak stage 1.00-6.00 m
@@ -65,7 +65,7 @@ Left out here: a second block about the surge, and 57 technical parameters. No m
 | where to go, and which way | no route or refuge is known to serac, and an invented one could kill | residents and engineers, on foot, also at night and in rain |
 | other languages | English only without a file | speakers, one writing and another checking |
 | short, plain words | about 1,100 characters with "peak stage" and "probability" | the authority, after trying them on people |
-| a complete headline | cut at 160 characters in mid-word (gap 172) | a small change to serac's default text, not made here |
+| a complete headline | CAP suggests 160 characters. Since 31 December 2026 a longer one ends after a whole part and says `[more]` (gap 172) | a shorter text, from the authority |
 | the next message | serac does not send again as the flow gets nearer, and a withdrawal is in English only | the authority's desk |
 | other ways than a phone | no siren, radio, loudspeaker or call chain hangs on it | the authority |
 
