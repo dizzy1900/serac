@@ -39,9 +39,10 @@ def _money(value: object) -> str:
     low = getattr(value, "low", None)
     high = getattr(value, "high", None)
     currency = getattr(value, "currency", "")
+    year = getattr(value, "price_year", "")
     if low is None or high is None:
         return "—"
-    return f"{low / 1e6:,.2f} to {high / 1e6:,.2f} M {currency}"
+    return f"{low / 1e6:,.2f} to {high / 1e6:,.2f} M {currency} ({year})"
 
 
 def _range(value: Range | None, digits: int = 1) -> str:
@@ -64,6 +65,7 @@ def provenance_header(result: CascadeLossResult, exposure: ExposureBundle) -> li
     """The block that must precede any number this module prints."""
     response = result.response
     model = response.model
+    valued = sum(1 for i in exposure.items if i.replacement_value is not None)
     is_prior = model is not None and model.name == PRIOR_MODEL_NAME
     lines = [
         "=" * 78,
@@ -90,7 +92,10 @@ def provenance_header(result: CascadeLossResult, exposure: ExposureBundle) -> li
         f"Transects          : REAL — {len(exposure.transects)} "
         f"({', '.join(exposure.transect_ids)})",
         "Damage functions   : ASSUMPTION — parametric; only the settlement curve is published",
-        "Replacement values : ASSUMPTION where derived; ABSENT for every non-hydropower asset",
+        f"Replacement values : SOURCED for {valued} of {len(exposure.items)} (published costs of "
+        "whole projects,",
+        "                     each in its own currency and price year); ASSUMPTION where derived",
+        "                     from capacity; ABSENT for the rest",
         "Warning benefit    : ASSUMPTION — stated ramps, no effectiveness study fetched",
         "Lives in warned zone: NULL — resident ranges only, no best value, no transients",
         "-" * 78,
@@ -157,7 +162,8 @@ def render_loss_table(result: CascadeLossResult, exposure: ExposureBundle) -> st
             )
         lines.append("")
         lines.append(
-            "> Totals are comonotonic sums over the costed assets only. The undetermined "
+            "> Totals are comonotonic sums over the costed assets only, one line per currency and "
+            "price year; lines must not be added together. The undetermined "
             "assets are a gap in coverage, not a zero contribution."
         )
         lines.append("")
