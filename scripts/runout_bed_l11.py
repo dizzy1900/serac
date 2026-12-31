@@ -12,16 +12,19 @@ counted separately, and the script stops unless it adds up to what `measure` say
     measure RES    build every bed and measure it, into `--work`
     evidence RES   profiles of every elevation source at the ponds that break a limit, into `--work`
     write          `reports/runout_bed/l11.json` and `l11_profiles.csv`
+    compare        `reports/runout_bed/comparison.json`: `patch-breach` beside `glo-breach` and
+                   `lower-of-two`. It needs `runout_bed_report.py bed` for the three, at both grids
 
 Two more things are measured, neither of them part of L11:
 
 - **fill above the bed's own ground.** L11 counts from the raw GLO-30 ground. A bed that first
   lowers its channel can then hold a pond that L11 sees only in part. The same two quantities are
   therefore also counted from the surface the pond was filled on (`surface_before`).
-- **two diagnostics**, which are not beds and which nothing may run on. `glo-breach` without its cut
-  limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept that SRTM
-  agrees with shows whether that bed's result hangs on believing AW3D30 against the other two
-  (DESIGN.md Amendment 3).
+- **three diagnostics**, which are not beds and which nothing may run on. `glo-breach` without
+  its cut limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept
+  that SRTM agrees with shows whether that bed's result hangs on believing AW3D30 against the other
+  two (DESIGN.md Amendment 3). `patch-breach` with the same patches no longer counted as patches
+  shows whether that bed meets L11 only by cutting ground that SRTM shows too (Amendment 4, D3).
 
 No flow model is run and nothing here reads an arrival time or a reach. The numbers of
 `multi-source`, of `lower-of-two` and of its diagnostic rest on AW3D30, which the project's owner
@@ -33,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -58,7 +62,9 @@ RESOLUTIONS = (60, 30)
 UNLIMITED = "glo-breach-without-cut-limits"
 LOWER = "lower-of-two"
 SRTM_HEARD = "lower-of-two-where-srtm-does-not-object"
-DIAGNOSTIC_ONLY = (UNLIMITED, SRTM_HEARD)
+PATCH = "patch-breach"
+PATCH_SRTM_HEARD = "patch-breach-where-srtm-does-not-object"
+DIAGNOSTIC_ONLY = (UNLIMITED, SRTM_HEARD, PATCH_SRTM_HEARD)
 BEDS = ("today", *bedlib.BEDS, *DIAGNOSTIC_ONLY)
 FROM_AW3D30 = ("multi-source", LOWER, SRTM_HEARD)
 CREDIT = (
@@ -269,7 +275,7 @@ def report_script(repo: Path) -> ModuleType:
 def bed_spec(bed: str) -> bedlib.BedSpec:
     if bed == UNLIMITED:
         return replace(bedlib.BEDS["glo-breach"], max_cut_depth_m=1.0e6, max_cut_length_m=1.0e5)
-    return bedlib.BEDS[LOWER if bed == SRTM_HEARD else bed]
+    return bedlib.BEDS[{SRTM_HEARD: LOWER, PATCH_SRTM_HEARD: PATCH}.get(bed, bed)]
 
 
 def srtm_supports(layers: bedlib.NativeLayers, extra: Any) -> np.ndarray:
@@ -287,9 +293,9 @@ def srtm_supports(layers: bedlib.NativeLayers, extra: Any) -> np.ndarray:
 
 def build(args: argparse.Namespace, bed: str) -> Any:
     """The terrain of one bed, kept in `--work` because a 30 m bed takes a minute."""
-    kept: Path = args.work / f"l11_terrain_{bed}_{int(args.res)}.pkl"
+    kept: Path = args.work / f"l11_terrain_{bed}_{int(args.res)}.pkl.gz"
     if kept.exists():
-        with kept.open("rb") as handle:
+        with gzip.open(kept, "rb") as handle:
             return pickle.load(handle)  # written below
     report = report_script(args.repo)
     inputs = None
@@ -299,9 +305,13 @@ def build(args: argparse.Namespace, bed: str) -> Any:
             layers = replace(
                 layers, aw3d=np.where(srtm_supports(layers, extra), np.nan, layers.aw3d)
             )
+        if bed == PATCH_SRTM_HEARD:
+            assert layers.flm is not None
+            heard = srtm_supports(layers, extra)
+            layers = replace(layers, flm=np.where(heard, bedlib.FLM_EDITED, layers.flm))
         inputs = bedlib.BedInputs(bed_spec(bed), layers, structures_on(args, report))
     terrain = report.terrain_on(args, args.res, inputs)
-    with kept.open("wb") as handle:
+    with gzip.open(kept, "wb", 1) as handle:
         pickle.dump(terrain, handle, protocol=5)
     return terrain
 
@@ -558,9 +568,132 @@ def stage_write(args: argparse.Namespace) -> None:
     say("wrote", reports / "l11.json")
 
 
+# --- the comparison -------------------------------------------------------------------------------
+
+COMPARED = ("glo-breach", LOWER, PATCH)
+
+
+def source_floors(args: argparse.Namespace, terrain: Any) -> dict[str, np.ndarray]:
+    """The river ground each source shows per cell, on GLO-30's datum. NaN where it has none.
+
+    GLO-30: today's ground or the channel floor of `glo-breach`, whichever is lower. The others: the
+    lowest native value under the cell, less the offset measured along the river.
+    """
+    layers, extra = report_script(args.repo).cached_layers(args, args.res)
+    chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
+    belt = near_river(terrain)
+    raw = np.asarray(terrain.elevation_raw, dtype=np.float64)
+    out = {"glo30": np.fmin(raw, terrain.bed.surface_before)}
+    for name, values in (("aw3d30", layers.aw3d), ("srtm", extra["srtm"].astype(np.float64))):
+        shift = bedlib.aw3d_offset(replace(layers, aw3d=values), chainage, belt, terrain.bed.spec)
+        under = bedlib._blocks(values, layers.glo.shape[0] // raw.shape[0])
+        lowest = np.where(np.isfinite(under), under, np.inf).min(axis=2)
+        out[name] = np.where(np.isfinite(lowest), lowest - shift, np.nan)
+    return out
+
+
+def near_river(terrain: Any) -> np.ndarray:
+    offset = np.abs(np.asarray(terrain.offset_m, dtype=np.float64))
+    return np.asarray(terrain.domain_mask & ~terrain.bed.extension_mask & (offset < 90.0))
+
+
+def by_place(cells: np.ndarray, chainage: np.ndarray, gap_m: float = 180.0) -> list[dict[str, Any]]:
+    """`cells` grouped along the river, apart where more than `gap_m` lies between two."""
+    along = np.sort(chainage[cells])
+    parts = np.split(along, np.flatnonzero(np.diff(along) > gap_m) + 1) if along.size else []
+    return [{"from_m": round(p[0]), "to_m": round(p[-1]), "cells": int(p.size)} for p in parts]
+
+
+def below_the_sources(terrain: Any, floors: dict[str, np.ndarray]) -> dict[str, Any]:
+    """R14f: river cells the bed cuts by more than the error below ground that sources agree on."""
+    chainage = np.asarray(terrain.chainage_m, dtype=np.float64)
+    out = {}
+    for name, sources in (
+        ("below_glo30_and_aw3d30", ("glo30", "aw3d30")),
+        ("below_glo30_and_srtm", ("glo30", "srtm")),
+        ("below_all_three", ("glo30", "aw3d30", "srtm")),
+    ):
+        shown = np.min([floors[s] for s in sources], axis=0)  # NaN where one of them has none
+        cells = near_river(terrain) & (shown - terrain.bed.elevation > BARRIER_CUT_M)
+        out[name] = {"cells": int(cells.sum()), "places": by_place(cells, chainage)}
+    return out
+
+
+def stage_compare(args: argparse.Namespace) -> None:
+    report = report_script(args.repo)
+    measured = {
+        bed: {r: json.loads((args.work / f"bed_{bed}_{r}.json").read_text()) for r in RESOLUTIONS}
+        for bed in COMPARED
+    }
+    doc: dict[str, Any] = {
+        "generator": "scripts/runout_bed_l11.py compare",
+        "credit": "Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by "
+        "JAXA. It shapes lower-of-two, and every bed's cells are counted against it.",
+        "error_m": BARRIER_CUT_M,
+        "beds": {bed: {} for bed in COMPARED},
+        "check_of_the_count": {},
+    }
+    for r in RESOLUTIONS:
+        at = argparse.Namespace(**{**vars(args), "res": float(r)})
+        a = build(at, "glo-breach")
+        floors = source_floors(at, a)
+        free = below_the_sources(build(at, UNLIMITED), floors)
+        doc["check_of_the_count"][f"{r}m"] = {UNLIMITED: free["below_glo30_and_aw3d30"]["cells"]}
+        for bed in COMPARED:
+            terrain, m = build(at, bed), measured[bed][r]
+            change = np.where(
+                terrain.domain_mask,
+                np.asarray(terrain.bed.elevation) - np.asarray(terrain.elevation_raw, np.float64),
+                0.0,
+            )
+            own = np.where(near_river(terrain), terrain.bed.elevation - a.bed.elevation, 0.0)
+            hidden = terrain.bed.spill_surface - terrain.bed.cut_surface
+            l11 = json.loads((args.work / f"l11_{bed}_{r}.json").read_text())
+            doc["beds"][bed][f"{r}m"] = {
+                "altered_cells": m["summary"]["altered_cells"],
+                "lowered_m3": m["summary"]["lowered_m3"],
+                "raised_m3": m["summary"]["raised_m3"],
+                "cells_lowered_over_the_error": int((change < -BARRIER_CUT_M).sum()),
+                "deepest_lowering_m": m["R2"]["max_lowering_m"],
+                "deepest_cut_m": m["R2"]["deepest_cut_m"],
+                "longest_cut_m": m["R2"]["longest_cut_m"],
+                "depressions_cut_over_14m": m["R2"]["cut_over_14m"],
+                "evidenced_barriers_cut": m["R12"]["evidenced_cut"],
+                "slope_index": m["R4"]["slope_index"],
+                "river_cells_lower_than_glo_breach_by_over_the_error": int(
+                    (own < -BARRIER_CUT_M).sum()
+                ),
+                "river_fill_after_all_cuts_m": float(
+                    np.where(near_river(terrain), hidden, 0.0).max()
+                ),
+                "edge_fill_m3": l11["edge_fill_volume_m3"],
+                "river_fill_m": l11["river_fill_max_m"],
+                "river_fill_above_own_ground_m": l11["above_the_beds_own_ground"][
+                    "river_fill_max_m"
+                ],
+                "meets_l11": l11["meets_l11"],
+                **below_the_sources(terrain, floors),
+            }
+    for bed in COMPARED:
+        g = report.refinement(args, bed, measured[bed][60], measured[bed][30])
+        doc["beds"][bed]["60m_over_30m"] = {
+            k: g[k]
+            for k in (
+                "altered_60_over_30",
+                "breach_60_over_30",
+                "cross_section_60_over_30",
+                "median_m",
+                "within_10m",
+            )
+        }
+    path = args.repo / "reports" / "runout_bed" / "comparison.json"
+    path.write_text(json.dumps(doc, indent=1) + "\n")
+    say(json.dumps(doc, indent=1))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("stage", choices=("measure", "evidence", "write"))
+    parser.add_argument("stage", choices=("measure", "evidence", "write", "compare"))
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--dem", type=Path, required=True, help="the ledgered corridor GLO-30 crop")
     parser.add_argument("--work", type=Path, required=True, help="scratch directory")

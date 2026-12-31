@@ -111,7 +111,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.5.0 closed the first of the two. v0.6.0 had 41 of its own and v0.7.0 has 38 (gap 84), and the river beds bring four more.
+Solver v0.5.0 closed the first of the two. v0.6.0 had 41 of its own and v0.7.0 has 38 (gap 84), and the river beds bring seven more.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -480,7 +480,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 |---|---|---|---|---|---|---|
 | `serac-swe-voellmy` v0.7.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029, ADR-0030) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; also in 810 steps on the corridor bed, `reports/runout/SOLVER_CHECKS.md`; **38 verification cases unmet**, gaps 84 and 212) | n/a | **no — not cross-validated against an independent multi-phase simulator; r.avaflow is public but was never run here (gap 160)** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — the source is public, nothing was built (gap 160)** | n/a | n/a | n/a | no |
-| Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
+| Conditioned river beds (`bed.py`, `bed_layers.py`), six, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 154 rule outcomes pass, 62 fail and 6 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; two meet both limits of L11, and the owner has accepted neither (gaps 95 to 98, 239 to 241) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.7.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
 | Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
@@ -1439,7 +1439,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     - L6 holds since 2026-12-31: the owner chose 10 to 200 million m³ (Q6, amendment 16), and the two public estimates outside it are named as left out.
     - L9: four questions wait for the owner. Three are in section 9 of the plan. The fourth came with amendment 11: may this
       bed carry the ensemble, given which rules of its own design it misses? The launcher refuses until the owner has written the answer.
-      What is known of `lower-of-two` (gap 95), the only bed that meets both numbers of L11 (amendment 12 lists it):
+      What is known of `lower-of-two` (gap 95), which meets both numbers of L11 (amendment 12 lists it). A second bed, `patch-breach`, does since 2026-12-31 (gap 239):
       it fails nine rules of its own at 60 m and R4a (flat steps) too at 30 m; it changes an idealised gentle valley that needs no change (R7a);
       counted from its own floor, after the false ground is taken away, it **fails the river limit at both grids** (R13b); and a variant that keeps
       the patched ground where SRTM agrees with GLO-30 fails L11 at 30 m, so the pass rests on AW3D30 being right where two others agree. The owner accepted the licence of that source on 2026-12-27.
@@ -1464,13 +1464,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     no field in the contract, and the alert generator reads every listed transect as one the flow will
     reach. A test keeps alerting, avoided loss, streaming and the pipelines from importing the v2
     forecaster until that field exists.
-95. **Five conditioned river beds exist and none passes its acceptance rules.** They address gap 83.
+95. **Six conditioned river beds exist and none passes its acceptance rules.** They address gap 83.
     `src/serac/models/runout/bed.py` builds them, off by default. Since 2026-12-26 a model run can use them (gap 99).
-    Over the five beds and the idealised cases 125 rule outcomes pass, 51 fail and 5 could not be evaluated
-    (`reports/runout_bed/RESULTS.md`, built and judged with solver v0.6.0). The false walls at the corridor edge are gone, except for one
+    Over the six beds and the idealised cases 154 rule outcomes pass, 62 fail and 6 could not be evaluated
+    (`reports/runout_bed/RESULTS.md`; the short stability runs of the first five are from solver v0.6.0). The false walls at the corridor edge are gone, except for one
     at 92.3 km in the fill-only bed at 60 m, and no ground is wrongly drained away. The main failure is
     grid dependence: on the beds that cut, a flow 10 m deep has 1.5 times the cross-section at 60 m that it has at 30 m.
-    **One bed, `lower-of-two`, meets both limits of launch condition L11 at 60 m and at 30 m.** It fails nine of its other rules at 60 m. It
+    **Two beds, `lower-of-two` and `patch-breach` (gap 239), meet both limits of launch condition L11 at 60 m and at 30 m.** `lower-of-two` fails nine of its other rules at 60 m. It
     rests on believing AW3D30 where SRTM and the patched GLO-30 agree against it: with those patches kept, it fails L11 at 30 m. Counted from its own
     floor it fails at both grids. It cuts the river ground by up to 204 m at 60 m and 222 m at 30 m. The other four beds fail the river limit.
     **No ensemble should run on any of them yet, and gap 83 stays open.**
@@ -1479,7 +1479,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     new beds the basin is gone. An earlier version of this entry said the release region must be
     restricted because up to 36 % would drain sideways. **That was wrong:** the ground
     beyond the edge returns to the river, and the domain now includes it.
-97. **Four of the five beds bias arrivals early where a barrier is real.** Cutting a barrier and
+97. **Five of the six beds bias arrivals early where a barrier is real.** Cutting a barrier and
     filling the basin behind it both let a flow through too soon. Thirteen depressions that all three
     elevation sources show are cut in `glo-breach`; whether any is real is unknown. `lower-of-two` also removes a barrier wherever AW3D30 does not show it, and so a
     deposit that formed between the dates of the sources; it names each such reach (45 at 60 m, 57 at 30 m). Only the
@@ -1569,7 +1569,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     it does not happen: no v0.2.0 member's release reaches a side outlet (rules R5c and R9b), and all of these lie beyond km 98. The new ensemble refuses
     it on any bed: no side outlet may lie on the river in its first 6 km, and a member whose release touches one stops the run.
     (d) **A side outlet level with the river can shut the river's corner link, and the whole river then leaves sideways.** Counted on 2026-12-26 on the
-    five river beds, at 60 m and at 30 m: no link is shut, and no side outlet lies within 300 m of the river. A new bed has to be counted again
+    five river beds, at 60 m and at 30 m: no link is shut, and no side outlet lies within 300 m of the river. On the sixth, `patch-breach`, no link is shut either (2026-12-31). A new bed has to be counted again
     (`corner_links` in `reports/runout_bed/results.json`). The new ensemble counts them itself, and refuses a bed on which one ends within 90 m of the centreline.
     (e) **The damming index refuses a lake that would stand over a side outlet** (`LakeBasin.fill`). How high such a lake stands has to be decided
     before the index is worked out on such a bed.
@@ -1908,3 +1908,9 @@ Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`
 235. **`validate-runout` does not work out the two new fields again.** Its gates recompute the whole-range intervals and, in the calibration report, the chance of arrival. They do not compare `transect_reach` or `volume_classes` of the reference forecast with the members. The contract refuses rows that contradict themselves, and unit tests recompute every number on made-up runs. A new gate was not allowed in this piece of work.
 236. **`serac alerting` takes any valid forecast file, a v2 one too.** It would announce every place that at least one simulation reached. The chance would stand only in a parameter with the forecast's assumptions, which an alert copies, and not beside the place. A test keeps alerting from importing the forecaster, but nothing refuses the file. It would be a `Test` message, because every v2 forecast is `unqualified`. This was so before the new fields. ADR-0019 lists what alerting would need.
 237. **`avoided-loss.v0.json` changed and its version did not.** It contains a forecast, so the two new fields are in it as well, and it still says 0.2.0. The same was done when dam-breach surges were added. A reader has to look at the version of the forecast inside. A request without the fields is accepted by the old file.
+
+### Found while building a sixth river bed (numbered from 239)
+
+239. **`patch-breach` meets both limits of L11, as expected, and that is weak evidence.** It is `glo-breach` with longer cuts through ground that GLO-30 patched from ASTER or SRTM (`reports/runout_bed/DESIGN.md`, Amendment 4; `RESULTS.md`, section 13), built because the owner chose option B of Q3. A trial had met L11 before the rule was written. It fails nine of its own rules at 60 m: R1a, R2b, R2c, R2d, R2e, R4c, R6c, R11a and R11b. If ASTER patches that SRTM agrees with are spared, it fails the river limit at 30 m, with 44.1 m of fill. It runs at the level of pits that are too deep, and cuts 13 river cells at 60 m and 61 at 30 m by more than the error below all three elevation sources. The owner has accepted no bed.
+240. **The solver has never run on `patch-breach`.** The five older beds had two runs of 300 simulated seconds each for stability and volume balance, with v0.6.0. On this one none was made, because the owner allowed no run on the corridor. Nothing is known of its stability there.
+241. **The rule for longer cuts has no brake of its own.** A cut may go anywhere through patched ground, and most of the river between km 6 and 45 is patched. In the diagnostic that spares some patches, the way at km 21.9 was shut and the rule dug another, up to 112 m deep at 60 m and 93 m at 30 m, partly outside the river belt. In the bed itself every longer cut stays within 90 m of the river line. The filling mask, on which the rule rests, was not checked against anything.

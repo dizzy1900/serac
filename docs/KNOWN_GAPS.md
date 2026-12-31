@@ -12,9 +12,10 @@ The same night 180 and 186 were closed by new measurements of the solver; 211 an
 After that 211 was closed and 212 partly closed: the figures for flow over drops are corrected, and the pools are counted.
 Arrival times of past events were collected that day, too: 229 to 233 are new.
 Then the chance of arrival and four volume classes were built into the forecast: 150 is partly closed, 234 to 237 are new.
+Then a sixth river bed was built and judged: 239 to 241 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 189 gaps, 22 are closed, 30 partly closed, 126 still true, and 11 cannot be checked from the repository.** Of the 167 not closed, 76 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+**Of 192 gaps, 22 are closed, 30 partly closed, 129 still true, and 11 cannot be checked from the repository.** Of the 170 not closed, 79 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
 23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 34 later, and 21 by nobody.
 
 ## The ten that matter most
@@ -25,7 +26,7 @@ This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` d
 2. **133. In the Himalaya open live stations are too far apart to decide within 180 s.** No program can mend that. It takes stations whose owners share their data, so somebody has to ask them.
 3. **161. serac takes no signal from sensors in a valley.** The systems found that did warn of such flows use exactly those. A study is written; the next step is a talk with the people who run the gauges.
 4. **85. There is no usable runout forecast.** The old one is retired. The new one is built and has no simulations to read. On 31 December ten of the twelve conditions for starting them were not met.
-5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of five repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
+5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of six repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
 6. **84. The solver misses 38 of its test cases, and flow over drops arrives too early.** Other faults make it late. Nobody knows which wins in a real valley, so no arrival time from it can be given to people.
 7. **149. Nobody knows the volume of a collapse within hours.** A forecast needs it. The best quick method found is good to about a factor of three, and that is for the mass of the slides it was made from. So a forecast has to cover all sizes and will be wide.
 8. **39. The present solver was never compared with an independent multi-phase model.** Older versions met one, D-Claw, in a few cases, and it did not confirm them. Errors in physics and in code cannot be told apart. r.avaflow is public, and the rules and programs for a comparison are written, but nothing was run.
@@ -139,9 +140,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 92 | M2's fit test misses timing errors that shrink short forces | still true | result | owner Q14 |
 | 93 | Station IN.SHL is a quarter cycle late, cause unknown | still true | result | outside person |
 | 94 | Northwest stations cannot be calibrated with open records | not checkable here | result | nobody: records missing |
-| 95 | Five river beds exist; none passes its own rules | still true | life safety | owner Q3 |
+| 95 | Six river beds exist; none passes its own rules | still true | life safety | owner Q3 |
 | 96 | Old releases touched a false basin; the new beds lack it | partly closed | result | owner Q3 |
-| 97 | Four of five beds bring flow early where a barrier is real | still true | life safety | owner Q3 |
+| 97 | Five of six beds bring flow early where a barrier is real | still true | life safety | owner Q3 |
 | 98 | No bed was checked against measured river levels | still true | result | outside person |
 | 99 | A run could not use a conditioned bed | closed | result | done: `src/serac/models/runout/terrain.py` |
 | 100 | M2 config 0.4.0 mends the kernels and failed 5 of 13 rules | still true | result | owner Q14 |
@@ -235,3 +236,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 235 | `validate-runout` does not recompute the two new forecast fields | still true | result | agent, later |
 | 236 | `serac alerting` takes a v2 forecast file and announces every place one run reached | still true | life safety | agent, later |
 | 237 | `avoided-loss.v0.json` holds the new forecast fields and kept its version | still true | contract | agent, later |
+| 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
+| 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
+| 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |

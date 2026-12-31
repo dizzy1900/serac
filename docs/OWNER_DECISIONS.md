@@ -54,7 +54,7 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 1. **Now:** Q11, Q12a and then Q12b, and Q13. They are about the benchmark, which stands still while nobody draws the outlines (Q9).
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
-3. **Q3** comes back when the new bed is built and judged. It does not depend on the solver.
+3. **Q3** is back: the new bed is built and judged. It does not depend on the solver.
 4. **Q4**, after Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
 5. **Q5**, after Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
 6. **Last, the answer file** `owner_decisions.json`. The launcher reads four answers from it (Q3, Q6, Q7, Q8), with your name and a date. Only you may write it.
@@ -128,7 +128,8 @@ L9 asks whether you allow the chosen bed although it fails rules of its own desi
 |---|---|---|---|
 | Today's | 85.6 / 76.3 | 67.3 / 78.5 m | refused |
 | `glo-breach` | 0.002 / 0 | 62.0 / 44.1 m | refused, like three others |
-| `lower-of-two` | 0.002 / 0 | 0 / 0 m | **the only one that passes** |
+| `lower-of-two` | 0.002 / 0 | 0 / 0 m | passes. It was the only one when the question was put |
+| `patch-breach`, the bed of option B, built on 31 December 2026 | 0.002 / 0 | 0 / 0 m | passes |
 
 `lower-of-two` fails nine of its own rules at 60 m, and a tenth at 30 m. It cuts the river ground by up to 204 m (60 m grid) and 222 m (30 m grid). Counted from its own lowered floor it breaks the river
 limit, with 15.3 and 28.0 m. It believes one elevation source, AW3D30, where two others agree against it; if their ground is kept, it fails at 30 m.
@@ -140,7 +141,18 @@ limit, with 15.3 and 28.0 m. It believes one elevation source, AW3D30, where two
 | C. Get measured river levels first | unknown | a ground for choosing between beds | a long delay |
 
 **Recommendation, changed on 31 December 2026 after the answer to Q1:** B. An agent writes the design first, then builds the bed and reports. It starts no run, and you decide afterwards whether that bed may carry the ensemble. A rests on one elevation source that two others contradict, and nobody is there to judge that.
-Before, it was to decide nothing until a terrain or runout specialist had looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). That is still the better way if one is found.
+
+**What the new bed means for each option.** An agent wrote this on 31 December 2026, after the build ([results, section 13](../reports/runout_bed/RESULTS.md)). It is no answer, and no bed is accepted.
+
+- **The pass was expected and is weak evidence.** A trial had met L11 before the design was written. It says only that false walls no longer hold water back, not that the river lies where the bed has it.
+- **A, `lower-of-two`:** no longer the only bed that passes. It changes about twice as much ground at 60 m and five times as much at 30 m as `patch-breach`, cuts deeper (204 and 222 m against 87 and 79 m), and rests on AW3D30.
+- **B, `patch-breach`:** done as far as you allowed. It fails nine of its own rules at 60 m, two of them because its cuts are longer and deeper than the old limits. It can be repeated without AW3D30. It assumes that a wall across the mapped river is false wherever GLO-30 was patched there. If patches that a second source,
+  SRTM, also shows are spared, it fails at 30 m, as `lower-of-two` does. River cells cut by more than the error below all three sources, at 60 / 30 m: 13 / 61. For `lower-of-two` it is 22 / 76, and for `glo-breach` 12 / 41. Allowing it needs an amendment and a code change, as A does. The solver's stability on it was **not** checked, because that needs a run at Langtang.
+- **C, measured river levels:** still the only thing that could show which of the two is nearer the truth. Both flow early wherever a removed wall is real.
+
+Places to look at, for you or anybody who knows the valley: [Amendment 4, section D5](../reports/runout_bed/DESIGN.md).
+
+Before 31 December, the recommendation was to decide nothing until a terrain or runout specialist had looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). That is still the better way if one is found.
 Please also confirm the two limits of L11, which were chosen without data. They must not be moved to fit a bed. **Unknown:** the true river level.
 
 ### Q4. Grid of 30 or 60 m, and how much computing?
@@ -385,4 +397,4 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q3 (the new bed), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).
+**Not in the form, because they wait:** Q3 (ask for it when you want to decide), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

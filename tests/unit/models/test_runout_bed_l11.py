@@ -242,4 +242,4 @@ def test_no_profile_of_another_source_is_committed(committed: dict[str, Any]) ->
 def test_the_hash_of_todays_bed_is_the_one_the_launcher_builds(committed: dict[str, Any]) -> None:
     beds = committed["beds"]
     assert beds["today"]["60m"]["bed_sha256"] == BED_SHA256
-    assert len({g["bed_sha256"] for grids in beds.values() for g in grids.values()}) == 16
+    assert len({g["bed_sha256"] for grids in beds.values() for g in grids.values()}) == 20

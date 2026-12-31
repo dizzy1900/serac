@@ -6,7 +6,7 @@ by the mask edge, and noise on the river itself becomes ponds and lips. This mod
 that does neither, and records every cell it changes. It is **off by default** and imports nothing
 from the solver.
 
-Order of work in `condition_bed` (as amended, DESIGN.md Amendments 1 and 3):
+Order of work in `condition_bed` (as amended, DESIGN.md Amendments 1, 3 and 4):
 
 1. **Edge.** Lower ground beyond the corridor is followed downhill. Where it returns to the
    corridor, those cells join the domain. Only where it never returns, within the ground supplied,
@@ -21,7 +21,9 @@ Order of work in `condition_bed` (as amended, DESIGN.md Amendments 1 and 3):
 3. **Breach.** Each remaining low point is cut to lower ground along the path that removes the
    least volume, across cell faces only (after Lindsay 2016, doi:10.1002/hyp.10648). A cut longer
    or deeper than the limits is not made. The `kept-barriers` bed leaves depressions that every
-   elevation source shows as open basins.
+   elevation source shows as open basins. The `patch-breach` bed then cuts the lows on the river
+   that are left, at any length and depth, but lowers by more than the error only ground that
+   GLO-30 patched from ASTER or SRTM. Each such cut is named.
 4. **Fill.** What is left is filled from all outlets across cell faces (priority flood, Barnes et
    al. 2014, doi:10.1016/j.cageo.2013.04.024).
 
@@ -86,6 +88,8 @@ class BedSpec:
     """With `substitute_sources`: take AW3D30 only where it is the lower of the two."""
     keep_evidenced: bool = False
     """Neither cut nor fill a depression that every elevation source shows."""
+    long_cuts: bool = False
+    """Cut lows on the river beyond both limits, through patched ground only."""
     belt_half_width_m: float = 90.0
     channel_height_m: float = 4.7
     """How far above the local floor the native value may lie and still be channel, not bank."""
@@ -125,6 +129,7 @@ BEDS: dict[str, BedSpec] = {
     "lower-of-two": BedSpec(
         "lower-of-two", native_floor=True, breach=True, substitute_sources=True, never_raise=True
     ),
+    "patch-breach": BedSpec("patch-breach", native_floor=True, breach=True, long_cuts=True),
 }
 
 
@@ -210,6 +215,44 @@ class LoweredReach:
 
 
 @dataclass(frozen=True)
+class LongCut:
+    """A cut from a low on the river that the limits had left (`BedSpec.long_cuts`).
+
+    Most go beyond a limit. One can be short, where an earlier long cut has come near.
+    """
+
+    chainage_m: float
+    offset_m: float
+    to_chainage_m: float
+    """Where the ground the cut reaches lies."""
+    length_m: float
+    max_cut_m: float
+    """Deepest below the surface step 2 left."""
+    max_lowering_m: float
+    """Deepest below today's ground."""
+    volume_m3: float
+    """What this cut alone took away."""
+    cells_over_error: int
+    """Cells that this cut alone lowers by more than the default error. All must be patches."""
+    cells_beyond_belt: int
+    depression_id: int
+    evidence: str
+    structure_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class StandingPond:
+    """A pond near the river that the bed with long cuts still fills by more than 1 m."""
+
+    from_m: float
+    to_m: float
+    deepest_at_m: float
+    max_fill_m: float
+    """Counted from the surface after all cuts."""
+    volume_m3: float
+
+
+@dataclass(frozen=True)
 class ConditionedBed:
     """The bed, its outlets, and a record of every change."""
 
@@ -238,6 +281,12 @@ class ConditionedBed:
     depressions: tuple[Depression, ...]
     lowered_reaches: tuple[LoweredReach, ...]
     """Only in a bed that takes the lower of two sources."""
+    cut_surface: F64
+    """The surface after every cut and before any filling."""
+    long_cut_mask: BOOL
+    """Cells on the path of a long cut."""
+    long_cuts: tuple[LongCut, ...]
+    standing_ponds: tuple[StandingPond, ...]
     assumptions: tuple[str, ...]
     dropped_cells: int
     unconnected_cells: int
@@ -572,6 +621,21 @@ def _channel_floor(
     return _Floor(surface, channel, substituted, flm, error)
 
 
+def unpatched_error(native: NativeLayers | None, shape: tuple[int, int], spec: BedSpec) -> F64:
+    """How far a long cut may lower each cell: without limit (inf) if all native cells under it are
+    patches from ASTER or SRTM, else three times the least error value under it."""
+    if native is None or native.flm is None:
+        raise ValueError(f"bed {spec.bed_id!r} needs the filling mask")
+    factor = native.glo.shape[0] // shape[0]
+    patched = np.isin(_blocks(native.flm, factor), SUBSTITUTED_FLM).all(axis=2)
+    error = np.full(shape, spec.default_error_m)
+    if native.hem is not None:
+        hem = _blocks(native.hem, factor)
+        least = np.where(np.isfinite(hem), hem, np.inf).min(axis=2)
+        error = np.where(np.isfinite(least), least, error)
+    return np.where(patched, np.inf, spec.structural_factor * error)
+
+
 def lowered_reaches(
     raw: F64,
     floor: _Floor,
@@ -636,6 +700,9 @@ class _Cut:
     path: list[int]  # padded flat indices, start and far end excluded
     start: int
     limit: str | None  # why no cut was made
+    end: int = -1
+    long: bool = False
+    taken: tuple[float, ...] = ()  # how far this cut lowered each cell of its path
 
 
 def _breach(
@@ -647,12 +714,18 @@ def _breach(
     spec: BedSpec,
     kept: BOOL,
     spill: F64,
+    river: BOOL,
+    may_lower: F64 | None,
 ) -> tuple[F64, BOOL, BOOL, list[_Cut]]:
     """Step 3. Returns the cut surface, the cells on a path, those only graded, and the cuts.
 
     Low points are taken lowest first, so the ground a cut reaches has already been dealt with.
     `kept` cells are never cut. A cut from below their `spill` level may not touch them or the
     ring around them, or it would open the barrier from the far side.
+
+    With `may_lower`, the lows on `river` cells that the limits left are then taken again, lowest
+    first and without limits. No long cut lowers a cell by more than `may_lower` below the surface
+    that the cuts within the limits left.
     """
     height, width = surface.shape
     stride = width + 2
@@ -675,7 +748,9 @@ def _breach(
     lows = np.flatnonzero(np.pad(mask & ~outlets & ~kept & (lowest >= surface), 1).ravel()).tolist()
     lows.sort(key=lambda i: (z[i], i))
 
-    def cheapest(start: int, max_depth_m: float) -> tuple[list[int], int, bool]:
+    def cheapest(
+        start: int, max_depth_m: float, most: float, least: list[float]
+    ) -> tuple[list[int], int, bool]:
         """`(path between, far end or -1, whether the length limit was met)`."""
         level0 = z[start]
         best: dict[int, tuple[float, int]] = {start: (0.0, 0)}
@@ -694,7 +769,7 @@ def _breach(
                     path.append(i)
                     i = parent[i]
                 return path[::-1], end, met_limit
-            if count >= longest + 1:  # `count` cells would already be cut to get this far
+            if count >= most + 1:  # `count` cells would already be cut to get this far
                 met_limit = True
                 continue
             level = level0 - fall * (count + 1)
@@ -704,7 +779,7 @@ def _breach(
                     continue
                 excess = z[j] - level
                 if excess > 0.0 and (
-                    outlet[j] or original[j] - level > max_depth_m or level < barred[j]
+                    outlet[j] or original[j] - level > max_depth_m or level < least[j]
                 ):
                     # lowering an outlet would claim to know the ground beyond it, and lowering
                     # the rim of a kept basin would open it
@@ -716,51 +791,80 @@ def _breach(
                     heapq.heappush(heap, (*candidate, j))
         return [], -1, met_limit
 
+    def graded_cut(start: int, path: list[int], end: int, least: list[float]) -> list[float]:
+        """The levels of a cut along `path`: an even fall, never below `least`."""
+        level0 = z[start]
+        foot = max(z[end], barred[end]) if keep[end] else z[end]  # a full basin's surface
+        grade = max((level0 - foot) / (len(path) + 1), fall)
+        profile: list[float] = []
+        on_flat = True
+        for k, i in enumerate(path, start=1):
+            on_flat = on_flat and z[i] <= level0
+            value = level0 - grade * k
+            if on_flat:
+                value = max(value, level0 - spec.max_flat_lowering_m - fall * k)
+            profile.append(value)
+        # The even grade can pass below a kept basin's rim, though the search kept the least
+        # one above it. Hold the rim, and lift the cut before it so that it still falls.
+        rim = [min(least[i], z[i]) for i in path]
+        if any(low > v for low, v in zip(rim, profile, strict=True)):
+            after = -math.inf
+            for k in reversed(range(len(path))):
+                after = profile[k] = max(profile[k], rim[k], after + fall)
+        return profile
+
     on_path: set[int] = set()
     graded: set[int] = set()
     cuts: list[_Cut] = []
-    for start in lows:
-        level0 = z[start]
-        if any(inside[start + s] and z[start + s] < level0 for s in steps):
-            continue  # an earlier cut already drained it
-        path, end, met_limit = cheapest(start, spec.max_cut_depth_m)
-        profile: list[float] = []
-        if path:
-            foot = max(z[end], barred[end]) if keep[end] else z[end]  # a full basin's surface
-            grade = max((level0 - foot) / (len(path) + 1), fall)
-            on_flat = True
-            for k, i in enumerate(path, start=1):
-                on_flat = on_flat and z[i] <= level0
-                value = level0 - grade * k
-                if on_flat:
-                    value = max(value, level0 - spec.max_flat_lowering_m - fall * k)
-                profile.append(value)
-            # The even grade can pass below a kept basin's rim, though the search kept the least
-            # one above it. Hold the rim, and lift the cut before it so that it still falls.
-            rim = [min(barred[i], z[i]) for i in path]
-            if any(least > v for least, v in zip(rim, profile, strict=True)):
-                after = -math.inf
-                for k in reversed(range(len(path))):
-                    after = profile[k] = max(profile[k], rim[k], after + fall)
-            if any(
-                original[i] - v > spec.max_cut_depth_m for i, v in zip(path, profile, strict=True)
-            ):
-                path = []
-        if not path:
-            if end >= 0 or cheapest(start, math.inf)[1] >= 0:
-                limit = "depth"
-            else:
-                limit = "length" if met_limit else "no_lower_ground"
-            cuts.append(_Cut([], start, limit))
-            continue
+
+    def dig(start: int, path: list[int], end: int, profile: list[float], long: bool) -> None:
+        level0, taken = z[start], []
         for i, value in zip(path, profile, strict=True):
             if z[i] <= level0:
                 graded.add(i)
             else:
                 graded.discard(i)
             on_path.add(i)
+            taken.append(z[i] - value)
             z[i] = value
-        cuts.append(_Cut(path, start, None))
+        cuts.append(_Cut(path, start, None, end, long, tuple(taken)))
+
+    def drained(start: int) -> bool:
+        return any(inside[start + s] and z[start + s] < z[start] for s in steps)
+
+    for start in lows:
+        if drained(start):
+            continue  # an earlier cut already drained it
+        path, end, met_limit = cheapest(start, spec.max_cut_depth_m, longest, barred)
+        profile: list[float] = []
+        if path:
+            profile = graded_cut(start, path, end, barred)
+            if any(
+                original[i] - v > spec.max_cut_depth_m for i, v in zip(path, profile, strict=True)
+            ):
+                path = []
+        if not path:
+            if end >= 0 or cheapest(start, math.inf, longest, barred)[1] >= 0:
+                limit = "depth"
+            else:
+                limit = "length" if met_limit else "no_lower_ground"
+            cuts.append(_Cut([], start, limit))
+            continue
+        dig(start, path, end, profile, long=False)
+
+    if may_lower is not None:
+        near: list[bool] = np.pad(river, 1).ravel().tolist()
+        room = np.pad(may_lower, 1, constant_values=0.0).ravel()
+        level = np.asarray(z) - np.where(np.isfinite(room), room, 0.0)
+        least = np.maximum(np.where(np.isfinite(room), level, -np.inf), barred).tolist()
+        for refused in [c for c in cuts if c.limit is not None and near[c.start]]:
+            start = refused.start
+            if not drained(start):
+                path, end, _ = cheapest(start, math.inf, math.inf, least)
+                if not path:
+                    continue
+                dig(start, path, end, graded_cut(start, path, end, least), long=True)
+            cuts.remove(refused)
 
     def as_mask(cells: set[int]) -> BOOL:
         flat = np.zeros((height + 2) * stride, dtype=bool)
@@ -816,6 +920,89 @@ def _evidence(labels: I64, count: int, source_depths: dict[str, F64]) -> list[st
     ]
 
 
+@dataclass(frozen=True)
+class LowCells:
+    """The arrays a long cut is described from."""
+
+    raw: F64
+    before: F64
+    final: F64
+    chainage: F64
+    offset: F64
+    belt: BOOL
+    labels: I64
+
+
+def _long_cuts(
+    cuts: Sequence[_Cut],
+    at: LowCells,
+    depressions: Sequence[Depression],
+    structures: Sequence[Structure],
+    spec: BedSpec,
+    resolution_m: float,
+) -> tuple[BOOL, tuple[LongCut, ...]]:
+    """The cells of every long cut, and one record of each, in order of chainage."""
+    mask = np.zeros(at.raw.shape, dtype=bool)
+    stride = at.raw.shape[1] + 2
+    out = []
+    for cut in cuts:
+        rows, cols = np.divmod(np.asarray(cut.path), stride)
+        on = (rows - 1, cols - 1)
+        mask[on] = True
+        r, c = divmod(cut.start, stride)
+        low = (r - 1, c - 1)
+        r, c = divmod(cut.end, stride)
+        depth = (at.before - at.final)[on]
+        along = np.append(at.chainage[on], at.chainage[low])
+        number = int(at.labels[low])
+        out.append(
+            LongCut(
+                chainage_m=float(at.chainage[low]),
+                offset_m=float(at.offset[low]),
+                to_chainage_m=float(at.chainage[r - 1, c - 1]),
+                length_m=len(cut.path) * resolution_m,
+                max_cut_m=float(depth.max()),
+                max_lowering_m=float((at.raw - at.final)[on].max()),
+                volume_m3=sum(cut.taken) * resolution_m**2,
+                cells_over_error=sum(v > spec.structural_error_m for v in cut.taken),
+                cells_beyond_belt=int((~at.belt[on]).sum()),
+                depression_id=number,
+                evidence=depressions[number - 1].evidence,
+                structure_ids=tuple(
+                    t.structure_id
+                    for t in structures
+                    if abs(t.offset_m) < spec.structure_offset_m
+                    and along.min() - spec.structure_upstream_m
+                    < t.chainage_m
+                    < along.max() + spec.structure_downstream_m
+                ),
+            )
+        )
+    return mask, tuple(sorted(out, key=lambda x: x.chainage_m))
+
+
+def _standing_ponds(
+    fill: F64, chainage: F64, belt: BOOL, spec: BedSpec, area: float
+) -> tuple[StandingPond, ...]:
+    """Ponds over 1 m that reach the river, wherever their lowest point lies."""
+    labels, count = _label(fill > spec.record_threshold_m)
+    out = []
+    for number in np.unique(labels[belt & (labels > 0)]).tolist() if count else []:
+        cells = np.flatnonzero(labels == number)
+        depth, s = fill.ravel()[cells], chainage.ravel()[cells]
+        if depth.max() > NO_POND_M:
+            out.append(
+                StandingPond(
+                    from_m=float(s.min()),
+                    to_m=float(s.max()),
+                    deepest_at_m=float(s[np.argmax(depth)]),
+                    max_fill_m=float(depth.max()),
+                    volume_m3=float(depth.sum() * area),
+                )
+            )
+    return tuple(sorted(out, key=lambda x: x.from_m))
+
+
 def condition_bed(
     raw: F64,
     mask: BOOL,
@@ -864,7 +1051,16 @@ def condition_bed(
 
     if spec.breach:
         cut_surface, on_path, graded, cuts = _breach(
-            before, raw, mask, outlets, resolution_m, spec, kept, level
+            before,
+            raw,
+            mask,
+            outlets,
+            resolution_m,
+            spec,
+            kept,
+            level,
+            belt,
+            unpatched_error(native, raw.shape, spec) if spec.long_cuts else None,
         )
     else:
         cut_surface, cuts = before, []
@@ -951,6 +1147,20 @@ def condition_bed(
             )
         )
 
+    long_mask, long_cuts = _long_cuts(
+        [c for c in cuts if c.long],
+        LowCells(raw, before, final, chainage, offset, belt, labels),
+        depressions,
+        structures,
+        spec,
+        resolution_m,
+    )
+    standing: tuple[StandingPond, ...] = ()
+    if spec.long_cuts:
+        standing = _standing_ponds(
+            np.where(domain, level_after - cut_surface, 0.0), chainage, belt, spec, area
+        )
+
     changed = domain & (np.abs(final - raw) > spec.record_threshold_m)
     reason = np.full(raw.shape, "native_floor", dtype="U20")
     reason[floor.substituted] = "source_substitution"
@@ -999,7 +1209,11 @@ def condition_bed(
         alterations=table,
         depressions=tuple(depressions),
         lowered_reaches=lowered,
-        assumptions=_assumptions(spec, structures, depressions, lowered),
+        cut_surface=cut_surface,
+        long_cut_mask=long_mask,
+        long_cuts=long_cuts,
+        standing_ponds=standing,
+        assumptions=_assumptions(spec, structures, depressions, lowered, long_cuts, standing),
         dropped_cells=dropped,
         unconnected_cells=int((mask & ~corridor & ~reached).sum()),
     )
@@ -1010,6 +1224,8 @@ def _assumptions(
     structures: Sequence[Structure],
     depressions: Sequence[Depression],
     lowered: Sequence[LoweredReach],
+    long_cuts: Sequence[LongCut],
+    standing: Sequence[StandingPond],
 ) -> tuple[str, ...]:
     """What a run on this bed must say about it."""
     river = {
@@ -1027,6 +1243,11 @@ def _assumptions(
         ),
         "kept-barriers": (
             "as glo-breach, but closed lows that every elevation source shows stay open basins"
+        ),
+        "patch-breach": (
+            "as glo-breach, and closed lows on the river that its limits leave are cut at any "
+            "length and depth through ground GLO-30 patched from ASTER or SRTM, as if every wall "
+            "in such ground were false"
         ),
     }.get(spec.bed_id, "a custom treatment of the river")
     out = [
@@ -1061,6 +1282,27 @@ def _assumptions(
             "Possible real barriers, seen in every elevation source, that this bed cuts through: "
             f"{named}."
         )
+    if long_cuts:
+        names = {t.structure_id: f"{t.name or 'unnamed'} ({t.structure_id})" for t in structures}
+        listed = []
+        for x in long_cuts:
+            near = "".join(f", near {names[i]}" for i in x.structure_ids)
+            listed.append(
+                f"km {x.chainage_m / 1000.0:.1f} to {x.to_chainage_m / 1000.0:.1f} "
+                f"({x.length_m:.0f} m long, {x.max_cut_m:.1f} m deep, {x.evidence}{near})"
+            )
+        out.append(
+            "Cuts from lows that the limits of glo-breach had left, through ground that is "
+            "doubtful and not shown to be false. A real barrier there is gone from this bed, and "
+            "the river may run too low, at the level of a pit that is itself too deep: "
+            f"{'; '.join(listed)}."
+        )
+    if standing:
+        listed = [
+            f"km {x.from_m / 1000.0:.1f} to {x.to_m / 1000.0:.1f} ({x.max_fill_m:.1f} m)"
+            for x in standing
+        ]
+        out.append(f"Ponds at the river that stay filled in this bed: {'; '.join(listed)}.")
     if lowered:
         names = {t.structure_id: f"{t.name or 'unnamed'} ({t.structure_id})" for t in structures}
         listed = []
