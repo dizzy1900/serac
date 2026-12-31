@@ -48,7 +48,7 @@ def _power(x: F64, power: float) -> F64:
     """`x ** power` for halves and whole numbers, several times faster than NumPy's own."""
     out: F64 = np.asarray(np.sqrt(x) if power % 1.0 else np.ones_like(x), dtype=np.float64)
     for _ in range(int(power)):
-        out = out * x
+        out = np.asarray(out * x, dtype=np.float64)
     return out
 
 
@@ -80,8 +80,9 @@ def section_tables(
     depths = LOWEST_M * RATIO ** np.arange(math.ceil(math.log(highest_m / LOWEST_M, RATIO)) + 1)
     width = np.diff(y)
     # sections that are the same, to a micrometre, are worked out once
-    kinds, which = np.unique(np.round(np.c_[z, along], 6), axis=0, return_inverse=True)
-    z, along = kinds[:, :-1], kinds[:, -1]
+    every = np.asarray(np.round(np.c_[z, along], 6), dtype=np.float64)
+    kinds, which = np.unique(every, axis=0, return_inverse=True)
+    z, along = np.asarray(kinds[:, :-1]), np.asarray(kinds[:, -1])
     out = np.empty((len(z), len(depths), 5))
     for at in range(0, len(z), 200):  # a few at a time, or a long valley fills the memory
         part = slice(at, at + 200)
