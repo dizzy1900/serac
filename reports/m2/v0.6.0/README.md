@@ -8,7 +8,7 @@ Langtang 2026, Blatten 2025, the ten validation events and the held-out records 
 ## In short
 
 - **No test tried is good enough to give a direction.** Nine were compared on slides made to break them. The rule for choosing one was committed before any was run (commit 9440720).
-- **The tests that follow from the physics are right about true slides and miss 30 to 60 % of the reversed solutions.** They need the slow part of the motion, which the
+- **The tests that follow from the physics are right about true slides and miss 31 to 64 % of the reversed solutions**, and 45 to 75 % under 0.4.0's settings. They need the slow part of the motion, which the
   20 to 150 s band hardly holds. The old test uses what the band does hold, and is wrong about a slide that drops and then runs level.
 - **Lamplugh slid north, by published sources.** M2's 351 and 354 degrees agree with that. The old slope test would have refused it wrongly.
 - **Force survives without a direction test, mass does not quite.** No synthetic force comes back more than 1.5 times too large. Slides that drop first can read 0.4 of the true
@@ -145,6 +145,18 @@ Run once, after the choice in section 4 was committed (commit 5dcce32). Quick so
 - The cases share 50 noise windows and five sets of paths. They are not independent.
 - The near-field truth uses the kernels' own Earth model, which section 5 shows to be kind.
 - The families were made up to break the tests. How common such slides are is not known.
+
+## 9. Independent review of this page and of the plan
+
+30 December 2026, by another AI agent. No person has reviewed it. Nothing held out was opened, and no case was solved again.
+
+- **The rule came before the runs.** It is in commit 9440720 at 16:57:55. The first file of results was created at 16:58:10, and the first of the recorded events at 17:09:14, after the commit of the comparison (5dcce32, 17:09:11). The rule and the candidates did not
+  change between the two commits. What did change is how the candidates are read on the true forces (section 4), and that cannot have changed the outcome: every candidate fails on the reversals it misses under 0.4.0's settings, whatever its reading there.
+- **The numbers of sections 4, 6 and 7 follow from `diagnosis.json`.** One was too mild and is corrected: the tests that follow from the physics miss up to 64 % of the reversed solutions, not 60 %.
+- **No bound of the plan that 0.4.0 had is looser.** Two demands of 0.4.0 are gone: F5 and the bearing in F10. The plan says so. Rule G17 asks for the line of the slide instead, but **it does not decide on acceptance**, so nothing about direction does.
+- **One gap in the plan is closed** by its amendment 2: G8 did not say what follows if fewer than 100 cases can be measured. It is broken then.
+- **The advice to mend the mass first is sound.** G14 is about three slides whose records are not held out. The two estimators already disagreed at Lamplugh under 0.4.0 (a factor of 4.4, limit 3), and by 8 to 10 with the new window and weights. The plan cannot be accepted
+  while that stands, and running it uses up records that a better plan would need. If the owner wants it run all the same, G14 can be tried first on the three known slides, at under one core-hour and without opening anything held out.
 
 ## Files
 

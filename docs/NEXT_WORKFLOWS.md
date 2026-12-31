@@ -13,7 +13,7 @@ Numbers such as 14 and 15 in the text are merged pull requests.
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | in part |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
-| 6 | Build and test the next force inversion (M2) | the owner, on one rule of its plan | yes |
+| 6 | Build and test the next force inversion (M2) | the owner: run the plan, or mend the mass first | no |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which only makes sense with a design that decides within 180 s, and
