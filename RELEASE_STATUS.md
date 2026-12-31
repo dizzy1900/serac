@@ -1660,12 +1660,15 @@ Found 2026-12-30. Exploratory: `reports/m2/v0.6.0/README.md`. The plan is `repor
 
 ### M2's mass (numbered from 138; 133 to 137 are left to other branches)
 
-Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`. The proposal is ADR-0034. Nothing of it is built.
+Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its section 6 by an independent review. The proposal is ADR-0034. Nothing of it is built.
 
 138. **M2's two mass estimators cannot agree on slides that drop first, whatever the data.** On synthetic slides that start gently, step down or rise at the end, they differ by more than a factor 3 in every case on a perfect force. So rule G14 of the 0.6.0 plan
     would break at such slides even with perfect records. Lamplugh's factor of 8 to 10 is 3.5 to 3.7 from the slopes and 2.3 to 2.9 from comparing a peak with a mean acceleration.
 139. **Estimator B reads a slope from the direction of the force and drops its sign.** `path_angle_from_force` takes the size of the vertical force. At Lamplugh that force points down while the slide speeds up, so the 32 to 34 degrees are no slope. All versions of M2 do this.
-140. **No earlier synthetic test of M2's mass knew the mass.** The slides prescribed a force, and the error of a mass was one estimator on the found force over the same one on the true force. The rule G9 of the 0.6.0 plan does the same. Against known masses, today's estimators and
-    their friction range hold 71 % of synthetic slides, and the plan's factor 4 holds 69 % of those that drop first.
-141. **The proposed mass needs the height fallen, and has been tried on synthetic blocks and three known slides only.** It holds a factor 3 on the synthetics. On the three slides it reads 0.56 to 0.75 of the published centres, always low. Whether the relief round
-    the place found gives a good enough fall was not tested, and nothing in serac turns a mass into the volume M4 needs.
+    In the default config's committed reports it happens at Taan Fiord and Lamplugh. It gets no fix of its own: at such a moment the force holds no slope, and those masses must not be used anyway (gaps 24, 26 and 82). A new config should read slopes from the momentum.
+140. **No earlier synthetic test of M2's mass knew the mass.** The slides prescribed a force, and the error of a mass was one estimator on the found force over the same one on the true force. The rule G9 of the 0.6.0 plan does the same. Against known masses, the estimators of
+    config 0.4.0 with their friction range hold 71 % of synthetic slides (79 % with the default's estimator B; no bootstrap in either), and the plan's factor 4 holds 69 % of those that drop first.
+141. **The proposed mass needs the height fallen, and has been tried on synthetic blocks and three known slides only.** It holds a factor 3 on the kinds of slide it was studied on, and 61 % of slow slumps, which it was not. A factor 4 is enough only if the fall is known within about a factor 2.
+    Right after an event nobody knows it: M2's own places are 2 to 10 km off, and whether relief can give a fall was not tested. Nothing in serac turns a mass into the volume M4 needs.
+142. **The proposed mass probably reads low, and its proposed second estimator cannot show it.** On the three known slides it gives 0.56 to 0.75 of the published centres. Drag, spreading and failures in stages all lower it, and the study had none of them. The second estimator rests on the same friction
+    assumption: when the first is more than a factor 2 off, the two still agree within a factor 3 in 96 % of synthetic cases. ADR-0034 lists what a new plan has to change.
