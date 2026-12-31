@@ -927,3 +927,27 @@ after seeing D20's total and its rough corrections. So this is not blind to the 
 - **It stops after 72 hours.** If runs are still missing then, D20 stands and the repeat is reported as unfinished.
 - **What the rule does not see:** a burst of other work in the middle of a run. That can only make a run look dearer. Other projects still use the machine, so quiet means quiet by the
   small run and not idle. No other run of this project may use the machine heavily meanwhile.
+
+**D22. Timed again by the rule of D21, solver v0.7.0 is under the budget (2026-12-31 UTC, before any run of an event).** All 357 runs count, 17.5 hours after the start, so D21's limit of 72 hours was not
+reached. This replaces D20's figures as the measurement. The record is `reports/runout_benchmark/cost_v0.7.0.json`; D20's is in the git history. The solver files are the same as in D20, by their hash.
+
+| Core-hours, all events, shakedown and Langtang | v0.7.0 in D20 | v0.7.0 now, low | Central | High | Central against 120 |
+|---|---|---|---|---|---|
+| Table of section 13, no top-ups | 145 | 36 | **74** | 149 | under |
+| With the top-ups D7 expects | 224 | 56 | **115** | 218 | under, by 5 |
+| With every top-up of the new analyses (D17) | 380 | 97 | **195** | 355 | over |
+| With every top-up the harness can draw | 668 | 172 | **343** | 607 | over |
+
+- **The registered design stays.** A freeze goes by the central value of the first line, and the cost no longer stops one. Other things still do: conditions G3, G8 and G12, and the missing source outlines. The smaller design would cost 42 (20 to 87).
+- **The range still crosses the budget.** On the first two lines the high end is over 120, as it was for v0.6.0 in D18. Whether top-ups count is still open, and it matters: with the expected ones the total just fits, with all those of the new analyses it does not.
+- **How many runs did not count: 159**, of 70 different members. One was timed 18 times until it counted. Six of the 159 show 0.067 s in their file, which is the bound: the rule used the figure before rounding, and it was above. No run was repeated, dropped or replaced for any other reason.
+- **Whether repeating favours cheap runs.** 105 of the 159 finished. They took 1.08 times as long as the run that counted, in the median (0.67 to 1.71). So the rule leaves out slower attempts, as it was meant to, and the figure is for a quiet machine. On a busy one the benchmark costs more.
+- **Against D20.** In the 310 runs that finished both times, every number of steps is the same, and the processor time is 0.64 times D20's in the median and 0.62 times in the sum. The small run took 0.056 to 0.067 s, median 0.060 (D20: 0.058 to 0.162, median 0.091). 33 runs were
+  stopped, against 47. Blatten's four (members 4, 6, 12 and 24) finished, in 76 to 105 s. D20's rough calculation for a quiet machine, 69 and 107, was a little low.
+- **What still limits the figure.** Blatten is 57% of the first line, and the 100 pairs are 38%. Of the 33 stopped runs 20 are at the event's cell size and 13 at half of it, where the rule for the rest of a run could be tried on only 4 runs.
+  The central values are raised by the mean error of that rule, as in D18; without that the first two lines are 58 and 91.
+- **v0.6.0 is not compared here.** Its 65 and 100 (D18) were timed on a busy machine, so 74 against 65 says too little about how much dearer v0.7.0 is.
+- **A correction to D20**, which stays as written. It says that 310 runs finished with both versions "with the same number of steps". Exactly the same number holds for 107 of them; in the others it differs by up to 8.5%. In those 107, v0.7.0 used 1.16 times the processor time in the
+  median and 1.33 times in the sum. The 1.24 and 1.38 are right for all 310.
+- The load was 4.9 to 13.1 on 10 cores, so the machine was quiet by the small run and not idle. A burst of other work in the middle of a run is not seen, as D21 says, and could only make the figure too high.
+- As in D19 and D20, Langtang's pack has a third more cells than the window timed here. All the ground is made up: what an event really costs is not known. An AI agent added this up and wrote it, and no person has reviewed it.

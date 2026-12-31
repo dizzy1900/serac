@@ -512,12 +512,10 @@ arrival time or the review.
 - **Langtang's source outline.** The rest of its event pack is made (C17 of the amendments). Rule R8 and the
   friction conditioned on Langtang need the outline. If the freeze is made without it, both stay "not evaluated".
   They are tested on synthetic outcomes only.
-- **A cost within the budget, then a decision on the top-ups.** With solver v0.7.0 the measured cost is **145 core-hours (21 to 431) against a
-  budget of 120**, and 224 with the expected top-ups, so a freeze refuses. The machine was busy, and the figure is probably too high: about 95 if four runs that hit their time cap had
-  finished as they did with v0.6.0 (D20 of the amendments). It is being timed again under D21, and until that is complete the 145 stands. For v0.6.0 it was, also on made-up
-  valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
-  top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
-  (D18 of the amendments).
+- **A decision on the top-ups.** With solver v0.7.0 the measured cost is **74 core-hours (36 to 149) against a budget of 120**, and 115 (56 to 218) with the expected top-ups. It is within
+  the budget by its middle value, by which a freeze goes; the high end is over. With every extra run of the new analyses it is about 195, and the protocol does not say whether those count. All 357 runs were timed
+  again under a rule fixed beforehand, and count only if the machine was quiet before and after (D21 and D22 of the amendments). A first timing on a busy machine had given 145 (D20). It was
+  measured on made-up valleys and not on any event. For v0.6.0 it was 65 (32 to 128), or 100 with the expected top-ups, on a busy machine (D18).
 - **A person's review.** So far AI agents have written and reviewed the harness and its rules.
 
 Two major faults that a review found in the harness are fixed as of protocol 1.4.0, before any run
@@ -1811,7 +1809,7 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
     docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
-    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
+    The cost of solver 0.7.0 was measured on 31 December with these files (D22 of the benchmark's amendments). So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
 
 ### Found while studying what the message says (numbered from 172)
 

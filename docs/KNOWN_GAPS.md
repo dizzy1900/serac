@@ -8,7 +8,7 @@ Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 6
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
 **Of 171 gaps, 18 are closed, 24 partly closed, 118 still true, and 11 cannot be checked from the repository.** Of the 153 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-21 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run that ends by 3 January 2027, 16 later, and 19 by nobody.
+21 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 16 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -32,7 +32,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 - **Verdict.** *Closed*: the last column names the file that shows it. *Partly closed*: something was mended, and something is left. *Still true*: the code or the stored result still shows it. *Not checkable here*: it is about the outside world, or about a file that git does not hold.
   Results were compared with the stored files. No simulation, inversion or training was run again.
 - **Touches.** *Life safety*: whether, when or how people would be warned. *Result*: a number or a model. *Contract*: a published format. *Documents*: only what is written. *Running it*: operation and infrastructure.
-- **Who.** *Q* numbers are questions in `docs/OWNER_DECISIONS.md`; "no question yet" means that page does not ask it. *Agent, later*: it needs a download, a rebuild or another gap first. *Agent after timing run*: it needs computing, which has to wait.
+- **Who.** *Q* numbers are questions in `docs/OWNER_DECISIONS.md`; "no question yet" means that page does not ask it. *Agent, later*: it needs a download, a rebuild or another gap first. *Agent after timing run*: it needs computing, which had to wait for the second timing of solver v0.7.0. That ended on 31 December 2026, so it no longer has to.
 - **When a gap changes,** change its line here too. `tests/unit/test_docs_consistency.py` fails if a gap in `RELEASE_STATUS.md` has no line here, or the other way round. Numbers are never reused, so some are missing. Pull requests 40 and 43 bring gaps 109 and 125 to 127, and need a line for each.
 
 ## All gaps

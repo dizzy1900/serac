@@ -1,7 +1,7 @@
 # Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Two draft pull requests wait for the owner, one timing run is going, and one agent is at work: see "What is still open".
+Two draft pull requests wait for the owner, and one agent is at work: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -84,7 +84,7 @@ As of 31 December. `gh pr list` has the current state.
 
 | Pull request | What it is | What it waits for |
 |---|---|---|
-| [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark: 145 core-hours against 120, timed on a busy machine and probably too high | the second timing below, then the owner (Q2 of the owner's page). Merging it accepts the solver |
+| [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark, timed again on a quiet machine: 74 core-hours (36 to 149) against 120, or 115 with the expected top-ups | the owner (Q2 of the owner's page). Merging it accepts the solver |
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
@@ -99,14 +99,10 @@ As of 31 December. `gh pr list` has the current state.
 
 **The valley study is done** (`docs/VALLEY_ALARM.md`, pull request [55](https://github.com/dizzy1900/serac/pull/55), gaps 166 to 169). It takes the Seti Khola above Pokhara and finds that upkeep comes before new instruments. The next step is a person's: put its questions to the operator of the gauges. Nobody was contacted.
 
-**The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
-was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
-
-- **If it finishes**, it starts an agent that writes the result as D22 and updates 40. If 40 has a D22, that has happened.
-- **If it does not**, the 145 stands and the repeat has to be reported as unfinished: that is the rule. Nobody writes this by itself, so do it.
-- The runs so far are only on that computer. On another machine, start again on the branch of 40, in a new folder, with nothing else running. It takes about three hours:
-  `uv run python scripts/runout_benchmark_cost_quiet.py --work DIR`, then `uv run python scripts/runout_benchmark_cost.py report --work DIR`. Its limit for "quiet" was set for that computer:
-  another one needs an amendment with its own limit first. Never add up or look at a cost before all runs count.
+**The second timing of solver 0.7.0 is done** (31 December, 17:46 UTC). All 357 runs count under rule D21 of the benchmark's amendments, and 159 more did not, because the machine was not quiet. The result is
+**74 core-hours (36 to 149) against a budget of 120**, and 115 (56 to 218) with the expected top-ups: under the budget by the middle value, with the high end over it. With every extra run of the new analyses it is 195, so
+the open question whether top-ups count still matters. It replaces the 145 of the first timing. D22 of the amendments has it in full, and `reports/runout_benchmark/cost_v0.7.0.json` every run that counts. The runs that did
+not count are only on the owner's Mac mini, in `build/cost_quiet/not_quiet` of the worktree `solver-g8-g5-40456d`. Do not time it again unless `solver.py`, `solver_kernel.py` or `params.py` changes.
 
 [8](https://github.com/dizzy1900/serac/pull/8), a plan for rented compute, was closed on 26 December without merging: its script reported success after a
 failed build, half of it was for another project, and its serac runs used a withdrawn solver. Its branch `ops/vultr-compute-plan` is kept.
@@ -122,8 +118,8 @@ For the owner:
 
 For an agent, without waiting for anybody:
 
-1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered, the timing run has ended and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+1. **Bring the open pull requests to an end**: keep 40 and 43 free of conflicts until the owner decides.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).

@@ -321,6 +321,18 @@ def test_a_record_can_be_added_up_again_without_its_folder(
         script.report(admitted, None)
 
 
+def test_the_record_says_how_busy_the_machine_was() -> None:
+    busy = [{"yardstick_s": 0.09}, {"yardstick_s": 0.12}]
+    words, small = script.conditions(busy)
+    assert "was busy" in words and small["slowest"] == 0.12
+    quiet = [{"yardstick_s": 0.06, "yardstick_after_s": 0.067}] * 2
+    words, small = script.conditions(quiet)
+    assert "D21" in words and "not idle" in words and "busy" not in words
+    assert (small["fastest"], small["slowest"]) == (0.06, 0.067)
+    with pytest.raises(SystemExit, match="some not"):
+        script.conditions([*busy, *quiet])
+
+
 # -- the freeze ------------------------------------------------------------------------------------
 
 
