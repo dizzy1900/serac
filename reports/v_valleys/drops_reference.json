@@ -1,0 +1,976 @@
+{
+ "provenance": "simulated",
+ "generator": "scripts/runout_drops_reference.py",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "note": "Made-up valleys. Effects are arrival / reference - 1, for each cell size of the reference; null: no arrival in 1500 s. Arrivals are those of remedies.json and drops_rounding.json; only the references were run here.",
+ "references_s": [
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "20 m": 241.2,
+   "10 m": 216.0
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "20 m": 313.5,
+   "10 m": 269.8
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "20 m": 368.3,
+   "10 m": 293.0
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "20 m": 230.3,
+   "10 m": 199.2
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "20 m": 322.0,
+   "10 m": 219.0,
+   "5 m": 203.3
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "20 m": 319.9,
+   "10 m": 220.6
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "20 m": 910.4,
+   "10 m": 947.6,
+   "5 m": 975.7
+  }
+ ],
+ "rows": [
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 0.57,
+    "10 m": 0.75
+   },
+   "pits_filled": {
+    "20 m": 0.04,
+    "10 m": 0.16
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": {
+    "20 m": 0.64,
+    "10 m": 0.83
+   },
+   "pits_filled": {
+    "20 m": 0.05,
+    "10 m": 0.18
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 0.45,
+    "10 m": 0.62
+   },
+   "pits_filled": {
+    "20 m": -0.1,
+    "10 m": 0.01
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.17,
+    "10 m": -0.07
+   },
+   "pits_filled": {
+    "20 m": -0.17,
+    "10 m": -0.07
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 0.28,
+    "10 m": 0.43
+   },
+   "pits_filled": {
+    "20 m": 0.05,
+    "10 m": 0.18
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": {
+    "20 m": 0.3,
+    "10 m": 0.46
+   },
+   "pits_filled": {
+    "20 m": 0.04,
+    "10 m": 0.16
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 0.11,
+    "10 m": 0.24
+   },
+   "pits_filled": {
+    "20 m": -0.07,
+    "10 m": 0.04
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.09,
+    "10 m": 0.01
+   },
+   "pits_filled": {
+    "20 m": -0.09,
+    "10 m": 0.01
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 1.32,
+    "10 m": 1.69
+   },
+   "pits_filled": {
+    "20 m": 0.07,
+    "10 m": 0.24
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": {
+    "20 m": 3.09,
+    "10 m": 3.75
+   },
+   "pits_filled": {
+    "20 m": 0.01,
+    "10 m": 0.17
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 1.73,
+    "10 m": 2.18
+   },
+   "pits_filled": {
+    "20 m": -0.12,
+    "10 m": 0.02
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.33,
+    "10 m": -0.22
+   },
+   "pits_filled": {
+    "20 m": -0.33,
+    "10 m": -0.22
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 0.45,
+    "10 m": 0.68
+   },
+   "pits_filled": {
+    "20 m": 0.12,
+    "10 m": 0.3
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": {
+    "20 m": 0.71,
+    "10 m": 0.99
+   },
+   "pits_filled": {
+    "20 m": 0.02,
+    "10 m": 0.19
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 0.54,
+    "10 m": 0.79
+   },
+   "pits_filled": {
+    "20 m": -0.03,
+    "10 m": 0.13
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.12,
+    "10 m": 0.02
+   },
+   "pits_filled": {
+    "20 m": -0.12,
+    "10 m": 0.02
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.12,
+    "10 m": 0.41
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.02,
+    "10 m": 0.28
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.15,
+    "10 m": 0.07
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": 0.51,
+    "10 m": 0.89
+   },
+   "pits_filled": {
+    "20 m": -0.28,
+    "10 m": -0.09
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 0.56,
+    "10 m": 0.96
+   },
+   "pits_filled": {
+    "20 m": 0.14,
+    "10 m": 0.43
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": {
+    "20 m": 1.02,
+    "10 m": 1.54
+   },
+   "pits_filled": {
+    "20 m": 0.03,
+    "10 m": 0.29
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 0.83,
+    "10 m": 1.3
+   },
+   "pits_filled": {
+    "20 m": -0.03,
+    "10 m": 0.23
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.18,
+    "10 m": 0.03
+   },
+   "pits_filled": {
+    "20 m": -0.18,
+    "10 m": 0.03
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.02,
+    "10 m": 0.13
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.01,
+    "10 m": 0.17
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.17,
+    "10 m": -0.04
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.43,
+    "10 m": -0.34
+   },
+   "pits_filled": {
+    "20 m": -0.43,
+    "10 m": -0.34
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 5.1,
+    "10 m": 6.05
+   },
+   "pits_filled": {
+    "20 m": 0.2,
+    "10 m": 0.38
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.1,
+    "10 m": 0.27
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 4.06,
+    "10 m": 4.85
+   },
+   "pits_filled": {
+    "20 m": -0.02,
+    "10 m": 0.13
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.19,
+    "10 m": -0.06
+   },
+   "pits_filled": {
+    "20 m": -0.19,
+    "10 m": -0.06
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.2,
+    "10 m": 0.18,
+    "5 m": 0.27
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.22,
+    "10 m": 0.15,
+    "5 m": 0.23
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.32,
+    "10 m": -0.0,
+    "5 m": 0.08
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.57,
+    "10 m": -0.37,
+    "5 m": -0.33
+   },
+   "pits_filled": {
+    "20 m": -0.57,
+    "10 m": -0.37,
+    "5 m": -0.33
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.07,
+    "10 m": 0.58,
+    "5 m": 0.7
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.11,
+    "10 m": 0.3,
+    "5 m": 0.4
+   },
+   "sides_averaged_over_the_cell": null,
+   "sides_averaged_then_filled": {
+    "20 m": -0.1,
+    "10 m": 0.33,
+    "5 m": 0.43
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.19,
+    "10 m": 0.2,
+    "5 m": 0.29
+   },
+   "sides_averaged_over_the_cell": {
+    "20 m": 3.47,
+    "10 m": 5.57,
+    "5 m": 6.07
+   },
+   "sides_averaged_then_filled": {
+    "20 m": -0.17,
+    "10 m": 0.22,
+    "5 m": 0.31
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.29,
+    "10 m": 0.05,
+    "5 m": 0.13
+   },
+   "pits_filled": {
+    "20 m": -0.42,
+    "10 m": -0.15,
+    "5 m": -0.08
+   },
+   "sides_averaged_over_the_cell": {
+    "20 m": -0.2,
+    "10 m": 0.18,
+    "5 m": 0.27
+   },
+   "sides_averaged_then_filled": {
+    "20 m": -0.3,
+    "10 m": 0.03,
+    "5 m": 0.1
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.01,
+    "10 m": 0.47
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.09,
+    "10 m": 0.32
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.3,
+    "10 m": 0.02
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.51,
+    "10 m": -0.3
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": 0.25,
+    "10 m": 0.82
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.03,
+    "10 m": 0.41
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.13,
+    "10 m": 0.26
+   }
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 100.0,
+   "every_m": 900.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.4,
+    "10 m": -0.13
+   },
+   "pits_filled": {
+    "20 m": -0.4,
+    "10 m": -0.13
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 0.64,
+    "10 m": 0.57,
+    "5 m": 0.53
+   },
+   "pits_filled": {
+    "20 m": -0.34,
+    "10 m": -0.37,
+    "5 m": -0.39
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 20.0,
+   "as_drawn": null,
+   "pits_filled": {
+    "20 m": -0.38,
+    "10 m": -0.4,
+    "5 m": -0.42
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 0.55,
+    "10 m": 0.49,
+    "5 m": 0.45
+   },
+   "pits_filled": {
+    "20 m": -0.53,
+    "10 m": -0.55,
+    "5 m": -0.57
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 60.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.57,
+    "10 m": -0.59,
+    "5 m": -0.6
+   },
+   "pits_filled": {
+    "20 m": -0.57,
+    "10 m": -0.59,
+    "5 m": -0.6
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 14.0,
+   "as_drawn": {
+    "20 m": 0.08,
+    "10 m": 0.04,
+    "5 m": 0.01
+   },
+   "pits_filled": {
+    "20 m": -0.14,
+    "10 m": -0.17,
+    "5 m": -0.2
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "as_drawn": {
+    "20 m": 0.35,
+    "10 m": 0.3,
+    "5 m": 0.26
+   },
+   "pits_filled": {
+    "20 m": -0.16,
+    "10 m": -0.2,
+    "5 m": -0.22
+   },
+   "sides_averaged_over_the_cell": {
+    "20 m": 0.15,
+    "10 m": 0.11,
+    "5 m": 0.07
+   },
+   "sides_averaged_then_filled": {
+    "20 m": -0.11,
+    "10 m": -0.15,
+    "5 m": -0.17
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "as_drawn": {
+    "20 m": 0.17,
+    "10 m": 0.12,
+    "5 m": 0.09
+   },
+   "pits_filled": {
+    "20 m": -0.2,
+    "10 m": -0.23,
+    "5 m": -0.26
+   },
+   "sides_averaged_over_the_cell": {
+    "20 m": 0.06,
+    "10 m": 0.02,
+    "5 m": -0.01
+   },
+   "sides_averaged_then_filled": {
+    "20 m": -0.17,
+    "10 m": -0.2,
+    "5 m": -0.22
+   }
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "as_drawn": {
+    "20 m": -0.27,
+    "10 m": -0.3,
+    "5 m": -0.32
+   },
+   "pits_filled": {
+    "20 m": -0.31,
+    "10 m": -0.33,
+    "5 m": -0.35
+   },
+   "sides_averaged_over_the_cell": {
+    "20 m": -0.1,
+    "10 m": -0.14,
+    "5 m": -0.16
+   },
+   "sides_averaged_then_filled": {
+    "20 m": -0.19,
+    "10 m": -0.22,
+    "5 m": -0.25
+   }
+  }
+ ]
+}
