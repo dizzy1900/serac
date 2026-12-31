@@ -77,9 +77,9 @@ def load_grid_spec(aoi_dir: Path) -> GridSpec:
 def find_dem_crop(data_dir: Path, aoi_id: str) -> tuple[Path, str]:
     """The AOI's GLO-30 crop under `data/raw/dem_glo30/<aoi>/`, and the sha256 of its bytes.
 
-    Crops with different buffers sit side by side there. For an AOI in `REGISTERED_DEM_SHA256` only
-    the crop with that checksum will do, whatever its size. Any other AOI gets its largest crop,
-    because a source-zone crop covering a corner of it would truncate every slope unit.
+    Crops with different boxes or buffers sit side by side there. For an AOI in
+    `REGISTERED_DEM_SHA256` only the crop with that checksum will do, whatever its size. For any
+    other AOI with more than one crop this stops: the largest or newest may cover only a corner.
     """
     root = data_dir / "raw" / "dem_glo30" / aoi_id
     candidates = sorted(root.glob("**/*.tif")) if root.exists() else []
@@ -89,10 +89,16 @@ def find_dem_crop(data_dir: Path, aoi_id: str) -> tuple[Path, str]:
             f"`serac ingest dem --aoi {aoi_id} --bbox <W,S,E,N> --yes` first"
         )
     wanted = REGISTERED_DEM_SHA256.get(aoi_id)
-    if wanted is None:
-        largest = max(candidates, key=lambda p: p.stat().st_size)
-        return largest, sha256_of(largest)
     found = {sha256_of(path): path for path in candidates}
+    if wanted is None:
+        if len(found) > 1:
+            raise DemNotFetchedError(
+                f"{aoi_id} has {len(found)} GLO-30 crops and none is registered for the slope "
+                f"watch: {', '.join(f'{p} is {sha}' for sha, p in found.items())}. Add the "
+                "checksum of the right one to REGISTERED_DEM_SHA256"
+            )
+        sha256, path = next(iter(found.items()))
+        return path, sha256
     if wanted not in found:
         raise DemNotFetchedError(
             f"the slope watch uses the GLO-30 crop {wanted} for {aoi_id}, and none under {root} "

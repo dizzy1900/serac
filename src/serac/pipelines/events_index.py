@@ -22,6 +22,13 @@ from serac.domain.events import MassMovementEvent
 
 INDEX_FILENAME = "events.parquet"
 
+EVENT_RECORD_ALIASES: dict[str, tuple[str, ...]] = {
+    "langtang-2026": ("langtang-2026", "langtang-lhende-2026"),
+}
+"""Fixture directories, and the ledger rows of their files, are named after the seismic window;
+event-library records may use a longer slug. Only aliases the event library actually uses belong
+here."""
+
 RANGE_COLUMNS: dict[str, str] = {
     "source_elevation": "source_elevation_m",
     "fall_height": "fall_height_m",

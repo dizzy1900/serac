@@ -1,7 +1,7 @@
 # Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Two draft pull requests wait for the owner, one timing run is going, and two agents are at work: see "What is still open".
+Two draft pull requests wait for the owner, one timing run is going, and one agent is at work: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -89,9 +89,11 @@ As of 31 December. `gh pr list` has the current state.
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents. One writes the programs that will start serac and r.avaflow on the grids of the comparison (gap 182) on `claude/ravaflow-runner`, without running the cases. The other closes small gaps that `docs/KNOWN_GAPS.md` gives to "agent now", on `claude/small-gaps`. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** one agent, on `claude/live-reception`. It measures for some hours how late live seismic records arrive and how often they stop (gap 193). If the branch is on GitHub, go on from there and do not start a second one.
 
-**Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)), and the grids and the reader for the comparison with r.avaflow ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186). Its plan is still proposed, and no solver was run on the grids.
+**Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
+
+**The comparison with r.avaflow is ready to be started, and nothing was run.** Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
 
 **Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
 
@@ -121,7 +123,7 @@ For the owner:
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered, its tools are written, the timing run has ended and 15 GB of disk are free. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered, the timing run has ended and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -171,7 +173,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 197 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 187 to 196 are kept for the two branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
+**Free numbers.** The next free ones are gap 199 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 194 to 198 are kept for the branch at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

@@ -42,6 +42,7 @@ from serac.domain.replay import (
     WallClockLatencies,
 )
 from serac.errors import SeracError
+from serac.pipelines.events_index import EVENT_RECORD_ALIASES
 from serac.ports.bus import MessageBus, Received
 from serac.ports.clock import Clock, WallClock
 from serac.ports.detector import Detector
@@ -75,12 +76,6 @@ BusKind = Literal["in_memory", "redis"]
 
 PRODUCER = "replay"
 REPORT_SUBDIR = Path("reports") / "replay"
-
-# Fixture directories are named after the seismic window; event-library records may use a
-# longer slug. Only aliases the event library actually uses belong here.
-EVENT_RECORD_ALIASES: dict[str, tuple[str, ...]] = {
-    "langtang-2026": ("langtang-2026", "langtang-lhende-2026"),
-}
 
 BASE_CAVEATS = (
     f"{STUB_MARKER} The detector is a placeholder LP/SP energy-ratio filter with an untuned "

@@ -47,10 +47,10 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Cadence | as Sentinel-1 |
 | Latency | search only; no bytes beyond the listing |
 | Credentials | none (search is public; only processing needs a credential) |
-| Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `write_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
-| Ledger source | none — this is a search listing, not a product |
+| Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `fetch_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
+| Ledger source | `sentinel1_asf`, for listings written since 2026-12-31 (their product level is burst-listing); none yet |
 | Fixture | none committed; listings are cached under `data/interim/watch/bursts/` (not in git, and nothing else holds them: gap 10) |
-| Known gaps | the listing cache under `data/interim/watch/bursts/` carries **no ledger row**, though nothing may be written under `data/` without one (`RELEASE_STATUS.md` known gap 71). The module docstring claimed the listings were ledgered; that sentence has been corrected rather than the ledger backfilled, because a row written now would carry a retrieval time and a checksum for bytes fetched on 2026-09-03, and the listing is the input to the frozen M3 track-selection rule |
+| Known gaps | the listings of 2026-09-03 carry **no ledger row**. `serac watch select-track --online` writes one with every new listing (`RELEASE_STATUS.md` known gap 71). No row was written afterwards for the old ones, because it would carry a retrieval time and a checksum for bytes that nobody holds. They are the input to the frozen M3 track-selection rule |
 
 ## HyP3 InSAR — full-frame `INSAR_GAMMA`
 
@@ -159,7 +159,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `dem_glo30` |
 | Fixture | real DEM crops for all three AOIs under `data/fixtures/dem_glo30/` |
 | Ledger state | 26 rows, all `fetched`: 3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 4 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`, and 16 whole-tile auxiliary masks (EDM, FLM, WBM, HEM for the four Langtang tiles) under `data/raw/dem_glo30_aux/`, fetched by hand on 2026-12-24 for `reports/runout_bed/DESIGN.md` with adapter name `dem_glo30_aux_manual` (no adapter code yet). The masks are not elevation, and no DEM lookup offers them |
-| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). Crops fetched before 2026-12-24 have no buffer in their path (known gap 75) |
+| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). A crop's path names its buffer and the pixels it covers; those fetched before 2026-12-24 name neither (known gap 75) |
 
 ## Terrain and release grids for the runout benchmark
 
@@ -250,7 +250,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `fdsn_waveforms` |
 | Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Since 2026-12-24 M2 reads `data/fixtures/lfh/multiband/<target>/` instead: LH? where archived, otherwise BH?/HH? decimated to 1 sps (ADR-0018). `data/fixtures/lfh/band_equivalence/` (adapter name `band_equivalence_fixture`) holds raw BH? beside LH? from the same sensors. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
 | Ledger state | 2,276 rows: 1,710 `fetched` (679 by `fetch_lfh_records`, of which 216 are committed fixtures and the rest sit under `data/interim/lfh_nulls/`, 6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 28 by `DiscriminatorSetBuilder` — 2 index files and 26 files of 2022 background for v0's false-alarm rate — and 131 M1 v2 development files by `M1v2Fetcher`; for the M2 path calibration, 278 files under `data/raw/lfh_paths/`, their 2 committed copies and 23 fdsnws-station text responses under `data/fixtures/lfh_paths/stations/`, which hold channel epochs and **no waveform**) and 566 `not_fetched`. 300 of those are path-calibration requests for which the data centre had nothing. 265 are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the last records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
-| Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The M1 fixture rows carry no `event_id`/`aoi_id` (`RELEASE_STATUS.md` known gap 8) |
+| Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The fixture rows of Langtang name the event by another id, which `serac events report` knows (`RELEASE_STATUS.md` known gap 8) |
 
 ## SeedLink (real-time waveforms)
 
@@ -265,7 +265,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `seedlink` |
 | Fixture | none (replay uses FDSN fixtures) |
 | Ledger state | no rows |
-| Known gaps | the endpoint is **unverified**; no live connection has ever been made, and the ingestor is tested with a fake client only |
+| Known gaps | tried briefly: on 2026-12-31 the feed received four records of `GE.KBS.00.BHZ` and kept none (gap 58). No delay, outage or longer run was measured, and the ingestor is tested with a fake client only |
 
 ## EarthScope Syngine Green's functions
 

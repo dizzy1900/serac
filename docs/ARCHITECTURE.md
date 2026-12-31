@@ -88,7 +88,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Provenance contract | `src/serac/domain/manifest.py` (`ManifestEntry`, `DataSource`, `ManifestStatus`, `Retention`, `Provenance ∈ {real, derived, synthetic}`, ADR-0016) | `present` |
 | Ledger port | `src/serac/ports/ledger.py` (`ManifestLedger`: `append`, `entries`, `query`, `latest`) | `present` |
 | Ledger adapter | `src/serac/adapters/storage/manifest_ledger.py` (`JsonlManifestLedger`, `sha256_of_file`) | `present` |
-| Common contracts | `src/serac/domain/common.py` (`Range`, `SourceRef`, `FieldNote`, `AttributedEstimate`); `domain/geometry.py` (`Point`, `LineString`, `Polygon`, `MultiPolygon`) | `present`; `SourceRef` exists twice and a contract test pins the copies together (gap 62) |
+| Common contracts | `src/serac/domain/common.py` (`Range`, `SourceRef`, `FieldNote`, `AttributedEstimate`); `domain/geometry.py` (`Point`, `LineString`, `Polygon`, `MultiPolygon`) | `present`; the force-history references have a `SourceRef` of their own, which takes its shared rules from here (gap 62) |
 | Event contract | `src/serac/domain/events.py` (`MassMovementEvent`, `EventTime`, `SeismicAttribution`, `Precursor`, …) | `present` |
 | Geo contracts | `src/serac/domain/geo.py` (`AOI`, `GridSpec`, `SlopeUnit`, `Transect`, `ExposedAsset`) | `present` |
 | Watch contract | `src/serac/domain/watch.py` (`SlopeWatchState`, `WatchTier`, `WatchInsufficientReason`) → `contracts/slope-watch-state.v0.json`; `src/serac/domain/watch_model.py` (`UnitWatchScore`) → `contracts/watch-anomaly-score.v0.json` | `present`; carries no failure date and `validate-watch` fails the build if one appears |
@@ -109,7 +109,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Ingest port | `src/serac/ports/ingest.py` (`IngestAdapter.search / plan / fetch`, `DryRunPlan`) | `present` |
 | Base adapter | `src/serac/adapters/eo/_base.py` (streaming download + sha256, `data/raw/<source>/<aoi>/<product>/` layout, > 5 GB confirmation gate, credentials-missing → `not_fetched` + raise) | `present` |
 | Sentinel-1 search | `src/serac/adapters/eo/asf_sentinel1.py` (`Sentinel1AsfAdapter`, asf_search geo_search, IW SLC/GRD; `_asf.py` shared Protocols) | `unproven`; download path exercised with fakes only (no Earthdata Login) |
-| Sentinel-1 burst listing | `src/serac/adapters/eo/asf_bursts.py` (`SLC-BURST` granule search; the vocabulary M3 plans its network from) | `present`; its listing cache under `data/interim/watch/bursts/` carries no ledger row (gap 71) |
+| Sentinel-1 burst listing | `src/serac/adapters/eo/asf_bursts.py` (`SLC-BURST` granule search; the vocabulary M3 plans its network from) | `present`; its listing cache is under `data/interim/watch/bursts/`, with a ledger row since 2026-12-31 (gap 71) |
 | HyP3 InSAR | `src/serac/adapters/eo/hyp3_insar.py` (`Hyp3InsarAdapter`, `InSARPairPlanner`) and `hyp3_burst.py` (`INSAR_ISCE_MULTI_BURST`, stream-crop-delete retention) | `present`; run against the live HyP3 service — 517 jobs submitted, 3,619 fetched rows of which 3,102 are retained AOI crops and 517 transient (gap 9) |
 | Sentinel-2 L2A (production) | `src/serac/adapters/eo/cdse_sentinel2.py` (`CdseSentinel2Adapter`, CDSE STAC + OAuth) | `unproven`; search is public, the fetch path is exercised with fakes only (gap 4) |
 | Sentinel-2 L2A (fixtures) | `src/serac/adapters/eo/earthsearch_sentinel2.py` (`EarthSearchSentinel2Adapter`, public COGs) + shared `s2_cloud.py` | `present`; 72 real rows in the ledger |
@@ -158,7 +158,7 @@ synthetic `s1_coherence_t/s1_los_velocity_t` (flagged, `contains_synthetic: true
 | Trace contracts | `src/serac/domain/seismic.py` (`Sncl`, `TraceProvenance`, `SeismicTrace`), `domain/cap.py`, `domain/replay.py` | `present` |
 | ObsPy codec | `src/serac/adapters/seismic/obspy_codec.py` (the only module importing obspy for MiniSEED encode/decode) | `present` |
 | FDSN archive | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; default EarthScope + GEOFON, ADR-0015; radius station search; `plan()` dry-run) | `present`; 1,710 real waveform and station rows across five data centres |
-| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; `geofon.gfz.de:18000` is configuration, no live stream has reached this code (gap 58) |
+| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; on 2026-12-31 it received four live records of one station from `geofon.gfz.de:18000`, and nothing longer was tried (gap 58) |
 | USGS ComCat | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) | `present`; the catalogue is sparse and contributed nothing to M1 (gap 6) |
 | ESEC catalogue | `src/serac/adapters/seismic/esec.py` (`EsecSpudCatalog`, the M1 positive set) | `present` |
 | Green's-function library | `src/serac/ports/greens.py` (`GreensLibrary`, `EarthModel`, `GreensRequest.cache_key`), `src/serac/adapters/seismic/syngine.py` (IRIS Syngine; modelled physics, ledgered `provenance: derived`) | `present`; the endpoint proved intermittent and a local library is a deployment prerequisite (gap 29, `infra/jobs/m2-greens-library.yaml`) |
