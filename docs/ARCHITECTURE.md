@@ -98,7 +98,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Detection contract | `src/serac/domain/detection.py` (`DetectionCandidate` 0.2.0, `DetectionLocation`, `ContributingStation`) | `present` |
 | Bus/codec contracts | `src/serac/domain/envelope.py`, `domain/codec.py` (schema name + version registry), `domain/topics.py` | `present` |
 | Schema export | `src/serac/domain/schema_export.py`, `serac schema export`, drift test in `tests/contract/` | `present` (23 contracts) |
-| Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present`; no training command uses it (gap 143) |
+| Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present`; no training command uses it (gap 144) |
 | Validation suites | `src/serac/validation/` (`result`, `events`, `aoi`, `ingest`, `cube`, `stream`, `cap`, `contracts`, `lfh`, `discriminator`, `runout`, `watch`, `e2e`, `promote`, `underwriting`) | `present` (11 suites) |
 | Documentation checks | `tests/unit/test_docs_consistency.py`, `tests/unit/test_architecture_doc.py`, `tests/unit/test_data_sources_doc.py` | `present`; this document's counts, paths, statuses and CLI list are asserted against the tree |
 

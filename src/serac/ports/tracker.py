@@ -3,7 +3,7 @@
 serac must stay usable with no external account, so the one adapter there is,
 `serac.adapters.tracking.local`, writes plain JSON on disk. There is no Weights & Biases adapter,
 although the `tracking` extra in `pyproject.toml` installs its client. No training command opens a
-run yet: only the tests use this port (RELEASE_STATUS.md Known gap 143).
+run yet: only the tests use this port (RELEASE_STATUS.md Known gap 144).
 """
 
 from __future__ import annotations

@@ -221,9 +221,9 @@ Other per-record content:
 
 - `dammed_river` and `secondary_surge` were plain booleans once and are now nullable. The free text of two records was
   not updated: `south-lhonak-2023` calls both `false` and `blatten-2025` calls `secondary_surge` `false`, while the
-  fields are `null`. The fields and their field notes are what counts (`RELEASE_STATUS.md` Known gap 146).
+  fields are `null`. The fields and their field notes are what counts (`RELEASE_STATUS.md` Known gap 147).
 - `time.uncertainty_s` and `source_location.uncertainty_radius_m` may be `null` without a note, because the
-  validator does not ask for one. `langtang-lhende-2026` lacks both and `langtang-2015` the first (gap 146).
+  validator does not ask for one. `langtang-lhende-2026` lacks both and `langtang-2015` the first (gap 147).
 - Coordinates for Kolka, Aru and Sedongpu come from Kääb et al. (2021) Table 1 (0.01°
   precision); Chamoli, South Lhonak, Blatten and Langtang 2015 use OpenStreetMap features
   as proxies with 1.5–3 km radii.

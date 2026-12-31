@@ -261,7 +261,7 @@ class MassMovementEvent(BaseModel):
         """Every null `Range`, a null `seismic` and the two nullable flags must be explained.
 
         Two plain numbers may still be null without a note: `time.uncertainty_s` and
-        `source_location.uncertainty_radius_m` (RELEASE_STATUS.md Known gap 146).
+        `source_location.uncertainty_radius_m` (RELEASE_STATUS.md Known gap 147).
 
         Non-indexed paths (top-level fields and `seismic.*`) need `field_notes[path]`.
         Indexed paths (a null `Range` inside a list item such as

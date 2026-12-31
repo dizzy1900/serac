@@ -153,7 +153,7 @@ says what each waits for, what was merged since 24 December, and what comes next
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
 closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The 26 minor ones were gone
-through on 2026-12-31: 7 had been closed, 11 are mended, 3 are parts that were never built (gap 143), and
+through on 2026-12-31: 7 had been closed, 11 are mended, 3 are parts that were never built (gap 144), and
 5 are still open (gaps 144 to 147). Each has its verdict at the end of the audit file. An AI agent did this, and no
 person has reviewed it. Most of the ten majors were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
@@ -1711,25 +1711,25 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
 
 Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_2026-09-04.md`.
 
-143. **Five things the brief asks of M1 are not there, and only the audit said so.** (a) The deep model
+144. **Five things the brief asks of M1 are not there, and only the audit said so.** (a) The deep model
     reads waveforms, not spectrograms, and uses no SeisBench code. (b) No setting puts it into the streaming
     lane. It was not promoted, so nothing is lost by that. (c) No training command records a run through the
     `Tracker` port, and there is no Weights & Biases adapter. (d) The landslide catalogue of Ekström and Stark
     (2013) was never fetched, and no reason is recorded. (e) The committed latency reports do not come
     from `serac replay`. None of this was built on 2026-12-31. v0 is not usable in any case (gap 86).
-144. **`validate-discriminator` never asks whether the deep model beats the baseline.** The brief's bar is a test F1 at
+145. **`validate-discriminator` never asks whether the deep model beats the baseline.** The brief's bar is a test F1 at
     least the baseline's. The deep model has 0.500 against 0.516, so it is not met.
     `shipped_default_f1_at_least_the_alternative` asks another question, whether the decision not to promote follows from
     the interval, and passes. A criterion for the bar would be a tenth unmet one, and CI would stay red until the
     owner accepts it by name. So it was not added.
-145. **`serac cube build` breaks the rule that nothing is written under `data/` without a ledger entry.** It writes the
+146. **`serac cube build` breaks the rule that nothing is written under `data/` without a ledger entry.** It writes the
     cube and its catalogue to `data/features/<aoi>/` and records nothing. No cube is committed. A row is
     not enough by itself: a Chamoli cube built on a fresh clone holds the synthetic Sentinel-1 pair, and nothing synthetic may be under
     `data/`. Somebody has to decide whether such a cube goes elsewhere or is refused, and what a row for a folder hashes.
-146. **Two event records hold unknowns without a note, and two contradict themselves.** `time.uncertainty_s` is `null` in
+147. **Two event records hold unknowns without a note, and two contradict themselves.** `time.uncertainty_s` is `null` in
     `langtang-lhende-2026` and `langtang-2015`, and so is `source_location.uncertainty_radius_m` in the first, with no field
     note. The validator does not ask for one. The free text of `south-lhonak-2023` calls `dammed_river` and `secondary_surge`
     `false`, and that of `blatten-2025` calls `secondary_surge` `false`, where the records hold `null`. Correcting this
     changes data files and the index built from them, and then the validator can ask for the notes.
-147. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
+148. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
     them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.

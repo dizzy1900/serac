@@ -40,7 +40,7 @@ These top-level keys:
 |---|---|
 | `apiVersion` | `serac.jobs/v0` |
 | `kind` | `ContainerJob` |
-| `metadata.name`, `metadata.description`, `metadata.owner_role` | identity; `owner_role` is the subagent role that owns the job. `CLAUDE.md` describes these roles, except `inversion` (known gap 147) |
+| `metadata.name`, `metadata.description`, `metadata.owner_role` | identity; `owner_role` is the subagent role that owns the job. `CLAUDE.md` describes these roles, except `inversion` (known gap 148) |
 | `metadata.status` | `designed`, `executed`, `measured` — mirrors `RELEASE_STATUS.md` |
 | `image` | the serac deployment image reference. **No serac image has been pushed to any registry**, so this is the unresolvable placeholder `<registry>/serac:<git-sha>`: build and tag your own from `infra/docker/Dockerfile` (see `infra/docker/README.md`). A concrete reference is admissible only with an `image_published:` block beside it |
 | `command` | argv list; always a `serac …` sub-command so the job is reproducible from the CLI. `tests/unit/test_job_manifests.py` resolves it against the installed CLI — the sub-command, every flag and every parameter value must parse, or the test fails |
