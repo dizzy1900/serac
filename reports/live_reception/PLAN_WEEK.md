@@ -96,4 +96,9 @@ The log stays out of the repository. Committed are its checksum, `summary.json`,
 
 ## Changed afterwards
 
-Nothing yet.
+**On 31 December 2026, after a trial of ten minutes and before the week began.** No station, figure, number of the rules or length was changed. The trial ran from 19:01 to 19:11 UTC and is no part of the week.
+
+- **The trial found a fault that would have ended the week early.** Each failed try to connect left an open socket behind, and a program may have only so many. It was mended in serac's client (0.2.1) before the start, with a test.
+- The program was killed on purpose after 200 s. The log lost its last 19 s, a new process went on in it, and a second one on the same log was refused. EarthScope's server took four minutes to accept a connection, GEOFON's accepted none.
+- **Rules made exact while writing the program:** a break of a connection counts as begun in our time if that time began at most 30 s after the server's last record, because the servers' last records do not fall on one second. A connection that opens within the first 10 minutes is "the start" and no break. The clock is judged for each stretch
+  between two jumps or starts, by the middle one of its answers; an answer also speaks for the time back to the jump before it. "At most 10 % ours or unclear" is asked of EarthScope's connection, through which all twelve Asian main streams come. Days that are wholly ours are left out of "all but one day". A last day counts in it only if it has at least half a day.
