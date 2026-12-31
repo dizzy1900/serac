@@ -9,10 +9,11 @@ On the evening of the same day four hours of live reception were measured: gap 1
 That night the live feed was changed: 194 is closed, 195 partly closed, 199 and 200 are new. An agent tried to break the change; it did not check the wording here.
 Then a week of live reception was started: 197 and 199 are partly closed, 221 is new.
 The same night 180 and 186 were closed by new measurements of the solver; 211 and 212 are new.
+After that 211 was closed and 212 partly closed: the figures for flow over drops are corrected, and the pools are counted.
 Arrival times of past events were collected that day, too: 229 to 233 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 185 gaps, 21 are closed, 28 partly closed, 125 still true, and 11 cannot be checked from the repository.** Of the 164 not closed, 76 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+**Of 185 gaps, 22 are closed, 29 partly closed, 123 still true, and 11 cannot be checked from the repository.** Of the 163 not closed, 76 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
 23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 31 later, and 21 by nobody.
 
 ## The ten that matter most
@@ -147,7 +148,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 102 | M2 reads short pushes too low; new runs now say so | partly closed | result | owner Q14 |
 | 103 | One M2 refusal test barely holds against earthquakes | still true | result | owner Q14 |
 | 104 | Side outflow is counted; lakes over side outlets and one forecast sentence remain | partly closed | result | owner Q3 |
-| 107 | 13 of 36 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
+| 107 | 14 of 38 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
 | 108 | Three solver conditions stop every event of the benchmark | still true | result | owner Q9, Q10 |
 | 109 | Flow in smooth V-shaped valleys that cross the grid can arrive far too late | still true | life safety | agent, later |
 | 115 | M2's long force window can turn a slide around | still true | result | owner Q14 |
@@ -202,7 +203,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 178 | A job file can name another program now; r.avaflow's command is still unknown | partly closed | running it | agent after timing run |
 | 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
 | 180 | Speed in slanting channels at 30 m cells was not stored | closed | result | done: `reports/runout/oblique_speeds_v0.6.0.json` |
-| 181 | 60 m cells bring even the independent scheme 9 to 28 % early on five of seven test beds | still true | result | owner Q4 |
+| 181 | 60 m cells bring even the independent scheme 9 to 26 % early on five of seven test beds | still true | result | owner Q4 |
 | 182 | Both solvers can be started on the comparison's grids now; r.avaflow's half is untried | partly closed | result | agent after timing run |
 | 183 | Unknown which time r.avaflow writes, and whether empty cells are dry ground | not checkable here | result | agent after timing run |
 | 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |
@@ -221,8 +222,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 197 | The study's "live" stations may be minutes late; by a stricter rule 3 of the 12 measured fall out | partly closed | result | agent, later |
 | 199 | Nothing restarts the live feed's program; a restart with a state file asks for what was missed | partly closed | running it | agent, later |
 | 200 | The live feed judges a server by silence, and never returns to a better one | still true | running it | agent, later |
-| 211 | A reference without a wall made flow over drops look earlier than it is | still true | result | agent, later |
-| 212 | Pools in diagonal channels are crossed far too early; two lists of misses omit it | still true | life safety | agent, later |
+| 211 | A reference without a wall made flow over drops look earlier than it is | closed | result | done: `reports/runout/DROP_REFERENCE.md` |
+| 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
 | 230 | The one band that passes the rule mixes kinds and rests on six valleys | still true | result | nobody: too few events |

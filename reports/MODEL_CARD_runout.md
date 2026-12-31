@@ -127,8 +127,8 @@ replaced an approach that looked more standard on paper:
 | Water at the edge of a 10 to 150 m cliff that moves away from it at 1 mm/s to 5 m/s | is drained as water at rest is (first v0.4.0: thrown over at up to 98 m/s in one step) |
 | Total energy when a jet only just clears a 150 m cliff, `cos(theta)` 1 | never rises (v0.4.0: 0.14%) |
 | Speed on top of a 10 or 20 m step, over the energy-conserving one | 0.99 to 1.04, and **1.051 for 20 m in two 15 m cells, against 1.05** |
-| Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, against an independent scheme at 7.5 m cells | **9 to 43% early at 60 m, 6 to 19% at 30 m** (v0.5.0: 14 to 47% and 9 to 22%). **The reference was late (gap 211): against one with a wall at 3.75 m cells it is 9 to 36% and 4 to 9%, at this one place of the grid; the next row has four** |
-| The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 51% early at 60 m, 6 to 30% at 30 m, 2 to 15% at 15 m**. With a wall in the reference **7 to 46% and 4 to 22%** (`drop_places_v0.7.0.json`; 15 m not made again); four of the seven beds are within 10% at every place at 30 m, six at 15 m (`grid_convergence_v0.6.0.json`) |
+| Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, one place of the grid, against an independent scheme at 7.5 m cells | 9 to 36% early at 60 m, 4 to 9% at 30 m (`independent_1d_v0.7.0.json`; v0.5.0: 14 to 42% and 7 to 13%). At 30 m this place is a good one for the highest drops: **use the next row** |
+| The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 46% early at 60 m, 4 to 22% at 30 m**, 2 to 5% at 15 m; one of the seven beds is within 10% at every place at 60 m, four at 30 m and all at 15 m (`grid_convergence_v0.7.0.json`). Until 31 December 2026 this card gave larger figures, against a reference that was late (gap 211, `DROP_REFERENCE.md`) |
 | The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **8 to 45% early at 60 m, 6 to 20% at 30 m**; up to 16 points more or less with the place of the grid |
 | Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 39% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
@@ -145,9 +145,9 @@ replaced an approach that looked more standard on paper:
 | Outflow | mass balance closes to < 1e-10 |
 
 These are v0.7.0's, from `reports/runout/verification_v0.7.0.json`, `oblique_channels_v0.7.0.json` and the
-acceptance tests. The two rows that name `v0.6.0` files, over drops, were not measured again: v0.7.0 gives the same arrivals on those beds, to the last digit. The
+acceptance tests. The two rows over drops hold for v0.6.0 as well: it gives the same arrivals on those beds, to the last digit stored. The
 entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
-lists thirty-six of them; the two over pools came later (gap 212). Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
+counts thirty-eight, with the two over pools (gap 212). Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
 `verification_v0.3.0.json`, and `verification.json` for v0.2.0. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
 

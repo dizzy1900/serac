@@ -111,7 +111,7 @@ Whole-suite test counts from before solver v0.4.0 was merged, each read from a G
 
 The expected failure is gap 74. The documentation branch that wrote this table adds a few tests, one of
 them a second expected failure (gap 82). The whole suite was not run on it locally; it is left to CI.
-Solver v0.5.0 closed the first of the two. v0.6.0 had 41 of its own and v0.7.0 has 36 (gap 84), and the river beds bring four more.
+Solver v0.5.0 closed the first of the two. v0.6.0 had 41 of its own and v0.7.0 has 38 (gap 84), and the river beds bring four more.
 
 **Correction, 2026-09-10: `make test` did not pass, and had not for some time.** Two tests were
 red on `main` — `test_every_repository_path_named_in_infra_exists[infra/jobs/cube-build.yaml]`
@@ -1361,21 +1361,19 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     flats where friction stops a flow, the deepest raised by 410 to 422 m. The conditioned beds of gaps
     95 to 99 are the attempt to repair that; none passes its rules, and **a corridor re-run cannot be
     interpreted before it is settled.**
-84. **v0.7.0 misses 36 of its verification cases.** Each is a strict expected failure with its measured
+84. **v0.7.0 misses 38 of its verification cases.** Each is a strict expected failure with its measured
     size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (30) or
     `test_runout_solver_channels.py` (6). v0.6.0 missed 41: seven of those are now met, one case it met is
-    missed, and one of the new tests is missed (ADR-0030). Two more were added on 2026-12-31, in a third file: 38 in all (gap 212).
+    missed, and one of the new tests is missed (ADR-0030). Two of the 38 were added on 2026-12-31, in a third file (gap 212).
     What each does to an arrival time, or why that cannot be said, is in `reports/runout/ARRIVAL_EFFECTS.md` (gap 107).
-    (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
-    with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
-    (`reports/runout/independent_1d_v0.6.0.json`). v0.5.0 was 14 to 47 % and 9 to 22 % early. Five cases are
-    missed, all at 60 m, with a 10 % bound; their recorded references are v0.4.0's fine-grid answers,
-    which are 3 to 5 % earlier than the independent ones on three beds and 4 to 20 % earlier on the other four, so a
-    case that is met may still be more than 10 % early. Where the grid falls on the bed moves the error by
-    up to 16 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
-    are within 10 % at every place, at 15 m six. v0.7.0 gives the same arrivals on these beds, to the last digit, so the records were not made again. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
-    not known (`reports/runout/grid_convergence_v0.6.0.json`).
-    **Corrected 2026-12-31: the reference behind these figures is late (gap 211).** Over four places it is 7 to 46 % early at 60 m and 4 to 22 % at 30 m; at the one place first measured 9 to 36 % and 4 to 9 %. The seventh bed is 1 % early at 5 m, and within 10 % at 15 m there.
+    (a) **Flow over level ground broken by short drops arrives early**: 7 to 46 % at 60 m cells and 4 to 22 % at 30 m, on seven beds
+    with drops of 4 to 100 m and the grid at four places on each, against an independent scheme at 3.75 m cells
+    (`reports/runout/grid_convergence_v0.7.0.json`). v0.6.0 gives the same. At 30 m four of the seven beds are within 10 % at every place, at 15 m all,
+    and at 5 m every bed is within 1.1 %. Where the grid falls on the bed moves the error by up to 16 points. At the one place that was measured first it is 9 to 36 % and
+    4 to 9 % (`independent_1d_v0.7.0.json`, against that scheme at 7.5 m); at 30 m that is a good place for the highest drops, so do not quote it alone. v0.5.0 was 14 to 42 % and 7 to 13 % early there.
+    Five cases are missed, all at 60 m, with a 10 % bound. Their recorded references are v0.4.0's fine-grid answers. At the place of the grid that each test uses they are 2 to 4 % earlier than the independent scheme with a wall
+    at 7.5 m on four beds, and 8 to 9 % on the three with the highest drops (506.7, 570.6 and 951.8 s, worked out on 2026-12-31 with the grid moved by 45 m, in no record). So a case that is met may still be more than 10 % early.
+    Up to 2026-12-31 this entry gave 7 to 51 % and 6 to 30 %, and 9 to 43 % and 6 to 19 %, against a reference that was late (gap 211, `reports/runout/DROP_REFERENCE.md`).
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
@@ -1434,8 +1432,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     refuses to start one until twelve pre-registered conditions hold; `--check` lists them. Run on
     2026-12-27 on this tree, **2 of the 12 hold**: L7 (the priors say what is unsourced) and L10 (disk space). The others do not:
     - record, L1, L8: the launch record in section 10 of the plan is blank. The solver in the tree (v0.7.0) is new enough.
-    - L2: of the 36 cases that the solver misses, 23 have a measured effect on arrival at 60 m cells
-      (`reports/runout/arrival_effects_v0.7.0.json`, gap 107). **The other 13 have none and stay refused.** None is in the launch
+    - L2: of the 38 cases that the solver misses, 24 have a measured effect on arrival at 60 m cells
+      (`reports/runout/arrival_effects_v0.7.0.json`, gap 107). **The other 14 have none and stay refused.** None is in the launch
       evidence yet, because that file does not exist. The four criteria on creep, mass, dry banks and the diagonal channel are unmet for the same reason.
     - L3, L4, L5: no pilot member has been run, so there is no entry point, no comparison with the compiled kernel and no timing.
     - L6 holds since 2026-12-31: the owner chose 10 to 200 million m³ (Q6, amendment 16), and the two public estimates outside it are named as left out.
@@ -1452,9 +1450,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
     Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
-    pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
-    main block, which is 60 m, where the solver is 7 to 51 % early over drops; and the four owner decisions, of which two are answered in words (the volume range and the chance of arrival).
-    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27, once on 2026-12-30 and twice on 2026-12-31,
+    pilot, which compares the compiled solver with the array one on real members and times it; the 14 cases without a measured effect on arrival, for which no rule exists; the grid of the
+    main block, which is 60 m, where the solver is 7 to 46 % early over drops; and the four owner decisions, of which two are answered in words (the volume range and the chance of arrival).
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27, once on 2026-12-30 and three times on 2026-12-31,
     before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe
@@ -1582,9 +1580,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### What the missed solver cases do to an arrival (number 107)
 
-107. **Condition L2 of the new ensemble has a number for 23 of the 36 missed cases at 60 m cells and for 22 at 30 m.** An arrival
-    error was measured on the bed of 33. In 10 and 11 of them the arrival does not carry the fault of the test, so it is not that fault's effect.
+107. **Condition L2 of the new ensemble has a number for 24 of the 38 missed cases at 60 m cells and for 22 at 30 m.** An arrival
+    error was measured on the bed of 34. In 10 and 12 of them the arrival does not carry the fault of the test, so it is not that fault's effect.
     Measured 2026-12-30 on made-up beds, with v0.7.0 (`reports/runout/ARRIVAL_EFFECTS.md`, `scripts/runout_arrival_effects.py`).
+    (0) Added 2026-12-31: two pools in a diagonal channel (gap 212). One is 43 % early at 60 m and carries the fault. The other has no number, because the flow of the reference stays under the 0.5 m that counts as arrival.
     (a) **Three cases have no arrival in them**: the two of the slab edge and the one of the stopped flow. The true
     arrival does not exist, so there is no fraction of it. L2 asks for a finite number and stays refused. Whether
     another kind of evidence is enough for these is a rule for the owner to change, not a measurement to make.
@@ -1616,8 +1615,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     search found the largest rise there: up to 3.2 % at 15 m cells and 4.6 % at 4 m, with 5 m of water at 30 m/s, and none at 60 and 30 m. The cause is the
     `cos(theta)` in the equations, which takes a bank on one side and a cliff on the other for one steep slope. With `cos(theta)` = 1 it does not
     happen. What it does to a runout is not measured.
-    **G5, channels oblique to the grid, keeps its number and is still not met**: 0.93 or more at every angle (v0.6.0: 0.63). Two expected failures
-    are behind it, and reading C5 counts them. One of the two is new. Gap 109 says why the number promises less than it seems.
+    **G5, channels oblique to the grid, keeps its number and is still not met**: 0.93 or more at every angle (v0.6.0: 0.63). Four expected failures
+    are behind it, and reading C5 counts them. Two are the pools of gap 212, added 2026-12-31; that they belong to G5 is a doubtful reading, taken against the solver. Gap 109 says why the number promises less than it seems.
     (b) **G3, a slab below yield, keeps its number and is still not met.** Its centre moves 0.1 cells at most.
     Its steep front edge spreads 90 m at 30 m cells, two tests expect that failure, and reading C5
     counts an expected failure against its condition. The registered words do not say whether the centre
@@ -1875,12 +1874,13 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 ### Found while measuring what 0.7.0 left open (numbered from 211)
 
-211. **The reference for flow over drops is late in two stored records, so serac looked earlier than it is.** `scripts/runout_independent_1d.py` has no wall at the end of its grid. On six of its seven beds water runs back to the upper end and stays there, up to 5.6 % of all of it and 107 m deep, and the rest arrives later:
+211. ~~**The reference for flow over drops is late in two stored records, so serac looked earlier than it is.**~~ **Closed 2026-12-31.** `scripts/runout_independent_1d.py` had no wall at the end of its grid. On six of its seven beds water runs back to the upper end and stays there, up to 5.6 % of all of it and 107 m deep, and the rest arrives later:
     12 % later on the bed with drops of 100 m, at most 2.5 % on the others. `independent_1d_v*.json` and `grid_convergence_v*.json` in `reports/runout/` carry it; `arrival_effects_v*.json` does not. "9 to 43 % early at 60 m cells, 6 to 19 % at 30 m" becomes 9 to 36 % and 4 to 9 % at that place (`reports/runout/drop_reference_wall_v0.7.0.json`), and over four places it is 7 to 46 % and 4 to 22 % (`drop_places_v0.7.0.json`).
-    Left: make both records again with a wall, for every solver whose numbers are still quoted, and correct the pages that quote them, among them `docs/OWNER_DECISIONS.md`, `docs/SPECIALIST_REVIEW.md`, `docs/NEXT_WORKFLOWS.md`, the plan of the ensemble, ADR-0026, a comment in `solver.py`, and **the bias text of the forecast** in `src/serac/models/runout/ensemble_forecast.py`. Gap 181 rests on the same scheme; by the second agent's check its 9 to 28 % becomes 9 to 26 %, and its conclusion stands. The five expected failures over drops do not use this reference.
-212. **Pools in a diagonal channel let water through far too early at 60 m cells, and two lists of misses do not have it.** In a channel two cells wide, with friction 0.03 and 800 m/s², water crosses one made-up bed 45 % early (v0.6.0: 38 %) and another 36 % early (34 %); by the place of the grid it is 35 to 49 %. The same floor along the grid is 2 and 36 % early, so in the second case it is mostly the cells.
+    **Mended:** the scheme has a wall at both ends, with a test. Both records were made again as new files for v0.5.0, v0.6.0 and v0.7.0; the old ones stay. `reports/runout/DROP_REFERENCE.md` has old and new side by side. The pages and the bias text of the forecast are corrected, and ADR-0022, 0025, 0026 and the plan of the ensemble (amendment 17) have a dated note.
+    **What stays wrong on purpose:** a comment in `solver.py` (the lines on flow over drops) still says 9 to 43 % and 6 to 19 %. Stored records name the hash of that file, so correct it with the next change of the solver. The scheme's own error at 60 m cells, against itself at 7.5 m at one place of the grid, becomes 6 to 26 % early on six beds (9 to 26 % on five); gap 181 gives it for three of them, and its conclusion stands. The five expected failures over drops never used this reference.
+212. **Pools in a diagonal channel let water through far too early at 60 m cells.** In a channel two cells wide, with friction 0.03 and 800 m/s², water crosses one made-up bed 45 % early (v0.6.0: 38 %) and another 36 % early (34 %); by the place of the grid it is 35 to 49 %. The same floor along the grid is 2 and 36 % early, so in the second case it is mostly the cells.
     A third bed has no settled reference: the independent scheme lets nothing through in 6,000 s, and this solver does after 1,303 s at 60 m cells and 4,165 s along the grid at 7.5 m, so it may be worse still. With the low friction of the other tests three beds are within 10 % at 60 m and one is 6 or 13 % late, depending on the reference. One gets later as the cells shrink, 16 % at 15 m, for a reason not looked for. `tests/unit/models/test_runout_solver_pools.py` keeps two misses and stops them from growing.
-    That file is read neither by launch condition L2 nor by the conditions of the benchmark. To add it there, `arrival_effects_v0.7.0.json` has to be made again with these two cases. Until then L2's count of 36 is two short; it is refused in any case.
+    **Partly closed 2026-12-31:** launch condition L2 and the benchmark's conditions now read that file too, from the one list `SOLVER_TESTS` in `src/serac/models/runout/launch.py`. L2 counts 38 cases; one of the two new ones has an effect on arrival and one has none (gap 107). In the benchmark both stand behind G5, which was not met before either. The fault itself is as it was.
 
 ### Found while preparing a week of live reception (numbered from 221)
 

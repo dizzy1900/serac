@@ -89,10 +89,10 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 
 | | v0.6.0 | v0.7.0 |
 |---|---|---|
-| Test cases missed | 41 | 36 |
+| Test cases missed | 41 | 38. Two are pool tests added later, which 0.6.0 would miss too; without them 36 |
 | False energy at a 150 m cliff (limit 2 %) | up to 64 % at 60 m cells, 203 % at 15 m | 0.2 % in the same shapes; in one shape added later 3.2 % at 15 m, 4.6 % at finer cells |
 | Slowest channel that crosses the grid between high banks (limit 0.90 of the right speed) | 0.63 | 0.93 |
-| Early arrival over drops along the grid, 60 m cells | 9 to 43 % | the same |
+| Early arrival over drops along the grid, 60 m cells | 7 to 46 % over four places of the grid (corrected; it said 9 to 43 %, at one place and against a late reference) | the same |
 | Pools in a diagonal channel two cells wide, 60 m cells | 14 % early on average, 25 % at worst | **18 %, and 36 % at worst** |
 | Time for one step | 1 | 1.24 to 1.5, timed on a busy machine |
 | Cost of the benchmark (budget 120 core-hours) | 65, busy machine | 74, quiet machine |
@@ -130,7 +130,7 @@ Please also confirm the two limits of L11, which were chosen without data. They 
 ### Q4. Grid of 30 or 60 m, and how much computing?
 
 The registered plan runs its main members at 60 m, and stops if a timing pilot projects more than 40 core-hours or if the files pass 512 MB. 30 m is more accurate: in tests, flow over drops arrives
-6 to 19 % early, against 9 to 43 % at 60 m. Where drops fall badly on the grid it is up to 30 and 51 %, and in drained V-shaped valleys at 45 degrees to the grid up to 33 and 59 %, where friction nearly holds the flow.
+4 to 22 % early, against 7 to 46 % at 60 m, on seven beds with the grid at four places on each, measured against an independent scheme. In drained V-shaped valleys at 45 degrees to the grid it is up to 33 and 59 %, where friction nearly holds the flow.
 
 | Main grid | Core-hours, v0.6.0 | With v0.7.0 | Storage limit |
 |---|---|---|---|
@@ -151,8 +151,8 @@ errors stated in every forecast. Avoid the mix, and approve no paid computing be
 
 ### Q5. What evidence is enough for solver faults without a measured effect?
 
-Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, 23 of 36 have a number at 60 m cells and 22 at 30 m (v0.6.0: 28 and 27 of 41).
-Of the 13 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault. In the other three the fault does not touch an arrival, so no number can exist. More runs will not help.
+Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, 24 of 38 have a number at 60 m cells and 22 at 30 m (v0.6.0: 28 and 27 of 41).
+Of the 14 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault. In three the fault does not touch an arrival, so no number can exist. In the last, a pool in a diagonal channel, the flow of the reference stays too thin to count as arrived. More runs will not help.
 Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v0.7.0](https://github.com/dizzy1900/serac/blob/1cf9e3c1ad0042e65948b30dfe5fdc4c66cd3c7c/reports/runout/ARRIVAL_EFFECTS.md).
 
 | Option | Cost | Unlocks | Risk |

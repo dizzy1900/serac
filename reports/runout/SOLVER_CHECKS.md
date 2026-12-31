@@ -3,7 +3,8 @@
 > **NOT r.avaflow.** Everything here is about `serac-swe-voellmy`, on water that is made up. AI agents wrote the solver and these checks.
 > No person has reviewed any of it. No arrival and no reach at Langtang was read, computed for a report or written down.
 >
-> **Not about the stored ensemble.** The ensemble and the other results in this folder came from solver v0.2.0, which is superseded. The numbers here are from v0.7.0 and v0.6.0 and cannot be used to correct those runs.
+> **Not about the stored ensemble.** The ensemble, its surrogate and the pages about them (`ENSEMBLE_FROZEN.md`, `SUMMARY.md`, `CASCADE_V0.md`, `langtang_sanity.md`) came from solver v0.2.0, which is superseded.
+> The other records of this folder are newer: one with a version in its name is from the solver of that version. The numbers here are from v0.7.0 and v0.6.0 and cannot be used to correct the runs of v0.2.0.
 
 `scripts/runout_solver_checks.py` makes the measurements. **Sections 1 to 4 were committed before any of them was run.** Only the
 program's plumbing had been tried: that it starts, how long a step takes, and the names of its fields. The solver, its kernel, its parameters and all bounds stay as they are.
@@ -137,6 +138,9 @@ By the rule of `ARRIVAL_EFFECTS.md`, in per cent, minus is early. "Old" is moved
 **Over four places of the grid the solver is 7 to 46 % early at 60 m cells and 4 to 22 % at 30 m**, by the rule of the tests, where the old record has 7 to 51 % and 6 to 30 %. "9 to 43 %" and "6 to 19 %", which many pages quote, are for one place only and become 9 to 36 % and 4 to 9 %. At 30 m that place is a good one for the highest drops, so 4 to 9 % must not be quoted alone. The bed with drops of 100 m, which was 12 % early even at 5 m "for a reason not known", is 1 % early there.
 The solver is still early at every place of every bed at 60 and 30 m cells (gap 211).
 
+*Added later on 31 December 2026:* the independent scheme has a wall now, and both older records were made again with it: `independent_1d_v0.7.0.json` and `grid_convergence_v0.7.0.json`. They give the figures of this section.
+`DROP_REFERENCE.md` has old and new side by side, also for v0.6.0 and v0.5.0.
+
 ## 8. Pools in a diagonal channel
 
 Error of the arrival at 60 / 30 / 15 m cells in per cent, minus is early. Data: `diagonal_pools_v0.6.0.json` and `diagonal_pools_v0.7.0.json`.
@@ -169,6 +173,8 @@ The solver was not changed, and no bound was moved. The older records that carry
 its 18 % and 14 % are neither confirmed nor refuted.
 
     python scripts/runout_solver_checks.py step|speeds|places|walls|pools|more --workers 3
+
+*Added later on 31 December 2026:* the records have been made again and the pages corrected (`DROP_REFERENCE.md`). The two missed pools are now read by launch condition L2 and by the benchmark's condition G5.
 
 ## 10. The check by a second agent
 

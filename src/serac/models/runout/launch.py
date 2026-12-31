@@ -289,8 +289,12 @@ NOT_EXCUSABLE = ("creep_cells_in_six_hours",)
 SOLVER_TESTS = (
     "tests/unit/models/test_runout_solver_acceptance.py",
     "tests/unit/models/test_runout_solver_channels.py",
+    "tests/unit/models/test_runout_solver_pools.py",
 )
-"""The solver's verification cases. Each file names those it misses in a literal `UNMET`."""
+"""The solver's verification cases. Each file names those it misses in a literal `UNMET`.
+
+This is the only list of these files. The scripts that measure the effects on arrival and the solver
+conditions of the benchmark read it, and a test fails if a file with such a list is not on it."""
 
 
 def verification_misses(repo: Path) -> list[str] | None:
