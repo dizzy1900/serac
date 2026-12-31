@@ -213,7 +213,8 @@ snaps to a *vertex*. The second set is 61% of the 1.5 km buffer mask at 30 m: it
 rounded end-caps and the outer side of every bend, beyond the curve's medial axis, where the map
 `(x, y) → (s, n)` is genuinely many-to-one and **no** forward map can invert it.
 `CorridorTerrain.frame_valid` publishes that set rather than averaging the failure in. Chainage
-binning — all the surrogate and the reports use the frame for — needs only `s` and is unaffected.
+binning needs only `s` and is unaffected. The offset is used too, by the river-bed repair, the barrier
+rule and the bed checks: as the distance to the river line, which is right on every cell (gap 48).
 
 Measured over the whole corridor (`reports/runout/terrain.json`):
 

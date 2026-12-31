@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import pytest
+from shapely import LineString, distance, points
 
 from serac.models.runout.corridor import (
     CorridorFrame,
@@ -116,3 +118,31 @@ def test_centreline_geojson_is_a_single_linestring() -> None:
     doc = json.loads((AOI_DIR / "river_centreline.geojson").read_text(encoding="utf-8"))
     geometries = [f["geometry"]["type"] for f in doc["features"]]
     assert geometries == ["LineString"]
+
+
+def test_the_offset_is_the_distance_to_the_river_also_where_the_map_has_no_inverse(
+    frame: CorridorFrame,
+) -> None:
+    """Gap 48. The bed, the barrier rule and the benchmark ask `|offset| < width` on all cells."""
+    rng = np.random.default_rng(48)
+    s, n = rng.uniform(0.0, frame.length_m, 4000), rng.uniform(-1500.0, 1500.0, 4000)
+    x, y = frame.forward(s, n)
+    s_back, offset = frame.inverse(x, y)
+    snapped = ~frame.projection_interior(s_back)
+    assert snapped.sum() > 500, "the sample must include cells whose projection snaps to a vertex"
+    true = distance(LineString(frame.points), points(x, y))
+    # `inverse` looks at four segments around the nearest vertex, so it can miss a nearer fifth
+    # one: by 0.17 m at most in this sample, against cells of 30 m.
+    assert np.abs(np.abs(offset) - true).max() < 1.0
+
+
+def test_nothing_maps_an_offset_back_to_the_ground(repo_root: Path) -> None:
+    """Gap 48. Only the way back is wrong off `frame_valid`. Whoever needs it has to use the mask,
+    and then add the file here."""
+    files = [p for root in ("src", "scripts") for p in (repo_root / root).rglob("*.py")]
+    users = {
+        p.relative_to(repo_root).as_posix()
+        for p in files
+        if re.search(r"\w\.forward\(", p.read_text(encoding="utf-8"))
+    }
+    assert users == {"src/serac/models/runout/corridor.py"}
