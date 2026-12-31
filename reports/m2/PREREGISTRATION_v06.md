@@ -215,3 +215,6 @@ No paid service, no credentials, no scaled run. Cap: 10 core-hours; past that, s
 
 **1. 2026-12-30**, the day of the plan, before any code, run or download it governs. Section 7 says "only" in two rows and so leaves out the case where G7 or G16 breaks together with G9 or G14. If G7 or G16 breaks, alone or with the mass rules, its
 row applies: nothing is reported until a new version repairs it. This can only make M2 report less.
+
+**2. 2026-12-30**, by an independent review, before any code, run or download it governs. G8 is "measured only if at least 100 pass R1 to R5", and the plan does not say what follows if fewer do. Then G8 counts as **broken**, like every rule that
+finds too little to measure. This can only make M2 report less.
