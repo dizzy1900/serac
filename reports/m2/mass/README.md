@@ -2,6 +2,7 @@
 
 2026-12-30. **Exploratory.** Synthetic slides in noise that earlier versions had already used, and three real slides whose published masses were known. Nothing here is built into M2, and nothing here may feed M4 or M5.
 Langtang 2026, Blatten 2025, the validation events and the held-out records of the 0.6.0 plan were not opened. No person has reviewed this.
+**Another AI session reviewed it on the same day. Section 6 corrects several statements below; where they differ, section 6 counts.**
 
 ## In short
 
@@ -121,8 +122,76 @@ Nothing in serac turns a mass into a volume today, and the end-to-end lane stops
 - The two halves use different noise windows, but the same stations, paths and kinds of slide.
 - A slide that turns into a flow carries mass that this force history does not see.
 
+## 6. Independent review, 2026-12-30
+
+By another AI session, after the results were known. `RULE.md`, the results and sections 1 to 5 stay as written. The checks are in `scripts/review_lfh_mass.py` and `review.json`: SYNTHETIC slides, about 6 processor-minutes. No new formula was tried on a real slide.
+
+**The arithmetic, the order of events and the choice hold. The proposal needs four changes before a plan is built on it**: a second estimator that can disagree, a fall that comes with its own interval, a wider set of slides, and a low bias that is named.
+
+### What was confirmed
+
+- **The numbers.** The stored inversions give `result.json` back exactly, and the choice follows from the rule as written. With another seed (720 slides, two station sets) `fall` is again 0.97 to 0.98 within a factor 3 over all cases.
+- **The order.** GitHub received `RULE.md` and the script at 20:39:07. The first stored inversion file was created at 20:39:28, `result.json` at 20:43:34 and `events.json` at 20:44:03. The script did not change afterwards.
+  File times cannot show a run whose files were deleted; nothing points to one.
+- **The published masses did not steer the constant.** All inputs of `fall` at the three slides were on disk when the rule was written (force histories, falls, masses), and `RULE.md` does not say that. But a constant fitted to them would be between 5 and 10, not 3.
+- **The test bed.** Band, 210 s window, weights, refusals and Earth-model delays are those of the 0.6.0 plan. The noise is older, the place is given instead of searched, and there is no bootstrap, as section 5 says.
+
+### Where the 3 comes from
+
+Energy gives p = M x sqrt(2 g x fall x k), where k is the share of the energy of the whole fall that is motion when the slide is fastest. **The square root is physics. The 3 is k = 1/3, a choice.** It was not fitted, but it was made by whoever drew the slides, after looking at their speeds and falls.
+On the true force, k is 0.08 to 0.69 in the study's slides (middle 90 %), with a median of 0.26. The 1.4 that corrects the told fall is the middle of the range the told falls were drawn from, so on these slides it is right by construction.
+
+| The value is | When | Seen on |
+|---|---|---|
+| too low | strong friction or drag, a mass that sets off bit by bit or spreads out, several failures one after another, material lost | `slump` 0.35 of the truth, `stages` 0.60, `spread` 0.72, `drag` 0.73 (medians, new slides) |
+| too high | a steep start and then level ground, a gentle start before a steep part, a climb at the end, material picked up | `drop` 1.4 and `gentle_start` 1.15 (study), `run_up` 1.1, `pickup_more` 1.5, and 3.2 for one in twenty (new slides) |
+
+### Corrections
+
+1. **"95 % or more of every kind, also when the fall is wrong by up to another factor of 2" is a little too strong.** 97 % is the figure over all kinds together. By kind it is 94 % for `straight` and 93 % for `curved` in the second half, and 90 to 92 % for the two with another seed.
+2. **The factor 3 depends on the slides drawn.** On seven kinds the study did not have (560 slides), it holds 99 to 100 % of `drag`, `spread`, `run_up` and `long`, 93 % of `stages`, 90 % of `pickup_more` (3 to 8 times the mass) and **61 % of `slump`**, which was drawn to be hard. A factor 4 holds 97 % or more of each.
+3. **There is no floor.** "The mass is at least 0.58 of this value" is wrong in two cases. A slide that picks up material carries momentum of mass that was not released: 3 of the study's own `pickup` slides lie below the floor on the true force and true fall, and 32 of 71 `pickup_more`.
+   A slide that climbs at the end was faster than its net fall allows.
+4. **The proposed second estimator cannot catch an error of the first.** Both put a fixed share of the energy down to friction, so they are wrong together: the logarithms of their errors correlate at 0.73. When `fall` is more than a factor 2 off, `slope_then` still agrees with it within a factor 3 in **96 %** of cases.
+   So the second half of G14 would keep its number and lose its meaning. `speed` assumes no friction (correlation 0.27) and misses such an error in 78 %. That is better and still weak, and it needs a length and a duration.
+5. **The low values on the three real slides are probably a bias, and section 3 explains them too kindly.** With the published masses they kept only 0.10 to 0.19 of the energy of the fall (told fall over 1.4), against the 1/3 assumed. Three slides cannot settle it: 41 % of the study's cases are at 0.75 or below, so three in a row happen about one time in 15.
+   But "that is what `straight` and `curved` slides give too" does not fit Lamplugh, which section 1 describes as a slide that drops first: 1 % of `drop` slides read as low as its 0.62. Drag, spreading and failures in stages are left out of the study, and each of them lowers the value.
+   **Low is the unsafe side for a warning.** The interval should not be taken as centred.
+6. **"Today's interval holds 71 %"** is for estimator B as in config 0.4.0, on the quick solver's forces, without a bootstrap. With B as in the default 0.1.0 it is 79 % on the same forces. The interval M2 publishes was not measured.
+
+### How well is the fall known?
+
+The mass goes with one over its square root: a fall 2, 4 or 10 times off moves the mass by 1.4, 2 or 3.2. Section 2 already includes the step from crown-to-toe to centre of mass (up to 2) and one more factor 2. That is a fall somebody has **measured or looked up**. Right after an event there is none.
+M2's own places lie 2 to 10 km from the published ones in the committed runs of the three slides, so the relief round the place is not the slide's fall.
+
+| Told fall wrong by up to, either way | Study's slides: within 3 | within 4 | within 4, worst kind | New slides: within 4 | worst kind |
+|---|---|---|---|---|---|
+| nothing more | 99 % | 100 % | 99 % | 99 % | 97 % |
+| 2 | 98 % | 100 % | 99 % | 98 % | 89 % |
+| 3 | 96 % | 99 % | 97 % | 96 % | 79 % |
+| 5 | 92 % | 98 % | 94 % | 93 % | 70 % |
+| 10 | 82 % | 92 % | 86 % | 88 % | 65 % |
+
+- **A factor 4 is enough if the fall is known within about a factor 2 and the slide is neither a slump nor grows several times.** Otherwise the interval has to widen with the fall's own.
+- **These slides hardly test the fall.** One fall of 800 m for every slide holds 96 % of the study's cases within a factor 3 and 98 % within 4, because the falls drawn are mostly 220 to 2,100 m. `check_lfh_mass.py` says it looks at what is left when no fall is known, but `checks.json` does not report it.
+  800 m was picked after seeing the slides, and on the new ones it holds 65 % of the worst kind. So it is not a proposal, but "no fall, no mass" is not shown either.
+
+### The lost sign
+
+It is a real fault of `path_angle_from_force`, in every config. It reaches estimator B, and A when neither terrain nor a published fall exists. In the committed reports of the default config the vertical and the level force do not fit one downhill slope at Taan Fiord and Lamplugh, two of the three that compute.
+**It needs no fix of its own.** Turning the sign round would not give a slope, because at such a moment the force has none to give. B is not much worse there (90 % within 3.7, against 3.5 elsewhere). Changing it would change the sealed default, whose masses already must not be used (gaps 24, 26 and 82). A new config should read slopes from the momentum only.
+
+### What follows
+
+- **Leave the 0.6.0 plan unrun: the advice holds.** On the forces already seen, its G14 fails at Lamplugh (8 to 10 against a limit of 3) and Taan Fiord (3.45). No held-out record can change that, and a run would use them up.
+- **For L3 the mass is of little use for now.** The planned runout library draws 10 to 160 million cubic metres. A factor 4 either side of its middle, 40, is that whole range, before any doubt about density. A mass far from the middle can still cut off one end.
+- What the new plan has to contain is listed in ADR-0034.
+
+**Not checked**: the full pipeline, a searched place, published speeds of other slides, and whether relief can give a fall. The new slides are blocks as well, or sums of blocks, drawn by a reviewer who knew the formula.
+
 ## Files
 
 - `RULE.md`: the candidates and the rule. `result.json`: every candidate in every group, on both halves and on the true force. `events.json`: section 3. `checks.json`: looked at after the choice. `disagreement.json`: section 1. `event_forces.json`: the six force histories.
 - `scripts/lfh_mass_disagreement.py`, `scripts/study_lfh_mass.py`, `scripts/check_lfh_mass.py`. About 3 processor-minutes in all. The inversions go to the git-ignored `data/interim/lfh_mass/`.
   They need the noise records and Green's functions that earlier versions left in `data/interim/`.
+- `review.json` and `scripts/review_lfh_mass.py`: section 6.
