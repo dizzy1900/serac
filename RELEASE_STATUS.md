@@ -1,6 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-27, when pull requests 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast) were merged. On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-30, when pull requests 38 (timing scripts for the ensemble), 39 (Langtang's benchmark pack), 41 (published asset costs), 45 (brief for a specialist), 44 (the owner's decisions) and 42 (plan of force inversion 0.6.0) were merged. None of them makes a model better or meets another criterion. On 2026-12-27 it was 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast). On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
@@ -148,7 +148,8 @@ there.
 
 ## Open pull requests
 
-None on 27 December 2026. `docs/HANDOVER.md` lists what was merged since 24 December, and what comes next.
+Four drafts on 30 December 2026: 40 (runout solver v0.7.0), 43 (why flow is late in V-shaped valleys), 46 (whether a detector can work within 180 s) and 47 (M2's mass). Nothing in this file rests on them. `docs/HANDOVER.md`
+says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
 
