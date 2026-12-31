@@ -7,7 +7,7 @@ An AI agent (Claude) checked every one against the files on 31 December 2026, an
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 171 gaps, 18 are closed, 24 partly closed, 118 still true, and 11 cannot be checked from the repository.** Of the 153 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+**Of 174 gaps, 18 are closed, 24 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 156 not closed, 84 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
 21 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run that ends by 3 January 2027, 16 later, and 19 by nobody.
 
 ## The ten that matter most
@@ -153,6 +153,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 121 | No source says what share of a plant a flood destroys | still true | result | owner Q16 |
 | 122 | Most asset values rest on the owners' own accounts | still true | result | outside person |
 | 123 | Seven assets have no usable published value | still true | result | outside person |
+| 125 | False pits in the ground make flow late in V-shaped valleys that cross the grid | still true | life safety | owner Q11 |
+| 126 | Those pits hide that flow over drops arrives early; mending one shows the other | still true | life safety | owner Q11 |
+| 127 | Narrow valleys stay late even without pits; no remedy is known | still true | life safety | owner Q11 |
 | 128 | No test tells a reversed slide from a right one well enough | still true | result | owner Q14 |
 | 129 | A slightly wrong Earth model can reverse a slide without noise | still true | result | owner Q14 |
 | 130 | M2's force is a lower bound; new runs now say so for short pushes | partly closed | result | owner Q14 |
