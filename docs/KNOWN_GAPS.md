@@ -6,8 +6,8 @@
 An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 163 gaps, 12 are closed, 24 partly closed, 117 still true, and 10 cannot be checked from the repository.** Of the 151 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-19 wait for somebody outside, 11 could be taken by an agent now, 10 after the timing run that ends by 3 January 2027, 14 later, and 17 by nobody.
+**Of 168 gaps, 12 are closed, 25 partly closed, 120 still true, and 11 cannot be checked from the repository.** Of the 156 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+19 wait for somebody outside, 10 could be taken by an agent now, 14 after the timing run that ends by 3 January 2027, 14 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -196,8 +196,13 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
 | 180 | Speed in slanting channels at 30 m cells is not stored | still true | result | agent after timing run |
 | 181 | 60 m cells bring even the independent scheme 9 to 28 % early on five of seven test beds | still true | result | owner Q4 |
-| 182 | No program yet starts serac or r.avaflow on the comparison's grids | still true | result | agent now |
+| 182 | Both solvers can be started on the comparison's grids now; r.avaflow's half is untried | partly closed | result | agent after timing run |
 | 183 | Unknown which time r.avaflow writes, and whether empty cells are dry ground | not checkable here | result | agent after timing run |
 | 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |
 | 185 | The winding test valley shows which program still changes, not which is right | still true | result | nobody: no exact answer |
 | 186 | Stored results for beds with drops used two grid places at 30 m, not four | still true | result | agent after timing run |
+| 187 | What serac tells r.avaflow, and how it reads the files, was never tried | still true | result | agent after timing run |
+| 188 | r.avaflow treats frictionless material as fluid, so two tests use other terms | still true | result | nobody: that is how it works |
+| 189 | The comparison's lock stops mistakes, not intent | still true | result | nobody: no program can |
+| 190 | The comparison may misjudge why r.avaflow failed, or its speed | still true | result | agent after timing run |
+| 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |

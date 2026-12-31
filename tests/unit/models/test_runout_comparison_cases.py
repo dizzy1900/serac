@@ -96,6 +96,11 @@ def test_the_maker_writes_what_it_lists_and_sees_a_change(tmp_path: Path) -> Non
     assert dx == 60.0
     assert np.array_equal(depth, build(Run(CASES["F"], 60, "")).depth)
     (tmp_path / "grids.sha256").write_text("0  F-60m/bed.asc\n")
+    with mock.patch.object(maker, "all_runs", lambda: [Run(CASES["F"], 60, "")]):
+        assert maker.main(["write"], home=tmp_path) == 1  # a wrong list is seen and stays
+        assert (tmp_path / "grids.sha256").read_text().startswith("0 ")
+        assert maker.main(["write", "--new-list"], home=tmp_path) == 0
+    (tmp_path / "grids.sha256").write_text("0  F-60m/bed.asc\n")
     assert maker.main(["check", "--only", "F-60m"], home=tmp_path) == 1
 
 
