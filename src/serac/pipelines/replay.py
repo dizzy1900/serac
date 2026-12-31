@@ -331,7 +331,7 @@ def run_replay(
         detector_config = detector_config.model_copy(update={"allow_synthetic": True})
     detector: Stage
     if config.detector_kind == "stub":
-        detector = DetectorStub(detector_config)
+        detector = DetectorStub(detector_config, clock=clock)
         detector_summary = DetectorSummary(
             name=DETECTOR_NAME,
             version=DETECTOR_VERSION,
@@ -345,7 +345,7 @@ def run_replay(
             inventory_path=source.stationxml_path(),
         )
         info = trained.info()
-        detector = DetectorStage(trained)
+        detector = DetectorStage(trained, clock=clock)
         detector_summary = DetectorSummary(
             name=info.name,
             version=info.version,

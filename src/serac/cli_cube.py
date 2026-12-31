@@ -21,9 +21,11 @@ from serac.pipelines.build_cube import (
     CUBE_DIRNAME,
     REQUIRED_LAYERS,
     CubeBuildReport,
+    absent_warning,
     build_cube,
     resolve_cube_aoi,
     select_entries,
+    split_by_presence,
 )
 from serac.settings import get_settings
 
@@ -139,6 +141,7 @@ def build(
             + ("[committed]" if target.committed_grid else "[recomputed]")
         )
         console.print(f"window {t0.isoformat()} .. {t1.isoformat()}; raw root {rel_raw}")
+        entries, absent = split_by_presence(entries, repo_root)
         table = Table(title=f"{len(entries)} ledger entries would be considered")
         table.add_column("source")
         table.add_column("status")
@@ -147,6 +150,8 @@ def build(
         for e in entries:
             table.add_row(e.source.value, e.status.value, e.product_id, e.path or "-")
         console.print(table)
+        if absent:
+            console.print(f"[yellow]warning:[/yellow] {absent_warning(absent)}")
         console.print("[dim]dry run: nothing written.[/dim]")
         return
     try:

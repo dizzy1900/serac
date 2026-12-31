@@ -1,8 +1,8 @@
 """`make validate-ingest`: manifest integrity, checksums re-hashed, no NISAR level mixing.
 
 Every rule is a named check on `data/manifest.jsonl` and the files it points at. Rows whose
-bytes live under DVC-tracked directories that have not been pulled are reported, not failed;
-rows that point at committed fixtures must re-hash exactly.
+bytes live under `data/raw`, `data/interim` or `data/features` and are not on disk are a warning,
+not a failure; rows that point at committed fixtures must re-hash exactly.
 """
 
 from __future__ import annotations
@@ -131,8 +131,8 @@ def _check_transient_rows(suite: Suite, entries: list[ManifestEntry]) -> None:
         f"{len(transient)} row(s) totalling {total_bytes:,} B were hashed on arrival then "
         "deleted and can never be re-hashed ("
         + ", ".join(f"{k}={v}" for k, v in sorted(by_source.items()))
-        + "). The derived files that replaced them are ordinary retained rows and are "
-        "re-hashed above.",
+        + "). The derived files that replaced them are ordinary retained rows, "
+        "re-hashed above where they are on disk.",
     )
 
 
@@ -200,7 +200,13 @@ def _check_rehash(
         "; ".join(sharing) or "no path holds the output of two different requests",
     )
     if unpulled:
-        suite.info("ingest.dvc_paths_not_pulled", f"{unpulled} DVC-tracked path(s) absent locally")
+        recorded = "" if (repo / "dvc.lock").exists() else "; no dvc.lock records them either"
+        suite.warn(
+            "ingest.dvc_paths_not_pulled",
+            False,
+            f"{unpulled} ledgered path(s) under {', '.join(DVC_PREFIXES)} are not on disk, so "
+            f"their checksums were not verified{recorded}",
+        )
 
 
 def _check_not_fetched(suite: Suite, repo: Path, entries: list[ManifestEntry]) -> None:

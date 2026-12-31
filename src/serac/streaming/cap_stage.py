@@ -365,6 +365,7 @@ class CapStage(Stage):
                 stream_time_utc=stream_time,
                 causation_id=received.envelope.message_id,
                 replay_run_id=run_id,
+                produced_at_utc=self.clock.now(),
             )
         ]
 

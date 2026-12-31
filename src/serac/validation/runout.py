@@ -25,8 +25,9 @@ Checks, in the order they matter:
    hash it states must be those of the frozen design and of the members in the index.
 8. **The v2 gates** (`serac.validation.runout_v2`, ADR-0019).
 
-A gate that fails is an `error` and the suite fails. A gate whose *inputs* do not exist yet is a
-`warning`, so that a fresh clone with no ensemble reports honestly rather than passing silently.
+A gate that fails is an unmet criterion, a broken or contradictory record is an `error`, and the
+suite fails on either. A gate whose *inputs* do not exist yet is a `warning`, so that a fresh clone
+with no ensemble reports honestly rather than passing silently.
 """
 
 from __future__ import annotations

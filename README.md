@@ -63,6 +63,13 @@ uv run serac --help         # CLI entrypoint
 uv run serac validate all   # every suite, offline; exit code 3 is expected today (unmet criteria)
 ```
 
+To build a small feature cube from the committed samples (a fresh clone has no `data/raw`, so without
+`--raw-root` every layer that needs a fetched file stays empty and the build warns):
+
+```bash
+uv run serac cube build --aoi chamoli-rishiganga --from 2021-01-01 --to 2021-02-15 --raw-root data/fixtures
+```
+
 No credentials and no data download are needed for any of these after the first install. To resume the
 work, read [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -124,7 +131,7 @@ contracts/            published JSON Schemas (generated)
 data/events, data/aoi event records and AOI definitions (committed)
 data/fixtures/        tiny real samples for offline tests
 data/benchmark/       event packs for the runout benchmark: inputs and outcomes kept apart
-data/raw|interim|features   DVC-tracked, gitignored
+data/raw|interim|features   gitignored; meant for DVC, which has recorded nothing yet (gap 10)
 data/manifest.jsonl   provenance ledger
 src/serac/{domain,ports,adapters,pipelines,streaming,validation,cli.py}
 src/serac/models/{discriminator,lfh,watch,runout}, src/serac/cascade, src/serac/alerting

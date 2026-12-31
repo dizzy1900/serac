@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
+from pydantic import BaseModel
 
+from serac.domain import topics
+from serac.domain.codec import wrap
 from serac.domain.detection import DetectionCandidate
+from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace
+from serac.ports.bus import Received
+from serac.ports.clock import VirtualClock
 from serac.ports.detector import Detector, DetectorInfo
 from serac.streaming.detector_port import StubDetector
 from serac.streaming.detector_stage import DetectorStage, DetectorStageError
+from serac.streaming.detector_stub import DetectorStubConfig
+from serac.streaming.replay_source import SyntheticReplaySource
 
 
 class _Silent(Detector):
@@ -43,6 +51,18 @@ def test_a_detector_that_never_fires_publishes_nothing() -> None:
     stage = DetectorStage(_Silent())
     assert stage.detections == 0
     assert stage.input_topic == "serac.waveforms"
+
+
+def test_a_detection_is_stamped_by_the_clock_the_stage_was_given() -> None:
+    clock = VirtualClock(datetime(2030, 1, 1, tzinfo=UTC))
+    stage = DetectorStage(StubDetector(DetectorStubConfig(allow_synthetic=True)), clock=clock)
+    published = []
+    for chunk in SyntheticReplaySource().chunks(chunk_seconds=5.0):
+        envelope: Envelope[BaseModel] = wrap(
+            chunk, topic=topics.WAVEFORMS, producer="test", stream_time_utc=chunk.start_time_utc
+        )
+        published += stage.process(Received("0-1", topics.WAVEFORMS, envelope))
+    assert published and {e.produced_at_utc for e in published} == {clock.now()}
 
 
 class _NotAChunk:
