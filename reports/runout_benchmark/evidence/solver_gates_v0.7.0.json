@@ -1,6 +1,6 @@
 {
   "generator": "scripts/runout_benchmark_gates.py",
-  "generated_utc": "2026-12-30T20:58:09+00:00",
+  "generated_utc": "2026-12-31T21:05:37+00:00",
   "provenance": "simulated on made-up ground; no benchmark event was run",
   "solver_version": "0.7.0",
   "solver_commit": "210fecb3e573c2ef6fdbd025c1a0f2660fbf9d3f",
@@ -83,8 +83,8 @@
       "status": "not_met",
       "number_keeps_the_bound": true,
       "expected_failures_behind_it": {
-        "test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]": "front 90 m, bound 30 m",
-        "test_a_slab_below_yield_only_relaxes_its_edge_on_a_fine_grid": "front 90 m, bound 30 m"
+        "test_a_slab_below_yield_only_relaxes_its_edge_on_a_fine_grid": "front 90 m, bound 30 m",
+        "test_v18_a_slab_below_yield_stays_put_on_a_slope[30.0]": "front 90 m, bound 30 m"
       },
       "says": "the centre of a slab below yield moves by 0.10 cells at most at 90 m, 60 m, 30 m, 20 m, 15 m, 10 m, 8 m, 4 m (under one allowed); its steep front edge spreads by up to 11 cells; the number keeps the bound, but 2 tests behind it are expected failures",
       "numbers": {
@@ -185,10 +185,12 @@
       "status": "not_met",
       "number_keeps_the_bound": true,
       "expected_failures_behind_it": {
+        "test_the_error_does_not_grow_under_refinement[front at 45 degrees]": "0.2, 1.6, 1.1%",
         "test_an_oblique_channel_converges_at_fixed_width": "errors under 7e-5 at every cell size",
-        "test_the_error_does_not_grow_under_refinement[front at 45 degrees]": "0.2, 1.6, 1.1%"
+        "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]": "389 s for 705 s",
+        "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m every 400 m]": "804 s for 1252 s"
       },
-      "says": "oblique channels two or more cells wide run at 0.93 to 1.01 of the analytic speed; 0 of 36 are under 0.90, the slowest at 36.87 deg, 2 cells of 30 m, open; the number keeps the bound, but 2 tests behind it are expected failures",
+      "says": "oblique channels two or more cells wide run at 0.93 to 1.01 of the analytic speed; 0 of 36 are under 0.90, the slowest at 36.87 deg, 2 cells of 30 m, open; the number keeps the bound, but 4 tests behind it are expected failures",
       "numbers": {
         "speed_over_analytic": {
           "45 deg, 2 cells of 60 m, open": 0.999768,
@@ -266,8 +268,8 @@
       "status": "not_met",
       "number_keeps_the_bound": true,
       "expected_failures_behind_it": {
-        "test_v16_in_subcritical_flow_down_a_stepped_bed": "0.0007, 0.0015",
-        "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.07, 0.15, 0.13%"
+        "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "0.2, 0.07, 0.15, 0.13%",
+        "test_v16_in_subcritical_flow_down_a_stepped_bed": "0.0007, 0.0015"
       },
       "says": "subcritical flow on a stepped bed drifts by 0.16% at most (5% allowed); the number keeps the bound, but 2 tests behind it are expected failures",
       "numbers": {
@@ -1132,13 +1134,11 @@
       "status": "not_met",
       "number_keeps_the_bound": false,
       "expected_failures_behind_it": {},
-      "says": "13 of 36 expected failures are behind G3, G5, G7, G8, G9, G10",
+      "says": "15 of 38 expected failures are behind G3, G5, G7, G8, G9, G10",
       "numbers": {}
     }
   },
   "expected_failures_behind_no_condition": {
-    "test_a_flow_that_stops_stays_where_it_stopped": "one cell at 90 m keeps 0.4 mm/s; G3 is about a slab below its yield slope; here a film drains off a slope above it",
-    "test_noise_on_a_uniform_flow_decays[1.0]": "keeps 19%: at Fr = 1 one wave stands still; no condition of section 12 names this",
     "test_rounding_in_the_bed_does_not_change_a_surge_that_meets_still_water": "4.49 m; no condition of section 12 names this",
     "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": "0.823; G9 compares run-up at two cell sizes; this compares a position with theory",
     "test_a_front_follows_a_channel_carved_through_faces[EED]": "0.900; G5 asks for two or more cells; this channel is one cell wide",
@@ -1159,6 +1159,8 @@
     "test_a_side_branch_does_not_hold_up_the_valley[3]": "7% later; no condition of section 12 names this",
     "test_a_side_branch_does_not_hold_up_the_valley[14]": "39% later; no condition of section 12 names this",
     "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": "1.0513; no condition of section 12 names this",
-    "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861; G9 compares run-up at two cell sizes; this compares it with a plane"
+    "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": "0.861; G9 compares run-up at two cell sizes; this compares it with a plane",
+    "test_a_flow_that_stops_stays_where_it_stopped": "one cell at 90 m keeps 0.4 mm/s; G3 is about a slab below its yield slope; here a film drains off a slope above it",
+    "test_noise_on_a_uniform_flow_decays[1.0]": "keeps 19%: at Fr = 1 one wave stands still; no condition of section 12 names this"
   }
 }

@@ -94,7 +94,9 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
-- `claude/drop-figures`: the old "9 to 43 % early over drops" is corrected where it was still quoted, and L2 and the benchmark count the two missed pools (gaps 211, 212; pull request [68](https://github.com/dizzy1900/serac/pull/68), which waits to be merged).
+- `claude/drop-figures`: the old "9 to 43 % early over drops" is corrected where it was still quoted, and L2 and the benchmark count the two missed pools (gaps 211, 212; pull request [69](https://github.com/dizzy1900/serac/pull/69)).
+
+**Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check.
 
 The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
@@ -181,7 +183,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 229 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model` and 216 to 220 for `claude/ravaflow-comparison`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 228 were never used.
+**Free numbers.** The next free ones are gap 239 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, 216 to 220 for `claude/ravaflow-comparison`, and 234 to 238 for `claude/forecast-fields`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 228 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

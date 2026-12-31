@@ -117,6 +117,7 @@ Known gap 68).
 | `docs/STATE_OF_THE_ART.md` | serac beside published methods and systems that really run, with a ranked list of what would help most |
 | `docs/WARNING_MESSAGE.md` | what a warning should say and where people should go, what serac's says, and questions for an authority |
 | `docs/VALLEY_ALARM.md` | what an alarm in one valley of Nepal could look like, whom it could help, and what would show that it is not worth building. Not for planning |
+| `docs/ARRIVAL_TIMES.md` | when past flows and floods reached places down their valleys, and why that gives no time band yet. Not for planning |
 | `docs/ASSET_VALUES.md` | published costs of the Langtang assets |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
 | `reports/` | model cards (`reports/MODEL_CARD_*.md`), pre-registrations and results |
