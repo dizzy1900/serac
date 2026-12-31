@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Sequence
+from collections.abc import Collection, Iterable, Sequence
 from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path
@@ -58,6 +58,37 @@ class EvaluationError(SeracError):
 
 class SealBrokenError(EvaluationError):
     """The configuration changed between test evaluations."""
+
+
+class SeenEventsError(EvaluationError):
+    """The model may have learned from the events it was about to be scored on."""
+
+
+def refuse_a_model_that_saw_the_test(
+    model_name: str, learned_from: Collection[str] | None, test_groups: Iterable[str]
+) -> None:
+    """Refuse to score a model on events that shaped it, or whose own events nobody has listed.
+
+    `learned_from` holds the event group of every event the model was trained on, tuned on or
+    chosen by. None means that no such list exists, and that refuses. So public classifiers such as
+    QuakeXNet cannot be scored: their papers do not say which events they used, and serac's test
+    events come from the same catalogue (docs/DETECTOR_OPTIONS.md, section 5).
+
+    Limit: the list has to use serac's group ids. An event under another name is not recognised, so
+    a person has to match an outside list first.
+    """
+    if learned_from is None:
+        raise SeenEventsError(
+            f"{model_name} is not scored: nobody has listed the events it learned from, so it may "
+            "have seen the test set"
+        )
+    tested = set(test_groups)
+    seen = sorted(tested & {cat.resolve_forced_group(g, tested) or g for g in learned_from})
+    if seen:
+        raise SeenEventsError(
+            f"{model_name} is not scored: it learned from {len(seen)} of the test events: "
+            f"{', '.join(seen[:5])}"
+        )
 
 
 # --- the seal -----------------------------------------------------------------------------
@@ -333,10 +364,12 @@ def evaluate(
     regions: np.ndarray,
     group_ids: Sequence[str],
     repo: Path,
+    learned_from: Collection[str] | None,
     forced_groups: Sequence[str] = (),
     notes: Sequence[str] = (),
 ) -> EvaluationResult:
     """Score the held-out fold once, under the seal, with group-level bootstrap intervals."""
+    refuse_a_model_that_saw_the_test(model_name, learned_from, [*group_ids, *groups.tolist()])
     seal = check_seal(repo, scheme)
     truth = np.asarray(truth, dtype=int)
     predicted = np.asarray(predicted, dtype=int)
@@ -454,10 +487,14 @@ def paired_bootstrap(
     challenger_predicted: np.ndarray,
     incumbent_predicted: np.ndarray,
     groups: np.ndarray,
+    challenger_learned_from: Collection[str] | None,
+    incumbent_learned_from: Collection[str] | None,
     iterations: int = BOOTSTRAP_ITERATIONS,
     seed: int = BOOTSTRAP_SEED,
 ) -> PairedComparison:
     """Resample the same groups for both models, so their shared difficulty cancels."""
+    refuse_a_model_that_saw_the_test(challenger, challenger_learned_from, groups.tolist())
+    refuse_a_model_that_saw_the_test(incumbent, incumbent_learned_from, groups.tolist())
     truth = np.asarray(truth, dtype=int)
     a = np.asarray(challenger_predicted, dtype=int)
     b = np.asarray(incumbent_predicted, dtype=int)
