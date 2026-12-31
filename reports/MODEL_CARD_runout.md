@@ -31,7 +31,7 @@
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
 | Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`); **all from solver v0.2.0** |
-| Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.3.0 |
+| Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.4.0. The retired surrogate fills none of the two fields added in 0.4.0 |
 
 **The ensemble is not 230 equivalent 30 m runs.** 222 of the 230 members ran on the 60 m grid,
 because a 30 m member costs 9-11x a 60 m one and this machine was shared. The convergence study

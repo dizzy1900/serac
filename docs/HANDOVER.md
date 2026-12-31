@@ -87,6 +87,7 @@ As of 31 December. `gh pr list` has the current state.
 | Pull request | What it is | What it waits for |
 |---|---|---|
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | the owner (Q11) |
+| [72](https://github.com/dizzy1900/serac/pull/72) | The forecast can state the chance of arrival and answer by volume class (`CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237). Tried on made-up runs only | the owner |
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
@@ -144,7 +145,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-Q2, Q6, Q7, Q8 and Q22 are answered: Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are not built yet. Q8 is yes too: the two old accuracy targets go on guarding promotion. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Q2, Q6, Q7, Q8 and Q22 are answered: Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are built (`transect_reach`, `volume_classes`; amendments 18 and 19). They were filled from made-up runs only, and no alert reads them (gaps 234 to 237). ADR-0035's rules for warnings and for sources of a volume are **not** accepted. Q8 is yes too: the two old accuracy targets go on guarding promotion. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
@@ -183,7 +184,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 239 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, 216 to 220 for `claude/ravaflow-comparison`, and 234 to 238 for `claude/forecast-fields`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 228 were never used.
+**Free numbers.** The next free ones are gap 239 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, and 216 to 220 for `claude/ravaflow-comparison`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215, 222 to 228 and 238 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

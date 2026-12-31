@@ -203,7 +203,7 @@ def test_an_unlikely_transect_is_stated_and_not_dropped(lib: Library) -> None:
     last = forecast.reach[-1]
     assert last.probability.best is not None and 0.0 < last.probability.best < 0.5
     joined = " ".join(forecast.cascade.assumptions)
-    assert f"galchhi: probability of arrival within 6 h is {last.probability.best:.2f}" in joined
+    assert f"galchhi: share of members arriving within 6 h is {last.probability.best:.2f}" in joined
     assert _arrival(forecast, "galchhi").arrival_time_min.low > 0.0
 
 
