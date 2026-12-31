@@ -42,7 +42,7 @@ You get a folder. File names below are paths in it. The documents point to other
 
 ## What we already know to be wrong
 
-All of this was measured on made-up ground, with solver version 0.7.0, which is proposed and not yet accepted. It misses 36 of its own test cases; version 0.6.0 missed 41.
+All of this was measured on made-up ground, with solver version 0.7.0, which is proposed and not yet accepted. It misses 38 of its own test cases; version 0.6.0 missed 41. Two of the 38, pools in a diagonal channel, were added later and are not in the folder; 0.6.0 would miss them too.
 
 | Fault | Size | Mended? |
 |---|---|---|
@@ -93,8 +93,8 @@ A condition that is loosened now is loosened after its result was seen. If you w
 
 ## 3. What evidence is enough for a fault without a measured effect?
 
-Before the ensemble starts, our own rule wants the effect on arrival time of each of the 36 missed cases. 23 have one at 60 m cells and 22 at 30 m. At 60 m, ten more have an arrival error that cannot be pinned on the
-fault, and in three the fault does not touch an arrival, so no number can exist. More runs of the same kind will not help.
+Before the ensemble starts, our own rule wants the effect on arrival time of each of the 38 missed cases. 24 have one at 60 m cells and 22 at 30 m. At 60 m, ten more have an arrival error that cannot be pinned on the
+fault, in three the fault does not touch an arrival, so no number can exist, and in one the flow of the reference stays too thin to count as arrived. More runs of the same kind will not help.
 
 **Open:** `faults/ARRIVAL_EFFECTS.md`, sections 3, 4 and 6.
 
