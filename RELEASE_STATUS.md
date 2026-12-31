@@ -1744,7 +1744,7 @@ Found 2026-12-31 by a design study, `docs/VOLUME_OPTIONS.md`. Nothing was run. T
     Elevation models are good to a few per cent, and their images come after days.
 150. **With no volume, the 5 % bounds of a v2 forecast hold on average over the volume range and not for each size.** In stored runs of a replaced solver the largest quarter of slides breaks the early bound an estimated 12 to 19 % of the time, and up to 31 % if friction is low too. The late bound has the same fault for small slides.
     ADR-0035 proposes to give the answer for four volume classes as well. That needs the owner, code, a contract field, and an amendment before any member is run.
-151. **A new optional field in a contract breaks readers of the older schema.** The published schemas forbid unknown fields, and serac writes empty fields out, so even an unused one is refused. This holds for `transect_reach` of ADR-0019 too. No document tells consumers to update first.
+151. **A new optional field in a contract breaks readers of the older schema.** The published schemas forbid unknown fields, and serac writes empty fields out, so even an unused one is refused. This holds for `transect_reach` of ADR-0019 too. **Since 2026-12-31 `contracts/README.md` tells consumers to update first**, and a test shows the refusal. The schemas are as strict as before, and nobody has been told in person: no consumer is known.
 152. **The published event list of a seismic volume method has coordinates in the wrong rows.** In doi:10.5066/P13FCYQO several late rows carry the place of another slide. Eight of M2's ten validation events are in that list. Nothing in serac reads it.
 
 ### What a comparison with the state of the art found (numbered from 160)

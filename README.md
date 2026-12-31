@@ -10,7 +10,7 @@ Blatten 2025 and Kolka 2002.
 
 serac is a standalone project: no parent organisation, no private dependencies. Downstream
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
-`serac` internals.
+`serac` internals. They have to update before serac does: `contracts/README.md` says why.
 
 > **Status on 30 December 2026: research code. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed

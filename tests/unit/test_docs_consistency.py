@@ -48,6 +48,7 @@ LIVING_DOCS = (
     "AGENTS.md",
     "CLAUDE.md",
     "CONTRIBUTING.md",
+    "contracts/README.md",
     "docs/ARCHITECTURE.md",
     "docs/ASSET_VALUES.md",
     "docs/CREDENTIALS.md",
