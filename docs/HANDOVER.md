@@ -17,7 +17,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). The next plan gives no direction (gap 128), and should not be run before its mass is mended |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). The next plan gives no direction (gap 128), and should not be run yet: its two ways of working out the mass disagree by up to a factor of 10 on a slide used for development |
 | M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`), but no flow depth is known |
 
@@ -83,7 +83,7 @@ As of 30 December. `gh pr list` has the current state.
 
 They change some of the same documents, so expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`. Keep the gaps of both sides, in order of number.
 
-**The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's second computer, under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
+**The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
 was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
 
 - **If it finishes**, it starts an agent that writes the result as D22 and updates 40. If 40 has a D22, that has happened.
@@ -186,7 +186,7 @@ gh pr list                          # the open work
 - A pre-registration is changed only by adding an amendment that says what had been seen. Never open a
   sealed test set to look.
 - Read a dataset's licence before pushing anything made from it.
-- The whole suite takes GitHub 2 to 7 minutes. On a laptop with little memory, run named test files,
+- The whole suite takes GitHub 7 to 10 minutes. On a laptop with little memory, run named test files,
   or push to a draft pull request and let GitHub run it.
 - A test that replaces a function of `solver.py` must run the reference step (`compiled=False`), or it tests nothing (28).
 - Results can differ between a Mac and Linux by about one part in a million. Compare with 1e-5, not 1e-6.

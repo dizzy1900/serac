@@ -70,26 +70,23 @@ Consequences, all intended:
 | Suite | Checks | Result |
 |---|---|---|
 | `validate-events` | 80 | pass |
-| `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
+| `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **26** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
-| **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (gaps 14, 86 to 88) |
-| **`validate-runout`** | **40** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
+| **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 5 warnings** (gaps 14, 86 to 88) |
+| **`validate-runout`** | **41** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **452** | |
+| **total** | **456** | |
 
-The counts in this table, except the row of `validate-runout` and the total, were read from GitHub run
-[51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
-slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
-unmet criteria. The four unmet criteria were the only ones. Three entries are the
-exception. The `validate-discriminator` row and the 599 transient rows of `validate-ingest` were measured on
-pull request 18's branch, where `validate-lfh` was 25 checks. Pull request 19 adds one, which stops the rejected config 0.3.0
-from being sealed. The suite judges M2's default config 0.1.0 only. The row of `validate-runout` was measured
-on 2026-12-26 with solver v0.6.0 in the tree (gap 74): the suite passed until the solver changed. The project's owner accepted
+The counts and results in this table were read from one GitHub run,
+[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026.
+One check of `validate-lfh`, added by pull request 19, stops the rejected config 0.3.0
+from being sealed. The suite judges M2's default config 0.1.0 only. `validate-runout`
+passed until solver v0.6.0 came into the tree on 2026-12-26 (gap 74). The project's owner accepted
 the three unmet criteria this left by name on 2026-12-26, so CI allows them until a new ensemble exists.
 The other two are the retired surrogate's: its arrival
 coverage was only a warning, and the missing record of each side's misses was not reported at all. The
@@ -401,7 +398,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
 | Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
-| AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 104 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
+| AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 107 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
 | Sentinel-2 CDSE adapter | yes | yes | yes (fakes) | search only | no | no |

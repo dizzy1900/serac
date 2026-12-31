@@ -190,9 +190,9 @@ Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why
 
 - **Do not run this plan as it stands.** Two reviews advised mending the mass first, and a study of 30 December (pull request [47](https://github.com/dizzy1900/serac/pull/47)) found why its mass rule would fail even with perfect data, and proposes
   another mass. Next: review that study, then write a new plan with it.
-- **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because the two mass estimators disagree at Lamplugh. The likeliest result is a force without a mass, and publishing that needs a
+- **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
   contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
-- If the owner says yes, follow the plan as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+- If the owner wants the 0.6.0 plan run in spite of that advice, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
 - **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
 - `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
 - **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:
