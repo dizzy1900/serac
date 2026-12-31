@@ -89,7 +89,7 @@ As of 31 December. `gh pr list` has the current state.
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** one agent, on `claude/live-reception`. It measures for some hours how late live seismic records arrive and how often they stop (gap 193). If the branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** nobody. The last piece was four hours of live reception (`docs/LIVE_RECEPTION.md`, branch `claude/live-reception`, gaps 193 to 197). Of these only 194 can be taken at once: a live feed that does not give up, waits longer from try to try and asks for what it missed.
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
