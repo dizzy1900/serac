@@ -17,4 +17,4 @@ So an old schema refuses every message from a newer serac, also one that does no
 - A new major version gets a new file name. Fields may then disappear or change their meaning, and the project's owner decides on it.
 
 Two new fields are proposed for `cascade-forecast.v0.json`, `transect_reach` (ADR-0019) and `volume_classes` (ADR-0035). Neither is in the file, and both wait for the owner.
-`tests/contract/test_readers_update_first.py` shows the refusal.
+One of the contract tests in this repository shows the refusal.
