@@ -1735,3 +1735,21 @@ Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_20
     changes data files and the index built from them, and then the validator can ask for the notes.
 148. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
     them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.
+
+### What a comparison with the state of the art found (numbered from 160; 149 to 159 are kept for other branches)
+
+Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.md`. No person has reviewed it, and no code was run for it.
+
+160. **"r.avaflow could not be obtained" was wrong when written.** Gap 39, `infra/docker/ravaflow/README.md`, the runout model card and `reports/runout_range/REPORT.md` say so, from 2026-09-03 on. Version 4.0G has been
+    on Zenodo since October 2024 (record 14005917, CC BY 4.0), and the author's site, landslidemodels.org, offers the source without a registration step on the page. The search had tried another site. Nothing was downloaded, built or run, and the licence inside the code was not read. serac's solver is still not r.avaflow, and
+    is still not compared with it.
+161. **Alarms in the valley were never compared.** `docs/DETECTOR_OPTIONS.md` says it did not examine river gauges, trip wires, radar or geophones near the channel. The systems found that did warn on such flows use
+    exactly those, though only one has a published count (doi:10.5194/nhess-23-3015-2023). serac has no trigger that takes such a signal.
+162. **M2 was never compared with lsforce**, the open USGS package for the same task (doi:10.1785/0220210004). A published use of it explains 85 % of the Blatten records from stations 33 to 110 km away
+    (doi:10.1038/s43247-026-03983-1). M2's default explains 19 % and refuses, and M2 takes no station nearer than 0.5°. Stations, band and Earth model differ, so this does not say which code is better.
+163. **Damage follows from depth alone.** At Montecito only a model that used momentum flux gave the right number of damaged buildings (doi:10.5194/nhess-24-1459-2024, abstract read). M5 has no input for speed.
+164. **Alert texts are in English only, and give no route or safe place.** `src/serac/alerting/generator.py` sets `en-US`, and so do
+    `src/serac/streaming/cap_stage.py`, `src/serac/streaming/cap_stub.py` and the default in `src/serac/domain/cap.py`. In August 2026 the official texts in Nepal were
+    criticised for being generic and in one language. serac sends nothing, so nobody was affected.
+165. **The breach relation is an old one, fitted to nine dams.** Newer ones are said to rest on 42 and 52 (doi:10.1061/(asce)nh.1527-6996.0000545, doi:10.1007/s10346-011-0271-y). Neither paper was read, and serac's
+    relation was never scored beside them.
