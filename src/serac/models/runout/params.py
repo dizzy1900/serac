@@ -14,7 +14,7 @@ from typing import Any, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SOLVER_NAME = "serac-swe-voellmy"
-SOLVER_VERSION = "0.6.0"
+SOLVER_VERSION = "0.7.0"
 """Bumping this invalidates every cached run and the frozen ensemble design."""
 
 RUNOUT_CONTRACT_VERSION = "0.1.0"
@@ -45,6 +45,12 @@ SUPERSEDED_SOLVER_VERSIONS: dict[str, str] = {
         "v0.5.0 took all pressure from a centred gradient, which drains a level floor that ends in "
         "a drop too fast. On the same seven beds flow arrived 14 to 47% early at 60 m cells and 9 "
         "to 22% at 30 m. No ensemble was run with it."
+    ),
+    "0.6.0": (
+        "v0.6.0 took a cliff in a one-cell diagonal channel for slope, so water at its edge pulled "
+        "on the pool below: energy rose by up to 64% of what was available at 60 m cells and more "
+        "at smaller ones. Channels oblique to the grid, two or more cells wide, ran at 0.63 to "
+        "1.01 of the analytic speed. No ensemble was run with it."
     ),
 }
 """Solver versions whose committed results are kept as evidence, and what is wrong with each.
@@ -146,7 +152,7 @@ class SolverSettings(BaseModel):
 
     resolution_m: float = Field(default=30.0, gt=0.0, allow_inf_nan=False)
     cfl: float = Field(default=0.45, gt=0.0, le=0.9, allow_inf_nan=False)
-    """Use 0.8 at most: at 0.9 noise on level flow grows in v0.6.0 (gap 84)."""
+    """Use 0.8 at most: at 0.9 noise on level flow grows since v0.6.0 (gap 84)."""
     max_time_s: float = Field(default=7200.0, gt=0.0, allow_inf_nan=False)
     max_steps: int = Field(default=400_000, ge=1)
     dry_depth_m: float = Field(default=0.02, gt=0.0, allow_inf_nan=False)

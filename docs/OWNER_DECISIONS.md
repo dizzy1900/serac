@@ -15,19 +15,19 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | | Question | Recommendation | When | Blind |
 |---|---|---|---|---|
 | **Q1** | Who reviews this work? | One runout specialist first | **now** | |
-| **Q2** | Accept solver v0.7.0? | Yes, once its cost is timed again | after the second timing | yes |
+| **Q2** | Accept solver v0.7.0? | Yes | **answered** on 31 December 2026: accepted | |
 | **Q3** | Which river bed may carry the runs? | None yet. A terrain specialist looks first | after Q1 | yes |
-| **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q2 and Q3 | yes |
-| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1, Q2 and Q4 | yes |
+| **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q3 | yes |
+| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1 and Q4 | yes |
 | **Q6** | Which range of release volumes? | 10 to 200 million m³ | **now** | yes |
 | **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **now** | |
 | **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **now, but only after Q6** | |
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
-| **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 and Q2 | yes |
+| **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
-| **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now**, before the new cost is known | yes |
-| **Q12b** | How large may that budget be? | Set it when the cost is known | after the second timing | yes |
+| **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
+| **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
 | **Q14 to Q19, Q21** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 
@@ -50,20 +50,19 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a, Q13, and Q22 once Q6 is answered. Finding people takes longest.
-2. **After the second timing of solver v0.7.0:** Q2 and Q12b. The first gave 145 core-hours against a budget of 120, on a busy machine, and is probably too high.
-   The second is running under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): all 357 runs again, and a run counts only if the machine was quiet before and after it.
-   So far only a few count, because the machine is busy; on a quiet one it takes about three hours. If it is not complete after 72 hours, the 145 stands. **You can help: leave the machine to it.**
-3. **Q3**, once a specialist has looked. It does not depend on Q2.
-4. **Q4**, after Q2 and Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
-5. **Q5**, after Q2 and Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
+1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a and then Q12b, Q13, and Q22 once Q6 is answered. Finding people takes longest.
+2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
+   All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
+3. **Q3**, once a specialist has looked. It does not depend on the solver.
+4. **Q4**, after Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
+5. **Q5**, after Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
 6. **Last, the answer file** `owner_decisions.json`. The launcher reads four answers from it (Q3, Q6, Q7, Q8), with your name and a date. Only you may write it.
    **Do not write it yet.** It names a bed by its hash, and the code still means today's bed (`d33c0ab7…`), which is refused anyway. Answer in words for now.
    An agent then writes the amendments and changes the code, before any run.
 
 The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say whether a forecast beats simple laws at places it was not fitted to.
 
-**The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
+**The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: accepted (Q2) and merged on 31 December. Pull request 43 (Q11) is built on it. Merging it accepts the diagnosis, not the step it proposes.
 [46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies. They were merged on 31 December, which runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged too.
 [50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22), a study, was merged as well, which runs nothing and decides nothing. Do not open it before you have answered Q6.
 
@@ -81,7 +80,9 @@ AI agents wrote and reviewed everything. Q3, Q5 and Q10 need a person's judgemen
 **Recommendation:** the first. [`SPECIALIST_INVITATION.md`](SPECIALIST_INVITATION.md) has all you need for it: the steps, an invitation to fill in, a brief of ten minutes, and commands that make the folder of files to send.
 Ask for advice on the blind questions first, then for a review of the solver and the benchmark rules: the amendments to those rules give a Langtang result away. It cannot be the person of Q9, because the review shows how the model errs.
 
-### Q2. Accept solver v0.7.0, or keep v0.6.0?
+### Q2. Accept solver v0.7.0, or keep v0.6.0? (answered)
+
+**Accepted.** On 31 December 2026 the owner told an AI agent to accept it if it is of high quality and serves the project. The agent judged so from the record; no person has reviewed the solver. What follows is the question as it stood.
 
 Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR-0030](https://github.com/dizzy1900/serac/blob/1cf9e3c1ad0042e65948b30dfe5fdc4c66cd3c7c/docs/adr/ADR-0030-corner-falls-and-staircase-banks.md), all on made-up ground.
 
@@ -93,14 +94,14 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 | Early arrival over drops along the grid, 60 m cells | 9 to 43 % | the same |
 | Pools in a diagonal channel two cells wide, 60 m cells | 14 % early on average, 25 % at worst | **18 %, and 36 % at worst** |
 | Time for one step | 1 | 1.24 to 1.5, timed on a busy machine |
-| Cost of the benchmark (budget 120 core-hours) | 65 | 145, being timed again |
+| Cost of the benchmark (budget 120 core-hours) | 65, busy machine | 74, quiet machine |
 
 - **Accept:** longer runs, one case lost that v0.6.0 met, and the worse pools. It settles the solver for Q4, Q5 and the benchmark, but opens none of them by itself.
 - **Mend the pools first:** the cause is known, but it means another version, and every measurement again.
 - **Keep v0.6.0:** no new measurements, but the false energy and the slow channels stay.
 
-**Recommendation:** accept after the second timing, if you can live with the worse pools. If the timing does not finish, you can still accept: the ensemble does not depend on it, and Q12b then
-starts from 145. **Unknown:** the true cost, and which way its errors add up on a real valley.
+**Recommendation:** accept, if you can live with the worse pools. The second timing, for which this answer waited, puts the benchmark within its budget by the middle value.
+**Unknown:** the cost on real ground, and which way the solver's errors add up on a real valley.
 
 ### Q3. Which river bed may carry the ensemble?
 
@@ -144,7 +145,7 @@ The registered plan runs its main members at 60 m, and stops if a timing pilot p
 - **Mixed.** Risk: low and high friction then carry different grid errors.
 - **Any of them on a rented machine:** faster, for money. No price is held.
 
-**Recommendation:** wait. After Q2 and Q3, let an agent run the timing test on a quiet machine ([workflow 2](NEXT_WORKFLOWS.md)). Then take 30 m if you can accept the measured time, otherwise 60 m with its
+**Recommendation:** wait. After Q3, let an agent run the timing test on a quiet machine ([workflow 2](NEXT_WORKFLOWS.md)). Then take 30 m if you can accept the measured time, otherwise 60 m with its
 errors stated in every forecast. Avoid the mix, and approve no paid computing before that. **Unknown:** the real cost across the friction range.
 
 ### Q5. What evidence is enough for solver faults without a measured effect?
@@ -270,24 +271,25 @@ Pull request 40 asks whether this fault should become a benchmark condition. Ask
 If the main table costs more than 120 core-hours, every event gets half the runs. The rules do not say whether extra runs, drawn where evidence is thin, count too.
 Evidence: "The cost of the benchmark" in pull request [40](https://github.com/dizzy1900/serac/pull/40). The full record is in the amendments file, which is closed until you have answered.
 
-| Core-hours, middle estimate (range) | v0.6.0 | v0.7.0, first timing |
+| Core-hours, middle estimate (range) | v0.6.0, busy machine | v0.7.0, quiet machine |
 |---|---|---|
-| Main table | 65 (32 to 128) | **145** (21 to 431) |
-| With the extra runs expected | 100 | 224 |
-| With all those of the new analyses | 168 | 380 |
-| Smaller design, main table | 36 | 83 |
+| Main table | 65 (32 to 128) | **74** (36 to 149) |
+| With the extra runs expected | 100 (50 to 191) | 115 (56 to 218) |
+| With all those of the new analyses | 168 (85 to 309) | 195 (97 to 355) |
+| Smaller design, main table | 36 (18 to 73) | 42 (20 to 87) |
 
-Four runs were cut off that v0.6.0 had finished. Had they finished too, the 145 would be about 95. That was calculated after the total was seen, so nothing may rest on it. As measured, the rules cannot be frozen with v0.7.0.
+The first timing of v0.7.0, on a busy machine, gave 145 for the main table; this one replaces it. By the middle value, which the rules go by, the main table is within 120, also with the extra runs expected, but not with all those of the new analyses. The high ends are over it.
+All of it was timed on made-up valleys.
 
 **Q12a, now. Do they count?**
 
 - **Yes:** the budget covers what is really spent. Risk: the smaller design, with weaker results, becomes more likely.
 - **No:** only the main table has to fit, and the true cost is hidden.
 
-**Recommendation:** yes. Answer before the second timing is known, so that its result cannot steer the rule.
+**Recommendation:** yes, as before the second timing. That advice was to answer before its result was known, so that the result could not steer the rule. The result is now in the table above. If you had seen it, say so in your answer.
 
-**Q12b, after the second timing. How large may the budget be?** Keep 120, and take half the runs if the cost is over it. Or raise it: more time on your own machine, and the full design.
-**Recommendation:** set it to cover the line of the table that you want, before the rules are frozen. **Unknown:** on which side of 120 the main table lies.
+**Q12b, now, after Q12a. How large may the budget be?** Keep 120, and take half the runs if the cost is over it. Or raise it: more time on your own machine, and the full design.
+**Recommendation:** set it to cover the line of the table that you want, before the rules are frozen. If all extra runs count, 120 does not cover the third line. **Unknown:** what the real events cost.
 
 ### Q13. Get the source that settles Chamoli's arrival time?
 
@@ -336,6 +338,7 @@ Q9   Source outlines:                  I look for a person / nobody
 Q11a False pits:                       state the limit / allow one build
 Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
 Q12a Extra runs count in the budget:   yes / no
+Q12b Budget in core-hours:              keep 120 / raise it to:
 Q13  Chamoli's arrival time:           try for the paper / buy the images / leave it
 Q14a M2, a force alone:                run the plan / mend the mass first / stop M2
 Q14b M2, direction if the test passes: yes / no
@@ -350,4 +353,4 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q2 and Q12b (second timing), Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1, Q2 and Q4).
+**Not in the form, because they wait:** Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1 and Q4).

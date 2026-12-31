@@ -287,6 +287,39 @@ def test_so_it_does_when_the_window_moves_and_shrinks() -> None:
     assert assert_same(case).outflow_volume_m3 > 0.0
 
 
+@pytest.mark.parametrize("tread", [1, 3, 4, 7])
+@pytest.mark.parametrize("bank", [6.0, 150.0])
+def test_so_it_does_along_staircase_banks(tread: int, bank: float) -> None:
+    """Fast water between banks that step up a row every `tread` columns, high and nearly topped."""
+    row, col = np.mgrid[:24, :40]
+    channel = (row - col // tread >= 2) & (row - col // tread < 5)
+    bed = np.where(channel, 0.0, bank) - 1.2 * col - 1.2 * row / tread
+    depth = np.where(channel & (col < 12), 8.0, 0.0)
+    outflow = np.zeros(bed.shape, dtype=bool)
+    outflow[-1] = outflow[:, -1] = True
+    case = Case(
+        bed=bed,
+        mask=np.ones(bed.shape, dtype=bool),
+        outflow=outflow,
+        depth=depth,
+        hu=depth * 14.0,
+        hv=depth * 14.0 / tread,
+        mu=0.005,
+    )
+    for turned in (
+        case,
+        replace(
+            case,
+            **{
+                name: getattr(case, name)[::-1].T
+                for name in ("bed", "mask", "outflow", "depth", "hu")
+            },
+            hv=-case.hv[::-1].T,
+        ),
+    ):
+        assert assert_same(turned).steps > 10
+
+
 def test_the_compiled_step_is_the_default() -> None:
     case = valley(1)
     solver = VoellmySolver(

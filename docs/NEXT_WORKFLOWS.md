@@ -1,7 +1,7 @@
 # Next workflows
 
 Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 31 December 2026.
-Where it gives solver v0.6.0's numbers, pull request 40 (v0.7.0, not accepted yet) changes them. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
+Solver v0.7.0 was accepted on 31 December 2026 (pull request 40); numbers of v0.6.0 are marked as such. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result of a model is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
 time, no alert and no avoided loss. Number 1 was done on 26 December.
@@ -9,10 +9,10 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
-| 2 | Time the compiled solver and choose the grid | the owner's choice of solver (40) and bed (3), because either starts it again; a quiet machine | not usefully |
+| 2 | Time the compiled solver and choose the grid | the choice of bed (3), because a new one starts it again; a quiet machine. The solver is settled | not usefully |
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
-| 5 | Get the hindcast benchmark ready | a person to draw outlines, a specialist, and pull request 40 | no: what an agent could do is in 40 |
+| 5 | Get the hindcast benchmark ready | a person to draw outlines, and a specialist | no: what an agent could do is done |
 | 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
@@ -28,8 +28,8 @@ part 1 of L0 (ADR-0023).
 | 1 | An alarm in one valley | put the questions of [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md) to the operator of the gauges on the Seti Khola | the owner. The desk study is **done**; it says when not to build one |
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
-| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9) and the solver (Q2), then workflow 5 |
-| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once the timing run has ended (3 January at the latest) and 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
+| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9), then workflow 5 |
+| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
@@ -62,7 +62,7 @@ part 1 of L0 (ADR-0023).
 **Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 9 to 43 % early in tests;
 at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 
-1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It rewrites the committed `reports/runout/compiled_v0.6.0.json`.
+1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes a record for v0.7.0 into `reports/runout/`. The committed one, `reports/runout/compiled_v0.6.0.json`, is of the version before.
 2. That is one member with one friction, for four simulated hours, and without the recorder that every member of the ensemble carries. So also time five library
    members across the plan's range of friction, each to the plan's six hours, at both grids, one at a time:
 
@@ -83,8 +83,9 @@ at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
    It also sets the plan's own figures for storage against its cap of 512 MB: every plan with main members at 30 m is above it, unless the pilot finds smaller members than the plan assumes.
    The design has **884 runs**: section 5.5 of the plan says 852, and amendment 1 added the 32 of `bed_alt`. What may be added later, a larger library or a second verification block, is listed apart.
 
-**What is known:** **four** simulated hours of one member took 984 s at 30 m and 103 s at 60 m, on a busy laptop. For 640 members of four hours that is about 175 and 18 core-hours.
+**What is known:** with solver v0.6.0 **four** simulated hours of one member took 984 s at 30 m and 103 s at 60 m, on a busy laptop. For 640 members of four hours that is about 175 and 18 core-hours.
 **The plan runs six hours**, so its library costs more: about 262 and 28 if each further hour costs the same as the first four did on average, which nobody has measured. The other 244 runs come on top.
+A step of v0.7.0 took 1.3 to 1.4 times as long on a made-up valley (ADR-0030), and no corridor member has been timed with it, so expect more than these figures.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
@@ -126,7 +127,7 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 28 of the 41 missed cases have a number at 60 m cells and 27 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.6.0.json`: copy the 60 m values, because the main block runs at 60 m |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 23 of the 36 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
 | L4 | the compiled and the plain step compared on at least eight members, with the two commands below. Not measured yet. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's four answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
 | L11 | workflow 3 |
@@ -178,18 +179,20 @@ names off CI's list, as far as they are met.
 
 **Why.** It is the only test of whether the runout model beats simple laws at places it was not fitted to. `uv run serac benchmark status` says what stops it.
 
-1. **Get the solver past its gates.** They are measured for v0.6.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
-   G8 (energy at a cliff in a narrow diagonal channel) needs a change to the solver. G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
+1. **Get the solver past its gates.** They are measured for v0.7.0 (`scripts/runout_benchmark_gates.py`, gap 108), and three still stop every event.
+   G8 (energy at a cliff) is left in one flow only, fast water in a channel that steps up a row every six columns. It comes from `cos(theta)` in the equations and not from the corners (ADR-0030). G3 needs a decision in `AMENDMENTS.md` on whether the centre or the
    front of a slab counts. G12 needs the outlines of item 3. Two more do not stop a freeze, but make it count events as misses: G5 (speed in a channel oblique to the
-   grid) for Chamoli and Kolka, and G9 (run-up on a slope) for Blatten. So settle them before the freeze. After any change to `solver.py` or `solver_kernel.py`, run the script again.
+   grid; its number holds, and two expected failures behind it still count) for Chamoli and Kolka, and G9 (run-up on a slope) for Blatten. So settle them before the freeze. After any change to `solver.py` or `solver_kernel.py`, run the script again.
+   **A gate can hold and a valley still be wrong**: V-shaped valleys that cross the grid are far too slow (gap 109), and no condition looks at them.
 2. **Finish the event pack for Langtang.** Terrain, traced path and the four transects are there (C17 of `reports/runout_benchmark/AMENDMENTS.md`). Only the source
    outline of item 3 is missing. If the freeze is made without it, rule R8 and the friction conditioned on Langtang stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
    Give that person `docs/SOURCE_OUTLINES.md` as a file and nothing else. A link leads to the project's front page, which states model results.
-4. **Decide whether the top-ups count towards the budget.** The cost is measured on made-up valleys (D18): about 65 core-hours (32 to 128), or 100 with the
-   expected top-ups, against 120. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count.
+4. **Decide whether the top-ups count towards the budget** (the owner, Q12 of `docs/OWNER_DECISIONS.md`). On made-up valleys the measured cost with solver v0.7.0 is 74 core-hours
+   (36 to 149) against 120, and 115 (56 to 218) with the expected top-ups, so the cost does not stop `freeze`. With all those of the new analyses it is 195. The protocol does not say whether top-ups count.
+   This is the second timing, on a quiet machine (D22); the first gave 145 on a busy one (D20). For v0.6.0 it was 65, or 100 with the top-ups.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`
-   (about two processor-hours). After a change to the design alone, `report` is enough.
+   (about three processor-hours). After a change to the design alone, `report` is enough.
 5. **Fetch what the packs leave out.** Some inputs are not in git because of their licences: `serac benchmark fetch-terrain kolka-karmadon-2002` for Kolka, and for
    Chamoli the Zenodo record named in `data/benchmark/runout/README.md`, then `scripts/build_benchmark_terrain.py chamoli DIR`.
 6. A person reviews the rules. Then `serac benchmark shakedown`, `freeze`, `run` and `evaluate`, in that order. `freeze` refuses while the solver gates, a source

@@ -890,3 +890,64 @@ there. It could not have drawn the source outline and did not. The path is compu
 from other starts nearby and on two other grids run down the same valley. D17 says that no pack exists; now only the
 source outline is missing. The cost of D18 was measured on a window of 1024 by 879 cells. The pack has 1143 by 1053,
 a third more, and the cost was not measured again.
+
+**D20. With solver v0.7.0 the measured cost is over the budget (2026-12-30 UTC, before any run).** Timed as in D18, on the same made-up valleys. No
+event's terrain or release was opened. The record is `reports/runout_benchmark/cost_v0.7.0.json`. v0.7.0 is proposed and the owner has not accepted it.
+
+| Core-hours, all events, shakedown and Langtang | v0.6.0 (D18) | v0.7.0, low | Central | High |
+|---|---|---|---|---|
+| Table of section 13, no top-ups | 65 | 21 | **145** | 431 |
+| With the top-ups D7 expects | 100 | 30 | **224** | 629 |
+| With every top-up of the new analyses (D17) | 168 | 49 | **380** | 1,023 |
+| With every top-up the harness can draw | 298 | 84 | **668** | 1,749 |
+
+- **The budget is not moved.** Section 13 says what follows if this measurement stands: every event drops to 64 + 32 members and 8 pairs. That design costs 83 (12 to 252)
+  without top-ups and 161 with those D7 expects. The protocol still has the larger design, so `serac benchmark freeze` refuses v0.7.0. Changing it, or timing again, is the owner's choice.
+- **How busy the machine was.** It has 10 cores and other projects were running. The load was 5.9 to 32.1, median 11.3 (D18: 4.8 to 59.3, median 6.9). The first
+  117 runs were timed four at a time by this project itself, at a load of up to 32. The other 240 were timed one at a time, at a load of 6 to 18. The fixed small run took
+  0.058 to 0.162 s, median 0.091 (D18: 0.054 to 0.123, median 0.073).
+- **The figure is probably too high for that reason, and by more than the slower clock.** A run at twice the cell size is stopped after 120 s. Four of Blatten's (members 4, 6, 12
+  and 24) reached that, where v0.6.0 finished them in 67 to 100 s. A run of that size that does not finish has nothing to be compared with, so the rule takes it to go on to its time limit, and Blatten's mean
+  member goes from 354 to 1,154 s. That alone is more than half of the excess, and why the range is so wide.
+- **What it might be on a quiet machine.** These are calculations and not measurements, made after the total had been seen, and no decision may rest on them. If those four runs finish at the number of steps they had with
+  v0.6.0, at their own pace (125 to 160 s): 95 core-hours, and 144 with the expected top-ups. If also every run is scaled to the fastest of the small runs: 69 and 107. By the same scaling v0.6.0 would need 44 and 67.
+- **So nobody knows yet on which side of 120 the first line lies.** With the expected top-ups it is above in two of the three readings. v0.7.0 is dearer in any case: in 310 runs that finished with both, with the
+  same number of steps, it used 1.24 times the processor time in the median and 1.38 times in the sum, part of which is the busier machine.
+- No run was timed again after the total was known, because choosing which to repeat would choose the answer. A fair repeat times all 357, one at a time, on a machine doing nothing else.
+- As in D19, Langtang's pack has a third more cells than the window timed here.
+
+**D21. The cost of solver v0.7.0 is timed again, and this says beforehand which runs count (2026-12-31 UTC, before any run of the repeat).** The owner asked for the repeat
+after seeing D20's total and its rough corrections. So this is not blind to the first answer, and the rule below leaves no choice open once the timing starts.
+
+- **All 357 runs are timed again**, one at a time, into a new folder. None of D20's is reused. Members, valleys and caps are unchanged.
+- **A run counts if the machine was quiet just before and just after it**: the median of five fixed small runs is at most **0.067 s** both times. The fastest small run of D20 took 0.058 s.
+  The bound was chosen from the small runs alone. A run that does not count is timed again, whatever its own time was, and is kept in the folder `not_quiet`.
+- **No cost is printed or added up before all 357 count.** The script is `scripts/runout_benchmark_cost_quiet.py`.
+- **The result replaces D20's as the measurement, whichever way it comes out**, and D20 stays here as it is. If it is over 120 core-hours, what section 13 says follows.
+- **It stops after 72 hours.** If runs are still missing then, D20 stands and the repeat is reported as unfinished.
+- **What the rule does not see:** a burst of other work in the middle of a run. That can only make a run look dearer. Other projects still use the machine, so quiet means quiet by the
+  small run and not idle. No other run of this project may use the machine heavily meanwhile.
+
+**D22. Timed again by the rule of D21, solver v0.7.0 is under the budget (2026-12-31 UTC, before any run of an event).** All 357 runs count, 17.5 hours after the start, so D21's limit of 72 hours was not
+reached. This replaces D20's figures as the measurement. The record is `reports/runout_benchmark/cost_v0.7.0.json`; D20's is in the git history. The solver files are the same as in D20, by their hash.
+
+| Core-hours, all events, shakedown and Langtang | v0.7.0 in D20 | v0.7.0 now, low | Central | High | Central against 120 |
+|---|---|---|---|---|---|
+| Table of section 13, no top-ups | 145 | 36 | **74** | 149 | under |
+| With the top-ups D7 expects | 224 | 56 | **115** | 218 | under, by 5 |
+| With every top-up of the new analyses (D17) | 380 | 97 | **195** | 355 | over |
+| With every top-up the harness can draw | 668 | 172 | **343** | 607 | over |
+
+- **The registered design stays.** A freeze goes by the central value of the first line, and the cost no longer stops one. Other things still do: conditions G3, G8 and G12, and the missing source outlines. The smaller design would cost 42 (20 to 87).
+- **The range still crosses the budget.** On the first two lines the high end is over 120, as it was for v0.6.0 in D18. Whether top-ups count is still open, and it matters: with the expected ones the total just fits, with all those of the new analyses it does not.
+- **How many runs did not count: 159**, of 70 different members. One was timed 18 times until it counted. Six of the 159 show 0.067 s in their file, which is the bound: the rule used the figure before rounding, and it was above. No run was repeated, dropped or replaced for any other reason.
+- **Whether repeating favours cheap runs.** 105 of the 159 finished. They took 1.08 times as long as the run that counted, in the median (0.67 to 1.71). So the rule leaves out slower attempts, as it was meant to, and the figure is for a quiet machine. On a busy one the benchmark costs more.
+- **Against D20.** In the 310 runs that finished both times, every number of steps is the same, and the processor time is 0.64 times D20's in the median and 0.62 times in the sum. The small run took 0.056 to 0.067 s, median 0.060 (D20: 0.058 to 0.162, median 0.091). 33 runs were
+  stopped, against 47. Blatten's four (members 4, 6, 12 and 24) finished, in 76 to 105 s. D20's rough calculation for a quiet machine, 69 and 107, was a little low.
+- **What still limits the figure.** Blatten is 57% of the first line, and the 100 pairs are 38%. Of the 33 stopped runs 20 are at the event's cell size and 13 at half of it, where the rule for the rest of a run could be tried on only 4 runs.
+  The central values are raised by the mean error of that rule, as in D18; without that the first two lines are 58 and 91.
+- **v0.6.0 is not compared here.** Its 65 and 100 (D18) were timed on a busy machine, so 74 against 65 says too little about how much dearer v0.7.0 is.
+- **A correction to D20**, which stays as written. It says that 310 runs finished with both versions "with the same number of steps". Exactly the same number holds for 107 of them; in the others it differs by up to 8.5%. In those 107, v0.7.0 used 1.16 times the processor time in the
+  median and 1.33 times in the sum. The 1.24 and 1.38 are right for all 310.
+- The load was 4.9 to 13.1 on 10 cores, so the machine was quiet by the small run and not idle. A burst of other work in the middle of a run is not seen, as D21 says, and could only make the figure too high.
+- As in D19 and D20, Langtang's pack has a third more cells than the window timed here. All the ground is made up: what an event really costs is not known. An AI agent added this up and wrote it, and no person has reviewed it.

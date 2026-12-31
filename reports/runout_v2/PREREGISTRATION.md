@@ -1220,6 +1220,30 @@ still the owner's fourth question, and needs an amendment of its own.
 may pass while two checks of the *retired* surrogate, `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`, are not
 met. Neither is a gate of this plan, and none of this plan's gates may be excused in that way.
 
+### Amendment 14 (2026-12-30): solver v0.7.0 is in the tree
+
+- sha256 of this file before it: `fda68cd691c9b093b91736c2f94a5910fe7e142073014ac5b15a6e3abbcf39a2`
+- Touches the design: no
+- Member outcomes existed: no
+
+**Why.** Solver v0.7.0 follows v0.6.0 (ADR-0030). It mends energy that appeared at cliffs in channels joined at corners, and slow flow in channels
+that cross the grid between high banks. No member of any block has been run, and no Langtang arrival or reach was read. No threshold, prior, seed, block
+or design hash changes. **The owner had not accepted v0.7.0 when this was written.** It holds only in a tree that has that solver.
+
+**L2.** v0.7.0 misses 36 of its verification cases, where v0.6.0 missed 41. Seven are met, one that v0.6.0 met is missed, and one new test is missed.
+The effects were measured again for all 36 (`reports/runout/arrival_effects_v0.7.0.json`): 23 have a number at 60 m cells and 22 at 30 m. The
+others have none, so L2 stays refused.
+
+**Known directions of bias (section 3.3).** The figures of amendment 9 for flow over drops stand: v0.7.0 gives the same arrivals on those beds. The other figure is replaced:
+
+- late: a channel that crosses the grid between banks no higher than its flow runs 20 to 37 % slow at 60 m cells;
+- late: arrivals down smooth V-shaped test valleys that cross the grid were up to 89 % late at 60 m cells with gentle sides. With steep sides they took up
+  to 3.7 times as long at 30 m cells, or never came (gap 109). v0.6.0 has this fault too. It was not known when the grid and the ranges of this plan were chosen.
+
+The net direction on this corridor is still not known.
+
+**Hashes.** The solver source hash is that of v0.7.0. No launch record, library or launch evidence holds an earlier one. The bed is unchanged.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

@@ -1,7 +1,7 @@
 # Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Two draft pull requests wait for the owner, one timing run is going, and one agent is at work: see "What is still open".
+One draft pull request waits for the owner, and agents are at work: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -18,7 +18,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
 | M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). Two newer plans are written, and neither has been run. The one for 0.6.0 gives no direction and is expected to fail its own mass rule (gaps 128, 131, 138). The one for 0.7.0 is not registered: it advises not to run it and to give M2 no mass (gap 143) |
-| M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
+| M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.7.0 (gaps 40, 74, 84, 109) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`), but no flow depth is known |
 
 What can be relied on more: 14 sourced event records, the provenance ledger, the refusal rules, the
@@ -75,8 +75,9 @@ rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); t
 | [51](https://github.com/dizzy1900/serac/pull/51) | The open findings of the September audit gone through. The mends change no model, score or stored report; `reports/AUDIT_2026-09-04.md` ends with a verdict on each (gaps 144 to 148) |
 | [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. The living ones were corrected afterwards; gap 171 lists what still says it |
 | [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The proposal waits for the owner (Q22), **who should not read it before answering Q6** |
+| [40](https://github.com/dizzy1900/serac/pull/40) | **Runout solver 0.7.0** (ADR-0030, gap 109), accepted with its known losses. It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Pools in narrow diagonal channels got worse. Timed on a quiet machine the benchmark costs 74 core-hours (36 to 149) against 120, or 115 with the expected top-ups |
 
-None of these makes a model better or meets another criterion.
+Of these only 40 makes a model better. None meets another criterion.
 
 ## What is still open
 
@@ -84,12 +85,16 @@ As of 31 December. `gh pr list` has the current state.
 
 | Pull request | What it is | What it waits for |
 |---|---|---|
-| [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark: 145 core-hours against 120, timed on a busy machine and probably too high | the second timing below, then the owner (Q2 of the owner's page). Merging it accepts the solver |
-| [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
+| [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | the owner (Q11) |
 
-`main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
+If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** nobody. The last pieces were four hours of live reception (`docs/LIVE_RECEPTION.md`, gaps 193 to 197) and, on branch `claude/feed-recovery`, a live feed that goes on after a break, asks for what it missed and can turn to a second server (194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
+**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
+
+- `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
+- `claude/solver-checks`: what was not measured when 0.7.0 was accepted: the plain against the compiled step on the corridor, and gaps 180 and 186 (new gaps 211 to 215).
+
+The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
@@ -99,14 +104,10 @@ As of 31 December. `gh pr list` has the current state.
 
 **The valley study is done** (`docs/VALLEY_ALARM.md`, pull request [55](https://github.com/dizzy1900/serac/pull/55), gaps 166 to 169). It takes the Seti Khola above Pokhara and finds that upkeep comes before new instruments. The next step is a person's: put its questions to the operator of the gauges. Nobody was contacted.
 
-**The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
-was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
-
-- **If it finishes**, it starts an agent that writes the result as D22 and updates 40. If 40 has a D22, that has happened.
-- **If it does not**, the 145 stands and the repeat has to be reported as unfinished: that is the rule. Nobody writes this by itself, so do it.
-- The runs so far are only on that computer. On another machine, start again on the branch of 40, in a new folder, with nothing else running. It takes about three hours:
-  `uv run python scripts/runout_benchmark_cost_quiet.py --work DIR`, then `uv run python scripts/runout_benchmark_cost.py report --work DIR`. Its limit for "quiet" was set for that computer:
-  another one needs an amendment with its own limit first. Never add up or look at a cost before all runs count.
+**The second timing of solver 0.7.0 is done** (31 December, 17:46 UTC). All 357 runs count under rule D21 of the benchmark's amendments, and 159 more did not, because the machine was not quiet. The result is
+**74 core-hours (36 to 149) against a budget of 120**, and 115 (56 to 218) with the expected top-ups: under the budget by the middle value, with the high end over it. With every extra run of the new analyses it is 195, so
+the open question whether top-ups count still matters. It replaces the 145 of the first timing. D22 of the amendments has it in full, and `reports/runout_benchmark/cost_v0.7.0.json` every run that counts. The runs that did
+not count are only on the owner's Mac mini, in `build/cost_quiet/not_quiet` of the worktree `solver-g8-g5-40456d`. Do not time it again unless `solver.py`, `solver_kernel.py` or `params.py` changes.
 
 [8](https://github.com/dizzy1900/serac/pull/8), a plan for rented compute, was closed on 26 December without merging: its script reported success after a
 failed build, half of it was for another project, and its serac runs used a withdrawn solver. Its branch `ops/vultr-compute-plan` is kept.
@@ -122,11 +123,11 @@ For the owner:
 
 For an agent, without waiting for anybody:
 
-1. **Bring the open pull requests to an end**: record the second timing in 40, and keep them free of conflicts.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered, the timing run has ended and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
-3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
+1. **Bring the open pull requests to an end**: keep 43 free of conflicts until the owner decides.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
 
-After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
+After the owner's answers: settle the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
 The slope watch (7) needs about 11.7 GB for Langtang: ask first.
 
 Before anybody relies on any of it, **a person who knows the field should review it**, starting with the
@@ -135,7 +136,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-No answer has been given yet. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Only Q2 is answered. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
@@ -146,6 +147,7 @@ Already decided, so do not ask again:
 | 27 December | AW3D30 elevation data may be used under JAXA's general terms. Credit JAXA, and tell them before any commercial use. JAXA's own page for the dataset was offline and has not been read (`docs/DATA_SOURCES.md`) |
 | 27 December | CI may allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`, until the old surrogate is taken out |
 | 27 December | No second copy of the large files that git ignores |
+| 31 December | Solver 0.7.0 accepted with its known losses. The owner told an AI agent to accept it if it is of high quality and serves the project, and the agent judged so (ADR-0030) |
 
 ## How to resume
 
@@ -173,7 +175,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 201 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176 and 198 were never used.
+**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
@@ -185,7 +187,7 @@ gh pr list                          # the open work
 | `bed_check.py` | L11 on the river beds |
 
 - arrival effects, about 5 minutes: `uv run python scripts/runout_arrival_effects.py run --work DIR --minutes 18`, then `write --work DIR`;
-- benchmark conditions, about an hour: `scripts/runout_benchmark_gates.py --work DIR`. Benchmark cost, about two processor-hours: `scripts/runout_benchmark_cost.py`, `measure` then `report`;
+- benchmark conditions, about an hour: `scripts/runout_benchmark_gates.py --work DIR`. Benchmark cost, about three processor-hours, one process at a time on a quiet machine: `scripts/runout_benchmark_cost.py`, `measure` then `report`;
 - L11, about ten minutes: with `--dem CROP --work DIR` on each, run `scripts/runout_bed_report.py layers --res R`, then `scripts/runout_bed_l11.py measure --res R` and
   `evidence --res R`, for `R` 60 and 30, then `scripts/runout_bed_l11.py write`. `CROP` is the corridor elevation file. `docs/NEXT_WORKFLOWS.md`, "Before any of them", fetches it and the tiles.
 

@@ -123,7 +123,8 @@ in it, and it is **not** the full Audusse scheme.
   the corner is shut or narrow: the same interface depths, HLL flux and yield rule along the
   diagonal, `dx / sqrt(2)` wide for flow along it and as much as a face for flow along an axis.
   Each of the two ways round adds up to 1/2 to the weight, by the share of the water that cannot
-  take it. The weight is 0 in open water and in any flow uniform along one axis, where the scheme
+  take it (the 1/2 moves where the treads of a bank differ, see below). The weight is 0 in open
+  water and in any flow uniform along one axis, where the scheme
   is the four-face one; 1/2 at the corner of a bank; and 1 in a one-cell channel that runs
   diagonally, which an 8-neighbour drainage fill leaves wherever a valley floor is one cell wide.
   Without them that channel is a dam, and wider oblique ones run at 0.44 to 0.87 of their speed.
@@ -131,7 +132,18 @@ in it, and it is **not** the full Audusse scheme.
   not open a way round, or a film on it shuts the link. The weight must follow the bank's height
   continuously, or a bank just below the water shuts it too. And a cliff is not a slope: only what
   the faces beside a corner call slope is taken out of its step, except in a notch between two
-  higher cells, or a channel climbs its own wall where the wall is wet.
+  higher cells, or a channel climbs its own wall where the wall is wet. In a notch it is what the
+  channel goes on falling by on both sides (`_even_corners`); the rest is a bare step, as at a
+  face. Up to v0.6.0 it was the whole fall. A cliff there pulled on the pool below for as long as
+  water stood at its edge, and energy rose by 9 to 64% of what was available at 60 m cells, and
+  by up to 466% at 4 m.
+* **A staircase is a drawing of a smooth bank** (`_bank_widths`). Where a bank runs across the grid,
+  the cells along it have water aimed at a closed face, and the cell behind each riser lacks as
+  much. The faces between them are made wider or narrower, by 1/2 at most and by nothing in the
+  mean, so that uniform flow is in balance in every cell. Up to v0.6.0 the water piled up at the
+  risers instead, and channels at 3 to 37 degrees ran at 0.63 to 0.97 of their speed. Only what
+  moves is scaled, so nothing changes at rest; and only by how far the water is shut in, so a
+  bank that it nearly tops hardly counts.
 * **A corner between two higher cells is a valley or a ridge**, and a link must not open through a
   ridge: the first draft of v0.4.0 let water through a dam that ran at 45 degrees to the grid at
   the height of its flank. Such a corner is open only where the ground its upper cell belongs to
@@ -195,10 +207,12 @@ None, not zero.
 **Known limits of the scheme.** Cases it misses are strict xfails, with their measured size, in
 `tests/unit/models/test_runout_solver_channels.py` and `test_runout_solver_acceptance.py`:
 
-* **Channels within about 15 degrees of a grid axis run 11 to 19% slow**, and so does one 120 m
-  wide at 37 degrees on 60 m cells: the staircase of their banks has form drag. A one-cell channel
-  *carved* through faces in a mixed pattern (EED) runs its front at 0.74; the same channel left
-  joined at corners runs at 1.04.
+* **A channel oblique to the grid is right only between banks that are walls to its water.** There
+  it runs at 0.93 to 1.00 of the analytic speed at any angle. Between banks lower than its total
+  head it is slower: 0.6 to 0.8 at 14 degrees where the banks are as high as the water. In valleys
+  with gentle sides arrivals are as in v0.6.0, up to 89% late on a 5% slope at 60 m cells.
+  A one-cell channel *carved* through faces in a mixed pattern (EED) runs its front at 0.90 (0.74
+  in v0.6.0); the same channel left joined at corners runs at 1.04.
 * **Flow over level ground broken by short drops arrives early**, at any slope of the whole. On
   seven beds with drops of 4 to 100 m it is 9 to 43% early at 60 m cells and 6 to 19% at 30 m,
   against an independent scheme at 7.5 m (`scripts/runout_independent_1d.py`). The error is largest
@@ -210,9 +224,10 @@ None, not zero.
   valley floor, and leaks.
 * **Flow about one cell wide depends on where the channel falls on the grid**, by up to 40% in
   arrival time (measured on v0.4.0).
-* **A cliff in a one-cell diagonal channel adds energy.** In a notch the whole fall is taken for
-  slope, so 1 m of water at the edge pulls on the pool below: by 6% of what it can release at a
-  drop of 150 m.
+* **`cos(theta)` can read a wall and a cliff as one steep slope.** A cell with a bank on one side
+  and a drop on the other falls both ways alike. Its `cos(theta)` is then far too small, so fast
+  water climbs the bank: 5 m at 30 m/s over a 150 m cliff in one staircase channel (one row up in
+  six) gains 3% of what is available at cells of 15 m and less. v0.6.0 did it too (4 to 5%).
 * **Rounding can move depth by metres in single cells.** The slope of the depth is off beside a cell
   at exactly zero speed, and rounding can decide which cells those are. Where a surge meets still
   water in a corner of a 30% slope, 1e-12 m of noise in the bed changed depth by up to 4.6 m in a
@@ -504,6 +519,71 @@ def _corner_slope(bed: F64, planar: list[F64], side: float) -> F64:
     size = np.where(others >= ends, np.abs(step), np.minimum(found, np.abs(step)))
     slope: F64 = sign * size
     return slope
+
+
+def _even_corners(
+    bed: F64, mask: BOOL, may_open: dict[float, BOOL], slopes: dict[float, F64]
+) -> dict[float, F64]:
+    """The part of `slopes`, the falls across corners, that the channel goes on with either side.
+
+    In a notch `_corner_slope` takes the whole fall for slope, or no water would run down a channel
+    one cell wide. A cliff in such a channel is not slope all the same, and may not pull on the pool
+    below it. So here the fall is no steeper than the ground by which water reaches the upper cell,
+    nor than the ground by which it leaves the lower one. A corner goes one cell along both axes,
+    so in an even channel it falls as much as the next corner and up to twice as much as the next
+    face. A higher bank says nothing about either.
+    Outside notches the falls are kept.
+    """
+    height, width = bed.shape
+    ground = np.pad(np.where(mask, bed, np.inf), 1, constant_values=np.inf)
+    here = ground[1:-1, 1:-1]
+    cut = {side: np.zeros((height + 1, width + 1), dtype=bool) for side in may_open}
+    first, second = slice(None, -1), slice(1, None)
+    for side, open_here in may_open.items():
+        near, far = (first, second) if side > 0.0 else (second, first)
+        ends = np.maximum(bed[first, near], bed[second, far])
+        beside = np.minimum(bed[first, far], bed[second, near])
+        # cells joined by this corner and by no face
+        cut[side][1:-1, 1:-1] = open_here & (beside > ends)
+
+    def rise(row: int, col: int) -> F64:
+        """The rise to the neighbour `row`, `col` away, per cell along an axis. NaN if none."""
+        there = ground[1 + row : height + 1 + row, 1 + col : width + 1 + col]
+        with np.errstate(invalid="ignore"):
+            up: F64 = np.where(mask & np.isfinite(there), there - here, np.nan)
+        if row and col:
+            joined = cut[float(row * col)]
+            joined = joined[max(row, 0) : height + max(row, 0), max(col, 0) : width + max(col, 0)]
+            up = np.where(joined, 0.5 * up, np.nan)
+        return up
+
+    around = [(r, c) for r in (-1, 0, 1) for c in (-1, 0, 1) if (r, c) != (0, 0)]
+    rises = {to: rise(*to) for to in around}
+
+    def lowest(but: tuple[int, int]) -> F64:
+        """The least rise from each cell, `but` one neighbour left out."""
+        least = np.full(bed.shape, np.inf)
+        for to in around:
+            if to != but:
+                least = np.fmin(least, rises[to])
+        return least
+
+    even: dict[float, F64] = {}
+    for side in may_open:
+        near, far = (first, second) if side > 0.0 else (second, first)
+        step = bed[second, far] - bed[first, near]
+        notch = np.minimum(bed[first, far], bed[second, near]) >= np.maximum(
+            bed[first, near], bed[second, far]
+        )
+        ahead = int(side)
+        from_top, from_bottom = lowest((1, ahead))[first, near], lowest((-1, -ahead))[second, far]
+        # falling away from the upper row, then towards it
+        reach = np.where(step < 0.0, from_top, from_bottom)
+        leave = np.where(step < 0.0, from_bottom, from_top)
+        gentlest = 2.0 * np.maximum(np.minimum(reach, -leave), 0.0)
+        size = np.where(notch, np.minimum(np.abs(slopes[side]), gentlest), np.abs(slopes[side]))
+        even[side] = np.where(size > 0.0, np.copysign(size, slopes[side]), 0.0)
+    return even
 
 
 def draining_corners(bed: F64, mask: BOOL, outflow: BOOL) -> tuple[dict[float, BOOL], int]:
@@ -805,12 +885,155 @@ def _column_share(part: F64, whole: F64, if_empty: BOOL | np.bool_) -> F64:
     return share
 
 
+def _turned(a: F64, transpose: bool, flip_rows: bool, flip_columns: bool) -> F64:
+    """A view of `a` in which some bank lies towards higher rows and rises with the columns."""
+    seen = a.T if transpose else a
+    return seen[:: -1 if flip_rows else 1, :: -1 if flip_columns else 1]
+
+
+def _turned_back(a: F64, transpose: bool, flip_rows: bool, flip_columns: bool) -> F64:
+    seen = a[:: -1 if flip_rows else 1, :: -1 if flip_columns else 1]
+    return seen.T if transpose else seen
+
+
+def _treads(up: F64, back: F64, clear: F64) -> tuple[F64, F64]:
+    """`(wider, lean)` along banks that stand towards higher rows and step up as columns grow.
+
+    `up` is how far each cell is shut towards the bank, `back` towards lower columns and `clear`
+    how open the face to the next column is, all from 0 to 1. Between two risers of such a bank
+    lies a tread. `wider` is what the smooth bank adds to the width of each face along it, `lean`
+    what it adds to the half of a corner link that stands for the way through the riser.
+
+    The counts are sums of shares and not of cells, so that a bank the water nearly tops counts
+    nearly not at all, and nothing switches.
+    """
+    rows, columns = up.shape
+    before, after = np.zeros_like(up), np.zeros_like(up)
+    from_riser, to_riser = np.zeros_like(up), np.zeros_like(up)
+    for c in range(columns):
+        before[:, c] = up[:, c]
+        from_riser[:, c] = back[:, c]
+        if c > 0:
+            before[:, c] += up[:, c] * clear[:, c - 1] * before[:, c - 1]
+            from_riser[:, c] += clear[:, c - 1] * up[:, c - 1] * from_riser[:, c - 1]
+    # how much of a riser there is between each cell and the next, with the tread ending there
+    riser = np.zeros((rows, columns - 1))
+    riser[:-1] = clear[:-1] * (1.0 - up[:-1, 1:]) * back[1:, 1:]
+    for c in range(columns - 1, -1, -1):
+        after[:, c] = up[:, c]
+        if c < columns - 1:
+            after[:, c] += up[:, c] * clear[:, c] * after[:, c + 1]
+            to_riser[:, c] = riser[:, c] + clear[:, c] * up[:, c + 1] * to_riser[:, c + 1]
+    n1, n2 = before[:-1, :-1], after[1:, 1:]
+    lean = riser[:-1] * up[:-1, :-1] * up[1:, 1:]
+    lean *= 0.5 * (n1 - n2) / np.maximum(n1 + n2, 1e-300)
+
+    lean_behind, lean_ahead = np.zeros_like(up), np.zeros_like(up)
+    for c in range(1, columns):
+        lean_behind[:, c] = clear[:, c - 1] * up[:, c - 1] * lean_behind[:, c - 1]
+        lean_behind[1:, c] += lean[:, c - 1]
+    for c in range(columns - 2, -1, -1):
+        lean_ahead[:, c] = clear[:, c] * up[:, c + 1] * lean_ahead[:, c + 1]
+        lean_ahead[:-1, c] += lean[:, c]
+    first, second = (slice(None), slice(None, -1)), (slice(None), slice(1, None))
+    n1, n2 = before[first], after[second]
+    on = clear * up[first] * up[second]
+    share = n1 / np.maximum(n1 + n2, 1e-300)
+    wider = from_riser[first] * to_riser[second] * (share - 0.5)
+    wider += lean_behind[first] * to_riser[second] * (1.0 - share)
+    wider += from_riser[first] * lean_ahead[second] * share
+    return on * wider, lean
+
+
+def _bank_widths(
+    h: F64, exchanged: list[tuple[F64, F64]]
+) -> tuple[list[F64], dict[float, tuple[F64, F64]]]:
+    """How wide the faces along a bank are, and what a corner link gets for each way it stands for.
+
+    The grid draws a bank that runs across it as a staircase. In uniform flow every cell of a tread
+    then has water aimed at a closed face, and the cell behind each riser has none coming in. The
+    two are equal over a period of the staircase, but only corner links carry anything past a
+    riser. Where a tread is longer than two cells the rest piled up, and the pile was a drag: up to
+    v0.6.0 channels at 3 to 37 degrees to the grid ran at 0.63 to 0.97 of their speed.
+
+    A smooth bank through the risers would open the faces of a tread bit by bit. Of `n` cells the
+    `i`th face, from the riser behind, has the width `1/2 + i / n` in place of 1, and the corner
+    past the riser ahead takes the 1/2 that is left over. Where treads differ, `n1` before a riser
+    and `n2` after it, that 1/2 is `n1 / (n1 + n2)`. The mean is 1, so a channel keeps its
+    discharge, and uniform flow is in balance in every cell.
+
+    The two ways are those of `_corner_links`: by the cell beside the upper one, and below it.
+    """
+    wet = h > 0.0
+    # how far each cell is shut towards each side; what is not there is a wall
+    down, up, right, left = (np.where(wet, 1.0, 0.0) for _ in range(4))
+    for (near, far), (hl, hr), axis in zip(
+        ((down, up), (right, left)), exchanged, (0, 1), strict=True
+    ):
+        lower, upper = _sides(2, axis)
+        near[lower] = np.where(wet[lower], 1.0 - _column_share(hl, h[lower], np.False_), 0.0)
+        far[upper] = np.where(wet[upper], 1.0 - _column_share(hr, h[upper], np.False_), 0.0)
+    clear: list[F64] = []
+    for (near, far), axis in (((down, up), 0), ((right, left), 1)):
+        lower, upper = _sides(2, axis)
+        both = wet[lower] & wet[upper]
+        clear.append(np.where(both, (1.0 - near[lower]) * (1.0 - far[upper]), 0.0))
+
+    found: dict[tuple[bool, bool, bool], tuple[F64, F64]] = {}
+    for transpose in (False, True):
+        for flip_rows in (False, True):
+            for flip_columns in (False, True):
+                turn = transpose, flip_rows, flip_columns
+                towards = (right, left) if transpose else (down, up)
+                behind = (up, down) if transpose else (left, right)
+                wider, lean = _treads(
+                    _turned(towards[flip_rows], *turn),
+                    _turned(behind[flip_columns], *turn),
+                    _turned(clear[0 if transpose else 1], *turn),
+                )
+                found[turn] = _turned_back(wider, *turn), _turned_back(lean, *turn)
+
+    def total(turns: list[tuple[bool, bool, bool]], which: int) -> F64:
+        """Opposite turns first, so that mirrored problems add in the same order."""
+        a, b, c, d = (found[turn][which] for turn in turns)
+        both: F64 = (a + b) + (c + d)
+        return both
+
+    widths = [
+        np.maximum(
+            1.0
+            + total([(t, False, False), (t, True, True), (t, False, True), (t, True, False)], 0),
+            0.0,
+        )
+        for t in (True, False)
+    ]
+    shares: dict[float, tuple[F64, F64]] = {}
+    for side, turns in _CORNER_TURNS.items():
+        beside, below = (
+            np.minimum(np.maximum(0.5 + (found[a][1] + found[b][1]), 0.0), 1.0) for a, b in turns
+        )
+        shares[side] = beside, below
+    return widths, shares
+
+
+_CORNER_TURNS = {
+    1.0: (((False, True, True), (True, False, False)), ((False, False, False), (True, True, True))),
+    -1.0: (
+        ((False, True, False), (True, True, False)),
+        ((False, False, True), (True, False, True)),
+    ),
+}
+"""For the corners of each side, by the cell beside the upper one and by the one below it: the two
+turns of `_bank_widths` in which that cell is the bank at a riser."""
+
+
 def _corner_links(
     h: F64,
     bed: F64,
     mask: BOOL,
     may_open: dict[float, BOOL],
     exchanged: list[tuple[F64, F64]],
+    ways: dict[float, tuple[F64, F64]],
     across: Callable[[Cells, Cells, float], tuple[F64, F64]],
 ) -> list[_Link]:
     """Links between cells that share only a corner, where the way round it is shut or narrow.
@@ -869,7 +1092,8 @@ def _corner_links(
         there = _column_share(hl, h[me], bed[me] >= bed[nb])
         and_back = _column_share(hr, h[nb], bed[nb] >= bed[me])
         direct = np.maximum(np.maximum(there, and_back), 1e-300)
-        weight = 0.5 * (1.0 - np.minimum(beside[narrow] / direct, 1.0)) + 0.5 * (
+        by_beside, by_below = (way[narrow] for way in ways[side])
+        weight = by_beside * (1.0 - np.minimum(beside[narrow] / direct, 1.0)) + by_below * (
             1.0 - np.minimum(below[narrow] / direct, 1.0)
         )
         links.append(_Link(me, nb, side, weight, hl, hr))
@@ -1044,13 +1268,14 @@ class VoellmySolver:
             left, right = _sides(2, axis)
             self.open_faces.append(self.mask[left] & self.mask[right])
             self.planar_steps.append(_planar_step(self.wall_bed, self.mask, left, right))
-        self.corner_slopes = {
-            side: _corner_slope(self.wall_bed, self.planar_steps, side) for side in (1.0, -1.0)
-        }
         self.corner_planes = {
             side: _planar_corner(self.wall_bed, self.mask, side) for side in (1.0, -1.0)
         }
         self.may_open, self.notches_shut = draining_corners(self.bed, self.mask, self.outlets)
+        whole = {
+            side: _corner_slope(self.wall_bed, self.planar_steps, side) for side in (1.0, -1.0)
+        }
+        self.corner_slopes = _even_corners(self.wall_bed, self.mask, self.may_open, whole)
 
     # -- one step -------------------------------------------------------------------------------
 
@@ -1122,6 +1347,7 @@ class VoellmySolver:
         wet: BOOL,
         at_rest: BOOL,
         planes: dict[float, F64],
+        slopes: dict[float, F64],
     ) -> list[F64]:
         """What a corner link passes from `me` to `nb`, per metre of cell side.
 
@@ -1170,6 +1396,9 @@ class VoellmySolver:
         dry = self.s.dry_depth_m
         to_nb = _climb_toll(un_l, h[me], h[nb], rise, f_h, weight[me], dry)
         to_me = _climb_toll(-un_r, h[nb], h[me], -rise, -f_h, weight[nb], dry)
+        bare = _bare_step(bed, w, slopes[side][me[0], np.minimum(me[1], nb[1])], me, nb)
+        to_nb -= _fall_gain(un_l, -bare, f_h, weight[me])
+        to_me -= _fall_gain(-un_r, bare, -f_h, weight[nb])
         out = [f_h]
         for along in (f_n - to_me, f_n - to_nb):
             out += [(side * along - f_t) * half, (along + side * f_t) * half]
@@ -1345,18 +1574,27 @@ class VoellmySolver:
         faces: list[list[F64]] = []
         bare_steps: list[F64] = []
         exchanged: list[tuple[F64, F64]] = []
+        slopes_run: list[F64] = []
         blocked: list[BOOL] = []
         for axis in (0, 1):
             # axis 0 indexes rows (y, north-up), axis 1 indexes columns (x)
             left, right = _sides(h.ndim, axis)
-            normal, transverse = (v, u) if axis == 0 else (u, v)
+            normal = v if axis == 0 else u
             # a wall on either side closes the face entirely
             slope = _slope_part(planar_steps[axis], surface, wet, at_rest, yield_step, axis)
             lift = (
                 np.maximum(normal[left], 0.0) ** 2 / (2.0 * weight[left]),
                 np.minimum(normal[right], 0.0) ** 2 / (2.0 * weight[right]),
             )
-            hl, hr = _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope, lift)
+            exchanged.append(
+                _reconstructed_depths(h, wall_bed, open_faces[axis], axis, slope, lift)
+            )
+            slopes_run.append(slope)
+        widths, ways = _bank_widths(h, exchanged)
+        for axis in (0, 1):
+            left, right = _sides(h.ndim, axis)
+            normal, transverse = (v, u) if axis == 0 else (u, v)
+            (hl, hr), slope = exchanged[axis], slopes_run[axis]
             # each side's depth at the face itself, along its slope in the cell
             slope_of_h = _limited_slope(h, moving, axis)
             face_l, face_r = _depths_at_face(hl, hr, slope_of_h, axis)
@@ -1370,6 +1608,7 @@ class VoellmySolver:
                 transverse[right],
                 np.sqrt(weight[right] * face_r),
             )
+            f_h, f_n, f_t = f_h * widths[axis], f_n * widths[axis], f_t * widths[axis]
             left_out = _pressure_left_out(face_l, weight[left], face_r, weight[right], lean)
             passed_on = _room(h, wall_bed, hl, hr, axis) * left_out
             # What friction holds does not flow. The velocity is zero on both sides, so all a
@@ -1390,7 +1629,6 @@ class VoellmySolver:
             # right one gets. They differ by what the step itself took or gave
             faces.append([f_h, f_n - to_left, f_t, f_n - to_right])
             bare_steps.append(bare)
-            exchanged.append((hl, hr))
             # a cell whose own water can leave neither way has no use for momentum along this
             # axis: it is spent on the walls, whatever falls in over them. A dry cell has none
             # of its own yet, and what enters it keeps its momentum
@@ -1402,9 +1640,11 @@ class VoellmySolver:
         corner_depths = partial(
             self._corner_depths, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_slopes
         )
-        links = _corner_links(h, wall_bed, mask, may_open, exchanged, corner_depths)
+        links = _corner_links(h, wall_bed, mask, may_open, exchanged, ways, corner_depths)
         corners = [
-            self._corner_flux(link, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_planes)
+            self._corner_flux(
+                link, h, u, v, surface, wall_bed, weight, wet, at_rest, corner_planes, corner_slopes
+            )
             for link in links
         ]
         for link in links:

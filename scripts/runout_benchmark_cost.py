@@ -401,13 +401,45 @@ def runs_to_report(root: Path, work: Path | None, code: str) -> list[dict[str, A
     return runs
 
 
+def conditions(rows: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
+    """How busy the machine was, in words, and the small runs that say so.
+
+    `runout_benchmark_cost_quiet.py` times the small run after each member as well, and keeps only
+    the members with a quiet machine on both sides. `measure` keeps every member.
+    """
+    after = [r["yardstick_after_s"] for r in rows if "yardstick_after_s" in r]
+    if after and len(after) != len(rows):
+        raise SystemExit("some of these runs were timed by the rule for a quiet machine, some not")
+    before = [r["yardstick_s"] for r in rows]
+    if after:
+        words = (
+            "Each run counts only because a fixed small run was fast just before and just after "
+            "it, by rule D21 of reports/runout_benchmark/AMENDMENTS.md; runs that did not meet "
+            "the rule were timed again and are not in this record. The machine was quiet by that "
+            "rule and not idle: other programs were running too."
+        )
+        what = "one fixed small run: the median of five before every member, and of five after it"
+    else:
+        words = (
+            "The machine was busy with other jobs, which makes processor time longer, not shorter."
+        )
+        what = "one fixed small run, timed before every member"
+    yard = before + after
+    return words, {
+        "what": what,
+        "fastest": min(yard),
+        "median": round(float(np.median(yard)), 3),
+        "slowest": max(yard),
+    }
+
+
 def report(root: Path, work: Path | None) -> None:
     code = solver_code_sha256()
     rows = runs_to_report(root, work, code)
     wanted = len(SHAPES_OF) * sum(sum(counts) for counts in MEMBERS.values())
     if len(rows) != wanted:
         raise SystemExit(f"{len(rows)} runs of {wanted} are there; run `measure` again")
-    yard = [r["yardstick_s"] for r in rows]
+    machine, yardsticks = conditions(rows)
     document = {
         "provenance": "synthetic",
         "generated_utc": datetime.now(tz=UTC).isoformat(),
@@ -418,17 +450,11 @@ def report(root: Path, work: Path | None) -> None:
         "note": (
             "Processor time on made-up valleys with the size of each event. No event terrain was "
             "opened. Of the flow only counts of wet cells on the invented ground were kept: no "
-            "map, depth, reach, arrival or duration. The laptop was busy "
-            "with other jobs, which makes processor time longer, not shorter. Building a site, "
+            f"map, depth, reach, arrival or duration. {machine} Building a site, "
             "saving a run and scoring are not included."
         ),
         "stopped_after_processor_s": {f"{k:g}": v for k, v in CAP_S.items()},
-        "yardstick_s": {
-            "what": "one fixed small run, timed before every member",
-            "fastest": min(yard),
-            "median": round(float(np.median(yard)), 3),
-            "slowest": max(yard),
-        },
+        "yardstick_s": yardsticks,
         "load_average": [
             min(r["load_average"] for r in rows),
             max(r["load_average"] for r in rows),
