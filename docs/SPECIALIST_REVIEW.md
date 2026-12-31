@@ -161,6 +161,7 @@ The reference is the same solver on finer cells, so this shows what the grid doe
 ```python
 import sys
 import numpy as np
+
 sys.path.insert(0, "src")
 from serac.models.runout.params import SOLVER_VERSION, SolverSettings, VoellmyParameters
 from serac.models.runout.solver import VoellmySolver
@@ -193,10 +194,19 @@ def arrival(angle, dx, filled=False):
     if filled:
         bed = fill(bed, inside)
     run = VoellmySolver(
-        bed=bed, domain_mask=inside, outflow_mask=np.zeros_like(inside), erodible_depth=0.0 * bed,
+        bed=bed,
+        domain_mask=inside,
+        outflow_mask=np.zeros_like(inside),
+        erodible_depth=0.0 * bed,
         parameters=VoellmyParameters(
-            release_volume_m3=1e6, ice_fraction=0.4, release_elevation_band_m=(1.0, 2.0),
-            entrainment_coefficient=0.0, mu=0.03, xi_m_s2=800.0, critical_shear_pa=0.0),
+            release_volume_m3=1e6,
+            ice_fraction=0.4,
+            release_elevation_band_m=(1.0, 2.0),
+            entrainment_coefficient=0.0,
+            mu=0.03,
+            xi_m_s2=800.0,
+            critical_shear_pa=0.0,
+        ),
         settings=SolverSettings(resolution_m=dx, max_time_s=900.0, stop_kinetic_fraction=0.0),
     ).run(water)
     at = (np.abs(along - 4500.0) < dx) & (away < max(60.0, 0.8 * dx))
@@ -208,7 +218,9 @@ true = arrival(0.0, 10.0)
 print(f"along the grid, 10 m cells: {true:.0f} s (reference)")
 for angle, dx, filled in ((0, 60, False), (20, 60, False), (20, 60, True), (20, 30, False)):
     t = arrival(float(angle), float(dx), filled)
-    print(f"{angle:2d} degrees, {dx} m cells{', pits filled' if filled else ''}: {t:.0f} s, {t / true - 1:+.0%}")
+    print(
+        f"{angle:2d} degrees, {dx} m cells{', pits filled' if filled else ''}: {t:.0f} s, {t / true - 1:+.0%}"
+    )
 ```
 
 ## Keep these closed until your part 1 answers are sent

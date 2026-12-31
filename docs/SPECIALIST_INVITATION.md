@@ -81,7 +81,7 @@ git show $C:reports/runout_benchmark/AMENDMENTS.md | sed '/^\*\*D19\./,/^\*\*D20
 git show $C:reports/runout_bed/RESULTS.md | sed '/^## 8\. /,/^## 9\. /{/^## 9/!d;}' > $D/bed/RESULTS.md
 sed 's/ \*(Owner: start with.*$//' docs/SPECIALIST_REVIEW.md > $D/BRIEF.md
 awk '/^```python/{f=1;next} /^```/{f=0} f' docs/SPECIALIST_REVIEW.md > $D/case.py
-(cd build && zip -qr specialist-review.zip specialist-review)
+(cd build && rm -f specialist-review.zip && zip -qr specialist-review.zip specialist-review -x '*__pycache__*')
 ```
 
 Look through the folder once before you send it. If either pull request changes its conclusions before then, ask an agent to move the commit and to check the cuts again.
