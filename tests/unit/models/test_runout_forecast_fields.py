@@ -60,6 +60,11 @@ def _reaches(forecast: EnsembleForecast) -> list[TransectReach]:
     return found
 
 
+def _rows(group: VolumeClass) -> list[TransectReach]:
+    assert group.transect_reach is not None
+    return group.transect_reach
+
+
 def _exact(count: int, n: int) -> tuple[float, float]:
     """Clopper and Pearson through scipy's beta law."""
     low = 0.0 if count == 0 else float(beta.ppf(0.025, count, n - count + 1))
@@ -83,6 +88,8 @@ def _check_reach(row: TransectReach, lib: Library, rows: list[int]) -> None:
     for regime in (True, False):
         inside = [s for s, a in zip(said, slow, strict=True) if bool(a) is regime]
         arrived, failed = inside.count("arrived"), inside.count("failed")
+        if not inside:
+            continue
         limits.append((_exact(arrived, len(inside))[0], _exact(arrived + failed, len(inside))[1]))
     assert row.probability.low == pytest.approx(min(a for a, _ in limits), abs=1e-9)
     assert row.probability.high == pytest.approx(max(b for _, b in limits), abs=1e-9)
@@ -126,8 +133,8 @@ def test_failed_runs_lower_nothing_but_the_central_value_and_it_says_so(broken: 
         assert "9 failed" in notes and "can only be too low" in notes
     for k, group in enumerate(_classes(forecast), start=1):
         rows = _members_of(broken, k)
-        assert group.transect_reach[0].runs_failed == len(set(rows) & set(FAILED))
-        for row in group.transect_reach:
+        assert _rows(group)[0].runs_failed == len(set(rows) & set(FAILED))
+        for row in _rows(group):
             _check_reach(row, broken, rows)
 
 
@@ -148,7 +155,7 @@ def test_a_place_that_nobody_reaches_is_listed_and_never_called_safe() -> None:
         assert row.probability.high > 0.0, "no arrival among 640 runs does not make it impossible"
     assert [a.transect_id for a in forecast.cascade.transect_arrivals] == IDS[:1]
     for group in _classes(forecast):
-        assert [r.transect_id for r in group.transect_reach] == IDS
+        assert [r.transect_id for r in _rows(group)] == IDS
         assert [a.transect_id for a in group.transect_arrivals] == IDS[:1]
         for tid in IDS[1:]:
             assert any(s.startswith(f"{tid}: none of the") for s in group.shortfalls)
@@ -173,7 +180,7 @@ def test_a_place_already_seen_is_not_stated() -> None:
     forecast = _forecast(lib, observations=[seen])
     assert [r.transect_id for r in _reaches(forecast)] == IDS[1:]
     for group in _classes(forecast):
-        assert [r.transect_id for r in group.transect_reach] == IDS[1:]
+        assert [r.transect_id for r in _rows(group)] == IDS[1:]
     # everywhere seen: nothing is left to state, so neither key is there
     last = _forecast(
         library(640, _all_arrive), observations=[ArrivalObservation(IDS[-1], 1.0, 9e3)]
@@ -214,7 +221,7 @@ def test_every_member_is_in_one_class_and_each_interval_is_the_ranked_one(
     for k, group in enumerate(classes, start=1):
         rows = _members_of(lib, k)
         assert not group.widened and group.label == f"class {k} of 4, volume not known"
-        for reach in group.transect_reach:
+        for reach in _rows(group):
             _check_reach(reach, lib, rows)
         for arrival in group.transect_arrivals:
             tid = arrival.transect_id
@@ -325,25 +332,97 @@ def test_a_class_with_too_few_arrivals_gives_its_extremes_and_no_centre() -> Non
 def test_failed_runs_can_leave_a_class_without_a_bound_and_it_says_so(lib: Library) -> None:
     rows = _members_of(lib, 3)[:9]
     group = _classes(_forecast(library(640, failed=tuple(rows))))[2]
-    assert group.transect_reach[0].runs_failed == 9
+    assert _rows(group)[0].runs_failed == 9
     window = group.transect_arrivals[0].arrival_time_min
     assert window.low * 60 == pytest.approx(CHAINAGE[0] / 120.0) and window.high == 360.0
     assert any("9 failed members leave no bound" in s for s in group.shortfalls)
 
 
-def test_a_class_that_no_run_reconciles_with_the_observation_says_so() -> None:
-    """Under `volume_law` only the largest class arrives after 85 min."""
+def _silent(forecast: EnsembleForecast, number: int, why: str) -> None:
+    group = _classes(forecast)[number - 1]
+    assert group.transect_reach is None and not group.transect_arrivals and group.runs_used == 0
+    [said] = group.shortfalls
+    assert why in said and "does not rule the class out" in said
+    assert f"{number}: " in " ".join(forecast.cascade.assumptions)
+    assert "transect_reach" not in json.loads(group.model_dump_json())
+
+
+def test_a_class_that_no_run_reconciles_with_the_observation_gives_no_numbers() -> None:
+    """Under `volume_law` only the largest class arrives after 85 min. The others used to publish
+    narrow intervals from runs that the observation contradicts."""
     lib = library(640, volume_law)
     seen = ArrivalObservation(IDS[0], 100.0 * 60, 110.0 * 60)
     forecast = _forecast(lib, observations=[seen])
     assert "The model has failed there" not in forecast.cascade.model_dump_json()
-    *others, top = _classes(forecast)
-    assert not any("ignore that observation" in s for s in top.shortfalls)
-    assert top.runs_used < 40
-    for group in others:
-        assert any("ignore that observation" in s for s in group.shortfalls)
-        for arrival in group.transect_arrivals:
-            assert arrival.arrival_time_min.low >= 100.0
+    for number in (1, 2, 3):
+        _silent(forecast, number, f"reproduces what was observed, at {IDS[0]}")
+    top = _classes(forecast)[3]
+    assert 0 < top.runs_used < 40 and _rows(top)
+    text = " ".join(forecast.cascade.assumptions)
+    assert text.count("NO NUMBERS GIVEN") == 3
+
+
+def test_runs_borrowed_by_widening_do_not_answer_for_the_class() -> None:
+    """The observation fits only volumes just above the class, which widening had let in."""
+    thin = _thinned(library(640, volume_law, with_grid=False, with_bed=False), 2, 120)
+    edge = 600.0 * 16.0**0.5
+    assert _classes(_forecast(thin))[1].widened
+    seen = ArrivalObservation(IDS[0], edge * 1.005, edge * 1.03)
+    forecast = _forecast(thin, observations=[seen])
+    window = forecast.selection.members & (
+        thin.members.parameters["release_volume_m3"] < volume_class_edges()[2] * 1.05
+    )
+    assert window.any(), "there is a run to borrow"
+    _silent(forecast, 2, "none of the members inside its edges")
+
+
+def test_an_observation_across_the_horizon_gives_no_class_numbers_it_cannot_support(
+    lib: Library,
+) -> None:
+    j = IDS.index("betrawati")
+    seen = ArrivalObservation(IDS[j], 21_595.0, 21_700.0)
+    forecast = _forecast(lib, observations=[seen])
+    fits = lib.members.arrival_s[:, j] > 21_000.0
+    for number, group in enumerate(_classes(forecast), start=1):
+        if not fits[_members_of(lib, number)].any():
+            _silent(forecast, number, "what was observed, at betrawati")
+        assert group.runs_used < 128
+
+
+def test_a_library_too_small_for_classes_gives_none_of_them_numbers() -> None:
+    """Each used to be the whole range under another name."""
+    forecast = _forecast(library(100))
+    for number in range(1, 5):
+        _silent(forecast, number, "ends at the whole range")
+
+
+def test_a_class_whose_runs_all_failed_does_not_say_that_none_arrives(lib: Library) -> None:
+    rows = _members_of(lib, 1)
+    group = _classes(_forecast(library(640, failed=tuple(rows))))[0]
+    for row in _rows(group):
+        assert (row.runs_failed, row.probability.best, row.probability.high) == (160, 0.0, 1.0)
+        said = [s for s in group.shortfalls if s.startswith(f"{row.transect_id}: ")]
+        assert "none of the 160 members used is known to arrive, and 160 failed" in said[0]
+
+
+def test_a_failed_run_still_counts_after_an_observation(broken: Library) -> None:
+    """Nobody knows whether it fits, so it stays and widens the chance."""
+    forecast = _forecast(broken, observations=[ArrivalObservation(IDS[0], 600.0, 1500.0)])
+    for row in _reaches(forecast):
+        assert row.runs_failed == len(FAILED)
+        _check_reach(row, broken, np.flatnonzero(forecast.selection.members).tolist())
+
+
+def test_a_regime_without_a_member_is_named_and_not_claimed(lib: Library) -> None:
+    forecast = _forecast(lib, observations=[ArrivalObservation(IDS[0], 500.0, 700.0)])
+    rows = np.flatnonzero(forecast.selection.members)
+    assert (lib.members.parameters["mu"][rows] < 0.02).all()
+    for row in _reaches(forecast):
+        _check_reach(row, lib, rows.tolist())
+        notes = row.probability.notes or ""
+        assert "in mobility regime A" in notes and "or the other" not in notes
+    window = forecast.cascade.transect_arrivals[0].arrival_time_min
+    assert "regime B (mu from 0.02) is left in the selection" in (window.notes or "")
 
 
 def test_no_class_reads_as_a_supplied_volume_or_a_likely_one(forecast: EnsembleForecast) -> None:
@@ -356,7 +435,7 @@ def test_no_class_reads_as_a_supplied_volume_or_a_likely_one(forecast: EnsembleF
         text = group.model_dump_json()
         assert "supplied" not in text and "likely" not in text
         assert group.volume_m3.best is None and group.used_volume_m3.best is None
-        notes = [r.probability.notes for r in group.transect_reach]
+        notes = [r.probability.notes for r in _rows(group)]
         for arrival in group.transect_arrivals:
             assert arrival.peak_stage_m is not None
             notes += [arrival.arrival_time_min.notes, arrival.peak_stage_m.notes]
@@ -423,6 +502,11 @@ def test_alerts_and_losses_are_the_same_with_and_without_the_fields(
     assert with_fields.volume_classes and not without.volume_classes
     alerts = [build_alert(f, sent=ORIGIN).message for f in (without, with_fields)]
     assert alerts[0] == alerts[1]
+    # and with the forecast itself, whose assumptions an alert copies
+    real = forecast.cascade
+    bare = real.model_copy(update={"transect_reach": None, "volume_classes": None})
+    alerts = [build_alert(f, sent=ORIGIN).message for f in (bare, real)]
+    assert alerts[0] == alerts[1] and alerts[0].status == "Test"
     responses = [
         compute_avoided_loss(check_request(f), computed_utc=ORIGIN).response
         for f in (without, with_fields)
@@ -430,7 +514,7 @@ def test_alerts_and_losses_are_the_same_with_and_without_the_fields(
     assert responses[0] == responses[1]
 
 
-def test_a_forecast_file_with_the_fields_is_read_and_changes_no_alert(
+def test_a_forecast_file_with_the_fields_is_read(
     forecast: EnsembleForecast, tmp_path: Path
 ) -> None:
     """`serac alerting` takes any valid file, this one too. Nothing there knows v2."""

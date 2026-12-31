@@ -5,7 +5,7 @@
 - Written by an AI agent, and corrected after a second one refuted parts of it. No person has reviewed it.
 
 > **The range** is 10 to 200 million m³, chosen by the owner the same day (Q6). The four classes are about 10 to 21, 21 to 45, 45 to 95 and 95 to 200, each a factor 2.1 wide. The figures on this page are for 10 to 160.
-> **The rules as built** are in amendment 18 of `reports/runout_v2/PREREGISTRATION.md`, written before the code: the edges, a member on an edge, a class with too few members or arrivals, an observation that a class cannot reproduce, and test A for this range.
+> **The rules as built** are in amendment 18 of `reports/runout_v2/PREREGISTRATION.md`, written before the code: the edges, a member on an edge, a class with too few members or arrivals, and test A for this range. **Amendment 19 adds when a class gives no numbers at all:** if no member inside its edges fits an observation, or if widening it ends at the whole range. That does not rule the class out.
 
 ## Context
 

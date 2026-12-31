@@ -51,9 +51,23 @@ def _class(number: int, low: float, high: float) -> dict[str, Any]:
         "widened": False,
         "runs_used": 100,
         "transect_reach": [_reach(p, 40) for p in PLACES],
-        "transect_arrivals": [],
+        "transect_arrivals": [
+            {"transect_id": p, "arrival_time_min": _range(10.0, 20.0, 30.0, "min")} for p in PLACES
+        ],
         "shortfalls": [],
     }
+
+
+def _silent(shortfalls: list[str]) -> dict[str, Any]:
+    """A class that gives no numbers."""
+    message = {**_class(1, 1.0e6, 2.0e6), "runs_used": 0, "transect_arrivals": []}
+    del message["transect_reach"]
+    return {**message, "shortfalls": shortfalls}
+
+
+def _wide(low: float) -> dict[str, Any]:
+    wide = {"used_volume_m3": _range(low, None, 2.0e6, "m3"), "widened": True}
+    return {**_class(1, 1.0e6, 2.0e6), **wide}
 
 
 def unused() -> dict[str, Any]:
@@ -129,10 +143,11 @@ def test_a_message_that_uses_a_new_field_is_refused_by_the_old_schema(
     old: Draft202012Validator, new: Draft202012Validator, field: str
 ) -> None:
     """Loudly, and by name: such a reader has to be updated first (contracts/README.md)."""
-    message = {**unused(), field: used()[field]}
+    message = {**unused(), "transect_reach": used()["transect_reach"], field: used()[field]}
     assert new.is_valid(message)
     sent = json.loads(CascadeForecast.model_validate(message).model_dump_json())
-    [error] = old.iter_errors(sent)
+    [error] = old.iter_errors({**unused(), field: sent[field]})
+    assert not old.is_valid(sent)
     assert error.validator == "additionalProperties" and field in error.message
 
 
@@ -177,6 +192,28 @@ def _set(*path: str | int, to: Any) -> Callable[[dict[str, Any]], None]:
         (_set("transect_reach", 1, "transect_id", to=PLACES[0]), "repeated"),
         (_set("transect_reach", 1, to=_reach(PLACES[1], 0)), "where no run arrived"),
         (_set("transect_reach", to=[]), "at least 1 item"),
+        (_set("transect_reach", 0, to={**_reach(PLACES[0], 60), "horizon_min": 9.0}), "same runs"),
+        (_set("transect_arrivals", to=[]), "runs arrived and no arrival is given"),
+        (_set("transect_reach", to=None), "of the whole range is missing"),
+        (_set("volume_classes", 0, "transect_arrivals", to=[]), "runs arrived and no arrival"),
+        (_set("volume_classes", 0, "transect_reach", 0, to=_reach(PLACES[0], 0)), "no run arrived"),
+        (_set("volume_classes", 0, "transect_reach", 1, "transect_id", to=PLACES[0]), "repeated"),
+        (
+            _set("volume_classes", 0, "transect_arrivals", 1, "transect_id", to=PLACES[0]),
+            "repeated",
+        ),
+        (_set("volume_classes", 0, "transect_reach", 0, "horizon_min", to=9.0), "other places or"),
+        (_set("volume_classes", 0, "transect_reach", to=None), "exactly when it used runs"),
+        (_set("volume_classes", 0, to=_silent(shortfalls=[])), "must say why"),
+        (_set("volume_classes", 0, "class_number", to=3), "volume not known"),
+        (_set("volume_classes", 0, "used_volume_m3", "best", to=1.5e6), "no volume is known"),
+        (_set("volume_classes", 0, "used_volume_m3", "low", to=1.1e6), "does not cover"),
+        (
+            _set("volume_classes", 0, to=_wide(0.5e6)),
+            "runs from outside source_volume_m3",
+        ),
+        (_set("volume_classes", to=[_class(1, 1.0e6, 3.0e6)]), "at least 2 items"),
+        (_set("source_volume_m3", "low", to=0.5e6), "do not cover exactly"),
         (_set("volume_classes", 0, "label", to="class 1 of 2"), "volume not known"),
         (_set("volume_classes", 0, "volume_m3", "best", to=1.5e6), "no volume is known"),
         (_set("volume_classes", 0, "used_volume_m3", "high", to=2.5e6), "widened=False"),
@@ -196,3 +233,22 @@ def test_a_message_that_contradicts_itself_is_refused(
     change(message)
     with pytest.raises(ValidationError, match=said):
         CascadeForecast.model_validate(message)
+
+
+def test_a_share_of_nothing_never_says_impossible() -> None:
+    message = {
+        **unused(),
+        "transect_reach": [_reach(p, 0) for p in PLACES],
+        "transect_arrivals": [],
+    }
+    CascadeForecast.model_validate(message)
+    message["transect_reach"][0]["probability"]["high"] = 0.0
+    with pytest.raises(ValidationError, match="impossible"):
+        CascadeForecast.model_validate(message)
+
+
+def test_a_class_without_numbers_says_why_and_has_no_key(new: Draft202012Validator) -> None:
+    message = used()
+    message["volume_classes"][0] = _silent(["made up"])
+    sent = json.loads(CascadeForecast.model_validate(message).model_dump_json())
+    assert "transect_reach" not in sent["volume_classes"][0] and new.is_valid(sent)

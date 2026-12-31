@@ -42,7 +42,7 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
    (ADR-0029, amendment 11). Then only the river counts as the river, what leaves sideways is stored
    apart, and a bed that does not declare its openings is refused before it is measured. So is one
    that leaves out part of the mapped corridor, or that was made with another map (amendment 12).
-9. **Every v2.0 forecast is `unqualified`**, because none has an allowance for model error. It lists
+9. **Every v2 forecast is `unqualified`**, because none has an allowance for model error. It lists
    all its reasons.
 10. **No consumer reads a v2 forecast yet.** Alerting and avoided loss take a listed transect for one
     the flow will reach. A test keeps them from importing the forecaster until the contract carries
@@ -51,7 +51,7 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
 11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
     the file before it, and git is asked whether any member outcome existed. Six were made on
     2026-12-24, two on 2026-12-25, two on 2026-12-26, three on 2026-12-27, one on
-    2026-12-30 and four on 2026-12-31, before any member had been run.
+    2026-12-30 and five on 2026-12-31, before any member had been run.
 
 ## The chance of arrival in the contract (built 2026-12-31)
 
@@ -64,7 +64,8 @@ each place the share of the members that arrive, its limits, the horizon and the
 - A place that no member reached is listed with a share of 0 and an upper limit above 0.
 - A missing list, or a place missing from it, means "not stated" and never "does not arrive".
 - The key is left out while unused, so a reader of the 0.3.0 schema still accepts such a message. It
-  refuses a message that uses it, so readers update first (`contracts/README.md`, gap 151).
+  refuses a message that uses it, which nearly every v2 forecast will, so readers update first
+  (`contracts/README.md`, gap 151).
 
 It has been filled from made-up members only. No ensemble exists, so no real forecast carries it.
 
@@ -83,7 +84,7 @@ Alerting may read a v2 forecast only when each of these is settled. The first th
    call it safe. The same holds for a place where no member arrived.
 5. **Words for people.** "Share of simulations" has to be tried with those who would receive the alert (gap 77).
 6. **A lock until then.** `serac alerting cap --forecast` takes any valid forecast file, a v2 one too, and would announce every
-   place that one member reached (gap 236). It should refuse a forecast that has `transect_reach`.
+   place that one member reached. The chance would stand only among the copied assumptions (gap 236). It should refuse a forecast that has `transect_reach`.
 7. **Avoided loss** would have to weigh each place by its chance, and say which volume it assumes.
 
 ## Waiting for the owner

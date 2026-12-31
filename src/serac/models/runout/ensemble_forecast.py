@@ -24,7 +24,7 @@ Nothing reads these forecasts yet, and nothing in alerting or avoided loss may: 
 transect for one the flow will reach, and neither reads `transect_reach` or `volume_classes`.
 
 ADR-0019 and ADR-0035 (decisions 1 to 3, 6 and 7); `reports/runout_v2/PREREGISTRATION.md`, sections
-2, 3 and 11, and amendment 18.
+2, 3 and 11, and amendments 18 and 19.
 """
 
 from __future__ import annotations
@@ -126,11 +126,11 @@ DAMMING_INDEX_THRESHOLD = 1.0
 
 NO_MODEL_ERROR_SHORTFALL = "there is no allowance for model error"
 UNQUALIFIED_PREFIX = "Unqualified:"
-"""Starts the one sentence that lists why. v2.0 has no other tier."""
+"""Starts the one sentence that lists why. v2 has no other tier."""
 
 NO_MODEL_ERROR_PREFIX = "No model-error term."
 MODEL_ERROR_PREFIX = "Model-error term:"
-"""Every forecast carries exactly one of these two sentences. v2.0 has no model-error term."""
+"""Every forecast carries exactly one of these two sentences. v2 has no model-error term."""
 
 BIAS_DIRECTIONS = (
     "Known directions of bias. Late: the release starts at rest, so the fall from the detachment "
@@ -223,6 +223,8 @@ class Selection:
     """Transects the flow has been observed at or beyond: there is nothing left to forecast."""
     not_before_s: tuple[float, ...] = ()
     """At each transect, the earliest arrival that the observations leave possible."""
+    withheld: str | None = None
+    """Why a volume class gives no numbers. It then has no members."""
 
 
 @dataclass(frozen=True)
@@ -440,16 +442,24 @@ class EnsembleForecaster:
         prior = next(p for p in PRIORS if p.name == "release_volume_m3")
         shortfalls: list[str] = []
         notes: list[str] = []
+        withheld: str | None = None
+        own = np.ones(len(members), dtype=bool)
+        """The members inside the edges of a class, without those that widening borrows."""
         if volume_class is not None:
             label = class_label(volume_class)
             low, high = volume_class_edges()[volume_class - 1 : volume_class + 1]
-            in_class = self._class_of_member == volume_class
-            window, chosen = self._widened((low, high), in_class)
+            own = self._class_of_member == volume_class
+            held = int(own.sum())
+            window, chosen = self._widened((low, high), own)
             notes.append(
                 f"{label}: members of {_millions(low, high)}, a class and not an estimate."
             )
-            if window != (low, high):
-                held = int(in_class.sum())
+            if window == (prior.low, prior.high):
+                withheld = (
+                    f"it holds only {held} members, and widening it to {MIN_WINDOW_MEMBERS} "
+                    "ends at the whole range"
+                )
+            elif window != (low, high):
                 shortfalls.append(
                     f"{label}: only {held} members, fewer than {MIN_WINDOW_MEMBERS}, "
                     f"so it was widened past its edges to {_millions(*window)}"
@@ -525,6 +535,12 @@ class EnsembleForecaster:
             kept = chosen & (consistent | members.failed)
             if observation.arrived:
                 seen.extend(ids[: place + 1])
+            if volume_class is not None and not (own & chosen & consistent).any():
+                withheld = withheld or (
+                    "none of the members inside its edges reproduces what was observed, at "
+                    f"{observation.transect_id}"
+                )
+                continue
             waiting = self.library.members.status[:, place] == Status.censored
             if past and not (chosen & consistent).any() and (chosen & waiting).any():
                 shortfalls.append(
@@ -535,17 +551,6 @@ class EnsembleForecaster:
                     f"No selected member arrives at {observation.transect_id} within the observed "
                     "window before the horizon, and some were still under way then. The "
                     "observation was not used to select members."
-                )
-                continue
-            if not (chosen & consistent).any() and volume_class is not None:
-                shortfalls.append(
-                    f"no member of {class_label(volume_class)}, reproduces the observation at "
-                    f"{observation.transect_id}, and its numbers ignore that observation"
-                )
-                notes.append(
-                    f"No member selected for this class reproduces the observation at "
-                    f"{observation.transect_id}. The observation was not used for the class, "
-                    "except that nothing earlier than it is given."
                 )
                 continue
             if not (chosen & consistent).any():
@@ -563,6 +568,14 @@ class EnsembleForecaster:
                 f"Restricted to members consistent with the observation at "
                 f"{observation.transect_id}."
             )
+        if withheld is not None:
+            assert volume_class is not None
+            chosen, window = np.zeros(len(members), dtype=bool), (low, high)
+            said = (
+                f"{class_label(volume_class)}: no chance and no arrival time is given, because "
+                f"{withheld}. This does not rule the class out"
+            )
+            shortfalls, notes = [said], [f"{said}."]
         return Selection(
             members=chosen,
             volume_m3=window,
@@ -571,6 +584,7 @@ class EnsembleForecaster:
             notes=tuple(notes),
             seen=tuple(tid for tid in ids if tid in seen),
             not_before_s=tuple(not_before),
+            withheld=withheld,
         )
 
     def _widened(
@@ -642,12 +656,13 @@ class EnsembleForecaster:
 
         everyone = populations["all"]
         n, arrived = int(everyone.sum()), count(everyone, Status.arrived)
-        lows, highs = [], []
+        lows, highs, regimes = [], [], []
         for regime in REGIMES:
             which = populations[regime]
             size = int(which.sum())
             if size == 0:
                 continue
+            regimes.append(regime)
             a, f = count(which, Status.arrived), count(which, Status.failed)
             lows.append(clopper_pearson(a, size)[0])
             highs.append(clopper_pearson(a + f, size)[1])
@@ -661,9 +676,8 @@ class EnsembleForecaster:
                 "probability",
                 f"The share of the members that arrive within {manifest.horizon_s / 3600:g} h, not "
                 f"a proven probability. {self._failed_in(count(everyone, Status.failed))}"
-                f"Sampling limits {sampling[0]:.2f} to {sampling[1]:.2f}. The limits are what the "
-                "share could be if the flow were known to be in one mobility regime or the "
-                f"other, each at {REACH_CONFIDENCE:.0%}.",
+                f"Sampling limits {sampling[0]:.2f} to {sampling[1]:.2f}. "
+                f"{_what_limits_mean(regimes)}",
             ),
             sampling_low=sampling[0],
             sampling_high=sampling[1],
@@ -768,7 +782,12 @@ class EnsembleForecaster:
         ):
             inside = next((p for p in found if p.population == regime), None)
             if inside is None:
-                notes.append(f"No member of regime {regime} ({meaning}) arrives.")
+                notes.append(
+                    f"No member of regime {regime} ({meaning}) is known to arrive."
+                    if populations[regime].any()
+                    else f"No member of regime {regime} ({meaning}) is left in the selection, so "
+                    "nothing is known about it."
+                )
                 continue
             a, _, b = published[regime]
             at_least = "at least " if inside.cut_off > CUT_OFF_MAX else ""
@@ -1021,7 +1040,11 @@ class EnsembleForecaster:
     def _class(self, number: int, observations: Sequence[ArrivalObservation]) -> ClassForecast:
         """One volume class: an ordinary selection, and every number of it says which class."""
         selection = self.select(None, observations, volume_class=number)
-        reaches, arrivals, found, missing = self._places(selection, self._populations(selection))
+        reaches, arrivals, found, missing = (
+            self._places(selection, self._populations(selection))
+            if selection.withheld is None
+            else ([], [], [], [])
+        )
         label = class_label(number)
         low, high = volume_class_edges()[number - 1 : number + 1]
 
@@ -1051,7 +1074,8 @@ class EnsembleForecaster:
             transect_reach=[
                 r.published().model_copy(update={"probability": marked(r.probability)})
                 for r in reaches
-            ],
+            ]
+            or None,
             transect_arrivals=[
                 a.model_copy(
                     update={
@@ -1065,8 +1089,9 @@ class EnsembleForecaster:
                 *selection.shortfalls,
                 *missing,
                 *(
-                    f"{r.transect_id}: none of the {r.selected} members of this class arrives, so "
-                    "no arrival time is given"
+                    f"{r.transect_id}: none of the {r.selected} members used is known to arrive"
+                    + (f", and {r.failed} failed" if r.failed else "")
+                    + ", so no arrival time is given"
                     for r in reaches
                     if r.arrived == 0
                 ),
@@ -1161,7 +1186,9 @@ class EnsembleForecaster:
             + " ".join(selection.notes),
             f"Horizon: {manifest.horizon_s:g} s. Nothing is said about arrival after it. Arrival "
             f"is the first depth above {ARRIVAL_DEPTH_M:g} m.",
-            " ".join([REACH_IS_A_SHARE, *(f"{r.sentence}." for r in reaches)]),
+            " ".join([REACH_IS_A_SHARE, *(f"{r.sentence}." for r in reaches)])
+            if reaches
+            else "No chance of arrival is given: the flow was seen at the last place.",
             f"Bed: sha256 {manifest.bed_sha256}. "
             + (
                 "On the design's second bed, reach within the horizon changes in "
@@ -1190,7 +1217,11 @@ class EnsembleForecaster:
                 + "; ".join(
                     f"{c.published.class_number}: "
                     f"{_millions(c.published.volume_m3.low, c.published.volume_m3.high)}, "
-                    f"{c.published.runs_used} members"
+                    + (
+                        f"{c.published.runs_used} members"
+                        if c.selection.withheld is None
+                        else f"NO NUMBERS GIVEN, because {c.selection.withheld}"
+                    )
                     + (
                         f", WIDENED to {_millions(*c.selection.volume_m3)}"
                         if c.published.widened
@@ -1198,7 +1229,8 @@ class EnsembleForecaster:
                     )
                     for c in classes
                 )
-                + f". {CLASSES_ARE_A_CONVENTION}"
+                + ". A class without numbers is not ruled out, and one with many members is not "
+                f"supported by that. {CLASSES_ARE_A_CONVENTION}"
             )
         out.append(damming)
         return out
@@ -1242,6 +1274,18 @@ def _minutes(seconds: float | None) -> float | None:
     return None if seconds is None else seconds / 60.0
 
 
+def _what_limits_mean(regimes: list[str]) -> str:
+    if len(regimes) == 1:
+        return (
+            f"Every member used is in mobility regime {regimes[0]}, so the limits hold for that "
+            f"regime only, at {REACH_CONFIDENCE:.0%}. Nothing is known about the other."
+        )
+    return (
+        "The limits are what the share could be if the flow were known to be in one mobility "
+        f"regime or the other, each at {REACH_CONFIDENCE:.0%}."
+    )
+
+
 def _how_bounded(bounds: OrderBounds) -> str:
     who = f"{bounds.known} members" + (f" and {bounds.failed} failed" if bounds.failed else "")
     if bounds.low is None:
@@ -1255,7 +1299,8 @@ def _how_bounded(bounds: OrderBounds) -> str:
             f"end with probability {bounds.miss_probability:.2f}."
         )
     return (
-        f"Rank {bounds.rank} from each end of {who}. A new draw from the prior misses each end "
+        f"Rank {bounds.rank} from each end of {who}. A new draw from the same volumes, "
+        "and consistent with the same observations if there are any, misses each end "
         "with probability at most 0.05."
     )
 

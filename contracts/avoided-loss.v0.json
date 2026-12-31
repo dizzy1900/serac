@@ -982,7 +982,7 @@
           }
         },
         "runs_arrived": {
-          "description": "Arrived within the horizon",
+          "description": "Arrived within the horizon: deeper than the depth that the forecast's `assumptions` name. A shallower flow does not count as an arrival.",
           "minimum": 0,
           "title": "Runs Arrived",
           "type": "integer"
@@ -1000,7 +1000,7 @@
           "type": "integer"
         },
         "runs_stopped_short": {
-          "description": "Came to rest before this place",
+          "description": "Not here at the horizon, and the front hardly moved any more",
           "minimum": 0,
           "title": "Runs Stopped Short",
           "type": "integer"
@@ -1051,7 +1051,8 @@
           "type": "string"
         },
         "runs_used": {
-          "minimum": 1,
+          "description": "0 if the class gives no numbers. More runs do not make a class likelier",
+          "minimum": 0,
           "title": "Runs Used",
           "type": "integer"
         },
@@ -1072,13 +1073,21 @@
           "type": "array"
         },
         "transect_reach": {
-          "description": "The share of this class's runs that arrive at each place. A place that is not listed is not stated, which never means that the flow does not arrive there.",
-          "items": {
-            "$ref": "#/$defs/TransectReach"
-          },
-          "minItems": 1,
-          "title": "Transect Reach",
-          "type": "array"
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/TransectReach"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The share of this class's runs that arrive at each place. A place that is not listed is not stated, which never means that the flow does not arrive there. If the field is missing, the class gives no numbers and `shortfalls` says why, for example because none of its runs fits what was observed. That does not rule the class out.",
+          "title": "Transect Reach"
         },
         "used_volume_m3": {
           "allOf": [
@@ -1126,7 +1135,6 @@
         "used_volume_m3",
         "widened",
         "runs_used",
-        "transect_reach",
         "transect_arrivals",
         "shortfalls"
       ],

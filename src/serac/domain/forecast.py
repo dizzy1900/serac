@@ -125,8 +125,14 @@ class TransectReach(BaseModel):
         "said about an arrival after it.",
     )
     runs_used: int = Field(ge=1, description="Simulations behind this row: the four counts added")
-    runs_arrived: int = Field(ge=0, description="Arrived within the horizon")
-    runs_stopped_short: int = Field(ge=0, description="Came to rest before this place")
+    runs_arrived: int = Field(
+        ge=0,
+        description="Arrived within the horizon: deeper than the depth that the forecast's "
+        "`assumptions` name. A shallower flow does not count as an arrival.",
+    )
+    runs_stopped_short: int = Field(
+        ge=0, description="Not here at the horizon, and the front hardly moved any more"
+    )
     runs_still_moving: int = Field(
         ge=0, description="Not here at the horizon, and still moving: a later arrival is open"
     )
@@ -147,16 +153,23 @@ class TransectReach(BaseModel):
             problems.append(
                 f"probability.high={self.probability.high} leaves out failed runs: {possible}"
             )
+        if self.probability.high == 0.0:
+            problems.append("probability.high=0 would say that an arrival is impossible")
         if problems:
             raise ValueError("; ".join(problems))
         return self
 
 
-def _arrivals_without_a_run(
-    arrivals: list[TransectArrival], reach: list[TransectReach]
-) -> list[str]:
+def _arrival_mismatch(arrivals: list[TransectArrival], reach: list[TransectReach]) -> list[str]:
+    """An arrival is given exactly where at least one run arrived."""
+    given = {a.transect_id for a in arrivals}
     arrived = {r.transect_id for r in reach if r.runs_arrived > 0}
-    return sorted(a.transect_id for a in arrivals if a.transect_id not in arrived)
+    problems: list[str] = []
+    if extra := sorted(given - arrived):
+        problems.append(f"an arrival is given where no run arrived: {extra}")
+    if missing := sorted(arrived - given):
+        problems.append(f"runs arrived and no arrival is given: {missing}")
+    return problems
 
 
 def _repeated(ids: list[str]) -> list[str]:
@@ -189,11 +202,17 @@ class VolumeClass(BaseModel):
         description="True if the class held too few runs and took some from beyond its edges. Its "
         "numbers then also describe volumes outside the class."
     )
-    runs_used: int = Field(ge=1)
-    transect_reach: list[TransectReach] = Field(
+    runs_used: int = Field(
+        ge=0, description="0 if the class gives no numbers. More runs do not make a class likelier"
+    )
+    transect_reach: list[TransectReach] | None = Field(
+        default=None,
         min_length=1,
+        exclude_if=_unused,
         description="The share of this class's runs that arrive at each place. A place that is not "
-        "listed is not stated, which never means that the flow does not arrive there.",
+        "listed is not stated, which never means that the flow does not arrive there. If the field "
+        "is missing, the class gives no numbers and `shortfalls` says why, for example because "
+        "none of its runs fits what was observed. That does not rule the class out.",
     )
     transect_arrivals: list[TransectArrival] = Field(
         description="Given arrival, at each place that at least one run of the class reached, "
@@ -219,14 +238,18 @@ class VolumeClass(BaseModel):
             problems.append("used_volume_m3 does not cover the class")
         if self.widened != ((used.low, used.high) != (edges.low, edges.high)):
             problems.append(f"widened={self.widened} disagrees with the two volume ranges")
-        if repeated := _repeated([r.transect_id for r in self.transect_reach]):
+        reach = self.transect_reach or []
+        if (self.runs_used == 0) != (not reach):
+            problems.append("a class gives a chance of arrival exactly when it used runs")
+        if not reach and not self.shortfalls:
+            problems.append("a class without numbers must say why in shortfalls")
+        if repeated := _repeated([r.transect_id for r in reach]):
             problems.append(f"transect_reach: transect_id repeated {repeated}")
         if repeated := _repeated([a.transect_id for a in self.transect_arrivals]):
             problems.append(f"transect_arrivals: transect_id repeated {repeated}")
-        if any(r.runs_used != self.runs_used for r in self.transect_reach):
+        if any(r.runs_used != self.runs_used for r in reach):
             problems.append("transect_reach counts other runs than runs_used")
-        if missing := _arrivals_without_a_run(self.transect_arrivals, self.transect_reach):
-            problems.append(f"an arrival is given where no run arrived: {missing}")
+        problems += _arrival_mismatch(self.transect_arrivals, reach)
         if problems:
             raise ValueError("; ".join(problems))
         return self
@@ -293,8 +316,9 @@ class CascadeForecast(BaseModel):
         if self.transect_reach is not None:
             if duplicates := _repeated([r.transect_id for r in self.transect_reach]):
                 problems.append(f"transect_reach: transect_id repeated {duplicates}")
-            if missing := _arrivals_without_a_run(self.transect_arrivals, self.transect_reach):
-                problems.append(f"an arrival is given where no run arrived: {missing}")
+            problems += _arrival_mismatch(self.transect_arrivals, self.transect_reach)
+            if len({(r.runs_used, r.horizon_min) for r in self.transect_reach}) > 1:
+                problems.append("transect_reach: the rows are not of the same runs and horizon")
         if self.volume_classes is not None:
             problems += self._class_problems(self.volume_classes)
         if problems:
@@ -312,6 +336,19 @@ class CascadeForecast(BaseModel):
         whole = (self.source_volume_m3.low, self.source_volume_m3.high)
         if (classes[0].volume_m3.low, classes[-1].volume_m3.high) != whole:
             problems.append("volume_classes: they do not cover exactly source_volume_m3")
+        if any(
+            c.used_volume_m3.low < whole[0] or c.used_volume_m3.high > whole[1] for c in classes
+        ):
+            problems.append("volume_classes: runs from outside source_volume_m3")
+        rows = [(r.transect_id, r.horizon_min) for r in self.transect_reach or []]
+        if any(
+            c.transect_reach is not None
+            and [(r.transect_id, r.horizon_min) for r in c.transect_reach] != rows
+            for c in classes
+        ):
+            problems.append("volume_classes: other places or horizons than in transect_reach")
+        if not rows:
+            problems.append("volume_classes: transect_reach of the whole range is missing")
         if self.source_volume_m3.best is not None:
             problems.append("volume_classes: source_volume_m3 has a best value, so it is known")
         return problems

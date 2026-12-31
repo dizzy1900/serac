@@ -23,11 +23,11 @@ A `tier` of `null` in `watch-anomaly-score` means the same. Show such a slope as
 ## Two new fields of `cascade-forecast.v0.json`, version 0.4.0 (31 December 2026)
 
 Both are optional, and **serac leaves out the key of one that it does not use.** So a program with the 0.3.0 file still accepts every message that uses neither, and refuses one that uses either. Contract tests show both.
-No program of serac's sends a message with them yet: they need stored simulations, and there are none.
+No program of serac's sends a message with them yet: they need stored simulations, and there are none. Once there are, nearly every runout forecast will use at least the first, so a program with the 0.3.0 file will refuse nearly all of them.
 
 - **`transect_reach`: in what share of the simulations the flow arrives at a place.** It is a share of the simulations and **not a proven probability**. If some runs failed, `best` can only be too low, and `high` counts them as arrivals.
   If the field is missing, or a place is not in it, the chance is **not stated**. That never means that the flow does not arrive, and neither does a share of 0. With this field, a place in `transect_arrivals` is one that at least one run reached, however few.
 - **`volume_classes`: the forecast again for each part of the volume range, when no volume is known.** Show the `label` ("class 2 of 4, volume not known") wherever you show a number of a class. **No class is called likely.** Do not pick one, and do not add up or average them.
-  If `widened` is true, the numbers also describe volumes outside the class; `used_volume_m3` says which. Read `shortfalls` of the class, and the forecast's `assumptions`, which hold for every class.
+  If `widened` is true, the numbers also describe volumes outside the class; `used_volume_m3` says which. If a class has no `transect_reach`, it gives no numbers and `shortfalls` says why; that does not rule the class out. Read `shortfalls` of every class, and the forecast's `assumptions`, which hold for every class.
 
 `avoided-loss.v0.json` contains a forecast, so both fields are in that file too. Its own version stays 0.2.0 (gap 237): look at `forecast.contract_version`. serac's loss calculation does not read them.
