@@ -118,6 +118,40 @@ def test_no_manifest_claims_to_have_been_executed(manifest: Path) -> None:
     )
 
 
+SHAPES: dict[str, tuple[set[str], set[str], set[str]]] = {
+    # apiVersion -> (kinds, required top-level keys, required `metadata` or `spec` keys)
+    "serac.jobs/v0": (
+        {"ContainerJob"},
+        {"image", "command", "resources", "estimated_core_hours", "estimated_storage_gb"}
+        | {"parallelism", "inputs", "outputs", "ledger", "preconditions", "aws"},
+        {"metadata.name", "metadata.description", "metadata.owner_role", "metadata.status"},
+    ),
+    "serac.dev/v0": (
+        {"TrainingJob", "BatchJob"},
+        {"spec"},
+        {"metadata.name", "metadata.component", "metadata.disclaimer"}
+        | {"spec.command", "spec.container", "spec.compute", "spec.aws", "spec.notes"},
+    ),
+}
+
+
+@pytest.mark.parametrize("manifest", MANIFESTS, ids=lambda p: p.name)
+def test_every_manifest_has_the_keys_the_readme_documents_for_its_shape(manifest: Path) -> None:
+    """The README described one schema as every manifest's, and three of the seven used another."""
+    doc = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+    kinds, top_level, nested = SHAPES[doc["apiVersion"]]
+    assert doc["kind"] in kinds
+    assert not top_level - set(doc), f"{manifest.name} lacks {sorted(top_level - set(doc))}"
+    missing = [key for key in nested if key.split(".")[1] not in doc[key.split(".")[0]]]
+    assert not missing, f"{manifest.name} lacks {sorted(missing)}"
+    readme = (JOBS_DIR / "README.md").read_text(encoding="utf-8")
+    section = readme.split(f"### `{doc['apiVersion']}`", 1)[1].split("\n### ", 1)[0]
+    undocumented = [
+        key for key in sorted(top_level - {"spec"} | nested) if f"`{key}" not in section
+    ]
+    assert not undocumented, f"README does not describe {undocumented}"
+
+
 # -- rules 1-4: the argv a manifest tells an operator to run ------------------------------------
 
 

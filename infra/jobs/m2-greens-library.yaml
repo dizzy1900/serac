@@ -14,9 +14,10 @@ metadata:
     (distance, depth) serve every azimuth and every force direction by rotation, which is why
     a 0.5-15 degree library at 0.05 degree steps is 582 requests rather than 8712.
 
-    This job is the DEPLOYMENT PRECONDITION for M2 meeting its 120 s budget. Warm, an
-    inversion takes about 75 s on ten cores. Cold, it additionally waits on Syngine, and a
-    service that is usually fast is not a latency budget: during development the neighbouring
+    M2 does not meet its 120 s budget: the committed runs took 376 to 417 s, most of it the
+    bootstrap (RELEASE_STATUS.md Known gap 29). This job removes another part of the delay. Without
+    the library an inversion also waits on Syngine, and a service that is usually fast is not a
+    latency budget: during development the neighbouring
     ESEC endpoint served 1 MB happily and began returning 404 within the hour.
 
     Everything written here is MODELLED, not observed: physics evaluated from a published
