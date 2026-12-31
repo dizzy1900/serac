@@ -164,7 +164,7 @@ The lowest cells of a V follow its axis in steps. The lip of a pit is where the 
 
 **What this means for rule R8** (Langtang). The rule does not change and no verdict of it is moved:
 
-- The pack goes in with its hollows, as amendment C17 already says. They hold flow back. That makes two conditions of R8 harder, the one on reaching the last transect and the one on early arrivals. The one on the 90% interval gets harder only if the forecast is not already too early.
+- The pack goes in with its hollows, as amendment C17 already says. They hold flow back. That makes its first and third conditions harder. The second, on the 90% interval, gets harder only if the forecast is not already too early.
 - **So a failure of R8 could come from the pits as well as from the friction, and the report must say so**, with the slow share of the path (22 to 31%) beside the verdict. What section 15 forbids after a failure stays forbidden.
 - A pass is not a gift of Langtang's own pits. But friction learned at other sites with pits may be too low, which pulls the other way. How much is not known. If those sites were filled and Langtang not, only the delay would be left.
 - A run that fails R1 cannot pass R8. At 60 m that may well happen: one bed with pits gives arrivals 0.39 apart in ln at 60 and 15 m cells, where 0.20 is allowed between 60 and 30.
