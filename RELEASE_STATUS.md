@@ -1753,3 +1753,16 @@ Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.m
     criticised for being generic and in one language. serac sends nothing, so nobody was affected.
 165. **The breach relation is an old one, fitted to nine dams.** Newer ones are said to rest on 42 and 52 (doi:10.1061/(asce)nh.1527-6996.0000545, doi:10.1007/s10346-011-0271-y). Neither paper was read, and serac's
     relation was never scored beside them.
+
+### What the design study of a valley alarm found (numbered from 166)
+
+Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed it, no model was run and nobody was contacted.
+
+166. **The study's valley is a judgement, not a result.** Of the four valleys scored with criteria fixed beforehand, three lie within one point, and the Marsyangdi is ahead of the Seti Khola, which was chosen. One AI
+    agent gave the scores. Outside the Seti, roads, places and borders are general knowledge and were not checked.
+167. **The time bands rest on four events and are six times wide.** Their fast end comes from Huascarán 1970, seen only in a search summary of the abstract. The one check, the Seti flood of 2012, was known before the rule was
+    written. Nothing supports the rule beyond about 25 km, which is where the people live who would gain most time.
+168. **The state of the gauges on the Seti is known only from a public portal.** On 2026-12-31 it showed no reading from "Seti at Jyamirebari" since July 2022 and from "Seti at Gha Chowk" since May 2025. Whether they are broken,
+    removed or only missing from the portal was not found. The first step of the study depends on it.
+169. **No published false-alarm count was found for trip wires, cameras or level radars used alone, and no price for a complete station in such a valley.** The limits in section 7 of the study (two false alarms a
+    monsoon, 5 % of the time dead, five years of upkeep) are therefore judgements, to be replaced by an operator before any test.
