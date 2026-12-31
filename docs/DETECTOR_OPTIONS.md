@@ -203,7 +203,7 @@ and 2026) and of the Alpine catalogue were refused by their publishers, so for t
 | Pacific Northwest, neural network QuakeXNet ([Kharita et al. 2026](https://doi.org/10.26443/seismica.v5i1.2068)) | [preprint](https://arxiv.org/abs/2510.23795) | accuracy over 92 % on chosen windows | no rate on continuous data | 100 s windows | Code MIT; ships in SeisBench, GPL-3.0. **Trained on ESEC** (below) |
 | Japan, sparse surface-wave detector ([Okuwaki et al. 2021](https://doi.org/10.1093/gji/ggab129)) | abstract, parts of the preprint | several slides in one typhoon, one of 1.2 to 1.5 million m³ | not found | offline; signals up to 3,000 km | Method |
 
-**Three things follow.**
+**Four things follow.**
 
 - **Nobody prints a detector that works live within 180 s with its misses and false alarms counted.** The best two take about 3 and 6 minutes.
 - **Low false-alarm rates lean on an earthquake catalogue.** That catalogue is late: for 15 recent M5+ earthquakes in Asia and Alaska

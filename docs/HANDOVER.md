@@ -16,7 +16,7 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100) |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). The next plan gives no direction (gap 128) |
 | M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
 | M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`) |
 
@@ -73,7 +73,7 @@ failed build, half of it was for another project, and its serac runs used a with
 2. **Settle which river bed may carry the ensemble** (3). It is a choice of the owner's, not a missing piece of code.
 3. **Meet the other launch conditions, then run the ensemble** (4).
 4. **Get the hindcast benchmark ready** (5). It says whether the model beats simple laws at places it was not fitted to. It needs a person to draw outlines.
-5. **Plan the next force inversion, M2** (6). Some bearings come out reversed.
+5. **Build and test the next force inversion, M2** (6). Its plan is written: config 0.6.0 gives a force and a mass and no direction, and it is expected to fail its mass rule. The owner decides first whether to run it.
 6. **Run the corrected slope watch, M3** (7). The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
 
 Later: a third detector plan, and part 1 of L0.
@@ -82,6 +82,8 @@ Before anybody relies on any of it, **a person who knows the field should review
 benchmark rules and the solver.
 
 ## Decisions only the owner can make
+
+**[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one, with options, evidence and order.** Whoever draws the source outlines must not read it. Where it differs from this table, it is the newer one.
 
 | Decision | Recommendation |
 |---|---|
@@ -95,7 +97,7 @@ benchmark rules and the solver.
 | The grid of the new ensemble: 30 or 60 m (15)? | Decide after the timing test. 30 m is more accurate and does not fit the plan's 40 core-hours |
 | A check case that no stored run explains now counts as a miss (15, amendment 10) | Keep it. It is the strict reading |
 | Close the plan for rented compute (8)? | **Done on 26 December.** Reopen it if you want it back |
-| Who reviews this work | Find one runout specialist and one seismologist before spending on compute |
+| Who reviews this work | Find one runout specialist and one seismologist before spending on compute. The [brief for the runout specialist](SPECIALIST_REVIEW.md) is ready |
 | Compute for the new ensemble | Approve it only after a bed is chosen and a timing test is done. The cost is only roughly measured |
 | Does a forecast carry the chance that the flow arrives at all (15)? | Yes. An arrival time alone hides the runs that never arrive |
 | Do the two old surrogate gates, overlap and arrival error, stay as conditions for promotion (15)? | Keep them until measured replacements exist |
@@ -134,7 +136,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 109 and ADR-0030. Gaps 89, 105 and 106 were never used.
+**Free numbers.** The next free ones are gap 133 and ADR-0034. Pull request 40 has gap 109 and ADR-0030, and pull request 43 has gaps 125 to 127 and ADR-0032. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
