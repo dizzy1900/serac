@@ -1,0 +1,191 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-31T18:43:05+00:00",
+ "generator": "scripts/runout_solver_checks.py",
+ "plan": "reports/runout/SOLVER_CHECKS.md",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "solver_files_sha256": {
+  "solver.py": "9966b86e00ca943b02f28a476ee8d08da943252e670f44f934ad313b11e98ebd",
+  "solver_kernel.py": "280f1a3b475808c15c670b69f14b7898676445c9faddec35d33b1c12faf78680"
+ },
+ "note": "The independent scheme has no wall at the ends of its grid: water that touches the upper end stays in the first cell. Found while checking gap 186.",
+ "reference_cells_m": 3.75,
+ "beds": {
+  "12 m every 600 m": {
+   "without_a_wall_s": 1144.3432,
+   "with_a_wall_s": 1126.2361,
+   "share_of_the_water_in_the_first_cell": 0.0126,
+   "depth_there_m": 42.3104,
+   "reference_in_the_stored_file_s": 1144.3,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.152,
+    "30 m": -0.075,
+    "20 m": -0.055,
+    "15 m": -0.051,
+    "10 m": -0.036,
+    "7.5 m": -0.03,
+    "5 m": -0.025
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.138,
+    "30 m": -0.06,
+    "20 m": -0.04,
+    "15 m": -0.036,
+    "10 m": -0.021,
+    "7.5 m": -0.014,
+    "5 m": -0.009
+   }
+  },
+  "4 m every 240 m": {
+   "without_a_wall_s": 686.05,
+   "with_a_wall_s": 684.2295,
+   "share_of_the_water_in_the_first_cell": 0.0019,
+   "depth_there_m": 6.2923,
+   "reference_in_the_stored_file_s": 686.0,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.191,
+    "30 m": -0.067,
+    "20 m": -0.04,
+    "15 m": -0.028,
+    "10 m": -0.014,
+    "7.5 m": -0.009,
+    "5 m": -0.005
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.189,
+    "30 m": -0.065,
+    "20 m": -0.037,
+    "15 m": -0.025,
+    "10 m": -0.011,
+    "7.5 m": -0.006,
+    "5 m": -0.002
+   }
+  },
+  "6 m every 600 m": {
+   "without_a_wall_s": 1043.7016,
+   "with_a_wall_s": 1018.6653,
+   "share_of_the_water_in_the_first_cell": 0.0083,
+   "depth_there_m": 28.0204,
+   "reference_in_the_stored_file_s": 1043.7,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.138,
+    "30 m": -0.066,
+    "20 m": -0.053,
+    "15 m": -0.047,
+    "10 m": -0.037,
+    "7.5 m": -0.031,
+    "5 m": -0.028
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.117,
+    "30 m": -0.043,
+    "20 m": -0.03,
+    "15 m": -0.024,
+    "10 m": -0.013,
+    "7.5 m": -0.007,
+    "5 m": -0.004
+   }
+  },
+  "40 m every 300 m": {
+   "without_a_wall_s": 128.4193,
+   "with_a_wall_s": 128.4193,
+   "share_of_the_water_in_the_first_cell": 0.0,
+   "depth_there_m": 0.0,
+   "reference_in_the_stored_file_s": 128.4,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.091,
+    "30 m": -0.093,
+    "20 m": -0.065,
+    "15 m": -0.036,
+    "10 m": -0.011,
+    "7.5 m": 0.002,
+    "5 m": 0.011
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.091,
+    "30 m": -0.093,
+    "20 m": -0.065,
+    "15 m": -0.036,
+    "10 m": -0.011,
+    "7.5 m": 0.002,
+    "5 m": 0.011
+   }
+  },
+  "30 m every 600 m": {
+   "without_a_wall_s": 519.3735,
+   "with_a_wall_s": 514.7472,
+   "share_of_the_water_in_the_first_cell": 0.0287,
+   "depth_there_m": 55.018,
+   "reference_in_the_stored_file_s": 519.4,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.182,
+    "30 m": -0.086,
+    "20 m": -0.069,
+    "15 m": -0.045,
+    "10 m": -0.031,
+    "7.5 m": -0.023,
+    "5 m": -0.015
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.175,
+    "30 m": -0.078,
+    "20 m": -0.061,
+    "15 m": -0.036,
+    "10 m": -0.022,
+    "7.5 m": -0.014,
+    "5 m": -0.006
+   }
+  },
+  "60 m every 600 m": {
+   "without_a_wall_s": 592.4877,
+   "with_a_wall_s": 583.9096,
+   "share_of_the_water_in_the_first_cell": 0.0305,
+   "depth_there_m": 58.5605,
+   "reference_in_the_stored_file_s": 592.5,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.371,
+    "30 m": -0.104,
+    "20 m": -0.129,
+    "15 m": -0.057,
+    "10 m": -0.037,
+    "7.5 m": -0.029,
+    "5 m": -0.019
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.362,
+    "30 m": -0.091,
+    "20 m": -0.116,
+    "15 m": -0.043,
+    "10 m": -0.023,
+    "7.5 m": -0.015,
+    "5 m": -0.005
+   }
+  },
+  "100 m every 900 m": {
+   "without_a_wall_s": 1135.979,
+   "with_a_wall_s": 1011.4806,
+   "share_of_the_water_in_the_first_cell": 0.056,
+   "depth_there_m": 107.4314,
+   "reference_in_the_stored_file_s": 1136.0,
+   "stored_error_at_the_first_place": {
+    "60 m": -0.428,
+    "30 m": -0.19,
+    "20 m": -0.223,
+    "15 m": -0.152,
+    "10 m": -0.135,
+    "7.5 m": -0.127,
+    "5 m": -0.118
+   },
+   "the_same_against_the_reference_with_a_wall": {
+    "60 m": -0.358,
+    "30 m": -0.09,
+    "20 m": -0.127,
+    "15 m": -0.048,
+    "10 m": -0.029,
+    "7.5 m": -0.02,
+    "5 m": -0.009
+   }
+  }
+ }
+}

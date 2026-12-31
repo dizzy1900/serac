@@ -42,11 +42,11 @@ You get a folder. File names below are paths in it. The documents point to other
 
 ## What we already know to be wrong
 
-All of this was measured on made-up ground, with solver version 0.7.0, which is proposed and not yet accepted. It misses 36 of its own test cases; version 0.6.0 missed 41.
+All of this was measured on made-up ground, with solver version 0.7.0, which is proposed and not yet accepted. It misses 38 of its own test cases; version 0.6.0 missed 41. Two of the 38, pools in a diagonal channel, were added later and are not in the folder; 0.6.0 would miss them too.
 
 | Fault | Size | Mended? |
 |---|---|---|
-| Flow over level floors broken by drops arrives early | 9 to 43 % at 60 m cells, 6 to 19 % at 30 m | no |
+| Flow over level floors broken by drops arrives early | 7 to 46 % at 60 m cells, 4 to 22 % at 30 m, over four places of the grid. Some files in the folder give other figures, up to 51 and 30 %: their reference was late | no |
 | Pools in a diagonal channel two cells wide are crossed too early | on average 18 % at 60 m, 36 % at worst. **Worse than in 0.6.0** (14 and 25 %) | no |
 | V-shaped valleys that cross the grid hold flow back in pits that are not real | up to 89 % late at 60 m, or it never arrives | a proposal: question 6 |
 | Energy appears where fast water falls over a 150 m cliff in a narrow stepped channel | 3.2 % at 15 m cells, 4.6 % at finer ones; our limit is 2 % | mostly: it was up to 203 % at 15 m |
@@ -85,7 +85,7 @@ Six sites: Chamoli, Blatten, Piz Cengalo-Bondo, Kolka, Aru and Flat Creek. Each 
 | Condition | Measured, and limit | What stands against it |
 |---|---|---|
 | G3, a slab at rest stays put | its centre moves 0.10 cells; limit 1 | its steep front spreads by up to 11 cells |
-| G5, speed in a channel that crosses the grid | 0.93; limit 0.90 | two known misses; smooth valleys are not covered |
+| G5, speed in a channel that crosses the grid | 0.93; limit 0.90 | four known misses, two of them the pools added later; smooth valleys are not covered |
 | G8, no false energy at a cliff | 3.2 % at 15 m cells, 4.6 % at finer ones; limit 2 % | fails either way. The largest such drop at the sites is 39 m, not 150 m |
 | G9, run-up on a slope | 0.95 to 1.00 of the value at half the cell; limit 0.90 | one known miss |
 
@@ -93,8 +93,8 @@ A condition that is loosened now is loosened after its result was seen. If you w
 
 ## 3. What evidence is enough for a fault without a measured effect?
 
-Before the ensemble starts, our own rule wants the effect on arrival time of each of the 36 missed cases. 23 have one at 60 m cells and 22 at 30 m. At 60 m, ten more have an arrival error that cannot be pinned on the
-fault, and in three the fault does not touch an arrival, so no number can exist. More runs of the same kind will not help.
+Before the ensemble starts, our own rule wants the effect on arrival time of each of the 38 missed cases. 24 have one at 60 m cells and 22 at 30 m. At 60 m, ten more have an arrival error that cannot be pinned on the
+fault, in three the fault does not touch an arrival, so no number can exist, and in one the flow of the reference stays too thin to count as arrived. More runs of the same kind will not help.
 
 **Open:** `faults/ARRIVAL_EFFECTS.md`, sections 3, 4 and 6.
 

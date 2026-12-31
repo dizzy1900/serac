@@ -26,8 +26,11 @@ are used only when a server refuses that, and only with the server that gave the
 EarthScope runs, starts at the newest record when a number is no longer valid, and its numbers begin
 again after 16.7 million records of all stations. So a server sends some records again. A record
 with the same stream, time and samples is handed over once; servers that cut records differently
-would give some samples twice. What no server has any more is counted in `gaps`. All of this is
-remembered by the feed object only: a new process starts at the newest record.
+would give some samples twice. What no server has any more is counted in `gaps`.
+
+**After a restart of the program** the same holds if the feed was given a `FeedMemory`, a file that
+notes every record handed over (`feed_memory.py`). Without one a new process starts at the newest
+record, and nothing counts what it missed.
 
 An error in the code that takes the records, or in serac's own, is not a lost connection and is
 raised.
@@ -40,9 +43,11 @@ import hashlib
 import logging
 import random
 import socket
+import sqlite3
 import threading
+import traceback
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
@@ -57,6 +62,7 @@ from obspy.clients.seedlink.easyseedlink import (
 )
 from obspy.clients.seedlink.seedlinkexception import SeedLinkException
 
+from serac.adapters.seismic.feed_memory import BEAT_S, FeedMemory, FeedMemoryError, StreamMemory
 from serac.adapters.seismic.obspy_codec import sncl_of, trace_to_chunk
 from serac.domain.seismic import SeismicTrace, Sncl, TraceProvenance, TraceSource
 from serac.errors import SeracError
@@ -67,7 +73,7 @@ from serac.settings import get_settings
 logger = logging.getLogger(__name__)
 
 ADAPTER_NAME = "SeedLinkFeed"
-ADAPTER_VERSION = "0.2.0"
+ADAPTER_VERSION = "0.3.0"
 CONNECT_TIMEOUT_S = 10.0
 
 # Where the numbers come from. All but the first are judgements of an AI agent, not measured optima.
@@ -178,6 +184,10 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
                     if isinstance(exc.__context__, TypeError):
                         raise exc.__context__ from None  # a fault in the code, as gap 58 was
                     logger.warning("%s at %s did not answer: %s", name, address, exc)
+                    # ObsPy leaves the socket open, and the error keeps hold of it. A server that
+                    # is dead for days would use up the files that a program may have open.
+                    for error in (exc, exc.__context__):
+                        traceback.clear_frames(error.__traceback__ if error else None)
                     failure = exc
                 else:
                     logger.info("%s answered at %s", name, address)
@@ -357,10 +367,12 @@ class SeedLinkFeed(WaveformFeed):
         reconnect_delay_s: float = FIRST_PAUSE_S,
         longest_delay_s: float = LONGEST_PAUSE_S,
         chance: Callable[[], float] = random.random,
+        memory: FeedMemory | None = None,
     ) -> None:
         """`max_reconnects=None` never gives up. With a number, that many failures in a row are
         forgiven, over all servers together, and a server that ends the stream ends the run. With
-        fewer than `TRIES_PER_SERVER` the second server is never asked."""
+        fewer than `TRIES_PER_SERVER` the second server is never asked. Whoever opened `memory`
+        closes it."""
         self.servers = server_list(server or get_settings().serac_seedlink_server)
         self.server = self.servers[0]
         """The one in use."""
@@ -385,7 +397,8 @@ class SeedLinkFeed(WaveformFeed):
         """Records left out because they had been handed over before, for each stream."""
         self.gaps: Counter[str] = Counter()
         """How often a record began later than the one before ended, with or without a break. A
-        record that comes late may fill it, so this is an upper limit."""
+        record that comes late may fill it, and a clock of this computer that was set back for a
+        while makes one up, so this is an upper limit."""
         self.missing_s: dict[str, float] = {}
 
         self._started: datetime | None = None
@@ -401,6 +414,34 @@ class SeedLinkFeed(WaveformFeed):
         self._handed_over: dict[str, dict[bytes, datetime]] = {}
         self._forgotten: datetime | None = None  # no record that ended later was forgotten
         self._numbers: dict[Station, int] = {}  # of the server in use
+        self._handing_since: datetime | None = None  # when the consumer got what it still has
+        self._memory = memory
+        self._recall()
+
+    def _recall(self) -> None:
+        """Go on where an earlier run of the program stopped, as after a break."""
+        old = self._memory.recalled if self._memory else None
+        if old is None:
+            return
+        for key, stream in old.streams.items():
+            self._arrived[key] = stream.arrived
+            self._sequence[key] = stream.records
+            self._handed_over[key] = dict(stream.marks)
+            if stream.due is not None:
+                self._due[key] = stream.due
+            if stream.first is not None:
+                self._first[key] = stream.first
+            if stream.gaps:
+                self.gaps[key] = stream.gaps
+                self.missing_s[key] = stream.missing_s
+        self._streaming_since = old.streaming_since
+        self._reached = dict(old.reached)
+        self._forgotten = old.forgotten
+        self._numbers = dict(old.numbers.get(self.server, {}))
+        self._came_back = True
+        logger.warning(
+            "the feed goes on after a restart; NOBODY WAS LISTENING since about %s", old.last_beat
+        )
 
     def subscribe(self, sncls: Sequence[Sncl]) -> None:
         if not sncls:
@@ -496,8 +537,10 @@ class SeedLinkFeed(WaveformFeed):
                 self._reached[self.server] = max(end, self._reached.get(self.server, end))
         marks = self._handed_over.setdefault(key, {})
         marks[mark] = end
+        dropped = None
         if len(marks) > REMEMBERED:
-            gone = marks.pop(next(iter(marks)))
+            dropped = next(iter(marks))
+            gone = marks.pop(dropped)
             self._forgotten = max(gone, self._forgotten or gone)
         self._arrived[key] = now
         self._sequence[key] = self._sequence.get(key, 0) + 1
@@ -506,12 +549,81 @@ class SeedLinkFeed(WaveformFeed):
             self._silent = False
         if self._lasted_s() >= STEADY_S:
             self._failures = 0
+        if self._memory is not None:
+            self._write_down(self._memory, trace, key, mark, dropped)
+
+    def _write_down(
+        self, memory: FeedMemory, trace: Trace, key: str, mark: bytes, dropped: bytes | None
+    ) -> None:
+        station = (str(trace.stats.network), str(trace.stats.station))
+        number = None
+        with contextlib.suppress(Exception):  # `close` may have taken the client away
+            number = self._client.numbers().get(station) if self._client else None
+        reached = self._reached.get(self.server)
+        with _memory_errors(memory):
+            memory.note(
+                key,
+                StreamMemory(
+                    arrived=self._arrived[key],
+                    first=self._first.get(key),
+                    due=self._due.get(key),
+                    records=self._sequence[key],
+                    gaps=self.gaps[key],
+                    missing_s=self.missing_s.get(key, 0.0),
+                ),
+                mark,
+                self._handed_over[key][mark],
+                dropped=dropped,
+                forgotten=self._forgotten if dropped is not None else None,
+                reached=None if reached is None else (self.server, reached),
+                number=None if number is None else (self.server, *station, number),
+            )
+
+    def _beat(self) -> None:
+        if self._memory is not None:
+            self._memory.beat(
+                self._clock.now(),
+                connected=self._client is not None,
+                server=self.server,
+                last_error=self._last_error,
+                handing_since=self._handing_since,
+            )
+
+    @contextlib.contextmanager
+    def _signs_of_life(self) -> Iterator[None]:
+        """While the feed runs, tell the file so from a thread: the feed itself may be waiting."""
+        memory = self._memory
+        if memory is None:
+            yield
+            return
+        ended = threading.Event()
+
+        def go_on() -> None:
+            while not ended.wait(BEAT_S):
+                try:
+                    self._beat()
+                except sqlite3.Error as exc:
+                    logger.warning("%s: no sign of life could be written: %s", memory.path, exc)
+
+        with _memory_errors(memory):
+            self._beat()
+        thread = threading.Thread(target=go_on, name="feed-life", daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            ended.set()
+            thread.join()
 
     def _lasted_s(self) -> float:
         """How long the connection in use has been streaming."""
         return (self._clock.now() - self._opened).total_seconds() if self._opened else 0.0
 
     def run(self, on_chunk: Callable[[SeismicTrace], None], *, max_chunks: int | None) -> int:
+        with self._signs_of_life():
+            return self._run(on_chunk, max_chunks)
+
+    def _run(self, on_chunk: Callable[[SeismicTrace], None], max_chunks: int | None) -> int:
         if not self._sncls:
             raise SeedLinkFeedError("call subscribe() before run()")
         if max_chunks is not None and max_chunks < 1:
@@ -535,10 +647,13 @@ class SeedLinkFeed(WaveformFeed):
             if mark in self._handed_over.get(key, {}):
                 self.repeated[key] += 1
                 return
+            self._handing_since = self._clock.now()
             try:
                 on_chunk(self._chunk(trace))
             except Exception as exc:
                 raise _RecordError from exc
+            finally:
+                self._handing_since = None
             self._note(trace, mark)
             self._delivered += 1
             if max_chunks is not None and self._delivered - start_count >= max_chunks:
@@ -627,6 +742,15 @@ class SeedLinkFeed(WaveformFeed):
         end of a pause or `SILENT_AFTER_S`."""
         self._closing.set()
         self._drop()
+
+
+@contextlib.contextmanager
+def _memory_errors(memory: FeedMemory) -> Iterator[None]:
+    """A feed that cannot write down what it handed over stops: a restart would not know it."""
+    try:
+        yield
+    except sqlite3.Error as exc:
+        raise FeedMemoryError(f"{memory.path}: cannot be written: {exc}") from exc
 
 
 def _mark(trace: Trace) -> bytes:

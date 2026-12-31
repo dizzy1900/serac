@@ -1244,6 +1244,160 @@ The net direction on this corridor is still not known.
 
 **Hashes.** The solver source hash is that of v0.7.0. No launch record, library or launch evidence holds an earlier one. The bed is unchanged.
 
+### Amendment 15 (2026-12-31): the owner chose the volume range, 10 to 490 million m³
+
+- sha256 of this file before it: `f82b7cae85df4de3e47d4732324b91b1e6836394db42062733719d82aaf2424a`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Section 9 left the range of release volumes to the owner (question 3). On 31 December 2026 the owner chose 10 to 490 million m³, in words, to an AI agent that had put three
+ranges to them: 10 to 160, 10 to 200 (which the agent recommended) and 10 to 490. The owner gave no reason. They were told to look nothing up, and asked to say if they had seen or remembered when
+the flood arrived or how the model's flow went at Langtang. They named nothing. No member of any block has been run.
+
+**What changes.** In the table of 5.1 the release volume is 10 to 490 million m³, log-uniform. Nothing is left out any more: 200 to 490 (a mass inferred from seismic force, quoted second hand)
+and 233 (adopted for a model run, not peer reviewed) are inside, and so is a press estimate of 100 to 200. They are as weak as before. The range says which volumes are simulated, not which are likely.
+Seeds, blocks, sizes, thresholds and every other range stay. A member keeps its other values, and its volume moves with the range.
+
+**What it costs** *[computed from the design's own draws]*:
+
+- The logarithm of the range goes from 2.77 to 3.89, so each part of it holds 29 % fewer members. Of the 640 library members, 29 % are above 160 million m³ and 24 % above 200.
+- A window of 128 members (2.3, 2.8) is now a factor of about 1.5 either side of a central volume, not 1.3. An estimate tighter than that cannot be honoured.
+- Larger volumes may take longer to compute. The estimates of 5.5 did not count on them. L5 measures it on members 0 to 7 before anything else runs, and its limits stay.
+
+**Does such a volume fit at the start?** Yes, for all 640 library members, on the 60 m bed in the tree: no volume is lost, and no elevation band had to be widened. Above 300 million m³ the release is
+64 m deep in the middle case and 162 m at most; the code caps it at 300 m. With the old range the most was 56 m. A layer that deep, at rest on the river, is far from what a depth-averaged model is made for.
+No flow was computed for this.
+
+**L6 and L9.** L6 no longer has a list of estimates that may lie outside: every one in the event record must be inside the range. L9 stays unmet. Its answers count only from `owner_decisions.json`,
+which the owner writes, and three of the four are open.
+
+**Hashes.** The design is version 2.2.0 and every block has a new design hash (`design.json`). No library, launch record or launch evidence holds an earlier one.
+
+### Amendment 16 (2026-12-31): the owner changed the volume range to 10 to 200 million m³
+
+- sha256 of this file before it: `dadb17d5399d9a657f365c08912e9ed3273fd69ce433592679737c778db6df5d`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Within the hour after amendment 15 the owner changed their mind, in words and without a reason: 10 to 200 million m³, the range the agent had recommended. Amendment 15 stands as it was
+written, and this one replaces its range. No member of any block has been run.
+
+**What the owner had been told in between**, by the same agent: that with 490 about a quarter of the runs would lie above 200 million m³, where only the two weakest estimates are; that the largest
+releases would start up to 162 m deep; and, for the question on volume classes (Q22), that a study of old runs with 10 to 160 million m³ puts the misses of the 5 % early bound at an estimated 12 to 19 % for the largest slides.
+From that study's page the owner could also have learned how strongly volume moves the model's arrivals. They were told no arrival time and no reach at Langtang, and named none.
+
+**What changes.** The release volume is 10 to 200 million m³, log-uniform. **Left out again,** as in 5.1: 200 to 490, a seismic force equivalent quoted second hand, and 233, adopted for a model run
+in a report that is not peer reviewed. The press estimate of 100 to 200 is inside. If the slide was larger than 200, no member has its size. Everything else in amendment 15 that is not about the number stays.
+
+**What it costs** *[computed from the design's own draws]*, against the 10 to 160 of 5.1:
+
+- The logarithm of the range goes from 2.77 to 3.00, so each part of it holds 7 % fewer members. Of the 640 library members, 8 % are above 160 million m³.
+- A window of 128 members is a factor of about 1.35 either side of a central volume, not 1.3.
+- All 640 library volumes fit at the start on the 60 m bed in the tree, without loss and without a wider band. The deepest release is 69 m, against 56 m. No flow was computed for this.
+
+**L6 and L9.** L6 has its list of the two estimates left out again, and holds. L9 stays unmet, as in amendment 15.
+
+**Hashes.** The design is version 2.3.0, and every block has a new design hash (`design.json`). Version 2.2.0 was never merged or run.
+
+### Amendment 17 (2026-12-31): the reference for flow over drops was late, and L2 reads two more cases
+
+- sha256 of this file before it: `753195c5ee433282005b588c3547d9fdc73f4b8ea176a95cdb1f8ee901494922`
+- Touches the design: no
+- Member outcomes existed: no
+
+**Why.** The independent scheme behind the figures for flow over drops had no wall at the end of its grid, so it arrived late and the solver looked earlier
+than it is (gap 211). The solver has not changed. No member of any block has been run, and no Langtang arrival or reach was read. No threshold, prior, seed, block or design hash changes.
+
+**Known directions of bias (section 3.3).** This replaces the first figure of amendment 9, which amendment 14 let stand:
+
+- early: flow over level ground broken by drops of 4 to 100 m, by 7 to 46 % at 60 m cells and 4 to 22 % at 30 m, on seven beds with the grid at four places on
+  each, against the independent scheme at 3.75 m cells with a wall at both ends (`reports/runout/grid_convergence_v0.7.0.json`). v0.6.0 gives the same;
+- early, and not listed before: water in a channel two cells wide at 45 degrees crosses pools too early at 60 m cells, by 34 to 47 % on the one test bed where the effect on arrival could be measured (gap 212).
+
+The net direction on this corridor is still not known. What amendment 9 says of the grid stands: at 60 m one of the seven beds is within 10 % at every place of the grid, at 30 m four.
+
+**L2.** The launch program now also reads the missed cases of `tests/unit/models/test_runout_solver_pools.py`, two pools in a diagonal channel. So it counts 38 cases, not 36.
+24 have a number at 60 m cells and 22 at 30 m (`reports/runout/arrival_effects_v0.7.0.json`). The others have none, one of the two new ones among them, so L2 stays refused.
+
+### Amendment 18 (2026-12-31): the chance of arrival is published, and four volume classes beside the whole range
+
+- sha256 of this file before it: `1b9b1e89025703fb7df45fd045dee7aeacb21dba1d14b00358d30e912b73adf1`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** On 31 December 2026 the owner said yes to two fields of the published forecast: the chance that the flow arrives at a place (question 1 of section 9) and, when no volume is
+known, an answer for each of four volume classes (ADR-0035, decisions 1 to 3, 6 and 7). Its decisions 4 and 5, on warnings and on sources of a volume, are not accepted and nothing here rests on them.
+An AI agent wrote this amendment before the code. No member of any block has been run. No prior, seed, block, size, gate, threshold or design hash changes.
+
+**The chance of arrival (2.4, 2.6).** `CascadeForecast` gets the optional list `transect_reach`: place, the range of 2.4, the horizon, and how many runs were used, arrived, stopped short, were still moving
+and failed. The censored share of 2.6 follows from the counts. The version goes from 0.3.0 to 0.4.0. The chance is a **share of simulations** and not a proven probability. `best` stays `a/n`:
+a failed run is not known to have arrived, so with failures `best` can only be too low, and `high` counts them all as arrivals. A place that no run reaches is listed with a share of 0 and its upper limit.
+
+**The classes.** With no volume supplied, the forecast gives the whole range as before, and beside it the list `volume_classes`:
+
+- Four equal parts of the logarithm of the design's volume range. The edges are `low * (high / low)**(k / 4)`, worked out in code from the range of 5.1. For 10 to 200 million m³ they are
+  about 21.1, 44.7 and 94.6, and each class is a factor 2.11 wide.
+- A run exactly on an inner edge belongs to the class above it. So every run is in one class before any widening.
+- Each class is an ordinary selection by 2.3 to 2.5: the same ranks, regimes, allowances and observations, its own chance of arrival. Damming and runout distance are given for the whole range only.
+- **Too few members.** A class with fewer than 128 is widened by the rule of 2.3. It then publishes the edges of the class and the wider range its runs came from, and says that it was widened.
+  Its runs then overlap with those of its neighbours.
+- **Too few arrivals.** With 1 to 18 arrivals the class gives its smallest and largest, no central value, and says that they are too few for a 5 % bound. With none it gives the share of 0 and no arrival time, and says so.
+  If its failed runs leave no bound (2.5), it says that.
+- **An observation that no run of the class reproduces** is not used for that class, and the class says that its numbers ignore it. This is not called a failure of the model while other classes reproduce it.
+- Every class carries the words "class k of 4, volume not known". **No class is called likely.** That each holds about a quarter of the runs is a convention of the design.
+- With a volume supplied there are no classes. Every forecast stays `unqualified` (amendment 3).
+
+**What it costs** *[computed from the design's own draws, parameters only]*. The 640 library members fall into the classes as 160, 154, 163 and 163, and the 128 of the verification block as 30, 34, 25 and 39.
+These counts do not depend on the range, because a member's volume moves with it. The chance that a given class of a library of 640 has fewer than 128 is 0.12 %.
+
+**Test A: do the classes work, and are they needed?** From `docs/VOLUME_OPTIONS.md`, section 4, written again for this range. Data: the library and the verification block. No extra run. It is judged once,
+after the calibration report. It is **not a gate** of section 4, and no code counts it yet.
+
+- **A1, does the code do what it says?** For each class and place: fresh arrivals before the lower bound, fresh arrivals after the upper bound, and the number of fresh arrivals, each against its region of G-ver.
+  The regions are widened so that all counts together (at most 48) fail a correct library 1 % of the time: each is taken at 1 % divided by the number of counts. If one fails, the same is done once with
+  `verification2`, which is run only if G-ver, G-cov or G-twin had already asked for it (amendment 2); without it, or if it fails too, no classes are published until a further amendment
+  says why. Fresh members count for the range a class drew from. Correct code passes by construction: this is no evidence about real slides.
+- **A2, are classes needed?** At each place where the class with the largest volumes has 100 arrivals or more: the eight folds of G-cov, the lower bound from all members of seven folds, and the arrivals of that class in the eighth
+  that come before it. The place shows a need if that count would come up at a true share of 5 % with a chance of at most 0.25 %. **If no such place shows it, only the whole range is published from then on.**
+  If no place has 100 arrivals, A2 has no answer, the classes stay, and the forecast says so.
+
+| Arrivals of the largest class | Early ones that show a need | Found if the true share is 12 % | 15 % | 20 % |
+|---|---|---|---|---|
+| 100 | 13 | 0.42 | 0.75 | 0.98 |
+| 120 | 15 | 0.48 | 0.81 | 0.99 |
+| 140 | 16 | 0.62 | 0.91 | 1.00 |
+| 160 | 18 | 0.65 | 0.93 | 1.00 |
+
+*[exact, binomial; the folds share members, so it is close and not exact for them]*
+
+**Against the study's numbers, which were for 10 to 160 million m³.** Changed: the edges (20, 40 and 80 there) and the width of a class (2.0 there). Unchanged, computed again: 160 members a class on average, 0.12 % (the study
+rounds it to 0.1 %), 18 early ones among 160, and the chances 0.93 and 0.65. **Not computed again:** the study's estimate that the largest class breaks the early bound 12 to 19 % of the time. It rests on stored runs of a replaced
+solver on the Langtang corridor, whose arrivals were not to be read for this. So nobody knows it for 10 to 200, and the table gives the power for several shares instead. New here: what follows when A1 fails twice, and what
+follows when no place has 100 arrivals.
+
+**Until test A is judged, every forecast with classes says that it has not been.**
+
+### Amendment 19 (2026-12-31): when a volume class gives no numbers
+
+- sha256 of this file before it: `3788b31893d31c9638add54996e5c8af5a6772230e14effa6aca2c3a0fa4976b`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** A second AI agent tried to break the code of amendment 18 on made-up runs. A class whose runs all contradicted an observation still published narrow intervals, and looked better supported than the one class that fitted.
+A widened class could answer from borrowed runs only. In a library with fewer than 128 members every class was the whole range under another name. No member of any block has been run. No prior, seed, block, size, gate, threshold or design hash changes.
+
+**A class now gives no chance and no arrival time**, says why, and counts 0 runs, in these cases. They replace what amendment 18 says of an observation that no run of a class reproduces.
+
+- **An observation that no run inside the edges of the class reproduces**, together with the observations before it. Runs borrowed by widening do not count for this, and neither do failed runs, of which nothing is known. The same holds
+  if the observed window runs past `H` and no such run arrives in the part before it.
+- **Widening that ends at the whole range.** The class would only repeat the whole-range forecast.
+
+"Nothing given" means that the simulations say nothing usable for that class. It does not rule the class out, and the forecast says so. The whole range keeps the rules of 2.3 and amendment 10.
+
+**Test A** leaves such a class out. It is judged without observations, so only the second case could matter there.
+
+**An empty mobility regime.** After an observation no selected run may be left in a regime. The limits of 2.4 then cover the other regime only, and the forecast says so. The numbers are as before.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

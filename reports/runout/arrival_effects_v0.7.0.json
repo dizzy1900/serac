@@ -1,6 +1,6 @@
 {
  "provenance": "simulated",
- "generated_at": "2026-12-30T20:30:41+00:00",
+ "generated_at": "2026-12-31T20:04:49+00:00",
  "generated_by": "scripts/runout_arrival_effects.py",
  "definitions": "reports/runout/ARRIVAL_EFFECTS.md",
  "solver": "serac-swe-voellmy v0.7.0",
@@ -20,14 +20,14 @@
  "for_l2": "for_l2_60m and for_l2_30m are the only fields that L2 may take. They are null unless the arrival carries the fault of the test. at.*.worst_place goes with them",
  "arrival_depth_m": 0.5,
  "limits": "Made-up beds. **No Langtang arrival or reach is read or used.**",
- "runs": 637,
+ "runs": 667,
  "summary": {
   "60 m": {
-   "early": 14,
+   "early": 15,
    "late": 19,
    "neither": 0,
-   "null": 3,
-   "arrival_carries_the_fault": 23,
+   "null": 4,
+   "arrival_carries_the_fault": 24,
    "fault_not_isolated": 10,
    "within_5_percent": 4,
    "within_10_percent": 16,
@@ -43,12 +43,12 @@
   "30 m": {
    "early": 13,
    "late": 20,
-   "neither": 0,
-   "null": 3,
+   "neither": 1,
+   "null": 4,
    "arrival_carries_the_fault": 22,
-   "fault_not_isolated": 11,
-   "within_5_percent": 7,
-   "within_10_percent": 19,
+   "fault_not_isolated": 12,
+   "within_5_percent": 8,
+   "within_10_percent": 20,
    "earliest": [
     "test_a_diagonal_wall_one_cell_thick_holds_water",
     -0.8086
@@ -4943,6 +4943,240 @@
      "fault": {
       "carried": true,
       "why": "the test misses because the error of the speed does not fall at every refinement, so all of the arrival error is what it is about"
+     }
+    }
+   }
+  },
+  "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]": {
+   "test": "tests/unit/models/test_runout_solver_pools.py::test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]",
+   "family": "pools",
+   "method": "the test's floor, water and friction in its channel, two cells wide at 45 degrees; the front reaches the test's station, 2.1 km past the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m. It runs along the grid",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": -0.4335,
+   "effect_30m": 0.0,
+   "sign_60m": "early",
+   "sign_30m": "neither",
+   "effect_own_cells": -0.4335,
+   "arrival_carries_the_fault_60m": true,
+   "arrival_carries_the_fault_30m": false,
+   "for_l2_60m": -0.4335,
+   "for_l2_30m": null,
+   "why_not_for_l2_30m": "an arrival error on this bed, with the fault of the test not isolated: the arrival is neither and what is left without the control late; the fault would make it early",
+   "same_feature_30m": {
+    "effect": -0.0534,
+    "arrival_s": 644.6,
+    "reference_s": 681.0,
+    "reference_uncertainty": 0.0024,
+    "effect_by_the_rule_of_the_test": -0.0588
+   },
+   "at": {
+    "60 m": {
+     "effect": -0.4335,
+     "arrival_s": 385.8,
+     "reference_s": 681.0,
+     "reference_uncertainty": 0.0024,
+     "moved": 0.0,
+     "effect_by_the_rule_of_the_test": -0.4279,
+     "worst_place": -0.4677,
+     "every_run": [
+      {
+       "effect": -0.4335,
+       "moved": 0.0,
+       "effect_by_the_rule_of_the_test": -0.4279
+      },
+      {
+       "effect": -0.4677,
+       "moved": 0.25,
+       "effect_by_the_rule_of_the_test": -0.4735
+      },
+      {
+       "effect": -0.3404,
+       "moved": 0.5,
+       "effect_by_the_rule_of_the_test": -0.3229
+      },
+      {
+       "effect": -0.375,
+       "moved": 0.75,
+       "effect_by_the_rule_of_the_test": -0.3734
+      }
+     ],
+     "fault": {
+      "control": "the same channel without waves in its floor",
+      "effect_of_the_control": -0.0792,
+      "sign": "early",
+      "left": -0.3543,
+      "carried": true,
+      "why": "what is left is more than 1% and the uncertainty"
+     },
+     "beside": {
+      "along_the_grid": -0.1035
+     }
+    },
+    "30 m": {
+     "effect": 0.0,
+     "arrival_s": 681.0,
+     "reference_s": 681.0,
+     "reference_uncertainty": 0.0024,
+     "moved": 0.0,
+     "effect_by_the_rule_of_the_test": 0.013,
+     "worst_place": -0.0733,
+     "every_run": [
+      {
+       "effect": 0.0,
+       "moved": 0.0,
+       "effect_by_the_rule_of_the_test": 0.013
+      },
+      {
+       "effect": -0.0491,
+       "moved": 0.25,
+       "effect_by_the_rule_of_the_test": -0.0386
+      },
+      {
+       "effect": -0.0733,
+       "moved": 0.5,
+       "effect_by_the_rule_of_the_test": -0.0625
+      },
+      {
+       "effect": -0.0121,
+       "moved": 0.75,
+       "effect_by_the_rule_of_the_test": -0.0064
+      }
+     ],
+     "fault": {
+      "control": "the same channel without waves in its floor",
+      "effect_of_the_control": -0.0459,
+      "sign": "early",
+      "left": 0.0459,
+      "carried": false,
+      "why": "the arrival is neither and what is left without the control late; the fault would make it early"
+     },
+     "beside": {
+      "along_the_grid": 0.0189
+     }
+    }
+   }
+  },
+  "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m every 400 m]": {
+   "test": "tests/unit/models/test_runout_solver_pools.py::test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m every 400 m]",
+   "family": "pools",
+   "method": "the test's floor, water and friction in its channel, two cells wide at 45 degrees; the front reaches the test's station, 2.1 km past the release",
+   "reference": "independent 1-D scheme at 3.75 m cells; uncertainty: its change from 7.5 m. It runs along the grid",
+   "own_cells_m": [
+    60.0
+   ],
+   "effect_60m": null,
+   "effect_30m": null,
+   "sign_60m": null,
+   "sign_30m": null,
+   "effect_own_cells": null,
+   "arrival_carries_the_fault_60m": false,
+   "arrival_carries_the_fault_30m": false,
+   "for_l2_60m": null,
+   "for_l2_30m": null,
+   "why_not_for_l2_60m": "no effect on this bed: the reference never arrives",
+   "why_not_for_l2_30m": "no effect on this bed: the reference never arrives",
+   "same_feature_30m": {
+    "effect": null,
+    "arrival_s": 1088.6,
+    "reference_s": null,
+    "reference_uncertainty": null,
+    "why_null": "the reference never arrives",
+    "effect_by_the_rule_of_the_test": -0.2244
+   },
+   "at": {
+    "60 m": {
+     "effect": null,
+     "arrival_s": 807.4,
+     "reference_s": null,
+     "reference_uncertainty": null,
+     "moved": 0.0,
+     "why_null": "the reference never arrives",
+     "effect_by_the_rule_of_the_test": -0.3376,
+     "every_run": [
+      {
+       "effect": null,
+       "moved": 0.0,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.3376
+      },
+      {
+       "effect": null,
+       "moved": 0.25,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.3776
+      },
+      {
+       "effect": null,
+       "moved": 0.5,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.3286
+      },
+      {
+       "effect": null,
+       "moved": 0.75,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.405
+      }
+     ],
+     "fault": {
+      "control": "the same channel without waves in its floor",
+      "effect_of_the_control": -0.0792,
+      "sign": "early",
+      "left": null,
+      "carried": false,
+      "why": "no arrival to compare"
+     },
+     "beside": {
+      "along_the_grid": null
+     }
+    },
+    "30 m": {
+     "effect": null,
+     "arrival_s": 1015.8,
+     "reference_s": null,
+     "reference_uncertainty": null,
+     "moved": 0.0,
+     "why_null": "the reference never arrives",
+     "effect_by_the_rule_of_the_test": -0.2111,
+     "every_run": [
+      {
+       "effect": null,
+       "moved": 0.0,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.2111
+      },
+      {
+       "effect": null,
+       "moved": 0.25,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.2136
+      },
+      {
+       "effect": null,
+       "moved": 0.5,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.2458
+      },
+      {
+       "effect": null,
+       "moved": 0.75,
+       "why_null": "the reference never arrives",
+       "effect_by_the_rule_of_the_test": -0.2318
+      }
+     ],
+     "fault": {
+      "control": "the same channel without waves in its floor",
+      "effect_of_the_control": -0.0459,
+      "sign": "early",
+      "left": null,
+      "carried": false,
+      "why": "no arrival to compare"
+     },
+     "beside": {
+      "along_the_grid": null
      }
     }
    }
