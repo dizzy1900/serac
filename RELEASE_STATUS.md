@@ -69,7 +69,7 @@ Consequences, all intended:
 
 | Suite | Checks | Result |
 |---|---|---|
-| `validate-events` | 80 | pass |
+| `validate-events` | 81 | pass |
 | `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75). Since 31 December 2026 a third: ledgered files that are not on disk (gap 10) |
 | `validate-cube` | 24 | pass |
@@ -80,7 +80,7 @@ Consequences, all intended:
 | **`validate-runout`** | **41** | **FAIL — 5 unmet criteria** (three because the solver is v0.6.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **456** | |
+| **total** | **457** | |
 
 The counts and results in this table were read from one GitHub run,
 [52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026.
@@ -153,8 +153,8 @@ says what each waits for, what was merged since 24 December, and what comes next
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
 closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The 26 minor ones were gone
-through on 2026-12-31: 7 had been closed, 11 are mended, 3 are parts that were never built (gap 144), and
-5 are still open (gaps 145 to 148). Each has its verdict at the end of the audit file. An AI agent did this, and no
+through on 2026-12-31: 7 had been closed, 13 are mended, 3 are parts that were never built (gap 144), and
+3 are still open (gaps 145, 146 and 148). Each has its verdict at the end of the audit file. An AI agent did this, and no
 person has reviewed it. Most of the ten majors were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
 whose premise is that its reports can be trusted, that is the more serious half of the list.
@@ -399,7 +399,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | CLI skeleton (`serac --help`, `--version`) | yes | yes | yes | n/a | n/a | no |
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
-| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
+| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 81 checks) | sources fetched live 2026-09-03 | n/a | no |
 | AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 107 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
@@ -1728,11 +1728,11 @@ Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_20
     cube and its catalogue to `data/features/<aoi>/` and records nothing. No cube is committed. A row is
     not enough by itself: a Chamoli cube built on a fresh clone holds the synthetic Sentinel-1 pair, and nothing synthetic may be under
     `data/`. Somebody has to decide whether such a cube goes elsewhere or is refused, and what a row for a folder hashes.
-147. **Two event records hold unknowns without a note, and two contradict themselves.** `time.uncertainty_s` is `null` in
-    `langtang-lhende-2026` and `langtang-2015`, and so is `source_location.uncertainty_radius_m` in the first, with no field
-    note. The validator does not ask for one. The free text of `south-lhonak-2023` calls `dammed_river` and `secondary_surge`
-    `false`, and that of `blatten-2025` calls `secondary_surge` `false`, where the records hold `null`. Correcting this
-    changes data files and the index built from them, and then the validator can ask for the notes.
+147. ~~**Two event records hold unknowns without a note, and two contradict themselves.**~~ Fixed 2026-12-31. The free text of
+    `south-lhonak-2023` and `blatten-2025` no longer says `false` where the fields are `null`. The three null uncertainties
+    of `langtang-lhende-2026` and `langtang-2015` have a note, and `validate-events` asks for one. No value changed. Nothing
+    registered or stored holds the hash of these four records, except the index, which was rebuilt. The model itself still accepts such a null
+    without a note, so that the published contract stays as it is.
 148. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
     them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.
 

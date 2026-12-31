@@ -25,7 +25,7 @@ SHA_A = "a" * 64
 SHA_B = "b" * 64
 SHA_C = "c" * 64
 
-NULL_RANGE_PATHS = (
+NULL_PATHS = (
     "source_elevation_m",
     "source_volume_m3",
     "rock_fraction",
@@ -35,6 +35,8 @@ NULL_RANGE_PATHS = (
     "fatalities",
     "seismic.magnitude",
     "seismic.agency_range",
+    "time.uncertainty_s",
+    "source_location.uncertainty_radius_m",
 )
 
 FIELD_NOTE = {
@@ -132,7 +134,7 @@ class Fictional:
             "seismic": {"usgs_id": "testid1", "source_refs": ["test-src-1"]},
             "dammed_river": False,
             "secondary_surge": False,
-            "field_notes": {path: copy.deepcopy(FIELD_NOTE) for path in NULL_RANGE_PATHS},
+            "field_notes": {path: copy.deepcopy(FIELD_NOTE) for path in NULL_PATHS},
             "sources": [self.source(kind=source_kind, sha256=sha256)],
             "record": {"created_utc": time.isoformat(), "created_by": "test"},
         }

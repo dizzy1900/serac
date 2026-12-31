@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from tests.unit.conftest import Fictional
 
 VOLUME_NOTE_CHECK = "roles: target null source volume is explained with attributed estimates"
+UNCERTAINTY_CHECK = "records: every null time or location uncertainty is explained"
 
 
 def _check(result: SuiteResult, name: str) -> Check:
@@ -67,6 +68,7 @@ def test_complete_repo_passes(tmp_path: Path, fictional: Fictional) -> None:
         "roles: exactly one target",
         "roles: target source_volume_m3 is null",
         VOLUME_NOTE_CHECK,
+        UNCERTAINTY_CHECK,
     ):
         assert expected in names, expected
     assert all(c.ok for c in result.checks)
@@ -129,6 +131,27 @@ def test_a_null_target_volume_needs_estimates_and_an_explanation(
     result = run_suite(fictional.repo(tmp_path, records))
     assert _failed_names(result) == [VOLUME_NOTE_CHECK]
     assert message in _check(result, VOLUME_NOTE_CHECK).details
+
+
+@pytest.mark.parametrize("path", ["time.uncertainty_s", "source_location.uncertainty_radius_m"])
+def test_a_null_uncertainty_needs_a_note(tmp_path: Path, fictional: Fictional, path: str) -> None:
+    records = fictional.library()
+    del records[1]["field_notes"][path]
+    result = run_suite(fictional.repo(tmp_path / "missing", records))
+    assert _failed_names(result) == [UNCERTAINTY_CHECK]
+    assert f"test-negative: field_notes[{path!r}]" in _check(result, UNCERTAINTY_CHECK).details
+
+    records = fictional.library()
+    records[1]["field_notes"][path]["notes"] = " " * 40
+    result = run_suite(fictional.repo(tmp_path / "blank", records))
+    assert _failed_names(result) == [UNCERTAINTY_CHECK]
+
+    records = fictional.library()
+    del records[1]["field_notes"][path]
+    parent, name = path.split(".")
+    records[1][parent][name] = 0.0
+    result = run_suite(fictional.repo(tmp_path / "known", records))
+    assert result.passed, "a stated uncertainty needs no note"
 
 
 def test_sha256_not_in_ledger(tmp_path: Path, fictional: Fictional) -> None:

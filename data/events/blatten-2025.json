@@ -103,7 +103,7 @@
   ],
   "initially_reported_as": null,
   "name": "Kleines Nesthorn rock collapse and Birch Glacier avalanche onto Blatten, Lötschental, Switzerland",
-  "notes": "Evacuation counterfactual: a monitored slope evacuated nine days before failure. dammed_river is true per the Federal Council ('Ein aufgestauter See hinter dem Geröllkegel'), the Canton ('Das Flussbett der Lonza wurde verschüttet') and EGU26-6599 ('river damming in the main valley, lake formation up-valley'); secondary_surge is false because EGU26-6599 describes 'outflow of impounded water and formation of a new river bed' rather than an outburst surge. Islam et al. (2025, Geology Today, CC-BY) is cited from its Crossref record because the Wiley page is behind a bot challenge. Transect ids blatten/wiler/gampel are defined by the blatten-lotschental AOI; no arrival times were read.",
+  "notes": "Evacuation counterfactual: a monitored slope evacuated nine days before failure. dammed_river is true per the Federal Council ('Ein aufgestauter See hinter dem Geröllkegel'), the Canton ('Das Flussbett der Lonza wurde verschüttet') and EGU26-6599 ('river damming in the main valley, lake formation up-valley'); secondary_surge is null: EGU26-6599 describes 'outflow of impounded water and formation of a new river bed', which does not settle whether a surge followed (see field_notes). Islam et al. (2025, Geology Today, CC-BY) is cited from its Crossref record because the Wiley page is behind a bot challenge. Transect ids blatten/wiler/gampel are defined by the blatten-lotschental AOI; no arrival times were read.",
   "peak_velocity_ms": null,
   "precursors_observed": [
     {
