@@ -1377,6 +1377,27 @@ follows when no place has 100 arrivals.
 
 **Until test A is judged, every forecast with classes says that it has not been.**
 
+### Amendment 19 (2026-12-31): when a volume class gives no numbers
+
+- sha256 of this file before it: `3788b31893d31c9638add54996e5c8af5a6772230e14effa6aca2c3a0fa4976b`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** A second AI agent tried to break the code of amendment 18 on made-up runs. A class whose runs all contradicted an observation still published narrow intervals, and looked better supported than the one class that fitted.
+A widened class could answer from borrowed runs only. In a library with fewer than 128 members every class was the whole range under another name. No member of any block has been run. No prior, seed, block, size, gate, threshold or design hash changes.
+
+**A class now gives no chance and no arrival time**, says why, and counts 0 runs, in these cases. They replace what amendment 18 says of an observation that no run of a class reproduces.
+
+- **An observation that no run inside the edges of the class reproduces**, together with the observations before it. Runs borrowed by widening do not count for this, and neither do failed runs, of which nothing is known. The same holds
+  if the observed window runs past `H` and no such run arrives in the part before it.
+- **Widening that ends at the whole range.** The class would only repeat the whole-range forecast.
+
+"Nothing given" means that the simulations say nothing usable for that class. It does not rule the class out, and the forecast says so. The whole range keeps the rules of 2.3 and amendment 10.
+
+**Test A** leaves such a class out. It is judged without observations, so only the second case could matter there.
+
+**An empty mobility regime.** After an observation no selected run may be left in a regime. The limits of 2.4 then cover the other regime only, and the forecast says so. The numbers are as before.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
