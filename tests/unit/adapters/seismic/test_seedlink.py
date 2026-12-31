@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import socket
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,7 +12,9 @@ from types import SimpleNamespace
 import pytest
 from obspy import Trace, read
 from obspy.clients.seedlink.client import seedlinkconnection
+from obspy.clients.seedlink.easyseedlink import EasySeedLinkClient
 
+from serac.adapters.seismic.obspy_codec import encode_mseed
 from serac.adapters.seismic.seedlink import (
     CONNECT_TIMEOUT_S,
     UNVERIFIED_NOTE,
@@ -203,3 +207,132 @@ def test_the_real_client_connects_and_reconnects(monkeypatch: pytest.MonkeyPatch
     connection.connect()
     assert len(_SocketToNowhere.connects) == 2 and connection.timeout is None
     client.close()
+
+
+def test_a_station_with_two_sensors_sends_only_the_one_asked_for(fixtures_dir: Path) -> None:
+    """Gap 193: `II.AAK` sent `00` and `10` when serac asked for `00`."""
+    other = [trace.copy() for trace in _records(fixtures_dir)[:3]]
+    for trace in other:
+        trace.stats.location = "10"
+    traces = other + _records(fixtures_dir)
+    feed = SeedLinkFeed("x:1", client_factory=_factory(traces))
+    feed.subscribe([KKN, EVN])
+    got: list[SeismicTrace] = []
+    assert feed.run(got.append, max_chunks=None) == 6
+    assert {c.sncl for c in got} == {KKN, EVN}
+    assert feed.unasked == {"NK.KKN.10.BHZ": 3}
+
+    feed = SeedLinkFeed("x:1", client_factory=_factory(traces))
+    ten = Sncl(network="NK", station="KKN", location="10", channel="BHZ")
+    feed.subscribe([ten])
+    got.clear()
+    assert feed.run(got.append, max_chunks=None) == 3
+    assert {c.sncl for c in got} == {ten}
+    assert FakeClient.instances[-1].selected == [("NK", "KKN", "10BHZ")]
+
+
+def test_an_error_of_the_consumer_is_raised_and_not_taken_for_a_lost_connection(
+    fixtures_dir: Path,
+) -> None:
+    feed = SeedLinkFeed(
+        "x:1", client_factory=_factory(_records(fixtures_dir)), clock=VirtualClock()
+    )
+    feed.subscribe([KKN, EVN])
+
+    def broken(_chunk: SeismicTrace) -> None:
+        raise ZeroDivisionError("a fault in the detector")
+
+    with pytest.raises(ZeroDivisionError, match="a fault in the detector"):
+        feed.run(broken, max_chunks=None)
+    assert feed.reconnects == 0 and len(FakeClient.instances) == 1
+    assert FakeClient.instances[0].closed
+
+
+def test_only_failures_in_a_row_count_towards_giving_up(fixtures_dir: Path) -> None:
+    """A feed that runs for weeks loses its connection more than three times."""
+    records = _records(fixtures_dir)[:1]
+
+    class BreaksAfterEachRecord(FakeClient):
+        def run(self) -> None:
+            super().run()
+            if len(FakeClient.instances) < 9:
+                raise OSError("connection reset")
+
+    feed = SeedLinkFeed(
+        "x:1",
+        client_factory=lambda server: BreaksAfterEachRecord(server, records, failures=[0]),
+        clock=VirtualClock(),
+        max_reconnects=3,
+    )
+    feed.subscribe([KKN])
+    got: list[SeismicTrace] = []
+    assert feed.run(got.append, max_chunks=None) == 9
+    assert feed.reconnects == 8
+
+
+class _MadeUpServer:
+    """Speaks enough SeedLink over a local pair: sends one record, then hangs up."""
+
+    heard: list[list[str]] = []
+    records: list[bytes] = []
+
+    def __init__(self, *_: object) -> None:
+        self._end, peer = socket.socketpair()
+        turn = len(self.heard)
+        self.heard.append([])
+        threading.Thread(target=self._serve, args=(peer, turn), daemon=True).start()
+
+    def _serve(self, peer: socket.socket, turn: int) -> None:
+        with peer, peer.makefile("rb") as lines:
+            word = b""
+            while not word.endswith(b"END\r"):
+                word = b""
+                while not word.endswith(b"\r"):
+                    byte = lines.read(1)
+                    if not byte:
+                        return
+                    word += byte
+                self.heard[turn].append(word.decode().strip())
+                if word == b"HELLO\r":
+                    peer.sendall(b"SeedLink v3.1 (made up) :: SLPROTO:3.1\r\nNobody\r\n")
+                elif word != b"END\r":
+                    peer.sendall(b"OK\r\n")
+            peer.sendall(f"SL{turn + 1:06X}".encode() + self.records[turn])
+
+    def setsockopt(self, *_: object) -> None:
+        pass
+
+    def connect(self, _address: tuple[str, int]) -> None:
+        pass
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._end, name)
+
+
+def test_a_server_that_hangs_up_is_asked_again_for_what_was_missed(
+    fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without the mend ObsPy polls the dead connection for two minutes before it notices."""
+    traces = _records(fixtures_dir)[3:5]
+    monkeypatch.setattr(_MadeUpServer, "heard", [])
+    monkeypatch.setattr(_MadeUpServer, "records", [encode_mseed(t)[0][:512] for t in traces])
+    fake = SimpleNamespace(**{**vars(socket), "socket": _MadeUpServer})
+    monkeypatch.setattr(seedlinkconnection, "socket", fake)
+    monkeypatch.setattr(EasySeedLinkClient, "has_capability", lambda *_: True)
+
+    def factory(server: str) -> SeedLinkClientLike:
+        client = obspy_client_factory(server)
+        client.conn.netdly = 0.01  # type: ignore[attr-defined]
+        return client
+
+    feed = SeedLinkFeed("example.invalid:18000", client_factory=factory)
+    feed.subscribe([EVN])
+    got: list[SeismicTrace] = []
+    began = time.monotonic()
+    assert feed.run(got.append, max_chunks=2) == 2
+    assert time.monotonic() - began < 30
+    assert got[0].start_time_utc < got[1].start_time_utc
+    assert feed.reconnects == 0, "ObsPy came back by itself"
+    first, second = _MadeUpServer.heard[:2]
+    assert first == ["HELLO", "STATION  EVN IO", "SELECT BHZ", "DATA", "END"]
+    assert second[3] == "DATA 0x2", "it goes on after the last record it had"
