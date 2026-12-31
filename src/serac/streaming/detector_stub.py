@@ -32,6 +32,7 @@ from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace, Sncl, TraceEncoding
 from serac.errors import SeracError
 from serac.ports.bus import Received
+from serac.ports.clock import Clock, WallClock
 from serac.streaming.stage import Stage, UnusableMessageError
 
 STUB_MARKER = "STUB — replaced in Prompt 2."
@@ -163,8 +164,11 @@ class DetectorStub(Stage):
     input_topic = topics.WAVEFORMS
     group = "detector"
 
-    def __init__(self, config: DetectorStubConfig | None = None) -> None:
+    def __init__(
+        self, config: DetectorStubConfig | None = None, *, clock: Clock | None = None
+    ) -> None:
         self.config = config or DetectorStubConfig()
+        self.clock = clock or WallClock()
         self._channels: dict[str, _ChannelState] = {}
         self.history: list[RatioSample] = []
         self.detections = 0
@@ -291,5 +295,6 @@ class DetectorStub(Stage):
                 stream_time_utc=candidate.detected_at_stream_utc,
                 causation_id=received.envelope.message_id,
                 replay_run_id=received.envelope.replay_run_id,
+                produced_at_utc=self.clock.now(),
             )
         ]
