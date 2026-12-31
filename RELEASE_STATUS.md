@@ -419,7 +419,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
 | FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,710 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
 | EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 1,067 by 2026-12-24, 137 of them moment-tensor sets | n/a | no |
-| SeedLink feed + ingestor | yes | yes | yes (fake client; the real one against a local socket) | 2026-12-31: four records of one station in two short trials (gaps 58, 193) | n/a | no |
+| SeedLink feed + ingestor | yes | yes | yes (fake client; the real one against a local socket) | 2026-12-31: four hours, 15 stations, three servers, one of which stopped (gaps 193 to 197) | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
 | GEOGLOWS ECMWF hydrometric adapter (modelled discharge, not a gauge) | yes | yes | yes (38-day cut of one real retrospective payload) | partial — the cut's 38 values were re-checked against the live `retrospectivedaily/441020026` response on 2026-09-27 and matched exactly; the adapter's own HTTP client has not run online | no | no |
@@ -512,12 +512,10 @@ arrival time or the review.
 - **Langtang's source outline.** The rest of its event pack is made (C17 of the amendments). Rule R8 and the
   friction conditioned on Langtang need the outline. If the freeze is made without it, both stay "not evaluated".
   They are tested on synthetic outcomes only.
-- **A cost within the budget, then a decision on the top-ups.** With solver v0.7.0 the measured cost is **145 core-hours (21 to 431) against a
-  budget of 120**, and 224 with the expected top-ups, so a freeze refuses. The machine was busy, and the figure is probably too high: about 95 if four runs that hit their time cap had
-  finished as they did with v0.6.0 (D20 of the amendments). It is being timed again under D21, and until that is complete the 145 stands. For v0.6.0 it was, also on made-up
-  valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
-  top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
-  (D18 of the amendments).
+- **A decision on the top-ups.** With solver v0.7.0 the measured cost is **74 core-hours (36 to 149) against a budget of 120**, and 115 (56 to 218) with the expected top-ups. It is within
+  the budget by its middle value, by which a freeze goes; the high end is over. With every extra run of the new analyses it is about 195, and the protocol does not say whether those count. All 357 runs were timed
+  again under a rule fixed beforehand, and count only if the machine was quiet before and after (D21 and D22 of the amendments). A first timing on a busy machine had given 145 (D20). It was
+  measured on made-up valleys and not on any event. For v0.6.0 it was 65 (32 to 128), or 100 with the expected top-ups, on a busy machine (D18).
 - **A person's review.** So far AI agents have written and reviewed the harness and its rules.
 
 Two major faults that a review found in the harness are fixed as of protocol 1.4.0, before any run
@@ -1825,7 +1823,7 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
     docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
-    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
+    The cost of solver 0.7.0 was measured on 31 December with these files (D22 of the benchmark's amendments). So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
 
 ### Found while studying what the message says (numbered from 172)
 
@@ -1868,5 +1866,16 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 192. **The slope watch writes other files under `data/` without a ledger row.** The burst listings have one now (gap 71). The slope units and their label raster, the network plan, MintPy's working files and the watch cube have none.
     None of them is committed. The single files are easy to record when they are next made; for a folder somebody has to decide what a row hashes, as in gap 146.
-193. **Live reception was tried only twice on one day, for four records of one station.** Nobody has measured delay, outages or reconnection over hours. serac also asks for a channel and not for its location code,
-    so a station with two sensors would send both. And the online test skips on any error, which is how gap 58 stayed hidden.
+193. **Live reception was measured for four hours on one day, and not longer.** Partly closed 2026-12-31: delay, gaps and lost data of 15 stations are in `docs/LIVE_RECEPTION.md`, by rules written down first. serac now asks for the location code,
+    and four more faults of its client are mended there. Left: days and weeks, storms, winters and power cuts; coming back after a break was shown against a made-up server only. And the online test still skips on any error, which is how gap 58 stayed hidden.
+
+### Found while measuring live reception (numbered from 194)
+
+194. **serac's live feed gives up after about a minute without a connection, and nothing starts it again.** Four failed tries end `SeedLinkFeed.run`. In the four hours that happened 144 times, 143 of them with one server, and only the measuring script went on. Connecting to EarthScope's server
+    took 49 to 265 s, so a feed with the default limit can fail at the start. The pause between tries does not grow, which is unkind to a server in trouble. A new client starts at the newest record and does not ask for what was missed.
+195. **serac's default live server stopped after 35 minutes and did not answer again.** `geofon.gfz.de:18000`, 31 December 2026, for the 3 h 25 min that were left. Whether the server was down or refused this computer is not known; 572 quick tries by serac's client
+    may have made a refusal last. serac has one server in its settings and no second one to turn to.
+196. **The 15 s for the feed do not hold at most stations that matter.** At 3 of 12 in and near the high mountains of Asia nine in ten samples came within 15 s, at the five `BHZ` stations within 24 to 46 s. For the three nearest the Kyrgyz test valley the reach of a
+    first message falls from 234 to about 142 km. Most of the delay arises before the server; long records add to it. Only the operators can change either. One day's figures.
+197. **The detector study counts a station as live when its data are younger than ten minutes.** `TJ.MURGB` passes and is almost three minutes late, with a quarter of its data missing. So the counts and distances of live stations in `docs/DETECTOR_OPTIONS.md` and `docs/DETECTOR_STATIONS.md`
+    are too kind, by an amount nobody has worked out. It takes a new look at the servers and a stricter rule.

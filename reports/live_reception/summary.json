@@ -1,0 +1,1557 @@
+{
+ "what_this_is": "Times of arrival of live seismic records on one day at one computer. No detector, no waveform. Proves no 180 s.",
+ "log_sha256": "97e4a3221ce29de95e8fce6ed4cbfe58164164997fc456cc89e452e4d7409037",
+ "log_bytes": 4113333,
+ "started_utc": "2026-12-31T12:33:23+00:00",
+ "window_begins_utc": "2026-12-31T12:43:24+00:00",
+ "window_s": 13800,
+ "streams": {
+  "NK.KKN..BHZ from rtserve.earthscope.org:18000": {
+   "records": 1408,
+   "delay_of_a_record_s": {
+    "p50": 15.6,
+    "p90": 21.3,
+    "p99": 24.3
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 25.5,
+    "p90": 31.2,
+    "p99": 34.3
+   },
+   "record_length_s": 10.0,
+   "wait_for_a_sample_s": {
+    "p50": 21.1,
+    "p90": 27.8,
+    "p99": 32.3
+   },
+   "age_of_newest_sample_s": {
+    "p50": 21.0,
+    "p90": 27.0,
+    "p99": 32.0
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 0.4143,
+   "longest_gap_s": 22.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "IO.EVN..HHZ from rtserve.earthscope.org:18000": {
+   "records": 2772,
+   "delay_of_a_record_s": {
+    "p50": 10.1,
+    "p90": 14.5,
+    "p99": 30.1
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 15.1,
+    "p90": 19.5,
+    "p99": 35.3
+   },
+   "record_length_s": 5.0,
+   "wait_for_a_sample_s": {
+    "p50": 12.7,
+    "p90": 17.7,
+    "p99": 43.6
+   },
+   "age_of_newest_sample_s": {
+    "p50": 12.7,
+    "p90": 17.7,
+    "p99": 42.8
+   },
+   "share_of_time_at_most_60_s": 0.9963,
+   "share_of_time_at_most_20_s": 0.9636,
+   "longest_gap_s": 70.0,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 20,
+     "at_s": 1285,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 2,
+     "at_s": 1859,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 13,
+     "at_s": 5747,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 9,
+     "at_s": 6232,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 7,
+     "at_s": 8033,
+     "of_the_connection": false
+    }
+   ],
+   "lost_seconds": 60,
+   "records_twice": 0,
+   "records_older_than_one_before": 8,
+   "records_ending_in_the_future": 0
+  },
+  "IN.SHL..HHZ from rtserve.earthscope.org:18000": {
+   "records": 3244,
+   "delay_of_a_record_s": {
+    "p50": 1.8,
+    "p90": 2.2,
+    "p99": 2.4
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 5.9,
+    "p90": 6.3,
+    "p99": 6.5
+   },
+   "record_length_s": 4.1,
+   "wait_for_a_sample_s": {
+    "p50": 3.9,
+    "p90": 5.6,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 3.9,
+    "p90": 5.7,
+    "p99": 43.7
+   },
+   "share_of_time_at_most_60_s": 0.9982,
+   "share_of_time_at_most_20_s": 0.9779,
+   "longest_gap_s": 62.1,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 4,
+     "at_s": 1134,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 4,
+     "at_s": 2963,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 3,
+     "at_s": 6412,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 3,
+     "at_s": 8241,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 4,
+     "at_s": 10070,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 3,
+     "at_s": 11899,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 4,
+     "at_s": 13728,
+     "of_the_connection": false
+    }
+   ],
+   "lost_seconds": 377,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "II.NIL.10.BHZ from rtserve.earthscope.org:18000": {
+   "records": 1339,
+   "delay_of_a_record_s": {
+    "p50": 14.0,
+    "p90": 16.5,
+    "p99": 18.5
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 24.3,
+    "p90": 26.8,
+    "p99": 28.0
+   },
+   "record_length_s": 10.4,
+   "wait_for_a_sample_s": {
+    "p50": 19.2,
+    "p90": 23.9,
+    "p99": 26.5
+   },
+   "age_of_newest_sample_s": {
+    "p50": 19.2,
+    "p90": 23.9,
+    "p99": 26.4
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 0.5764,
+   "longest_gap_s": 23.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "II.NIL.10.LHZ from rtserve.earthscope.org:18000": {
+   "records": 45,
+   "delay_of_a_record_s": {
+    "p50": 561.7,
+    "p90": 649.9,
+    "p99": 663.8
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 856.0,
+    "p90": 949.4,
+    "p99": 967.9
+   },
+   "record_length_s": 304.0,
+   "wait_for_a_sample_s": {
+    "p50": 701.8,
+    "p90": 856.2,
+    "p99": 954.4
+   },
+   "age_of_newest_sample_s": {
+    "p50": 701.9,
+    "p90": 854.9,
+    "p99": 937.9
+   },
+   "share_of_time_at_most_60_s": 0.0,
+   "share_of_time_at_most_20_s": 0.0,
+   "longest_gap_s": 480.7,
+   "outage_means_older_than_s": 600,
+   "outages": [
+    {
+     "seconds": 184,
+     "at_s": 48,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 606,
+     "at_s": 347,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 239,
+     "at_s": 954,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 171,
+     "at_s": 1261,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 596,
+     "at_s": 1557,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 218,
+     "at_s": 2174,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 152,
+     "at_s": 2480,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 586,
+     "at_s": 2766,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 208,
+     "at_s": 3384,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 147,
+     "at_s": 3686,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 556,
+     "at_s": 3996,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 175,
+     "at_s": 4617,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 594,
+     "at_s": 4919,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 223,
+     "at_s": 5530,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 161,
+     "at_s": 5831,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 570,
+     "at_s": 6142,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 202,
+     "at_s": 6751,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 153,
+     "at_s": 7039,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 562,
+     "at_s": 7351,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 203,
+     "at_s": 7949,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 851,
+     "at_s": 8262,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 209,
+     "at_s": 9143,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 141,
+     "at_s": 9451,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 552,
+     "at_s": 9761,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 176,
+     "at_s": 10376,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 587,
+     "at_s": 10685,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 223,
+     "at_s": 11291,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 166,
+     "at_s": 11587,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 585,
+     "at_s": 11887,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 217,
+     "at_s": 12497,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 159,
+     "at_s": 12794,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 592,
+     "at_s": 13081,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 117,
+     "at_s": 13683,
+     "of_the_connection": false
+    }
+   ],
+   "lost_seconds": 116,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "II.AAK.00.BHZ from rtserve.earthscope.org:18000": {
+   "records": 698,
+   "delay_of_a_record_s": {
+    "p50": 26.8,
+    "p90": 31.3,
+    "p99": 34.1
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 46.5,
+    "p90": 51.3,
+    "p99": 52.6
+   },
+   "record_length_s": 20.2,
+   "wait_for_a_sample_s": {
+    "p50": 36.5,
+    "p90": 45.5,
+    "p99": 50.3
+   },
+   "age_of_newest_sample_s": {
+    "p50": 36.6,
+    "p90": 45.6,
+    "p99": 50.4
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 0.0009,
+   "longest_gap_s": 37.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "II.AAK.00.LHZ from rtserve.earthscope.org:18000": {
+   "records": 56,
+   "delay_of_a_record_s": {
+    "p50": 553.9,
+    "p90": 731.1,
+    "p99": 742.2
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 794.2,
+    "p90": 971.4,
+    "p99": 977.7
+   },
+   "record_length_s": 241.5,
+   "wait_for_a_sample_s": {
+    "p50": 694.1,
+    "p90": 884.0,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 693.9,
+    "p90": 861.9,
+    "p99": 959.9
+   },
+   "share_of_time_at_most_60_s": 0.0,
+   "share_of_time_at_most_20_s": 0.0,
+   "longest_gap_s": 719.9,
+   "outage_means_older_than_s": 600,
+   "outages": [
+    {
+     "seconds": 203,
+     "at_s": 14,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 204,
+     "at_s": 252,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 200,
+     "at_s": 497,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 208,
+     "at_s": 729,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 203,
+     "at_s": 973,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 197,
+     "at_s": 1220,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 195,
+     "at_s": 1462,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 195,
+     "at_s": 1702,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 201,
+     "at_s": 1935,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 202,
+     "at_s": 2175,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 198,
+     "at_s": 2418,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 197,
+     "at_s": 2659,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 193,
+     "at_s": 2904,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 181,
+     "at_s": 3157,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 174,
+     "at_s": 3401,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 172,
+     "at_s": 3645,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 170,
+     "at_s": 3886,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 177,
+     "at_s": 4120,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 174,
+     "at_s": 4362,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 182,
+     "at_s": 4595,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 186,
+     "at_s": 4831,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 184,
+     "at_s": 5072,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 192,
+     "at_s": 5304,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 188,
+     "at_s": 5548,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 190,
+     "at_s": 5786,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 205,
+     "at_s": 6013,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 208,
+     "at_s": 6248,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 206,
+     "at_s": 6490,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 201,
+     "at_s": 6736,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 175,
+     "at_s": 7001,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 175,
+     "at_s": 7241,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 173,
+     "at_s": 7483,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 160,
+     "at_s": 7737,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 155,
+     "at_s": 7981,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 157,
+     "at_s": 8220,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 157,
+     "at_s": 8460,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 379,
+     "at_s": 8718,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 130,
+     "at_s": 9205,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 378,
+     "at_s": 9918,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 140,
+     "at_s": 10396,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 140,
+     "at_s": 10636,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 2914,
+     "at_s": 10886,
+     "of_the_connection": false
+    }
+   ],
+   "lost_seconds": 241,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "KR.FRU1..BHZ from rtserve.earthscope.org:18000": {
+   "records": 2510,
+   "delay_of_a_record_s": {
+    "p50": 19.3,
+    "p90": 23.4,
+    "p99": 24.6
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 24.8,
+    "p90": 28.8,
+    "p99": 30.2
+   },
+   "record_length_s": 5.5,
+   "wait_for_a_sample_s": {
+    "p50": 22.1,
+    "p90": 26.5,
+    "p99": 28.9
+   },
+   "age_of_newest_sample_s": {
+    "p50": 22.1,
+    "p90": 26.6,
+    "p99": 29.0
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 0.2932,
+   "longest_gap_s": 12.1,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "KR.ARLS.00.HHZ from rtserve.earthscope.org:18000": {
+   "records": 3549,
+   "delay_of_a_record_s": {
+    "p50": 1.6,
+    "p90": 2.0,
+    "p99": 2.3
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 5.6,
+    "p90": 6.1,
+    "p99": 6.4
+   },
+   "record_length_s": 4.1,
+   "wait_for_a_sample_s": {
+    "p50": 3.6,
+    "p90": 5.3,
+    "p99": 6.0
+   },
+   "age_of_newest_sample_s": {
+    "p50": 3.6,
+    "p90": 5.3,
+    "p99": 6.0
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 1.0,
+   "longest_gap_s": 11.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "KR.BOOM..BHZ from rtserve.earthscope.org:18000": {
+   "records": 997,
+   "delay_of_a_record_s": {
+    "p50": 13.7,
+    "p90": 21.8,
+    "p99": 24.1
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 27.6,
+    "p90": 35.7,
+    "p99": 37.8
+   },
+   "record_length_s": 14.0,
+   "wait_for_a_sample_s": {
+    "p50": 20.8,
+    "p90": 30.3,
+    "p99": 35.5
+   },
+   "age_of_newest_sample_s": {
+    "p50": 20.8,
+    "p90": 30.3,
+    "p99": 35.6
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 0.4615,
+   "longest_gap_s": 22.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "KR.DRK.00.HHZ from rtserve.earthscope.org:18000": {
+   "records": 3412,
+   "delay_of_a_record_s": {
+    "p50": 1.6,
+    "p90": 2.0,
+    "p99": 2.4
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 5.7,
+    "p90": 6.1,
+    "p99": 6.6
+   },
+   "record_length_s": 4.1,
+   "wait_for_a_sample_s": {
+    "p50": 3.7,
+    "p90": 5.3,
+    "p99": 6.0
+   },
+   "age_of_newest_sample_s": {
+    "p50": 3.7,
+    "p90": 5.4,
+    "p99": 6.0
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 1.0,
+   "longest_gap_s": 13.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "TJ.MANEM.00.HHZ from rtserve.earthscope.org:18000": {
+   "records": 3372,
+   "delay_of_a_record_s": {
+    "p50": 10.5,
+    "p90": 15.5,
+    "p99": 18.1
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 14.6,
+    "p90": 19.6,
+    "p99": 22.2
+   },
+   "record_length_s": 4.1,
+   "wait_for_a_sample_s": {
+    "p50": 12.6,
+    "p90": 17.7,
+    "p99": 21.0
+   },
+   "age_of_newest_sample_s": {
+    "p50": 12.5,
+    "p90": 17.7,
+    "p99": 20.9
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 0.9766,
+   "longest_gap_s": 23.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "TJ.MURGB.00.HHZ from rtserve.earthscope.org:18000": {
+   "records": 2534,
+   "delay_of_a_record_s": {
+    "p50": 160.5,
+    "p90": 180.1,
+    "p99": 192.1
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 164.6,
+    "p90": 184.2,
+    "p99": 196.2
+   },
+   "record_length_s": 4.1,
+   "wait_for_a_sample_s": {
+    "p50": 172.2,
+    "p90": null,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 171.5,
+    "p90": 192.6,
+    "p99": 206.7
+   },
+   "share_of_time_at_most_60_s": 0.0385,
+   "share_of_time_at_most_20_s": 0.0088,
+   "longest_gap_s": 159.2,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 105,
+     "at_s": 0,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 987,
+     "at_s": 157,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 2059,
+     "at_s": 1196,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 1144,
+     "at_s": 3289,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 1882,
+     "at_s": 4442,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 2007,
+     "at_s": 6387,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 1010,
+     "at_s": 8414,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 3059,
+     "at_s": 9534,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 1016,
+     "at_s": 12699,
+     "of_the_connection": false
+    }
+   ],
+   "lost_seconds": 3375,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "QZ.SHLS.00.HHZ from rtserve.earthscope.org:18000": {
+   "records": 3492,
+   "delay_of_a_record_s": {
+    "p50": 2.3,
+    "p90": 5.6,
+    "p99": 285.8
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 6.3,
+    "p90": 9.7,
+    "p99": 289.9
+   },
+   "record_length_s": 4.1,
+   "wait_for_a_sample_s": {
+    "p50": 4.4,
+    "p90": 16.9,
+    "p99": 289.7
+   },
+   "age_of_newest_sample_s": {
+    "p50": 4.5,
+    "p90": 10.7,
+    "p99": 288.1
+   },
+   "share_of_time_at_most_60_s": 0.9172,
+   "share_of_time_at_most_20_s": 0.9053,
+   "longest_gap_s": 318.4,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 317,
+     "at_s": 1086,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 277,
+     "at_s": 3501,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 273,
+     "at_s": 8806,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 276,
+     "at_s": 11800,
+     "of_the_connection": false
+    }
+   ],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "QZ.SHLS.00.LHZ from rtserve.earthscope.org:18000": {
+   "records": 266,
+   "delay_of_a_record_s": {
+    "p50": 63.8,
+    "p90": 64.9,
+    "p99": 342.0
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 114.8,
+    "p90": 115.9,
+    "p99": 393.0
+   },
+   "record_length_s": 52.0,
+   "wait_for_a_sample_s": {
+    "p50": 92.1,
+    "p90": 115.1,
+    "p99": 377.0
+   },
+   "age_of_newest_sample_s": {
+    "p50": 93.0,
+    "p90": 115.0,
+    "p99": 376.0
+   },
+   "share_of_time_at_most_60_s": 0.0,
+   "share_of_time_at_most_20_s": 0.0,
+   "longest_gap_s": 361.4,
+   "outage_means_older_than_s": 600,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "IU.ANMO.10.HHZ from rtserve.earthscope.org:18000": {
+   "records": 2602,
+   "delay_of_a_record_s": {
+    "p50": 4.2,
+    "p90": 5.4,
+    "p99": 6.3
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 9.5,
+    "p90": 10.7,
+    "p99": 11.6
+   },
+   "record_length_s": 5.3,
+   "wait_for_a_sample_s": {
+    "p50": 6.9,
+    "p90": 9.2,
+    "p99": 10.7
+   },
+   "age_of_newest_sample_s": {
+    "p50": 6.9,
+    "p90": 9.2,
+    "p99": 10.7
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 1.0,
+   "longest_gap_s": 12.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "IO.EVN..HHZ from geofon.gfz.de:18000": {
+   "records": 301,
+   "delay_of_a_record_s": {
+    "p50": 10.1,
+    "p90": 16.0,
+    "p99": 33.3
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 15.0,
+    "p90": 20.9,
+    "p99": 38.2
+   },
+   "record_length_s": 4.9,
+   "wait_for_a_sample_s": {
+    "p50": null,
+    "p90": null,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 5423.7,
+    "p90": 10943.3,
+    "p99": 12185.2
+   },
+   "share_of_time_at_most_60_s": 0.1099,
+   "share_of_time_at_most_20_s": 0.1,
+   "longest_gap_s": 12317.0,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 20,
+     "at_s": 1285,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 12264,
+     "at_s": 1536,
+     "of_the_connection": true
+    }
+   ],
+   "lost_seconds": 11750,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "IO.EVN..BHZ from geofon.gfz.de:18000": {
+   "records": 69,
+   "delay_of_a_record_s": {
+    "p50": 39.9,
+    "p90": 63.3,
+    "p99": 70.2
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 61.1,
+    "p90": 84.6,
+    "p99": 91.8
+   },
+   "record_length_s": 21.6,
+   "wait_for_a_sample_s": {
+    "p50": null,
+    "p90": null,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 5486.2,
+    "p90": 11005.8,
+    "p99": 12247.7
+   },
+   "share_of_time_at_most_60_s": 0.0782,
+   "share_of_time_at_most_20_s": 0.0,
+   "longest_gap_s": 12351.0,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 20,
+     "at_s": 0,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 4,
+     "at_s": 38,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 8,
+     "at_s": 59,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 9,
+     "at_s": 80,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 1,
+     "at_s": 164,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 6,
+     "at_s": 185,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 8,
+     "at_s": 207,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 14,
+     "at_s": 271,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 25,
+     "at_s": 335,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 6,
+     "at_s": 379,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 13,
+     "at_s": 422,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 2,
+     "at_s": 508,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 31,
+     "at_s": 529,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 3,
+     "at_s": 594,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 7,
+     "at_s": 698,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 18,
+     "at_s": 783,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 27,
+     "at_s": 848,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 12,
+     "at_s": 913,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 25,
+     "at_s": 1000,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 32,
+     "at_s": 1043,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 3,
+     "at_s": 1172,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 31,
+     "at_s": 1193,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 18,
+     "at_s": 1256,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 25,
+     "at_s": 1299,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 31,
+     "at_s": 1343,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 16,
+     "at_s": 1408,
+     "of_the_connection": false
+    },
+    {
+     "seconds": 12326,
+     "at_s": 1474,
+     "of_the_connection": true
+    }
+   ],
+   "lost_seconds": 11786,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "GE.WLF..HHZ from geofon.gfz.de:18000": {
+   "records": 323,
+   "delay_of_a_record_s": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 1.5
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 5.5,
+    "p90": 6.0,
+    "p99": 6.3
+   },
+   "record_length_s": 4.5,
+   "wait_for_a_sample_s": {
+    "p50": null,
+    "p90": null,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 5429.7,
+    "p90": 10949.3,
+    "p99": 12191.2
+   },
+   "share_of_time_at_most_60_s": 0.1109,
+   "share_of_time_at_most_20_s": 0.108,
+   "longest_gap_s": 12328.9,
+   "outage_means_older_than_s": 60,
+   "outages": [
+    {
+     "seconds": 12270,
+     "at_s": 1530,
+     "of_the_connection": true
+    }
+   ],
+   "lost_seconds": 11730,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "GE.WLF..LHZ from geofon.gfz.de:18000": {
+   "records": 7,
+   "delay_of_a_record_s": {
+    "p50": 21.1,
+    "p90": 21.2,
+    "p99": 21.2
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 229.1,
+    "p90": 230.5,
+    "p99": 231.1
+   },
+   "record_length_s": 209.0,
+   "wait_for_a_sample_s": {
+    "p50": null,
+    "p90": null,
+    "p99": null
+   },
+   "age_of_newest_sample_s": {
+    "p50": 5522.5,
+    "p90": 11042.1,
+    "p99": 12284.0
+   },
+   "share_of_time_at_most_60_s": 0.0198,
+   "share_of_time_at_most_20_s": 0.0,
+   "longest_gap_s": 12401.9,
+   "outage_means_older_than_s": 600,
+   "outages": [
+    {
+     "seconds": 11822,
+     "at_s": 1978,
+     "of_the_connection": true
+    }
+   ],
+   "lost_seconds": 11822,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "G.SSB.10.HHZ from rtserve.resif.fr:18000": {
+   "records": 2836,
+   "delay_of_a_record_s": {
+    "p50": 1.8,
+    "p90": 2.4,
+    "p99": 3.0
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 6.6,
+    "p90": 7.3,
+    "p99": 8.2
+   },
+   "record_length_s": 4.9,
+   "wait_for_a_sample_s": {
+    "p50": 4.2,
+    "p90": 6.2,
+    "p99": 7.4
+   },
+   "age_of_newest_sample_s": {
+    "p50": 4.2,
+    "p90": 6.3,
+    "p99": 7.3
+   },
+   "share_of_time_at_most_60_s": 1.0,
+   "share_of_time_at_most_20_s": 1.0,
+   "longest_gap_s": 12.0,
+   "outage_means_older_than_s": 60,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  },
+  "G.SSB.10.LHZ from rtserve.resif.fr:18000": {
+   "records": 66,
+   "delay_of_a_record_s": {
+    "p50": 22.1,
+    "p90": 22.5,
+    "p99": 22.6
+   },
+   "wait_for_oldest_sample_s": {
+    "p50": 228.9,
+    "p90": 231.3,
+    "p99": 232.7
+   },
+   "record_length_s": 208.0,
+   "wait_for_a_sample_s": {
+    "p50": 125.5,
+    "p90": 208.8,
+    "p99": 227.5
+   },
+   "age_of_newest_sample_s": {
+    "p50": 126.0,
+    "p90": 209.0,
+    "p99": 228.0
+   },
+   "share_of_time_at_most_60_s": 0.1836,
+   "share_of_time_at_most_20_s": 0.0,
+   "longest_gap_s": 212.2,
+   "outage_means_older_than_s": 600,
+   "outages": [],
+   "lost_seconds": 0,
+   "records_twice": 0,
+   "records_older_than_one_before": 0,
+   "records_ending_in_the_future": 0
+  }
+ },
+ "groups": {
+  "northern Kyrgyzstan": {
+   "streams": [
+    "II.AAK.00.BHZ",
+    "KR.FRU1..BHZ",
+    "KR.ARLS.00.HHZ"
+   ],
+   "wait_until_all_three_have_a_sample_s": {
+    "p50": 36.5,
+    "p90": 45.5,
+    "p99": 50.3
+   },
+   "reach_km": {
+    "p50": 170,
+    "p90": 142,
+    "p99": 128
+   }
+  },
+  "Nepal": {
+   "streams": [
+    "NK.KKN..BHZ",
+    "IO.EVN..HHZ",
+    "IN.SHL..HHZ"
+   ],
+   "wait_until_all_three_have_a_sample_s": {
+    "p50": 21.6,
+    "p90": 29.2,
+    "p99": null
+   },
+   "reach_km": {
+    "p50": 214,
+    "p90": 191,
+    "p99": null
+   }
+  }
+ },
+ "records_not_asked_for": 0,
+ "client_events": {
+  "feed_start rtserve.earthscope.org:18000": 2,
+  "feed_start geofon.gfz.de:18000": 143,
+  "feed_start rtserve.resif.fr:18000": 1,
+  "feed_raised rtserve.earthscope.org:18000": 1,
+  "feed_raised geofon.gfz.de:18000": 143
+ },
+ "failed_connects": {
+  "rtserve.earthscope.org:18000": 11,
+  "geofon.gfz.de:18000": 572
+ },
+ "connection_messages": [
+  [
+   0.5,
+   "geofon.gfz.de:18000",
+   "network socket opened"
+  ],
+  [
+   0.6,
+   "geofon.gfz.de:18000",
+   "connected to: 'SeedLink v4.0 [HMB SeedLink v0.2 (2026.110)] :: SLPROTO:4.0'"
+  ],
+  [
+   0.6,
+   "geofon.gfz.de:18000",
+   "geofon.gfz.de:18000 answered at 139.17.228.65"
+  ],
+  [
+   0.6,
+   "geofon.gfz.de:18000",
+   "sending: requesting INFO level CAPABILITIES"
+  ],
+  [
+   0.7,
+   "rtserve.resif.fr:18000",
+   "network socket opened"
+  ],
+  [
+   1.2,
+   "rtserve.resif.fr:18000",
+   "connected to: 'SeedLink v3.1 (2020.075 RingServer) :: SLPROTO:3.1 CAP EXTREPLY NSWILDCARD BATCH WS:13'"
+  ],
+  [
+   1.2,
+   "rtserve.resif.fr:18000",
+   "rtserve.resif.fr:18000 answered at 129.88.201.80"
+  ],
+  [
+   1.2,
+   "rtserve.resif.fr:18000",
+   "sending: requesting INFO level CAPABILITIES"
+  ],
+  [
+   2.9,
+   "rtserve.resif.fr:18000",
+   "1 station(s) accepted"
+  ],
+  [
+   3.6,
+   "geofon.gfz.de:18000",
+   "2 station(s) accepted"
+  ],
+  [
+   11.4,
+   "rtserve.earthscope.org:18000",
+   "network socket opened"
+  ],
+  [
+   155.0,
+   "rtserve.earthscope.org:18000",
+   "network socket opened"
+  ],
+  [
+   155.3,
+   "rtserve.earthscope.org:18000",
+   "connected to: 'SeedLink v4.0 (RingServer/4.5.6) :: SLPROTO:4.0 SLPROTO:3.1 CAP WS:13'"
+  ],
+  [
+   155.3,
+   "rtserve.earthscope.org:18000",
+   "rtserve.earthscope.org:18000 answered at 18.190.248.70"
+  ],
+  [
+   155.3,
+   "rtserve.earthscope.org:18000",
+   "sending: requesting INFO level CAPABILITIES"
+  ],
+  [
+   158.5,
+   "rtserve.earthscope.org:18000",
+   "13 station(s) accepted"
+  ],
+  [
+   2203.3,
+   "geofon.gfz.de:18000",
+   "socket read error: timed out, reconnecting in 30ss"
+  ],
+  [
+   2203.3,
+   "geofon.gfz.de:18000",
+   "network socket closed"
+  ]
+ ],
+ "clock_offsets_s": [
+  0.00087,
+  0.000281,
+  -0.00069,
+  -0.000711,
+  0.000785,
+  0.000736,
+  0.001955,
+  -2e-06,
+  -0.002056
+ ],
+ "clock_queries_without_answer": 0,
+ "wall_clock_against_monotonic_s": 0.034,
+ "latest_wake_up_s": 0.629,
+ "computing_s": 37.07,
+ "minutes_sha256": "25de93d69b88a6daa1a75d82a7a9f38389a92ed24733994342697afc31102f39"
+}

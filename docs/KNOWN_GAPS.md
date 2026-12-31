@@ -5,10 +5,11 @@
 `RELEASE_STATUS.md` tells each of these gaps in full, over some 1,300 lines. This page says in one line what is wrong, whether it still is, what it touches and who can close it.
 An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
+On the evening of the same day four hours of live reception were measured: gap 193 is partly closed, and 194 to 197 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 174 gaps, 18 are closed, 24 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 156 not closed, 84 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-21 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run that ends by 3 January 2027, 16 later, and 19 by nobody.
+**Of 178 gaps, 18 are closed, 25 partly closed, 124 still true, and 11 cannot be checked from the repository.** Of the 160 not closed, 84 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+22 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 19 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -32,7 +33,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 - **Verdict.** *Closed*: the last column names the file that shows it. *Partly closed*: something was mended, and something is left. *Still true*: the code or the stored result still shows it. *Not checkable here*: it is about the outside world, or about a file that git does not hold.
   Results were compared with the stored files. No simulation, inversion or training was run again.
 - **Touches.** *Life safety*: whether, when or how people would be warned. *Result*: a number or a model. *Contract*: a published format. *Documents*: only what is written. *Running it*: operation and infrastructure.
-- **Who.** *Q* numbers are questions in `docs/OWNER_DECISIONS.md`; "no question yet" means that page does not ask it. *Agent, later*: it needs a download, a rebuild or another gap first. *Agent after timing run*: it needs computing, which has to wait.
+- **Who.** *Q* numbers are questions in `docs/OWNER_DECISIONS.md`; "no question yet" means that page does not ask it. *Agent, later*: it needs a download, a rebuild or another gap first. *Agent after timing run*: it needs computing, which had to wait for the second timing of solver v0.7.0. That ended on 31 December 2026, so it no longer has to.
 - **When a gap changes,** change its line here too. `tests/unit/test_docs_consistency.py` fails if a gap in `RELEASE_STATUS.md` has no line here, or the other way round. Numbers are never reused, so some are missing. Pull requests 40 and 43 bring gaps 109 and 125 to 127, and need a line for each.
 
 ## All gaps
@@ -212,4 +213,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 190 | The comparison may misjudge why r.avaflow failed, or its speed | still true | result | agent after timing run |
 | 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
 | 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
-| 193 | Live reception was tried for half a minute; delay and outages are unmeasured | still true | running it | agent now |
+| 193 | Live reception was measured for four hours of one day; weeks, storms and winters are not | partly closed | running it | agent, later |
+| 194 | The live feed gives up after a minute without connection, and nothing restarts it | still true | running it | agent now |
+| 195 | The default live server fell silent after 35 minutes, and serac has no second one | still true | running it | agent, later |
+| 196 | Live data come within 15 s at only 3 of 12 stations in Asia's mountains | still true | life safety | outside person |
+| 197 | The study's "live" stations may be minutes late, so its counts are too kind | still true | result | agent, later |
