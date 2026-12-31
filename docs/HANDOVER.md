@@ -83,7 +83,7 @@ benchmark rules and the solver.
 
 ## Decisions only the owner can make
 
-**[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one, with options, evidence and order.** Whoever draws the source outlines must not read it.
+**[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one, with options, evidence and order.** Whoever draws the source outlines must not read it. Where it differs from this table, it is the newer one.
 
 | Decision | Recommendation |
 |---|---|
