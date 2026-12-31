@@ -1438,8 +1438,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
       (`reports/runout/arrival_effects_v0.7.0.json`, gap 107). **The other 13 have none and stay refused.** None is in the launch
       evidence yet, because that file does not exist. The four criteria on creep, mass, dry banks and the diagonal channel are unmet for the same reason.
     - L3, L4, L5: no pilot member has been run, so there is no entry point, no comparison with the compiled kernel and no timing.
-    - L6: the Kathmandu Post estimate of 100 to 200 million m³ (quoting ICIMOD) lies partly outside the pre-registered range and
-      is not on its list of estimates left out.
+    - L6 holds since 2026-12-31: the owner chose 10 to 490 million m³ (Q6, amendment 15), and every public estimate lies inside.
     - L9: four questions wait for the owner. Three are in section 9 of the plan. The fourth came with amendment 11: may this
       bed carry the ensemble, given which rules of its own design it misses? The launcher refuses until the owner has written the answer.
       What is known of `lower-of-two` (gap 95), the only bed that meets both numbers of L11 (amendment 12 lists it):
@@ -1454,8 +1453,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
     pilot, which compares the compiled solver with the array one on real members and times it; the 13 cases without a measured effect on arrival, for which no rule exists; the grid of the
-    main block, which is 60 m, where the solver is 7 to 51 % early over drops; the four owner decisions; and the volume estimate of L6.
-    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27 and once on 2026-12-30,
+    main block, which is 60 m, where the solver is 7 to 51 % early over drops; and the four owner decisions, of which one is answered in words (the volume range).
+    The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27, once on 2026-12-30 and once on 2026-12-31,
     before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
     simulator's spread and holds **no allowance for model error**, so its early bound is not a safe

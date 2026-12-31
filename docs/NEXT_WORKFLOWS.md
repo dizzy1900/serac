@@ -129,7 +129,7 @@ There is no override, and there must not be one.
 |---|---|
 | L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 23 of the 36 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
 | L4 | the compiled and the plain step compared on at least eight members, with the two commands below. Not measured yet. The plain step is slow, so plan for hours |
-| L6, L9 | the owner's four answers, below. L6 fails because one public estimate, 100 to 200 million m³, lies outside the design's 10 to 160 |
+| L6, L9 | the owner's four answers, below. L6 holds since 31 December: the owner chose 10 to 490 million m³ (Q6), and every public estimate lies inside |
 | L11 | workflow 3 |
 | L3, L5 | the pilot: `launch-v2 --pilot`. It is refused until **everything else** holds, the launch record included |
 | record, L1, L8 | section 10 of the pre-registration, filled in **before the pilot**, from the commit that will be run |
@@ -167,7 +167,7 @@ There is no override, and there must not be one.
 - `decided_by` is a name, and `decided_on` a date such as `2027-01-15`.
 - `contract_change_accepted`: may the forecast contract gain the chance that the flow arrives at all? `true` or `false`.
 - `iou_and_mae_stay_promotion_criteria`: do the old overlap and arrival-error gates stay as conditions for promotion? `true` or `false`.
-- `release_volume_m3`: the lowest and highest volume, as `[low, high]`. It must equal the range in the design, now 10 to 160 million m³. Another range changes the design, so it needs an
+- `release_volume_m3`: the lowest and highest volume, as `[low, high]`. It must equal the range in the design, now 10 to 490 million m³ (`[1.0e7, 4.9e8]`), as the owner chose. Another range changes the design, so it needs an
   amendment first.
 - `bed`: may this bed carry the ensemble (section 3)? The hash must be `BED_SHA256` in `bed_check.py`, so an answer about another bed does not count.
 
