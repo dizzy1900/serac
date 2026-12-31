@@ -94,7 +94,7 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
-- `claude/drop-figures`: the old "9 to 43 % early over drops" is corrected where it is still quoted, and the two pool misses get into the lists that omit them (gaps 211, 212).
+- `claude/drop-figures`: the old "9 to 43 % early over drops" is corrected where it was still quoted, and L2 and the benchmark count the two missed pools (gaps 211, 212; pull request [68](https://github.com/dizzy1900/serac/pull/68), which waits to be merged).
 
 The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
