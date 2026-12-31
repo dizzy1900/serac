@@ -494,12 +494,12 @@ def pretend(
             u = np.where(wet, speed_from_rest(t, case.slope, case.depth_m, case.mu, xi), 0.0)
             v = np.zeros_like(u)
         frame = spoil(Frame(t, depth, u, v))
+        assert frame.speed_x is not None and frame.speed_y is not None
         for what, grid in (
             ("hflow", frame.depth),
-            ("vflowx", frame.speed_x),
-            ("vflowy", frame.speed_y),
+            ("vflowx", -frame.depth * frame.speed_y),  # what its probes showed
+            ("vflowy", frame.depth * frame.speed_x),
         ):
-            assert grid is not None
             shown = np.where(frame.depth > 0.0, grid, np.nan) if blank_dry else grid
             path = output.files / f"{prefix}_ascii" / f"{prefix}_{what}{number:04d}.asc"
             path.write_bytes(esri(shown, 60.0))
@@ -533,6 +533,27 @@ def test_output_is_read_in_both_forms_and_only_on_the_given_cells(tmp_path: Path
     path.write_bytes(esri(grids.depth, 60.0).replace(b"corner 0", b"center 60"))
     with pytest.raises(ValueError, match="corner"):
         rav.read_ascii(path, grids)
+
+
+def test_its_two_grids_of_speed_hold_depth_times_speed_south_and_east() -> None:
+    depth = np.array([[2.0, 0.01, 4.0, 1.0]])
+    south, east = np.array([[-6.0, 0.5, 0.0, np.nan]]), np.array([[8.0, 0.5, 4.0, 1.0]])
+    u, v = rav.speeds_from(depth, south, east)
+    assert u.tolist() == [[4.0, 0.0, 1.0, 1.0]]
+    assert v[0, :3].tolist() == [3.0, 0.0, 0.0] and np.isnan(v[0, 3])
+
+
+def test_the_volume_limit_is_for_cases_and_a_probe_only_reports_it(tmp_path: Path) -> None:
+    def more(frame: Frame) -> Frame:
+        return Frame(frame.time_s, frame.depth * 1.03, frame.speed_x, frame.speed_y)
+
+    found = rav.decide(all_probes(tmp_path, spoil=more), Zeta.XI)
+    assert found.final and found.seen is not None
+    assert found.seen["P3-60m volume_error"] == pytest.approx(0.03, abs=1e-4)
+    run = Run(CASES["A1"], 60, "")
+    grids = build(run)
+    frames = (Frame(2.0 * n, grids.depth * 1.03, grids.speed_x, grids.speed_y) for n in range(100))
+    assert read_run(run, grids, frames).status is Status.VOLUME
 
 
 def test_a_grid_that_is_shifted_by_a_cell_is_refused(tmp_path: Path) -> None:

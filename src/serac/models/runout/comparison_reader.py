@@ -281,7 +281,8 @@ def read_run(
                 values |= {f"time@{wanted:g}": frame.time_s} | _at(run, grids, frame, wanted)
     if not times or times[-1] < run.end_s - READ_WITHIN_S + TIME_SLACK_S:
         return Reading(Status.CRASHED, volume_error=worst)
-    if abs(worst) > VOLUME_LIMIT:
+    # Section 5 has this limit for the cases. Section 3 asks no such thing of a probe
+    if abs(worst) > VOLUME_LIMIT and run.case.family != "P":
         return Reading(Status.VOLUME, volume_error=worst)
     for name, station in watched.items():
         depths = np.array(seen[name])

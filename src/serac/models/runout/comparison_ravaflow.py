@@ -407,6 +407,22 @@ def _from_esri(text: str) -> tuple[F64, float, tuple[float, float]]:
     return grid[::-1].astype(np.float64), dx, (x, y)
 
 
+def speeds_from(depth: F64, down_the_rows: F64, along_the_rows: F64) -> tuple[F64, F64]:
+    """Speeds east and north, from the grids `vflowx` and `vflowy`.
+
+    The manual calls these 'flow velocity in x direction' and 'in y direction', in m/s. Its probes
+    show (amendment 3 of the plan): both hold depth times speed, x points south and y east. The
+    speeds that go in, `vinx1` and `viny1`, do point east and north. An empty cell stays empty.
+    """
+    wet = depth > SPEED_SHOWN_FROM_M
+    safe = np.where(wet, depth, 1.0)
+    east, north = (
+        np.where(wet | np.isnan(flux), flux / safe, 0.0)
+        for flux in (along_the_rows, -down_the_rows)
+    )
+    return east, north
+
+
 @dataclass(frozen=True)
 class Output:
     """The grids of one run on disk, by the number in their names."""
@@ -500,7 +516,9 @@ class Output:
             depth = read_ascii(depths[number], grids)
             speeds: list[F64 | None] = [None, None]
             if number in x and number in y:
-                speeds = [read_ascii(files[number], grids) for files in (x, y)]
+                speeds = list(
+                    speeds_from(depth, *(read_ascii(files[number], grids) for files in (x, y)))
+                )
             if empty is Empty.DRY:
                 depth = np.where(np.isnan(depth), 0.0, depth)
                 dry = depth <= SPEED_SHOWN_FROM_M
@@ -698,6 +716,7 @@ def decide(outputs: Mapping[str, Output], entered: Zeta) -> Decision:
         grids = build(output.run)
         found[name] = read_run(output.run, grids, output.frames(grids, time_of, empty))
     seen = {f"{n} {k}": v for n, reading in found.items() for k, v in reading.values.items()}
+    seen |= {f"{n} volume_error": reading.volume_error for n, reading in found.items()}
     failed = [f"{n} ({r.status.value})" for n, r in found.items() if r.status is not Status.OK]
 
     def stop(why: str) -> Decision:
