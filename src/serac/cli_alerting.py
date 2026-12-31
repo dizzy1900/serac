@@ -225,8 +225,8 @@ def cap(
             typer.echo(f"{name:<11}: {value}" + (f"  ({rule})" if rule else ""))
         typer.echo(f"area       : {info_parameter(info, 'serac:area_rule')}")
         for mark in info.parameter:
-            if mark.value_name.startswith(("serac:text_missing:", "serac:route_missing:")):
-                typer.secho(f"missing    : {mark.value_name}: {mark.value}", fg="yellow")
+            if mark.value_name.startswith(("serac:text_missing:", "serac:route")):
+                typer.secho(f"supplied   : {mark.value_name}: {mark.value}", fg="yellow")
     typer.echo(f"signed     : {build.signed}")
     if build.stale_reason is not None:
         typer.secho(f"stale      : {build.stale_reason}", fg=typer.colors.YELLOW)

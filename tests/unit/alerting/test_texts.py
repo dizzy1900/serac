@@ -39,6 +39,7 @@ SYNTHETIC: dict[str, Any] = {
             "instruction": f"qaa instruction {hazard}",
             "area": "qaa area",
             "test_notice": "qaa test notice.",
+            "no_route_notice": "qaa nothing known for other places.",
             "checked_by": "Fictional Checker-Zero",
             "checked_on": "1999-12-01",
             "checker_is_a_person_who_reads_this_language": True,
@@ -142,12 +143,49 @@ def test_what_the_file_lacks_is_named_in_the_message(validator: CapValidator) ->
         assert info_parameter(block, "serac:text_missing:qab")
         assert info_parameter(block, "serac:text_missing:qaa") is None
         assert info_parameter(block, "serac:texts_provenance") == "synthetic"
-    assert info_parameter(english_flow, "serac:route_missing:fictional-transect-b")
+    assert info_parameter(english_flow, "serac:route_missing:en-US:fictional-transect-b")
     assert "is given for: fictional-transect-b" in (english_flow.instruction or "")
-    assert info_parameter(flow, "serac:route_missing:fictional-transect-b") is None
+    assert info_parameter(flow, "serac:route_missing:qaa:fictional-transect-b") is None
     # A route checked for the flow is never offered for the later surge.
-    assert info_parameter(surge, "serac:route_missing:fictional-transect-b")
-    assert "route" not in (surge.instruction or "")
+    assert info_parameter(surge, "serac:route_missing:qaa:fictional-transect-b")
+    assert "fictional route" not in (surge.instruction or "")
+
+
+def test_a_route_missing_in_one_language_is_told_to_its_reader_and_to_the_operator(
+    validator: CapValidator,
+) -> None:
+    texts = copy.deepcopy(SYNTHETIC)
+    texts["routes"][1]["transect_id"] = "fictional-transect-B"  # a slip of the pen
+    english, _, flow, _ = _build(validator, texts).info
+    assert info_parameter(english, "serac:route_missing:qaa:fictional-transect-b")
+    unused = info_parameter(english, "serac:routes_unused")
+    assert unused is not None and "qaa fictional-transect-B" in unused
+    assert (flow.instruction or "").endswith("\nqaa nothing known for other places.")
+    full = _build(validator, SYNTHETIC).info[2]
+    assert "nothing known" not in (full.instruction or "")
+
+
+def test_a_text_checked_today_where_it_is_already_tomorrow_is_taken(
+    validator: CapValidator,
+) -> None:
+    texts = copy.deepcopy(SYNTHETIC)
+    texts["messages"][0]["checked_on"] = "2000-01-02"  # sent 2000-01-01 at 18:30 UTC
+    assert _build(validator, texts, hours=18.5).status == "Test"
+
+
+def test_a_surge_at_no_named_place_says_that_no_route_is_given(validator: CapValidator) -> None:
+    forecast = check_forecast()
+    assert forecast.damming is not None
+    damming = forecast.damming.model_copy(update={"secondary_surges": []})
+    document = json.dumps(SYNTHETIC).encode()
+    message = build_alert(
+        forecast.model_copy(update={"damming": damming}),
+        sent=forecast.issued_utc,
+        validator=validator,
+        texts=document,
+    ).message
+    surge = next(i for i in message.info if i.event == "qaa event surge")
+    assert "qaa nothing known for other places." in (surge.instruction or "")
 
 
 def test_a_place_that_is_no_longer_warned_gets_no_route(validator: CapValidator) -> None:
@@ -161,7 +199,7 @@ def test_an_out_of_date_forecast_gets_no_supplied_warning(validator: CapValidato
     message = _build(validator, SYNTHETIC, hours=240)
     assert [i.language for i in message.info] == ["en-US"]
     assert "withheld" in (info_parameter(message.info[0], "serac:text_missing:qaa") or "")
-    assert "route" not in (message.info[0].instruction or "")
+    assert "fictional route" not in (message.info[0].instruction or "")
 
 
 @pytest.mark.parametrize("tier", [ConfidenceTier.low, ConfidenceTier.high])
@@ -177,6 +215,11 @@ def test_only_a_test_message_takes_supplied_texts(
     [
         *[("messages", "checked_by", v) for v in ("", " ", "Claude", "Google Translate", "AI")],
         *[("routes", "checked_by", v) for v in (None, "GPT-5", "TBD", "...")],
+        *[("messages", "checked_by", v) for v in ("tbd", "a.i.", "Llama 3", "robot", "someone")],
+        *[("routes", "text", v) for v in ("tbc", "N/A", "XXXX", "(place)", "$REFUGE", "\u3164")],
+        ("routes", "text", "insert route here"),
+        ("routes", "checked_on", 0),
+        ("messages", "no_route_notice", ...),
         ("messages", "checked_by", ...),
         ("routes", "checked_on", ...),
         ("messages", "checked_on", "2030-01-01"),
@@ -187,6 +230,7 @@ def test_only_a_test_message_takes_supplied_texts(
         ("messages", "instruction", "go to {refuge}"),
         ("messages", "instruction", "\u200b"),
         ("messages", "language", "en"),
+        ("messages", "language", "en-US"),
         ("messages", "language", "QAA"),
         ("messages", "language", "qac"),
         ("messages", "note", "x"),
@@ -211,11 +255,30 @@ def test_a_file_with_one_bad_text_is_refused_whole(
         _build(validator, texts)
 
 
-@pytest.mark.parametrize("name", ["Claude Fictional", "Ai Fictional", "Model Fictional"])
+@pytest.mark.parametrize(
+    "name", ["Claude Fictional", "MT Fictional", "Deeplal F.", "F. (translator)"]
+)
 def test_a_persons_name_that_looks_like_a_tool_is_taken(name: str, validator: CapValidator) -> None:
     texts = copy.deepcopy(SYNTHETIC)
     texts["messages"][0]["checked_by"] = name
+    texts["routes"][0]["checked_by"] = name
     assert _build(validator, texts).status == "Test"
+
+
+def test_one_name_for_two_places_is_refused_across_hazards(validator: CapValidator) -> None:
+    texts = copy.deepcopy(SYNTHETIC)
+    second = {**texts["routes"][1], "hazard": "surge", "place": "QAA  place a"}
+    texts["routes"].append(second)
+    with pytest.raises(CapGenerationError, match="places"):
+        _build(validator, texts)
+
+
+@pytest.mark.parametrize("language", ["en-GB", "eng"])
+def test_english_has_one_name(language: str, validator: CapValidator) -> None:
+    texts = copy.deepcopy(SYNTHETIC)
+    texts["languages_wanted"].append(language)
+    with pytest.raises(CapGenerationError, match="write en-US"):
+        _build(validator, texts)
 
 
 def test_texts_for_another_valley_and_a_repeated_key_are_refused(validator: CapValidator) -> None:

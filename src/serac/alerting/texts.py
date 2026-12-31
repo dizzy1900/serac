@@ -19,10 +19,18 @@ import re
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    ValidationError,
+    model_validator,
+)
 
 from serac.domain.cap import CAPInfo, CAPKeyValue
 from serac.errors import SeracError
@@ -34,15 +42,30 @@ SERAC_LANGUAGE = "en-US"
 
 HEADLINE_LIMIT = 160
 TEST_MARK = "TEST:"
+NO_NAMED_PLACE = "places this forecast does not name"
 UNDER_TEST = "TEXT UNDER TEST, NOT TO BE FOLLOWED:"
 
-_NOT_A_PERSON = re.compile(
-    r"^\W*(claude|serac|nobody|none|null|unknown|anonymous|n/?a|name|checker|person|me|x+)\W*$|"
-    r"claude[ -]?(code|opus|sonnet|haiku|fable|\d)|anthropic|openai|gpt|gemini|copilot|deepl|"
-    r"translat|language model|software|\b(?-i:AI|A\.I\.|LLM|MT)(?!\w)",
+_BLANK = re.compile(
+    r"\W*(todo|tb[acd]|to be (confirmed|added|decided)|none|null|unknown|n/?a|same as above|"
+    r"nobody|someone|anonymous|test|x+|\?+|\([^()]*\))\W*",
     re.IGNORECASE,
 )
-"""Catches a tool or a blank named by mistake. It cannot catch a lie."""
+"""A whole text that stands for no text."""
+
+_TEMPLATE = re.compile(
+    r"[<>{}\[\]$]|%\(|\b(TODO|TB[ACD]|FIXME)\b|(?i:\bx{3,}\b|lorem ipsum|\binsert\b.*\bhere\b)"
+)
+_LOOKS_EMPTY = "\u034f\u115f\u1160\u2800\u3164\uffa0"
+"""Characters that show nothing although Unicode does not class them as invisible."""
+
+_TOOL = re.compile(
+    r"^\W*(claude|serac|ai|a\.i|mt|llm|bot|robot|machine|software|gemini|mistral|grok|bing|"
+    r"(llama|opus|sonnet|haiku|fable)[ \d.]*|me|name|checker|person|translator)\W*$|"
+    r"claude[ -]?(code|opus|sonnet|haiku|fable|\d)|anthropic|openai|gpt|google|copilot|deepseek|"
+    r"chatbot|nllb|\bdeepl\b|\btranslate\b|translation|language model",
+    re.IGNORECASE,
+)
+"""Common tools, named by carelessness. No list is complete, and none can catch a lie."""
 
 
 class TextsError(SeracError):
@@ -55,20 +78,32 @@ def _text(value: str) -> str:
         raise ValueError("is blank, has no letters, or starts or ends with a space")
     for char in value:
         # Joiners (U+200C, U+200D) are part of correct spelling in several scripts.
-        if unicodedata.category(char) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn") and (
-            char not in "\u200c\u200d"
+        if (
+            unicodedata.category(char) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn")
+            and (char not in "\u200c\u200d")
+            or char in _LOOKS_EMPTY
         ):
             raise ValueError(f"holds a line break or an invisible character (U+{ord(char):04X})")
-    if re.search(r"[<>{}\[\]]|\b(TODO|TBD|XXX|FIXME)\b", value):
+    if _BLANK.fullmatch(value) or _TEMPLATE.search(value):
         raise ValueError("looks like a template that nobody filled in")
     return value
 
 
 def _person(value: str) -> str:
     _text(value)
-    if _NOT_A_PERSON.search(value):
+    if _TOOL.search(value):
         raise ValueError(f"{value!r} is not the name of a person who checked the text")
     return value
+
+
+def _day(value: object) -> object:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("a date is written as YYYY-MM-DD")
+    return value
+
+
+def _same_to_a_reader(name: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", name).casefold().split())
 
 
 FinishedText = Annotated[str, AfterValidator(_text)]
@@ -84,7 +119,7 @@ class _Checked(BaseModel):
     hazard: Hazard
     language: Language
     checked_by: PersonName
-    checked_on: Annotated[date, Field(strict=False)]
+    checked_on: Annotated[date, BeforeValidator(_day), Field(strict=False)]
 
 
 class MessageText(_Checked):
@@ -99,11 +134,15 @@ class MessageText(_Checked):
     test_notice: FinishedText
     """"This is a test, do nothing" in this language. Without it nobody could tell."""
 
+    no_route_notice: FinishedText
+    """"For places not named here, no checked way out is known", or the like. Shown when a place
+    that is warned has no route in this language: its people must not follow another place's."""
+
     checker_is_a_person_who_reads_this_language: Literal[True]
 
     @model_validator(mode="after")
     def _fits(self) -> Self:
-        if self.language.split("-")[0] == "en":
+        if self.language == SERAC_LANGUAGE:
             raise ValueError("serac writes the English text itself; a file may only add routes")
         if len(self.shown_headline) > HEADLINE_LIMIT:
             raise ValueError(
@@ -146,7 +185,18 @@ class WarningTexts(BaseModel):
         _once("languages_wanted", wanted)
         _once("messages", [(m.hazard, m.language) for m in self.messages])
         _once("routes", [(r.hazard, r.language, r.transect_id) for r in self.routes])
-        _once("places", [(r.hazard, r.language, r.place.casefold()) for r in self.routes])
+        # One name means one place in every block, or a reader sees two ways for one name.
+        _once(
+            "places",
+            [
+                name
+                for _, name in {
+                    (r.transect_id, (r.language, _same_to_a_reader(r.place))) for r in self.routes
+                }
+            ],
+        )
+        if other := [n for n in wanted if n.split("-")[0] in ("en", "eng") and n != SERAC_LANGUAGE]:
+            raise ValueError(f"write {SERAC_LANGUAGE} for English, not {other}")
         used = {t.language for t in (*self.messages, *self.routes)}
         if extra := sorted(used - {*wanted, SERAC_LANGUAGE}):
             raise ValueError(f"texts in {extra}, which languages_wanted does not name")
@@ -195,7 +245,8 @@ def add_texts(
     texts = read_texts(document)
     if texts.aoi_id != aoi_id:
         raise TextsError(f"the texts are for {texts.aoi_id!r}, and the forecast is for {aoi_id!r}")
-    if late := [t for t in (*texts.messages, *texts.routes) if t.checked_on > sent.date()]:
+    latest = (sent + timedelta(hours=14)).date()  # it may already be tomorrow where they live
+    if late := [t for t in (*texts.messages, *texts.routes) if t.checked_on > latest]:
         raise TextsError(f"a text says it was checked on {late[0].checked_on}, after this message")
     source = _source(texts, document)
     languages = [name for name in texts.languages_wanted if name != SERAC_LANGUAGE]
@@ -203,6 +254,7 @@ def add_texts(
     others: list[CAPInfo] = []
     for block in blocks:
         marks: list[CAPKeyValue] = []
+        shown_in: list[str] = []
         for language in languages:
             text = next(
                 (m for m in texts.messages if (m.hazard, m.language) == (block.hazard, language)),
@@ -214,9 +266,10 @@ def add_texts(
                 reason = "withheld: the text warns of a flow, and none is due at a named place"
             else:
                 others.append(_translated(block, text, texts, source))
+                shown_in.append(language)
                 continue
             marks.append(CAPKeyValue(value_name=f"serac:text_missing:{language}", value=reason))
-        english.append(_english(block, texts, source + marks))
+        english.append(_english(block, texts, source + marks, shown_in))
     return english + others
 
 
@@ -230,32 +283,54 @@ def _source(texts: WarningTexts, document: bytes) -> list[CAPKeyValue]:
 
 def _routes(
     block: Block, language: str, texts: WarningTexts
-) -> tuple[list[str], list[CAPKeyValue]]:
-    """`place: text` for each place still warned, and a mark for each that has none."""
+) -> tuple[list[str], list[CAPKeyValue], list[str]]:
+    """`place: text` for each place still warned, a mark for each, and those without a route."""
     lines: list[str] = []
     marks: list[CAPKeyValue] = []
+    without: list[str] = []
     known = {
         r.transect_id: r for r in texts.routes if (r.hazard, r.language) == (block.hazard, language)
     }
-    for transect in block.places:
+    for transect in dict.fromkeys(block.places):
         if route := known.get(transect):
             lines.append(f"{route.place}: {route.text}")
             name, value = "route_checked_on", route.checked_on.isoformat()
+            marks.append(CAPKeyValue(value_name=f"serac:{name}:{language}:{transect}", value=value))
         else:
-            name, value = "route_missing", f"no checked route or safe place in {language}"
-        marks.append(CAPKeyValue(value_name=f"serac:{name}:{transect}", value=value))
-    return lines, marks
+            without.append(transect)
+    if not block.places:
+        without.append(NO_NAMED_PLACE)
+    marks += [
+        CAPKeyValue(
+            value_name=f"serac:route_missing:{language}:{transect}",
+            value="the file has no checked route or safe place for this",
+        )
+        for transect in without
+    ]
+    return lines, marks, without
 
 
-def _english(block: Block, texts: WarningTexts, parameters: list[CAPKeyValue]) -> CAPInfo:
-    lines, marks = _routes(block, SERAC_LANGUAGE, texts)
+def _english(
+    block: Block, texts: WarningTexts, parameters: list[CAPKeyValue], shown_in: list[str]
+) -> CAPInfo:
+    """serac's block, the English routes, and everything that is missing in any language."""
+    lines, marks, without = _routes(block, SERAC_LANGUAGE, texts)
+    for language in shown_in:
+        marks += [m for m in _routes(block, language, texts)[1] if "route_missing" in m.value_name]
+    unused = [
+        f"{r.language} {r.transect_id}"
+        for r in texts.routes
+        if r.hazard == block.hazard
+        and (r.transect_id not in block.places or r.language not in (SERAC_LANGUAGE, *shown_in))
+    ]
+    if unused:
+        why = "not warned in this block, misspelt, or in a language whose text is missing: "
+        marks.append(CAPKeyValue(value_name="serac:routes_unused", value=why + ", ".join(unused)))
     instruction = [block.info.instruction or ""]
     if lines:
         instruction += [UNDER_TEST, *lines]
-        if without := [
-            m.value_name.split(":", 2)[2] for m in marks if "route_missing" in m.value_name
-        ]:
-            instruction.append(f"No checked route or safe place is given for: {', '.join(without)}")
+    if without:
+        instruction.append(f"No checked route or safe place is given for: {', '.join(without)}")
     return block.info.model_copy(
         update={
             "instruction": "\n".join(instruction),
@@ -271,7 +346,9 @@ def _translated(
 
     It has no `description`: serac's is in English. `serac:text_scope` says so.
     """
-    lines, marks = _routes(block, text.language, texts)
+    lines, marks, without = _routes(block, text.language, texts)
+    if without:
+        lines.append(text.no_route_notice)
     parameters = [
         *source,
         CAPKeyValue(value_name="serac:text_checked_on", value=text.checked_on.isoformat()),
