@@ -1,7 +1,7 @@
 # ADR-0031 — M2's direction needs a shorter window and a test against the slope
 
-- Status: **Proposed.** Nothing here is built. It takes effect only if config 0.5.0 is implemented and passes
-  `reports/m2/PREREGISTRATION_v05.md`; a failed test turns this record into "Tested and not accepted".
+- Status: **Superseded by ADR-0033** on 2026-12-30, before anything here was built. Config 0.5.0 and its plan, `reports/m2/PREREGISTRATION_v05.md`, are withdrawn; no held-out record
+  was fetched. ADR-0033 drops the test R6 and the direction, and keeps the force window, the weights, the R3 floor and R7. The text below is as it was.
 - Date: 2026-12-30. Number 0030 belongs to the runout solver.
 
 ## Context

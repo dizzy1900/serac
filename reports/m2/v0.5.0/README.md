@@ -1,5 +1,8 @@
 # Why M2's directions come out wrong
 
+> **The plan this page led to is withdrawn** (30 December 2026), before 0.5.0 was built and before any of its held-out records was fetched. The next step is `../PREREGISTRATION_v06.md`, and
+> `../v0.6.0/README.md` carries sections 4, 5 and 8 further: Lamplugh's published direction, what made the 13 reversed cases, and why no direction test is adopted. The text below is as it was.
+
 2026-12-30. **Exploratory.** Everything here was looked at before `../PREREGISTRATION_v05.md` was
 written, on noise and events that earlier versions had already used. It is the reason for that plan and
 no test of it. Config 0.5.0 is not built, and nothing here may feed M4 or M5.

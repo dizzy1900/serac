@@ -185,13 +185,14 @@ G8 can start now.
 
 ## 6. Build and test the next force inversion (M2)
 
-Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. The main cause is found (`reports/m2/v0.5.0/README.md`) and the plan of 0.5.0 is written:
-`reports/m2/PREREGISTRATION_v05.md`, with ADR-0031 (Proposed). **Follow it as it stands**, from step 2 of its section 8. Do not edit it: only a dated amendment
-that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why is mostly known (`reports/m2/v0.5.0/README.md`), but no test found so far tells a reversed slide from a right one safely
+(`reports/m2/v0.6.0/README.md`). So the next config, 0.6.0, gives a force and a mass and **no direction**. Its plan is `reports/m2/PREREGISTRATION_v06.md`, with ADR-0033 (Proposed). The plan of 0.5.0 is withdrawn: do not follow it.
 
-- **Ask the owner first** about rule G12: 0.5.0 is expected to refuse Lamplugh, and the plan lets it pass without that event. A stricter reading means that it cannot be accepted.
-- **Still to write:** the config block, the weights, tests R6 and R7, `acceptance_v05.py`, a synthetic slide that goes down, and scripts to fetch the new noise and earthquake records.
-- `scripts/diagnose_lfh_v05.py` has the weights and the slope test in a quick form that solves on a 5 s basis at a fixed place. It is not the implementation.
+- **Ask the owner first whether to run it at all** (section 10 of the plan). It is expected not to be accepted, because the two mass estimators disagree at Lamplugh. The likeliest result is a force without a mass, and publishing that needs a
+  contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
+- If the owner says yes, follow the plan as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+- **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
+- `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
 - **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:
 
   ```bash

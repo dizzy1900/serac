@@ -1608,8 +1608,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M2 directions, before config 0.5.0 (numbered from 115)
 
-Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/README.md`. The plan is
-`reports/m2/PREREGISTRATION_v05.md`, the decision ADR-0031 (Proposed). Config 0.5.0 does not exist yet.
+Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/README.md`. **That plan
+(`reports/m2/PREREGISTRATION_v05.md`, ADR-0031) is withdrawn**: 0.5.0 was never built. Its successor is under gap 128.
 
 115. **M2's 300 s force window lets it turn a slide around, and its synthetic slides hid the test that shows it.** The band ends at a period of
     150 s, so a slow cycle as long as the window costs almost no fit, and it can change the sign of the momentum. On synthetics a 210 s window with
@@ -1620,13 +1620,13 @@ Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/RE
 116. **Taan Fiord's 120 degrees come from the same window, but what sets it off is not known.** Every force window of 120 to 240 s gives 101 to 127 degrees
     against a published 96. Station polarity, single stations, sensor azimuths, the rotation convention, ak135f, small delays and a moved point source do not explain it.
     The records hold something with a period near 300 s that no synthetic slide in ordinary noise reproduces. It may be noise, tilt, water in the fjord
-    or a slow end of the slide. The event's answer was known when this was found. Lamplugh has the opposite problem: a steady bearing that its vertical force contradicts. The bearing is probably right and the test wrong (section 8 of the README).
+    or a slow end of the slide. The event's answer was known when this was found. Lamplugh has the opposite problem: a steady bearing that its vertical force contradicts. The bearing is right by published sources and the test wrong (gap 128).
 117. **No M2 config notices a slide that outlasts its force window.** On synthetics such a slide comes back reversed, or the right way round at about half
     its force, and passes every test of 0.4.0. With 0.4.0's 300 s window that takes a slide that ends more than 240 s after the given origin; a shorter window makes it
-    likelier. The plan of 0.5.0 has a test for it.
+    likelier. The plan of 0.6.0 has a test for it (R7).
 118. **A validation event lies in one of 0.3.0's noise weeks.** Mount Steele, 2015-10-12 02:01:41 UTC, one of the ten events M2 must not score, is in the week before Taan Fiord. Ten
     windows of `reports/m2/v0.3.0/null_windows.jsonl` have its signal in their records. All were refused before an inversion, so nothing about it was seen. The exploration of 0.4.0 used the same 33 h as
-    noise. Whether that spoils it as a blind event is for the owner to decide.
+    noise. Whether that spoils it as a blind event is for the owner to decide. Until then the plan of 0.6.0 leaves it unopened and out of any score.
 
 ### Values of the exposed assets (numbered from 120)
 
@@ -1645,3 +1645,17 @@ Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/RE
 123. **Seven assets have no usable value.** `docs/ASSET_VALUES.md` says what was found and where it was
     looked for. For these serac no longer derives a value from capacity, which affects Trishuli and
     Devighat. NEA's book figures for both contradict each other by factors of 200 and ten.
+
+### M2 without a direction, before config 0.6.0 (numbered from 128; 125 to 127 are used on another branch)
+
+Found 2026-12-30. Exploratory: `reports/m2/v0.6.0/README.md`. The plan is `reports/m2/PREREGISTRATION_v06.md`, the decision ADR-0033 (Proposed). Config 0.6.0 does not exist yet, and the owner has not decided whether to build it.
+
+128. **No test tells a reversed slide from a right one well enough, so M2 is planned without a direction.** Nine were compared on synthetics that drop first, flatten, turn or rise at the end. Those that follow from a mass that ends lower miss
+    11 to 23 of 36 reversed solutions. The one that catches all of them refuses 39 % of the right slides that drop first, Lamplugh among them, which slid north by published sources (doi:10.1029/2022JF006903).
+129. **An Earth model that is a few seconds off can reverse a slide without any noise.** Seven of the review's 13 reversed cases are a 20 s push at Chamoli's distances, and all seven come out right when the truth uses the kernels' own Earth model. The other six
+    come from one disturbed noise window. So a bound over noise windows does not cover the first cause, and on Langtang's paths the Earth model is further off (gap 90).
+130. **M2's force is a lower bound, and nothing in its output says so.** Slides that drop within a few seconds can read 0.4 of their true peak on synthetics, because the band starts at 20 s (compare gap 102). None of 3,264 cases read more than 1.5 times too high. A peak
+    force also depends on the band: Lamplugh reads 1.9 to 2.2 times the published 2.55e11 N, and 1.2 to 1.4 times in the published band of 20 to 70 s.
+131. **M2's mass is wrong for slides whose slope changes, and its interval is too narrow.** Both estimators assume one slope. On synthetics that drop first the middle 95 % of the impulse mass runs from 0.3 to 4.6 times the truth, and its own interval holds the true value in 65 % of
+    cases. At Lamplugh the two estimators differ by a factor of 8 to 10, and at Taan Fiord by up to 3.45 (limit 3). So config 0.6.0 is expected to break its rule G14.
+132. **Lamplugh's published direction and force are not in the reference set.** `data/references/lfh_published.json` holds `null` for both, although Luo et al. 2023 give them. It was left alone because changing it changes what `validate-lfh` judges.
