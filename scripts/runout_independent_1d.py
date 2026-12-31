@@ -15,7 +15,11 @@ The records of v0.6.0 and older were made without it and are kept. A run of such
 `independent_1d_walled_v<version>.json`; `reports/runout/DROP_REFERENCE.md` compares the two.
 
     python scripts/runout_independent_1d.py [--workers 6]
-    PYTHONPATH=TREE/src python scripts/runout_independent_1d.py   # the solver of another version
+
+The solver of another version needs the test beds of its own time. Copy this file and
+`runout_grid_convergence.py` into `scripts/` of a checkout TREE of that version, and there:
+
+    PYTHONPATH=TREE/src python TREE/scripts/runout_independent_1d.py --out DIR
 """
 
 from __future__ import annotations

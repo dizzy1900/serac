@@ -200,7 +200,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 178 | A job file can name another program now; r.avaflow's command is still unknown | partly closed | running it | agent after timing run |
 | 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
 | 180 | Speed in slanting channels at 30 m cells was not stored | closed | result | done: `reports/runout/oblique_speeds_v0.6.0.json` |
-| 181 | 60 m cells bring even the independent scheme 9 to 28 % early on five of seven test beds | still true | result | owner Q4 |
+| 181 | 60 m cells bring even the independent scheme 9 to 26 % early on five of seven test beds | still true | result | owner Q4 |
 | 182 | Both solvers can be started on the comparison's grids now; r.avaflow's half is untried | partly closed | result | agent after timing run |
 | 183 | Unknown which time r.avaflow writes, and whether empty cells are dry ground | not checkable here | result | agent after timing run |
 | 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |

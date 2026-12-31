@@ -124,3 +124,13 @@ Measured while choosing, with no committed record.
 - **The owner accepted v0.6.0 on 26 December 2026** in place of v0.5.0, with the losses above. That accepts the solver as a base for further
   work. It does not clear it for an ensemble, and it does not accept the red criteria of `validate-runout`.
 - The independent scheme is one-dimensional and was written by the same AI agent. It is a check on the numerics, not validation.
+
+## Note, 31 December 2026: the reference was late
+
+The independent scheme had no wall at the end of its grid, and arrived late on six of the seven beds (gap 211 of `RELEASE_STATUS.md`). The text above is left as it was written. Against the same scheme with a wall, v0.6.0 is:
+
+- at one place of the grid, against 7.5 m cells: 9 to 36% early at 60 m cells and 4 to 9% at 30 m, where this page has 9 to 43% and 6 to 19%;
+- over four places, against 3.75 m cells: 7 to 46% early at 60 m and 4 to 22% at 30 m, not 7 to 51% and 6 to 30%. **These are the figures to use.** At 15 m all seven beds are within 10% at every place, not six.
+- Drops of 100 m are 9 to 22% early at 30 m cells by the place of the grid, not 18 to 30%, and 1% early at 5 m, not 12%.
+
+The conclusion stands: the early arrivals are smaller and not gone. Old and new side by side: `reports/runout/DROP_REFERENCE.md`.

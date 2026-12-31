@@ -8,6 +8,7 @@ that the library never saw.
 from __future__ import annotations
 
 import dataclasses
+import json
 import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -31,6 +32,7 @@ from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
 from serac.models.runout.bed_check import BED_SHA256
 from serac.models.runout.ensemble_forecast import (
+    BIAS_DIRECTIONS,
     MODEL_ERROR_PREFIX,
     MODEL_SOURCE_REF,
     NO_MODEL_ERROR_PREFIX,
@@ -78,6 +80,19 @@ def test_what_a_forecast_says_of_solver_and_bed_was_written_for_the_ones_in_the_
     """If this fails, read `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` again, correct what the new
     solver or bed has made untrue, and only then change `STATED_FOR`."""
     assert (SOLVER_VERSION, BED_SHA256) == STATED_FOR
+
+
+def test_the_early_arrivals_a_forecast_states_are_those_on_record(repo_root: Path) -> None:
+    """It said 7 to 51 % and 6 to 30 % while the reference of the record was late (gap 211)."""
+    path = repo_root / "reports" / "runout" / f"grid_convergence_v{SOLVER_VERSION}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["reference_has_a_wall_at_both_ends"] is True
+    (at_60, at_30) = (
+        f"{-100 * found['latest']:.0f} to {-100 * found['earliest']:.0f} %"
+        for found in (record["all_beds"]["60 m"], record["all_beds"]["30 m"])
+    )
+    said = f"flow arrives {at_60} too soon at 60 m cells and {at_30} at 30 m, on seven test beds"
+    assert said in BIAS_DIRECTIONS
 
 
 def test_a_forecast_from_an_open_bed_says_what_left_sideways(lib: Library) -> None:
