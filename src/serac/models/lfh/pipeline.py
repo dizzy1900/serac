@@ -129,6 +129,15 @@ REPAIRED_WARNING = (
 )
 
 
+#: In the notes of every computed run, of any version. Records stored before it do not have it.
+KNOWN_LIMITS = (
+    "KNOWN LIMITS (RELEASE_STATUS.md known gaps 101, 102, 130, 131): the bearing can come out "
+    "reversed without any test noticing, so do not use it. The force of a push of about 30 s or "
+    "less comes out too small. The mass assumes one slope, and its interval is too narrow for a "
+    "slide whose slope changes."
+)
+
+
 def warning_for(config: LfhConfig) -> str:
     """What opens the notes of a computed run: nothing for 0.1.0, whose records are sealed."""
     if config.config_version == LFH_CONFIG_VERSION:
@@ -822,6 +831,7 @@ def _assemble(
             f"{support.prediction_variance_reduction:.3f}. Duration is the 5-95 % span of "
             "cumulative squared force and is NOT validated."
         )
+    summary_note += f" {KNOWN_LIMITS}"
     return ForceHistory(
         status="computed",
         event_id=target.event_id or target.target_id,

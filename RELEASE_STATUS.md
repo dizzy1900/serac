@@ -1530,13 +1530,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Lamplugh), Taan Fiord reads 1.68 times its published peak, and every mass median lies above its
     published interval. The change shows how much the older forces depended on the fault. It does
     not show that the new ones are right.
-101. **M2 can report the runout backwards, and nothing in the output says so.** In 57 of 744 computed
+101. **M2 can report the runout backwards, and no test of its own notices.** Since 2026-12-31 the notes of every new computed run say so (`KNOWN_LIMITS` in `src/serac/models/lfh/pipeline.py`); stored records do not. In 57 of 744 computed
     synthetic cases of 60 to 150 s under 0.4.0 the bearing was 135 degrees or more out, and all of them
     passed the refusal tests. Taan Fiord's bearing is a different failure: 336 degrees against a
     published 96, on both station sets, with an interval that excludes 96. Its cause is not known. No
     bearing from M2 should be used.
     **Since 2026-12-30 the main cause of the reversals is known, and most of Taan Fiord's error goes with it (gaps 115 and 116).** Nothing is repaired yet.
-102. **M2 reads short pushes low without saying so.** Its band starts at 20 s. Synthetic forces lasting
+102. **M2 reads short pushes low.** New runs say so in their notes since 2026-12-31 (gap 101); stored records do not. Its band starts at 20 s. Synthetic forces lasting
     30 s in all come back at 0.51 to 0.81 of their peak in the median under 0.4.0, and many of them
     compute. A peak force is a lower bound if the source may have been short.
 103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
@@ -1667,7 +1667,7 @@ Found 2026-12-30. Exploratory: `reports/m2/v0.6.0/README.md`. The plan is `repor
     11 to 23 of 36 reversed solutions. The one that catches all of them refuses 39 % of the right slides that drop first, Lamplugh among them, which slid north by published sources (doi:10.1029/2022JF006903).
 129. **An Earth model that is a few seconds off can reverse a slide without any noise.** Seven of the review's 13 reversed cases are a 20 s push at Chamoli's distances, and all seven come out right when the truth uses the kernels' own Earth model. The other six
     come from one disturbed noise window. So a bound over noise windows does not cover the first cause, and on Langtang's paths the Earth model is further off (gap 90).
-130. **M2's force is a lower bound, and nothing in its output says so.** Slides that drop within a few seconds can read 0.4 of their true peak on synthetics, because the band starts at 20 s (compare gap 102). None of 3,264 cases read more than 1.5 times too high. A peak
+130. **M2's force is a lower bound.** The notes of new runs say since 2026-12-31 that short pushes come out too small (gap 101). Slides that drop within a few seconds can read 0.4 of their true peak on synthetics, because the band starts at 20 s (compare gap 102). None of 3,264 cases read more than 1.5 times too high. A peak
     force also depends on the band: Lamplugh reads 1.9 to 2.2 times the published 2.55e11 N, and 1.2 to 1.4 times in the published band of 20 to 70 s.
 131. **M2's mass is wrong for slides whose slope changes, and its interval is too narrow.** Both estimators assume one slope. On synthetics that drop first the middle 95 % of the impulse mass runs from 0.3 to 4.6 times the truth, and its own interval holds the true value in 65 % of
     cases. At Lamplugh the two estimators differ by a factor of 8 to 10, and at Taan Fiord by up to 3.45 (limit 3). So config 0.6.0 is expected to break its rule G14.
