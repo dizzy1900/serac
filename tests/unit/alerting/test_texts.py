@@ -1,0 +1,254 @@
+"""Supplied warning texts: nothing unchecked gets in, and without a file nothing changes.
+
+The language is `qaa`, which ISO 639 reserves for private use, and the texts are nonsense about the
+fictional check forecast: provenance synthetic, no translation and no route of any real place.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+from datetime import timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from typer.testing import CliRunner
+
+from serac.adapters.cap.cap12 import read_message
+from serac.alerting.currency import currency_of, info_parameter
+from serac.alerting.example import check_forecast
+from serac.alerting.generator import CapGenerationError, build_alert
+from serac.cli_alerting import app
+from serac.domain.cap import CAPMessage
+from serac.domain.forecast import ConfidenceTier, ModelProvenance
+from serac.validation.cap import CapValidator
+
+SYNTHETIC: dict[str, Any] = {
+    "format": "serac-warning-texts/1",
+    "provenance": "synthetic",
+    "aoi_id": "fictional-check-aoi",
+    "languages_wanted": ["qaa", "qab"],
+    "messages": [
+        {
+            "hazard": hazard,
+            "language": "qaa",
+            "event": f"qaa event {hazard}",
+            "headline": f"qaa headline {hazard}",
+            "instruction": f"qaa instruction {hazard}",
+            "area": "qaa area",
+            "test_notice": "qaa test notice.",
+            "checked_by": "Fictional Checker-Zero",
+            "checked_on": "1999-12-01",
+            "checker_is_a_person_who_reads_this_language": True,
+        }
+        for hazard in ("flow", "surge")
+    ],
+    "routes": [
+        {
+            "hazard": "flow",
+            "language": language,
+            "transect_id": f"fictional-transect-{place}",
+            "place": f"{language} place {place}",
+            "text": f"{language} fictional route {place}",
+            "checked_by": "Fictional Walker-Zero",
+            "checked_on": "1999-12-02",
+            "checker_is_a_person_who_knows_the_place": True,
+        }
+        for language, place in (("qaa", "a"), ("qaa", "b"), ("en-US", "a"))
+    ],
+}
+
+
+@pytest.fixture
+def validator(repo_root: Path) -> CapValidator:
+    return CapValidator(repo_root / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd")
+
+
+def _build(
+    validator: CapValidator, texts: Any = None, *, hours: float = 0, **kwargs: Any
+) -> CAPMessage:
+    forecast = check_forecast(**kwargs)
+    document = None if texts is None else json.dumps(texts).encode()
+    sent = forecast.issued_utc + timedelta(hours=hours)
+    return build_alert(forecast, sent=sent, validator=validator, texts=document).message
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "hours", "sha256"),
+    [
+        ({}, 0, "419bcc8c372a6039bdd6692c13b0ba5a8cae8b79ebf6762d87aa4609f4976005"),
+        ({}, 1, "f571e930586f2a7d64c6f142dde46bf50475ed8d2cae58ca03120277e613aad4"),
+        ({}, 3, "5bc0944e70f63721a444f8b488737a2fbef054ebc3142db762a573ae4a9ef4ca"),
+        ({}, 240, "db9ccc9f121ee1c024873ce88b8df682800015586d73bfca3a5651452879bc9b"),
+        (
+            {"with_footprint": False},
+            0,
+            "3493f9bc52278bc3c829a142329cf00250ac81c9f55b4216f945f00d3050670a",
+        ),
+        (
+            {"provenance": ModelProvenance.surrogate, "confidence_tier": ConfidenceTier.low},
+            0,
+            "b90433caa52e2966b9134e0c605df09a92b7f069102ac7ec990b53ca930d7346",
+        ),
+        (
+            {"provenance": ModelProvenance.simulator, "confidence_tier": ConfidenceTier.high},
+            0,
+            "35c8aa73f9bcf26b74332bf0e000bcfaecb5113b4e641bc0893c94472bed8183",
+        ),
+    ],
+)
+def test_without_a_file_the_xml_is_byte_for_byte_what_it_was(
+    kwargs: dict[str, Any], hours: float, sha256: str, validator: CapValidator
+) -> None:
+    """The digests were taken from commit b7919d0, before supplied texts existed."""
+    xml = _build(validator, hours=hours, **kwargs).xml
+    assert xml is not None
+    assert hashlib.sha256(xml.encode()).hexdigest() == sha256
+
+
+def test_one_block_per_language_and_hazard_in_the_supplied_words(validator: CapValidator) -> None:
+    plain, message = _build(validator), _build(validator, SYNTHETIC)
+    assert message.status == "Test"
+    assert [i.language for i in message.info] == ["en-US", "en-US", "qaa", "qaa"]
+    flow, surge = message.info[2:]
+    assert flow.headline == "TEST: qaa test notice. qaa headline flow"
+    assert flow.instruction == (
+        "TEST: qaa test notice.\nqaa instruction flow\n"
+        "qaa place a: qaa fictional route a\nqaa place b: qaa fictional route b"
+    )
+    assert surge.event == "qaa event surge"
+    assert flow.description is None and surge.description is None
+    for own, other in zip(plain.info, message.info[2:], strict=True):
+        same = ("urgency", "severity", "certainty", "onset", "expires", "response_type")
+        assert [getattr(own, n) for n in same] == [getattr(other, n) for n in same]
+        assert own.area[0].polygon == other.area[0].polygon
+        assert other.area[0].area_desc == "qaa area"
+    # serac's own words stay as they were, in front.
+    for own, now in zip(plain.info, message.info, strict=False):
+        assert (now.headline, now.description) == (own.headline, own.description)
+        assert now.parameter[: len(own.parameter)] == own.parameter
+        assert (now.instruction or "").startswith(own.instruction or "?")
+    assert message.xml is not None
+    assert "Fictional Checker" not in message.xml  # the name stays in the file
+    read = read_message(message.xml.encode())
+    assert currency_of(read, message.sent).in_force
+
+
+def test_what_the_file_lacks_is_named_in_the_message(validator: CapValidator) -> None:
+    english_flow, english_surge, flow, surge = _build(validator, SYNTHETIC).info
+    for block in (english_flow, english_surge):
+        assert info_parameter(block, "serac:text_missing:qab")
+        assert info_parameter(block, "serac:text_missing:qaa") is None
+        assert info_parameter(block, "serac:texts_provenance") == "synthetic"
+    assert info_parameter(english_flow, "serac:route_missing:fictional-transect-b")
+    assert "is given for: fictional-transect-b" in (english_flow.instruction or "")
+    assert info_parameter(flow, "serac:route_missing:fictional-transect-b") is None
+    # A route checked for the flow is never offered for the later surge.
+    assert info_parameter(surge, "serac:route_missing:fictional-transect-b")
+    assert "route" not in (surge.instruction or "")
+
+
+def test_a_place_that_is_no_longer_warned_gets_no_route(validator: CapValidator) -> None:
+    message = _build(validator, SYNTHETIC, hours=2)  # a's hour of passage is over, b's is not
+    flow = next(i for i in message.info if i.event == "qaa event flow")
+    assert "qaa place b" in (flow.instruction or "")
+    assert "qaa place a" not in (flow.instruction or "")
+
+
+def test_an_out_of_date_forecast_gets_no_supplied_warning(validator: CapValidator) -> None:
+    message = _build(validator, SYNTHETIC, hours=240)
+    assert [i.language for i in message.info] == ["en-US"]
+    assert "withheld" in (info_parameter(message.info[0], "serac:text_missing:qaa") or "")
+    assert "route" not in (message.info[0].instruction or "")
+
+
+@pytest.mark.parametrize("tier", [ConfidenceTier.low, ConfidenceTier.high])
+def test_only_a_test_message_takes_supplied_texts(
+    tier: ConfidenceTier, validator: CapValidator
+) -> None:
+    with pytest.raises(CapGenerationError, match="Test messages only"):
+        _build(validator, SYNTHETIC, provenance=ModelProvenance.simulator, confidence_tier=tier)
+
+
+@pytest.mark.parametrize(
+    ("where", "field", "value"),
+    [
+        *[("messages", "checked_by", v) for v in ("", " ", "Claude", "Google Translate", "AI")],
+        *[("routes", "checked_by", v) for v in (None, "GPT-5", "TBD", "...")],
+        ("messages", "checked_by", ...),
+        ("routes", "checked_on", ...),
+        ("messages", "checked_on", "2030-01-01"),
+        ("messages", "checker_is_a_person_who_reads_this_language", False),
+        ("routes", "checker_is_a_person_who_knows_the_place", ...),
+        ("messages", "test_notice", ...),
+        ("messages", "headline", "q" * 160),
+        ("messages", "instruction", "go to {refuge}"),
+        ("messages", "instruction", "\u200b"),
+        ("messages", "language", "en"),
+        ("messages", "language", "QAA"),
+        ("messages", "language", "qac"),
+        ("messages", "note", "x"),
+        ("routes", "text", "up\nqaa place b: down"),
+        ("routes", "text", "up\u2028qaa place b: down"),
+        ("routes", "text", "\u202epu"),
+        ("routes", "transect_id", "fictional-transect-b"),
+        ("routes", "place", "QAA place b"),
+        ("routes", "language", "qac"),
+    ],
+)
+def test_a_file_with_one_bad_text_is_refused_whole(
+    where: str, field: str, value: Any, validator: CapValidator
+) -> None:
+    texts = copy.deepcopy(SYNTHETIC)
+    if value is ...:
+        del texts[where][0][field]
+    else:
+        texts[where][0][field] = value
+    # The refusal names the entry or the list, so it is this fault that was found and no other.
+    with pytest.raises(CapGenerationError, match=rf"{where}|{field}|checked on|texts in|places"):
+        _build(validator, texts)
+
+
+@pytest.mark.parametrize("name", ["Claude Fictional", "Ai Fictional", "Model Fictional"])
+def test_a_persons_name_that_looks_like_a_tool_is_taken(name: str, validator: CapValidator) -> None:
+    texts = copy.deepcopy(SYNTHETIC)
+    texts["messages"][0]["checked_by"] = name
+    assert _build(validator, texts).status == "Test"
+
+
+def test_texts_for_another_valley_and_a_repeated_key_are_refused(validator: CapValidator) -> None:
+    with pytest.raises(CapGenerationError, match="the texts are for"):
+        _build(validator, {**SYNTHETIC, "aoi_id": "another-aoi"})
+    forecast = check_forecast()
+    twice = json.dumps(SYNTHETIC).replace('"text":', '"text": "first", "text":', 1).encode()
+    for document in (twice, b"", b"[]", b"\xff"):
+        with pytest.raises(CapGenerationError, match="refused"):
+            build_alert(forecast, sent=forecast.issued_utc, validator=validator, texts=document)
+
+
+def test_the_command_writes_a_file_and_will_not_send_it(tmp_path: Path, repo_root: Path) -> None:
+    texts = tmp_path / "texts.json"
+    texts.write_text(json.dumps(SYNTHETIC), encoding="utf-8")
+    command = ["cap", "--repo", str(repo_root), "--out-dir", str(tmp_path / "out")]
+    command += ["--no-sign", "--texts", str(texts)]
+    done = CliRunner().invoke(app, command)
+    assert done.exit_code == 0, done.output
+    assert "[qaa] qaa event flow: supplied text" in done.output
+    assert "serac:text_missing:qab" in done.output
+    refused = CliRunner().invoke(
+        app, [*command, "--sink", "http", "--endpoint", "https://example.invalid", "--send"]
+    )
+    assert refused.exit_code == 2
+    assert "file sink only" in refused.output
+
+
+def test_the_page_prints_the_message_as_the_generator_writes_it(
+    repo_root: Path, validator: CapValidator
+) -> None:
+    page = (repo_root / "docs" / "WARNING_MESSAGE.md").read_text(encoding="utf-8")
+    first = _build(validator, hours=2 / 60).info[0]
+    for text in (first.headline, first.description, first.instruction):
+        assert text is not None
+        assert text in page

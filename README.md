@@ -110,10 +110,11 @@ Known gap 68).
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0034 |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0036 |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
 | `docs/STATE_OF_THE_ART.md` | serac beside published methods and systems that really run, with a ranked list of what would help most |
+| `docs/WARNING_MESSAGE.md` | what a warning should say and where people should go, what serac's says, and questions for an authority |
 | `docs/ASSET_VALUES.md` | published costs of the Langtang assets |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
 | `reports/` | model cards (`reports/MODEL_CARD_*.md`), pre-registrations and results |

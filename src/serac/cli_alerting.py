@@ -171,9 +171,24 @@ def cap(
             "--supersedes", help="CAP XML of an earlier message this one replaces (repeatable)."
         ),
     ] = None,
+    texts: Annotated[
+        Path | None,
+        typer.Option(
+            "--texts",
+            help="JSON of texts and routes that people wrote and checked (ADR-0036). Test "
+            "messages and the file sink only.",
+        ),
+    ] = None,
 ) -> None:
     """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink."""
+    if texts is not None and sink != "file":
+        typer.secho(
+            "--texts works with the file sink only: a text on trial is not to be sent to anybody",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(2)
     route = _route(sink, repo=repo, out_dir=out_dir, endpoint=endpoint, send=send)
+    supplied = None if texts is None else _read_file(texts)
     sent = datetime.now(tz=UTC)
     forecast = _load_forecast(forecast_json, now=sent)
     earlier = [_read_file(path) for path in supersedes or []]
@@ -189,12 +204,16 @@ def cap(
             public_key=keys.verifying,
             allow_unsigned=sign is False,
             supersedes=earlier,
+            texts=supplied,
         )
     typer.echo(f"identifier : {build.message.identifier}")
     typer.echo(f"status     : {build.message.status}  ({build.status_rule})")
     if build.message.references:
         typer.echo(f"{build.message.msg_type.lower():<11}: of {build.message.references}")
     for info in build.message.info:
+        if info_parameter(info, "serac:text_checked_on") is not None:
+            typer.echo(f"-- [{info.language}] {info.event}: supplied text")
+            continue
         typer.echo(f"-- {info.event}: {'/'.join(info.response_type)}")
         for name, value in (
             ("severity", info.severity),
@@ -205,6 +224,9 @@ def cap(
             rule = info_parameter(info, f"serac:{name}_rule")
             typer.echo(f"{name:<11}: {value}" + (f"  ({rule})" if rule else ""))
         typer.echo(f"area       : {info_parameter(info, 'serac:area_rule')}")
+        for mark in info.parameter:
+            if mark.value_name.startswith(("serac:text_missing:", "serac:route_missing:")):
+                typer.secho(f"missing    : {mark.value_name}: {mark.value}", fg="yellow")
     typer.echo(f"signed     : {build.signed}")
     if build.stale_reason is not None:
         typer.secho(f"stale      : {build.stale_reason}", fg=typer.colors.YELLOW)
