@@ -474,6 +474,7 @@ def pretend(
     prefix = rav.prefix_of(run)
     for name in ("ascii", "files"):
         (output.files / f"{prefix}_{name}").mkdir(parents=True)
+    (output.files / f"{prefix}_ascii" / f"{prefix}_elev.asc").write_bytes(esri(grids.bed, 60.0))
     table = ["nout nsum cfl tdim tsum dmax vmax volume ekin"]
     for number in range(round(run.end_s / 2.0) + 1):
         t = 2.0 * number + (late if number else 0.0)
@@ -525,8 +526,23 @@ def test_output_is_read_in_both_forms_and_only_on_the_given_cells(tmp_path: Path
     path.write_bytes(esri(grids.depth[1:], 60.0))
     with pytest.raises(ValueError, match="not those that were given"):
         rav.read_ascii(path, grids)
-    path.write_bytes(esri(grids.depth, 60.0).replace(b"corner 0", b"center 30"))
-    assert np.allclose(rav.read_ascii(path, grids), grids.depth)
+    # The second is what r.avaflow writes: the corner under the name of a centre
+    for centre in (b"center 30", b"center 0"):
+        path.write_bytes(esri(grids.depth, 60.0).replace(b"corner 0", centre))
+        assert np.allclose(rav.read_ascii(path, grids), grids.depth)
+    path.write_bytes(esri(grids.depth, 60.0).replace(b"corner 0", b"center 60"))
+    with pytest.raises(ValueError, match="corner"):
+        rav.read_ascii(path, grids)
+
+
+def test_a_grid_that_is_shifted_by_a_cell_is_refused(tmp_path: Path) -> None:
+    run = Run(PROBES["P3"], 60, "")
+    output, grids = pretend(run, tmp_path), build(run)
+    output.require_same_ground(grids)
+    path = output.files / "P360m_ascii" / "P360m_elev.asc"
+    path.write_bytes(esri(np.roll(grids.bed, 1, 1), 60.0))
+    with pytest.raises(ValueError, match="do not lie where"):
+        next(output.frames(grids, TimeOf.NOMINAL, Empty.NONE))
 
 
 def test_probes_that_fit(tmp_path: Path) -> None:

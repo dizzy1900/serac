@@ -250,3 +250,10 @@ No case and no serac run had been made. No limit, case, measure or friction valu
 2. *Flag `e`* ("Model execution") is given. With neither `e` nor `v` it also draws pictures, and ends with an error where R is missing.
 3. *Recipe, section 6.* It builds, as `infra/docker/ravaflow/Dockerfile`: also `git` and `ca-certificates`, without which `g.extension` stops, and one small library of our own. GRASS 8.4.1 keeps small maps in memory, and its function `Segment_release` fails for them, which r.avaflow calls at its end. The program then stopped with a memory fault after all its work,
 with its summary file empty. This is a fault around the solver, which section 6 allows to mend: `segment_release_guard.c` gives such memory back as GRASS's own `Segment_close` does. Nothing of r.avaflow was opened or changed for it. The place was found from a stack trace, and the cause in GRASS's source.
+
+**Amendment 2, 31 December 2026,** by the same agent, after the five probes had run once and `decide` had stopped without looking at a speed ("its corner is at (-30.0, -30.0), not at (0, 0)").
+*Seen until then:* the parameters that r.avaflow repeats, the headers of its grids, and its grids at the start. No case and no serac run had been made. No limit, case, measure or friction value was changed.
+1. *Place of the grid.* r.avaflow writes `xllcenter 0.00`, which is the corner of the grid under the name of the first cell's centre. The grid itself is not shifted: in all five probes its copy of the bed and the depth at the start are equal to the given ones in every cell.
+The reader now takes both meanings, and refuses a run whose copy of the bed is not the given one, cell by cell.
+2. *Parameters compared* (step 6 of `HOWTO.md`): all are what was told, and pictures are off. Angles and gravity are shown with two decimals (1.15 for 1.1457628, 9.81 for 9.80665). On a small grid outside the plan 1.1457628 and 1.1499 degrees gave different depths, as did gravity 9.80665 and 9.81: more digits are used than are shown.
+3. *Speeds at the start* are shown as 0 also where a speed was given (P4). Nothing is read at that time. Whether the given speed acts is what P4 tests.

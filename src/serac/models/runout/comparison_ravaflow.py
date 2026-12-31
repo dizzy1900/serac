@@ -396,8 +396,12 @@ def _from_esri(text: str) -> tuple[F64, float, tuple[float, float]]:
     dx = head["cellsize"]
     if "nodata_value" in head:
         grid = np.where(grid == head["nodata_value"], math.nan, grid)
+    # r.avaflow writes the corner of the grid under the name of the first cell's centre: seen in its
+    # probes, whose bed came out equal in every cell. `Output.require_same_ground` looks each time
     x, y = (
-        head[f"{a}llcorner"] if f"{a}llcorner" in head else head[f"{a}llcenter"] - dx / 2.0
+        head[f"{a}llcorner"]
+        if f"{a}llcorner" in head
+        else min(head[f"{a}llcenter"], head[f"{a}llcenter"] - dx / 2.0, key=abs)
         for a in ("x", "y")
     )
     return grid[::-1].astype(np.float64), dx, (x, y)
@@ -424,6 +428,13 @@ class Output:
                     raise ValueError(f"{path.name}: two grids have the number {int(number)}")
                 out[int(number)] = path
         return out
+
+    def require_same_ground(self, grids: Grids) -> None:
+        """Its copy of the bed is the one that it was given, cell by cell, to three decimals."""
+        prefix = prefix_of(self.run)
+        bed = read_ascii(self.files / f"{prefix}_ascii" / f"{prefix}_elev.asc", grids)
+        if not np.allclose(bed, grids.bed, rtol=0.0, atol=2e-3):
+            raise ValueError(f"{self.run.name}: its cells do not lie where the given ones do")
 
     def numbers(self) -> list[int]:
         """The numbers of the outputs, which must have no hole.
@@ -475,6 +486,7 @@ class Output:
         With `Empty.NONE` an empty cell stays NaN, and the reader calls the run a crash. With
         `Empty.DRY` it is 0, but an empty speed only where there is no water to speak of.
         """
+        self.require_same_ground(grids)
         depths, x, y = (self._grids(what) for what in ("hflow", "vflowx", "vflowy"))
         times = self.summary_times() if time_of is TimeOf.SUMMARY else {}
         before = -1.0
