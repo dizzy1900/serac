@@ -6,10 +6,11 @@
 An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
 On the evening of the same day four hours of live reception were measured: gap 193 is partly closed, and 194 to 197 are new.
+That night the live feed was changed: 194 is closed, 195 partly closed, 199 and 200 are new. An agent tried to break the change; it did not check the wording here.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 175 gaps, 18 are closed, 25 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 157 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-22 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 22 later, and 19 by nobody.
+**Of 177 gaps, 19 are closed, 26 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 158 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+22 wait for somebody outside, 1 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 24 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -211,7 +212,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
 | 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
 | 193 | Live reception was measured for four hours of one day; weeks, storms and winters are not | partly closed | running it | agent, later |
-| 194 | The live feed gives up after a minute without connection, and nothing restarts it | still true | running it | agent now |
-| 195 | The default live server fell silent after 35 minutes, and serac has no second one | still true | running it | agent, later |
+| 194 | The live feed gave up after a minute without connection; it now goes on and catches up | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
+| 195 | The first default live server fell silent, reason unknown; serac now has a second one | partly closed | running it | agent, later |
 | 196 | Live data come within 15 s at only 3 of 12 stations in Asia's mountains | still true | life safety | outside person |
 | 197 | The study's "live" stations may be minutes late, so its counts are too kind | still true | result | agent, later |
+| 199 | Nothing restarts the live feed's program, and a restart forgets what was missed | still true | running it | agent, later |
+| 200 | The live feed judges a server by silence, and never returns to a better one | still true | running it | agent, later |

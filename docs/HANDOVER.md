@@ -89,11 +89,12 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** three agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
 
-- `claude/feed-recovery`: a live feed that does not give up and asks for what it missed (gaps 194, 195; new gaps 199 to 203).
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/solver-checks`: what was not measured when 0.7.0 was accepted: the plain against the compiled step on the corridor, and gaps 180 and 186 (new gaps 211 to 215).
+
+The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
@@ -174,7 +175,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 199 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176 and 198 were never used.
+**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
