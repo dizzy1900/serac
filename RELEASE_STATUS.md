@@ -587,14 +587,16 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    columns show `-` in `serac events report`; the ledger is append-only and was not rewritten.
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
    cropped to the AOI and deleted; those rows can never be re-hashed. The crops that replaced
-   them are ordinary retained rows and are re-hashed by `validate-ingest`.
+   them are ordinary retained rows, but the crops themselves are lost (gap 10), so nothing can re-hash them either.
 10. **DVC is set up and has recorded nothing.** There is no `dvc.lock`, no `*.dvc` file and no remote, so
     where a document says that `data/raw`, `data/interim` or `data/features` are DVC-tracked, read
     "meant to be". `dvc.yaml` has stages for two of the twelve folders under `data/raw` that hold ledgered files, and
     for nothing under `data/interim`: the 3,102 HyP3 burst crops, the 1,590 files of the runout ensemble
     and the Green's functions belong to no stage. This entry used to say that a lock needs a network run. It does not: `dvc commit` and
-    `dvc add` hash files that exist. What is missing is a checkout that holds the bytes, stages for
-    the undeclared folders, and a remote, which the owner has to provide. Until then `validate-ingest`
+    `dvc add` hash files that exist. But it cannot bring bytes back: the 3,102 burst
+    crops are lost and there is no backup, so they would have to be ordered again. `docs/HANDOVER.md` lists what
+    the owner's checkout still holds. For that part, stages for the undeclared folders are missing, and
+    a remote, which the owner has to provide. Until then `validate-ingest`
     warns how many ledgered files it could not re-hash.
 11. ~~**The cube's S1 layers still prefer the synthetic placeholder over real burst products.**~~
     **Fixed in code 2026-09-27; no cube has been rebuilt from the real crops.** The S1 builders
@@ -1113,7 +1115,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     corrected rather than the ledger backfilled, because the listing is the input to the frozen
     M3 track-selection rule and a row written now would carry a retrieval time and a checksum
     for bytes fetched on 2026-09-03. Found while reconciling `docs/DATA_SOURCES.md` against the
-    ledger (gap 70). The listing files themselves are DVC-tracked and are not in git.
+    ledger (gap 70). The listing files themselves are not in git, and nothing else holds them (gap 10).
 72. ~~**`docs/ARCHITECTURE.md` described the tree of the previous prompt.**~~ Fixed 2026-09-04.
     Dated 2026-09-03 and never revised when M1–M5 merged, it said the LFH inversion and the
     cascade surrogate were `planned (P2)` with their "module path decided in Prompt 2" while
@@ -1713,8 +1715,8 @@ Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_20
     reads waveforms, not spectrograms, and uses no SeisBench code. (b) No setting puts it into the streaming
     lane. It was not promoted, so nothing is lost by that. (c) No training command records a run through the
     `Tracker` port, and there is no Weights & Biases adapter. (d) The landslide catalogue of Ekström and Stark
-    (2013) was never fetched, and no reason is recorded. (e) The committed latency reports come from a separate driver, not
-    from `serac replay`. None of the five is worth building for v0, which is not usable (gap 86).
+    (2013) was never fetched, and no reason is recorded. (e) The committed latency reports do not come
+    from `serac replay`. None of this was built on 2026-12-31. v0 is not usable in any case (gap 86).
 144. **`validate-discriminator` never asks whether the deep model beats the baseline.** The brief's bar is a test F1 at
     least the baseline's. The deep model has 0.500 against 0.516, so it is not met.
     `shipped_default_f1_at_least_the_alternative` asks another question, whether the decision not to promote follows from

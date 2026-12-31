@@ -27,9 +27,9 @@ for comparison).
 ## Schema
 
 The manifests come in two shapes. `cube-build`, `hyp3-insar-batch`, `m2-greens-library` and `s1-stack`
-are `serac.jobs/v0`, described first. The three written later, `discriminator-train-deep`,
+are `serac.jobs/v0`, described first. The other three, `discriminator-train-deep`,
 `fno-train-gpu` and `runout-ensemble-10k`, are `serac.dev/v0`, described after it. The rules below
-the tables hold for both. `tests/unit/test_job_manifests.py` checks that each manifest has the keys
+the tables name the keys of the first shape; the second keeps the same things under `spec`. `tests/unit/test_job_manifests.py` checks that each manifest has the keys
 of its shape.
 
 ### `serac.jobs/v0`
@@ -70,6 +70,9 @@ These top-level keys:
 | `spec.aws` | annotation only |
 | `spec.notes` | why the job should or should not be run |
 
+Some of them add `spec.data`, `spec.gates`, `spec.preconditions`, `spec.parallelism`, `spec.storage` or
+`spec.seal`, and the model and its version under `metadata`.
+
 Rules:
 
 - A job never writes under `data/` without appending ledger entries, exactly as the CLI does.
@@ -93,8 +96,8 @@ Rules:
   pushed_utc, pushed_by}` in the same mapping, the same way a cost figure needs its
   `basis:`. `tests/unit/test_deployment_image.py` fails otherwise, and also fails if a
   manifest names a repository path that does not exist.
-- GPU jobs add `resources.gpu` and an `aws.instance_family` in the `g`/`p` families:
-  `fno-train-gpu.yaml` and `discriminator-train-deep.yaml` do.
+- GPU jobs state the GPU they need (`fno-train-gpu.yaml` and `discriminator-train-deep.yaml` do,
+  under `spec.container.gpu`) and suggest AWS instances that have one.
 
 ## Submitting on AWS Batch (sketch)
 

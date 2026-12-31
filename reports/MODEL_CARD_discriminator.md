@@ -274,7 +274,7 @@ Deep on the held-out region: mass_movement F1 0.500 [0.300, 0.640], ROC-AUC 0.86
 
 The brief's 60 s budget is not reachable for this architecture: the fastest mode cannot decide before its floor of 153 s. The floor is set by travel time to a >=100 km receiver plus the record length a 20-100 s band requires; no amount of compute moves it. Reaching 60 s would need receivers inside 100 km and a shorter-period discriminant, which is a different component with different physics, not a faster version of this one.
 
-These runs were not made with `serac replay`. A separate driver fed archived records to the detector (`serac models measure-latency`; for Chamoli the longer stream of `reports/m1/streaming_review_2026-12-24.json`). No `serac replay` report with this detector is committed.
+These runs were not made with `serac replay`. `serac models measure-latency` fed archived records to the detector, except for Chamoli's `sliding_180s` row. That one comes from the review of 24 December (`reports/m1/streaming_review_2026-12-24.json`), whose scripts and waveforms are not committed. No `serac replay` report with this detector is committed.
 
 ### chamoli-2021
 

@@ -509,9 +509,10 @@ def render(repo: Path) -> str:
         )
         add("")
     add(
-        "These runs were not made with `serac replay`. A separate driver fed archived records to "
-        "the detector (`serac models measure-latency`; for Chamoli the longer stream of "
-        "`reports/m1/streaming_review_2026-12-24.json`). No `serac replay` report with this "
+        "These runs were not made with `serac replay`. `serac models measure-latency` fed archived "
+        "records to the detector, except for Chamoli's `sliding_180s` row. That one comes from the "
+        "review of 24 December (`reports/m1/streaming_review_2026-12-24.json`), whose scripts and "
+        "waveforms are not committed. No `serac replay` report with this "
         "detector is committed."
     )
     add("")

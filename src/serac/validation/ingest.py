@@ -131,8 +131,8 @@ def _check_transient_rows(suite: Suite, entries: list[ManifestEntry]) -> None:
         f"{len(transient)} row(s) totalling {total_bytes:,} B were hashed on arrival then "
         "deleted and can never be re-hashed ("
         + ", ".join(f"{k}={v}" for k, v in sorted(by_source.items()))
-        + "). The derived files that replaced them are ordinary retained rows and are "
-        "re-hashed above.",
+        + "). The derived files that replaced them are ordinary retained rows, "
+        "re-hashed above where they are on disk.",
     )
 
 
