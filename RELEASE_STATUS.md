@@ -478,7 +478,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.7.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029, ADR-0030) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **36 verification cases unmet**, gap 84) | n/a | **no — not cross-validated against an independent multi-phase simulator; r.avaflow is public but was never run here (gap 160)** | no |
+| `serac-swe-voellmy` v0.7.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029, ADR-0030) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; also in 810 steps on the corridor bed, `reports/runout/SOLVER_CHECKS.md`; **38 verification cases unmet**, gaps 84 and 212) | n/a | **no — not cross-validated against an independent multi-phase simulator; r.avaflow is public but was never run here (gap 160)** | no |
 | r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — the source is public, nothing was built (gap 160)** | n/a | n/a | n/a | no |
 | Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.7.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
@@ -892,8 +892,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     the net effect on a corridor run is not known.
     **v0.7.0, which has not been run on the corridor.** Gap 74 and the splitting error are gone since v0.3.0. Channels
     that cross the grid run at 0.93 of their speed or more between high banks, but slow between low ones and in V-shaped valleys (gap 109): late. **Flow over level ground broken by
-    short drops arrives early: 9 to 43 % at 60 m cells and 6 to 19 % at 30 m, on seven beds with drops
-    of 4 to 100 m** (gap 84). It is largest for the highest drops and depends on where the grid falls. A drainage fill
+    short drops arrives early: 7 to 46 % at 60 m cells and 4 to 22 % at 30 m, on seven beds with drops
+    of 4 to 100 m and four places of the grid** (gap 84; corrected 2026-12-31, gap 211). It is largest for the highest drops and depends on where the grid falls. A drainage fill
     leaves such ground. An earlier version of this entry gave flow over a lip as late; that was the
     wrong sign. The net effect is not known here either.
 44. **Single-phase physics.** Ice fraction enters only through mixture density. The solver
@@ -1364,7 +1364,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 84. **v0.7.0 misses 36 of its verification cases.** Each is a strict expected failure with its measured
     size in the `UNMET` list of `tests/unit/models/test_runout_solver_acceptance.py` (30) or
     `test_runout_solver_channels.py` (6). v0.6.0 missed 41: seven of those are now met, one case it met is
-    missed, and one of the new tests is missed (ADR-0030).
+    missed, and one of the new tests is missed (ADR-0030). Two more were added on 2026-12-31, in a third file: 38 in all (gap 212).
     What each does to an arrival time, or why that cannot be said, is in `reports/runout/ARRIVAL_EFFECTS.md` (gap 107).
     (a) **Flow over level ground broken by short drops arrives early**: 9 to 43 % at 60 m cells on seven beds
     with drops of 4 to 100 m, and 6 to 19 % at 30 m, against an independent scheme at 7.5 m cells
@@ -1375,6 +1375,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     up to 16 points: over four places it is 7 to 51 % at 60 m and 6 to 30 % at 30 m. At 30 m four of the seven beds
     are within 10 % at every place, at 15 m six. v0.7.0 gives the same arrivals on these beds, to the last digit, so the records were not made again. The seventh, drops of 100 m, is 12 % early even at 5 m, for a reason
     not known (`reports/runout/grid_convergence_v0.6.0.json`).
+    **Corrected 2026-12-31: the reference behind these figures is late (gap 211).** Over four places it is 7 to 46 % early at 60 m and 4 to 22 % at 30 m; at the one place first measured 9 to 36 % and 4 to 9 %. The seventh bed is 1 % early at 5 m, and within 10 % at 15 m there.
     (b) **A dam comes out too low at 60 m cells**: one 30 m high with 1:2 flanks holds 16 to 24 m,
     depending on its angle and its place on the grid, against a bound of 24 m (three cases). At 30 m
     cells it holds 24 to 28 m. Overtopping and barrier-lake levels must not be read off 60 m runs.
@@ -1828,7 +1829,8 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
     **Mostly closed 2026-12-31:** a manifest can name such a program, its licence and its argv under `spec.external_programs`, and the test checks that form. It cannot check that the program accepts the argv. `ravaflow-comparison.yaml` now names the script that starts both solvers; that r.avaflow accepts the options that script gives it is not known, because nobody has run it.
 179. **The turbulent friction of r.avaflow is not defined well enough on paper to translate it.** The paper (doi:10.5194/gmd-18-9879-2025, Table 1) prints the term without `g`, and the manual gives no unit. The two readings differ by a factor of 3.13 in speed. The proposed comparison (`reports/ravaflow_comparison/PREREGISTRATION.md`)
     settles it with a probe that is not scored. Published values of this number must not be copied into serac before that.
-180. **How far solver 0.6.0 misses the speed in slanting channels at 30 m cells is not stored.** The speeds are at 60 m only. The delay of the front is stored at both, is smaller, and does not shrink at 30 m: 6 to 15 % in the three channels of the plan. A limit of 10 % on arrival would miss two of the three. So the proposed comparison cannot show beforehand that it would catch the fault at 30 m.
+180. ~~**How far solver 0.6.0 misses the speed in slanting channels at 30 m cells is not stored.**~~ **Closed 2026-12-31:** `reports/runout/oblique_speeds_v0.6.0.json` and `oblique_speeds_v0.7.0.json`. In the three channels of the plan 0.6.0 is 7.3, 10.3 and 23.6 % slow at 30 m, and 0.7.0 is 0.6, 0.6 and 1.6 %.
+    So a limit of 5 % on speed would show the fault of 0.6.0 at 30 m too, by a small margin in the first channel. The delay of the front, 6 to 15 %, is as it was, and a limit of 10 % on arrival would still miss two of the three. The value for the third channel was in the benchmark's evidence all along, under "4 cells of 30 m"; this gap had said that none was.
 181. **On three test beds with drops, 60 m cells are too coarse for both schemes that were tried.** The independent scheme that supplies their reference arrives 10, 10 and 24 % early there on the three beds of the plan, and 3 to 4 % at 30 m. So a miss at 60 m does not by itself show a fault of serac's solver,
     although gap 84 (a) counts it as one. serac is early by more than that scheme on all seven beds of gap 84, at 60, 30 and 15 m.
 182. **Nothing starts either solver on the grids of the comparison with r.avaflow.** The grids and the reader exist (`scripts/runout_comparison_grids.py`, `src/serac/models/runout/comparison_reader.py`) and were tried on formulas only. Not written: a program that runs serac on the files, one that runs r.avaflow, and the table of stored rows.
@@ -1837,7 +1839,8 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 183. **Which time r.avaflow writes on a grid, and whether an empty cell means dry ground, is not known.** In case A2 one second is 5 % of the speed, which is the whole limit. The plan says what to do in each case, and the probes must settle it before anything is scored.
 184. **In the comparison with r.avaflow "drop" is harder to reach than "keep", on purpose.** One unclear result of r.avaflow stops the first; the second needs two faults. The reasons are in section 5 of the plan. No person has agreed to them.
 185. **Case H of that comparison sees which program still changes with the cells, not which is right.** A steady error is not found unless it also shows in cases C or G. The plan now says "cannot tell" in the second case. The first stays open.
-186. **The stored results for the beds with drops used only two different places of the grid at 30 m cells, not four.** `scripts/runout_arrival_effects.py` moves the bed by 0, 15, 30 and 45 m, and 30 m is a whole cell there. So the median and "worst place" at 30 m in `reports/runout/ARRIVAL_EFFECTS.md` rest on two. No number is wrong. The plan now uses quarters of a cell.
+186. ~~**The stored results for the beds with drops used only two different places of the grid at 30 m cells, not four.**~~ **Closed 2026-12-31:** `reports/runout/drop_places_v0.7.0.json` has seven beds at quarters of a cell, and section 7 of `reports/runout/SOLVER_CHECKS.md` sets old and new side by side.
+    No worst place moves by more than a point. The medians of the two highest drops get 3 and 5 points earlier (16 to 19 % and 17 to 22 % early). The old records were not touched; `reports/runout/ARRIVAL_EFFECTS.md` says where the new one is.
 
 ### Found while writing what starts both solvers (numbered from 187)
 
@@ -1870,3 +1873,12 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
     That nobody is listening is written to the terminal (`serac stream run seedlink`) and can be asked with `status()`; no message goes to a person, and a program that has died says nothing. It takes a supervisor and a stored position before anybody relies on the feed.
 200. **The live feed judges a server by its silence as a whole, by numbers nobody has measured.** A feed that asks only for slow or quiet streams (an `LHZ` record can take minutes to fill) takes 120 s of quiet for a dead server, reconnects and may switch without need. It loses nothing by that, but it is later.
     It does not go back to the first server by itself, so a station that only the first one has stays silent; `status()` shows it. If two servers cut a station's records differently, some samples come twice at a switch. A stream more than an hour late, or a break longer than the 10,000 records it remembers for each stream, may not be asked for in full; the loss is counted.
+
+### Found while measuring what 0.7.0 left open (numbered from 211)
+
+211. **The reference for flow over drops is late in two stored records, so serac looked earlier than it is.** `scripts/runout_independent_1d.py` has no wall at the end of its grid. On six of its seven beds water runs back to the upper end and stays there, up to 5.6 % of all of it and 107 m deep, and the rest arrives later:
+    12 % later on the bed with drops of 100 m, at most 2.5 % on the others. `independent_1d_v*.json` and `grid_convergence_v*.json` in `reports/runout/` carry it; `arrival_effects_v*.json` does not. "9 to 43 % early at 60 m cells, 6 to 19 % at 30 m" becomes 9 to 36 % and 4 to 9 % at that place (`reports/runout/drop_reference_wall_v0.7.0.json`), and over four places it is 7 to 46 % and 4 to 22 % (`drop_places_v0.7.0.json`).
+    Left: make both records again with a wall, for every solver whose numbers are still quoted, and correct the pages that quote them, among them `docs/OWNER_DECISIONS.md`, `docs/SPECIALIST_REVIEW.md`, `docs/NEXT_WORKFLOWS.md`, the plan of the ensemble, ADR-0026, a comment in `solver.py`, and **the bias text of the forecast** in `src/serac/models/runout/ensemble_forecast.py`. Gap 181 rests on the same scheme; by the second agent's check its 9 to 28 % becomes 9 to 26 %, and its conclusion stands. The five expected failures over drops do not use this reference.
+212. **Pools in a diagonal channel let water through far too early at 60 m cells, and two lists of misses do not have it.** In a channel two cells wide, with friction 0.03 and 800 m/s², water crosses one made-up bed 45 % early (v0.6.0: 38 %) and another 36 % early (34 %); by the place of the grid it is 35 to 49 %. The same floor along the grid is 2 and 36 % early, so in the second case it is mostly the cells.
+    A third bed has no settled reference: the independent scheme lets nothing through in 6,000 s, and this solver does after 1,303 s at 60 m cells and 4,165 s along the grid at 7.5 m, so it may be worse still. With the low friction of the other tests three beds are within 10 % at 60 m and one is 6 or 13 % late, depending on the reference. One gets later as the cells shrink, 16 % at 15 m, for a reason not looked for. `tests/unit/models/test_runout_solver_pools.py` keeps two misses and stops them from growing.
+    That file is read neither by launch condition L2 nor by the conditions of the benchmark. To add it there, `arrival_effects_v0.7.0.json` has to be made again with these two cases. Until then L2's count of 36 is two short; it is refused in any case.

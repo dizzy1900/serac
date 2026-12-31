@@ -1,0 +1,681 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-31T18:39:47+00:00",
+ "generator": "scripts/runout_solver_checks.py",
+ "plan": "reports/runout/SOLVER_CHECKS.md",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.6.0",
+ "solver_files_sha256": {
+  "solver.py": "95e061691777890a28045ad9bca37ac90278f02002e19de08c5dba71c4863a3b",
+  "solver_kernel.py": "3404e95ec9f002c72f493b0cbd178bceec47b87aa0a46694154a7edda24ca966"
+ },
+ "note": "Error of the arrival against the independent scheme at 3.75 m cells on the bed at the same place; minus is early. The bed is moved; water and station stay.",
+ "rules": {
+  "mean_0.5_m_over_60_m": "that of ARRIVAL_EFFECTS.md and arrival_effects_v*.json",
+  "any_cell_0.3_m": "that of the tests and grid_convergence_v0.6.0.json"
+ },
+ "reference_moves_at_twice_the_cell_by_at_most": {
+  "mean_0.5_m_over_60_m": 0.0124,
+  "any_cell_0.3_m": 0.0095
+ },
+ "beds": {
+  "12 m every 600 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1409,
+       "15 m": -0.1889,
+       "30 m": -0.2163,
+       "45 m": -0.1659
+      },
+      "median": -0.1774,
+      "worst": -0.2163
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1409,
+       "15 m": -0.1889,
+       "30 m": -0.2163,
+       "45 m": -0.1659
+      },
+      "median": -0.1774,
+      "worst": -0.2163
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1386,
+       "15 m": -0.186,
+       "30 m": -0.2116,
+       "45 m": -0.1636
+      },
+      "median": -0.1748,
+      "worst": -0.2116
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1386,
+       "15 m": -0.186,
+       "30 m": -0.2116,
+       "45 m": -0.1636
+      },
+      "median": -0.1748,
+      "worst": -0.2116
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0732,
+       "15 m": -0.0959,
+       "30 m": -0.074,
+       "45 m": -0.0956
+      },
+      "median": -0.0848,
+      "worst": -0.0959
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0732,
+       "7.5 m": -0.0692,
+       "15 m": -0.0959,
+       "22.5 m": -0.0985
+      },
+      "median": -0.0845,
+      "worst": -0.0985
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0604,
+       "15 m": -0.0834,
+       "30 m": -0.0608,
+       "45 m": -0.0826
+      },
+      "median": -0.0717,
+      "worst": -0.0834
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0604,
+       "7.5 m": -0.0562,
+       "15 m": -0.0834,
+       "22.5 m": -0.0855
+      },
+      "median": -0.0719,
+      "worst": -0.0855
+     }
+    }
+   }
+  },
+  "4 m every 240 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.192,
+       "15 m": -0.1864,
+       "30 m": -0.1908,
+       "45 m": -0.1919
+      },
+      "median": -0.1913,
+      "worst": -0.192
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.192,
+       "15 m": -0.1864,
+       "30 m": -0.1908,
+       "45 m": -0.1919
+      },
+      "median": -0.1913,
+      "worst": -0.192
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1883,
+       "15 m": -0.1856,
+       "30 m": -0.1892,
+       "45 m": -0.1894
+      },
+      "median": -0.1888,
+      "worst": -0.1894
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1883,
+       "15 m": -0.1856,
+       "30 m": -0.1892,
+       "45 m": -0.1894
+      },
+      "median": -0.1888,
+      "worst": -0.1894
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0726,
+       "15 m": -0.0634,
+       "30 m": -0.071,
+       "45 m": -0.0613
+      },
+      "median": -0.0672,
+      "worst": -0.0726
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0726,
+       "7.5 m": -0.0633,
+       "15 m": -0.0634,
+       "22.5 m": -0.071
+      },
+      "median": -0.0672,
+      "worst": -0.0726
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.065,
+       "15 m": -0.0547,
+       "30 m": -0.0644,
+       "45 m": -0.0537
+      },
+      "median": -0.0595,
+      "worst": -0.065
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.065,
+       "7.5 m": -0.0548,
+       "15 m": -0.0547,
+       "22.5 m": -0.0628
+      },
+      "median": -0.0588,
+      "worst": -0.065
+     }
+    }
+   }
+  },
+  "6 m every 600 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1199,
+       "15 m": -0.1197,
+       "30 m": -0.1327,
+       "45 m": -0.1376
+      },
+      "median": -0.1263,
+      "worst": -0.1376
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1199,
+       "15 m": -0.1197,
+       "30 m": -0.1327,
+       "45 m": -0.1376
+      },
+      "median": -0.1263,
+      "worst": -0.1376
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1173,
+       "15 m": -0.1161,
+       "30 m": -0.1302,
+       "45 m": -0.1352
+      },
+      "median": -0.1237,
+      "worst": -0.1352
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1173,
+       "15 m": -0.1161,
+       "30 m": -0.1302,
+       "45 m": -0.1352
+      },
+      "median": -0.1237,
+      "worst": -0.1352
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0535,
+       "15 m": -0.0567,
+       "30 m": -0.0546,
+       "45 m": -0.0573
+      },
+      "median": -0.0556,
+      "worst": -0.0573
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0535,
+       "7.5 m": -0.0501,
+       "15 m": -0.0567,
+       "22.5 m": -0.065
+      },
+      "median": -0.0551,
+      "worst": -0.065
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.043,
+       "15 m": -0.0462,
+       "30 m": -0.0438,
+       "45 m": -0.0461
+      },
+      "median": -0.045,
+      "worst": -0.0462
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.043,
+       "7.5 m": -0.0386,
+       "15 m": -0.0462,
+       "22.5 m": -0.0544
+      },
+      "median": -0.0446,
+      "worst": -0.0544
+     }
+    }
+   }
+  },
+  "40 m every 300 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.079,
+       "15 m": -0.0889,
+       "30 m": -0.0801,
+       "45 m": -0.0689
+      },
+      "median": -0.0795,
+      "worst": -0.0889
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.079,
+       "15 m": -0.0889,
+       "30 m": -0.0801,
+       "45 m": -0.0689
+      },
+      "median": -0.0795,
+      "worst": -0.0889
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0913,
+       "15 m": -0.0957,
+       "30 m": -0.0859,
+       "45 m": -0.074
+      },
+      "median": -0.0886,
+      "worst": -0.0957
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0913,
+       "15 m": -0.0957,
+       "30 m": -0.0859,
+       "45 m": -0.074
+      },
+      "median": -0.0886,
+      "worst": -0.0957
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0929,
+       "15 m": -0.0692,
+       "30 m": -0.0823,
+       "45 m": -0.0634
+      },
+      "median": -0.0758,
+      "worst": -0.0929
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0929,
+       "7.5 m": -0.0765,
+       "15 m": -0.0692,
+       "22.5 m": -0.0773
+      },
+      "median": -0.0769,
+      "worst": -0.0929
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0932,
+       "15 m": -0.0681,
+       "30 m": -0.0773,
+       "45 m": -0.0578
+      },
+      "median": -0.0727,
+      "worst": -0.0932
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0932,
+       "7.5 m": -0.0755,
+       "15 m": -0.0681,
+       "22.5 m": -0.0713
+      },
+      "median": -0.0734,
+      "worst": -0.0932
+     }
+    }
+   }
+  },
+  "30 m every 600 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1687,
+       "15 m": -0.2854,
+       "30 m": -0.3126,
+       "45 m": -0.2364
+      },
+      "median": -0.2609,
+      "worst": -0.3126
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1687,
+       "15 m": -0.2854,
+       "30 m": -0.3126,
+       "45 m": -0.2364
+      },
+      "median": -0.2609,
+      "worst": -0.3126
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1743,
+       "15 m": -0.2923,
+       "30 m": -0.318,
+       "45 m": -0.2421
+      },
+      "median": -0.2672,
+      "worst": -0.318
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1743,
+       "15 m": -0.2923,
+       "30 m": -0.318,
+       "45 m": -0.2421
+      },
+      "median": -0.2672,
+      "worst": -0.318
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0955,
+       "15 m": -0.1458,
+       "30 m": -0.0931,
+       "45 m": -0.1441
+      },
+      "median": -0.1198,
+      "worst": -0.1458
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0955,
+       "7.5 m": -0.1348,
+       "15 m": -0.1458,
+       "22.5 m": -0.1117
+      },
+      "median": -0.1232,
+      "worst": -0.1458
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0778,
+       "15 m": -0.1283,
+       "30 m": -0.0762,
+       "45 m": -0.1275
+      },
+      "median": -0.1026,
+      "worst": -0.1283
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0778,
+       "7.5 m": -0.1168,
+       "15 m": -0.1283,
+       "22.5 m": -0.0947
+      },
+      "median": -0.1057,
+      "worst": -0.1283
+     }
+    }
+   }
+  },
+  "60 m every 600 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.3537,
+       "15 m": -0.3259,
+       "30 m": -0.2925,
+       "45 m": -0.4335
+      },
+      "median": -0.3398,
+      "worst": -0.4335
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.3537,
+       "15 m": -0.3259,
+       "30 m": -0.2925,
+       "45 m": -0.4335
+      },
+      "median": -0.3398,
+      "worst": -0.4335
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.3622,
+       "15 m": -0.3331,
+       "30 m": -0.3011,
+       "45 m": -0.4407
+      },
+      "median": -0.3477,
+      "worst": -0.4407
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.3622,
+       "15 m": -0.3331,
+       "30 m": -0.3011,
+       "45 m": -0.4407
+      },
+      "median": -0.3477,
+      "worst": -0.4407
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1066,
+       "15 m": -0.2235,
+       "30 m": -0.1072,
+       "45 m": -0.2203
+      },
+      "median": -0.1637,
+      "worst": -0.2235
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1066,
+       "7.5 m": -0.2154,
+       "15 m": -0.2235,
+       "22.5 m": -0.1729
+      },
+      "median": -0.1942,
+      "worst": -0.2235
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0912,
+       "15 m": -0.2076,
+       "30 m": -0.0908,
+       "45 m": -0.2039
+      },
+      "median": -0.1475,
+      "worst": -0.2076
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0912,
+       "7.5 m": -0.1991,
+       "15 m": -0.2076,
+       "22.5 m": -0.1563
+      },
+      "median": -0.1777,
+      "worst": -0.2076
+     }
+    }
+   }
+  },
+  "100 m every 900 m": {
+   "60 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.3517,
+       "15 m": -0.3201,
+       "30 m": -0.2943,
+       "45 m": -0.4654
+      },
+      "median": -0.3359,
+      "worst": -0.4654
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.3517,
+       "15 m": -0.3201,
+       "30 m": -0.2943,
+       "45 m": -0.4654
+      },
+      "median": -0.3359,
+      "worst": -0.4654
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.358,
+       "15 m": -0.3275,
+       "30 m": -0.3006,
+       "45 m": -0.4611
+      },
+      "median": -0.3427,
+      "worst": -0.4611
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.358,
+       "15 m": -0.3275,
+       "30 m": -0.3006,
+       "45 m": -0.4611
+      },
+      "median": -0.3427,
+      "worst": -0.4611
+     }
+    }
+   },
+   "30 m cells": {
+    "mean_0.5_m_over_60_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.1112,
+       "15 m": -0.2406,
+       "30 m": -0.1098,
+       "45 m": -0.2365
+      },
+      "median": -0.1738,
+      "worst": -0.2406
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.1112,
+       "7.5 m": -0.2431,
+       "15 m": -0.2406,
+       "22.5 m": -0.2058
+      },
+      "median": -0.2232,
+      "worst": -0.2431
+     }
+    },
+    "any_cell_0.3_m": {
+     "places_of_the_old_record": {
+      "error_by_place": {
+       "0 m": -0.0903,
+       "15 m": -0.2195,
+       "30 m": -0.0897,
+       "45 m": -0.2153
+      },
+      "median": -0.1528,
+      "worst": -0.2195
+     },
+     "quarters_of_a_cell": {
+      "error_by_place": {
+       "0 m": -0.0903,
+       "7.5 m": -0.2209,
+       "15 m": -0.2195,
+       "22.5 m": -0.1859
+      },
+      "median": -0.2027,
+      "worst": -0.2209
+     }
+    }
+   }
+  }
+ }
+}
