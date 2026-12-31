@@ -20,8 +20,8 @@ Two more things are measured, neither of them part of L11:
 - **fill above the bed's own ground.** L11 counts from the raw GLO-30 ground. A bed that first
   lowers its channel can then hold a pond that L11 sees only in part. The same two quantities are
   therefore also counted from the surface the pond was filled on (`surface_before`).
-- **three diagnostics**, which are not beds and which nothing may run on. `glo-breach` without its cut
-  limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept that SRTM
+- **three diagnostics**, which are not beds and which nothing may run on. `glo-breach` without
+  its cut limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept that SRTM
   agrees with shows whether that bed's result hangs on believing AW3D30 against the other two
   (DESIGN.md Amendment 3). `patch-breach` with the same patches no longer counted as patches shows
   whether that bed meets L11 only by cutting ground that SRTM shows too (Amendment 4, D3).
@@ -627,8 +627,8 @@ def stage_compare(args: argparse.Namespace) -> None:
     }
     doc: dict[str, Any] = {
         "generator": "scripts/runout_bed_l11.py compare",
-        "credit": "Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by JAXA. "
-        "It shapes lower-of-two, and every bed's cells are counted against it.",
+        "credit": "Elevation data: ALOS World 3D-30m (AW3D30) v3.2, original data provided by "
+        "JAXA. It shapes lower-of-two, and every bed's cells are counted against it.",
         "error_m": BARRIER_CUT_M,
         "beds": {bed: {} for bed in COMPARED},
         "check_of_the_count": {},

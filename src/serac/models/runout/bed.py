@@ -1294,7 +1294,8 @@ def _assumptions(
         out.append(
             "Cuts from lows that the limits of glo-breach had left, through ground that is "
             "doubtful and not shown to be false. A real barrier there is gone from this bed, and "
-            f"the river may run too low, at the level of a pit that is itself too deep: {'; '.join(listed)}."
+            "the river may run too low, at the level of a pit that is itself too deep: "
+            f"{'; '.join(listed)}."
         )
     if standing:
         listed = [
