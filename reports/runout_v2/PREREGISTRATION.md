@@ -1244,6 +1244,35 @@ The net direction on this corridor is still not known.
 
 **Hashes.** The solver source hash is that of v0.7.0. No launch record, library or launch evidence holds an earlier one. The bed is unchanged.
 
+### Amendment 15 (2026-12-31): the owner chose the volume range, 10 to 490 million m³
+
+- sha256 of this file before it: `f82b7cae85df4de3e47d4732324b91b1e6836394db42062733719d82aaf2424a`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Section 9 left the range of release volumes to the owner (question 3). On 31 December 2026 the owner chose 10 to 490 million m³, in words, to an AI agent that had put three
+ranges to them: 10 to 160, 10 to 200 (which the agent recommended) and 10 to 490. The owner gave no reason. They were told to look nothing up, and asked to say if they had seen or remembered when
+the flood arrived or how the model's flow went at Langtang. They named nothing. No member of any block has been run.
+
+**What changes.** In the table of 5.1 the release volume is 10 to 490 million m³, log-uniform. Nothing is left out any more: 200 to 490 (a mass inferred from seismic force, quoted second hand)
+and 233 (adopted for a model run, not peer reviewed) are inside, and so is a press estimate of 100 to 200. They are as weak as before. The range says which volumes are simulated, not which are likely.
+Seeds, blocks, sizes, thresholds and every other range stay. A member keeps its other values, and its volume moves with the range.
+
+**What it costs** *[computed from the design's own draws]*:
+
+- The logarithm of the range goes from 2.77 to 3.89, so each part of it holds 29 % fewer members. Of the 640 library members, 29 % are above 160 million m³ and 24 % above 200.
+- A window of 128 members (2.3, 2.8) is now a factor of about 1.5 either side of a central volume, not 1.3. An estimate tighter than that cannot be honoured.
+- Larger volumes may take longer to compute. The estimates of 5.5 did not count on them. L5 measures it on members 0 to 7 before anything else runs, and its limits stay.
+
+**Does such a volume fit at the start?** Yes, for all 640 library members, on the 60 m bed in the tree: no volume is lost, and no elevation band had to be widened. Above 300 million m³ the release is
+64 m deep in the middle case and 162 m at most; the code caps it at 300 m. With the old range the most was 56 m. A layer that deep, at rest on the river, is far from what a depth-averaged model is made for.
+No flow was computed for this.
+
+**L6 and L9.** L6 no longer has a list of estimates that may lie outside: every one in the event record must be inside the range. L9 stays unmet. Its answers count only from `owner_decisions.json`,
+which the owner writes, and three of the four are open.
+
+**Hashes.** The design is version 2.2.0 and every block has a new design hash (`design.json`). No library, launch record or launch evidence holds an earlier one.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

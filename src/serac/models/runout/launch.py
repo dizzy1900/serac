@@ -124,12 +124,6 @@ STATISTICS_FILES = (
 )
 """What L8 freezes: everything between a solver field and a verdict."""
 
-LEFT_OUT_VOLUMES = {
-    ("park-2026-eartharxiv", 2.0e8): "a seismic force equivalent quoted second hand",
-    ("ait-2026-beyond-a-flash-flood", 2.334e8): "adopted for a model run, not peer reviewed",
-}
-"""The public estimates that section 5.1 names as left out. No others may be."""
-
 
 class LaunchRefusedError(RuntimeError):
     """A pre-registered condition does not hold, so no member is run."""
@@ -524,11 +518,9 @@ def _l6(at: _Situation) -> Condition:
         problems.append(f"no estimate starts at the lower bound {span.low:.3g} m3")
     for e in estimates:
         low, high = _number(e.get("low")), _number(e.get("high"))
-        inside = span.contains(low) and span.contains(high)
-        if not inside and (e.get("source_ref"), e.get("low")) not in LEFT_OUT_VOLUMES:
+        if not (span.contains(low) and span.contains(high)):
             problems.append(
-                f"{e.get('source_ref')} gives {low:.4g} to {high:.4g} m3, "
-                "outside the range and not named as left out"
+                f"{e.get('source_ref')} gives {low:.4g} to {high:.4g} m3, outside the range"
             )
     rock, ice = _mapping(record.get("rock_fraction")), prior["ice_fraction"]
     if not (
