@@ -63,7 +63,10 @@ from run_lfh_acceptance_v04 import HeldOut
 
 from serac.models.lfh import acceptance_v04 as v04
 from serac.models.lfh.acceptance import bearing_difference, upper_bound_95
+from serac.models.lfh.config import config_for_version
+from serac.models.lfh.mass import seismic_impulse_estimate
 from serac.models.lfh.trajectory import momentum_axis_bearing
+from serac.ports.greens import EarthModel
 
 WORK = Path("data/interim/lfh_v06")
 OUT = Path("reports/m2/v0.6.0/diagnosis.json")
@@ -224,11 +227,7 @@ def _add(
     rows: Any, case: v05.Case, force: np.ndarray, head: dict[str, Any], peaks: Any, key: str
 ) -> None:
     clean = {c.key: case.ground(c, force) for c in case.noise}
-    coarse = force[:, :: v05.STRIDE]
-    truth = {
-        "true_bearing_deg": round(momentum_axis_bearing(force, dt=1.0), 1),
-        "true_candidates": {k: round(v, 3) for k, v in candidates(coarse).items()},
-    }
+    truth = {"true_bearing_deg": round(momentum_axis_bearing(force, dt=1.0), 1)}
     for force_n in peaks:
         name = f"{key}/{force_n:.0e}"
         if name in rows.done:
@@ -241,6 +240,7 @@ def _add(
 
 
 PRIORS = {window: v05.Prior(window) for window in ("210", "300")}
+CONFIG = config_for_version("0.4.0")
 
 
 def forces_for(event: str) -> tuple[float, float]:
@@ -260,27 +260,79 @@ def run_drawn(event: str) -> None:
                 _add(rows, case, force, head, forces_for(event), key)
 
 
+def review_force(
+    place: int, window: int, number: int, slope: float, later_s: float = 0.0
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """SYNTHETIC. A case of `diagnose_lfh_v05.py random`, with the same seed."""
+    kind, duration = list(product(v04.SHAPES, v04.DURATIONS_S[1:]))[number]
+    rng = np.random.default_rng([20261231, place, window, number])
+    azimuth, start = float(rng.uniform(0.0, 360.0)), float(rng.uniform(-20.0, 30.0))
+    clock = CONFIG.model_copy(update={"source_lead_s": 40.0 + start + later_s})
+    unit = v04.shaped_force(kind, duration, 1.0, azimuth, clock)
+    head = {"kind": kind, "duration_s": duration, "starts_s": round(start, 1)}
+    return v05.slide(unit, azimuth, (slope, slope)), head
+
+
 def run_review(event: str) -> None:
     """SYNTHETIC. The cases of `diagnose_lfh_v05.py random`, with the forces kept this time."""
-    for bench, rows, index, _, case in _windows(event, "review"):
+    for _, rows, index, _, case in _windows(event, "review"):
         for number, (kind, duration) in enumerate(product(v04.SHAPES, v04.DURATIONS_S[1:])):
-            rng = np.random.default_rng([20261231, SETS.index(event), index, number])
-            azimuth, start = float(rng.uniform(0.0, 360.0)), float(rng.uniform(-20.0, 30.0))
-            clock = bench.config.model_copy(update={"source_lead_s": 40.0 + start})
-            unit = v04.shaped_force(kind, duration, 1.0, azimuth, clock)
             for slope in (0.5, 0.25):
-                head = {
-                    "event": event, "window": index, "family": "review", "kind": kind,
-                    "duration_s": duration, "starts_s": round(start, 1), "slope": [slope, slope],
-                }  # fmt: skip
+                force, drawn = review_force(SETS.index(event), index, number, slope)
+                head = {"event": event, "window": index, "family": "review", **drawn}
                 key = f"{event}/{index}/{kind}/{duration:.0f}/{slope}"
-                force = v05.slide(unit, azimuth, (slope, slope))
+                head["slope"] = [slope, slope]
                 _add(rows, case, force, head, forces_for(event), key)
+
+
+def run_explain(event: str) -> None:
+    """SYNTHETIC. The reviewer's reversed cases at the plan's forces, one change at a time."""
+    strong = max(forces_for(event))
+    asked = [
+        c
+        for c in judged(_read("review"), "spectral 210", all_inverted=False)
+        if c["event"] == event and c["error"] >= 135 and c["true_peak_n"] == strong
+    ]
+    place, order = SETS.index(event), list(product(v04.SHAPES, v04.DURATIONS_S[1:]))
+
+    def error(case: v05.Case, force: np.ndarray, *, quiet: bool = False) -> dict[str, Any] | None:
+        signal = {c.key: strong * case.ground(c, force) for c in case.noise}
+        if quiet:  # the weights and the gate keep the noise blocks, the data have none
+            signal = {c.key: signal[c.key] - c.data for c in case.noise}
+        found = solve(case, signal, PRIORS)
+        if found is None:
+            return None
+        row = found["spectral 210"]
+        off = bearing_difference(row["momentum_deg"], momentum_axis_bearing(force, dt=1.0))
+        return {"error_deg": round(off), "computed": row["computed"]}
+
+    for bench, rows, index, noise, case in _windows(event, "explain"):
+        for c in asked:
+            number, slope = order.index((c["kind"], c["duration_s"])), c["slope"][0]
+            force, _ = review_force(place, c["window"], number, slope)
+            name = f"{c['key']}/noise of window {index}"
+            if name not in rows.done:
+                rows.add(
+                    name, {"of": c["key"], "change": "noise window", "result": error(case, force)}
+                )
+            if index != c["window"]:
+                continue
+            for later in (-10.0, -5.0, 5.0, 10.0):
+                moved, _ = review_force(place, index, number, slope, later)
+                what = {"of": c["key"], "change": "start", "later_s": later}
+                rows.add(f"{c['key']}/start {later:+.0f}", what | {"result": error(case, moved)})
+            what = {"of": c["key"], "change": "no noise in the data"}
+            rows.add(f"{c['key']}/quiet", what | {"result": error(case, force, quiet=True)})
+            if event == v04.CHAMOLI:
+                case.truth = bench.truth(noise, EarthModel.prem_a_20s)
+                what = {"of": c["key"], "change": "truth in PREM"}
+                rows.add(f"{c['key']}/prem", what | {"result": error(case, force)})
+                case.truth = bench.truth(noise, v05._truth_model(event))
 
 
 def run_events(_: str) -> None:
     """The development events at their published place. Not blind. Run after the choice."""
-    rows = Rows(WORK / "events.jsonl")
+    rows = Rows(WORK / "events.all.jsonl")
     for event in (*v04.NEAR, v04.CHAMOLI):
         bench = HeldOut(Path(".").resolve(), event)
         for station_set in ("multiband",) if event == v04.CHAMOLI else ("multiband", "lh"):
@@ -358,15 +410,110 @@ def compare(cases: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def true_force(row: dict[str, Any]) -> np.ndarray:
+    """SYNTHETIC. The force of a stored case, every second, drawn again from its seed. Peak 1."""
+    place, window = SETS.index(row["event"]), row["window"]
+    if row["family"] == "review":
+        number = list(product(v04.SHAPES, v04.DURATIONS_S[1:])).index(
+            (row["kind"], row["duration_s"])
+        )
+        return review_force(place, window, number, row["slope"][0])[0]
+    number, last = FAMILIES.index(row["family"]), int(row["key"].split("/")[3])
+    rng = np.random.default_rng([20261232, place, window, number, last])
+    duration = 0.0 if row["family"] == "outlasts" else v04.DURATIONS_S[1:][last]
+    return np.asarray(draw(row["family"], duration, rng, CONFIG)[0])
+
+
 def on_the_truth(rows: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
-    """The lowest value of each candidate on the true, noise-free force, by family."""
+    """The lowest value of each candidate on the true, noise-free force, by family.
+
+    On the force every second. Every 5 s is too coarse for a drop that takes a few seconds: the
+    running sum of such samples is not the momentum, and it made `drop` negative on paths that only
+    go down. That was a fault of the check, found when it contradicted the physics.
+    """
+    found = [(r["family"], candidates(true_force(r))) for r in rows]
     return {
         family: {
-            name: min(r["true_candidates"][name] for r in rows if r["family"] == family)
-            for name in CANDIDATES
+            name: round(min(c[name] for f, c in found if f == family), 3) for name in CANDIDATES
         }
         for family in FAMILIES
     }
+
+
+def _every_second(coarse: Any) -> np.ndarray:
+    values = np.asarray(coarse, dtype=float)
+    knots = np.arange(values.shape[1]) * DT
+    return np.vstack([np.interp(np.arange(CONFIG.n_source_samples), knots, v) for v in values])
+
+
+def masses(cases: list[dict[str, Any]], method: str) -> list[dict[str, float]]:
+    """Force and impulse mass over those of the true force. The estimator is 0.4.0's for both.
+
+    `covers` says whether the estimator's own 5-95 % interval holds the value of the true force.
+    """
+    out = []
+    for c in cases:
+        found = _every_second(c["methods"][method]["forces"]) * c["peak_n"]
+        got, true = (
+            seismic_impulse_estimate(f, dt=1.0, config=CONFIG.mass, half_rise=True)
+            for f in (found, true_force(c) * c["true_peak_n"])
+        )
+        out.append(
+            {
+                "force": c["ratio"],
+                "mass": got.mass_kg_p50 / true.mass_kg_p50,
+                "covers": float(got.mass_kg_p05 <= true.mass_kg_p50 <= got.mass_kg_p95),
+                "width": got.mass_kg_p95 / got.mass_kg_p05,
+                "line": min(c["error"], 180.0 - c["error"]),
+            }
+        )
+    return out
+
+
+def sizes(cases: list[dict[str, Any]], method: str) -> dict[str, Any]:
+    """What a result without a direction would still say, over all cases and by group."""
+    rows = masses(cases, method)
+    names = {
+        "all": lambda c: True,
+        "reversed": lambda c: c["error"] >= 135,
+        **{f: lambda c, f=f: c["family"] == f for f in sorted({c["family"] for c in cases})},
+        **{f"{d} s": lambda c, d=d: c["duration_s"] == d for d in v04.DURATIONS_S[1:]},
+        **{e: lambda c, e=e: c["event"] == e for e in SETS},
+    }
+    out = {}
+    for name, pick in names.items():
+        some = [r for r, c in zip(rows, cases, strict=True) if pick(c)]
+        if not some:
+            continue
+        force, mass = (np.array([r[k] for r in some]) for k in ("force", "mass"))
+        out[name] = {
+            "cases": len(some),
+            "force_2.5_50_97.5": [
+                round(float(v), 2) for v in np.percentile(force, (2.5, 50, 97.5))
+            ],
+            "force_over_1.5": int(np.sum(force > 1.5)),
+            "force_under_1/1.5": int(np.sum(force < 1 / 1.5)),
+            "mass_2.5_50_97.5": [round(float(v), 2) for v in np.percentile(mass, (2.5, 50, 97.5))],
+            "mass_outside_a_factor_2": int(np.sum((mass > 2) | (mass < 0.5))),
+            "mass_outside_a_factor_3": int(np.sum((mass > 3) | (mass < 1 / 3))),
+            "mass_interval_holds_the_truth": round(float(np.mean([r["covers"] for r in some])), 3),
+            "median_interval_p95_over_p05": round(float(np.median([r["width"] for r in some])), 2),
+            "line_over_20_deg": sum(r["line"] > 20 for r in some),
+        }
+    return out
+
+
+def explained() -> dict[str, Any]:
+    """The 13 cases, one line each: the error in degrees after each change."""
+    out: dict[str, dict[str, Any]] = defaultdict(lambda: {"in the ten noise windows": [None] * 10})
+    for row in _read("explain"):
+        error = row["result"] and row["result"]["error_deg"]
+        label = row["key"][len(row["of"]) + 1 :]
+        if row["change"] == "noise window":
+            out[row["of"]]["in the ten noise windows"][int(label.split()[-1])] = error
+        else:
+            out[row["of"]][label] = error
+    return dict(out)
 
 
 def listing(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -388,7 +535,7 @@ def listing(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def run_summary(_: str) -> None:
-    drawn, review, events = _read("drawn"), _read("review"), read_rows([WORK / "events.jsonl"])
+    drawn, review, events = _read("drawn"), _read("review"), _read("events")
     inside = [r for r in drawn if r["family"] != "outlasts"]
     beyond = [r for r in drawn if r["family"] == "outlasts"]
     payload: dict[str, Any] = {
@@ -409,10 +556,22 @@ def run_summary(_: str) -> None:
                     },
                     "tests": compare(cases),
                 }
+        # The plan's floor for R3 and its R7: what a config without a direction test lets through.
+        planned = [
+            c
+            for c in judged(rows, "spectral 210", all_inverted=False)
+            if c["prediction"] >= 0.3 and c["longer"] <= 1.25
+        ]
+        payload[f"{name}, spectral 210, as 0.6.0 would let through"] = {
+            "bearings": bearings(planned),
+            "tests": compare(planned),
+            "sizes": sizes(planned, "spectral 210"),
+        }
     payload["reversed_cases"] = {
         name: listing(judged(rows, "spectral 210", all_inverted=False))
         for name, rows in (("review", review), ("drawn", inside))
     }
+    payload["the_13_cases_of_the_review"] = explained()
     payload["events"] = {
         r["key"]: {
             m: {k: v for k, v in found.items() if k != "forces"}
@@ -433,6 +592,7 @@ def run_summary(_: str) -> None:
 PARTS = {
     "drawn": run_drawn,
     "review": run_review,
+    "explain": run_explain,
     "events": run_events,
     "summary": run_summary,
 }
