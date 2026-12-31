@@ -1,7 +1,7 @@
 # How fast do such flows really come down a valley?
 
 Written on 31 December 2026 by an AI agent (Claude) from published sources, by a rule fixed before the search
-(`reports/arrival_times/PLAN.md`). A second AI agent read the rows again at their sources, and a third checked the result.
+(`reports/arrival_times/PLAN.md`). A second AI agent read the rows again at their sources. The check of the result by a third one is still to come.
 **No person has reviewed this page.** It says nothing about the Langtang event of 26 August 2026, which was left out on purpose.
 
 > **NOT FOR PLANNING. NO PERSON HAS CHECKED THESE TIMES.** They are what happened elsewhere. This page is no forecast for any valley.
