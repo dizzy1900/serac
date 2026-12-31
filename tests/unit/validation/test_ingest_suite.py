@@ -15,7 +15,7 @@ from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.models.runout.terrain import ENSEMBLE_DEM_SHA256
 from serac.validation.ingest import run_suite
-from serac.validation.result import SuiteResult
+from serac.validation.result import Severity, SuiteResult
 
 
 def failed(result: SuiteResult) -> set[str]:
@@ -82,6 +82,14 @@ def test_passes_on_committed_tree(repo_root: Path) -> None:
     assert expected <= names(result)
     rehash = next(c for c in result.checks if c.name == "ingest.fetched_rows_rehash")
     assert "re-hashed" in rehash.details
+
+
+def test_ledgered_files_that_are_not_on_disk_are_a_warning(repo_root: Path, tmp_path: Path) -> None:
+    """It used to be an info line about "DVC-tracked" paths, in a tree where DVC tracks nothing."""
+    result = run_suite(copy_tree(repo_root, tmp_path))
+    check = next(c for c in result.checks if c.name == "ingest.dvc_paths_not_pulled")
+    assert not check.ok and check.severity is Severity.warning and not check.failed
+    assert "not verified" in check.details and "no dvc.lock" in check.details
 
 
 def test_missing_ledger(tmp_path: Path) -> None:

@@ -32,3 +32,10 @@ binary on the dev machine; DVC 3.67 is installed as a uv dependency, so `uv run 
 - A fresh clone with no remote still passes `make validate-serac` on committed fixtures.
 - The ledger can drift from the DVC cache if someone deletes cached files by hand; the
   re-hash in `validate-ingest` catches that.
+
+## State on 2026-12-31
+
+Decided and not carried out. `dvc.yaml` exists, but no `dvc.lock` has ever been committed, no remote
+is configured, and `dvc.yaml` declares no stage for `data/interim` or for most sources under `data/raw`.
+`baselines` holds M1's models, which are committed to git and not tracked by DVC. The decision stands;
+`RELEASE_STATUS.md` known gap 10 says what it still needs.

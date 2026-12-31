@@ -130,7 +130,7 @@ contracts/            published JSON Schemas (generated)
 data/events, data/aoi event records and AOI definitions (committed)
 data/fixtures/        tiny real samples for offline tests
 data/benchmark/       event packs for the runout benchmark: inputs and outcomes kept apart
-data/raw|interim|features   DVC-tracked, gitignored
+data/raw|interim|features   gitignored; meant for DVC, which has recorded nothing yet (gap 10)
 data/manifest.jsonl   provenance ledger
 src/serac/{domain,ports,adapters,pipelines,streaming,validation,cli.py}
 src/serac/models/{discriminator,lfh,watch,runout}, src/serac/cascade, src/serac/alerting

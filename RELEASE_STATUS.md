@@ -71,7 +71,7 @@ Consequences, all intended:
 |---|---|---|
 | `validate-events` | 80 | pass |
 | `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
+| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75). Since 31 December 2026 a third: ledgered files that are not on disk (gap 10) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
@@ -232,10 +232,10 @@ The ten majors, in the order I would take them:
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
    `passed` until the suite is re-run on a sealed tree.
-8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,844
-   retained `fetched` ledger rows, 6,802 point under `data/raw`, `data/interim` or `data/features`,
-   which git does not carry, so those bytes cannot be recovered from the repository (counted
-   2026-12-26).
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,858
+   retained `fetched` ledger rows, 6,813 point under `data/raw`, `data/interim` or `data/features`, at 6,326
+   files. Git carries two of them, so the others cannot be recovered from the repository (counted
+   2026-12-31). Looked at again on 2026-12-31 and still open: gap 10 says what it needs.
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
    products**, and Known gap 11 misstates the reason.~~ **Addressed in code 2026-09-27, not yet
    exercised on the real crops** — see Known gap 11.
@@ -408,7 +408,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | ERA5 adapter | yes | yes | yes (fakes) | no (no CDS key) | no | no |
 | GACOS request/poll adapter | yes | yes | yes (fakes) | no (email workflow) | no | no |
 | Feature cube (`build_cube`, Zarr v3, STAC) + `serac cube build/describe` | yes | yes | yes (`validate-cube` 24 checks) | n/a | no | no |
-| DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
+| DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes (nothing recorded with it: no lock, no remote; gap 10) | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
 | FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,710 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
@@ -552,7 +552,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    on TDX-Hydro reach 441020026 (Trishuli near Galchhi), not a gauge and not real time; its
    forecast endpoints are not wired. The gap stands.
 3. **ERA5 and GACOS are absent.** No CDS key and no GACOS email workflow were available. The
-   ERA5 cube layer is a labelled synthetic placeholder under `tests/fixtures/synthetic/`;
+   cube layer `era5_t2m_t` is `not_fetched` and empty in every AOI cube. The one ERA5-like file, under
+   `tests/fixtures/synthetic/`, belongs to a made-up area and only tests the regridding.
    GACOS is `not_fetched`. M3 therefore corrects the troposphere with MintPy
    `height_correlation`, which removes only the elevation-correlated part of the delay — the
    largest known error source in its velocities.
@@ -585,24 +586,34 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
    cropped to the AOI and deleted; those rows can never be re-hashed. The crops that replaced
    them are ordinary retained rows and are re-hashed by `validate-ingest`.
-10. **No `dvc.lock`**: producing one requires running an ingest stage over the network.
+10. **DVC is set up and has recorded nothing.** There is no `dvc.lock`, no `*.dvc` file and no remote, so
+    where a document says that `data/raw`, `data/interim` or `data/features` are DVC-tracked, read
+    "meant to be". `dvc.yaml` has stages for two of the twelve folders under `data/raw` that hold ledgered files, and
+    for nothing under `data/interim`: the 3,102 HyP3 burst crops, the 1,590 files of the runout ensemble
+    and the Green's functions belong to no stage. This entry used to say that a lock needs a network run. It does not: `dvc commit` and
+    `dvc add` hash files that exist. What is missing is a checkout that holds the bytes, stages for
+    the undeclared folders, and a remote, which the owner has to provide. Until then `validate-ingest`
+    warns how many ledgered files it could not re-hash.
 11. ~~**The cube's S1 layers still prefer the synthetic placeholder over real burst products.**~~
     **Fixed in code 2026-09-27; no cube has been rebuilt from the real crops.** The S1 builders
     now take the entries `build_cube.select_entries` filtered by `raw_root`, prefer real fetched
     pairs over the labelled synthetic pair when both are in the window, and skip rows whose
     files are not on disk, so a fresh clone without the DVC data still builds from the committed
-    synthetic pair and says so. Two limits: the crops live under DVC and were not present in the
+    synthetic pair and says so. Two limits: the crops live under `data/raw` and were not present in the
     clone that made this change, so the preference is proved by unit tests on a stand-in pair,
     not by a rebuilt cube; and the 517 fetched burst products carry `_corr.tif` but no
     `_los_disp.tif`, so once real pairs are selected `s1_los_velocity_t` is **empty**, not
     synthetic, until a displacement raster is produced for them.
 12. **Terrain layers in the Chamoli fixture cube are partial.** The committed GLO-30 crop covers
     the source zone, not the whole corridor AOI, so `dem`/`slope`/`aspect` cover 11.7 % of the
-    cube grid and are `status: partial`, NaN elsewhere.
+    cube grid and are `status: partial`, NaN elsewhere. The DEM stages of `dvc.yaml` pass boxes of the
+    same small size, so running them would not give a full DEM either. `serac ingest dem --aoi <id>`
+    without `--bbox` asks for the whole AOI (it could not until 2026-12-31: the loader read a key
+    that no `aoi.json` has). Nobody has run it.
 13. **The NISAR GCOV (HDF5) and ERA5 NetCDF-4 readers are untested against real products.**
     `h5py` 3.16.0 *is* in the locked environment (this entry previously said it was absent,
-    which is no longer true), but NISAR is `listed` and ERA5 is synthetic, so neither reader has
-    ever parsed a real product.
+    which is no longer true), but no NISAR granule and no ERA5 file has been fetched, so neither
+    reader has ever parsed a real product.
 
 ### M1 — discriminator
 

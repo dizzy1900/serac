@@ -43,7 +43,7 @@ Every manifest is a YAML document with these top-level keys.
 | `parallelism` | how the job shards (array size and the sharding key), and any argv the shard appends (`shard_argv`) |
 | `estimated_core_hours` | `{low, high, basis}`; `basis` states the assumption the range rests on |
 | `estimated_storage_gb` | `{low, high, basis}` |
-| `inputs`, `outputs` | DVC paths under `data/` (and `reports/`); the job runs `dvc pull` on inputs and the operator runs `dvc push` on outputs |
+| `inputs`, `outputs` | DVC paths under `data/` (and `reports/`); the job runs `dvc pull` on inputs and the operator runs `dvc push` on outputs. **Neither works yet**: no DVC remote is configured and no `dvc.lock` exists (`RELEASE_STATUS.md` Known gap 10) |
 | `ledger` | which `data/manifest.jsonl` entries the job appends (source, status) |
 | `preconditions` | human checks that must be true before submission (credentials, ask-first gates) |
 | `aws` | annotation only: a Batch job-definition sketch and an instance-family suggestion. Any container host can ignore this block. Its `command` is the generic `command` with `${param}` written as `Ref::param` and nothing else changed — a test enforces that, so the sketch cannot drift from the job |
