@@ -27,7 +27,7 @@ from serac.models.runout.params import SolverSettings, VoellmyParameters, stable
 
 F64 = NDArray[np.float64]
 
-DESIGN_V2_VERSION = "2.2.0"
+DESIGN_V2_VERSION = "2.3.0"
 """2.0.0 was the design before amendments 1 to 4. Amendment 5 left the members as they were."""
 DESIGN_V2_DIR = Path("reports") / "runout_v2"
 DESIGN_V2_FILENAME = "design.json"
@@ -94,15 +94,15 @@ PRIORS: tuple[Prior, ...] = (
     Prior(
         "release_volume_m3",
         1.0e7,
-        4.9e8,
+        2.0e8,
         True,
         "m3",
         "doi:10.1007/s10346-026-02886-8, doi:10.31223/x5250r, doi:10.21203/rs.3.rs-11386405/v1, "
         "doi:10.31223/x5rr8v, doi:10.21203/rs.3.rs-11990148/v1, doi:10.53055/icimod.1150, "
         "doi:10.64123/mijce.v3.i1.1",
-        "All of this event's attributed estimates. The owner chose the range on 31 December 2026 "
-        "(amendment 15). The two estimates above 200 million m3 are weak: a mass inferred from "
-        "seismic force, quoted second hand, and a value adopted for a model run.",
+        "This event's own attributed estimates. The owner chose the range on 31 December 2026 "
+        "(amendment 16). Two weak estimates above it are left out: a mass inferred from seismic "
+        "force, quoted second hand, and a value adopted for a model run.",
     ),
     Prior(
         "ice_fraction",

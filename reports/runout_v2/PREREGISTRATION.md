@@ -1273,6 +1273,32 @@ which the owner writes, and three of the four are open.
 
 **Hashes.** The design is version 2.2.0 and every block has a new design hash (`design.json`). No library, launch record or launch evidence holds an earlier one.
 
+### Amendment 16 (2026-12-31): the owner changed the volume range to 10 to 200 million m³
+
+- sha256 of this file before it: `dadb17d5399d9a657f365c08912e9ed3273fd69ce433592679737c778db6df5d`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Within the hour after amendment 15 the owner changed their mind, in words and without a reason: 10 to 200 million m³, the range the agent had recommended. Amendment 15 stands as it was
+written, and this one replaces its range. No member of any block has been run.
+
+**What the owner had been told in between**, by the same agent: that with 490 about a quarter of the runs would lie above 200 million m³, where only the two weakest estimates are; that the largest
+releases would start up to 162 m deep; and, for the question on volume classes (Q22), that a study of old runs with 10 to 160 million m³ puts the misses of the 5 % early bound at an estimated 12 to 19 % for the largest slides.
+From that study's page the owner could also have learned how strongly volume moves the model's arrivals. They were told no arrival time and no reach at Langtang, and named none.
+
+**What changes.** The release volume is 10 to 200 million m³, log-uniform. **Left out again,** as in 5.1: 200 to 490, a seismic force equivalent quoted second hand, and 233, adopted for a model run
+in a report that is not peer reviewed. The press estimate of 100 to 200 is inside. If the slide was larger than 200, no member has its size. Everything else in amendment 15 that is not about the number stays.
+
+**What it costs** *[computed from the design's own draws]*, against the 10 to 160 of 5.1:
+
+- The logarithm of the range goes from 2.77 to 3.00, so each part of it holds 7 % fewer members. Of the 640 library members, 8 % are above 160 million m³.
+- A window of 128 members is a factor of about 1.35 either side of a central volume, not 1.3.
+- All 640 library volumes fit at the start on the 60 m bed in the tree, without loss and without a wider band. The deepest release is 69 m, against 56 m. No flow was computed for this.
+
+**L6 and L9.** L6 has its list of the two estimates left out again, and holds. L9 stays unmet, as in amendment 15.
+
+**Hashes.** The design is version 2.3.0, and every block has a new design hash (`design.json`). Version 2.2.0 was never merged or run.
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.

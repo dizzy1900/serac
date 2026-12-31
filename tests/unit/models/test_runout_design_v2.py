@@ -46,7 +46,7 @@ def test_every_range_is_the_preregistered_one(repo_root: Path) -> None:
     assert ranges == {
         "mu": (0.001, 0.30, True),
         "xi_m_s2": (500.0, 6500.0, True),
-        "release_volume_m3": (1e7, 4.9e8, True),
+        "release_volume_m3": (1e7, 2.0e8, True),
         "ice_fraction": (0.10, 0.35, False),
         "entrainment_coefficient": (1e-4, 3e-2, True),
         "release_band_base_m": (3600.0, 4600.0, False),
