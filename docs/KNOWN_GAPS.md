@@ -10,10 +10,11 @@ That night the live feed was changed: 194 is closed, 195 partly closed, 199 and 
 Then a week of live reception was started: 197 and 199 are partly closed, 221 is new.
 The same night 180 and 186 were closed by new measurements of the solver; 211 and 212 are new.
 After that 211 was closed and 212 partly closed: the figures for flow over drops are corrected, and the pools are counted.
+Then the chance of arrival and four volume classes were built into the forecast: 150 is partly closed, 234 to 237 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 180 gaps, 22 are closed, 29 partly closed, 118 still true, and 11 cannot be checked from the repository.** Of the 158 not closed, 76 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-22 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 28 later, and 19 by nobody.
+**Of 184 gaps, 22 are closed, 30 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 162 not closed, 76 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+22 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 32 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -180,8 +181,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 147 | Two event records contradicted themselves | closed | documents | done: `src/serac/validation/events.py` |
 | 148 | `CLAUDE.md` lacks a subagent role that a job file names | still true | documents | owner, no question yet |
 | 149 | Nothing gives a release volume within hours | still true | life safety | nobody: no such method found |
-| 150 | Without a volume, bounds hold on average and not for each size | still true | life safety | agent, later |
-| 151 | A new optional field breaks older readers; `contracts/README.md` now tells them | partly closed | contract | agent, later |
+| 150 | Without a volume, bounds hold on average, not for each size; four classes are built and untested | partly closed | life safety | agent, later |
+| 151 | A new optional field breaks older readers; the two newest are left out while unused | partly closed | contract | agent, later |
 | 152 | A published event list has places in the wrong rows; serac does not read it | not checkable here | documents | outside person |
 | 160 | Documents denied that r.avaflow is public; corrected, but it was never run | partly closed | result | agent after timing run |
 | 161 | Alarms in the valley were studied since; serac takes no such signal | partly closed | life safety | outside person |
@@ -224,3 +225,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 211 | A reference without a wall made flow over drops look earlier than it is | closed | result | done: `reports/runout/DROP_REFERENCE.md` |
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
+| 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is not coded | still true | result | agent, later |
+| 235 | `validate-runout` does not recompute the two new forecast fields | still true | result | agent, later |
+| 236 | `serac alerting` takes a v2 forecast file and announces every place one run reached | still true | life safety | agent, later |
+| 237 | `avoided-loss.v0.json` holds the new forecast fields and kept its version | still true | contract | agent, later |

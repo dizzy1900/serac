@@ -433,7 +433,7 @@ def test_alerts_and_losses_are_the_same_with_and_without_the_fields(
 def test_a_forecast_file_with_the_fields_is_read_and_changes_no_alert(
     forecast: EnsembleForecast, tmp_path: Path
 ) -> None:
-    """`serac alert --forecast` takes any valid file, this one too. Nothing there knows v2."""
+    """`serac alerting` takes any valid file, this one too. Nothing there knows v2."""
     path = tmp_path / "forecast.json"
     path.write_text(forecast.cascade.model_dump_json(), encoding="utf-8")
     assert _load_forecast(path, now=ORIGIN) == forecast.cascade

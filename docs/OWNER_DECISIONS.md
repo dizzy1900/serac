@@ -185,7 +185,7 @@ names both as left out, in [`launch.py`](../src/serac/models/runout/launch.py).
 
 ### Q7. May a forecast state the chance that the flow arrives at all? (answered)
 
-**Yes.** The owner's answer of 31 December 2026. The field is not built yet. What follows is the question as it stood.
+**Yes.** The owner's answer of 31 December 2026. The field is built since then (`transect_reach`) and was filled from made-up runs only. Alerts do not read it: [ADR-0019](adr/ADR-0019-runout-forecast-from-ensemble-order-statistics.md) lists what they would need, and three of those points will be questions for you. What follows is the question as it stood.
 
 Today's published forecast format has only an arrival time. It cannot say that some runs do not get to a place, and the alert code would treat every listed place as one that will be hit.
 
@@ -196,7 +196,7 @@ Today's published forecast format has only an arrival time. It cannot say that s
 
 ### Q22. With no volume known, may a forecast answer for each of four volume classes? (answered)
 
-**Yes,** the whole range and the four classes beside it. The owner's answer of 31 December 2026. It does not accept the two other rules of ADR-0035, on warnings and on sources of a volume. Nothing is built yet. What follows is the question as it stood.
+**Yes,** the whole range and the four classes beside it. The owner's answer of 31 December 2026. It does not accept the two other rules of ADR-0035, on warnings and on sources of a volume. The classes are built since then and tried on made-up runs only; the two other rules are not built. What follows is the question as it stood.
 
 **The study behind this question** is pull request 53, not linked on purpose. It says how strongly the volume moves the model's arrivals. ADR-0035 also proposes a rule for warnings and one for which sources of a volume count. **A yes here does not accept those two:** read them before you decide on those.
 

@@ -165,13 +165,14 @@ There is no override, and there must not be one.
 ```
 
 - `decided_by` is a name, and `decided_on` a date such as `2027-01-15`.
-- `contract_change_accepted`: may the forecast contract gain the chance that the flow arrives at all? `true` or `false`.
+- `contract_change_accepted`: may the forecast contract gain the chance that the flow arrives at all? `true` or `false`. The owner said yes on 31 December and the field is built, but this file still needs the owner's own entry.
 - `iou_and_mae_stay_promotion_criteria`: do the old overlap and arrival-error gates stay as conditions for promotion? `true` or `false`.
 - `release_volume_m3`: the lowest and highest volume, as `[low, high]`. It must equal the range in the design, now 10 to 200 million m³ (`[1.0e7, 2.0e8]`), as the owner chose. Another range changes the design, so it needs an
   amendment first.
 - `bed`: may this bed carry the ensemble (section 3)? The hash must be `BED_SHA256` in `bed_check.py`, so an answer about another bed does not count.
 
 Then: `launch-v2` for each block, commit the library's table **before** the verification block runs, and `assemble-v2`.
+Then count **test A** of amendment 18, once: do the bounds of the four volume classes hold, and are the classes needed? No code counts it yet (gap 234).
 **Done when** the library passes its verification. A library that fails twice is refused for good. Then take the three `*_solver_version_matches`
 names off CI's list, as far as they are met.
 

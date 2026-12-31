@@ -1,10 +1,11 @@
 # ADR-0035 — With no volume known, a runout forecast answers for each volume class
 
-- Status: **Proposed.** Nothing here is built. It takes effect only if the owner agrees, the contract field exists, and the registered design is amended before any ensemble member is run.
-- Date: 2026-12-31. Would add to decision 1 of ADR-0019. The rest of ADR-0019 is not touched.
+- Status: **Accepted in part, by the owner, on 31 December 2026 (Q22): decisions 1 to 3, 6 and 7.** They are built, and tried on made-up members only. **Decisions 4 and 5 are not accepted, and nothing of them is built.**
+- Date: 2026-12-31. Adds to decision 1 of ADR-0019. The rest of ADR-0019 is not touched.
 - Written by an AI agent, and corrected after a second one refuted parts of it. No person has reviewed it.
 
-> **Since then:** on 31 December 2026 the owner chose the range 10 to 200 million m³ (Q6) and said yes to the classes (Q22): decisions 1 to 3, 6 and 7. **Decisions 4 and 5, on warnings and on sources of a volume, are still open.** The four classes are about 10 to 21, 21 to 45, 45 to 95 and 95 to 200, each a factor 2.1 wide. This page's figures are for 10 to 160.
+> **The range** is 10 to 200 million m³, chosen by the owner the same day (Q6). The four classes are about 10 to 21, 21 to 45, 45 to 95 and 95 to 200, each a factor 2.1 wide. The figures on this page are for 10 to 160.
+> **The rules as built** are in amendment 18 of `reports/runout_v2/PREREGISTRATION.md`, written before the code: the edges, a member on an edge, a class with too few members or arrivals, an observation that a class cannot reproduce, and test A for this range.
 
 ## Context
 
@@ -16,15 +17,15 @@ The runout forecast takes a release volume. M2 gives none, and its latest plan a
 
 With no volume, ADR-0019 uses every member. Its 5 % bounds then hold on average over the range and not for each size. In stored runs of a replaced solver, the quarter with the largest slides breaks the early bound an estimated 12 to 19 % of the time, and up to 31 % if friction is low too.
 
-## Proposed decision
+## Decision (4 and 5 are proposals only)
 
 1. **With no volume known, a forecast gives the whole range as before, and beside it four classes** of equal width in the logarithm: 10 to 20, 20 to 40, 40 to 80 and 80 to 160 million m³, or four equal parts of whatever range the owner chooses (Q6).
 2. **Each class is an ordinary selection** by the rules of ADR-0019: the same ranks, the same floor of 128 members, its own chance of arrival. A class with too few arrivals for a 5 % bound says so.
 3. **No class is called likely.** That each holds a quarter of the members is a convention of the design.
-4. **A warning made without a volume uses the earliest early bound over all classes and both friction regimes.**
-5. **A volume replaces the classes only from a source shown to be within a factor 2 for at least 17 of 20 slides** (test B of the document). A pass means that at least 66 % of slides are, at 95 % confidence. Volumes from elevation models count without that test, with their own stated error. No seismic source counts today.
+4. *Not accepted.* **A warning made without a volume uses the earliest early bound over all classes and both friction regimes.**
+5. *Not accepted.* **A volume replaces the classes only from a source shown to be within a factor 2 for at least 17 of 20 slides** (test B of the document). A pass means that at least 66 % of slides are, at 95 % confidence. Volumes from elevation models count without that test, with their own stated error. No seismic source counts today.
 6. **Contract:** one optional list, `volume_classes`, on `CascadeForecast`, in the same step as `transect_reach`. 0.3.0 becomes 0.4.0. The major version stays. The 0.3.0 schema forbids unknown fields, so its readers refuse any message with the new key, even an empty one. The key is left out when unused, and readers update first.
-7. **The forecaster says "class 2 of 4, volume not known"** and never that a volume was supplied. That needs code: today a window counts as a known volume. A class that has to be widened past its edge says so.
+7. **The forecaster says "class 2 of 4, volume not known"** and never that a volume was supplied. That needed code: a window counted as a known volume. A class that has to be widened past its edge says so.
 
 ## Alternatives considered
 
@@ -42,3 +43,5 @@ With no volume, ADR-0019 uses every member. Its 5 % bounds then hold on average 
 - The forecast gets longer: 15 intervals for each place instead of three (all, low and high friction).
 - Friction stays unknown, and every forecast stays `unqualified`.
 - Alerting and avoided loss still read no v2 forecast (ADR-0019, decision 10).
+- With a volume supplied there are no classes, whatever its source. That is not decision 5: nothing here says which source is good enough.
+- Whether the classes are needed is not known. Test A needs the ensemble, no code counts it yet, and every forecast with classes says that it has not been judged (gap 234).

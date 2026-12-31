@@ -9,8 +9,8 @@ by `serac schema export`; do not edit them. As far as we know nobody reads them 
 2. Every program that checks messages against the old file takes the new one. The new file still accepts messages without the new field.
 3. Only then does the serac that sends messages get updated.
 
-**Why.** These schemas forbid fields they do not know (`additionalProperties: false`), and serac writes a field out even when it is empty.
-So an old schema refuses every message from a newer serac, also one that does not use the new field. A reader that drops what it refuses would drop a warning.
+**Why.** These schemas forbid fields they do not know (`additionalProperties: false`), and serac writes most fields out even when they are empty.
+So an old schema can refuse every message from a newer serac, also one that does not use the new field. The two fields below are an exception. A reader that drops what it refuses would drop a warning.
 
 - A message says its own version in `contract_version`, where the contract has one. A reader that refuses a message should compare that with its own version first, and tell a person.
 - Do not get around this by ignoring unknown fields in silence. A new field can change what the others mean.
@@ -20,5 +20,14 @@ So an old schema refuses every message from a newer serac, also one that does no
 A `tier` of `null` in `watch-anomaly-score` means the same. Show such a slope as "not watched", never as green, blank or `quiet`, and always show how many there are.
 `quiet` is no all-clear either: hard rock can fail without moving first.
 
-Two new fields are proposed for `cascade-forecast.v0.json`, `transect_reach` (ADR-0019) and `volume_classes` (ADR-0035). The owner said yes to both on 31 December 2026. Neither is in the file yet.
-One of the contract tests in this repository shows the refusal.
+## Two new fields of `cascade-forecast.v0.json`, version 0.4.0 (31 December 2026)
+
+Both are optional, and **serac leaves out the key of one that it does not use.** So a program with the 0.3.0 file still accepts every message that uses neither, and refuses one that uses either. Contract tests show both.
+No program of serac's sends a message with them yet: they need stored simulations, and there are none.
+
+- **`transect_reach`: in what share of the simulations the flow arrives at a place.** It is a share of the simulations and **not a proven probability**. If some runs failed, `best` can only be too low, and `high` counts them as arrivals.
+  If the field is missing, or a place is not in it, the chance is **not stated**. That never means that the flow does not arrive, and neither does a share of 0. With this field, a place in `transect_arrivals` is one that at least one run reached, however few.
+- **`volume_classes`: the forecast again for each part of the volume range, when no volume is known.** Show the `label` ("class 2 of 4, volume not known") wherever you show a number of a class. **No class is called likely.** Do not pick one, and do not add up or average them.
+  If `widened` is true, the numbers also describe volumes outside the class; `used_volume_m3` says which. Read `shortfalls` of the class, and the forecast's `assumptions`, which hold for every class.
+
+`avoided-loss.v0.json` contains a forecast, so both fields are in that file too. Its own version stays 0.2.0 (gap 237): look at `forecast.contract_version`. serac's loss calculation does not read them.
