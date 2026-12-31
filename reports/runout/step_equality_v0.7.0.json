@@ -1,0 +1,207 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-31T18:32:40+00:00",
+ "generator": "scripts/runout_solver_checks.py",
+ "plan": "reports/runout/SOLVER_CHECKS.md",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "solver_files_sha256": {
+  "solver.py": "9966b86e00ca943b02f28a476ee8d08da943252e670f44f934ad313b11e98ebd",
+  "solver_kernel.py": "280f1a3b475808c15c670b69f14b7898676445c9faddec35d33b1c12faf78680"
+ },
+ "note": "Water made up, on the elevation of the corridor. Depths and velocities only: the arrival field was not opened, and no arrival, reach or place is here.",
+ "dem_sha256": "c00e9032e81ea932b6b6a46a519f7b7da0399b8e559905435c486d9e879fddc3",
+ "seed": 20261231,
+ "patches": 400,
+ "runs": [
+  {
+   "water": "scattered water",
+   "cells_m": 30.0,
+   "grid": [
+    2040,
+    1751
+   ],
+   "one_depth_nudged": false,
+   "steps": 30,
+   "values_compared": 321483600,
+   "equal_at_every_step": true,
+   "first_step_that_differs": null,
+   "largest_difference_m_or_m_s": 0.0,
+   "equal_at_the_end": {
+    "final_depth": true,
+    "max_depth": true,
+    "max_speed": true,
+    "steps": true,
+    "entrained_volume_m3": true,
+    "outflow_volume_m3": true,
+    "final_volume_m3": true,
+    "flags": true
+   },
+   "wet_cells_mean": 215318,
+   "bank_rule_acts_on_cells_mean": 45002,
+   "wet_corners_with_an_uneven_fall_mean": 2426
+  },
+  {
+   "water": "scattered debris",
+   "cells_m": 30.0,
+   "grid": [
+    2040,
+    1751
+   ],
+   "one_depth_nudged": false,
+   "steps": 30,
+   "values_compared": 321483600,
+   "equal_at_every_step": true,
+   "first_step_that_differs": null,
+   "largest_difference_m_or_m_s": 0.0,
+   "equal_at_the_end": {
+    "final_depth": true,
+    "max_depth": true,
+    "max_speed": true,
+    "steps": true,
+    "entrained_volume_m3": true,
+    "outflow_volume_m3": true,
+    "final_volume_m3": true,
+    "flags": true
+   },
+   "wet_cells_mean": 213246,
+   "bank_rule_acts_on_cells_mean": 73426,
+   "wet_corners_with_an_uneven_fall_mean": 2395
+  },
+  {
+   "water": "scattered water",
+   "cells_m": 60.0,
+   "grid": [
+    1024,
+    879
+   ],
+   "one_depth_nudged": false,
+   "steps": 200,
+   "values_compared": 540057600,
+   "equal_at_every_step": true,
+   "first_step_that_differs": null,
+   "largest_difference_m_or_m_s": 0.0,
+   "equal_at_the_end": {
+    "final_depth": true,
+    "max_depth": true,
+    "max_speed": true,
+    "steps": true,
+    "entrained_volume_m3": true,
+    "outflow_volume_m3": true,
+    "final_volume_m3": true,
+    "flags": true
+   },
+   "wet_cells_mean": 68521,
+   "bank_rule_acts_on_cells_mean": 7441,
+   "wet_corners_with_an_uneven_fall_mean": 1383
+  },
+  {
+   "water": "scattered debris",
+   "cells_m": 60.0,
+   "grid": [
+    1024,
+    879
+   ],
+   "one_depth_nudged": false,
+   "steps": 200,
+   "values_compared": 540057600,
+   "equal_at_every_step": true,
+   "first_step_that_differs": null,
+   "largest_difference_m_or_m_s": 0.0,
+   "equal_at_the_end": {
+    "final_depth": true,
+    "max_depth": true,
+    "max_speed": true,
+    "steps": true,
+    "entrained_volume_m3": true,
+    "outflow_volume_m3": true,
+    "final_volume_m3": true,
+    "flags": true
+   },
+   "wet_cells_mean": 67505,
+   "bank_rule_acts_on_cells_mean": 11388,
+   "wet_corners_with_an_uneven_fall_mean": 1315
+  },
+  {
+   "water": "one mass",
+   "cells_m": 30.0,
+   "grid": [
+    2040,
+    1751
+   ],
+   "one_depth_nudged": false,
+   "steps": 150,
+   "values_compared": 1607418000,
+   "equal_at_every_step": true,
+   "first_step_that_differs": null,
+   "largest_difference_m_or_m_s": 0.0,
+   "equal_at_the_end": {
+    "final_depth": true,
+    "max_depth": true,
+    "max_speed": true,
+    "steps": true,
+    "entrained_volume_m3": true,
+    "outflow_volume_m3": true,
+    "final_volume_m3": true,
+    "flags": true
+   },
+   "wet_cells_mean": 7925,
+   "bank_rule_acts_on_cells_mean": 2361,
+   "wet_corners_with_an_uneven_fall_mean": 97
+  },
+  {
+   "water": "one mass",
+   "cells_m": 60.0,
+   "grid": [
+    1024,
+    879
+   ],
+   "one_depth_nudged": false,
+   "steps": 200,
+   "values_compared": 540057600,
+   "equal_at_every_step": true,
+   "first_step_that_differs": null,
+   "largest_difference_m_or_m_s": 0.0,
+   "equal_at_the_end": {
+    "final_depth": true,
+    "max_depth": true,
+    "max_speed": true,
+    "steps": true,
+    "entrained_volume_m3": true,
+    "outflow_volume_m3": true,
+    "final_volume_m3": true,
+    "flags": true
+   },
+   "wet_cells_mean": 2954,
+   "bank_rule_acts_on_cells_mean": 269,
+   "wet_corners_with_an_uneven_fall_mean": 74
+  }
+ ],
+ "a_start_that_differs_in_one_last_digit": {
+  "water": "scattered debris",
+  "cells_m": 60.0,
+  "grid": [
+   1024,
+   879
+  ],
+  "one_depth_nudged": true,
+  "steps": 20,
+  "values_compared": 54005760,
+  "equal_at_every_step": false,
+  "first_step_that_differs": 1,
+  "largest_difference_m_or_m_s": 1.2434497875801753e-14,
+  "equal_at_the_end": {
+   "final_depth": false,
+   "max_depth": false,
+   "max_speed": false,
+   "steps": true,
+   "entrained_volume_m3": true,
+   "outflow_volume_m3": true,
+   "final_volume_m3": true,
+   "flags": true
+  },
+  "wet_cells_mean": 58991,
+  "bank_rule_acts_on_cells_mean": 12381,
+  "wet_corners_with_an_uneven_fall_mean": 1160
+ }
+}
