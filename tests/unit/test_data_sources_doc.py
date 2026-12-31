@@ -45,6 +45,7 @@ DOC_PATH = "docs/DATA_SOURCES.md"
 NOT_A_SOURCE_MODULE: dict[str, str] = {
     "src/serac/adapters/eo/s2_cloud.py": "SCL cloud-mask helper shared by both S2 adapters",
     "src/serac/adapters/eo/s2_radiometry.py": "reads the reflectance offset from a STAC item",
+    "src/serac/adapters/seismic/feed_memory.py": "state file of the live feed, on this computer",
     "src/serac/adapters/seismic/obspy_codec.py": "MiniSEED encode/decode, no service behind it",
 }
 
