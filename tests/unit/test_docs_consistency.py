@@ -50,6 +50,7 @@ LIVING_DOCS = (
     "CONTRIBUTING.md",
     "contracts/README.md",
     "docs/ARCHITECTURE.md",
+    "docs/ARRIVAL_TIMES.md",
     "docs/ASSET_VALUES.md",
     "docs/CREDENTIALS.md",
     "docs/DATA_SOURCES.md",
