@@ -2,6 +2,8 @@
 
 > **NOT r.avaflow.** Everything here is about `serac-swe-voellmy`, on water that is made up. AI agents wrote the solver and these checks.
 > No person has reviewed any of it. No arrival and no reach at Langtang was read, computed for a report or written down.
+>
+> **Not about the stored ensemble.** The ensemble and the other results in this folder came from solver v0.2.0, which is superseded. The numbers here are from v0.7.0 and v0.6.0 and cannot be used to correct those runs.
 
 `scripts/runout_solver_checks.py` makes the measurements. **Sections 1 to 4 were committed before any of them was run.** Only the
 program's plumbing had been tried: that it starts, how long a step takes, and the names of its fields. The solver, its kernel, its parameters and all bounds stay as they are.
