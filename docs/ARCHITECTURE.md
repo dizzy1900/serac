@@ -287,6 +287,9 @@ floor alone takes most of it.
 | Headroom | 20 | reserved |
 | **Total** | **180** | the target; **the detection floor alone exceeds it in `batch_600s` and takes most of it in `sliding_180s`** |
 
+**What other designs could reach** is worked out in `docs/DETECTOR_OPTIONS.md`: a first message within 180 s needs three live stations
+within about 230 km. With open stations the Himalaya has them nowhere today, the Tien Shan and Pamir at three points in four (gaps 133, 134).
+
 Observed transect arrival times for the 26 Aug 2026 event are recorded in the event library
 with their sources (see `docs/EVENT_LIBRARY.md`); they are not restated here.
 
