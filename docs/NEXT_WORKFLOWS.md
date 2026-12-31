@@ -1,19 +1,19 @@
 # Next workflows
 
-Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 27 December 2026 and
-checked against the code and the branches. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
+Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 30 December 2026.
+Where it gives solver v0.6.0's numbers, pull request 40 (v0.7.0, not accepted yet) changes them. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
 time, no alert and no avoided loss. Number 1 was done on 26 December.
-Numbers such as 14 and 15 in the text are merged pull requests.
+Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.md` lists the open ones.
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
-| 2 | Time the compiled solver and choose the grid | a quiet machine; then the owner picks | yes |
+| 2 | Time the compiled solver and choose the grid | the owner's choice of solver (40) and bed (3), because either starts it again; a quiet machine | not usefully |
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
-| 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | in part |
-| 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
-| 6 | Build and test the next force inversion (M2) | the owner: run the plan, or mend the mass first | no |
+| 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
+| 5 | Get the hindcast benchmark ready | a person to draw outlines, a specialist, and pull request 40 | no: what an agent could do is in 40 |
+| 6 | Build and test the next force inversion (M2) | a review of the mass study (pull request 47), then a new plan | the review and the new plan, yes |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which waits for three live stations within 200 km of one Himalayan valley, or a choice to test elsewhere first (`docs/DETECTOR_OPTIONS.md`, `docs/DETECTOR_STATIONS.md`), and
@@ -181,16 +181,18 @@ names off CI's list, as far as they are met.
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
-G8 can start now.
+G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them again. It mends most of both, and neither condition is met yet.
 
 ## 6. Build and test the next force inversion (M2)
 
 Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why is mostly known (`reports/m2/v0.5.0/README.md`), but no test found so far tells a reversed slide from a right one safely
 (`reports/m2/v0.6.0/README.md`). So the next config, 0.6.0, gives a force and a mass and **no direction**. Its plan is `reports/m2/PREREGISTRATION_v06.md`, with ADR-0033 (Proposed). The plan of 0.5.0 is withdrawn: do not follow it.
 
-- **Ask the owner first whether to run it at all** (section 10 of the plan). It is expected not to be accepted, because the two mass estimators disagree at Lamplugh. The likeliest result is a force without a mass, and publishing that needs a
+- **Do not run this plan as it stands.** Two reviews advised mending the mass first, and a study of 30 December (pull request [47](https://github.com/dizzy1900/serac/pull/47)) found why its mass rule would fail even with perfect data, and proposes
+  another mass. Next: review that study, then write a new plan with it.
+- **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
   contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
-- If the owner says yes, follow the plan as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+- If the owner wants the 0.6.0 plan run in spite of that advice, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
 - **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
 - `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
 - **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:

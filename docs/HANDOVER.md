@@ -1,6 +1,7 @@
-# Handover, 27 December 2026
+# Handover, 30 December 2026
 
-Nothing is running and `main` is clean. This page is for whoever picks it up next: its owner after a break, or another AI agent.
+This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
+Four draft pull requests are open and one timing run is waiting for a quiet machine: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -16,9 +17,9 @@ serac models rock and ice avalanches that turn into floods, such as the Langtang
 | L0, slope inventory | a design (ADR-0023) | nothing is built. Its test will probably end "not settled" |
 | M3, slope watch (L1) | no current result | the old results came from faulty code and are withdrawn; the repaired code has not been run |
 | M1, detector (L2) | not usable | 29 false alarms in 6 hours of background; calls Langtang an earthquake (gaps 15, 20) |
-| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). The next plan gives no direction (gap 128) |
+| M2, force and mass (L2) | not usable | a filter damages its Green's functions; the version that repairs it failed 5 of its 13 rules; refuses every recent event by default (gaps 24, 82, 100). The next plan gives no direction (gap 128), and should not be run yet: its two ways of working out the mass disagree by up to a factor of 10 on a slide used for development |
 | M4, runout (L3) | not usable | the frozen runs stop short, and their solver slowed flow in narrow channels; none exist with its replacement, now 0.6.0 (gaps 40, 74, 84) |
-| M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`) |
+| M5, loss and alerts (L3) | works on paper | nothing usable reaches it; 0 of 14 assets costed, no alert produced (gaps 50, 52); 7 have a published cost (`docs/ASSET_VALUES.md`), but no flow depth is known |
 
 What can be relied on more: 14 sourced event records, the provenance ledger, the refusal rules, the
 alert format checks, and gates that go red when a target is missed. `RELEASE_STATUS.md` is the full
@@ -58,57 +59,77 @@ ledger.
 | [14](https://github.com/dizzy1900/serac/pull/14) | Five river beds with fewer false lakes, all off by default. No bed passes every rule. One, `lower-of-two`, meets both terrain limits of launch condition L11 and fails nine other rules of its own at 60 m (gaps 95 to 99). The owner accepted the AW3D30 licence |
 | [15](https://github.com/dizzy1900/serac/pull/15) | The old surrogate is retired, and a forecast is to be read off a stored ensemble (ADR-0019, gap 85). **No ensemble member has been run**, so there is still no forecast. The plan has thirteen amendments, all made before any run. The launcher refuses to start: 2 of 12 conditions hold. The owner accepted the two failing checks of the old surrogate |
 
+## What was merged on 30 December
+
+| Pull request | What it gives |
+|---|---|
+| [38](https://github.com/dizzy1900/serac/pull/38) | Two scripts for the ensemble: one times five of its members at 60 and 30 m, the other compares the compiled and the plain step for launch condition L4. **Nothing has been measured with them.** The design has 884 runs, not 852 |
+| [39](https://github.com/dizzy1900/serac/pull/39) | Langtang's pack for the runout benchmark: terrain, path and four transects. Only the source outline is missing, and a person has to draw it (`docs/SOURCE_OUTLINES.md`) |
+| [41](https://github.com/dizzy1900/serac/pull/41) | Published costs for 7 of the 14 Langtang assets, each with its source (`docs/ASSET_VALUES.md`). The other 7 stay `null`. No loss can be costed until a forecast gives a depth |
+| [45](https://github.com/dizzy1900/serac/pull/45) | A brief for an outside runout specialist (`docs/SPECIALIST_REVIEW.md`), and for the owner an invitation and the commands that make the folder to send (`docs/SPECIALIST_INVITATION.md`). Nobody has been contacted |
+| [44](https://github.com/dizzy1900/serac/pull/44) | One page with every decision that waits for the owner (`docs/OWNER_DECISIONS.md`) |
+| [42](https://github.com/dizzy1900/serac/pull/42) | The plan for M2's config 0.6.0: a force and a mass, no direction (ADR-0033, gaps 128 to 132). **Merged as a record. Nothing has been run**, and the advice is not to run it as it stands |
+
 ## What is still open
 
-No pull request is open. What is missing is an ensemble, and the decisions it waits for.
+As of 30 December. `gh pr list` has the current state.
+
+| Pull request | What it is | What it waits for |
+|---|---|---|
+| [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark: 145 core-hours against 120, timed on a busy machine and probably too high | the second timing below, then the owner (Q2 of the owner's page). Merging it accepts the solver |
+| [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
+| [46](https://github.com/dizzy1900/serac/pull/46) | A study of whether a detector can decide within 180 s. Its answer: not in the Himalaya with today's open live stations, while the Tien Shan and Pamir partly have them. Ask for live data from three stations near one valley first; the branch has a draft letter (gaps 133 to 137) | the owner (Q18). A second AI session reviewed and corrected it on 30 December |
+| [47](https://github.com/dizzy1900/serac/pull/47) | A study of M2's mass. Its answer: probably possible within a factor of 3 on made-up slides, if someone can say how far the slide fell (ADR-0034, gaps 138 to 141). It advises leaving the 0.6.0 plan unrun and writing a new one | an independent review: nobody but its author has checked it |
+
+They change some of the same documents, so expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`. Keep the gaps of both sides, in order of number.
+
+**The second timing of solver 0.7.0** started on 31 December at 00:16 UTC on the owner's Mac mini, in the worktree `solver-g8-g5-40456d` (log: `build/quiet_run.log`), under rule D21 of the benchmark's amendments on the branch of 40. It counts a run only when the machine
+was quiet before and after it: 36 of 357 counted after four hours, because other projects keep that machine busy. It stops by itself after 72 hours, on 3 January at 00:16 UTC.
+
+- **If it finishes**, it starts an agent that writes the result as D22 and updates 40. If 40 has a D22, that has happened.
+- **If it does not**, the 145 stands and the repeat has to be reported as unfinished: that is the rule. Nobody writes this by itself, so do it.
+- The runs so far are only on that computer. On another machine, start again on the branch of 40, in a new folder, with nothing else running. It takes about three hours:
+  `uv run python scripts/runout_benchmark_cost_quiet.py --work DIR`, then `uv run python scripts/runout_benchmark_cost.py report --work DIR`. Its limit for "quiet" was set for that computer:
+  another one needs an amendment with its own limit first. Never add up or look at a cost before all runs count.
 
 [8](https://github.com/dizzy1900/serac/pull/8), a plan for rented compute, was closed on 26 December without merging: its script reported success after a
 failed build, half of it was for another project, and its serac runs used a withdrawn solver. Its branch `ops/vultr-compute-plan` is kept.
 
 ## What to do next, in order
 
-**`docs/NEXT_WORKFLOWS.md` has the steps, commands, conditions and stopping points of each**, under the numbers 2 to 7. In short:
+**Most of it waits for people, not for code.** `docs/NEXT_WORKFLOWS.md` has the steps, commands, conditions and stopping points of the numbered workflows.
 
-1. **Time the compiled solver on a quiet machine** (2), so that the owner can choose a 30 or 60 m grid.
-2. **Settle which river bed may carry the ensemble** (3). It is a choice of the owner's, not a missing piece of code.
-3. **Meet the other launch conditions, then run the ensemble** (4).
-4. **Get the hindcast benchmark ready** (5). It says whether the model beats simple laws at places it was not fitted to. It needs a person to draw outlines.
-5. **Build and test the next force inversion, M2** (6). Its plan is written: config 0.6.0 gives a force and a mass and no direction, and it is expected to fail its mass rule. The owner decides first whether to run it.
-6. **Run the corrected slope watch, M3** (7). The first run's files are lost, so Langtang needs 275 jobs and about 11.7 GB. Ask first.
+For the owner:
 
-Later: a third detector plan, and part 1 of L0.
+1. **Find a runout specialist** and send the invitation (`docs/SPECIALIST_INVITATION.md`). Several decisions rest on that person's judgement: the benchmark's conditions, the solver's known faults and the river bed.
+2. **Answer the questions marked "now"** in `docs/OWNER_DECISIONS.md`, and look for a person to draw the source outlines. It has to be somebody else than the specialist.
+
+For an agent, without waiting for anybody:
+
+1. **Bring the open pull requests to an end**: review 47, solve the conflicts of the others, and record the second timing in 40.
+2. **Write a new plan for M2** with the mass of 47, once that has been reviewed (workflow 6). Writing opens no held-out record; running it needs the owner.
+3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3.
+
+After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
+The slope watch (7) needs about 11.7 GB for Langtang: ask first.
 
 Before anybody relies on any of it, **a person who knows the field should review it**, starting with the
 benchmark rules and the solver.
 
 ## Decisions only the owner can make
 
-**[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one, with options, evidence and order.** Whoever draws the source outlines must not read it. Where it differs from this table, it is the newer one.
+**[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
+No answer has been given yet. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
-| Decision | Recommendation |
+Already decided, so do not ask again:
+
+| Date | Decision |
 |---|---|
-| May AW3D30 elevation data be used under JAXA's general terms (14)? | **Decided on 27 December: yes.** Credit JAXA, and tell them before any commercial use. JAXA's own page for the dataset was offline and has not been read (`docs/DATA_SOURCES.md`) |
-| May CI allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated` (15)? | **Decided on 27 December: yes**, until the old surrogate is taken out. They are still reported as not met |
-| May a bed that meets L11 but fails its own rules carry the ensemble (14, 15)? | Not before a person has looked at it. L11 does not see fill above ground that was first lowered, at 30 m the pass depends on AW3D30 alone, and the bed cuts the river ground by up to 222 m |
-| What evidence is enough for the missed solver cases without a number, and does the creep at 30 m count (15, gap 107)? | Decide together with the grid. More runs of the same kind will not settle it |
-| Do the top-up runs count towards the benchmark's 120 core-hours? | Yes, and raise the budget if every new analysis should be topped up (about 168) |
-| Does the centre or the front of a slab count in benchmark condition G3 (gap 108)? | Ask the person who reviews the rules |
-| May CI allow the three `*_solver_version_matches` checks? | **Decided on 26 December: yes**, until a new ensemble exists |
-| The grid of the new ensemble: 30 or 60 m (15)? | Decide after the timing test. 30 m is more accurate and does not fit the plan's 40 core-hours |
-| A check case that no stored run explains now counts as a miss (15, amendment 10) | Keep it. It is the strict reading |
-| Close the plan for rented compute (8)? | **Done on 26 December.** Reopen it if you want it back |
-| Who reviews this work | Find one runout specialist and one seismologist before spending on compute. The [brief for the runout specialist](SPECIALIST_REVIEW.md) is ready |
-| Compute for the new ensemble | Approve it only after a bed is chosen and a timing test is done. The cost is only roughly measured |
-| Does a forecast carry the chance that the flow arrives at all (15)? | Yes. An arrival time alone hides the runs that never arrive |
-| Do the two old surrogate gates, overlap and arrival error, stay as conditions for promotion (15)? | Keep them until measured replacements exist |
-| The range of release volumes (15) | Cover the published estimates, about 10 to 490 million m³, and say it is a choice |
-| The limits on leftover false lakes (15): 0.5 million m³, 10 m | Confirm them before the launch. They were chosen without data |
-| Order satellite data for the slope watch: 275 jobs and 11.7 GB for Langtang, 267 and 11 to 13 GB for Chamoli. Both are above the 5 GB limit | Not yet. The runout work gives more for the effort. If it is run, Langtang first |
-| The slope watch's own settings: coherence 0.30, 5 pixels, 15 dates | Keep them for this run. Changing them after a result would spoil it |
-| A third detector plan (18) | **Not now** (`docs/DETECTOR_OPTIONS.md`): in the Himalaya the open live stations are too far apart for 180 s, whatever the method. First ask for live data from three stations near one valley (`docs/DETECTOR_STATIONS.md` has a draft letter). The Tien Shan has such stations today. Keep the unopened test set closed |
-| Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
-| May the solver gain a compiler dependency such as numba (28)? | **Decided on 26 December: yes**, Numba (28, ADR-0028) |
-| Item 2 of "never claim" in `CLAUDE.md` says the stub fires on noise in both fixtures | Correct it. On Langtang it first fires 45 s after the origin (gap 57) |
+| 26 December | CI may allow ten more unmet criteria, by name: seven of the detector and the three `*_solver_version_matches`, until a new ensemble exists |
+| 26 December | Solver 0.6.0 accepted with its known losses. Numba may be a dependency (ADR-0028). The plan for rented compute (8) is closed |
+| 27 December | AW3D30 elevation data may be used under JAXA's general terms. Credit JAXA, and tell them before any commercial use. JAXA's own page for the dataset was offline and has not been read (`docs/DATA_SOURCES.md`) |
+| 27 December | CI may allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`, until the old surrogate is taken out |
+| 27 December | No second copy of the large files that git ignores |
 
 ## How to resume
 
@@ -136,7 +157,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 133 and ADR-0034. Pull request 40 has gap 109 and ADR-0030, and pull request 43 has gaps 125 to 127 and ADR-0032. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
+**Free numbers.** The next free ones are gap 142 and ADR-0035. The open pull requests hold these: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, 46 has gaps 133 to 137, and 47 has gaps 138 to 141 and ADR-0034. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
@@ -165,7 +186,7 @@ gh pr list                          # the open work
 - A pre-registration is changed only by adding an amendment that says what had been seen. Never open a
   sealed test set to look.
 - Read a dataset's licence before pushing anything made from it.
-- The whole suite takes GitHub 2 to 7 minutes. On a laptop with little memory, run named test files,
+- The whole suite takes GitHub 7 to 10 minutes. On a laptop with little memory, run named test files,
   or push to a draft pull request and let GitHub run it.
 - A test that replaces a function of `solver.py` must run the reference step (`compiled=False`), or it tests nothing (28).
 - Results can differ between a Mac and Linux by about one part in a million. Compare with 1e-5, not 1e-6.
