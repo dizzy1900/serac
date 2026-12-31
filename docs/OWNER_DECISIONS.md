@@ -28,7 +28,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now**, before the new cost is known | yes |
 | **Q12b** | How large may that budget be? | Set it when the cost is known | after the second timing | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
-| **Q14 to Q21** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
+| **Q14 to Q19, Q21** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 
 **Words used.** *Ensemble*: 884 registered simulations of the Langtang corridor. A forecast is read from the 640 main ones, and the rest check them. None has been run.
 *Launch condition* (L1 to L11): a rule that must hold before the first one runs. There is no override. *Benchmark*: a test on six past
@@ -41,7 +41,7 @@ Until you have answered the blind questions, **do not open**:
 
 - the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md` and `data/events/langtang-lhende-2026.json`;
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
-- the "Files changed" tab of a pull request, which shows parts of those files. The descriptions of 40 and 42 are safe;
+- the "Files changed" tab of a pull request, which shows parts of those files. The descriptions of 40, 42 and 45 are safe;
 - the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang.
 
 If you have seen or remember some of it, say so in your answer. The plans must state what had been seen.
@@ -63,6 +63,7 @@ The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say w
 
 **The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
 [42](https://github.com/dizzy1900/serac/pull/42) (Q14) is a plan: merging it runs nothing.
+[45](https://github.com/dizzy1900/serac/pull/45) (Q1) is the brief for the specialist: merging it contacts nobody.
 
 ## Up to the ensemble
 
@@ -75,7 +76,8 @@ AI agents wrote and reviewed everything. Q3, Q5 and Q10 need a person's judgemen
 | One runout specialist now, a seismologist before the force inversion (Q14) is used | their time; no price known | Q3, Q5, Q10 | a delay |
 | Go on without | none | nothing new | faults shared by all the agents stay hidden, and computing is spent on them |
 
-**Recommendation:** the first. Ask for advice on the blind questions first, then for a review of the solver and the benchmark rules: the amendments to those rules give a Langtang result away. It cannot be the person of Q9, because the review shows how the model errs.
+**Recommendation:** the first. Pull request [45](https://github.com/dizzy1900/serac/pull/45) has all you need for it: the steps, an invitation to fill in, a brief of ten minutes, and commands that make the folder of files to send.
+Ask for advice on the blind questions first, then for a review of the solver and the benchmark rules: the amendments to those rules give a Langtang result away. It cannot be the person of Q9, because the review shows how the model errs.
 
 ### Q2. Accept solver v0.7.0, or keep v0.6.0?
 
@@ -124,7 +126,7 @@ Please also confirm the two limits of L11, which were chosen without data. They 
 ### Q4. Grid of 30 or 60 m, and how much computing?
 
 The registered plan runs its main members at 60 m, and stops if a timing pilot projects more than 40 core-hours or if the files pass 512 MB. 30 m is more accurate: in tests, flow over drops arrives
-6 to 19 % early, against 9 to 43 % at 60 m. Where drops fall badly on the grid it is up to 30 and 51 %, and in drained V-shaped valleys at 45 degrees to the grid up to 42 and 57 %.
+6 to 19 % early, against 9 to 43 % at 60 m. Where drops fall badly on the grid it is up to 30 and 51 %, and in drained V-shaped valleys at 45 degrees to the grid up to 33 and 59 %, where friction nearly holds the flow.
 
 | Main grid | Core-hours, v0.6.0 | With v0.7.0 | Storage limit |
 |---|---|---|---|
@@ -229,15 +231,15 @@ The rules count a condition as failed if any test behind it is an *expected fail
 ### Q11. Fill false pits in the benchmark's ground?
 
 In V-shaped valleys that cross the grid, the cells form pits that are not there, and flow arrives late or never. The ensemble's beds are already drained; the benchmark's ground is not.
-Evidence: [results](https://github.com/dizzy1900/serac/blob/1126c24ab9620ab8575e1edf09d3966dabd085fe/reports/v_valleys/RESULTS.md) of pull request 43, only on made-up valleys. Filling was proposed first.
-An independent review found its tests too weak, and they were made stricter on 30 December. Nobody has reviewed the stricter tests yet, and nothing is built.
+Evidence: [results](https://github.com/dizzy1900/serac/blob/006aa48d69715a5e3d49460b40ec58c1399f9d14/reports/v_valleys/RESULTS.md) of pull request 43, only on made-up valleys. Filling was proposed first.
+An independent review found its tests too weak, and they were made stricter on 30 December. A second review found no bound loosened and agrees with the recommendation, on narrower evidence. Both reviewers were AI agents. Nothing is built.
 
 **Q11a. Build the step that fills them?**
 
 | Option | Cost | Unlocks | Risk |
 |---|---|---|---|
-| A. Only state the limit | none | nothing | flow is 27 to 67 % late at 30 m cells where pits are deep, more in steep valleys, or never arrives. Friction fitted there comes out too low |
-| B. Allow one build, at 30 and 20 m cells | one small step, nine tests, an amendment | a fairer benchmark at five of the six sites, if every test is met | flow over real drops then arrives too early, which is the unsafe side: 17 to 20 % at 31 degrees to the grid and 19 to 42 % at 45, where 18 % is allowed. So a miss is likely, and one miss ends it |
+| A. Only state the limit | none | nothing | flow is 27 to 67 % late at 30 m cells where pits are deep, more in steep valleys, or never arrives. Friction fitted there comes out too low. Over real drops flow is still up to 30 % too early in valleys at 45 degrees to the grid |
+| B. Allow one build, at 30 and 20 m cells | one small step, nine tests, an amendment | a fairer benchmark at five of the six sites, if every test is met | where friction nearly holds the flow, it arrives too early over real drops, which is the unsafe side: 20 to 23 % at 31 degrees to the grid and 22 to 33 % at 45, where 18 % is allowed. The other valleys tried stay within it. So a miss is likely, and one miss ends it |
 
 **Recommendation:** A. B probably ends there too. If you choose B, Blatten (8 m cells) and Langtang (60 m) stay unfilled while the others are filled: say whether you accept that.
 
@@ -283,17 +285,17 @@ Two sources for one place differ by about five minutes. While they do, no model 
 
 | | Question | Options, with cost and risk | Recommendation | Unknown |
 |---|---|---|---|---|
-| **Q14** | Run the new plan for M2, which infers force and mass from seismic records? Pull request [42](https://github.com/dizzy1900/serac/pull/42), [plan](https://github.com/dizzy1900/serac/blob/e025be8129647ab18954606c37c484c46acfcb7c/reports/m2/PREREGISTRATION_v06.md), [ADR-0033](https://github.com/dizzy1900/serac/blob/e025be8129647ab18954606c37c484c46acfcb7c/docs/adr/ADR-0033-force-and-mass-without-a-direction.md) (proposed) | It gives no direction, and **is expected to fail its own mass rule**, which leaves a force alone. (a) Is a force alone worth having? Run it: about 280 MB, at most 10 core-hours, and held-out records are used up. Or mend the mass first. (b) Give a direction when an older slope test passes, and none otherwise? On made-up slides it let no reversed case through, but stayed silent on 38 % of the right ones that drop first. With older settings it missed 9 of 55 reversals. (c) The Mount Steele event was in noise data used earlier: still blind, or not? | (a) Mend the mass first, unless you have a use for a force alone: nothing in serac uses one, and publishing it needs a contract change. (b) No. The plan measures it on new records first. (c) Not blind. **A seismologist should check all three** | how to mend the mass. The independent review was of the plan before this one; nobody has reviewed the new one |
-| **Q15** | Delete the records of M2's ten validation events that an earlier design downloaded? | Delete: they are fetched again later. Keep: someone may look | Delete any copy, and say so in the plan | whether a copy exists: see Q20 |
+| **Q14** | Run the new plan for M2, which infers force and mass from seismic records? Pull request [42](https://github.com/dizzy1900/serac/pull/42), [plan](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/reports/m2/PREREGISTRATION_v06.md), [ADR-0033](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/docs/adr/ADR-0033-force-and-mass-without-a-direction.md) (proposed) | It gives no direction, and **is expected to fail its own mass rule**, which leaves a force alone. (a) Is a force alone worth having? Run it: about 280 MB, at most 10 core-hours, and held-out records are used up. Or mend the mass first. If you want it run, ask for the mass rule to be tried first on the three known slides: once the code exists that takes under one core-hour and uses up nothing. (b) Give a direction when an older slope test passes, and none otherwise? On made-up slides it let no reversed case through, but stayed silent on 38 % of the right ones that drop first. With older settings it missed 9 of 55 reversals. (c) The Mount Steele event was in noise data used earlier: still blind, or not? | (a) Mend the mass first, unless you have a use for a force alone: nothing in serac uses one, and publishing it needs a contract change. (b) No. The plan measures it on new records first. (c) Not blind. **A seismologist should check all three** | how to mend the mass. A second review, by an AI agent, found no bound of the new plan looser than before and agrees with (a) |
+| **Q15** | Delete the records of M2's ten validation events that an earlier design downloaded? | Delete: they are fetched again later. Keep: someone may look | Delete any copy, and say so in the plan | whether a copy exists: nobody has looked, so that they stay unopened |
 | **Q16** | How should asset costs be used? Seven of 14 assets now have a published cost ([list](ASSET_VALUES.md); it mentions damage by the real flow, so open it after the blind questions) | (a) Prices from 2003 to 2026: leave them apart, or bring them to one year with a price index? (b) The share at risk, 35/65 between headworks and powerhouse, is a guess: keep it, or cost nothing until there is a source? (c) Keep the rule that derives a value from capacity where nobody has searched? | (a) Leave them apart until there is a sourced index. (b) Keep it marked as a guess, and ask a hydropower engineer. (c) Drop it: such a value has no source for the plant | what share a flood can destroy. No loss can be costed until a forecast gives a depth |
 | **Q17** | Order satellite data for the slope watch? | Langtang: 275 jobs, 11.7 GB. Chamoli: 267 jobs, 11 to 13 GB. Free, but over the 5 GB limit. It re-examines a known event and predicts nothing | Not yet. If you do, Langtang first, with the registered settings (coherence 0.30, 5 pixels, 15 dates) unchanged | whether the account's credits cover it |
 | **Q18** | Plan a third landslide detector? | The second found at most 2 of 6 landslide groups within its false-alarm limits; 3 were needed. It takes 14 to 18 minutes to decide | Only with a design that decides within 180 s. Keep its unopened test set closed | whether such a design exists |
 | **Q19** | Build part 1 of the slope inventory? [ADR-0023](adr/ADR-0023-slope-inventory.md) (proposed) | Under 400 MB and a few hours; no money. Its own test will probably end "not settled" | Accept the design, build later | whether relief says anything about Himalayan slopes |
-| **Q20** | Where are the large files, and where should they be kept? | On 27 December about 1.7 GB of recordings and elevation files were said to exist only in your checkout. **On 30 December its folders `data/raw` and `data/interim` were empty.** Green's functions and null tests are in the working folder of pull request 42. A disk or a bucket costs a little | Say if you moved them. Copy what is left to a second place before that folder is cleared | where the rest is. Much of it can be downloaded again |
 | **Q21** | Correct item 2 of "never claim" in `CLAUDE.md`? It says that the placeholder detector fires on background noise in both recordings | On Langtang it first fires 45 s after the origin. Correcting costs one sentence; leaving it keeps a known error | Correct it. It is still not a detector | |
 
 ## Left out because they are settled
 
+- **Q20, a second copy of the large files.** You decided on 27 December to make none. The recordings and elevation files that git ignores are only in your checkout: `data/raw` (1.2 GB) and `data/interim` (503 MB), seen there on 30 December.
 - You decided: AW3D30 elevation data, the CI exceptions, solver v0.6.0, the Numba dependency, and closing the plan for rented computing.
 - In force, unless you object: a check case that no stored run explains counts as a miss. The unfinished plant Upper Trishuli-1 carries its finished budget, and Upper Trishuli 3A its weak low figure, each with a note.
 - An agent's work, not yours: reading swisstopo's terms before the freeze, and saying whether one extra satellite pair is ordered (if Q17 is yes).
@@ -327,7 +329,6 @@ Q16c Value from capacity:              keep / drop
 Q17  Satellite data:                   not yet / Langtang / Langtang and Chamoli
 Q18  Third detector:                   only if it decides within 180 s / plan one anyway / no
 Q19  Slope inventory:                  accept, build later / build now / no
-Q20  Large files:                      I moved them to: / I do not know / second copy goes to:
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
