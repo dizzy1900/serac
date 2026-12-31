@@ -165,8 +165,8 @@
   }
  },
  "counts": {
-  "pass": 155,
-  "fail": 61,
+  "pass": 154,
+  "fail": 62,
   "not_evaluated": 6
  },
  "rules": [
@@ -2402,9 +2402,9 @@
   {
    "rule": "R8b",
    "bed": null,
-   "outcome": "pass",
-   "value": "no file changed",
-   "limit": "reports/runout as at commit 7f93ef8 of main"
+   "outcome": "fail",
+   "value": " reports/runout/arrival_effects_v0.7.0.json | 6 +++---\n 1 file changed, 3 insertions(+), 3 deletions(-)\n",
+   "limit": "reports/runout as at commit 5b564fc of main"
   }
  ],
  "r0_figures": [

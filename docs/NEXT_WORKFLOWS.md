@@ -106,14 +106,14 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 
 **What is wrong with `lower-of-two`** (`reports/runout_bed/RESULTS.md`):
 
-- it fails nine of its own rules at 60 m, and one more at 30 m. A channel's size still depends on the grid;
+- it fails nine of its own rules at 60 m, and one more at 30 m (at 30 m alone: seven). A channel's size still depends on the grid;
 - counted from its own floor, after false ground was taken away, its fill breaks the river limit at both grids. L11 counts from the raw elevation and does not see that;
 - it cuts the river ground by up to 204 m at 60 m and 222 m at 30 m;
 - it rests on AW3D30 where GLO-30 and SRTM agree with each other. If their ground is kept there, it fails at 30 m.
 
 **What is wrong with `patch-breach`:**
 
-- it fails nine of its own rules at 60 m and four at 30 m, among them the old limits on the length and depth of a cut. A channel's size depends on the grid as much as before;
+- it fails nine of its own rules at 60 m, and one more at 30 m (at 30 m alone: four), among them the old limits on the length and depth of a cut. A channel's size depends on the grid as much as before;
 - a pass of L11 was expected and is weak evidence;
 - it runs at the level of pits that are too deep, and cuts 61 cells at 30 m that all three sources show. With patches spared that SRTM agrees with, it fails L11 at 30 m;
 - the solver has never run on it. **That check needs the owner's leave**, because it is a run on the corridor: `scripts/runout_bed_report.py short --bed patch-breach`, about 300 simulated seconds, no arrival reported.
