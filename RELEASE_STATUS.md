@@ -1659,3 +1659,15 @@ Found 2026-12-30. Exploratory: `reports/m2/v0.6.0/README.md`. The plan is `repor
 131. **M2's mass is wrong for slides whose slope changes, and its interval is too narrow.** Both estimators assume one slope. On synthetics that drop first the middle 95 % of the impulse mass runs from 0.3 to 4.6 times the truth, and its own interval holds the true value in 65 % of
     cases. At Lamplugh the two estimators differ by a factor of 8 to 10, and at Taan Fiord by up to 3.45 (limit 3). So config 0.6.0 is expected to break its rule G14.
 132. **Lamplugh's published direction and force are not in the reference set.** `data/references/lfh_published.json` holds `null` for both, although Luo et al. 2023 give them. It was left alone because changing it changes what `validate-lfh` judges.
+
+### M2's mass (numbered from 138; 133 to 137 are left to other branches)
+
+Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`. The proposal is ADR-0034. Nothing of it is built.
+
+138. **M2's two mass estimators cannot agree on slides that drop first, whatever the data.** On synthetic slides that start gently, step down or rise at the end, they differ by more than a factor 3 in every case on a perfect force. So rule G14 of the 0.6.0 plan
+    would break at such slides even with perfect records. Lamplugh's factor of 8 to 10 is 3.5 to 3.7 from the slopes and 2.3 to 2.9 from comparing a peak with a mean acceleration.
+139. **Estimator B reads a slope from the direction of the force and drops its sign.** `path_angle_from_force` takes the size of the vertical force. At Lamplugh that force points down while the slide speeds up, so the 32 to 34 degrees are no slope. All versions of M2 do this.
+140. **No earlier synthetic test of M2's mass knew the mass.** The slides prescribed a force, and the error of a mass was one estimator on the found force over the same one on the true force. The rule G9 of the 0.6.0 plan does the same. Against known masses, today's estimators and
+    their friction range hold 71 % of synthetic slides, and the plan's factor 4 holds 69 % of those that drop first.
+141. **The proposed mass needs the height fallen, and has been tried on synthetic blocks and three known slides only.** It holds a factor 3 on the synthetics. On the three slides it reads 0.56 to 0.75 of the published centres, always low. Whether the relief round
+    the place found gives a good enough fall was not tested, and nothing in serac turns a mass into the volume M4 needs.

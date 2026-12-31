@@ -190,6 +190,7 @@ Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why
 
 - **Ask the owner first whether to run it at all** (section 10 of the plan). It is expected not to be accepted, because the two mass estimators disagree at Lamplugh. The likeliest result is a force without a mass, and publishing that needs a
   contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
+- **The advice since 30 December 2026 is not to run it.** `reports/m2/mass/README.md` shows that its two mass estimators cannot agree on slides that drop first, even on a perfect force, and proposes another mass (ADR-0034). That needs a new plan, which can use the same held-out records.
 - If the owner says yes, follow the plan as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
 - **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
 - `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
