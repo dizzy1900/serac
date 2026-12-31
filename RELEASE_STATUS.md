@@ -1564,7 +1564,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     before the index is worked out on such a bed.
     (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
     `runout_compiled_report.py`, `runout_grid_cost_report.py`, `runout_stability_report.py` and `runout_step_cost_report.py` build the
-    solver without side outlets, so there the edge would be closed without a word. Forecasts carry the standing sentence that every
+    solver without side outlets. Since 2026-12-31 they refuse such a bed too. Before, the edge would have been closed without a word. Forecasts carry the standing sentence that every
     cell drains to the downstream end (`FORECAST_ASSUMPTIONS`), which is false for a surrogate trained on an open bed.
 
 ### What the missed solver cases do to an arrival (number 107)

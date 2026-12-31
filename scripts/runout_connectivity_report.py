@@ -29,7 +29,17 @@ RESOLUTIONS = (90.0, 60.0, 30.0)
 def terrain(
     repo: Path, dem: Path | None, resolution_m: float, connectivity: Connectivity
 ) -> CorridorTerrain:
-    return corridor_terrain(repo, resolution_m=resolution_m, connectivity=connectivity, dem=dem)
+    """The corridor, for this report and for the four that import this function.
+
+    They give the solver no side outlets, so on an open bed the edge would be closed without a word.
+    """
+    ground = corridor_terrain(repo, resolution_m=resolution_m, connectivity=connectivity, dem=dem)
+    if ground.side_outlet_mask is not None or ground.extension_mask is not None:
+        raise ValueError(
+            "this report closes the edge of the corridor, so it cannot use a bed with side outlets "
+            "or added ground"
+        )
+    return ground
 
 
 def table(cells: list[dict[str, Any]], depth: str, over_m: float) -> dict[str, Any]:
