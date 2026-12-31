@@ -1,22 +1,22 @@
 # Next workflows
 
-Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 27 December 2026 and
-checked against the code and the branches. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
+Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 30 December 2026.
+Where it gives solver v0.6.0's numbers, pull request 40 (v0.7.0, not accepted yet) changes them. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
 time, no alert and no avoided loss. Number 1 was done on 26 December.
-Numbers such as 14 and 15 in the text are merged pull requests.
+Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.md` lists the open ones.
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
-| 2 | Time the compiled solver and choose the grid | a quiet machine; then the owner picks | yes |
+| 2 | Time the compiled solver and choose the grid | the owner's choice of solver (40) and bed (3), because either starts it again; a quiet machine | not usefully |
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
-| 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | in part |
-| 5 | Get the hindcast benchmark ready | a person to draw outlines | in part |
-| 6 | Plan the next force inversion (M2) | nobody | yes |
+| 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
+| 5 | Get the hindcast benchmark ready | a person to draw outlines, a specialist, and pull request 40 | no: what an agent could do is in 40 |
+| 6 | Build and test the next force inversion (M2) | a review of the mass study (pull request 47), then a new plan | the review and the new plan, yes |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
-Later, and nothing waits for them: a third detector plan, which only makes sense with a design that decides within 180 s, and
+Later, and nothing waits for them: a third detector plan, which waits for three live stations within 200 km of one Himalayan valley, or a choice to test elsewhere first (`docs/DETECTOR_OPTIONS.md`, `docs/DETECTOR_STATIONS.md`), and
 part 1 of L0 (ADR-0023).
 
 ## Before any of them
@@ -47,7 +47,7 @@ part 1 of L0 (ADR-0023).
 **Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 9 to 43 % early in tests;
 at 30 m, 6 to 19 %. But the plan stops at 40 core-hours.
 
-1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It rewrites the committed `reports/runout/compiled_v0.7.0.json`.
+1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes a record for v0.7.0 into `reports/runout/`. The committed one, `reports/runout/compiled_v0.6.0.json`, is of the version before.
 2. That is one member with one friction, for four simulated hours, and without the recorder that every member of the ensemble carries. So also time five library
    members across the plan's range of friction, each to the plan's six hours, at both grids, one at a time:
 
@@ -173,9 +173,9 @@ names off CI's list, as far as they are met.
    outline of item 3 is missing. If the freeze is made without it, rule R8 and the friction conditioned on Langtang stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
    Give that person `docs/SOURCE_OUTLINES.md` as a file and nothing else. A link leads to the project's front page, which states model results.
-4. **Time solver v0.7.0 again on a quiet machine, then decide whether the top-ups count towards the budget.** On made-up valleys the measured cost is 145 core-hours
-   (21 to 431) against 120, and 224 with the expected top-ups, so `freeze` refuses. The machine was busy, and the figure is probably too high (D20). Time all 357 runs, one at a time, in a new
-   folder. If it stays over, section 13 gives every event fewer members, and the protocol has to be changed to that. For v0.6.0 it was 65, or 100 with the top-ups. The protocol does not say whether top-ups count.
+4. **Finish the second timing of solver v0.7.0, then decide whether the top-ups count towards the budget.** On made-up valleys the measured cost is 145 core-hours
+   (21 to 431) against 120, and 224 with the expected top-ups, so `freeze` refuses. The machine was busy, and the figure is probably too high (D20). The repeat is running under D21, and
+   `docs/HANDOVER.md` says where and what to do when it ends: do not start another. If it stays over, section 13 gives every event fewer members, and the protocol has to be changed to that. For v0.6.0 it was 65, or 100 with the top-ups. The protocol does not say whether top-ups count.
    If `solver.py`, `solver_kernel.py` or `params.py` changes, measure again: `uv run python scripts/runout_benchmark_cost.py measure --work DIR`, then `report --work DIR`
    (about three processor-hours). After a change to the design alone, `report` is enough.
 5. **Fetch what the packs leave out.** Some inputs are not in git because of their licences: `serac benchmark fetch-terrain kolka-karmadon-2002` for Kolka, and for
@@ -184,17 +184,22 @@ names off CI's list, as far as they are met.
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
-G8 can start now.
+G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them again. It mends most of both, and neither condition is met yet.
 
-## 6. Plan the next force inversion (M2)
+## 6. Build and test the next force inversion (M2)
 
-Config 0.4.0 (`reports/m2/v0.4.0/README.md`) repaired the kernels, but 57 of 744 synthetic cases come out with the direction reversed and nothing notices. Write
-the pre-registration first, with bounds chosen on synthetic forces. It needs: a test that refuses an undecided direction; an explanation of Taan Fiord's bearing, 120° off;
-more margin against ordinary earthquakes; and weights that follow each channel's noise. Leave out station IN.SHL, whose vertical is faulty.
-Do not open Langtang, Blatten or the ten validation events.
+Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why is mostly known (`reports/m2/v0.5.0/README.md`), but no test found so far tells a reversed slide from a right one safely
+(`reports/m2/v0.6.0/README.md`). So the next config, 0.6.0, gives a force and a mass and **no direction**. Its plan is `reports/m2/PREREGISTRATION_v06.md`, with ADR-0033 (Proposed). The plan of 0.5.0 is withdrawn: do not follow it.
 
-- **Template for the plan:** `reports/m2/PREREGISTRATION_v04.md`. "Files" at the end of `reports/m2/v0.4.0/README.md` names the scripts that made its results.
-- **Inputs, not in git.** All are public and need no account. These commands open only the four development events:
+- **Do not run this plan as it stands.** Its mass rule is judged on slides already seen, and fails there at Lamplugh (8 to 10 against a limit of 3), so new records cannot save it. A study of 30 December (`reports/m2/mass/README.md`, pull request [47](https://github.com/dizzy1900/serac/pull/47)) says why and proposes another mass, from the largest momentum and the height fallen.
+  An independent review confirmed its numbers and corrected its claims (section 6 there).
+- **Next: write a new plan, with a new version number.** ADR-0034 ends with the ten points it has to contain. The first ones to settle are who gives the height fallen, and a second estimator that does not share the first one's friction assumption. The plan can take over the held-out records, because none has been opened.
+- **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
+  contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
+- If the owner wants the 0.6.0 plan run in spite of that advice, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+- **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
+- `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
+- **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:
 
   ```bash
   uv run python scripts/run_lfh_acceptance.py greens

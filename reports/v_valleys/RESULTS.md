@@ -86,7 +86,7 @@ With a floor of two cells or more, flow is 7% early to 9% late at angles up to 3
 
 ## Does it matter at Langtang
 
-From the path and the 60 m terrain of the Langtang event pack, committed on the branch of pull request 39. Geometry only (`scripts/runout_valley_geometry.py`, `langtang_geometry.json`), at 429 stations 250 m apart.
+From the path and the 60 m terrain of the Langtang event pack (pull request 39, merged since; the committed files have the same hashes). Geometry only (`scripts/runout_valley_geometry.py`, `langtang_geometry.json`), at 429 stations 250 m apart.
 
 | | Whole path | 0–10 km | 10–40 km, gorge | 40–70 km | 70–108 km |
 |---|---|---|---|---|---|
@@ -226,9 +226,7 @@ One process. The first command takes about 20 minutes, most of it for `scheme`; 
 
 ```bash
 uv run python scripts/runout_v_valleys.py pits causes shapes remedies scheme --work DIR
-P=data/benchmark/runout/langtang-lhende-2026
-for f in path.csv terrain_glo30.tif; do git show origin/claude/langtang-pack-a27f51:$P/$f > PACK/$f; done
-uv run python scripts/runout_valley_geometry.py --pack PACK
+uv run python scripts/runout_valley_geometry.py --pack data/benchmark/runout/langtang-lhende-2026
 ```
 
 `runout_v_valleys_review.py`, `runout_pit_depth_limit.py` and `runout_drops_rounding.py` need no arguments and take a minute or less each.

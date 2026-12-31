@@ -10,10 +10,9 @@ the steepness of the sides, and applies the rule of `scripts/runout_v_valleys.py
 `turn` being the angle to the nearest grid axis or diagonal, and where the floor is too narrow to
 hold the staircase. It also measures the pits that the terrain has.
 
-The pack is committed on the branch of pull request 39, not here, so give the folder it is in:
+Give the folder of the pack:
 
-    git show origin/claude/langtang-pack-a27f51:PATH > DIR/NAME      # for each of the two files
-    python scripts/runout_valley_geometry.py --pack DIR
+    python scripts/runout_valley_geometry.py --pack data/benchmark/runout/langtang-lhende-2026
 """
 
 from __future__ import annotations

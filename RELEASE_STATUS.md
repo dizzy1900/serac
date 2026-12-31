@@ -1,7 +1,9 @@
 # Release status
 
-Honest maturity ledger. Updated 2026-12-30 for runout solver v0.7.0 (ADR-0030), which the owner has not accepted yet. Before that on 2026-12-27, when pull requests 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast) were merged. On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-30, when pull requests 38 (timing scripts for the ensemble), 39 (Langtang's benchmark pack), 41 (published asset costs), 45 (brief for a specialist), 44 (the owner's decisions) and 42 (plan of force inversion 0.6.0) were merged. None of them makes a model better or meets another criterion. On 2026-12-27 it was 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast). On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
+
+**This tree has runout solver v0.7.0 (ADR-0030, pull request 40), which the owner has not accepted yet.** What it says of M4 is about that version.
 
 **In one paragraph.** No model here works well enough to use. M1 raises false alarms all the time, and
 the detector meant to replace it stopped in development. M2's
@@ -70,26 +72,24 @@ Consequences, all intended:
 | Suite | Checks | Result |
 |---|---|---|
 | `validate-events` | 80 | pass |
-| `validate-aoi` | 104 | pass (3 warnings: hand-digitised geometry) |
+| `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
 | `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
 | **`validate-lfh`** | **26** | **FAIL — 2 unmet criteria** (within stated uncertainty: 1 of 4 reproductions; Taan Fiord duration). **The checks that pass do not make M2's forces, masses or bearings usable** (gap 82) |
-| **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 4 warnings** (gaps 14, 86 to 88) |
-| **`validate-runout`** | **40** | **FAIL — 5 unmet criteria** (three because the solver is v0.7.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
+| **`validate-discriminator`** | **35** | **FAIL — 9 unmet criteria, 5 warnings** (gaps 14, 86 to 88) |
+| **`validate-runout`** | **41** | **FAIL — 5 unmet criteria** (three because the solver is v0.7.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **452** | |
+| **total** | **456** | |
 
-The counts in this table, except the row of `validate-runout` and the total, were read from GitHub run
-[51740060439](https://github.com/dizzy1900/serac/actions/runs/51740060439) on commit `081f5bd`, the
-slope-watch branch just before it was merged. Later runs on `ba2135e` and `508b667` reported the same four
-unmet criteria. The four unmet criteria were the only ones. Three entries are the
-exception. The `validate-discriminator` row and the 599 transient rows of `validate-ingest` were measured on
-pull request 18's branch, where `validate-lfh` was 25 checks. Pull request 19 adds one, which stops the rejected config 0.3.0
-from being sealed. The suite judges M2's default config 0.1.0 only. The row of `validate-runout` was measured
-on 2026-12-26 with solver v0.6.0 in the tree (gap 74): the suite passed until the solver changed. The project's owner accepted
+The counts and results in this table were read from one GitHub run,
+[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026.
+One check of `validate-lfh`, added by pull request 19, stops the rejected config 0.3.0
+from being sealed. The suite judges M2's default config 0.1.0 only. That run had solver v0.6.0. With v0.7.0 every suite has the same counts and the same unmet criteria, as run
+[52869062033](https://github.com/dizzy1900/serac/actions/runs/52869062033) on `1cf9e3c`, the branch of pull request 40, shows. `validate-runout`
+passed until solver v0.6.0 came into the tree on 2026-12-26 (gap 74). The project's owner accepted
 the three unmet criteria this left by name on 2026-12-26, so CI allows them until a new ensemble exists.
 The other two are the retired surrogate's: its arrival
 coverage was only a warning, and the missing record of each side's misses was not reported at all. The
@@ -148,7 +148,8 @@ there.
 
 ## Open pull requests
 
-None on 27 December 2026. `docs/HANDOVER.md` lists what was merged since 24 December, and what comes next.
+Four drafts on 30 December 2026: 40 (runout solver v0.7.0), 43 (why flow is late in V-shaped valleys), 46 (whether a detector can work within 180 s) and 47 (M2's mass). Nothing in this file rests on them. `docs/HANDOVER.md`
+says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
 
@@ -400,7 +401,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
 | Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
-| AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 104 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
+| AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 107 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
 | Sentinel-2 CDSE adapter | yes | yes | yes (fakes) | search only | no | no |
@@ -510,7 +511,7 @@ arrival time or the review.
   They are tested on synthetic outcomes only.
 - **A cost within the budget, then a decision on the top-ups.** With solver v0.7.0 the measured cost is **145 core-hours (21 to 431) against a
   budget of 120**, and 224 with the expected top-ups, so a freeze refuses. The machine was busy, and the figure is probably too high: about 95 if four runs that hit their time cap had
-  finished as they did with v0.6.0 (D20 of the amendments). It has to be timed again on a quiet machine. For v0.6.0 it was, also on made-up
+  finished as they did with v0.6.0 (D20 of the amendments). It is being timed again under D21, and until that is complete the 145 stands. For v0.6.0 it was, also on made-up
   valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
   top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
   (D18 of the amendments).
@@ -1523,6 +1524,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     passed the refusal tests. Taan Fiord's bearing is a different failure: 336 degrees against a
     published 96, on both station sets, with an interval that excludes 96. Its cause is not known. No
     bearing from M2 should be used.
+    **Since 2026-12-30 the main cause of the reversals is known, and most of Taan Fiord's error goes with it (gaps 115 and 116).** Nothing is repaired yet.
 102. **M2 reads short pushes low without saying so.** Its band starts at 20 s. Synthetic forces lasting
     30 s in all come back at 0.51 to 0.81 of their peak in the median under 0.4.0, and many of them
     compute. A peak force is a lower bound if the source may have been short.
@@ -1616,6 +1618,28 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     This may be larger than the early arrival over drops, and has the other sign. The benchmark has no condition for it, so a solver may pass G5 and
     still have it. Nobody has measured it on a real bed. ADR-0030 has what was tried.
 
+### M2 directions, before config 0.5.0 (numbered from 115)
+
+Found 2026-12-30 while planning config 0.5.0. Exploratory: `reports/m2/v0.5.0/README.md`. **That plan
+(`reports/m2/PREREGISTRATION_v05.md`, ADR-0031) is withdrawn**: 0.5.0 was never built. Its successor is under gap 128.
+
+115. **M2's 300 s force window lets it turn a slide around, and its synthetic slides hid the test that shows it.** The band ends at a period of
+    150 s, so a slow cycle as long as the window costs almost no fit, and it can change the sign of the momentum. On synthetics a 210 s window with
+    weights that follow the noise reverses 0 of 1,583, where 0.4.0's settings reverse 81 of 1,262. With drawn directions and starts it is 13 of 1,126, with or without the new weights. The force itself shows the fault: it
+    points up the slope. 0.4.0's own synthetics could not show that, because `shaped_force` in `src/serac/models/lfh/acceptance_v04.py` gives the
+    vertical force the sign of a slide that goes uphill. Its results on size, bearing and mass do not depend on that sign as far as was seen. It is left as it is,
+    because the 0.4.0 records depend on it.
+116. **Taan Fiord's 120 degrees come from the same window, but what sets it off is not known.** Every force window of 120 to 240 s gives 101 to 127 degrees
+    against a published 96. Station polarity, single stations, sensor azimuths, the rotation convention, ak135f, small delays and a moved point source do not explain it.
+    The records hold something with a period near 300 s that no synthetic slide in ordinary noise reproduces. It may be noise, tilt, water in the fjord
+    or a slow end of the slide. The event's answer was known when this was found. Lamplugh has the opposite problem: a steady bearing that its vertical force contradicts. The bearing is right by published sources and the test wrong (gap 128).
+117. **No M2 config notices a slide that outlasts its force window.** On synthetics such a slide comes back reversed, or the right way round at about half
+    its force, and passes every test of 0.4.0. With 0.4.0's 300 s window that takes a slide that ends more than 240 s after the given origin; a shorter window makes it
+    likelier. The plan of 0.6.0 has a test for it (R7).
+118. **A validation event lies in one of 0.3.0's noise weeks.** Mount Steele, 2015-10-12 02:01:41 UTC, one of the ten events M2 must not score, is in the week before Taan Fiord. Ten
+    windows of `reports/m2/v0.3.0/null_windows.jsonl` have its signal in their records. All were refused before an inversion, so nothing about it was seen. The exploration of 0.4.0 used the same 33 h as
+    noise. Whether that spoils it as a blind event is for the owner to decide. Until then the plan of 0.6.0 leaves it unopened and out of any score.
+
 ### Values of the exposed assets (numbered from 120)
 
 120. **The recorded values are what the plants cost, not what rebuilding them would cost.** They are in
@@ -1639,7 +1663,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 125. **False pits in the bed are what makes flow late in V-shaped valleys that cross the grid (gap 109), and the benchmark's ground has them.** Found 2026-12-30 on made-up
     valleys (`reports/v_valleys/RESULTS.md`, ADR-0032, proposed). A V drawn in cells has pits along its lowest line wherever its sides are steep against its slope. With them filled, 89 % late becomes 38 %, and flow that never came arrives.
     No change to the scheme that was tried does that. The ensemble's corridor beds are filled or cut, so they do not have these pits. **The event packs go to the solver with theirs.** By the shape of the valley alone, 22 to 31 % of the
-    path of the proposed Langtang pack is slow at 60 m cells, and 4 to 21 % would be at 30 m. The other packs were not measured. Nothing has been built.
+    path of the Langtang pack is slow at 60 m cells, and 4 to 21 % would be at 30 m. The other packs were not measured. Nothing has been built.
     ADR-0032 was revised on 2026-12-30: its tests are stricter, the filling is expected to miss one of them at 30 m cells, and it now recommends stating this limit in place of building. The owner has not decided.
 126. **The pits hide the early arrival over drops.** In valleys that cross the grid and have real drops, filling the pits turns "late or never" into up to 20 % early at 30 m cells and 53 % at 60 m (made-up valleys, against this solver at 20 m
     cells along the grid). So mending gap 125 shows more of gap 84. Cutting the sills in place of filling is 4 to 11 points earlier still.
@@ -1647,3 +1671,51 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     nearly holds the flow. **Unfilled ground is early at 45 degrees too**, by up to 30 % at 30 m cells and 59 % at 60 m.
 127. **Narrow valleys stay late without any pits**: up to 38 % at 30 m cells and 48 % at 60 m with `xi` 800, 50 to 65 % with `xi` 2000, and 83 % at 60 m where the sides rise by 1.0. Where friction nearly holds the flow it is 24 to 28 % at 30 m and 44 to 205 % at 60 m. The lowest line falls in steps and turns at each, and the water runs up the bank
     at every turn. This concerns the ensemble too. Floors two cells wide or more are within 9 % at angles up to 30 degrees. No remedy was tried that would mend it.
+
+### M2 without a direction, before config 0.6.0 (numbered from 128)
+
+Found 2026-12-30. Exploratory: `reports/m2/v0.6.0/README.md`. The plan is `reports/m2/PREREGISTRATION_v06.md`, the decision ADR-0033 (Proposed). Config 0.6.0 does not exist yet, and the owner has not decided whether to build it.
+
+128. **No test tells a reversed slide from a right one well enough, so M2 is planned without a direction.** Nine were compared on synthetics that drop first, flatten, turn or rise at the end. Those that follow from a mass that ends lower miss
+    11 to 23 of 36 reversed solutions. The one that catches all of them refuses 39 % of the right slides that drop first, Lamplugh among them, which slid north by published sources (doi:10.1029/2022JF006903).
+129. **An Earth model that is a few seconds off can reverse a slide without any noise.** Seven of the review's 13 reversed cases are a 20 s push at Chamoli's distances, and all seven come out right when the truth uses the kernels' own Earth model. The other six
+    come from one disturbed noise window. So a bound over noise windows does not cover the first cause, and on Langtang's paths the Earth model is further off (gap 90).
+130. **M2's force is a lower bound, and nothing in its output says so.** Slides that drop within a few seconds can read 0.4 of their true peak on synthetics, because the band starts at 20 s (compare gap 102). None of 3,264 cases read more than 1.5 times too high. A peak
+    force also depends on the band: Lamplugh reads 1.9 to 2.2 times the published 2.55e11 N, and 1.2 to 1.4 times in the published band of 20 to 70 s.
+131. **M2's mass is wrong for slides whose slope changes, and its interval is too narrow.** Both estimators assume one slope. On synthetics that drop first the middle 95 % of the impulse mass runs from 0.3 to 4.6 times the truth, and its own interval holds the true value in 65 % of
+    cases. At Lamplugh the two estimators differ by a factor of 8 to 10, and at Taan Fiord by up to 3.45 (limit 3). So config 0.6.0 is expected to break its rule G14.
+132. **Lamplugh's published direction and force are not in the reference set.** `data/references/lfh_published.json` holds `null` for both, although Luo et al. 2023 give them. It was left alone because changing it changes what `validate-lfh` judges.
+
+### What a detector within 180 s would need (numbered from 133)
+
+Found 2026-12-30 by a design study, `docs/DETECTOR_OPTIONS.md`. Its numbers are in `reports/detector_options/study.json`. They are
+arithmetic from public station lists, not measurements of a detector.
+
+133. **In the Himalaya open live stations are too far apart for 180 s.** A first message needs a third station within about 230 km (140 to
+    290, depending on how much signal is enough). Of the ground above 3,500 m in the Himalaya and southern Tibet none has one within 294 km, and no method changes that. In the Tien Shan and the Pamir
+    75 % has one within 234 km. The average over High Mountain Asia, 6 % within 200 km and 9 % within 300, hides this. Networks that are not open were not
+    counted, and what they could give is unknown. The study recommends building no detector now and says whom to ask (`docs/DETECTOR_STATIONS.md`).
+134. **The latency table in `docs/ARCHITECTURE.md` gives travel and transport 20 s together.** With 15 s for the feed that fits a station within
+    about 15 km. With the 70 s for force and forecast, the third station would have to be within about 25 km, or 85 at best. The table is left as the
+    brief implies it. The owner has to decide whether to split the target.
+135. **`LHZ` channels arrive too late for a live detector.** On four open servers the newest sample of a live `LHZ` stream was 154 to 241 s old in the median, against 4 to 8 s
+    for `HHZ`. v2 read `LHZ`, and M2 0.1.0 reads only `LH?`. A live lane has to filter `HHZ` or `BHZ` itself. One snapshot, 31 December 2026.
+136. **A public pre-trained classifier has learned from the catalogue of M1's unopened test set.** QuakeXNet's third version was trained on 1,866 ESEC waveforms, and the paper does not say from which
+    events. Its earlier versions were tested on 245 ESEC events, and the Alaska detector was tuned partly on ESEC data. Scoring any of them on that test set would prove nothing. Nothing in serac checks for this yet.
+137. **v2's assumed 1,200 s until an earthquake is catalogued is too short for some.** For 15 earthquakes of M5 or more from September to December 2026 that the USGS national centre
+    reported, the oldest solution still listed came later than that in three. An earlier one that was deleted would not show.
+
+### M2's mass (numbered from 138)
+
+Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its section 6 by an independent review. The proposal is ADR-0034. Nothing of it is built.
+
+138. **M2's two mass estimators cannot agree on slides that drop first, whatever the data.** On synthetic slides that start gently, step down or rise at the end, they differ by more than a factor 3 in every case on a perfect force. So rule G14 of the 0.6.0 plan
+    would break at such slides even with perfect records. Lamplugh's factor of 8 to 10 is 3.5 to 3.7 from the slopes and 2.3 to 2.9 from comparing a peak with a mean acceleration.
+139. **Estimator B reads a slope from the direction of the force and drops its sign.** `path_angle_from_force` takes the size of the vertical force. At Lamplugh that force points down while the slide speeds up, so the 32 to 34 degrees are no slope. All versions of M2 do this.
+    In the default config's committed reports it happens at Taan Fiord and Lamplugh. It gets no fix of its own: at such a moment the force holds no slope, and those masses must not be used anyway (gaps 24, 26 and 82). A new config should read slopes from the momentum.
+140. **No earlier synthetic test of M2's mass knew the mass.** The slides prescribed a force, and the error of a mass was one estimator on the found force over the same one on the true force. The rule G9 of the 0.6.0 plan does the same. Against known masses, the estimators of
+    config 0.4.0 with their friction range hold 71 % of synthetic slides (79 % with the default's estimator B; no bootstrap in either), and the plan's factor 4 holds 69 % of those that drop first.
+141. **The proposed mass needs the height fallen, and has been tried on synthetic blocks and three known slides only.** It holds a factor 3 on the kinds of slide it was studied on, and 61 % of slow slumps, which it was not. A factor 4 is enough only if the fall is known within about a factor 2.
+    Right after an event nobody knows it: M2's own places are 2 to 10 km off, and whether relief can give a fall was not tested. Nothing in serac turns a mass into the volume M4 needs.
+142. **The proposed mass probably reads low, and its proposed second estimator cannot show it.** On the three known slides it gives 0.56 to 0.75 of the published centres. Drag, spreading and failures in stages all lower it, and the study had none of them. The second estimator rests on the same friction
+    assumption: when the first is more than a factor 2 off, the two still agree within a factor 3 in 96 % of synthetic cases. ADR-0034 lists what a new plan has to change.
