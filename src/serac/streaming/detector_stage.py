@@ -16,6 +16,7 @@ from serac.domain.codec import wrap
 from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace
 from serac.ports.bus import Received
+from serac.ports.clock import Clock, WallClock
 from serac.ports.detector import Detector
 from serac.streaming.stage import Stage, UnusableMessageError
 
@@ -30,8 +31,11 @@ class DetectorStage(Stage):
     input_topic = topics.WAVEFORMS
     group = "detector"
 
-    def __init__(self, detector: Detector, *, name: str | None = None) -> None:
+    def __init__(
+        self, detector: Detector, *, name: str | None = None, clock: Clock | None = None
+    ) -> None:
         self.detector = detector
+        self.clock = clock or WallClock()
         info = detector.info()
         # The stage name carries the detector's identity so a replay report, and the
         # Pipeline's own uniqueness check, distinguish a stub run from a trained one.
@@ -57,6 +61,7 @@ class DetectorStage(Stage):
                 stream_time_utc=candidate.detected_at_stream_utc,
                 causation_id=received.envelope.message_id,
                 replay_run_id=received.envelope.replay_run_id,
+                produced_at_utc=self.clock.now(),
             )
             for candidate in candidates
         ]

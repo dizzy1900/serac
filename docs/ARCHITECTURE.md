@@ -98,7 +98,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Detection contract | `src/serac/domain/detection.py` (`DetectionCandidate` 0.2.0, `DetectionLocation`, `ContributingStation`) | `present` |
 | Bus/codec contracts | `src/serac/domain/envelope.py`, `domain/codec.py` (schema name + version registry), `domain/topics.py` | `present` |
 | Schema export | `src/serac/domain/schema_export.py`, `serac schema export`, drift test in `tests/contract/` | `present` (23 contracts) |
-| Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present` |
+| Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present`; no training command uses it (gap 144) |
 | Validation suites | `src/serac/validation/` (`result`, `events`, `aoi`, `ingest`, `cube`, `stream`, `cap`, `contracts`, `lfh`, `discriminator`, `runout`, `watch`, `e2e`, `promote`, `underwriting`) | `present` (11 suites) |
 | Documentation checks | `tests/unit/test_docs_consistency.py`, `tests/unit/test_architecture_doc.py`, `tests/unit/test_data_sources_doc.py` | `present`; this document's counts, paths, statuses and CLI list are asserted against the tree |
 
@@ -122,7 +122,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | STAC catalog | `src/serac/adapters/storage/stac_catalog.py` (pystac 1.1.0 Collection per AOI, Item per slice; schemas vendored under `tests/fixtures/stac_schemas/` for offline validation) | `present` |
 | Cube builder | `src/serac/pipelines/build_cube.py` + `pipelines/grid.py` + `src/serac/pipelines/layers/` (`LayerBuilder`, `build_empty()` for missing layers), `src/serac/cli_cube.py` (`serac cube build / describe`) | `present`; S1 layers prefer real HyP3 burst crops under the cube `raw_root` when those files are on disk; a fresh clone without DVC uses the committed synthetic pair |
 | AOI + coverage pipelines | `src/serac/pipelines/aoi_build.py`, `aoi_specs.py`, `coverage.py`, `_geojson_io.py`, `sources.py`, `event_entry.py` | `present` |
-| DVC pipeline | `dvc.yaml`, `.dvc/config` (no URL), `.dvcignore`, `make dvc-remote` | `present`; no `dvc.lock` (needs a network run of the DEM stage) |
+| DVC pipeline | `dvc.yaml`, `.dvc/config` (no URL), `.dvcignore`, `make dvc-remote` | `present`; has recorded nothing: no `dvc.lock`, no remote, and several folders belong to no stage (gap 10) |
 
 Cube layers per AOI on a fixed 30 m grid (UTM 45N for Lhende): static `dem`, `slope`,
 `aspect`; temporal `s1_coherence_t`, `s1_los_velocity_t`, `s2_ndsi_t`, `s2_cloud_t`,
@@ -205,8 +205,8 @@ provider STAC / search  -->  data/raw/<source>/<aoi>/<product>/   (bytes + manif
   nothing, not even a ledger line) and records a `ManifestEntry` on any real action.
 - The cube is rebuilt from `data/raw` deterministically; missing layers are all-NaN with
   `status: not_fetched`, never a fake value.
-- Rasters are versioned by DVC (`data/raw`, `data/interim`, `data/features`); the ledger is
-  committed to git.
+- Rasters are meant to be versioned by DVC (`data/raw`, `data/interim`, `data/features`). Nothing has been
+  recorded with it yet (gap 10). The ledger is committed to git.
 - L0 has a design and no code of its own: ADR-0023 and `reports/inventory/PREREGISTRATION.md`. Only the
   slope units it would group exist, in M3. M3 itself has no current result (gap 31).
 - L0/L1 outputs are inventories and probabilistic watch states. They never emit a

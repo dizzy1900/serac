@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Pro
 from serac.pipelines.grid import grid_from_bbox
 from serac.pipelines.layers._base import REQUIRED_LAYER_ATTRS
 from serac.pipelines.layers.era5 import Era5T2mLayerBuilder, nearest_step, regrid_to_grid
-from serac.pipelines.layers.nisar import NisarHhLayerBuilder
+from serac.pipelines.layers.nisar import NisarHhLayerBuilder, read_gcov_hh
 
 SAMPLE_BBOX = (79.6, 30.1, 79.9, 30.4)  # inside the 79.5..80.0 x 30.0..30.5 sample cells
 WINDOW = (datetime(2021, 2, 1, tzinfo=UTC), datetime(2021, 2, 28, tzinfo=UTC))
@@ -92,3 +93,13 @@ def test_nisar_layer_is_not_fetched_without_granules(repo_root: Path) -> None:
     assert "untested" in layer.attrs["processing"]
     for key in REQUIRED_LAYER_ATTRS:
         assert key in layer.attrs, key
+
+
+def test_a_missing_h5py_names_the_command_that_installs_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The error used to say that the locked environment does not ship `h5py`. It does."""
+    monkeypatch.setitem(sys.modules, "h5py", None)
+    with pytest.raises(ImportError, match="uv sync --all-extras") as caught:
+        read_gcov_hh(tmp_path / "granule.h5")
+    assert "does not ship" not in str(caught.value)

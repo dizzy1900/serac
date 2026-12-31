@@ -1,6 +1,6 @@
 """Every command module is reachable from `serac`.
 
-`src/serac/cli_watch.py` held eleven commands and 460 lines and was never mounted on the app, so
+`src/serac/cli_watch.py` held ten commands and 460 lines and was never mounted on the app, so
 M3's documented reproduction sequence could not be run as written by anybody following the
 documentation. Nothing detected that, because a Typer sub-app that is never added is not an error
 — it is just absent. This is the ratchet that makes it one.

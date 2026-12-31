@@ -57,12 +57,12 @@ def parse_bbox(text: str) -> Bbox4326:
 
 
 def load_aoi_bbox(aoi_id: str, data_dir: Path) -> Bbox4326 | None:
-    """`bbox_4326` from `data/aoi/<id>/aoi.json` when the AOI has been built, else None."""
+    """The cube extent in `data/aoi/<id>/aoi.json` when the AOI has been built, else None."""
     path = data_dir / "aoi" / aoi_id / "aoi.json"
     if not path.exists():
         return None
     doc = json.loads(path.read_text(encoding="utf-8"))
-    raw = doc.get("bbox_4326") or doc.get("bbox")
+    raw = doc.get("cube_extent_bbox_4326")
     if raw is None or len(raw) != 4:
         return None
     w, s, e, n = (float(v) for v in raw)

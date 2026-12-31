@@ -71,7 +71,7 @@ Consequences, all intended:
 |---|---|---|
 | `validate-events` | 80 | pass |
 | `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
+| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75). Since 31 December 2026 a third: ledgered files that are not on disk (gap 10) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
@@ -152,8 +152,10 @@ says what each waits for, what was merged since 24 December, and what comes next
 
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
-closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The minor
-ones have not been gone through again. Most of the ten were the same shape: a
+closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The 26 minor ones were gone
+through on 2026-12-31: 7 had been closed, 11 are mended, 3 are parts that were never built (gap 144), and
+5 are still open (gaps 145 to 148). Each has its verdict at the end of the audit file. An AI agent did this, and no
+person has reviewed it. Most of the ten majors were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
 whose premise is that its reports can be trusted, that is the more serious half of the list.
 
@@ -164,7 +166,7 @@ The ten majors, in the order I would take them:
    run again on both fixtures and gap 57 now states the two results separately. Item 2 of the "never
    claim" list in `CLAUDE.md` still says "both real fixtures"; changing that list is left to the owner.
 2. ~~**`serac watch` is not a registered CLI command**, so M3's documented reproduction sequence
-   cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all eleven
+   cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all ten
    commands are reachable, and `tests/unit/test_cli_mounting.py` now fails if any `cli_*` module
    defines a Typer app that `serac` never mounts — which is how 460 lines went unreachable
    without anything noticing.
@@ -232,10 +234,10 @@ The ten majors, in the order I would take them:
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
    `passed` until the suite is re-run on a sealed tree.
-8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,844
-   retained `fetched` ledger rows, 6,802 point under `data/raw`, `data/interim` or `data/features`,
-   which git does not carry, so those bytes cannot be recovered from the repository (counted
-   2026-12-26).
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,858
+   retained `fetched` ledger rows, 6,813 point under `data/raw`, `data/interim` or `data/features`, at 6,326
+   files. Git carries two of them, so the others cannot be recovered from the repository (counted
+   2026-12-31). Looked at again on 2026-12-31 and still open: gap 10 says what it needs.
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
    products**, and Known gap 11 misstates the reason.~~ **Addressed in code 2026-09-27, not yet
    exercised on the real crops** — see Known gap 11.
@@ -408,7 +410,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | ERA5 adapter | yes | yes | yes (fakes) | no (no CDS key) | no | no |
 | GACOS request/poll adapter | yes | yes | yes (fakes) | no (email workflow) | no | no |
 | Feature cube (`build_cube`, Zarr v3, STAC) + `serac cube build/describe` | yes | yes | yes (`validate-cube` 24 checks) | n/a | no | no |
-| DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
+| DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes (nothing recorded with it: no lock, no remote; gap 10) | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
 | FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,710 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
@@ -552,7 +554,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    on TDX-Hydro reach 441020026 (Trishuli near Galchhi), not a gauge and not real time; its
    forecast endpoints are not wired. The gap stands.
 3. **ERA5 and GACOS are absent.** No CDS key and no GACOS email workflow were available. The
-   ERA5 cube layer is a labelled synthetic placeholder under `tests/fixtures/synthetic/`;
+   cube layer `era5_t2m_t` is `not_fetched` and empty in every AOI cube. The one ERA5-like file, under
+   `tests/fixtures/synthetic/`, belongs to a made-up area and only tests the regridding.
    GACOS is `not_fetched`. M3 therefore corrects the troposphere with MintPy
    `height_correlation`, which removes only the elevation-correlated part of the delay — the
    largest known error source in its velocities.
@@ -584,25 +587,37 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    columns show `-` in `serac events report`; the ledger is append-only and was not rewritten.
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
    cropped to the AOI and deleted; those rows can never be re-hashed. The crops that replaced
-   them are ordinary retained rows and are re-hashed by `validate-ingest`.
-10. **No `dvc.lock`**: producing one requires running an ingest stage over the network.
+   them are ordinary retained rows, but the crops themselves are lost (gap 10), so nothing can re-hash them either.
+10. **DVC is set up and has recorded nothing.** There is no `dvc.lock`, no `*.dvc` file and no remote, so
+    where a document says that `data/raw`, `data/interim` or `data/features` are DVC-tracked, read
+    "meant to be". `dvc.yaml` has stages for two of the twelve folders under `data/raw` that hold ledgered files, and
+    for nothing under `data/interim`: the 3,102 HyP3 burst crops, the 1,590 files of the runout ensemble
+    and the Green's functions belong to no stage. This entry used to say that a lock needs a network run. It does not: `dvc commit` and
+    `dvc add` hash files that exist. But it cannot bring bytes back: the 3,102 burst
+    crops are lost and there is no backup, so they would have to be ordered again. `docs/HANDOVER.md` lists what
+    the owner's checkout still holds. For that part, stages for the undeclared folders are missing, and
+    a remote, which the owner has to provide. Until then `validate-ingest`
+    warns how many ledgered files it could not re-hash.
 11. ~~**The cube's S1 layers still prefer the synthetic placeholder over real burst products.**~~
     **Fixed in code 2026-09-27; no cube has been rebuilt from the real crops.** The S1 builders
     now take the entries `build_cube.select_entries` filtered by `raw_root`, prefer real fetched
     pairs over the labelled synthetic pair when both are in the window, and skip rows whose
     files are not on disk, so a fresh clone without the DVC data still builds from the committed
-    synthetic pair and says so. Two limits: the crops live under DVC and were not present in the
+    synthetic pair and says so. Two limits: the crops live under `data/raw` and were not present in the
     clone that made this change, so the preference is proved by unit tests on a stand-in pair,
     not by a rebuilt cube; and the 517 fetched burst products carry `_corr.tif` but no
     `_los_disp.tif`, so once real pairs are selected `s1_los_velocity_t` is **empty**, not
     synthetic, until a displacement raster is produced for them.
 12. **Terrain layers in the Chamoli fixture cube are partial.** The committed GLO-30 crop covers
     the source zone, not the whole corridor AOI, so `dem`/`slope`/`aspect` cover 11.7 % of the
-    cube grid and are `status: partial`, NaN elsewhere.
+    cube grid and are `status: partial`, NaN elsewhere. The DEM stages of `dvc.yaml` pass boxes of the
+    same small size, so running them would not give a full DEM either. `serac ingest dem --aoi <id>`
+    without `--bbox` asks for the whole AOI (it could not until 2026-12-31: the loader read a key
+    that no `aoi.json` has). Nobody has run it.
 13. **The NISAR GCOV (HDF5) and ERA5 NetCDF-4 readers are untested against real products.**
     `h5py` 3.16.0 *is* in the locked environment (this entry previously said it was absent,
-    which is no longer true), but NISAR is `listed` and ERA5 is synthetic, so neither reader has
-    ever parsed a real product.
+    which is no longer true), but no NISAR granule and no ERA5 file has been fetched, so neither
+    reader has ever parsed a real product.
 
 ### M1 — discriminator
 
@@ -1100,7 +1115,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     corrected rather than the ledger backfilled, because the listing is the input to the frozen
     M3 track-selection rule and a row written now would carry a retrieval time and a checksum
     for bytes fetched on 2026-09-03. Found while reconciling `docs/DATA_SOURCES.md` against the
-    ledger (gap 70). The listing files themselves are DVC-tracked and are not in git.
+    ledger (gap 70). The listing files themselves are not in git, and nothing else holds them (gap 10).
 72. ~~**`docs/ARCHITECTURE.md` described the tree of the previous prompt.**~~ Fixed 2026-09-04.
     Dated 2026-09-03 and never revised when M1–M5 merged, it said the LFH inversion and the
     cascade surrogate were `planned (P2)` with their "module path decided in Prompt 2" while
@@ -1694,7 +1709,34 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
 143. **The two fixed numbers of the proposed mass are not what published slides give.** Its energy share of 1/3 compares with a mean of 0.24 over 29 slides (doi:10.1126/science.1232887) and single values from 0.06 to 0.31. Its 1.4 between the height from crown to toe and the fall of the centre of mass compares with
     1.4 to 4.2 at five slides. The proposed plan of config 0.7.0 (`reports/m2/PREREGISTRATION_v07.md`) carries both as ranges. It is not registered, nothing in it has been run, and it advises not to run it and to give M2 no mass. While looking for sources its author saw single published values of three validation events; section 1 there says which.
 
-### A release volume for the runout forecast (numbered from 149; 144 to 148 may be used on another branch)
+### Found by going through the September audit again (numbered from 144)
+
+Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_2026-09-04.md`.
+
+144. **Five things the brief asks of M1 are not there, and only the audit said so.** (a) The deep model
+    reads waveforms, not spectrograms, and uses no SeisBench code. (b) No setting puts it into the streaming
+    lane. It was not promoted, so nothing is lost by that. (c) No training command records a run through the
+    `Tracker` port, and there is no Weights & Biases adapter. (d) The landslide catalogue of Ekström and Stark
+    (2013) was never fetched, and no reason is recorded. (e) The committed latency reports do not come
+    from `serac replay`. None of this was built on 2026-12-31. v0 is not usable in any case (gap 86).
+145. **`validate-discriminator` never asks whether the deep model beats the baseline.** The brief's bar is a test F1 at
+    least the baseline's. The deep model has 0.500 against 0.516, so it is not met.
+    `shipped_default_f1_at_least_the_alternative` asks another question, whether the decision not to promote follows from
+    the interval, and passes. A criterion for the bar would be a tenth unmet one, and CI would stay red until the
+    owner accepts it by name. So it was not added.
+146. **`serac cube build` breaks the rule that nothing is written under `data/` without a ledger entry.** It writes the
+    cube and its catalogue to `data/features/<aoi>/` and records nothing. No cube is committed. A row is
+    not enough by itself: a Chamoli cube built on a fresh clone holds the synthetic Sentinel-1 pair, and nothing synthetic may be under
+    `data/`. Somebody has to decide whether such a cube goes elsewhere or is refused, and what a row for a folder hashes.
+147. **Two event records hold unknowns without a note, and two contradict themselves.** `time.uncertainty_s` is `null` in
+    `langtang-lhende-2026` and `langtang-2015`, and so is `source_location.uncertainty_radius_m` in the first, with no field
+    note. The validator does not ask for one. The free text of `south-lhonak-2023` calls `dammed_river` and `secondary_surge`
+    `false`, and that of `blatten-2025` calls `secondary_surge` `false`, where the records hold `null`. Correcting this
+    changes data files and the index built from them, and then the validator can ask for the notes.
+148. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
+    them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.
+
+### A release volume for the runout forecast (numbered from 149)
 
 Found 2026-12-31 by a design study, `docs/VOLUME_OPTIONS.md`. Nothing was run. The proposal is ADR-0035.
 
