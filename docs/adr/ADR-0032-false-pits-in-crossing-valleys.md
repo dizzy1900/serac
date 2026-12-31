@@ -12,7 +12,7 @@ this for a fault of the scheme at sloping banks and said that a next attempt wou
 ## What was found
 
 1. **It is the bed.** The lowest line of a V drawn in cells has false pits wherever `side * tan(angle to the nearest axis or diagonal) > slope`. The flow has to fill each one and climb out.
-   The rule has no fitted number and holds for all 96 beds tried. With the pits filled, 89% becomes 38%, 268% becomes 37%, and flow that never came arrives.
+   The rule has no fitted number and holds for all 96 beds tried. Those hold the height at the centre of each cell. With means, as in real terrain, it is an upper bound: it names pits that are not there, and misses none. With the pits filled, 89% becomes 38%, 268% becomes 37%, and flow that never came arrives.
 2. **It is not the scheme.** Nine changes to it, one at a time, leave the 89% at 65 to 132%. Friction makes the delay about twice as long and does not cause it. Numerical diffusion shortens it.
 3. **It depends on where the bed comes from.** The corridor beds of the ensemble are filled or cut until they drain, so these pits are not in them. The event packs of the hindcast
    benchmark go to the solver with their pits.
@@ -38,7 +38,7 @@ this for a fault of the scheme at sloping banks and said that a next attempt wou
 **Option 2. For the solver, freezing it and stating the limit is the better choice**: nothing found here is mended by changing it.
 
 - **The solver stays as it is for gap 109.** This says nothing on whether v0.7.0 is accepted. That is ADR-0030.
-- **The ensemble needs no change for this.** Its limit is stated: in valleys narrower than two cells, flow can be 40 to 50% late, more with weak friction or with steep sides at 60 m.
+- **The ensemble needs no change for this.** Its limit is stated: in valleys narrower than two cells, flow can be 40 to 50% late, more with weak friction or with steep sides at 60 m, and two to three times as slow at 60 m where friction nearly holds it.
 - **The benchmark gets one step before the solver**, where the site is prepared in `src/serac/benchmark/simulate.py`. It fills closed hollows to the lip, through faces and corners,
   without any added slope. **It leaves alone every hollow deeper than half a cell times the steepness of the sides**, because no staircase makes those. It lists each hollow it fills and each it keeps.
   The packs in `data/` do not change.
@@ -65,6 +65,21 @@ Release 24 m deep, `mu` 0.03 and `xi` 800, arrival 3.3 km down, against the same
 T2 at `xi` 2000 is to be reported beside the others and has no bound: the prototype gives 50 and 65%. The step cannot mend that part, and the number is the limit to state.
 
 **60 m and 30 m cells are judged apart.** The prototype misses T4 at 60 m in one case, so a miss there is likely. Only Langtang has 60 m cells.
+
+### What these tests cannot see
+
+Added 30 December 2026 by an independent review (another AI agent), before anything was built. T1 to T7 and their bounds are unchanged. Evidence:
+`reports/v_valleys/RESULTS.md`, "Independent review".
+
+1. **A real hollow that gets filled.** T5 asks only that hollows deeper than the limit are left alone. Four real ones just under it, in 3.3 km along the grid at 60 m cells, bring flow
+   54% early where it otherwise never arrives. At 30 m cells it stays within 8%. A build can pass T1 to T7 and do this.
+2. **The limit is about twice what a staircase makes in cells that hold means**, as real terrain does: at most 0.39 of it, against 0.84 for heights at the centre.
+3. **Cells of 20 and 8 m**, which Flat Creek and Blatten have, and the reruns at half the cell size. No test covers them, though the stopping rule goes by cell size.
+4. **Friction close to the slope.** With `mu` 0.03 on a 3% slope a filled valley is 28% late at 30 m cells and 205% at 60 m; along the grid it is 40 and 179%.
+5. **How large the bounds are.** Rule R6 of the benchmark allows a factor of 1.5. 50% late uses all of that and 51% early is a factor of 2.
+6. **The order of the steps.** 8 of 9 packs take the release out of the ground before a run. Filling after that could fill the scar. The step also has to say what it does at the lakes of the two packs that end in one.
+
+**The owner should ask for a test of point 1 and decide points 2, 3 and 6 before the step is built.** As it stands the evidence supports the step at 30 m cells and not at 60 m.
 
 ## Stopping rule
 

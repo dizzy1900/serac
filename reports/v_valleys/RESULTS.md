@@ -129,10 +129,47 @@ From the path and the 60 m terrain of the Langtang event pack, committed on the 
 
 In the last bed the flow creeps, with friction close to holding it, and along the grid at 60 m it never arrives at all. A level floor has false pits at every angle but 0 and 45 degrees, because it has no slope.
 
+## Independent review
+
+30 December 2026, by another AI agent. All six records of this folder were made again and came out identical. New valleys, none of them held out for T1 to T7 of ADR-0032:
+`scripts/runout_v_valleys_review.py`, `review.json`. Arrivals are at 0.5 m of water, as in the benchmark, against 15 m cells.
+
+**The pit rule** on beds drawn at random. Bends and changing slopes are judged by reaches of five cells.
+
+| | Height at the centre: right, missed, too many | Mean of the cell: right, missed, too many | Deepest pit over the proposed limit |
+|---|---|---|---|
+| 120 straight valleys | 119, 0, 1 | 114, 0, 6 | 0.82 and 0.38 |
+| 320 reaches with bends up to 40° each way | 312, 3, 5 | 264, 0, 56 | 0.81 and 0.37 |
+| 507 reaches, slope from 15 to 1% | 489, 1, 17 | 401, 0, 106 | 0.84 and 0.39 |
+
+So the rule carries over to bends. For means it is an upper bound.
+
+**Filling removes the delay, on bends too.** Sides 0.5, slope 5%, `mu` 0.01, lateness in percent for releases 24 and 36 m deep:
+
+| | 30 m: as drawn | 30 m: filled | 60 m: as drawn | 60 m: filled |
+|---|---|---|---|---|
+| Along the grid | 6, 6 | 6, 6 | 22, 10 | 22, 10 |
+| 11° | 22, 13 | 18, 11 | 416, 37 | 35, 32 |
+| 28° | 28, 17 | 15, 8 | none, 74 | 26, 18 |
+| Bend of 35° each way | 9, 4 | 2, 0 | 224, 28 | 10, 11 |
+
+**Where friction nearly holds the flow, filling is not enough at 60 m.** Slope 3%, at 11 degrees: 44, 82 and 205% late with `mu` 0.02, 0.025 and 0.03, and 51, 74 and 179% along the grid, which has no pits.
+
+**A real hollow that is filled lets flow through early.** Valley along the grid, so no false pits, slope 8%, hollows at 0.95 of the proposed limit:
+
+| Hollows | 30 m: kept | 30 m: filled | 60 m: kept | 60 m: filled |
+|---|---|---|---|---|
+| Two, sides 0.5 | 8% late | 6% late | 32% late | 6% late |
+| Four, sides 0.5 | 11% late | 6% late | 157% late | 9% early |
+| Two, sides 0.8 | 11% late | 8% late | 64% late | 8% early |
+| Four, sides 0.8 | 22% late | 7% late | none | **54% early** |
+
+With the reference at 10 m cells the last one is 51% early. No test of ADR-0032 looks at this.
+
 ## Not done, not known
 
 - The sub-grid channel and the fitted grid were not built. What is said of them is judgement.
-- Straight valleys only. A bend was not tried.
+- Straight valleys only. A bend was not tried here; the review above tried one.
 - Nothing was compared with an independent scheme. The references are this solver, which itself arrives early over drops (gap 84).
 - The other event packs were not measured. Those of Chamoli, Kolka, Bondo and Aru have 30 m cells and go to the solver with their pits.
 - A form of B that also evens out the floor between pits was tried in scratch. It was no better on cells that hold means, and was dropped.
