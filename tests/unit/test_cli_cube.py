@@ -52,6 +52,20 @@ def test_cube_build_dry_run_writes_nothing(repo_root: Path, tmp_path: Path) -> N
     assert not (fake / "data" / "features").exists() and not (fake / "reports").exists()
 
 
+def test_the_dry_run_says_how_many_ledgered_files_are_missing(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """The default raw root on a fresh clone: rows in the ledger, no files under `data/raw`."""
+    fake = fake_repo(repo_root, tmp_path)
+    args = ["build", "--aoi", "chamoli-rishiganga", "--from", "2021-01-01", "--to", "2021-02-15"]
+    args += ["--bbox", BBOX, "--epsg", "32644", "--dry-run", "--data-dir", str(fake / "data")]
+    result = runner.invoke(cube_app, args)
+    assert result.exit_code == 0, result.output
+    output = " ".join(result.output.split())
+    assert "not on disk" in output
+    assert "2 ledger entries would be considered" in output  # the synthetic pair is all there is
+
+
 def test_cube_build_then_describe(repo_root: Path, tmp_path: Path) -> None:
     fake = fake_repo(repo_root, tmp_path)
     build = runner.invoke(

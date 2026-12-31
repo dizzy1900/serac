@@ -283,7 +283,7 @@ split. Whether enough exist is unknown, and is the first thing to count.
 ## 6. What was not done or not verified
 
 - No detector was run. The 60 s of signal, the speeds and the 230 km rest on arithmetic and a synthetic pulse.
-- Feed ages are one moment on four servers, read without receiving any record. serac itself has never read a live stream (gap 58).
+- Feed ages are one moment on four servers, read without receiving any record. serac's own client had never read a live stream then; on 31 December 2026 it received four records (gap 58).
 - The tables count distance. Only the paragraph on stations on more than one side looks at direction, and nothing here estimates a location error.
 - Station lists say what should exist, not what works. The grid takes the high ground of four boxes, not the places where slides happen.
 - The model card, which this study had to read, prints v0's Langtang result. It was not used, and no other result on Langtang or Blatten was opened.

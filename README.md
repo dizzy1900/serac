@@ -10,7 +10,7 @@ Blatten 2025 and Kolka 2002.
 
 serac is a standalone project: no parent organisation, no private dependencies. Downstream
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
-`serac` internals.
+`serac` internals. They have to update before serac does: `contracts/README.md` says why.
 
 > **Status on 30 December 2026: research code. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
@@ -63,6 +63,13 @@ uv run serac --help         # CLI entrypoint
 uv run serac validate all   # every suite, offline; exit code 3 is expected today (unmet criteria)
 ```
 
+To build a small feature cube from the committed samples (a fresh clone has no `data/raw`, so without
+`--raw-root` every layer that needs a fetched file stays empty and the build warns):
+
+```bash
+uv run serac cube build --aoi chamoli-rishiganga --from 2021-01-01 --to 2021-02-15 --raw-root data/fixtures
+```
+
 No credentials and no data download are needed for any of these after the first install. To resume the
 work, read [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -103,9 +110,13 @@ Known gap 68).
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0034 |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0036 |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
+| `docs/KNOWN_GAPS.md` | every known gap in one line: whether it is closed, what it touches, who can close it, and the ten that matter most |
+| `docs/STATE_OF_THE_ART.md` | serac beside published methods and systems that really run, with a ranked list of what would help most |
+| `docs/WARNING_MESSAGE.md` | what a warning should say and where people should go, what serac's says, and questions for an authority |
+| `docs/VALLEY_ALARM.md` | what an alarm in one valley of Nepal could look like, whom it could help, and what would show that it is not worth building. Not for planning |
 | `docs/ASSET_VALUES.md` | published costs of the Langtang assets |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
 | `reports/` | model cards (`reports/MODEL_CARD_*.md`), pre-registrations and results |
@@ -123,7 +134,7 @@ contracts/            published JSON Schemas (generated)
 data/events, data/aoi event records and AOI definitions (committed)
 data/fixtures/        tiny real samples for offline tests
 data/benchmark/       event packs for the runout benchmark: inputs and outcomes kept apart
-data/raw|interim|features   DVC-tracked, gitignored
+data/raw|interim|features   gitignored; meant for DVC, which has recorded nothing yet (gap 10)
 data/manifest.jsonl   provenance ledger
 src/serac/{domain,ports,adapters,pipelines,streaming,validation,cli.py}
 src/serac/models/{discriminator,lfh,watch,runout}, src/serac/cascade, src/serac/alerting

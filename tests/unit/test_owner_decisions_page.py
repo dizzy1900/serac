@@ -20,8 +20,13 @@ CLOSED = (
     "reports/e2e/",
     "pull/43",
     "ADR-0032",
+    "pull/53",
+    "ADR-0035",
+    "VOLUME_OPTIONS",
+    "volume_options",
 )
-"""They say how the model did at Langtang, or which way an answer moves that check."""
+"""They say how the model did at Langtang, which way an answer moves that check, or how strongly the
+volume moves the model (to be read after Q6)."""
 
 
 def test_every_relative_link_leads_to_a_file(repo_root: Path) -> None:

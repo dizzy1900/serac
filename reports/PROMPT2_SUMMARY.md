@@ -337,7 +337,8 @@ on ten cores should take the warm total from ~75 s to near 20 s.
 - **A multi-phase runout group** (r.avaflow's authors, or a RAMMS / DAN3D team). r.avaflow could
   not be obtained — no official GRASS addon, no canonical public repository, avaflow.org behind a
   registration wall — so there is currently **no independent simulator** against which to
-  separate `serac-swe-voellmy`'s structural bias from implementation error.
+  separate `serac-swe-voellmy`'s structural bias from implementation error. *(Note, 2026-12-31: r.avaflow was
+  public on Zenodo even then. It has still not been run here; `RELEASE_STATUS.md` gap 160.)*
 - **A hydropower operator on the Trishuli**, for installed capacities, replacement values, deck
   clearances and a SCADA endpoint the `AlertSink` HTTP adapter could actually talk to.
 - **ESA / ASF**, for a second track and for the tasking that a real watch cadence needs.

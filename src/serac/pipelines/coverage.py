@@ -31,7 +31,7 @@ from pydantic import BaseModel, ConfigDict, computed_field
 from serac.domain.common import BEST_QUALIFYING_KINDS, iter_ranges, iter_source_ref_ids
 from serac.domain.events import MassMovementEvent
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus
-from serac.pipelines.events_index import load_records
+from serac.pipelines.events_index import EVENT_RECORD_ALIASES, load_records
 from serac.ports.ledger import ManifestLedger
 
 COLUMNS: tuple[str, ...] = (
@@ -211,12 +211,26 @@ def entries_for_record(
 ) -> list[tuple[ManifestEntry, bool]]:
     """Ledger rows matched to a record by `event_id` or (when set) `aoi_id`, deduplicated.
 
+    Some fixture rows were written with another name for the event, or with none, and the ledger
+    is append-only. So an alias of the record's id counts as its id, and so does a ComCat product
+    that is one of the record's own ComCat events (gap 8). Such a product has no dates, so like
+    every undated row it counts in all three windows, though it says nothing about the time before.
+
     The flag says whether the row matched by `event_id`: an undated row counts in every window
     only when it was ledgered for this specific event.
     """
+    names = {record.event_id} | {
+        alias for alias, records in EVENT_RECORD_ALIASES.items() if record.event_id in records
+    }
+    signals = [s for s in (record.seismic, *record.related_seismic) if s is not None]
+    comcat = {s.usgs_id for s in signals if s.usgs_id is not None}
     seen: dict[str, tuple[ManifestEntry, bool]] = {}
     for entry in entries:
-        by_event = entry.event_id == record.event_id
+        by_event = entry.event_id in names or (
+            entry.source == DataSource.usgs_comcat
+            and entry.event_id is None
+            and entry.product_id in comcat
+        )
         by_aoi = record.aoi_id is not None and entry.aoi_id == record.aoi_id
         if not (by_event or by_aoi):
             continue

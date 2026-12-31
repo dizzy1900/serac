@@ -47,10 +47,10 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Cadence | as Sentinel-1 |
 | Latency | search only; no bytes beyond the listing |
 | Credentials | none (search is public; only processing needs a credential) |
-| Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `write_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
-| Ledger source | none — this is a search listing, not a product |
-| Fixture | none committed; listings are cached under `data/interim/watch/bursts/` (DVC-tracked, not in git) |
-| Known gaps | the listing cache under `data/interim/watch/bursts/` carries **no ledger row**, though nothing may be written under `data/` without one (`RELEASE_STATUS.md` known gap 71). The module docstring claimed the listings were ledgered; that sentence has been corrected rather than the ledger backfilled, because a row written now would carry a retrieval time and a checksum for bytes fetched on 2026-09-03, and the listing is the input to the frozen M3 track-selection rule |
+| Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `fetch_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
+| Ledger source | `sentinel1_asf`, for listings written since 2026-12-31 (their product level is burst-listing); none yet |
+| Fixture | none committed; listings are cached under `data/interim/watch/bursts/` (not in git, and nothing else holds them: gap 10) |
+| Known gaps | the listings of 2026-09-03 carry **no ledger row**. `serac watch select-track --online` writes one with every new listing (`RELEASE_STATUS.md` known gap 71). No row was written afterwards for the old ones, because it would carry a retrieval time and a checksum for bytes that nobody holds. They are the input to the frozen M3 track-selection rule |
 
 ## HyP3 InSAR — full-frame `INSAR_GAMMA`
 
@@ -81,7 +81,7 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Ledger source | `hyp3_insar` |
 | Fixture | none synthetic of its own; the offline tests drive the adapter with fakes and use the crops under `data/raw/hyp3_burst_insar/` when present |
 | Ledger state | 4,136 rows on 2026-09-03: 517 `requested` (260 chamoli-rishiganga, 257 lhende-khola-trishuli), 517 `fetched` product zips with `retention: transient`, and 3,102 `fetched` AOI crops with `retention: retained` under `data/raw/hyp3_burst_insar/<aoi>/<pair>/` (1,560 chamoli-rishiganga, 1,542 lhende-khola-trishuli). **The crops are lost** (no backup, confirmed 2026-12-26); the rows still say what was fetched |
-| Known gaps | **the 517 delivered zips were hashed on arrival, cropped to the AOI and deleted** (20.05 GB); those rows carry `retention: transient` and `validate-ingest` reports them as a named warning because they can never be re-hashed. `data/raw/` is DVC-tracked and absent from a fresh git clone. This session did not re-fetch those interferograms. The cube prefers real burst crops under the cube's `raw_root` when those files are on disk; on a fresh clone the committed synthetic pair still fills `s1_coherence_t` / `s1_los_velocity_t` and stays `status: synthetic` |
+| Known gaps | **the 517 delivered zips were hashed on arrival, cropped to the AOI and deleted** (20.05 GB); those rows carry `retention: transient` and `validate-ingest` reports them as a named warning because they can never be re-hashed. `data/raw/` is not in git and no DVC remote holds it (gap 10), so it is absent from a fresh clone. This session did not re-fetch those interferograms. The cube prefers real burst crops under the cube's `raw_root` when those files are on disk; on a fresh clone the committed synthetic pair still fills `s1_coherence_t` / `s1_los_velocity_t` and stays `status: synthetic` |
 
 ## Sentinel-2 L2A via CDSE (production path)
 
@@ -159,7 +159,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `dem_glo30` |
 | Fixture | real DEM crops for all three AOIs under `data/fixtures/dem_glo30/` |
 | Ledger state | 26 rows, all `fetched`: 3 crops under `data/fixtures/dem_glo30/`, 3 under `data/raw/dem_glo30/`, 4 windows under `data/benchmark/runout/` read by `serac.adapters.eo.cog_window`, and 16 whole-tile auxiliary masks (EDM, FLM, WBM, HEM for the four Langtang tiles) under `data/raw/dem_glo30_aux/`, fetched by hand on 2026-12-24 for `reports/runout_bed/DESIGN.md` with adapter name `dem_glo30_aux_manual` (no adapter code yet). The masks are not elevation, and no DEM lookup offers them |
-| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). Crops fetched before 2026-12-24 have no buffer in their path (known gap 75) |
+| Known gaps | 30 m only; higher-resolution DEMs need a licence and go through the `DemProvider` hook. The committed Chamoli crop covers the source zone, not the whole corridor AOI, so the cube's terrain layers are `status: partial` there (`RELEASE_STATUS.md` known gap 12). A crop's path names its buffer and the pixels it covers; those fetched before 2026-12-24 name neither (known gap 75) |
 
 ## Terrain and release grids for the runout benchmark
 
@@ -250,7 +250,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `fdsn_waveforms` |
 | Fixture | real MiniSEED + StationXML slices under `data/fixtures/seismic/` — `chamoli-2021` (NK.KKN, IC.LSA) and `langtang-2026` (NK.KKN, IO.EVN) — and the M2 LH? sets under `data/fixtures/lfh/` for `bingham-canyon-2013-1`, `taan-fiord-2015`, `lamplugh-glacier-2016`, `chamoli-2021`, `blatten-2025`, `langtang-lhende-2026`. Since 2026-12-24 M2 reads `data/fixtures/lfh/multiband/<target>/` instead: LH? where archived, otherwise BH?/HH? decimated to 1 sps (ADR-0018). `data/fixtures/lfh/band_equivalence/` (adapter name `band_equivalence_fixture`) holds raw BH? beside LH? from the same sensors. Per-file URLs, checksums and sizes are in `data/fixtures/FIXTURES.md` |
 | Ledger state | 2,276 rows: 1,710 `fetched` (679 by `fetch_lfh_records`, of which 216 are committed fixtures and the rest sit under `data/interim/lfh_nulls/`, 6 phase-1 fixture files by `fixture-fetch`, 358 M2 LH? and 192 multiband files by `fetch_lfh_fixtures`, 13 by `band_equivalence_fixture`, 28 by `DiscriminatorSetBuilder` — 2 index files and 26 files of 2022 background for v0's false-alarm rate — and 131 M1 v2 development files by `M1v2Fetcher`; for the M2 path calibration, 278 files under `data/raw/lfh_paths/`, their 2 committed copies and 23 fdsnws-station text responses under `data/fixtures/lfh_paths/stations/`, which hold channel epochs and **no waveform**) and 566 `not_fetched`. 300 of those are path-calibration requests for which the data centre had nothing. 265 are M1 windows dataselect returned no data for — **not** substituted, backfilled or replaced by another event; the last records that one M2 StationXML file was superseded by its gzip and is no longer on disk (the ledger is append-only, so its original `fetched` row still stands) |
-| Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The M1 fixture rows carry no `event_id`/`aoi_id` (`RELEASE_STATUS.md` known gap 8) |
+| Known gaps | open broadband stations verified with data: `NK.KKN` (Kakani, Nepal, 27.8N 85.279E, ~55 km from the Lhende source zone), `IO.EVN` (Everest Pyramid), `IC.LSA` (Lhasa). **No open broadband station lies within 300 km of Chamoli.** The fixture rows of Langtang name the event by another id, which `serac events report` knows (`RELEASE_STATUS.md` known gap 8) |
 
 ## SeedLink (real-time waveforms)
 
@@ -265,7 +265,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `seedlink` |
 | Fixture | none (replay uses FDSN fixtures) |
 | Ledger state | no rows |
-| Known gaps | the endpoint is **unverified**; no live connection has ever been made, and the ingestor is tested with a fake client only |
+| Known gaps | tried briefly: on 2026-12-31 the feed received four records of `GE.KBS.00.BHZ` and kept none (gap 58). No delay, outage or longer run was measured, and the ingestor is tested with a fake client only |
 
 ## EarthScope Syngine Green's functions
 
@@ -279,7 +279,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Adapter | `src/serac/adapters/seismic/syngine.py` (`SyngineGreensLibrary` behind the `GreensLibrary` port) for unit forces; `src/serac/adapters/seismic/syngine_tensor.py` (`SyngineTensorLibrary`) for moment-tensor sources, used only by the M2 path calibration; plus `serac lfh fixtures` for the committed convention probes |
 | Ledger source | `iris_syngine` |
 | Fixture | `data/fixtures/greens/lfh/prem_a_20s/` (the committed, byte-stable library M2 inverts against) and `data/fixtures/greens/convention/` (`az90_probe.npz`, `rotation.npz`, `symmetry.npz` — the per-azimuth probes that pin the force convention in `tests/unit/adapters/test_greens_convention.py` — and `tensor_couples.npz`, which pins the moment-tensor convention against force couples in `tests/unit/adapters/test_syngine_tensor.py`) |
-| Ledger state | 1,067 rows, all `fetched`: 906 under `data/interim/greens/` (PREM, and ak135f for the synthetics of LFH config 0.3.0), 137 moment-tensor sets for the path calibration under `data/interim/greens_tensor/` (118 `prem_a_20s`, 18 `ak135f_5s`, 1 `prem_a_5s`) and 24 committed fixtures, 2 of them under `data/fixtures/lfh_paths/record/` |
+| Ledger state | 1,078 rows, all `fetched`: 917 under `data/interim/greens/` (PREM, and ak135f for the synthetics of LFH config 0.3.0), 137 moment-tensor sets for the path calibration under `data/interim/greens_tensor/` (118 `prem_a_20s`, 18 `ak135f_5s`, 1 `prem_a_5s`) and 24 committed fixtures, 2 of them under `data/fixtures/lfh_paths/record/` |
 | Provenance | **`derived`, never `synthetic`** (ADR-0016). Green's functions are physics evaluated from a published 1-D Earth model (PREM, `prem_a_20s`) by AxiSEM/Instaseis — modelled, reproducible from stated inputs, and not a fabricated stand-in. Every row carries `params.modelled = true` |
 | Known gaps | the M2 cold-latency figure depends on this third-party service being reachable (`RELEASE_STATUS.md` known gap 29); Green's functions are never published on the bus |
 
@@ -324,7 +324,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Credentials | none for the mirror |
 | Adapter | `src/serac/models/watch/glaciers.py` (adapter name `rgi7_glaciers`); fills `SlopeUnit.glacier_cover`, which is a non-nullable bool |
 | Ledger source | `rgi_glaciers` |
-| Fixture | none committed; the regional archives are DVC-tracked under `data/raw/rgi_glaciers/` |
+| Fixture | none committed; the regional archives go to `data/raw/rgi_glaciers/`, which is not in git (gap 10) |
 | Ledger state | 11 rows, all `fetched`: the RGI 7.0 regional archives for regions 13 (Central Asia), 14 (South Asia West) and 15 (South Asia East), plus the per-AOI clipped GeoParquet under `data/interim/watch/` (`provenance: derived`) |
 | Known gaps | **this is a mirror, not the NSIDC original.** The authoritative distribution is NSIDC `nsidc0770_rgi_v7`, whose HTTPS endpoint needs an interactive Earthdata OAuth redirect that a bearer token cannot satisfy (it answers 401 to `Authorization: Bearer`). The files fetched are the official RGI 7.0 regional archives re-hosted by the University of Bremen climate group, who produced RGI 7.0, from the `rgi70_official/` path — the released version, not one of the beta levels also on that server. If the outlines cannot be fetched, `GlacierOutlines.available` is False, the slope-unit parquet is written with `glacier_cover = null`, and **no `SlopeUnit` records are emitted**; the contract is not relaxed. Region 11 (Central Europe) is in the lookup table for Blatten but has not been fetched |
 
@@ -449,9 +449,9 @@ or fails; it never synthesises discharges.
 | Credentials | none |
 | Adapter | `src/serac/models/runout/runner.py` (adapter name `runout_swe_voellmy`, versions 0.1.0 and 0.2.0) |
 | Ledger source | `simulation_output` |
-| Fixture | none; outputs live under `data/interim/runout/<aoi>/<run_id>/` (DVC-tracked). The v2 ensemble will write under `data/interim/runout_v2/`; none has been run |
+| Fixture | none; outputs live under `data/interim/runout/<aoi>/<run_id>/` (not in git, gap 10). The v2 ensemble will write under `data/interim/runout_v2/`; none has been run |
 | Ledger state | 1,591 rows, all `fetched` / `provenance: derived`: 1,590 M4 runout artifacts for `lhende-khola-trishuli` (210 at solver 0.1.0, 1,380 at 0.2.0) and one mislabelled row, below |
-| Known gaps | **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository; r.avaflow could not be obtained and cross-validation against it is outstanding. Every one of the 1,590 runout rows carries that disclaimer in `notes`. One row is mislabelled: `data/regions/discriminator_regions.geojson` (written by `DiscriminatorSetBuilder`) is a serac-authored artefact, not a simulation output — see the next section |
+| Known gaps | **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository; r.avaflow is public but was never run here, and cross-validation against it is outstanding. Every one of the 1,590 runout rows carries a disclaimer in `notes`, and it still says that r.avaflow could not be obtained, which was wrong (gap 160); the ledger is never rewritten. One row is mislabelled: `data/regions/discriminator_regions.geojson` (written by `DiscriminatorSetBuilder`) is a serac-authored artefact, not a simulation output — see the next section |
 
 ## serac-authored artefacts
 

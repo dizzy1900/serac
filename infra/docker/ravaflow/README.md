@@ -1,20 +1,33 @@
-# r.avaflow — acquisition record (FAILED)
+# r.avaflow — acquisition record
 
-This directory exists to record, with dates and URLs, that **r.avaflow could not be obtained**,
-and to say what serac does instead. There is no Dockerfile here because there is nothing to
-build: no image can be produced without the source.
+**r.avaflow can be had, and serac has not used it.** Until 31 December 2026 this file said that it could not be
+obtained. That was wrong when it was written, on 3 September 2026: the search had missed the public copies below.
+There is no Dockerfile here because nobody has built it yet.
+
+## Where it is (found 2026-12-31)
+
+| Source | What | Licence |
+|---|---|---|
+| [Zenodo record 14005917](https://zenodo.org/records/14005917) | version 4.0G, revision 6, public since October 2024; 328 MB with data | the package as a whole is CC BY 4.0; the code folder holds the **GNU GPL, version 3** |
+| [the author's page](https://www.landslidemodels.org/r.avaflow/direct.php) | revision 7, September 2025; no registration step on the page; 0.15 MB | the same GPL version 3 file, byte for byte |
+
+It needs Linux and GRASS GIS. **Nothing was built or run, and no source file was opened.** Only the licence, readme and help
+files were read, by range requests, on 2026-12-31. The GPL means: run r.avaflow as a separate program that exchanges files, and never copy, translate, link or
+commit its code, nor publish an image that holds it without offering its source. serac stays Apache-2.0. This is an agent's reading, not legal advice.
+How the two will be compared is proposed in `reports/ravaflow_comparison/PREREGISTRATION.md`; the steps, from building the container to the result, are in `HOWTO.md` beside it. `docs/STATE_OF_THE_ART.md` ranks this work.
 
 ## What was attempted, 2026-09-03
 
 | Route | URL | Outcome |
 |---|---|---|
 | Official GRASS GIS addon | `https://grass.osgeo.org/grass83/manuals/addons/r.avaflow.html` | **404**. `r.avaflow` is not in the official `grass-addons` collection, so `g.extension extension=r.avaflow` cannot resolve it. |
-| Canonical public source repository | searched GitHub / GitLab for an upstream-maintained `r.avaflow` | **none found**. Third-party mirrors and forks exist but none is the canonical distribution, and building a hazard model from an unattributed mirror would defeat the point of the exercise. |
-| Project site download | `https://www.avaflow.org/` | **registration wall**. The download is gated behind a form requesting name, institution and email. That registration was not performed. |
-| Container base | GRASS GIS official images | **amd64 only**. This machine is macOS arm64; Docker buildx can emulate amd64 but slowly, and it is moot without the addon source. |
+| Public source repository | searched GitHub / GitLab for an upstream-maintained `r.avaflow` | none found, only third-party mirrors and forks. **The record does not mention Zenodo.** |
+| Project site download | `https://www.avaflow.org/` | a form asks for name, institution and email; that registration was not performed. **The record does not mention the author's other site.** |
+| Container base | GRASS GIS official images | amd64 only. This machine is macOS arm64; Docker buildx can emulate amd64 but slowly. |
 
-The founder's decision, recorded in the Prompt 2 plan: implement a documented depth-averaged
-solver substitute in-repo and label it **NOT r.avaflow** everywhere.
+The founder's decision, recorded in the Prompt 2 plan and made while serac believed
+that r.avaflow could not be had: implement a documented
+depth-averaged solver substitute in-repo and label it **NOT r.avaflow** everywhere. The label is still right.
 
 ## What serac uses instead
 
@@ -52,6 +65,5 @@ alternative, and `reports/MODEL_CARD_runout.md`.
 ## Outstanding
 
 **Cross-validation against r.avaflow is outstanding.** Until it is done there is no multi-phase
-reference against which to separate serac's structural biases from implementation error. Doing
-it requires either obtaining r.avaflow through the registration route or finding an
-authoritative mirror; whoever does it should record the outcome by editing this file.
+reference against which to separate serac's structural biases from implementation error. It is work not
+done, and nothing known today prevents it. Whoever does it should record the outcome by editing this file.

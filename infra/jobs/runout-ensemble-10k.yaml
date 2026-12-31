@@ -96,11 +96,12 @@ spec:
     - "BLOCKED until a new design is frozen for solver_version above, with the ranges and limits proposed in reports/runout_range/REPORT.md; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
     - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.7.0 does; v0.2.0 did not."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
+    - "That new design holds the 10,000 members. `serac runout run` runs the members of the frozen design and takes no count, and the committed design has 230."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."
 
   notes: >-
-    Do not launch without confirmation: this is a paid job. The 200-member local ensemble in
+    Do not launch without confirmation: this is a paid job. The 230-member local ensemble in
     reports/runout/ is the evidence base for every gate in validate-runout; 10^4 buys a denser
     Latin hypercube, not a better solver. Cross-validation against r.avaflow would be a better
     use of the same money.

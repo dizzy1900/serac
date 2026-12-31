@@ -1,6 +1,6 @@
 # Release status
 
-Honest maturity ledger. Updated: 2026-12-30, when pull requests 38 (timing scripts for the ensemble), 39 (Langtang's benchmark pack), 41 (published asset costs), 45 (brief for a specialist), 44 (the owner's decisions) and 42 (plan of force inversion 0.6.0) were merged. None of them makes a model better or meets another criterion. On 2026-12-27 it was 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast). On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
+Honest maturity ledger. Updated: 2026-12-31, when pull requests 48 (the status pages), 46 (whether a detector can work within 180 s) and 47 (a study of M2's mass) were merged. On 2026-12-30 it was 38 (timing scripts for the ensemble), 39 (Langtang's benchmark pack), 41 (published asset costs), 45 (brief for a specialist), 44 (the owner's decisions) and 42 (plan of force inversion 0.6.0). None of them makes a model better or meets another criterion. On 2026-12-27 it was 33 (side outflow counted apart), 34 (what the solver's misses do to arrivals), 35 (the benchmark's missing analyses and cost), 14 (conditioned river beds) and 15 (the v2 forecast). On 2026-12-26 it was 18 (the detector work), 29 (logging of failures), 19 (force inversion, opt-in versions), 13 (runout solver v0.6.0), 28 (its compiled step), 20 (a study of the wave paths) and 27 (force inversion 0.4.0, opt-in, not accepted). A cell is `yes` only when the corresponding command has
 actually been run and passed on `main`. New readers should start with `docs/HANDOVER.md`.
 
 **This tree has runout solver v0.7.0 (ADR-0030, pull request 40), which the owner has not accepted yet.** What it says of M4 is about that version.
@@ -71,9 +71,9 @@ Consequences, all intended:
 
 | Suite | Checks | Result |
 |---|---|---|
-| `validate-events` | 80 | pass |
+| `validate-events` | 81 | pass |
 | `validate-aoi` | 107 | pass (3 warnings: hand-digitised geometry) |
-| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75) |
+| `validate-ingest` | 16 | pass (2 warnings: 599 transient rows; two requests share one DEM path, gap 75). Since 31 December 2026 a third: ledgered files that are not on disk (gap 10) |
 | `validate-cube` | 24 | pass |
 | `validate-stream` | 33 | pass |
 | `validate-contracts` | 27 | pass (23 contracts) |
@@ -82,10 +82,11 @@ Consequences, all intended:
 | **`validate-runout`** | **41** | **FAIL — 5 unmet criteria** (three because the solver is v0.7.0 and the only ensemble and the surrogate are v0.2.0's; arrival coverage 0.794; how often each side of an interval is missed was never recorded), 2 warnings: no v2 ensemble, so its statistical gates are unscored; and no corridor elevation model at its ledgered path, so the bed was not rebuilt |
 | `validate-watch` | 44 | pass (1 warning: transient rows). **A pass verifies the superseded v1 backtests as evidence; there is no current M3 result** (gap 31) |
 | `validate-e2e` | 23 | pass (3 warnings: no forecast on either replay, 0 of 14 assets costed) |
-| **total** | **456** | |
+| **total** | **457** | |
 
 The counts and results in this table were read from one GitHub run,
-[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026.
+[52902285581](https://github.com/dizzy1900/serac/actions/runs/52902285581) on `main` at `71dce72`, 30 December 2026,
+except that `validate-events` gained a check on 31 December (80 before, 456 in all).
 One check of `validate-lfh`, added by pull request 19, stops the rejected config 0.3.0
 from being sealed. The suite judges M2's default config 0.1.0 only. That run had solver v0.6.0. With v0.7.0 every suite has the same counts and the same unmet criteria, as run
 [52869062033](https://github.com/dizzy1900/serac/actions/runs/52869062033) on `1cf9e3c`, the branch of pull request 40, shows. `validate-runout`
@@ -148,15 +149,17 @@ there.
 
 ## Open pull requests
 
-Four drafts on 30 December 2026: 40 (runout solver v0.7.0), 43 (why flow is late in V-shaped valleys), 46 (whether a detector can work within 180 s) and 47 (M2's mass). Nothing in this file rests on them. `docs/HANDOVER.md`
+On 31 December 2026: two drafts, 40 (runout solver v0.7.0) and 43 (why flow is late in V-shaped valleys). Nothing in this file rests on them. `docs/HANDOVER.md`
 says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
 
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
-closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The minor
-ones have not been gone through again. Most of the ten were the same shape: a
+closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The 26 minor ones were gone
+through on 2026-12-31: 7 had been closed, 13 are mended, 3 are parts that were never built (gap 144), and
+3 are still open (gaps 145, 146 and 148). Each has its verdict at the end of the audit file. An AI agent did this, and no
+person has reviewed it. Most of the ten majors were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
 whose premise is that its reports can be trusted, that is the more serious half of the list.
 
@@ -167,7 +170,7 @@ The ten majors, in the order I would take them:
    run again on both fixtures and gap 57 now states the two results separately. Item 2 of the "never
    claim" list in `CLAUDE.md` still says "both real fixtures"; changing that list is left to the owner.
 2. ~~**`serac watch` is not a registered CLI command**, so M3's documented reproduction sequence
-   cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all eleven
+   cannot be run as written.~~ **Closed 2026-09-10.** `cli_watch.app` is mounted, all ten
    commands are reachable, and `tests/unit/test_cli_mounting.py` now fails if any `cli_*` module
    defines a Typer app that `serac` never mounts — which is how 460 lines went unreachable
    without anything noticing.
@@ -235,10 +238,10 @@ The ten majors, in the order I would take them:
    **Still open on this suite:** `_check_runout_bearing` retains an invented 45-degree band, and
    `reports/validation/lfh.json` was deliberately not rewritten, so the stale report still reads
    `passed` until the suite is re-run on a sealed tree.
-8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,844
-   retained `fetched` ledger rows, 6,802 point under `data/raw`, `data/interim` or `data/features`,
-   which git does not carry, so those bytes cannot be recovered from the repository (counted
-   2026-12-26).
+8. **DVC tracking is nominal**: no `dvc.lock` is committed and no remote is configured. Of 7,858
+   retained `fetched` ledger rows, 6,813 point under `data/raw`, `data/interim` or `data/features`, at 6,326
+   files. Git carries two of them, so the others cannot be recovered from the repository (counted
+   2026-12-31). Looked at again on 2026-12-31 and still open: gap 10 says what it needs.
 9. ~~**The cube's `s1_coherence_t` / `s1_los_velocity_t` layers cannot consume the 517 real HyP3
    products**, and Known gap 11 misstates the reason.~~ **Addressed in code 2026-09-27, not yet
    exercised on the real crops** — see Known gap 11.
@@ -345,7 +348,7 @@ entry. Ordered by what blocks the most.
   seal hashes configuration, not code: it cannot see that the draw scheme changed after it was
   written, which is why the sentence above has to say so.
 - **Gap 39 — no independent simulator.** `serac-swe-voellmy` has never been cross-validated
-  against r.avaflow or any other code, so its structural bias cannot be separated from
+  against r.avaflow, and against D-Claw only in ideal channels and one shortened corridor. So its structural bias cannot be separated from
   implementation error.
 
 **Half-finished work**
@@ -400,7 +403,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | CLI skeleton (`serac --help`, `--version`) | yes | yes | yes | n/a | n/a | no |
 | Domain contracts (`Range`, `SourceRef`, `FieldNote`, `MassMovementEvent`, geo, forecast, avoided-loss, slope-watch) | yes | yes | yes (validators, both paths) | n/a | no | no |
 | `serac schema export` + `contracts/*.v0.json` + drift test | yes | yes (23 contracts) | yes | n/a | n/a | no |
-| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 80 checks) | sources fetched live 2026-09-03 | n/a | no |
+| Event library (14 records) + `serac events add/report/build-index` | yes | yes | yes (`validate-events` 81 checks) | sources fetched live 2026-09-03 | n/a | no |
 | AOIs (lhende-khola-trishuli, chamoli-rishiganga, blatten-lotschental) | yes | yes | yes (`validate-aoi` 107 checks, 3 warnings) | OSM/agency sources fetched 2026-09-03 | n/a | no |
 | Sentinel-1 ASF adapter (download: Earthdata username/password or `EARTHDATA_TOKEN`) | yes | yes | yes | search only; neither download auth path has run live | no | no |
 | HyP3 InSAR adapter + pair planner | yes | yes | yes | **yes — 517 burst-InSAR products delivered 2026-09-03** | no | no |
@@ -411,12 +414,12 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | ERA5 adapter | yes | yes | yes (fakes) | no (no CDS key) | no | no |
 | GACOS request/poll adapter | yes | yes | yes (fakes) | no (email workflow) | no | no |
 | Feature cube (`build_cube`, Zarr v3, STAC) + `serac cube build/describe` | yes | yes | yes (`validate-cube` 24 checks) | n/a | no | no |
-| DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
+| DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes (nothing recorded with it: no lock, no remote; gap 10) | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
 | `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
 | FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,710 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
 | EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 1,067 by 2026-12-24, 137 of them moment-tensor sets | n/a | no |
-| SeedLink feed + ingestor | yes | yes | yes (fake client) | no (endpoint unverified) | n/a | no |
+| SeedLink feed + ingestor | yes | yes | yes (fake client; the real one against a local socket) | 2026-12-31: four records of one station in two short trials (gaps 58, 193) | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
 | GEOGLOWS ECMWF hydrometric adapter (modelled discharge, not a gauge) | yes | yes | yes (38-day cut of one real retrospective payload) | partial — the cut's 38 values were re-checked against the live `retrospectivedaily/441020026` response on 2026-09-27 and matched exactly; the adapter's own HTTP client has not run online | no | no |
@@ -475,8 +478,8 @@ ADR-0019 (the v2 forecast) comes with this tree.
 
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
-| `serac-swe-voellmy` v0.7.0 solver (**NOT r.avaflow**; the owner has not accepted this version) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029, ADR-0030) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **36 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
-| r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
+| `serac-swe-voellmy` v0.7.0 solver (**NOT r.avaflow**; the owner has not accepted this version) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029, ADR-0030) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **36 verification cases unmet**, gap 84) | n/a | **no — not cross-validated against an independent multi-phase simulator; r.avaflow is public but was never run here (gap 160)** | no |
+| r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — the source is public, nothing was built (gap 160)** | n/a | n/a | n/a | no |
 | Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.7.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
@@ -557,7 +560,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    on TDX-Hydro reach 441020026 (Trishuli near Galchhi), not a gauge and not real time; its
    forecast endpoints are not wired. The gap stands.
 3. **ERA5 and GACOS are absent.** No CDS key and no GACOS email workflow were available. The
-   ERA5 cube layer is a labelled synthetic placeholder under `tests/fixtures/synthetic/`;
+   cube layer `era5_t2m_t` is `not_fetched` and empty in every AOI cube. The one ERA5-like file, under
+   `tests/fixtures/synthetic/`, belongs to a made-up area and only tests the regridding.
    GACOS is `not_fetched`. M3 therefore corrects the troposphere with MintPy
    `height_correlation`, which removes only the elevation-correlated part of the delay — the
    largest known error source in its velocities.
@@ -585,29 +589,43 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    the record, and `validate-runout` fails if a committed artifact carries anything else
    (`langtang_targets_come_from_the_event_record`, `langtang_sanity_md_renders_from_its_json`).
    Gap 73 is the history.
-8. **The seismic and ComCat fixture ledger rows carry no `event_id`/`aoi_id`**, so those
-   columns show `-` in `serac events report`; the ledger is append-only and was not rewritten.
+8. ~~**The ledger rows of the fixtures do not all name their event.**~~ Fixed 2026-12-31 in the reader. The three seismic rows of Langtang
+   say `langtang-2026`, which is no record's id, and the ComCat rows name no event. The ledger is append-only and was not rewritten.
+   `src/serac/pipelines/coverage.py` now knows the alias, and finds a ComCat product by the record's own ComCat ids, so `serac events report`
+   no longer calls Langtang's waveforms `not_fetched`. An undated ComCat product counts in all three windows of the report, as every undated row does.
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
    cropped to the AOI and deleted; those rows can never be re-hashed. The crops that replaced
-   them are ordinary retained rows and are re-hashed by `validate-ingest`.
-10. **No `dvc.lock`**: producing one requires running an ingest stage over the network.
+   them are ordinary retained rows, but the crops themselves are lost (gap 10), so nothing can re-hash them either.
+10. **DVC is set up and has recorded nothing.** There is no `dvc.lock`, no `*.dvc` file and no remote, so
+    where a document says that `data/raw`, `data/interim` or `data/features` are DVC-tracked, read
+    "meant to be". `dvc.yaml` has stages for two of the twelve folders under `data/raw` that hold ledgered files, and
+    for nothing under `data/interim`: the 3,102 HyP3 burst crops, the 1,590 files of the runout ensemble
+    and the Green's functions belong to no stage. This entry used to say that a lock needs a network run. It does not: `dvc commit` and
+    `dvc add` hash files that exist. But it cannot bring bytes back: the 3,102 burst
+    crops are lost and there is no backup, so they would have to be ordered again. `docs/HANDOVER.md` lists what
+    the owner's checkout still holds. For that part, stages for the undeclared folders are missing, and
+    a remote, which the owner has to provide. Until then `validate-ingest`
+    warns how many ledgered files it could not re-hash.
 11. ~~**The cube's S1 layers still prefer the synthetic placeholder over real burst products.**~~
     **Fixed in code 2026-09-27; no cube has been rebuilt from the real crops.** The S1 builders
     now take the entries `build_cube.select_entries` filtered by `raw_root`, prefer real fetched
     pairs over the labelled synthetic pair when both are in the window, and skip rows whose
     files are not on disk, so a fresh clone without the DVC data still builds from the committed
-    synthetic pair and says so. Two limits: the crops live under DVC and were not present in the
+    synthetic pair and says so. Two limits: the crops live under `data/raw` and were not present in the
     clone that made this change, so the preference is proved by unit tests on a stand-in pair,
     not by a rebuilt cube; and the 517 fetched burst products carry `_corr.tif` but no
     `_los_disp.tif`, so once real pairs are selected `s1_los_velocity_t` is **empty**, not
     synthetic, until a displacement raster is produced for them.
 12. **Terrain layers in the Chamoli fixture cube are partial.** The committed GLO-30 crop covers
     the source zone, not the whole corridor AOI, so `dem`/`slope`/`aspect` cover 11.7 % of the
-    cube grid and are `status: partial`, NaN elsewhere.
+    cube grid and are `status: partial`, NaN elsewhere. The DEM stages of `dvc.yaml` pass boxes of the
+    same small size, so running them would not give a full DEM either. `serac ingest dem --aoi <id>`
+    without `--bbox` asks for the whole AOI (it could not until 2026-12-31: the loader read a key
+    that no `aoi.json` has). Nobody has run it.
 13. **The NISAR GCOV (HDF5) and ERA5 NetCDF-4 readers are untested against real products.**
     `h5py` 3.16.0 *is* in the locked environment (this entry previously said it was absent,
-    which is no longer true), but NISAR is `listed` and ERA5 is synthetic, so neither reader has
-    ever parsed a real product.
+    which is no longer true), but no NISAR granule and no ERA5 file has been fetched, so neither
+    reader has ever parsed a real product.
 
 ### M1 — discriminator
 
@@ -676,8 +694,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     not independent, and both spans are the same three hours of one day. See
     `reports/m1/false_alarm_rate.json`. Publishing a rate meets one criterion;
     `false_alarm_rate_acceptable` holds it to 0.10 per day, and v0 fails that.
-87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
-    model is not refitted.** (a) Receivers were chosen from metadata without asking which had
+87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed but for (b),
+    which is only tested for (corrected 2026-12-31); the committed model is not refitted.** (a) Receivers were chosen from metadata without asking which had
     data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on
     where the event sits in the window: 9 of the 10 held-out earthquakes change class when the
     window moves (`reports/m1/window_shift_v0.json`). The gate now fails on that. (c) The same
@@ -828,17 +846,20 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 37. **`insufficient_data` can be misread as safe.** A unit outside the footprint, below the
     LOS-sensitivity floor or in layover or shadow is not being watched. It is never reported Quiet, but a reader
     skimming a tier table can still mistake absence for safety.
+    **Partly closed 2026-12-31:** `serac watch tiers` sorted these units last and cut the table at 25 rows, so they could vanish without a word.
+    It now says first how many slopes are NOT WATCHED and that this is no sign of safety, calls them so in their row, and counts what the table leaves out.
+    `contracts/README.md` tells other programs the same. **Still open:** the contract cannot force them to, and nobody outside serac has read the table.
 38. **Slope units are not `r.slopeunits`** and not a hydrological half-basin delineation (GRASS
     containers are amd64-only on the dev machine), so they are not comparable with the
     published slope-unit literature.
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.7.0, NOT r.avaflow.** r.avaflow could not be
-    obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
-    a registration wall. The acquisition attempt is recorded with dates and URLs in
-    `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
-    outstanding**, so structural bias and implementation error cannot be separated.
+39. **The solver is `serac-swe-voellmy` v0.7.0, NOT r.avaflow.** r.avaflow is public
+    (gap 160) but was never downloaded, built or run here: `infra/docker/ravaflow/README.md`.
+    **Cross-validation of v0.7.0 against an independent simulator is outstanding.** Older versions met the
+    two-phase code D-Claw on ideal channels and one shortened corridor, and it did not confirm them
+    (`reports/runout_range/REPORT.md`; added 2026-12-31). So structural bias and implementation error cannot be separated.
 40. **The frozen ensemble stops short because of its ranges and a solver error, not because
     single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
     the corridor stops the flow and that this was the dominant finding. `mu` was sampled no lower than
@@ -919,6 +940,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     30 m.** That set is published as `CorridorTerrain.frame_valid` rather than averaged in;
     chainage binning needs only `s` and is unaffected, but any future use of `n` must respect
     it.
+    **Closed 2026-12-31.** The offset `n` is in use, by the bed repair, the barrier rule and the bed checks, and only as the distance to the river line.
+    That is right in and outside the set: within 0.6 m on a 30 m lattice over the whole buffer. (A commit message says "on every cell, to 0.17 m"; that was a sample of 4,000 points.)
+    Only the way back to the map is not unique. `tests/unit/models/test_runout_corridor.py` checks the distance, and fails if code outside `corridor.py` takes the way back.
+    The docstring in `corridor.py` still says that only `s` is used. That file belongs to what the launch plan freezes, so it was left alone.
 
 ### M5 — avoided loss and alerting
 
@@ -975,8 +1000,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     0.06 and 1.6, and it first fires at 02:52:54Z on `NK.KKN..BHZ` (ratio 23), 45 s after origin. This
     entry used to say that it fires on noise in both. Firing after the origin on one record is not
     evidence that it detects anything. The threshold was deliberately not tuned.
-58. **SeedLink endpoint unverified.** `geofon.gfz.de:18000` is configuration, not a verified
-    endpoint. No live SeedLink stream has ever reached this code.
+58. ~~**No live SeedLink stream has ever reached this code.**~~ Fixed 2026-12-31, and the cause was a fault of serac: **its client could not connect to any server.**
+    ObsPy 1.5.1 compares its connect time limit with a number, and serac left the limit unset. All tests used a fake client, and the online test skipped, which looked like a server that does not answer.
+    `src/serac/adapters/seismic/seedlink.py` now sets the limit while connecting only. The client then received records of `GE.KBS.00.BHZ` from `geofon.gfz.de:18000` in two short trials, one and three of them, and they were not kept. What that does not show is gap 193.
 59. **Redis Streams untested against a live server.** `RedisStreamsBus` is unit-tested with
     fakeredis only; the `redis`-marked test has never run. That includes the crash recovery and
     dead-lettering added on 2026-12-24 (ADR-0007): before it, a stage killed mid-batch never got
@@ -999,12 +1025,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     same test also resolves every manifest's argv against the installed CLI, so "never
     executed" no longer implies "never checked": the commands are known to parse, and what is
     unknown is what they cost and produce when run.
-62. **`SourceRef` exists twice** — `domain/common.py` for the event library and
+62. ~~**`SourceRef` exists twice**~~ — `domain/common.py` for the event library and
     `models/lfh/references.py` for the force-history references. The LFH copy carries extra
     resolution provenance, so they are not redundant, but the duplication let a review fix land
     on one copy and silently miss the other.
-    `tests/contract/test_source_ref_copies_agree.py` now fails loudly on divergence; merging the
-    two properly is outstanding.
+    `tests/contract/test_source_ref_copies_agree.py` fails loudly on divergence.
+    **Closed 2026-12-31:** URL, DOI, year, checksum and the peer-review flag have one definition, in `src/serac/domain/common.py`, that both classes use, and the test checks it.
+    The classes stay apart, because one of them is part of a published contract. They still differ in `id`, `kind`, `authors` and `content_type`. No contract changed.
 63. ~~**`make underwriting-check`'s help string is stale.**~~ Fixed: the Makefile, `README.md`
     and `CLAUDE.md` now describe what the target does (the Lhende avoided-loss computation,
     exit 0) rather than the Prompt 1 stub it replaced.
@@ -1097,7 +1124,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     work, or if a claim that the environment lacks a package names one that imports. Every one
     of the failures above is caught by one of those nine checks. What the test cannot check is
     whether prose is *true* — only whether it is consistent with the ledger and the tree.
-71. **The `SLC-BURST` listing cache is written under `data/` with no ledger row.**
+71. ~~**The `SLC-BURST` listing cache is written under `data/` with no ledger row.**~~
     `src/serac/adapters/eo/asf_bursts.py` writes
     `data/interim/watch/bursts/<aoi>_<start>_<end>.json` and appends no `ManifestEntry`, while
     CLAUDE.md's fixture policy says nothing may be written under `data/` without one. Its
@@ -1105,7 +1132,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     corrected rather than the ledger backfilled, because the listing is the input to the frozen
     M3 track-selection rule and a row written now would carry a retrieval time and a checksum
     for bytes fetched on 2026-09-03. Found while reconciling `docs/DATA_SOURCES.md` against the
-    ledger (gap 70). The listing files themselves are DVC-tracked and are not in git.
+    ledger (gap 70). The listing files themselves are not in git, and nothing else holds them (gap 10).
+    **Closed 2026-12-31 for every new listing:** `serac watch select-track --online` appends a row with the checksum. The listings of 2026-09-03 keep none, for the reason above. Other files of the slope watch have none either (gap 192).
 72. ~~**`docs/ARCHITECTURE.md` described the tree of the previous prompt.**~~ Fixed 2026-09-04.
     Dated 2026-09-03 and never revised when M1–M5 merged, it said the LFH inversion and the
     cascade surrogate were `planned (P2)` with their "module path decided in Prompt 2" while
@@ -1219,16 +1247,14 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     without comment: at 90 m the committed Chamoli fixture covers 2,156 of 12,691 corridor cells and the
     Blatten one 1,963 of 7,013. The terrain summary now counts the cells left out, as
     `corridor_cells_without_dem`.
-    **Still open:** the path does not name the bounding box, so two boxes with one buffer still share
-    it. The slope watch now takes the crop its slope units were cut from, by checksum
-    (`REGISTERED_DEM_SHA256` in `src/serac/models/watch/raster.py`), and stops if it is not on disk; an area
-    with no registered crop still gets its largest.
+    **Closed 2026-12-31:** the path also holds a hash of the pixels that are read, so two boxes no longer share it. The slope watch takes the crop its slope units were cut from, by checksum
+    (`REGISTERED_DEM_SHA256` in `src/serac/models/watch/raster.py`), and stops if it is not on disk. In an area without a registered crop it took the largest; with more than one it now stops and lists them.
 76. **Three ledger rows carry download links that have expired.** Found 2026-12-24. `serac sources
     fetch` records the address a download redirects to. For the ICIMOD synthesis and the two
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
     AOI now give the publishers' own addresses, which served the same bytes on 2026-12-24, and a test
     rejects signed links there. The ledger rows are append-only and were not changed: use
-    `params.requested_url` in them. **Still open:** the command would record such a link again.
+    `params.requested_url` in them. **The command no longer records such a link (2026-12-31):** it takes the address that was asked for, and refuses a signed one.
 77. **What a cascade alert says rests on assumptions, and nobody outside serac has read one.**
     Found 2026-12-24 by an adversarial review; the rules now in force are ADR-0020. These are
     assumed: a place stays in force for 1 h after its arrival window closes, 30 min are allowed for
@@ -1519,13 +1545,13 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Lamplugh), Taan Fiord reads 1.68 times its published peak, and every mass median lies above its
     published interval. The change shows how much the older forces depended on the fault. It does
     not show that the new ones are right.
-101. **M2 can report the runout backwards, and nothing in the output says so.** In 57 of 744 computed
+101. **M2 can report the runout backwards, and no test of its own notices.** Since 2026-12-31 the notes of every new computed run say so (`KNOWN_LIMITS` in `src/serac/models/lfh/pipeline.py`); stored records do not. In 57 of 744 computed
     synthetic cases of 60 to 150 s under 0.4.0 the bearing was 135 degrees or more out, and all of them
     passed the refusal tests. Taan Fiord's bearing is a different failure: 336 degrees against a
     published 96, on both station sets, with an interval that excludes 96. Its cause is not known. No
     bearing from M2 should be used.
     **Since 2026-12-30 the main cause of the reversals is known, and most of Taan Fiord's error goes with it (gaps 115 and 116).** Nothing is repaired yet.
-102. **M2 reads short pushes low without saying so.** Its band starts at 20 s. Synthetic forces lasting
+102. **M2 reads short pushes low.** New runs say so in their notes since 2026-12-31 (gap 101); stored records do not. Its band starts at 20 s. Synthetic forces lasting
     30 s in all come back at 0.51 to 0.81 of their peak in the median under 0.4.0, and many of them
     compute. A peak force is a lower bound if the source may have been short.
 103. **The leave-one-out test barely holds against earthquakes.** The best of 191 earthquake windows
@@ -1553,7 +1579,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     before the index is worked out on such a bed.
     (f) Some scripts know only closed beds. `runout_range_study.py`, and `runout_dclaw_case.py` through it, refuse others.
     `runout_compiled_report.py`, `runout_grid_cost_report.py`, `runout_stability_report.py` and `runout_step_cost_report.py` build the
-    solver without side outlets, so there the edge would be closed without a word. Forecasts carry the standing sentence that every
+    solver without side outlets. Since 2026-12-31 they refuse such a bed too. Before, the edge would have been closed without a word. Forecasts carry the standing sentence that every
     cell drains to the downstream end (`FORECAST_ASSUMPTIONS`), which is false for a surrogate trained on an open bed.
 
 ### What the missed solver cases do to an arrival (number 107)
@@ -1666,7 +1692,7 @@ Found 2026-12-30. Exploratory: `reports/m2/v0.6.0/README.md`. The plan is `repor
     11 to 23 of 36 reversed solutions. The one that catches all of them refuses 39 % of the right slides that drop first, Lamplugh among them, which slid north by published sources (doi:10.1029/2022JF006903).
 129. **An Earth model that is a few seconds off can reverse a slide without any noise.** Seven of the review's 13 reversed cases are a 20 s push at Chamoli's distances, and all seven come out right when the truth uses the kernels' own Earth model. The other six
     come from one disturbed noise window. So a bound over noise windows does not cover the first cause, and on Langtang's paths the Earth model is further off (gap 90).
-130. **M2's force is a lower bound, and nothing in its output says so.** Slides that drop within a few seconds can read 0.4 of their true peak on synthetics, because the band starts at 20 s (compare gap 102). None of 3,264 cases read more than 1.5 times too high. A peak
+130. **M2's force is a lower bound.** The notes of new runs say since 2026-12-31 that short pushes come out too small (gap 101). Slides that drop within a few seconds can read 0.4 of their true peak on synthetics, because the band starts at 20 s (compare gap 102). None of 3,264 cases read more than 1.5 times too high. A peak
     force also depends on the band: Lamplugh reads 1.9 to 2.2 times the published 2.55e11 N, and 1.2 to 1.4 times in the published band of 20 to 70 s.
 131. **M2's mass is wrong for slides whose slope changes, and its interval is too narrow.** Both estimators assume one slope. On synthetics that drop first the middle 95 % of the impulse mass runs from 0.3 to 4.6 times the truth, and its own interval holds the true value in 65 % of
     cases. At Lamplugh the two estimators differ by a factor of 8 to 10, and at Taan Fiord by up to 3.45 (limit 3). So config 0.6.0 is expected to break its rule G14.
@@ -1687,7 +1713,10 @@ arithmetic from public station lists, not measurements of a detector.
 135. **`LHZ` channels arrive too late for a live detector.** On four open servers the newest sample of a live `LHZ` stream was 154 to 241 s old in the median, against 4 to 8 s
     for `HHZ`. v2 read `LHZ`, and M2 0.1.0 reads only `LH?`. A live lane has to filter `HHZ` or `BHZ` itself. One snapshot, 31 December 2026.
 136. **A public pre-trained classifier has learned from the catalogue of M1's unopened test set.** QuakeXNet's third version was trained on 1,866 ESEC waveforms, and the paper does not say from which
-    events. Its earlier versions were tested on 245 ESEC events, and the Alaska detector was tuned partly on ESEC data. Scoring any of them on that test set would prove nothing. Nothing in serac checks for this yet.
+    events. Its earlier versions were tested on 245 ESEC events, and the Alaska detector was tuned partly on ESEC data. Scoring any of them on that test set would prove nothing.
+    **Partly closed 2026-12-31:** the two functions that score a trained classifier (`evaluate` and `paired_bootstrap` in `src/serac/models/discriminator/evaluate.py`) ask for the event groups it learned from.
+    No list, an empty one, or one that names a test event refuses, before the seal is written. **Still open:** an event under another name than serac's is not recognised, so a person has to match an outside list first;
+    and a script with its own scoring, like that of M1 v2, does not pass through these functions. That one judges only v2's own thresholds and stays shut without a committed seal.
 137. **v2's assumed 1,200 s until an earthquake is catalogued is too short for some.** For 15 earthquakes of M5 or more from September to December 2026 that the USGS national centre
     reported, the oldest solution still listed came later than that in three. An earlier one that was deleted would not show.
 
@@ -1705,3 +1734,125 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
     Right after an event nobody knows it: M2's own places are 2 to 10 km off, and whether relief can give a fall was not tested. Nothing in serac turns a mass into the volume M4 needs.
 142. **The proposed mass probably reads low, and its proposed second estimator cannot show it.** On the three known slides it gives 0.56 to 0.75 of the published centres. Drag, spreading and failures in stages all lower it, and the study had none of them. The second estimator rests on the same friction
     assumption: when the first is more than a factor 2 off, the two still agree within a factor 3 in 96 % of synthetic cases. ADR-0034 lists what a new plan has to change.
+143. **The two fixed numbers of the proposed mass are not what published slides give.** Its energy share of 1/3 compares with a mean of 0.24 over 29 slides (doi:10.1126/science.1232887) and single values from 0.06 to 0.31. Its 1.4 between the height from crown to toe and the fall of the centre of mass compares with
+    1.4 to 4.2 at five slides. The proposed plan of config 0.7.0 (`reports/m2/PREREGISTRATION_v07.md`) carries both as ranges. It is not registered, nothing in it has been run, and it advises not to run it and to give M2 no mass. While looking for sources its author saw single published values of three validation events; section 1 there says which.
+
+### Found by going through the September audit again (numbered from 144)
+
+Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_2026-09-04.md`.
+
+144. **Five things the brief asks of M1 are not there, and only the audit said so.** (a) The deep model
+    reads waveforms, not spectrograms, and uses no SeisBench code. (b) No setting puts it into the streaming
+    lane. It was not promoted, so nothing is lost by that. (c) No training command records a run through the
+    `Tracker` port, and there is no Weights & Biases adapter. (d) The landslide catalogue of Ekström and Stark
+    (2013) was never fetched, and no reason is recorded. (e) The committed latency reports do not come
+    from `serac replay`. None of this was built on 2026-12-31. v0 is not usable in any case (gap 86).
+145. **`validate-discriminator` never asks whether the deep model beats the baseline.** The brief's bar is a test F1 at
+    least the baseline's. The deep model has 0.500 against 0.516, so it is not met.
+    `shipped_default_f1_at_least_the_alternative` asks another question, whether the decision not to promote follows from
+    the interval, and passes. A criterion for the bar would be a tenth unmet one, and CI would stay red until the
+    owner accepts it by name. So it was not added.
+146. **`serac cube build` breaks the rule that nothing is written under `data/` without a ledger entry.** It writes the
+    cube and its catalogue to `data/features/<aoi>/` and records nothing. No cube is committed. A row is
+    not enough by itself: a Chamoli cube built on a fresh clone holds the synthetic Sentinel-1 pair, and nothing synthetic may be under
+    `data/`. Somebody has to decide whether such a cube goes elsewhere or is refused, and what a row for a folder hashes.
+147. ~~**Two event records hold unknowns without a note, and two contradict themselves.**~~ Fixed 2026-12-31. The free text of
+    `south-lhonak-2023` and `blatten-2025` no longer says `false` where the fields are `null`. The three null uncertainties
+    of `langtang-lhende-2026` and `langtang-2015` have a note, and `validate-events` asks for one. No value changed. Nothing
+    registered or stored holds the hash of these four records, except the index, which was rebuilt. The model itself still accepts such a null
+    without a note, so that the published contract stays as it is.
+148. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
+    them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.
+
+### A release volume for the runout forecast (numbered from 149)
+
+Found 2026-12-31 by a design study, `docs/VOLUME_OPTIONS.md`. Nothing was run. The proposal is ADR-0035.
+
+149. **Nothing gives M4 a release volume within hours.** No published way read for the study is known within a factor 2. The best seismic one, a long-period magnitude, is good to about a factor 3.3 at 90 %, for a mass, on the slides it was made from. The one that gives a volume directly is good to about 7.
+    Elevation models are good to a few per cent, and their images come after days.
+150. **With no volume, the 5 % bounds of a v2 forecast hold on average over the volume range and not for each size.** In stored runs of a replaced solver the largest quarter of slides breaks the early bound an estimated 12 to 19 % of the time, and up to 31 % if friction is low too. The late bound has the same fault for small slides.
+    ADR-0035 proposes to give the answer for four volume classes as well. That needs the owner, code, a contract field, and an amendment before any member is run.
+151. **A new optional field in a contract breaks readers of the older schema.** The published schemas forbid unknown fields, and serac writes empty fields out, so even an unused one is refused. This holds for `transect_reach` of ADR-0019 too. **Since 2026-12-31 `contracts/README.md` tells consumers to update first**, and a test shows the refusal. The schemas are as strict as before, and nobody has been told in person: no consumer is known.
+152. **The published event list of a seismic volume method has coordinates in the wrong rows.** In doi:10.5066/P13FCYQO several late rows carry the place of another slide. Eight of M2's ten validation events are in that list. Nothing in serac reads it.
+
+### What a comparison with the state of the art found (numbered from 160)
+
+Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.md`. No person has reviewed it, and no code was run for it.
+
+160. **"r.avaflow could not be obtained" was wrong when written.** Version 4.0G has been on Zenodo since October 2024 (record 14005917, CC BY 4.0), and the author's site, landslidemodels.org, offers the source without a registration step on the page. The search had tried another site.
+    The living documents were corrected on 2026-12-31. Some places still say it, on purpose: see gap 171. Nothing was downloaded, built or run, and the licence inside the code was not read. serac's solver is still not r.avaflow, and is still not compared with it.
+161. **Alarms in the valley were never compared.** `docs/DETECTOR_OPTIONS.md` says it did not examine river gauges, trip wires, radar or geophones near the channel. The systems found that did warn on such flows use
+    exactly those, though only one has a published count (doi:10.5194/nhess-23-3015-2023). serac has no trigger that takes such a signal.
+162. **M2 was never compared with lsforce**, the open USGS package for the same task (doi:10.1785/0220210004). A published use of it explains 85 % of the Blatten records from stations 33 to 110 km away
+    (doi:10.1038/s43247-026-03983-1). M2's default explains 19 % and refuses, and M2 takes no station nearer than 0.5°. Stations, band and Earth model differ, so this does not say which code is better.
+163. **Damage follows from depth alone.** At Montecito only a model that used momentum flux gave the right number of damaged buildings (doi:10.5194/nhess-24-1459-2024, abstract read). M5 has no input for speed.
+164. **Alert texts are in English only, and give no route or safe place.** `src/serac/alerting/generator.py` sets `en-US`, and so do
+    `src/serac/streaming/cap_stage.py`, `src/serac/streaming/cap_stub.py` and the default in `src/serac/domain/cap.py`. In August 2026 the official texts in Nepal were
+    criticised for being generic and in one language. serac sends nothing, so nobody was affected.
+    **Partly closed on 2026-12-31:** `src/serac/alerting/texts.py` puts texts and routes that a person supplies into a `Test` message (ADR-0036, proposed). No such file exists, so every message is still English and still gives no route.
+165. **The breach relation is an old one, fitted to nine dams.** Newer ones are said to rest on 42 and 52 (doi:10.1061/(asce)nh.1527-6996.0000545, doi:10.1007/s10346-011-0271-y). Neither paper was read, and serac's
+    relation was never scored beside them.
+
+### What the design study of a valley alarm found (numbered from 166)
+
+Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed it, no model was run and nobody was contacted.
+
+166. **The study's valley is a judgement, not a result.** Of the four valleys scored with criteria fixed beforehand, three tie, and the tie rule still leaves the Seti Khola and the Dudh Koshi equal. A first draft scored
+    differently, with a path rule that the criteria do not contain. In the Marsyangdi, sensors and sirens stand already. Outside the Seti, roads and borders are general knowledge and were not checked.
+167. **The time bands rest on four events and are six times wide.** Their fast end comes from Huascarán 1970, seen only in a search summary of the abstract. The one check, the Seti flood of 2012, was known before the rule was
+    written. With that paper's own distance the flood was slower than the rule allows.
+    Nothing supports the rule beyond about 25 km, where the people live who would gain most time. Kharapani, measured at 25.2 km, was filled in although the rule leaves such cells empty.
+168. **The state of the gauges on the Seti is known only from a public portal.** On 2026-12-31 it showed no reading from "Seti at Jyamirebari" since July 2022 and from "Seti at Gha Chowk" since May 2025. Whether they are broken,
+    removed or only missing from the portal was not found. The first step of the study depends on it.
+169. **No published false-alarm count was found for trip wires, cameras or level radars used alone, and no price for a complete station in such a valley.** The limits in section 7 of the study (two false alarms a
+    monsoon, 5 % of the time dead, five years of upkeep) are therefore judgements, to be replaced by an operator before any test.
+
+### Found while correcting these pages (numbered from 171)
+
+171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
+    docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
+    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
+
+### Found while studying what the message says (numbered from 172)
+
+172. ~~**The headline can end in the middle of a word.**~~ Fixed 2026-12-31, generator 0.6.0. `src/serac/alerting/generator.py` cut it at 160 characters, and on the check forecast it ended with "2 of 2 tran". A longer headline now ends after a whole part, and says `[more]`. What is dropped, such as how many places are at risk, is in the description. Hazard, place and time come first and survive.
+173. **serac cannot check a supplied text.** It sees that a checker is named and dated, not that the person exists, reads the language, walked the route, or saw the last version of the file. Nor can it see that a text is in the language it claims. The rules of ADR-0036 catch common placeholders and tool names, not every one and not a false statement. The message carries the file's SHA-256, so that somebody can ask.
+174. **A supplied text carries no arrival time of its own.** The block has CAP's `onset` and `expires`, but the times for each place are in the English block only, in UTC. A withdrawal (`Cancel`) is in English only too.
+     **Looked at again on 2026-12-31 and left open.** A time put into or beside the text makes something the checker never saw. serac knows only UTC, and no AOI record holds a time zone: a reader who takes
+     a UTC time for the local one is hours wrong, and could think that the flow has passed. Somebody who knows the valley has to say how a time is written there, and check the finished message.
+175. **No evidence was found that a better text moves people in such a valley.** `docs/WARNING_MESSAGE.md` rests on reviews, surveys and interviews, mostly from the USA and Switzerland. The one trial found with real events was on weather, and there richer texts did not change what people said they had done.
+
+### Found while planning the comparison with r.avaflow (numbered from 177)
+
+177. **r.avaflow's code is under the GNU GPL, version 3, not only CC BY 4.0.** The licence file lies in its code folder on Zenodo and, byte for byte the same, in revision 7 on the author's site. Gap 160 says that it was not read; it was read on 2026-12-31, by range requests. serac may run it as a separate program and
+    store results. It may not copy, translate, link or commit its code. No source file was opened, so whether "or any later version" applies is not known.
+178. **A job manifest cannot describe a program that is not serac.** `tests/unit/test_job_manifests.py` wants every `command` to be a `serac` sub-command. `infra/jobs/ravaflow-comparison.yaml` therefore names only `serac validate runout`, which exits non-zero today, and lists the r.avaflow steps as text that nothing checks.
+    **Mostly closed 2026-12-31:** a manifest can name such a program, its licence and its argv under `spec.external_programs`, and the test checks that form. It cannot check that the program accepts the argv. `ravaflow-comparison.yaml` now names the script that starts both solvers; that r.avaflow accepts the options that script gives it is not known, because nobody has run it.
+179. **The turbulent friction of r.avaflow is not defined well enough on paper to translate it.** The paper (doi:10.5194/gmd-18-9879-2025, Table 1) prints the term without `g`, and the manual gives no unit. The two readings differ by a factor of 3.13 in speed. The proposed comparison (`reports/ravaflow_comparison/PREREGISTRATION.md`)
+    settles it with a probe that is not scored. Published values of this number must not be copied into serac before that.
+180. **How far solver 0.6.0 misses the speed in slanting channels at 30 m cells is not stored.** The speeds are at 60 m only. The delay of the front is stored at both, is smaller, and does not shrink at 30 m: 6 to 15 % in the three channels of the plan. A limit of 10 % on arrival would miss two of the three. So the proposed comparison cannot show beforehand that it would catch the fault at 30 m.
+181. **On three test beds with drops, 60 m cells are too coarse for both schemes that were tried.** The independent scheme that supplies their reference arrives 10, 10 and 24 % early there on the three beds of the plan, and 3 to 4 % at 30 m. So a miss at 60 m does not by itself show a fault of serac's solver,
+    although gap 84 (a) counts it as one. serac is early by more than that scheme on all seven beds of gap 84, at 60, 30 and 15 m.
+182. **Nothing starts either solver on the grids of the comparison with r.avaflow.** The grids and the reader exist (`scripts/runout_comparison_grids.py`, `src/serac/models/runout/comparison_reader.py`) and were tried on formulas only. Not written: a program that runs serac on the files, one that runs r.avaflow, and the table of stored rows.
+    That GRASS GIS reads the files is not tried either.
+    **Partly closed 2026-12-31:** `scripts/runout_comparison_run.py` runs serac on the files, prepares and starts r.avaflow in a container, lets the probes decide, keeps the rows and writes the result. It refuses until the plan is registered. serac's half was tried on a tiny bed outside the plan. r.avaflow's half was tried only on files that a test wrote (gap 187).
+183. **Which time r.avaflow writes on a grid, and whether an empty cell means dry ground, is not known.** In case A2 one second is 5 % of the speed, which is the whole limit. The plan says what to do in each case, and the probes must settle it before anything is scored.
+184. **In the comparison with r.avaflow "drop" is harder to reach than "keep", on purpose.** One unclear result of r.avaflow stops the first; the second needs two faults. The reasons are in section 5 of the plan. No person has agreed to them.
+185. **Case H of that comparison sees which program still changes with the cells, not which is right.** A steady error is not found unless it also shows in cases C or G. The plan now says "cannot tell" in the second case. The first stays open.
+186. **The stored results for the beds with drops used only two different places of the grid at 30 m cells, not four.** `scripts/runout_arrival_effects.py` moves the bed by 0, 15, 30 and 45 m, and 30 m is a whole cell there. So the median and "worst place" at 30 m in `reports/runout/ARRIVAL_EFFECTS.md` rest on two. No number is wrong. The plan now uses quarters of a cell.
+
+### Found while writing what starts both solvers (numbered from 187)
+
+187. **What serac tells r.avaflow, and how it reads its files, was never tried on r.avaflow.** `src/serac/models/runout/comparison_ravaflow.py` was written from the text of its manual, its paper and GRASS's manual, because its code is under the GPL. Each parameter is marked as stated or INFERRED.
+    Inferred are, among others, three friction values for one phase, that x is east and y is north, the name of the command, and that plotting stays off without its flag. The probes test the friction, the directions, the clock and empty cells. The rest shows only when it is run.
+188. **r.avaflow takes a material without friction for a fluid.** Its paper says that a material is solid if its internal friction angle is above 0. So case F and probe P4 run through other terms than all the other cases. That F is right says nothing about the pressure in the others, and P4 tests the directions for a fluid only. Named in section 3 of the plan.
+189. **The lock on the comparison stops mistakes, not intent.** `scripts/runout_comparison_run.py` refuses until the plan is registered, pinned and committed, and `solve` knows the plan's ground by its checksum. Somebody who calls a solver on a bed changed by a millimetre, or deletes rows before they are committed, is not stopped. Nobody but the person who runs it can vouch for that.
+190. **The comparison may misjudge why r.avaflow failed or how fast it is.** If the machine kills only a part of it for lack of memory, that looks like a crash, and one failed run rules out "drop". Its time is that of the whole command, with what it writes; serac's is that of the solver alone. Both lean against r.avaflow, and the plan says so.
+191. **The depth below which r.avaflow shows no speed was changed without knowing what else it does.** The manual says that it serves "the display of velocities and the computation of maximum velocities". The plan sets it to 0.02 m, not the default 1 m, so that no speed that is read is blank. If the maximum sets its time step, thin fast water could make its runs slower or different. Only its source or a trial can tell.
+
+### Found while closing small gaps (numbered from 192)
+
+192. **The slope watch writes other files under `data/` without a ledger row.** The burst listings have one now (gap 71). The slope units and their label raster, the network plan, MintPy's working files and the watch cube have none.
+    None of them is committed. The single files are easy to record when they are next made; for a folder somebody has to decide what a row hashes, as in gap 146.
+193. **Live reception was tried only twice on one day, for four records of one station.** Nobody has measured delay, outages or reconnection over hours. serac also asks for a channel and not for its location code,
+    so a station with two sensors would send both. And the online test skips on any error, which is how gap 58 stayed hidden.

@@ -113,7 +113,10 @@ def empty_attrs(source: str, units: str, processing: str) -> dict[str, Any]:
         units=units,
         processing=processing,
         native_resolution_m=None,
-        notes="no fetched product for this AOI/window in the ledger; all values are NaN",
+        notes=(
+            "no fetched product for this AOI/window is both in the ledger and on disk; "
+            "all values are NaN"
+        ),
     )
 
 

@@ -88,7 +88,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Provenance contract | `src/serac/domain/manifest.py` (`ManifestEntry`, `DataSource`, `ManifestStatus`, `Retention`, `Provenance ∈ {real, derived, synthetic}`, ADR-0016) | `present` |
 | Ledger port | `src/serac/ports/ledger.py` (`ManifestLedger`: `append`, `entries`, `query`, `latest`) | `present` |
 | Ledger adapter | `src/serac/adapters/storage/manifest_ledger.py` (`JsonlManifestLedger`, `sha256_of_file`) | `present` |
-| Common contracts | `src/serac/domain/common.py` (`Range`, `SourceRef`, `FieldNote`, `AttributedEstimate`); `domain/geometry.py` (`Point`, `LineString`, `Polygon`, `MultiPolygon`) | `present`; `SourceRef` exists twice and a contract test pins the copies together (gap 62) |
+| Common contracts | `src/serac/domain/common.py` (`Range`, `SourceRef`, `FieldNote`, `AttributedEstimate`); `domain/geometry.py` (`Point`, `LineString`, `Polygon`, `MultiPolygon`) | `present`; the force-history references have a `SourceRef` of their own, which takes its shared rules from here (gap 62) |
 | Event contract | `src/serac/domain/events.py` (`MassMovementEvent`, `EventTime`, `SeismicAttribution`, `Precursor`, …) | `present` |
 | Geo contracts | `src/serac/domain/geo.py` (`AOI`, `GridSpec`, `SlopeUnit`, `Transect`, `ExposedAsset`) | `present` |
 | Watch contract | `src/serac/domain/watch.py` (`SlopeWatchState`, `WatchTier`, `WatchInsufficientReason`) → `contracts/slope-watch-state.v0.json`; `src/serac/domain/watch_model.py` (`UnitWatchScore`) → `contracts/watch-anomaly-score.v0.json` | `present`; carries no failure date and `validate-watch` fails the build if one appears |
@@ -98,7 +98,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Detection contract | `src/serac/domain/detection.py` (`DetectionCandidate` 0.2.0, `DetectionLocation`, `ContributingStation`) | `present` |
 | Bus/codec contracts | `src/serac/domain/envelope.py`, `domain/codec.py` (schema name + version registry), `domain/topics.py` | `present` |
 | Schema export | `src/serac/domain/schema_export.py`, `serac schema export`, drift test in `tests/contract/` | `present` (23 contracts) |
-| Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present` |
+| Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present`; no training command uses it (gap 144) |
 | Validation suites | `src/serac/validation/` (`result`, `events`, `aoi`, `ingest`, `cube`, `stream`, `cap`, `contracts`, `lfh`, `discriminator`, `runout`, `watch`, `e2e`, `promote`, `underwriting`) | `present` (11 suites) |
 | Documentation checks | `tests/unit/test_docs_consistency.py`, `tests/unit/test_architecture_doc.py`, `tests/unit/test_data_sources_doc.py` | `present`; this document's counts, paths, statuses and CLI list are asserted against the tree |
 
@@ -109,7 +109,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Ingest port | `src/serac/ports/ingest.py` (`IngestAdapter.search / plan / fetch`, `DryRunPlan`) | `present` |
 | Base adapter | `src/serac/adapters/eo/_base.py` (streaming download + sha256, `data/raw/<source>/<aoi>/<product>/` layout, > 5 GB confirmation gate, credentials-missing → `not_fetched` + raise) | `present` |
 | Sentinel-1 search | `src/serac/adapters/eo/asf_sentinel1.py` (`Sentinel1AsfAdapter`, asf_search geo_search, IW SLC/GRD; `_asf.py` shared Protocols) | `unproven`; download path exercised with fakes only (no Earthdata Login) |
-| Sentinel-1 burst listing | `src/serac/adapters/eo/asf_bursts.py` (`SLC-BURST` granule search; the vocabulary M3 plans its network from) | `present`; its listing cache under `data/interim/watch/bursts/` carries no ledger row (gap 71) |
+| Sentinel-1 burst listing | `src/serac/adapters/eo/asf_bursts.py` (`SLC-BURST` granule search; the vocabulary M3 plans its network from) | `present`; its listing cache is under `data/interim/watch/bursts/`, with a ledger row since 2026-12-31 (gap 71) |
 | HyP3 InSAR | `src/serac/adapters/eo/hyp3_insar.py` (`Hyp3InsarAdapter`, `InSARPairPlanner`) and `hyp3_burst.py` (`INSAR_ISCE_MULTI_BURST`, stream-crop-delete retention) | `present`; run against the live HyP3 service — 517 jobs submitted, 3,619 fetched rows of which 3,102 are retained AOI crops and 517 transient (gap 9) |
 | Sentinel-2 L2A (production) | `src/serac/adapters/eo/cdse_sentinel2.py` (`CdseSentinel2Adapter`, CDSE STAC + OAuth) | `unproven`; search is public, the fetch path is exercised with fakes only (gap 4) |
 | Sentinel-2 L2A (fixtures) | `src/serac/adapters/eo/earthsearch_sentinel2.py` (`EarthSearchSentinel2Adapter`, public COGs) + shared `s2_cloud.py` | `present`; 72 real rows in the ledger |
@@ -122,7 +122,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | STAC catalog | `src/serac/adapters/storage/stac_catalog.py` (pystac 1.1.0 Collection per AOI, Item per slice; schemas vendored under `tests/fixtures/stac_schemas/` for offline validation) | `present` |
 | Cube builder | `src/serac/pipelines/build_cube.py` + `pipelines/grid.py` + `src/serac/pipelines/layers/` (`LayerBuilder`, `build_empty()` for missing layers), `src/serac/cli_cube.py` (`serac cube build / describe`) | `present`; S1 layers prefer real HyP3 burst crops under the cube `raw_root` when those files are on disk; a fresh clone without DVC uses the committed synthetic pair |
 | AOI + coverage pipelines | `src/serac/pipelines/aoi_build.py`, `aoi_specs.py`, `coverage.py`, `_geojson_io.py`, `sources.py`, `event_entry.py` | `present` |
-| DVC pipeline | `dvc.yaml`, `.dvc/config` (no URL), `.dvcignore`, `make dvc-remote` | `present`; no `dvc.lock` (needs a network run of the DEM stage) |
+| DVC pipeline | `dvc.yaml`, `.dvc/config` (no URL), `.dvcignore`, `make dvc-remote` | `present`; has recorded nothing: no `dvc.lock`, no remote, and several folders belong to no stage (gap 10) |
 
 Cube layers per AOI on a fixed 30 m grid (UTM 45N for Lhende): static `dem`, `slope`,
 `aspect`; temporal `s1_coherence_t`, `s1_los_velocity_t`, `s2_ndsi_t`, `s2_cloud_t`,
@@ -158,7 +158,7 @@ synthetic `s1_coherence_t/s1_los_velocity_t` (flagged, `contains_synthetic: true
 | Trace contracts | `src/serac/domain/seismic.py` (`Sncl`, `TraceProvenance`, `SeismicTrace`), `domain/cap.py`, `domain/replay.py` | `present` |
 | ObsPy codec | `src/serac/adapters/seismic/obspy_codec.py` (the only module importing obspy for MiniSEED encode/decode) | `present` |
 | FDSN archive | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; default EarthScope + GEOFON, ADR-0015; radius station search; `plan()` dry-run) | `present`; 1,710 real waveform and station rows across five data centres |
-| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; `geofon.gfz.de:18000` is configuration, no live stream has reached this code (gap 58) |
+| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; on 2026-12-31 it received four live records of one station from `geofon.gfz.de:18000`, and nothing longer was tried (gap 58) |
 | USGS ComCat | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) | `present`; the catalogue is sparse and contributed nothing to M1 (gap 6) |
 | ESEC catalogue | `src/serac/adapters/seismic/esec.py` (`EsecSpudCatalog`, the M1 positive set) | `present` |
 | Green's-function library | `src/serac/ports/greens.py` (`GreensLibrary`, `EarthModel`, `GreensRequest.cache_key`), `src/serac/adapters/seismic/syngine.py` (IRIS Syngine; modelled physics, ledgered `provenance: derived`) | `present`; the endpoint proved intermittent and a local library is a deployment prerequisite (gap 29, `infra/jobs/m2-greens-library.yaml`) |
@@ -183,7 +183,7 @@ Each component has a model card in `reports/`, a validation suite, and its own m
 | Component | Path | Gate | Status |
 |---|---|---|---|
 | M1 seismic discriminator | `src/serac/models/discriminator/` (`catalog.py`, `dataset.py`, `windows.py`, `features.py`, `baseline.py`, `deep.py`, `evaluate.py`, `regions.py`, `latency.py`, `model_card.py`), `src/serac/pipelines/discriminator_build.py`, `src/serac/cli_data.py`, `src/serac/cli_models.py` | `validate-discriminator` (`src/serac/validation/discriminator.py`) | `present`; the suite reports unmet criteria of the brief — Langtang is not detected — and M1 stays unvalidated (gap 14). On continuous data it raises false alarms all the time (gap 86). The continuous long-period detector meant to replace it, v2 (`longperiod.py`, `lp_detector.py`, `lp_sites.py`, `lp_evaluate.py`, `src/serac/pipelines/m1v2_fetch.py`, `src/serac/pipelines/m1v2_streams.py`), stopped in development and nothing uses it (gap 88) |
-| M2 force-history inversion | `src/serac/models/lfh/`, `src/serac/cli_lfh.py` | `validate-lfh` (`src/serac/validation/lfh.py`) | `present`; **no force, mass or bearing it reports should be relied on (gap 82)**. As recorded, three published masses overlap by interval and one agrees within stated uncertainty (`validate-lfh` reports 2 unmet criteria), and every recent event is refused (gaps 24, 26, 27). Configs 0.2.1 and 0.3.0 are opt-in and not accepted as better (ADR-0018, ADR-0021) |
+| M2 force-history inversion | `src/serac/models/lfh/`, `src/serac/cli_lfh.py` | `validate-lfh` (`src/serac/validation/lfh.py`) | `present`; **no force, mass or bearing it reports should be relied on (gap 82)**. As recorded, three published masses overlap by interval and one agrees within stated uncertainty (`validate-lfh` reports 2 unmet criteria), and every recent event is refused (gaps 24, 26, 27). Configs 0.2.1, 0.3.0 and 0.4.0 are opt-in and not accepted as better (ADR-0018, ADR-0021, ADR-0027) |
 | M3 slope watch | `src/serac/models/watch/` (`slope_units.py`, `track_select.py`, `insar_jobs.py`, `mintpy_prep.py`, `mintpy_run.py`, `optical.py`, `anomaly.py`, `aggregate.py`, `backtest.py`, `network.py`, `plan.py`, `raster.py`, `crop.py`, `geometry.py`, `glaciers.py`, `optical_io.py`, `writeup.py`, `robust_z.py`, `autoencoder.py`), `src/serac/ports/watch.py` (`WatchAnomalyModel`), `src/serac/cli_watch.py` | `validate-watch` (`src/serac/validation/watch.py`) | `present`; a ranking layer, never a failure date; its published v1 backtests are superseded and it has no current result (gap 31); the v1 cube autoencoder is an interface with no trained model and scores every unit `not_fitted` |
 | M4 runout | `src/serac/models/runout/` (solver, 230-member ensemble, retired surrogate, `langtang.py`, `release.py`, `params.py`, `connectivity.py`, `bed.py` and `bed_layers.py` (five optional river beds, off by default, gap 95; what leaves the corridor by the side on them is counted apart from what leaves downstream, ADR-0029), `valley.py`, `driver.py`, `runner.py`, `summary.py`, `cascade.py`; for v2 `design_v2.py`, `launch.py`, `member_run.py`, `library.py`, `orderstats.py`, `ensemble_forecast.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`), `src/serac/cli_runout.py` | `validate-runout` (`src/serac/validation/runout.py`, `src/serac/validation/runout_v2.py`) | `present`; the solver is v0.7.0, but the ensemble and the surrogate come from v0.2.0, whose fault slows flow in narrow channels (gap 74). The surrogate is retired and its replacement has no ensemble yet, so there is no usable forecast (gap 85). The suite is red on 5 unmet criteria: three for the solver version, the surrogate's arrival coverage of 0.794 (gap 42), and how often each side of its intervals is missed, which was never recorded |
 | M4 hindcast benchmark | `src/serac/benchmark/` (`protocol.py`, `packs.py`, `profile.py`, `terrain.py`, `scoring.py`, `baselines.py`, `inference.py`, `emplace.py`, `simulate.py`, `runner.py`, `evaluate.py`, `target.py`, `rules.py`, `cost.py`, `twin.py`, `report.py`), `src/serac/cli_benchmark.py`; event packs in `data/benchmark/runout/` | none in `validate-serac`; its rules are pre-registered in `reports/runout_benchmark/PREREGISTRATION.md` | `present`, **not run**: `serac benchmark run` refuses every solver so far, v0.7.0 included, so M4 has no hindcast score. Only the baselines have been scored (`reports/runout_benchmark/baselines.md`) |
@@ -205,8 +205,8 @@ provider STAC / search  -->  data/raw/<source>/<aoi>/<product>/   (bytes + manif
   nothing, not even a ledger line) and records a `ManifestEntry` on any real action.
 - The cube is rebuilt from `data/raw` deterministically; missing layers are all-NaN with
   `status: not_fetched`, never a fake value.
-- Rasters are versioned by DVC (`data/raw`, `data/interim`, `data/features`); the ledger is
-  committed to git.
+- Rasters are meant to be versioned by DVC (`data/raw`, `data/interim`, `data/features`). Nothing has been
+  recorded with it yet (gap 10). The ledger is committed to git.
 - L0 has a design and no code of its own: ADR-0023 and `reports/inventory/PREREGISTRATION.md`. Only the
   slope units it would group exist, in M3. M3 itself has no current result (gap 31).
 - L0/L1 outputs are inventories and probabilistic watch states. They never emit a
@@ -362,8 +362,8 @@ detection→CAP path is proven on a labelled synthetic burst that is never writt
 ## 8. Compute-target portability (ADR-0014)
 
 - Local: `uv run serac …`; `infra/docker/compose.yaml` provides Redis, plus a commented-out
-  GRASS service block that no code talks to — r.avaflow could not be obtained
-  (`infra/docker/ravaflow/README.md`) and M4 uses `serac-swe-voellmy` instead. Compose has
+  GRASS service block that no code talks to — r.avaflow is public but was never built here
+  (`infra/docker/ravaflow/README.md`), and M4 uses `serac-swe-voellmy` instead. Compose has
   never been brought up (gap 60).
 - Deployment: `infra/docker/Dockerfile`, built from the repository root. It has been built on
   `linux/arm64` and its `serac` entrypoint exercised; it has never been pushed anywhere and no

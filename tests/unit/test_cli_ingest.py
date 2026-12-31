@@ -9,6 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 from serac.cli_ingest import app, load_aoi_bbox, parse_bbox, parse_date
+from serac.pipelines.grid import load_aoi
 
 runner = CliRunner()
 
@@ -58,11 +59,24 @@ def test_exactly_one_of_dry_run_or_yes(tmp_path: Path) -> None:
     assert not (tmp_path / "manifest.jsonl").exists()
 
 
+@pytest.mark.parametrize(
+    "aoi", ["blatten-lotschental", "chamoli-rishiganga", "lhende-khola-trishuli"]
+)
+def test_every_committed_aoi_gives_ingest_its_extent(repo_root: Path, aoi: str) -> None:
+    """`--bbox` is documented to default to `aoi.json`. The loader read keys that no committed file
+    has, so every ingest without `--bbox` exited 2 and told the operator to build an AOI that is
+    built."""
+    committed = load_aoi(repo_root / "data" / "aoi" / aoi / "aoi.json")
+    assert load_aoi_bbox(aoi, repo_root / "data") == committed.cube_extent_bbox_4326
+
+
 def test_bbox_from_aoi_json(tmp_path: Path) -> None:
     assert load_aoi_bbox("nope", tmp_path) is None
     aoi_dir = tmp_path / "aoi" / "lhende-khola-trishuli"
     aoi_dir.mkdir(parents=True)
-    (aoi_dir / "aoi.json").write_text(json.dumps({"bbox_4326": [85.51, 28.27, 85.53, 28.29]}))
+    (aoi_dir / "aoi.json").write_text(
+        json.dumps({"cube_extent_bbox_4326": [85.51, 28.27, 85.53, 28.29]})
+    )
     assert load_aoi_bbox("lhende-khola-trishuli", tmp_path) == (85.51, 28.27, 85.53, 28.29)
     result = runner.invoke(
         app, ["dem", "--aoi", "lhende-khola-trishuli", "--dry-run", "--data-dir", str(tmp_path)]

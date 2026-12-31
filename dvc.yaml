@@ -1,9 +1,13 @@
 # serac DVC pipeline (ADR-0004). `data/manifest.jsonl` is deliberately NOT an output of any
 # stage: every adapter appends to it. Credentialed ingests are `frozen: true` so `dvc repro`
 # never triggers a network fetch by accident; run them by hand once `.env` has the keys.
-# AOI bounding boxes come from data/aoi/<id>/aoi.json (domain lane); the `--bbox/--epsg`
-# values below are the fixture design choices from data/fixtures/FIXTURES.md and only apply
-# until those files exist. CI runs `uv run dvc stage list` to prove this file parses.
+# The `--bbox` of each ingest stage below is a small box around the source zone, taken from the
+# fixture choices in data/fixtures/FIXTURES.md, and it wins over data/aoi/<id>/aoi.json. So these
+# stages cannot produce data for a whole corridor: the DEM they fetch covers part of the cube grid
+# and the cube marks it `partial` (RELEASE_STATUS.md Known gap 12). Without `--bbox` an ingest uses
+# the AOI's full extent. The cube stages use the committed grid whatever `--bbox` says.
+# No stage has been recorded: there is no dvc.lock and no remote (Known gap 10).
+# CI runs `uv run dvc stage list` to prove this file parses.
 stages:
   ingest_dem_lhende-khola-trishuli:
     cmd: uv run serac ingest dem --aoi lhende-khola-trishuli --bbox 85.51,28.27,85.53,28.29 --buffer-m 2000 --yes

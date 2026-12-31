@@ -38,4 +38,5 @@ Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, 
 
 Downstream consumers integrate through the JSON Schemas in `contracts/`, never by importing
 `serac` internals. Changing a contract requires bumping its version and regenerating the schema
-with `serac schema export`.
+with `serac schema export`. A new field, even an optional one, breaks every reader that still has
+the older schema, so readers update first: `contracts/README.md`.

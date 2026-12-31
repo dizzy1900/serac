@@ -1,9 +1,9 @@
 # Next workflows
 
-Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 30 December 2026.
+Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 31 December 2026.
 Where it gives solver v0.6.0's numbers, pull request 40 (v0.7.0, not accepted yet) changes them. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
-**The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
+**The shortest way to a first usable result of a model is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
 time, no alert and no avoided loss. Number 1 was done on 26 December.
 Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.md` lists the open ones.
 
@@ -13,11 +13,26 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines, a specialist, and pull request 40 | no: what an agent could do is in 40 |
-| 6 | Build and test the next force inversion (M2) | a review of the mass study (pull request 47), then a new plan | the review and the new plan, yes |
+| 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
 Later, and nothing waits for them: a third detector plan, which waits for three live stations within 200 km of one Himalayan valley, or a choice to test elsewhere first (`docs/DETECTOR_OPTIONS.md`, `docs/DETECTOR_STATIONS.md`), and
 part 1 of L0 (ADR-0023).
+
+## Another order of work: by lives
+
+[`docs/STATE_OF_THE_ART.md`](STATE_OF_THE_ART.md#what-to-do-ranked) compares serac with systems that really run and ranks work by lives, then by proof. **It is an AI agent's advice and not a decision: the owner has not chosen from it.** First steps, and what each waits for:
+
+| | Work | First step | Who can take it |
+|---|---|---|---|
+| 1 | An alarm in one valley | put the questions of [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md) to the operator of the gauges on the Seti Khola | the owner. The desk study is **done**; it says when not to build one |
+| 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
+| 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
+| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9) and the solver (Q2), then workflow 5 |
+| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once the timing run has ended (3 January at the latest) and 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
+| 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
+| 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
+| 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
 
 ## Before any of them
 
@@ -193,10 +208,11 @@ Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why
 
 - **Do not run this plan as it stands.** Its mass rule is judged on slides already seen, and fails there at Lamplugh (8 to 10 against a limit of 3), so new records cannot save it. A study of 30 December (`reports/m2/mass/README.md`, pull request [47](https://github.com/dizzy1900/serac/pull/47)) says why and proposes another mass, from the largest momentum and the height fallen.
   An independent review confirmed its numbers and corrected its claims (section 6 there).
-- **Next: write a new plan, with a new version number.** ADR-0034 ends with the ten points it has to contain. The first ones to settle are who gives the height fallen, and a second estimator that does not share the first one's friction assumption. The plan can take over the held-out records, because none has been opened.
-- **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
-  contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
-- If the owner wants the 0.6.0 plan run in spite of that advice, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
+- **The new plan is written: `reports/m2/PREREGISTRATION_v07.md`, a proposal for config 0.7.0.** It is not registered, and nothing in it has been run. It answers the ten points of ADR-0034, and **it advises not to run it and to give M2 no mass**: the mass needs a height fallen that nobody has in the first days, the runout model needs
+  a volume and not a mass, and the plan very probably fails its own test on slow slumps. M2 then rests, and its force stays untested. Pull request [50](https://github.com/dizzy1900/serac/pull/50) holds the review.
+- If the owner wants the mass tried all the same: its part 1 only, which opens no held-out record. Start with its section 10. It needs somebody named who gives the fall.
+- **Ask the owner before running any plan** (Q14). The likeliest result of the 0.6.0 one is a force without a mass, and publishing that needs a contract change.
+- If the owner wants the 0.6.0 plan run in spite of the advice against it, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
 - **Still to write:** the config block, the weights, test R7, the wider intervals, the fixed warning in `notes`, `acceptance_v06.py`, and scripts to fetch the new noise and earthquake records and to drop windows that hold a catalogued landslide.
 - `scripts/diagnose_lfh_v05.py` has the weights in a quick form that solves on a 5 s basis at a fixed place, and `scripts/diagnose_lfh_v06.py` has the synthetic slides. Neither is the implementation.
 - **Inputs, not in git.** All are public and need no account. These commands fetch what 0.4.0 used and open only the four development events. The records of the new plan come on top, about 280 MB:
