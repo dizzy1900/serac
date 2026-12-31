@@ -1702,3 +1702,30 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
     Right after an event nobody knows it: M2's own places are 2 to 10 km off, and whether relief can give a fall was not tested. Nothing in serac turns a mass into the volume M4 needs.
 142. **The proposed mass probably reads low, and its proposed second estimator cannot show it.** On the three known slides it gives 0.56 to 0.75 of the published centres. Drag, spreading and failures in stages all lower it, and the study had none of them. The second estimator rests on the same friction
     assumption: when the first is more than a factor 2 off, the two still agree within a factor 3 in 96 % of synthetic cases. ADR-0034 lists what a new plan has to change.
+
+### Found by going through the September audit again (numbered from 143)
+
+Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_2026-09-04.md`.
+
+143. **Five things the brief asks of M1 are not there, and only the audit said so.** (a) The deep model
+    reads waveforms, not spectrograms, and uses no SeisBench code. (b) No setting puts it into the streaming
+    lane. It was not promoted, so nothing is lost by that. (c) No training command records a run through the
+    `Tracker` port, and there is no Weights & Biases adapter. (d) The landslide catalogue of Ekström and Stark
+    (2013) was never fetched, and no reason is recorded. (e) The committed latency reports come from a separate driver, not
+    from `serac replay`. None of the five is worth building for v0, which is not usable (gap 86).
+144. **`validate-discriminator` never asks whether the deep model beats the baseline.** The brief's bar is a test F1 at
+    least the baseline's. The deep model has 0.500 against 0.516, so it is not met.
+    `shipped_default_f1_at_least_the_alternative` asks another question, whether the decision not to promote follows from
+    the interval, and passes. A criterion for the bar would be a tenth unmet one, and CI would stay red until the
+    owner accepts it by name. So it was not added.
+145. **`serac cube build` breaks the rule that nothing is written under `data/` without a ledger entry.** It writes the
+    cube and its catalogue to `data/features/<aoi>/` and records nothing. No cube is committed. A row is
+    not enough by itself: a Chamoli cube built on a fresh clone holds the synthetic Sentinel-1 pair, and nothing synthetic may be under
+    `data/`. Somebody has to decide whether such a cube goes elsewhere or is refused, and what a row for a folder hashes.
+146. **Two event records hold unknowns without a note, and two contradict themselves.** `time.uncertainty_s` is `null` in
+    `langtang-lhende-2026` and `langtang-2015`, and so is `source_location.uncertainty_radius_m` in the first, with no field
+    note. The validator does not ask for one. The free text of `south-lhonak-2023` calls `dammed_river` and `secondary_surge`
+    `false`, and that of `blatten-2025` calls `secondary_surge` `false`, where the records hold `null`. Correcting this
+    changes data files and the index built from them, and then the validator can ask for the notes.
+147. **`CLAUDE.md` names five subagent roles and the tree uses a sixth.** The roles of the second brief are missing, among
+    them `inversion`, which owns `infra/jobs/m2-greens-library.yaml`. `CLAUDE.md` is the owner's to change.
