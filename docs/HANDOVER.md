@@ -96,6 +96,10 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
+**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`; branch `claude/reception-week`, new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. The owner has the place of its log and
+the commands to look, to go on after a crash and to stop. **While it runs, open no other connection to EarthScope's, GEOFON's or RESIF's live servers.** When it is over: (1) `scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week` makes the figures in a few minutes; (2) check `counts_as_a_week` and whose the breaks were; (3) write them into
+`docs/LIVE_RECEPTION.md` by the plan's rules, with what they do to the 15 s and to the "live" stations (gaps 193, 196, 197); (4) try the feed's restart once at a real server (gap 221); (5) look at the servers again for the 43 stations that were not measured. The figures change no budget and no gate: that is for whoever plans a detector, with the owner (Q18).
+
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
 **The comparison with r.avaflow is ready to be started, and nothing was run.** Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
@@ -175,7 +179,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
+**Free numbers.** The next free ones are gap 226 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, gaps 204 to 215 and ADR-0037 are kept for the branches at work, 216 to 220 for other work, and 221 to 225 for `claude/reception-week`, which has used 221. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
