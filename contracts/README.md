@@ -16,5 +16,9 @@ So an old schema refuses every message from a newer serac, also one that does no
 - Do not get around this by ignoring unknown fields in silence. A new field can change what the others mean.
 - A new major version gets a new file name. Fields may then disappear or change their meaning, and the project's owner decides on it.
 
+**`insufficient_data` is not an all-clear.** In `slope-watch-state` and `watch-anomaly-score` it means that the slope was not assessed: it could not be measured, or no fitted model was there. So nobody is watching it.
+A `tier` of `null` in `watch-anomaly-score` means the same. Show such a slope as "not watched", never as green, blank or `quiet`, and always show how many there are.
+`quiet` is no all-clear either: hard rock can fail without moving first.
+
 Two new fields are proposed for `cascade-forecast.v0.json`, `transect_reach` (ADR-0019) and `volume_classes` (ADR-0035). Neither is in the file, and both wait for the owner.
 `tests/contract/test_readers_update_first.py` shows the refusal.

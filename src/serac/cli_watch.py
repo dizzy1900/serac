@@ -19,6 +19,7 @@ Nothing here ever prints or persists the Earthdata token.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -428,6 +429,23 @@ def backtest_cmd(
     console.print(json.dumps(result["summary"], indent=2, default=str))
 
 
+NOT_WATCHED = "NOT WATCHED"
+"""Shown for `insufficient_data`, which a reader can take for "nothing found"."""
+
+
+def _not_watched_notice(rows: list[dict[str, Any]]) -> str:
+    """Say first how many slopes nobody watched: the table sorts them last and may cut them off."""
+    if not rows:
+        return "NO SLOPE WAS SCORED at this date. This is not an all-clear."
+    blind = sum(1 for row in rows if row["tier"] == "insufficient_data")
+    if not blind:
+        return f"All {len(rows)} slopes could be measured. Quiet does not mean stable."
+    return (
+        f"{blind} of {len(rows)} slopes are {NOT_WATCHED} (insufficient_data): they could not be "
+        "measured. That is no sign that they are safe. Quiet does not mean stable either."
+    )
+
+
 @app.command("tiers")
 def tiers_cmd(
     aoi: AOI_OPT,
@@ -435,7 +453,7 @@ def tiers_cmd(
     as_of: Annotated[
         str | None, typer.Option("--as-of", help="YYYY-MM-DD; defaults to the latest epoch.")
     ] = None,
-    limit: Annotated[int, typer.Option("--limit")] = 25,
+    limit: Annotated[int, typer.Option("--limit", min=0)] = 25,
 ) -> None:
     """Print the watch tier of every slope unit at a date, highest score first."""
     from serac.models.watch.backtest import tier_table
@@ -449,11 +467,12 @@ def tiers_cmd(
         *("restarted", "reason", "clear"),
     ):
         table.add_column(column)
+    console.print(_not_watched_notice(rows))
     for row in rows[:limit]:
         score = float(row["score"])
         table.add_row(
             str(row["unit_id"]),
-            str(row["tier"]),
+            NOT_WATCHED if row["tier"] == "insufficient_data" else str(row["tier"]),
             "n/a" if score == float("-inf") else f"{score:.2f}",
             "n/a" if row["velocity"] is None else f"{float(row['velocity']):.1f}",
             str(row["n_samples"]),
@@ -463,6 +482,10 @@ def tiers_cmd(
             "n/a" if row["clear_fraction"] is None else f"{float(row['clear_fraction']):.0%}",
         )
     console.print(table)
+    if len(rows) > limit:
+        hidden = Counter(str(row["tier"]) for row in rows[limit:])
+        counts = ", ".join(f"{n} {tier}" for tier, n in sorted(hidden.items()))
+        console.print(f"{len(rows) - limit} more slopes are not in this table: {counts}.")
     console.print(
         "[dim]clear: share of the unit's pixels clear of layover and shadow. The tier is taken on "
         "those alone. last_value: date of its last measurement, which can be months before the "
