@@ -421,12 +421,11 @@ class SeedLinkFeed(WaveformFeed):
             station = (sncl.network, sncl.station)
             due = self._due.get(sncl.key, self._streaming_since)
             oldest[station] = min(due, oldest.get(station, now))
-        floor = newest - timedelta(seconds=LOOK_BACK_S)
         margin = timedelta(seconds=MARGIN_S)
-        return {
-            station: max(max(due, floor) - margin, self._forgotten or floor - margin)
-            for station, due in oldest.items()
-        }
+        floor = newest - timedelta(seconds=LOOK_BACK_S) - margin
+        if self._forgotten is not None:
+            floor = max(floor, self._forgotten)
+        return {station: max(due - margin, floor) for station, due in oldest.items()}
 
     def _open(self) -> SeedLinkClientLike:
         client = self._client = self._factory(self.server)

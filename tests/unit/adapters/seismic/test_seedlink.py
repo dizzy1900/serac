@@ -617,15 +617,29 @@ def test_a_station_that_only_the_first_server_has_is_complete_after_coming_back(
     assert got[KKN.key] == got[EVN.key] == list(range(1500))
 
 
+def test_it_does_not_ask_for_records_it_can_no_longer_recognise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Else the first server would send again what the second had sent, and it would pass as new."""
+    monkeypatch.setattr(seedlink, "REMEMBERED", 50)
+    clock = VirtualClock(T0)
+    a = Ring(clock, [(0, 1001), (3000, 4001)])
+    b = Ring(clock, [(0, 3000)], streams=[KKN])
+    feed, got = _listen({"a:1": a, "b:2": b}, clock, until=4001)
+    assert got[KKN.key] == list(range(400))
+    assert len(got[EVN.key]) == len(set(got[EVN.key])) < 400
+    assert feed.gaps == {EVN.key: 1}, "what that costs is counted"
+
+
 def test_a_break_while_it_catches_up_loses_nothing() -> None:
     clock = VirtualClock(T0)
-    ring = Ring(clock, [(0, 1001), (12_000, 12_010), (12_100, 13_001)])
+    ring = Ring(clock, [(0, 1001), (12_000, 12_400), (12_500, 13_001)])
     whole = ring.content
 
     def station_by_station(until: int) -> list[tuple[float, str, int]]:
         # As a server does that serves one station after the other: the second is cut off.
         found = whole(until)
-        if 12_000 <= ring.now() < 12_010:
+        if 12_000 <= ring.now() < 12_400:
             return [x for x in found if x[1] == KKN.key]
         return found
 
@@ -649,15 +663,16 @@ def test_a_quiet_station_is_no_reason_to_switch_nor_to_ask_for_days_again() -> N
 
 def test_a_record_from_the_future_does_not_hide_what_follows() -> None:
     clock = VirtualClock(T0)
-    ring = Ring(clock, [(0, 1001), (1100, 2001)])
+    ring = Ring(clock, [(0, 1001), (2000, 3001)])
     sent = ring.content
 
     def with_a_wrong_clock(until: int) -> list[tuple[float, str, int]]:
-        return sorted([*sent(until), (995.0, KKN.key, 9_000_000)])
+        wrong = [(995.0, KKN.key, 9_000_000)] if ring.now() < 1000 else []
+        return sorted([*sent(until), *wrong])
 
     ring.content = with_a_wrong_clock  # type: ignore[method-assign]
-    _, got = _listen({"a:1": ring}, clock, until=2001)
-    assert sorted(got[KKN.key])[:-1] == list(range(200))
+    _, got = _listen({"a:1": ring}, clock, until=3001, sncls=[KKN])
+    assert sorted(got[KKN.key])[:-1] == list(range(300))
 
 
 def test_records_with_the_same_time_and_other_samples_are_both_handed_over() -> None:
