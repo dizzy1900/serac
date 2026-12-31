@@ -134,7 +134,9 @@ def listen(server: str, streams: list[str], log: Log, until: float) -> None:
         )
 
     while time.time() < until:
-        feed = SeedLinkFeed(server)
+        # As on 2026-12-31: four failures in a row end a feed, and this loop starts a new one. What
+        # was missed in a break is asked for since then, but not across that restart.
+        feed = SeedLinkFeed(server, max_reconnects=3)
         feed.subscribe([Sncl.from_key(key) for key in streams])
         log.write("feed_start", time.time(), server)
         try:
