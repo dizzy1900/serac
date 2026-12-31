@@ -256,7 +256,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 
 | | |
 |---|---|
-| URL | `SERAC_SEEDLINK_SERVER`, default `geofon.gfz.de:18000` |
+| URL | `SERAC_SEEDLINK_SERVER`, default `geofon.gfz.de:18000,rtserve.earthscope.org:18000`, tried in this order |
 | Licence | as FDSN, per network |
 | Cadence | real-time records |
 | Latency | measured for four hours on 2026-12-31: `docs/LIVE_RECEPTION.md` |
@@ -265,7 +265,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Ledger source | `seedlink` |
 | Fixture | none (replay uses FDSN fixtures) |
 | Ledger state | no rows |
-| Known gaps | run once for four hours, on 2026-12-31, keeping times only. The default server stopped answering after 35 minutes (gaps 193 to 197). The ingestor is tested with a fake client only |
+| Known gaps | run once for four hours, on 2026-12-31, keeping times only. The first default server stopped answering after 35 minutes (gaps 193 to 197); since then the feed can turn to a second (gaps 199 and 200 say what is left). The ingestor is tested with a fake client only |
 
 ## EarthScope Syngine Green's functions
 

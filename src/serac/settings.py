@@ -28,7 +28,8 @@ class SeracSettings(BaseSettings):
     gacos_email: str | None = None
 
     serac_redis_url: str = "redis://localhost:6379/0"
-    serac_seedlink_server: str = "geofon.gfz.de:18000"
+    # One `host:port`, or several with commas, in the order in which the live feed tries them.
+    serac_seedlink_server: str = "geofon.gfz.de:18000,rtserve.earthscope.org:18000"
 
     # CAP alerting. These are file paths, not secrets: the private key lives in the
     # file the first one names, is never read into a setting, and is never printed.
