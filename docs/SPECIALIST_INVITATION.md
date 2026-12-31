@@ -13,7 +13,7 @@ An AI agent wrote this page. Nothing has been sent and nobody has been contacted
 6. **Do not ask this person to draw the source outlines,** and do not ask whoever draws them for this review. The review shows how the model errs, and the outlines must be drawn without knowing that.
    That person gets [`SOURCE_OUTLINES.md`](SOURCE_OUTLINES.md) as a file and nothing else.
 
-The answers settle Q3, Q5 and Q10 of the page of owner's decisions (pull request 44) and help with Q2, Q4 and Q11. The decisions stay yours: an agent may turn them into changes, but only after you have said so.
+The answers settle Q3, Q5 and Q10 of [the page of owner's decisions](OWNER_DECISIONS.md) and help with Q2, Q4 and Q11. The decisions stay yours: an agent may turn them into changes, but only after you have said so.
 
 ## The invitation
 

@@ -7,6 +7,7 @@ For any AI agent working in this repository.
 2. Then read `docs/HANDOVER.md`. It says where the project stands, what is open, what to do next, and which
    decisions belong to the owner.
 3. `docs/NEXT_WORKFLOWS.md` has the next pieces of work, each with its steps, commands and stopping points.
+   `docs/OWNER_DECISIONS.md` has the questions only the owner may answer.
 4. `RELEASE_STATUS.md` is the full ledger of what works and what does not.
 
 Merge with a merge commit only, never squash or rebase: the git history proves that plans came before
