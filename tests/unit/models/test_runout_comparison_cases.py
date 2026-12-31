@@ -4,6 +4,7 @@ No solver runs here."""
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import sys
@@ -17,7 +18,7 @@ from serac.models.runout.comparison_cases import (
     CASES,
     FLIGHTS,
     FULL_SPEED,
-    PLACES_M,
+    PLACES,
     PROBES,
     Run,
     all_runs,
@@ -134,7 +135,7 @@ def test_north_is_the_first_row_of_a_file_and_positive_y() -> None:
     ]
     back, dx = from_grass_ascii(text)
     assert dx == 30.0 and np.allclose(back, grid, atol=1e-6)
-    assert from_grass_ascii(text.replace(b"4.000000", b"*"))[0][1, 0] == 0.0
+    assert np.isnan(from_grass_ascii(text.replace(b"4.000000", b"*"))[0][1, 0])
     with pytest.raises(ValueError, match="header"):
         from_grass_ascii(text.replace(b"rows: 2", b"rows: 3"))
     north = build(Run(PROBES["P4"], 60, "north"))
@@ -157,9 +158,9 @@ def test_channels_are_those_of_the_arrival_study(name: str, dx: int) -> None:
     assert np.array_equal(inside(front.depth) > 0.0, channel & (along < 1800.0))
 
 
-@pytest.mark.parametrize("place", PLACES_M)
+@pytest.mark.parametrize("place", PLACES)
 @pytest.mark.parametrize("name", ["D1", "D2", "D3"])
-def test_drops_are_those_of_the_tests(name: str, place: int) -> None:
+def test_drops_are_those_of_the_tests(name: str, place: str) -> None:
     """The bed that the test hands to the solver, caught before the solver sees it."""
     caught: list[np.ndarray] = []
 
@@ -180,9 +181,9 @@ def test_drops_are_those_of_the_tests(name: str, place: int) -> None:
             flight.station_m,
             0.004,
             1.0,
-            offset=flight.begins_m + place,
+            offset=flight.begins_m + int(place) * 7.5,
         )
-    grids = build(Run(CASES[name], 30, str(place)))
+    grids = build(Run(CASES[name], 30, place))
     row = inside(grids.bed)[inside(grids.channel).any(axis=1)]
     assert row.shape[0] == 8 and np.allclose(row, caught[0][1])
     assert inside(grids.bed).shape[0] == 14
@@ -193,12 +194,20 @@ def test_moving_the_grid_moves_neither_water_nor_ground(name: str) -> None:
     flight = FLIGHTS[name]
     length = flight.release_m[1] - flight.release_m[0]
     for dx in CASES[name].cells_m:
-        for place in PLACES_M:
-            grids = build(Run(CASES[name], dx, str(place)))
+        for place in PLACES:
+            grids = build(Run(CASES[name], dx, place))
             assert grids.depth.sum() * dx**2 == pytest.approx(flight.depth_m * length * 240.0)
             wet = grids.depth > 0.0
             middle = float((grids.along * grids.depth)[wet].sum() / grids.depth.sum())
             assert middle == pytest.approx(sum(flight.release_m) / 2.0)
+
+
+@pytest.mark.parametrize("dx", [60, 30, 15])
+def test_the_four_places_of_the_grid_are_four_different_beds(dx: int) -> None:
+    """Places 0, 15, 30 and 45 m, as first planned, are only two beds at 30 m cells."""
+    beds = [inside(build(Run(CASES["D1"], dx, place)).bed)[5] for place in PLACES]
+    for a, b in itertools.permutations(beds, 2):
+        assert not np.allclose(a, b) and not np.allclose(a[:-1], b[1:])
 
 
 def test_the_truths_of_the_drops_are_the_stored_ones() -> None:

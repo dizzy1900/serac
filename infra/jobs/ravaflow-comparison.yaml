@@ -35,7 +35,7 @@ spec:
   limits:
     hours_per_run: 4
     total_processor_hours: 20
-    basis: "A stopping rule of the plan, not an estimate."
+    basis: "Stopping rules of the plan, not estimates. The total is for each program and version."
 
   parallelism:
     array_shards: 1

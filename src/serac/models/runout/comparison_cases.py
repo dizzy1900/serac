@@ -36,7 +36,8 @@ CHANNEL_DEPTH_M = 8.0
 CHANNEL_LENGTH_M = 6000.0
 DAM_AT_M = 3000.0
 DAM_DEPTH_M = 10.0
-PLACES_M = (0, 15, 30, 45)
+PLACES = ("0", "1", "2", "3")
+"""Case D: how far down the ground the grid begins, in quarters of a cell."""
 
 
 def full_speed(slope: float, depth: float, mu: float, xi: float) -> float:
@@ -135,8 +136,7 @@ def _channel(name: str, angle: float, width: float) -> Case:
 
 
 def _drops(name: str, end: float) -> Case:
-    kinds = tuple(f"{place}" for place in PLACES_M)
-    return Case(name, "D", (60, 30, 15), (30,), 0.004, 500.0, kinds, (end,) * 4, width_m=240.0)
+    return Case(name, "D", (60, 30, 15), (30,), 0.004, 500.0, PLACES, (end,) * 4, width_m=240.0)
 
 
 def _slope(name: str, **given: float) -> Case:
@@ -436,7 +436,7 @@ def build(run: Run) -> Grids:
     if case.family in ("B", "C"):
         return _straight(case, dx, run.kind)
     if case.family == "D":
-        return _drop_bed(case, dx, float(run.kind))
+        return _drop_bed(case, dx, int(run.kind) * dx / 4.0)
     if case.family == "F":
         return _dam(case, dx)
     if case.family == "G":
@@ -465,13 +465,13 @@ def to_grass_ascii(grid: F64, dx: float) -> bytes:
 
 
 def from_grass_ascii(text: bytes) -> tuple[F64, float]:
-    """`(grid, dx)` from `to_grass_ascii` or `r.out.ascii`. `*`, an empty cell, is read as 0."""
+    """`(grid, dx)` from `to_grass_ascii` or `r.out.ascii`. `*`, an empty cell, is read as NaN."""
     lines = text.decode("ascii").splitlines()
     head: dict[str, float] = {}
     while lines and ":" in lines[0]:
         key, _, value = lines.pop(0).partition(":")
         head[key.strip().lower()] = float(value)
-    grid = np.array([[0.0 if v == "*" else float(v) for v in line.split()] for line in lines])
+    grid = np.array([[math.nan if v == "*" else float(v) for v in line.split()] for line in lines])
     if grid.shape != (int(head["rows"]), int(head["cols"])):
         raise ValueError(f"the header says {head}, the grid is {grid.shape}")
     dx = (head["east"] - head["west"]) / head["cols"]

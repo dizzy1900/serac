@@ -55,7 +55,7 @@ Neither is assumed: P1 decides. The order of the three values for one phase is a
 - **P3** (δ and g): slope 10 %, 4 m, mu 0.02, third value 0, from rest. Exact: 15.61 m/s after 20 s.
 - **P1** (ζ): the same with 500, for 100 s. Exact: 12.62 m/s if ζ = xi, and about 38 m/s if ζ = xi / g.
 - **P2** (both): mu 0.06, 100 s. Exact: 8.92 m/s, or about 25.
-- **P4** (directions): a block 600 × 600 m, 4 m deep, no friction, in the middle of level ground 3,600 m square, given 10 m/s east, then north. The centre of its water must move 200 m that way in 20 s, and be within 10 m of that point.
+- **P4** (directions): a block 600 × 600 m, 4 m deep, no friction, in the middle of level ground 3,600 m square, given 10 m/s east, then north. The centre of its water must move 200 m that way in 20 s, and be within 5 % (10 m) of that point.
 
 Each must be within 5 % of one reading, P1 and P2 of the same one. If ζ = xi / g, that value is entered and P1 and P2 are repeated. **If a probe fits neither, stop:** the source is read, an amendment says what was found, and nothing is scored before it.
 
@@ -77,33 +77,34 @@ Both programs get **the same grids of bed, depth and speed**, made once. Every c
 - **S**: the whole channel starts full. At 150 s, over channel cells within 1.5 cells of 4,500 m: Σ h (speed along the channel) / Σ h, over 14.139 m/s.
 - **R**: the first 1,800 m start full. When is the front 3,000 m farther on? Up to 400 s. The straight line through the arrivals of the channel's cells within 120 m of the station, read at the station. If fewer than four fifths of them have an arrival, there is no front.
 - **Speed in A**: the part down the slope, weighted by depth, over the middle 500 m of the width, within 1.5 cells of half way down.
-- **Arrival**: first deeper than 0.5 m. In D that is the mean depth over the 60 m that begin at the station and the whole width, in G and H the earliest cell within one cell of the station. **Greatest depth** in H: over the same cells and the whole run. Output is every 2 s, and an arrival is the middle of the interval in which it happened, so it is known to ± 1 s. Grids of a program whose steps do not stop at those times are taken straight between the two steps around them, which can add up to one step.
-- **D** is run at four places of the grid, because the place changes the answer by up to 14 points: the grid begins 0, 15, 30 or 45 m down the ground. Ground, water and station stay where they are, so there is one truth. A cell that the water covers in part gets that part of the depth. **The median counts**; all four are printed.
+- **Arrival**: first deeper than 0.5 m. In D that is the mean depth over the 60 m that begin at the station and the whole width, in G and H the earliest cell within one cell of the station. **Greatest depth** in H: over the same cells and the whole run. Output is every 2 s, and an arrival is the middle of the interval in which it happened, so it is known to ± 1 s. If a program's steps do not stop at those times, its grids are taken straight between the two steps around them. If only grids at other times can be had, each keeps its true time: it may lie up to 1 s from a time at which A, F, S or a probe is read, and is compared with the formula at its own time; arrivals stay the middle of the interval, which may not exceed 4 s.
+- **D** is run at four places of the grid, because the place changes the answer by up to 14 points: the grid begins 0, ¼, ½ or ¾ of a cell down the ground. Ground, water and station stay where they are, so there is one truth. A cell that the water covers in part gets that part of the depth. **The median counts**; all four are printed.
 - R and D have their truth from the independent one-dimensional scheme `scripts/runout_independent_1d.py` at 3.75 m cells. It shares no code with the solver, but **the same project wrote it**, and it solves serac's equations without cos θ.
 
 **Building the grids.** Cell centres at (i + ½, j + ½) cells. B, C: `straight_channel()` in `scripts/runout_arrival_effects.py`, a cell is channel if its centre is. D: the bed of `flight_of_flats()` in `tests/unit/models/test_runout_solver_acceptance.py` (mean of 8 points a cell), with three cells of bank on each side.
 G: `valley()` in `scripts/runout_oblique_channels.py` on the branch of pull request 40, 420 m to each side; the sides go on rising to the edge of the grid. H: y from −900 to 900 m, d = |y − axis| × cos(angle of the axis at x). All others: value at the cell centre. In G and H the water surface follows the slope of the axis.
-**Rim:** two more cells all round, all at one height, 100 m above the highest ground of the case. serac has no outlet. By arithmetic, neither end is felt where and when S and A are read.
+In G the turned grid therefore holds 3 % (60 m) and 2 % (30 m) more water at the start; C4 at 60 m holds 12 % less in R than the drawn channel would. Both programs get the same.
+**Rim:** two more cells all round, all at one height, 100 m above the highest ground of the case. serac gets no outlet and no mask. By arithmetic, neither end is felt where and when S and A are read.
 
 **Why these.** A program that ignores friction and gravity would pass S by coasting; it fails A. serac 0.6.0 is right in A, B, C4 and F, and **known to be wrong** in C1–C3, D3 and G. H is the only one whose outcome nobody can guess.
 **Left out:** a one-cell channel joined only at corners. serac has special links for it, a four-neighbour scheme sees a dam, and the true ground is not defined.
 
 ## 5. Measures, limits and verdicts
-**Step 1: each program alone,** for each case and cell size, with the same limits for both. The first line that fits counts:
-1. Crash, time limit, or more than 2 % of the volume lost or gained at any output, against the depth grid that was given: **failed**. Output that stops early or holds a value that is not a number is a crash. A case fails if one of its runs at that cell size fails.
+**Step 1: each program alone,** for each case and cell size, with the same limits for both but for the two excused misses below. The first line that fits counts:
+1. Crash, time limit, or more than 2 % of the volume lost or gained at any output, against the depth grid that was given: **failed**. Output that stops early, or holds a value that is not a number or an empty cell in depth or speed, is a crash. If the probes show that r.avaflow writes dry ground as empty cells, an amendment says so before anything is scored. A case fails if one of its runs at that cell size fails.
 2. No arrival by the end time: **wrong (late)**. In G at 0°: unclear, whatever happens at 20°. In D the median counts, and an arrival that is missing is later than any other: one may be missing, two may not.
 3. The table. Whatever is neither right nor wrong is **unclear**.
 
 | Case | Right | Wrong | Reason for the limit |
 |---|---|---|---|
-| A (60, 30 m) | both times off by ≤ 5 % | either > 5 % | 5 % of speed is 3 minutes in an hour of travel. serac's own tests used it before this plan. The equations differ by 3 % at most (A2) |
+| A (60, 30 m) | both times off by ≤ 5 % | either > 5 % | 5 % of speed is 3 minutes in an hour of travel. serac's own tests used it before this plan. The equations differ by 3 % at most (A2): there r.avaflow between 5 and 8 % slow, and never more than 5 % fast, is "unclear" |
 | B, C (60, 30 m) | S **and** R off by ≤ 5 % | S > 5 % | as A. S is exact, so S alone convicts. R tells what the fault does to the front, and can only withhold "right", unless there is no front by 400 s, twice the true time (line 2) |
 | D (30 m) | median off by ≤ 10 % − e | > 10 % + e | twice 5 %, because the truth is computed; the bound of the solver's tests. e = ± of the truth plus 1 s |
 | F (15 m) | depth error ≤ 5 %, falling at each finer grid | > 5 %, or not falling | the fan is then 143 cells long, and a first-order scheme can do it. If a coarser run failed and nothing else is wrong: unclear |
 | G (60, 30 m) | 20° off its own 0° by ≤ 10 % − e | > 10 % + e | as D; e = 1 s for each arrival, so 2 s over the arrival at 0°. "Right" here means only **unchanged by turning** |
 
-F's error is Σ|h − exact| / Σ exact, from 0.9 wave lengths behind the dam to 2.2 ahead (one is 713 m). Sizes that the table does not name are printed and not scored: C and D at 15 m, F at 60 and 30 m. **So is D at 60 m**: the independent scheme itself is then 10, 10 and 24 % early, so a miss says that the cells are too large and not who is wrong.
-In **D3** a miss by r.avaflow, also one by line 2, is "unclear", because its equations differ there (curvature, path down the cliff). The truth solves serac's equations, so a miss by serac stays a miss.
+F's error is Σ|h − exact| / Σ exact, from 0.9 wave lengths behind the dam to 2.2 ahead (one is 713 m). Sizes that the table does not name are printed and not scored: C and D at 15 m, F at 60 and 30 m, H at 60 m. **So is D at 60 m**: the independent scheme itself is then 10, 10 and 24 % early (at 30 m 3 to 4 %, which uses up part of the 10 %), so a miss says that the cells are too large and not who is wrong.
+In **D3** a miss by r.avaflow, also one by line 2, is "unclear", because its equations differ there (curvature, path down the cliff). The truth solves serac's equations, so a miss by serac stays a miss. These two, in A2 and D3, are the only *excused* misses.
 
 **Step 2: the pair,** for each serac version:
 
@@ -118,16 +119,19 @@ In **D3** a miss by r.avaflow, also one by line 2, is "unclear", because its equ
 If a program is wrong in B at the same width and cells, its "wrong" in C is marked "the banks may be why".
 
 **H** has no truth. Six readings (three arrivals, three depths), each judged at 15 m. They *agree* if they differ by ≤ 10 % of their mean (5 % for each program). If not, a program is *to blame* if its own change from 30 to 15 m goes towards the other and is at least half the difference, while the other's is under a quarter
-(in a first-order scheme the error left is about as large as the last change). **Agrees**: all six agree. **One is wrong**: at least four readings blame it and none the other. **Cannot tell**: anything else, also if an arrival is missing or a run failed, at 30 or 15 m.
+(in a first-order scheme the error left is about as large as the last change). **Agrees**: all six agree. **One is wrong**: at least four readings blame it and none the other. **Cannot tell**: anything else, also if an arrival is missing or a run failed, at 30 or 15 m, or if the program that would be cleared is itself wrong in C or G at 30 m.
+*Why the last:* H asks which program still moves. An error that does not shrink with the cells stands still, and serac's in slanting channels is of that kind (section 7); the axis of H lies at up to 38° to the grid. What is left of this weakness: a program near the truth that still moves can be blamed if the other's steady error shows in neither C nor G.
 
 **How to say it.** One sentence for each of A, B, C, D, F, G and H, never a share of cases passed. Stored results already show that no sentence can say that 0.6.0 or 0.7.0 is right everywhere.
 
 **What would speak for dropping serac's own solver.** A recommendation to the owner, not a decision, for each serac version. "Right" and "wrong" are the verdicts of step 1, so only scored sizes count, but a failed run counts at any size:
-- **Recommend dropping it** if r.avaflow is right wherever serac is right, **and** right in at least one of C, D, G at cells where serac is wrong, **and** H does not find r.avaflow wrong, **and** no r.avaflow run failed, **and** r.avaflow takes ≤ 10 times serac's processor time.
-- **Recommend keeping it** if r.avaflow is wrong, where serac is right at the same cells, in at least two of the families A, B, C, D, F. C counts only where r.avaflow is right in B at that width and cell size: bad banks are one fault, not two.
-- **Otherwise no recommendation.** If r.avaflow is as good and no better (all conditions for dropping hold but the second, time aside), say so. If only the time is too long, advise r.avaflow as the reference.
+- **Recommend dropping it** if r.avaflow is right, or excused, wherever serac is right, **and** it is *better*: right in at least one of C, D, G at cells where serac is wrong, **and** H does not find r.avaflow wrong, **and** no r.avaflow run failed, **and** r.avaflow takes ≤ 10 times serac's processor time.
+- **Recommend keeping it** if r.avaflow is wrong, where serac is right at the same cells, in at least two of the families A, B, C, D, F, **and** r.avaflow is not *better* in the sense above, **and** H does not find serac wrong, **and** no serac run failed. C and D count only where r.avaflow is right in B at that width and cell size: bad banks are one fault, not two.
+- **Otherwise no recommendation.** If all conditions for dropping hold but the second (time aside), say where r.avaflow is better without deciding, and where serac failed; only if there is neither, say that it is as good and no better. If only the time is too long, advise r.avaflow as the reference.
+- **D3 counts for neither side**, because a miss by r.avaflow is excused there. **G** makes r.avaflow *better* only if the two arrive within 10 % of their mean at 0° at the same cells: else being unchanged by turning may be being wrong at every angle.
+- *Not alike, on purpose:* dropping asks r.avaflow to be right wherever serac is, so one "unclear" stops it; keeping asks for two faults. Dropping changes the project and keeping does not. **This makes "drop" harder to reach than "keep".**
 
-The time is that of H at 15 m with one output at the end, both on the same machine and not emulated; else this condition is "not known" and nothing is recommended, neither dropping nor keeping. Why 10: the 884 runs of the planned ensemble take about 25 core-hours at 60 m (103 s each); ten times that is a few days on one machine.
+The time is that of H at 15 m with one output at the end, both on the same machine and not emulated, without starting GRASS or converting grids. It is one extra run of each program, which is not read. Without it this condition is "not known" and nothing is recommended, neither dropping nor keeping. Why 10: the 884 runs of the planned ensemble take about 25 core-hours at 60 m (103 s each); ten times that is a few days on one machine.
 
 **Q2 stays open.** Both 0.6.0 (`main`) and 0.7.0 (branch of pull request 40, if not merged) are run and reported apart. Nothing here says which to accept, though the table may bear on it.
 
@@ -143,7 +147,7 @@ The time is that of H at 15 m with one output at the end, both on the same machi
 **Needs, all estimated.** Disk 15 GB: about 3 for the image, at most 2 for the raw grids of one run, deleted once read. **The machine used today has less free.** Memory 4 GB: the largest grid has about 100,000 cells. Processor: 86 runs make 3.8 × 10⁹ cell-steps (cells × time × a wave speed of 15 to 40 m/s / 0.4 cells). r.avaflow's rate is **not known**; 10⁵ to 10⁷ a second is assumed: 0.1 to 11 core-hours, more if emulated. serac: 1 to 2 core-hours for each version, assuming 1 µs a cell-step.
 
 **Order.** (1) Write the grid maker and the reader; test the reader on exact fields and on fields spoiled by 4 and 6 %. **Done:** `scripts/runout_comparison_grids.py write` makes the 364 grids (40 MB, about a second, ASCII grids for `r.in.ascii`), whose checksums are in `grids.sha256` beside this file; the cases are in `src/serac/models/runout/comparison_cases.py` and the reader in `comparison_reader.py`. No program that starts a solver is written. (2) Commit both. (3) Probes. (4) All serac runs. (5) r.avaflow: A, B, F, C, D, G, H, coarse cells first. (6) Read everything in one go.
-**Stopping.** At a probe that fits no reading; at 4 hours for one run; at 20 core-hours for r.avaflow in all. Never because of a result. What is left is reported as not run, and counts as failed. **Failed runs.** Repeat once, unchanged. If it fails again, print "failed" and the last lines of its log. Settings are not changed to rescue it. If r.avaflow fails in more than 3 of the 15 cases at 30 m, the result is "comparison not done".
+**Stopping.** At a probe that fits no reading; at 4 hours for one run; at 20 core-hours for each program and version. Never because of a result. What is left is reported as not run, and counts as failed. **Failed runs.** Repeat once, unchanged. If it fails again, print "failed" and the last lines of its log. Settings are not changed to rescue it. If either program fails in more than 3 of the 15 cases at 30 m, the result is "comparison not done".
 **Stored** in `reports/ravaflow_comparison/`: one row for each run (case, cells, program, version, readings, volume error, steps, processor time, status), the parameters as r.avaflow echoes them, checksums, versions, and our own scripts. Every r.avaflow row says "one phase, made-up ground". Not stored: raw grids, or anything of r.avaflow's. *Afterwards, never scored:* C3 at 60 m with `limiter=4`.
 
 ## 7. Would the limits catch what is known?
@@ -164,14 +168,14 @@ Arithmetic and **stored results only**: in `reports/runout/`, `verification_v*.j
 - **What slips through:** about 10 % in xi, and 6 % in mu. In F, gravity wrong by 10 % (error about 3 %); 20 % is caught (5.4 %). For H there is no check of power.
 
 ## 8. Before registering
-(1) Pull request 40 is settled, or its commit named. (2) The reader and the grids exist and are tested (done, section 6). (3) 15 GB are free. (4) Section 3 is checked against the parameter file that r.avaflow writes. (5) A commit changes PROPOSED to REGISTERED and pins this file's hash in a test. Later changes are amendments that say what had been seen.
+(1) Pull request 40 is settled, or its commit named. (2) The reader and the grids exist and are tested (done, section 6). (3) 15 GB are free. (4) Section 3 is checked against the parameter file that r.avaflow writes, and it is known which time its grids carry and whether empty cells mean dry ground (both can be seen in the probes). (5) A commit changes PROPOSED to REGISTERED and pins this file's hash in a test. Later changes are amendments that say what had been seen.
 
 ## 9. What the second agent found
 It read the plan, the stored files, the manual and the paper, and ran nothing. The main faults of the first draft: serac could have been dropped for a program that is never better; H could not find r.avaflow wrong; D was scored at 60 m, where its own reference misses; D3 used the worst place of the grid without saying so;
 some pairs of results had no verdict or two; and two people could not have built the same grids. It confirmed most quoted numbers. **Nobody has checked this corrected text again.**
 
 ## 10. Changes before registration
-Made on 31 December 2026 by the agent that wrote the grid maker and the reader, when the text could not be carried out as written. **No solver had been run on these grids, and no result of r.avaflow existed.** The results of serac in section 7 were known. No limit was changed.
+Made on 31 December 2026 by the agent that wrote the grid maker and the reader, when the text could not be carried out as written. **No solver had been run on these grids, and no result of r.avaflow existed.** The results of serac in section 7 were known. No limit was changed, except that a miss of 5 to 8 % by r.avaflow in A2 is now excused (19).
 
 **Corrected, because a number was wrong**
 1. *Stations of D.* 5,000 and 2,850 m became 4,980 and 2,820 m. The stored truths were computed there (`flight_bed()` in `scripts/runout_arrival_effects.py`).
@@ -192,3 +196,16 @@ Made on 31 December 2026 by the agent that wrote the grid maker and the reader, 
 13. *H:* 10 % of the mean of the two, so that neither program is the measure. A run missing at 30 m matters as much as one at 15 m.
 14. *Sizes that are run but were not named as unscored:* C and D at 15 m, F at 60 and 30 m.
 15. *Recommendation:* "two families" is at least two; "at that width" is also at that cell size; what "as good and no better" means; and that an unknown time stops both recommendations.
+
+**Found by a fresh agent**, which was given the plan, the code and the rules, and ran no solver. Its arithmetic was tried on made-up readings.
+
+16. *Places of the grid in D, again.* 0, 15, 30 and 45 m are only two different places at 30 m cells, and one at 15 m. Quarters of a cell are four at every size, and the same as before at 60 m. The stored medians in section 7 have the old places.
+17. *Keeping was too easy; this favoured serac.* serac could be wrong in C, D and G and blamed in H, and still be "kept" for two faults of r.avaflow. What stops dropping on one side now stops keeping on the other: being beaten, H, and a failed run. Bad banks are now counted once in D too.
+18. *"As good and no better" was said when serac had crashed or was wrong only in A, B or F; this favoured serac.* So did "comparison not done" and the 20 core-hours, which looked at r.avaflow only.
+19. *A2 favoured serac:* section 3 says that r.avaflow's equations may make it 3 % slow there.
+20. *D3 and G favoured r.avaflow:* a hit counted and a miss did not (D3), and "unchanged by turning" counted as right (G).
+21. *H favoured the program whose error stands still.* It can no longer clear one that is wrong in C or G.
+22. *Empty cells* were read as dry, which only r.avaflow's grids could have gained from. *Output times* that are not even seconds had no rule, and in A2 one second is 5 %.
+23. *Said more fully:* what the processor time includes, that the timing run is extra, and how much water G and C4 hold.
+
+**No agent has checked the text again after 16 to 23.**

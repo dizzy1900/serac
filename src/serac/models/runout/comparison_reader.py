@@ -2,9 +2,9 @@
 
 The rules are sections 3 to 6 of `reports/ravaflow_comparison/PREREGISTRATION.md`, and that text
 wins over this file. Pure functions: nothing here runs a solver, and nothing comes from r.avaflow.
-The same code reads both programs. The only two places that ask which program it is are the ones the
-plan names: a miss by r.avaflow in D3, and the recommendation. An AI agent wrote it and no person
-has reviewed it.
+The same code reads both programs. The only places that ask which program it is are the
+ones the plan names: a miss by r.avaflow in D3 or, on the slow side, in A2, and the recommendation.
+An AI agent wrote it and no person has reviewed it.
 
 `read_run` turns the output of one run into a `Reading`, `judge` gives step 1 for one program,
 `pair_verdict` and `winding_valley` give step 2, and `compare` puts it all together.
@@ -57,6 +57,11 @@ FRONT_STATION_M = 4800.0
 FRONT_SHARE = 0.8
 SLAB_M = 60.0
 TIME_SLACK_S = 0.01
+READ_WITHIN_S = 1.0
+"""How far from an asked time an output may lie. It is compared with the formula at its own time."""
+LONGEST_GAP_S = 4.0
+SLOWER_BY_EQUATION = 0.03
+"""Section 3, "Slope": what r.avaflow's equations may take off the speed in A2."""
 
 
 # -- reading one run -------------------------------------------------------------------------------
@@ -253,12 +258,13 @@ def read_run(
             raise ValueError(f"{run.name}: output {frame.depth.shape}, grid {grids.depth.shape}")
         if times and frame.time_s <= times[-1]:
             raise ValueError(f"{run.name}: the outputs are not in order of time")
-        if watched and frame.time_s - (times[-1] if times else 0.0) > OUTPUT_EVERY_S + TIME_SLACK_S:
-            raise ValueError(f"{run.name}: no output for more than 2 s before {frame.time_s:g} s")
-        if not np.isfinite(frame.depth).all():
-            return Reading(Status.CRASHED)
-        if frame.time_s > run.end_s + TIME_SLACK_S:
+        if frame.time_s - (times[-1] if times else 0.0) > LONGEST_GAP_S + TIME_SLACK_S:
+            raise ValueError(f"{run.name}: no output for more than 4 s before {frame.time_s:g} s")
+        if frame.time_s > run.end_s + READ_WITHIN_S:
             break
+        grids_of_it = (frame.depth, frame.speed_x, frame.speed_y)
+        if not all(g is None or np.isfinite(g).all() for g in grids_of_it):
+            return Reading(Status.CRASHED)
         if watched and not times and frame.time_s > 0.0:
             times.append(0.0)
             for name, station in watched.items():
@@ -269,11 +275,10 @@ def read_run(
         for name, station in watched.items():
             seen[name].append(station.see(frame.depth))
         for wanted in read_s:
-            if abs(frame.time_s - wanted) <= TIME_SLACK_S:
-                values |= _at(run, grids, frame, wanted)
-    if not times or times[-1] < run.end_s - TIME_SLACK_S:
-        return Reading(Status.CRASHED, volume_error=worst)
-    if any(isinstance(v, float) and not math.isfinite(v) for v in values.values()):
+            away, before = abs(frame.time_s - wanted), values.get(f"time@{wanted:g}")
+            if away <= READ_WITHIN_S and (before is None or away < abs(before - wanted)):
+                values |= {f"time@{wanted:g}": frame.time_s} | _at(run, grids, frame, wanted)
+    if not times or times[-1] < run.end_s - READ_WITHIN_S:
         return Reading(Status.CRASHED, volume_error=worst)
     if abs(worst) > VOLUME_LIMIT:
         return Reading(Status.VOLUME, volume_error=worst)
@@ -299,7 +304,7 @@ def _at(run: Run, grids: Grids, frame: Frame, t: float) -> dict[str, float | Non
         east, north = block_moved(grids, frame.depth)
         return {f"east@{t:g}": east, f"north@{t:g}": north}
     if run.case.family == "F":
-        return {f"error@{t:g}": dam_break_error(grids, frame.depth, t)}
+        return {f"error@{t:g}": dam_break_error(grids, frame.depth, frame.time_s)}
     return {f"speed@{t:g}": mean_speed(run, grids, frame)}
 
 
@@ -313,11 +318,11 @@ class Zeta(StrEnum):
     XI_OVER_G = "xi / g"
 
 
-def probe_speed(name: str, entered: float, zeta: Zeta) -> float:
-    """The exact speed of P1, P2 or P3 if `entered` was given as the third friction value."""
+def probe_speed(name: str, entered: float, zeta: Zeta, t: float | None = None) -> float:
+    """The exact speed of P1, P2 or P3 at `t` or its end; `entered` is the third friction value."""
     mu, end = {"P1": (0.02, 100.0), "P2": (0.06, 100.0), "P3": (0.02, 20.0)}[name]
     xi = entered if zeta is Zeta.XI else entered * GRAVITY
-    return speed_from_rest(end, 0.1, 4.0, mu, None if name == "P3" else xi)
+    return speed_from_rest(end if t is None else t, 0.1, 4.0, mu, None if name == "P3" else xi)
 
 
 def probes_say(readings: Mapping[str, Reading], entered: float = 500.0) -> Zeta | None:
@@ -331,16 +336,21 @@ def probes_say(readings: Mapping[str, Reading], entered: float = 500.0) -> Zeta 
     def near(found: float, exact: float) -> bool:
         return abs(found / exact - 1.0) <= SPEED_LIMIT
 
-    if not near(value("P3-60m", "speed@20"), probe_speed("P3", 0.0, Zeta.XI)):
+    p3 = probe_speed("P3", 0.0, Zeta.XI, value("P3-60m", "time@20"))
+    if not near(value("P3-60m", "speed@20"), p3):
         return None
-    way = PUSH_M_S * 20.0
-    for run, goal in (("P4-east-60m", (way, 0.0)), ("P4-north-60m", (0.0, way))):
+    for run, (e, n) in (("P4-east-60m", (1.0, 0.0)), ("P4-north-60m", (0.0, 1.0))):
+        way = PUSH_M_S * value(run, "time@20")
+        goal = (e * way, n * way)
         east, north = value(run, "east@20"), value(run, "north@20")
         if not math.hypot(east - goal[0], north - goal[1]) <= SPEED_LIMIT * way:
             return None
     for zeta in Zeta:
         if all(
-            near(value(f"{p}-60m", "speed@100"), probe_speed(p, entered, zeta))
+            near(
+                value(f"{p}-60m", "speed@100"),
+                probe_speed(p, entered, zeta, value(f"{p}-60m", "time@100")),
+            )
             for p in ("P1", "P2")
         ):
             return zeta
@@ -363,6 +373,8 @@ class Judgement:
     why: str
     off: float | None = None
     """The departure that decides, as a fraction: + is fast in A and S, late in R, D and G."""
+    excused: bool = False
+    """A miss by r.avaflow that its equations may explain."""
 
 
 Rows = Mapping[str, Reading]
@@ -377,12 +389,16 @@ def judge(case: Case, dx: int, rows: Rows, program: Program) -> Judgement:
     """Step 1 for one case at one cell size. Sizes that are only printed must not be asked for."""
     if dx not in case.scored_m or case.family == "H":
         raise ValueError(f"{case.name} at {dx} m has no verdict in step 1")
+    return _judge(case, dx, rows, program)
+
+
+def _judge(case: Case, dx: int, rows: Rows, program: Program) -> Judgement:
     own = {run.kind: rows.get(run.name, NOT_RUN) for run in runs_of(case, dx)}
     bad = [f"{kind or 'run'}: {r.status.value}" for kind, r in own.items() if r.status != Status.OK]
     if bad:
         return Judgement(Verdict.FAILED, "; ".join(bad))
     if case.family == "A":
-        return _judge_slope(case, own[""])
+        return _judge_slope(case, own[""], program)
     if case.family in ("B", "C"):
         return _judge_channel(own["S"], own["R"])
     if case.family == "D":
@@ -392,16 +408,20 @@ def judge(case: Case, dx: int, rows: Rows, program: Program) -> Judgement:
     return _judge_turned(own["0"], own["20"])
 
 
-def _judge_slope(case: Case, reading: Reading) -> Judgement:
+def _judge_slope(case: Case, reading: Reading, program: Program) -> Judgement:
     offs = []
     for t in case.read_s:
-        found = reading.values[f"speed@{t:g}"]
-        assert found is not None
-        exact = speed_from_rest(t, case.slope, case.depth_m, case.mu, case.xi)
+        found, when = reading.values[f"speed@{t:g}"], reading.values[f"time@{t:g}"]
+        assert found is not None and when is not None
+        exact = speed_from_rest(when, case.slope, case.depth_m, case.mu, case.xi)
         offs.append(found / exact - 1.0)
     worst = max(offs, key=abs)
     fine = abs(worst) <= SPEED_LIMIT
     said = " and ".join(f"{o:+.1%} at {t:g} s" for o, t in zip(offs, case.read_s, strict=True))
+    a_little_slow = max(offs) <= SPEED_LIMIT and min(offs) >= -SPEED_LIMIT - SLOWER_BY_EQUATION
+    if not fine and a_little_slow and case.name == "A2" and program == "r.avaflow":
+        said += "; slow, but its equations may differ by 3 % here"
+        return Judgement(Verdict.UNCLEAR, f"speed {said}", worst, excused=True)
     return Judgement(_is(fine, not fine), f"speed {said}", worst)
 
 
@@ -432,7 +452,9 @@ def _judge_drops(case: Case, own: Mapping[str, Reading], program: Program) -> Ju
     said = "late: no median arrival" if math.isinf(off) else f"median {off:+.1%}"
     said += f" ({each})"
     if verdict is Verdict.WRONG and case.name == "D3" and program == "r.avaflow":
-        return Judgement(Verdict.UNCLEAR, f"{said}; a miss, but its equations differ here", off)
+        return Judgement(
+            Verdict.UNCLEAR, f"{said}; a miss, but its equations differ here", off, True
+        )
     return Judgement(verdict, said, off)
 
 
@@ -506,8 +528,14 @@ def blamed(a: tuple[float, float], b: tuple[float, float]) -> Literal["a", "b", 
     return "a" if to_blame(a, b) else "b" if to_blame(b, a) else "neither"
 
 
-def winding_valley(serac: Rows, ravaflow: Rows) -> tuple[Winding, str]:
-    """Case H, which has no truth: six readings at 15 m, and how each program moves from 30 m."""
+def winding_valley(
+    serac: Rows, ravaflow: Rows, turns_badly: frozenset[Program] = frozenset()
+) -> tuple[Winding, str]:
+    """Case H, which has no truth: six readings at 15 m, and how each program moves from 30 m.
+
+    `turns_badly`: the programs that are wrong in C or G at 30 m. Such an error need not shrink with
+    the cells, so standing still in H does not clear them, and the other is not found wrong.
+    """
     sizes = [rows.get(f"H-{dx}m", NOT_RUN) for rows in (serac, ravaflow) for dx in (30, 15)]
     if any(r.status is not Status.OK for r in sizes):
         return Winding.CANNOT_TELL, "a run failed"
@@ -523,10 +551,14 @@ def winding_valley(serac: Rows, ravaflow: Rows) -> tuple[Winding, str]:
     words = f"{said.count(None)} of 6 agree; {against[0]} blame serac, {against[1]} r.avaflow"
     if said.count(None) == len(keys):
         return Winding.AGREES, words
-    if against[0] >= 4 and against[1] == 0:
-        return Winding.SERAC_WRONG, words
-    if against[1] >= 4 and against[0] == 0:
-        return Winding.RAVAFLOW_WRONG, words
+    for own, other, verdict in (
+        (0, "r.avaflow", Winding.SERAC_WRONG),
+        (1, "serac", Winding.RAVAFLOW_WRONG),
+    ):
+        if against[own] >= 4 and against[1 - own] == 0:
+            if other in turns_badly:
+                return Winding.CANNOT_TELL, f"{words}, but {other} is wrong in C or G"
+            return verdict, words
     return Winding.CANNOT_TELL, words
 
 
@@ -562,6 +594,8 @@ class Comparison:
     winding_why: str
     advice: Advice
     remarks: tuple[str, ...]
+    printed: tuple[str, ...]
+    """The sizes that are run and have no verdict."""
 
     def sentences(self) -> dict[str, str]:
         """One sentence for each of A, B, C, D, F, G and H."""
@@ -634,51 +668,122 @@ def compare(
         )
         for (name, dx), (s, r) in judged.items()
     )
-    winding, why = winding_valley(serac, ravaflow)
-    advice, remarks = _advise(lines, winding, ravaflow, good_banks, serac_time_s, ravaflow_time_s)
-    return Comparison(lines, winding, why, advice, remarks)
+    turning = [line for line in lines if line.case.family in "CG" and line.dx == 30]
+    turns_badly: set[Program] = set()
+    if any(line.serac.verdict is Verdict.WRONG for line in turning):
+        turns_badly.add("serac")
+    if any(line.ravaflow.verdict is Verdict.WRONG for line in turning):
+        turns_badly.add("r.avaflow")
+    winding, why = winding_valley(serac, ravaflow, frozenset(turns_badly))
+    advice, remarks = _advise(
+        lines, winding, serac, ravaflow, good_banks, serac_time_s, ravaflow_time_s
+    )
+    return Comparison(lines, winding, why, advice, remarks, _printed(serac, ravaflow))
+
+
+def _printed(serac: Rows, ravaflow: Rows) -> tuple[str, ...]:
+    """C and D at the sizes without a verdict, and every reading of H. F says all three itself."""
+    out = []
+    programs: tuple[tuple[Program, Rows], ...] = (("serac", serac), ("r.avaflow", ravaflow))
+    for case in CASES.values():
+        for dx in case.cells_m:
+            for program, rows in programs:
+                if case.family in ("C", "D") and dx not in case.scored_m:
+                    said = _judge(case, dx, rows, program).why
+                elif case.family == "H":
+                    reading = rows.get(f"H-{dx}m", NOT_RUN)
+                    said = ", ".join(
+                        f"{k} {'none' if v is None else f'{v:.1f}'}"
+                        for k, v in reading.values.items()
+                    )
+                    said = said or reading.status.value
+                else:
+                    continue
+                out.append(f"{case.name} at {dx} m, {program}, no verdict: {said}")
+    return tuple(out)
+
+
+def _same_along_the_grid(serac: Rows, ravaflow: Rows, dx: int) -> bool:
+    """Whether the two arrive together in G at 0 degrees, within 10 % of their mean."""
+    a, b = (rows[f"G-0-{dx}m"].values["arrival"] for rows in (serac, ravaflow))
+    return a is not None and b is not None and abs(a - b) <= ARRIVAL_LIMIT * (a + b) / 2.0
 
 
 def _advise(
     lines: tuple[Line, ...],
     winding: Winding,
+    serac: Rows,
     ravaflow: Rows,
     good_banks: set[str],
     serac_time_s: float | None,
     ravaflow_time_s: float | None,
 ) -> tuple[Advice, tuple[str, ...]]:
-    def failed(case: Case, dx: int) -> bool:
-        return any(
-            ravaflow.get(run.name, NOT_RUN).status is not Status.OK for run in runs_of(case, dx)
-        )
+    def failed(rows: Rows, sizes: tuple[int, ...]) -> list[str]:
+        return [
+            case.name
+            for case in CASES.values()
+            if any(
+                rows.get(run.name, NOT_RUN).status is not Status.OK
+                for dx in sizes
+                if dx in case.cells_m
+                for run in runs_of(case, dx)
+            )
+        ]
 
-    at_30 = [case.name for case in CASES.values() if failed(case, 30)]
-    if len(at_30) > 3:
-        return Advice.NOT_DONE, (f"r.avaflow failed at 30 m in {', '.join(at_30)}",)
+    for name, rows in (("r.avaflow", ravaflow), ("serac", serac)):
+        at_30 = failed(rows, (30,))
+        if len(at_30) > 3:
+            return Advice.NOT_DONE, (f"{name} failed at 30 m in {', '.join(at_30)}",)
+    serac_failed, ravaflow_failed = (failed(rows, (60, 30, 15)) for rows in (serac, ravaflow))
+    counted = [line for line in lines if line.case.name != "D3"]
+    better = any(
+        line.pair is Pair.SERAC_WRONG
+        and (
+            line.case.family in "CD"
+            or (line.case.family == "G" and _same_along_the_grid(serac, ravaflow, line.dx))
+        )
+        for line in counted
+    )
     as_good = (
         all(
-            line.ravaflow.verdict is Verdict.RIGHT
-            for line in lines
+            line.ravaflow.verdict is Verdict.RIGHT or line.ravaflow.excused
+            for line in counted
             if line.serac.verdict is Verdict.RIGHT
         )
         and winding is not Winding.RAVAFLOW_WRONG
-        and not any(failed(case, dx) for case in CASES.values() for dx in case.cells_m)
+        and not ravaflow_failed
     )
-    better = any(line.pair is Pair.SERAC_WRONG and line.case.family in "CDG" for line in lines)
-    remarks = () if better or not as_good else ("r.avaflow is as good and no better",)
+    remarks: list[str] = []
+    if serac_failed:
+        remarks.append(f"serac failed in {', '.join(serac_failed)}")
+    if as_good and not better:
+        ahead = sorted({ln.case.name for ln in lines if ln.pair is Pair.SERAC_WRONG})
+        ahead += ["H"] if winding is Winding.SERAC_WRONG else []
+        if ahead:
+            remarks.append(f"r.avaflow is better in {', '.join(ahead)}, which does not decide")
+        elif not serac_failed:
+            remarks.append("r.avaflow is as good and no better")
     if serac_time_s is None or ravaflow_time_s is None:
         return Advice.NONE, (*remarks, "the time is not known, so nothing is recommended")
     if as_good and better:
         if ravaflow_time_s <= 10.0 * serac_time_s:
-            return Advice.DROP, remarks
-        return Advice.REFERENCE, ("only the time of r.avaflow is too long",)
+            return Advice.DROP, tuple(remarks)
+        return Advice.REFERENCE, (*remarks, "only the time of r.avaflow is too long")
+
+    def own_fault(line: Line) -> bool:
+        """Not already counted as bad banks."""
+        if line.case.family not in ("C", "D"):
+            return True
+        return f"{line.case.width_m:g}/{line.dx}" in good_banks
+
     families = {
         line.case.family
-        for line in lines
-        if line.pair is Pair.RAVAFLOW_WRONG
-        and line.case.family in "ABCDF"
-        and (line.case.family != "C" or f"{line.case.width_m:g}/{line.dx}" in good_banks)
+        for line in counted
+        if line.pair is Pair.RAVAFLOW_WRONG and line.case.family in "ABCDF" and own_fault(line)
     }
     if len(families) >= 2:
-        return Advice.KEEP, (f"r.avaflow is wrong where serac is right in {sorted(families)}",)
-    return Advice.NONE, remarks
+        found = f"r.avaflow is wrong where serac is right in {', '.join(sorted(families))}"
+        if not better and winding is not Winding.SERAC_WRONG and not serac_failed:
+            return Advice.KEEP, (*remarks, found)
+        remarks.append(f"{found}, but serac is wrong or failed elsewhere")
+    return Advice.NONE, tuple(remarks)

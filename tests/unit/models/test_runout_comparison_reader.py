@@ -62,9 +62,16 @@ def flowing(run: Run, grids: Grids, speed: Callable[[float], float]) -> Iterator
     """The depth that was given, moving at `speed(t)`."""
     a = math.radians(run.case.angle_deg)
     wet = grids.depth > 0.0
-    for t in run.case.read_s or (run.end_s,):
+    for t in np.arange(2.0, run.end_s + 1.0, 2.0).tolist():
         u = np.where(wet, speed(t), 0.0)
         yield Frame(t, grids.depth, u * math.cos(a), u * math.sin(a))
+
+
+def resting(run: Run, grids: Grids, last: np.ndarray) -> Iterator[Frame]:
+    """The depth that was given, until `last` at the end."""
+    for t in np.arange(2.0, run.end_s, 2.0).tolist():
+        yield Frame(t, grids.depth)
+    yield Frame(run.end_s, last)
 
 
 def arriving(run: Run, grids: Grids, when: np.ndarray) -> Iterator[Frame]:
@@ -106,7 +113,7 @@ def read_dam(dx: int, spoil: float) -> Reading:
     inside = grids.channel
     exact[inside] = ritter_solution(grids.along[inside] - 3000.0, 72.0, 10.0)[0]
     sign = np.where(np.arange(exact.shape[1]) % 2 == 0, 1.0, -1.0)
-    return read_run(run, grids, [Frame(72.0, exact * (1.0 + spoil * sign))])
+    return read_run(run, grids, resting(run, grids, exact * (1.0 + spoil * sign)))
 
 
 # -- step 1 on fields ------------------------------------------------------------------------------
@@ -126,7 +133,9 @@ def read_dam(dx: int, spoil: float) -> Reading:
 def test_speeds_five_per_cent(spoil: float, verdict: Verdict, program: Program) -> None:
     for name, dx in itertools.product(("A1", "A2"), (60, 30)):
         found = judge(CASES[name], dx, {f"{name}-{dx}m": read_slope(name, dx, spoil)}, program)
-        assert found.verdict is verdict, (name, dx, found)
+        excused = name == "A2" and program == "r.avaflow" and spoil == 0.94
+        assert found.verdict is (Verdict.UNCLEAR if excused else verdict), (name, dx, found)
+        assert found.excused is excused
         assert found.off == pytest.approx(spoil - 1.0, abs=1e-9)
     for name, dx in itertools.product(("B1", "B2", "B3", "C1", "C2", "C3", "C4"), (60, 30)):
         found = judge(CASES[name], dx, read_channel(name, dx, s=spoil), program)
@@ -188,7 +197,7 @@ def test_drops(name: str) -> None:
         late = judge(case, 30, rows(0.0, 0.0, 9.0, 9.0), program)
         assert late.verdict is (Verdict.UNCLEAR if excused else Verdict.WRONG)
         assert "late" in late.why
-        broken = rows(0.0, 0.0, 0.0, 0.0) | {f"{name}-45-30m": Reading(Status.TIME_LIMIT)}
+        broken = rows(0.0, 0.0, 0.0, 0.0) | {f"{name}-3-30m": Reading(Status.TIME_LIMIT)}
         assert judge(case, 30, broken, program).verdict is Verdict.FAILED
 
 
@@ -239,29 +248,115 @@ def test_failed_runs() -> None:
         return read_run(run, grids, changed, given).status
 
     def with_depth(factor: float) -> list[Frame]:
-        return [replace(frames[0], depth=grids.depth * factor), frames[1]]
+        """Wrong at 18 s, when nothing is read."""
+        return [*frames[:8], replace(frames[8], depth=grids.depth * factor), *frames[9:]]
 
     assert status(frames) is Status.OK
     assert status(with_depth(1.019)) is Status.OK
     assert status(with_depth(1.021)) is status(with_depth(0.979)) is Status.VOLUME
     assert read_run(run, grids, with_depth(0.9)).volume_error == pytest.approx(-0.1)
     assert status(with_depth(math.nan)) is Status.CRASHED
-    assert status(frames[:1]) is status([]) is Status.CRASHED
-    nan = np.full_like(grids.depth, math.nan)
-    assert status([frames[0], replace(frames[1], speed_x=nan)]) is Status.CRASHED
+    assert status(frames[:-1]) is status([]) is Status.CRASHED
+    hole = grids.depth.copy()
+    hole[0, 0] = math.nan  # one empty cell, in the rim
+    assert status([*frames[:8], replace(frames[8], speed_x=hole), *frames[9:]]) is Status.CRASHED
     assert status(frames, Status.TIME_LIMIT) is Status.TIME_LIMIT
     assert judge(CASES["A2"], 60, {}, "serac").verdict is Verdict.FAILED
     with pytest.raises(ValueError, match="no output at 10 s"):
-        status(frames[1:])
+        status([f for f in frames if f.time_s != 10.0])
     with pytest.raises(ValueError, match="order"):
-        status(frames[::-1])
+        status(frames[1::-1])
     with pytest.raises(ValueError, match="speed grids"):
-        status([Frame(10.0, grids.depth)])
+        status(list(resting(run, grids, grids.depth)))
     with pytest.raises(ValueError, match="grid"):
-        status([Frame(10.0, grids.depth[1:])])
-    front = Run(CASES["B3"], 60, "R")
-    with pytest.raises(ValueError, match="more than 2 s"):
-        read_run(front, build(front), [Frame(4.0, build(front).depth)])
+        status([Frame(2.0, grids.depth[1:])])
+    with pytest.raises(ValueError, match="more than 4 s"):
+        status(frames[2:])
+
+
+def test_an_output_is_compared_with_the_formula_at_its_own_time() -> None:
+    """Outputs that come 0.7 s late are not a fault of the speed."""
+    case = CASES["A2"]
+    run = Run(case, 60, "")
+    grids = build(run)
+
+    def late(by: float) -> Iterator[Frame]:
+        for frame in flowing(run, grids, lambda t: 0.0):
+            t = frame.time_s + by
+            u = speed_from_rest(t, case.slope, case.depth_m, case.mu, case.xi)
+            yield replace(frame, time_s=t, speed_x=np.full_like(grids.depth, u))
+
+    found = judge(case, 60, {run.name: read_run(run, grids, late(0.7))}, "serac")
+    assert found.off == pytest.approx(0.0, abs=1e-9)
+
+
+# -- fields that vary from cell to cell, with answers worked out by hand ---------------------------
+
+
+def test_speed_is_weighted_by_depth_over_the_right_cells() -> None:
+    run = Run(CASES["A1"], 60, "")
+    grids = build(run)
+    # by hand: columns 59 and 60 lie within 90 m of 3,600 m; rows 8 to 16 within 250 m of 750 m
+    depth, speed = np.zeros_like(grids.depth), np.full_like(grids.depth, 99.0)
+    depth[2:-2, 2:-2] = 1.0
+    here = (slice(2 + 8, 2 + 17), slice(2 + 59, 2 + 61))
+    speed[here] = 10.0
+    depth[here[0], 2 + 60], speed[here[0], 2 + 60] = 3.0, 20.0
+    frame = Frame(58.0, depth, speed, np.zeros_like(speed))
+    assert reader.mean_speed(run, grids, frame) == pytest.approx((10.0 + 3.0 * 20.0) / 4.0)
+
+
+def test_an_arrival_needs_more_than_half_a_metre() -> None:
+    depths = np.array([[0.0, 0.0, 0.0], [0.4, 0.5, 0.6], [0.6, 0.5, 0.0]])
+    found = reader.first_deeper([0.0, 2.0, 4.0], depths)
+    assert found[0] == 3.0 and math.isnan(found[1]) and found[2] == 1.0
+
+
+def test_drops_are_read_over_sixty_metres_from_the_station() -> None:
+    run = Run(CASES["D1"], 30, "2")  # the grid begins 15 m down the ground
+    grids = build(run)
+    station = reader.stations(run, grids)["arrival"]
+    # by hand: 4,980 to 5,040 m is half of cell 165, all of 166 and half of 167, in 8 rows
+    depth = np.full_like(grids.depth, 50.0)
+    depth[2 + 3 : 2 + 11, 2 + 165 : 2 + 168] = [4.0, 1.0, 2.0]
+    assert station.see(depth) == pytest.approx([(0.5 * 4.0 + 1.0 + 0.5 * 2.0) / 2.0])
+
+
+def test_valleys_are_read_within_one_cell_of_the_station() -> None:
+    for name, kind, key, where in (("G", "0", "arrival", 4500.0), ("H", "", "3600", 3600.0)):
+        run = Run(CASES[name], 60, kind)
+        grids = build(run)
+        cells = reader.stations(run, grids)[key].cells
+        assert sorted(set(grids.along[cells])) == [where - 30.0, where + 30.0]
+
+
+def test_greatest_depth_in_h_is_that_of_the_whole_run() -> None:
+    run = Run(CASES["H"], 60, "")
+    grids = build(run)
+    column = 2 + 40  # its centre is at 2,430 m
+
+    def frames() -> Iterator[Frame]:
+        for t in np.arange(2.0, 901.0, 2.0).tolist():
+            depth = grids.depth.copy()
+            depth[10, column] = 7.0 if t == 400.0 else 0.0
+            yield Frame(t, depth)
+
+    values = read_run(run, grids, frames()).values
+    assert values["depth 2400"] == 7.0 and values["arrival 2400"] == 399.0
+    assert values["depth 3600"] == 0.0 and values["arrival 3600"] is None
+
+
+def test_the_front_is_a_line_through_four_fifths_of_the_cells() -> None:
+    run = Run(CASES["B1"], 60, "R")
+    cells = reader.stations(run, build(run))["R"].cells
+    assert sorted(build(run).along[cells]) == [4710.0, 4770.0, 4830.0, 4890.0]
+    off = np.array([-90.0, -30.0, 30.0, 90.0, 110.0])
+    times = 200.0 + off / 10.0
+    assert reader.line_arrival(off, times) == pytest.approx(200.0)
+    times[4] = math.nan
+    assert reader.line_arrival(off, times) == pytest.approx(200.0)
+    times[3] = math.nan
+    assert reader.line_arrival(off, times) is None
 
 
 def test_steps_between_the_output_times() -> None:
@@ -303,7 +398,8 @@ def probe_rows(entered: float, zeta: Zeta, spoil: float = 1.0) -> dict[str, Read
         grids = build(run)
         # 200 m is three cells of 60 m and a third of a cell
         three, four = (np.roll(grids.depth, (n * north, n * east), (0, 1)) for n in (3, 4))
-        rows[run.name] = read_run(run, grids, [Frame(20.0, (2.0 * three + four) / 3.0)])
+        moved = (2.0 * three + four) / 3.0
+        rows[run.name] = read_run(run, grids, resting(run, grids, moved))
     return rows
 
 
@@ -312,7 +408,9 @@ def test_probes_find_the_meaning_of_the_third_friction_value() -> None:
         assert probes_say(probe_rows(500.0, zeta)) is zeta
         assert probes_say(probe_rows(500.0, zeta, 1.04)) is zeta
         assert probes_say(probe_rows(500.0, zeta, 0.94)) is None
-    assert probes_say(probe_rows(500.0 / 9.80665, Zeta.XI_OVER_G), 500.0 / 9.80665)
+    again = 500.0 / 9.80665
+    assert probes_say(probe_rows(again, Zeta.XI_OVER_G), again) is Zeta.XI_OVER_G
+    assert probes_say(probe_rows(again, Zeta.XI), again) is Zeta.XI
     first, second = probe_rows(500.0, Zeta.XI), probe_rows(500.0, Zeta.XI_OVER_G)
     assert probes_say(first | {"P2-60m": second["P2-60m"]}) is None
     assert probes_say(first | {"P4-east-60m": first["P4-north-60m"]}) is None
@@ -350,6 +448,10 @@ def test_who_is_to_blame() -> None:
     assert blamed((110.0, 100.0), (120.0, 120.0)) == "neither"  # it moves away
     assert blamed((91.0, 100.0), (120.0, 120.0)) == "neither"  # it moves too little
     assert blamed((90.0, 100.0), (125.0, 120.0)) == "neither"  # the other moves too
+    # 10 % of the mean of the two, whichever comes first
+    assert blamed((90.0, 100.0), (110.4, 110.4)) is None
+    assert blamed((110.4, 110.4), (90.0, 100.0)) is None
+    assert blamed((90.0, 100.0), (110.6, 110.6)) == "a"
 
 
 def winding_rows(at_30: list[float | None], at_15: list[float | None]) -> dict[str, Reading]:
@@ -383,6 +485,17 @@ def test_winding_valley() -> None:
     assert said(STEADY, {}) is Winding.CANNOT_TELL
 
 
+def test_standing_still_in_h_does_not_clear_a_program_that_turns_badly() -> None:
+    def winding(serac: dict[str, Reading], ravaflow: dict[str, Reading]) -> Winding:
+        return compare(serac, ravaflow, 1.0, 1.0).winding
+
+    assert winding(GOOD, program_rows((), MOVING)) is Winding.RAVAFLOW_WRONG
+    assert winding(program_rows(("G",)), program_rows((), MOVING)) is Winding.CANNOT_TELL
+    assert winding(program_rows((), MOVING), GOOD) is Winding.SERAC_WRONG
+    assert winding(program_rows((), MOVING), program_rows(("C1",))) is Winding.CANNOT_TELL
+    assert winding(program_rows(("G",), MOVING), GOOD) is Winding.SERAC_WRONG
+
+
 def test_winding_valley_is_read_from_fields() -> None:
     run = Run(CASES["H"], 30, "")
     grids = build(run)
@@ -411,6 +524,7 @@ def program_rows(wrong: tuple[str, ...] = (), h: dict[str, Reading] = STEADY) ->
                 if case.family == "A":
                     for t in case.read_s:
                         exact = speed_from_rest(t, case.slope, case.depth_m, case.mu, case.xi)
+                        values[f"time@{t:g}"] = t
                         values[f"speed@{t:g}"] = exact * (0.8 if bad else 1.0)
                 elif case.family in ("B", "C"):
                     values = {"speed@150": FULL_SPEED * (0.8 if bad else 1.0), "R": 201.2}
@@ -446,19 +560,49 @@ def test_dropping() -> None:
     today = program_rows(SLANT)
     assert advice(today, GOOD) is Advice.DROP
     assert advice(program_rows(("G",)), program_rows(("G",))) is Advice.NONE
-    assert advice(program_rows(("A1", "F")), GOOD) is Advice.NONE  # better, but not in C, D or G
-    assert advice(today, program_rows(("A1",))) is Advice.NONE
-    assert advice(today, program_rows((), MOVING)) is Advice.NONE
+    assert advice(program_rows(("C1",)), program_rows(("A1",))) is Advice.NONE
+    assert advice(program_rows(("D1",)), program_rows((), MOVING)) is Advice.NONE
     assert advice(program_rows(SLANT, MOVING), GOOD) is Advice.DROP
-    assert advice(today, without(GOOD, "D1-15-15m")) is Advice.NONE  # one run failed
+    assert advice(today, without(GOOD, "D1-1-15m")) is Advice.NONE  # one run failed
     assert advice(today, GOOD, (100.0, 1000.0)) is Advice.DROP
     assert advice(today, GOOD, (100.0, 1001.0)) is Advice.REFERENCE
     assert advice(today, GOOD, (100.0, None)) is advice(today, GOOD, (None, 1.0)) is Advice.NONE
 
 
+def test_what_cannot_decide_to_drop() -> None:
+    def remarks(serac: dict[str, Reading], ravaflow: dict[str, Reading]) -> str:
+        found = compare(serac, ravaflow, 1.0, 1.0)
+        assert found.advice is Advice.NONE
+        return "; ".join(found.remarks)
+
+    assert "better in A1, F" in remarks(program_rows(("A1", "F")), GOOD)
+    # D3, where a miss by r.avaflow would be excused
+    assert "better in D3" in remarks(program_rows(("D3",)), GOOD)
+    # G, if the two do not even agree along the grid
+    slow = {
+        name: replace(GOOD[name], values={"arrival": 600.0})
+        for name in ("G-0-60m", "G-20-60m", "G-0-30m", "G-20-30m")
+    }
+    assert "better in G" in remarks(program_rows(("G",)), GOOD | slow)
+    assert advice(program_rows(("G",)), GOOD) is Advice.DROP
+    # H alone, and a serac run that failed: neither is "no better"
+    assert "better in H" in remarks(program_rows((), MOVING), GOOD)
+    said = remarks(without(GOOD, "C1-S-60m"), GOOD)
+    assert "serac failed in C1" in said and "no better" not in said
+
+
+def test_an_excused_miss_does_not_stop_dropping() -> None:
+    today = program_rows(("C1",))
+    assert advice(today, program_rows(("D3",))) is Advice.DROP
+    a2 = GOOD["A2-60m"]
+    slow = {k: v and v * (0.93 if "speed" in k else 1.0) for k, v in a2.values.items()}
+    assert advice(today, GOOD | {"A2-60m": replace(a2, values=slow)}) is Advice.DROP
+    assert advice(today, program_rows(("A2",))) is Advice.NONE  # 20 % is no matter of equations
+
+
 def test_as_good_and_no_better() -> None:
     found = compare(GOOD, GOOD, 100.0, 100.0)
-    assert found.advice is Advice.NONE and "r.avaflow is as good and no better" in found.remarks
+    assert found.advice is Advice.NONE and found.remarks == ("r.avaflow is as good and no better",)
     assert all(line.pair is Pair.AGREE for line in found.lines)
 
 
@@ -469,15 +613,22 @@ def test_keeping() -> None:
     assert advice(GOOD, program_rows(("D3", "F"))) is Advice.NONE  # a miss in D3 is excused
     assert advice(GOOD, program_rows(("G", "F"))) is Advice.NONE  # G does not count
     assert advice(GOOD, program_rows(("B3", "C1", "C2", "C4"))) is Advice.NONE  # bad banks, once
+    assert advice(GOOD, program_rows(("B3", "D1"))) is Advice.NONE  # the same
     assert advice(GOOD, program_rows(("B3", "C3"))) is Advice.KEEP  # another width
-    assert advice(program_rows(("A1", "F")), program_rows(("A1", "F"))) is Advice.NONE
-    assert advice(GOOD, program_rows(("A1", "F")), (100.0, None)) is Advice.NONE
+    bad = program_rows(("A1", "F"))
+    assert advice(bad, bad) is Advice.NONE
+    assert advice(GOOD, bad, (100.0, None)) is Advice.NONE
+    # what stops dropping on one side stops keeping on the other
+    assert advice(program_rows(("C1",)), bad) is Advice.NONE
+    assert advice(program_rows((), MOVING), bad) is Advice.NONE
+    assert advice(without(GOOD, "D1-1-15m"), bad) is Advice.NONE
 
 
 def test_a_comparison_that_was_not_done() -> None:
-    three = without(GOOD, "A1-30m", "D2-45-30m", "H-30m")
+    three = without(GOOD, "A1-30m", "D2-3-30m", "H-30m")
     assert advice(GOOD, three) is Advice.NONE
     assert advice(GOOD, without(three, "G-20-30m")) is Advice.NOT_DONE
+    assert advice(without(three, "G-20-30m"), GOOD) is Advice.NOT_DONE
     assert advice(GOOD, without(GOOD, "A1-60m", "A2-60m", "B1-S-60m", "B2-S-60m")) is Advice.NONE
 
 
@@ -492,10 +643,13 @@ def test_notes_and_sentences() -> None:
     assert list(said) == list("ABCDFGH")
     assert all(text.endswith(".") for text in said.values())
     assert "serac's is wrong here" in said["C"]
+    shown = [text.split(", ")[0] for text in found.printed]
+    assert {"C1 at 15 m", "D1 at 60 m", "D3 at 15 m", "H at 60 m"} <= set(shown)
+    assert len(shown) == 2 * (4 + 3 * 2 + 3)
 
 
 def test_the_two_programs_are_judged_alike() -> None:
-    """Swapping them swaps every verdict, but for the one exception that the plan names (D3)."""
+    """Swapping them swaps every verdict, but for the two misses that the plan excuses (A2, D3)."""
     swapped = {
         Pair.SERAC_WRONG: Pair.RAVAFLOW_WRONG,
         Pair.RAVAFLOW_WRONG: Pair.SERAC_WRONG,
@@ -505,9 +659,9 @@ def test_the_two_programs_are_judged_alike() -> None:
     for a, b in zip(forth.lines, back.lines, strict=True):
         assert b.pair is swapped.get(a.pair, a.pair)
     assert (forth.winding, back.winding) == (Winding.SERAC_WRONG, Winding.RAVAFLOW_WRONG)
-    # `judge` hands the program's name to the drops only, and they use it for D3 only
-    assert inspect.getsource(judge).count("program") == 2
-    assert inspect.getsource(reader).count('== "r.avaflow"') == 1
+    # the program's name reaches the slopes and the drops only, and is asked once in each
+    assert inspect.getsource(reader._judge).count("program") == 3
+    assert inspect.getsource(reader).count('== "r.avaflow"') == 2
 
 
 def test_a_judgement_says_why() -> None:
