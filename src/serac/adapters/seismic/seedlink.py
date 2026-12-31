@@ -66,6 +66,8 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
     packet comes for that long. So it is set only while connecting, also when ObsPy reconnects.
     """
 
+    timeout: float | None
+
     def connect(self) -> None:
         self.timeout = CONNECT_TIMEOUT_S
         try:
