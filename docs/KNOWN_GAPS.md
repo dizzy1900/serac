@@ -6,10 +6,11 @@
 An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
 On the evening of the same day four hours of live reception were measured: gap 193 is partly closed, and 194 to 197 are new.
+That night the live feed was changed: 194 is closed, 195 partly closed, 199 and 200 are new. An agent tried to break the change; it did not check the wording here.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 178 gaps, 18 are closed, 25 partly closed, 124 still true, and 11 cannot be checked from the repository.** Of the 160 not closed, 84 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-22 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 19 later, and 19 by nobody.
+**Of 180 gaps, 19 are closed, 26 partly closed, 124 still true, and 11 cannot be checked from the repository.** Of the 161 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+22 wait for somebody outside, 1 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 24 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -79,17 +80,17 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 37 | "Insufficient data" can be read as safe; serac's own table now says "not watched" | partly closed | life safety | outside person |
 | 38 | Slope units are home-made, not comparable with published ones | still true | result | agent, later |
 | 39 | Solver v0.7.0 was never compared with an independent multi-phase model; older versions disagreed with D-Claw | still true | result | agent after timing run |
-| 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q2, Q3, Q4 |
+| 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q3, Q4 |
 | 41 | 222 of 230 stored runs have 60 m cells, justified by one test | still true | result | owner Q4 |
 | 42 | The old surrogate misses its coverage gate; it is retired | still true | result | agent, later |
-| 43 | Modelled arrival times are biased, and the net direction is unknown | still true | life safety | owner Q2 |
+| 43 | Modelled arrival times are biased, and the net direction is unknown | still true | life safety | agent, later |
 | 44 | One-phase physics: no watery front, and mobility is an input | still true | result | agent after timing run |
 | 45 | Erodible depth is assumed: 5 m at most | still true | result | nobody: no survey |
 | 46 | Gorges narrower than 60 m are not resolved | still true | result | owner Q4 |
 | 47 | The damming index is no probability, and rests on old deposits | still true | life safety | nobody: no dam inventory |
 | 48 | Cross-valley offset cannot be mapped back; it is used as a distance only, which is right | closed | result | done: `tests/unit/models/test_runout_corridor.py` |
 | 49 | Damage curves and costs are mostly assumptions | still true | result | outside person |
-| 50 | 0 of 14 assets costed: no forecast gives a depth | still true | result | owner Q2, Q3, Q4 |
+| 50 | 0 of 14 assets costed: no forecast gives a depth | still true | result | owner Q3, Q4 |
 | 51 | Seven assets have no value, and travellers are not counted | still true | result | outside person |
 | 52 | Both full replays stop at detection; no total delay was measured | still true | life safety | owner Q14, Q18 |
 | 53 | A CAP signature proves bytes, not who sent them | still true | life safety | outside person |
@@ -113,7 +114,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 71 | Burst listings had no ledger row; new ones get one, the old cannot | closed | documents | done: `src/serac/adapters/eo/asf_bursts.py` |
 | 72 | `ARCHITECTURE.md` described an older tree | closed | documents | done: `tests/unit/test_architecture_doc.py` |
 | 73 | M4 was compared with timings no record held | closed | result | done: `src/serac/models/runout/observed.py` |
-| 74 | The solver that braked narrow channels is mended; stored results still come from it | partly closed | result | owner Q2, Q3, Q4 |
+| 74 | The solver that braked narrow channels is mended; stored results still come from it | partly closed | result | owner Q3, Q4 |
 | 75 | Elevation crops with different boxes shared one path | closed | result | done: `src/serac/adapters/eo/dem_glo30.py` |
 | 76 | Expiring links went into the ledger; three old rows keep theirs | closed | documents | done: `src/serac/pipelines/sources.py` |
 | 77 | Alerts rest on assumptions, and nobody outside serac has read one | still true | life safety | outside person |
@@ -123,8 +124,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 81 | The snow index was wrong for one source of scenes; the radar layer's sign was described wrongly | closed | result | done: `src/serac/adapters/eo/s2_radiometry.py` |
 | 82 | A filter damages M2's kernels in its default version | still true | result | owner Q14 |
 | 83 | The river bed has false basins, and the repair is not settled | still true | life safety | owner Q3 |
-| 84 | Solver v0.7.0 misses 36 test cases; flow over drops arrives early | still true | life safety | owner Q2 |
-| 85 | There is no usable runout forecast: 2 of 12 launch conditions hold | still true | life safety | owner Q2 to Q9 |
+| 84 | Solver v0.7.0 misses 36 test cases; flow over drops arrives early | still true | life safety | agent, later |
+| 85 | There is no usable runout forecast: 2 of 12 launch conditions hold | still true | life safety | owner Q3 to Q9 |
 | 86 | M1 raises about 116 false alarms a day | still true | life safety | owner Q18 |
 | 87 | Seven faults of M1: six mended, one only tested for; stored model not refitted | partly closed | result | owner, no question yet |
 | 88 | M1's replacement stopped in development | still true | life safety | owner Q18 |
@@ -145,7 +146,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 104 | Side outflow is counted; lakes over side outlets and one forecast sentence remain | partly closed | result | owner Q3 |
 | 107 | 13 of 36 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
 | 108 | Three solver conditions stop every event of the benchmark | still true | result | owner Q9, Q10 |
-| 109 | Flow in smooth V-shaped valleys that cross the grid can arrive far too late | still true | life safety | owner Q2 |
+| 109 | Flow in smooth V-shaped valleys that cross the grid can arrive far too late | still true | life safety | agent, later |
 | 115 | M2's long force window can turn a slide around | still true | result | owner Q14 |
 | 116 | What sets off Taan Fiord's wrong direction is unknown | still true | result | owner Q14 |
 | 117 | No M2 version notices a slide longer than its window | still true | result | owner Q14 |
@@ -214,7 +215,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
 | 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
 | 193 | Live reception was measured for four hours of one day; weeks, storms and winters are not | partly closed | running it | agent, later |
-| 194 | The live feed gives up after a minute without connection, and nothing restarts it | still true | running it | agent now |
-| 195 | The default live server fell silent after 35 minutes, and serac has no second one | still true | running it | agent, later |
+| 194 | The live feed gave up after a minute without connection; it now goes on and catches up | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
+| 195 | The first default live server fell silent, reason unknown; serac now has a second one | partly closed | running it | agent, later |
 | 196 | Live data come within 15 s at only 3 of 12 stations in Asia's mountains | still true | life safety | outside person |
 | 197 | The study's "live" stations may be minutes late, so its counts are too kind | still true | result | agent, later |
+| 199 | Nothing restarts the live feed's program, and a restart forgets what was missed | still true | running it | agent, later |
+| 200 | The live feed judges a server by silence, and never returns to a better one | still true | running it | agent, later |

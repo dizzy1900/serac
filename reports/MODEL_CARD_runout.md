@@ -338,7 +338,7 @@ corrected flux, not this solver.
 
 ## Change log
 
-### v0.7.0 — corners at cliffs, and banks that cross the grid (proposed, not accepted by the owner)
+### v0.7.0 — corners at cliffs, and banks that cross the grid (accepted 31 December 2026, ADR-0030)
 
 Decision, alternatives and every case that got worse: `docs/adr/ADR-0030-corner-falls-and-staircase-banks.md`.
 

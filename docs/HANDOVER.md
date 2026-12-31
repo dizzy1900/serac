@@ -1,7 +1,7 @@
 # Handover, 31 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Two draft pull requests wait for the owner, and one agent is at work: see "What is still open".
+One draft pull request waits for the owner, and agents are at work: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -75,8 +75,9 @@ rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); t
 | [51](https://github.com/dizzy1900/serac/pull/51) | The open findings of the September audit gone through. The mends change no model, score or stored report; `reports/AUDIT_2026-09-04.md` ends with a verdict on each (gaps 144 to 148) |
 | [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. The living ones were corrected afterwards; gap 171 lists what still says it |
 | [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The proposal waits for the owner (Q22), **who should not read it before answering Q6** |
+| [40](https://github.com/dizzy1900/serac/pull/40) | **Runout solver 0.7.0** (ADR-0030, gap 109), accepted with its known losses. It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Pools in narrow diagonal channels got worse. Timed on a quiet machine the benchmark costs 74 core-hours (36 to 149) against 120, or 115 with the expected top-ups |
 
-None of these makes a model better or meets another criterion.
+Of these only 40 makes a model better. None meets another criterion.
 
 ## What is still open
 
@@ -84,12 +85,16 @@ As of 31 December. `gh pr list` has the current state.
 
 | Pull request | What it is | What it waits for |
 |---|---|---|
-| [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark, timed again on a quiet machine: 74 core-hours (36 to 149) against 120, or 115 with the expected top-ups | the owner (Q2 of the owner's page). Merging it accepts the solver |
-| [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
+| [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | the owner (Q11) |
 
-`main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
+If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** nobody. The last piece was four hours of live reception (`docs/LIVE_RECEPTION.md`, branch `claude/live-reception`, gaps 193 to 197). Of these only 194 can be taken at once: a live feed that does not give up, waits longer from try to try and asks for what it missed.
+**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
+
+- `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
+- `claude/solver-checks`: what was not measured when 0.7.0 was accepted: the plain against the compiled step on the corridor, and gaps 180 and 186 (new gaps 211 to 215).
+
+The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
@@ -118,11 +123,11 @@ For the owner:
 
 For an agent, without waiting for anybody:
 
-1. **Bring the open pull requests to an end**: keep 40 and 43 free of conflicts until the owner decides.
+1. **Bring the open pull requests to an end**: keep 43 free of conflicts until the owner decides.
 2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
-3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3. M2 rests until the owner answers Q14.
+3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
 
-After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
+After the owner's answers: settle the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
 The slope watch (7) needs about 11.7 GB for Langtang: ask first.
 
 Before anybody relies on any of it, **a person who knows the field should review it**, starting with the
@@ -131,7 +136,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-No answer has been given yet. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Only Q2 is answered. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
@@ -142,6 +147,7 @@ Already decided, so do not ask again:
 | 27 December | AW3D30 elevation data may be used under JAXA's general terms. Credit JAXA, and tell them before any commercial use. JAXA's own page for the dataset was offline and has not been read (`docs/DATA_SOURCES.md`) |
 | 27 December | CI may allow `arrival_interval_coverage` and `each_side_of_the_intervals_is_missed_as_stated`, until the old surrogate is taken out |
 | 27 December | No second copy of the large files that git ignores |
+| 31 December | Solver 0.7.0 accepted with its known losses. The owner told an AI agent to accept it if it is of high quality and serves the project, and the agent judged so (ADR-0030) |
 
 ## How to resume
 
@@ -169,7 +175,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 199 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 194 to 198 are kept for the branch at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
+**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

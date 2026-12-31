@@ -15,16 +15,16 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | | Question | Recommendation | When | Blind |
 |---|---|---|---|---|
 | **Q1** | Who reviews this work? | One runout specialist first | **now** | |
-| **Q2** | Accept solver v0.7.0? | Yes, if you can live with the worse pools | **now** | yes |
+| **Q2** | Accept solver v0.7.0? | Yes | **answered** on 31 December 2026: accepted | |
 | **Q3** | Which river bed may carry the runs? | None yet. A terrain specialist looks first | after Q1 | yes |
-| **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q2 and Q3 | yes |
-| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1, Q2 and Q4 | yes |
+| **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q3 | yes |
+| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1 and Q4 | yes |
 | **Q6** | Which range of release volumes? | 10 to 200 million m³ | **now** | yes |
 | **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **now** | |
 | **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **now, but only after Q6** | |
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
 | **Q9** | Who draws the source outlines? | Find a person now | **now** | |
-| **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 and Q2 | yes |
+| **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
@@ -50,19 +50,19 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q1, Q2, Q6, Q7, Q8, Q9, Q11, Q12a and then Q12b, Q13, and Q22 once Q6 is answered. Finding people takes longest.
-2. **The second timing of solver v0.7.0 is done**, so Q2 and Q12b no longer wait. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
+1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a and then Q12b, Q13, and Q22 once Q6 is answered. Finding people takes longest.
+2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
-3. **Q3**, once a specialist has looked. It does not depend on Q2.
-4. **Q4**, after Q2 and Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
-5. **Q5**, after Q2 and Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
+3. **Q3**, once a specialist has looked. It does not depend on the solver.
+4. **Q4**, after Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
+5. **Q5**, after Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
 6. **Last, the answer file** `owner_decisions.json`. The launcher reads four answers from it (Q3, Q6, Q7, Q8), with your name and a date. Only you may write it.
    **Do not write it yet.** It names a bed by its hash, and the code still means today's bed (`d33c0ab7…`), which is refused anyway. Answer in words for now.
    An agent then writes the amendments and changes the code, before any run.
 
 The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say whether a forecast beats simple laws at places it was not fitted to.
 
-**The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: merging it accepts it, so it waits for Q2. Pull request 43 (Q11) is built on 40 and can only follow it. Merging it accepts the diagnosis, not the step it proposes.
+**The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: accepted (Q2) and merged on 31 December. Pull request 43 (Q11) is built on it. Merging it accepts the diagnosis, not the step it proposes.
 [46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies. They were merged on 31 December, which runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged too.
 [50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22), a study, was merged as well, which runs nothing and decides nothing. Do not open it before you have answered Q6.
 
@@ -80,7 +80,9 @@ AI agents wrote and reviewed everything. Q3, Q5 and Q10 need a person's judgemen
 **Recommendation:** the first. [`SPECIALIST_INVITATION.md`](SPECIALIST_INVITATION.md) has all you need for it: the steps, an invitation to fill in, a brief of ten minutes, and commands that make the folder of files to send.
 Ask for advice on the blind questions first, then for a review of the solver and the benchmark rules: the amendments to those rules give a Langtang result away. It cannot be the person of Q9, because the review shows how the model errs.
 
-### Q2. Accept solver v0.7.0, or keep v0.6.0?
+### Q2. Accept solver v0.7.0, or keep v0.6.0? (answered)
+
+**Accepted.** On 31 December 2026 the owner told an AI agent to accept it if it is of high quality and serves the project. The agent judged so from the record; no person has reviewed the solver. What follows is the question as it stood.
 
 Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR-0030](https://github.com/dizzy1900/serac/blob/1cf9e3c1ad0042e65948b30dfe5fdc4c66cd3c7c/docs/adr/ADR-0030-corner-falls-and-staircase-banks.md), all on made-up ground.
 
@@ -143,7 +145,7 @@ The registered plan runs its main members at 60 m, and stops if a timing pilot p
 - **Mixed.** Risk: low and high friction then carry different grid errors.
 - **Any of them on a rented machine:** faster, for money. No price is held.
 
-**Recommendation:** wait. After Q2 and Q3, let an agent run the timing test on a quiet machine ([workflow 2](NEXT_WORKFLOWS.md)). Then take 30 m if you can accept the measured time, otherwise 60 m with its
+**Recommendation:** wait. After Q3, let an agent run the timing test on a quiet machine ([workflow 2](NEXT_WORKFLOWS.md)). Then take 30 m if you can accept the measured time, otherwise 60 m with its
 errors stated in every forecast. Avoid the mix, and approve no paid computing before that. **Unknown:** the real cost across the friction range.
 
 ### Q5. What evidence is enough for solver faults without a measured effect?
@@ -328,7 +330,6 @@ Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
 Q1   Reviewer:                         runout specialist now / go on without
-Q2   Solver v0.7.0:                    accept / mend the pools first / keep v0.6.0
 Q6   Release volume, million m3:       10-160 / 10-200 / 10-490 / other:
 Q7   State the chance of arrival:      yes / no
 Q22  Answer by volume class:           yes / no / separate messages   (answer Q6 first)
@@ -352,4 +353,4 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1, Q2 and Q4).
+**Not in the form, because they wait:** Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1 and Q4).
