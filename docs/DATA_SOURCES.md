@@ -47,10 +47,10 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Cadence | as Sentinel-1 |
 | Latency | search only; no bytes beyond the listing |
 | Credentials | none (search is public; only processing needs a credential) |
-| Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `write_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
-| Ledger source | none — this is a search listing, not a product |
+| Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `fetch_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
+| Ledger source | `sentinel1_asf`, for listings written since 2026-12-31 (their product level is burst-listing); none yet |
 | Fixture | none committed; listings are cached under `data/interim/watch/bursts/` (not in git, and nothing else holds them: gap 10) |
-| Known gaps | the listing cache under `data/interim/watch/bursts/` carries **no ledger row**, though nothing may be written under `data/` without one (`RELEASE_STATUS.md` known gap 71). The module docstring claimed the listings were ledgered; that sentence has been corrected rather than the ledger backfilled, because a row written now would carry a retrieval time and a checksum for bytes fetched on 2026-09-03, and the listing is the input to the frozen M3 track-selection rule |
+| Known gaps | the listings of 2026-09-03 carry **no ledger row**. `serac watch select-track --online` writes one with every new listing (`RELEASE_STATUS.md` known gap 71). No row was written afterwards for the old ones, because it would carry a retrieval time and a checksum for bytes that nobody holds. They are the input to the frozen M3 track-selection rule |
 
 ## HyP3 InSAR — full-frame `INSAR_GAMMA`
 

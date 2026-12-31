@@ -94,12 +94,11 @@ def select_track_cmd(
     """
     from serac.adapters.eo.asf_bursts import (
         AsfBurstSearchClient,
-        bbox_wkt,
+        fetch_listing,
         listing_path,
         read_listing,
-        search_in_chunks,
-        write_listing,
     )
+    from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
     from serac.models.watch import watch_reports_dir
     from serac.models.watch.raster import aoi_dem
     from serac.models.watch.track_select import bursts_from_features, select_track
@@ -123,13 +122,15 @@ def select_track_cmd(
         if cached.exists() and not online:
             features = read_listing(cached)
         elif online:
-            features = search_in_chunks(
+            cached, features = fetch_listing(
                 AsfBurstSearchClient(),
-                wkt=bbox_wkt(bbox),
+                data_dir=data,
+                aoi_id=aoi,
+                bbox=bbox,
                 start=window_start,
                 end=window_end,
+                ledger=JsonlManifestLedger(data / "manifest.jsonl"),
             )
-            write_listing(cached, features)
         else:
             raise typer.BadParameter(
                 f"no cached listing at {cached}; pass --online to search ASF or --listing PATH"

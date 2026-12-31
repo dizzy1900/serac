@@ -9,19 +9,22 @@ five-year listing is several megabytes of JSON that the planner, the submitter a
 all re-read, and because the network plan is only reproducible if the listing it was derived
 from is on disk with a checksum.
 
-The cache carries **no** `ManifestEntry`, which this docstring used to claim it did. Nothing
-should be written under `data/` without a ledger row (CLAUDE.md, fixture policy), so that is a
-real gap and it is recorded as one: `RELEASE_STATUS.md` known gap 71, and the `SLC-BURST`
-section of `docs/DATA_SOURCES.md`.
+`fetch_listing` is the one way to write a listing, and it appends the ledger row with it. The
+listings of 2026-09-03 have no row: a row written later would claim a checksum of bytes that
+nobody holds (`RELEASE_STATUS.md`, known gap 71).
 """
 
 from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final, Protocol
+
+from serac.adapters.eo._http import sha256_and_size
+from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.ports.ledger import ManifestLedger
 
 ASF_SEARCH_DOCS: Final[str] = "https://docs.asf.alaska.edu/asf_search/basics/"
 BURST_LICENCE: Final[str] = (
@@ -33,6 +36,9 @@ BURST_LICENCE_URL: Final[str] = (
 )
 BURST_DATASET: Final[str] = "SLC-BURST"
 ASF_PAGE_LIMIT: Final[int] = 1000
+LISTING_LEVEL: Final[str] = "burst-listing"
+"""Not a product level. It keeps a listing from counting as a Sentinel-1 scene in the coverage
+report, which reads "SLC" and "GRD" out of this field."""
 
 
 class BurstSearchClient(Protocol):
@@ -109,3 +115,55 @@ def search_in_chunks(
                 seen[name] = feature
         cursor = stop
     return [seen[k] for k in sorted(seen)]
+
+
+def fetch_listing(
+    client: BurstSearchClient,
+    *,
+    data_dir: Path,
+    aoi_id: str,
+    bbox: tuple[float, float, float, float],
+    start: datetime,
+    end: datetime,
+    ledger: ManifestLedger,
+) -> tuple[Path, list[dict[str, Any]]]:
+    """Search ASF, write the listing under `data_dir` and append its ledger row."""
+    features = search_in_chunks(client, wkt=bbox_wkt(bbox), start=start, end=end)
+    path = write_listing(listing_path(data_dir, aoi_id, start, end), features)
+    sha256, size = sha256_and_size(path)
+    now = datetime.now(tz=UTC)
+    ledger.append(
+        ManifestEntry(
+            recorded_at=now,
+            source=DataSource.sentinel1_asf,
+            product_id=f"{BURST_DATASET}-listing/{path.stem}",
+            product_level=LISTING_LEVEL,
+            aoi_id=aoi_id,
+            path=path.resolve().relative_to(data_dir.resolve().parent).as_posix(),
+            url=ASF_SEARCH_DOCS,
+            params={
+                "dataset": BURST_DATASET,
+                "intersects_with": bbox_wkt(bbox),
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                "n_granules": len(features),
+            },
+            sha256=sha256,
+            size_bytes=size,
+            retrieved_at=now,
+            licence=BURST_LICENCE,
+            licence_source_url=BURST_LICENCE_URL,
+            provenance=Provenance.real,
+            status=ManifestStatus.fetched,
+            time_start=start,
+            time_end=end,
+            bbox_4326=bbox,
+            adapter="asf_bursts",
+            adapter_version="0.1.0",
+            notes=(
+                "a search result, not a product; the checksum is of the listing as serac wrote it "
+                "(merged and sorted), and `url` documents the search"
+            ),
+        )
+    )
+    return path, features
