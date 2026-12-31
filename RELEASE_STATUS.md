@@ -1451,7 +1451,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     Still open: **the bed**, of which 85.6 of 117.4 million m³ of fill lies in side valleys cut off by the
     corridor's edge, with up to 67 m of fill in the river (60 m grid; condition L11 refuses it); the
     pilot, which compares the compiled solver with the array one on real members and times it; the 14 cases without a measured effect on arrival, for which no rule exists; the grid of the
-    main block, which is 60 m, where the solver is 7 to 46 % early over drops; and the four owner decisions, of which two are answered in words (the volume range and the chance of arrival).
+    main block, which is 60 m, where the solver is 7 to 46 % early over drops; and the four owner decisions, of which three are answered in words (the volume range, the chance of arrival and the two old accuracy targets). The bed is open.
     The pre-registration was amended six times on 2026-12-24, twice on 2026-12-25, twice on 2026-12-26, three times on 2026-12-27, once on 2026-12-30 and three times on 2026-12-31,
     before any member had been run.
     Limits that will remain once it has run: every v2.0 forecast is `unqualified`; an interval is the
