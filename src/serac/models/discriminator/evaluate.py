@@ -70,7 +70,8 @@ def refuse_a_model_that_saw_the_test(
     """Refuse to score a model on events that shaped it, or whose own events nobody has listed.
 
     `learned_from` holds the event group of every event the model was trained on, tuned on or
-    chosen by. None means that no such list exists, and that refuses. So public classifiers such as
+    chosen by. None means that no such list exists, and that refuses. So does an empty list, which
+    would be the easy way past this question, and a bare string. So public classifiers such as
     QuakeXNet cannot be scored: their papers do not say which events they used, and serac's test
     events come from the same catalogue (docs/DETECTOR_OPTIONS.md, section 5).
 
@@ -81,6 +82,11 @@ def refuse_a_model_that_saw_the_test(
         raise SeenEventsError(
             f"{model_name} is not scored: nobody has listed the events it learned from, so it may "
             "have seen the test set"
+        )
+    if isinstance(learned_from, str) or not learned_from:
+        raise SeenEventsError(
+            f"{model_name} is not scored: learned_from has to list the event groups it learned "
+            f"from, and it is {learned_from!r}"
         )
     tested = set(test_groups)
     seen = sorted(tested & {cat.resolve_forced_group(g, tested) or g for g in learned_from})

@@ -6,7 +6,7 @@ same downstream. Sequence numbers count per SNCL from zero for the lifetime of t
 
 The server hostname comes from settings (`SERAC_SEEDLINK_SERVER`, default
 `geofon.gfz.de:18000`). **That endpoint is configuration, not a verified fact.** On 2026-12-31
-this client received three records of one station from it, and that is all that was ever tried
+this client received four records of one station from it, and that is all that was ever tried
 (RELEASE_STATUS.md Known gaps 58). `describe()` is the dry run and checks nothing. The
 reconnect loop retries a bounded number of times with a `Clock` sleep so tests can drive it
 without waiting.

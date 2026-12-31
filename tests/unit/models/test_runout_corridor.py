@@ -123,7 +123,7 @@ def test_centreline_geojson_is_a_single_linestring() -> None:
 def test_the_offset_is_the_distance_to_the_river_also_where_the_map_has_no_inverse(
     frame: CorridorFrame,
 ) -> None:
-    """Gap 48. The bed, the barrier rule and the benchmark ask `|offset| < width` on all cells."""
+    """Gap 48. Bed repair, barrier rule and bed checks ask `|offset| < width` on all cells."""
     rng = np.random.default_rng(48)
     s, n = rng.uniform(0.0, frame.length_m, 4000), rng.uniform(-1500.0, 1500.0, 4000)
     x, y = frame.forward(s, n)

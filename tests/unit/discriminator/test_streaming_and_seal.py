@@ -185,15 +185,15 @@ def test_paired_bootstrap_promotion_needs_a_lower_bound_above_zero() -> None:
         challenger_predicted=same,
         incumbent_predicted=same,
         groups=np.array([f"g{i // 3}" for i in range(truth.size)]),
-        challenger_learned_from=(),
-        incumbent_learned_from=(),
+        challenger_learned_from=["esec-1"],
+        incumbent_learned_from=["esec-1"],
         iterations=200,
     )
     assert comparison.delta_f1 == 0.0
     assert comparison.promoted is False
 
 
-def _score_on_two_events(repo: Path, learned_from: list[str] | None) -> ev.EvaluationResult:
+def _score_on_two_events(repo: Path, learned_from: list[str] | str | None) -> ev.EvaluationResult:
     truth = np.array([0, 1, 2] * 2)
     groups = np.array(["esec-6"] * 3 + ["langtang-lhende-2026"] * 3)
     return ev.evaluate(
@@ -214,12 +214,14 @@ def _score_on_two_events(repo: Path, learned_from: list[str] | None) -> ev.Evalu
     ("learned_from", "why"),
     [
         (None, "nobody has listed the events"),
+        ([], "has to list the event groups"),
+        ("esec-6", "has to list the event groups"),
         (["esec-1", "esec-6"], "learned from 1 of the test events: esec-6"),
         (["us7000tbwb"], "learned from 1 of the test events: langtang-lhende-2026"),
     ],
 )
 def test_a_model_that_may_have_seen_the_test_events_is_not_scored(
-    tmp_path: Path, learned_from: list[str] | None, why: str
+    tmp_path: Path, learned_from: list[str] | str | None, why: str
 ) -> None:
     """Gap 136: a public classifier learned from the catalogue that the test events come from."""
     with pytest.raises(ev.SeenEventsError, match=why):
@@ -233,7 +235,7 @@ def test_a_model_with_a_clean_list_is_scored(tmp_path: Path) -> None:
 
 def test_the_comparison_of_two_models_asks_the_same() -> None:
     truth = np.array([0, 1, 2])
-    for lists in ((None, ()), ((), None)):
+    for lists in ((None, ["esec-1"]), (["esec-1"], None)):
         with pytest.raises(ev.SeenEventsError):
             ev.paired_bootstrap(
                 scheme="loro_hma",

@@ -40,6 +40,18 @@ def test_a_listing_is_written_with_its_ledger_row(tmp_path: Path) -> None:
     assert not column_matches("s1_slc", row) and not column_matches("s1_grd", row)
 
 
+def test_a_linked_folder_does_not_leave_a_listing_without_a_row(tmp_path: Path) -> None:
+    data, disk = tmp_path / "data", tmp_path / "other-disk"
+    data.mkdir(), disk.mkdir()
+    (data / "interim").symlink_to(disk)
+    ledger = JsonlManifestLedger(data / "manifest.jsonl")
+    fetch_listing(
+        _Client(), data_dir=data, aoi_id="x", bbox=BBOX, start=START, end=END, ledger=ledger
+    )
+    (row,) = ledger.entries()
+    assert row.path == "data/interim/watch/bursts/x_20220101_20220301.json"
+
+
 def test_the_command_writes_no_listing_past_the_ledger() -> None:
     source = inspect.getsource(cli_watch.select_track_cmd)
     assert "fetch_listing(" in source and "write_listing(" not in source

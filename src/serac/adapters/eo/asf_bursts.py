@@ -129,7 +129,11 @@ def fetch_listing(
 ) -> tuple[Path, list[dict[str, Any]]]:
     """Search ASF, write the listing under `data_dir` and append its ledger row."""
     features = search_in_chunks(client, wkt=bbox_wkt(bbox), start=start, end=end)
-    path = write_listing(listing_path(data_dir, aoi_id, start, end), features)
+    path = listing_path(data_dir, aoi_id, start, end)
+    # Worked out before anything is written, and without following a link inside `data/`: a file
+    # whose row then fails would lie there unrecorded and be read by the next run.
+    ledger_path = (Path(data_dir.resolve().name) / path.relative_to(data_dir)).as_posix()
+    write_listing(path, features)
     sha256, size = sha256_and_size(path)
     now = datetime.now(tz=UTC)
     ledger.append(
@@ -139,7 +143,7 @@ def fetch_listing(
             product_id=f"{BURST_DATASET}-listing/{path.stem}",
             product_level=LISTING_LEVEL,
             aoi_id=aoi_id,
-            path=path.resolve().relative_to(data_dir.resolve().parent).as_posix(),
+            path=ledger_path,
             url=ASF_SEARCH_DOCS,
             params={
                 "dataset": BURST_DATASET,

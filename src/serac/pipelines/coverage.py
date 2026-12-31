@@ -213,7 +213,8 @@ def entries_for_record(
 
     Some fixture rows were written with another name for the event, or with none, and the ledger
     is append-only. So an alias of the record's id counts as its id, and so does a ComCat product
-    that is one of the record's own ComCat events (gap 8).
+    that is one of the record's own ComCat events (gap 8). Such a product has no dates, so like
+    every undated row it counts in all three windows, though it says nothing about the time before.
 
     The flag says whether the row matched by `event_id`: an undated row counts in every window
     only when it was ledgered for this specific event.
