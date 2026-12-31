@@ -50,15 +50,15 @@ Fill in what stands in square brackets. The times are guesses: let them correct 
 ## Making the folder for part 1
 
 Run this at the root of a clone of the repository. It writes `build/specialist-review.zip` (git ignores `build/`). Every file comes from one fixed commit that holds pull requests 40 and 43, so later work does not change
-what the specialist sees. Four passages that tell how Langtang went are cut out.
+what the specialist sees. The passages that tell how Langtang went are cut out.
 
 ```bash
 git fetch origin
-C=d2a30a9daf07de850931cd693d97b5570dde9f13
+C=006aa48d69715a5e3d49460b40ec58c1399f9d14
 D=build/specialist-review
 R=src/serac/models/runout
 mkdir -p $D/{solver,benchmark,faults,bed,pits} $D/$R
-get() { git show "$C:$1" > "$D/$2"; }
+get() { git show "${C}:$1" > "$D/$2"; }
 get docs/adr/ADR-0022-runout-slopes-corners-and-velocity-head.md solver/ADR-0022.md
 get docs/adr/ADR-0025-runout-depth-slopes.md solver/ADR-0025.md
 get docs/adr/ADR-0026-runout-pressure-at-faces.md solver/ADR-0026.md
@@ -68,20 +68,22 @@ get tests/unit/models/test_runout_solver_channels.py solver/tests_channels.py
 get reports/runout/ARRIVAL_EFFECTS.md faults/ARRIVAL_EFFECTS.md
 get reports/runout_bed/DESIGN.md bed/DESIGN.md
 get reports/runout_bed/l11_profiles.csv bed/l11_profiles.csv
-get docs/adr/ADR-0032-false-pits-in-crossing-valleys.md pits/ADR-0032.md
 get reports/v_valleys/RESULTS.md pits/RESULTS.md
 get reports/runout_benchmark/solver_gates.json benchmark/CONDITIONS.json
 get src/serac/__init__.py src/serac/__init__.py
 get src/serac/models/__init__.py src/serac/models/__init__.py
 for f in params solver solver_kernel; do get $R/$f.py $R/$f.py; done
 get LICENSE LICENSE
-git show $C:reports/runout_benchmark/PREREGISTRATION.md | sed -e '/^## 15\. /,/^## 16\. /{/^## 16/!d;}' \
+git show "${C}:reports/runout_benchmark/PREREGISTRATION.md" | sed -e '/^## 15\. /,/^## 16\. /{/^## 16/!d;}' \
+  -e '/^1\. \*\*Langtang arrivals are known/,/^2\. \*\*Fitted/{/^2\. /!d;}' \
   -e 's/ Nothing tests two hours and.*$//' -e '/^  after it has turned into a flood\.$/d' > $D/benchmark/RULES.md
-git show $C:reports/runout_benchmark/AMENDMENTS.md | sed '/^\*\*D19\./,/^\*\*D20\./{/^\*\*D20/!d;}' > $D/benchmark/AMENDMENTS.md
-git show $C:reports/runout_bed/RESULTS.md | sed '/^## 8\. /,/^## 9\. /{/^## 9/!d;}' > $D/bed/RESULTS.md
+git show "${C}:reports/runout_benchmark/AMENDMENTS.md" | sed -e '/^\*\*A39\./,/^\*\*A41\./{/^\*\*A41/!d;}' \
+  -e '/^\*\*D19\./,/^\*\*D20\./{/^\*\*D20/!d;}' > $D/benchmark/AMENDMENTS.md
+git show "${C}:reports/runout_bed/RESULTS.md" | sed '/^## 8\. /,/^## 9\. /{/^## 9/!d;}' > $D/bed/RESULTS.md
+git show "${C}:docs/adr/ADR-0032-false-pits-in-crossing-valleys.md" | sed '/^\*\*What this means for rule R8/,/^### Order of the steps/{/^###/!d;}' > $D/pits/ADR-0032.md
 sed 's/ \*(Owner: start with.*$//' docs/SPECIALIST_REVIEW.md > $D/BRIEF.md
 awk '/^```python/{f=1;next} /^```/{f=0} f' docs/SPECIALIST_REVIEW.md > $D/case.py
 (cd build && rm -f specialist-review.zip && zip -qr specialist-review.zip specialist-review -x '*__pycache__*')
 ```
 
-Look through the folder once before you send it. If either pull request changes its conclusions before then, ask an agent to move the commit and to check the cuts again.
+After the fetch it prints nothing if all went well. Look through the folder once before you send it: no file may be empty. If either pull request changes its conclusions before then, ask an agent to move the commit and to check the cuts again.

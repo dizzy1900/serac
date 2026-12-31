@@ -94,7 +94,7 @@ A condition that is loosened now is loosened after its result was seen. If you w
 ## 3. What evidence is enough for a fault without a measured effect?
 
 Before the ensemble starts, our own rule wants the effect on arrival time of each of the 36 missed cases. 23 have one at 60 m cells and 22 at 30 m. At 60 m, ten more have an arrival error that cannot be pinned on the
-fault, and in three nothing arrives, so no number can exist. More runs of the same kind will not help.
+fault, and in three the fault does not touch an arrival, so no number can exist. More runs of the same kind will not help.
 
 **Open:** `faults/ARRIVAL_EFFECTS.md`, sections 3, 4 and 6.
 
@@ -122,7 +122,7 @@ Only the bed `lower-of-two` meets them. It fails nine of its own design rules at
 ## 5. Cells of 60 m or 30 m?
 
 On beds of this kind a channel at 60 m cells has about 1.5 times the cross-section it has at 30 m, for flow 10 m deep. Between km 10 and 40 the valley floor is typically 0.7 cells wide at 60 m and 1.4 at 30 m.
-Our rough estimate is 65 to 75 core-hours at 60 m and 460 to 530 at 30 m. The plan stops at 40, so either would need a new limit.
+Our rough estimate is 60 to 75 core-hours at 60 m and 430 to 530 at 30 m. The plan stops at 40, so either would need a new limit.
 
 **Open:** `faults/ARRIVAL_EFFECTS.md` (the first table of section 6), `bed/RESULTS.md` (rules R6 and R11 in section 1, and its notes), `pits/RESULTS.md` ("Does it matter at Langtang").
 
@@ -130,12 +130,13 @@ Our rough estimate is 65 to 75 core-hours at 60 m and 460 to 530 at 30 m. The pl
 
 ## 6. Should false pits be filled?
 
-A V-shaped valley that crosses the grid, drawn in cells, gets a row of pits that are not there. Filling them turns 89 % late into 38 % late. It also fills small real hollows, and it uncovers the early arrivals over drops: up to 20 % early at 30 m cells
-and 53 % at 60 m. The ensemble's beds are already drained. This is about the ground of the benchmark.
+A V-shaped valley that crosses the grid, drawn in cells, gets a row of pits that are not there. Filling them turns 89 % late into 38 % late. It also fills small real hollows, and it uncovers early arrivals over drops: where
+friction nearly holds the flow, up to 33 % early at 30 m cells and 59 % at 60 m. The ensemble's beds are already drained. This is about the ground of the benchmark. The agents first wanted to fill the pits, then made the tests stricter, and now
+propose to fill nothing and state the error.
 
-**Open:** `pits/ADR-0032.md` (the proposal, its seven tests and what they cannot see), `pits/RESULTS.md` ("Where the pits are" and "What could mend it").
+**Open:** `pits/ADR-0032.md` (the first proposal; from "Revision" on, the stricter tests that replace it), `pits/RESULTS.md` ("Where the pits are" and "What could mend it").
 
-**Please say:** fill, cut, or leave and state the limit? At 30 m cells only? Is the depth limit for what may be filled right, or twice too generous, as a review by another agent found? Is the test for real hollows good enough?
+**Please say:** fill, cut, or leave and state the limit? At 30 and 20 m cells only? Is the depth limit for what may be filled right, a quarter of a cell times the steepness of the sides? Is 18 % the right bound for an early arrival? Is the test for real hollows (T8) good enough?
 
 ## Run one small case
 
@@ -235,7 +236,8 @@ for angle, dx, filled in ((0, 60, False), (20, 60, False), (20, 60, True), (20, 
 - in the code: `src/serac/models/runout/langtang.py`, `src/serac/models/runout/observed.py`, `src/serac/cascade/`, and the tests of both;
 - papers, news and videos about the event.
 
-Four passages were cut from the copies in your folder for the same reason: section 15 and one sentence of section 11 in `benchmark/RULES.md`, entry D19 in `benchmark/AMENDMENTS.md`, and section 8 of `bed/RESULTS.md`. You get them with part 2.
+Some passages were cut from the copies in your folder for the same reason: section 15, the first point of section 2 and one sentence of section 11 in `benchmark/RULES.md`; entries A39, A40 and D19 in `benchmark/AMENDMENTS.md`; section 8 of `bed/RESULTS.md`;
+and the part on rule R8 in `pits/ADR-0032.md`. You get them with part 2.
 
 # Part 2: after your answers to part 1 are sent
 
