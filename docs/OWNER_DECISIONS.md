@@ -14,17 +14,17 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 
 | | Question | Recommendation | When | Blind |
 |---|---|---|---|---|
-| **Q1** | Who reviews this work? | One runout specialist first | **now** | |
+| **Q1** | Who reviews this work? | One runout specialist first | **answered** on 31 December 2026: go on without, for now | |
 | **Q2** | Accept solver v0.7.0? | Yes | **answered** on 31 December 2026: accepted | |
-| **Q3** | Which river bed may carry the runs? | None yet. A terrain specialist looks first | after Q1 | yes |
+| **Q3** | Which river bed may carry the runs? | Let an agent build another bed first (B) | **now** | yes |
 | **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q3 | yes |
-| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1 and Q4 | yes |
+| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound. Nobody is there to sign it (Q1) | after Q4 | yes |
 | **Q6** | Which range of release volumes? | 10 to 200 million m³ | **answered** on 31 December 2026: 10 to 200 | yes |
 | **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **answered** on 31 December 2026: yes | |
 | **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **answered** on 31 December 2026: yes | |
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **answered** on 31 December 2026: yes | |
 | **Q9** | Who draws the source outlines? | Find a person now | **answered** on 31 December 2026: nobody, for now | |
-| **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
+| **Q10** | When does the solver meet a benchmark condition? | Wait for a reviewer | when there is one, or when the benchmark goes on (Q9) | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
@@ -51,10 +51,10 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q1, because finding people takes longest. Then Q11, Q12a and then Q12b, and Q13. These four are about the benchmark, which stands still while nobody draws the outlines (Q9).
+1. **Now:** Q3, because the ensemble waits for it. Then Q11, Q12a and then Q12b, and Q13. These four are about the benchmark, which stands still while nobody draws the outlines (Q9).
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
-3. **Q3**, once a specialist has looked. It does not depend on the solver.
+3. **Q3** no longer waits for a specialist (Q1). It does not depend on the solver.
 4. **Q4**, after Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
 5. **Q5**, after Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
 6. **Last, the answer file** `owner_decisions.json`. The launcher reads four answers from it (Q3, Q6, Q7, Q8), with your name and a date. Only you may write it.
@@ -69,7 +69,17 @@ The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say w
 
 ## Up to the ensemble
 
-### Q1. Who reviews this work?
+### Q1. Who reviews this work? (answered)
+
+**Nobody, for now: the project goes on without a review.** The owner's answer of 31 December 2026, against the recommendation below. It can be changed on any day: the invitation and the brief stay ready.
+
+What follows from it, in an agent's words:
+
+- **No person who knows the field has checked the runout model,** and every page, model card and forecast must go on saying so. A review by another AI agent does not replace one.
+- Q3 and Q5 are now the owner's to decide without that advice. The recommendations there were changed on the same day.
+- Q10 can wait: it is about the benchmark, which stands still (Q9).
+
+What follows is the question as it stood.
 
 AI agents wrote and reviewed everything. Q3, Q5 and Q10 need a person's judgement.
 
@@ -124,7 +134,8 @@ limit, with 15.3 and 28.0 m. It believes one elevation source, AW3D30, where two
 | B. Try `glo-breach` with longer cuts | a new design, written first, and a new build. A trial without its limits on cuts met L11 | the same, if it passes | it cuts more ground, and may break its own rules too |
 | C. Get measured river levels first | unknown | a ground for choosing between beds | a long delay |
 
-**Recommendation:** decide nothing until a terrain or runout specialist has looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). If they do not trust AW3D30 there, take B.
+**Recommendation, changed on 31 December 2026 after the answer to Q1:** B. An agent writes the design first, then builds the bed and reports. It starts no run, and you decide afterwards whether that bed may carry the ensemble. A rests on one elevation source that two others contradict, and nobody is there to judge that.
+Before, it was to decide nothing until a terrain or runout specialist had looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). That is still the better way if one is found.
 Please also confirm the two limits of L11, which were chosen without data. They must not be moved to fit a bed. **Unknown:** the true river level.
 
 ### Q4. Grid of 30 or 60 m, and how much computing?
@@ -163,7 +174,7 @@ Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v
 
 **Only if Q4 says 30 m:** L2 also forbids creep of a cell or more. A layer that friction holds moves 0 cells. A test slab with a steep edge slumps 3 cells in half an hour and then rests. Which counts?
 
-**Recommendation:** B, if the specialist signs the argument for each of the three and checks the ten for errors that cancel. For the slab, let the held layer count, and state the slump. **Unknown:** whether these errors add up or cancel on a real valley.
+**Recommendation:** B, with the argument for each of the three written out and the ten checked for errors that cancel. A specialist was to sign that. Without one (Q1), the forecast has to say that nobody did. For the slab, let the held layer count, and state the slump. **Unknown:** whether these errors add up or cancel on a real valley.
 
 ### Q6. Which range of release volumes? (answered)
 
@@ -266,7 +277,7 @@ The rules count a condition as failed if any test behind it is an *expected fail
 - **Keep the strict reading** (for G3, the front too): costs another solver version with no end date. Nothing opens until then.
 - **G8 and G10 fail on either reading.** Each needs a solver change, or an amendment that argues why it does not matter. For G8, the largest drop at such a corner is 39 m at the five sites looked at, not 150 m.
 
-**Recommendation:** ask the runout specialist, one condition at a time. Do not relax G8 or G10 without them. **Unknown:** what any of this does to a real runout.
+**Recommendation:** ask a runout specialist, one condition at a time, once there is one (Q1). Do not relax G8 or G10 without them. **Unknown:** what any of this does to a real runout.
 
 ### Q11. Fill false pits in the benchmark's ground?
 
@@ -351,7 +362,7 @@ The repository is public, so think before posting names or prices there.
 Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
-Q1   Reviewer:                         runout specialist now / go on without
+Q3   River bed:                        allow lower-of-two / build another, then ask me / wait
 Q11a False pits:                       state the limit / allow one build
 Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
 Q12a Extra runs count in the budget:   yes / no
@@ -370,4 +381,4 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1 and Q4).
+**Not in the form, because they wait:** Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).
