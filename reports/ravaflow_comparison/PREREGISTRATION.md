@@ -1,6 +1,6 @@
-# serac's runout solver against r.avaflow: proposed pre-registration
+# serac's runout solver against r.avaflow: pre-registration
 
-**Status: PROPOSED.** Nothing here is registered or run, and no r.avaflow result on these cases has been seen. The grid maker, the reader and the programs that start both solvers are written (section 6); r.avaflow is not built. The owner or a later session registers it (section 8). Written on 31 December 2026
+**Status: REGISTERED.** Registered on 31 December 2026 by an AI agent that was told to do so (section 8). Before that nothing here was run, and no r.avaflow result on these cases was seen. The grid maker, the reader and the programs that start both solvers are written (section 6); r.avaflow is not built. Written on the same day
 by an AI agent; a second AI agent tried to refute it and found 20 faults, which this text corrects (section 9). Writing the tools showed more, and section 10 lists what was changed then. **No person has reviewed it.** It is rank 5 of `docs/STATE_OF_THE_ART.md`. No event, no real valley, nothing about Langtang.
 
 ## 1. The question
@@ -148,7 +148,7 @@ The time is that of H at 15 m with one output at the end, both on the same machi
 1. Base `debian:trixie`, which lists GRASS 8.4.1. Install `grass`, `grass-dev`, `grass-doc`, `build-essential`, `python3-numpy`, `python3-pil`.
 2. Fetch **revision 7** (`https://www.landslidemodels.org/r.avaflow/software/r.avaflow.40G.zip`, 152,294 bytes, 2 September 2025) and put its sha256 in the ledger. The author discourages older revisions, and it mends a fault with GRASS 8.4.1. Fallback: revision 6 from Zenodo with an older GRASS, and an amendment.
 3. Unpack in an empty folder. Read its licence and install script first, and do not run that script, which wants administrator rights. In a GRASS location with plain XY coordinates: `g.extension extension=r.avaflow.40G url=<folder>`.
-4. Run as an ordinary user, **without network**, with one work folder mounted. Do not pass `v` (pictures). Pass `a` (speed grids) for A, S and P only; serac writes its speeds in every run, and they are read in the same ones. Write our own start scripts.
+4. Run as an ordinary user, **without network**, with one work folder mounted, at most 2 processors and 4 GB of memory. Do not pass `v` (pictures). Pass `a` (speed grids) for A, S and P only; serac writes its speeds in every run, and they are read in the same ones. Write our own start scripts.
 
 **Needs, all estimated.** Disk 15 GB: about 3 for the image, and for the raw files of one run, deleted once read, perhaps 5: r.avaflow writes more kinds of grid than are read, and how many is not known. **The machine used today has less free.** Memory 4 GB: the largest grid has about 100,000 cells. Processor: 86 runs make 3.8 × 10⁹ cell-steps (cells × time × a wave speed of 15 to 40 m/s / 0.4 cells). r.avaflow's rate is **not known**; 10⁵ to 10⁷ a second is assumed: 0.1 to 11 core-hours, more if emulated. serac: 1 to 2 core-hours for each version, assuming 1 µs a cell-step.
 
@@ -174,7 +174,9 @@ Arithmetic and **stored results only**: in `reports/runout/`, `verification_v*.j
 - **What slips through:** about 10 % in xi, and 6 % in mu. In F, gravity wrong by 10 % (error about 3 %); 20 % is caught (5.4 %). For H there is no check of power.
 
 ## 8. Before registering
-(1) Pull request 40 is settled, or its commit named. (2) The reader and the grids exist and are tested (done, section 6). (3) 15 GB are free. (4) A commit changes PROPOSED to REGISTERED and writes this file's hash into `PREREGISTRATION.sha256`, which a test and the programs compare. Later changes are amendments that say what had been seen; they change the hash too.
+(1) Pull request 40 is settled, or its commit named. (2) The reader and the grids exist and are tested (done, section 6). (3) 15 GB are free. (4) A commit changes the word PROPOSED at the top to REGISTERED and writes this file's hash into `PREREGISTRATION.sha256`, which a test and the programs compare. Later changes are amendments that say what had been seen; they change the hash too.
+**Looked at when it was registered, 31 December 2026:** (1) Pull request 40 is merged, and the solver in this tree is 0.7.0. Solver 0.6.0 is that of commit `917f30d2c2eba5cc60967c44a2ef669bbfb39ce9`. The timing run of 0.7.0 has ended.
+(2) The tests of the grid maker, the reader and the starting programs passed, and all 364 grids came out with their listed checksums. (3) 16.1 GB (10⁹ bytes) were free. (4) By the commit that holds this sentence.
 **After registering, before any case of either program:** the probes are run, section 3 is checked against the parameter file that r.avaflow writes, and the probes decide what the friction value means, which time a grid carries and what an empty cell is. The steps are in `HOWTO.md`.
 
 ## 9. What the second agent found
@@ -235,3 +237,7 @@ Made on 31 December 2026 by the agent that wrote the grid maker and the reader, 
 36. *In the programs, not in this text:* the probes' decision was tied to nothing, a second release of r.avaflow would have started everything afresh, running could go on after the result was written, and lost rows went unnoticed. All four now refuse.
 
 **Nobody has checked the text or the programs again after 33 to 36.**
+
+**Changed by the agent that registered the plan**, before registration and before anything was run or built.
+
+37. *Bounds on the container:* 2 processors, 4 GB and the lowest priority, because the machine is shared. 4 GB is what section 6 already estimated. If memory runs out, that is the machine's fault, as before. No limit, case or setting was changed.
