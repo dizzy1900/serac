@@ -181,13 +181,13 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 229 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, 216 to 220 for `claude/ravaflow-comparison` and 226 to 228 for `claude/drop-figures`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 225 were never used.
+**Free numbers.** The next free ones are gap 229 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model` and 216 to 220 for `claude/ravaflow-comparison`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215 and 222 to 228 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
 | If this changes | Measure again |
 |---|---|
-| `solver.py` or `params.py` | arrival effects, benchmark conditions, benchmark cost |
+| `solver.py` or `params.py` | arrival effects, benchmark conditions, benchmark cost. Correct the comment of `solver.py` that still gives the old figures over drops too (gap 211) |
 | `solver_kernel.py` | benchmark conditions, benchmark cost |
 | `terrain.py`, `release.py`, `connectivity.py` or `bed.py` | arrival effects |
 | `bed_check.py` | L11 on the river beds |
