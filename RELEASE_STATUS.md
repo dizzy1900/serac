@@ -370,7 +370,8 @@ entry. Ordered by what blocks the most.
 
 - M2's 200-draw bootstrap can run in threads since 2026-09-10 (`BootstrapConfig.max_workers`). The
   gain has not been measured. The committed runs were serial and took 376 to 417 s.
-- Exposure valuation. 14 of 14 Lhende assets carry no replacement value. The three settlements
+- Exposure valuation. 7 of 14 Lhende assets carry a published cost since 2026-12-30 and 7 none
+  (`docs/ASSET_VALUES.md`). The three settlements
   have carried sourced resident population ranges since 2026-12-24, with no `best`. That changed no
   M5 output: every asset is still `undetermined`, because the model does not reach it, reports no
   flow depth there, or the asset names no transect.
@@ -481,7 +482,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Forecast by ranking ensemble members, v2.0 (`ensemble_forecast.py`, `library.py`, `calibration_v2.py`, `calibration_page.py`, `verification.py`, `bed_check.py`, `launch.py`) | yes (ADR-0019, `reports/runout_v2/PREREGISTRATION.md`) | yes | **on synthetic members only**: no ensemble exists for it, so it has made no forecast of this corridor (gap 85) | n/a | no | no |
 | Cascade rules v0 (damming index, parametric breach) | yes (card) | yes | yes (channel depth and lake volume against synthetic valleys; breach peak against Mayunmarca 1974, Tangjiashan 2008 and Xiaogangjian 2008) | n/a | **no — logistic midpoint and scale were chosen, not estimated; no dam inventory for this corridor; the committed report still uses deposits from the uncorrected v0.2.0 solver** (gap 47) | no |
 | Langtang sanity comparison against the recorded transect arrivals, **superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **comparison only, never a calibration. The event record has held an arrival interval at all four transects since 2026-12-24. 45 of 230 members reach `rasuwagadhi-gyirong`, each 6.06 to 40.73 min later than the recorded 6.8–8.8 min; none reaches `syabrubesi`, `betrawati` or `galchhi`** | no |
-| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.5.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes, with every registered analysis; no event pack for Langtang | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
+| Hindcast benchmark on six past sites (`src/serac/benchmark/`, protocol 1.5.0) | yes (`reports/runout_benchmark/PREREGISTRATION.md`) | the harness, yes, with every registered analysis; the event pack for Langtang lacks its source outline | yes, on synthetic ground with a stand-in for the solver | n/a | **no — not run. No runout model has been scored on it; only the baselines have** | no |
 
 **The hindcast benchmark is present and has no result.** It asks whether M4 predicts events that had no
 part in setting its friction, and does so better than simple laws. Added 2026-12-24 and
@@ -498,16 +499,18 @@ arrival time or the review.
 - **A solver that passes its gates.** v0.7.0 was measured on 2026-12-30
   (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
   G10, G11 and G14 are not, and G12 cannot be measured yet. G3, G8 and G12 stop every event (gap 108).
-- **Source outlines** for Bondo, Kolka, Aru and Flat Creek, drawn by someone who has seen no model output.
+- **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by someone who has seen no model output
+  (`docs/SOURCE_OUTLINES.md`).
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
   release grid also have to be fetched, because neither may be committed.
 - **Chamoli's arrival time.** Two sources differ by about five minutes. While they do, the strongest
   result (rules R1 to R7 all passed) is out of reach for any model.
-- **An event pack for Langtang.** The five analyses that were missing are written (A36 to A41 of the
-  amendments). They are tested on synthetic outcomes only. Two of them, rule R8 and the friction
-  conditioned on Langtang, need this pack. If the freeze is made without it, both stay "not evaluated".
-- **The cost for solver v0.7.0, then a decision on the top-ups.** Its measurement was stopped after 117 of 357 runs for want of disk space, and
-  a freeze refuses without it. A step takes 1.3 to 1.4 times as long as in v0.6.0 (ADR-0030). The cost was measured for v0.6.0, on made-up
+- **Langtang's source outline.** The rest of its event pack is made (C17 of the amendments). Rule R8 and the
+  friction conditioned on Langtang need the outline. If the freeze is made without it, both stay "not evaluated".
+  They are tested on synthetic outcomes only.
+- **A cost within the budget, then a decision on the top-ups.** With solver v0.7.0 the measured cost is **145 core-hours (21 to 431) against a
+  budget of 120**, and 224 with the expected top-ups, so a freeze refuses. The machine was busy, and the figure is probably too high: about 95 if four runs that hit their time cap had
+  finished as they did with v0.6.0 (D20 of the amendments). It has to be timed again on a quiet machine. For v0.6.0 it was, also on made-up
   valleys and not on any event: about 65 core-hours (32 to 128) against a budget of 120, or 100 with the expected
   top-ups. With every extra run of the new analyses it is about 168, and the protocol does not say whether those count
   (D18 of the amendments).
@@ -928,9 +931,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 50. **The avoided-loss table costs 0 of 14 Lhende assets.** 10 sit at transects no ensemble
     member reaches; 4 sit at `rasuwagadhi-gyirong`, which 45 of 230 members reach, but the
     committed artifacts record arrival times and not stages, so there is no depth to put into a
-    damage function. All 14 are reported `undetermined`, **never zero**.
-51. **No exposure values exist in the AOI layer, and populations are resident ranges only.** 14 of
-    14 assets carry no replacement value. Since 2026-12-24 `timure`, `syabrubesi` and `betrawati`
+    damage function. All 14 are reported `undetermined`, **never zero**. With a depth at every
+    transect five could be costed: Rasuwagadhi, Chilime, Upper Trishuli 3A, 3B and Upper Trishuli-1.
+    The two Sanjen plants have a value and no transect, and seven assets have no value.
+51. **Half of the assets have no value, and populations are resident ranges only.** Since 2026-12-30
+    seven plants carry a published cost (`docs/ASSET_VALUES.md`). Trishuli, Devighat, the border post,
+    the Miteri bridge and the three settlements have none that qualifies. Since 2026-12-24 `timure`, `syabrubesi` and `betrawati`
     carry sourced ranges with no `best`, and nothing was found for travellers, traders or workers.
     Lives-in-warned-zone is therefore still always `null`.
 52. **Both end-to-end replays stop at detection, and no CAP message was produced.** The
@@ -1609,6 +1615,24 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (c) Valleys with a flat floor 120 or 200 m wide are within 9 %, and a parabola within 12 %.
     This may be larger than the early arrival over drops, and has the other sign. The benchmark has no condition for it, so a solver may pass G5 and
     still have it. Nobody has measured it on a real bed. ADR-0030 has what was tried.
+
+### Values of the exposed assets (numbered from 120)
+
+120. **The recorded values are what the plants cost, not what rebuilding them would cost.** They are in
+    the money of 2003 to 2026, in rupees and dollars, and most include interest during construction (Chilime,
+    the low end of Upper Trishuli 3A and the lenders of Upper Trishuli-1 do not say). Nothing is converted or adjusted for inflation, so scenario totals come in one row per
+    currency and price year. An old value such as Chilime's (2003) is far below today's. The owner has to
+    choose a sourced price index and a method before they can be brought to one year.
+121. **No source says what share of a plant a flood can destroy.** The value is the whole project, with
+    tunnels, land and lines. The engine splits it 35/65 between headworks and powerhouse, which is a guess
+    older than these values. The accounts give costs by component for four of the plants, but none
+    says which components a flood reaches.
+122. **Five of the seven values rest on owners' own accounts, one partly on press, one on lenders'
+    budgets.** All have `best: null`. Upper Trishuli 3B and Upper Trishuli-1 are unfinished: 3B's range is
+    spent so far to budget, and Upper Trishuli-1's is the budget of the finished plant, so it overstates what stood there.
+123. **Seven assets have no usable value.** `docs/ASSET_VALUES.md` says what was found and where it was
+    looked for. For these serac no longer derives a value from capacity, which affects Trishuli and
+    Devighat. NEA's book figures for both contradict each other by factors of 200 and ten.
 
 ### Valleys that cross the grid (numbered from 125)
 

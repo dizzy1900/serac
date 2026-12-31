@@ -49,9 +49,24 @@ from shapely.geometry.polygon import orient
 from shapely.ops import substring, transform, unary_union
 
 from serac import __version__
-from serac.domain.common import GeometryQuality, Range, RecordMeta, SourceKind, SourceRef
+from serac.domain.common import (
+    FieldNote,
+    GeometryQuality,
+    Range,
+    RecordMeta,
+    SourceKind,
+    SourceRef,
+)
 from serac.domain.events import AssetType
-from serac.domain.geo import AOI, AssetStatus, Bbox4326, ExposedAsset, GridSpec, Transect
+from serac.domain.geo import (
+    AOI,
+    AssetStatus,
+    Bbox4326,
+    ExposedAsset,
+    GridSpec,
+    SourcedValue,
+    Transect,
+)
 from serac.domain.geometry import Geometry
 from serac.domain.geometry import Point as GeoPoint
 from serac.errors import SeracError
@@ -555,6 +570,10 @@ class AoiSpec:
     transect_link_max_m: float = 5000.0
     """An asset gets a `transect_id` only if it lies within this distance of the centreline."""
 
+    replacement_values: Mapping[str, SourcedValue] = field(default_factory=dict)
+    replacement_value_notes: Mapping[str, FieldNote] = field(default_factory=dict)
+    """Published cost by asset id, or why there is none."""
+
     @property
     def osm_source_id(self) -> str:
         return f"osm-overpass-{self.id}"
@@ -729,6 +748,10 @@ def build_aoi(
             )
         )
 
+    asset_ids = {a.id for a in spec.assets}
+    stray = sorted({*spec.replacement_values, *spec.replacement_value_notes} - asset_ids)
+    if stray:
+        raise AoiBuildError(f"replacement values for unknown assets {stray}")
     assets: list[ExposedAsset] = []
     accuracies: dict[str, float] = {}
     for a in spec.assets:
@@ -775,6 +798,8 @@ def build_aoi(
                 geometry=GeoPoint(coordinates=_round_pos(lon, lat)),
                 capacity_mw=a.capacity_mw,
                 population=a.population,
+                replacement_value=spec.replacement_values.get(a.id),
+                replacement_value_note=spec.replacement_value_notes.get(a.id),
                 transect_id=transect_id,
                 geometry_quality=quality,
                 source_refs=refs,

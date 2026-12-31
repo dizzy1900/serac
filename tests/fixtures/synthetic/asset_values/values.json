@@ -1,0 +1,20 @@
+{
+  "provenance": "synthetic",
+  "notes": "Invented to test how the loss engine handles money. No asset, depth or cost here is real, and the depth is not a forecast for any place.",
+  "values": {
+    "fictional-plant": {"low": 100.0, "high": 200.0, "currency": "NPR", "price_year": 2003, "basis": "synthetic"},
+    "fictional-bridge": {"low": 1000.0, "high": 3000.0, "currency": "NPR", "price_year": 2024, "basis": "synthetic"},
+    "fictional-village": {"low": 7.0, "high": 9.0, "currency": "USD", "price_year": 2024, "basis": "synthetic"}
+  },
+  "sourced_value": {
+    "kind": "as_built_cost",
+    "low": 100.0,
+    "high": 200.0,
+    "currency": "NPR",
+    "price_year": 2003,
+    "covers": "a synthetic plant",
+    "basis": "synthetic",
+    "source_refs": ["synthetic-source"]
+  },
+  "what_if": {"arrival_time_min": [10.0, 30.0], "peak_stage_m": [1.0, 6.0]}
+}

@@ -70,6 +70,45 @@
       "title": "AttributedEstimate",
       "type": "object"
     },
+    "FieldNote": {
+      "additionalProperties": false,
+      "description": "Explanation attached to a null field; carries the attributed public estimates, if any.",
+      "properties": {
+        "notes": {
+          "minLength": 20,
+          "title": "Notes",
+          "type": "string"
+        },
+        "public_estimates": {
+          "items": {
+            "$ref": "#/$defs/AttributedEstimate"
+          },
+          "title": "Public Estimates",
+          "type": "array"
+        },
+        "reason": {
+          "$ref": "#/$defs/FieldNoteReason"
+        }
+      },
+      "required": [
+        "reason",
+        "notes"
+      ],
+      "title": "FieldNote",
+      "type": "object"
+    },
+    "FieldNoteReason": {
+      "description": "Why a nullable numeric field is null.",
+      "enum": [
+        "no_peer_reviewed_estimate",
+        "not_applicable",
+        "not_yet_researched",
+        "disputed_beyond_range",
+        "not_public"
+      ],
+      "title": "FieldNoteReason",
+      "type": "string"
+    },
     "GeometryQuality": {
       "description": "How a geometry was obtained; surfaced by validation and the release ledger.",
       "enum": [
@@ -380,6 +419,101 @@
       ],
       "title": "Range",
       "type": "object"
+    },
+    "SourcedValue": {
+      "additionalProperties": false,
+      "description": "A published cost of a whole asset, with its sources.\n\nNever derived from capacity or from a similar asset, never converted between currencies and\nnever adjusted for inflation. `price_year` is the year of a stated estimate or balance; for\n`as_built_cost` it is the year the asset was commissioned, and the money was spent over the\nyears before it. `basis` says how `low` and `high` were read from the sources.",
+      "properties": {
+        "basis": {
+          "description": "How the figure was derived",
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "best": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best"
+        },
+        "covers": {
+          "description": "What the figure pays for, and what it omits",
+          "minLength": 1,
+          "title": "Covers",
+          "type": "string"
+        },
+        "currency": {
+          "description": "ISO 4217",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "estimates": {
+          "description": "Published figures, each in its own currency",
+          "items": {
+            "$ref": "#/$defs/AttributedEstimate"
+          },
+          "title": "Estimates",
+          "type": "array"
+        },
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "kind": {
+          "$ref": "#/$defs/ValuationKind"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        },
+        "price_year": {
+          "maximum": 2100,
+          "minimum": 1900,
+          "title": "Price Year",
+          "type": "integer"
+        },
+        "source_refs": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "low",
+        "high",
+        "currency",
+        "price_year",
+        "basis",
+        "kind",
+        "covers",
+        "source_refs"
+      ],
+      "title": "SourcedValue",
+      "type": "object"
+    },
+    "ValuationKind": {
+      "description": "What a published cost measures. None of them is brought to today's prices.",
+      "enum": [
+        "as_built_cost",
+        "under_construction_cost",
+        "replacement_cost"
+      ],
+      "title": "ValuationKind",
+      "type": "string"
     }
   },
   "$id": "https://github.com/dizzy1900/serac/contracts/exposed-asset.v0.json",
@@ -406,6 +540,12 @@
       ],
       "default": null,
       "description": "Hydropower plants only"
+    },
+    "contract_version": {
+      "const": "0.2.0",
+      "default": "0.2.0",
+      "title": "Contract Version",
+      "type": "string"
     },
     "geometry": {
       "discriminator": {
@@ -482,6 +622,30 @@
       ],
       "default": null,
       "title": "Positional Accuracy M"
+    },
+    "replacement_value": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourcedValue"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Published cost of the whole asset; null when none was found"
+    },
+    "replacement_value_note": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FieldNote"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Why replacement_value is null, where it was looked for, and the published figures that do not qualify. When present, no value may be derived for this asset"
     },
     "source_refs": {
       "items": {

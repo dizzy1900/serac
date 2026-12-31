@@ -39,6 +39,9 @@ choices behind the five analyses that D12 listed as missing, which now exist. `p
 version 1.5.0 with a new pinned hash. **No runout model had been run on any benchmark event or, for this
 benchmark, on Langtang, and the scores of the baselines were already known.** No person has reviewed them.
 
+C17 and D19 were added on 2026-12-30 UTC by an AI agent that made Langtang's event pack. `protocol.json` did not
+change. **No runout model was run.** No person has reviewed them.
+
 ## Departures from the protocol
 
 **A1. Flat Creek 2015 uses the ArcticDEM strip of 2014-10-12, not the one of 2015-05-22.**
@@ -644,6 +647,20 @@ no rule uses them: R7 is judged at Blatten and Chamoli.
 when the spread is halved or doubled is reported as dependent on a design choice. The report now lists, for
 every sensitivity that applies the rules, which of R2 to R7 come out otherwise. The primary verdict stands.
 
+**C17. Langtang's event pack (2026-12-30 UTC).** The protocol fixes GLO-30, 60 m cells and the four transects.
+The rest are choices:
+
+- *Terrain*: averaged to 60 m, as Flat Creek's was to 20 m. The window is the grid of the project's area
+  `lhende-khola-trishuli`, 63 by 69 km, which existed before the benchmark. It goes about 9 km past the last transect.
+- *Path*: from the cell at or above 5,200 m nearest the published position, the rule used at Aru and Kolka. That cell
+  is at 5,577 m, because the published position lies that high on this terrain. Where the path starts shifts every
+  chainage alike and moves no transect on the ground.
+- *Transects*: the points of the project's area, 9 to 42 m from the path. Each span is plus or minus 0.5 km, as at
+  Bondo's sensor, and the 69 to 535 m between the mapped place and the point.
+- *Rock share*: 0.65 to 0.9, the range of the event record. The harness uses the middle, and only for density.
+- *Hollows in the gorge* are up to 51 m deep on the path and are kept, as in the other packs. They can hold back a
+  flow and delay arrivals. Along much of the first 45 km GLO-30 is itself filled from older products.
+
 ## Disclosures
 
 **D1. The harness and the observations share an author.** Section 14 says the harness is written
@@ -866,3 +883,35 @@ end, so both were undone. The decision is the same in every version.
 It goes ahead, and says so, without the 2013 twin at Flat Creek, which section 4 lets be dropped, without a Langtang pack
 or record (A41), and where a gate stops a site's primary endpoint or Langtang's arrivals. This changes no rule and no
 score. AI agents wrote it and reviewed it, and no person has reviewed it.
+
+**D19. Langtang's pack was made knowing its outcome (2026-12-30 UTC).** The author, an AI agent, had read the arrival
+intervals in the event record, and statements in this repository that earlier runs of the runout model stop short
+there. It could not have drawn the source outline and did not. The path is computed by the registered tracer. Paths
+from other starts nearby and on two other grids run down the same valley. D17 says that no pack exists; now only the
+source outline is missing. The cost of D18 was measured on a window of 1024 by 879 cells. The pack has 1143 by 1053,
+a third more, and the cost was not measured again.
+
+**D20. With solver v0.7.0 the measured cost is over the budget (2026-12-30 UTC, before any run).** Timed as in D18, on the same made-up valleys. No
+event's terrain or release was opened. The record is `reports/runout_benchmark/cost_v0.7.0.json`. v0.7.0 is proposed and the owner has not accepted it.
+
+| Core-hours, all events, shakedown and Langtang | v0.6.0 (D18) | v0.7.0, low | Central | High |
+|---|---|---|---|---|
+| Table of section 13, no top-ups | 65 | 21 | **145** | 431 |
+| With the top-ups D7 expects | 100 | 30 | **224** | 629 |
+| With every top-up of the new analyses (D17) | 168 | 49 | **380** | 1,023 |
+| With every top-up the harness can draw | 298 | 84 | **668** | 1,749 |
+
+- **The budget is not moved.** Section 13 says what follows if this measurement stands: every event drops to 64 + 32 members and 8 pairs. That design costs 83 (12 to 252)
+  without top-ups and 161 with those D7 expects. The protocol still has the larger design, so `serac benchmark freeze` refuses v0.7.0. Changing it, or timing again, is the owner's choice.
+- **How busy the machine was.** It has 10 cores and other projects were running. The load was 5.9 to 32.1, median 11.3 (D18: 4.8 to 59.3, median 6.9). The first
+  117 runs were timed four at a time by this project itself, at a load of up to 32. The other 240 were timed one at a time, at a load of 6 to 18. The fixed small run took
+  0.058 to 0.162 s, median 0.091 (D18: 0.054 to 0.123, median 0.073).
+- **The figure is probably too high for that reason, and by more than the slower clock.** A run at twice the cell size is stopped after 120 s. Four of Blatten's (members 4, 6, 12
+  and 24) reached that, where v0.6.0 finished them in 67 to 100 s. A run of that size that does not finish has nothing to be compared with, so the rule takes it to go on to its time limit, and Blatten's mean
+  member goes from 354 to 1,154 s. That alone is more than half of the excess, and why the range is so wide.
+- **What it might be on a quiet machine.** These are calculations and not measurements, made after the total had been seen, and no decision may rest on them. If those four runs finish at the number of steps they had with
+  v0.6.0, at their own pace (125 to 160 s): 95 core-hours, and 144 with the expected top-ups. If also every run is scaled to the fastest of the small runs: 69 and 107. By the same scaling v0.6.0 would need 44 and 67.
+- **So nobody knows yet on which side of 120 the first line lies.** With the expected top-ups it is above in two of the three readings. v0.7.0 is dearer in any case: in 310 runs that finished with both, with the
+  same number of steps, it used 1.24 times the processor time in the median and 1.38 times in the sum, part of which is the busier machine.
+- No run was timed again after the total was known, because choosing which to repeat would choose the answer. A fair repeat times all 357, one at a time, on a machine doing nothing else.
+- As in D19, Langtang's pack has a third more cells than the window timed here.

@@ -49,11 +49,13 @@ LIVING_DOCS = (
     "CLAUDE.md",
     "CONTRIBUTING.md",
     "docs/ARCHITECTURE.md",
+    "docs/ASSET_VALUES.md",
     "docs/CREDENTIALS.md",
     "docs/DATA_SOURCES.md",
     "docs/EVENT_LIBRARY.md",
     "docs/HANDOVER.md",
     "docs/NEXT_WORKFLOWS.md",
+    "docs/SOURCE_OUTLINES.md",
 )
 
 LEDGERS = ("RELEASE_STATUS.md",)

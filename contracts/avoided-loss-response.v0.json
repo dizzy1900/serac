@@ -361,7 +361,7 @@
     },
     "ScenarioLoss": {
       "additionalProperties": false,
-      "description": "Expected loss under one scenario.",
+      "description": "Expected loss under one scenario, over the assets valued in one currency and price year.",
       "properties": {
         "avoided_vs_baseline": {
           "anyOf": [
@@ -428,8 +428,11 @@
       "type": "string"
     },
     "contract_version": {
-      "const": "0.1.0",
-      "default": "0.1.0",
+      "default": "0.2.0",
+      "enum": [
+        "0.1.0",
+        "0.2.0"
+      ],
       "title": "Contract Version",
       "type": "string"
     },
@@ -446,6 +449,7 @@
       "description": "Null when no exposure carries a population; never 0 by default."
     },
     "losses": {
+      "description": "One row per scenario, currency and price year; rows must not be added up",
       "items": {
         "$ref": "#/$defs/ScenarioLoss"
       },
