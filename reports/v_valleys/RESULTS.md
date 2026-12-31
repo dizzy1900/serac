@@ -166,6 +166,33 @@ So the rule carries over to bends. For means it is an upper bound.
 
 With the reference at 10 m cells the last one is 51% early. No test of ADR-0032 looks at this.
 
+## Added for the revision of ADR-0032
+
+30 December 2026, by an AI agent, after the review. Nothing was built, and none of the valleys held out for the tests was run.
+
+**How deep a false pit can be** (`scripts/runout_pit_depth_limit.py`, `depth_limit.json`; geometry only, 300 random beds of each kind, two sides that differ, steepness read from the heights). ADR-0032 has the derivation.
+
+| | Height at the centre | Mean of the cell |
+|---|---|---|
+| Limit, cell size times steepness | 1/2 | 1/4 |
+| False pits | 2,112 | 1,769 |
+| Deepest over the limit | 0.99 | 1.18 |
+| Deeper than the limit | 0 | 17, where the two sides differ |
+| Deepest where the floor falls at 2 to 5%, 5 to 10% and 10 to 20% of the steepness | 0.83, 0.73, 0.55 | 0.86, 0.70, 0.47 |
+
+**The table of early arrivals above covers 14 to 31 degrees only, as it says. At 45 degrees filled ground is earlier**: up to 42% at 30 m cells and 57% at 60 m (`remedies.json`). There are no false pits at that angle. Without filling, the two valleys tried below are 9 to 42% early there.
+
+**Do those early arrivals hang on details of the bed?** (`scripts/runout_drops_rounding.py`, `drops_rounding.json`; 30 m cells, change of arrival in percent, three draws of 1 mm of noise)
+
+| | Filled | Rounded to 1/16 m, filled | Noise, filled | Noise, not filled |
+|---|---|---|---|---|
+| Sides 1.0, 30 m every 600 m, 31° | -19 | -19 | -19, -19, -19 | none, none, none |
+| the same at 45° | -42 | -42 | -42, -42, -42 | -28, -28, -42 |
+| Sides 0.3, 12 m every 300 m, `mu` 0.03, 31° | -20 | -20 | -20, -20, -20 | 17, 17, 17 |
+| the same at 45° | -31 | -31 | -31, -31, -31 | -9, -13, -29 |
+
+On filled ground they do not. Without filling, at 45 degrees, they do.
+
 ## Not done, not known
 
 - The sub-grid channel and the fitted grid were not built. What is said of them is judgement.
@@ -184,5 +211,7 @@ P=data/benchmark/runout/langtang-lhende-2026
 for f in path.csv terrain_glo30.tif; do git show origin/claude/langtang-pack-a27f51:$P/$f > PACK/$f; done
 uv run python scripts/runout_valley_geometry.py --pack PACK
 ```
+
+`runout_v_valleys_review.py`, `runout_pit_depth_limit.py` and `runout_drops_rounding.py` need no arguments and take a minute or less each.
 
 The terrain numbers were produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
