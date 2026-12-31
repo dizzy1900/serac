@@ -1,6 +1,6 @@
 # ADR-0030: Falls at corners, and banks that run across the grid
 
-- Status: **proposed**. Built as solver v0.7.0; the owner has not accepted it, and no person has reviewed it
+- Status: **accepted** as solver v0.7.0, with the losses listed under "What it does not give". On 31 December 2026 the owner told an AI agent to accept it if it is of high quality and serves the project. The agent judged so from the record; no person has reviewed the solver
 - Date: 2026-12-30
 
 The sections up to "How it is judged" were committed before the code (`a8775a0`) and are unchanged. What was built, and what came out, follows them.
@@ -142,7 +142,11 @@ The first is new; the second was there with v0.6.0.
 
 ## Decision
 
-For the owner: accept v0.7.0, or keep v0.6.0. The recommendation was to time the benchmark again on a quiet machine first. That is done, and the cost is within the
+**Accepted on 31 December 2026** in place of v0.6.0, with item 7 and the other losses. On 31 December 2026 the owner told an AI agent to accept it if it is of high quality and serves the project. The agent judged so from the record; no person has reviewed the solver.
+Why: false energy at a cliff falls from up to 64% to 0.2% at 60 m cells, the slowest channel between high banks goes from 0.63 to 0.93 of its speed, five fewer cases are missed, a second agent's 260 random cases broke nothing, and the cost is within the budget. The pools get worse and
+the valleys of item 1 stay as wrong as they were. Accepting it opens neither the benchmark nor the ensemble, and does not make an arrival time from it fit for a warning.
+
+What stood here before: accept v0.7.0, or keep v0.6.0. The recommendation was to time the benchmark again on a quiet machine first. That is done, and the cost is within the
 budget (item 5). So it is now to accept v0.7.0 if the owner can live with item 7. It is better or equal nearly everywhere measured, apart from
 points 2, 4, 5, 6 and 7. It does not open the benchmark: G8 and G5 stay `not_met` as
 said above, and G3 and G12 stop every event for reasons that are not the solver's.

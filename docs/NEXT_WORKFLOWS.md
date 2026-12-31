@@ -1,7 +1,7 @@
 # Next workflows
 
 Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 31 December 2026.
-Where it gives solver v0.6.0's numbers, pull request 40 (v0.7.0, not accepted yet) changes them. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
+Solver v0.7.0 was accepted on 31 December 2026 (pull request 40); numbers of v0.6.0 are marked as such. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result of a model is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
 time, no alert and no avoided loss. Number 1 was done on 26 December.
@@ -9,10 +9,10 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
-| 2 | Time the compiled solver and choose the grid | the owner's choice of solver (40) and bed (3), because either starts it again; a quiet machine | not usefully |
+| 2 | Time the compiled solver and choose the grid | the choice of bed (3), because a new one starts it again; a quiet machine. The solver is settled | not usefully |
 | 3 | Settle which river bed the ensemble may run on | the owner | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
-| 5 | Get the hindcast benchmark ready | a person to draw outlines, a specialist, and pull request 40 | no: what an agent could do is in 40 |
+| 5 | Get the hindcast benchmark ready | a person to draw outlines, and a specialist | no: what an agent could do is done |
 | 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
 
@@ -28,7 +28,7 @@ part 1 of L0 (ADR-0023).
 | 1 | An alarm in one valley | put the questions of [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md) to the operator of the gauges on the Seti Khola | the owner. The desk study is **done**; it says when not to build one |
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
-| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9) and the solver (Q2), then workflow 5 |
+| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9), then workflow 5 |
 | 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |

@@ -139,7 +139,7 @@ If a program is wrong in B at the same width and cells, its "wrong" in C is mark
 
 The time is that of H at 15 m with one output at the end, both on the same machine and not emulated, without starting GRASS or converting grids. For serac that is its solver alone. For r.avaflow it is the whole command, as the shell counts it, with the little that it writes itself. It is one extra run of each program, after H at 15 m has worked. Of r.avaflow's it is only checked that a flow with the right volume came out; serac's has no time limit. Without it this condition is "not known" and nothing is recommended, neither dropping nor keeping. Why 10: the 884 runs of the planned ensemble take about 25 core-hours at 60 m (103 s each); ten times that is a few days on one machine.
 
-**Q2 stays open.** Both 0.6.0 (`main`) and 0.7.0 (branch of pull request 40, if not merged) are run and reported apart. Nothing here says which to accept, though the table may bear on it.
+**Both 0.6.0 and 0.7.0 are run and reported apart.** 0.7.0 was accepted on 31 December 2026 and is the solver of `main`; 0.6.0 is the one that is not in this tree. Nothing here asks to take that back, though the table may bear on it.
 
 ## 6. The run
 **When.** After registration, and after the timing run of 0.7.0 has ended or been reported as unfinished (3 January 2027, 00:16 UTC at the latest). Manifest: `infra/jobs/ravaflow-comparison.yaml`.

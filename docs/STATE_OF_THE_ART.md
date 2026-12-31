@@ -129,7 +129,7 @@ These are recommendations. Where a question of the owner's is named, it stays th
 
 - **M2, its mass and its direction** (Q14). Config 0.4.0 broke five of its rules, the plan for 0.5.0 was withdrawn, and the plan for 0.7.0 advises against itself. If a force is ever needed, start from lsforce.
 - **A third detector by serac**, until live stations exist (Q18). Alaska's is years ahead.
-- **More versions of the solver after 0.7.0.** Its remaining faults are worth less than a second model and a person's eye. This does not answer whether to accept 0.7.0 (Q2).
+- **More versions of the solver after 0.7.0.** Its remaining faults are worth less than a second model and a person's eye. 0.7.0 itself was accepted on 31 December 2026.
 - **The new satellite run of the slope watch** (Q17): 11.7 GB to look again at a known event. It could show whether the slope moved, as at Chamoli, but it warns nobody.
 - **More on costs of assets and avoided loss**, until a forecast gives a depth and a speed.
 - **The 180 s as a goal for the forecast.** It was a design figure. Ask instead how many minutes each settlement has.
