@@ -89,7 +89,9 @@ As of 31 December. `gh pr list` has the current state.
 
 `main` was merged into 40 and 43 on 31 December. If it moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents. One writes the grids and the reader for the comparison with r.avaflow on `claude/ravaflow-tools`, without running a simulation. The other goes through the known gaps and mends small ones on `claude/gap-triage`. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** two agents. One writes the programs that will start serac and r.avaflow on the grids of the comparison (gap 182) on `claude/ravaflow-runner`, without running the cases. The other closes small gaps that `docs/KNOWN_GAPS.md` gives to "agent now", on `claude/small-gaps`. If a branch is on GitHub, go on from there and do not start a second one.
+
+**Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)), and the grids and the reader for the comparison with r.avaflow ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186). Its plan is still proposed, and no solver was run on the grids.
 
 **Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
 
@@ -169,7 +171,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 192 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 182 to 191 are kept for the two branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
+**Free numbers.** The next free ones are gap 197 and ADR-0037. Held by open work: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and gaps 187 to 196 are kept for the two branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170 and 176 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

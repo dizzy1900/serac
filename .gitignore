@@ -55,3 +55,6 @@ reports/cube/
 secrets/
 # CAP messages emitted by a run
 reports/e2e/cap/
+# The grids of the planned comparison with r.avaflow: made again from their script in a minute.
+# Their checksums are committed beside this folder.
+reports/ravaflow_comparison/grids/
