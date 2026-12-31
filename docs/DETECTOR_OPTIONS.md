@@ -106,7 +106,7 @@ Gorkha earthquake.
 | Chamoli 2021 | 733 km | 346 s | -166 | 733 km | 346 s | -166 |
 
 - An M6.0's surface waves were passing when Chamoli failed, so a long-period detector was nearly blind there. A dense network up to 100 km away
-  did see it ([Cook et al. 2021](https://doi.org/10.1126/science.abj1227)), but its stations are not in the open lists.
+  did see it ([Cook et al. 2021](https://doi.org/10.1126/science.abj1227)), but its stations are not in the open lists read here.
 - Marmolada (70,400 m³) is far below what long-period methods see.
 - The Alps are a lower bound: the Swiss and Italian networks' own real-time servers were not asked, and one German station
   list could not be read.
@@ -123,8 +123,9 @@ Gorkha earthquake.
 | Flat Creek, as a check | at least 220 s | 11 km at 50 m/s |
 | Aru, Chamoli, Kolka, Sedongpu, South Lhonak | not found | no duration in the event records |
 
-The signal lengths hold waves and later debris, so they overstate the source. **A large slide is often still moving when a 180 s message would have to go out.** Such a
-message can say that something large has started, not how large it became.
+The signal lengths hold waves and later debris, so they overstate the source. **The 60 s of signal that a first message
+can wait for may not hold the whole slide**: Taan Fiord pushed for 90 s, and Flat Creek moved for 220 s or more. Such a message can say that something large
+has started, not how large it became.
 
 ### Where it is possible
 
@@ -191,13 +192,13 @@ Work is in weeks for one person who knows the field. These are guesses.
 | | A. Long-period array detector, force check behind it | B. Trigger on single-force waveforms | C. Pre-trained short-period classifier | D. An agency's alerts | E. No detector now |
 |---|---|---|---|---|---|
 | **What it is** | The Alaska idea: 10 to 50 s waves from `HHZ`/`BHZ` within 230 km on a grid, then "does one force fit better than an earthquake?" | The Taiwan idea: invert for a force every few seconds, everywhere | QuakeXNet or similar at each station, then agreement between stations | Read USGS or GEOFON and react to a "landslide" | Get stations and permissions first |
-| **Expected delay** | 3 to 4 min with three near stations; about 7 min in High Mountain Asia | 3 to 6 min | about 100 to 150 s of data alone | **USGS: hours to years.** Of 9 slides since 2014, the quickest solution still listed came after 1.5 h (as "other event"), the quickest called a landslide after 1.5 days | none |
+| **Expected delay** | 3 to 4 min with three near stations; about 7 min in High Mountain Asia | about 6 min as run in Taiwan | about 100 to 150 s of data alone | **USGS: hours to years.** Of 9 slides since 2014, the quickest solution still listed came after 1.5 h (as "other event"), the quickest called a landslide after 1.5 days | none |
 | **False alarms** | unknown. v2's in-sample figure at far stations: 4 in 120 days with the mask, 10 without | unknown; no rate in print | about 1 a day without an earthquake catalogue | nearly none, but it names earthquakes: a Taiwan slide of 2025 was first listed as one | none |
 | **Data needed** | 3 live stations within 230 km; 120 days of nearby background; development slides recorded near | the same, plus a gap below 180° and sound Green's functions, which **M2 does not have** (gap 82) | training slides outside the test set; stations within 150 km | none | station agreements |
 | **Work** | 6 to 10 weeks, less if Alaska shares its code | 10 or more, after M2 is repaired | 4 to 6 | 1 | days, plus waiting |
 | **First sign that it fails** | fewer than 3 of the needed stations send data under 20 s old on 95 % of 30 days | a force fits ordinary earthquakes as well as slides | it raises more than 3 alarms in the first 30 background days | already visible: ComCat's time stamps | nobody grants a feed within six months |
 
-- **A is the best design, once stations exist.** It is the only one with a live record, and v2's development data support its idea:
+- **A is the best design, once stations exist.** It and B are the only ones with a live record, and A is the faster. v2's development data support its idea:
   the quiet-at-short-period check removed every earthquake stream. It must drop what made v2 slow, which is far sites, `LHZ` channels, the five-minute peak search and the mask.
 - **B is best used as A's second step.** On its own it needs what M2 cannot give today.
 - **C is the fastest and the most likely to cry wolf.** It sees small rockfalls within 150 km, not the large slides serac is about.
@@ -207,7 +208,7 @@ Work is in weeks for one person who knows the field. These are guesses.
 ## 5. Recommendation
 
 **Choose E now.** No ADR comes with it, because no design is recommended for building. A third detector for High Mountain Asia on today's open stations
-would miss 180 s whatever its method, and would repeat v2 with a different threshold.
+would miss 180 s on more than 90 % of the high ground whatever its method, and would repeat v2 with a different threshold.
 
 **What the owner should do, in this order:**
 
@@ -229,7 +230,7 @@ measured feed delay included. At most 0.10 false alarms a day at 95 % confidence
 background from the same stations. Earthquakes scored **without** a catalogue mask, because none exists in time. A stop rule like v2's. A failure
 if fewer than 90 % of detections come within the target.
 
-**Data.** Slides recorded within 230 km, chosen by size and coverage and **not** by having been seen at long period, as v2's main group was. Development slides only from v2's six development groups or from outside the
+**Data.** Slides recorded within 230 km, chosen by size and coverage and **not** by having been seen at long period, as v2's main test group (23) was. The second (16, chosen by volume) fits better. Development slides only from v2's six development groups or from outside the
 split. Whether enough exist is unknown, and is the first thing to count.
 
 **How the test set stays closed:**
