@@ -217,14 +217,13 @@ def seen(watches: list[Watch], t: float) -> dict[str, Any]:
 def reference_row(row: Row, dx: float) -> dict[str, Any]:
     """The independent scheme of `runout_independent_1d.py` on `row`.
 
-    That scheme has no wall at the end of its grid: water that touches the end stays there. So the
-    bed gets two dry cells 1,000 m higher at each end, which the scheme does treat as a wall.
+    `advance` has no wall at the end of its arrays: water that touches the end stays there. So the
+    bed goes `between_walls`, two dry cells 1,000 m higher at each end.
     A lake is given the full height of its dam, which an average over the crest would cut.
     """
     x, bed, h, q = cells_of(row, dx, tops=row.inflow > 0.0)
     watches, t = watches_of(row, x, dx), 0.0
-    bed, h, q = np.pad(bed, 2, mode="edge"), np.pad(h, 2), np.pad(q, 2)
-    bed[[0, 1, -2, -1]] += 1000.0
+    bed, h, q = independent.between_walls(bed, h, q)
     source = slice(2, 2 + round(240.0 / dx))
     with mock.patch.object(independent, "XI", row.xi):
         while t < row.give_up_s and any(w.arrival is None for w in watches):

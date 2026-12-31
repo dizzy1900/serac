@@ -424,7 +424,8 @@ def places(workers: int) -> None:
 
 
 def _wall(name: str) -> dict[str, float]:
-    """The independent scheme as `runout_independent_1d.py` runs it, and with a wall at each end."""
+    """The independent scheme as `runout_independent_1d.py` ran it until 31 December 2026, straight
+    to the end of its arrays, and with a wall at each end, as it does now."""
     import runout_arrival_effects as effects
     import runout_independent_1d as independent
 

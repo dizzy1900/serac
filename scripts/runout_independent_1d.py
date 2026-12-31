@@ -9,7 +9,13 @@ It is not a second model of an event, and it is not r.avaflow. The equations dif
 here gravity carries no `cos(theta)`. That matters on the ramps of 12 degrees and more, so only the
 first three beds test the numbers closely. **No Langtang arrival or reach is read or used.**
 
+Since 31 December 2026 the grid has a wall at both ends. Without one, water that ran back to the
+upper end stayed in the first cell and the rest arrived late, by up to 12 % on these beds (gap 211).
+The records of v0.6.0 and older were made without it and are kept. A run of such a solver now writes
+`independent_1d_walled_v<version>.json`; `reports/runout/DROP_REFERENCE.md` compares the two.
+
     python scripts/runout_independent_1d.py [--workers 6]
+    PYTHONPATH=TREE/src python scripts/runout_independent_1d.py   # the solver of another version
 """
 
 from __future__ import annotations
@@ -21,6 +27,7 @@ import sys
 from datetime import UTC, datetime
 from multiprocessing import Pool
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
@@ -42,6 +49,11 @@ BEDS = {name: (flight, FIRST) for name, (flight, _) in FLIGHTS.items()} | {
     name: (flight, OTHER) for name, flight in OTHER_FLIGHTS.items()
 }
 T_END_S = 2000.0
+WALL_CELLS = 2
+WALL_M = 1000.0
+"""How far a wall stands above the last cell of the bed. `rates` treats ground as high as that as
+closed; the end of its arrays it does not, and water that touches it never comes back."""
+FIRST_WITH_A_WALL = (0, 7, 0)
 
 
 def slopes(a: F64) -> F64:
@@ -94,8 +106,32 @@ def advance(h: F64, q: F64, bed: F64, dx: float, dt: float, mu: float) -> tuple[
     return h, h * np.sign(u) * 2.0 * left / (1.0 + np.sqrt(1.0 + 4.0 * k * left))
 
 
+def between_walls(bed: F64, *water: F64) -> tuple[F64, ...]:
+    """The bed with a wall at each end, and the depth and momentum with none on the walls."""
+    walled = np.pad(bed, WALL_CELLS, mode="edge")
+    walled[:WALL_CELLS] += WALL_M
+    walled[-WALL_CELLS:] += WALL_M
+    return walled, *(np.pad(w, WALL_CELLS) for w in water)
+
+
+class Flow(NamedTuple):
+    """What `independent_flow` ends with."""
+
+    arrival_s: float
+    released: F64
+    """Depth in each cell of the bed at the start."""
+    depth: F64
+    """Depth in each cell of the bed when the flow arrives."""
+    on_the_walls: float
+    """Greatest depth on a wall. Not zero would mean that a wall let water in."""
+
+
 def independent_arrival(name: str, dx: float, offset: float = 0.0) -> float:
     """`flight_of_flats`, with the scheme of this file."""
+    return independent_flow(name, dx, offset).arrival_s
+
+
+def independent_flow(name: str, dx: float, offset: float = 0.0) -> Flow:
     (drop, spacing, ramp, station, mu), start = BEDS[name]
     fine = 8
     edge = (np.arange(int(9000 / dx) * fine) + 0.5) * dx / fine + offset
@@ -104,15 +140,19 @@ def independent_arrival(name: str, dx: float, offset: float = 0.0) -> float:
     x = (np.arange(bed.size) + 0.5) * dx
     low, high = start["release"]  # type: ignore[misc]
     h = np.where((x > low) & (x < high), start["depth"], 0.0).astype(np.float64)
-    q, t, first = np.zeros_like(h), 0.0, int(np.searchsorted(x, station))
+    released, first = h, WALL_CELLS + int(np.searchsorted(x, station))
+    bed, h, q = between_walls(bed, h, np.zeros_like(h))
+    inside, t, arrival = slice(WALL_CELLS, -WALL_CELLS), 0.0, math.nan
     while t < T_END_S:
         dt = 0.2 * dx / float(np.max(np.abs(velocity(h, q)) + np.sqrt(GRAVITY * h)))
         h1, q1 = advance(h, q, bed, dx, dt, mu)
         h2, q2 = advance(h1, q1, bed, dx, dt, mu)
         h, q, t = (h + h2) / 2.0, (q + q2) / 2.0, t + dt
         if (h[first:] > 0.3).any():
-            return t
-    return math.nan
+            arrival = t
+            break
+    ends = max(float(h[:WALL_CELLS].max()), float(h[-WALL_CELLS:].max()))
+    return Flow(arrival, released, h[inside], ends)
 
 
 def measure(case: tuple[str, float, str]) -> tuple[tuple[str, float, str], float]:
@@ -121,6 +161,12 @@ def measure(case: tuple[str, float, str]) -> tuple[tuple[str, float, str], float
         return case, independent_arrival(name, dx)
     flight, start = BEDS[name]
     return case, flight_of_flats(dx, *flight, T_END_S, **start)  # type: ignore[arg-type]
+
+
+def record_path(out: Path, kind: str, version: str = SOLVER_VERSION) -> Path:
+    """Where a record goes. The older names are taken by records made without a wall."""
+    walled = tuple(map(int, version.split("."))) < FIRST_WITH_A_WALL
+    return out / f"{kind}{'_walled' if walled else ''}_v{version}.json"
 
 
 def main() -> None:
@@ -151,9 +197,10 @@ def main() -> None:
         "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",
         "what_it_is": " ".join((__doc__ or "").split("\n\n")[1].split()),
         "limits": " ".join((__doc__ or "").split("\n\n")[2].split()),
+        "reference_has_a_wall_at_both_ends": True,
         "beds": beds,
     }
-    path = options.out / f"independent_1d_v{SOLVER_VERSION}.json"
+    path = record_path(options.out, "independent_1d")
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(f"wrote {path}\n")
 
