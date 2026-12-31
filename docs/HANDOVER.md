@@ -74,7 +74,7 @@ rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); t
 | [50](https://github.com/dizzy1900/serac/pull/50) | A plan for M2's config 0.7.0, with a mass from momentum and fall (`reports/m2/PREREGISTRATION_v07.md`, gap 143). **It is registered as nothing, nothing in it has been run, and it advises not to run it** |
 | [51](https://github.com/dizzy1900/serac/pull/51) | The open findings of the September audit gone through. The mends change no model, score or stored report; `reports/AUDIT_2026-09-04.md` ends with a verdict on each (gaps 144 to 148) |
 | [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. The living ones were corrected afterwards; gap 171 lists what still says it |
-| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The proposal waits for the owner (Q22), **who should not read it before answering Q6** |
+| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The owner said yes to the classes (Q22), not to its other two rules |
 | [40](https://github.com/dizzy1900/serac/pull/40) | **Runout solver 0.7.0** (ADR-0030, gap 109), accepted with its known losses. It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Pools in narrow diagonal channels got worse. Timed on a quiet machine the benchmark costs 74 core-hours (36 to 149) against 120, or 115 with the expected top-ups |
 
 Of these only 40 makes a model better. None meets another criterion.
@@ -144,7 +144,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-Only Q2 is answered. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Q2, Q6, Q7 and Q22 are answered: Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are not built yet. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
