@@ -52,6 +52,7 @@ LIVING_DOCS = (
     "docs/ASSET_VALUES.md",
     "docs/CREDENTIALS.md",
     "docs/DATA_SOURCES.md",
+    "docs/DETECTOR_OPTIONS.md",
     "docs/EVENT_LIBRARY.md",
     "docs/HANDOVER.md",
     "docs/NEXT_WORKFLOWS.md",

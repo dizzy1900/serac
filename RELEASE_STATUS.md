@@ -1622,3 +1622,21 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 123. **Seven assets have no usable value.** `docs/ASSET_VALUES.md` says what was found and where it was
     looked for. For these serac no longer derives a value from capacity, which affects Trishuli and
     Devighat. NEA's book figures for both contradict each other by factors of 200 and ten.
+
+### What a detector within 180 s would need (numbered from 133)
+
+Found 2026-12-30 by a design study, `docs/DETECTOR_OPTIONS.md`. Its numbers are in `reports/detector_options/study.json`. They are
+arithmetic from public station lists, not measurements of a detector.
+
+133. **In High Mountain Asia open live stations are too far apart for 180 s.** A first message needs a third station within about 230 km (140 to
+    290, depending on how much signal is enough). Of the ground above 3,500 m, 6 % has one within 200 km and 9 % within 300. The median is 899 km,
+    which means about seven minutes. No method changes that. The study recommends building no detector until three live stations exist near one chosen valley.
+134. **The latency table in `docs/ARCHITECTURE.md` gives travel and transport 20 s together.** With 15 s for the feed that fits a station within
+    about 15 km. With the 70 s for force and forecast, the third station would have to be within about 25 km, or 85 at best. The table is left as the
+    brief implies it. The owner has to decide whether to split the target.
+135. **`LHZ` channels arrive too late for a live detector.** On four open servers the newest sample of a live `LHZ` stream was 154 to 241 s old in the median, against 4 to 8 s
+    for `HHZ`. v2 read `LHZ`, and M2 0.1.0 reads only `LH?`. A live lane has to filter `HHZ` or `BHZ` itself. One snapshot, 31 December 2026.
+136. **A public pre-trained classifier has learned from the catalogue of M1's unopened test set.** QuakeXNet's third version was trained on 1,866 ESEC waveforms, and the paper does not say from which
+    events. Scoring it on that test set would prove nothing. Nothing in serac checks for this yet.
+137. **v2's assumed 1,200 s until an earthquake is catalogued is too short for some.** For 15 earthquakes of M5 or more from September to December 2026 that the USGS national centre
+    reported, the oldest solution still listed came later than that in three. An earlier one that was deleted would not show.

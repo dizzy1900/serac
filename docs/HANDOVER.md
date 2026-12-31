@@ -103,7 +103,7 @@ benchmark rules and the solver.
 | The limits on leftover false lakes (15): 0.5 million m³, 10 m | Confirm them before the launch. They were chosen without data |
 | Order satellite data for the slope watch: 275 jobs and 11.7 GB for Langtang, 267 and 11 to 13 GB for Chamoli. Both are above the 5 GB limit | Not yet. The runout work gives more for the effort. If it is run, Langtang first |
 | The slope watch's own settings: coherence 0.30, 5 pixels, 15 dates | Keep them for this run. Changing them after a result would spoil it |
-| A third detector plan (18) | Only with a design that decides sooner. Keep the unopened test set closed until then |
+| A third detector plan (18) | **Not now** (`docs/DETECTOR_OPTIONS.md`): in High Mountain Asia the open live stations are too far apart for 180 s, whatever the method. First ask for live data from three stations near one valley. Keep the unopened test set closed |
 | Records of M2's ten validation events, downloaded to see which stations had data (19) | Delete them, and say so in the plan. A later run should fetch them again with ledger rows |
 | May the solver gain a compiler dependency such as numba (28)? | **Decided on 26 December: yes**, Numba (28, ADR-0028) |
 | Item 2 of "never claim" in `CLAUDE.md` says the stub fires on noise in both fixtures | Correct it. On Langtang it first fires 45 s after the origin (gap 57) |
