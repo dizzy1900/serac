@@ -42,6 +42,10 @@ Readings of the rules, fixed before any corridor bed was built
 - L is judged by every rule that applies to B, and by R13. R13c: "below the lower of the two
   sources" is counted from the surface step 2 leaves. R13b takes both quantities of launch
   condition L11 from `scripts/runout_bed_l11.py measure`, which must have run in the same `--work`.
+- P (`patch-breach`) is judged by every rule that applies to A, and by R14. R14a and R14b compare it
+  with the `glo-breach` of the same grid, so that one must be built first. The stability runs of
+  `short` were not made on P: the owner allowed no run on the corridor. The runs of the older beds
+  are taken from the committed `results.json` where `--work` does not hold them.
 - Known gap 104 d: a corner link is "shut by a side outlet" when it is open with the downstream
   outlets only and shut with both.
 """
@@ -76,20 +80,31 @@ from serac.models.runout.solver import draining_corners
 from serac.pipelines.grid import grid_path, load_grid
 
 AOI = corridor_bed.DEFAULT_AOI
-BED_IDS = ("fill-open", "glo-breach", "multi-source", "kept-barriers", "lower-of-two")
+BED_IDS = (
+    "fill-open",
+    "glo-breach",
+    "multi-source",
+    "kept-barriers",
+    "lower-of-two",
+    "patch-breach",
+)
 OPTICAL = ("multi-source", "lower-of-two")
 """Beds that hold AW3D30 heights. No cell, profile or per-depression record of them is committed."""
 WITHHELD = "lower-of-two"
 """And of this one no number at all: only whether a rule is met."""
-CUTTING = ("glo-breach", *OPTICAL)
+LONG = "patch-breach"
+"""The bed with long cuts (Amendment 4). It holds no AW3D30 height, so all of it is committed."""
+NO_SHORT_RUN = (LONG,)
+"""No solver run was allowed on it (Q3, 31 December 2026)."""
+CUTTING = ("glo-breach", *OPTICAL, LONG)
 LOWERING = (*CUTTING, "kept-barriers")
-COMMITTED = ("fill-open", "glo-breach", "kept-barriers")
+COMMITTED = ("fill-open", "glo-breach", "kept-barriers", LONG)
 FLAT_SLOPE = 5.0e-4
 REACHES = ((0, 6), (6, 20), (20, 45), (45, 60), (60, 101))
 NB8 = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
 FLAT_M = 0.002
 
-BASE = "0c8f38d"
+BASE = "7f93ef8"
 """R8b: the last commit of `main` that is merged here. Work merged from `main` changes
 `reports/runout/` (new solver versions); the river beds may not."""
 TODAY_SHA256 = {
@@ -723,6 +738,8 @@ def stage_bed(args: argparse.Namespace) -> None:
             for d in b.depressions
         ),
     }
+    if args.bed == LONG:
+        out["R14"] = long_cut_measures(args, t, under(layers.flm), under(layers.hem))
     out["corner_links"] = links_shut_by_side_outlets(t)
     water = np.where(under(extra["wbm"]) == 3, under(extra["glo_nearest"]), np.inf).min(axis=2)
     flow = b.spill_surface  # equals the bed except over kept basins
@@ -796,6 +813,58 @@ def stage_bed(args: argparse.Namespace) -> None:
     keep = {k: v for k, v in out.items() if k not in ("depressions", "assumptions")}
     keep["R2"] = {k: v for k, v in out["R2"].items() if k != "structures"}
     say(json.dumps(keep, indent=1))
+
+
+def long_cut_measures(
+    args: argparse.Namespace, t: corridor_bed.CorridorTerrain, flm: np.ndarray, hem: np.ndarray
+) -> dict[str, Any]:
+    """R14a, b and d, measured against `glo-breach` and the native layers, not by asking the bed."""
+    from scipy import ndimage
+
+    b, a = t.bed, load_terrain(args, "glo-breach", args.res).bed
+    assert b is not None and a is not None
+    dom = b.domain_mask
+    changed = dom & (np.abs(b.elevation - a.elevation) > 0.01)
+    was_filled = a.elevation - a.cut_surface > 0.01
+    lowered = np.where(dom, a.cut_surface - b.cut_surface, 0.0)
+    patched = np.isin(flm, bedlib.SUBSTITUTED_FLM).all(axis=2)
+    least = np.where(np.isfinite(hem), hem, np.inf).min(axis=2)
+    error = np.where(np.isfinite(least), least, 4.7)
+    level, _ = bedlib.flood(b.cut_surface, dom, b.outflow_mask | b.side_outlet_mask, 0.0)
+    standing = np.where(dom, level - b.cut_surface, 0.0)
+    labels, count = ndimage.label(standing > 0.01)
+    river = np.abs(np.asarray(t.offset_m, np.float64)) < 90.0
+    index = np.arange(1, count + 1)
+    deepest = np.asarray(ndimage.maximum(standing, labels, index))
+    at_river = np.asarray(ndimage.maximum(river & ~b.extension_mask, labels, index)) > 0
+    ponds = int(((deepest > 1.0) & at_river).sum())
+    cuts_said = " ".join(x for x in b.assumptions if x.startswith("Cuts from lows"))
+    ponds_said = " ".join(x for x in b.assumptions if x.startswith("Ponds at the river"))
+    return {
+        "cells_changed_against_glo_breach": int(changed.sum()),
+        "changed_off_a_long_cut_and_off_a_filled_pond": int(
+            (changed & ~b.long_cut_mask & ~was_filled).sum()
+        ),
+        "long_cut_cells": int(b.long_cut_mask.sum()),
+        "lowered_by_long_cuts_m3": float(lowered.sum() * args.res**2),
+        "cells_that_are_no_patch": int((b.long_cut_mask & ~patched).sum()),
+        "no_patch_lowered_over_its_error": int((~patched & (lowered > 3.0 * error + 1e-6)).sum()),
+        "largest_lowering_of_no_patch_m": float(np.where(patched, 0.0, lowered).max()),
+        "long_cuts": [asdict(c) for c in b.long_cuts],
+        "long_cuts_not_named": sum(
+            f"km {c.chainage_m / 1000.0:.1f} to {c.to_chainage_m / 1000.0:.1f} "
+            f"({c.length_m:.0f} m long, {c.max_cut_m:.1f} m deep, {c.evidence}" not in cuts_said
+            for c in b.long_cuts
+        ),
+        "ponds_over_1m_at_the_river": ponds,
+        "standing_ponds": [asdict(p) for p in b.standing_ponds],
+        "ponds_not_named": abs(ponds - len(b.standing_ponds))
+        + sum(
+            f"km {p.from_m / 1000.0:.1f} to {p.to_m / 1000.0:.1f} ({p.max_fill_m:.1f} m)"
+            not in ponds_said
+            for p in b.standing_ponds
+        ),
+    }
 
 
 def links_shut_by_side_outlets(t: corridor_bed.CorridorTerrain) -> dict[str, Any]:
@@ -1459,29 +1528,7 @@ def judge_bed(
         both(
             "R13a", lambda x: x["R13"]["cells_raised_by_step_2"], lambda v: v == 0, "0 cells raised"
         )
-        l11 = {r: json.loads((args.work / f"l11_{bed}_{r}.json").read_text()) for r in (60, 30)}
-        for part, met in (
-            (
-                "R13b as L11 counts",
-                {r: x["edge_limit_met"] and x["river_limit_met"] for r, x in l11.items()},
-            ),
-            (
-                "R13b above the bed's own ground",
-                {r: x["above_the_beds_own_ground"]["both_limits_met"] for r, x in l11.items()},
-            ),
-        ):
-            out.append(
-                rule(
-                    part,
-                    bed,
-                    met[60] and met[30],
-                    [met[60], met[30]],
-                    "both quantities of L11 within its limits at 60 m and at 30 m",
-                    value_30m=met[30],
-                    outcome_30m="pass" if met[30] else "fail",
-                    outcome_60m_alone="pass" if met[60] else "fail",
-                )
-            )
+        out += judge_l11(args, bed, "R13b")
         both(
             "R13c",
             lambda x: x["R13"]["deep_cuts_not_named"],
@@ -1494,6 +1541,26 @@ def judge_bed(
             lambda v: v == 0,
             "0 reaches lowered by more than the error in step 2 left unnamed",
         )
+    if bed == LONG:
+        both(
+            "R14a",
+            lambda x: x["R14"]["changed_off_a_long_cut_and_off_a_filled_pond"],
+            lambda v: v == 0,
+            "0 cells differ from glo-breach off a long cut and off a pond it had filled",
+        )
+        both(
+            "R14b",
+            lambda x: x["R14"]["no_patch_lowered_over_its_error"],
+            lambda v: v == 0,
+            "0 cells that are no patch lowered by a long cut by more than their error",
+        )
+        out += judge_l11(args, bed, "R14c")
+        both(
+            "R14d",
+            lambda x: [x["R14"]["long_cuts_not_named"], x["R14"]["ponds_not_named"]],
+            lambda v: v == [0, 0],
+            "0 long cuts and 0 ponds over 1 m at the river left unnamed",
+        )
     both("R12d", lambda x: x["R12"]["bias_stated"], lambda v: bool(v), "bias stated")
     both(
         "R7h",
@@ -1502,6 +1569,35 @@ def judge_bed(
         "0 cells",
     )
     return [without_numbers(r) for r in out] if bed == WITHHELD else out
+
+
+def judge_l11(args: argparse.Namespace, bed: str, rid: str) -> list[dict[str, Any]]:
+    """Both quantities of L11, from raw ground and from the surface the channel step leaves."""
+    l11 = {r: json.loads((args.work / f"l11_{bed}_{r}.json").read_text()) for r in (60, 30)}
+    out = []
+    for part, met in (
+        (
+            f"{rid} as L11 counts",
+            {r: x["edge_limit_met"] and x["river_limit_met"] for r, x in l11.items()},
+        ),
+        (
+            f"{rid} above the bed's own ground",
+            {r: x["above_the_beds_own_ground"]["both_limits_met"] for r, x in l11.items()},
+        ),
+    ):
+        out.append(
+            rule(
+                part,
+                bed,
+                met[60] and met[30],
+                [met[60], met[30]],
+                "both quantities of L11 within its limits at 60 m and at 30 m",
+                value_30m=met[30],
+                outcome_30m="pass" if met[30] else "fail",
+                outcome_60m_alone="pass" if met[60] else "fail",
+            )
+        )
+    return out
 
 
 def without_numbers(judged: dict[str, Any]) -> dict[str, Any]:
@@ -1542,6 +1638,7 @@ def judge_cases(junit: Path) -> list[dict[str, Any]]:
         "R10",
         "R12",
         "R13",
+        "R14",
     ):
         cases = groups[rid]
         failed = [n for n, s in cases if s == "fail"]
@@ -1688,6 +1785,8 @@ def stage_compile(args: argparse.Namespace) -> None:
                     "by_reach",
                 )
             }
+            if "R14" in x:
+                entry[f"{r}m"]["R14"] = x["R14"]
             entry[f"{r}m"]["R2"] = {k: v for k, v in x["R2"].items() if k != "structures"}
             z = np.load(args.work / f"profile_{b}_{r}.npz")["z"]
             entry[f"{r}m"]["R4"]["at_most_1cm"] = int((-np.diff(z) <= 0.01).sum())
@@ -1706,21 +1805,28 @@ def stage_compile(args: argparse.Namespace) -> None:
                 (args.work / f"limits_{b}_60.json").read_text()
             )
         detail[b] = entry
-    short = {
-        b: json.loads((args.work / f"short_{b}.json").read_text())
-        for b in ("today", *BED_IDS)
-        if b != WITHHELD
-    }
+    before = json.loads((reports / "results.json").read_text())
+    short: dict[str, Any] = {}
+    short_version = before.get("short_runs_solver_version", before["solver_version"])
+    made = [b for b in ("today", *BED_IDS) if b != WITHHELD and b not in NO_SHORT_RUN]
+    if all((args.work / f"short_{b}.json").exists() for b in made):
+        short = {b: json.loads((args.work / f"short_{b}.json").read_text()) for b in made}
+        short_version = SOLVER_VERSION
+    else:
+        short = {b: before["short_runs"][b] for b in made}
+    for b in NO_SHORT_RUN:
+        short[b] = {"not_run": "the owner allowed no run of the solver on the corridor"}
     for r in release.values():
         r.pop(WITHHELD)
     doc = {
         "generator": "scripts/runout_bed_report.py",
         "design": "reports/runout_bed/DESIGN.md",
-        "design_note": "judged after Amendment 3; the first beds' results are in git at da4d720, "
+        "design_note": "judged after Amendment 4; the first beds' results are in git at da4d720, "
         "the second build's at dfb518a",
         "judged_at_resolution_m": 60.0,
         "dem_sha256": corridor_bed.find_corridor_dem(args.repo, path=args.dem)[1],
         "solver_version": SOLVER_VERSION,
+        "short_runs_solver_version": short_version,
         "spec": {b: asdict(bedlib.BEDS[b]) for b in BED_IDS},
         "counts": {
             o: sum(r["outcome"] == o for r in rules) for o in ("pass", "fail", "not_evaluated")
@@ -1738,7 +1844,8 @@ def stage_compile(args: argparse.Namespace) -> None:
         "class of a depression (all beds) compares pond depths in GLO-30, SRTM and AW3D30; the "
         "class is committed here, and the depths for 33 ponds are in DESIGN.md section 2. Floor "
         "statistics from AW3D30 are committed as well. Bed lower-of-two: every number; only its "
-        "outcomes are given.",
+        "outcomes are given here. comparison.json has some of its totals, published after the "
+        "licence was accepted on 27 December 2026.",
     }
     (reports / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
     for r in rules:
