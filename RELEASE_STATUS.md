@@ -504,7 +504,7 @@ arrival time or the review.
   (`scripts/runout_benchmark_gates.py`) and is refused. G1, G2, G4, G6 and G13 are met. G3, G5, G7, G8, G9,
   G10, G11 and G14 are not, and G12 cannot be measured yet. G3, G8 and G12 stop every event (gap 108).
 - **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by someone who has seen no model output
-  (`docs/SOURCE_OUTLINES.md`).
+  (`docs/SOURCE_OUTLINES.md`). The owner's answer of 31 December 2026 is that nobody draws them for now (Q9).
   Without them four of the six sites cannot run and count as misses. Kolka's terrain and Chamoli's
   release grid also have to be fetched, because neither may be committed.
 - **Chamoli's arrival time.** Two sources differ by about five minutes. While they do, the strongest
