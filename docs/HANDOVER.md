@@ -87,19 +87,19 @@ As of 31 December. `gh pr list` has the current state.
 | Pull request | What it is | What it waits for |
 |---|---|---|
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | the owner (Q11) |
-| [72](https://github.com/dizzy1900/serac/pull/72) | The forecast can state the chance of arrival and answer by volume class (`CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237). Tried on made-up runs only | the owner |
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** three agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
 
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
-- `claude/drop-figures`: the old "9 to 43 % early over drops" is corrected where it was still quoted, and L2 and the benchmark count the two missed pools (gaps 211, 212; pull request [69](https://github.com/dizzy1900/serac/pull/69)).
+
+**Landed on 31 December:** the owner's answers to Q6, Q7, Q8 and Q22 ([67](https://github.com/dizzy1900/serac/pull/67), [71](https://github.com/dizzy1900/serac/pull/71)); the corrected figures for flow over drops, with the two missed pools counted ([69](https://github.com/dizzy1900/serac/pull/69), gaps 211 and 212); and the forecast's chance of arrival and four volume classes ([72](https://github.com/dizzy1900/serac/pull/72), `CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237), tried on made-up runs only.
 
 **Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check.
 
-The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
+The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
 **A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`; branch `claude/reception-week`, new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. The owner has the place of its log and
 the commands to look, to go on after a crash and to stop. **While it runs, open no other connection to EarthScope's, GEOFON's or RESIF's live servers.** When it is over: (1) `scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week` makes the figures in a few minutes; (2) check `counts_as_a_week` and whose the breaks were; (3) write them into
