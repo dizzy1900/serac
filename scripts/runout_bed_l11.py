@@ -21,10 +21,10 @@ Two more things are measured, neither of them part of L11:
   lowers its channel can then hold a pond that L11 sees only in part. The same two quantities are
   therefore also counted from the surface the pond was filled on (`surface_before`).
 - **three diagnostics**, which are not beds and which nothing may run on. `glo-breach` without
-  its cut limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept that SRTM
-  agrees with shows whether that bed's result hangs on believing AW3D30 against the other two
-  (DESIGN.md Amendment 3). `patch-breach` with the same patches no longer counted as patches shows
-  whether that bed meets L11 only by cutting ground that SRTM shows too (Amendment 4, D3).
+  its cut limits shows what the limits leave standing. `lower-of-two` with every ASTER patch kept
+  that SRTM agrees with shows whether that bed's result hangs on believing AW3D30 against the other
+  two (DESIGN.md Amendment 3). `patch-breach` with the same patches no longer counted as patches
+  shows whether that bed meets L11 only by cutting ground that SRTM shows too (Amendment 4, D3).
 
 No flow model is run and nothing here reads an arrival time or a reach. The numbers of
 `multi-source`, of `lower-of-two` and of its diagnostic rest on AW3D30, which the project's owner
