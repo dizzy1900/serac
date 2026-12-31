@@ -21,14 +21,15 @@ for comparison).
 | `s1-stack.yaml` | list and download a Sentinel-1 SLC/GRD stack for an AOI (the > 5 GB gate applies) | Earthdata Login |
 | `m2-greens-library.yaml` | pre-build the Syngine Green's-function library M2's warm path needs | none (public Syngine) |
 | `runout-ensemble-10k.yaml` | a 10⁴-member `serac-swe-voellmy` Latin-hypercube ensemble over the corridor | none |
+| `ravaflow-comparison.yaml` | serac's runout solver against r.avaflow on made-up ground. A proposal; its `command` is only the serac half (known gap 178) | none |
 | `fno-train-gpu.yaml` | **retired** (ADR-0019), never run: train the M4 corridor surrogate on a GPU host. `serac runout train` refuses the committed ensemble | none |
 | `discriminator-train-deep.yaml` | train the M1 station-axis transformer at full scale and re-score the sealed test folds | none |
 
 ## Schema
 
 The manifests come in two shapes. `cube-build`, `hyp3-insar-batch`, `m2-greens-library` and `s1-stack`
-are `serac.jobs/v0`, described first. The other three, `discriminator-train-deep`,
-`fno-train-gpu` and `runout-ensemble-10k`, are `serac.dev/v0`, described after it. The rules below
+are `serac.jobs/v0`, described first. The other four, `discriminator-train-deep`,
+`fno-train-gpu`, `ravaflow-comparison` and `runout-ensemble-10k`, are `serac.dev/v0`, described after it. The rules below
 the tables name the keys of the first shape; the second keeps the same things under `spec`. `tests/unit/test_job_manifests.py` checks that each manifest has the keys
 of its shape.
 
@@ -63,7 +64,7 @@ These top-level keys:
 | Key | Meaning |
 |---|---|
 | `metadata.name`, `metadata.component`, `metadata.disclaimer` | identity, the model component (M1 or M4), and what the job does not show. There is no `owner_role` |
-| `metadata.status` | as above, but only `discriminator-train-deep` states it. The other two have never run either: `fno-train-gpu` is retired and `runout-ensemble-10k` carries a no-go in `metadata.launch_decision` |
+| `metadata.status` | as above, but only `discriminator-train-deep` and `ravaflow-comparison` state it. The other two have never run either: `fno-train-gpu` is retired and `runout-ensemble-10k` carries a no-go in `metadata.launch_decision` |
 | `spec.command` | argv list, checked like `command` above |
 | `spec.container` | image (the same placeholder), processors and memory |
 | `spec.compute` | the cost estimates in core-hours or GPU-hours, each with a basis beside it |

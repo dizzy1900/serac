@@ -8,11 +8,13 @@ There is no Dockerfile here because nobody has built it yet.
 
 | Source | What | Licence |
 |---|---|---|
-| [Zenodo record 14005917](https://zenodo.org/records/14005917) | version 4.0G, revision 6, public since October 2024; 328 MB with data | the package is CC BY 4.0 |
-| [the author's page](https://www.landslidemodels.org/r.avaflow/direct.php) | revision 7, September 2025; no registration step on the page | not stated here: not read |
+| [Zenodo record 14005917](https://zenodo.org/records/14005917) | version 4.0G, revision 6, public since October 2024; 328 MB with data | the package as a whole is CC BY 4.0; the code folder holds the **GNU GPL, version 3** |
+| [the author's page](https://www.landslidemodels.org/r.avaflow/direct.php) | revision 7, September 2025; no registration step on the page; 0.15 MB | the same GPL version 3 file, byte for byte |
 
-It needs Linux and GRASS GIS. **Nothing was downloaded, built or run, and the licence inside the code was not read.** Read it
-first, and run r.avaflow as a separate program. `docs/STATE_OF_THE_ART.md` has the sources and ranks this work.
+It needs Linux and GRASS GIS. **Nothing was built or run, and no source file was opened.** Only the licence, readme and help
+files were read, by range requests, on 2026-12-31. The GPL means: run r.avaflow as a separate program that exchanges files, and never copy, translate, link or
+commit its code, nor publish an image that holds it without offering its source. serac stays Apache-2.0. This is an agent's reading, not legal advice.
+How the two will be compared is proposed in `reports/ravaflow_comparison/PREREGISTRATION.md`. `docs/STATE_OF_THE_ART.md` ranks this work.
 
 ## What was attempted, 2026-09-03
 

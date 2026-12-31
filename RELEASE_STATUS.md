@@ -1769,3 +1769,12 @@ Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.m
 171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
     docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
     Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/` and `reports/runout_range/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
+
+### Found while planning the comparison with r.avaflow (numbered from 177; 172 to 176 are not used here)
+
+177. **r.avaflow's code is under the GNU GPL, version 3, not only CC BY 4.0.** The licence file lies in its code folder on Zenodo and, byte for byte the same, in revision 7 on the author's site. Gap 160 says that it was not read; it was read on 2026-12-31, by range requests. serac may run it as a separate program and
+    store results. It may not copy, translate, link or commit its code. No source file was opened, so whether "or any later version" applies is not known.
+178. **A job manifest cannot describe a program that is not serac.** `tests/unit/test_job_manifests.py` wants every `command` to be a `serac` sub-command. `infra/jobs/ravaflow-comparison.yaml` therefore names only `serac validate runout`, which exits non-zero today, and lists the r.avaflow steps as text that nothing checks.
+179. **The turbulent friction of r.avaflow is not defined well enough on paper to translate it.** The paper (doi:10.5194/gmd-18-9879-2025, Table 1) prints the term without `g`, and the manual gives no unit. The two readings differ by a factor of 3.13 in speed. The proposed comparison (`reports/ravaflow_comparison/PREREGISTRATION.md`)
+    settles it with a probe that is not scored. Published values of this number must not be copied into serac before that.
+180. **How far solver 0.6.0 misses the speed in slanting channels at 30 m cells is not stored.** The speeds are at 60 m only. The delay of the front is stored at both, is smaller, and does not shrink at 30 m: 6 to 15 % in the three channels of the plan. A limit of 10 % on arrival would miss two of the three.
