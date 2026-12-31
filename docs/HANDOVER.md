@@ -1,7 +1,7 @@
 # Handover, 30 December 2026
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-Four draft pull requests are open and one timing run is waiting for a quiet machine: see "What is still open".
+Three draft pull requests are open and one timing run is waiting for a quiet machine: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
@@ -69,6 +69,7 @@ ledger.
 | [45](https://github.com/dizzy1900/serac/pull/45) | A brief for an outside runout specialist (`docs/SPECIALIST_REVIEW.md`), and for the owner an invitation and the commands that make the folder to send (`docs/SPECIALIST_INVITATION.md`). Nobody has been contacted |
 | [44](https://github.com/dizzy1900/serac/pull/44) | One page with every decision that waits for the owner (`docs/OWNER_DECISIONS.md`) |
 | [42](https://github.com/dizzy1900/serac/pull/42) | The plan for M2's config 0.6.0: a force and a mass, no direction (ADR-0033, gaps 128 to 132). **Merged as a record. Nothing has been run**, and the advice is not to run it as it stands |
+| [46](https://github.com/dizzy1900/serac/pull/46) | A study of whether a detector can decide within 180 s. Its answer: not in the Himalaya with today's open live stations, while the Tien Shan and Pamir partly have them. Ask for live data from three stations near one valley first (draft letter in `docs/DETECTOR_STATIONS.md`, gaps 133 to 137). A second AI session reviewed and corrected it. What to do with it is the owner's Q18 |
 
 ## What is still open
 
@@ -78,8 +79,7 @@ As of 30 December. `gh pr list` has the current state.
 |---|---|---|
 | [40](https://github.com/dizzy1900/serac/pull/40) | Runout solver 0.7.0 (ADR-0030, gap 109). It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Measured cost of the benchmark: 145 core-hours against 120, timed on a busy machine and probably too high | the second timing below, then the owner (Q2 of the owner's page). Merging it accepts the solver |
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | 40, whose branch it is built on, then the owner (Q11) |
-| [46](https://github.com/dizzy1900/serac/pull/46) | A study of whether a detector can decide within 180 s. Its answer: not in the Himalaya with today's open live stations, while the Tien Shan and Pamir partly have them. Ask for live data from three stations near one valley first; the branch has a draft letter (gaps 133 to 137) | the owner (Q18). A second AI session reviewed and corrected it on 30 December |
-| [47](https://github.com/dizzy1900/serac/pull/47) | A study of M2's mass. Its answer: probably possible within a factor of 3 on made-up slides, if someone can say how far the slide fell (ADR-0034, gaps 138 to 141). It advises leaving the 0.6.0 plan unrun and writing a new one | an independent review: nobody but its author has checked it |
+| [47](https://github.com/dizzy1900/serac/pull/47) | A study of M2's mass, reviewed and corrected by a second AI session on 30 December. A mass from momentum and height fallen is possible: within a factor of 3 on most made-up slides, 4 if the fall is known within about a factor 2. It probably reads low, and its proposed second estimator is no check (ADR-0034, gaps 138 to 142). The 0.6.0 plan stays unrun | nothing more: merging it builds and runs nothing |
 
 They change some of the same documents, so expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`. Keep the gaps of both sides, in order of number.
 
@@ -106,8 +106,8 @@ For the owner:
 
 For an agent, without waiting for anybody:
 
-1. **Bring the open pull requests to an end**: review 47, solve the conflicts of the others, and record the second timing in 40.
-2. **Write a new plan for M2** with the mass of 47, once that has been reviewed (workflow 6). Writing opens no held-out record; running it needs the owner.
+1. **Bring the open pull requests to an end**: solve their conflicts, and record the second timing in 40.
+2. **Write a new plan for M2** with the mass of 47 and the ten points at the end of its ADR-0034 (workflow 6). Writing opens no held-out record; running it needs the owner.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q2 and Q3.
 
 After the owner's answers: settle the solver and the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -157,7 +157,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 142 and ADR-0035. The open pull requests hold these: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, 46 has gaps 133 to 137, and 47 has gaps 138 to 141 and ADR-0034. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
+**Free numbers.** The next free ones are gap 143 and ADR-0035. The open pull requests hold these: 40 has gap 109 and ADR-0030, 43 has gaps 125 to 127 and ADR-0032, and 47 has gaps 138 to 142 and ADR-0034. Gaps 89, 105, 106, 110 to 114, 119 and 124 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

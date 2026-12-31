@@ -1,0 +1,739 @@
+{
+ "provenance": "synthetic slides in recorded noise",
+ "what": "Independent review, after the study's results were known. Chooses nothing.",
+ "own_kinds": {
+  "drag": "steep, then gentle, with a drag that grows as the square of the speed",
+  "spread": "the same path; the mass sets off bit by bit, over 0.3 to 0.8 of a block's time",
+  "stages": "the same path; two or three failures, one after another",
+  "pickup_more": "the same path; the moving mass grows 3 to 8 times",
+  "slump": "one slope, friction 0.93 to 0.985 of it: slow, and strongly braked at the end",
+  "run_up": "steep, then 0.3 to 0.6 up a far wall",
+  "long": "the drag-free path, 150 to 240 s"
+ },
+ "study": {
+  "slides": 1800,
+  "computed": 1435,
+  "by_kind": {
+   "straight": {
+    "computed": 172,
+    "fall_over_truth_5_50_95": [
+     0.36,
+     0.62,
+     1.09
+    ],
+    "fall_at_or_below_0.62": 0.5,
+    "fall_within_3": 0.965,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.942,
+    "fall_within_3_wrong_fall_second_half": 0.942,
+    "slope_then_within_4": 0.965,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.057,
+     0.153,
+     0.352
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "drop": {
+    "computed": 139,
+    "fall_over_truth_5_50_95": [
+     0.91,
+     1.41,
+     2.18
+    ],
+    "fall_at_or_below_0.62": 0.014,
+    "fall_within_3": 0.993,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.986,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 0.986,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.439,
+     0.642,
+     0.818
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "gentle_start": {
+    "computed": 149,
+    "fall_over_truth_5_50_95": [
+     0.75,
+     1.15,
+     1.76
+    ],
+    "fall_at_or_below_0.62": 0.02,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 0.966,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.32,
+     0.499,
+     0.67
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "gentler": {
+    "computed": 167,
+    "fall_over_truth_5_50_95": [
+     0.41,
+     0.71,
+     1.09
+    ],
+    "fall_at_or_below_0.62": 0.335,
+    "fall_within_3": 0.988,
+    "fall_within_4": 0.994,
+    "fall_within_3_wrong_fall": 0.982,
+    "fall_within_3_wrong_fall_second_half": 0.965,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.084,
+     0.191,
+     0.386
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "rise": {
+    "computed": 151,
+    "fall_over_truth_5_50_95": [
+     0.53,
+     0.78,
+     1.27
+    ],
+    "fall_at_or_below_0.62": 0.132,
+    "fall_within_3": 0.993,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 0.967,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.122,
+     0.232,
+     0.406
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "curved": {
+    "computed": 177,
+    "fall_over_truth_5_50_95": [
+     0.37,
+     0.6,
+     0.97
+    ],
+    "fall_at_or_below_0.62": 0.548,
+    "fall_within_3": 0.983,
+    "fall_within_4": 0.994,
+    "fall_within_3_wrong_fall": 0.955,
+    "fall_within_3_wrong_fall_second_half": 0.933,
+    "slope_then_within_4": 0.977,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.062,
+     0.147,
+     0.348
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "steps": {
+    "computed": 147,
+    "fall_over_truth_5_50_95": [
+     0.62,
+     0.92,
+     1.29
+    ],
+    "fall_at_or_below_0.62": 0.041,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.993,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 0.959,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.2,
+     0.315,
+     0.456
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "pickup": {
+    "computed": 163,
+    "fall_over_truth_5_50_95": [
+     0.59,
+     1.03,
+     1.61
+    ],
+    "fall_at_or_below_0.62": 0.061,
+    "fall_within_3": 0.994,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.982,
+    "fall_within_3_wrong_fall_second_half": 0.975,
+    "slope_then_within_4": 0.988,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.164,
+     0.368,
+     0.819
+    ],
+    "lighter_than_the_floor_on_the_true_force": 3
+   },
+   "loss": {
+    "computed": 170,
+    "fall_over_truth_5_50_95": [
+     0.38,
+     0.69,
+     1.08
+    ],
+    "fall_at_or_below_0.62": 0.4,
+    "fall_within_3": 0.982,
+    "fall_within_4": 0.994,
+    "fall_within_3_wrong_fall": 0.971,
+    "fall_within_3_wrong_fall_second_half": 0.953,
+    "slope_then_within_4": 0.971,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.068,
+     0.18,
+     0.34
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   }
+  },
+  "kept_5_50_95": [
+   0.08,
+   0.259,
+   0.691
+  ],
+  "share_at_or_below_0.75": 0.405,
+  "a_and_b_hold_the_mass": {
+   "0.4.0": 0.714,
+   "0.1.0 (default)": 0.79
+  },
+  "second_estimator": {
+   "slope_then": {
+    "within_3_of_fall": 0.974,
+    "within_3_of_fall_when_fall_is_over_2_off": 0.959,
+    "cases_over_2_off": 171,
+    "correlation_of_the_log_errors": 0.73
+   },
+   "speed": {
+    "within_3_of_fall": 0.96,
+    "within_3_of_fall_when_fall_is_over_2_off": 0.784,
+    "cases_over_2_off": 171,
+    "correlation_of_the_log_errors": 0.27
+   }
+  },
+  "fall_wrong_by_up_to": {
+   "1": {
+    "times_off_90_percent": 2.084,
+    "within_3": 0.988,
+    "within_4": 0.998,
+    "within_4_worst_kind": 0.994
+   },
+   "2": {
+    "times_off_90_percent": 2.24,
+    "within_3": 0.976,
+    "within_4": 0.996,
+    "within_4_worst_kind": 0.987
+   },
+   "3": {
+    "times_off_90_percent": 2.479,
+    "within_3": 0.957,
+    "within_4": 0.99,
+    "within_4_worst_kind": 0.969
+   },
+   "5": {
+    "times_off_90_percent": 2.842,
+    "within_3": 0.918,
+    "within_4": 0.975,
+    "within_4_worst_kind": 0.937
+   },
+   "10": {
+    "times_off_90_percent": 3.673,
+    "within_3": 0.82,
+    "within_4": 0.924,
+    "within_4_worst_kind": 0.855
+   }
+  },
+  "one_fall_of_800_m_for_all": {
+   "within_3": 0.96,
+   "within_4": 0.98,
+   "within_4_worst_kind": 0.953
+  }
+ },
+ "seed": {
+  "slides": 720,
+  "computed": 477,
+  "by_kind": {
+   "straight": {
+    "computed": 71,
+    "fall_over_truth_5_50_95": [
+     0.33,
+     0.55,
+     0.87
+    ],
+    "fall_at_or_below_0.62": 0.676,
+    "fall_within_3": 0.944,
+    "fall_within_4": 0.986,
+    "fall_within_3_wrong_fall": 0.915,
+    "fall_within_3_wrong_fall_second_half": 0.917,
+    "slope_then_within_4": 0.958,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.049,
+     0.123,
+     0.289
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "drop": {
+    "computed": 38,
+    "fall_over_truth_5_50_95": [
+     1.06,
+     1.33,
+     1.6
+    ],
+    "fall_at_or_below_0.62": 0.0,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.458,
+     0.616,
+     0.866
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "gentle_start": {
+    "computed": 39,
+    "fall_over_truth_5_50_95": [
+     0.87,
+     1.08,
+     1.43
+    ],
+    "fall_at_or_below_0.62": 0.0,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.359,
+     0.482,
+     0.641
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "gentler": {
+    "computed": 60,
+    "fall_over_truth_5_50_95": [
+     0.38,
+     0.72,
+     0.96
+    ],
+    "fall_at_or_below_0.62": 0.3,
+    "fall_within_3": 0.983,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.95,
+    "fall_within_3_wrong_fall_second_half": 0.9,
+    "slope_then_within_4": 0.967,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.085,
+     0.193,
+     0.346
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "rise": {
+    "computed": 38,
+    "fall_over_truth_5_50_95": [
+     0.59,
+     0.71,
+     1.27
+    ],
+    "fall_at_or_below_0.62": 0.158,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.124,
+     0.198,
+     0.404
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "curved": {
+    "computed": 71,
+    "fall_over_truth_5_50_95": [
+     0.37,
+     0.62,
+     1.04
+    ],
+    "fall_at_or_below_0.62": 0.479,
+    "fall_within_3": 0.958,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.901,
+    "fall_within_3_wrong_fall_second_half": 0.919,
+    "slope_then_within_4": 0.958,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.056,
+     0.162,
+     0.317
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "steps": {
+    "computed": 39,
+    "fall_over_truth_5_50_95": [
+     0.7,
+     0.92,
+     1.25
+    ],
+    "fall_at_or_below_0.62": 0.0,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.218,
+     0.34,
+     0.473
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "pickup": {
+    "computed": 58,
+    "fall_over_truth_5_50_95": [
+     0.6,
+     1.0,
+     1.45
+    ],
+    "fall_at_or_below_0.62": 0.069,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.142,
+     0.384,
+     0.661
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "loss": {
+    "computed": 63,
+    "fall_over_truth_5_50_95": [
+     0.4,
+     0.7,
+     0.97
+    ],
+    "fall_at_or_below_0.62": 0.349,
+    "fall_within_3": 0.968,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.968,
+    "fall_within_3_wrong_fall_second_half": 0.966,
+    "slope_then_within_4": 0.984,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.063,
+     0.174,
+     0.326
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   }
+  },
+  "kept_5_50_95": [
+   0.067,
+   0.227,
+   0.626
+  ],
+  "share_at_or_below_0.75": 0.468,
+  "a_and_b_hold_the_mass": {
+   "0.4.0": 0.725,
+   "0.1.0 (default)": 0.765
+  },
+  "second_estimator": {
+   "slope_then": {
+    "within_3_of_fall": 0.994,
+    "within_3_of_fall_when_fall_is_over_2_off": 0.967,
+    "cases_over_2_off": 60,
+    "correlation_of_the_log_errors": 0.84
+   },
+   "speed": {
+    "within_3_of_fall": 0.945,
+    "within_3_of_fall_when_fall_is_over_2_off": 0.683,
+    "cases_over_2_off": 60,
+    "correlation_of_the_log_errors": 0.17
+   }
+  },
+  "fall_wrong_by_up_to": {
+   "1": {
+    "times_off_90_percent": 2.102,
+    "within_3": 0.979,
+    "within_4": 0.998,
+    "within_4_worst_kind": 0.986
+   },
+   "2": {
+    "times_off_90_percent": 2.248,
+    "within_3": 0.969,
+    "within_4": 0.993,
+    "within_4_worst_kind": 0.979
+   },
+   "3": {
+    "times_off_90_percent": 2.48,
+    "within_3": 0.952,
+    "within_4": 0.987,
+    "within_4_worst_kind": 0.953
+   },
+   "5": {
+    "times_off_90_percent": 2.881,
+    "within_3": 0.914,
+    "within_4": 0.974,
+    "within_4_worst_kind": 0.92
+   },
+   "10": {
+    "times_off_90_percent": 3.624,
+    "within_3": 0.827,
+    "within_4": 0.928,
+    "within_4_worst_kind": 0.837
+   }
+  },
+  "one_fall_of_800_m_for_all": {
+   "within_3": 0.943,
+   "within_4": 0.975,
+   "within_4_worst_kind": 0.93
+  }
+ },
+ "own": {
+  "slides": 560,
+  "computed": 503,
+  "by_kind": {
+   "drag": {
+    "computed": 69,
+    "fall_over_truth_5_50_95": [
+     0.4,
+     0.73,
+     1.1
+    ],
+    "fall_at_or_below_0.62": 0.304,
+    "fall_within_3": 0.986,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.957,
+    "fall_within_3_wrong_fall_second_half": 0.946,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.058,
+     0.173,
+     0.304
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "spread": {
+    "computed": 72,
+    "fall_over_truth_5_50_95": [
+     0.48,
+     0.72,
+     1.02
+    ],
+    "fall_at_or_below_0.62": 0.278,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.114,
+     0.186,
+     0.291
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "stages": {
+    "computed": 76,
+    "fall_over_truth_5_50_95": [
+     0.32,
+     0.6,
+     1.09
+    ],
+    "fall_at_or_below_0.62": 0.526,
+    "fall_within_3": 0.934,
+    "fall_within_4": 0.987,
+    "fall_within_3_wrong_fall": 0.895,
+    "fall_within_3_wrong_fall_second_half": 0.897,
+    "slope_then_within_4": 0.934,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.06,
+     0.132,
+     0.295
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "pickup_more": {
+    "computed": 71,
+    "fall_over_truth_5_50_95": [
+     1.02,
+     1.52,
+     3.24
+    ],
+    "fall_at_or_below_0.62": 0.0,
+    "fall_within_3": 0.901,
+    "fall_within_4": 0.986,
+    "fall_within_3_wrong_fall": 0.887,
+    "fall_within_3_wrong_fall_second_half": 0.868,
+    "slope_then_within_4": 0.859,
+    "speed_within_4": 0.817,
+    "kept_5_50_95": [
+     0.409,
+     0.942,
+     4.05
+    ],
+    "lighter_than_the_floor_on_the_true_force": 32
+   },
+   "slump": {
+    "computed": 71,
+    "fall_over_truth_5_50_95": [
+     0.27,
+     0.35,
+     0.46
+    ],
+    "fall_at_or_below_0.62": 1.0,
+    "fall_within_3": 0.606,
+    "fall_within_4": 0.972,
+    "fall_within_3_wrong_fall": 0.592,
+    "fall_within_3_wrong_fall_second_half": 0.526,
+    "slope_then_within_4": 0.254,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.031,
+     0.044,
+     0.054
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "run_up": {
+    "computed": 74,
+    "fall_over_truth_5_50_95": [
+     0.77,
+     1.09,
+     1.57
+    ],
+    "fall_at_or_below_0.62": 0.0,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 1.0,
+    "fall_within_3_wrong_fall_second_half": 1.0,
+    "slope_then_within_4": 0.986,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.361,
+     0.45,
+     0.608
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   },
+   "long": {
+    "computed": 70,
+    "fall_over_truth_5_50_95": [
+     0.45,
+     0.77,
+     1.21
+    ],
+    "fall_at_or_below_0.62": 0.157,
+    "fall_within_3": 1.0,
+    "fall_within_4": 1.0,
+    "fall_within_3_wrong_fall": 0.971,
+    "fall_within_3_wrong_fall_second_half": 0.974,
+    "slope_then_within_4": 1.0,
+    "speed_within_4": 1.0,
+    "kept_5_50_95": [
+     0.132,
+     0.199,
+     0.358
+    ],
+    "lighter_than_the_floor_on_the_true_force": 0
+   }
+  },
+  "kept_5_50_95": [
+   0.041,
+   0.203,
+   1.222
+  ],
+  "share_at_or_below_0.75": 0.495,
+  "a_and_b_hold_the_mass": {
+   "0.4.0": 0.674,
+   "0.1.0 (default)": 0.74
+  },
+  "second_estimator": {
+   "slope_then": {
+    "within_3_of_fall": 0.96,
+    "within_3_of_fall_when_fall_is_over_2_off": 0.904,
+    "cases_over_2_off": 135,
+    "correlation_of_the_log_errors": 0.82
+   },
+   "speed": {
+    "within_3_of_fall": 0.891,
+    "within_3_of_fall_when_fall_is_over_2_off": 0.63,
+    "cases_over_2_off": 135,
+    "correlation_of_the_log_errors": 0.55
+   }
+  },
+  "fall_wrong_by_up_to": {
+   "1": {
+    "times_off_90_percent": 2.866,
+    "within_3": 0.918,
+    "within_4": 0.992,
+    "within_4_worst_kind": 0.972
+   },
+   "2": {
+    "times_off_90_percent": 2.954,
+    "within_3": 0.904,
+    "within_4": 0.975,
+    "within_4_worst_kind": 0.889
+   },
+   "3": {
+    "times_off_90_percent": 3.11,
+    "within_3": 0.888,
+    "within_4": 0.955,
+    "within_4_worst_kind": 0.794
+   },
+   "5": {
+    "times_off_90_percent": 3.528,
+    "within_3": 0.852,
+    "within_4": 0.929,
+    "within_4_worst_kind": 0.703
+   },
+   "10": {
+    "times_off_90_percent": 4.34,
+    "within_3": 0.766,
+    "within_4": 0.878,
+    "within_4_worst_kind": 0.649
+   }
+  },
+  "one_fall_of_800_m_for_all": {
+   "within_3": 0.789,
+   "within_4": 0.899,
+   "within_4_worst_kind": 0.648
+  }
+ }
+}

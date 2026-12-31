@@ -188,8 +188,9 @@ G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them ag
 Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why is mostly known (`reports/m2/v0.5.0/README.md`), but no test found so far tells a reversed slide from a right one safely
 (`reports/m2/v0.6.0/README.md`). So the next config, 0.6.0, gives a force and a mass and **no direction**. Its plan is `reports/m2/PREREGISTRATION_v06.md`, with ADR-0033 (Proposed). The plan of 0.5.0 is withdrawn: do not follow it.
 
-- **Do not run this plan as it stands.** Two reviews advised mending the mass first, and a study of 30 December (pull request [47](https://github.com/dizzy1900/serac/pull/47)) found why its mass rule would fail even with perfect data, and proposes
-  another mass. Next: review that study, then write a new plan with it.
+- **Do not run this plan as it stands.** Its mass rule is judged on slides already seen, and fails there at Lamplugh (8 to 10 against a limit of 3), so new records cannot save it. A study of 30 December (`reports/m2/mass/README.md`, pull request [47](https://github.com/dizzy1900/serac/pull/47)) says why and proposes another mass, from the largest momentum and the height fallen.
+  An independent review confirmed its numbers and corrected its claims (section 6 there).
+- **Next: write a new plan, with a new version number.** ADR-0034 ends with the ten points it has to contain. The first ones to settle are who gives the height fallen, and a second estimator that does not share the first one's friction assumption. The plan can take over the held-out records, because none has been opened.
 - **Ask the owner before running any plan** (section 10). It is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
   contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
 - If the owner wants the 0.6.0 plan run in spite of that advice, follow it as it stands, from step 2 of its section 9. Do not edit it: only a dated amendment that makes serac refuse more is allowed. Do not open Langtang, Blatten or the ten validation events.
