@@ -133,7 +133,7 @@ report. R3b is judged on channel cells since Amendment 1; over the whole belt th
 | R13 a false wall, a wall both sources show, a bank that moves with its source | pass: 9 of 9 cases on L |
 | R14 longer cuts, on patched and on other ground | pass: 27 of 27 cases on P |
 | R8a option off | pass: elevation hashes at 60 m and 30 m match |
-| R8b `reports/runout/` | pass: no file changed, against `main` at `0c8f38d`. Earlier builds compared with `811bdd5`; since then `main` itself has added results of newer solvers there |
+| R8b `reports/runout/` | pass: no file changed, against `main` at `0c8f38d`. Earlier builds compared with `811bdd5`; since then `main` itself has added results of newer solvers there. With the sixth bed: compared with `7f93ef8`, and see section 13 for the one file that changed afterwards |
 
 The unmet cases of R7a, R7c and R12 are strict expected failures in
 `tests/unit/models/test_runout_bed.py`.
@@ -511,5 +511,8 @@ beforehand, **P meets L11 at 30 m only by cutting ground that a second source sh
 
 The three of Amendment 2 (B3) are not answered: P grades the river down from pits that are themselves too deep (km 17.7, 21.9 and 50.8), it removes ground that two and three sources show, and it cuts the crest at km 51.3 that B2 calls real, by 16.4 m at 30 m.
 Amendment 4, section D5, lists by place what a person should look at. No person has.
+
+**R8b, read by its letter, no longer holds.** It says that files under `reports/runout/` keep their hash. When the rules were judged none had changed. Afterwards `arrival_effects_v0.7.0.json` was measured again, because it names the hash of `bed.py` and is refused
+after any change there. Its date and two source hashes changed, and no measured number. The rule is not reworded, and `results.json` still shows the pass of that moment. These are test beds, not Langtang.
 
 **Still to be done: a check that the solver runs stably on this bed** (section 8). It needs a run of the solver on the corridor, and the owner has allowed none. No corrections were made to the rule or to the code that builds the bed after it was first measured, apart from line breaks.

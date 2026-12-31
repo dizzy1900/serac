@@ -97,7 +97,7 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 **Landed on 31 December:** the owner's answers to Q6, Q7, Q8 and Q22 ([67](https://github.com/dizzy1900/serac/pull/67), [71](https://github.com/dizzy1900/serac/pull/71)); the corrected figures for flow over drops, with the two missed pools counted ([69](https://github.com/dizzy1900/serac/pull/69), gaps 211 and 212); and the forecast's chance of arrival and four volume classes ([72](https://github.com/dizzy1900/serac/pull/72), `CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237), tried on made-up runs only.
 
-**A sixth river bed, `patch-breach`, is built and judged** (option B of Q3; gaps 239 to 241; section 13 of `reports/runout_bed/RESULTS.md`). It is `glo-breach` with longer cuts through patched ground. It meets L11 at both grids, which was expected and is weak evidence, and fails nine of its own rules at 60 m. **The owner has accepted no bed.** The solver was not run on it.
+**A sixth river bed, `patch-breach`, is built and judged** ([75](https://github.com/dizzy1900/serac/pull/75); option B of Q3; gaps 239 to 241; section 13 of `reports/runout_bed/RESULTS.md`). It is `glo-breach` with longer cuts through patched ground. It meets L11 at both grids, which was expected and is weak evidence, and fails nine of its own rules at 60 m. **The owner has accepted no bed.** The solver was not run on it.
 
 **Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check.
 
