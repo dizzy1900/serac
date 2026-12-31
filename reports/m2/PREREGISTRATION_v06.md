@@ -213,4 +213,5 @@ No paid service, no credentials, no scaled run. Cap: 10 core-hours; past that, s
 
 ## 12. Amendments
 
-None.
+**1. 2026-12-30**, the day of the plan, before any code, run or download it governs. Section 7 says "only" in two rows and so leaves out the case where G7 or G16 breaks together with G9 or G14. If G7 or G16 breaks, alone or with the mass rules, its
+row applies: nothing is reported until a new version repairs it. This can only make M2 report less.
