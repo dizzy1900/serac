@@ -3,11 +3,11 @@
 > **If you will draw the source outlines, stop here.** This page says how the model errs. Read `docs/SOURCE_OUTLINES.md` and nothing else.
 
 `RELEASE_STATUS.md` tells each of these gaps in full, over some 1,300 lines. This page says in one line what is wrong, whether it still is, what it touches and who can close it.
-An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute a sample. **No person has reviewed it.**
+An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute 30 of them, all the closed ones included. It overturned two and corrected the wording of five. **No person has reviewed it.**
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 158 gaps, 12 are closed, 23 partly closed, 114 still true, and 9 cannot be checked from the repository.** Of the 146 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-19 wait for somebody outside, 10 could be taken by an agent now, 9 after the timing run that ends by 3 January 2027, 14 later, and 16 by nobody.
+**Of 158 gaps, 12 are closed, 24 partly closed, 113 still true, and 9 cannot be checked from the repository.** Of the 146 not closed, 79 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+19 wait for somebody outside, 10 could be taken by an agent now, 8 after the timing run that ends by 3 January 2027, 14 later, and 16 by nobody.
 
 ## The ten that matter most
 
@@ -16,11 +16,11 @@ This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` d
 1. **86. The detector cries wolf about 116 times a day.** Its one "detection" of a landslide was such an alarm. Nobody can act on it, and its replacement stopped in development (88).
 2. **133. In the Himalaya open live stations are too far apart to decide within 180 s.** No program can mend that. It takes stations whose owners share their data, so somebody has to ask them.
 3. **161. serac takes no signal from sensors in a valley.** The systems found that did warn of such flows use exactly those. A study is written; the next step is a talk with the people who run the gauges.
-4. **85. There is no usable runout forecast.** The old one is retired. The new one is built and has no simulations to read. Ten of the twelve conditions for starting them are not met.
+4. **85. There is no usable runout forecast.** The old one is retired. The new one is built and has no simulations to read. On 31 December ten of the twelve conditions for starting them were not met.
 5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of five repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
 6. **84. The solver misses 41 of its test cases, and flow over drops arrives too early.** Other faults make it late. Nobody knows which wins in a real valley, so no arrival time from it can be given to people.
-7. **149. Nobody knows the volume of a collapse within hours.** A forecast needs it. The best quick method found is good to about a factor of three. So a forecast has to cover all sizes and will be wide.
-8. **39. The solver was never compared with an independent multi-phase model.** Its errors in physics and in code cannot be told apart. r.avaflow is public, and the rules for a comparison are written, but nothing was run.
+7. **149. Nobody knows the volume of a collapse within hours.** A forecast needs it. The best quick method found is good to about a factor of three, and that is for the mass of the slides it was made from. So a forecast has to cover all sizes and will be wide.
+8. **39. The present solver was never compared with an independent multi-phase model.** Older versions met one, D-Claw, in a few cases, and it did not confirm them. Errors in physics and in code cannot be told apart. r.avaflow is public, and the rules for a comparison are written, but nothing was run.
 9. **77. Nobody outside serac has ever read one of its alerts.** Times are in UTC, places are internal codes, the language is English, and several rules rest on round numbers. Those who would receive it have to say what they need.
 10. **82. A filter damages the force inversion.** Its forces, masses and directions for past slides are wrong by an unknown amount. The version that mends it failed 5 of its 13 rules.
 
@@ -72,11 +72,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 32 | Whether Chamoli's source slope could be seen from orbit is unknown | still true | result | owner Q17 |
 | 33 | Langtang's old tiers do not count; 72 % of slopes lay outside | still true | result | owner Q17 |
 | 34 | Langtang's radar archive starts in 2022 only | still true | result | owner Q17 |
-| 35 | No valid noise floor for optical tracking | still true | result | agent, later |
+| 35 | Optical tracking has no valid noise floor: code mended, floors not measured again | partly closed | result | agent, later |
 | 36 | Quiet on hard rock does not mean stable | still true | life safety | nobody: rock can fail without warning |
 | 37 | "Insufficient data" can be read as safe | still true | life safety | agent now |
 | 38 | Slope units are home-made, not comparable with published ones | still true | result | agent, later |
-| 39 | The runout solver was never compared with an independent multi-phase model | still true | result | agent after timing run |
+| 39 | Solver v0.6.0 was never compared with an independent multi-phase model; older versions disagreed with D-Claw | still true | result | agent after timing run |
 | 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q2, Q3, Q4 |
 | 41 | 222 of 230 stored runs have 60 m cells, justified by one test | still true | result | owner Q4 |
 | 42 | The old surrogate misses its coverage gate; it is retired | still true | result | agent, later |
@@ -118,13 +118,13 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 78 | Stages, discharges and dam sizes may still be negative | partly closed | contract | agent, later |
 | 79 | Gates trust reports and lists that no person has checked | still true | documents | outside person |
 | 80 | The slope watch's displacements use later data | still true | result | owner Q17 |
-| 81 | Snow index and radar sign were wrong in the cube | closed | result | done: `src/serac/adapters/eo/s2_radiometry.py` |
+| 81 | The snow index was wrong for one source of scenes; the radar layer's sign was described wrongly | closed | result | done: `src/serac/adapters/eo/s2_radiometry.py` |
 | 82 | A filter damages M2's kernels in its default version | still true | result | owner Q14 |
 | 83 | The river bed has false basins, and the repair is not settled | still true | life safety | owner Q3 |
 | 84 | Solver v0.6.0 misses 41 test cases; flow over drops arrives early | still true | life safety | owner Q2 |
 | 85 | There is no usable runout forecast: 2 of 12 launch conditions hold | still true | life safety | owner Q2 to Q9 |
 | 86 | M1 raises about 116 false alarms a day | still true | life safety | owner Q18 |
-| 87 | Seven more faults of M1: code mended, stored model not refitted | partly closed | result | owner Q18 |
+| 87 | Seven faults of M1: six mended, one only tested for; stored model not refitted | partly closed | result | owner, no question yet |
 | 88 | M1's replacement stopped in development | still true | life safety | owner Q18 |
 | 90 | M2's Earth model is tens of seconds early towards Langtang's stations | still true | result | owner Q14 |
 | 91 | M2 by default rotates motion with the wrong angle, 3 to 8 degrees | still true | result | owner Q14 |
@@ -163,7 +163,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 137 | M1 v2 waits 1,200 s for the earthquake catalogue; some entries take longer | still true | result | owner Q18 |
 | 138 | M2's two mass estimators cannot agree on slides that drop first | still true | result | owner Q14 |
 | 139 | One M2 estimator reads a slope from force and drops its sign | still true | result | owner Q14 |
-| 140 | M2's earlier mass tests never knew the true mass | still true | result | owner Q14 |
+| 140 | M2's mass tests never knew the true mass; only a later study and an unregistered plan do | still true | result | owner Q14 |
 | 141 | The proposed mass needs the height fallen, which nobody knows in time | still true | result | owner Q14 |
 | 142 | The proposed mass probably reads low, and its check cannot show it | still true | result | owner Q14 |
 | 143 | Two fixed numbers of the proposed mass disagree with published slides | still true | result | owner Q14 |
@@ -195,4 +195,4 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 178 | A job file can name another program now; r.avaflow's command is still unknown | partly closed | running it | agent after timing run |
 | 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
 | 180 | Speed in slanting channels at 30 m cells is not stored | still true | result | agent after timing run |
-| 181 | On three test beds 60 m cells are too coarse for both schemes | still true | result | agent after timing run |
+| 181 | 60 m cells bring even the independent scheme 9 to 28 % early on five of seven test beds | still true | result | owner Q4 |

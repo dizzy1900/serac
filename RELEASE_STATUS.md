@@ -689,8 +689,8 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     not independent, and both spans are the same three hours of one day. See
     `reports/m1/false_alarm_rate.json`. Publishing a rate meets one criterion;
     `false_alarm_rate_acceptable` holds it to 0.10 per day, and v0 fails that.
-87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed; the committed
-    model is not refitted.** (a) Receivers were chosen from metadata without asking which had
+87. **Seven further defects of M1 v0, confirmed on 2026-12-24. The code is fixed but for (b),
+    which is only tested for (corrected 2026-12-31); the committed model is not refitted.** (a) Receivers were chosen from metadata without asking which had
     data; the build now walks the ranking until twelve deliver. (b) The predicted class depends on
     where the event sits in the window: 9 of the 10 held-out earthquakes change class when the
     window moves (`reports/m1/window_shift_v0.json`). The gate now fails on that. (c) The same
@@ -849,8 +849,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow is public
     (gap 160) but was never downloaded, built or run here: `infra/docker/ravaflow/README.md`.
-    **Cross-validation against an independent simulator is
-    outstanding**, so structural bias and implementation error cannot be separated.
+    **Cross-validation of v0.6.0 against an independent simulator is outstanding.** Older versions met the
+    two-phase code D-Claw on ideal channels and one shortened corridor, and it did not confirm them
+    (`reports/runout_range/REPORT.md`; added 2026-12-31). So structural bias and implementation error cannot be separated.
 40. **The frozen ensemble stops short because of its ranges and a solver error, not because
     single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
     the corridor stops the flow and that this was the dominant finding. `mu` was sampled no lower than
