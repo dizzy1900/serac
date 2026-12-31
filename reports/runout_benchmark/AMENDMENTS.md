@@ -915,3 +915,15 @@ event's terrain or release was opened. The record is `reports/runout_benchmark/c
   same number of steps, it used 1.24 times the processor time in the median and 1.38 times in the sum, part of which is the busier machine.
 - No run was timed again after the total was known, because choosing which to repeat would choose the answer. A fair repeat times all 357, one at a time, on a machine doing nothing else.
 - As in D19, Langtang's pack has a third more cells than the window timed here.
+
+**D21. The cost of solver v0.7.0 is timed again, and this says beforehand which runs count (2026-12-31 UTC, before any run of the repeat).** The owner asked for the repeat
+after seeing D20's total and its rough corrections. So this is not blind to the first answer, and the rule below leaves no choice open once the timing starts.
+
+- **All 357 runs are timed again**, one at a time, into a new folder. None of D20's is reused. Members, valleys and caps are unchanged.
+- **A run counts if the machine was quiet just before and just after it**: the median of five fixed small runs is at most **0.067 s** both times. The fastest small run of D20 took 0.058 s.
+  The bound was chosen from the small runs alone. A run that does not count is timed again, whatever its own time was, and is kept in the folder `not_quiet`.
+- **No cost is printed or added up before all 357 count.** The script is `scripts/runout_benchmark_cost_quiet.py`.
+- **The result replaces D20's as the measurement, whichever way it comes out**, and D20 stays here as it is. If it is over 120 core-hours, what section 13 says follows.
+- **It stops after 72 hours.** If runs are still missing then, D20 stands and the repeat is reported as unfinished.
+- **What the rule does not see:** a burst of other work in the middle of a run. That can only make a run look dearer. Other projects still use the machine, so quiet means quiet by the
+  small run and not idle. No other run of this project may use the machine heavily meanwhile.
