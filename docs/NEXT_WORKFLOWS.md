@@ -1,6 +1,6 @@
 # Next workflows
 
-Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 30 December 2026.
+Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 31 December 2026.
 Where it gives solver v0.6.0's numbers, pull request 40 (v0.7.0, not accepted yet) changes them. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
@@ -191,7 +191,7 @@ Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why
 - **Do not run this plan as it stands.** Its mass rule is judged on slides already seen, and fails there at Lamplugh (8 to 10 against a limit of 3), so new records cannot save it. A study of 30 December (`reports/m2/mass/README.md`, pull request [47](https://github.com/dizzy1900/serac/pull/47)) says why and proposes another mass, from the largest momentum and the height fallen.
   An independent review confirmed its numbers and corrected its claims (section 6 there).
 - **The new plan is written: `reports/m2/PREREGISTRATION_v07.md`, a proposal for config 0.7.0.** It is not registered, and nothing in it has been run. It answers the ten points of ADR-0034, and **it advises not to run it and to give M2 no mass**: the mass needs a height fallen that nobody has in the first days, the runout model needs
-  a volume and not a mass, and the plan very probably fails its own test on slow slumps. M2 then rests, with a force that no plan has tested.
+  a volume and not a mass, and the plan very probably fails its own test on slow slumps. M2 then rests, and its force stays untested. Pull request [50](https://github.com/dizzy1900/serac/pull/50) holds the review.
 - If the owner wants the mass tried all the same: its part 1 only, which opens no held-out record. Start with its section 10. It needs somebody named who gives the fall.
 - **Ask the owner before running any plan** (section 10). The 0.6.0 one is expected not to be accepted, because its two ways of working out the mass disagree by a factor of 8 to 10 at Lamplugh, one of the slides used for development (the limit is 3). The likeliest result is a force without a mass, and publishing that needs a
   contract change. If that is not worth having, repair the mass first and leave the held-out records unopened.
