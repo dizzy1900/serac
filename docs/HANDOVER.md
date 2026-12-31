@@ -95,7 +95,7 @@ benchmark rules and the solver.
 | The grid of the new ensemble: 30 or 60 m (15)? | Decide after the timing test. 30 m is more accurate and does not fit the plan's 40 core-hours |
 | A check case that no stored run explains now counts as a miss (15, amendment 10) | Keep it. It is the strict reading |
 | Close the plan for rented compute (8)? | **Done on 26 December.** Reopen it if you want it back |
-| Who reviews this work | Find one runout specialist and one seismologist before spending on compute |
+| Who reviews this work | Find one runout specialist and one seismologist before spending on compute. The [brief for the runout specialist](SPECIALIST_REVIEW.md) is ready |
 | Compute for the new ensemble | Approve it only after a bed is chosen and a timing test is done. The cost is only roughly measured |
 | Does a forecast carry the chance that the flow arrives at all (15)? | Yes. An arrival time alone hides the runs that never arrive |
 | Do the two old surrogate gates, overlap and arrival error, stay as conditions for promotion (15)? | Keep them until measured replacements exist |
