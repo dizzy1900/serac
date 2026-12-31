@@ -87,6 +87,7 @@ As of 31 December. `gh pr list` has the current state.
 | Pull request | What it is | What it waits for |
 |---|---|---|
 | [43](https://github.com/dizzy1900/serac/pull/43) | Why flow is late in V-shaped valleys that cross the grid: false pits in the terrain (ADR-0032, gaps 125 to 127). The advice is to build nothing and state the limit | the owner (Q11) |
+| [72](https://github.com/dizzy1900/serac/pull/72) | The forecast can state the chance of arrival and answer by volume class (`CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237). Tried on made-up runs only | pull request 69, which it contains, and then the owner |
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
