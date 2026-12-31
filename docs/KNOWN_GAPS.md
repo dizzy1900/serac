@@ -7,8 +7,8 @@ An AI agent (Claude) checked every one against the files on 31 December 2026, an
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 165 gaps, 18 are closed, 23 partly closed, 114 still true, and 10 cannot be checked from the repository.** Of the 147 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-21 wait for somebody outside, 3 could be taken by an agent now, 10 after the timing run that ends by 3 January 2027, 16 later, and 17 by nobody.
+**Of 170 gaps, 18 are closed, 24 partly closed, 117 still true, and 11 cannot be checked from the repository.** Of the 152 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+21 wait for somebody outside, 2 could be taken by an agent now, 14 after the timing run that ends by 3 January 2027, 16 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -21,7 +21,7 @@ This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` d
 5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of five repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
 6. **84. The solver misses 41 of its test cases, and flow over drops arrives too early.** Other faults make it late. Nobody knows which wins in a real valley, so no arrival time from it can be given to people.
 7. **149. Nobody knows the volume of a collapse within hours.** A forecast needs it. The best quick method found is good to about a factor of three, and that is for the mass of the slides it was made from. So a forecast has to cover all sizes and will be wide.
-8. **39. The present solver was never compared with an independent multi-phase model.** Older versions met one, D-Claw, in a few cases, and it did not confirm them. Errors in physics and in code cannot be told apart. r.avaflow is public, and the rules for a comparison are written, but nothing was run.
+8. **39. The present solver was never compared with an independent multi-phase model.** Older versions met one, D-Claw, in a few cases, and it did not confirm them. Errors in physics and in code cannot be told apart. r.avaflow is public, and the rules and programs for a comparison are written, but nothing was run.
 9. **77. Nobody outside serac has ever read one of its alerts.** Times are in UTC, places are internal codes, the language is English, and several rules rest on round numbers. Those who would receive it have to say what they need.
 10. **82. A filter damages the force inversion.** Its forces, masses and directions for past slides are wrong by an unknown amount. The version that mends it failed 5 of its 13 rules.
 
@@ -197,10 +197,15 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
 | 180 | Speed in slanting channels at 30 m cells is not stored | still true | result | agent after timing run |
 | 181 | 60 m cells bring even the independent scheme 9 to 28 % early on five of seven test beds | still true | result | owner Q4 |
-| 182 | No program yet starts serac or r.avaflow on the comparison's grids | still true | result | agent now |
+| 182 | Both solvers can be started on the comparison's grids now; r.avaflow's half is untried | partly closed | result | agent after timing run |
 | 183 | Unknown which time r.avaflow writes, and whether empty cells are dry ground | not checkable here | result | agent after timing run |
 | 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |
 | 185 | The winding test valley shows which program still changes, not which is right | still true | result | nobody: no exact answer |
 | 186 | Stored results for beds with drops used two grid places at 30 m, not four | still true | result | agent after timing run |
+| 187 | What serac tells r.avaflow, and how it reads the files, was never tried | still true | result | agent after timing run |
+| 188 | r.avaflow treats frictionless material as fluid, so two tests use other terms | still true | result | nobody: that is how it works |
+| 189 | The comparison's lock stops mistakes, not intent | still true | result | nobody: no program can |
+| 190 | The comparison may misjudge why r.avaflow failed, or its speed | still true | result | agent after timing run |
+| 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
 | 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
 | 193 | Live reception was tried for half a minute; delay and outages are unmeasured | still true | running it | agent now |

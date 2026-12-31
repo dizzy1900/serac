@@ -14,7 +14,7 @@ There is no Dockerfile here because nobody has built it yet.
 It needs Linux and GRASS GIS. **Nothing was built or run, and no source file was opened.** Only the licence, readme and help
 files were read, by range requests, on 2026-12-31. The GPL means: run r.avaflow as a separate program that exchanges files, and never copy, translate, link or
 commit its code, nor publish an image that holds it without offering its source. serac stays Apache-2.0. This is an agent's reading, not legal advice.
-How the two will be compared is proposed in `reports/ravaflow_comparison/PREREGISTRATION.md`. `docs/STATE_OF_THE_ART.md` ranks this work.
+How the two will be compared is proposed in `reports/ravaflow_comparison/PREREGISTRATION.md`; the steps, from building the container to the result, are in `HOWTO.md` beside it. `docs/STATE_OF_THE_ART.md` ranks this work.
 
 ## What was attempted, 2026-09-03
 

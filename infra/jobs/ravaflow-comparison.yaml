@@ -13,9 +13,9 @@ metadata:
   solver: serac-swe-voellmy
   solver_versions: ["0.6.0", "0.7.0"]    # both, because which one to accept is the owner's question
   launch_decision: >-
-    NO-GO as of 2026-12-31. The plan is a proposal, no program that starts either solver on the
-    grids is written, and a timing run needs the machine until 2027-01-03. See
-    `preconditions`.
+    NO-GO as of 2026-12-31. The plan is a proposal, r.avaflow is not built, and a timing run needs the
+    machine until 2027-01-03. The programs that start both solvers are written and refuse until the
+    plan is registered. See `preconditions`.
   disclaimer: >-
     Made-up ground only: no event, no real valley, no validation. Two models can agree and both be
     wrong. r.avaflow is run as a one-phase model, which is not what it was made for.
@@ -25,20 +25,31 @@ spec:
   # it fails. It exits non-zero today, on unmet criteria that are known. r.avaflow is not a serac
   # sub-command, so it is named in `external_programs`.
   command: ["serac", "validate", "runout"]
+  parameters:
+    ravaflow_image: "serac-ravaflow:local"    # built by hand from section 6 of the plan
+    solver_commit: "<commit named in section 8 of the plan>"
   external_programs:
-    - name: r.avaflow
+    # Our own script. It refuses before registration, and starts r.avaflow only with --container.
+    - name: scripts/runout_comparison_run.py, serac's solver in this tree
+      licence: Apache-2.0
+      argv: ["python", "scripts/runout_comparison_run.py", "serac", "--all"]
+    - name: scripts/runout_comparison_run.py, serac's solver of another commit
+      licence: Apache-2.0
+      argv: ["python", "scripts/runout_comparison_run.py", "serac", "--all", "--solver", "${solver_commit}"]
+    - name: r.avaflow, started by the same script in its container
       licence: GPL-3.0
-      argv: null
-      argv_null_because: >-
-        The program that writes its inputs is not in the tree, and no probe has shown how it reads
-        its friction values (sections 3 and 6 of the plan).
+      argv: ["python", "scripts/runout_comparison_run.py", "ravaflow", "--all", "--container", "${ravaflow_image}"]
+      argv_basis: >-
+        r.avaflow's own options are printed by `python scripts/runout_comparison_run.py show`. They
+        come from its manual; r.avaflow has never accepted them, because nobody has run it.
   steps:
-    - "Make the grids: python scripts/runout_comparison_grids.py write, then check. The reader is src/serac/models/runout/comparison_reader.py."
+    - "Everything in order, with what to do when a step fails: reports/ravaflow_comparison/HOWTO.md."
+    - "Register the plan. Make the grids: python scripts/runout_comparison_grids.py write."
     - "Build the r.avaflow container from the recipe in section 6 of the plan. Never publish it."
-    - "Run the four probes of section 3. Stop if one fits no reading."
+    - "Run the four probes of section 3, then let them decide. Stop if one fits no reading."
     - "Run serac, both versions, on every case."
     - "Run r.avaflow in the order A, B, F, C, D, G, H, coarse cells first, without network."
-    - "Read all results in one go, and store the rows that section 6 names."
+    - "Time H at 15 m once more with each program, then judge all rows in one go."
   limits:
     hours_per_run: 4
     total_processor_hours: 20
@@ -60,7 +71,7 @@ spec:
   storage:
     total_gib: 15
     total_basis: >-
-      Assumed: about 3 GB for an image with GRASS GIS and a compiler, and at most 2 GB of raw grids
+      Assumed: about 3 GB for an image with GRASS GIS and a compiler, and perhaps 5 GB of raw files
       for one run, deleted once read. The rest is margin. What is kept is small.
 
   compute:

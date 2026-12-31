@@ -1,6 +1,6 @@
 # serac's runout solver against r.avaflow: proposed pre-registration
 
-**Status: PROPOSED.** Nothing here is registered or run, and no r.avaflow result on these cases has been seen. The grid maker and the reader are written (section 6); r.avaflow is not built. The owner or a later session registers it (section 8). Written on 31 December 2026
+**Status: PROPOSED.** Nothing here is registered or run, and no r.avaflow result on these cases has been seen. The grid maker, the reader and the programs that start both solvers are written (section 6); r.avaflow is not built. The owner or a later session registers it (section 8). Written on 31 December 2026
 by an AI agent; a second AI agent tried to refute it and found 20 faults, which this text corrects (section 9). Writing the tools showed more, and section 10 lists what was changed then. **No person has reviewed it.** It is rank 5 of `docs/STATE_OF_THE_ART.md`. No event, no real valley, nothing about Langtang.
 
 ## 1. The question
@@ -40,6 +40,9 @@ r.avaflow 4.0G with one phase (`phases=1`) has a "Voellmy-type model: Coulomb te
 | time step | CFL 0.45 | `cfl=0.4,0.001` | –, s | each program's default |
 | limiter | minmod, depth only | `limiter=1` (minmod) | | |
 | least depth | 0.02 m (speed 0 below) | fifth value of `thresholds`, 1e-6 (depth set to 0 below) | m | each default |
+| least depth at which a speed is *shown* | 0.02 m | fourth value of `thresholds` | m | 0.02; its default of 1 m might blank speeds that are read. **Whether it acts on the flow is not known** |
+| first step | at most √(0.45 cells / g): 1.7 s at 60 m | second value of `cfl` | s | each default; r.avaflow's is 0.001, used wherever its CFL rule does not apply |
+| bounds of its own | speed at most 120 m/s, step at least 1e-4 s | none in the manual | | serac's defaults; its row says if one was reached |
 
 **The trap.** The paper prints the turbulent term as u|u| / (h ζ), **without g**. Read literally, ζ = xi / g. But the manual's example is 1000, which is usual for xi, and the Manning term is printed without g as well. The two readings differ by a factor of 3.13 in speed.
 Neither is assumed: P1 decides. The order of the three values for one phase is also inferred, from the nine-value form of the manual.
@@ -49,13 +52,16 @@ Neither is assumed: P1 decides. The order of the three values for one phase is a
 2. *Slope.* If r.avaflow works with thickness across the slope, its speed is lower by √cos θ; `ctopo=0` may also give the level part of the speed, lower by cos θ. Together 0.1 % on a 3 % slope, 0.7 % on the probes, 3 % on 20 % (A2).
 3. *Scheme.* r.avaflow: central differences on a staggered grid (TVD-NOC), which its authors say smooths fine detail. serac: HLL fluxes, a centred surface gradient, links across corners; it limits the slope of depth only, and is first order at fronts.
 4. *Banks.* serac treats a dry bank above the flow as a wall. How r.avaflow does is not in what was read.
-5. *Drag between phases, virtual mass, viscosity:* do not act with one phase and the fast-flow model. *Grid edge:* not documented as far as read, so every bed has a closed rim and is measured before the edge matters.
+5. *Solid or fluid.* The paper says that r.avaflow takes a material with φ = 0 for a fluid, and one with φ > 0 for a solid. So F and P4 run as a fluid and all else as a solid. By the paper's Table 1 the pressure of a fluid has no earth-pressure factor, which is what F needs.
+6. *Drag between phases, virtual mass, viscosity:* do not act with one phase and the fast-flow model. *Grid edge:* not documented as far as read, so every bed has a closed rim and is measured before the edge matters.
 
 **Probes, run first, never scored, serac not involved.** 60 m cells, 1,200 m wide, 6,000 m long, all of it covered, read at 4,500 m as the speed in A is.
 - **P3** (δ and g): slope 10 %, 4 m, mu 0.02, third value 0, from rest. Exact: 15.61 m/s after 20 s.
 - **P1** (ζ): the same with 500, for 100 s. Exact: 12.62 m/s if ζ = xi, and about 38 m/s if ζ = xi / g.
 - **P2** (both): mu 0.06, 100 s. Exact: 8.92 m/s, or about 25.
-- **P4** (directions): a block 600 × 600 m, 4 m deep, no friction, in the middle of level ground 3,600 m square, given 10 m/s east, then north. The centre of its water must move 200 m that way in 20 s, and be within 5 % (10 m) of that point.
+- **P4** (directions): a block 600 × 600 m, 4 m deep, no friction, in the middle of level ground 3,600 m square, given 10 m/s east, then north. The centre of its water must move 200 m that way in 20 s, and be within 5 % (10 m) of that point. The speeds that come out must agree: all the water together keeps 10 m/s that way, within 5 %.
+- **P3 is also the clock.** Its speed grows evenly, so each grid from 4 s on shows its time. This must be within 0.25 s of the time in r.avaflow's summary file or, failing that, of the time that was asked for. If it fits neither, stop.
+- **Empty cells, in all probes:** none; or "dry ground" fits, if the volume is right without them (2 %) and no speed is empty where water is deeper than 0.02 m. If neither, stop.
 
 Each must be within 5 % of one reading, P1 and P2 of the same one. If ζ = xi / g, that value is entered and P1 and P2 are repeated. **If a probe fits neither, stop:** the source is read, an amendment says what was found, and nothing is scored before it.
 
@@ -77,7 +83,7 @@ Both programs get **the same grids of bed, depth and speed**, made once. Every c
 - **S**: the whole channel starts full. At 150 s, over channel cells within 1.5 cells of 4,500 m: Σ h (speed along the channel) / Σ h, over 14.139 m/s.
 - **R**: the first 1,800 m start full. When is the front 3,000 m farther on? Up to 400 s. The straight line through the arrivals of the channel's cells within 120 m of the station, read at the station. If fewer than four fifths of them have an arrival, there is no front.
 - **Speed in A**: the part down the slope, weighted by depth, over the middle 500 m of the width, within 1.5 cells of half way down.
-- **Arrival**: first deeper than 0.5 m. In D that is the mean depth over the 60 m that begin at the station and the whole width, in G and H the earliest cell within one cell of the station. **Greatest depth** in H: over the same cells and the whole run. Output is every 2 s, and an arrival is the middle of the interval in which it happened, so it is known to ± 1 s. If a program's steps do not stop at those times, its grids are taken straight between the two steps around them. If only grids at other times can be had, each keeps its true time: it may lie up to 1 s from a time at which A, F, S or a probe is read, and is compared with the formula at its own time; arrivals stay the middle of the interval, which may not exceed 4 s.
+- **Arrival**: first deeper than 0.5 m. In D that is the mean depth over the 60 m that begin at the station and the whole width, in G and H the earliest cell within one cell of the station. **Greatest depth** in H: over the same cells and the whole run. Output is every 2 s, and an arrival is the middle of the interval in which it happened, so it is known to ± 1 s. If a program's steps do not stop at those times, its grids are taken straight between the two steps around them. If only grids at other times can be had, each keeps its true time: the nearest may lie up to 2 s, one interval, from a time at which A, F, S or a probe is read, and is compared with the formula at its own time; arrivals stay the middle of the interval, which may not exceed 4 s.
 - **D** is run at four places of the grid, because the place changes the answer by up to 14 points: the grid begins 0, ¼, ½ or ¾ of a cell down the ground. Ground, water and station stay where they are, so there is one truth. A cell that the water covers in part gets that part of the depth. **The median counts**; all four are printed.
 - R and D have their truth from the independent one-dimensional scheme `scripts/runout_independent_1d.py` at 3.75 m cells. It shares no code with the solver, but **the same project wrote it**, and it solves serac's equations without cos θ.
 
@@ -131,7 +137,7 @@ If a program is wrong in B at the same width and cells, its "wrong" in C is mark
 - **D3 counts for neither side**, because a miss by r.avaflow is excused there. **G** makes r.avaflow *better* only if the two arrive within 10 % of their mean at 0° at the same cells: else being unchanged by turning may be being wrong at every angle.
 - *Not alike, on purpose:* dropping asks r.avaflow to be right wherever serac is, so one "unclear" stops it; keeping asks for two faults. Dropping changes the project and keeping does not. **This makes "drop" harder to reach than "keep".**
 
-The time is that of H at 15 m with one output at the end, both on the same machine and not emulated, without starting GRASS or converting grids. It is one extra run of each program, which is not read. Without it this condition is "not known" and nothing is recommended, neither dropping nor keeping. Why 10: the 884 runs of the planned ensemble take about 25 core-hours at 60 m (103 s each); ten times that is a few days on one machine.
+The time is that of H at 15 m with one output at the end, both on the same machine and not emulated, without starting GRASS or converting grids. For serac that is its solver alone. For r.avaflow it is the whole command, as the shell counts it, with the little that it writes itself. It is one extra run of each program, after H at 15 m has worked. Of r.avaflow's it is only checked that a flow with the right volume came out; serac's has no time limit. Without it this condition is "not known" and nothing is recommended, neither dropping nor keeping. Why 10: the 884 runs of the planned ensemble take about 25 core-hours at 60 m (103 s each); ten times that is a few days on one machine.
 
 **Q2 stays open.** Both 0.6.0 (`main`) and 0.7.0 (branch of pull request 40, if not merged) are run and reported apart. Nothing here says which to accept, though the table may bear on it.
 
@@ -142,12 +148,12 @@ The time is that of H at 15 m with one output at the end, both on the same machi
 1. Base `debian:trixie`, which lists GRASS 8.4.1. Install `grass`, `grass-dev`, `grass-doc`, `build-essential`, `python3-numpy`, `python3-pil`.
 2. Fetch **revision 7** (`https://www.landslidemodels.org/r.avaflow/software/r.avaflow.40G.zip`, 152,294 bytes, 2 September 2025) and put its sha256 in the ledger. The author discourages older revisions, and it mends a fault with GRASS 8.4.1. Fallback: revision 6 from Zenodo with an older GRASS, and an amendment.
 3. Unpack in an empty folder. Read its licence and install script first, and do not run that script, which wants administrator rights. In a GRASS location with plain XY coordinates: `g.extension extension=r.avaflow.40G url=<folder>`.
-4. Run as an ordinary user, **without network**, with one work folder mounted. Do not pass `v` (pictures). Pass `a` (speed grids) for A, S and P only. Write our own start scripts.
+4. Run as an ordinary user, **without network**, with one work folder mounted. Do not pass `v` (pictures). Pass `a` (speed grids) for A, S and P only; serac writes its speeds in every run, and they are read in the same ones. Write our own start scripts.
 
-**Needs, all estimated.** Disk 15 GB: about 3 for the image, at most 2 for the raw grids of one run, deleted once read. **The machine used today has less free.** Memory 4 GB: the largest grid has about 100,000 cells. Processor: 86 runs make 3.8 × 10⁹ cell-steps (cells × time × a wave speed of 15 to 40 m/s / 0.4 cells). r.avaflow's rate is **not known**; 10⁵ to 10⁷ a second is assumed: 0.1 to 11 core-hours, more if emulated. serac: 1 to 2 core-hours for each version, assuming 1 µs a cell-step.
+**Needs, all estimated.** Disk 15 GB: about 3 for the image, and for the raw files of one run, deleted once read, perhaps 5: r.avaflow writes more kinds of grid than are read, and how many is not known. **The machine used today has less free.** Memory 4 GB: the largest grid has about 100,000 cells. Processor: 86 runs make 3.8 × 10⁹ cell-steps (cells × time × a wave speed of 15 to 40 m/s / 0.4 cells). r.avaflow's rate is **not known**; 10⁵ to 10⁷ a second is assumed: 0.1 to 11 core-hours, more if emulated. serac: 1 to 2 core-hours for each version, assuming 1 µs a cell-step.
 
-**Order.** (1) Write the grid maker and the reader; test the reader on exact fields and on fields spoiled by 4 and 6 %. **Done:** `scripts/runout_comparison_grids.py write` makes the 364 grids (40 MB, about a second, ASCII grids for `r.in.ascii`), whose checksums are in `grids.sha256` beside this file; the cases are in `src/serac/models/runout/comparison_cases.py` and the reader in `comparison_reader.py`. No program that starts a solver is written. (2) Commit both. (3) Probes. (4) All serac runs. (5) r.avaflow: A, B, F, C, D, G, H, coarse cells first. (6) Read everything in one go.
-**Stopping.** At a probe that fits no reading; at 4 hours for one run; at 20 core-hours for each program and version. Never because of a result. What is left is reported as not run, and counts as failed. **Failed runs.** Repeat once, unchanged. If it fails again, print "failed" and the last lines of its log. Settings are not changed to rescue it. If either program fails in more than 3 of the 15 cases at 30 m, the result is "comparison not done".
+**Order.** (1) Write the grid maker and the reader; test the reader on exact fields and on fields spoiled by 4 and 6 %. **Done:** `scripts/runout_comparison_grids.py write` makes the 364 grids (40 MB, about a second, ASCII grids for `r.in.ascii`), whose checksums are in `grids.sha256` beside this file; the cases are in `src/serac/models/runout/comparison_cases.py` and the reader in `comparison_reader.py`. `scripts/runout_comparison_run.py` starts both solvers and refuses before registration. (2) Commit both. (3) Probes. (4) All serac runs. (5) r.avaflow: A, B, F, C, D, G, H, coarse cells first. (6) Judge everything in one go. The grids of a run are read when it ends, because they are too large to keep; the readings go into its row, and only its status is shown.
+**Stopping.** At a probe that fits no reading; at 4 hours by the clock for one run; at 20 core-hours for each program and version. Never because of a result. What is left is reported as not run, and counts as failed. **Failed runs.** A run fails when the solver was reached. If the container, GRASS or serac's own program fails before or after it, that is mended, and nothing is counted. The same holds, for both, when the machine runs out of memory or disk, as far as that can be seen: if only a part of r.avaflow is killed, it looks like a crash. Output that is there and cannot be read is kept, and the reader is mended, without a new start; what cannot be read in the end counts as failed. Repeat a failed run once, unchanged. If it fails again, print "failed" and the last lines of its log. Settings are not changed to rescue it. If either program fails in more than 3 of the 15 cases at 30 m, the result is "comparison not done".
 **Stored** in `reports/ravaflow_comparison/`: one row for each run (case, cells, program, version, readings, volume error, steps, processor time, status), the parameters as r.avaflow echoes them, checksums, versions, and our own scripts. Every r.avaflow row says "one phase, made-up ground". Not stored: raw grids, or anything of r.avaflow's. *Afterwards, never scored:* C3 at 60 m with `limiter=4`.
 
 ## 7. Would the limits catch what is known?
@@ -168,7 +174,8 @@ Arithmetic and **stored results only**: in `reports/runout/`, `verification_v*.j
 - **What slips through:** about 10 % in xi, and 6 % in mu. In F, gravity wrong by 10 % (error about 3 %); 20 % is caught (5.4 %). For H there is no check of power.
 
 ## 8. Before registering
-(1) Pull request 40 is settled, or its commit named. (2) The reader and the grids exist and are tested (done, section 6). (3) 15 GB are free. (4) Section 3 is checked against the parameter file that r.avaflow writes, and it is known which time its grids carry and whether empty cells mean dry ground (both can be seen in the probes). (5) A commit changes PROPOSED to REGISTERED and pins this file's hash in a test. Later changes are amendments that say what had been seen.
+(1) Pull request 40 is settled, or its commit named. (2) The reader and the grids exist and are tested (done, section 6). (3) 15 GB are free. (4) A commit changes PROPOSED to REGISTERED and writes this file's hash into `PREREGISTRATION.sha256`, which a test and the programs compare. Later changes are amendments that say what had been seen; they change the hash too.
+**After registering, before any case of either program:** the probes are run, section 3 is checked against the parameter file that r.avaflow writes, and the probes decide what the friction value means, which time a grid carries and what an empty cell is. The steps are in `HOWTO.md`.
 
 ## 9. What the second agent found
 It read the plan, the stored files, the manual and the paper, and ran nothing. The main faults of the first draft: serac could have been dropped for a program that is never better; H could not find r.avaflow wrong; D was scored at 60 m, where its own reference misses; D3 used the worst place of the grid without saying so;
@@ -208,4 +215,23 @@ Made on 31 December 2026 by the agent that wrote the grid maker and the reader, 
 22. *Empty cells* were read as dry, which only r.avaflow's grids could have gained from. *Output times* that are not even seconds had no rule, and in A2 one second is 5 %.
 23. *Said more fully:* what the processor time includes, that the timing run is extra, and how much water G and C4 hold.
 
-**No agent has checked the text again after 16 to 23.**
+**Changed by the agent that wrote the programs that start the solvers**, on 31 December 2026, still before any run. The manual (the text of its page) and the paper were read again; the package was not. No limit was changed.
+
+24. *When the probes run.* Section 8 wanted to know before registering what only the probes show, and section 6 runs them after. They run after. Both programs wait for their decision, serac too.
+25. *"Read everything in one go"* could not be done, because the raw grids of a run are deleted before the next.
+26. *Speeds that r.avaflow does not show.* By default it shows none in water under 1 m. The value is now 0.02 m. The manual calls it the least depth "for the display of velocities and the computation of maximum velocities". That it does not act on the flow is an assumption.
+27. *Named as differences for the first time:* the first step, serac's bounds on speed and step, solid and fluid, and that serac always writes its speeds.
+28. *The probes decide more:* the time on a grid, empty cells, and the direction of the speeds that come out. The plan asked for the first two and gave no rule. The last was not tested, and S in the slanting channels reads it. The decision holds for the image and the translation it was made with. 0.25 s is half of what A2 could bear at its first reading.
+29. *Processor time of r.avaflow:* the whole command, because nothing finer can be relied on. This is slightly against r.avaflow.
+30. *Disk for one run:* 2 GB counted only the grids that are read.
+31. *What a failed run is,* and which clock the 4 hours are on.
+32. *Solver 0.7.0* is run as three files (`params.py`, `solver.py`, `solver_kernel.py`) of the commit that section 8 must name, with everything else as it is here.
+
+**Found by a second fresh agent**, which was given the plan, the manual's address, the code and the rules, and ran no solver.
+
+33. *An output may lie 2 s from the time that is read,* not 1 s, and the limit of 4 s between outputs holds for arrivals only. In A2 at 60 m r.avaflow's step from rest may take 5.4 s and later ones 1.9 s. The run would have had no verdict, for a reason that is no fault: the speed is compared with the formula at its own time.
+34. *A full machine, unreadable output and the timing run* had rules that differed between the programs or none.
+35. *The fourth threshold:* item 26 first claimed that the manual rules out an effect. It does not.
+36. *In the programs, not in this text:* the probes' decision was tied to nothing, a second release of r.avaflow would have started everything afresh, running could go on after the result was written, and lost rows went unnoticed. All four now refuse.
+
+**Nobody has checked the text or the programs again after 33 to 36.**
