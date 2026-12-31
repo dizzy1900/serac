@@ -364,6 +364,61 @@ def test_a_feed_that_cannot_write_its_file_stops_and_says_so(tmp_path: Path) -> 
     memory.close()
 
 
+def test_a_clock_that_was_ahead_for_a_while_does_not_spoil_the_file(tmp_path: Path) -> None:
+    path, now = tmp_path / "feed", datetime.now(tz=UTC)
+    memory = open_memory(path, now)
+    ahead = now + timedelta(days=365)
+    memory.note(EVN.key, StreamMemory(arrived=ahead, due=now, records=1), b"e", now)
+    memory.note(KKN.key, StreamMemory(arrived=now, due=now, records=1), b"k", now)
+    memory.beat(now, connected=True, server="a:1", last_error=None)
+    code, said = ask(path)
+    assert code == 0 and "alive" in said
+    memory.close()
+    memory = open_memory(path, now + timedelta(hours=1))
+    assert memory.recalled is not None and memory.recalled.streams[EVN.key].arrived == now
+    memory.close()
+
+
+def test_only_the_numbers_of_the_server_in_use_are_kept(tmp_path: Path) -> None:
+    memory = open_memory(tmp_path / "feed", T0)
+    stream = StreamMemory(arrived=T0, due=T0, records=1)
+    memory.note(KKN.key, stream, b"1", T0, number=("a:1", "NK", "KKN", 5))
+    memory.note(KKN.key, stream, b"2", T0, number=("b:1", "NK", "KKN", 9))
+    memory.close()
+    memory = open_memory(tmp_path / "feed", T0)
+    assert memory.recalled is not None
+    assert memory.recalled.numbers == {"b:1": {("NK", "KKN"): 9}}
+    memory.close()
+
+
+def test_a_crash_while_a_file_is_set_aside_leaves_no_half_of_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    memory = open_memory(tmp_path / "live", T0)
+    noted(memory, 0)
+    for end in ("", "-wal"):
+        shutil.copy(tmp_path / f"live{end}", tmp_path / f"feed{end}")
+    memory.close()
+    plain, done = Path.rename, []
+
+    def once(self: Path, target: Path) -> Path:
+        if done:
+            raise DiesError
+        done.append(self)
+        return plain(self, target)
+
+    monkeypatch.setattr(Path, "rename", once)
+    with pytest.raises(DiesError):
+        set_aside(tmp_path / "feed", T0)
+    assert not (tmp_path / "feed").exists() and done == [tmp_path / "feed"]
+    fresh = open_memory(tmp_path / "feed", T0)
+    assert fresh.recalled is None
+    fresh.close()
+    again = open_memory(tmp_path / "feed", T0 + timedelta(minutes=1))
+    assert again.recalled is not None and not again.recalled.streams
+    again.close()
+
+
 # ---------------------------------------------------------------- the command
 
 
@@ -391,6 +446,10 @@ def test_the_operator_learns_whether_the_feed_lives(tmp_path: Path) -> None:
     memory.beat(now - timedelta(seconds=4 * BEAT_S), connected=True, server="a:1", last_error=None)
     code, said = ask(path)
     assert code == 4 and "NOT ALIVE" in said and "not connected" in said
+    busy = now - timedelta(seconds=4 * BEAT_S)
+    memory.beat(now, connected=True, server="a:1", last_error=None, handing_since=busy)
+    code, said = ask(path)
+    assert code == 4 and "HANGS on one record" in said
     memory.beat(now, connected=True, server="a:1", last_error=None)
     memory.close(now)
     code, said = ask(path)
@@ -456,6 +515,7 @@ def test_the_command_refuses_and_begins_anew_only_when_told(
     (aside,) = tmp_path.glob("feed.*.old")
     assert aside.read_bytes() == text_file
     result = CliRunner().invoke(app, command)
-    assert result.exit_code == 0 and "goes on; the last sign of life" in result.output
+    assert result.exit_code == 0, result.output
+    assert "goes on; the last sign of life" in result.output
     result = CliRunner().invoke(app, command[:-2])
     assert "a restart will not ask for what it missed" in result.output

@@ -35,7 +35,7 @@ import sys
 import threading
 import time
 from array import array
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -148,9 +148,19 @@ class Log:
         except BlockingIOError:
             raise SystemExit(f"{path}: another program is writing this log") from None
         self._lock = threading.Lock()
-        size = self._file.seek(0, os.SEEK_END)
-        self._file.seek(max(0, size - 65536))
-        tail = self._file.read()
+        # Before anything is cut: is it ours at all?
+        self._file.seek(0)
+        head = self._file.read(4096)
+        ours = FIRST_LINE.encode() + b"\n"
+        if not (head.startswith(ours) or ours.startswith(head)):
+            raise SystemExit(f"{path}: not a log of this program")
+        size, back = self._file.seek(0, os.SEEK_END), 65536
+        while True:
+            self._file.seek(max(0, size - back))
+            tail = self._file.read()
+            if back >= size or tail.count(b"\n") > 1:
+                break
+            back *= 8
         self.cut = len(tail) - (tail.rfind(b"\n") + 1)
         if self.cut:
             self._file.truncate(size - self.cut)
@@ -161,9 +171,7 @@ class Log:
         self.new = not self.first_rows[1].endswith("\n")
         if self.new:  # nothing yet, or a crash before the plan was written
             self._file.truncate(0)
-            self._file.write(FIRST_LINE.encode() + b"\n")
-        elif self.first_rows[0].strip() != FIRST_LINE:
-            raise SystemExit(f"{path}: not a log of this program")
+            self._file.write(ours)
 
     def write(self, kind: str, at: float, *rest: object) -> None:
         cells = [" ".join(str(x).split()) for x in rest]
@@ -325,7 +333,8 @@ def run(seconds: float, out: Path) -> None:
         if start >= begun + seconds:
             raise SystemExit(f"{out}: the time of this log is over")
         log.write("resume", start, f"{log.last_at:.3f}", log.cut, json.dumps(plan["code_sha256"]))
-        seconds -= start - begun
+        # Never longer than planned, also if this clock stands before the log's last row.
+        seconds = min(seconds, begun + seconds - max(start, log.last_at or start))
     stopped = threading.Event()
     for name in (signal.SIGTERM, signal.SIGINT):
         signal.signal(name, lambda *_: stopped.set())
@@ -645,8 +654,8 @@ class WeekLog:
     """A log of `run`, with what cannot be trusted left out and counted.
 
     A stretch lies between two jumps of the clock or two starts of the program. If the time server
-    says that the clock was wrong in it, or did not answer after a jump, its records are left out
-    and its time is ours. The time between two good stretches is ours, too.
+    says that the clock was wrong in it, or gave no answer after the jump or the new start, its
+    records are left out and its time is ours. The time between two good stretches is ours, too.
     """
 
     def __init__(self, path: Path) -> None:
@@ -660,6 +669,7 @@ class WeekLog:
             self.begun, self.plan = read_plan(file.readline())
             streams = [tuple(x) for x in self.plan["streams"]]
             pieces.append(self._piece("run", self.begun))
+            latest: deque[tuple[float, array[float] | list[str]]] = deque(maxlen=1000)
             for line in file:
                 try:
                     if not line.endswith("\n"):
@@ -671,6 +681,7 @@ class WeekLog:
                         if int(number) not in range(len(streams)) or min(cells[2:]) <= 0:
                             raise ValueError("no such record")
                         pieces[-1]["records"][int(number)].extend(cells)
+                        latest.append((cells[0], pieces[-1]["records"][int(number)]))
                         pieces[-1]["to"] = cells[0]
                         continue
                     row = next(csv.reader([line]))
@@ -678,10 +689,15 @@ class WeekLog:
                     if row[0] in ("jump", "resume"):
                         pieces.append(self._piece(row[0], at_))
                         pieces[-2]["to"] = float(row[2])
+                        if row[0] == "jump":
+                            self._drop_the_last_second(latest, float(row[2]), at_)
+                        latest.clear()
                     elif row[0] == "clock" and row[2]:
                         pieces[-1]["offsets"].append((float(row[2]), float(row[3])))
                     if row[0] not in ("message", "beat"):
                         pieces[-1]["events"].append(row)
+                        if row[0] in ("open", "lost", "failed", "try"):
+                            latest.append((at_, row))
                     pieces[-1]["to"] = at_
                 except (ValueError, IndexError, StopIteration, csv.Error):
                     self.bad_lines += 1
@@ -696,7 +712,7 @@ class WeekLog:
                 middle = sorted(answers, key=lambda x: x[0])[len(answers) // 2]
                 trusted = abs(middle[0]) - middle[1] <= JUMP_S
                 self.offsets += [x[0] for x in answers]
-            elif piece["kind"] == "jump":
+            elif piece["kind"] != "run":
                 trusted = False
             if not trusted:
                 self.wrong_clock += 1
@@ -717,7 +733,20 @@ class WeekLog:
             self.rows[name] = np.stack([at, first, first + (samples - 1) / rate, samples, rate], 1)
         for row in self.events:
             if row[0] == "stall":
-                self.ours.append((float(row[2]), float(row[1])))
+                # Not up to the row's own time: the clock may have been set in the same moment.
+                self.ours.append((float(row[2]), float(row[2]) + float(row[3]) + 1))
+
+    @staticmethod
+    def _drop_the_last_second(
+        latest: deque[tuple[float, array[float] | list[str]]], seen: float, jumped: float
+    ) -> None:
+        """A jump is noticed up to a second late. What was written meanwhile has the new time."""
+        while latest and (latest[-1][0] > seen or abs(latest[-1][0] - jumped) < 2):
+            _, cells = latest.pop()
+            if isinstance(cells, list):
+                cells[1] = f"{seen:.3f}"
+            else:
+                del cells[-4:]
 
     @staticmethod
     def _piece(kind: str, at: float) -> dict[str, Any]:
@@ -742,8 +771,17 @@ class WeekLog:
         ]
 
 
-def dead_line(times: dict[str, np.ndarray], end: float) -> list[tuple[float, float]]:
-    """Stretches in which no server sent anything, though two had shortly before."""
+def line_worked(log: WeekLog, a: float, b: float) -> bool | None:
+    """What the time server said first between two times. None if it was not asked."""
+    asked = [bool(e[2]) for e in log.events if e[0] == "clock" and a <= float(e[1]) <= b]
+    return asked[0] if asked else None
+
+
+def dead_line(log: WeekLog, times: dict[str, np.ndarray], end: float) -> list[tuple[float, float]]:
+    """Stretches in which no server sent anything, though two had shortly before.
+
+    None in which the time server answered when it was first asked: then the line worked.
+    """
     every = np.append(np.sort(np.concatenate(list(times.values()))), end)
     found = []
     for i in np.flatnonzero(np.diff(every) > LINE_DEAD_S):
@@ -752,7 +790,7 @@ def dead_line(times: dict[str, np.ndarray], end: float) -> list[tuple[float, flo
             bool(np.searchsorted(t, a, "right") - np.searchsorted(t, a - 600))
             for t in times.values()
         )
-        if before >= 2:
+        if before >= 2 and not line_worked(log, a, b):
             found.append((a, b))
     return found
 
@@ -762,8 +800,9 @@ def breaks_of(log: WeekLog, number: int, times: np.ndarray) -> list[dict[str, An
     opened = log.of("open", number)
     failed = log.of("failed", number)
     # A connection may also have gone in time that is ours and of which no row is left.
-    after_ours = [b for _, b in log.ours if b <= log.end]
-    ends = sorted([log.begun, *after_ours, *log.of("lost", number)])
+    lost_rows = log.of("lost", number)
+    after_ours = {b for _, b in log.ours if b <= log.end}
+    ends = sorted([log.begun, *after_ours, *lost_rows])
     found: list[dict[str, Any]] = []
     for lost in ends:
         i = int(np.searchsorted(times, lost, "right"))
@@ -772,6 +811,8 @@ def breaks_of(log: WeekLog, number: int, times: np.ndarray) -> list[dict[str, An
             b = max([x for x in opened if lost <= x <= times[i]], default=float(times[i]))
         else:
             b = log.end
+        if lost in after_ours and not any(a <= x <= b for x in [*opened, *lost_rows]):
+            continue  # the connection lived through it
         own = any(a <= x <= b for x in failed)
         if found and a <= found[-1]["to"]:
             found[-1]["to"] = max(b, found[-1]["to"])
@@ -796,9 +837,8 @@ def whose(
     """For each server: the seconds that are ours, those of a break, and the breaks."""
     servers = list(dict.fromkeys(server for server, _ in log.rows))
     times = {server: log.server_times(server) for server in servers}
-    general = log.ours + dead_line(times, log.end)
+    general = log.ours + dead_line(log, times, log.end)
     base = marked(general, begin, seconds)
-    answered = [float(e[1]) for e in log.events if e[0] == "clock" and e[2]]
     found = {}
     for number, server in enumerate(servers):
         ours = spread(base, after=SETTLE_S)
@@ -806,8 +846,10 @@ def whose(
         breaks = breaks_of(log, number, times[server])
         for each in breaks:
             a, b = each["from"], each["to"]
+            # Only what is seen as the break begins speaks for the line. Later it may be back.
+            soon = min(b, a + LINE_DEAD_S)
             others = any(
-                np.searchsorted(t, b, "right") > np.searchsorted(t, a, "right")
+                np.searchsorted(t, soon, "right") > np.searchsorted(t, a, "right")
                 for s, t in times.items()
                 if s != server
             )
@@ -815,7 +857,7 @@ def whose(
                 each["whose"] = "ours"
             elif a <= log.begun and b - a <= WARM_UP_S:
                 each["whose"] = "the start"
-            elif others or any(a <= x <= b for x in answered):
+            elif others or line_worked(log, a, b):
                 each["whose"] = "the server's"
             else:
                 each["whose"] = "unclear"
@@ -996,8 +1038,12 @@ def sum_week(path: Path, out: Path) -> dict[str, Any]:
             p90 = x["wait_for_a_sample_s"]["p90"]
             return p90 is not None and p90 <= 15
 
-        # A last day of a few minutes says nothing.
-        days = [d for d in streams[name]["days"] if d["seconds_that_count"] >= DAY_S / 2]
+        # A last day of a few hours is not asked, nor a day of which nothing counts.
+        days = [
+            d
+            for i, d in enumerate(streams[name]["days"])
+            if d["seconds_that_count"] and seconds - i * DAY_S >= DAY_S / 2
+        ]
         return one(streams[name]) and sum(not one(d) for d in days) <= 1
 
     mine = {server: round(float(np.mean(o[0])), 4) for server, o in owners.items()}

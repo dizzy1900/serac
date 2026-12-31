@@ -57,7 +57,8 @@ CREATE UNIQUE INDEX record_mark ON record (stream, mark);
 
 
 class FeedMemoryError(SeracError):
-    """The file cannot be used, or not by this feed. Nothing in it was changed."""
+    """The file cannot be used, or not by this feed. What it holds was not changed. SQLite may
+    have moved the last entries of its write-ahead log into it."""
 
 
 @dataclass
@@ -102,6 +103,8 @@ class FeedLife:
     last_error: str
     no_record_since: datetime | None
     """When the last new record of all arrived, else when the feed began. Kept over restarts."""
+    handing_since: datetime | None
+    """The consumer had been busy with one record since then at the last sign of life."""
     streams: dict[str, StreamMemory | None]
     """None for one that never sent a record."""
 
@@ -109,7 +112,14 @@ class FeedLife:
         """A sign of life within three beats, and none after which it ended."""
         if self.last_beat is None or self.ended is not None:
             return False
-        return -AHEAD_S <= (now - self.last_beat).total_seconds() <= 3 * BEAT_S
+        return -AHEAD_S <= (now - self.last_beat).total_seconds() <= 3 * BEAT_S and not self.hangs
+
+    @property
+    def hangs(self) -> bool:
+        """The feed cannot go on, because what takes its records does not come back."""
+        if self.last_beat is None or self.handing_since is None:
+            return False
+        return (self.last_beat - self.handing_since).total_seconds() > 3 * BEAT_S
 
     def silent_s(self, now: datetime) -> float:
         since = self.no_record_since
@@ -229,6 +239,10 @@ class FeedMemory:
         db = self._db
         facts = dict(db.execute("SELECT name, value FROM fact"))
         streams = _streams(db)
+        beat = _known(facts["beat"])
+        for stream in streams.values():  # noted while the clock was ahead; it is right again
+            if (stream.arrived - beat).total_seconds() > AHEAD_S:
+                stream.arrived = beat
         for name, mark, until in db.execute(
             "SELECT stream, mark, until FROM record ORDER BY place"
         ):
@@ -238,7 +252,7 @@ class FeedMemory:
             numbers.setdefault(server, {})[network, station] = number
         return Recalled(
             streaming_since=_known(facts["streaming_since"]),
-            last_beat=_known(facts["beat"]),
+            last_beat=beat,
             forgotten=_time(facts.get("forgotten")),
             streams=streams,
             reached={s: _known(r) for s, r in db.execute("SELECT name, reached FROM server")},
@@ -299,16 +313,28 @@ class FeedMemory:
                     "INSERT OR REPLACE INTO server VALUES (?, ?)", (reached[0], _us(reached[1]))
                 )
             if number is not None:
+                # Of the server in use only: later the numbers of another mean nothing.
+                db.execute("DELETE FROM number WHERE server != ?", (number[0],))
                 db.execute("INSERT OR REPLACE INTO number VALUES (?, ?, ?, ?)", number)
 
-    def beat(self, now: datetime, *, connected: bool, server: str, last_error: str | None) -> None:
-        """A sign of life, also when no record comes."""
+    def beat(
+        self,
+        now: datetime,
+        *,
+        connected: bool,
+        server: str,
+        last_error: str | None,
+        handing_since: datetime | None = None,
+    ) -> None:
+        """A sign of life, also when no record comes. `handing_since` is when the consumer got the
+        record that it has not given back yet."""
         with self._transaction():
             self._facts(
                 beat=str(_us(now)),
                 connected=str(int(connected)),
                 server=server,
                 last_error=last_error or "",
+                handing_since="" if handing_since is None else str(_us(handing_since)),
             )
 
     def close(self, now: datetime | None = None) -> None:
@@ -342,7 +368,8 @@ def _streams(db: sqlite3.Connection) -> dict[str, StreamMemory]:
 
 
 def read_life(path: Path) -> FeedLife:
-    """What the file says now. Changes nothing, and may be asked while the feed runs."""
+    """What the file says now. Changes nothing in it, and may be asked while the feed runs. SQLite
+    may leave its own two files beside one that nobody uses."""
     if not path.is_file():
         raise FeedMemoryError(f"{path}: no such file")
     with _readable(path):
@@ -355,10 +382,15 @@ def read_life(path: Path) -> FeedLife:
             streams = _streams(db)
         finally:
             db.close()
-        arrived = [s.arrived for s in streams.values()]
+        beat = _known(facts["beat"])
+        # A time far after the last sign of life was noted while the clock was ahead.
+        arrived = [
+            s.arrived for s in streams.values() if (s.arrived - beat).total_seconds() <= AHEAD_S
+        ]
         return FeedLife(
             started=_time(facts.get("started")),
-            last_beat=_time(facts.get("beat")),
+            last_beat=beat,
+            handing_since=_time(facts.get("handing_since") or None),
             ended=_time(facts.get("ended")),
             connected=facts.get("connected") == "1",
             server=facts.get("server", ""),
@@ -371,7 +403,8 @@ def read_life(path: Path) -> FeedLife:
 def set_aside(path: Path, now: datetime) -> Path | None:
     """Rename the file, so that the next feed begins without a memory. Deletes nothing.
 
-    The files beside it that SQLite keeps go with it: they hold its last records.
+    The files beside it that SQLite keeps go with it: they hold its last records. The file itself
+    goes first, so that a crash in between leaves no half of it under the old name.
     """
     with path.with_name(path.name + ".lock").open("a") as lock:
         try:
@@ -381,7 +414,7 @@ def set_aside(path: Path, now: datetime) -> Path | None:
         if not path.exists():
             return None
         aside = path.with_name(f"{path.name}.{now:%Y%m%dT%H%M%S%f}Z.old")
-        for end in ("-wal", "-shm", ""):
+        for end in ("", "-wal", "-shm"):
             part = path.with_name(path.name + end)
             if part.exists():
                 part.rename(aside.with_name(aside.name + end))

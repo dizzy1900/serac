@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 import json
+import logging
 import math
 import threading
 import time
@@ -125,7 +126,8 @@ def test_a_break_of_the_server_costs_time_but_makes_nothing_late(summed: Sum) ->
 
 def crashed(usual_rows: list[Row], tail: list[Row]) -> list[Row]:
     rows = without(usual_rows, 6000, 9000, 0, 1, 2)
-    return [*rows, ["resume", START + 8990, START + 5999, 0, "x"], *tail]
+    rows += [["resume", START + 8990, START + 5999, 0, "x"], *tail]
+    return [*rows, ["clock", START + 8991, "+0.001", "0.01"]]
 
 
 def test_a_crash_of_ours_is_blamed_on_nobody(summed: Sum) -> None:
@@ -235,7 +237,106 @@ def test_an_hour_of_the_day_needs_four_days(script: ModuleType) -> None:
     assert hours[4]["wait_p90_s"] == 7.0 and hours[4]["at_most_20_s"] == 1.0
 
 
+def with_a_step_back(rows: list[Row], stray: bool) -> list[Row]:
+    """The clock is an hour behind from 6000 to 6010. One record is written before that is seen."""
+    out: list[Row] = []
+    for r in sorted(without(rows, 6000, 6020, 0, 1, 2), key=lambda r: float(str(r[1]))):
+        if float(str(r[1])) >= START + 6010 and not any(x[0] == "jump" for x in out):
+            if stray:
+                out.append(["r", START + 2400.5, 0, START + 5995, 10, 1])
+            out += [
+                ["jump", START + 2401, START + 6000, -3600],
+                ["clock", START + 2402, "+3600.0", "0.01"],
+                ["jump", START + 6010, START + 2409, 3600],
+                ["clock", START + 6011, "+0.001", "0.01"],
+            ]
+        out.append(r)
+    return out
+
+
+def test_a_record_written_before_a_jump_is_noticed_hides_nothing(summed: Sum) -> None:
+    rows = without(usual(), 3000, 5000, 0)
+    found = [one(summed(with_a_step_back(rows, x), in_order=False)) for x in (False, True)]  # type: ignore[call-arg]
+    assert found[0] == found[1]
+    assert found[1]["breaks_of_the_station"]["number"] == 1
+    assert found[1]["share_of_time_at_most_60_s"] < 0.91
+
+
+def test_a_new_start_whose_clock_nobody_checked_is_not_trusted(summed: Sum) -> None:
+    rows = [r for r in crashed(usual(), []) if r[0] != "clock" or r[1] == START + 1]
+    found = summed([*rows, ["clock", START + 8992, "", ""]])
+    assert found["stretches_with_a_wrong_clock"] == 1
+    assert one(found)["wait_for_a_sample_s"]["p99"] == 14.0
+    assert found["window_s"] == 5999 - 600, "it ends with the last time that can be trusted"
+
+
+def test_a_line_that_died_is_not_cleared_by_what_came_later(summed: Sum) -> None:
+    """B was dead before. The time server was silent at first and answered when A was still away."""
+    rows = without(without(usual(), 0, 7000, 2), 6000, 7100, 0, 1)
+    rows += [["lost", START + 6121, 0, "x"], ["open", START + 7099, 0]]
+    rows += [["clock", START + 6125, "", ""], ["clock", START + 7050, "+0.001", "0.01"]]
+    found = summed(rows)
+    assert [b["whose"] for b in found["breaks_of_the_connection"][A]] == ["unclear"]
+    assert one(found)["share_of_time_at_most_60_s"] == 1.0
+
+
+def test_two_dead_servers_are_no_dead_line_if_the_time_server_answers(summed: Sum) -> None:
+    rows = without(without(usual(), 6000, 12_000, 2), 6400, 9000, 0, 1)
+    rows += [["lost", START + 6521, 0, "x"], ["open", START + 8999, 0]]
+    rows += [["lost", START + 6121, 1, "x"], ["open", START + 11_999, 1]]
+    found = summed([*rows, ["clock", START + 6525, "+0.001", "0.01"]])
+    assert [b["whose"] for b in found["breaks_of_the_connection"][A]] == ["the server's"]
+    assert one(found)["share_of_time_at_most_60_s"] < 0.9 and not one(found)["live"]["live"]
+
+
+def test_stalls_are_ours_but_no_breaks_of_a_connection(summed: Sum) -> None:
+    rows = [
+        *usual(),
+        *(["stall", START + x + 7, START + x, 6.0] for x in range(1000, 19_000, 1000)),
+    ]
+    found = summed(rows)
+    assert found["breaks_of_the_connection"] == {A: [], B: []}
+    assert found["share_ours_or_unclear"][A] == pytest.approx(18 * 307 / 19_400, abs=0.002)
+    # In the same second the clock jumped far ahead: the row's own time says nothing.
+    found = summed([*usual(), ["stall", START + 9060, START + 4000, 60.0]])
+    assert found["share_ours_or_unclear"][A] == pytest.approx(361 / 19_400, abs=0.002)
+
+
+def test_the_15_s_must_hold_on_all_but_one_day(
+    script: ModuleType, summed: Sum, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Days of 4,000 s. Of two of them little counts, but that is late."""
+    monkeypatch.setattr(script, "DAY_S", 4000)
+    slow = lambda x: 4600 <= x < 5000 or 8600 <= x < 9400  # noqa: E731
+    rows = [r for r in usual() if not (r[0] == "r" and r[2] == 0)]
+    rows += [record(0, x, 30 if slow(x) else 5) for x in range(0, SECONDS - 20, 10)]
+    rows = without(rows, 5700, 8500, 0, 1)
+    rows += [["lost", START + 5800, 0, "x"], ["open", START + 8499, 0]]
+    found = summed(rows)
+    assert one(found)["wait_for_a_sample_s"]["p90"] <= 15
+    assert found["within_15_s"] == ["XX.TWO..HHZ"]
+
+
 # ---------------------------------------------------------------- writing
+
+
+@pytest.mark.parametrize("content", ["a note", '{"a": 1}', "one\ntwo\nthree without an end"])
+def test_a_foreign_file_is_left_as_it_is(script: ModuleType, tmp_path: Path, content: str) -> None:
+    path = tmp_path / "note"
+    path.write_text(content)
+    with pytest.raises(SystemExit, match="not a log"):
+        script.Log(path)
+    assert path.read_text() == content
+
+
+def test_a_long_tail_of_zeros_is_cut(script: ModuleType, tmp_path: Path) -> None:
+    path = tmp_path / "log.csv"
+    whole = script.FIRST_LINE + "\nrun,5.000,{}\nbeat,6.000\n"
+    path.write_bytes(whole.encode() + b"\0" * 200_000)
+    log = script.Log(path)
+    assert (log.cut, log.last_at, log.new) == (200_000, 6.0, False)
+    log.flush()
+    assert path.read_text() == whole
 
 
 def test_a_log_opened_again_loses_only_its_half_line(script: ModuleType, tmp_path: Path) -> None:
@@ -304,6 +405,12 @@ def quick(script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.setattr(script.os, "_exit", leave)
     monkeypatch.setattr(script.signal, "signal", lambda *_: None)
     script.clock = clock  # type: ignore[attr-defined]
+    # `run` takes these over for a whole process. Here other tests come after it.
+    for name in ("obspy.clients.seedlink", "serac.adapters.seismic.seedlink"):
+        logger = logging.getLogger(name)
+        monkeypatch.setattr(logger, "handlers", [])
+        monkeypatch.setattr(logger, "propagate", logger.propagate)
+        monkeypatch.setattr(logger, "level", logger.level)
     return script
 
 

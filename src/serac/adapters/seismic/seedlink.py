@@ -397,7 +397,8 @@ class SeedLinkFeed(WaveformFeed):
         """Records left out because they had been handed over before, for each stream."""
         self.gaps: Counter[str] = Counter()
         """How often a record began later than the one before ended, with or without a break. A
-        record that comes late may fill it, so this is an upper limit."""
+        record that comes late may fill it, and a clock of this computer that was set back for a
+        while makes one up, so this is an upper limit."""
         self.missing_s: dict[str, float] = {}
 
         self._started: datetime | None = None
@@ -413,6 +414,7 @@ class SeedLinkFeed(WaveformFeed):
         self._handed_over: dict[str, dict[bytes, datetime]] = {}
         self._forgotten: datetime | None = None  # no record that ended later was forgotten
         self._numbers: dict[Station, int] = {}  # of the server in use
+        self._handing_since: datetime | None = None  # when the consumer got what it still has
         self._memory = memory
         self._recall()
 
@@ -584,6 +586,7 @@ class SeedLinkFeed(WaveformFeed):
                 connected=self._client is not None,
                 server=self.server,
                 last_error=self._last_error,
+                handing_since=self._handing_since,
             )
 
     @contextlib.contextmanager
@@ -644,10 +647,13 @@ class SeedLinkFeed(WaveformFeed):
             if mark in self._handed_over.get(key, {}):
                 self.repeated[key] += 1
                 return
+            self._handing_since = self._clock.now()
             try:
                 on_chunk(self._chunk(trace))
             except Exception as exc:
                 raise _RecordError from exc
+            finally:
+                self._handing_since = None
             self._note(trace, mark)
             self._delivered += 1
             if max_chunks is not None and self._delivered - start_count >= max_chunks:

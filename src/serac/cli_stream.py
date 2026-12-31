@@ -248,8 +248,9 @@ def feed_status(
     """Say from its state file whether the live feed is alive, and since when nothing came.
 
     Exit code 0: alive, and records come. 3: alive, but no stream has brought a record for
-    longer than --quiet-after. 4: not alive. 5: the file is missing, damaged or foreign, or a
-    clock is wrong, so nobody can tell. Restart the program on 4 only: on 3 the servers or the
+    longer than --quiet-after. 4: not alive, or what takes the records hangs. 5: the file is
+    missing, damaged or foreign, or a clock is wrong, so nobody can tell. Restart the program
+    on 4 only: on 3 the servers or the
     line are at fault, and the feed goes on trying by itself.
     """
     from serac.adapters.seismic.feed_memory import AHEAD_S, FeedMemoryError, read_life
@@ -275,7 +276,13 @@ def feed_status(
     typer.echo(
         ("ALIVE, BUT NOTHING COMES" if quiet else "alive")
         if alive
-        else ("STOPPED at " + at(life.ended) if life.ended else "NOT ALIVE")
+        else (
+            "STOPPED at " + at(life.ended)
+            if life.ended
+            else "HANGS on one record since " + at(life.handing_since)
+            if life.hangs
+            else "NOT ALIVE"
+        )
     )
     typer.echo(f"last sign of life: {at(life.last_beat)}")
     typer.echo(f"no new record since: {at(life.no_record_since)}")
