@@ -66,7 +66,7 @@ independent scheme's does not. On beds with ramps, the solver is also run with `
 | Slab edges | 2 | none: null | | |
 | Stopped flow | 1 | none: null | | |
 
-The families are of the 41 cases of v0.6.0. Section 5.4 has the two that came with v0.7.0. The script holds the exact numbers, and reads the cases from the tests.
+The families are of the 41 cases of v0.6.0. Section 5.4 has the two that came with v0.7.0, and 5.5 two that were added a day later. The script holds the exact numbers, and reads the cases from the tests.
 
 **Choices that set the size of an effect**, each made once and before any run:
 
@@ -207,6 +207,21 @@ v0.7.0 had not been started. The first definition had been tried once at each ce
    comes later, so by the rule the arrival will not count as carrying the fault. The sign was not changed after that.
 2. **The front at 45 degrees** (`test_the_error_does_not_grow_under_refinement[front at 45 degrees]`), in the family "refinement only". The
    same front in a straight channel 240 m wide at 45 degrees, defined like the oblique channel of that family.
+
+### 5.5 Two definitions added on 31 December 2026: pools in a diagonal channel
+
+`tests/unit/models/test_runout_solver_pools.py` holds two misses that this page did not have (gap 212): water crosses pools in a diagonal channel too
+early (`test_water_crosses_pools_in_a_diagonal_channel_on_time`, with friction 0.03 and 800 m/s², waves of 2 m every 250 m and of 3 m every 400 m). No other definition was touched.
+This section was committed **before the runs it asks for, but it is not blind**: the errors of both beds by the rule of the test were known at every cell size, with and without the waves and
+along the grid (section 8 of `SOLVER_CHECKS.md`). So it was expected that both arrivals carry the fault at 60 m cells, and at 30 m only the second.
+
+- **Family "pools".** The test's own floor, channel, water and friction: 8 m deep over 720 m, released at rest in a channel two cells wide at 45 degrees. The front reaches the test's station, 2.1 km past the release.
+- **Reference:** the independent scheme at 3.75 m cells on the same floor along the grid, by the order of section 1. The test itself takes this solver at 7.5 m along the grid. The two differ by 3 to 4 % on these beds.
+- **Control:** the same water in the same channel on the slope without waves, as the even slope is for the drops. The fault makes the arrival early.
+- **Beside it:** the same floor along the grid at the same cells. It says how much of the effect is the size of the cells and how much the diagonal channel. It is not the control, because the test asks whether the water is on time,
+  not why it is early. So the second bed can carry the fault although it is as early along the grid.
+- **Places:** the test's own, and the grid moved by one, two and three quarters of the way from one step of the channel to the next. The headline is the test's place, and the worst place stands beside it, as for the drops.
+- **The same feature at 30 m:** the channel drawn with cells of 30 m so that it covers the same ground.
 
 ## 6. Results for v0.7.0
 
