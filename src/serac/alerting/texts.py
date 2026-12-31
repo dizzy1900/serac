@@ -81,8 +81,7 @@ def _text(value: str) -> str:
         if (
             unicodedata.category(char) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn")
             and (char not in "\u200c\u200d")
-            or char in _LOOKS_EMPTY
-        ):
+        ) or char in _LOOKS_EMPTY:
             raise ValueError(f"holds a line break or an invisible character (U+{ord(char):04X})")
     if _BLANK.fullmatch(value) or _TEMPLATE.search(value):
         raise ValueError("looks like a template that nobody filled in")
