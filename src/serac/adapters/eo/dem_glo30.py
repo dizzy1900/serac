@@ -14,6 +14,7 @@ as delivered (no reprojection, no resampling). `--full-tiles` streams whole tile
 
 from __future__ import annotations
 
+import hashlib
 import math
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -255,14 +256,17 @@ class Glo30DemAdapter(BaseIngestAdapter, DemProvider):
             request, [crop], estimated_bytes=estimated, estimate_basis=basis, warnings=warnings
         )
 
-    @staticmethod
-    def crop_product_id(request: IngestRequest) -> str:
-        """`glo30_crop_<aoi>_b<buffer>`: the id names the directory, so it has the buffer.
+    def crop_product_id(self, request: IngestRequest) -> str:
+        """`glo30_crop_<aoi>_b<buffer>_w<window>`: the id names the directory, so two different
+        crops must never share it. `<window>` is a hash of the pixel edges that are read.
 
-        Crops fetched before 2026-12-24 have no buffer in their id. Their ledger rows stand.
+        Crops fetched before 2026-12-24 have no buffer in their id, and none fetched before
+        2026-12-31 has a window. Their ledger rows stand.
         """
-        buffer = repr(Glo30DemAdapter._buffer_m(request)).removesuffix(".0")
-        return f"glo30_crop_{request.aoi_id}_b{buffer}"
+        buffer = repr(self._buffer_m(request)).removesuffix(".0")
+        edges = [round(2 * edge / PIXEL_DEG) for edge in self.crop_bounds(request)]
+        window = hashlib.sha256(repr(edges).encode()).hexdigest()[:12]
+        return f"glo30_crop_{request.aoi_id}_b{buffer}_w{window}"
 
     # -- DemProvider ------------------------------------------------------------------------------
 
