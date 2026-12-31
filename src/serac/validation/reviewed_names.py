@@ -22,6 +22,8 @@ Added on 2026-12-31 to `cascade-forecast`, and to `avoided-loss` which holds one
 `transect_reach` and `volume_classes`. Their `probability` is the share of simulations in which a
 flow that has already started arrives at a place, `horizon_min` is the length of a simulation, and
 the counts are of simulations. None of them speaks of a slope that has not failed.
+An agent proposed these 14 names. The owner was shown each with its meaning and approved them the
+same day.
 """
 
 from __future__ import annotations
