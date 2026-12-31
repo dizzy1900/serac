@@ -14,6 +14,7 @@ from obspy import Trace, read
 from obspy.clients.seedlink.client import seedlinkconnection
 from obspy.clients.seedlink.easyseedlink import EasySeedLinkClient
 
+from serac.adapters.seismic import seedlink
 from serac.adapters.seismic.obspy_codec import encode_mseed
 from serac.adapters.seismic.seedlink import (
     CONNECT_TIMEOUT_S,
@@ -74,7 +75,8 @@ class FakeClient:
 
 
 @pytest.fixture(autouse=True)
-def _reset_instances() -> None:
+def _reset_instances(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(seedlink, "addresses_of", lambda host, _port: [host])  # no DNS query
     FakeClient.instances.clear()
 
 
@@ -336,3 +338,30 @@ def test_a_server_that_hangs_up_is_asked_again_for_what_was_missed(
     first, second = _MadeUpServer.heard[:2]
     assert first == ["HELLO", "STATION  EVN IO", "SELECT BHZ", "DATA", "END"]
     assert second[3] == "DATA 0x2", "it goes on after the last record it had"
+
+
+def test_every_address_of_a_server_is_tried(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On 2026-12-31 one of the two addresses of EarthScope's server did not answer."""
+    monkeypatch.setattr(seedlink, "addresses_of", lambda *_: ["192.0.2.1", "192.0.2.2"])
+
+    class OneIsDead(_SocketToNowhere):
+        connects: list[tuple[str, int]] = []
+        time_limits: list[float | None] = []
+        dead = {"192.0.2.1"}
+
+        def connect(self, address: tuple[str, int]) -> None:
+            super().connect(address)
+            if address[0] in self.dead:
+                raise TimeoutError("timed out")
+
+    fake = SimpleNamespace(**{**vars(socket), "socket": OneIsDead})
+    monkeypatch.setattr(seedlinkconnection, "socket", fake)
+    client = obspy_client_factory("example.invalid:18000")
+    connection = client.conn  # type: ignore[attr-defined]
+    assert [host for host, _ in OneIsDead.connects] == ["192.0.2.1", "192.0.2.2"]
+    assert connection.sladdr == "example.invalid:18000" and connection.timeout is None
+    client.close()
+
+    OneIsDead.dead = {"192.0.2.1", "192.0.2.2"}
+    with pytest.raises(Exception, match="timed out"):
+        obspy_client_factory("example.invalid:18000")

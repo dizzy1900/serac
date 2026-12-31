@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import socket
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ from typing import Any, Protocol
 from obspy import Trace
 from obspy.clients.seedlink.client.seedlinkconnection import SeedLinkConnection
 from obspy.clients.seedlink.easyseedlink import EasySeedLinkClient
+from obspy.clients.seedlink.seedlinkexception import SeedLinkException
 
 from serac.adapters.seismic.obspy_codec import sncl_of, trace_to_chunk
 from serac.domain.seismic import SeismicTrace, Sncl, TraceProvenance, TraceSource
@@ -65,22 +67,49 @@ class SeedLinkClientLike(Protocol):
     def close(self) -> None: ...
 
 
+def addresses_of(host: str, port: int) -> list[str]:
+    """Every IPv4 address of a host (ObsPy speaks no IPv6), or the name if it is not found."""
+    try:
+        found = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+    except OSError:
+        return [host]
+    return list(dict.fromkeys(str(entry[4][0]) for entry in found))
+
+
 class _Connection(SeedLinkConnection):  # type: ignore[misc]
     """`SeedLinkConnection` that can connect without a time limit on the stream.
 
     ObsPy 1.5 uses one `timeout` for two things. Left at None, `connect()` compares a number with
     None and always fails, on every server. Set for good, `collect()` ends the stream when no
     packet comes for that long. So it is set only while connecting, also when ObsPy reconnects.
+
+    ObsPy also tries only the first address of a name. A server behind two of them, one of which
+    does not answer, is then lost half of the time. Here each is tried in turn.
     """
 
     timeout: float | None
+    sladdr: str
 
     def connect(self) -> None:
+        name = self.sladdr
+        host, _, port = name.rpartition(":")
+        failure: Exception | None = None
         self.timeout = CONNECT_TIMEOUT_S
         try:
-            super().connect()
+            for address in addresses_of(host, int(port)):
+                self.sladdr = f"{address}:{port}"
+                try:
+                    super().connect()
+                except (SeedLinkException, OSError) as exc:
+                    logger.warning("%s at %s did not answer: %s", name, address, exc)
+                    failure = exc
+                else:
+                    logger.info("%s answered at %s", name, address)
+                    return
         finally:
             self.timeout = None
+            self.sladdr = name
+        raise failure or SeedLinkException(f"{name} has no address")
 
     def receive_data(self, maxbytes: int, code: Any) -> bytes:
         """No bytes mean that the server hung up. ObsPy waits for more, up to two minutes."""
