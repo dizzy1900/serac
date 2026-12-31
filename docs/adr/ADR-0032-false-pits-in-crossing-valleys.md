@@ -111,11 +111,13 @@ By an AI agent, after the independent review and before any build. No person has
 
 **Do not build the step. State the limit (option 1).** With an early arrival held to the benchmark's own rule, **I expect T4 to be missed at 30 m cells**, and one miss ends it:
 
-- T4 now allows 18% early. The prototype was 19 and 20% early at 31 degrees, in two different valleys, and 31 and 42% early at 45 degrees. T4 asks for 34 and 42 degrees. Those two angles have not been run.
-- **The table above gave 20% as the prototype's worst case at 30 m. That left out its runs at 45 degrees**, which are in `remedies.json`. They miss even the old bound of 30%.
+- T4 now allows 18% early against 10 m cells. In one valley already run (sides 0.3, `mu` 0.03 on a mean fall of 4%) filled ground is 23% early at 31 degrees and 33% at 45. In cells that hold means, like those of the packs, it is
+  20 and 22%. T4 has the same friction on mean falls of 4.4 and 6.7%. It asks for 34 and 42 degrees, which have not been run.
+- **It is one kind of valley, not all.** The other six patterns of drops, with `mu` 0.005, are at most 15% early and up to 82% late at 30 m cells, so T4 would hold there.
+- *Corrected on 30 December by the second review.* This list named two valleys and gave up to 42%. Those numbers were against 20 m cells, and T4 asks for 10 m (`reports/v_valleys/drops_reference.json`). The end of this ADR has more.
+- **The table above gave 20% as the prototype's worst case at 30 m. That left out its runs at 45 degrees**, which are in `remedies.json`.
 - These numbers do not hang on details of the bed. Rounding it to 1/16 m, or 1 mm of noise, moves them by at most 0.3 points once it is filled.
-- **It is closer on ground like that of the packs.** Those runs used heights at the centre of a cell, which T4 also asks for. With sides averaged over the cell the same two valleys are 17% early at 31 degrees, just inside, and
-  19 and 30% early at 45, outside. So a miss is likely and not certain. Dropping the other kind of cell from T4 would make the test looser, and is not proposed.
+- So a miss is likely and not certain. Dropping the heights at the centre from T4 would make the test looser, and is not proposed.
 - The early arrival over drops is the solver's own (gap 84). Filling takes away the pits that hide it.
 
 At 20 m cells nothing is known of T4. Only Flat Creek has them, and its arrival is not scored.
@@ -129,7 +131,7 @@ An early arrival is the unsafe error here. Rule R5 catches a model that warns la
 3. **So the prepared ground has to fit in the grid's 0.20: flow on filled ground arrives no earlier than exp(-0.20) = 0.82 of the reference, 18% early.** This holds for every early arrival, from hollows or drops.
 4. R1 accepts up to 0.10 as it is and widens the forecast for more, by the difference it measures between coarse and fine runs. Both runs would stand on the same filled ground, so R1 cannot see what filling does. **So filling alone may add no more than 0.10: 0.90 of the reference, 10% early.**
 
-The two shares are added, not combined as a root of squares, because a bias does not average out. Root of squares would allow 30%. At Chamoli's T3, the one arrival that is scored, R6 as amended
+The two shares are added, not combined as a root of squares, because a bias does not average out. **That is a choice of this ADR and stricter than the protocol**, where the 0.20 is a standard deviation that widens the forecast and the grid error joins it in quadrature. Root of squares would allow 30%. At Chamoli's T3, the one arrival that is scored, R6 as amended
 (A2) leaves a window only 13% wide from end to end. No bound here protects that.
 
 ### The depth limit: a quarter of a cell times the steepness, not half
@@ -162,7 +164,7 @@ The lowest cells of a V follow its axis in steps. The lip of a pit is where the 
 
 **What this means for rule R8** (Langtang). The rule does not change and no verdict of it is moved:
 
-- The pack goes in with its hollows, as amendment C17 already says. They hold flow back, which makes all three conditions of R8 harder.
+- The pack goes in with its hollows, as amendment C17 already says. They hold flow back. That makes two conditions of R8 harder, the one on reaching the last transect and the one on early arrivals. The one on the 90% interval gets harder only if the forecast is not already too early.
 - **So a failure of R8 could come from the pits as well as from the friction, and the report must say so**, with the slow share of the path (22 to 31%) beside the verdict. What section 15 forbids after a failure stays forbidden.
 - A pass is not a gift of Langtang's own pits. But friction learned at other sites with pits may be too low, which pulls the other way. How much is not known. If those sites were filled and Langtang not, only the delay would be left.
 - A run that fails R1 cannot pass R8. At 60 m that may well happen: one bed with pits gives arrivals 0.39 apart in ln at 60 and 15 m cells, where 0.20 is allowed between 60 and 30.
@@ -185,7 +187,7 @@ its reference at half that size, and counts as missed if either misses.
 
 | | Change | Bound at 30 m and at 20 m cells |
 |---|---|---|
-| T1, T2, T3, T5 | also at 20 m. The hollow of T5 is 1.1 times the new limit | as before: arrives; 40% late; 10% early; bit for bit |
+| T1, T2, T3, T5 | also at 20 m, with both steepnesses of the sides. The hollow of T5 is 1.1 times the new limit | as before: arrives; 40% late; 10% early; bit for bit |
 | T4 | was 30% early at 30 m | **18% early** |
 | T6 | also lists each hollow's depth over the limit and marks those its slope cannot explain | known before any run |
 | T7 | none | |
@@ -220,11 +222,14 @@ This replaces the limits under "Proposal". Made-up valleys, against this same so
 | **Pits filled or cut** (the ensemble), ordinary friction | up to 38% late | up to 48% late, 83% with sides of 1.0 |
 | **the same where friction nearly holds the flow** | 24 to 28% late | **44, 82 and 205% late** with `mu` 0.02, 0.025 and 0.03 |
 | along the grid, with no pits at all, same friction | 10 to 40% late | 51, 74 and 179% late |
-| **Pits filled, over real drops** | up to 20% **early** at 14 to 31 degrees, 42% at 45 | up to 53% **early**, 57% at 45 |
+| **Pits left in, over real drops**, 14 to 31 degrees | 4% late, to never arriving | 49% late, to never arriving |
+| **the same at 45 degrees**, where a level floor has no pits | 30% **early** to 5% late | up to 59% **early**, 89% late, or never |
+| **Pits filled, over real drops** | up to 23% **early** at 14 to 31 degrees, 33% at 45 | up to 55% **early**, 59% at 45 |
 
 - "Two to three times as slow at 60 m" was too mild for the ground as it is: there the flow does not arrive.
-- **The last row is about the ensemble too**, whose beds are filled or cut.
-- Unfilled ground at 45 degrees with level floors has no stable answer: 1 mm of noise in the bed moves one arrival between 9 and 29% early.
+- **Leaving the pits in does not prevent early arrivals.** Near 45 degrees they come with option 1 as well.
+- **The last row is about the ensemble too**, whose beds are filled or cut. The three rows over drops are against 10 m cells along the grid.
+- Unfilled ground at 45 degrees with level floors has no stable answer: 1 mm of noise in the bed moves one arrival between 12 and 32% early.
 - Option 1 is not free. Pits hold flow back, so friction fitted at such a site comes out too low, and a forecast from it for a site without pits is too fast.
 
 ### Choices made after seeing the results of the prototype or the review
@@ -232,7 +237,7 @@ This replaces the limits under "Proposal". Made-up valleys, against this same so
 None of this is blind.
 
 - **To look for real hollows at all, that they lie several in a row, that 60 m goes out, and that the limit goes down**: all from the review's cases. So is the rule for a reference that never arrives.
-- **T4 at 18%**: the derivation starts from the benchmark's rules, but I knew the prototype's 20% when I wrote it. Adding the two shares, and not taking the root of squares, is what makes the prototype miss at 31 degrees. At 45 it misses either way.
+- **T4 at 18%**: the derivation starts from the benchmark's rules, but I knew the prototype's 20% when I wrote it. Adding the two shares, and not taking the root of squares, is what makes the prototype miss at 31 degrees. At 45 it misses either way where cells hold the height at their centre, and in cells that hold means only because the shares are added.
 - **T2 stays at 40% late**, which uses 0.34 of the 0.405 of R6. It is wide, and it was not tightened because a late error does not help R5.
 - **T8 at 30 m**: with hollows twice as deep the review found 6 to 8% late against its reference, so I expect part (a) to be met there. For part (b), for releases of 12 m and at 20 m nothing is known.
 - **The limit as a quarter of a cell** is geometry. That it uses no slope, and how the steepness is read, are choices, tried on random beds.
@@ -245,3 +250,12 @@ None of this is blind.
 3. If it is built: accept that Flat Creek, Chamoli, Kolka, Bondo and Aru would be filled and Blatten and Langtang not?
 
 The question above whether small real hollows may be filled is answered by T8. The one on a 60 m Langtang pack becomes point 2. Nothing here says whether v0.7.0 is accepted.
+
+## Second review, 30 December 2026: of the revision
+
+By another AI agent. No person has reviewed it. No held-out valley and no event was run. The numbers are in `reports/v_valleys/RESULTS.md`, "Second review".
+
+- **The recommendation stands, on narrower ground.** T4 will probably be missed in valleys where friction nearly holds the flow, and one miss ends it. In the other valleys tried, filling does what it should: flow that never came, or came several times too late, arrives between 15% early and 82% late.
+- **The early arrivals were measured against the wrong reference**, 20 m cells in place of the 10 m of T4. The references themselves are not settled: in one valley flow along the grid arrives after 322, 219 and 203 s at 20, 10 and 5 m cells.
+- **The 18% follows from the numbers of the protocol and from one choice**, to add two shares. With a root of squares the bound is 30%, and in cells that hold means the prototype would meet it.
+- **No bound is looser than before.** Where the revision was wrong or could be read two ways it is corrected above, and no correction moves a bound.

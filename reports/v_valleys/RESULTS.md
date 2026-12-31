@@ -193,6 +193,25 @@ With the reference at 10 m cells the last one is 51% early. No test of ADR-0032 
 
 On filled ground they do not. Without filling, at 45 degrees, they do. Where cells hold means, filled ground is 2 to 12 points less early in these four.
 
+## Second review
+
+30 December 2026, by another AI agent: of the revision of ADR-0032. None of the valleys held out for the tests was run.
+
+**The early arrivals above are against 20 m cells along the grid. T4 asks for 10 m, and there most of them go.** Only the references were run again (`scripts/runout_drops_reference.py`, `drops_reference.json`). 30 m cells, change of arrival in percent:
+
+| | Against 20 m, as above | Against 10 m | Against 5 m |
+|---|---|---|---|
+| Sides 1.0, 30 m every 600 m, `mu` 0.005, 31°, filled | -19 | **+20** | +29 |
+| the same at 45°, filled; not filled | -42; -29 | -15; +5 | -8; +13 |
+| Sides 0.3, 12 m every 300 m, `mu` 0.03, 31°, filled | -20 | -23 | -26 |
+| the same at 45°, filled; not filled | -31; -27 | -33; -30 | -35; -32 |
+| the same at 31° and 45°, means, filled | -17; -19 | -20; -22 | -22; -25 |
+| All six patterns with `mu` 0.005, 14 to 45°, filled | -42 to +25 | -15 to +82 | |
+
+- So filled ground breaks the 18% of T4 in one of the seven patterns, the one where friction (0.03) is close to the mean fall (0.04).
+- **At 45 degrees flow is early without any filling too**: up to 30% at 30 m cells and 59% at 60 m.
+- One more valley, not recorded in a file: sides 0.6, 25 m every 500 m. With `mu` 0.005 filled ground is 5 to 21% late at 22 and 37 degrees and 8 to 14% early at 45. With `mu` 0.03 nothing arrives in 1500 s, along the grid or across it.
+
 ## Not done, not known
 
 - The sub-grid channel and the fitted grid were not built. What is said of them is judgement.

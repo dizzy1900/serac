@@ -1643,6 +1643,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     ADR-0032 was revised on 2026-12-30: its tests are stricter, the filling is expected to miss one of them at 30 m cells, and it now recommends stating this limit in place of building. The owner has not decided.
 126. **The pits hide the early arrival over drops.** In valleys that cross the grid and have real drops, filling the pits turns "late or never" into up to 20 % early at 30 m cells and 53 % at 60 m (made-up valleys, against this solver at 20 m
     cells along the grid). So mending gap 125 shows more of gap 84. Cutting the sills in place of filling is 4 to 11 points earlier still.
-    Those numbers are for 14 to 31 degrees. At 45 degrees filled ground is up to 42 % early at 30 m and 57 % at 60 m, and unfilled ground is early there too.
+    Those numbers are for 14 to 31 degrees. Against 10 m cells, which test T4 of ADR-0032 asks for, they are 23 and 55 %, and 33 and 59 % at 45 degrees. At 30 m cells only one of seven patterns of drops is then more than 15 % early, the one where friction
+    nearly holds the flow. **Unfilled ground is early at 45 degrees too**, by up to 30 % at 30 m cells and 59 % at 60 m.
 127. **Narrow valleys stay late without any pits**: up to 38 % at 30 m cells and 48 % at 60 m with `xi` 800, 50 to 65 % with `xi` 2000, and 83 % at 60 m where the sides rise by 1.0. Where friction nearly holds the flow it is 24 to 28 % at 30 m and 44 to 205 % at 60 m. The lowest line falls in steps and turns at each, and the water runs up the bank
     at every turn. This concerns the ensemble too. Floors two cells wide or more are within 9 % at angles up to 30 degrees. No remedy was tried that would mend it.
