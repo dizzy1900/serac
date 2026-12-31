@@ -1319,6 +1319,64 @@ The net direction on this corridor is still not known. What amendment 9 says of 
 **L2.** The launch program now also reads the missed cases of `tests/unit/models/test_runout_solver_pools.py`, two pools in a diagonal channel. So it counts 38 cases, not 36.
 24 have a number at 60 m cells and 22 at 30 m (`reports/runout/arrival_effects_v0.7.0.json`). The others have none, one of the two new ones among them, so L2 stays refused.
 
+### Amendment 18 (2026-12-31): the chance of arrival is published, and four volume classes beside the whole range
+
+- sha256 of this file before it: `1b9b1e89025703fb7df45fd045dee7aeacb21dba1d14b00358d30e912b73adf1`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** On 31 December 2026 the owner said yes to two fields of the published forecast: the chance that the flow arrives at a place (question 1 of section 9) and, when no volume is
+known, an answer for each of four volume classes (ADR-0035, decisions 1 to 3, 6 and 7). Its decisions 4 and 5, on warnings and on sources of a volume, are not accepted and nothing here rests on them.
+An AI agent wrote this amendment before the code. No member of any block has been run. No prior, seed, block, size, gate, threshold or design hash changes.
+
+**The chance of arrival (2.4, 2.6).** `CascadeForecast` gets the optional list `transect_reach`: place, the range of 2.4, the horizon, and how many runs were used, arrived, stopped short, were still moving
+and failed. The censored share of 2.6 follows from the counts. The version goes from 0.3.0 to 0.4.0. The chance is a **share of simulations** and not a proven probability. `best` stays `a/n`:
+a failed run is not known to have arrived, so with failures `best` can only be too low, and `high` counts them all as arrivals. A place that no run reaches is listed with a share of 0 and its upper limit.
+
+**The classes.** With no volume supplied, the forecast gives the whole range as before, and beside it the list `volume_classes`:
+
+- Four equal parts of the logarithm of the design's volume range. The edges are `low * (high / low)**(k / 4)`, worked out in code from the range of 5.1. For 10 to 200 million m³ they are
+  about 21.1, 44.7 and 94.6, and each class is a factor 2.11 wide.
+- A run exactly on an inner edge belongs to the class above it. So every run is in one class before any widening.
+- Each class is an ordinary selection by 2.3 to 2.5: the same ranks, regimes, allowances and observations, its own chance of arrival. Damming and runout distance are given for the whole range only.
+- **Too few members.** A class with fewer than 128 is widened by the rule of 2.3. It then publishes the edges of the class and the wider range its runs came from, and says that it was widened.
+  Its runs then overlap with those of its neighbours.
+- **Too few arrivals.** With 1 to 18 arrivals the class gives its smallest and largest, no central value, and says that they are too few for a 5 % bound. With none it gives the share of 0 and no arrival time, and says so.
+  If its failed runs leave no bound (2.5), it says that.
+- **An observation that no run of the class reproduces** is not used for that class, and the class says that its numbers ignore it. This is not called a failure of the model while other classes reproduce it.
+- Every class carries the words "class k of 4, volume not known". **No class is called likely.** That each holds about a quarter of the runs is a convention of the design.
+- With a volume supplied there are no classes. Every forecast stays `unqualified` (amendment 3).
+
+**What it costs** *[computed from the design's own draws, parameters only]*. The 640 library members fall into the classes as 160, 154, 163 and 163, and the 128 of the verification block as 30, 34, 25 and 39.
+These counts do not depend on the range, because a member's volume moves with it. The chance that a given class of a library of 640 has fewer than 128 is 0.12 %.
+
+**Test A: do the classes work, and are they needed?** From `docs/VOLUME_OPTIONS.md`, section 4, written again for this range. Data: the library and the verification block. No extra run. It is judged once,
+after the calibration report. It is **not a gate** of section 4, and no code counts it yet.
+
+- **A1, does the code do what it says?** For each class and place: fresh arrivals before the lower bound, fresh arrivals after the upper bound, and the number of fresh arrivals, each against its region of G-ver.
+  The regions are widened so that all counts together (at most 48) fail a correct library 1 % of the time: each is taken at 1 % divided by the number of counts. If one fails, the same is done once with
+  `verification2`, which is run only if G-ver, G-cov or G-twin had already asked for it (amendment 2); without it, or if it fails too, no classes are published until a further amendment
+  says why. Fresh members count for the range a class drew from. Correct code passes by construction: this is no evidence about real slides.
+- **A2, are classes needed?** At each place where the class with the largest volumes has 100 arrivals or more: the eight folds of G-cov, the lower bound from all members of seven folds, and the arrivals of that class in the eighth
+  that come before it. The place shows a need if that count would come up at a true share of 5 % with a chance of at most 0.25 %. **If no such place shows it, only the whole range is published from then on.**
+  If no place has 100 arrivals, A2 has no answer, the classes stay, and the forecast says so.
+
+| Arrivals of the largest class | Early ones that show a need | Found if the true share is 12 % | 15 % | 20 % |
+|---|---|---|---|---|
+| 100 | 13 | 0.42 | 0.75 | 0.98 |
+| 120 | 15 | 0.48 | 0.81 | 0.99 |
+| 140 | 16 | 0.62 | 0.91 | 1.00 |
+| 160 | 18 | 0.65 | 0.93 | 1.00 |
+
+*[exact, binomial; the folds share members, so it is close and not exact for them]*
+
+**Against the study's numbers, which were for 10 to 160 million m³.** Changed: the edges (20, 40 and 80 there) and the width of a class (2.0 there). Unchanged, computed again: 160 members a class on average, 0.12 % (the study
+rounds it to 0.1 %), 18 early ones among 160, and the chances 0.93 and 0.65. **Not computed again:** the study's estimate that the largest class breaks the early bound 12 to 19 % of the time. It rests on stored runs of a replaced
+solver on the Langtang corridor, whose arrivals were not to be read for this. So nobody knows it for 10 to 200, and the table gives the power for several shares instead. New here: what follows when A1 fails twice, and what
+follows when no place has 100 arrivals.
+
+**Until test A is judged, every forecast with classes says that it has not been.**
+
 ## 12. References
 
 DOIs resolved through `https://api.crossref.org/works/<doi>` on 2026-12-24.
