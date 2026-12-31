@@ -1,5 +1,5 @@
 # serac's runout solver against r.avaflow on made-up ground: portable container-host manifest.
-# Status: designed. The plan is a proposal and not registered; nothing here has been built or run.
+# Status: designed. The plan is a proposal and not registered; r.avaflow is not built and nothing has been run.
 # The rules are in reports/ravaflow_comparison/PREREGISTRATION.md, and they win over this file.
 #
 # r.avaflow is a separate program under the GNU GPL v3. It is not part of the serac image, and no
@@ -13,8 +13,8 @@ metadata:
   solver: serac-swe-voellmy
   solver_versions: ["0.6.0", "0.7.0"]    # both, because which one to accept is the owner's question
   launch_decision: >-
-    NO-GO as of 2026-12-31. The plan is a proposal, the programs that make the grids and read the
-    results are not written, and a timing run needs the machine until 2027-01-03. See
+    NO-GO as of 2026-12-31. The plan is a proposal, no program that starts either solver on the
+    grids is written, and a timing run needs the machine until 2027-01-03. See
     `preconditions`.
   disclaimer: >-
     Made-up ground only: no event, no real valley, no validation. Two models can agree and both be
@@ -26,7 +26,7 @@ spec:
   # described in `steps`, because r.avaflow is not a serac sub-command (RELEASE_STATUS.md gap 178).
   command: ["serac", "validate", "runout"]
   steps:
-    - "Write and test the grid maker and the reader, and commit them. They do not exist yet."
+    - "Make the grids: python scripts/runout_comparison_grids.py write, then check. The reader is src/serac/models/runout/comparison_reader.py."
     - "Build the r.avaflow container from the recipe in section 6 of the plan. Never publish it."
     - "Run the four probes of section 3. Stop if one fits no reading."
     - "Run serac, both versions, on every case."
