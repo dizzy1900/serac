@@ -10,7 +10,7 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
 | 2 | Time the compiled solver and choose the grid | the choice of bed (3), because a new one starts it again; a quiet machine. The solver is settled | not usefully |
-| 3 | Settle which river bed the ensemble may run on | an agent builds another bed first (Q3, option B, 31 December 2026); then the owner | **at work**: `claude/river-bed-long-cuts` |
+| 3 | Settle which river bed the ensemble may run on | the owner: the bed of option B is built (Q3) | no: a choice, not code |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines, and a specialist: nobody is asked for now (Q1, Q9) | no: what an agent could do is done |
 | 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
@@ -99,23 +99,32 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 
 - The solver, the terrain and the runner count side outflow apart (ADR-0029), and the river beds use it.
 - The new ensemble counts such beds too, and its plan says how (amendments 11 to 13). No member had been run.
-- L11 was measured on all five beds, at both grids, with the stricter rules of amendment 12 (`reports/runout_bed/l11.json`). **Only `lower-of-two` meets both limits.** `fill-open` meets neither. `glo-breach`, `multi-source` and `kept-barriers` keep the
+- L11 was measured on all six beds, at both grids, with the stricter rules of amendment 12 (`reports/runout_bed/l11.json`). **`lower-of-two` and, since 31 December, `patch-breach` meet both limits.** `fill-open` meets neither. `glo-breach`, `multi-source` and `kept-barriers` keep the
   limit at the edge and miss the one in the river.
 
-**What is wrong with the bed that passes** (`reports/runout_bed/RESULTS.md`):
+- Option B of Q3 is carried out: `patch-breach`, which is `glo-breach` with longer cuts through ground that GLO-30 patched (Amendment 4 of the design, section 13 of the results).
+
+**What is wrong with `lower-of-two`** (`reports/runout_bed/RESULTS.md`):
 
 - it fails nine of its own rules at 60 m, and one more at 30 m. A channel's size still depends on the grid;
 - counted from its own floor, after false ground was taken away, its fill breaks the river limit at both grids. L11 counts from the raw elevation and does not see that;
 - it cuts the river ground by up to 204 m at 60 m and 222 m at 30 m;
 - it rests on AW3D30 where GLO-30 and SRTM agree with each other. If their ground is kept there, it fails at 30 m.
 
+**What is wrong with `patch-breach`:**
+
+- it fails nine of its own rules at 60 m and four at 30 m, among them the old limits on the length and depth of a cut. A channel's size depends on the grid as much as before;
+- a pass of L11 was expected and is weak evidence;
+- it runs at the level of pits that are too deep, and cuts 61 cells at 30 m that all three sources show. With patches spared that SRTM agrees with, it fails L11 at 30 m;
+- the solver has never run on it. **That check needs the owner's leave**, because it is a run on the corridor: `scripts/runout_bed_report.py short --bed patch-breach`, about 300 simulated seconds, no arrival reported.
+
 **What is left, in order:**
 
-1. The owner decides whether `lower-of-two` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
+1. The owner decides whether `lower-of-two` or `patch-breach` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
 2. If yes, first write an amendment to the plan that names the new bed, before any member runs. Then make the launcher build it: `tree_bed` and `BED_SHA256` in
-   `src/serac/models/runout/bed_check.py` still mean today's bed. `scripts/runout_bed_l11.py` shows how to build the new one, on the whole AOI grid. Its hash at 60 m was
-   `6fd8eeea28accc5d3e2546d9dd2483fa3b69a5e95a7121db15943cb889af3307` on a Mac (`bed_sha256` in `l11.json`).
-3. If no, the option left is `glo-breach` with longer cuts. Write the amendment to `reports/runout_bed/DESIGN.md` first, and say in it which results had been seen.
+   `src/serac/models/runout/bed_check.py` still mean today's bed. `scripts/runout_bed_l11.py` shows how to build the new one, on the whole AOI grid. The hash at 60 m was
+   `6fd8eeea28accc5d3e2546d9dd2483fa3b69a5e95a7121db15943cb889af3307` for `lower-of-two` and `5cf3d9144a184432b299ce87ba04d4741df9c4b91fa16e04a673d29006dda3e2` for `patch-breach`, on a Mac (`bed_sha256` in `l11.json`).
+3. If neither, what is left is option C: measured river levels (gap 98). Do not adjust either bed until it passes more rules: both designs say that they get one attempt.
 
 **Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
 **Stop if** no bed can pass. Say so to the owner.
