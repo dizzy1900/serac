@@ -152,8 +152,9 @@ that evening, and GEOFON's accepted none.
 was in its hands when it died, and counts what no server has any more. Without `--state` a restart still forgets, and the program says so.
 
 - **It refuses, and does not start,** with a file that is damaged, foreign, written for other servers or streams, from the future (a clock is wrong), in use, or older than a day. `--start-anew` renames the file and begins without it. That is for a person to decide.
-- **`serac stream feed-status FILE`** says whether the feed is alive, since when nothing came, and what each stream lost. Exit code 0: alive, and records come. 3: alive, but nothing has come for five minutes. 4: not alive. 5: nobody can tell. A supervisor should start the program again on 4 only.
+- **`serac stream feed-status FILE`** says whether the feed is alive, since when nothing came, and what each stream lost. Exit code 0: alive, and records come. 3: alive, but nothing has come for five minutes. 4: not alive, or whatever takes the records hangs. 5: nobody can tell. A supervisor should start the program again on 4 only.
 - **serac still brings no supervisor**, and no message goes to a person (gap 199).
+- An AI agent wrote it, and a second one tried to break it: 102 random runs with restarts lost nothing in silence and gave nothing twice but the record in hand. It found faults around wrong clocks and foreign files, which were corrected. No person has reviewed it.
 - **Tested against made-up servers only.** The week's measurement holds the one connection that serac allows itself at each server, so a restart was not tried live (gap 221).
 
 ## What this does to the 180 s

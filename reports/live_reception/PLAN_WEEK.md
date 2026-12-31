@@ -102,3 +102,11 @@ The log stays out of the repository. Committed are its checksum, `summary.json`,
 - The program was killed on purpose after 200 s. The log lost its last 19 s, a new process went on in it, and a second one on the same log was refused. EarthScope's server took four minutes to accept a connection, GEOFON's accepted none.
 - **Rules made exact while writing the program:** a break of a connection counts as begun in our time if that time began at most 30 s after the server's last record, because the servers' last records do not fall on one second. A connection that opens within the first 10 minutes is "the start" and no break. The clock is judged for each stretch
   between two jumps or starts, by the middle one of its answers; an answer also speaks for the time back to the jump before it. "At most 10 % ours or unclear" is asked of EarthScope's connection, through which all twelve Asian main streams come. Days that are wholly ours are left out of "all but one day". A last day counts in it only if it has at least half a day.
+
+**On 31 December 2026, in the first hour of the week, after a second agent had tried to break the program.** Nobody had made a figure from the week's log; only its signs of life had been looked at. The program that listens was not changed or started again. What makes the figures was, and three rules are sharper than above:
+
+- **Whose a break is depends on what was seen when it began.** Another server's record speaks for the internet line only within 30 s after the break began, and of the time server's answers only the first one within the break counts. Else a line that has come back would clear itself. If that first question got no answer, the break is unclear.
+- **A silence of all servers is no dead line if the time server answered** when it was first asked in it. Else a second server that dies within ten minutes of the first would be excused as ours.
+- **After a new start of the program, too, the clock counts as unknown** until the time server has answered, and not only after a jump.
+
+Not changed but made to agree with the plan: "all but one of the days" now leaves out only days of which nothing counts and a short last day. A stall in which no connection was lost is ours, but no break of a connection. Records written in the second before a jump was noticed are left out.
