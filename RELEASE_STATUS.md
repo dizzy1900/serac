@@ -152,8 +152,10 @@ says what each waits for, what was merged since 24 December, and what comes next
 
 **A coverage audit on 2026-09-04 left 36 findings open — see `reports/AUDIT_2026-09-04.md`.**
 Both briefs were audited area by area and every finding independently re-verified; six were
-closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The minor
-ones have not been gone through again. Most of the ten were the same shape: a
+closed in `f592b28`. Ten of the remainder were major, of which only number 8 is still open. The 26 minor ones were gone
+through on 2026-12-31: 7 had been closed, 11 are mended, 3 are parts that were never built (gap 143), and
+5 are still open (gaps 144 to 147). Each has its verdict at the end of the audit file. An AI agent did this, and no
+person has reviewed it. Most of the ten majors were the same shape: a
 document, model card or ledger entry claiming something the tree does not support. In a project
 whose premise is that its reports can be trusted, that is the more serious half of the list.
 
