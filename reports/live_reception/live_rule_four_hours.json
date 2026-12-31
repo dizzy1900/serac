@@ -1,0 +1,78 @@
+{
+ "what_this_is": "The stricter rule of PLAN_WEEK.md for a live station, applied to the four hours of 31 December 2026. Provisional: the rule asks for days.",
+ "log_sha256": "97e4a3221ce29de95e8fce6ed4cbfe58164164997fc456cc89e452e4d7409037",
+ "streams": {
+  "NK.KKN..BHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "IO.EVN..HHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 0.9724,
+   "by_day": []
+  },
+  "IN.SHL..HHZ": {
+   "live": false,
+   "provisional": true,
+   "share_of_moments_covered": 0.9254,
+   "by_day": []
+  },
+  "II.NIL.10.BHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "II.AAK.00.BHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "KR.FRU1..BHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "KR.ARLS.00.HHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "KR.BOOM..BHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "KR.DRK.00.HHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "TJ.MANEM.00.HHZ": {
+   "live": true,
+   "provisional": true,
+   "share_of_moments_covered": 1.0,
+   "by_day": []
+  },
+  "TJ.MURGB.00.HHZ": {
+   "live": false,
+   "provisional": true,
+   "share_of_moments_covered": 0.0383,
+   "by_day": []
+  },
+  "QZ.SHLS.00.HHZ": {
+   "live": false,
+   "provisional": true,
+   "share_of_moments_covered": 0.9167,
+   "by_day": []
+  }
+ }
+}

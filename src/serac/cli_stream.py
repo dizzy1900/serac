@@ -40,6 +40,9 @@ from serac.streaming.stage import DEFAULT_CONSUMER, Stage, StageRunner
 
 BusName = Literal["in_memory", "redis"]
 
+# Exit codes of `feed-status`. 1 is any crash of Python and 2 a wrong command line.
+FEED_QUIET, FEED_DEAD, FEED_FILE_UNUSABLE = 3, 4, 5
+
 app = typer.Typer(
     name="stream", help="Real-time lane: run stages, replay, golden.", no_args_is_help=True
 )
@@ -148,12 +151,32 @@ def run_seedlink(
     status_every: Annotated[
         float, typer.Option("--status-every", min=1, help="Seconds between status lines (stderr).")
     ] = 300.0,
+    state: Annotated[
+        Path | None,
+        typer.Option(
+            "--state",
+            help=(
+                "File in which the feed notes what it handed over, so that a restart asks for "
+                "what was missed. Without it a restart forgets. One file for one program."
+            ),
+        ),
+    ] = None,
+    start_anew: Annotated[
+        bool,
+        typer.Option(
+            "--start-anew",
+            help="Rename an existing --state file and begin without a memory. For a person to "
+            "decide; not for a supervisor.",
+        ),
+    ] = False,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Describe; do not connect.")] = False,
 ) -> None:
     """Ingest a SeedLink feed onto serac.waveforms (endpoint unverified; see RELEASE_STATUS).
 
-    Runs until stopped. A lost connection is tried again, also at the next server.
+    Runs until stopped. A lost connection is tried again, also at the next server. Nothing in
+    serac starts the program again if it dies: `serac stream feed-status` says when it has.
     """
+    from serac.adapters.seismic.feed_memory import FeedMemory, FeedMemoryError, set_aside
     from serac.adapters.seismic.seedlink import SeedLinkFeed
     from serac.domain.seismic import Sncl
     from serac.streaming.seedlink_ingestor import SeedLinkIngestor
@@ -166,6 +189,36 @@ def run_seedlink(
             typer.echo(f"{key}: {value}")
         return
     message_bus = _bus(bus)
+    memory = None
+    if state is None:
+        typer.echo("no --state file: a restart will not ask for what it missed", err=True)
+    else:
+        try:
+            if start_anew and (aside := set_aside(state, datetime.now(tz=UTC))):
+                typer.echo(f"starting anew; the old state is in {aside}", err=True)
+            memory = FeedMemory(
+                state, servers=feed.servers, streams=stream, now=datetime.now(tz=UTC)
+            )
+        except (FeedMemoryError, OSError) as exc:
+            message_bus.close()
+            typer.secho(
+                f"serac stream run seedlink: REFUSED, nothing is listening: {exc}. "
+                "--start-anew puts the file aside and begins without it",
+                fg=typer.colors.RED,
+                err=True,
+            )
+            raise typer.Exit(FEED_FILE_UNUSABLE) from exc
+        typer.echo(
+            f"{state}: "
+            + (
+                "new; what came before now will not be asked for"
+                if memory.recalled is None
+                else f"goes on; the last sign of life was at {memory.recalled.last_beat}"
+            ),
+            err=True,
+        )
+        feed = SeedLinkFeed(server, max_reconnects=max_reconnects, memory=memory)
+        feed.subscribe(sncls)
     ended = threading.Event()
 
     def say_status() -> None:
@@ -178,8 +231,75 @@ def run_seedlink(
     finally:
         ended.set()
         message_bus.close()
+        if memory is not None:
+            memory.close(datetime.now(tz=UTC))
         typer.echo(feed.status().line(datetime.now(tz=UTC)), err=True)
     typer.echo(f"published {summary.chunks_published} chunks from {feed.server}")
+
+
+@app.command("feed-status")
+def feed_status(
+    state: Annotated[Path, typer.Argument(help="The --state file of `serac stream run seedlink`.")],
+    quiet_after: Annotated[
+        float,
+        typer.Option("--quiet-after", min=1, help="Seconds without any new record that are bad."),
+    ] = 300.0,
+) -> None:
+    """Say from its state file whether the live feed is alive, and since when nothing came.
+
+    Exit code 0: alive, and records come. 3: alive, but no stream has brought a record for
+    longer than --quiet-after. 4: not alive, or what takes the records hangs. 5: the file is
+    missing, damaged or foreign, or a clock is wrong, so nobody can tell. Restart the program
+    on 4 only: on 3 the servers or the
+    line are at fault, and the feed goes on trying by itself.
+    """
+    from serac.adapters.seismic.feed_memory import AHEAD_S, FeedMemoryError, read_life
+
+    now = datetime.now(tz=UTC)
+    try:
+        life = read_life(state)
+    except (FeedMemoryError, OSError) as exc:
+        typer.echo(f"CANNOT TELL: {exc}", err=True)
+        raise typer.Exit(FEED_FILE_UNUSABLE) from exc
+
+    def at(when: datetime | None) -> str:
+        if when is None:
+            return "never"
+        return f"{when:%Y-%m-%dT%H:%M:%SZ} ({(now - when).total_seconds():.0f} s ago)"
+
+    ahead = [t for t in (life.last_beat, life.no_record_since) if t is not None and t > now]
+    if ahead and (max(ahead) - now).total_seconds() > AHEAD_S:
+        typer.echo(f"CANNOT TELL: the file was written at {max(ahead)}, still to come", err=True)
+        raise typer.Exit(FEED_FILE_UNUSABLE)
+    alive, silent = life.alive(now), life.silent_s(now)
+    quiet = silent > quiet_after
+    typer.echo(
+        ("ALIVE, BUT NOTHING COMES" if quiet else "alive")
+        if alive
+        else (
+            "STOPPED at " + at(life.ended)
+            if life.ended
+            else "HANGS on one record since " + at(life.handing_since)
+            if life.hangs
+            else "NOT ALIVE"
+        )
+    )
+    typer.echo(f"last sign of life: {at(life.last_beat)}")
+    typer.echo(f"no new record since: {at(life.no_record_since)}")
+    typer.echo(
+        f"{'connected to' if alive and life.connected else 'not connected; last used'} "
+        f"{life.server or 'no server yet'}"
+        + (f"; last error: {life.last_error}" if life.last_error else "")
+    )
+    for name, stream in sorted(life.streams.items()):
+        typer.echo(
+            f"  {name}: last record {at(stream.arrived if stream else None)}, "
+            + (f"{stream.gaps} gaps ({stream.missing_s:.0f} s)" if stream else "none so far")
+        )
+    if not alive:
+        raise typer.Exit(FEED_DEAD)
+    if quiet:
+        raise typer.Exit(FEED_QUIET)
 
 
 @run_app.command("detector")
