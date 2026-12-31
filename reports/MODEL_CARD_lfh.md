@@ -321,6 +321,11 @@ broken: one synthetic force is 1.509 times too large against a limit of 1.5, too
 are reversed, Taan Fiord's peak force and bearing are off, Lamplugh's two mass estimators differ by 4.4,
 and Bingham Canyon refuses on LH?-only input. It is not sealed. See `reports/m2/v0.4.0/README.md` and known gaps 100 to 103.
 
+### 0.5.0: withdrawn. 0.6.0: planned, not built
+
+Most of 0.4.0's reversed directions come from its 300 s force window (`reports/m2/v0.5.0/README.md`). The plan of 0.5.0 was withdrawn before it was built. The plan of 0.6.0 (ADR-0033,
+`reports/m2/PREREGISTRATION_v06.md`) gives a force and a mass and no direction, because none of nine tests tells a reversed solution from a right one well enough. It is expected to fail its mass rule. See known gaps 128 to 132.
+
 ### What this showed about the default's own inputs
 
 The default is kept as sealed, so these are not corrected in its results:
