@@ -1,8 +1,9 @@
 """Port for experiment tracking.
 
-serac must stay usable with no external account, so the local filesystem adapter is the
-default and the Weights & Biases adapter is opt-in. Tests always use the local one, which
-writes plain JSON under `reports/experiments/` and is therefore diffable and offline.
+serac must stay usable with no external account, so the one adapter there is,
+`serac.adapters.tracking.local`, writes plain JSON on disk. There is no Weights & Biases adapter,
+although the `tracking` extra in `pyproject.toml` installs its client. No training command opens a
+run yet: only the tests use this port (RELEASE_STATUS.md Known gap 144).
 """
 
 from __future__ import annotations

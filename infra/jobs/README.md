@@ -26,13 +26,21 @@ for comparison).
 
 ## Schema
 
-Every manifest is a YAML document with these top-level keys.
+The manifests come in two shapes. `cube-build`, `hyp3-insar-batch`, `m2-greens-library` and `s1-stack`
+are `serac.jobs/v0`, described first. The other three, `discriminator-train-deep`,
+`fno-train-gpu` and `runout-ensemble-10k`, are `serac.dev/v0`, described after it. The rules below
+the tables name the keys of the first shape; the second keeps the same things under `spec`. `tests/unit/test_job_manifests.py` checks that each manifest has the keys
+of its shape.
+
+### `serac.jobs/v0`
+
+These top-level keys:
 
 | Key | Meaning |
 |---|---|
 | `apiVersion` | `serac.jobs/v0` |
 | `kind` | `ContainerJob` |
-| `metadata.name`, `metadata.description`, `metadata.owner_role` | identity; `owner_role` is one of the subagent roles in `CLAUDE.md` |
+| `metadata.name`, `metadata.description`, `metadata.owner_role` | identity; `owner_role` is the subagent role that owns the job. `CLAUDE.md` describes these roles, except `inversion` (known gap 148) |
 | `metadata.status` | `designed`, `executed`, `measured` — mirrors `RELEASE_STATUS.md` |
 | `image` | the serac deployment image reference. **No serac image has been pushed to any registry**, so this is the unresolvable placeholder `<registry>/serac:<git-sha>`: build and tag your own from `infra/docker/Dockerfile` (see `infra/docker/README.md`). A concrete reference is admissible only with an `image_published:` block beside it |
 | `command` | argv list; always a `serac …` sub-command so the job is reproducible from the CLI. `tests/unit/test_job_manifests.py` resolves it against the installed CLI — the sub-command, every flag and every parameter value must parse, or the test fails |
@@ -43,10 +51,27 @@ Every manifest is a YAML document with these top-level keys.
 | `parallelism` | how the job shards (array size and the sharding key), and any argv the shard appends (`shard_argv`) |
 | `estimated_core_hours` | `{low, high, basis}`; `basis` states the assumption the range rests on |
 | `estimated_storage_gb` | `{low, high, basis}` |
-| `inputs`, `outputs` | DVC paths under `data/` (and `reports/`); the job runs `dvc pull` on inputs and the operator runs `dvc push` on outputs |
+| `inputs`, `outputs` | DVC paths under `data/` (and `reports/`); the job runs `dvc pull` on inputs and the operator runs `dvc push` on outputs. **Neither works yet**: no DVC remote is configured and no `dvc.lock` exists (`RELEASE_STATUS.md` Known gap 10) |
 | `ledger` | which `data/manifest.jsonl` entries the job appends (source, status) |
 | `preconditions` | human checks that must be true before submission (credentials, ask-first gates) |
 | `aws` | annotation only: a Batch job-definition sketch and an instance-family suggestion. Any container host can ignore this block. Its `command` is the generic `command` with `${param}` written as `Ref::param` and nothing else changed — a test enforces that, so the sketch cannot drift from the job |
+
+### `serac.dev/v0`
+
+`kind` is `TrainingJob` or `BatchJob`. Everything but the identity sits under `spec`.
+
+| Key | Meaning |
+|---|---|
+| `metadata.name`, `metadata.component`, `metadata.disclaimer` | identity, the model component (M1 or M4), and what the job does not show. There is no `owner_role` |
+| `metadata.status` | as above, but only `discriminator-train-deep` states it. The other two have never run either: `fno-train-gpu` is retired and `runout-ensemble-10k` carries a no-go in `metadata.launch_decision` |
+| `spec.command` | argv list, checked like `command` above |
+| `spec.container` | image (the same placeholder), processors and memory |
+| `spec.compute` | the cost estimates in core-hours or GPU-hours, each with a basis beside it |
+| `spec.aws` | annotation only |
+| `spec.notes` | why the job should or should not be run |
+
+Some of them add `spec.data`, `spec.gates`, `spec.preconditions`, `spec.parallelism`, `spec.storage` or
+`spec.seal`, and the model and its version under `metadata`.
 
 Rules:
 
@@ -71,8 +96,8 @@ Rules:
   pushed_utc, pushed_by}` in the same mapping, the same way a cost figure needs its
   `basis:`. `tests/unit/test_deployment_image.py` fails otherwise, and also fails if a
   manifest names a repository path that does not exist.
-- GPU jobs add `resources.gpu` and an `aws.instance_family` in the `g`/`p` families:
-  `fno-train-gpu.yaml` and `discriminator-train-deep.yaml` do.
+- GPU jobs state the GPU they need (`fno-train-gpu.yaml` and `discriminator-train-deep.yaml` do,
+  under `spec.container.gpu`) and suggest AWS instances that have one.
 
 ## Submitting on AWS Batch (sketch)
 

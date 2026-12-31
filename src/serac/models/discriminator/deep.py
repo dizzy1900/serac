@@ -17,8 +17,9 @@ Architecture, and the reason for each part:
 `import seisbench.models` is forbidden and a grep test enforces it. SeisBench's models are
 phase pickers: EQTransformer, PhaseNet and GPD are trained to place P and S arrivals, not to
 say what kind of source made them. Loading one and reading its output as a class score would
-be a category error dressed up as transfer learning. SeisBench's **data** side is used instead
-(`seisbench.generate.Normalize` for the per-trace normalisation), which is what the brief asks.
+be a category error dressed up as transfer learning. The brief also asks for SeisBench's data
+classes and training utilities, and for spectrograms. Neither is here: nothing imports SeisBench,
+the normalisation and the training loop below are serac's own, and the input is the waveform.
 
 **Promotion is decided before training.** The deep model becomes the default only if the
 paired-bootstrap 95% lower bound on delta F1 against the baseline exceeds zero. The rule is in
@@ -110,7 +111,7 @@ class DeepArtifact(BaseModel):
 
 
 def normalise(waveform: np.ndarray, valid: np.ndarray) -> np.ndarray:
-    """Per-trace peak normalisation, the `seisbench.generate.Normalize` "peak" convention.
+    """Per-trace peak normalisation: remove the mean, divide by the largest absolute sample.
 
     Absolute amplitude is deliberately discarded. It is dominated by source size and
     epicentral distance, and letting the network see it would reintroduce the geometry the

@@ -49,7 +49,7 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Credentials | none (search is public; only processing needs a credential) |
 | Adapter | `src/serac/adapters/eo/asf_bursts.py` (`AsfBurstSearchClient`, `search_in_chunks`, `write_listing`); the burst vocabulary the M3 track-selection rule and the HyP3 pair planner both read |
 | Ledger source | none — this is a search listing, not a product |
-| Fixture | none committed; listings are cached under `data/interim/watch/bursts/` (DVC-tracked, not in git) |
+| Fixture | none committed; listings are cached under `data/interim/watch/bursts/` (not in git, and nothing else holds them: gap 10) |
 | Known gaps | the listing cache under `data/interim/watch/bursts/` carries **no ledger row**, though nothing may be written under `data/` without one (`RELEASE_STATUS.md` known gap 71). The module docstring claimed the listings were ledgered; that sentence has been corrected rather than the ledger backfilled, because a row written now would carry a retrieval time and a checksum for bytes fetched on 2026-09-03, and the listing is the input to the frozen M3 track-selection rule |
 
 ## HyP3 InSAR — full-frame `INSAR_GAMMA`
@@ -81,7 +81,7 @@ Cross-cutting gaps (repeated in `RELEASE_STATUS.md`):
 | Ledger source | `hyp3_insar` |
 | Fixture | none synthetic of its own; the offline tests drive the adapter with fakes and use the crops under `data/raw/hyp3_burst_insar/` when present |
 | Ledger state | 4,136 rows on 2026-09-03: 517 `requested` (260 chamoli-rishiganga, 257 lhende-khola-trishuli), 517 `fetched` product zips with `retention: transient`, and 3,102 `fetched` AOI crops with `retention: retained` under `data/raw/hyp3_burst_insar/<aoi>/<pair>/` (1,560 chamoli-rishiganga, 1,542 lhende-khola-trishuli). **The crops are lost** (no backup, confirmed 2026-12-26); the rows still say what was fetched |
-| Known gaps | **the 517 delivered zips were hashed on arrival, cropped to the AOI and deleted** (20.05 GB); those rows carry `retention: transient` and `validate-ingest` reports them as a named warning because they can never be re-hashed. `data/raw/` is DVC-tracked and absent from a fresh git clone. This session did not re-fetch those interferograms. The cube prefers real burst crops under the cube's `raw_root` when those files are on disk; on a fresh clone the committed synthetic pair still fills `s1_coherence_t` / `s1_los_velocity_t` and stays `status: synthetic` |
+| Known gaps | **the 517 delivered zips were hashed on arrival, cropped to the AOI and deleted** (20.05 GB); those rows carry `retention: transient` and `validate-ingest` reports them as a named warning because they can never be re-hashed. `data/raw/` is not in git and no DVC remote holds it (gap 10), so it is absent from a fresh clone. This session did not re-fetch those interferograms. The cube prefers real burst crops under the cube's `raw_root` when those files are on disk; on a fresh clone the committed synthetic pair still fills `s1_coherence_t` / `s1_los_velocity_t` and stays `status: synthetic` |
 
 ## Sentinel-2 L2A via CDSE (production path)
 
@@ -324,7 +324,7 @@ granule whose level cannot be established (`NisarLevel.unknown`) is always refus
 | Credentials | none for the mirror |
 | Adapter | `src/serac/models/watch/glaciers.py` (adapter name `rgi7_glaciers`); fills `SlopeUnit.glacier_cover`, which is a non-nullable bool |
 | Ledger source | `rgi_glaciers` |
-| Fixture | none committed; the regional archives are DVC-tracked under `data/raw/rgi_glaciers/` |
+| Fixture | none committed; the regional archives go to `data/raw/rgi_glaciers/`, which is not in git (gap 10) |
 | Ledger state | 11 rows, all `fetched`: the RGI 7.0 regional archives for regions 13 (Central Asia), 14 (South Asia West) and 15 (South Asia East), plus the per-AOI clipped GeoParquet under `data/interim/watch/` (`provenance: derived`) |
 | Known gaps | **this is a mirror, not the NSIDC original.** The authoritative distribution is NSIDC `nsidc0770_rgi_v7`, whose HTTPS endpoint needs an interactive Earthdata OAuth redirect that a bearer token cannot satisfy (it answers 401 to `Authorization: Bearer`). The files fetched are the official RGI 7.0 regional archives re-hosted by the University of Bremen climate group, who produced RGI 7.0, from the `rgi70_official/` path — the released version, not one of the beta levels also on that server. If the outlines cannot be fetched, `GlacierOutlines.available` is False, the slope-unit parquet is written with `glacier_cover = null`, and **no `SlopeUnit` records are emitted**; the contract is not relaxed. Region 11 (Central Europe) is in the lookup table for Blatten but has not been fetched |
 
@@ -449,7 +449,7 @@ or fails; it never synthesises discharges.
 | Credentials | none |
 | Adapter | `src/serac/models/runout/runner.py` (adapter name `runout_swe_voellmy`, versions 0.1.0 and 0.2.0) |
 | Ledger source | `simulation_output` |
-| Fixture | none; outputs live under `data/interim/runout/<aoi>/<run_id>/` (DVC-tracked). The v2 ensemble will write under `data/interim/runout_v2/`; none has been run |
+| Fixture | none; outputs live under `data/interim/runout/<aoi>/<run_id>/` (not in git, gap 10). The v2 ensemble will write under `data/interim/runout_v2/`; none has been run |
 | Ledger state | 1,591 rows, all `fetched` / `provenance: derived`: 1,590 M4 runout artifacts for `lhende-khola-trishuli` (210 at solver 0.1.0, 1,380 at 0.2.0) and one mislabelled row, below |
 | Known gaps | **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`, a single-phase depth-averaged Voellmy-Salm solver implemented in this repository; r.avaflow could not be obtained and cross-validation against it is outstanding. Every one of the 1,590 runout rows carries that disclaimer in `notes`. One row is mislabelled: `data/regions/discriminator_regions.geojson` (written by `DiscriminatorSetBuilder`) is a serac-authored artefact, not a simulation output — see the next section |
 
