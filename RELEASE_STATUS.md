@@ -145,7 +145,7 @@ there.
 
 ## Open pull requests
 
-Two drafts on 31 December 2026: 40 (runout solver v0.7.0) and 43 (why flow is late in V-shaped valleys). A new plan for M2's mass is being written on the branch `claude/m2-mass-plan`, and nothing of it has been run. Nothing in this file rests on them. `docs/HANDOVER.md`
+Three drafts on 31 December 2026: 40 (runout solver v0.7.0), 43 (why flow is late in V-shaped valleys) and 50 (a proposed plan for M2's mass, of which nothing has been run; it advises not to run it). Nothing in this file rests on them. `docs/HANDOVER.md`
 says what each waits for, what was merged since 24 December, and what comes next.
 
 ## Deferred — read this before starting new work
@@ -1691,3 +1691,5 @@ Found 2026-12-30. Exploratory: `reports/m2/mass/README.md`, corrected in its sec
     Right after an event nobody knows it: M2's own places are 2 to 10 km off, and whether relief can give a fall was not tested. Nothing in serac turns a mass into the volume M4 needs.
 142. **The proposed mass probably reads low, and its proposed second estimator cannot show it.** On the three known slides it gives 0.56 to 0.75 of the published centres. Drag, spreading and failures in stages all lower it, and the study had none of them. The second estimator rests on the same friction
     assumption: when the first is more than a factor 2 off, the two still agree within a factor 3 in 96 % of synthetic cases. ADR-0034 lists what a new plan has to change.
+143. **The two fixed numbers of the proposed mass are not what published slides give.** Its energy share of 1/3 compares with a mean of 0.24 over 29 slides (doi:10.1126/science.1232887) and single values from 0.06 to 0.31. Its 1.4 between the height from crown to toe and the fall of the centre of mass compares with
+    1.4 to 4.2 at five slides. The proposed plan of config 0.7.0 (`reports/m2/PREREGISTRATION_v07.md`) carries both as ranges. It is not registered, nothing in it has been run, and it advises not to run it and to give M2 no mass. While looking for sources its author saw single published values of three validation events; section 1 there says which.

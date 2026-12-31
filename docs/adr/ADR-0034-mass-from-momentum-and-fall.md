@@ -3,6 +3,7 @@
 - Status: **Proposed.** Nothing here is built. It takes effect only if the owner agrees, a new plan is registered, and the config that carries it passes that plan.
 - Date: 2026-12-30. Would replace the mass part of ADR-0033. The rest of ADR-0033 (window, weights, no direction) is not touched.
 - **Reviewed on 2026-12-30: not to be built as written.** The last section says what has to change.
+- A plan that answers that section is proposed in `reports/m2/PREREGISTRATION_v07.md` (2026-12-31). It replaces the two constants below by ranges from published sources, and advises not to run it now.
 
 ## Context
 
