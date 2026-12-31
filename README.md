@@ -12,7 +12,7 @@ serac is a standalone project: no parent organisation, no private dependencies. 
 consumers integrate through the versioned JSON Schemas in `contracts/`, never by importing
 `serac` internals.
 
-> **Status on 27 December 2026: research code. Do not use it for warnings or decisions.**
+> **Status on 30 December 2026: research code. Do not use it for warnings or decisions.**
 > No model has been validated against events and none has been promoted. AI agents wrote and reviewed
 > this work; no person has reviewed it. Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
@@ -98,12 +98,15 @@ Known gap 68).
 |---|---|
 | `docs/HANDOVER.md` | **start here**: where the project stands, what to do next, which decisions are the owner's |
 | `docs/NEXT_WORKFLOWS.md` | the next pieces of work, each ready to pick up |
+| `docs/OWNER_DECISIONS.md` | every question that waits for the owner, with a form to answer it |
+| `docs/SPECIALIST_REVIEW.md`, `docs/SPECIALIST_INVITATION.md`, `docs/SOURCE_OUTLINES.md` | what to give an outside specialist, and the person who draws the source outlines |
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
 | `CLAUDE.md` | how to work in this repo: non-negotiables, rules, things never to claim. `AGENTS.md` points other AI agents to it |
 | `docs/ARCHITECTURE.md` | C4 L1–L3, the batch EO lane and the real-time seismic lane, latency budget, observation cadence |
-| `docs/adr/` | one record per decision, ADR-0001 to ADR-0029 |
+| `docs/adr/` | one record per decision, ADR-0001 to ADR-0034 |
 | `docs/CREDENTIALS.md` | every `.env` variable, where to get it, which adapter needs it |
 | `docs/DATA_SOURCES.md` | every data source: URL, licence, cadence, latency, credentials, known gaps |
+| `docs/ASSET_VALUES.md` | published costs of the Langtang assets |
 | `docs/EVENT_LIBRARY.md` | how to add an event; `Range` / `FieldNote` / `SourceRef`; the fourteen records |
 | `reports/` | model cards (`reports/MODEL_CARD_*.md`), pre-registrations and results |
 | `CONTRIBUTING.md` | ground rules and workflow |
@@ -111,7 +114,7 @@ Known gap 68).
 
 ## Open work
 
-No pull request is open. `docs/HANDOVER.md` says what comes next and which decisions belong to the owner.
+`docs/HANDOVER.md` lists the open pull requests and what comes next. `docs/OWNER_DECISIONS.md` has the decisions that belong to the owner.
 
 ## Layout
 

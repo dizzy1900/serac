@@ -1,0 +1,165 @@
+{
+ "provenance": "synthetic slides in recorded noise",
+ "what": "Looked at after the choice. Changes nothing in it.",
+ "present_estimators_share_of_cases": {
+  "found: B holds the mass": {
+   "all": 0.562,
+   "straight": 0.616,
+   "drop": 0.475,
+   "gentle_start": 0.503,
+   "gentler": 0.527,
+   "rise": 0.702,
+   "curved": 0.672,
+   "steps": 0.578,
+   "pickup": 0.399,
+   "loss": 0.571
+  },
+  "found: A and B together hold the mass": {
+   "all": 0.714,
+   "straight": 0.814,
+   "drop": 0.482,
+   "gentle_start": 0.544,
+   "gentler": 0.76,
+   "rise": 0.755,
+   "curved": 0.91,
+   "steps": 0.81,
+   "pickup": 0.497,
+   "loss": 0.788
+  },
+  "found: factor 4 round their middle holds it": {
+   "all": 0.921,
+   "straight": 0.971,
+   "drop": 0.691,
+   "gentle_start": 0.785,
+   "gentler": 0.982,
+   "rise": 0.987,
+   "curved": 0.994,
+   "steps": 0.946,
+   "pickup": 0.908,
+   "loss": 0.976
+  },
+  "found: A over B within 3": {
+   "all": 0.64,
+   "straight": 0.93,
+   "drop": 0.396,
+   "gentle_start": 0.403,
+   "gentler": 0.772,
+   "rise": 0.397,
+   "curved": 0.949,
+   "steps": 0.163,
+   "pickup": 0.822,
+   "loss": 0.753
+  },
+  "true: B holds the mass": {
+   "all": 0.688,
+   "straight": 0.68,
+   "drop": 0.734,
+   "gentle_start": 0.919,
+   "gentler": 0.671,
+   "rise": 0.523,
+   "curved": 0.729,
+   "steps": 0.571,
+   "pickup": 0.718,
+   "loss": 0.647
+  },
+  "true: A and B together hold the mass": {
+   "all": 0.87,
+   "straight": 0.785,
+   "drop": 0.734,
+   "gentle_start": 0.919,
+   "gentler": 0.976,
+   "rise": 0.921,
+   "curved": 0.847,
+   "steps": 0.986,
+   "pickup": 0.791,
+   "loss": 0.876
+  },
+  "true: factor 4 round their middle holds it": {
+   "all": 0.846,
+   "straight": 0.965,
+   "drop": 0.302,
+   "gentle_start": 0.456,
+   "gentler": 0.994,
+   "rise": 0.907,
+   "curved": 1.0,
+   "steps": 0.884,
+   "pickup": 0.975,
+   "loss": 0.994
+  },
+  "true: A over B within 3": {
+   "all": 0.356,
+   "straight": 0.977,
+   "drop": 0.079,
+   "gentle_start": 0.0,
+   "gentler": 0.275,
+   "rise": 0.0,
+   "curved": 0.972,
+   "steps": 0.0,
+   "pickup": 0.307,
+   "loss": 0.376
+  },
+  "B on the found force holds B on the true force": {
+   "all": 0.6,
+   "straight": 0.983,
+   "drop": 0.54,
+   "gentle_start": 0.49,
+   "gentler": 0.389,
+   "rise": 0.45,
+   "curved": 0.938,
+   "steps": 0.483,
+   "pickup": 0.485,
+   "loss": 0.559
+  }
+ },
+ "slope_then_with_a_factor_3.5_on_the_second_half": {
+  "straight": 0.965,
+  "drop": 0.94,
+  "gentle_start": 0.958,
+  "gentler": 0.976,
+  "rise": 0.923,
+  "curved": 0.989,
+  "steps": 0.931,
+  "pickup": 0.988,
+  "loss": 0.929
+ },
+ "fall_and_slope_then_within_a_factor_3": {
+  "all": 0.974,
+  "straight": 0.977,
+  "drop": 0.964,
+  "gentle_start": 0.96,
+  "gentler": 0.982,
+  "rise": 0.96,
+  "curved": 0.983,
+  "steps": 0.952,
+  "pickup": 1.0,
+  "loss": 0.976
+ },
+ "fall_holds_within_3": {
+  "all": 0.988,
+  "straight": 0.965,
+  "drop": 0.993,
+  "gentle_start": 1.0,
+  "gentler": 0.988,
+  "rise": 0.993,
+  "curved": 0.983,
+  "steps": 1.0,
+  "pickup": 0.994,
+  "loss": 0.982
+ },
+ "solutions_that_point_back": {
+  "cases": 23,
+  "of": 1435,
+  "fall_over_truth_5_50_95": [
+   0.37,
+   0.75,
+   1.55
+  ],
+  "within_3": 0.957
+ },
+ "impulse_over_true_impulse_2.5_50_97.5": [
+  0.64,
+  0.96,
+  1.43
+ ],
+ "fall_times_off_90_percent_worst_family": 2.51
+}

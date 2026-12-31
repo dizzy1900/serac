@@ -69,9 +69,15 @@ docs/HANDOVER.md                where the project stands and what to do next
 docs/NEXT_WORKFLOWS.md          the next pieces of work, each ready to pick up
 docs/ARCHITECTURE.md            C4 L1–L3, the two lanes, latency budget, cadence table
 docs/adr/                       one ADR per decision (ADR-0001 …)
+docs/DETECTOR_OPTIONS.md        whether M1 can meet 180 s, and why no detector is planned now
+docs/DETECTOR_STATIONS.md       whose seismic stations to ask for, with a draft letter; nobody was contacted
 docs/CREDENTIALS.md             every .env variable, where to get it, who needs it
 docs/DATA_SOURCES.md            every source: URL, licence, cadence, latency, gaps
 docs/EVENT_LIBRARY.md           how to add an event; the null-not-guess rule
+docs/ASSET_VALUES.md            published costs of the Langtang assets, with their sources
+docs/OWNER_DECISIONS.md         every question that waits for the owner; agents do not answer them
+docs/SPECIALIST_*.md            brief and invitation for an outside runout specialist
+docs/SOURCE_OUTLINES.md         for the person who draws source outlines, who reads nothing else
 data/events/  data/aoi/         committed: event records, AOI definitions
 data/fixtures/                  committed: tiny REAL samples for offline tests (+ FIXTURES.md)
 data/benchmark/runout/          committed: event packs of the runout benchmark, outcomes kept apart from inputs
