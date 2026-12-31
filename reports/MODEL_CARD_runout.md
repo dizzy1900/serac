@@ -2,9 +2,8 @@
 
 > **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`
 > v0.6.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
-> repository. r.avaflow could not be obtained — no official GRASS addon (404), no canonical
-> public repository, and avaflow.org's download behind a registration wall. The acquisition
-> attempt is recorded with dates and URLs in `infra/docker/ravaflow/README.md`.
+> repository. This card used to say that r.avaflow could not be obtained. That was wrong: it has been public
+> on Zenodo since October 2024. It has not been downloaded, built or run here (`infra/docker/ravaflow/README.md`).
 > **Cross-validation against r.avaflow is outstanding.** There is no independent simulator
 > against which to separate this model's structural biases from implementation error.
 

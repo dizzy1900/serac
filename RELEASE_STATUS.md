@@ -475,7 +475,7 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Component | designed | implemented | tested-offline | tested-online | validated-against-events | production |
 |---|---|---|---|---|---|---|
 | `serac-swe-voellmy` v0.6.0 solver (**NOT r.avaflow**) | yes (card, ADR-0024, ADR-0022, ADR-0025, ADR-0026, ADR-0028, ADR-0029) | yes | yes (compiled step equal to the reference in every value, mass to double precision, lake-at-rest exact, Ritter L1 falls monotonically, terminal speed exact at any step, channels between dry banks at 0.998 of the analytic speed from one cell to ten; **41 verification cases unmet**, gap 84) | n/a | **no — no independent simulator exists to cross-validate against; r.avaflow unobtainable** | no |
-| r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — acquisition failed, recorded with dates and URLs** | n/a | n/a | n/a | no |
+| r.avaflow Docker image (`infra/docker/ravaflow/`) | yes | **no — the source is public, nothing was built (gap 160)** | n/a | n/a | n/a | no |
 | Conditioned river beds (`bed.py`, `bed_layers.py`), five, **off by default** | yes (`reports/runout_bed/DESIGN.md`) | yes; a model run can take one (gap 99) | yes, on synthetic valleys; over these and the real corridor 125 rule outcomes pass, 51 fail and 5 could not be evaluated | n/a | **no — no bed passes every rule, and none is checked against independent levels**; one meets both limits of L11 (gaps 95 to 98) | no |
 | Frozen 230-member ensemble (222 at 60 m, 8 at 30 m; design hash `ce679a8f…`), **from superseded solver v0.2.0** | yes (card) | yes | hash and labels only; **no ensemble exists for v0.6.0** (gap 74) | n/a | **no — 45 of 230 members reach `rasuwagadhi-gyirong`; 0 of 230 reach `syabrubesi`, `betrawati` or `galchhi`** | no |
 | Corridor FNO surrogate + transect regressor v0.1.0, **trained on superseded solver v0.2.0** | yes (card) | yes | yes | n/a | **no — 4 of 5 gates pass; 5–95 % arrival coverage 0.794 against a 0.85–0.95 target. Retired: it refuses to forecast unless overridden (gap 85)** | no |
@@ -844,10 +844,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 
 ### M4 — runout
 
-39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow could not be
-    obtained: no official GRASS addon (404), no canonical public repository, avaflow.org behind
-    a registration wall. The acquisition attempt is recorded with dates and URLs in
-    `infra/docker/ravaflow/README.md`. **Cross-validation against an independent simulator is
+39. **The solver is `serac-swe-voellmy` v0.6.0, NOT r.avaflow.** r.avaflow is public
+    (gap 160) but was never downloaded, built or run here: `infra/docker/ravaflow/README.md`.
+    **Cross-validation against an independent simulator is
     outstanding**, so structural bias and implementation error cannot be separated.
 40. **The frozen ensemble stops short because of its ranges and a solver error, not because
     single-phase flow cannot travel this corridor.** Corrected 2026-12-24; this entry used to say
@@ -1740,9 +1739,8 @@ Found 2026-12-31. The verdict on each finding is at the end of `reports/AUDIT_20
 
 Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.md`. No person has reviewed it, and no code was run for it.
 
-160. **"r.avaflow could not be obtained" was wrong when written.** Gap 39, `infra/docker/ravaflow/README.md`, the runout model card and `reports/runout_range/REPORT.md` say so, from 2026-09-03 on. Version 4.0G has been
-    on Zenodo since October 2024 (record 14005917, CC BY 4.0), and the author's site, landslidemodels.org, offers the source without a registration step on the page. The search had tried another site. Nothing was downloaded, built or run, and the licence inside the code was not read. serac's solver is still not r.avaflow, and
-    is still not compared with it.
+160. **"r.avaflow could not be obtained" was wrong when written.** Version 4.0G has been on Zenodo since October 2024 (record 14005917, CC BY 4.0), and the author's site, landslidemodels.org, offers the source without a registration step on the page. The search had tried another site.
+    The living documents were corrected on 2026-12-31. Some places still say it, on purpose: see gap 171. Nothing was downloaded, built or run, and the licence inside the code was not read. serac's solver is still not r.avaflow, and is still not compared with it.
 161. **Alarms in the valley were never compared.** `docs/DETECTOR_OPTIONS.md` says it did not examine river gauges, trip wires, radar or geophones near the channel. The systems found that did warn on such flows use
     exactly those, though only one has a published count (doi:10.5194/nhess-23-3015-2023). serac has no trigger that takes such a signal.
 162. **M2 was never compared with lsforce**, the open USGS package for the same task (doi:10.1785/0220210004). A published use of it explains 85 % of the Blatten records from stations 33 to 110 km away
@@ -1753,3 +1751,9 @@ Found 2026-12-31 by a literature search by an AI agent, `docs/STATE_OF_THE_ART.m
     criticised for being generic and in one language. serac sends nothing, so nobody was affected.
 165. **The breach relation is an old one, fitted to nine dams.** Newer ones are said to rest on 42 and 52 (doi:10.1061/(asce)nh.1527-6996.0000545, doi:10.1007/s10346-011-0271-y). Neither paper was read, and serac's
     relation was never scored beside them.
+
+### Found while correcting these pages (numbered from 171; 166 to 170 are kept for another branch)
+
+171. **Every run of M4 still says that r.avaflow could not be obtained.** The sentence is in `src/serac/models/runout/params.py` (`not_ravaflow`) and in the
+    docstring of `src/serac/models/runout/solver.py`. Both files are hashed byte by byte into the measured cost of the benchmark and the arrival effects, so a new word there makes serac refuse both records until they are measured again.
+    Solver 0.7.0 is being timed under the same rule. So mend the sentence with the next change to the solver that is needed anyway. Stored reports in `reports/runout/`, and ledger rows, repeat it and stay as they are. What they say first, that the numbers are not from r.avaflow, is true.
