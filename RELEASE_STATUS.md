@@ -584,8 +584,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
    the record, and `validate-runout` fails if a committed artifact carries anything else
    (`langtang_targets_come_from_the_event_record`, `langtang_sanity_md_renders_from_its_json`).
    Gap 73 is the history.
-8. **The seismic and ComCat fixture ledger rows carry no `event_id`/`aoi_id`**, so those
-   columns show `-` in `serac events report`; the ledger is append-only and was not rewritten.
+8. **The ledger rows of the fixtures do not all name their event.** The four ComCat rows carry no
+   `event_id`. The six seismic rows do, but the three of Langtang say `langtang-2026`, which is no record's
+   id (`langtang-lhende-2026`), so `serac events report` shows that event as `not_fetched`. The ledger is
+   append-only and was not rewritten. (Corrected 2026-12-31: this entry said that the seismic rows carry none.)
 9. **517 HyP3 ledger rows are transient.** 20.05 GB of product zips were hashed on arrival,
    cropped to the AOI and deleted; those rows can never be re-hashed. The crops that replaced
    them are ordinary retained rows, but the crops themselves are lost (gap 10), so nothing can re-hash them either.
@@ -985,8 +987,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     0.06 and 1.6, and it first fires at 02:52:54Z on `NK.KKN..BHZ` (ratio 23), 45 s after origin. This
     entry used to say that it fires on noise in both. Firing after the origin on one record is not
     evidence that it detects anything. The threshold was deliberately not tuned.
-58. **SeedLink endpoint unverified.** `geofon.gfz.de:18000` is configuration, not a verified
-    endpoint. No live SeedLink stream has ever reached this code.
+58. **No live SeedLink stream has ever reached this code.** The endpoint `geofon.gfz.de:18000` itself
+    answered a request for its list of streams, sent by `scripts/detector_options_study.py` and not by
+    serac's client. (Corrected 2026-12-31: this entry called the endpoint unverified.)
 59. **Redis Streams untested against a live server.** `RedisStreamsBus` is unit-tested with
     fakeredis only; the `redis`-marked test has never run. That includes the crash recovery and
     dead-lettering added on 2026-12-24 (ADR-0007): before it, a stage killed mid-batch never got

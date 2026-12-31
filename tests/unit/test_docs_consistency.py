@@ -66,6 +66,7 @@ LIVING_DOCS = (
     "docs/STATE_OF_THE_ART.md",
     "docs/WARNING_MESSAGE.md",
     "docs/VALLEY_ALARM.md",
+    "docs/KNOWN_GAPS.md",
 )
 
 LEDGERS = ("RELEASE_STATUS.md",)
@@ -163,6 +164,23 @@ def test_dated_records_make_no_false_absence_claim(repo_root: Path) -> None:
 
 
 # -- known-gap numbers ---------------------------------------------------------------------------
+
+
+def test_the_short_list_of_gaps_has_one_line_for_each_gap(repo_root: Path) -> None:
+    """`docs/KNOWN_GAPS.md` gives a gap one short line, `RELEASE_STATUS.md` tells it in full."""
+    page = read_doc(repo_root, "docs/KNOWN_GAPS.md")
+    rows = re.findall(r"^\| (\d+) \| (.+) \|$", page, re.MULTILINE)
+    assert [int(number) for number, _ in rows] == sorted(
+        known_gap_numbers(read_doc(repo_root, "RELEASE_STATUS.md"))
+    ), "a new gap needs a line on both pages"
+    verdicts = {"closed", "partly closed", "still true", "not checkable here"}
+    touches = {"life safety", "result", "contract", "documents", "running it"}
+    for number, rest in rows:
+        cells = rest.split(" | ")
+        assert len(cells) == 4, f"gap {number} has {len(cells) + 1} columns, not 5"
+        assert cells[1] in verdicts and cells[2] in touches, f"gap {number}: {cells[1:3]}"
+        assert cells[3].startswith("done: ") == (cells[1] == "closed"), f"gap {number}"
+        assert len(f"{number} {' '.join(cells)}".split()) <= 25, f"gap {number} is too long"
 
 
 def test_known_gap_numbers_are_unique(repo_root: Path) -> None:

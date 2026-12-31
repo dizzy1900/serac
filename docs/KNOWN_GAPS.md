@@ -1,0 +1,198 @@
+# Known gaps, one line each
+
+> **If you will draw the source outlines, stop here.** This page says how the model errs. Read `docs/SOURCE_OUTLINES.md` and nothing else.
+
+`RELEASE_STATUS.md` tells each of these gaps in full, over some 1,300 lines. This page says in one line what is wrong, whether it still is, what it touches and who can close it.
+An AI agent (Claude) checked every one against the files on 31 December 2026, and a second agent tried to refute a sample. **No person has reviewed it.**
+This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
+
+**Of 158 gaps, 12 are closed, 23 partly closed, 114 still true, and 9 cannot be checked from the repository.** Of the 146 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+19 wait for somebody outside, 10 could be taken by an agent now, 9 after the timing run that ends by 3 January 2027, 14 later, and 16 by nobody.
+
+## The ten that matter most
+
+"Matter" means: they stand between serac and a warning that somebody could trust. The order is an AI agent's judgement.
+
+1. **86. The detector cries wolf about 116 times a day.** Its one "detection" of a landslide was such an alarm. Nobody can act on it, and its replacement stopped in development (88).
+2. **133. In the Himalaya open live stations are too far apart to decide within 180 s.** No program can mend that. It takes stations whose owners share their data, so somebody has to ask them.
+3. **161. serac takes no signal from sensors in a valley.** The systems found that did warn of such flows use exactly those. A study is written; the next step is a talk with the people who run the gauges.
+4. **85. There is no usable runout forecast.** The old one is retired. The new one is built and has no simulations to read. Ten of the twelve conditions for starting them are not met.
+5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of five repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
+6. **84. The solver misses 41 of its test cases, and flow over drops arrives too early.** Other faults make it late. Nobody knows which wins in a real valley, so no arrival time from it can be given to people.
+7. **149. Nobody knows the volume of a collapse within hours.** A forecast needs it. The best quick method found is good to about a factor of three. So a forecast has to cover all sizes and will be wide.
+8. **39. The solver was never compared with an independent multi-phase model.** Its errors in physics and in code cannot be told apart. r.avaflow is public, and the rules for a comparison are written, but nothing was run.
+9. **77. Nobody outside serac has ever read one of its alerts.** Times are in UTC, places are internal codes, the language is English, and several rules rest on round numbers. Those who would receive it have to say what they need.
+10. **82. A filter damages the force inversion.** Its forces, masses and directions for past slides are wrong by an unknown amount. The version that mends it failed 5 of its 13 rules.
+
+What they have in common: eight of the ten need a decision of the owner or people outside, and not only more code.
+
+## How to read the table
+
+- **Verdict.** *Closed*: the last column names the file that shows it. *Partly closed*: something was mended, and something is left. *Still true*: the code or the stored result still shows it. *Not checkable here*: it is about the outside world, or about a file that git does not hold.
+  Results were compared with the stored files. No simulation, inversion or training was run again.
+- **Touches.** *Life safety*: whether, when or how people would be warned. *Result*: a number or a model. *Contract*: a published format. *Documents*: only what is written. *Running it*: operation and infrastructure.
+- **Who.** *Q* numbers are questions in `docs/OWNER_DECISIONS.md`; "no question yet" means that page does not ask it. *Agent, later*: it needs a download, a rebuild or another gap first. *Agent after timing run*: it needs computing, which has to wait.
+- **When a gap changes,** change its line here too. `tests/unit/test_docs_consistency.py` fails if a gap in `RELEASE_STATUS.md` has no line here, or the other way round. Numbers are never reused, so some are missing. Pull requests 40 and 43 bring gaps 109 and 125 to 127, and need a line for each.
+
+## All gaps
+
+| No. | What is wrong | Verdict | Touches | Who can close it |
+|---|---|---|---|---|
+| 1 | No calibrated NISAR radar series from before the Langtang collapse | still true | result | nobody: no such data |
+| 2 | No open live river gauges for Nepal or China | still true | life safety | outside person |
+| 3 | Weather data (ERA5, GACOS) never fetched, so M3's air correction is crude | still true | result | owner: free accounts |
+| 4 | Copernicus download was tested with stand-ins only | still true | running it | owner: free account |
+| 5 | No open broadband station within 300 km of Chamoli | not checkable here | result | outside person |
+| 6 | M1's data set was built without the 57 ComCat landslides; the code is mended | partly closed | result | agent, later |
+| 7 | Langtang's volume stays empty: estimates differ more than tenfold | still true | result | nobody: sources disagree |
+| 8 | ComCat fixtures carry no event id; Langtang's waveforms carry one that matches no record | partly closed | documents | agent now |
+| 9 | 517 satellite products were deleted after hashing and cannot be hashed again | still true | documents | nobody: files are lost |
+| 10 | Data versioning never recorded anything, and there is no second copy | still true | running it | owner: storage (Q20 declined) |
+| 11 | Cube prefers real radar pairs now; no cube was rebuilt, and the crops are lost | partly closed | result | owner Q17 |
+| 12 | Chamoli's cube has terrain for 11.7 % of its grid | still true | result | agent, later |
+| 13 | Readers for NISAR and ERA5 never saw a real file | still true | result | owner: free accounts |
+| 14 | M1 fails its own gate: Langtang is not detected | still true | life safety | owner Q18 |
+| 15 | M1 calls the Langtang collapse an earthquake | still true | life safety | owner Q18 |
+| 16 | M1's score rests on 9 landslides | still true | result | nobody: too few events |
+| 17 | Station count leaks the class in M1; a rule exists, nothing was refitted | partly closed | result | agent, later |
+| 18 | Four windows are duplicated in M1's stored test set; new builds are safe | partly closed | result | agent, later |
+| 19 | M1's seal covers settings, not code | still true | result | agent, later |
+| 20 | M1 needs at least 153 s, against a 60 s budget | still true | life safety | nobody: waves travel that slowly |
+| 21 | M1's data store is not committed, so its bytes go unchecked | still true | result | owner: storage |
+| 22 | M1's negatives are not matched by magnitude | still true | result | nobody: no magnitudes published |
+| 23 | Job file for deep training was missing | closed | documents | done: `infra/jobs/discriminator-train-deep.yaml` |
+| 24 | M2 by default refuses Langtang, Chamoli and Blatten | still true | life safety | owner Q14 |
+| 25 | M2's duration reads the window length, not the slide | still true | result | owner Q14 |
+| 26 | M2's three passing reproductions only overlap the published values | still true | result | owner Q14 |
+| 27 | M2's peak force may be too low, by an unknown amount | still true | result | owner Q14 |
+| 28 | M2 uses one Earth model, and its intervals do not say so | still true | result | owner Q14 |
+| 29 | M2 takes 376 to 417 s against 120 s; threads were never timed | still true | result | agent after timing run |
+| 30 | Chamoli's comparison mass is derived, not published | still true | result | nobody: none found |
+| 31 | The slope watch has no current result: v1 was faulty, v2 never ran | still true | result | owner Q17 |
+| 32 | Whether Chamoli's source slope could be seen from orbit is unknown | still true | result | owner Q17 |
+| 33 | Langtang's old tiers do not count; 72 % of slopes lay outside | still true | result | owner Q17 |
+| 34 | Langtang's radar archive starts in 2022 only | still true | result | owner Q17 |
+| 35 | No valid noise floor for optical tracking | still true | result | agent, later |
+| 36 | Quiet on hard rock does not mean stable | still true | life safety | nobody: rock can fail without warning |
+| 37 | "Insufficient data" can be read as safe | still true | life safety | agent now |
+| 38 | Slope units are home-made, not comparable with published ones | still true | result | agent, later |
+| 39 | The runout solver was never compared with an independent multi-phase model | still true | result | agent after timing run |
+| 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q2, Q3, Q4 |
+| 41 | 222 of 230 stored runs have 60 m cells, justified by one test | still true | result | owner Q4 |
+| 42 | The old surrogate misses its coverage gate; it is retired | still true | result | agent, later |
+| 43 | Modelled arrival times are biased, and the net direction is unknown | still true | life safety | owner Q2 |
+| 44 | One-phase physics: no watery front, and mobility is an input | still true | result | agent after timing run |
+| 45 | Erodible depth is assumed: 5 m at most | still true | result | nobody: no survey |
+| 46 | Gorges narrower than 60 m are not resolved | still true | result | owner Q4 |
+| 47 | The damming index is no probability, and rests on old deposits | still true | life safety | nobody: no dam inventory |
+| 48 | Cross-valley coordinate is invalid on most of the corridor; nothing uses it | still true | result | agent now |
+| 49 | Damage curves and costs are mostly assumptions | still true | result | outside person |
+| 50 | 0 of 14 assets costed: no forecast gives a depth | still true | result | owner Q2, Q3, Q4 |
+| 51 | Seven assets have no value, and travellers are not counted | still true | result | outside person |
+| 52 | Both full replays stop at detection; no total delay was measured | still true | life safety | owner Q14, Q18 |
+| 53 | A CAP signature proves bytes, not who sent them | still true | life safety | outside person |
+| 54 | Loss totals add ends to ends; the wrong credit without lead time is mended | partly closed | result | agent, later |
+| 55 | `validate-e2e` passes although the chain produces nothing | still true | documents | owner Q14, Q18 |
+| 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
+| 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
+| 58 | SeedLink server answered a status query; serac's client never received a stream | partly closed | running it | agent now |
+| 59 | The Redis bus never met a real server | still true | running it | agent, later |
+| 60 | Docker Compose was never started | still true | running it | agent, later |
+| 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
+| 62 | `SourceRef` exists twice; a test catches divergence | still true | contract | agent now |
+| 63 | Help text of `underwriting-check` was stale | closed | documents | done: `Makefile` |
+| 64 | Validation stamp is said to be old; it is not in git | not checkable here | documents | owner Q14, Q18 |
+| 65 | No GitHub issues exist; everything is in one long list | still true | documents | agent now |
+| 66 | Running the gates changed tracked files | closed | running it | done: `src/serac/validation/drift.py` |
+| 67 | The one promotion record names no approver; it is not in git | not checkable here | documents | nobody: unknown |
+| 68 | Deployment image: never published, one processor type, no GPU build | still true | running it | owner, no question yet |
+| 69 | Two job files used options that never existed | closed | running it | done: `tests/unit/test_job_manifests.py` |
+| 70 | `DATA_SOURCES.md` described an older tree | closed | documents | done: `tests/unit/test_data_sources_doc.py` |
+| 71 | Burst listings are written under `data/` without a ledger row | still true | documents | agent now |
+| 72 | `ARCHITECTURE.md` described an older tree | closed | documents | done: `tests/unit/test_architecture_doc.py` |
+| 73 | M4 was compared with timings no record held | closed | result | done: `src/serac/models/runout/observed.py` |
+| 74 | The solver that braked narrow channels is mended; stored results still come from it | partly closed | result | owner Q2, Q3, Q4 |
+| 75 | Elevation crops with different boxes can still share one path | partly closed | result | agent now |
+| 76 | Expiring links went into the ledger; three old rows keep theirs | closed | documents | done: `src/serac/pipelines/sources.py` |
+| 77 | Alerts rest on assumptions, and nobody outside serac has read one | still true | life safety | outside person |
+| 78 | Stages, discharges and dam sizes may still be negative | partly closed | contract | agent, later |
+| 79 | Gates trust reports and lists that no person has checked | still true | documents | outside person |
+| 80 | The slope watch's displacements use later data | still true | result | owner Q17 |
+| 81 | Snow index and radar sign were wrong in the cube | closed | result | done: `src/serac/adapters/eo/s2_radiometry.py` |
+| 82 | A filter damages M2's kernels in its default version | still true | result | owner Q14 |
+| 83 | The river bed has false basins, and the repair is not settled | still true | life safety | owner Q3 |
+| 84 | Solver v0.6.0 misses 41 test cases; flow over drops arrives early | still true | life safety | owner Q2 |
+| 85 | There is no usable runout forecast: 2 of 12 launch conditions hold | still true | life safety | owner Q2 to Q9 |
+| 86 | M1 raises about 116 false alarms a day | still true | life safety | owner Q18 |
+| 87 | Seven more faults of M1: code mended, stored model not refitted | partly closed | result | owner Q18 |
+| 88 | M1's replacement stopped in development | still true | life safety | owner Q18 |
+| 90 | M2's Earth model is tens of seconds early towards Langtang's stations | still true | result | owner Q14 |
+| 91 | M2 by default rotates motion with the wrong angle, 3 to 8 degrees | still true | result | owner Q14 |
+| 92 | M2's fit test misses timing errors that shrink short forces | still true | result | owner Q14 |
+| 93 | Station IN.SHL is a quarter cycle late, cause unknown | still true | result | outside person |
+| 94 | Northwest stations cannot be calibrated with open records | not checkable here | result | nobody: records missing |
+| 95 | Five river beds exist; none passes its own rules | still true | life safety | owner Q3 |
+| 96 | Old releases touched a false basin; the new beds lack it | partly closed | result | owner Q3 |
+| 97 | Four of five beds bring flow early where a barrier is real | still true | life safety | owner Q3 |
+| 98 | No bed was checked against measured river levels | still true | result | outside person |
+| 99 | A run could not use a conditioned bed | closed | result | done: `src/serac/models/runout/terrain.py` |
+| 100 | M2 config 0.4.0 mends the kernels and failed 5 of 13 rules | still true | result | owner Q14 |
+| 101 | M2 can give the direction backwards; new runs now say so | partly closed | result | owner Q14 |
+| 102 | M2 reads short pushes too low; new runs now say so | partly closed | result | owner Q14 |
+| 103 | One M2 refusal test barely holds against earthquakes | still true | result | owner Q14 |
+| 104 | Side outflow is counted; lakes over side outlets and one forecast sentence remain | partly closed | result | owner Q3 |
+| 107 | 13 of 41 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
+| 108 | Three solver conditions stop every event of the benchmark | still true | result | owner Q9, Q10 |
+| 115 | M2's long force window can turn a slide around | still true | result | owner Q14 |
+| 116 | What sets off Taan Fiord's wrong direction is unknown | still true | result | owner Q14 |
+| 117 | No M2 version notices a slide longer than its window | still true | result | owner Q14 |
+| 118 | One blind M2 event lies in noise data already used | still true | result | owner Q14 |
+| 120 | Asset values are old costs in mixed currencies and years | still true | result | owner Q16 |
+| 121 | No source says what share of a plant a flood destroys | still true | result | owner Q16 |
+| 122 | Most asset values rest on the owners' own accounts | still true | result | outside person |
+| 123 | Seven assets have no usable published value | still true | result | outside person |
+| 128 | No test tells a reversed slide from a right one well enough | still true | result | owner Q14 |
+| 129 | A slightly wrong Earth model can reverse a slide without noise | still true | result | owner Q14 |
+| 130 | M2's force is a lower bound; new runs now say so for short pushes | partly closed | result | owner Q14 |
+| 131 | M2's mass interval is too narrow; new runs now say so | partly closed | result | owner Q14 |
+| 132 | Lamplugh's published direction and force are missing from the reference set | still true | result | owner, no question yet |
+| 133 | Open live stations in the Himalaya are too far apart for 180 s | still true | life safety | owner Q18 |
+| 134 | The 180 s design allows a third station only within about 25 km | still true | life safety | owner, no question yet |
+| 135 | `LHZ` channels arrive minutes too late for a live detector | still true | life safety | owner Q18 |
+| 136 | Nothing stops scoring a public classifier on events it may have learned from | still true | result | agent now |
+| 137 | M1 v2 waits 1,200 s for the earthquake catalogue; some entries take longer | still true | result | owner Q18 |
+| 138 | M2's two mass estimators cannot agree on slides that drop first | still true | result | owner Q14 |
+| 139 | One M2 estimator reads a slope from force and drops its sign | still true | result | owner Q14 |
+| 140 | M2's earlier mass tests never knew the true mass | still true | result | owner Q14 |
+| 141 | The proposed mass needs the height fallen, which nobody knows in time | still true | result | owner Q14 |
+| 142 | The proposed mass probably reads low, and its check cannot show it | still true | result | owner Q14 |
+| 143 | Two fixed numbers of the proposed mass disagree with published slides | still true | result | owner Q14 |
+| 144 | Five things the brief asks of M1 were never built | still true | result | owner Q18 |
+| 145 | No gate says that the deep model misses the brief's bar | still true | result | owner, no question yet |
+| 146 | `serac cube build` writes under `data/` without a ledger row | still true | documents | owner, no question yet |
+| 147 | Two event records contradicted themselves | closed | documents | done: `src/serac/validation/events.py` |
+| 148 | `CLAUDE.md` lacks a subagent role that a job file names | still true | documents | owner, no question yet |
+| 149 | Nothing gives a release volume within hours | still true | life safety | nobody: no such method found |
+| 150 | Without a volume, bounds hold on average and not for each size | still true | life safety | owner Q22 |
+| 151 | A new optional field breaks older readers; `contracts/README.md` now tells them | partly closed | contract | owner Q7, Q22 |
+| 152 | A published event list has places in the wrong rows; serac does not read it | not checkable here | documents | outside person |
+| 160 | Documents denied that r.avaflow is public; corrected, but it was never run | partly closed | result | agent after timing run |
+| 161 | Alarms in the valley were studied since; serac takes no such signal | partly closed | life safety | outside person |
+| 162 | M2 was never compared with the open package lsforce | still true | result | agent after timing run |
+| 163 | Damage follows from depth alone, not from speed | still true | result | agent, later |
+| 164 | Alerts are in English without routes; a slot for checked texts exists, unused | partly closed | life safety | outside person |
+| 165 | The dam-breach relation rests on nine dams; newer ones were not read | still true | life safety | outside person |
+| 166 | The choice of the Seti valley is a judgement between ties | still true | documents | outside person |
+| 167 | Time bands for the valley rest on four events | still true | life safety | nobody: too few events |
+| 168 | Two Seti gauges appear silent, known only from a portal | not checkable here | life safety | outside person |
+| 169 | No false-alarm count or price was found for simple valley sensors | not checkable here | life safety | outside person |
+| 171 | Every run still says that r.avaflow could not be obtained | still true | documents | agent, later |
+| 172 | The headline ended in mid-word | closed | life safety | done: `src/serac/alerting/generator.py` |
+| 173 | serac cannot check who wrote or checked a supplied text | still true | life safety | outside person |
+| 174 | A supplied text shows no arrival times of its own | still true | life safety | agent now |
+| 175 | No evidence was found that better texts move people | not checkable here | life safety | nobody: no study found |
+| 177 | r.avaflow is under GPL v3, so none of its code may be copied | not checkable here | documents | nobody: a licence is a fact |
+| 178 | A job file can name another program now; r.avaflow's command is still unknown | partly closed | running it | agent after timing run |
+| 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
+| 180 | Speed in slanting channels at 30 m cells is not stored | still true | result | agent after timing run |
+| 181 | On three test beds 60 m cells are too coarse for both schemes | still true | result | agent after timing run |
