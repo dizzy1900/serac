@@ -70,6 +70,7 @@ docs/NEXT_WORKFLOWS.md          the next pieces of work, each ready to pick up
 docs/ARCHITECTURE.md            C4 L1–L3, the two lanes, latency budget, cadence table
 docs/adr/                       one ADR per decision (ADR-0001 …)
 docs/DETECTOR_OPTIONS.md        whether M1 can meet 180 s, and why no detector is planned now
+docs/DETECTOR_STATIONS.md       whose seismic stations to ask for, with a draft letter; nobody was contacted
 docs/CREDENTIALS.md             every .env variable, where to get it, who needs it
 docs/DATA_SOURCES.md            every source: URL, licence, cadence, latency, gaps
 docs/EVENT_LIBRARY.md           how to add an event; the null-not-guess rule
