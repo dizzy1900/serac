@@ -1,0 +1,48 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-31T18:23:02+00:00",
+ "generator": "scripts/runout_solver_checks.py",
+ "plan": "reports/runout/SOLVER_CHECKS.md",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.6.0",
+ "solver_files_sha256": {
+  "solver.py": "95e061691777890a28045ad9bca37ac90278f02002e19de08c5dba71c4863a3b",
+  "solver_kernel.py": "3404e95ec9f002c72f493b0cbd178bceec47b87aa0a46694154a7edda24ca966"
+ },
+ "setup": "slope 3%, 8 m deep, mu 0.005, xi 1000 m/s2, banks of 150 m, started at the analytic speed, read after 150 s: oblique_channel() of the solver's tests",
+ "speed_in_oblique_channels_over_the_analytic": {
+  "60 m cells": {
+   "240 m": {
+    "45 deg": 1.0,
+    "36.87 deg": 0.9552,
+    "26.565 deg": 1.0,
+    "14.036 deg": 0.8938,
+    "5.711 deg": 0.8181
+   },
+   "120 m": {
+    "45 deg": 1.0,
+    "36.87 deg": 0.8636,
+    "26.565 deg": 1.0003,
+    "14.036 deg": 0.8084,
+    "5.711 deg": 0.8402
+   }
+  },
+  "30 m cells": {
+   "240 m": {
+    "45 deg": 1.0,
+    "36.87 deg": 0.9487,
+    "26.565 deg": 1.0,
+    "14.036 deg": 0.8975,
+    "5.711 deg": 0.9268
+   },
+   "120 m": {
+    "45 deg": 1.0,
+    "36.87 deg": 0.9018,
+    "26.565 deg": 1.0001,
+    "14.036 deg": 0.7638,
+    "5.711 deg": 0.8387
+   }
+  }
+ },
+ "greatest_share_of_the_water_on_a_bank": 0.0
+}

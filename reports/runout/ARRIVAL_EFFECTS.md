@@ -351,6 +351,8 @@ These channels have banks of 150 m. In a smooth valley the gain is small or none
 
 **What each family says.**
 
+- **Drops** *(added 31 December 2026)*: at 30 m "four places" here are only two different ones, because 30 m is a whole cell. The four that differ, for all seven beds, are in
+  `reports/runout/drop_places_v0.7.0.json`, and section 7 of `reports/runout/SOLVER_CHECKS.md` has old and new side by side. The worst places stay within a point; no number on this page changes.
 - **Drops** are early at every place of the grid: 14 to 47 % at 60 m and 6 to 24 % at 30 m. At 60 m the worst place is much worse than the
   test's own for two of them: 22 for 14 %, and 31 for 24 %. An even slope with the same fall is within 4 %.
 - **Dams** fill early, because the crest is too low: 31 to 42 % at 60 m and 13 to 19 % at 30 m, at the worst place.

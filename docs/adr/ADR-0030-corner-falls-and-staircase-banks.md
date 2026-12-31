@@ -152,3 +152,14 @@ points 2, 4, 5, 6 and 7. It does not open the benchmark: G8 and G5 stay `not_met
 said above, and G3 and G12 stop every event for reasons that are not the solver's.
 
 A next attempt at item 1 would have to treat a sloping bank that the water covers in part. That is a different scheme and not a correction of this one.
+
+## Added on 31 December 2026, after the decision
+
+Four things that were open when v0.7.0 was accepted have been measured (`reports/runout/SOLVER_CHECKS.md`). Nothing above is changed by this section, and neither is the solver. An AI agent did it and a second one checked it; no person has.
+
+- **Item 5: the plain and the compiled step are equal on the corridor bed**, in every depth and velocity after each of 810 steps with made-up water, 600 at 60 m cells and 210 at 30 m. Both new parts were at work there. Long runs were not compared.
+- **G5 at 30 m cells:** v0.7.0 runs at 0.97 or more of the analytic speed in ten channels 120 and 240 m wide between high banks. v0.6.0 runs at 0.76 to 1.00.
+- **Item 7 has a test now.** Its 20 beds are not stored, and on four new ones with the friction of the other channel tests the error did not show. At friction 0.03 and 800 m/s² it does: 45 % early at 60 m cells on one bed (35 to 49 % by the place of the grid), where v0.6.0 is 38 % early and the same floor along the grid 2 %.
+  So it can be larger than the mean of 18 % and the worst of 36 % given above. Two beds are known misses, and a test fails if they get worse (gap 212).
+- **The early arrivals over drops are smaller than this page says.** "9 to 43 %" and "6 to 19 %" were measured against a reference that arrives late, because water stuck at the end of its grid. With a wall there they are 9 to 36 % at 60 m cells and 4 to 9 % at 30 m, on the same beds and the same single place
+  of the grid. Over four places they are 7 to 46 % and 4 to 22 %, and those are the figures to use (gap 211). They are the same for v0.6.0 and v0.7.0, so the choice between the two does not hang on it.
