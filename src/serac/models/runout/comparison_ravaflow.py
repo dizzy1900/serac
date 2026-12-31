@@ -266,7 +266,7 @@ def write_work(
 
 
 def container_command(image: str, folder: Path) -> list[str]:
-    """No network, one folder, the image's own ordinary user."""
+    """No network, one folder, the image's own ordinary user, and bounds on a shared machine."""
     mount = f"{folder.resolve()}:/work"
     options = [
         "--rm",
@@ -275,12 +275,16 @@ def container_command(image: str, folder: Path) -> list[str]:
         CONTAINER,
         "--network",
         "none",
+        "--cpus",
+        "2",
+        "--memory",
+        "4g",
         "-v",
         mount,
         "-w",
         "/work",
     ]
-    return ["docker", "run", *options, image, "sh", "/work/run.sh"]
+    return ["docker", "run", *options, image, "nice", "-n", "19", "sh", "/work/run.sh"]
 
 
 @dataclass(frozen=True)

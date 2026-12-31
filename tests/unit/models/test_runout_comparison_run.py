@@ -423,11 +423,9 @@ def test_our_scripts_are_valid_shell_and_the_container_has_no_network(tmp_path: 
     assert "input=/work/in/speed_y.asc output=speed_y type=DCELL || exit 90" in text
     assert "timeout -k 60 14400 r.avaflow.40G prefix=P4east60m" in text
     argv = rav.container_command("img", tmp_path)
-    assert argv[argv.index("--network") + 1] == "none" and argv[-3:] == [
-        "img",
-        "sh",
-        "/work/run.sh",
-    ]
+    assert argv[argv.index("--network") + 1] == "none"
+    assert argv[argv.index("--cpus") + 1] == "2" and argv[argv.index("--memory") + 1] == "4g"
+    assert argv[-6:] == ["img", "nice", "-n", "19", "sh", "/work/run.sh"]
 
 
 def test_what_our_script_notes_is_read(tmp_path: Path) -> None:
