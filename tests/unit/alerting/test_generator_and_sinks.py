@@ -24,6 +24,7 @@ from serac.alerting.generator import (
     PASSAGE_MARGIN,
     SURGE_EVENT,
     CapGenerationError,
+    _fit_headline,
     area_for,
     build_alert,
     build_cancel,
@@ -474,6 +475,38 @@ def test_a_headline_keeps_what_matters_when_the_forecast_id_is_long(
     headline = _info(forecast, 0.0, validator).headline or ""
     assert headline.startswith("EXERCISE: Rock-ice avalanche and debris flow may reach fictional")
     assert "2000-01-01 00:10 UTC" in headline and "0.05-0.4" in headline
+    assert "xxx" not in headline and headline.endswith("0.05-0.4) [more]")
+
+
+@pytest.mark.parametrize(
+    ("headline", "expected"),
+    [
+        ("short; and whole", "short; and whole"),
+        ("a" * 160, "a" * 160),
+        # Whole parts go: "2 of 2" without "at risk" would say something else.
+        ("a" * 130 + "; 2 of 2 transect(s) at risk; more", "a" * 130 + " [more]"),
+        (
+            "a" * 130 + "; surge possible (probability 0.05-0.4)",
+            "a" * 130 + "; surge possible [more]",
+        ),
+        ("at " + ", ".join(["place-" + "b" * 34] * 6), None),
+        # One part alone is too long: a space, and with no space at all the limit still holds.
+        ("word " * 40, None),
+        ("a" * 200, "a" * 153 + " [more]"),
+    ],
+)
+def test_a_long_headline_ends_with_a_whole_word_and_says_that_more_follows(
+    headline: str, expected: str | None
+) -> None:
+    """RELEASE_STATUS gap 172: it was cut at 160 characters and ended with "2 of 2 tran"."""
+    fitted = _fit_headline(headline)
+    assert len(fitted) <= 160
+    if expected is not None:
+        assert fitted == expected
+        return
+    kept = fitted.removesuffix(" [more]")
+    assert fitted != kept and headline.startswith(kept)
+    assert headline[len(kept)] in " ,"
 
 
 # -- replacing and withdrawing ------------------------------------------------------------------
