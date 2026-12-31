@@ -145,7 +145,16 @@ def test_listed_fetch_without_store(repo: Path, ledger: JsonlManifestLedger) -> 
 SIGNED = "https://storage.example.invalid/x?X-Amz-Expires=1800&X-Amz-Signature=fictional"
 
 
-@pytest.mark.parametrize("signed", [SIGNED, "https://b.example.invalid/x?se=1&sig=fictional"])
+@pytest.mark.parametrize(
+    "signed",
+    [
+        SIGNED,
+        "https://b.example.invalid/x?se=1&sig=fictional",
+        "https://b.example.invalid/x?AWSAccessKeyId=fictional&Signature=fictional&Expires=1",
+        "https://b.example.invalid/x?Expires=1&Signature=fictional&Key-Pair-Id=fictional",
+        "https://b.example.invalid/x?X-Goog-Signature=fictional",
+    ],
+)
 def test_a_redirect_to_a_signed_link_records_the_address_asked_for(
     repo: Path, ledger: JsonlManifestLedger, signed: str
 ) -> None:
@@ -154,7 +163,7 @@ def test_a_redirect_to_a_signed_link_records_the_address_asked_for(
     assert outcome.source.url == outcome.entry.url == FAKE_URL
     assert outcome.entry.licence_source_url == FAKE_URL
     assert any("signed link that expires" in warning for warning in outcome.warnings)
-    assert "sig=" not in outcome.entry.model_dump_json()
+    assert signed not in outcome.entry.model_dump_json()
 
 
 def test_a_signed_link_given_as_the_address_is_refused(

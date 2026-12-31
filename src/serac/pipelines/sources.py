@@ -274,12 +274,13 @@ def _write_stored_copy(repo: Path, request: FetchRequest, response: HttpResponse
     return path
 
 
-SIGNED_LINK_MARKS = ("x-amz-signature=", "&sig=", "?sig=", "x-goog-signature=")
+SIGNED_LINK_MARK = re.compile(r"[?&](?:[a-z0-9-]*signature|sig)=", re.IGNORECASE)
+"""Amazon S3 (old and new), CloudFront and Google say `...signature=`, Azure says `sig=`."""
 
 
 def is_signed_link(url: str) -> bool:
     """A storage link that carries its own permission, and so expires, often within the hour."""
-    return any(mark in url.lower() for mark in SIGNED_LINK_MARKS)
+    return SIGNED_LINK_MARK.search(url) is not None
 
 
 def _lasting_address(request: FetchRequest, response: HttpResponse) -> str:
