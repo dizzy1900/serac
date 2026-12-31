@@ -1,4 +1,4 @@
-"""Why `contracts/README.md` says: update every reader before the writer (RELEASE_STATUS gap 151)."""
+"""Why `contracts/README.md` says: update every reader before the writer (known gap 151)."""
 
 from __future__ import annotations
 

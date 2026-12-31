@@ -1238,7 +1238,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     EMSR927 products that was a signed storage link, valid for an hour at most. The event record and the
     AOI now give the publishers' own addresses, which served the same bytes on 2026-12-24, and a test
     rejects signed links there. The ledger rows are append-only and were not changed: use
-    `params.requested_url` in them. **Still open:** the command would record such a link again.
+    `params.requested_url` in them. **The command no longer records such a link (2026-12-31):** it takes the address that was asked for, and refuses a signed one.
 77. **What a cascade alert says rests on assumptions, and nobody outside serac has read one.**
     Found 2026-12-24 by an adversarial review; the rules now in force are ADR-0020. These are
     assumed: a place stays in force for 1 h after its arrival window closes, 30 min are allowed for

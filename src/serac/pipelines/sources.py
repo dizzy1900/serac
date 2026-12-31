@@ -274,6 +274,26 @@ def _write_stored_copy(repo: Path, request: FetchRequest, response: HttpResponse
     return path
 
 
+SIGNED_LINK_MARKS = ("x-amz-signature=", "&sig=", "?sig=", "x-goog-signature=")
+
+
+def is_signed_link(url: str) -> bool:
+    """A storage link that carries its own permission, and so expires, often within the hour."""
+    return any(mark in url.lower() for mark in SIGNED_LINK_MARKS)
+
+
+def _lasting_address(request: FetchRequest, response: HttpResponse) -> str:
+    """The address to cite: where the bytes came from, unless that link expires."""
+    if not is_signed_link(response.final_url):
+        return response.final_url
+    if is_signed_link(request.url):
+        raise SourceFetchError(
+            f"{request.source_id}: this is a signed storage link and expires, so nobody could "
+            "check the source later. Give the publisher's own address"
+        )
+    return request.url
+
+
 def fetch_source(
     client: HttpClient,
     request: FetchRequest,
@@ -295,6 +315,11 @@ def fetch_source(
         raise SourceFetchError(f"GET {request.url} returned HTTP {response.status_code}")
     if not response.content:
         raise SourceFetchError(f"GET {request.url} returned no bytes")
+    address = _lasting_address(request, response)
+    if address != response.final_url:
+        warnings.append(
+            "the download went to a signed link that expires, so the address asked for is recorded"
+        )
     digest = sha256_bytes(response.content)
 
     title = request.title or (crossref.title if crossref else None)
@@ -325,7 +350,7 @@ def fetch_source(
         id=request.source_id,
         kind=request.kind,
         title=title,
-        url=response.final_url,
+        url=address,
         doi=crossref.doi if crossref else None,
         authors=list(authors),
         year=year,
@@ -351,13 +376,13 @@ def fetch_source(
         product_id=f"{request.event_id}/{request.source_id}",
         event_id=request.event_id,
         path=stored_copy,
-        url=response.final_url,
+        url=address,
         params=params,
         sha256=digest,
         size_bytes=len(response.content),
         retrieved_at=accessed,
         licence=request.licence,
-        licence_source_url=request.licence_source_url or response.final_url,
+        licence_source_url=request.licence_source_url or address,
         provenance=Provenance.real,
         status=ManifestStatus.fetched if stored_copy else ManifestStatus.listed,
         adapter=ADAPTER_NAME,
