@@ -146,7 +146,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 102 | M2 reads short pushes too low; new runs now say so | partly closed | result | owner Q14 |
 | 103 | One M2 refusal test barely holds against earthquakes | still true | result | owner Q14 |
 | 104 | Side outflow is counted; lakes over side outlets and one forecast sentence remain | partly closed | result | owner Q3 |
-| 107 | 13 of 36 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
+| 107 | 14 of 38 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
 | 108 | Three solver conditions stop every event of the benchmark | still true | result | owner Q9, Q10 |
 | 109 | Flow in smooth V-shaped valleys that cross the grid can arrive far too late | still true | life safety | agent, later |
 | 115 | M2's long force window can turn a slide around | still true | result | owner Q14 |

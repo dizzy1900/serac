@@ -3,10 +3,11 @@
 > **NOT r.avaflow.** Everything here is about `serac-swe-voellmy`, the solver of this repository, on
 > made-up beds. No Langtang arrival or reach was read or used.
 >
-> **Not about the stored ensemble.** The ensemble and the other results in this folder came from solver
-> v0.2.0, which is superseded. Every number here is from v0.7.0. They cannot be used to correct those runs.
+> **Not about the stored ensemble.** The ensemble, its surrogate and the pages about them came from solver
+> v0.2.0, which is superseded. A record with a version in its name is from the solver of that version. Every number here is
+> from v0.7.0, except where v0.6.0 is named. They cannot be used to correct the runs of v0.2.0.
 
-Solver v0.7.0 misses 36 of its verification cases (`RELEASE_STATUS.md` gap 84). Condition L2 of the
+Solver v0.7.0 misses 38 of its verification cases (`RELEASE_STATUS.md` gap 84), two of them added on 31 December 2026. Condition L2 of the
 new ensemble asks what each one does to an arrival time. Most of the cases do not measure an arrival:
 they measure an energy, a leak or a height. This page says how each fault is carried to one.
 
@@ -225,8 +226,9 @@ along the grid (section 8 of `SOLVER_CHECKS.md`). So it was expected that both a
 
 ## 6. Results for v0.7.0
 
-**An arrival error was measured on the bed of 33 of the 36 cases. It is a measured effect of the case's fault for 23 of them at
-60 m and 22 at 30 m.** For the other 10 and 11 the arrival does not carry the fault, and three have no arrival at all.
+**An arrival error was measured on the bed of 34 of the 38 cases. It is a measured effect of the case's fault for 24 of them at
+60 m and 22 at 30 m.** For the other 10 and 12 the arrival does not carry the fault. Three have no arrival at all, and one has no reference arrival.
+With the two pool cases of 31 December 2026 the page was made again. The 36 older cases came out the same, value for value.
 
 In per cent of the reference arrival; minus is early. "Own cells" is the largest effect at the cell sizes
 at which the test itself misses. The data are in `reports/runout/arrival_effects_v0.7.0.json`; those of v0.6.0 are beside it. There, only `for_l2_60m` and `for_l2_30m` are
@@ -251,6 +253,8 @@ for L2, and they go together with `worst_place`.
 | energy on climbs | `test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]` | +14.3 | +10.8 |  | +4.7 |  | 31 s ± 1.7 % |
 | energy on climbs | `test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]` | +8.2 | +7.3 |  | +2.6 |  | 45 s ± 4.8 % |
 | noise | `test_noise_on_a_uniform_flow_decays[1.0]` | +8.7 | +3.2 |  | +8.7 |  | 102 s ± 0.0 % |
+| pools | `test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]` | -43.4 | +0.0 | -46.8, -7.3 | -43.4 | -5.3 | 681 s ± 0.2 % |
+| pools | `test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m every 400 m]` | null | null |  | null | null | never arrives |
 | refinement only | `test_the_error_does_not_grow_under_refinement[front at 45 degrees]` | -1.2 | +0.1 |  | -1.2 |  | 201 s ± 0.0 % |
 | refinement only | `test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed` | +0.2 | +0.2 |  | -0.6 |  | 1220 s ± 0.0 % |
 | refinement only | `test_v16_in_subcritical_flow_down_a_stepped_bed` | +0.2 | +0.2 |  | +0.2 |  | 1220 s ± 0.0 % |
@@ -292,6 +296,8 @@ for L2, and they go together with `worst_place`.
 | energy on climbs | `test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]` | early | nothing to climb | +3.1 | -1.0 | **no** | **no** |
 | energy on climbs | `test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]` | early | nothing to climb | -1.1 | -1.1 | **no** | **no** |
 | noise | `test_noise_on_a_uniform_flow_decays[1.0]` | either | no noise in the water | +0.0 | +0.0 | **no** | **no** |
+| pools | `test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]` | early | the same channel without waves in its floor | -35.4 | +4.6 | yes | **no** |
+| pools | `test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m every 400 m]` | early | the same channel without waves in its floor | null | null | **no** | **no** |
 | refinement only | `test_the_error_does_not_grow_under_refinement[front at 45 degrees]` | either | none: all of it is the error | all | all | yes | yes |
 | refinement only | `test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed` | either | none: all of it is the error | all | all | yes | yes |
 | refinement only | `test_v16_in_subcritical_flow_down_a_stepped_bed` | either | none: all of it is the error | all | all | yes | yes |
@@ -370,6 +376,10 @@ These channels have banks of 150 m. In a smooth valley the gain is small or none
   `reports/runout/drop_places_v0.7.0.json`, and section 7 of `reports/runout/SOLVER_CHECKS.md` has old and new side by side. The worst places stay within a point; no number on this page changes.
 - **Drops** are early at every place of the grid: 14 to 47 % at 60 m and 6 to 24 % at 30 m. At 60 m the worst place is much worse than the
   test's own for two of them: 22 for 14 %, and 31 for 24 %. An even slope with the same fall is within 4 %.
+- **Pools** in a diagonal channel two cells wide, with friction 0.03 and 800 m/s²: water crosses the first bed 43 % early at 60 m and 34 to 47 % by the place of the grid. The channel without
+  waves is 8 % early, and the same floor along the grid 10 %. At 30 m it is on time at the test's place and up to 7 % early at others, so the fault is not carried there.
+  **The second bed has no number.** By the rule of this page, a mean depth over 0.5 m, the flow of the reference never arrives: it stays thinner, and the solver's does not. By the rule of the test, 0.3 m in any place,
+  the solver is 34 % early at 60 m (33 to 41 %) and 21 % at 30 m (21 to 25 %). That was expected to give a number for L2 (section 5.5) and does not. The definition was fixed before the runs, so it was not changed.
 - **Dams** fill early, because the crest is too low: 31 to 42 % at 60 m and 13 to 19 % at 30 m, at the worst place.
   With each cell at its highest ground the same lakes are 1 to 7 % early, so the averaged crest is nearly all of it.
   The **wall one cell thick** leaks almost from the start at either size. The same wall drawn with 30 m cells
@@ -435,13 +445,13 @@ L2 does not let anything excuse creep, so a 30 m grid cannot be launched before 
 - No factor taken from this table can correct a run: the effects depend on the distance, the place of the grid and the
   beds chosen here.
 
-**L2** has a number for 23 of the 36 cases at 60 m and for 22 at 30 m. By the rule that is in place it stays refused. An arrival that should not exist, as
+**L2** has a number for 24 of the 38 cases at 60 m and for 22 at 30 m. By the rule that is in place it stays refused. An arrival that should not exist, as
 near the top of the climbs, has no relative error, so more runs of this kind will not give those cases a number.
 
 ## 7. How to repeat it
 
 One command runs what is missing for the source in the tree, and another writes the data and the table. The prose of
-section 6 is for v0.7.0 and has to be written again for another solver. The whole of it, 637 runs, took about 17 minutes of processor time, the longest single run about 2.
+section 6 is for v0.7.0 and has to be written again for another solver. The whole of it, 667 runs, took about 17 minutes of processor time, the longest single run about 2.
 A new solver repeats 449 of them, about 4 minutes; those of the independent scheme are kept.
 
 ```

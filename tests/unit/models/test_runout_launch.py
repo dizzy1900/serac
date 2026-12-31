@@ -441,12 +441,29 @@ def test_a_list_of_misses_that_cannot_be_read_stops_the_launch(ready: Path, text
 
 
 def test_the_launcher_reads_the_misses_of_the_solver_in_this_tree(repo_root: Path) -> None:
-    from tests.unit.models import test_runout_solver_acceptance, test_runout_solver_channels
+    from tests.unit.models import (
+        test_runout_solver_acceptance,
+        test_runout_solver_channels,
+        test_runout_solver_pools,
+    )
 
     misses = launcher.verification_misses(repo_root)
-    assert misses == [*test_runout_solver_acceptance.UNMET, *test_runout_solver_channels.UNMET]
+    assert misses == [
+        *test_runout_solver_acceptance.UNMET,
+        *test_runout_solver_channels.UNMET,
+        *test_runout_solver_pools.UNMET,
+    ]
     written = ", ".join(f"{name}=-0.1" for name in misses)
     assert re.fullmatch(RECORD_VALUES["v0.4 verification criteria missed"], written)
+    assert launcher._missed_criteria(written) == dict.fromkeys(misses, -0.1)
+
+
+def test_no_file_with_missed_cases_of_the_solver_is_left_out(repo_root: Path) -> None:
+    """The pools had a list of their own for a day, which no condition read (gap 212)."""
+    folder = repo_root / "tests" / "unit" / "models"
+    files = folder.glob("test_runout_solver*.py")
+    holding = {p for p in files if re.search(r"^UNMET\b", p.read_text("utf-8"), re.MULTILINE)}
+    assert {repo_root / name for name in launcher.SOLVER_TESTS} == holding
 
 
 def _rewrite(repo: Path, old: str, new: str) -> None:

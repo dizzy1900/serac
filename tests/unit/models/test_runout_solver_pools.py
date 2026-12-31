@@ -8,8 +8,8 @@ solver was run on any of them; the higher friction was chosen afterwards, becaus
 A strict expected failure says that a bound is missed, and stays silent if the miss grows. So each
 bed has a second test, which passes today and fails if the error grows by more than one point.
 
-The `UNMET` list here is not read by the launch conditions of the ensemble or by the conditions of
-the benchmark, which take theirs from the two older files (gap 212).
+Launch condition L2 of the ensemble and the solver conditions of the benchmark read the `UNMET` list
+here, as they do those of the two older files (`SOLVER_TESTS` in `launch.py`).
 """
 
 from __future__ import annotations
@@ -22,8 +22,10 @@ from tests.unit.models.test_runout_solver_acceptance import run, staircase
 
 # fmt: off
 UNMET: dict[str, str] = {
-    "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m, 250 m]": "389 s for 705 s",
-    "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m, 400 m]": "804 s for 1252 s",
+    "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]":
+        "389 s for 705 s",
+    "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-3 m every 400 m]":
+        "804 s for 1252 s",
 }
 # fmt: on
 """Cases the solver in this tree misses; `conftest.py` makes each a strict xfail."""
@@ -111,18 +113,21 @@ ARRIVALS = {
 """From `diagonal_pools_v0.7.0.json`, at one place of the grid. The other two beds have no settled
 reference at high friction: nothing arrives there within 25 minutes, in either scheme."""
 
+NAMES = [f"{friction}-{bed.replace(', ', ' every ')}" for friction, bed in ARRIVALS]
+"""Without a comma: the launch record of the ensemble lists missed cases with commas between."""
+
 THIRD_BED_S = 1303.0
 """Bed "4 m, 560 m" at high friction and 60 m cells. The later the better: this solver needs over an
 hour at 7.5 m cells along the grid, and the independent scheme lets nothing through."""
 
 
-@pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS))
+@pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS), ids=NAMES)
 def test_water_crosses_pools_in_a_diagonal_channel_on_time(friction: str, bed: str) -> None:
     due, _ = ARRIVALS[friction, bed]
     assert pool_arrival(60.0, *BEDS[bed], friction=friction) == pytest.approx(due, rel=0.1)
 
 
-@pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS))
+@pytest.mark.parametrize(("friction", "bed"), list(ARRIVALS), ids=NAMES)
 def test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0(friction: str, bed: str) -> None:
     due, today = ARRIVALS[friction, bed]
     error = pool_arrival(60.0, *BEDS[bed], friction=friction) / due - 1.0

@@ -147,7 +147,7 @@ replaced an approach that looked more standard on paper:
 These are v0.7.0's, from `reports/runout/verification_v0.7.0.json`, `oblique_channels_v0.7.0.json` and the
 acceptance tests. The two rows over drops hold for v0.6.0 as well: it gives the same arrivals on those beds, to the last digit stored. The
 entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
-lists thirty-six of them; the two over pools came later (gap 212). Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
+counts thirty-eight, with the two over pools (gap 212). Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
 `verification_v0.3.0.json`, and `verification.json` for v0.2.0. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
 
