@@ -135,7 +135,8 @@ class WaveformFeed(ABC):
 
     @abstractmethod
     def run(self, on_chunk: Callable[[SeismicTrace], None], *, max_chunks: int | None) -> int:
-        """Deliver chunks to `on_chunk` until `max_chunks` or disconnect; return chunk count."""
+        """Deliver chunks to `on_chunk` until `max_chunks`, `close`, or a disconnect that the feed
+        does not come back from; return chunk count. A feed may come back for ever."""
 
     @abstractmethod
     def close(self) -> None:

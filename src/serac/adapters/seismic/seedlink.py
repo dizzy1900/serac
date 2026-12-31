@@ -4,32 +4,54 @@ Each SeedLink packet arrives as one ObsPy trace (one 512-byte MiniSEED record); 
 re-encoded through `obspy_codec.trace_to_chunk` so a live record and a replay chunk look the
 same downstream. Sequence numbers count per SNCL from zero for the lifetime of the feed.
 
-The server hostname comes from settings (`SERAC_SEEDLINK_SERVER`, default
-`geofon.gfz.de:18000`). **That endpoint is configuration, not a verified fact.** On 2026-12-31
-it served this client for 35 minutes and then did not answer for the rest of a four-hour run
-(docs/LIVE_RECEPTION.md; RELEASE_STATUS.md Known gaps 193 to 195). `describe()` is
-the dry run and checks nothing.
+The servers come from settings (`SERAC_SEEDLINK_SERVER`, `host:port`, more than one with commas, in
+order). **They are configuration, not verified facts.** On 2026-12-31 one of them served this client
+for 35 minutes and then did not answer for the rest of a four-hour run (docs/LIVE_RECEPTION.md;
+RELEASE_STATUS.md Known gaps 193 to 195). `describe()` is the dry run and checks nothing.
 
-Two things reconnect. ObsPy itself comes back 30 s after it lost a stream, and asks for what it
-missed. If that fails, the loop in `run` opens a new client, which starts at the newest record.
-It gives up after `max_reconnects` failures in a row; a record that arrives starts the count
-again. An error in the code that takes the records is not a lost connection and is raised.
+**After a lost connection.** Only the loop in `SeedLinkFeed.run` reconnects; ObsPy's own way back is
+closed, because it hides refusals, never waits longer and knows one server. The loop goes on until
+it is stopped, unless `max_reconnects` is given. The pause doubles from `FIRST_PAUSE_S` to
+`LONGEST_PAUSE_S`, less up to a fifth by chance, and starts again once a new record arrives.
+
+**Which server.** After `TRIES_PER_SERVER` failures in a row the feed turns to the next one, and
+after the last to the first. A failure is: no connection, a connection that breaks, or no byte from
+the server for `SILENT_AFTER_S`. One quiet station among others is none. The feed stays with a
+server that works and does not go back to the first by itself.
+
+**What was missed** is asked for by time, for each station from its last record on. Sequence numbers
+are used only when a server refuses that, and only with the server that gave them: ringserver, which
+EarthScope runs, starts at the newest record when a number is no longer valid, and its numbers begin
+again after 16.7 million records of all stations. So a server sends some records again. A record
+with the same stream, time and samples is handed over once; servers that cut records differently
+would give some samples twice. What no server has any more is counted in `gaps`. All of this is
+remembered by the feed object only: a new process starts at the newest record.
+
+An error in the code that takes the records, or in serac's own, is not a lost connection and is
+raised.
 """
 
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import logging
+import random
 import socket
+import threading
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
-from obspy import Trace
+from lxml.etree import XMLSyntaxError
+from obspy import Trace, UTCDateTime
 from obspy.clients.seedlink.client.seedlinkconnection import SeedLinkConnection
-from obspy.clients.seedlink.easyseedlink import EasySeedLinkClient
+from obspy.clients.seedlink.easyseedlink import (
+    EasySeedLinkClient,
+    EasySeedLinkClientException,
+)
 from obspy.clients.seedlink.seedlinkexception import SeedLinkException
 
 from serac.adapters.seismic.obspy_codec import sncl_of, trace_to_chunk
@@ -42,8 +64,32 @@ from serac.settings import get_settings
 logger = logging.getLogger(__name__)
 
 ADAPTER_NAME = "SeedLinkFeed"
-ADAPTER_VERSION = "0.1.0"
+ADAPTER_VERSION = "0.2.0"
 CONNECT_TIMEOUT_S = 10.0
+
+# Where the numbers come from. All but the first are judgements of an AI agent, not measured optima.
+SILENT_AFTER_S = 120.0
+"""ObsPy's own limit, which the four hours of docs/LIVE_RECEPTION.md ran with."""
+FIRST_PAUSE_S = 5.0
+LONGEST_PAUSE_S = 300.0
+"""A dead server is asked about 50 times in 3 h 25 min; on 2026-12-31 it was 572 times."""
+TRIES_PER_SERVER = 2
+"""The first new try heals a connection that broke by chance, the second failure is the server's."""
+MARGIN_S = 300.0
+"""Asked for again before the last record, for records that come out of order. The longest silence
+of one station while others went on was 318 s, and then everything came late."""
+LOOK_BACK_S = 3600.0
+"""A stream further than this behind the newest one does not set where to go on: a dead station
+would make a server send days again. The longest outage of one station in four hours was 3059 s."""
+SETTLED_S = 600.0
+"""Only a connection that lasted this long is taken to have sent what it had of the time before."""
+REMEMBERED = 10_000
+"""For each stream, records by which a repeated one is known: 11 hours of the shortest, 4.1 s."""
+AHEAD_S = 60.0
+"""A record that ends further in the future has a wrong clock and does not set where to go on."""
+
+LOST_CONNECTION = (OSError, SeedLinkException, EasySeedLinkClientException, XMLSyntaxError)
+Station = tuple[str, str]
 UNVERIFIED_NOTE = (
     "SeedLink server hostname is configuration (SERAC_SEEDLINK_SERVER); no run of serac has "
     "shown that it delivers steadily or on time. Try it with `make smoke-online`."
@@ -60,6 +106,12 @@ class SeedLinkClientLike(Protocol):
     on_data: Callable[[Trace], None]
 
     def select_stream(self, net: str, station: str, selector: str | None = None) -> None: ...
+
+    def go_on(self, since: Mapping[Station, datetime], after: Mapping[Station, int]) -> None:
+        """Ask each station for its records since a time, or if refused after a number."""
+
+    def numbers(self) -> dict[Station, int]:
+        """The sequence number of the last record of each station."""
 
     def run(self) -> None: ...
 
@@ -78,19 +130,34 @@ def addresses_of(host: str, port: int) -> list[str]:
 
 
 class _Connection(SeedLinkConnection):  # type: ignore[misc]
-    """`SeedLinkConnection` that can connect without a time limit on the stream.
+    """`SeedLinkConnection` that connects once, without a time limit on the stream.
 
     ObsPy 1.5 uses one `timeout` for two things. Left at None, `connect()` compares a number with
     None and always fails, on every server. Set for good, `collect()` ends the stream when no
-    packet comes for that long. So it is set only while connecting, also when ObsPy reconnects.
+    packet comes for that long. So it is set only while connecting.
 
     ObsPy also tries only the first address of a name. Here each is tried in turn.
+
+    Whatever goes wrong later, ObsPy calls `connect()` again, for ever and at a fixed pace, also
+    when the server refuses every station. Here the second call raises, so that the feed decides.
     """
 
     timeout: float | None
     sladdr: str
 
+    def __init__(self) -> None:
+        super().__init__()
+        self.netto = SILENT_AFTER_S
+        self.netdly = 0.25  # what ObsPy waits before the call that raises
+        self.since: dict[Station, datetime] = {}
+        self._was_connected = False
+
     def connect(self) -> None:
+        if self._was_connected:
+            raise SeedLinkException(
+                f"{self.sladdr}: the connection broke, was refused, or was silent for "
+                f"{SILENT_AFTER_S:g} s"
+            )
         name = self.sladdr
         host, _, port = name.rpartition(":")
         failure: Exception | None = None
@@ -101,15 +168,38 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
                 try:
                     super().connect()
                 except (SeedLinkException, OSError) as exc:
+                    if isinstance(exc.__context__, TypeError):
+                        raise exc.__context__ from None  # a fault in the code, as gap 58 was
                     logger.warning("%s at %s did not answer: %s", name, address, exc)
                     failure = exc
                 else:
                     logger.info("%s answered at %s", name, address)
+                    self._was_connected = True
                     return
         finally:
             self.timeout = None
             self.sladdr = name
         raise failure or SeedLinkException(f"{name} has no address")
+
+    def negotiate_station(self, curstream: Any) -> None:
+        """Go on by time. A server that refuses is asked by number, or for what comes next."""
+        since = self.since.get((curstream.net, curstream.station))
+        number, self.begin_time = curstream.seqnum, None
+        try:
+            if since is not None:
+                self.begin_time, curstream.seqnum = UTCDateTime(since), -1
+                try:
+                    super().negotiate_station(curstream)
+                    return
+                except SeedLinkException as exc:
+                    name = f"{curstream.net}.{curstream.station}"
+                    logger.warning("%s: %s not sent since a time: %s", self.sladdr, name, exc)
+                    self.begin_time, curstream.seqnum = None, number
+            super().negotiate_station(curstream)
+        except OSError:
+            # ObsPy would leave out this station and go on listening without it.
+            self.disconnect()
+            raise
 
     def receive_data(self, maxbytes: int, code: Any) -> bytes:
         """No bytes mean that the server hung up. ObsPy waits for more, up to two minutes."""
@@ -128,6 +218,15 @@ class _ObsPyClient(EasySeedLinkClient):  # type: ignore[misc]
         self.conn.set_sl_address(f"{self.server_hostname}:{self.server_port}")
         self.connect()
         self.on_data: Callable[[Trace], None] = lambda _trace: None
+
+    def go_on(self, since: Mapping[Station, datetime], after: Mapping[Station, int]) -> None:
+        self.conn.since = dict(since)
+        for stream in self.conn.streams:
+            # ObsPy asks for the number plus one, and the highest is FFFFFF.
+            stream.seqnum = min(after.get((stream.net, stream.station), -1), 0xFFFFFE)
+
+    def numbers(self) -> dict[Station, int]:
+        return {(s.net, s.station): s.seqnum for s in self.conn.streams if s.seqnum != -1}
 
     def terminate(self) -> None:
         self.conn.terminate()
@@ -165,8 +264,59 @@ class FeedDescription:
         }
 
 
+@dataclass(frozen=True)
+class FeedStatus:
+    """What the one who runs the feed can ask at any time, also from another thread."""
+
+    server: str
+    connected: bool
+    """A connection is open. That alone does not mean that records come."""
+    no_record_since: datetime | None
+    """When the last new record arrived; the start of the run if none has; None before it."""
+    last_record: dict[str, datetime | None]
+    """The same for each stream asked for; None if it never sent one."""
+    failures_in_a_row: int
+    reconnects: int
+    """New tries after a failure, also those that failed."""
+    switches: int
+    gaps: dict[str, int]
+    missing_s: dict[str, float]
+    repeated: int
+    last_error: str | None
+
+    def line(self, now: datetime) -> str:
+        """One line for an operator."""
+
+        def ago(when: datetime | None) -> str:
+            return "never" if when is None else f"{(now - when).total_seconds():.0f} s ago"
+
+        quiet = sorted(
+            self.last_record.items(), key=lambda i: i[1] or datetime.min.replace(tzinfo=UTC)
+        )
+        return (
+            f"{'connected to' if self.connected else 'NOT CONNECTED, last tried'} {self.server}; "
+            f"no new record since {self.no_record_since:%Y-%m-%dT%H:%M:%SZ} "
+            f"({ago(self.no_record_since)}); "
+            if self.no_record_since is not None
+            else f"not started; {self.server}; "
+        ) + (
+            f"{self.failures_in_a_row} failures in a row, {self.reconnects} new tries, "
+            f"{self.switches} changes of server, {sum(self.gaps.values())} gaps "
+            f"({sum(self.missing_s.values()):.0f} s), {self.repeated} repeated records left out; "
+            f"last record of each stream: {', '.join(f'{k} {ago(v)}' for k, v in quiet)}"
+        )
+
+
+def server_list(servers: str) -> list[str]:
+    """`host:port`, or several with commas, in the order in which they are tried."""
+    found = list(dict.fromkeys(name.strip() for name in servers.split(",") if name.strip()))
+    if not found:
+        raise SeedLinkFeedError("no SeedLink server is named")
+    return found
+
+
 class SeedLinkFeed(WaveformFeed):
-    """Live chunks from a SeedLink server, delivered to a callback."""
+    """Live chunks from SeedLink servers, one at a time, delivered to a callback."""
 
     def __init__(
         self,
@@ -174,21 +324,49 @@ class SeedLinkFeed(WaveformFeed):
         *,
         client_factory: Callable[[str], SeedLinkClientLike] = obspy_client_factory,
         clock: Clock | None = None,
-        max_reconnects: int = 3,
-        reconnect_delay_s: float = 5.0,
+        max_reconnects: int | None = None,
+        reconnect_delay_s: float = FIRST_PAUSE_S,
+        longest_delay_s: float = LONGEST_PAUSE_S,
+        chance: Callable[[], float] = random.random,
     ) -> None:
-        self.server = server or get_settings().serac_seedlink_server
+        """`max_reconnects=None` never gives up. With a number, that many failures in a row are
+        forgiven, and a server that ends the stream ends the run."""
+        self.servers = server_list(server or get_settings().serac_seedlink_server)
+        self.server = self.servers[0]
+        """The one in use."""
         self._factory = client_factory
         self._clock = clock or WallClock()
         self.max_reconnects = max_reconnects
         self.reconnect_delay_s = reconnect_delay_s
+        self.longest_delay_s = longest_delay_s
+        self._chance = chance
         self._sncls: list[Sncl] = []
         self._client: SeedLinkClientLike | None = None
+        self._closing = threading.Event()
         self._sequence: dict[str, int] = {}
         self._delivered = 0
+        self._failures = 0
+        self._last_error: str | None = None
         self.reconnects = 0
+        self.switches = 0
         self.unasked: Counter[str] = Counter()
         """Records left out because their stream was not subscribed, for each stream."""
+        self.repeated: Counter[str] = Counter()
+        """Records left out because they had been handed over before, for each stream."""
+        self.gaps: Counter[str] = Counter()
+        """How often a record began later than the one before ended, with or without a break. A
+        record that comes late may fill it, so this is an upper limit."""
+        self.missing_s: dict[str, float] = {}
+
+        self._started: datetime | None = None
+        self._streaming_since: datetime | None = None
+        self._arrived: dict[str, datetime] = {}
+        self._due: dict[str, datetime] = {}  # when the next sample of a stream is due
+        self._opened: datetime | None = None  # when the connection in use began to stream
+        self._reached: dict[str, datetime] = {}  # newest sample from each settled server
+        self._handed_over: dict[str, dict[bytes, datetime]] = {}
+        self._forgotten: datetime | None = None  # no record that ended later was forgotten
+        self._numbers: dict[Station, int] = {}  # of the server in use
 
     def subscribe(self, sncls: Sequence[Sncl]) -> None:
         if not sncls:
@@ -197,7 +375,24 @@ class SeedLinkFeed(WaveformFeed):
 
     def describe(self) -> FeedDescription:
         """What `run` would subscribe to; touches no network."""
-        return FeedDescription(server=self.server, streams=[s.key for s in self._sncls])
+        return FeedDescription(server=",".join(self.servers), streams=[s.key for s in self._sncls])
+
+    def status(self) -> FeedStatus:
+        """Since when no record has come, from which server, and what happened so far."""
+        arrived = dict(self._arrived)
+        return FeedStatus(
+            server=self.server,
+            connected=self._client is not None,
+            no_record_since=max(arrived.values(), default=self._started),
+            last_record={sncl.key: arrived.get(sncl.key) for sncl in self._sncls},
+            failures_in_a_row=self._failures,
+            reconnects=self.reconnects,
+            switches=self.switches,
+            gaps=dict(self.gaps),
+            missing_s=dict(self.missing_s),
+            repeated=sum(dict(self.repeated).values()),
+            last_error=self._last_error,
+        )
 
     def _provenance(self) -> TraceProvenance:
         return TraceProvenance(
@@ -208,20 +403,64 @@ class SeedLinkFeed(WaveformFeed):
         )
 
     def _chunk(self, trace: Trace) -> SeismicTrace:
-        stats = trace.stats
-        key = f"{stats.network}.{stats.station}.{stats.location}.{stats.channel}"
+        key = sncl_of(trace).key
         sequence = self._sequence.get(key, 0)
         self._sequence[key] = sequence + 1
         return trace_to_chunk(trace, provenance=self._provenance(), sequence=sequence)
 
+    def _missed_since(self) -> dict[Station, datetime]:
+        """From when on to ask each station. Empty for the first connection."""
+        if self._streaming_since is None:
+            return {}
+        now = self._clock.now()
+        newest = self._reached.get(self.server) or max(
+            self._reached.values(), default=self._streaming_since
+        )
+        oldest: dict[Station, datetime] = {}
+        for sncl in self._sncls:
+            station = (sncl.network, sncl.station)
+            due = self._due.get(sncl.key, self._streaming_since)
+            oldest[station] = min(due, oldest.get(station, now))
+        floor = newest - timedelta(seconds=LOOK_BACK_S)
+        margin = timedelta(seconds=MARGIN_S)
+        return {
+            station: max(max(due, floor) - margin, self._forgotten or floor - margin)
+            for station, due in oldest.items()
+        }
+
     def _open(self) -> SeedLinkClientLike:
-        client = self._factory(self.server)
+        client = self._client = self._factory(self.server)
         for sncl in self._sncls:
             # Without a location code the server sends the channel of every sensor. An empty
             # code cannot be asked for in a way all servers know, so `run` leaves out the rest.
             client.select_stream(sncl.network, sncl.station, sncl.location + sncl.channel)
-        self._client = client
+        client.go_on(self._missed_since(), self._numbers)
         return client
+
+    def _note(self, trace: Trace, mark: bytes) -> None:
+        """Remember a record that was handed over."""
+        key, now = sncl_of(trace).key, self._clock.now()
+        start = trace.stats.starttime.datetime.replace(tzinfo=UTC)
+        sample = timedelta(seconds=float(trace.stats.delta))
+        end = trace.stats.endtime.datetime.replace(tzinfo=UTC) + sample
+        if end > now + timedelta(seconds=AHEAD_S):
+            logger.warning("%s: a record ends in the future, at %s", key, end)
+            end = now
+        else:
+            due = self._due.get(key, start)
+            if start - due > sample:
+                self.gaps[key] += 1
+                self.missing_s[key] = self.missing_s.get(key, 0) + (start - due).total_seconds()
+                logger.info("%s: nothing between %s and %s", key, due, start)
+            self._due[key] = max(end, due)
+            if self._opened and now - self._opened >= timedelta(seconds=SETTLED_S):
+                self._reached[self.server] = max(end, self._reached.get(self.server, end))
+        marks = self._handed_over.setdefault(key, {})
+        marks[mark] = end
+        if len(marks) > REMEMBERED:
+            gone = marks.pop(next(iter(marks)))
+            self._forgotten = max(gone, self._forgotten or gone)
+        self._arrived[key] = now
 
     def run(self, on_chunk: Callable[[SeismicTrace], None], *, max_chunks: int | None) -> int:
         if not self._sncls:
@@ -230,52 +469,116 @@ class SeedLinkFeed(WaveformFeed):
             raise SeedLinkFeedError("max_chunks must be positive or None")
         start_count = self._delivered
         wanted = {sncl.key for sncl in self._sncls}
-        attempts = 0
+        self._closing.clear()
+        self._failures = 0
+        self._started = self._started or self._clock.now()
 
         def handle(trace: Trace) -> None:
-            nonlocal attempts
-            attempts = 0
             key = sncl_of(trace).key
             if key not in wanted:
                 if key not in self.unasked:
                     logger.warning("%s sends %s, which was not asked for", self.server, key)
                 self.unasked[key] += 1
                 return
+            mark = _mark(trace)
+            if mark in self._handed_over.get(key, {}):
+                self.repeated[key] += 1
+                return
             try:
                 on_chunk(self._chunk(trace))
             except Exception as exc:
                 raise _RecordError from exc
+            if self._failures:
+                logger.warning("SeedLink %s: new records again", self.server)
+                self._failures = 0
+            self._note(trace, mark)
             self._delivered += 1
-            if max_chunks is not None and self._delivered - start_count >= max_chunks:
+            if self._closing.is_set() or (
+                max_chunks is not None and self._delivered - start_count >= max_chunks
+            ):
                 raise _StopStreamingError
 
         while True:
             try:
                 client = self._open()
                 client.on_data = handle
+                self._opened = self._clock.now()
+                self._streaming_since = self._streaming_since or self._opened
                 client.run()
-                return self._delivered - start_count  # server ended the stream
+                if self.max_reconnects is None and not self._closing.is_set():
+                    raise SeedLinkException(f"{self.server} ended the stream")
+                self._drop()
+                return self._delivered - start_count
             except _StopStreamingError:
-                self.close()
+                self._drop()
                 return self._delivered - start_count
             except _RecordError as failed:
-                self.close()
+                self._drop()
+                self._numbers.clear()  # they count the record that was not taken
                 raise failed.__cause__ or failed from None
-            except Exception as exc:
-                self.close()
-                attempts += 1
-                if attempts > self.max_reconnects:
-                    raise SeedLinkFeedError(
-                        f"SeedLink {self.server}: gave up after {attempts - 1} reconnects: {exc}"
-                    ) from exc
-                self.reconnects += 1
-                logger.warning("SeedLink %s: failure %d in a row: %s", self.server, attempts, exc)
-                self._clock.sleep(self.reconnect_delay_s)
+            except LOST_CONNECTION as exc:
+                self._drop()
+                if self._closing.is_set():
+                    return self._delivered - start_count
+                self._failed(exc)
+                if self._closing.is_set():
+                    return self._delivered - start_count
+            except Exception:
+                self._drop()
+                if self._closing.is_set():  # the socket was closed under ObsPy's hands
+                    return self._delivered - start_count
+                raise
 
-    def close(self) -> None:
+    def _failed(self, exc: Exception) -> None:
+        """Count a failure, choose the server for the next try, and wait; or give up."""
+        self._failures += 1
+        self._last_error = f"{self.server}: {exc}"
+        if self.max_reconnects is not None and self._failures > self.max_reconnects:
+            raise SeedLinkFeedError(
+                f"SeedLink {self.server}: gave up after {self.max_reconnects} reconnects: {exc}"
+            ) from exc
+        self.reconnects += 1
+        failed = self.server
+        if len(self.servers) > 1 and self._failures % TRIES_PER_SERVER == 0:
+            self.server = self.servers[(self.servers.index(self.server) + 1) % len(self.servers)]
+            self.switches += 1
+            self._numbers.clear()  # they belong to one server
+        # The exponent has a limit because 2.0**1024 is an error, months into an outage.
+        pause = min(
+            self.longest_delay_s, self.reconnect_delay_s * 2.0 ** min(self._failures - 1, 30)
+        )
+        pause *= 1 - 0.2 * self._chance()
+        logger.warning(
+            "SeedLink %s: failure %d in a row: %s. NOBODY IS LISTENING; no new record since %s. "
+            "Next try in %.0f s at %s",
+            failed,
+            self._failures,
+            exc,
+            self.status().no_record_since,
+            pause,
+            self.server,
+        )
+        self._clock.sleep(pause)
+
+    def _drop(self) -> None:
         client, self._client = self._client, None
         if client is None:
             return
         # closing a half-open connection must not mask the real error
         with contextlib.suppress(Exception):
+            self._numbers.update(client.numbers())
+        with contextlib.suppress(Exception):
             client.close()
+
+    def close(self) -> None:
+        """Disconnect and let `run` end. From another thread that takes until the next record, the
+        end of a pause or `SILENT_AFTER_S`."""
+        self._closing.set()
+        self._drop()
+
+
+def _mark(trace: Trace) -> bytes:
+    """The same for the same record from any server: its time, its rate and its samples."""
+    stats = trace.stats
+    head = f"{stats.starttime.ns} {stats.npts} {stats.sampling_rate}".encode()
+    return hashlib.blake2b(head + trace.data.tobytes(), digest_size=8).digest()

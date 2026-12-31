@@ -10,8 +10,10 @@ Exposes:
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -128,30 +130,55 @@ def run_seedlink(
     ],
     bus: BusOption = "in_memory",
     server: Annotated[
-        str | None, typer.Option("--server", help="host:port; default from settings.")
+        str | None,
+        typer.Option(
+            "--server",
+            help="host:port, or several with commas, in order; default from settings.",
+        ),
     ] = None,
     max_chunks: Annotated[
         int | None, typer.Option("--max-chunks", help="Stop after N chunks.")
     ] = None,
+    max_reconnects: Annotated[
+        int | None,
+        typer.Option(
+            "--max-reconnects", help="Give up after more than N failures in a row; default never."
+        ),
+    ] = None,
+    status_every: Annotated[
+        float, typer.Option("--status-every", min=1, help="Seconds between status lines (stderr).")
+    ] = 300.0,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Describe; do not connect.")] = False,
 ) -> None:
-    """Ingest a SeedLink feed onto serac.waveforms (endpoint unverified; see RELEASE_STATUS)."""
+    """Ingest a SeedLink feed onto serac.waveforms (endpoint unverified; see RELEASE_STATUS).
+
+    Runs until stopped. A lost connection is tried again, also at the next server.
+    """
     from serac.adapters.seismic.seedlink import SeedLinkFeed
     from serac.domain.seismic import Sncl
     from serac.streaming.seedlink_ingestor import SeedLinkIngestor
 
     sncls = [Sncl.from_key(key) for key in stream]
-    feed = SeedLinkFeed(server)
+    feed = SeedLinkFeed(server, max_reconnects=max_reconnects)
     feed.subscribe(sncls)
     if dry_run:
         for key, value in feed.describe().as_dict().items():
             typer.echo(f"{key}: {value}")
         return
     message_bus = _bus(bus)
+    ended = threading.Event()
+
+    def say_status() -> None:
+        while not ended.wait(status_every):
+            typer.echo(feed.status().line(datetime.now(tz=UTC)), err=True)
+
+    threading.Thread(target=say_status, name="feed-status", daemon=True).start()
     try:
         summary = SeedLinkIngestor(feed, message_bus).run(sncls, max_chunks=max_chunks)
     finally:
+        ended.set()
         message_bus.close()
+        typer.echo(feed.status().line(datetime.now(tz=UTC)), err=True)
     typer.echo(f"published {summary.chunks_published} chunks from {feed.server}")
 
 
