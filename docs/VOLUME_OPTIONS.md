@@ -4,7 +4,9 @@ Design study for the step between detection (L2) and runout (L3), 31 December 20
 or held-out record was opened. An AI agent wrote it, and a second one refuted parts of it (section 6). No person has reviewed it.
 
 > **For the owner:** this page says, as ratios, how strongly volume moves the model's arrivals. It gives no arrival time and no reach.
-> To answer Q6 of `docs/OWNER_DECISIONS.md` blind, answer it first and read this afterwards.
+> Q6 of `docs/OWNER_DECISIONS.md` had to be answered before reading this. It is answered.
+
+> **Since then:** on 31 December 2026 the owner chose the range 10 to 200 million m³ (Q6) and said yes to the four classes (Q22), each a factor 2.1 wide. The figures on this page are for 10 to 160 unless it says otherwise, and nothing was computed again.
 
 ## The answer
 

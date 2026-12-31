@@ -111,7 +111,7 @@ DECISIONS = {
     "decided_on": "2027-01-01",
     "contract_change_accepted": True,
     "iou_and_mae_stay_promotion_criteria": True,
-    "release_volume_m3": [1.0e7, 1.6e8],
+    "release_volume_m3": [1.0e7, 2.0e8],
     "bed": {"sha256": BED_SHA256, "may_carry_the_ensemble": True},
 }
 
@@ -296,7 +296,7 @@ def _decision_with(key: str, value: Any) -> Any:
 
 def _add_estimate(document: dict[str, Any]) -> None:
     document["field_notes"]["source_volume_m3"]["public_estimates"].append(
-        {"source_ref": "new", "low": 1.0e8, "high": 2.0e8}
+        {"source_ref": "new", "low": 1.0e8, "high": 2.5e8}
     )
 
 
@@ -327,7 +327,7 @@ def _more_ice(document: dict[str, Any]) -> None:
         _decision_with("decided_by", " "),
         _decision_with("contract_change_accepted", None),
         _decision_with("iou_and_mae_stay_promotion_criteria", "yes"),
-        _decision_with("release_volume_m3", [1.8e7, 1.2e8]),
+        _decision_with("release_volume_m3", [1.0e7, 1.6e8]),
         _decision_with("bed", None),
         _decision_with("bed", {"sha256": BED_SHA256, "may_carry_the_ensemble": False}),
         _decision_with("bed", {"sha256": BED_SHA256, "may_carry_the_ensemble": "yes"}),

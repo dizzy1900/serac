@@ -20,5 +20,5 @@ So an old schema refuses every message from a newer serac, also one that does no
 A `tier` of `null` in `watch-anomaly-score` means the same. Show such a slope as "not watched", never as green, blank or `quiet`, and always show how many there are.
 `quiet` is no all-clear either: hard rock can fail without moving first.
 
-Two new fields are proposed for `cascade-forecast.v0.json`, `transect_reach` (ADR-0019) and `volume_classes` (ADR-0035). Neither is in the file, and both wait for the owner.
+Two new fields are proposed for `cascade-forecast.v0.json`, `transect_reach` (ADR-0019) and `volume_classes` (ADR-0035). The owner said yes to both on 31 December 2026. Neither is in the file yet.
 One of the contract tests in this repository shows the refusal.

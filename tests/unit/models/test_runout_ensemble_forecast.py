@@ -49,7 +49,7 @@ from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, OPEN_CONDITIONI
 from serac.models.runout.verification import NOT_VERIFIED
 
 ORIGIN = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)
-WHOLE = (1.0e7, 1.6e8)
+WHOLE = (1.0e7, 2.0e8)
 
 
 def _forecast(lib: Library, *, allow_superseded: bool = False, **known: object) -> EnsembleForecast:
@@ -372,12 +372,13 @@ def test_a_narrow_volume_window_is_widened_and_says_so(lib: Library) -> None:
     selection = forecast.selection
     assert selection.members.sum() >= 128
     low, high = selection.volume_m3
+    # 128 of 640 members are a fifth of the range's logarithm: a factor 20**0.2, about 1.8
     assert low < 4.0e7 < high and (high / low) / 1.05**2 < 2.0
     assert "widened" in (forecast.cascade.source_volume_m3.notes or "")
 
 
 def test_a_volume_outside_the_design_is_refused(lib: Library) -> None:
-    for volume in ((1.0e6, 9.0e6), (2.0e8, 3.0e8)):
+    for volume in ((1.0e6, 9.0e6), (3.0e8, 4.0e8)):
         with pytest.raises(OutsideDesignError, match="outside the ensemble"):
             _forecast(lib, volume_m3=volume)
     with pytest.raises(ValueError, match="not a volume"):
@@ -386,7 +387,7 @@ def test_a_volume_outside_the_design_is_refused(lib: Library) -> None:
 
 def test_a_volume_partly_outside_is_answered_on_the_overlap_unqualified(lib: Library) -> None:
     forecast = _forecast(_derived(lib), volume_m3=(1.0e8, 4.0e8))
-    assert forecast.selection.volume_m3[1] == 1.6e8
+    assert forecast.selection.volume_m3[1] == 2.0e8
     assert forecast.cascade.confidence_tier == ConfidenceTier.unqualified
     assert any("Only the overlap is used" in a for a in forecast.cascade.assumptions)
 

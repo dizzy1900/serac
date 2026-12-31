@@ -1244,25 +1244,60 @@ The net direction on this corridor is still not known.
 
 **Hashes.** The solver source hash is that of v0.7.0. No launch record, library or launch evidence holds an earlier one. The bed is unchanged.
 
-### Amendment 15 (2026-12-31): the reference for flow over drops was late, and L2 reads two more cases
+### Amendment 15 (2026-12-31): the owner chose the volume range, 10 to 490 million m³
 
 - sha256 of this file before it: `f82b7cae85df4de3e47d4732324b91b1e6836394db42062733719d82aaf2424a`
-- Touches the design: no
+- Touches the design: yes
 - Member outcomes existed: no
 
-**Why.** The independent scheme behind the figures for flow over drops had no wall at the end of its grid, so it arrived late and the solver looked earlier
-than it is (gap 211). The solver has not changed. No member of any block has been run, and no Langtang arrival or reach was read. No threshold, prior, seed, block or design hash changes.
+**Why.** Section 9 left the range of release volumes to the owner (question 3). On 31 December 2026 the owner chose 10 to 490 million m³, in words, to an AI agent that had put three
+ranges to them: 10 to 160, 10 to 200 (which the agent recommended) and 10 to 490. The owner gave no reason. They were told to look nothing up, and asked to say if they had seen or remembered when
+the flood arrived or how the model's flow went at Langtang. They named nothing. No member of any block has been run.
 
-**Known directions of bias (section 3.3).** This replaces the first figure of amendment 9, which amendment 14 let stand:
+**What changes.** In the table of 5.1 the release volume is 10 to 490 million m³, log-uniform. Nothing is left out any more: 200 to 490 (a mass inferred from seismic force, quoted second hand)
+and 233 (adopted for a model run, not peer reviewed) are inside, and so is a press estimate of 100 to 200. They are as weak as before. The range says which volumes are simulated, not which are likely.
+Seeds, blocks, sizes, thresholds and every other range stay. A member keeps its other values, and its volume moves with the range.
 
-- early: flow over level ground broken by drops of 4 to 100 m, by 7 to 46 % at 60 m cells and 4 to 22 % at 30 m, on seven beds with the grid at four places on
-  each, against the independent scheme at 3.75 m cells with a wall at both ends (`reports/runout/grid_convergence_v0.7.0.json`). v0.6.0 gives the same;
-- early, and not listed before: water in a channel two cells wide at 45 degrees crosses pools too early at 60 m cells, by 34 to 47 % on the one test bed where the effect on arrival could be measured (gap 212).
+**What it costs** *[computed from the design's own draws]*:
 
-The net direction on this corridor is still not known. What amendment 9 says of the grid stands: at 60 m one of the seven beds is within 10 % at every place of the grid, at 30 m four.
+- The logarithm of the range goes from 2.77 to 3.89, so each part of it holds 29 % fewer members. Of the 640 library members, 29 % are above 160 million m³ and 24 % above 200.
+- A window of 128 members (2.3, 2.8) is now a factor of about 1.5 either side of a central volume, not 1.3. An estimate tighter than that cannot be honoured.
+- Larger volumes may take longer to compute. The estimates of 5.5 did not count on them. L5 measures it on members 0 to 7 before anything else runs, and its limits stay.
 
-**L2.** The launch program now also reads the missed cases of `tests/unit/models/test_runout_solver_pools.py`, two pools in a diagonal channel. So it counts 38 cases, not 36.
-24 have a number at 60 m cells and 22 at 30 m (`reports/runout/arrival_effects_v0.7.0.json`). The others have none, one of the two new ones among them, so L2 stays refused.
+**Does such a volume fit at the start?** Yes, for all 640 library members, on the 60 m bed in the tree: no volume is lost, and no elevation band had to be widened. Above 300 million m³ the release is
+64 m deep in the middle case and 162 m at most; the code caps it at 300 m. With the old range the most was 56 m. A layer that deep, at rest on the river, is far from what a depth-averaged model is made for.
+No flow was computed for this.
+
+**L6 and L9.** L6 no longer has a list of estimates that may lie outside: every one in the event record must be inside the range. L9 stays unmet. Its answers count only from `owner_decisions.json`,
+which the owner writes, and three of the four are open.
+
+**Hashes.** The design is version 2.2.0 and every block has a new design hash (`design.json`). No library, launch record or launch evidence holds an earlier one.
+
+### Amendment 16 (2026-12-31): the owner changed the volume range to 10 to 200 million m³
+
+- sha256 of this file before it: `dadb17d5399d9a657f365c08912e9ed3273fd69ce433592679737c778db6df5d`
+- Touches the design: yes
+- Member outcomes existed: no
+
+**Why.** Within the hour after amendment 15 the owner changed their mind, in words and without a reason: 10 to 200 million m³, the range the agent had recommended. Amendment 15 stands as it was
+written, and this one replaces its range. No member of any block has been run.
+
+**What the owner had been told in between**, by the same agent: that with 490 about a quarter of the runs would lie above 200 million m³, where only the two weakest estimates are; that the largest
+releases would start up to 162 m deep; and, for the question on volume classes (Q22), that a study of old runs with 10 to 160 million m³ puts the misses of the 5 % early bound at an estimated 12 to 19 % for the largest slides.
+From that study's page the owner could also have learned how strongly volume moves the model's arrivals. They were told no arrival time and no reach at Langtang, and named none.
+
+**What changes.** The release volume is 10 to 200 million m³, log-uniform. **Left out again,** as in 5.1: 200 to 490, a seismic force equivalent quoted second hand, and 233, adopted for a model run
+in a report that is not peer reviewed. The press estimate of 100 to 200 is inside. If the slide was larger than 200, no member has its size. Everything else in amendment 15 that is not about the number stays.
+
+**What it costs** *[computed from the design's own draws]*, against the 10 to 160 of 5.1:
+
+- The logarithm of the range goes from 2.77 to 3.00, so each part of it holds 7 % fewer members. Of the 640 library members, 8 % are above 160 million m³.
+- A window of 128 members is a factor of about 1.35 either side of a central volume, not 1.3.
+- All 640 library volumes fit at the start on the 60 m bed in the tree, without loss and without a wider band. The deepest release is 69 m, against 56 m. No flow was computed for this.
+
+**L6 and L9.** L6 has its list of the two estimates left out again, and holds. L9 stays unmet, as in amendment 15.
+
+**Hashes.** The design is version 2.3.0, and every block has a new design hash (`design.json`). Version 2.2.0 was never merged or run.
 
 ## 12. References
 

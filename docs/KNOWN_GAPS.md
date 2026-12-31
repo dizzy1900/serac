@@ -12,8 +12,8 @@ The same night 180 and 186 were closed by new measurements of the solver; 211 an
 After that 211 was closed and 212 partly closed: the figures for flow over drops are corrected, and the pools are counted.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 180 gaps, 22 are closed, 29 partly closed, 118 still true, and 11 cannot be checked from the repository.** Of the 158 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-22 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 26 later, and 19 by nobody.
+**Of 180 gaps, 22 are closed, 29 partly closed, 118 still true, and 11 cannot be checked from the repository.** Of the 158 not closed, 76 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+22 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 28 later, and 19 by nobody.
 
 ## The ten that matter most
 
@@ -180,8 +180,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 147 | Two event records contradicted themselves | closed | documents | done: `src/serac/validation/events.py` |
 | 148 | `CLAUDE.md` lacks a subagent role that a job file names | still true | documents | owner, no question yet |
 | 149 | Nothing gives a release volume within hours | still true | life safety | nobody: no such method found |
-| 150 | Without a volume, bounds hold on average and not for each size | still true | life safety | owner Q22 |
-| 151 | A new optional field breaks older readers; `contracts/README.md` now tells them | partly closed | contract | owner Q7, Q22 |
+| 150 | Without a volume, bounds hold on average and not for each size | still true | life safety | agent, later |
+| 151 | A new optional field breaks older readers; `contracts/README.md` now tells them | partly closed | contract | agent, later |
 | 152 | A published event list has places in the wrong rows; serac does not read it | not checkable here | documents | outside person |
 | 160 | Documents denied that r.avaflow is public; corrected, but it was never run | partly closed | result | agent after timing run |
 | 161 | Alarms in the valley were studied since; serac takes no such signal | partly closed | life safety | outside person |
