@@ -9,7 +9,8 @@ on 31 December 2026:
 * PAPER: Mergili et al. 2025, doi:10.5194/gmd-18-9879-2025;
 * GRASS: the manual pages `grass`, `r.in.ascii` and `g.region` of GRASS GIS 8.4.
 
-**r.avaflow has never been run by serac.** Every `Parameter` says whether its meaning is STATED
+r.avaflow was first run by serac on 31 December 2026, and one name was changed then (amendment 1 of
+the plan). Every `Parameter` says whether its meaning is STATED
 there or INFERRED here. Three things only the probes can settle, and the code stops without them:
 what the turbulent friction value means, which time a grid has, and what an empty cell is.
 An AI agent wrote it and no person has reviewed it.
@@ -133,12 +134,25 @@ def parameters(run: Run, zeta: Zeta | None, *, timing: bool = False) -> list[Par
     third = third_value(run, zeta)
     grids = build(run)
     out = [
+        Parameter(
+            "-e",
+            "",
+            said,
+            "'Model execution' only, in its own list of options. With neither this nor -v it also "
+            "draws pictures, and ends with an error where R is missing",
+        ),
         Parameter("prefix", prefix_of(run), said, "letters and digits only"),
         Parameter("cellsize", f"{run.dx}", said, "m; else taken from the elevation map"),
         Parameter("phases", "1", said, "single-phase model"),
         Parameter("ctopo", "0", said, "heights and velocities 'in vertical direction'"),
         Parameter("elevation", "bed", said, "the ground under the flow, m"),
-        Parameter("hrelease1", "depth", said, "release height, m; 0 and not empty where dry"),
+        Parameter(
+            "hrelease",
+            "depth",
+            meant,
+            "release height, m; 0 and not empty where dry. The manual names hrelease1 for one "
+            "phase, and revision 7 refuses that. This name is in its own list of options",
+        ),
         Parameter(
             "friction",
             f"{angle},{angle},{third:.8g}",
@@ -201,8 +215,7 @@ LEFT_AT_DEFAULT = {
     "entrainment, tstop": "their switches are 0",
     "indir": "recommended by the manual; our grids are already GRASS maps when it starts",
     "flags k, m, t": "not given: no kept maps, one run, no waves",
-    "flag v": "not given: no pictures. The manual calls it active by default, so look at the echo: "
-    "pictures would add to the processor time",
+    "flag v": "not given: no pictures. It is active if -e is not given either, so -e is",
 }
 """What the command does not name, and why. INFERRED, all of it."""
 

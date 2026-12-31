@@ -370,7 +370,8 @@ def test_no_case_has_a_command_before_the_probes_have_decided(run: Run) -> None:
         run.kind == "S" or run.case.family == "A"
     )
     assert ("vinx1=speed_x" in argv) == (run.kind == "S" or run.case.family in "BC")
-    assert not any(a.startswith("-") and a != "-a" for a in argv)
+    assert argv.count("-e") == 1  # without it r.avaflow also draws pictures
+    assert not any(a.startswith("-") and a not in ("-a", "-e") for a in argv)
     assert option(run, Zeta.XI, "time") == f"2,{run.end_s:g}"
     assert option(run, Zeta.XI, "time", timing=True) == f"{run.end_s:g},{run.end_s:g}"
     assert option(run, Zeta.XI, "prefix").isalnum()
@@ -421,7 +422,7 @@ def test_our_scripts_are_valid_shell_and_the_container_has_no_network(tmp_path: 
         subprocess.run(["sh", "-n", str(tmp_path / name)], check=True)
     text = (tmp_path / "inside.sh").read_text()
     assert "input=/work/in/speed_y.asc output=speed_y type=DCELL || exit 90" in text
-    assert "timeout -k 60 14400 r.avaflow.40G prefix=P4east60m" in text
+    assert "timeout -k 60 14400 r.avaflow.40G -e prefix=P4east60m" in text
     argv = rav.container_command("img", tmp_path)
     assert argv[argv.index("--network") + 1] == "none"
     assert argv[argv.index("--cpus") + 1] == "2" and argv[argv.index("--memory") + 1] == "4g"

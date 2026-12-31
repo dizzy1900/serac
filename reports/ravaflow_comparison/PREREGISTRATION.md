@@ -241,3 +241,12 @@ Made on 31 December 2026 by the agent that wrote the grid maker and the reader, 
 **Changed by the agent that registered the plan**, before registration and before anything was run or built.
 
 37. *Bounds on the container:* 2 processors, 4 GB and the lowest priority, because the machine is shared. 4 GB is what section 6 already estimated. If memory runs out, that is the machine's fault, as before. No limit, case or setting was changed.
+
+## 11. Amendments after registration
+**Amendment 1, 31 December 2026,** by the agent that registered the plan, before any probe had given a grid.
+*Seen until then:* r.avaflow refused all five probes, twice each ("Please revise the definition of flow release"; ten rows in `rows.jsonl`). After that it was tried on small made-up grids that are not in the plan, to learn what it accepts and why it ended with an error. Seen there: whether it ended, which files it writes, and its summary table. In one of them the volume fell by a fifth within 1 s; its water lay against a steep rim. Nothing was changed because of that.
+No case and no serac run had been made. No limit, case, measure or friction value was changed.
+1. *Name of the release.* The option is `hrelease`, from the program's own list of options. The manual says `hrelease1`, which revision 7 refuses for one phase. The names of the speeds, `vinx1` and `viny1`, stay.
+2. *Flag `e`* ("Model execution") is given. With neither `e` nor `v` it also draws pictures, and ends with an error where R is missing.
+3. *Recipe, section 6.* It builds, as `infra/docker/ravaflow/Dockerfile`: also `git` and `ca-certificates`, without which `g.extension` stops, and one small library of our own. GRASS 8.4.1 keeps small maps in memory, and its function `Segment_release` fails for them, which r.avaflow calls at its end. The program then stopped with a memory fault after all its work,
+with its summary file empty. This is a fault around the solver, which section 6 allows to mend: `segment_release_guard.c` gives such memory back as GRASS's own `Segment_close` does. Nothing of r.avaflow was opened or changed for it. The place was found from a stack trace, and the cause in GRASS's source.

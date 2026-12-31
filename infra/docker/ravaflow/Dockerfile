@@ -31,3 +31,9 @@ RUN cd package && unzip -q r.avaflow.40G.zip \
  && nice -n 19 grass --tmp-project XY --exec \
       g.extension extension=r.avaflow.40G url=/home/flow/package/r.avaflow.40G \
  && grass --tmp-project XY --exec sh -c 'command -v r.avaflow.40G && command -v r.avaflow.main'
+
+# A fault of GRASS 8.4.1 itself, with small maps; the file says which. r.avaflow is not changed.
+COPY segment_release_guard.c /home/flow/
+RUN gcc -O2 -Wall -Werror -shared -fPIC -I/usr/lib/grass84/include \
+      -o /home/flow/segment_release_guard.so segment_release_guard.c
+ENV LD_PRELOAD=/home/flow/segment_release_guard.so
