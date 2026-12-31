@@ -7,9 +7,12 @@ from pathlib import Path
 
 import pytest
 
+from serac.pipelines import replay
 from serac.pipelines.replay import ReplayConfig, ReplayError, parse_speed, run_replay
 from serac.ports.clock import VirtualClock
 from serac.streaming.cap_stage import CapKind
+from serac.streaming.detector_port import StubDetector
+from serac.streaming.detector_stub import DetectorStubConfig
 from serac.streaming.replay_source import SYNTHETIC_EVENT_ID, SyntheticReplaySource
 
 START = datetime(2030, 1, 1, tzinfo=UTC)
@@ -72,6 +75,24 @@ def test_every_hop_is_read_on_the_clock_the_replay_was_given(
     assert 0.0 < wall.first_chunk_to_first_detection_s <= wall.total_run_s
     assert wall.first_chunk_to_first_detection_s % 5.0 == 0.0  # only the pacing takes time here
     assert wall.first_detection_to_first_cap_s == 0.0
+
+
+def test_a_trained_detector_gets_the_same_clock(
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The trained detector takes another path into the lane; the stub stands in for it here."""
+    stand_in = StubDetector(DetectorStubConfig(allow_synthetic=True))
+    monkeypatch.setattr(replay, "build_trained_detector", lambda *_args, **_kwargs: stand_in)
+    config = ReplayConfig(
+        event_id=SYNTHETIC_EVENT_ID,
+        speed=1.0,
+        repo_root=repo_root,
+        report_dir=tmp_path,
+        detector_kind="discriminator",
+    )
+    report = run_replay(config, clock=VirtualClock(START), source=SyntheticReplaySource())
+    hop = report.wall_clock_latencies.first_chunk_to_first_detection_s
+    assert hop is not None and 0.0 < hop <= report.wall_clock_latencies.total_run_s
 
 
 def test_speed_two_halves_the_waits(repo_root: Path, tmp_path: Path) -> None:
