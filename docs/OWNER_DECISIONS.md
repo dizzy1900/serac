@@ -23,7 +23,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **answered** on 31 December 2026: yes | |
 | **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **answered** on 31 December 2026: yes | |
 | **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **answered** on 31 December 2026: yes | |
-| **Q9** | Who draws the source outlines? | Find a person now | **now** | |
+| **Q9** | Who draws the source outlines? | Find a person now | **answered** on 31 December 2026: nobody, for now | |
 | **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
@@ -51,7 +51,7 @@ If you have seen or remember some of it, say so in your answer. The plans must s
 
 ## What comes before what
 
-1. **Now:** Q1, Q9, Q11, Q12a and then Q12b, and Q13. Finding people takes longest.
+1. **Now:** Q1, because finding people takes longest. Then Q11, Q12a and then Q12b, and Q13. These four are about the benchmark, which stands still while nobody draws the outlines (Q9).
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
 3. **Q3**, once a specialist has looked. It does not depend on the solver.
@@ -228,7 +228,18 @@ The classes would be four equal parts of the range, on a logarithmic scale. None
 
 No model has been run on it. `uv run serac benchmark status` lists what stops it.
 
-### Q9. Who draws the source outlines?
+### Q9. Who draws the source outlines? (answered)
+
+**Nobody, for now.** The owner's answer of 31 December 2026, against the recommendation below. It can be changed on any day: the page for the person who draws stays ready.
+
+What follows from it, in an agent's words:
+
+- The benchmark stands still. `serac benchmark freeze` refuses while the outlines are missing, so no test says whether a forecast beats simple laws at places it was not fitted to.
+- The check against Langtang is not lost yet. It is lost only if the rules are frozen without its outline, so **do not freeze them without asking the owner again.**
+- An agent must still not draw them.
+- The ensemble does not wait for this.
+
+What follows is the question as it stood.
 
 Seven outlines at five sites are missing. Without them four of the six test sites cannot run and count as misses, and the check against Langtang is lost for good if the rules are frozen first.
 
@@ -341,7 +352,6 @@ Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
 Q1   Reviewer:                         runout specialist now / go on without
-Q9   Source outlines:                  I look for a person / nobody
 Q11a False pits:                       state the limit / allow one build
 Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
 Q12a Extra runs count in the budget:   yes / no

@@ -28,7 +28,7 @@ part 1 of L0 (ADR-0023).
 | 1 | An alarm in one valley | put the questions of [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md) to the operator of the gauges on the Seti Khola | the owner. The desk study is **done**; it says when not to build one |
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
-| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1, Q9), then workflow 5 |
+| 4 | A specialist's review and the source outlines, then the benchmark | send the invitation | the owner (Q1), then workflow 5. **Nobody draws the outlines for now** (Q9, 31 December 2026), so the benchmark stands still |
 | 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
@@ -188,6 +188,7 @@ names off CI's list, as far as they are met.
 2. **Finish the event pack for Langtang.** Terrain, traced path and the four transects are there (C17 of `reports/runout_benchmark/AMENDMENTS.md`). Only the source
    outline of item 3 is missing. If the freeze is made without it, rule R8 and the friction conditioned on Langtang stay "not evaluated" for good.
 3. **Source outlines** for Bondo, Kolka, Aru, Flat Creek and Langtang, drawn by a person who has seen no model output. An agent that has read model results must not draw them.
+   **The owner's answer of 31 December 2026 is "nobody, for now" (Q9).** So items 4 to 6 wait, and nobody freezes the rules without asking the owner again.
    Give that person `docs/SOURCE_OUTLINES.md` as a file and nothing else. A link leads to the project's front page, which states model results.
 4. **Decide whether the top-ups count towards the budget** (the owner, Q12 of `docs/OWNER_DECISIONS.md`). On made-up valleys the measured cost with solver v0.7.0 is 74 core-hours
    (36 to 149) against 120, and 115 (56 to 218) with the expected top-ups, so the cost does not stop `freeze`. With all those of the new analyses it is 195. The protocol does not say whether top-ups count.

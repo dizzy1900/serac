@@ -128,7 +128,7 @@ failed build, half of it was for another project, and its serac runs used a with
 For the owner:
 
 1. **Find a runout specialist** and send the invitation (`docs/SPECIALIST_INVITATION.md`). Several decisions rest on that person's judgement: the benchmark's conditions, the solver's known faults and the river bed.
-2. **Answer the questions marked "now"** in `docs/OWNER_DECISIONS.md`, and look for a person to draw the source outlines. It has to be somebody else than the specialist.
+2. **Answer the questions marked "now"** in `docs/OWNER_DECISIONS.md`. Nobody draws the source outlines for now (Q9), so the benchmark stands still. If that changes, it has to be somebody else than the specialist.
 
 For an agent, without waiting for anybody:
 
@@ -145,7 +145,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-Q2, Q6, Q7, Q8 and Q22 are answered: Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are built (`transect_reach`, `volume_classes`; amendments 18 and 19). They were filled from made-up runs only, and no alert reads them (gaps 234 to 237). ADR-0035's rules for warnings and for sources of a volume are **not** accepted. Q8 is yes too: the two old accuracy targets go on guarding promotion. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Q2, Q6 to Q9 and Q22 are answered: Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are built (`transect_reach`, `volume_classes`; amendments 18 and 19). They were filled from made-up runs only, and no alert reads them (gaps 234 to 237). ADR-0035's rules for warnings and for sources of a volume are **not** accepted. Q8 is yes too: the two old accuracy targets go on guarding promotion. Q9 is "nobody, for now": no agent may draw the outlines, or freeze the benchmark's rules without asking the owner again. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
