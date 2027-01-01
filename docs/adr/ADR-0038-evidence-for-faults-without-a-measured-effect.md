@@ -18,7 +18,7 @@ The evidence that option B asks for was gathered on made-up beds: the plan in `r
 - **The three without an arrival.** The argument for the two slab cases holds on a plane and breaks on every bed with a drop next to the slab. The argument for the flow that stops gives no bound.
 - **The pool without a reference** has one 105 m downstream. There the solver is 40 to 47 % early at 60 m cells.
 - **Eight cases that L2 already takes** hold a number smaller than the fault's part: the sills and the higher drops.
-- **Errors do not add up.** On a made-up valley with several faults the whole error was earlier than the sum of the separate ones in 12 of 12, by 2 to 13 points.
+- **Errors do not add up in general.** On a made-up valley with several faults the whole error was earlier than the sum of the separate ones in 12 of 12, by 2 to 13 points. In one valley of the checking agent they did add up.
 
 **A rule loosened after its failures were seen is weaker than one fixed before.** L2 was written before the effects of these cases were measured. Every text below was written with all 38 results on the table. It cannot be blind again.
 
@@ -54,7 +54,7 @@ As the evidence stands, the cases would fall like this. This table is what the d
 
 | Cases | At 60 m | At 30 m |
 |---|---|---|
-| 25 to 30 (climbs, step, run-up along the grid), 33 (noise) | (b) | (b) |
+| 25 to 30 (climbs, step, run-up along the grid), 33 (noise) | (b), for a release 900 m long, a pass at half the flow's head and `mu` up to 0.02 | (b), for the same range; from a pass at 0.95 of the head it is hidden |
 | 23 (slow slug) | (a), as today | (b) |
 | 31 (run-up along a diagonal channel) | (c): 8.4 points | (c): 5.4 points |
 | 24 (first pool) | (a), as today | (c): 4.6 points at the test's place; the sign changes with the place of the grid |
@@ -89,4 +89,4 @@ The other launch conditions are not touched, and ten of twelve were not met on 3
 - Whether any of this holds on a real valley. Nothing here was compared with a measured flow or with another program.
 - Whether the fault's part stays below the whole error with the friction of real debris. It grew with friction, and nothing above `mu` 0.02 was tried.
 - How far from a drop a body at rest has to be. "About a cell" is read from five beds.
-- Whether beds exist that break the seven "bounds" verdicts. One agent looked for an hour.
+- Which further beds break the "bounds" verdicts. One agent looked for about 18 minutes of processor time and broke them just beside the tested range: with a pass at 0.95 of the flow's head at 30 m, with `mu` 0.05 at 60 m, and with a short release, where the reference itself may be the one that is wrong.

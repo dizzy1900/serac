@@ -1,6 +1,6 @@
 # Evidence for question Q5: what was found
 
-31 December 2026 and 1 January 2027. Solver `serac-swe-voellmy` v0.7.0. **NOT r.avaflow.**
+31 December 2026, corrected on 1 January 2027 after a second agent tried to break it (section 10). Solver `serac-swe-voellmy` v0.7.0. **NOT r.avaflow.**
 
 This page gives the results of the plan in [`L2_EVIDENCE_PLAN.md`](L2_EVIDENCE_PLAN.md), which was committed and pushed before any
 of these runs. The numbers are in [`l2_evidence_v0.7.0.json`](l2_evidence_v0.7.0.json), made by
@@ -21,14 +21,14 @@ of these runs. The numbers are in [`l2_evidence_v0.7.0.json`](l2_evidence_v0.7.0
 | What Q5 asks about | Found |
 |---|---|
 | The ten at 60 m with an error that "could not be pinned on the fault" | In **seven** (cases 25 to 30, 33) the whole error is no smaller than the fault's part, on the bed of the case. In **one** (31) it is smaller: hidden by 2 points. In **one** (32) the ways of measuring disagree about the sign, so the fault's part is not known. In **one** (34) the answer depends on how wide the place is where an arrival is read. |
-| The same at 30 m (twelve cases) | Seven bound the fault, three of them only because a larger error of the other sign is there too. Case 31 is hidden by 3 points, case 24 by 5. Case 32 **cannot be excused**. Case 34 as at 60 m. |
+| The same at 30 m (twelve cases) | Eight bound the fault on the bed of the case, three of them only because a larger error of the other sign is there too, and in two of those three the ways disagree about the sign by a little. Case 31 is hidden by 3 points, case 24 by 5. Case 32 **cannot be excused**. Case 34 as at 60 m. |
 | Do the two parts keep their signs when the bed is varied? | **No.** The part that the control ascribes to the climb is mostly late at 60 m and mostly early at 30 m. It grows with friction, which was tried only up to `mu` 0.02. |
 | A pass close to the height the flow can just climb | **Cannot be excused by a number.** On a 20 % slope with the pass at 1.15 of the flow's head the solver is 72 to 77 % early at every cell size from 60 to 7.5 m. |
 | The two slab cases | No bound in per cent exists. The bound by volume **holds on a plane** for the slab of the tests and **breaks** on every bed that has a drop next to the slab's edge, at 60 m and at 30 m. |
 | The flow that stops | The argument of the plan gives **no bound**: what could still move is far more than an arrival needs. Measured: on the bed of the test nothing below the slope changes in six hours. On four of the six beds built to break it, something does. |
 | The second pool | A reference that is deep enough **exists** 105 m downstream of the test's station. There the solver is 40 to 47 % early at 60 m and 27 to 30 % early at 30 m, and almost all of that is the fault. |
-| Creep at 30 m | Three of the four ways of counting give 0 cells. The fourth, the one L2 uses today, gives 3 cells, and a solver without any fault would give 1.5 and fail it too. |
-| A valley with several faults | The errors **do not add up**. In all 12 valleys the whole error was earlier than the sum of the separate ones, by 2 to 13 points. |
+| Creep at 30 m | Two of the four ways of counting give 0 cells for the slab of the tests, one gives 1.5, and the one L2 uses today gives 3; a solver without any fault would give 1.5 there and fail it too. |
+| A valley with several faults | The errors **do not add up**. In all 12 valleys the whole error at the last station was earlier than the sum of the separate ones, by 2 to 13 points. The checking agent found one valley of its own in which they did add up. |
 | Class A, which L2 already takes | In eight cases at each cell size the number L2 holds is smaller than the fault's part by the stored control: the five sills by 4 to 7 points, the three higher drops by 2 to 3. |
 
 "Cannot be excused" was found four times: the pass near the top, case 32 at 30 m, the slab argument on beds with a drop, and the
@@ -132,12 +132,16 @@ three frictions, five mixtures), at 60 and 30 m:
   without friction. It stayed below the whole error (+10.5 at `mu` 0.02). Nothing above `mu` 0.02 was tried.
 - In the steepest, thinnest, fastest variant (100 %, 2.5 m, 60 m/s) F1 is -8.3 at 30 m where E is -4.8. The reference there is
   known to 5 points only, so by the rule of the plan this is not "hidden". It is the closest the sweep came.
-- **The verdict holds for**: a pass at half the flow's head, slopes of 5 to 100 %, depths of 2.5 to 20 m, speeds of 20 to 60 m/s,
-  `mu` up to 0.02, on a bed along the grid.
+- **The verdict holds for**: a release 900 m long, a pass at half the flow's head, slopes of 5 to 100 %, depths of 2.5 to 20 m,
+  speeds of 20 to 60 m/s, `mu` up to 0.02, on a bed along the grid. **Just beside that range it breaks**: see section 10 for a
+  higher pass, more friction and a short release.
+- On the 60 and 100 % variants with friction the reference is known to 5 to 9 points only, so nothing smaller than that could
+  have been found hidden there.
 
 **Close to the top it cannot be excused by a number.** The pass was put at 1.05, 1.1 and 1.15 of the head that the flow brings.
-The reference arrives in all nine, at 3.75, 7.5 and 1.875 m cells, but on the 20 % slope at 1.15 its three arrivals are 312, 321
-and 337 s, so it is itself known to 8 % there.
+The reference arrives in all nine, at 3.75, 7.5 and 1.875 m cells. On the 20 % slope it is itself poorly known: its three
+arrivals span 9 % at 1.05, 16 % at 1.1 (81 to 94 s) and 8 % at 1.15 (312 to 337 s). So the 1.1 row of that slope lies within
+what the reference can tell, and the 1.15 row does not.
 
 | Bed | Pass at | 60 m | 30 m | 15 m | 7.5 m |
 |---|---|---|---|---|---|
@@ -155,7 +159,8 @@ Three things follow. The error **grows as the cells shrink**, so a finer grid do
 numbers move by less than 3 points, so the cosine is not the cause. And the small late error at 60 m near the top is two errors
 that cancel: the front's own lateness and an early error that is larger on fine cells. The stored runs show that at 1.2 of the
 head the solver arrives where the reference never does. **So: where a pass is higher than the flow's head, an arrival of the solver
-beyond it cannot be trusted, and no per cent bounds the error.** Between half the head and 1.05 nothing was run.
+beyond it cannot be trusted, and no per cent bounds the error.** Between half the head and 1.05 this page ran nothing; the
+checking agent did, and found the whole error hiding the fault's part from 0.95 of the head at 30 m (section 10).
 
 ### 4.2 Channels that are not along the grid (cases 31 and 32)
 
@@ -173,9 +178,10 @@ are the same to a tenth of a point.
 
 ### 4.3 Noise (case 33): the whole error bounds the fault
 
-Noise of 0.02 to 1 m on the flow, five draws, at Froude numbers 0.6, 1.0 and 1.2: the arrival moved by **0.3 point at most at 60 m
+Noise of 0.02 to 1 m on the flow that changes from cell to cell, five draws at Froude number 1.0 and two each at 0.6 and 1.2:
+the arrival moved by **0.3 point at most at 60 m
 and 0.4 at 30 m**. The 8.7 and 3.2 points of the case are the front's own. With `mu` 0.005 and `xi` 1000 the flow did not reach
-the station at all, with noise or without, so friction was not tested.
+the station at all, with noise or without, so friction was not tested. Long waves and a bump at the front move the arrival by more, in the reference as well (section 10).
 
 ### 4.4 Surge into still water (case 34): it depends on the width of the place
 
@@ -217,7 +223,8 @@ Step by step, as the plan has it.
 1. *The fault acts only where a face is steeper than friction holds.* Held: nine layers at 0.5, 0.95 and 0.99 of the friction slope
    (`mu` 0.1, 0.3, 0.5) moved **0 cells** at 60, 30 and 15 m.
 2. *It ends.* Held on every plane: in all 22 slabs nothing changed between half an hour and six hours. **Not held on the beds with a
-   drop**: there the depth still changed by 1 to 7 mm in the second half hour.
+   drop**: there the depth still changed by 0.3 to 7 mm in the second half hour. The checking agent found a plane on which it fails too:
+   a slope of 29.9 % under `mu` 0.3 (section 10).
 3. *The volume V that the fault puts beyond the right edge.* On a plane, against this solver at 7.5 and 3.75 m:
 
 | Face | V at 60 m cells, m² per metre | V at 30 m cells |
@@ -232,9 +239,9 @@ Step by step, as the plan has it.
    V does not grow steadily with the face. It depends on how the right slump happens to sit in the cells.
 4. *Below 30 m² no arrival is possible, whatever the ground below.* **Broken.** See the beds below.
 5. *No bound in per cent exists* where an arrival is made that should not be. That stands.
-6. *A flow that crosses the slumped edge.* A surge of 5 or 10 m reached the stations 0.0 to 2.4 % sooner over the solver's own slump
-   than over the right one. A surge of 2 m reached neither station in any run. The whole error of those runs against 7.5 m cells is
-   +2 to +31 %, which is the front's own and not the slab's.
+6. *A flow that crosses the slumped edge.* A surge of 10 m reached the two stations between 2.4 % sooner and 0.6 % later over
+   the solver's own slump than over the right one; a surge of 5 m reached only the first. A surge of 2 m reached neither station
+   in any run. The whole error of those runs against 7.5 m cells is -2 to +31 %, which is the front's own and not the slab's.
 
 **Beds built to break it.** A drop of 50 m with a trough at its foot, placed where the right slump ends. What collects in the
 trough, in m² per metre; 30 is an arrival:
@@ -254,14 +261,15 @@ much higher than 5 m. **The bound of step 4 therefore holds only where the groun
 many cells was not measured. The funnel breaks it at 30 m as the plan expected, and not at 60 m.
 
 **Verdict for cases 35 and 36.** On a plane, for a face of 5 m or less: the fault moves less than an arrival needs, at both cell
-sizes (26 m² at most, which is close to 30). For faces of 10 m and more at 60 m, and for any slab with a drop within about a cell
+sizes (26 m² at most in the sweep, and 27.1 on the 78 planes the checking agent tried, which is close to 30). For faces of 10 m and more at 60 m, and for any slab with a drop within about a cell
 of its edge at either cell size: **cannot be excused**. An arrival appears where the fine grids have none, and no per cent bounds it.
 
 ### 5.2 The flow that stops (case 37)
 
-1. *The fault starts after the front has stopped.* Held on all 18 runs: below the foot of the slope the fastest cell has speed
-   exactly 0 at every time looked at, from half an hour to six hours. What still moves is on the steep slope.
-2. *The deposit below the slope does not change.* Held, value for value, on the bed of the test, with the brink at the foot and with
+1. *The fault starts after the front has stopped.* Held on all 21 runs (seven beds, three cell sizes): below the foot of the
+   slope the fastest cell has speed exactly 0 at every time looked at, from half an hour to six hours. What still moves is on the steep slope.
+2. *The deposit below the slope does not change.* "Below" is counted from two cells past the foot, which leaves out the wedge
+   at the foot itself. Held, value for value, on the bed of the test, with the brink at the foot and with
    the release of 60 m, at 90, 60 and 30 m. **Not held** on four beds:
 
 | Bed | Cells | Largest change below the foot, half an hour to six hours |
@@ -273,20 +281,21 @@ of its edge at either cell size: **cannot be excused**. An arrival appears where
 
    On the long slope the flow was still running at 3.2 m/s after half an hour, so half an hour was too short there, and part of
    that change is flow that had simply not finished. How much is the fault cannot be said: there is no reference for material at rest.
-3. *What can still move, W.* 4,300 to 10,800 m² per metre on five beds, 45 with the brink at the foot, 270 to 660 with `mu` 0.055.
+3. *What can still move, W.* 4,300 to 10,800 m² per metre on five beds (the test's own among them), 45 with the brink at the foot, 270 to 660 with `mu` 0.055.
 4. and 5. **W is above 30 m² on every bed, so by the plan's own rule no bound exists.**
 
 What was measured in its place:
 
 - **Volume that changes place after half an hour**: 32, 22 and 9 m² per metre at 90, 60 and 30 m on the bed of the test. The first
   is just above what an arrival needs. Up to 738 m² on the long slope.
-- **Ground that passes 0.5 m for the first time after half an hour**: none in 17 of 18 runs. One cell, on the long slope at 30 m
+- **Ground that passes 0.5 m for the first time after half an hour**: none in 20 of 21 runs. One cell, on the long slope at 30 m
   cells, on the steep part above the foot.
 - **The slow cell of the test**: 0.4 m/s at half an hour in a film 2 cm deep, 0.6 mm/s at one hour, 0.1 mm/s at four hours, 0 by
   six. It decays.
 
-**Verdict for case 37.** On the bed of the test and on the two beds nearest to it the fault changed no arrival and nothing below the
-slope in six hours. As a bound it **cannot be excused**: the argument needs a small W and W is not small, and on beds with a long
+**Verdict for case 37.** On the bed of the test, with the brink at the foot and with the larger release, the fault changed no
+arrival and nothing from two cells below the slope in six hours. The checking agent moved the foot by a quarter of a cell and
+made the release 45 m longer, and at 90 m cells the deposit then changed by about 1 m (section 10). As a bound it **cannot be excused**: the argument needs a small W and W is not small, and on beds with a long
 slope, with friction that barely holds, or with a hollow, the deposit did change.
 
 ### 5.3 What these arguments are worth
@@ -318,7 +327,9 @@ The floor, the channel, the water and the friction are those of the test. Only t
 the same floor along the grid is as early shows it is the pools and not the diagonal. At the other stations that count E is
 -4 to -40 at 60 m and +4 to -27 at 30 m; the error grows downstream, pool by pool. By the test's own rule at the test's own
 station the solver is 33 to 41 % early at 60 m and 21 to 25 % at 30 m. This is not blind: the solver's arrival at the test's
-station was known before the stations were chosen, though the stations were chosen from the reference.
+station was known before the stations were chosen, though the stations were chosen from the reference. **The number depends on
+the reading of the plan.** The plan says "nearest, upstream and downstream". The program took the nearer hollow, downstream. Had it
+taken the upstream one first, as the sentence names them, E would be -23 to -32 at 60 m and -12 to -17 at 30 m: about half.
 
 ## 7. Creep: what each way of counting gives and lets through
 
@@ -329,14 +340,17 @@ Cells travelled in six hours. Slabs on a 20 % slope with `mu` 0.3.
 | 1. A layer that friction holds, from the start | 0 | 0 | 0 | 0 | Any slumping of a steep edge, right or wrong. It would have caught the old fault, a held layer that slides. |
 | 2. The slab, from the start (**L2 today**) | 0, 0, 3, 4 | 0, **3**, 4, 6 | 2, 4, 6, 13 | 0.4 to 3.3; 0.8 to 6.5; 1.5 to 13 | Nothing more than today. But it fails a solver that is exactly right, and fails harder the finer the cells. |
 | 3. The slab, from half an hour on | 0 | 0 | 0 | 0 | A slump of any length that ends within half an hour, so also the 124 m² of section 5.1. It would catch a slab that never rests. |
-| 4. The slab, beyond the right slump | -0.4 to 1.5 | -0.8 to **1.5** | 0 to 1 | 0 | A slump up to one cell too long. It needs a finer run of the same solver as its reference. |
+| 4. The slab, beyond the right slump | -0.8 to 1.5 | -0.8 to **1.5** | 0 to 1 | 0 | A slump up to one cell too long. It needs a finer run of the same solver as its reference. |
 
 The four numbers in each cell of rows 2 and 4 are for faces of 2, 5, 10 and 20 m; bold is the slab of the tests. A held layer that
 a small flow runs into did not creep either: 0 cells at all three cell sizes.
 
 By reading 2 the criterion is **not met at 30 m** (3 cells) and is **met at 60 m only for faces up to 5 m**. By reading 4 it is not
-met at 30 m for the 5 m slab (1.5 cells) nor at 60 m for the 10 m slab (1.5). By readings 1 and 3 it is met everywhere that was
-tried. The page does not choose. That is the owner's, in Q5.
+met at 30 m for the 5 m slab (1.5 cells) nor at 60 m for the 10 m slab (1.5), and it is exactly one cell, which is not less than
+one, for the 10 m slab at 30 m and the 5 m slab at 15 m. By readings 1 and 3 it is met on every body of this page. On two bodies
+of the checking agent it is not what it seems: coarse cells hold a layer 5 % steeper than friction holds, which readings 1 and 3
+pass, and a slab on a slope where friction barely holds still travels 4 cells after half an hour, which reading 3 fails and a
+solver without fault would fail as well (section 10). The page does not choose. That is the owner's, in Q5.
 
 ## 8. A valley with several faults: the errors do not add up
 
@@ -358,9 +372,9 @@ an even slope (E). Three orders, two frictions, 60 and 30 m cells. At the last s
 | S E D P, high | 60 m | -13.9 | -8.3 | -5.6 |
 | | 30 m | -5.9 | -3.4 | -2.5 |
 
-- **In none of the 12 do the errors add up** within the 2 points the plan set. The whole is always **earlier** than the sum, by 2.3
-  to 12.6 points. One fault leaves the flow in a state in which the next does more.
-- **Every whole error is early**, 4 to 20 %. The sill, which is late in its own test, is early here.
+- **In none of the 12 do the errors add up** within the 2 points the plan set. At the last station the whole is always **earlier**
+  than the sum, by 2.3 to 12.6 points; at two stations on the way it is later, by less than a point. One fault leaves the flow in a state in which the next does more.
+- **Every whole error at the last station is early**, 4 to 20 %. At the first station it can be a little late. The sill, which is late in its own test, is early here.
 - The order matters: the same three stretches give -10.8 to -14.2 at 60 m with low friction.
 - **In a channel two cells wide at 45 degrees** the same valleys are 18 to 31 % early at 60 m. At 30 m they are 6 to 16 % early in
   five of six, and 1 % in the sixth. The even valley alone is 4 and 13 % early there at 60 m.
@@ -381,4 +395,37 @@ too late, but it is wrong all the same, and a real valley may lean the other way
 
 ## 10. The attempt to break it
 
-To be filled in when the agent that was given only the plan, the diff and the rules has reported.
+One fresh agent was given the plan, the diff and the rules, and nothing else. It ran beds of its own for about 18 minutes of
+processor time, with the unchanged solver, and changed no file. **Its runs were not repeated by the agent that wrote this page.**
+Its scripts were not committed. It checked more than 60 numbers of this page against the record and found the errors that are
+now corrected above: two counts in section 1, three ranges in sections 5.1 and 7, the count of runs in 5.2, and the draws in 4.3.
+
+**What it broke.**
+
+| Claim | Its bed | What it found |
+|---|---|---|
+| The climbs: the whole error bounds the fault (4.1) | 20 % slope, 5 m, 40 m/s, pass at 0.6 to 1.0 of the head | At 30 m the climb's part by the control grows from -2.4 to -8.6 points while E falls from +6.1 to -0.4. **Hidden by 5.2 points at 0.95 of the head and by 8.2 at 1.0.** At 60 m, and on a 10 % slope, nothing is hidden. |
+| The same | `mu` 0.05, 10 m deep, pass at half the head | At 60 m the solver **never arrives**; the reference does, at 58 to 61 s. At 30 m E is +25.2. With `mu` 0.03 and 0.04, E is +13.7 and +18.5 at 60 m. |
+| The same | a release 60 m long instead of 900 | The solver arrives at every cell size, with or without the climb; **the reference never does**. The two programs differ by a factor of 2 to 3 in the depth of a short slug after 1.5 km, and finer cells drive them apart. Which is right is not known. Every whole error on this page rests on that reference. |
+| Noise moves the arrival by 0.4 point at most (4.3) | long waves, a bump or a dip at the front | 1 to 3.6 points in the solver. Most of it is real: the reference moves too. Solver less reference is up to 2.2 points at 60 m and 1.5 at 30 m, less than the whole error of the case. |
+| The same | noise of 0.5 m in the bed | The reference is 14 points later, the solver 3 to 6: coarse cells smooth the roughness away. |
+| Nothing below the slope changes on the bed of the test (5.2) | the foot moved by 22.5 m; or the release 45 m longer; 90 m cells | A cell below the foot changes by 1.1 m between half an hour and six hours, and 130 to 234 m² change place. At 60 and 30 m nothing changes. No cell newly passed 0.5 m in any of its 39 runs. |
+| "It ends" (5.1, step 2) and reading 3 of creep | 5 m slab on 29.9 % with `mu` 0.3 | At 30 m the front travels 4 cells after half an hour, at 15 m 3 cells. On 29.5 % nothing moves after half an hour. |
+| Readings 1 and 3 of creep let nothing wrong through | a layer at 1.05 of the friction slope | 0 cells at 60 and 30 m, 2 cells at 15 m: the coarse grids hold what friction should not. |
+| The errors do not add up (8) | a valley with the even stretch first, then pools and a sill | Whole -7.4, sum -6.8 at 60 m; -1.4 and -1.1 at 30 m. **They add up there.** |
+
+**What held on its beds.**
+
+- The slab of the tests on a plane: 78 beds (the slab shifted against the cells, other lengths, frictions and slopes, two slabs
+  side by side, a sloping top). The largest volume beyond the right edge was 27.1 m², against the 30 an arrival needs.
+- Two climbs in a row, and a climb followed by a descent: nothing hidden.
+- Four more valleys of its own: the whole was never later than the sum at the last station.
+- The choice of the station for the second pool follows the program's reading of the plan (see section 6 for the other reading).
+
+**What this changes.** The verdict "the whole error bounds the fault" for cases 25 to 30 holds on the bed of each case and not
+far from it: a higher pass at 30 m, friction of 0.05 at 60 m, or a short release end it. The statement about the stopped flow
+holds at 60 and 30 m on the beds tried, and not at 90 m. The statement that errors do not add up is "not in general", not "never".
+The bound for the slab on a plane stood, by 3 m².
+
+**What the agent did not check:** cases 31, 32 and 34 and the first pool beyond the arithmetic; any bed in two dimensions; any slab
+beside a drop; the second and third way of measuring on its own beds; the ADR and the tests.
