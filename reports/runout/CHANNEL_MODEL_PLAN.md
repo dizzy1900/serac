@@ -126,3 +126,8 @@ No limit, case or reference was changed.
 7. Added, not judged: each case of X once more with the release as deep as it takes to hold the volume that lies on the grid. In a V drawn in cells the bottom is raised, and the same depth then holds up to 1.8 times the water.
 
 These changes were made knowing the first results. No limit, case or reference was changed by them, and the runs of the references were not repeated.
+
+**After main was merged in, 31 December 2026, in the evening:**
+
+8. **The independent scheme, one of the two references of D1 to D7, was mended by another agent** (gap 211). Without a wall at its upper end it was up to 12 % late. Its 14 runs were made again with the mended one. D1 to D7 were met before and after; D7 went from 11 % to 0.4 % early.
+   `channel_model_first.json` keeps the old reference. No other run was repeated.
