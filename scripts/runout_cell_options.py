@@ -300,13 +300,13 @@ def plain_solver(bed: F64, dx: float, mu: float, xi: float) -> VoellmySolver:
             mu=mu,
             xi_m_s2=xi,
             critical_shear_pa=0.0,
-        ),  # fmt: skip
+        ),
         settings=SolverSettings(
             resolution_m=dx,
             max_time_s=size.GIVE_UP_S,
             stop_when_dry=False,
             stop_kinetic_fraction=0.0,
-        ),  # fmt: skip
+        ),
     )
 
 

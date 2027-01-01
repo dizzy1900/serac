@@ -1,0 +1,533 @@
+"""Add up the runs of the cell size study into `reports/runout/cell_size_v<solver version>.json`.
+
+    python scripts/runout_cell_report.py --size DIR --cost DIR --options DIR [--out FILE]
+
+It makes no run. `--size`, `--cost` and `--options` are the folders that `runout_cell_size.py`,
+`runout_cell_cost.py` and `runout_cell_options.py` filled. The limits are those of gate G-grid of
+the registered plan; they are applied to other pairs than that gate compares.
+
+Every bed is made up. It reads no Langtang arrival or reach, and of the runs on the made-up valley
+with the size of the corridor only cost. It is not r.avaflow.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import statistics
+from collections import defaultdict
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from serac.benchmark.runner import solver_code_sha256
+from serac.models.runout.design_v2 import BLOCKS, block_indices, member, member_values
+from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+
+REPO = Path(__file__).resolve().parents[1]
+CELLS = ("60", "30", "15", "7.5")
+MEDIAN_LIMIT, P90_LIMIT, DISAGREE_LIMIT = 0.10, 0.20, 3 / 32
+"""Gate G-grid, section 4 of `reports/runout_v2/PREREGISTRATION.md`."""
+SETTLED = 0.05
+MOMENTS = 7
+HORIZON = 21_600.0
+RESAMPLES = 4000
+
+
+def read(folder: Path | None) -> list[dict[str, Any]]:
+    if folder is None:
+        return []
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
+
+
+def per_cent(found: float | None, right: float | None) -> float | None:
+    return None if not found or not right else round(100.0 * (found / right - 1.0), 1)
+
+
+def judged(pairs: Iterable[tuple[float | None, float | None]]) -> dict[str, Any]:
+    """The three numbers of G-grid over `(arrival, reference)` pairs."""
+    pairs = list(pairs)
+    both = [abs(math.log(a / b)) for a, b in pairs if a and b]
+    signed = [a / b - 1.0 for a, b in pairs if a and b]
+    apart = sum((a is None) != (b is None) for a, b in pairs)
+    if not both:
+        return {"pairs": len(pairs), "one_arrives_and_the_other_not": apart}
+    median, p90 = float(np.median(both)), float(np.quantile(both, 0.9))
+    return {
+        "pairs": len(pairs),
+        "both_arrive": len(both),
+        "one_arrives_and_the_other_not": apart,
+        "median_absolute_log_ratio": round(median, 4),
+        "p90_absolute_log_ratio": round(p90, 4),
+        "most_early_per_cent": round(100 * min(signed), 1),
+        "most_late_per_cent": round(100 * max(signed), 1),
+        "within_the_limits": bool(
+            median <= MEDIAN_LIMIT
+            and p90 <= P90_LIMIT
+            and apart / len(pairs) <= DISAGREE_LIMIT + 1e-12
+        ),
+    }
+
+
+# -- the single faults, from the stored records ----------------------------------------------------
+
+
+def stored_faults() -> dict[str, Any]:
+    mend = json.loads((REPO / "reports/runout/solver_mend_v0.7.0.json").read_text("utf-8"))
+    out: dict[str, Any] = {}
+    for letter, key in (("P", "P the pass"), ("W", "W the pools"), ("D", "D the drops")):
+        beds = {}
+        for bed, entry in mend[key].items():
+            runs = entry.get("solver", {})
+            plain = runs.get("v0.7.0") or runs.get("plain")
+            if plain and not any(w in bed for w in ("level", "no waves", "as an even slope")):
+                beds[bed] = {c: plain[c].get("error_points") for c in CELLS if c in plain}
+        out[letter] = beds
+    return out
+
+
+# -- arrivals --------------------------------------------------------------------------------------
+
+
+def strips(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    at: dict[tuple[Any, ...], list[float | None]] = {}
+    for row in rows:
+        o = row["options"]
+        if row["kind"] == "strip":
+            found = row["result"].get("arrival_s")
+            at[(o["bed"], o["scheme"], f"{o['dx']:g}", o["data"], o["shift"])] = found
+    beds = sorted({k[0] for k in at})
+    places: dict[str, Any] = {}
+    pooled: dict[str, dict[str, list[Any]]] = {k: defaultdict(list) for k in ("valleys", "ABC")}
+    left_out: list[str] = []
+    for bed in beds:
+        if bed[:2] in ("W ", "D "):
+            continue
+        fine, check = (at[(bed, "reference", c, "true", 0.0)] for c in ("3.75", "7.5"))
+        row: dict[str, Any] = {"reference_s": fine, "stations": []}
+        for j, (a, b) in enumerate(zip(fine, check, strict=True)):
+            settled = a is not None and b is not None and abs(b / a - 1.0) < SETTLED
+            neither = a is None and b is None
+            entry: dict[str, Any] = {"settled": settled or neither}
+            if not entry["settled"]:
+                left_out.append(f"{bed}, station {j + 1}")
+            for cell in CELLS:
+                found = [
+                    at[key][j]
+                    for p in (0.0, 0.25, 0.5, 0.75)
+                    if (key := (bed, "solver", cell, "true", p * float(cell))) in at
+                ]
+                entry[cell] = [per_cent(f, a) for f in found]
+                entry[f"{cell}, arrives"] = sum(f is not None for f in found)
+                if entry["settled"]:
+                    pooled["valleys"][cell].extend((f, a) for f in found)
+                    if j == len(fine) - 1:
+                        pooled["ABC"][cell].extend((f, a) for f in found)
+            row["stations"].append(entry)
+        places[bed] = row
+    return {
+        "beds": places,
+        "stations_not_counted_because_the_reference_moves": left_out,
+        "all_stations": {c: judged(v) for c, v in pooled["valleys"].items()},
+        "last_station_only": {c: judged(v) for c, v in pooled["ABC"].items()},
+    }
+
+
+def data_error(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Section 4 of the plan: what the 30 m data lose, and what the cells lose on top."""
+    at = {}
+    for row in rows:
+        o = row["options"]
+        if row["kind"] == "strip":
+            key = (o["bed"], o["shift"], o["scheme"], f"{o['dx']:g}", o["data"])
+            at[key] = row["result"].get("arrival_s")
+    beds: dict[str, Any] = {}
+    pairs: dict[str, list[Any]] = defaultdict(list)
+    for bed, shift in sorted({k[:2] for k in at if k[4] == "30 m"}):
+        here = (bed, shift)
+        truth = at[(*here, "reference", "3.75", "true")]
+        check = at[(*here, "reference", "7.5", "true")]
+        seen = at[(*here, "reference", "3.75", "30 m")]
+        j = len(truth) - 1
+        a, b, s = truth[j], check[j], seen[j]
+        settled = (a is None and b is None) or (
+            a is not None and b is not None and abs(b / a - 1.0) < SETTLED
+        )
+        entry: dict[str, Any] = {
+            "truth_s": a,
+            "settled": settled,
+            "data_per_cent": per_cent(s, a),
+            "arrives_on_the_30_m_ground": s is not None,
+        }
+        for cell in CELLS:
+            true, both = (at[(*here, "solver", cell, d)][j] for d in ("true", "30 m"))
+            entry[cell] = {
+                "true_ground_against_truth": per_cent(true, a),
+                "30_m_ground_against_the_reference_on_it": per_cent(both, s),
+                "30_m_ground_against_truth": per_cent(both, a),
+                "arrives_on_the_30_m_ground": both is not None,
+            }
+            if settled:
+                pairs[f"true ground, {cell} m cells"].append((true, a))
+                pairs[f"30 m data, {cell} m cells, the computing alone"].append((both, s))
+                pairs[f"30 m data, {cell} m cells, all of it"].append((both, a))
+        if settled:
+            pairs["30 m data, the data alone"].append((s, a))
+        beds[f"{bed}; samples moved {shift:g} m"] = entry
+    return {"beds": beds, "summary": {k: judged(v) for k, v in pairs.items()}}
+
+
+V_REFERENCE = {
+    "V, sides 0.3, slope 5%": "S1 V, sides 0.3",
+    "V, sides 1.0, slope 5%": "S2 V, sides 1.0",
+}
+
+
+def crossing(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    stored = json.loads((REPO / "reports/runout/channel_model.json").read_text("utf-8"))
+    right = {v["case"]: v["reference"]["arrival_at_0.02_m_s"] for v in stored["valleys"]}
+    vees: dict[str, Any] = defaultdict(dict)
+    gorges: dict[str, Any] = defaultdict(dict)
+    found = {}
+    for row in rows:
+        o, arrival = row["options"], (row["result"].get("arrival_s") or [None])[0]
+        if row["kind"] == "v":
+            vees[f"{o['name']}, {o['angle']:g} degrees"][f"{o['dx']:g}"] = per_cent(
+                arrival, right[V_REFERENCE[o["name"]]]
+            )
+        if row["kind"] == "gorge":
+            found[(o["width"], o["angle"], o["place"], f"{o['dx']:g}", o["data"])] = arrival
+    for (width, angle, place, cell, data), arrival in found.items():
+        truth = found.get((width, 0.0, 0.0, "3.75", "true"))
+        name = f"{width:g} m wide, {angle:g} degrees" + (", between two rows" if place else "")
+        gorges[name][f"{cell} m cells, {data} ground"] = per_cent(arrival, truth)
+    return {
+        "V shapes, per cent of the reference along the grid": vees,
+        "gorges, per cent of the reference along the grid": gorges,
+        "gorge_reference_s": {
+            f"{w:g} m, {c} m cells": found.get((w, 0.0, 0.0, c, "true"))
+            for w in (20.0, 40.0)
+            for c in ("3.75", "7.5")
+        },
+        "null": "nothing arrived",
+    }
+
+
+# -- cost ------------------------------------------------------------------------------------------
+
+
+def over_six_hours(pieces: list[dict[str, Any]], what: str) -> float:
+    """The pieces of one member joined by straight lines over the six hours."""
+    pieces = sorted(pieces, key=lambda p: p["moment_s"])
+    times = [p["moment_s"] for p in pieces] + [HORIZON]
+    rates = [p[what] for p in pieces] + [pieces[-1][what]]
+    return float(np.trapezoid(rates, times))
+
+
+def friction(index: int) -> float:
+    return member_values(BLOCKS[0].seed, index)["mu"]
+
+
+def fifth(index: int) -> int:
+    return min(int(5 * math.log(friction(index) / 0.001) / math.log(300.0)), 4)
+
+
+def runs_by_block(main: str) -> list[tuple[str, int, float, str]]:
+    """`(block, runs, how much dearer, cells)`. The block of 30 m is paired with the main grid: it
+    keeps 30 m when the main grid is 60 m, and is half the main cells otherwise."""
+    out = []
+    for b in BLOCKS:
+        if b.only_after_failure:
+            continue
+        settings = member(b, block_indices(b)[0])[2]
+        cells = main
+        if "resolution_m" in b.settings:
+            cells = {"60": "30", "30": "15", "15": "7.5", "7.5": "3.75"}[main]
+        out.append((b.name, b.size, 0.45 / settings.cfl, cells))
+    return out
+
+
+def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, Any]:
+    whole = {
+        (r["ground"], f"{r['cells_m']:g}", r["member"]): r for r in rows if r.get("how") == "whole"
+    }
+    by_member: dict[tuple[str, str, int], list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        if r.get("how") == "piece":
+            by_member[(r["ground"], f"{r['cells_m']:g}", r["member"])].append(r)
+    joined = {
+        key: {
+            "processor_s": over_six_hours(p, "processor_s_per_simulated_s"),
+            "in_the_compiled_step_s": over_six_hours(p, "compiled_s_per_simulated_s"),
+            "steps": over_six_hours(p, "steps_per_simulated_s"),
+        }
+        for key, p in by_member.items()
+        if len(p) == MOMENTS
+    }
+    check = {
+        f"{key[0]}, {key[1]} m, member {key[2]}": round(
+            joined[key]["processor_s"] / whole[key]["processor_s"], 3
+        )
+        for key in sorted(set(joined) & set(whole))
+    }
+    members: dict[str, dict[int, dict[str, float]]] = defaultdict(dict)
+    for source in (joined, whole):  # a whole run counts before one put together from pieces
+        for (ground, cell, index), r in source.items():
+            if ground == "confined":
+                members[cell][index] = {
+                    k: float(r[k]) for k in ("processor_s", "in_the_compiled_step_s", "steps")
+                }
+    out: dict[str, Any] = {
+        "members": {
+            c: {
+                str(i): {"mu": round(friction(i), 4)} | {k: round(v, 1) for k, v in r.items()}
+                for i, r in sorted(
+                    m.items(), key=lambda e: member_values(BLOCKS[0].seed, e[0])["mu"]
+                )
+            }
+            for c, m in members.items()
+        },
+        "pieces_over_whole_run": check,
+    }
+    growth = {}
+    shared = {
+        (a, b): sorted(set(members[a]) & set(members[b])) for a, b in (("60", "30"), ("30", "15"))
+    }
+    for (a, b), both in shared.items():
+        if both:
+            growth[f"{a} to {b} m"] = {
+                "members": len(both),
+                **{
+                    k: round(
+                        sum(members[b][i][k] for i in both) / sum(members[a][i][k] for i in both), 2
+                    )
+                    for k in ("processor_s", "in_the_compiled_step_s", "steps")
+                },
+            }
+    out["growth_when_cells_halve"] = growth
+    worst = max([abs(math.log(v)) for v in check.values()], default=0.0)
+    rng = np.random.default_rng(20270101)
+    seconds: dict[str, Any] = {}
+    for cell, found in members.items():
+        groups = [[r["processor_s"] for i, r in found.items() if fifth(i) == k] for k in range(5)]
+        groups = [g for g in groups if g]
+        draws = np.mean(
+            [[np.mean(rng.choice(g, len(g))) for g in groups] for _ in range(RESAMPLES)], axis=1
+        )
+        spread = 0.0 if cell == "60" else worst
+        seconds[cell] = np.array(
+            [
+                np.quantile(draws, 0.025) * math.exp(-spread),
+                np.mean([np.mean(g) for g in groups]),
+                np.quantile(draws, 0.975) * math.exp(spread),
+            ]
+        )
+    if "15" in seconds and "30" in seconds:
+        step = seconds["15"][1] / seconds["30"][1]
+        for cell, below in (("7.5", "15"), ("3.75", "7.5")):
+            low, mid, high = seconds[below]
+            seconds[cell] = np.array(
+                [low * min(step, 8.0) * 0.8, mid * step, high * max(step, 8.0) * 1.2]
+            )
+    out["seconds_of_a_member_low_central_high"] = {
+        c: [round(float(x)) for x in v] for c, v in seconds.items()
+    }
+    out["all_884_runs_core_hours"] = {}
+    for main in CELLS:
+        blocks = runs_by_block(main)
+        if any(c not in seconds for *_, c in blocks):
+            continue
+        every = sum(n * dear * seconds[main] for _, n, dear, _ in blocks) / 3600.0
+        paired = sum(n * dear * seconds[c] for _, n, dear, c in blocks) / 3600.0
+        out["all_884_runs_core_hours"][main] = {
+            "every_block_at_this_size": [round(float(x), 1) for x in every],
+            "with_its_block_of_32_at_half_the_size": [round(float(x), 1) for x in paired],
+            "runs": sum(n for _, n, _, _ in blocks),
+        }
+    out["machine"] = {
+        "load_average": spread_of([r["load_average"] for r in rows if "load_average" in r]),
+        "yardstick_s": spread_of(
+            [r[k] for r in rows for k in ("yardstick_before_s", "yardstick_after_s") if k in r]
+        ),
+        "yardstick_on_a_quiet_machine_s": 0.060,
+    }
+    out["peak_memory_gb"] = {
+        c: max(r["peak_memory_gb"] for r in rows if f"{r.get('cells_m', 0):g}" == c and "how" in r)
+        for c in CELLS
+        if any(f"{r.get('cells_m', 0):g}" == c and "how" in r for r in rows)
+    }
+    far = defaultdict(list)
+    for r in rows:
+        if r.get("how"):
+            far[f"{r['cells_m']:g}"].append(r["share_of_wet_cells_beyond_120_240_480_m"])
+    out["share_of_wet_cells_beyond_120_240_480_m_of_the_valley_line"] = {
+        c: [round(float(x), 3) for x in np.mean(v, axis=0)] for c, v in far.items()
+    }
+    by_size = defaultdict(list)
+    for r in rows:
+        if "rasters_bytes" in r:
+            by_size[f"{r['cells_m']:g}"].append(r["rasters_bytes"])
+    out["rasters_kilobytes_of_a_member"] = {
+        c: {"runs": len(v), "mean": round(statistics.mean(v) / 1e3), "most": round(max(v) / 1e3)}
+        for c, v in by_size.items()
+    }
+    out["runs"] = rows
+    return out
+
+
+def spread_of(values: list[float]) -> dict[str, float]:
+    return (
+        {"least": min(values), "median": statistics.median(values), "most": max(values)}
+        if values
+        else {}
+    )
+
+
+# -- options ---------------------------------------------------------------------------------------
+
+
+def options(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {"blocks": [r for r in rows if r["trial"] == "blocks"]}
+    nests: dict[str, Any] = defaultdict(dict)
+    for r in rows:
+        if r["trial"] == "nested":
+            nests[r["options"]["bed"]][r["options"]["name"]] = r["result"]
+    for found in nests.values():
+        fine = found["15 m everywhere"]
+        for result in found.values():
+            result["per_cent_of_15_m_everywhere"] = [
+                per_cent(a, b) for a, b in zip(result["arrival_s"], fine["arrival_s"], strict=True)
+            ]
+            result["cell_steps_of_15_m_everywhere"] = round(
+                result["wet_cell_steps"] / fine["wet_cell_steps"], 3
+            )
+    out["nested"] = nests
+    right = {}
+    for r in sizes:
+        o = r["options"]
+        if r["kind"] == "strip" and (o["scheme"], o["data"], o["dx"], o["shift"]) == (
+            "reference",
+            "true",
+            3.75,
+            0.0,
+        ):
+            right[o["bed"]] = r["result"]["arrival_s"]
+    table: dict[str, Any] = defaultdict(dict)
+    pairs = defaultdict(list)
+    for r in rows:
+        if r["trial"] == "tables":
+            o = r["options"]
+            a, b = r["result"]["arrival_s"][-1], right[o["bed"]][-1]
+            table[o["bed"]][f"{o['dx']:g} m, {o['how']}"] = per_cent(a, b)
+            pairs[f"{o['dx']:g} m, {o['how']}"].append((a, b))
+    out["tables"] = {"beds": table, "summary": {k: judged(v) for k, v in pairs.items()}}
+    members: dict[str, dict[int, Any]] = defaultdict(dict)
+    spent: dict[str, list[float]] = defaultdict(list)
+    for r in rows:
+        if r["trial"] == "members":
+            cell = f"{r['options']['dx']:g}"
+            members[cell][r["options"]["index"]] = r["result"]["arrival_s"]
+            spent[cell].append(r["processor_s"])
+    if members:
+        out["members"] = few_and_many(members)
+        out["members"]["processor_s_of_a_member"] = {
+            c: statistics.mean(v) for c, v in spent.items()
+        }
+    return out
+
+
+def few_and_many(members: dict[str, dict[int, Any]]) -> dict[str, Any]:
+    """Option e. The chance of arrival at each station, and of arrival before the median, from
+    a few fine members, with and without many coarse ones as a correction; how well one cell size
+    goes with another. `gain` is how many times more fine members would be needed without it."""
+    indices = sorted(set.intersection(*(set(m) for m in members.values())))
+    out: dict[str, Any] = {"members": len(indices), "stations": {}}
+    finest = CELLS[-1]
+    for j in (0, 1, 2, 3):
+        times = {
+            c: np.array([m[i][j] if m[i][j] is not None else np.inf for i in indices], dtype=float)
+            for c, m in members.items()
+        }
+        fine = times[finest]
+        arrived = np.isfinite(fine)
+        here: dict[str, Any] = {
+            "chance_of_arrival": {
+                c: round(float(np.isfinite(t).mean()), 3) for c, t in times.items()
+            },
+            "median_arrival_of_those_that_arrive_s": {
+                c: round(float(np.median(t[np.isfinite(t)])), 1)
+                for c, t in times.items()
+                if np.isfinite(t).any()
+            },
+        }
+        cut = float(np.median(fine[arrived])) if arrived.any() else math.inf
+        for c in ("60", "30", "15"):
+            both = np.isfinite(times[c]) & arrived
+            row = {"arrive_in_one_of_the_two_only": int((np.isfinite(times[c]) ^ arrived).sum())}
+            if both.any():
+                row["median_per_cent"] = round(
+                    100 * float(np.median(times[c][both] / fine[both] - 1)), 1
+                )
+            for name, limit in (("arrives", np.inf), ("arrives before the median", cut)):
+                a = (fine < limit if limit < np.inf else arrived).astype(float)
+                b = (times[c] < limit if limit < np.inf else np.isfinite(times[c])).astype(float)
+                if a.std() and b.std():
+                    r = float(np.corrcoef(a, b)[0, 1])
+                    row[f"correlation, {name}"] = round(r, 3)
+                    row[f"gain, {name}"] = round(1.0 / max(1.0 - r * r, 1e-3), 1)
+            here[f"{c} m against {finest} m"] = row
+        out["stations"][str(j + 1)] = here
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=Path, required=True)
+    parser.add_argument("--cost", type=Path)
+    parser.add_argument("--options", type=Path)
+    parser.add_argument(
+        "--out", type=Path, default=REPO / f"reports/runout/cell_size_v{SOLVER_VERSION}.json"
+    )
+    args = parser.parse_args()
+    sizes, cost, tried = read(args.size), read(args.cost), read(args.options)
+    failed = [r for r in (*sizes, *tried) if "failed" in r.get("result", {})]
+    record = {
+        "provenance": "simulated",
+        "generated_utc": datetime.now(tz=UTC).isoformat(timespec="seconds"),
+        "generated_by": "scripts/runout_cell_report.py",
+        "plan": "reports/runout/CELL_SIZE_PLAN.md",
+        "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",
+        "solver_code_sha256": solver_code_sha256(),
+        "what_it_is": (
+            "Arrivals on made-up beds, and costs on a made-up valley with the size of the "
+            "corridor. No Langtang arrival or reach was read or computed and no event was run. NOT "
+            "r.avaflow. Per cent of the reference arrival; minus is early; null: one of the two "
+            "never arrives."
+        ),
+        "limits": {
+            "from": "gate G-grid, section 4 of reports/runout_v2/PREREGISTRATION.md",
+            "median": MEDIAN_LIMIT,
+            "p90": P90_LIMIT,
+            "share_that_disagrees": DISAGREE_LIMIT,
+        },
+        "runs": len(sizes) + len(cost) + len(tried),
+        "runs_that_failed": len(failed),
+        "processor_minutes_of_the_arrival_runs": round(sum(r["processor_s"] for r in sizes) / 60),
+        "single_faults_stored_per_cent": stored_faults(),
+        "valleys_with_several_faults": strips(
+            [r for r in sizes if r["part"] == "valleys"] + [r for r in sizes if r["part"] == "data"]
+        ),
+        "data_or_computing": data_error([r for r in sizes if r["part"] == "data"]),
+        "valleys_that_cross_the_grid": crossing(sizes),
+        "cost": costs(cost, sizes) if cost else None,
+        "options": options(tried, sizes) if tried else None,
+    }
+    args.out.write_text(json.dumps(record, indent=1, default=dict) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
