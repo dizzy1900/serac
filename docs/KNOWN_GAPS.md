@@ -14,11 +14,14 @@ Arrival times of past events were collected that day, too: 229 to 233 are new.
 Then the chance of arrival and four volume classes were built into the forecast: 150 is partly closed, 234 to 237 are new.
 Then a sixth river bed was built and judged: 239 to 241 are new.
 Then alerts were locked against the new forecast: 235 and 236 are closed, 234 is partly closed, 249 to 251 are new.
+Then the launcher was made ready for either candidate bed: 255 to 258 are new.
+Then a model along the valley line was tried and not taken up: 204 to 208 are new.
+A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 198 gaps, 24 are closed, 31 partly closed, 132 still true, and 11 cannot be checked from the repository.** Of the 174 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 36 later, and 22 by nobody.
+**Of 210 gaps, 24 are closed, 32 partly closed, 143 still true, and 11 cannot be checked from the repository.** Of the 186 not closed, 82 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 23 by nobody.
 
 ## The ten that matter most
 
@@ -226,12 +229,17 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 197 | The study's "live" stations may be minutes late; by a stricter rule 3 of the 12 measured fall out | partly closed | result | agent, later |
 | 199 | Nothing restarts the live feed's program; a restart with a state file asks for what was missed | partly closed | running it | agent, later |
 | 200 | The live feed judges a server by silence, and never returns to a better one | still true | running it | agent, later |
+| 204 | A model along the valley line misses its exact test, so it is not used | still true | result | owner, no question yet |
+| 205 | Sections read from coarse grids hold the wrong amount of water | still true | result | agent, later |
+| 206 | The cosine on steep valley sides is in both models and was never tested | still true | life safety | agent, later |
+| 207 | The valley-line model comes early; its errors over drops depend on the cells | still true | result | agent, later |
+| 208 | The grid solver has not converged at 2.5 m in three V-shaped valleys | still true | result | agent, later |
 | 211 | A reference without a wall made flow over drops look earlier than it is | closed | result | done: `reports/runout/DROP_REFERENCE.md` |
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
-| 230 | The one band that passes the rule mixes kinds and rests on six valleys | still true | result | nobody: too few events |
-| 231 | The search for arrival times stopped at its download limit; known sources are unread | still true | documents | agent, later |
+| 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
+| 231 | The first search for arrival times stopped at its limit; a second read what opened | partly closed | documents | outside person |
 | 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
 | 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |
 | 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is coded, not judged | partly closed | result | agent, later |
@@ -247,3 +255,10 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 252 | Over a pass higher than the flow can just climb, the solver arrives up to 77 % early | still true | life safety | agent, later |
 | 253 | Material at rest has no independent reference; beside a drop the coarse grid moves it | still true | life safety | agent, later |
 | 254 | The solver's separate arrival errors do not add up; ten numbers for L2 understate the fault | still true | life safety | owner Q5 |
+| 255 | The gate on a river bed cannot tell who wrote the owner's answer | still true | result | nobody: git cannot show it |
+| 256 | The older v0 commands run on today's bed without any gate | still true | result | agent, later |
+| 257 | The hashes of the two candidate beds were only ever made on Macs | still true | running it | agent, later |
+| 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
+| 259 | Many named sources on past flows did not open | still true | documents | outside person |
+| 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
+| 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |

@@ -90,23 +90,27 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work since the night of 31 December:** seven agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 1 January 2027:** three agents. If a branch is on GitHub, go on from there and do not start a second one.
 
-- `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
 - `claude/river-levels`: whether free, independent river levels exist that can tell the two candidate river beds apart (Q3, rule R3a, gap 98; new gaps 244 to 248).
-- `claude/forecast-safety`: a lock that keeps the new forecast out of alerts, a recount of its two new fields, and the code of test A (gaps 234 to 236; new gaps 249 to 251).
-- `claude/l2-evidence`: what can be shown about the solver faults without a measured effect on arrival (Q5, condition L2; new gaps 252 to 254; ADR-0038).
-- `claude/launch-either-bed`: the launcher made ready for either candidate bed, tried on made-up valleys only (Q3; new gaps 255 to 258; ADR-0039 if needed).
-- `claude/arrival-times-2`: the sources that the first search for arrival times left unread (gap 231; new gaps 259 to 261).
+- `claude/solver-mend`: whether the faults of solver v0.7.0 that no evidence can excuse can be mended, and at what cost (option C of Q5; gaps 84, 212, 252, 253; new gaps 262 to 266; ADR-0040).
 
 None of them may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
+
+**Landed in the night to 1 January 2027:**
+
+- a lock: alerts and avoided loss refuse the new forecast until the owner has decided how to speak of a chance ([78](https://github.com/dizzy1900/serac/pull/78), gaps 234 to 236 and 249 to 251);
+- a fast model along the valley line, which misses its own plan's exact test and is not taken up ([80](https://github.com/dizzy1900/serac/pull/80), ADR-0037, proposed; gaps 204 to 208);
+- the evidence for Q5 ([81](https://github.com/dizzy1900/serac/pull/81), `reports/runout/L2_EVIDENCE.md`, ADR-0038, proposed; gaps 252 to 254). **The solver crosses a pass higher than the flow can just climb up to 77 % early, at every cell size.** Two of the three written arguments that option B of Q5 asks for cannot be given.
 
 **Landed on 31 December:** the owner's answers to Q6, Q7, Q8 and Q22 ([67](https://github.com/dizzy1900/serac/pull/67), [71](https://github.com/dizzy1900/serac/pull/71)); the corrected figures for flow over drops, with the two missed pools counted ([69](https://github.com/dizzy1900/serac/pull/69), gaps 211 and 212); and the forecast's chance of arrival and four volume classes ([72](https://github.com/dizzy1900/serac/pull/72), `CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237), tried on made-up runs only.
 
 **A sixth river bed, `patch-breach`, is built and judged** ([75](https://github.com/dizzy1900/serac/pull/75); option B of Q3; gaps 239 to 241; section 13 of `reports/runout_bed/RESULTS.md`). It is `glo-breach` with longer cuts through patched ground. It meets L11 at both grids, which was expected and is weak evidence, and fails nine of its own rules at 60 m. **The owner has accepted no bed.** The solver was not run on it.
 
-**Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check.
+**The launcher is ready for either bed that meets L11** ([79](https://github.com/dizzy1900/serac/pull/79), gaps 255 to 258). It builds `lower-of-two` and `patch-breach` by name and runs on neither: today's bed stays in force and refused until an amendment, the code and the owner's own entry all name another. `docs/FROM_ANSWER_TO_RUN.md` has the steps after the answer to Q3.
+
+**Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check. A second search read sources left unread and changed no verdict of a kind ([77](https://github.com/dizzy1900/serac/pull/77), gaps 259 to 261).
 
 The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
@@ -193,7 +197,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 262 and ADR-0040. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, and 216 to 220 for `claude/ravaflow-comparison`. Gaps 244 to 261, ADR-0038 and ADR-0039 are kept for the five branches that began that night ("At work", above). Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 267 and ADR-0041. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, and 262 to 266 with ADR-0040 for `claude/solver-mend`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

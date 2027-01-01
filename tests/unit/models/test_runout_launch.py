@@ -26,11 +26,11 @@ from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.cli_runout import app
 from serac.models.runout import launch as launcher
 from serac.models.runout.bed_check import (
-    BED_SHA256,
     BedMeasurement,
     UnaccountedOpeningError,
     fingerprint,
 )
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, LIBRARY_SEED, block, design_hash
 from serac.models.runout.launch import (
     CONDITIONS,
@@ -633,7 +633,8 @@ def test_a_bed_that_cannot_be_measured_stops_it(
 
 
 def test_a_launch_record_naming_another_bed_stops_it(ready: Path) -> None:
-    _rewrite(ready, BED_SHA256, "0" * 64)
+    row = "| Corridor elevation model sha256 | `{}` |"
+    _rewrite(ready, row.format(BED_SHA256), row.format("0" * 64))
     assert _unmet(ready) == {"L11"}
 
 

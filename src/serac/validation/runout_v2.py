@@ -34,13 +34,12 @@ from numpy.typing import NDArray
 from serac.domain.forecast import CascadeForecast
 from serac.domain.manifest import Provenance
 from serac.models.runout.bed_check import (
-    BED_SHA256,
     MAP_SHA256,
     map_sha256,
     mapped_corridor,
     measure,
-    tree_bed,
 )
+from serac.models.runout.bed_choice import BED_SHA256, WrongBedError, tree_bed
 from serac.models.runout.calibration_page import RENDERED_FILENAME, render
 from serac.models.runout.calibration_v2 import (
     REFERENCE_FILENAME,
@@ -398,6 +397,9 @@ def _check_bed(suite: Suite, repo: Path) -> None:
     try:
         bed = tree_bed(repo, 60.0)
         found = measure(bed, mapped_corridor(repo, bed))
+    except WrongBedError as exc:
+        suite.check("v2.bed_is_the_named_one", False, str(exc))
+        return
     except (OSError, ValueError, RuntimeError) as exc:
         suite.warn(
             "v2.bed_is_the_named_one",
