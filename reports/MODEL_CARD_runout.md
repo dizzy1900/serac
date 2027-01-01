@@ -31,7 +31,7 @@
 | AOI | `lhende-khola-trishuli` (Langtang Lirung → Lhende Khola → Bhote Koshi → Trishuli, 100 km) |
 | Terrain | Copernicus GLO-30, reprojected to EPSG:32645; solver grids at 30 m and 60 m |
 | Ensemble | 230 valid members: **222 at 60 m, 8 at 30 m** (design hash `ce679a8f`); **all from solver v0.2.0** |
-| Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.3.0 |
+| Contract | `CascadeForecast` (`contracts/cascade-forecast.v0.json`), forecast contract 0.4.0. The retired surrogate fills none of the two fields added in 0.4.0 |
 
 **The ensemble is not 230 equivalent 30 m runs.** 222 of the 230 members ran on the 60 m grid,
 because a 30 m member costs 9-11x a 60 m one and this machine was shared. The convergence study
@@ -100,6 +100,9 @@ replaced an approach that looked more standard on paper:
 | Straight channel, 60 to 600 m wide, 60 m cells, dry banks or mask walls | 0.998 of the analytic speed at every width, from rest, after 3.5 time constants |
 | Channel 240 m wide at 45 / 37 / 27 / 14 / 6 degrees to the grid, 60 m cells, banks of 150 m | 1.000 / 0.986 / 1.000 / 0.986 / 0.969 (v0.6.0: down to 0.818) |
 | The same, 120 m wide | 1.000 / 0.953 / 1.000 / 0.961 / 0.960 (v0.6.0: down to 0.808) |
+| The same two widths at 30 m cells, banks of 150 m | 0.973 to 1.000 (v0.6.0: 0.764 to 1.000; `oblique_speeds_v0.7.0.json`) |
+| The plain step against the compiled one on the corridor bed, made-up water, 600 steps at 60 m and 210 at 30 m | equal in every depth and velocity after every step (`step_equality_v0.7.0.json`) |
+| Arrival across pools in a channel two cells wide at 45 degrees, 60 m cells, one place of the grid | **45 and 36% early on two beds with friction 0.03** (v0.6.0: 38 and 34%), and on a third perhaps more, without a settled reference; within 10% on three beds with 0.005, and 6 or 13% late on a fourth, depending on the reference (gap 212) |
 | The same between banks as high as the water, 8 m | no bound. **0.63 to 0.80** (`oblique_channels_v0.7.0.json`) |
 | Front along a one-cell channel joined only at corners (four patterns) | 1.00 to 1.04 (v0.3.0: 0, it was a dam) |
 | Front along a one-cell channel carved through faces | 0.98 and 1.00; **0.8996 and 0.89 on mixed patterns**, against a 10% bound (v0.6.0: 0.74 and 0.79) |
@@ -124,8 +127,8 @@ replaced an approach that looked more standard on paper:
 | Water at the edge of a 10 to 150 m cliff that moves away from it at 1 mm/s to 5 m/s | is drained as water at rest is (first v0.4.0: thrown over at up to 98 m/s in one step) |
 | Total energy when a jet only just clears a 150 m cliff, `cos(theta)` 1 | never rises (v0.4.0: 0.14%) |
 | Speed on top of a 10 or 20 m step, over the energy-conserving one | 0.99 to 1.04, and **1.051 for 20 m in two 15 m cells, against 1.05** |
-| Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, against an independent scheme at 7.5 m cells | **9 to 43% early at 60 m, 6 to 19% at 30 m** (v0.5.0: 14 to 47% and 9 to 22%) |
-| The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 51% early at 60 m, 6 to 30% at 30 m, 2 to 15% at 15 m**; four of the seven beds are within 10% at every place at 30 m, six at 15 m (`grid_convergence_v0.6.0.json`) |
+| Arrival after 5 km of level floors joined by drops of 4 to 100 m, seven beds, one place of the grid, against an independent scheme at 7.5 m cells | 9 to 36% early at 60 m, 4 to 9% at 30 m (`independent_1d_v0.7.0.json`; v0.5.0: 14 to 42% and 7 to 13%). At 30 m this place is a good one for the highest drops: **use the next row** |
+| The same, against that scheme at 3.75 m cells, four places of the grid on each bed | **7 to 46% early at 60 m, 4 to 22% at 30 m**, 2 to 5% at 15 m; one of the seven beds is within 10% at every place at 60 m, four at 30 m and all at 15 m (`grid_convergence_v0.7.0.json`). Until 31 December 2026 this card gave larger figures, against a reference that was late (gap 211, `DROP_REFERENCE.md`) |
 | The same, against this solver at 7.5 m cells, four places of the grid on each of four beds | **8 to 45% early at 60 m, 6 to 20% at 30 m**; up to 16 points more or less with the place of the grid |
 | Front in a filled diagonal valley that a side branch leaves, millimetres lower | **7% late for a branch of 3 cells, 39% for 14**: the ridge rule shuts the valley's own corner |
 | Still pond behind a 30 m dam with 1:2 flanks, at 0, 20 and 45 degrees to the grid | **holds 16 to 24 m at 60 m cells**, 24 to 28 m at 30 m, against 24 m |
@@ -142,16 +145,16 @@ replaced an approach that looked more standard on paper:
 | Outflow | mass balance closes to < 1e-10 |
 
 These are v0.7.0's, from `reports/runout/verification_v0.7.0.json`, `oblique_channels_v0.7.0.json` and the
-acceptance tests. The two rows that name `v0.6.0` files, over drops, were not measured again: v0.7.0 gives the same arrivals on those beds, to the last digit. The
+acceptance tests. The two rows over drops hold for v0.6.0 as well: it gives the same arrivals on those beds, to the last digit stored. The
 entries in bold are misses. Each is a strict expected failure in `tests/unit/models/`, and gap 84
-lists all thirty-six. Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
+counts thirty-eight, with the two over pools (gap 212). Records for older solvers are beside it: `verification_v0.6.0.json`, `verification_v0.5.0.json`, `verification_v0.4.0.json`,
 `verification_v0.3.0.json`, and `verification.json` for v0.2.0. Every case is an idealised one with a known answer. None is an event, and none
 says how far the solver runs on this corridor.
 
 **Known bias, and its sign.** Two effects make modelled arrivals late: the release starts at rest,
 and channels within about 15 degrees of a grid axis run 11 to 19% slow. **One makes them early: flow
-over level floors broken by short drops, which a drainage fill leaves, arrives 9 to 43% early at 60
-m cells on the seven beds measured, by an amount that depends on the height of the drops and on
+over level floors broken by short drops, which a drainage fill leaves, arrives 7 to 46% early at 60
+m cells and 4 to 22% at 30 m on the seven beds measured, by an amount that depends on the height of the drops and on
 where the grid falls.** Run-up on slopes falls short on coarse cells; what that does to run-up and
 arrival on the corridor is not known. An earlier version of this card gave flow over a lip as late,
 which was the wrong sign. The net effect on a corridor run is not known.
@@ -345,7 +348,7 @@ Decision, alternatives and every case that got worse: `docs/adr/ADR-0030-corner-
 A cliff in a one-cell diagonal channel was taken for slope, so energy appeared at its edge. And water piled up at each step of a bank that crosses the
 grid, which slowed such channels to 0.63 of their speed. Both are mended: energy no longer rises in the shapes measured before, and channels between high banks run at 0.93 or more.
 
-What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. Pools in a diagonal channel two or three cells wide are crossed too early, and earlier than with v0.6.0: 18% against 14% in the mean of 20 beds at 60 m cells, two cells wide (ADR-0030, item 7). A step took 1.3 to 1.4 times as long on a made-up valley, on a busy machine. The measured cost of the benchmark is 74 core-hours (36 to 149) against its budget of 120, and 115 (56 to 218) with the expected extra runs. It was timed on made-up valleys and a quiet machine (`cost_v0.7.0.json`, D22 of the amendments); a first timing on a busy one gave 145.
+What got worse: a front at 45 degrees no longer meets its rule for refinement, because its error at 60 m became small. Pools in a diagonal channel two or three cells wide are crossed too early, and earlier than with v0.6.0: 18% against 14% in the mean of 20 beds at 60 m cells, two cells wide (ADR-0030, item 7). With more friction one bed is crossed 45% early (gap 212). A step took 1.3 to 1.4 times as long on a made-up valley, on a busy machine. The measured cost of the benchmark is 74 core-hours (36 to 149) against its budget of 120, and 115 (56 to 218) with the expected extra runs. It was timed on made-up valleys and a quiet machine (`cost_v0.7.0.json`, D22 of the amendments); a first timing on a busy one gave 145.
 What did not change: arrivals over drops along the grid, and smooth V-shaped valleys, which stay far too slow (gap 109).
 
 Not re-run: everything listed under v0.3.0 below.

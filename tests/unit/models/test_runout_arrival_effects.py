@@ -18,6 +18,7 @@ import numpy as np
 import pytest
 from tests.unit.models import test_runout_solver_acceptance as acceptance
 from tests.unit.models import test_runout_solver_channels as channels
+from tests.unit.models import test_runout_solver_pools as pools
 
 from serac.models.runout.params import SOLVER_VERSION
 
@@ -45,7 +46,7 @@ def committed(effects: ModuleType) -> dict[str, Any]:
 
 
 def test_the_cases_are_those_of_the_tests(effects: ModuleType) -> None:
-    assert set(effects.missed_cases()) == {*acceptance.UNMET, *channels.UNMET}
+    assert set(effects.missed_cases()) == {*acceptance.UNMET, *channels.UNMET, *pools.UNMET}
 
 
 def test_the_ids_are_those_pytest_gives(effects: ModuleType) -> None:
@@ -77,6 +78,7 @@ def test_every_missed_case_has_a_definition(effects: ModuleType) -> None:
         "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-15.0]",
         "test_flow_down_higher_drops_arrives_on_time[no such bed-1.0]",
         "test_climbing_an_even_slope_never_adds_energy[0.3]",
+        "test_water_crosses_pools_in_a_diagonal_channel_on_time[low-2 m every 250 m]",
         "test_v18_a_slab_below_yield_stays_put_on_a_slope[60.0]",
     ],
 )
@@ -152,6 +154,16 @@ def test_an_oblique_channel_is_read_along_its_axis(effects: ModuleType) -> None:
     for t in np.arange(0.5, 400.0, 0.5):
         watch.see(float(t), np.where(along < 10.0 * t, 1.0, 0.0))
     assert watch.arrival == pytest.approx(300.0, abs=0.5)
+
+
+def test_the_pools_are_those_of_the_test(effects: ModuleType) -> None:
+    """The channel, floor and water of `pool_arrival`, so both give its arrival by its own rule."""
+    for name in ("2 m, 250 m", "3 m, 400 m"):
+        due = pools.pool_arrival(60.0, *pools.BEDS[name])
+        assert effects.run_pools(name, 60.0)["also_s"] == pytest.approx(due, rel=1e-9)
+    coarse, _ = effects.pool_channel(60.0)
+    fine, _ = effects.pool_channel(30.0, 5)
+    assert fine.sum() * 30.0**2 == pytest.approx(coarse.sum() * 60.0**2, rel=0.03)
 
 
 def test_a_finer_drawing_covers_the_same_ground(effects: ModuleType) -> None:

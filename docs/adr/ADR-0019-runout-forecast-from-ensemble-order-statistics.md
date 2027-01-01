@@ -1,6 +1,6 @@
 # ADR-0019 — A runout forecast is read off the stored ensemble, not off a neural network
 
-- Status: accepted, except the contract change below, which waits for the owner
+- Status: accepted. The owner agreed to the contract change on 2026-12-31 (Q7), and it is built
 - Date: 2026-12-24
 
 ## Context
@@ -21,6 +21,7 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
 1. **A forecast estimates the prior pushed through the solver**, restricted to what is known: a
    volume interval, an arrival observed upstream, or neither. The stored ensemble is already a sample
    of that, so a forecast selects members and ranks them. There is no network and nothing is trained.
+   With no volume known it also does so for each of four volume classes (ADR-0035, 2026-12-31).
 2. **Every bound is the k-th smallest or largest output of an actual member**, or a stated physical
    floor. Failed members count against both bounds.
 3. **Reach is a probability at every transect**, with limits that span two mobility regimes. A member
@@ -41,22 +42,52 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
    (ADR-0029, amendment 11). Then only the river counts as the river, what leaves sideways is stored
    apart, and a bed that does not declare its openings is refused before it is measured. So is one
    that leaves out part of the mapped corridor, or that was made with another map (amendment 12).
-9. **Every v2.0 forecast is `unqualified`**, because none has an allowance for model error. It lists
+9. **Every v2 forecast is `unqualified`**, because none has an allowance for model error. It lists
    all its reasons.
 10. **No consumer reads a v2 forecast yet.** Alerting and avoided loss take a listed transect for one
     the flow will reach. A test keeps them from importing the forecaster until the contract carries
-    the reach probability.
+    the reach probability. **The contract carries it since 2026-12-31, and this decision still holds:**
+    neither reads the new fields, and tests keep it so. See "What alerting would need" below.
 11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
     the file before it, and git is asked whether any member outcome existed. Six were made on
-    2026-12-24, two on 2026-12-25, two on 2026-12-26 and three on 2026-12-27, before any member had
-    been run.
+    2026-12-24, two on 2026-12-25, two on 2026-12-26, three on 2026-12-27, one on
+    2026-12-30 and five on 2026-12-31, before any member had been run.
+
+## The chance of arrival in the contract (built 2026-12-31)
+
+The owner said yes on 2026-12-31 (Q7). `CascadeForecast` 0.4.0 has the optional list `transect_reach`: for
+each place the share of the members that arrive, its limits, the horizon and the counts behind it.
+
+- **It is a share of the simulations, not a proven probability.** The schema says so at the field.
+- A failed member is not known to have arrived. The central share can then only be too low, and the
+  upper limit counts it as arrived. The contract refuses a row that does otherwise.
+- A place that no member reached is listed with a share of 0 and an upper limit above 0.
+- A missing list, or a place missing from it, means "not stated" and never "does not arrive".
+- The key is left out while unused, so a reader of the 0.3.0 schema still accepts such a message. It
+  refuses a message that uses it, which nearly every v2 forecast will, so readers update first
+  (`contracts/README.md`, gap 151).
+
+It has been filled from made-up members only. No ensemble exists, so no real forecast carries it.
+
+## What alerting would need (a proposal; nothing of it is built or decided)
+
+Alerting may read a v2 forecast only when each of these is settled. The first three are the owner's.
+
+1. **What to say of a place with a small chance.** Today every listed place is announced as one the flow
+   reaches. A rule must say how a chance is worded. Dropping a place below some chance would hide it,
+   which is the fault of v0 that decision 3 mended.
+2. **Which early bound to warn from when no volume is known.** ADR-0035, decision 4, is a proposal for
+   that, and the owner has not accepted it.
+3. **What to do without an allowance for model error.** The early bound is no safe earliest time for a real
+   flow. An alert would have to say so, or wait for the hindcast benchmark.
+4. **"Not stated" has to stay visible.** Without `transect_reach`, an alert may neither leave a place out nor
+   call it safe. The same holds for a place where no member arrived.
+5. **Words for people.** "Share of simulations" has to be tried with those who would receive the alert (gap 77).
+6. **A lock until then.** `serac alerting cap --forecast` takes any valid forecast file, a v2 one too, and would announce every
+   place that one member reached. The chance would stand only among the copied assumptions (gap 236). It should refuse a forecast that has `transect_reach`.
+7. **Avoided loss** would have to weigh each place by its chance, and say which volume it assumes.
 
 ## Waiting for the owner
-
-The reach probability of a transect has no field in `CascadeForecast` 0.3.0. The preregistration
-proposes one additive optional list, `transect_reach`. It was to be version 0.3.0, a number that another
-change has taken since, so it would be the next one. The contract is unchanged here:
-the probability is returned beside the forecast and written into its notes and `assumptions[]`.
 
 Whether a bed that meets condition L11 but fails rules of its own design may carry the ensemble is
 also the owner's decision. The launcher asks for it by the hash of the bed, and refuses without it.
@@ -80,5 +111,6 @@ also the owner's decision. The launcher asks for it by the hash of the bed, and 
 - Intervals will be wide until an upstream arrival is observed. That is the honest width.
 - The brief's IoU and arrival-MAE gates were written for an emulator at a known friction. They keep
   their thresholds and will very probably be reported unmet.
+- With a volume class, every bound rests on about a quarter of the members and scatters more.
 - There is no v2 forecast yet: no ensemble exists for the current solver, and none may be run until
   the launch conditions hold.

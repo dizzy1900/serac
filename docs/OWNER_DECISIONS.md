@@ -14,17 +14,17 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 
 | | Question | Recommendation | When | Blind |
 |---|---|---|---|---|
-| **Q1** | Who reviews this work? | One runout specialist first | **now** | |
+| **Q1** | Who reviews this work? | One runout specialist first | **answered** on 31 December 2026: go on without, for now | |
 | **Q2** | Accept solver v0.7.0? | Yes | **answered** on 31 December 2026: accepted | |
-| **Q3** | Which river bed may carry the runs? | None yet. A terrain specialist looks first | after Q1 | yes |
+| **Q3** | Which river bed may carry the runs? | Let an agent build another bed first (B) | **first step answered** on 31 December 2026: B. Whether that bed may carry the runs is asked again when it is built | yes |
 | **Q4** | Grid of 30 or 60 m, and how much computing? | Wait for a timing test | after Q3 | yes |
-| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound, signed by a specialist | after Q1 and Q4 | yes |
-| **Q6** | Which range of release volumes? | 10 to 200 million m³ | **now** | yes |
-| **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **now** | |
-| **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **now, but only after Q6** | |
-| **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **now** | |
-| **Q9** | Who draws the source outlines? | Find a person now | **now** | |
-| **Q10** | When does the solver meet a benchmark condition? | Ask the reviewer | after Q1 | yes |
+| **Q5** | What evidence is enough for solver faults that have no measured effect? | A stated bound. Nobody is there to sign it (Q1) | after Q4 | yes |
+| **Q6** | Which range of release volumes? | 10 to 200 million m³ | **answered** on 31 December 2026: 10 to 200 | yes |
+| **Q7** | May a forecast state the chance that the flow arrives at all? | Yes | **answered** on 31 December 2026: yes | |
+| **Q22** | With no volume known, may a forecast answer for each of four volume classes? | Yes | **answered** on 31 December 2026: yes | |
+| **Q8** | Do two old accuracy targets still guard promotion? | Yes, for now | **answered** on 31 December 2026: yes | |
+| **Q9** | Who draws the source outlines? | Find a person now | **answered** on 31 December 2026: nobody, for now | |
+| **Q10** | When does the solver meet a benchmark condition? | Wait for a reviewer | when there is one, or when the benchmark goes on (Q9) | yes |
 | **Q11** | Fill false pits in the benchmark's ground? | No. State the limit | **now** | yes |
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
@@ -44,16 +44,17 @@ Until you have answered the blind questions, **do not open**:
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
 - the "Files changed" and "Commits" tabs of a pull request, which show parts of those files or speak of them. The descriptions of 40, 42 and 45 are safe;
 - the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang;
-- pull request 53, its study `docs/VOLUME_OPTIONS.md` and ADR-0035, until you have answered Q6. They say how strongly the volume moves the model's arrivals.
+
+Pull request 53, its study `docs/VOLUME_OPTIONS.md` and ADR-0035 were closed to you until you had answered Q6. You may read them now. They give ratios, and no arrival time or reach.
 
 If you have seen or remember some of it, say so in your answer. The plans must state what had been seen.
 
 ## What comes before what
 
-1. **Now:** Q1, Q6, Q7, Q8, Q9, Q11, Q12a and then Q12b, Q13, and Q22 once Q6 is answered. Finding people takes longest.
+1. **Now:** Q11, Q12a and then Q12b, and Q13. They are about the benchmark, which stands still while nobody draws the outlines (Q9).
 2. **The second timing of solver v0.7.0 is done**, so Q12b no longer waits, and Q2 is answered. It gave 74 core-hours (36 to 149) against a budget of 120, where the first, on a busy machine, gave 145.
    All 357 runs were timed again under a rule fixed beforehand (D21 in pull request [40](https://github.com/dizzy1900/serac/pull/40)): a run counts only if the machine was quiet before and after it.
-3. **Q3**, once a specialist has looked. It does not depend on the solver.
+3. **Q3** is back: the new bed is built and judged. It does not depend on the solver.
 4. **Q4**, after Q3. It needs its own timing test, not run yet: a change of solver or bed makes that test start again.
 5. **Q5**, after Q4: the solver decides which faults are on the list, and the grid decides which numbers count.
 6. **Last, the answer file** `owner_decisions.json`. The launcher reads four answers from it (Q3, Q6, Q7, Q8), with your name and a date. Only you may write it.
@@ -64,11 +65,21 @@ The benchmark (Q9 to Q13) does not hold back the ensemble. But only it can say w
 
 **The open pull requests.** [40](https://github.com/dizzy1900/serac/pull/40) is solver v0.7.0: accepted (Q2) and merged on 31 December. Pull request 43 (Q11) is built on it. Merging it accepts the diagnosis, not the step it proposes.
 [46](https://github.com/dizzy1900/serac/pull/46) (Q18) and [47](https://github.com/dizzy1900/serac/pull/47) (Q14) are studies. They were merged on 31 December, which runs nothing and decides nothing. The plan of Q14 and the brief of Q1 are merged too.
-[50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22), a study, was merged as well, which runs nothing and decides nothing. Do not open it before you have answered Q6.
+[50](https://github.com/dizzy1900/serac/pull/50), a newer plan for M2, was merged the same day as a proposal: it is not registered and nothing of it has been run (Q14). Pull request 53 (Q22), a study, was merged as well, which runs nothing and decides nothing. You may read it now that Q6 is answered.
 
 ## Up to the ensemble
 
-### Q1. Who reviews this work?
+### Q1. Who reviews this work? (answered)
+
+**Nobody, for now: the project goes on without a review.** The owner's answer of 31 December 2026, against the recommendation below. It can be changed on any day: the invitation and the brief stay ready.
+
+What follows from it, in an agent's words:
+
+- **No person who knows the field has checked the runout model,** and every page, model card and forecast must go on saying so. A review by another AI agent does not replace one.
+- Q3 and Q5 are now the owner's to decide without that advice. The recommendations there were changed on the same day.
+- Q10 can wait: it is about the benchmark, which stands still (Q9).
+
+What follows is the question as it stood.
 
 AI agents wrote and reviewed everything. Q3, Q5 and Q10 need a person's judgement.
 
@@ -88,10 +99,10 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 
 | | v0.6.0 | v0.7.0 |
 |---|---|---|
-| Test cases missed | 41 | 36 |
+| Test cases missed | 41 | 38. Two are pool tests added later, which 0.6.0 would miss too; without them 36 |
 | False energy at a 150 m cliff (limit 2 %) | up to 64 % at 60 m cells, 203 % at 15 m | 0.2 % in the same shapes; in one shape added later 3.2 % at 15 m, 4.6 % at finer cells |
 | Slowest channel that crosses the grid between high banks (limit 0.90 of the right speed) | 0.63 | 0.93 |
-| Early arrival over drops along the grid, 60 m cells | 9 to 43 % | the same |
+| Early arrival over drops along the grid, 60 m cells | 7 to 46 % over four places of the grid (corrected; it said 9 to 43 %, at one place and against a late reference) | the same |
 | Pools in a diagonal channel two cells wide, 60 m cells | 14 % early on average, 25 % at worst | **18 %, and 36 % at worst** |
 | Time for one step | 1 | 1.24 to 1.5, timed on a busy machine |
 | Cost of the benchmark (budget 120 core-hours) | 65, busy machine | 74, quiet machine |
@@ -103,7 +114,12 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 **Recommendation:** accept, if you can live with the worse pools. The second timing, for which this answer waited, puts the benchmark within its budget by the middle value.
 **Unknown:** the cost on real ground, and which way the solver's errors add up on a real valley.
 
-### Q3. Which river bed may carry the ensemble?
+### Q3. Which river bed may carry the ensemble? (first step answered)
+
+**B: an agent builds and tests another bed first.** The owner's answer of 31 December 2026. It allows a design, a build and its checks. **It allows no run at Langtang and accepts no bed:** the owner decides that once the result is there. The owner was asked to say
+if they had seen how the flow went at Langtang, and mentioned nothing. The two limits of L11 stay as they are; the owner has not been asked to confirm them.
+
+What follows is the question as it stood, with the recommendation of that day.
 
 Elevation data draw false walls across narrow gorges. Launch condition L11 allows at most 0.5 million m³ of false fill at the corridor's edge and 10 m of fill in the river, on both grids.
 L9 asks whether you allow the chosen bed although it fails rules of its own design. Evidence: [results](../reports/runout_bed/RESULTS.md) and [`l11.json`](../reports/runout_bed/l11.json).
@@ -112,7 +128,8 @@ L9 asks whether you allow the chosen bed although it fails rules of its own desi
 |---|---|---|---|
 | Today's | 85.6 / 76.3 | 67.3 / 78.5 m | refused |
 | `glo-breach` | 0.002 / 0 | 62.0 / 44.1 m | refused, like three others |
-| `lower-of-two` | 0.002 / 0 | 0 / 0 m | **the only one that passes** |
+| `lower-of-two` | 0.002 / 0 | 0 / 0 m | passes. It was the only one when the question was put |
+| `patch-breach`, the bed of option B, built on 31 December 2026 | 0.002 / 0 | 0 / 0 m | passes |
 
 `lower-of-two` fails nine of its own rules at 60 m, and a tenth at 30 m. It cuts the river ground by up to 204 m (60 m grid) and 222 m (30 m grid). Counted from its own lowered floor it breaks the river
 limit, with 15.3 and 28.0 m. It believes one elevation source, AW3D30, where two others agree against it; if their ground is kept, it fails at 30 m.
@@ -123,13 +140,25 @@ limit, with 15.3 and 28.0 m. It believes one elevation source, AW3D30, where two
 | B. Try `glo-breach` with longer cuts | a new design, written first, and a new build. A trial without its limits on cuts met L11 | the same, if it passes | it cuts more ground, and may break its own rules too |
 | C. Get measured river levels first | unknown | a ground for choosing between beds | a long delay |
 
-**Recommendation:** decide nothing until a terrain or runout specialist has looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). If they do not trust AW3D30 there, take B.
+**Recommendation, changed on 31 December 2026 after the answer to Q1:** B. An agent writes the design first, then builds the bed and reports. It starts no run, and you decide afterwards whether that bed may carry the ensemble. A rests on one elevation source that two others contradict, and nobody is there to judge that.
+
+**What the new bed means for each option.** An agent wrote this on 31 December 2026, after the build ([results, section 13](../reports/runout_bed/RESULTS.md)). It is no answer, and no bed is accepted.
+
+- **The pass was expected and is weak evidence.** A trial had met L11 before the design was written. It says only that false walls no longer hold water back, not that the river lies where the bed has it.
+- **A, `lower-of-two`:** no longer the only bed that passes. It changes about twice as much ground at 60 m and five times as much at 30 m as `patch-breach`, cuts deeper (204 and 222 m against 87 and 79 m), and rests on AW3D30.
+- **B, `patch-breach`:** done as far as you allowed. It fails nine of its own rules at 60 m, two of them because its cuts are longer and deeper than the old limits. It can be repeated without AW3D30. It assumes that a wall across the mapped river is false wherever GLO-30 was patched there. If patches that a second source,
+  SRTM, also shows are spared, it fails at 30 m, as `lower-of-two` does. River cells cut by more than the error below all three sources, at 60 / 30 m: 13 / 61. For `lower-of-two` it is 22 / 76, and for `glo-breach` 12 / 41. Allowing it needs an amendment and a code change, as A does. The solver's stability on it was **not** checked, because that needs a run at Langtang.
+- **C, measured river levels:** still the only thing that could show which of the two is nearer the truth. Both flow early wherever a removed wall is real.
+
+Places to look at, for you or anybody who knows the valley: [Amendment 4, section D5](../reports/runout_bed/DESIGN.md).
+
+Before 31 December, the recommendation was to decide nothing until a terrain or runout specialist had looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). That is still the better way if one is found.
 Please also confirm the two limits of L11, which were chosen without data. They must not be moved to fit a bed. **Unknown:** the true river level.
 
 ### Q4. Grid of 30 or 60 m, and how much computing?
 
 The registered plan runs its main members at 60 m, and stops if a timing pilot projects more than 40 core-hours or if the files pass 512 MB. 30 m is more accurate: in tests, flow over drops arrives
-6 to 19 % early, against 9 to 43 % at 60 m. Where drops fall badly on the grid it is up to 30 and 51 %, and in drained V-shaped valleys at 45 degrees to the grid up to 33 and 59 %, where friction nearly holds the flow.
+4 to 22 % early, against 7 to 46 % at 60 m, on seven beds with the grid at four places on each, measured against an independent scheme. In drained V-shaped valleys at 45 degrees to the grid it is up to 33 and 59 %, where friction nearly holds the flow.
 
 | Main grid | Core-hours, v0.6.0 | With v0.7.0 | Storage limit |
 |---|---|---|---|
@@ -150,8 +179,8 @@ errors stated in every forecast. Avoid the mix, and approve no paid computing be
 
 ### Q5. What evidence is enough for solver faults without a measured effect?
 
-Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, 23 of 36 have a number at 60 m cells and 22 at 30 m (v0.6.0: 28 and 27 of 41).
-Of the 13 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault. In the other three the fault does not touch an arrival, so no number can exist. More runs will not help.
+Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, 24 of 38 have a number at 60 m cells and 22 at 30 m (v0.6.0: 28 and 27 of 41).
+Of the 14 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault. In three the fault does not touch an arrival, so no number can exist. In the last, a pool in a diagonal channel, the flow of the reference stays too thin to count as arrived. More runs will not help.
 Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v0.7.0](https://github.com/dizzy1900/serac/blob/1cf9e3c1ad0042e65948b30dfe5fdc4c66cd3c7c/reports/runout/ARRIVAL_EFFECTS.md).
 
 | Option | Cost | Unlocks | Risk |
@@ -162,9 +191,11 @@ Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v
 
 **Only if Q4 says 30 m:** L2 also forbids creep of a cell or more. A layer that friction holds moves 0 cells. A test slab with a steep edge slumps 3 cells in half an hour and then rests. Which counts?
 
-**Recommendation:** B, if the specialist signs the argument for each of the three and checks the ten for errors that cancel. For the slab, let the held layer count, and state the slump. **Unknown:** whether these errors add up or cancel on a real valley.
+**Recommendation:** B, with the argument for each of the three written out and the ten checked for errors that cancel. A specialist was to sign that. Without one (Q1), the forecast has to say that nobody did. For the slab, let the held layer count, and state the slump. **Unknown:** whether these errors add up or cancel on a real valley.
 
-### Q6. Which range of release volumes?
+### Q6. Which range of release volumes? (answered)
+
+**10 to 200 million m³**, as recommended. The owner chose it on 31 December 2026. Within the hour before, they had chosen 10 to 490, and named nothing that they had seen or remembered about Langtang. The plan of the ensemble has both answers as amendments, made before any run, with what the owner was told in between. What follows is the question as it stood.
 
 Thirteen public estimates of the Langtang volume run from 10 to 490 million m³. They do not all measure the same thing: some count rock only, some rock and ice, some infer a mass. The design covers 10 to 160,
 and a forecast outside the range is refused. Launch condition L6 fails today because one press estimate, 100 to 200, lies partly outside. L9 wants the range from you.
@@ -180,7 +211,9 @@ names both as left out, in [`launch.py`](../src/serac/models/runout/launch.py).
 
 **Recommendation:** 10 to 200. It leaves out nothing new. An older page of the project suggests 10 to 490. **Unknown:** the true volume, and whether the high figures mean detached volume at all.
 
-### Q7. May a forecast state the chance that the flow arrives at all?
+### Q7. May a forecast state the chance that the flow arrives at all? (answered)
+
+**Yes.** The owner's answer of 31 December 2026. The field is built since then (`transect_reach`) and was filled from made-up runs only. Alerts do not read it: [ADR-0019](adr/ADR-0019-runout-forecast-from-ensemble-order-statistics.md) lists what they would need, and three of those points will be questions for you. What follows is the question as it stood.
 
 Today's published forecast format has only an arrival time. It cannot say that some runs do not get to a place, and the alert code would treat every listed place as one that will be hit.
 
@@ -189,9 +222,13 @@ Today's published forecast format has only an arrival time. It cannot say that s
 
 **Recommendation:** yes. L9 needs an answer either way, and either lets the ensemble start. Evidence: [ADR-0019](adr/ADR-0019-runout-forecast-from-ensemble-order-statistics.md).
 
-### Q22. With no volume known, may a forecast answer for each of four volume classes?
+### Q22. With no volume known, may a forecast answer for each of four volume classes? (answered)
 
-**Answer Q6 before you read the study behind this question** (pull request 53, not linked on purpose). It says how strongly the volume moves the model's arrivals. ADR-0035 also proposes a rule for warnings and one for which sources of a volume count. **A yes here does not accept those two:** read them after Q6.
+**Yes,** the whole range and the four classes beside it. The owner's answer of 31 December 2026. It does not accept the two other rules of ADR-0035, on warnings and on sources of a volume. The classes are built since then and tried on made-up runs only; the two other rules are not built. What follows is the question as it stood.
+
+**The study behind this question** is pull request 53, not linked on purpose. It says how strongly the volume moves the model's arrivals. ADR-0035 also proposes a rule for warnings and one for which sources of a volume count. **A yes here does not accept those two:** read them before you decide on those.
+
+**With your range, 10 to 200,** the four classes are about 10 to 21, 21 to 45, 45 to 95 and 95 to 200 million m³, each a factor 2.1 wide. The study's figures are for 10 to 160.
 
 The study found nothing that gives a release volume within hours and is good enough to use. Without one, a forecast uses all runs of the range you choose in Q6. Its 5 % bounds are then made to hold on average over that range, and nothing makes them hold for each size of slide.
 The classes would be four equal parts of the range, on a logarithmic scale. None may be called likely.
@@ -204,7 +241,9 @@ The classes would be four equal parts of the range, on a logarithmic scale. None
 
 **The study's recommendation:** yes. It proposes a test, without extra runs, of whether the classes are needed at all; if not, only the whole range is published. An AI agent wrote the study, and a second one corrected it. **Unknown:** the result of that test, because no run of the ensemble exists.
 
-### Q8. Do two old accuracy targets still guard promotion?
+### Q8. Do two old accuracy targets still guard promotion? (answered)
+
+**Yes, both stay.** The owner's answer of 31 December 2026. They can be replaced once there are measured targets that suit a forecast which does not know the friction. Nothing in the code changes. What follows is the question as it stood.
 
 *Promotion* is your formal release of a model. The targets are 70 % overlap of the flooded area, and an average arrival error of at most 90 s. Both were written for a model that is told the friction. The new forecast is not told it, and will very probably miss both for that reason.
 
@@ -217,7 +256,18 @@ The classes would be four equal parts of the range, on a logarithmic scale. None
 
 No model has been run on it. `uv run serac benchmark status` lists what stops it.
 
-### Q9. Who draws the source outlines?
+### Q9. Who draws the source outlines? (answered)
+
+**Nobody, for now.** The owner's answer of 31 December 2026, against the recommendation below. It can be changed on any day: the page for the person who draws stays ready.
+
+What follows from it, in an agent's words:
+
+- The benchmark stands still. `serac benchmark freeze` refuses while the outlines are missing, so no test says whether a forecast beats simple laws at places it was not fitted to.
+- The check against Langtang is not lost yet. It is lost only if the rules are frozen without its outline, so **do not freeze them without asking the owner again.**
+- An agent must still not draw them.
+- The ensemble does not wait for this.
+
+What follows is the question as it stood.
 
 Seven outlines at five sites are missing. Without them four of the six test sites cannot run and count as misses, and the check against Langtang is lost for good if the rules are frozen first.
 
@@ -244,7 +294,7 @@ The rules count a condition as failed if any test behind it is an *expected fail
 - **Keep the strict reading** (for G3, the front too): costs another solver version with no end date. Nothing opens until then.
 - **G8 and G10 fail on either reading.** Each needs a solver change, or an amendment that argues why it does not matter. For G8, the largest drop at such a corner is 39 m at the five sites looked at, not 150 m.
 
-**Recommendation:** ask the runout specialist, one condition at a time. Do not relax G8 or G10 without them. **Unknown:** what any of this does to a real runout.
+**Recommendation:** ask a runout specialist, one condition at a time, once there is one (Q1). Do not relax G8 or G10 without them. **Unknown:** what any of this does to a real runout.
 
 ### Q11. Fill false pits in the benchmark's ground?
 
@@ -329,12 +379,6 @@ The repository is public, so think before posting names or prices there.
 Decided by, and date:
 Seen or remembered about Langtang (model result, or real arrival):  nothing / this:
 
-Q1   Reviewer:                         runout specialist now / go on without
-Q6   Release volume, million m3:       10-160 / 10-200 / 10-490 / other:
-Q7   State the chance of arrival:      yes / no
-Q22  Answer by volume class:           yes / no / separate messages   (answer Q6 first)
-Q8   Old targets guard promotion:      yes / no
-Q9   Source outlines:                  I look for a person / nobody
 Q11a False pits:                       state the limit / allow one build
 Q11b Langtang check with its hollows:  yes, with a note / no, not evaluated
 Q12a Extra runs count in the budget:   yes / no
@@ -353,4 +397,4 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 ```
 
-**Not in the form, because they wait:** Q3 and Q10 (specialist), Q4 (its own timing test), Q5 (Q1 and Q4).
+**Not in the form, because they wait:** Q3 (ask for it when you want to decide), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

@@ -1,0 +1,284 @@
+{
+  "provenance": "simulated",
+  "generated_at": "2026-12-31T19:35:57+00:00",
+  "generated_by": "scripts/runout_independent_1d.py",
+  "solver": "serac-swe-voellmy v0.7.0",
+  "what_it_is": "Writes `reports/runout/independent_1d_v<solver version>.json`. The tests measure these beds against the runout solver's own answer on a fine grid, which cannot show that the answer is right. The scheme here shares no code with it: hydrostatic reconstruction (Audusse et al. 2004) with the pressure in the HLL flux, minmod slopes and Heun's method. The friction law is the same.",
+  "limits": "It is not a second model of an event, and it is not r.avaflow. The equations differ in one thing: here gravity carries no `cos(theta)`. That matters on the ramps of 12 degrees and more, so only the first three beds test the numbers closely. **No Langtang arrival or reach is read or used.**",
+  "reference_has_a_wall_at_both_ends": true,
+  "beds": {
+    "12 m every 600 m": {
+      "independent_arrival_s_at_7.5_m": 1122.0,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 1110.6,
+          "error": -0.01
+        },
+        "15 m": {
+          "arrival_s": 1086.3,
+          "error": -0.032
+        },
+        "30 m": {
+          "arrival_s": 1058.2,
+          "error": -0.057
+        },
+        "60 m": {
+          "arrival_s": 970.2,
+          "error": -0.135
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 1122.0,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 1103.6,
+          "error": -0.016
+        },
+        "30 m": {
+          "arrival_s": 1083.0,
+          "error": -0.035
+        },
+        "60 m": {
+          "arrival_s": 1012.6,
+          "error": -0.097
+        }
+      }
+    },
+    "4 m every 240 m": {
+      "independent_arrival_s_at_7.5_m": 681.7,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 680.1,
+          "error": -0.002
+        },
+        "15 m": {
+          "arrival_s": 667.2,
+          "error": -0.021
+        },
+        "30 m": {
+          "arrival_s": 639.8,
+          "error": -0.062
+        },
+        "60 m": {
+          "arrival_s": 555.4,
+          "error": -0.185
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 681.7,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 672.3,
+          "error": -0.014
+        },
+        "30 m": {
+          "arrival_s": 660.1,
+          "error": -0.032
+        },
+        "60 m": {
+          "arrival_s": 618.1,
+          "error": -0.093
+        }
+      }
+    },
+    "6 m every 600 m": {
+      "independent_arrival_s_at_7.5_m": 1016.7,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 1011.2,
+          "error": -0.005
+        },
+        "15 m": {
+          "arrival_s": 994.2,
+          "error": -0.022
+        },
+        "30 m": {
+          "arrival_s": 974.8,
+          "error": -0.041
+        },
+        "60 m": {
+          "arrival_s": 899.2,
+          "error": -0.116
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 1016.7,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 1005.9,
+          "error": -0.011
+        },
+        "30 m": {
+          "arrival_s": 995.9,
+          "error": -0.021
+        },
+        "60 m": {
+          "arrival_s": 957.1,
+          "error": -0.059
+        }
+      }
+    },
+    "40 m every 300 m": {
+      "independent_arrival_s_at_7.5_m": 128.4,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 128.6,
+          "error": 0.002
+        },
+        "15 m": {
+          "arrival_s": 123.8,
+          "error": -0.036
+        },
+        "30 m": {
+          "arrival_s": 116.5,
+          "error": -0.093
+        },
+        "60 m": {
+          "arrival_s": 116.7,
+          "error": -0.091
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 128.4,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 128.5,
+          "error": 0.0
+        },
+        "30 m": {
+          "arrival_s": 130.9,
+          "error": 0.019
+        },
+        "60 m": {
+          "arrival_s": 136.1,
+          "error": 0.059
+        }
+      }
+    },
+    "30 m every 600 m": {
+      "independent_arrival_s_at_7.5_m": 510.8,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 507.7,
+          "error": -0.006
+        },
+        "15 m": {
+          "arrival_s": 496.2,
+          "error": -0.029
+        },
+        "30 m": {
+          "arrival_s": 474.7,
+          "error": -0.071
+        },
+        "60 m": {
+          "arrival_s": 425.0,
+          "error": -0.168
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 510.8,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 503.3,
+          "error": -0.015
+        },
+        "30 m": {
+          "arrival_s": 489.6,
+          "error": -0.042
+        },
+        "60 m": {
+          "arrival_s": 449.2,
+          "error": -0.121
+        }
+      }
+    },
+    "60 m every 600 m": {
+      "independent_arrival_s_at_7.5_m": 578.4,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 575.5,
+          "error": -0.005
+        },
+        "15 m": {
+          "arrival_s": 558.6,
+          "error": -0.034
+        },
+        "30 m": {
+          "arrival_s": 530.7,
+          "error": -0.082
+        },
+        "60 m": {
+          "arrival_s": 372.4,
+          "error": -0.356
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 578.4,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 569.6,
+          "error": -0.015
+        },
+        "30 m": {
+          "arrival_s": 552.2,
+          "error": -0.045
+        },
+        "60 m": {
+          "arrival_s": 442.5,
+          "error": -0.235
+        }
+      }
+    },
+    "100 m every 900 m": {
+      "independent_arrival_s_at_7.5_m": 1002.1,
+      "solver": {
+        "7.5 m": {
+          "arrival_s": 991.3,
+          "error": -0.011
+        },
+        "15 m": {
+          "arrival_s": 963.2,
+          "error": -0.039
+        },
+        "30 m": {
+          "arrival_s": 920.1,
+          "error": -0.082
+        },
+        "60 m": {
+          "arrival_s": 649.4,
+          "error": -0.352
+        }
+      },
+      "independent": {
+        "7.5 m": {
+          "arrival_s": 1002.1,
+          "error": 0.0
+        },
+        "15 m": {
+          "arrival_s": 984.2,
+          "error": -0.018
+        },
+        "30 m": {
+          "arrival_s": 953.3,
+          "error": -0.049
+        },
+        "60 m": {
+          "arrival_s": 745.2,
+          "error": -0.256
+        }
+      }
+    }
+  }
+}

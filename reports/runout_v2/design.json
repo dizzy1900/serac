@@ -108,17 +108,17 @@
   ],
   "critical_shear_pa": 500.0,
   "design_hashes": {
-    "bed_alt": "2e685e138f70c0dc50b34f4dc8684991d3b1d90bc058d8f7523bc01abe91521a",
-    "dry_5mm": "de09466a76bb16b1948ca5df2e270f5caf95ba682ff095f9ca47d2048185394e",
-    "grid30": "5735fda451e10ef9f63e89578f1ef06f8d5cb1dfa842a87309cec91616715d0e",
-    "half_cfl": "2e0f46a63fdf63827abd9febb0b0cbaa792b2e08aaa8df7a040719c6dafebd9c",
-    "library": "5d27969738b132af857af6107c0c57712a2daf4e9ed0021fa435c70da66feedd",
-    "no_entrainment": "84e9b99a95b82d5d0d1180e2729e04144957d18980f13f739248f46be0bfe8ed",
-    "repeat": "abcee9c8797ae5461141079c59dfbd688774caa7ad58c582d1f783a77fe5b226",
-    "verification": "cee44f1f1d83ba7ab66500c79571ae193e8e9335a8a4997d68340f8443076e0b",
-    "verification2": "8f7d5e303f72f9be1d9aa2e036bd540e54487fe52cbd2df36a0b634fc7b49004"
+    "bed_alt": "48aa96878a2b3cdf2277bc90d3221447704fd4892aefc8b36d7058fee66bb2fb",
+    "dry_5mm": "8ecf4845a4715b1dab8fcd0ab997adf2216cba680420b39c963b16b0756f1dcc",
+    "grid30": "c06faf1765ffe31c9059627920183244c5fc45a09b3526a5f090879220c98e34",
+    "half_cfl": "67377cf449098ca1e538e8be1f7e8f9d2c94a2262a8391d3fbab5c45da3460ba",
+    "library": "cb32714f8a1a2cdfce5a6d3c6b6efeb52bc2d8d0c84e9ea470f3ae0c08be5896",
+    "no_entrainment": "f01610116199616eedee821f9fe7037149127c9203f665644141ba81446c88bd",
+    "repeat": "293e1ab3964fe7f3f9271e64edb0a73852e5bff669d0988b655deee360d2f23b",
+    "verification": "4d40c28de1ded29a8968366b512067fb058e1ad7092e8ea2edf9427ea9a5d10d",
+    "verification2": "f6c39df7276c71fd9b02b34b3c507c759dcfc4a38b2db9795ec734c6186464fe"
   },
-  "design_version": "2.1.0",
+  "design_version": "2.3.0",
   "extension": {
     "at_transects_with_a_share_of_at_least": 0.1,
     "max_extra": 640,
@@ -145,12 +145,12 @@
       "unit": "m/s2"
     },
     {
-      "high": 160000000.0,
+      "high": 200000000.0,
       "log": true,
       "low": 10000000.0,
       "name": "release_volume_m3",
       "source": "doi:10.1007/s10346-026-02886-8, doi:10.31223/x5250r, doi:10.21203/rs.3.rs-11386405/v1, doi:10.31223/x5rr8v, doi:10.21203/rs.3.rs-11990148/v1, doi:10.53055/icimod.1150, doi:10.64123/mijce.v3.i1.1",
-      "source_note": "This event's own attributed estimates. The range awaits the owner's decision (preregistration, section 9, question 3).",
+      "source_note": "This event's own attributed estimates. The owner chose the range on 31 December 2026 (amendment 16). Two weak estimates above it are left out: a mass inferred from seismic force, quoted second hand, and a value adopted for a model run.",
       "unit": "m3"
     },
     {

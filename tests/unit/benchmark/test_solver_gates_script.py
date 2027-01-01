@@ -24,6 +24,7 @@ from serac.benchmark.protocol import (
     require_admitted,
 )
 from serac.benchmark.twin import plane_forward, twin_test
+from serac.models.runout.launch import verification_misses
 
 COMMIT = "a" * 40
 
@@ -120,7 +121,16 @@ def test_every_missed_case_of_this_solver_has_a_place(gates: ModuleType) -> None
     behind, apart = gates.sort_missed(gates.missed_cases())
     assert sum(map(len, behind.values())) + len(apart) == len(gates.missed_cases())
     for name in gates.BELONGS:
-        assert hasattr(gates.channels, name) or hasattr(gates.acceptance, name), name
+        assert any(hasattr(module, name) for module in gates.TEST_MODULES.values()), name
+
+
+def test_the_missed_cases_are_those_that_launch_condition_l2_reads(
+    gates: ModuleType, repo_root: Path
+) -> None:
+    assert list(gates.missed_cases()) == verification_misses(repo_root)
+    behind, _ = gates.sort_missed(gates.missed_cases())
+    pools = "test_water_crosses_pools_in_a_diagonal_channel_on_time"
+    assert sum(case.startswith(pools) for case in behind["G5"]) == 2
 
 
 def test_a_stale_solver_is_refused(gates: ModuleType, repo_root: Path) -> None:

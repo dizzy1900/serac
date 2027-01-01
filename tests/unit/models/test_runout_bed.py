@@ -1,7 +1,7 @@
 """Acceptance cases for the conditioned river bed, written before `bed.py` existed.
 
 Rule numbers (R1 ... R8) are those of `reports/runout_bed/DESIGN.md` section 5, and R9 to R12
-those of its Amendment 1. Every terrain here
+those of its Amendment 1, R13 of Amendment 3 and R14 of Amendment 4. Every terrain here
 is **synthetic**: an analytic valley built in memory, never written to disk and never presented as
 an observation. The rules that need the real corridor are evaluated by
 `scripts/runout_bed_report.py`, because the corridor DEM is not committed.
@@ -26,7 +26,7 @@ from serac.domain.geo import GridSpec
 from serac.models.runout import bed
 from serac.models.runout import terrain as terrain_module
 
-CUTTING = ("glo-breach", "multi-source", "lower-of-two")
+CUTTING = ("glo-breach", "multi-source", "lower-of-two", "patch-breach")
 ALL_BEDS = ("fill-open", *CUTTING, "kept-barriers")
 
 
@@ -236,7 +236,7 @@ def test_r7b_the_fill_only_bed_ponds_to_the_analytic_volume() -> None:
 def test_r7c_an_over_limit_basin_is_filled_not_cut(
     bed_id: str, height: float, thickness: int, why: str
 ) -> None:
-    slope, res, width, row = 0.02, 60.0, 5, 90
+    slope, res, width, row = 0.02, 60.0, 5, 90  # all of it ground that GLO-30 measured itself
     v = trough(rows=120, slope=slope, floor_cells=width, res=res)
     dam(v, slice(row, row + thickness), height)
     out = v.condition(bed_id)
@@ -831,6 +831,212 @@ def test_r13_deep_cuts_are_named() -> None:
     (cut,) = [d for d in out.depressions if d.max_cut_m > 14.1]
     (said,) = [a for a in out.assumptions if a.startswith("Cuts that go more than the error")]
     assert f"km {cut.chainage_m / 1000.0:.1f} ({cut.max_cut_m:.1f} m)" in said
+
+
+# --- R14 ------------------------------------------------------------------------------------------
+
+LONG = "patch-breach"
+LONG_WALLS = WALLS[1:]
+
+
+def main_cut(out: Any) -> Any:
+    """The deepest long cut. The lows beside it then reach it by short ones."""
+    return max(out.long_cuts, key=lambda c: c.max_cut_m)
+
+
+def walled(rows: slice, height: float, flm: int = bed.FLM_ASTER) -> Valley:
+    """The trough of R13 with its wall in ground of class `flm`."""
+    v = with_a_wall_only_glo30_shows(rows, height)
+    v.native.flm[rows] = flm
+    return v
+
+
+@pytest.mark.parametrize(("rows", "height"), LONG_WALLS)
+def test_r14_a_false_wall_beyond_the_limits_is_cut_through(rows: slice, height: float) -> None:
+    v = walled(rows, height)
+    a, out = v.condition("glo-breach"), v.condition(LONG)
+    assert "fill" in {d.action for d in a.depressions}
+    assert not a.long_cuts and not a.long_cut_mask.any()
+    assert not (out.elevation - v.raw > 0.01).any()  # nothing is filled any more
+    cut = main_cut(out)
+    assert cut.max_cut_m == pytest.approx(height, abs=5.0)
+    assert cut.max_cut_m > 80.0 or cut.length_m > 1200.0
+    river = np.where(np.abs(v.offset) < 90.0, out.elevation, np.inf).min(axis=1)
+    assert (np.diff(river) < 0.0).all()
+    assert not out.standing_ponds
+    changed = np.abs(out.elevation - a.elevation) > 0.01
+    assert not (changed & ~out.long_cut_mask & ~(a.elevation > a.cut_surface)).any()
+
+
+@pytest.mark.parametrize("flm", [bed.FLM_EDITED, bed.FLM_TANDEMX, bed.FLM_AW3D30, 255])
+@pytest.mark.parametrize(("rows", "height"), LONG_WALLS)
+def test_r14_the_same_wall_in_other_ground_is_filled_and_named(
+    rows: slice, height: float, flm: int
+) -> None:
+    v = walled(rows, height, flm)
+    out = v.condition(LONG)
+    np.testing.assert_array_equal(out.elevation, v.condition("glo-breach").elevation)
+    assert not out.long_cuts
+    (pond,) = out.standing_ponds
+    (said,) = [a for a in out.assumptions if a.startswith("Ponds at the river that stay filled")]
+    assert f"km {pond.from_m / 1000.0:.1f} to {pond.to_m / 1000.0:.1f}" in said
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="R7c: this bed cuts through patched ground beyond both limits, which is what it is for "
+    "(DESIGN.md D4)",
+)
+@pytest.mark.parametrize(("rows", "height"), LONG_WALLS)
+def test_r7c_an_over_limit_basin_behind_patched_ground_is_filled_not_cut(
+    rows: slice, height: float
+) -> None:
+    v = walled(rows, height)
+    out = v.condition(LONG)
+    assert not (out.elevation - v.raw < -0.01).any()
+
+
+def test_r14_one_native_cell_that_is_no_patch_protects_the_whole_cell() -> None:
+    v = walled(slice(40, 42), 150.0)
+    fine = native_like(np.repeat(np.repeat(v.raw, 2, 0), 2, 1), 30.0)
+    fine.flm[80:84] = bed.FLM_ASTER
+    v.native = fine
+    assert main_cut(v.condition(LONG)).max_cut_m > 80.0
+    fine.flm[80, ::2] = bed.FLM_TANDEMX  # one of the four cells under each cell of row 40
+    assert not v.condition(LONG).long_cuts
+
+
+def behind_measured_ground(error: float, rise: float) -> Valley:
+    """A wall of 32 patched rows, the last lows of the way through it in ground with an error."""
+    v = trough(rows=110, slope=0.01, floor_cells=1)
+    middle = v.raw.shape[1] // 2
+    v.raw[40:72, middle] += 30.0
+    v.raw[72, middle] = v.raw[39, middle] + rise
+    v.raw[73:, middle] -= 60.0  # a drop beyond, so that the even fall goes deep at row 72
+    v.native = native_like(v.raw, v.res)
+    v.native.flm[40:72] = bed.FLM_SRTM30
+    v.native.hem[72] = error
+    return v
+
+
+def test_r14_ground_with_an_error_is_lowered_by_three_times_that_at_most() -> None:
+    v = behind_measured_ground(1.5, rise=2.0)
+    middle = v.raw.shape[1] // 2
+    out = v.condition(LONG)
+    (cut,) = out.long_cuts
+    path = out.elevation[39:74, middle]
+    assert v.raw[72, middle] - out.elevation[72, middle] == pytest.approx(4.5, abs=1e-6)
+    assert (np.diff(path) < 0.0).all()  # held there, and still falling all the way
+    assert cut.length_m == 33 * v.res
+    # the even fall alone would have gone deeper, as it does where the ground is a patch too
+    v.native.flm[72] = bed.FLM_SRTM30
+    assert v.raw[72, middle] - v.condition(LONG).elevation[72, middle] > 20.0
+
+
+def test_r14_a_way_that_needs_more_than_the_error_is_not_taken() -> None:
+    out = behind_measured_ground(1.5, rise=6.0).condition(LONG)
+    assert not out.long_cuts
+    assert out.standing_ponds
+
+
+def test_r14_two_long_cuts_do_not_add_up_beyond_the_error() -> None:
+    v = behind_measured_ground(1.5, rise=2.0)
+    middle = v.raw.shape[1] // 2
+    v.raw[20:40, middle] -= 3.0  # a second low, whose cut has to follow the first
+    v.raw[10, middle] -= 20.0
+    v.native.glo[:] = v.raw
+    out = v.condition(LONG)
+    assert v.raw[72, middle] - out.elevation[72, middle] <= 4.5 + 1e-9
+
+
+@pytest.mark.parametrize(("rows", "height"), LONG_WALLS)
+def test_r14_a_wall_that_every_source_shows_is_cut_and_named(rows: slice, height: float) -> None:
+    v = seen_by_both(walled(rows, height))
+    works = bed.Structure("way/1", "Some Dam", "dam", float(v.chainage[rows.start, 0]), 0.0)
+    out = v.condition(LONG, structures=(works,))
+    cut = main_cut(out)
+    assert cut.evidence == bed.EVIDENCED
+    assert cut.structure_ids == ("way/1",)
+    (said,) = [a for a in out.assumptions if a.startswith("Cuts from lows that the limits")]
+    where = f"km {cut.chainage_m / 1000.0:.1f} to {cut.to_chainage_m / 1000.0:.1f}"
+    assert f"{where} ({cut.length_m:.0f} m long, {cut.max_cut_m:.1f} m deep" in said
+    assert bed.EVIDENCED in said and "Some Dam (way/1)" in said
+    (barrier,) = [a for a in out.assumptions if a.startswith("Possible real barriers")]
+    assert f"km {cut.chainage_m / 1000.0:.1f}" in barrier
+
+
+def test_r14_a_low_off_the_river_gets_no_long_cut() -> None:
+    v = walled(slice(35, 65), 75.0)
+    v.offset = v.offset + 150.0  # the floor is now 90 to 210 m off the river line
+    out = v.condition(LONG)
+    assert not out.long_cuts
+    np.testing.assert_array_equal(out.elevation, v.condition("glo-breach").elevation)
+
+
+def test_r14_a_cut_into_a_basin_that_stays_closed_is_filled_again_and_named() -> None:
+    v = trough(rows=140, slope=0.01, floor_cells=1)
+    middle = v.raw.shape[1] // 2
+    v.raw[30:60, middle] += 40.0  # a patched wall, longer than the old limit
+    v.raw[60:62, middle] -= 30.0  # a lower basin beyond it
+    v.raw[62:95, middle] += 40.0  # and a wall that GLO-30 measured itself
+    v.native = native_like(v.raw, v.res)
+    v.native.flm[30:60] = bed.FLM_ASTER
+    out = v.condition(LONG)
+    assert len(out.long_cuts) == 1
+    on = out.long_cut_mask
+    assert (out.elevation - out.cut_surface)[on].max() > 1.0  # hidden from raw ground
+    (pond,) = out.standing_ponds
+    assert pond.max_fill_m == pytest.approx((out.elevation - out.cut_surface).max(), abs=0.1)
+    assert any(a.startswith("Ponds at the river that stay filled") for a in out.assumptions)
+
+
+@pytest.mark.parametrize("make", [barred, lambda: rough(4), lambda: rough(9), silled, valley])
+def test_r14_the_bed_is_glo_breach_where_no_long_cut_is_needed(make: Any) -> None:
+    v = make()
+    if v.native is None:
+        v.native = native_like(v.raw, v.res)
+    v.native.flm[:] = bed.FLM_ASTER
+    a, out = v.condition("glo-breach"), v.condition(LONG)
+    assert all(d.limit_exceeded is None for d in a.depressions)
+    assert not out.long_cuts
+    np.testing.assert_array_equal(a.elevation, out.elevation)
+    np.testing.assert_array_equal(a.alterations, out.alterations)
+    assert a.depressions == out.depressions
+
+
+def test_r14_no_other_source_shapes_the_ground() -> None:
+    v = seen_by_both(walled(slice(35, 65), 75.0))
+    out = v.condition(LONG)
+    v.native = dataclasses.replace(v.native, aw3d=None, pond_depth={})
+    alone = v.condition(LONG)
+    np.testing.assert_array_equal(out.elevation, alone.elevation)
+    assert {c.evidence for c in alone.long_cuts} == {"not_evaluated"}
+
+
+@pytest.mark.parametrize("make", [lambda: walled(slice(35, 65), 75.0), rough])
+def test_r14_what_the_depressions_lost_and_gained_adds_up(make: Any) -> None:
+    v = make()
+    if v.native is None:
+        v.native = native_like(v.raw, v.res)
+        v.native.flm[:] = bed.FLM_ASTER
+    out = v.condition(LONG)
+    area = v.res**2
+    change = np.where(out.domain_mask, out.elevation - out.surface_before, 0.0).sum() * area
+    said = sum(d.fill_volume_m3 - d.cut_volume_m3 for d in out.depressions)
+    assert said == pytest.approx(change, rel=1e-3)
+    total = out.summary()
+    whole = np.where(out.domain_mask, out.elevation - v.raw, 0.0).sum() * area
+    assert total["raised_m3"] - total["lowered_m3"] == pytest.approx(whole, rel=1e-3)
+    longer = (v.condition("glo-breach").cut_surface - out.cut_surface).sum() * area
+    assert out.long_cuts
+    assert sum(c.volume_m3 for c in out.long_cuts) == pytest.approx(longer, rel=1e-9)
+
+
+def test_r14_a_bed_with_long_cuts_refuses_to_run_without_the_filling_mask() -> None:
+    v = barred()
+    v.native = dataclasses.replace(native_like(v.raw, v.res), flm=None)
+    with pytest.raises(ValueError, match="filling mask"):
+        v.condition(LONG)
 
 
 # --- R5a ------------------------------------------------------------------------------------------

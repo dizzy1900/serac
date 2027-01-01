@@ -1,0 +1,271 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-31T18:42:41+00:00",
+ "generator": "scripts/runout_solver_checks.py",
+ "plan": "reports/runout/SOLVER_CHECKS.md",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "solver_files_sha256": {
+  "solver.py": "9966b86e00ca943b02f28a476ee8d08da943252e670f44f934ad313b11e98ebd",
+  "solver_kernel.py": "280f1a3b475808c15c670b69f14b7898676445c9faddec35d33b1c12faf78680"
+ },
+ "setup": "tests/unit/models/test_runout_solver_pools.py: 8 m of water at rest, 4% fall with waves, a channel two cells wide at 45 degrees, station 2.1 km on",
+ "reference": "this solver on the same floor along the grid at 7.5 m cells",
+ "null_is": "nothing arrived within 1500 s, in the run or in its reference",
+ "friction_mu_xi": {
+  "low": [
+   0.005,
+   1000.0
+  ],
+  "high": [
+   0.03,
+   800.0
+  ]
+ },
+ "beds": {
+  "low friction": {
+   "2 m, 250 m": {
+    "reference_s": 171.46,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0084,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": -0.023,
+     "30 m": 0.1072,
+     "15 m": 0.16
+    },
+    "error_along_the_grid": {
+     "60 m": -0.0048,
+     "30 m": 0.0022,
+     "15 m": 0.003
+    }
+   },
+   "3 m, 400 m": {
+    "reference_s": 184.39,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0051,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": 0.0467,
+     "30 m": 0.0674,
+     "15 m": 0.0241
+    },
+    "error_along_the_grid": {
+     "60 m": -0.0227,
+     "30 m": -0.0041,
+     "15 m": 0.0003
+    }
+   },
+   "4 m, 560 m": {
+    "reference_s": 185.38,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0062,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": 0.0601,
+     "30 m": 0.0635,
+     "15 m": 0.0194
+    },
+    "error_along_the_grid": {
+     "60 m": -0.0115,
+     "30 m": 0.009,
+     "15 m": 0.005
+    }
+   },
+   "4 m, 250 m": {
+    "reference_s": 729.54,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.064,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": 0.0623,
+     "30 m": 0.0036,
+     "15 m": 0.0513
+    },
+    "error_along_the_grid": {
+     "60 m": 0.1119,
+     "30 m": 0.1576,
+     "15 m": 0.0297
+    }
+   },
+   "no waves": {
+    "reference_s": 160.34,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0067,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": -0.0012,
+     "30 m": -0.0045,
+     "15 m": -0.0073
+    },
+    "error_along_the_grid": {
+     "60 m": 0.0244,
+     "30 m": 0.0144,
+     "15 m": 0.0056
+    }
+   }
+  },
+  "high friction": {
+   "2 m, 250 m": {
+    "reference_s": 705.43,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0359,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": -0.4484,
+     "30 m": -0.0233,
+     "15 m": 0.0064
+    },
+    "error_along_the_grid": {
+     "60 m": -0.017,
+     "30 m": 0.0195,
+     "15 m": 0.0236
+    }
+   },
+   "3 m, 400 m": {
+    "reference_s": 1252.15,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0312,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": -0.3583,
+     "30 m": -0.2357,
+     "15 m": -0.1568
+    },
+    "error_along_the_grid": {
+     "60 m": -0.3633,
+     "30 m": -0.1998,
+     "15 m": -0.0559
+    }
+   },
+   "4 m, 560 m": {
+    "reference_s": null,
+    "independent_scheme_at_3.75_m_against_the_reference": null,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": false,
+     "independent, 3.75 m": false,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": false,
+     "diagonal, 15 m": false,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": false,
+     "along the grid, 15 m": false
+    },
+    "error_diagonal": {
+     "60 m": null,
+     "30 m": null,
+     "15 m": null
+    },
+    "error_along_the_grid": {
+     "60 m": null,
+     "30 m": null,
+     "15 m": null
+    }
+   },
+   "4 m, 250 m": {
+    "reference_s": null,
+    "independent_scheme_at_3.75_m_against_the_reference": null,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": false,
+     "independent, 3.75 m": false,
+     "diagonal, 60 m": false,
+     "diagonal, 30 m": false,
+     "diagonal, 15 m": false,
+     "along the grid, 60 m": false,
+     "along the grid, 30 m": false,
+     "along the grid, 15 m": false
+    },
+    "error_diagonal": {
+     "60 m": null,
+     "30 m": null,
+     "15 m": null
+    },
+    "error_along_the_grid": {
+     "60 m": null,
+     "30 m": null,
+     "15 m": null
+    }
+   },
+   "no waves": {
+    "reference_s": 309.84,
+    "independent_scheme_at_3.75_m_against_the_reference": -0.0033,
+    "arrives_at_all": {
+     "along the grid, 7.5 m": true,
+     "independent, 3.75 m": true,
+     "diagonal, 60 m": true,
+     "diagonal, 30 m": true,
+     "diagonal, 15 m": true,
+     "along the grid, 60 m": true,
+     "along the grid, 30 m": true,
+     "along the grid, 15 m": true
+    },
+    "error_diagonal": {
+     "60 m": -0.0716,
+     "30 m": -0.0443,
+     "15 m": -0.0287
+    },
+    "error_along_the_grid": {
+     "60 m": 0.0161,
+     "30 m": 0.0062,
+     "15 m": 0.0034
+    }
+   }
+  }
+ }
+}
